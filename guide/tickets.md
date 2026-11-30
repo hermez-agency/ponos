@@ -376,6 +376,11 @@ ponos edit <ticket> [--title …] [--body …|-] [--on …] [--priority …] [--
 ponos schedule <ticket> <when>
 ```
 
+- To stop a session in progress, use `ponos stop` rather than `ponos move … paused`: `ponos stop <ticket>`
+  pauses it (the worktree is saved on its branch, the ticket says so), `--abandon` abandons the ticket and
+  removes its worktree, `--all` pauses every session, and `--yes` skips the question those last two ask. Alone, it
+  lists what is in progress and stops nothing. It takes the console's own path, like `move`. `ponos resume <ticket>`
+  puts a paused ticket back in *Ready*.
 - `ponos move` goes through the console's own path: the same checks (a ticket in progress that
   is paused or cancelled has its session stopped first), the same journal, the same sync of
   the board. `<ticket>` is the public ID (`PON-142`, in any case), the full ID, the short one (the last

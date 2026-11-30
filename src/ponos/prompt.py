@@ -341,7 +341,8 @@ writing on this one are yours to do.
 `ponos move <ticket> <status> [--from <status>]` changes its status (the ID is \
 the full one or the short one; `--from` refuses if it is no longer in that \
 status; `--at "2026-11-21 09:00"` holds it back until then) and \
-`ponos comment <ticket> "text"` writes on it. Check what they \
+`ponos comment <ticket> "text"` writes on it; `ponos stop <ticket>` pauses a \
+ticket whose session is going (`--abandon` abandons it). Check what they \
 answer: a refusal ends with a non-zero code. Never import Ponos's own code \
 (`ponos.web`, `ponos.board`…), never write into `ponos.db`, and never call the \
 console's API: its login expires, and these commands do not need it.
