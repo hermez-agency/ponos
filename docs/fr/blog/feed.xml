@@ -5,8 +5,23 @@
   <link href="https://the-ponos.app/fr/blog/feed.xml" rel="self"/>
   <link href="https://the-ponos.app/fr/blog/"/>
   <id>https://the-ponos.app/fr/blog/</id>
-  <updated>2026-11-23T00:00:00Z</updated>
+  <updated>2026-11-30T00:00:00Z</updated>
   <author><name>Hermez</name><uri>https://hermez.dev</uri></author>
+  <entry>
+    <title>Une colonne En attente, des tickets modifiables depuis Claude, une limite de 95 % qui lit ta vraie consommation : les nouveautés de Ponos</title>
+    <link href="https://the-ponos.app/fr/blog/une-colonne-en-attente-modifier-ses-tickets-depuis-le-mcp-une-limite-qui-lit-la-vraie-conso/"/>
+    <id>https://the-ponos.app/fr/blog/une-colonne-en-attente-modifier-ses-tickets-depuis-le-mcp-une-limite-qui-lit-la-vraie-conso/</id>
+    <published>2026-11-30T00:00:00Z</published>
+    <updated>2026-11-30T00:00:00Z</updated>
+    <author><name>Hermez</name><uri>https://hermez.dev</uri></author>
+    <summary>Ce qui a été fusionné sur le main de Ponos depuis la semaine dernière — un statut En attente pour les tickets programmés ou qui en suivent d&#x27;autres, modifier et supprimer un ticket depuis le MCP, une limite de crédit qui lit l&#x27;abonnement lui-même, des cartes plus calmes et les projets archivés.</summary>
+    <category term="Ponos"/>
+    <category term="Claude Code"/>
+    <category term="MCP"/>
+    <category term="backlog"/>
+    <category term="planification"/>
+    <category term="crédits"/>
+  </entry>
   <entry>
     <title>Un ticket pas à pas : du brief écrit à la pull request relue, avec Claude Code</title>
     <link href="https://the-ponos.app/fr/blog/un-ticket-pas-a-pas-du-brief-a-la-pull-request-relue/"/>

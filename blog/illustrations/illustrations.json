@@ -38,5 +38,13 @@
   "fr/corriger-une-session-claude-code-en-cours-et-programmer-ses-tickets": {
     "file": "steer-and-schedule",
     "alt": "Un rail d'étapes sur lequel une petite fiche dépose un trait en chemin, et une branche qui part d'une étape pour monter vers un grand anneau orange"
+  },
+  "en/a-waiting-column-edit-tickets-from-mcp-a-limit-that-reads-real-usage": {
+    "file": "waiting-and-reach",
+    "alt": "A rail whose middle stretch is dotted, a dashed card waiting above it, leading to a large orange ring"
+  },
+  "fr/une-colonne-en-attente-modifier-ses-tickets-depuis-le-mcp-une-limite-qui-lit-la-vraie-conso": {
+    "file": "waiting-and-reach",
+    "alt": "Un rail dont le milieu est en pointillés, une fiche en tirets qui attend au-dessus, menant à un grand anneau orange"
   }
 }
