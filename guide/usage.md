@@ -22,6 +22,8 @@ ponos logs --service         # the runner's and the console's own log, ponos.log
 ponos show <ticket>          # its mission, its result and its journal
 ponos show <ticket> --result # the result alone, as it is — to pipe into a clipboard or a file
 ponos move <ticket> <status> # change a ticket's status as the console does, without its login (--from <status>: only if it is still in that one; --at <when>: scheduled for then) — see « On »
+ponos stop [<ticket>]          # pause a session in progress (--abandon: abandon the ticket; --all: every session; --yes: no question); alone, lists what is running
+ponos resume <ticket>          # a paused ticket back in Ready (`ponos move <ticket> ready`)
 ponos comment <ticket> "text"  # comment on a ticket, as a reply from the console does
 ponos on <ticket> "prompt"     # write a ticket's « On » prompt (empty: clear it)
 ponos edit <ticket> --title …  # change fields (--body, --on, --priority, --model, --validation, --project, --type, --subtype, --at, --after); an empty value clears

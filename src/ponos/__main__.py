@@ -961,6 +961,144 @@ def command_move(args: argparse.Namespace) -> int:
     return 0
 
 
+def _running(configuration: config_module.Config) -> list[Any]:
+    """The tickets whose session is going, oldest first."""
+    running = configuration.board.state("running")
+    return sorted(
+        (record for record in tickets.listing() if record.status == running),
+        key=lambda record: record.edited_at,
+    )
+
+
+def _running_line(record: Any, client: Any) -> str:
+    """`PON-142  Title  (project, 12 min)` — one ticket in progress, as the lists say it."""
+    try:
+        age = _span(time.time() - datetime.fromisoformat(record.edited_at).timestamp())
+    except ValueError:
+        age = "?"
+    project = "no project"
+    if record.project:
+        try:
+            project = client.page(record.project).title or record.project
+        except store.StoreError:
+            # A name is a courtesy: the line is said with the id when no page gives it.
+            project = record.project
+    return f"{_public(record.id)}  {record.title}  {DIM}({project}, {age}){RESET}"
+
+
+def _confirmed(question: str, assume_yes: bool) -> bool:
+    """A yes typed at the terminal, or given in advance with `--yes`; no terminal, no."""
+    if assume_yes:
+        return True
+    if not sys.stdin.isatty():
+        print(f"{RED}refused:{RESET} {question} — nobody to ask here, pass --yes", file=sys.stderr)
+        return False
+    return input(f"{question} [y/N] ").strip().lower() in ("y", "yes")
+
+
+def _stop_one(api: Any, configuration: config_module.Config, record: Any, action: str) -> int:
+    """Stop one ticket's session through the console's own path (`Api.set_status` → `_stop`)."""
+    from .web.tickets import STOP_WAIT_SECONDS, _worktrees
+
+    name = _public(record.id)
+    try:
+        page = api.runner.client.page(record.id)
+        current = str(store.read(page, configuration.board.prop("status")) or "")
+        if current != configuration.board.state("running"):
+            print(
+                f"{RED}refused:{RESET} {name} is in “{current or 'no status'}”, nothing to stop",
+                file=sys.stderr,
+            )
+            return 1
+        print(f"Stopping {name}… the session has up to {STOP_WAIT_SECONDS} s to end", flush=True)
+        api.reader.hold(page)
+        moved = api.set_status(record.id, "paused" if action == "pause" else "cancelled", current)
+        if moved.get("sync") == "pending":
+            problem = _flush_move(api)
+            if problem:
+                print(f"{RED}refused:{RESET} {problem}", file=sys.stderr)
+                return 1
+    except (ValueError, LookupError, store.StoreError) as error:
+        print(f"{RED}refused:{RESET} {error}", file=sys.stderr)
+        return 1
+    if action == "abandon":
+        print(f"{name} abandoned, its worktree removed")
+        return 0
+    saved = [git.current_branch(path) for path in _worktrees(short_id(record.id))]
+    where = f", work saved on the branch {saved[0]}" if saved and saved[0] else ""
+    print(f"{name} paused{where}")
+    return 0
+
+
+def command_stop(args: argparse.Namespace) -> int:
+    """Pause or abandon a session in progress, the way the console's buttons do — without its login.
+
+    The console's own path (`Api.set_status` → `_stop`): the same checks, the
+    same save of the worktree, the same comment on the ticket, the same journal.
+    Without a ticket and without `--all` it lists what is running and stops nothing.
+    """
+    from .web.api import Api
+
+    configuration = load_config()
+    running = _running(configuration)
+    if args.ticket is None and not args.all:
+        if not running:
+            print("No ticket in progress.")
+        else:
+            client = Api.alone(configuration).runner.client
+            title(f"{len(running)} ticket(s) in progress")
+            for record in running:
+                print(f"  {_running_line(record, client)}")
+        print(
+            f"\n{DIM}ponos stop <ticket>            pause its session, work saved on its branch\n"
+            f"ponos stop <ticket> --abandon  stop it and remove its worktree\n"
+            f"ponos stop --all               pause every session   (--yes: do not ask){RESET}"
+        )
+        return 0
+    if args.all and (args.ticket is not None or args.abandon):
+        print(
+            f"{RED}error:{RESET} --all pauses every session: no ticket, no --abandon",
+            file=sys.stderr,
+        )
+        return 2
+    if args.all:
+        if not running:
+            print("No ticket in progress, nothing to stop.")
+            return 0
+        api = Api.alone(configuration)
+        title(f"{len(running)} session(s) to pause")
+        for record in running:
+            print(f"  {_running_line(record, api.runner.client)}")
+        if not _confirmed(f"Pause these {len(running)} session(s)?", args.yes):
+            print("Nothing stopped.")
+            return 1
+        failed = [record for record in running if _stop_one(api, configuration, record, "pause")]
+        return 1 if failed else 0
+    record = _find_ticket(args.ticket)
+    if record is None:
+        return 1
+    if record.status != configuration.board.state("running"):
+        print(
+            f"{RED}refused:{RESET} {_public(record.id)} is in “{record.status}”, nothing to stop",
+            file=sys.stderr,
+        )
+        return 1
+    if args.abandon and not _confirmed(
+        f"Abandon {_public(record.id)} “{record.title}”? Its worktree is removed.", args.yes
+    ):
+        print("Nothing stopped.")
+        return 1
+    action = "abandon" if args.abandon else "pause"
+    return _stop_one(Api.alone(configuration), configuration, record, action)
+
+
+def command_resume(args: argparse.Namespace) -> int:
+    """Put a paused ticket back in « Ready » — `ponos move <ticket> ready`, from « paused » only."""
+    return command_move(
+        argparse.Namespace(ticket=args.ticket, status="ready", source="paused", at="")
+    )
+
+
 def command_schedule(args: argparse.Namespace) -> int:
     """Hold a ticket back until a moment, move that moment, or remove it with `now`.
 
@@ -2420,7 +2558,8 @@ def _add_reading_commands(subparsers: argparse._SubParsersAction[argparse.Argume
 
     moving = subparsers.add_parser(
         "move",
-        help="move a ticket to another status, as the console does (for an « On » prompt)",
+        help="move a ticket to another status, as the console does (for an « On » prompt); "
+        "to stop a session in progress, see ponos stop",
     )
     moving.add_argument("ticket", help="the ticket's ID, in any form")
     moving.add_argument("status", help="draft, ready, paused, cancelled, review, done…")
@@ -2437,6 +2576,27 @@ def _add_reading_commands(subparsers: argparse._SubParsersAction[argparse.Argume
         help='hold it back until then: "2026-11-21 09:00", "demain 9h", "+2d"',
     )
     moving.set_defaults(function=command_move)
+
+    stopping_one = subparsers.add_parser(
+        "stop",
+        help="pause (or --abandon) a session in progress, one ticket or --all; none: list them",
+        description="Stop a session the way the console's buttons do: the session ends, the "
+        "worktree is saved on its branch (or removed with --abandon), the ticket says so. "
+        "Without a ticket nor --all, lists what is in progress and stops nothing.",
+    )
+    stopping_one.add_argument("ticket", nargs="?", help="the ticket's ID, in any form")
+    stopping_one.add_argument(
+        "--abandon", action="store_true", help="abandon the ticket and remove its worktree"
+    )
+    stopping_one.add_argument("--all", action="store_true", help="pause every session in progress")
+    stopping_one.add_argument("--yes", action="store_true", help="do not ask to confirm")
+    stopping_one.set_defaults(function=command_stop)
+
+    resuming = subparsers.add_parser(
+        "resume", help="put a paused ticket back in Ready (ponos move <ticket> ready)"
+    )
+    resuming.add_argument("ticket", help="the ticket's ID, in any form")
+    resuming.set_defaults(function=command_resume)
 
     scheduling_one = subparsers.add_parser(
         "schedule",
