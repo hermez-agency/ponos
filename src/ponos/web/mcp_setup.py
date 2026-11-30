@@ -72,7 +72,13 @@ def probe(address: str) -> dict[str, Any]:
         )
         status = answer.status
         if status != 401:
-            code = "not-found" if status == 404 else "misrouted" if status == 421 else "unexpected"
+            code = (
+                "not-found"
+                if status == 404
+                else "misrouted"
+                if status in (403, 421)
+                else "unexpected"
+            )
             return {"ok": False, "code": code, "status": status}
         announced = re.search(
             r'resource_metadata="([^"]+)"', answer.headers.get("WWW-Authenticate") or ""

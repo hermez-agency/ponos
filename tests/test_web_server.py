@@ -504,6 +504,86 @@ def a_ticket_naming_a_project_nobody_has_is_a_422_that_lists_them() -> None:
 
 
 @case
+def a_page_elsewhere_reaches_nothing_by_a_name_of_its_own_nor_by_a_write() -> None:
+    """DNS rebinding and a cross-origin write, both turned away with a 403.
+
+    A page that points a domain of its own at 127.0.0.1 sends that domain in
+    `Host`; one that posts from another tab says where it is in `Origin`. Neither
+    gets through, with the token or without; the console's own page, which says
+    its own address, and a script, which says none, still do.
+    """
+    from support import _board, _local_api, _Nudged
+
+    from ponos import tickets
+    from ponos.web import board as web_board
+
+    with _board() as board:
+        api = _local_api(board)
+        api._schema_at = time.time()
+        api._reader = web_board.Reader(journal=lambda report: None)
+        api._outbox = web_board.Outbox(journal=lambda report: None)
+        api.watch = _Nudged()  # type: ignore[assignment]  # a fake: only counts its nudges
+        key = {"Authorization": "Bearer tok"}
+        with _console(api) as console:
+            here = f"127.0.0.1:{console.server_address[1]}"
+            for host in ("evil.example", f"evil.example:{console.server_address[1]}"):
+                for method, path in (("GET", "/api/board"), ("GET", "/"), ("POST", "/api/tickets")):
+                    status, _, said = _talk_to(
+                        console, method, path, {"title": "Rebound"}, Host=host, **key
+                    )
+                    assert status == 403, (host, method, path, status, said)
+            assert not tickets.listing(), "a refusal writes nothing"
+
+            for origin in ("http://evil.example", "null", f"https://{here}.evil.example"):
+                status, _, said = _talk_to(
+                    console,
+                    "POST",
+                    "/api/tickets",
+                    {"title": "Forged"},
+                    Host=here,
+                    Origin=origin,
+                    **key,
+                )
+                assert status == 403 and "did not come from the console" in said["error"], (
+                    origin,
+                    status,
+                    said,
+                )
+            assert not tickets.listing(), "a refusal writes nothing"
+            status, _, said = _talk_to(
+                console, "GET", "/api/board", Host=here, Origin="http://evil.example", **key
+            )
+            assert status == 200, "a read is not a write: what it answers stays in this origin"
+
+            status, _, said = _talk_to(
+                console,
+                "POST",
+                "/api/tickets",
+                {"title": "Mine"},
+                Host=here,
+                Origin=f"http://{here}",
+                **key,
+            )
+            assert status == 200, (status, said)
+            status, _, said = _talk_to(
+                console, "POST", "/api/tickets", {"title": "Scripted"}, Host="localhost", **key
+            )
+            assert status == 200, ("no Origin, from a script", status, said)
+            api.config.web.url = "https://laptop.tail1234.ts.net"
+            status, _, said = _talk_to(
+                console,
+                "POST",
+                "/api/tickets",
+                {"title": "Relayed"},
+                Host=here,
+                Origin="https://laptop.tail1234.ts.net",
+                **key,
+            )
+            assert status == 200, ("the origin web.url names, behind a proxy", status, said)
+        assert sorted(one.title for one in tickets.listing()) == ["Mine", "Relayed", "Scripted"]
+
+
+@case
 def a_ticket_the_board_does_not_have_is_a_404_not_the_boards_failure() -> None:
     """A link to a deleted ticket, or one never there: the board says 404.
 

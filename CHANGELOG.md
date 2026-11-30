@@ -49,6 +49,10 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 - **Un ticket qui n'est pas du code ne pousse plus rien et n'ouvre plus de PR.** Une récurrence de type *Publication* tenait son journal dans un fichier du dépôt de son projet : chaque passage le commitait, le poussait et ouvrait une PR — neuf PR jamais fusionnées en dix jours, et un journal jamais à jour sur `main`. Les sessions d'un ticket *Rédaction*, *Action externe*, *Publication* ou *Diagnostic* — celle qui prépare comme celle qui publie — et celles des prompts `On` se voient refuser, par un garde-fou et non plus par le seul prompt, tout `git push` et tout `gh pr create`. Une session qui commite quand même garde ses commits sur une branche locale, et le ticket nomme les fichiers et la branche ; pour un ticket né d'une récurrence, un commentaire sur la récurrence le dit aussi, pour qu'on corrige sa mission. La porte de sortie, pour un ticket qui doit vraiment livrer des fichiers : la ligne `deliver: pull_request` dans sa mission. Les tickets *Code* ne changent pas.
 
+### Security
+
+- **La console refuse un `Host` ou une `Origin` qui ne sont pas les siens.** Une requête dont le `Host` n'est ni `127.0.0.1`, ni `localhost`, ni le nom de la machine, ni celui que donne `web.url` reçoit désormais un `403` (c'était un `421`) : une page qui fait pointer un nom à elle sur `127.0.0.1` (DNS rebinding) n'atteint rien. Et toute écriture de la console dont le navigateur dit, dans `Origin`, qu'une autre page l'a envoyée est refusée en `403`, même avec l'en-tête `X-Ponos` et le bon cookie — un second verrou contre le CSRF, en plus de l'en-tête. Un script, qui n'envoie pas d'`Origin`, passe sur son jeton comme avant ; l'origine que nomme `web.url` est celle de la console. Le diagnostic du connecteur MCP lit le `403` comme un nom mal routé. `guide/console.md`, « What is behind that port ».
+
 ## [0.3.0] - 2026-11-19
 
 ### Added

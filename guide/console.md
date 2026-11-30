@@ -1093,9 +1093,13 @@ makes it useful, and it is the whole of the risk. So:
 - `serve` never prints that token: what it says lands in `journalctl` and `docker logs`,
   so a console opened by its token shows `/?token=…` and sends you to
   `ponos service run --print-token` (`docker compose exec ponos ponos service run --print-token` in the image);
-- writes demand a header a cross-origin form cannot set, and the `Host` header must name
-  the address the console was reached on. Between them, a hostile page you have open in
-  another tab can neither post to the console nor read from it;
+- writes demand a header a cross-origin form cannot set, and are refused with a `403` when
+  the browser says, in `Origin`, that another page sent them (the console's own address and
+  the one `web.url` names are its own; a script that sends no `Origin` is let through, on its
+  token). The `Host` header must name the address the console was reached on — `127.0.0.1`,
+  `localhost`, this machine's name or `web.url`'s — or the request gets a `403`: a page that
+  points a name of its own at `127.0.0.1` (DNS rebinding) reaches nothing. Between them, a
+  hostile page you have open in another tab can neither post to the console nor read from it;
 - a wrong password, installation code or token — in the address or a header — is counted
   **per address**, in memory: the address waits 1 s, then 2, 4… up to 30, and the tenth
   failure in a row locks it out for 15 minutes. An attempt is counted *before* it is
@@ -1131,7 +1135,7 @@ but the tunnel is the answer that does not depend on the token never leaking.
 [Tailscale](https://tailscale.com) does the same without a terminal on the phone:
 `tailscale serve --bg 8787` relays `https://<machine>.<tailnet>.ts.net` to the loopback
 console, inside your tailnet only. Set `web.url` to that address — the console answers the
-name `web.url` gives it, that one exactly, and still turns any other away with a 421.
+name `web.url` gives it, that one exactly, and still turns any other away with a 403.
 Never `tailscale funnel` on the console itself: that one is the whole Internet. The one
 thing that has to be public is the MCP connector, and `ponos tailscale` below does exactly that.
 
