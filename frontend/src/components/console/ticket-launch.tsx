@@ -35,7 +35,7 @@ export function RunNow({ ticket, labelled = false }: { ticket: Ticket; labelled?
     if (answer.status === "started")
       toast.success(t("“{{title}}” is starting now", { title: titleOf(ticket) }))
     else if (answer.status === "full") setFull(answer.message)
-    else toast.error(t("“{{title}}” was not started", { title: titleOf(ticket) }), { description: answer.message })
+    else toast.error(t("“{{title}}” was not started", { title: titleOf(ticket) }), { description: t(answer.message) })
   }
   const launch = async (force: boolean) => {
     setBusy(true)

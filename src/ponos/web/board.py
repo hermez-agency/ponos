@@ -546,13 +546,15 @@ def held(
     waits: dict[str, str] | None = None,
     now: datetime | None = None,
     after: str = "",
+    paused: str | None = None,
 ) -> dict[str, str]:
     """Why a ready card is still in its column — or nothing, for any other card.
 
     A ready column that stays full with nothing to say why reads as a broken
     runner, and for half an hour it was one. So every ready card says what it is
     waiting for, from the first of these that holds: its date, the tickets it
-    comes after (`after`, see dependencies.py), the credit, the reserve or the
+    comes after (`after`, see dependencies.py), Ponos paused as a whole
+    (`paused`: the end of the pause, "" for none — see pause.py), the credit, the reserve or the
     day's limit (`waits`: what each has written down, as a clock reads it),
     what the scheduler wrote down about it (`noted`, see `Board.explain` — read
     only while a scheduler holds its place, since one that died leaves its
@@ -566,6 +568,8 @@ def held(
         return {"reason": "date", "detail": str(ticket["scheduled"])}
     if after:
         return {"reason": "after", "detail": after}
+    if paused is not None:
+        return {"reason": "paused", "detail": paused}
     for what, until in (waits or {}).items():
         if until:
             return {"reason": what, "detail": until}

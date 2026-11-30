@@ -710,6 +710,10 @@ _SAID: dict[str, dict[str, str]] = {
         "en": "The credit reserve is reached: it goes out on the first pass that has credit again.",
         "fr": "La réserve de crédits est atteinte : il part au premier passage qui en a de nouveau.",
     },
+    "forced-postponed-paused": {
+        "en": "Ponos is paused: it goes out on the first pass after the resume.",
+        "fr": "Ponos est en pause : il part au premier passage après la reprise.",
+    },
     "forced-merge-refused": {
         "en": "Not merged, left in review: {error}",
         "fr": "Pas fusionnée, laissée en relecture : {error}",
@@ -1378,6 +1382,36 @@ _SAID: dict[str, dict[str, str]] = {
             "{used} % de l'abonnement consommé, {reserve} % en réserve — rien de nouveau "
             "ne démarre avant {when}."
         ),
+    },
+    # Ponos paused as a whole, and resumed — see pause.py. Said by the daemon.
+    "runner-paused": {"en": "Ponos is paused", "fr": "Ponos est en pause"},
+    "runner-paused-until": {"en": "Until {when}.", "fr": "Jusqu'au {when}."},
+    "runner-paused-by-hand": {
+        "en": "Until somebody resumes it.",
+        "fr": "Jusqu'à ce que quelqu'un le relance.",
+    },
+    "runner-paused-drain": {
+        "en": "The sessions in flight finish; nothing new starts, nothing is merged or published.",
+        "fr": (
+            "Les sessions en cours vont au bout ; rien de nouveau ne démarre, rien n'est "
+            "fusionné ni publié."
+        ),
+    },
+    "runner-paused-now": {
+        "en": "The sessions in flight are paused, their work saved; nothing is merged or published.",
+        "fr": (
+            "Les sessions en cours sont mises en pause, leur travail sauvegardé ; rien n'est "
+            "fusionné ni publié."
+        ),
+    },
+    "runner-resumed": {"en": "Ponos is back at work", "fr": "Ponos reprend le travail"},
+    "runner-resumed-detail": {
+        "en": "Ready tickets start again as places free.",
+        "fr": "Les tickets prêts repartent à mesure que les places se libèrent.",
+    },
+    "runner-resumed-on-time": {
+        "en": "The pause has reached its end: ready tickets start again.",
+        "fr": "La pause est arrivée à son terme : les tickets prêts repartent.",
     },
     # The digest: the period's figures, sent by `digest.py` without a session.
     "digest-weekly": {

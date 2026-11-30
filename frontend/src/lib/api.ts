@@ -129,6 +129,12 @@ export const libraryUrl = (id: number, download = false) =>
  * would have used: `createTicket` and `decide` below. */
 export const api = {
   state: () => answer(client.GET("/api/state")),
+  /** Ponos paused as a whole, or not — and how many ready tickets wait for it. */
+  runnerPause: () => answer(client.GET("/api/runner")),
+  /** Pause Ponos: `drain` lets the sessions in flight finish, `now` pauses them too; `until` resumes on its own. */
+  pauseRunner: (mode: "drain" | "now", until = "") =>
+    answer(client.POST("/api/runner/pause", { body: { mode, until } })),
+  resumeRunner: () => answer(client.POST("/api/runner/resume")),
   board: () => answer(client.GET("/api/board")),
   projects: () => answer(client.GET("/api/projects")),
   goals: () => answer(client.GET("/api/goals")),

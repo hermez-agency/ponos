@@ -16,6 +16,7 @@ import { openPalette } from "@/lib/palette"
 import { openTalk } from "@/lib/talk"
 import { cn } from "@/lib/utils"
 import { canAct } from "@/lib/role"
+import { pausedTitle } from "@/lib/pause"
 
 import { NotificationBell } from "./notification-bell"
 import { InstallApp } from "./install-app"
@@ -168,9 +169,36 @@ function useDocumentTitle() {
   const page = resourceAction === ActionList.list ? (resource?.name ?? viewName) : viewName
   const here = recordTitle ?? (recordId ? `#${recordId}` : page ? t(page) : "")
   const { appName } = getPorts()
+  // Ponos paused says so first, in a row of tabs where only the start shows.
+  const paused = Boolean(useConsole().runner?.pause)
   React.useEffect(() => {
-    document.title = here ? `${here} · ${appName}` : appName
-  }, [here, appName])
+    document.title = pausedTitle(here ? `${here} · ${appName}` : appName, paused)
+  }, [here, appName, paused])
+}
+
+/* The pause, on the app's icon too where it is installed (`navigator.setAppBadge`):
+ * a dot rather than a number, taken away at the resume. A browser without it
+ * says it in the tab's title alone. */
+function useAppBadge(paused: boolean) {
+  React.useEffect(() => {
+    if (!("setAppBadge" in navigator)) return
+    void (paused ? navigator.setAppBadge() : navigator.clearAppBadge()).catch(() => undefined)
+  }, [paused])
+}
+
+/* Ponos paused as a whole, said over every page (`pause.tsx`). Fetched when
+ * it is drawn: the first load has a budget, and a Ponos at work needs none of it. */
+const PauseBand = React.lazy(() => import("./pause").then((module) => ({ default: module.PauseBand })))
+
+export function PauseSlot() {
+  const pause = useConsole().runner?.pause
+  useAppBadge(Boolean(pause))
+  if (!pause) return null
+  return (
+    <React.Suspense fallback={null}>
+      <PauseBand pause={pause} />
+    </React.Suspense>
+  )
 }
 
 /* The end of the bar, over every page: whether the stream is live, and the

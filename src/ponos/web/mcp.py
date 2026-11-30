@@ -70,7 +70,7 @@ from .. import kinds as kinds_module
 from .. import priority as priority_module
 from .. import schedules as schedules_module
 from .. import tickets as tickets_module
-from . import accounts, live
+from . import accounts, halting, live
 from .creation import github_url, is_site
 from .oauth import READ, WRITE, Grant
 from .tickets import COLUMNS
@@ -369,7 +369,8 @@ TOOLS: list[dict[str, Any]] = [
         "name": "runner_status",
         "title": "Runner et dépenses",
         "scope": READ,
-        "description": "Renvoie l'état du runner : le démon (en marche ou non), ses places "
+        "description": "Renvoie l'état du runner : le démon (en marche ou non), la pause de "
+        "Ponos s'il est en pause (depuis quand, par qui, jusqu'à quand, mode), ses places "
         "(libres, prises) et sa file d'attente avec la raison de chaque attente, les sessions en "
         "cours et leur tâche, les tâches au statut "
         "running, et les dépenses — aujourd'hui, sur la période demandée et par projet sur cette "
@@ -386,6 +387,44 @@ TOOLS: list[dict[str, Any]] = [
                 }
             }
         ),
+    },
+    {
+        "name": "pause_runner",
+        "title": "Mettre Ponos en pause",
+        "scope": WRITE,
+        "description": "Met Ponos en pause tout entier, comme le bouton Pause de la console et "
+        "`ponos pause` : plus aucune session ne démarre (tâches prêtes, « On », réponses aux "
+        "commentaires, idées), rien n'est fusionné ni publié ; les récurrences créent encore "
+        "leurs tâches, qui attendent la reprise. mode « drain » (défaut) : les sessions en cours "
+        "vont au bout. mode « now » : elles sont mises en pause aussi, leur travail sauvegardé, "
+        "et reviennent en ready à la reprise — l'annoncer à la personne et attendre son accord "
+        "avant. `until` : reprise automatique à ce moment. Sur un Ponos déjà en pause, change "
+        "son mode et sa fin. La console et la conversation restent disponibles.",
+        "inputSchema": _schema(
+            {
+                "mode": {
+                    "type": "string",
+                    "enum": ["drain", "now"],
+                    "description": "drain (défaut) : les sessions en cours finissent ; now : "
+                    "elles sont mises en pause aussi.",
+                },
+                "until": {
+                    "type": "string",
+                    "description": "Optionnel : reprise automatique à ce moment — ISO 8601, "
+                    "« +1h », « demain 9h », « lundi 9h ». Absent : jusqu'à resume_runner.",
+                },
+            },
+            (),
+        ),
+    },
+    {
+        "name": "resume_runner",
+        "title": "Reprendre le travail de Ponos",
+        "scope": WRITE,
+        "description": "Met fin à la pause de Ponos (pause_runner, le bouton Pause de la "
+        "console, `ponos pause`) : les tâches que la pause avait arrêtées repassent en ready, "
+        "et le démon reprend la file aussitôt. Sans effet si Ponos n'est pas en pause.",
+        "inputSchema": _schema({}, ()),
     },
     {
         "name": "list_ideas",
@@ -1175,6 +1214,9 @@ def call(
         elif name == "launch_task":
             # Told who asks, too: the ticket's history names the client that launched it.
             payload = launch_task(api, grant, **_arguments(tool, arguments))
+        elif name == "pause_runner":
+            # And the pause, who paused it: the console's band says so.
+            payload = pause_runner(api, grant, **_arguments(tool, arguments))
         else:
             payload = HANDLERS[name](api, **_arguments(tool, arguments))
     except ToolError as error:
@@ -1513,6 +1555,7 @@ def runner_status(api: Api, days: int = 30) -> dict[str, Any]:
     limit = configuration.budget.daily_usd
     return {
         "daemon": "running" if holder else "stopped",
+        "pause": halting.shown(),
         "interval_seconds": configuration.runner.interval_seconds,
         "places": {
             "width": places.get("width", configuration.runner.max_concurrent),
@@ -1546,6 +1589,15 @@ def runner_status(api: Api, days: int = 30) -> dict[str, Any]:
             ],
         },
     }
+
+
+def pause_runner(api: Api, grant: Grant, mode: str = "drain", until: str = "") -> dict[str, Any]:
+    """Ponos paused as the console's Pause button pauses it, signed with the client's name."""
+    return api.pause_runner(mode or "drain", until, grant.name or grant.client)
+
+
+def resume_runner(api: Api) -> dict[str, Any]:
+    return api.resume_runner()
 
 
 def list_ideas(api: Api, project: str = "", status: str = "proposed") -> dict[str, Any]:
@@ -2333,6 +2385,8 @@ HANDLERS: dict[str, Callable[..., dict[str, Any]]] = {
     "create_task": create_task,
     "update_task": update_task,
     "move_task": move_task,
+    "pause_runner": pause_runner,
+    "resume_runner": resume_runner,
     "comment_task": comment_task,
     "delete_task": delete_task,
     "list_schedules": list_schedules,

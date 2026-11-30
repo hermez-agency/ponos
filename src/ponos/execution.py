@@ -60,6 +60,7 @@ from . import (
     memory,
     models,
     notes,
+    pause,
     planning,
     preview,
     progress,
@@ -1604,6 +1605,11 @@ class Execution(Base):
         later = False
         if pull_request:
             forced = self._forced("code", job.project, job.ticket)
+        if forced and pause.current() is not None:
+            # Paused, nothing is merged: left validated, for the first pass
+            # after the resume — what `_merge` does for a merge only *not yet*.
+            self.say(f"    · {forced} — Ponos is paused, the merge waits for the resume")
+            return forced, self.voice.say("runner-paused"), True
         if forced:
             self.say(f"    · {forced}")
             refused, later = self._force_merge(job, pull_request)
@@ -2021,7 +2027,8 @@ class Execution(Base):
                 # saying “to validate” a second before it says “published”
                 # would be telling you to do what is already being done.
                 return self._publish(ticket, job.project, forced=following, prepared=outcome)
-            following = said.paragraphs(following, said.say("forced-postponed"))
+            why = "forced-postponed-paused" if pause.current() else "forced-postponed"
+            following = said.paragraphs(following, said.say(why))
         elif prepared and self.validated_column():
             following = said.say("prepared-next", validated=self.config.board.state("validated"))
         else:
@@ -2063,7 +2070,8 @@ class Execution(Base):
             else ""
         )
         forced = bool(following)
-        postponed = forced and bool(self.under_reserve())
+        # Paused, nothing is published either: it waits in validated, as under the reserve.
+        postponed = forced and bool(self.under_reserve() or pause.current() is not None)
         if postponed and not self.validated_column():
             forced = postponed = False
         return following, forced, postponed

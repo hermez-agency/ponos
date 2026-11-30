@@ -3,7 +3,7 @@ import { toast } from "sonner"
 
 import { api } from "@/lib/api"
 import { t } from "@/lib/i18n"
-import type { Running, RunnerState, Upgrade, UpgradeProgress } from "@/lib/types"
+import type { Running, RunnerPause, RunnerState, Upgrade, UpgradeProgress } from "@/lib/types"
 import { justUpdated, type UpgradePhase } from "@/lib/upgrade"
 
 /* The runner as the header draws it, and the update that restarts it.
@@ -50,6 +50,13 @@ export function useRunner(catchUp: (sessions: Running[]) => void) {
       // redrawn either way.
       window.dispatchEvent(new CustomEvent("ponos:settings"))
       void reloadState()
+    },
+
+    // Ponos paused or resumed — from this page, another, a terminal, the MCP,
+    // or the daemon reaching the pause's end: the server looks at the file
+    // once a second and says it here, the first time to every new page.
+    pause: (event: { pause: RunnerPause | null }) => {
+      setRunner((current) => (current ? { ...current, pause: event.pause ?? null } : current))
     },
 
     // An update's progress, from the click to the console coming back. The

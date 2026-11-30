@@ -32,7 +32,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
-from .. import idea_schedule, ideas, log, project_settings, schedules
+from .. import idea_schedule, ideas, log, pause, project_settings, schedules
 from ..config import IDEAS_SCHEDULES
 
 logger = logging.getLogger(__name__)
@@ -112,6 +112,11 @@ class Planned:
         # Taken before it is done: a crash in the middle loses one pass, where
         # the other order would run it twice and pay for both.
         idea_schedule.plan_next(wanted, upcoming)
+        if pause.current(now) is not None:
+            # A pass is sessions, and Ponos is paused: this one is let go, as a
+            # console that was off lets one go — the next comes at its moment.
+            logger.info("ideas: Ponos is paused, the pass of %s is skipped", f"{now:%H:%M}")
+            return None
         return self.run(wanted, now)
 
     # -- doing ----------------------------------------------------------------

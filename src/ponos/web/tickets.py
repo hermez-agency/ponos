@@ -35,6 +35,7 @@ from .. import (
     journal,
     later,
     models,
+    pause,
     preview,
     project_settings,
     projectless,
@@ -495,6 +496,7 @@ class Tickets(Base):
         clocks = {what: credits.when(until) if until else "" for what, until in waits.items()}
         scheduling = bool(state.scheduler())
         noted = state.held() if scheduling else {}
+        halted = pause.current()
         for ticket in ready:
             ticket["held"] = board_module.held(
                 ticket,
@@ -502,6 +504,7 @@ class Tickets(Base):
                 scheduling=scheduling or any(clocks.values()),
                 waits=clocks,
                 after=after.get(ids.bare(ticket.get("id", "")), ""),
+                paused=halted.until if halted is not None else None,
             )
 
     def _ticket(
@@ -1179,6 +1182,9 @@ class Tickets(Base):
         from .. import daemon, launches
         from . import setup
 
+        if pause.current() is not None:
+            # The daemon would refuse it; with none, a process of its own must not start it either.
+            return {"status": "refused", "message": "Ponos is paused — resume it first"}
         if daemon.holder():
             identifier = launches.ask(page_id, force=force)
             daemon.nudge()

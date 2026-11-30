@@ -68,6 +68,10 @@ export const awaitingDaemon = (board: Board) =>
  * held to a budget (tests/test_release.py), and a running daemon needs none of it. */
 const DaemonBand = React.lazy(() => import("./daemon-band"))
 
+/* Pause and Resume, beside the places they empty (`pause.tsx`): fetched with
+ * their words, the first load has a budget. */
+const PauseButton = React.lazy(() => import("./pause").then((module) => ({ default: module.PauseButton })))
+
 /* Why a ticket of the queue waits, as the daemon writes it (`scheduler.py`). */
 function waits(waiting: Waiting): string {
   const said: Record<string, string> = {
@@ -77,6 +81,7 @@ function waits(waiting: Waiting): string {
     date: translate("not before {{at}}", { at: waiting.detail }),
     credits: translate("out of credit"),
     reserve: translate("the credit reserve is reached"),
+    paused: translate("Ponos is paused"),
   }
   return said[waiting.why] ?? waiting.why
 }
@@ -195,6 +200,7 @@ export function RunnerStrip({ action }: { action?: React.ReactNode }) {
   const awaiting = useBoardWith(awaitingDaemon)
   const on = runner?.daemon === "running"
   const places = runner?.places
+  const paused = Boolean(runner?.pause)
 
   return (
     <div className="mb-4 flex flex-col gap-3">
@@ -260,14 +266,16 @@ export function RunnerStrip({ action }: { action?: React.ReactNode }) {
                 note={
                   !on
                     ? daemonNote(runner?.daemon)
-                    : places?.queue.length
+                    : paused
+                      ? t("paused")
+                      : places?.queue.length
                       ? counted(places.queue.length, "{{count}} ticket waiting", "{{count}} tickets waiting")
                       : t("nothing waits")
                 }
-                tone={on ? undefined : "text-tr-amber"}
+                tone={!on ? "text-tr-amber" : paused ? "text-tr-violet" : undefined}
                 // "nothing waits" says less than the other two notes: where the
                 // line is short, it is the one that gives way.
-                spare={on && !places?.queue.length}
+                spare={on && !paused && !places?.queue.length}
               />
             </PopoverTrigger>
             {places ? (
@@ -276,6 +284,9 @@ export function RunnerStrip({ action }: { action?: React.ReactNode }) {
               </PopoverContent>
             ) : null}
           </Popover>
+          <React.Suspense fallback={null}>
+            <PauseButton />
+          </React.Suspense>
           <Figure
             icon={Gauge}
             label={t("handled")}

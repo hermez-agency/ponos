@@ -1143,6 +1143,8 @@ def no_mcp_tool_runs_a_command_and_the_only_one_that_deletes_asks_to_be_confirme
         "list_tasks",
         "get_task",
         "runner_status",
+        "pause_runner",
+        "resume_runner",
         "list_ideas",
         "list_goals",
         "create_project",
@@ -1172,6 +1174,8 @@ def no_mcp_tool_runs_a_command_and_the_only_one_that_deletes_asks_to_be_confirme
     ]
     writes = [tool["name"] for tool in web_mcp.TOOLS if tool["scope"] == "write"]
     assert writes == [
+        "pause_runner",
+        "resume_runner",
         "create_project",
         "update_project",
         "create_goal",
