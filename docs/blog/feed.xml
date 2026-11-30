@@ -5,8 +5,23 @@
   <link href="https://the-ponos.app/blog/feed.xml" rel="self"/>
   <link href="https://the-ponos.app/blog/"/>
   <id>https://the-ponos.app/blog/</id>
-  <updated>2026-11-23T00:00:00Z</updated>
+  <updated>2026-11-30T00:00:00Z</updated>
   <author><name>Hermez</name><uri>https://hermez.dev</uri></author>
+  <entry>
+    <title>A Waiting column, tickets you can edit from Claude, and a 95% limit that reads your real usage: what&#x27;s new in Ponos</title>
+    <link href="https://the-ponos.app/blog/a-waiting-column-edit-tickets-from-mcp-a-limit-that-reads-real-usage/"/>
+    <id>https://the-ponos.app/blog/a-waiting-column-edit-tickets-from-mcp-a-limit-that-reads-real-usage/</id>
+    <published>2026-11-30T00:00:00Z</published>
+    <updated>2026-11-30T00:00:00Z</updated>
+    <author><name>Hermez</name><uri>https://hermez.dev</uri></author>
+    <summary>What was merged on Ponos&#x27;s main since last week — a Waiting status for tickets that are scheduled or come after others, edit and delete tickets from the MCP, a credit limit that reads the subscription itself, quieter board cards and archived projects.</summary>
+    <category term="Ponos"/>
+    <category term="Claude Code"/>
+    <category term="MCP"/>
+    <category term="backlog"/>
+    <category term="scheduling"/>
+    <category term="credits"/>
+  </entry>
   <entry>
     <title>Steer a running Claude Code session, rewind it to any step, schedule tickets for later: what&#x27;s new in Ponos</title>
     <link href="https://the-ponos.app/blog/steer-a-running-claude-code-session-and-schedule-tickets/"/>

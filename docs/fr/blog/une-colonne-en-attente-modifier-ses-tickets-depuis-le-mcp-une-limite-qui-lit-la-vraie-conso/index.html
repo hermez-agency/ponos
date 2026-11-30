@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Une colonne En attente, des tickets modifiables depuis Claude, une limite de 95 % qui lit ta vraie consommation : les nouveautés de Ponos — Ponos</title>
+<meta name="description" content="Ce qui a été fusionné sur le main de Ponos depuis la semaine dernière — un statut En attente pour les tickets programmés ou qui en suivent d&#x27;autres, modifier et supprimer un ticket depuis le MCP, une limite de crédit qui lit l&#x27;abonnement lui-même, des cartes plus calmes et les projets archivés.">
+<link rel="canonical" href="https://the-ponos.app/fr/blog/une-colonne-en-attente-modifier-ses-tickets-depuis-le-mcp-une-limite-qui-lit-la-vraie-conso/">
+<link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/blog/une-colonne-en-attente-modifier-ses-tickets-depuis-le-mcp-une-limite-qui-lit-la-vraie-conso/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/blog/a-waiting-column-edit-tickets-from-mcp-a-limit-that-reads-real-usage/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/blog/a-waiting-column-edit-tickets-from-mcp-a-limit-that-reads-real-usage/">
+<link rel="alternate" type="application/atom+xml" title="Flux Atom" href="https://the-ponos.app/fr/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=tete">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="Une colonne En attente, des tickets modifiables depuis Claude, une limite de 95 % qui lit ta vraie consommation : les nouveautés de Ponos — Ponos">
+<meta property="og:description" content="Ce qui a été fusionné sur le main de Ponos depuis la semaine dernière — un statut En attente pour les tickets programmés ou qui en suivent d&#x27;autres, modifier et supprimer un ticket depuis le MCP, une limite de crédit qui lit l&#x27;abonnement lui-même, des cartes plus calmes et les projets archivés.">
+<meta property="og:url" content="https://the-ponos.app/fr/blog/une-colonne-en-attente-modifier-ses-tickets-depuis-le-mcp-une-limite-qui-lit-la-vraie-conso/">
+<meta property="og:locale" content="fr">
+<meta property="og:image" content="https://the-ponos.app/blog/illustrations/waiting-and-reach-share.jpg">
+<meta property="og:image:alt" content="Un rail dont le milieu est en pointillés, une fiche en tirets qui attend au-dessus, menant à un grand anneau orange">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Une colonne En attente, des tickets modifiables depuis Claude, une limite de 95 % qui lit ta vraie consommation : les nouveautés de Ponos — Ponos">
+<meta name="twitter:description" content="Ce qui a été fusionné sur le main de Ponos depuis la semaine dernière — un statut En attente pour les tickets programmés ou qui en suivent d&#x27;autres, modifier et supprimer un ticket depuis le MCP, une limite de crédit qui lit l&#x27;abonnement lui-même, des cartes plus calmes et les projets archivés.">
+<meta name="twitter:image" content="https://the-ponos.app/blog/illustrations/waiting-and-reach-share.jpg">
+<meta name="twitter:image:alt" content="Un rail dont le milieu est en pointillés, une fiche en tirets qui attend au-dessus, menant à un grand anneau orange">
+<meta property="article:published_time" content="2026-11-30">
+<meta property="article:tag" content="Ponos">
+<meta property="article:tag" content="Claude Code">
+<meta property="article:tag" content="MCP">
+<meta property="article:tag" content="backlog">
+<meta property="article:tag" content="planification">
+<meta property="article:tag" content="crédits">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://the-ponos.app/fr/blog/une-colonne-en-attente-modifier-ses-tickets-depuis-le-mcp-une-limite-qui-lit-la-vraie-conso/"
+  },
+  "headline": "Une colonne En attente, des tickets modifiables depuis Claude, une limite de 95 % qui lit ta vraie consommation : les nouveautés de Ponos",
+  "description": "Ce qui a été fusionné sur le main de Ponos depuis la semaine dernière — un statut En attente pour les tickets programmés ou qui en suivent d'autres, modifier et supprimer un ticket depuis le MCP, une limite de crédit qui lit l'abonnement lui-même, des cartes plus calmes et les projets archivés.",
+  "image": [
+    "https://the-ponos.app/blog/illustrations/waiting-and-reach-share.jpg"
+  ],
+  "datePublished": "2026-11-30",
+  "dateModified": "2026-11-30",
+  "inLanguage": "fr",
+  "author": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://the-ponos.app/apple-touch-icon.png"
+    }
+  },
+  "keywords": "Ponos, Claude Code, MCP, backlog, planification, crédits",
+  "url": "https://the-ponos.app/fr/blog/une-colonne-en-attente-modifier-ses-tickets-depuis-le-mcp-une-limite-qui-lit-la-vraie-conso/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/fr/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://the-ponos.app/fr/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Une colonne En attente, des tickets modifiables depuis Claude, une limite de 95 % qui lit ta vraie consommation : les nouveautés de Ponos",
+      "item": "https://the-ponos.app/fr/blog/une-colonne-en-attente-modifier-ses-tickets-depuis-le-mcp-une-limite-qui-lit-la-vraie-conso/"
+    }
+  ]
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/fr/" aria-label="Ponos, accueil">
+      <img src="/mascot/favicon.svg?v=tete" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <a class="btn btn-ghost btn-sm" href="/fr/blog/" aria-current="page">Blog</a>
+      <a class="btn btn-outline btn-sm" href="https://github.com/hermez-agency/ponos#readme">Docs</a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/blog/a-waiting-column-edit-tickets-from-mcp-a-limit-that-reads-real-usage/" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Basculer entre clair et sombre"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="crumbs wrap"><a href="/fr/blog/">← Blog</a></div>
+<article class="prose">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=tete" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Nouveautés</span></p>
+  <h1>Une colonne En attente, des tickets modifiables depuis Claude, une limite de 95 % qui lit ta vraie consommation : les nouveautés de Ponos</h1>
+  <p class="lead">Ce qui a été fusionné sur le main de Ponos depuis la semaine dernière — un statut En attente pour les tickets programmés ou qui en suivent d&#x27;autres, modifier et supprimer un ticket depuis le MCP, une limite de crédit qui lit l&#x27;abonnement lui-même, des cartes plus calmes et les projets archivés.</p>
+  <p class="byline"><span class="by">Hermez</span><span aria-hidden="true">·</span><time datetime="2026-11-30">30 novembre 2026</time><span aria-hidden="true">·</span><span>7 min de lecture</span></p>
+</header>
+<figure class="wide"><div class="ill"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Un rail dont le milieu est en pointillés, une fiche en tirets qui attend au-dessus, menant à un grand anneau orange" data-brand="ponos" stroke-linecap="round" stroke-linejoin="round">
+<style>
+svg[data-brand="ponos"]{--ill-bg:#f5f2ef;--ill-surface:#e9e4df;--ill-line:#cdc6bf;--ill-ink:#1c1917;--ill-mute:#9a928a;--ill-accent:#e8611a;--ill-soft:#f8d5bf}
+.dark svg[data-brand="ponos"]{--ill-bg:#17140f;--ill-surface:#26211c;--ill-line:#413a33;--ill-ink:#f5f2ef;--ill-mute:#7d746a;--ill-accent:#f2803f;--ill-soft:#4a2a16}
+.light svg[data-brand="ponos"]{--ill-bg:#f5f2ef;--ill-surface:#e9e4df;--ill-line:#cdc6bf;--ill-ink:#1c1917;--ill-mute:#9a928a;--ill-accent:#e8611a;--ill-soft:#f8d5bf}
+</style>
+<rect width="1600" height="900" fill="var(--ill-bg)"/>
+<line x1="200" y1="560" x2="560" y2="560" stroke="var(--ill-line)" stroke-width="8"/>
+<line x1="560" y1="560" x2="1100" y2="560" stroke="var(--ill-mute)" stroke-width="8" stroke-dasharray="4 28"/>
+<line x1="1100" y1="560" x2="1180" y2="560" stroke="var(--ill-ink)" stroke-width="8"/>
+<circle cx="200" cy="560" r="30" fill="var(--ill-surface)" stroke="var(--ill-ink)" stroke-width="8"/>
+<circle cx="400" cy="560" r="30" fill="var(--ill-surface)" stroke="var(--ill-ink)" stroke-width="8"/>
+<rect x="620" y="260" width="160" height="110" rx="24" fill="var(--ill-surface)" stroke="var(--ill-mute)" stroke-width="4" stroke-dasharray="12 12"/>
+<line x1="655" y1="305" x2="745" y2="305" stroke="var(--ill-mute)" stroke-width="8"/>
+<line x1="655" y1="330" x2="710" y2="330" stroke="var(--ill-mute)" stroke-width="8"/>
+<line x1="700" y1="390" x2="700" y2="510" stroke="var(--ill-mute)" stroke-width="4" stroke-dasharray="4 20"/>
+<circle cx="700" cy="560" r="36" fill="var(--ill-soft)" stroke="var(--ill-ink)" stroke-width="12"/>
+<circle cx="1180" cy="560" r="24" fill="var(--ill-bg)" stroke="var(--ill-line)" stroke-width="8"/>
+<circle cx="1280" cy="560" r="100" fill="var(--ill-soft)" stroke="var(--ill-accent)" stroke-width="8"/>
+<circle cx="1280" cy="560" r="28" fill="var(--ill-accent)"/>
+</svg></div></figure>
+<p>La mise à jour de la semaine dernière parlait du contrôle d&#x27;une session en cours. Celle-ci parle de tout ce qui l&#x27;entoure : les tickets qui ne sont pas prêts <em>tout de suite</em>, ceux que tu veux changer après les avoir écrits, le crédit que tu ne veux pas brûler, et un board qui demande moins à tes yeux. Tout ce qui suit est fusionné sur <code>main</code>.</p>
+<p>Si tu ne connais pas encore : <strong>Ponos</strong> transforme un ticket passé en <em>Ready</em> en session Claude Code sur un <code>git worktree</code> jetable, et le rend sous forme de pull request ou de page rédigée. Le board est la source de vérité. Voici ce qui a changé, regroupé par ce que ça change pour toi.</p>
+<h2 id="une-colonne-en-attente-pour-que-bloque-veuille-dire-il-faut-un-humain">Une colonne En attente, pour que Bloqué veuille dire « il faut un humain »</h2>
+<p>Jusqu&#x27;ici, un ticket dont la date était encore devant lui, ou qui devait venir après un autre, restait dans <em>Ready</em>, retenu par le runner sans rien dire sur le board. Or <em>Bloqué</em> devrait vouloir dire qu&#x27;une personne a quelque chose à faire : une question, un accès manquant, une CI rouge que personne ne répare. Un ticket dont le moment n&#x27;est pas venu n&#x27;a besoin de personne.</p>
+<p>Ponos a maintenant une colonne <strong>En attente</strong> pour cela, entre <em>Brouillon</em> et <em>Prêt</em>. Un ticket y va quand il est rendu prêt alors que :</p>
+<ul><li>sa date <strong>Programmé</strong> est encore devant lui, ou</li><li>il vient <strong>après</strong> d&#x27;autres tickets (une relation <code>Après</code>) qui ne sont ni <em>Terminés</em> ni <em>Validés</em>.</li></ul>
+<p>La carte dit ce qu&#x27;elle attend — « Attend PON-36 (en cours) », chaque ticket cliquable, ou « Démarre le … » pour une date. Le runner ne prend jamais un ticket en attente. Le démon regarde la colonne toutes les dix secondes et passe le ticket en <em>Prêt</em> tout seul dès que sa date est passée et que tout ce qu&#x27;il attend est fini. Rien à recocher, aucun commentaire à écrire.</p>
+<p>Les chaînes deviennent bon marché. Une migration en huit étapes, ou quatre tickets qui ont tous besoin qu&#x27;une pull request soit fusionnée d&#x27;abord, ne tournent plus côte à côte, chacun payant une session pour découvrir que ce qu&#x27;il lui faut n&#x27;est pas là. Tu dis après quoi vient un ticket sur sa page (<em>Attend</em>), dans l&#x27;API, dans le MCP (<code>after</code> sur <code>create_task</code> et <code>update_task</code>) ou en CLI :</p>
+<pre><code class="language-sh">ponos edit PON-40 --after PON-36,PON-35
+</code></pre>
+<p>Une boucle est refusée, et dite : <code>circular dependency: PON-1 → PON-2 → PON-1</code>. Et si un ticket que tu attends est <strong>abandonné</strong>, le tien passe en <em>Bloqué</em>, car là, c&#x27;est bien une décision : retirer la dépendance, ou renoncer aussi à ce ticket.</p>
+<h2 id="modifier-deplacer-commenter-et-supprimer-un-ticket-depuis-claude">Modifier, déplacer, commenter et supprimer un ticket depuis Claude</h2>
+<p>Le connecteur MCP de Ponos créait déjà des projets, des objectifs et des récurrences. Il ne pouvait plus rien faire d&#x27;un ticket une fois créé. Désormais si, par les mêmes chemins que la console :</p>
+<ul><li><strong><code>update_task</code></strong> change le titre, la mission, le prompt « On », la priorité, le modèle, la validation, le projet, le type, le sous-type ou la date. Un champ absent ne change pas ; un champ vide l&#x27;efface. Tout est vérifié avant la moindre écriture, et un ticket en cours garde son titre, sa mission, son type, son sous-type et son projet.</li><li><strong><code>move_task</code></strong> déplace un ticket vers <em>draft</em>, <em>paused</em>, <em>blocked</em>, <em>review</em>, <em>failed</em> ou <em>cancelled</em>, avec une garde <code>from</code> contre une course. Jamais vers <em>ready</em>, <em>validated</em> ou <em>done</em> : ceux-là restent <code>launch_task</code> et <code>apply_solution</code>.</li><li><strong><code>comment_task</code></strong> écrit un commentaire, comme une réponse depuis la console.</li><li><strong><code>delete_task</code></strong> se fait en deux temps, comme <code>launch_task</code> : sans <code>confirm</code>, rien n&#x27;est écrit, et un ticket en cours est refusé.</li></ul>
+<p>La ligne de commande suit : <code>ponos on &lt;ticket&gt; &quot;prompt&quot;</code> écrit le prompt « On » d&#x27;un ticket, et <code>ponos edit &lt;ticket&gt; --title … --priority …</code> change le reste. Un « On » écrit après coup part du statut du moment : le prochain changement le déclenche.</p>
+<p>Concrètement : tu es dans une conversation avec Claude, tu regardes ton backlog, tu dis « mets les deux plus vieux brouillons en pause et repousse le ticket de migration à lundi matin », et c&#x27;est fait — selon les règles de la console, pas à côté.</p>
+<h2 id="une-limite-de-95-qui-lit-l-abonnement-lui-meme">Une limite de 95 % qui lit l&#x27;abonnement lui-même</h2>
+<p>Ponos garde une part de ton abonnement Claude pour le terminal que tu ouvres toi-même : par défaut, il ne démarre plus rien au-delà de 95 %. Cette limite avait un défaut, trouvé en regardant notre propre machine. Elle lisait le cache que Claude Code remplit pour <code>/usage</code>, et seule une session interactive le rafraîchit. Le nôtre datait de plusieurs semaines ; les deux fenêtres étaient depuis longtemps « remises à zéro », et <code>ponos status</code> affichait 0 % pendant que l&#x27;abonnement en comptait 16 et plus.</p>
+<p>C&#x27;est corrigé dans le sens qui compte :</p>
+<ul><li>Ponos interroge maintenant lui-même l&#x27;endpoint d&#x27;usage de l&#x27;abonnement, avec la connexion que le CLI garde déjà (lue, jamais écrite), au plus toutes les trois minutes.</li><li><strong>Une lecture de plus de 15 minutes, ou qui échoue, veut dire « inconnu » — jamais 0 %.</strong> <code>ponos status</code>, <code>ponos doctor</code> et la console disent « consommation inconnue — dernière lecture le 19/11 15:44 », tu reçois une notification, et le runner continue. La limite s&#x27;applique dès la première lecture fraîche.</li><li>Réglages › Crédits montre la session de 5 heures et la semaine, avec leur pourcentage, leur remise à zéro et l&#x27;heure de la lecture, et le seuil s&#x27;y règle aussi — « S&#x27;arrêter à 95 % », de 50 à 100.</li></ul>
+<p>Au-delà de la ligne, rien de nouveau ne démarre ; ce qui tourne se termine ; une pull request que tu as validée ce matin est toujours fusionnée.</p>
+<h2 id="un-board-qui-demande-moins-a-tes-yeux">Un board qui demande moins à tes yeux</h2>
+<p>Les cartes du board disaient tout au même niveau : titre, pastille de priorité, sous-type, modèle, objectif, alerte, boutons, pied de carte. Une colonne de 900 pixels en montrait trois. Elles se lisent maintenant en trois niveaux : le <strong>titre</strong> ; <strong>l&#x27;état et la seule action attendue</strong> — « Ponos travaille… », la cause d&#x27;un blocage, un seul bouton plein ; puis une <strong>ligne discrète</strong> avec le sous-type, le projet, la priorité, l&#x27;âge et le coût. Les autres gestes sont derrière <em>…</em>. La priorité s&#x27;écrit sur cette ligne (« Priorité 80 ») et seulement quand ce n&#x27;est pas la valeur par défaut, 50 : une carte qui ne dit rien est une carte qui attend son tour. Tu vois cinq cartes par colonne en 1440 × 900.</p>
+<p>Deux petites choses, pour ceux qui ont beaucoup de projets. <strong>Archive</strong> un projet depuis son menu « … » : il quitte la liste et les sélecteurs, ne reçoit plus d&#x27;idées, laisse passer ses récurrences (chaque occurrence sautée est notée), et le filtre <em>Archivés</em> ne montre que les projets archivés quand tu veux les retrouver. Et le formulaire « Nouvelle entrée » du coffre corrige désormais un nom au lieu de le refuser (<code>umami login</code> devient <code>UMAMI_LOGIN</code>) et te dit ce qui ne va pas pendant que tu tapes.</p>
+<h2 id="quand-tu-l-as">Quand tu l&#x27;as</h2>
+<p>Tout cela figure sous <em>Unreleased</em> dans le changelog et arrive dans ton installation avec la prochaine version. Le guide décrit chaque partie : <a href="https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md#a-ticket-that-comes-after-another" rel="noopener">les tickets qui viennent après un autre</a>, <a href="https://github.com/hermez-agency/ponos/blob/main/guide/credits.md#stopping-before-the-wall" rel="noopener">la limite de crédit</a>, <a href="https://github.com/hermez-agency/ponos/blob/main/guide/board.md#archiving-a-project" rel="noopener">archiver un projet</a> et <a href="https://github.com/hermez-agency/ponos/blob/main/guide/usage.md" rel="noopener">la ligne de commande</a>.</p>
+<h2 id="essaie">Essaie</h2>
+<p>Le <a href="https://github.com/hermez-agency/ponos/blob/main/guide/installation.md" rel="noopener">guide d&#x27;installation</a> prend quelques minutes sous Linux ou macOS. Écris deux tickets, fais venir le second après le premier, et passe-les tous deux en <em>Ready</em> : regarde le second attendre, puis démarrer tout seul.</p>
+<p><em>Un produit Hermez.</em></p>
+<footer class="article-foot"><span>Ponos</span><span>Claude Code</span><span>MCP</span><span>backlog</span><span>planification</span><span>crédits</span><span class="signature">Un produit Hermez</span></footer>
+</article>
+<section class="wrap more" aria-labelledby="more"><h2 id="more">À lire aussi</h2><div class="cards"><a class="card" href="/fr/blog/un-ticket-pas-a-pas-du-brief-a-la-pull-request-relue/">
+  <picture class="ill-light"><source type="image/avif" srcset="/blog/illustrations/one-ticket-step-by-step-480.avif 480w, /blog/illustrations/one-ticket-step-by-step-960.avif 960w" sizes="(min-width: 64rem) 20rem, 90vw"><source type="image/webp" srcset="/blog/illustrations/one-ticket-step-by-step-480.webp 480w, /blog/illustrations/one-ticket-step-by-step-960.webp 960w" sizes="(min-width: 64rem) 20rem, 90vw"><img src="/blog/illustrations/one-ticket-step-by-step-960.webp" alt="" loading="lazy" width="960" height="540"></picture><picture class="ill-dark"><source type="image/avif" srcset="/blog/illustrations/one-ticket-step-by-step-dark-480.avif 480w, /blog/illustrations/one-ticket-step-by-step-dark-960.avif 960w" sizes="(min-width: 64rem) 20rem, 90vw"><source type="image/webp" srcset="/blog/illustrations/one-ticket-step-by-step-dark-480.webp 480w, /blog/illustrations/one-ticket-step-by-step-dark-960.webp 960w" sizes="(min-width: 64rem) 20rem, 90vw"><img src="/blog/illustrations/one-ticket-step-by-step-dark-960.webp" alt="" loading="lazy" width="960" height="540"></picture>
+  <div class="card-body">
+    <p class="card-product">Ponos</p>
+    <p class="card-title">Un ticket pas à pas : du brief écrit à la pull request relue, avec Claude Code</p>
+    <p class="card-meta"><time datetime="2026-11-23">23 novembre 2026</time> · 6 min</p>
+  </div>
+</a><a class="card" href="/fr/blog/corriger-une-session-claude-code-en-cours-et-programmer-ses-tickets/">
+  <picture class="ill-light"><source type="image/avif" srcset="/blog/illustrations/steer-and-schedule-480.avif 480w, /blog/illustrations/steer-and-schedule-960.avif 960w" sizes="(min-width: 64rem) 20rem, 90vw"><source type="image/webp" srcset="/blog/illustrations/steer-and-schedule-480.webp 480w, /blog/illustrations/steer-and-schedule-960.webp 960w" sizes="(min-width: 64rem) 20rem, 90vw"><img src="/blog/illustrations/steer-and-schedule-960.webp" alt="" loading="lazy" width="960" height="540"></picture><picture class="ill-dark"><source type="image/avif" srcset="/blog/illustrations/steer-and-schedule-dark-480.avif 480w, /blog/illustrations/steer-and-schedule-dark-960.avif 960w" sizes="(min-width: 64rem) 20rem, 90vw"><source type="image/webp" srcset="/blog/illustrations/steer-and-schedule-dark-480.webp 480w, /blog/illustrations/steer-and-schedule-dark-960.webp 960w" sizes="(min-width: 64rem) 20rem, 90vw"><img src="/blog/illustrations/steer-and-schedule-dark-960.webp" alt="" loading="lazy" width="960" height="540"></picture>
+  <div class="card-body">
+    <p class="card-product">Ponos</p>
+    <p class="card-title">Corriger une session Claude Code en cours, la reprendre à n&#x27;importe quelle étape, programmer ses tickets : les nouveautés de Ponos</p>
+    <p class="card-meta"><time datetime="2026-11-23">23 novembre 2026</time> · 8 min</p>
+  </div>
+</a><a class="card" href="/fr/blog/une-console-plus-rapide/">
+  <picture class="ill-light"><source type="image/avif" srcset="/blog/illustrations/a-faster-console-480.avif 480w, /blog/illustrations/a-faster-console-960.avif 960w" sizes="(min-width: 64rem) 20rem, 90vw"><source type="image/webp" srcset="/blog/illustrations/a-faster-console-480.webp 480w, /blog/illustrations/a-faster-console-960.webp 960w" sizes="(min-width: 64rem) 20rem, 90vw"><img src="/blog/illustrations/a-faster-console-960.webp" alt="" loading="lazy" width="960" height="540"></picture><picture class="ill-dark"><source type="image/avif" srcset="/blog/illustrations/a-faster-console-dark-480.avif 480w, /blog/illustrations/a-faster-console-dark-960.avif 960w" sizes="(min-width: 64rem) 20rem, 90vw"><source type="image/webp" srcset="/blog/illustrations/a-faster-console-dark-480.webp 480w, /blog/illustrations/a-faster-console-dark-960.webp 960w" sizes="(min-width: 64rem) 20rem, 90vw"><img src="/blog/illustrations/a-faster-console-dark-960.webp" alt="" loading="lazy" width="960" height="540"></picture>
+  <div class="card-body">
+    <p class="card-product">Ponos</p>
+    <p class="card-title">Une console plus rapide : des fenêtres qui s&#x27;ouvrent tout de suite, un tableau qui ne dessine que ce que tu vois</p>
+    <p class="card-meta"><time datetime="2026-11-19">19 novembre 2026</time> · 4 min</p>
+  </div>
+</a></div></section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>Ponos — licence MIT · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">Un produit Hermez</a></div>
+    <nav aria-label="Elsewhere">
+      <a href="/fr/blog/">Blog</a>
+      <a href="https://github.com/hermez-agency/ponos#readme">Documentation</a>
+      <a href="https://github.com/hermez-agency/ponos">Dépôt</a>
+      <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="/fr/blog/feed.xml">Flux Atom</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+</script>
+</body>
