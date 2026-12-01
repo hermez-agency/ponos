@@ -2977,6 +2977,8 @@ export interface components {
             action: "retry" | "answer" | "clean" | "base-ci" | "open-pr";
             /** @description What the runner may do on its own: `retry:n`, `wait-base`, `wait-billing` or `ask`. */
             policy: string;
+            /** @description Whether « Rebase, resolve and fix » is offered for it — see `blocks.FIXABLE`. */
+            fix: boolean;
             label: components["schemas"]["Words"];
             help: components["schemas"]["Words"];
         };
@@ -2999,6 +3001,8 @@ export interface components {
             action: "retry" | "answer" | "clean" | "base-ci" | "open-pr";
             /** @description What the runner may do on its own: `retry:n`, `wait-base`, `wait-billing` or `ask`. */
             policy: string;
+            /** @description Whether « Rebase, resolve and fix » is offered for it — see `blocks.FIXABLE`. */
+            fix: boolean;
             label: components["schemas"]["Words"];
             help: components["schemas"]["Words"];
             count: number;
@@ -5478,6 +5482,16 @@ export interface components {
             number: number;
             /** @description The choice in the runner's words, as the ticket will be told it. */
             label: string;
+            /**
+             * @description « Rebase, resolve and fix »: how many times it was asked for already, without a merge.
+             * @default 0
+             */
+            tried: number;
+            /**
+             * @description « Rebase, resolve and fix »: tried as often as it may be — offered, and refused.
+             * @default false
+             */
+            spent: boolean;
         };
         Speaking: {
             ready: boolean;

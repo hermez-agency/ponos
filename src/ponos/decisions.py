@@ -18,6 +18,17 @@ a red CI, a spending limit — has no name in front: it is read off its words by
 `classify`, which is a guess, and a guess is good enough to choose which
 buttons to show. The buttons never act on the guess; they act on a click.
 
+A ticket stopped on the merge chain — a red job, a conflict, a base that moved,
+`blocks.FIXABLE` — offers one gesture before all the others: « Rebase, resolve
+and fix ». It was typed by hand on every such ticket. It is read off the
+ticket's block code rather than off the report's words, since it is offered on
+a cause and not on a guess, and it is the standard mission (`told-fix`) put
+back in ready: the session takes up the pull request's branch, `_replay_branch`
+and `_local_ci` see it through, and the ticket goes the usual way, review then
+merge. Twice at most (`MOST_FIXES`): the gestures already made are counted on
+the page, where they are written, and a third is refused — the ticket stays
+blocked on its cause, for somebody to say something else.
+
 A review report carries what the session could not check (`CAVEAT:` lines,
 written “To check: …”), and those become the ready-made reasons to send it back.
 
@@ -36,6 +47,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import blocks
 from . import question as question_module
 from . import voice as voice_module
 from .question import CATEGORIES, Question
@@ -190,6 +202,10 @@ _CLOSING = (
     "move it to done",
 )
 
+# How many times « Rebase, resolve and fix » is asked for on one ticket that
+# is still not merged, before the button says it has been tried enough.
+MOST_FIXES = 2
+
 # How many of the session's points to check become a button of their own.
 CAVEATS = question_module.CAVEATS
 
@@ -237,15 +253,22 @@ class Solution:
     text: str = ""
     # The option it is, counted from 1, for the session's own options.
     number: int = 0
+    # « Rebase, resolve and fix »: how many times it was asked for already, and
+    # whether that is as many as it may be.
+    tried: int = 0
+    spent: bool = False
 
     def as_dict(self) -> dict[str, Any]:
-        return {
+        shown: dict[str, Any] = {
             "key": self.key,
             "column": self.column,
             "needs": self.needs,
             "text": self.text,
             "number": self.number,
         }
+        if self.key == "fix":
+            shown.update(tried=self.tried, spent=self.spent)
+        return shown
 
 
 def fold(text: str) -> str:
@@ -367,7 +390,47 @@ def delivered(comments: Iterable[str]) -> Delivered:
     return Delivered(summary=summary, pull_request=pull_request, caveats=caveats, facts=facts)
 
 
-def unblocking(found: Blockage, *, models: bool = True, cancel: bool = False) -> list[Solution]:
+def fixes(comments: Iterable[str]) -> int:
+    """How many times « Rebase, resolve and fix » was asked for on that page.
+
+    Counted on the decisions written there, in either language. A ticket is
+    only offered it while blocked short of its merge, and a merged one is done:
+    every one counted is one that did not get it merged.
+    """
+    said = [
+        voice_module.Voice(language).say(
+            "decision", choice=voice_module.Voice(language).say("decided-fix")
+        )
+        for language in ("en", "fr")
+    ]
+    return sum(1 for text in comments if any(line in str(text or "") for line in said))
+
+
+def fixing(code: str, tried: int = 0) -> Solution | None:
+    """« Rebase, resolve and fix », for a ticket stopped on `code` — None when it does not fit.
+
+    A conflict that needs a choice takes the choice with it (`note`: welcome,
+    not required — without one, the session asks again).
+    """
+    if not blocks.fixable(code):
+        return None
+    return Solution(
+        "fix",
+        "ready",
+        needs="note" if code == blocks.DECIDED else "",
+        tried=tried,
+        spent=tried >= MOST_FIXES,
+    )
+
+
+def unblocking(
+    found: Blockage,
+    *,
+    models: bool = True,
+    cancel: bool = False,
+    code: str = "",
+    tried: int = 0,
+) -> list[Solution]:
     """What a blocked ticket offers, the session's own proposals first.
 
     A yes-no question offers its yes, and a choice its options — except on a
@@ -377,8 +440,13 @@ def unblocking(found: Blockage, *, models: bool = True, cancel: bool = False) ->
     always, an instruction of your own. `models` is whether the board has a Model
     column to run it again on another model with, and `cancel` whether it has a
     cancelled one to file an abandoned ticket under rather than done.
+
+    Ahead of them all, on a ticket stopped on the merge chain (`code`, see
+    `blocks.FIXABLE`), « Rebase, resolve and fix » — `tried` times already.
     """
     solutions: list[Solution] = []
+    if fix := fixing(code, tried):
+        solutions.append(fix)
     asked = found.question
     if asked and asked.mode == "yes-no":
         solutions.append(Solution("yes", "ready"))
@@ -452,6 +520,7 @@ def deciding(
 
 KEYS = {
     "blocked": (
+        "fix",
         "yes",
         "close",
         "option",
@@ -502,6 +571,7 @@ def told(
     *,
     model: str = "",
     titles: Iterable[str] = (),
+    pull_request: str = "",
 ) -> list[str]:
     """What the ticket is told about a choice, one line each.
 
@@ -509,9 +579,20 @@ def told(
     to read: the words typed into the panel, or — for a choice that carries
     none — the sentence that says it for you. A move to done carries a note,
     when one was written, and nothing else: nobody reads it but you.
+
+    « Rebase, resolve and fix » carries its mission whatever was typed: the
+    steps, the pull request, and the choice given for a conflict, if any.
     """
     key = solution.key
     words = str(text or "").strip()
+    if key == "fix":
+        lines = [said.say("decision", choice=label(said, solution))]
+        if pull_request:
+            lines.append(said.say("told-fix-pr", url=pull_request))
+        lines.extend(said.say("told-fix").splitlines())
+        if words:
+            lines.append(said.say("told-fix-choice", text=" ".join(words.split())))
+        return lines
     instruction = {
         "yes": said.say("relayed-yes"),
         "option": said.say("relayed-option", number=solution.number, option=solution.text),

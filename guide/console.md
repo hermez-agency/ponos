@@ -312,7 +312,9 @@ done, why it stops, and the question in bold. Under it, quick replies, each a cl
 answers and runs the ticket again: *Yes* and *No* for a yes-no question, one per option —
 in full, never cut — for a choice, *Yes, close it* when the session proposes to close the
 ticket (a duplicate, nothing to do), which files it as *Done* with a comment, and always *Run
-it again as it is*. One field under them takes an answer or an instruction alike (Enter or
+it again as it is*. A ticket stopped short of its merge — a red job, a conflict, a base that
+moved — has **Rebase, resolve and fix** first, on its card too: see
+[Rebase, resolve and fix](tickets.md#rebase-resolve-and-fix). One field under them takes an answer or an instruction alike (Enter or
 Ctrl+Enter sends), with the model to run it on next beside it on a board with a *Model*
 column; *Run it again as it is*, *Abandon* — confirmed first — and *See the session* are behind
 the ⋯ of the discussion. Once something is sent, Ponos is shown at work under it — the robot

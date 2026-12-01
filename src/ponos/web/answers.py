@@ -116,6 +116,8 @@ class Block(Shape):
     """What a stopped card offers: run it again, answer, clean, the base's CI, the pull request."""
     policy: str
     """What the runner may do on its own: `retry:n`, `wait-base`, `wait-billing` or `ask`."""
+    fix: bool
+    """Whether « Rebase, resolve and fix » is offered for it — see `blocks.FIXABLE`."""
     label: Words
     help: Words
 
@@ -2552,6 +2554,10 @@ class Solution(Shape):
     """The option it is, from 1, for the session's options and points to check."""
     label: str
     """The choice in the runner's words, as the ticket will be told it."""
+    tried: int = 0
+    """« Rebase, resolve and fix »: how many times it was asked for already, without a merge."""
+    spent: bool = False
+    """« Rebase, resolve and fix »: tried as often as it may be — offered, and refused."""
 
 
 class Question(Shape):

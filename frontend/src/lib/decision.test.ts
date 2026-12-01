@@ -7,6 +7,8 @@ import { test } from "node:test"
 
 import {
   CATEGORIES,
+  FIX_CHOICE,
+  offered,
   LABELS,
   actionOf,
   answersIn,
@@ -202,4 +204,21 @@ test("the lines of a pull request add up over its files", () => {
     ]),
     { additions: 12, deletions: 10 }
   )
+})
+
+test("a ticket stopped short of its merge answers « Rebase, resolve and fix » first, before running it again", () => {
+  const fix = offer("fix")
+  const replies = repliesOf("blocked", [fix, offer("answer", "text"), offer("retry", "note"), offer("other", "text")])
+  assert.deepEqual(replies.map((reply) => reply.label), ["Rebase, resolve and fix", "Run it again as it is"])
+  assert.equal(replies[0].offer, fix)
+  assert.equal(replies[replies.length - 1].offer?.key, "retry", "running it again as it is stays last")
+  assert.equal(labelOf(fix), "Rebase, resolve and fix")
+  assert.ok(immediate(fix), "a click is enough")
+  // A conflict to decide: a field first, for what to keep — welcome, not required.
+  const decided = offer("fix", "note")
+  assert.ok(!immediate(decided) && sendable(decided, ""))
+  assert.equal(promptOf(decided), FIX_CHOICE)
+  // Tried twice without a merge: still drawn, and not clickable.
+  assert.ok(offered(fix) && !offered({ ...fix, tried: 2, spent: true }))
+  assert.deepEqual(repliesOf("blocked", [offer("retry")]).map((reply) => reply.label), ["Run it again as it is"])
 })

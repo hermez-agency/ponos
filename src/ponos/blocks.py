@@ -25,7 +25,11 @@ act on it later, in one place rather than in every caller:
   times (`retry:n`), wait for the base to be green (`wait-base`), wait for
   the account's GitHub billing to be settled (`wait-billing`), or ask
   (`ask`). Written down here so that the next tickets read it rather than
-  decide it again.
+  decide it again;
+- whether it is **fixable**: a stop of the merge chain the code can answer for
+  — a red job, a conflict, a base that moved — on which the card offers
+  « Rebase, resolve and fix » (`FIXABLE`, see decisions.py). Not the account's
+  billing, nor an access or a question: nothing in the branch would change them.
 
 A code is never renamed once it has been written: the board's select options
 and the history are spelled with it. A new cause is a new code.
@@ -74,6 +78,7 @@ class Cause:
             "who": self.who,
             "action": self.action,
             "policy": self.policy,
+            "fix": self.code in FIXABLE,
             "label": dict(self.label),
             "help": dict(self.help),
         }
@@ -586,6 +591,28 @@ _CAUSES = (
 
 CAUSES: dict[str, Cause] = {cause.code: cause for cause in _CAUSES}
 
+# The stops a session on the pull request's own branch can answer for: rebase
+# it, resolve its conflicts, fix its red jobs. A red job (`checks-failed`), the
+# local CI, a base moving under it, a merge GitHub refused (a branch behind or
+# conflicting says so there), conflicts left open or awaiting a choice — given
+# with the button, then — and the automatic CI retries spent. Never the billing
+# of the account, nor what only a person can give.
+FIXABLE = frozenset(
+    {
+        "merge.checks-failed",
+        "merge.local-ci-failed",
+        "merge.base-moving",
+        "merge.refused",
+        "merge.conflict-unfinished",
+        "merge.conflict-decision",
+        "ci.rework-exhausted",
+    }
+)
+
+# Of those, the one whose button asks for a word first: a conflict that needs a
+# choice is resolved by the choice given with it, or asked again.
+DECIDED = "merge.conflict-decision"
+
 # The codes, in catalogue order — what the board's select offers.
 CODES: tuple[str, ...] = tuple(CAUSES)
 
@@ -596,6 +623,11 @@ def cause(code: str) -> Cause:
         return CAUSES[code]
     except KeyError:
         raise ValueError(f"no such block code: {code!r} — see blocks.py") from None
+
+
+def fixable(code: str) -> bool:
+    """Whether a ticket stopped on that code is offered « Rebase, resolve and fix »."""
+    return code in FIXABLE
 
 
 def known(code: object) -> str:

@@ -676,6 +676,8 @@ export function TicketFoot({ ticket, className }: { ticket: Ticket; className?: 
  * resume — are kept out of the first load, which has a budget (see
  * `new-ticket-lazy.tsx`). */
 const StopGestures = React.lazy(() => import("@/components/console/ticket-stop"))
+// « Rebase, resolve and fix » and its dialog, on a card stopped short of its merge: see `ticket-fix.tsx`.
+const FixButton = React.lazy(() => import("@/components/console/ticket-fix"))
 
 /* A gesture that costs something once it is made — a pull request merged, a
  * paid session started — asked for twice: once on the card, once in a dialog
@@ -727,6 +729,18 @@ function Confirmed({
 // red when it was validated, a rule of the branch — and asking again once that
 // has changed is the whole remedy. Any other stop is answered in its discussion.
 const MERGE_REFUSED = new Set(["merge.checks-failed", "merge.refused"])
+
+/* « Rebase, resolve and fix », on a card stopped short of its merge — see
+ * `blocks.FIXABLE`, which the card's cause carries as `fix`. A click and a
+ * confirmation, since it starts a session that is paid for. Not for a conflict
+ * to decide: what to keep is asked first, in the discussion or the series,
+ * which Unblock opens. Tried twice already, the server refuses it, and the
+ * toast says so. */
+const FIX_ASKED = "merge.conflict-decision"
+
+/** Whether a card offers « Rebase, resolve and fix » as a click. */
+export const fixOnCard = (ticket: Ticket): boolean =>
+  ticket.column === "blocked" && Boolean(ticket.block?.fix) && ticket.block?.code !== FIX_ASKED
 
 /** What a pull request whose merge did not happen offers, besides running it again.
  *
@@ -962,9 +976,15 @@ export function TicketActions({
   if (ticket.column === "blocked")
     return (
       <div className={cn("flex flex-wrap items-center gap-1.5", className)}>
+        {/* Stopped short of its merge: fixing it is the way forward, filled; Unblock beside it. */}
+        {fixOnCard(ticket) ? (
+          <React.Suspense fallback={null}>
+            <FixButton ticket={ticket} filled={card} columns={board.columns} />
+          </React.Suspense>
+        ) : null}
         <DecideButton
           ticket={ticket}
-          filled={card}
+          filled={card && !fixOnCard(ticket)}
           icon={ticket.block ? FAMILY_ICON[ticket.block.family] : undefined}
           title={
             ticket.block

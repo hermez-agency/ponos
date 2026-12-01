@@ -17,6 +17,9 @@ export interface Offer {
   needs: "" | "text" | "note" | "model" | "titles"
   text: string
   number: number
+  /** « Rebase, resolve and fix »: how many times it was asked for already, and whether that is enough. */
+  tried?: number
+  spent?: boolean
 }
 
 /** What each kind of stop is called, in front of why — see `question.CATEGORIES`. */
@@ -33,6 +36,7 @@ export const CATEGORIES: Record<string, string> = {
 
 /** The button for each offer. An option is called by its own words instead. */
 export const LABELS: Record<string, string> = {
+  fix: "Rebase, resolve and fix",
   yes: "Yes, go ahead",
   close: "Yes, close it",
   answer: "Answer the question",
@@ -65,7 +69,27 @@ export const PROMPTS: Record<Offer["needs"], string> = {
 
 /** What the field under an offer says while it is empty: an answer is an answer, not an instruction. */
 export const promptOf = (offer: Offer): string =>
-  offer.key === "answer" ? "Your answer" : offer.needs === "model" ? PROMPTS.note : PROMPTS[offer.needs]
+  offer.key === "answer"
+    ? "Your answer"
+    : offer.key === "fix"
+      ? FIX_CHOICE
+      : offer.needs === "model"
+        ? PROMPTS.note
+        : PROMPTS[offer.needs]
+
+/* « Rebase, resolve and fix » — `decisions.py`: offered on a ticket stopped
+ * short of its merge, a click on most, a field first on a conflict to decide,
+ * where what to keep is welcome. Tried twice without a merge, it is still
+ * drawn — and says so, and cannot be clicked: the server refuses a third. */
+
+/** The field a conflict to decide opens under « Rebase, resolve and fix ». */
+export const FIX_CHOICE = "Instruction for the conflict (optional) — “keep main's version”"
+
+/** What a spent « Rebase, resolve and fix » says beside its name. */
+export const FIX_SPENT = "Already tried {{count}} times"
+
+/** Whether an offer may be clicked: everything but a « Rebase, resolve and fix » tried enough. */
+export const offered = (offer: Offer): boolean => !offer.spent
 
 /** The category's name, for one the server sent — or "Stuck" for one it did not know. */
 export const categoryOf = (key: string | undefined): string =>
@@ -162,11 +186,17 @@ export interface Reply<T extends Offer> {
   text?: string
 }
 
+/** The quick reply « Rebase, resolve and fix » is, when the ticket offers it: first of them all. */
+const fixOf = <T extends Offer>(offers: T[]): Reply<T>[] => {
+  const fix = offers.find((offer) => offer.key === "fix")
+  return fix ? [{ label: LABELS.fix, offer: fix }] : []
+}
+
 /** The quick replies under a blocked ticket's question, in the order they are drawn. */
 export function repliesOf<T extends Offer>(column: string, offers: T[]): Reply<T>[] {
   if (column !== "blocked") return []
   const find = (key: string) => offers.find((offer) => offer.key === key)
-  const replies: Reply<T>[] = []
+  const replies: Reply<T>[] = fixOf(offers)
   const yes = find("yes")
   const close = find("close")
   const answer = find("answer")

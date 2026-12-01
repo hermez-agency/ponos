@@ -1760,6 +1760,7 @@ export const FRENCH: Record<string, string> = {
   Yes: "Oui",
   No: "Non",
   "Run it again as it is": "Relancer tel quel",
+  "Rebase, resolve and fix": "Rebaser, résoudre et corriger",
   "Quick replies": "Réponses rapides",
   Abandon: "Abandonner",
   "Abandon this ticket?": "Abandonner ce ticket ?",

@@ -21,6 +21,7 @@ import { titleOf, useBoard } from "@/lib/board-store"
 import {
   CHECKS,
   FILES_SHOWN,
+  FIX_SPENT,
   JOBS,
   PROMPTS,
   arranged,
@@ -30,13 +31,15 @@ import {
   keyOf,
   labelOf,
   linesOf,
+  offered,
   prefilled,
   promptOf,
   sendable,
   titlesIn,
   tone,
 } from "@/lib/decision"
-import { useT } from "@/lib/i18n"
+import { useFrench, useT } from "@/lib/i18n"
+import { fixWords } from "@/components/console/ticket-fix"
 import type { Decision, Solution, Ticket } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { canAct } from "@/lib/role"
@@ -269,6 +272,8 @@ function Choices({
 }) {
   const t = useT()
   const board = useBoard()
+  // What a conflict's field and a spent « Rebase, resolve and fix » say, in French.
+  useFrench(fixWords)
   const [chosen, setChosen] = React.useState<Solution | null>(null)
   const [text, setText] = React.useState("")
   const [model, setModel] = React.useState("")
@@ -320,7 +325,7 @@ function Choices({
     <li key={`${solution.key}-${solution.number}`}>
       <Button
         variant={tone(solution, same(solution, chosen))}
-        disabled={busy}
+        disabled={busy || !offered(solution)}
         data-solution={solution.key}
         data-number={solution.number}
         data-key={keyOf(place) || undefined}
@@ -338,6 +343,12 @@ function Choices({
         </span>
         <span className="min-w-0 break-words">
           {t(labelOf(solution))}
+          {/* Tried twice without a merge: said, and not clickable — the server refuses a third. */}
+          {solution.spent ? (
+            <span className="text-muted-foreground block text-sm">
+              {t(FIX_SPENT, { count: String(solution.tried ?? 0) })}
+            </span>
+          ) : null}
           {/* Which point, for the ones sent back on a point of their own. */}
           {solution.key === "caveat" && decision.caveats?.[solution.number - 1] ? (
             <span className="text-muted-foreground block text-sm">

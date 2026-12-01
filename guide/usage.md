@@ -22,6 +22,7 @@ ponos logs --service         # the runner's and the console's own log, ponos.log
 ponos show <ticket>          # its mission, its result and its journal
 ponos show <ticket> --result # the result alone, as it is — to pipe into a clipboard or a file
 ponos move <ticket> <status> # change a ticket's status as the console does, without its login (--from <status>: only if it is still in that one; --at <when>: scheduled for then) — see « On »
+ponos fix <ticket>             # rebase, resolve and fix a ticket blocked on its merge — red job, conflict, base moved (--choice "…": for a conflict to decide); twice at most
 ponos stop [<ticket>]          # pause a session in progress (--abandon: abandon the ticket; --all: every session; --yes: no question); alone, lists what is running
 ponos resume <ticket>          # a paused ticket back in Ready (`ponos move <ticket> ready`)
 ponos pause                    # pause Ponos as a whole: nothing new starts, nothing merged or published — the sessions in flight finish (see Pausing Ponos in console.md)

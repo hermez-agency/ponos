@@ -75,6 +75,27 @@ describe("a card of the board", () => {
     expect(world.moved).toEqual([["abc", "review"]])
   })
 
+  test.each([
+    ["merge.checks-failed", true],
+    ["merge.refused", true],
+    ["ci.rework-exhausted", true],
+    ["merge.conflict-decision", false],
+    ["ci.billing", false],
+    ["access.credentials", false],
+  ])("blocked on %s, it offers Rebase, resolve and fix: %s", async (code, offered) => {
+    const fixable = !["ci.billing", "access.credentials"].includes(code)
+    const stopped = ticket("blocked", {
+      block: { code, family: "merge", fix: fixable, label: { en: "", fr: "" }, help: { en: "", fr: "" } },
+    } as Partial<Ticket>)
+    const { container } = render(<TicketActions ticket={stopped} card />)
+    // Drawn behind a `lazy()`: waited for where it is offered.
+    if (offered) await screen.findByRole("button", { name: "Rebase, resolve and fix" })
+    else expect(screen.queryByRole("button", { name: "Rebase, resolve and fix" })).toBeNull()
+    // One filled button still: the fix when there is one, Unblock otherwise.
+    expect(filled(container)).toHaveLength(1)
+    expect(filled(container)[0].textContent).toContain(offered ? "Rebase, resolve and fix" : "Unblock")
+  })
+
   test("in progress, its one filled button is Pause", async () => {
     const { container } = render(<TicketActions ticket={ticket("running")} card />)
     expect(await screen.findByRole("button", { name: "Pause" })).toBeTruthy()

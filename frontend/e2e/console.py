@@ -100,6 +100,12 @@ MERGES = {
         "blocked",
         "merge.checks-failed",
     ),
+    # Its own card, which the retry above does not move: « Rebase, resolve and fix ».
+    "00000000000000000000000000fe4903": (
+        "A red job to fix",
+        "blocked",
+        "merge.checks-failed",
+    ),
 }
 # Cards waiting on you, for a blocked ticket's discussion and the Decide tab:
 # blocked on a report that names its kind of stop — one to read, and one for

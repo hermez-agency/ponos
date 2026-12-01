@@ -14,6 +14,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from .. import (
+    blocks,
     channels,
     conversation,
     decisions,
@@ -178,7 +179,7 @@ class Discussion(Base):
                 "solutions": self._offered(solutions),
             }
         stopped = decisions.blockage(comment.text for comment in comments)
-        solutions = decisions.unblocking(stopped, models=self._has("model"), cancel=self._cancels())
+        solutions = self._unblocking(page, comments)
         asked = stopped.question
         return {
             "id": page.id.replace("-", ""),
@@ -230,11 +231,7 @@ class Discussion(Base):
                 cancel=self._cancels(),
             )
         else:
-            solutions = decisions.unblocking(
-                decisions.blockage(comment.text for comment in comments),
-                models=self._has("model"),
-                cancel=self._cancels(),
-            )
+            solutions = self._unblocking(page, comments)
         solution = next(
             (
                 offered
@@ -246,6 +243,10 @@ class Discussion(Base):
         )
         if solution is None:
             raise ValueError(f"“{key}” is not something this ticket offers")
+        if solution.spent:
+            # No loop: the ticket stays blocked on its cause, for a person to
+            # say something else — an instruction, another model, give up.
+            raise ValueError(said.say("fix-spent", count=solution.tried))
         text = redaction.masked(str(text or "").strip())
         named = [title.strip() for title in titles or [] if title.strip()]
         if solution.needs == "text" and not text:
@@ -279,7 +280,14 @@ class Discussion(Base):
         relayed = _relayed(said, channel or said.say("relayed-console"), who)
         lines = [
             f"{relayed}.",
-            *decisions.told(said, solution, text, model=model.strip(), titles=named),
+            *decisions.told(
+                said,
+                solution,
+                text,
+                model=model.strip(),
+                titles=named,
+                pull_request=str(store.read(page, settings.prop("pull_request")) or ""),
+            ),
         ]
         seen = str(store.read(page, settings.prop("status")) or "")
         if solution.column == "ready":
@@ -337,6 +345,19 @@ class Discussion(Base):
         moved = self.set_status(page_id, "ready", status)
         self.watch.nudge()
         return {**moved, "column": "ready", "told": lines[1:], "created": []}
+
+    def _unblocking(
+        self, page: store.Page, comments: list[store.Comment]
+    ) -> list[decisions.Solution]:
+        """What a blocked ticket offers: its report read, its block code and its fixes counted."""
+        texts = [comment.text for comment in comments]
+        return decisions.unblocking(
+            decisions.blockage(texts),
+            models=self._has("model"),
+            cancel=self._cancels(),
+            code=blocks.known(store.read(page, self.config.board.prop("block"))),
+            tried=decisions.fixes(texts),
+        )
 
     def _waiting(self, page_id: str) -> tuple[store.Page, str, list[store.Comment]]:
         """A card that waits on you: its page, its column, what was said on it."""

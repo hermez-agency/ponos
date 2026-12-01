@@ -938,7 +938,9 @@ TOOLS: list[dict[str, Any]] = [
         "bloquée ou en review : la décision et la consigne sont écrites dans sa discussion, que la "
         "prochaine session lira, puis la tâche change de colonne (ready pour la relancer, "
         "validated pour la valider, done pour l'abandonner ou la rejeter). Une tâche remise en "
-        "ready sera lancée par le démon dès qu'une place se libère, et coûtera une session.",
+        "ready sera lancée par le démon dès qu'une place se libère, et coûtera une session. "
+        "Une tâche arrêtée sur sa fusion (job rouge, conflit, base qui a bougé) propose fix : "
+        "rebaser, résoudre et corriger, deux fois au plus ; text y est la consigne d'un conflit.",
         "inputSchema": _schema(
             {
                 "task": TASK_REFERENCE,

@@ -390,3 +390,94 @@ def a_reviewed_ticket_shows_each_job_and_each_file_of_its_pull_request() -> None
             assert api.decision(silent)["files"] == [], "no pull request, nothing asked"
     finally:
         github_checks.checks, git_module.pull_request_files = checks, touched
+
+
+@case
+def rebase_resolve_and_fix_is_offered_on_the_merge_chain_only() -> None:
+    """A red job, a conflict, a base that moved: the button. Billing, access, a question: never."""
+    from ponos import blocks, decisions
+
+    nothing = decisions.Blockage()
+    for code in (
+        "merge.checks-failed",
+        "merge.local-ci-failed",
+        "merge.base-moving",
+        "merge.refused",
+        "merge.conflict-unfinished",
+        "ci.rework-exhausted",
+    ):
+        offered = decisions.unblocking(nothing, code=code)
+        assert offered[0].key == "fix" and offered[0].column == "ready", code
+        assert offered[0].needs == "", f"{code}: one click is enough"
+        assert [one.key for one in offered].index("fix") < [one.key for one in offered].index(
+            "retry"
+        ), "before running it again as it is"
+        assert blocks.describe(code)["fix"] is True  # type: ignore[index]
+    decided = decisions.unblocking(nothing, code="merge.conflict-decision")[0]
+    assert decided.key == "fix" and decided.needs == "note", "the choice for the conflict, if any"
+    for code in ("ci.billing", "access.sudo", "access.credentials", "session.question", ""):
+        assert "fix" not in [one.key for one in decisions.unblocking(nothing, code=code)], code
+        assert not blocks.fixable(code)
+    assert decisions.unblocking(nothing, code="merge.refused", tried=1)[0].spent is False
+    spent = decisions.unblocking(nothing, code="merge.refused", tried=2)[0]
+    assert spent.spent and spent.as_dict()["tried"] == 2
+    assert "tried" not in decisions.Solution("retry", "ready").as_dict()
+
+
+@case
+def rebase_resolve_and_fix_writes_its_mission_and_stops_after_two_tries(state_home: Path) -> None:
+    """The decision, the pull request, the four steps, the conflict's choice — twice, not three times."""
+    settings = C.BoardNames()
+    url = "https://github.com/hermez-agency/ponos/pull/734"
+    with _board() as board:
+        api = _ideas_api(board)
+        said = api.runner.voice
+        page = board.create_row("tickets", "Un bouton", {"statut": settings.state("blocked")})
+        board.update(
+            "tickets",
+            page,
+            {settings.prop("block"): "merge.conflict-decision", settings.prop("pull_request"): url},
+        )
+        board.comment(
+            page,
+            said.report(said.verdict("blocked"), "The conflict needs a decision: main or the PR?"),
+        )
+        shown = api.decision(page)["solutions"][0]
+        assert shown["key"] == "fix" and shown["needs"] == "note"
+        assert shown["tried"] == 0 and shown["spent"] is False
+        assert shown["label"] == "rebase, resolve and fix"
+
+        api.decide(page, "fix", text="keep main's version", who="Salvador")
+        assert api.outbox.marks()[page].column == "ready"
+        lines = board.comments(page)[-1].text.splitlines()
+        assert lines[:3] == [
+            "Answered from the console by Salvador.",
+            "Decision: rebase, resolve and fix.",
+            f"Pull request: {url}",
+        ]
+        mission = "\n".join(lines)
+        assert "rebase this branch" in mission and "gh run view --log-failed" in mission
+        assert "it is not this pull request's" in mission
+        assert lines[-1] == "For the conflict: keep main's version"
+        assert conversation.is_relayed(board.comments(page)[-1].text)
+
+        api.decide(page, "fix")
+        again = api.decision(page)["solutions"][0]
+        assert again["tried"] == 2 and again["spent"] is True, "offered, and said tried"
+        try:
+            api.decide(page, "fix")
+        except ValueError as refused:
+            assert "already tried 2 times" in str(refused)
+        else:
+            raise AssertionError("a third try is refused: no loop")
+        assert sum("rebase, resolve and fix" in c.text for c in board.comments(page)) == 2
+
+        billed = board.create_row("tickets", "Facture", {"statut": settings.state("blocked")})
+        board.update("tickets", billed, {settings.prop("block"): "ci.billing"})
+        assert "fix" not in [one["key"] for one in api.decision(billed)["solutions"]]
+        try:
+            api.decide(billed, "fix")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("nothing in the branch would settle a bill")

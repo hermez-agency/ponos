@@ -991,6 +991,32 @@ def command_move(args: argparse.Namespace) -> int:
     return 0
 
 
+def command_fix(args: argparse.Namespace) -> int:
+    """« Rebase, resolve and fix » a blocked ticket — the console's button, without its login.
+
+    For an « On » prompt as much as for a terminal: the decision the console
+    writes (decisions.py), on a ticket stopped on the merge chain, at most
+    `decisions.MOST_FIXES` times; `--choice` is what to keep in a conflict that
+    asks for one.
+    """
+    from .web.api import Api
+
+    record = _find_ticket(args.ticket)
+    if record is None:
+        return 1
+    api = Api.alone(load_config())
+    try:
+        moved = api.decide(record.id, "fix", text=getattr(args, "choice", "") or "", channel="CLI")
+        if moved.get("sync") == "pending" and (problem := _flush_move(api)):
+            print(f"{RED}refused:{RESET} {problem}", file=sys.stderr)
+            return 1
+    except (ValueError, store.StoreError) as error:
+        print(f"{RED}refused:{RESET} {error}", file=sys.stderr)
+        return 1
+    print(f"{record.title} #{_public(record.id)}: rebase, resolve and fix — back in ready")
+    return 0
+
+
 def _running(configuration: config_module.Config) -> list[Any]:
     """The tickets whose session is going, oldest first."""
     running = configuration.board.state("running")
@@ -2702,6 +2728,22 @@ def _add_reading_commands(subparsers: argparse._SubParsersAction[argparse.Argume
         help='hold it back until then: "2026-11-21 09:00", "demain 9h", "+2d"',
     )
     moving.set_defaults(function=command_move)
+
+    fixing = subparsers.add_parser(
+        "fix",
+        help="rebase, resolve and fix a ticket blocked on its merge: red job, conflict, base moved",
+        description="The console's « Rebase, resolve and fix »: a session takes the pull "
+        "request's branch up again, rebases it, resolves its conflicts and fixes its red jobs, "
+        "then the ticket goes the usual way, validation then merge. Twice at most per ticket.",
+    )
+    fixing.add_argument("ticket", help="the ticket's ID, in any form")
+    fixing.add_argument(
+        "--choice",
+        default="",
+        metavar="TEXT",
+        help='for a conflict that needs a choice: what to keep, "keep main\'s version"',
+    )
+    fixing.set_defaults(function=command_fix)
 
     stopping_one = subparsers.add_parser(
         "stop",
