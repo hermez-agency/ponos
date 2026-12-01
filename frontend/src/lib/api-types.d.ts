@@ -6250,7 +6250,7 @@ export interface components {
             name: string;
             /** @default token */
             kind: string;
-            projects?: string[];
+            projects?: string[] | null;
             /** @default  */
             description: string;
             /** @default  */

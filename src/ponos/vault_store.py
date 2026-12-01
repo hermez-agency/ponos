@@ -15,6 +15,8 @@ What is sealed with what:
   another row, a project added to a row by hand, or an address changed there,
   no longer opens: GCM refuses the tag, and nobody with write access to the
   file alone can hand a key to a project, nor send a login to another site.
+  "Every project" is a value of that list like any other (`EVERY`, `["*"]`),
+  not the absence of one: a row widened to it by hand opens nothing either.
 - **A master key of 32 bytes from `secrets.token_bytes`**, never derived from
   a passphrase, and never stored beside the data. It lives, in this order of
   preference, in the system keyring (`secret-tool`), in `PONOS_VAULT_KEY` (a
@@ -37,6 +39,13 @@ Slack tokens, the provider keys, the GitHub token and apps (`config.SECRETS`)
 no project can be granted one and no session handed it, and so that the names
 the runner keeps for itself never show up as a key somebody may rename. Each
 is sealed with the same key, bound to its name (`_own_associated`).
+
+An entry granted to every project (`EVERY`) is given to the sessions of
+whichever project asks, those created after it and « Sans projet » too: a key
+meant for all is not one a ticket loses for having been filed nowhere. The
+variables that are the runner's own are never given all the same — no entry
+may be named after one (`_checked_name`), and `granted` leaves out one that
+became the runner's since.
 
 The journal (`journal` table) says who did what to an entry — created,
 replaced, its projects or its address changed, revoked — and every time a session was given
@@ -81,6 +90,9 @@ VAULT_KEY_ENV = config_module.VAULT_KEY_ENV
 # The bytes of a key, and of a nonce: AES-256, and GCM's own 96 bits.
 KEY_BYTES = 32
 NONCE_BYTES = 12
+
+# What `projects` holds for an entry granted to every project, those added later too.
+EVERY = "*"
 
 # What an entry holds, and the variables it becomes in a session.
 TOKEN, LOGIN, NOTE = "token", "login", "note"
@@ -702,7 +714,17 @@ def _checked_url(url: str) -> str:
 
 
 def _checked_projects(projects: list[str]) -> list[str]:
-    return sorted({project.strip() for project in projects if project.strip()}, key=str.casefold)
+    """The projects an entry is granted to: `[EVERY]` alone when every project is among them."""
+    kept = sorted({project.strip() for project in projects if project.strip()}, key=str.casefold)
+    return [EVERY] if EVERY in kept else kept
+
+
+def grants(projects: list[str], project: str) -> bool:
+    """Whether an entry granted to `projects` is given to the sessions of `project`."""
+    wanted = project.strip().casefold()
+    if not wanted:
+        return False
+    return EVERY in projects or wanted in {name.casefold() for name in projects}
 
 
 def _plain(name: str, kind: str, values: dict[str, str]) -> bytes:
@@ -868,14 +890,16 @@ def granted(project: str) -> dict[str, str]:
     """The variables `project`'s sessions are given from this vault, as `[vault]` names them."""
     if not exists():
         return {}
-    wanted = project.strip().casefold()
     with _lock, _connected() as connection:
         rows = connection.execute("SELECT name, kind, projects FROM entries").fetchall()
+    own = reserved()
     given: dict[str, str] = {}
     for row in rows:
-        if wanted in {name.casefold() for name in _projects(row)}:
+        if grants(_projects(row), project):
             for variable in variables(row["name"], row["kind"]):
-                given[variable] = f"ponos:{variable}"
+                # The runner's own, even to every project: see the top of this file.
+                if variable not in own and not variable.startswith("PONOS_"):
+                    given[variable] = f"ponos:{variable}"
     return given
 
 
@@ -908,11 +932,17 @@ def addresses(project: str) -> dict[str, str]:
     """
     if not exists():
         return {}
-    wanted = project.strip().casefold()
     given: dict[str, str] = {}
+    own = reserved()
     with _lock, _connected() as connection:
         rows = connection.execute("SELECT * FROM entries WHERE url != ''").fetchall()
-        mine = [row for row in rows if wanted in {name.casefold() for name in _projects(row)}]
+        mine = [
+            row
+            for row in rows
+            if grants(_projects(row), project)
+            and address_variable(row["name"]) not in own
+            and not row["name"].startswith("PONOS_")
+        ]
         if not mine:
             return {}
         key = _key(connection, create=False)
@@ -944,16 +974,11 @@ def logins(project: str) -> dict[str, str]:
     """
     if not exists():
         return {}
-    wanted = project.strip().casefold()
     with _lock, _connected() as connection:
         rows = connection.execute(
             "SELECT name, projects, url FROM entries WHERE kind = ?", (LOGIN,)
         ).fetchall()
-    return {
-        row["name"]: row["url"]
-        for row in rows
-        if wanted and wanted in {name.casefold() for name in _projects(row)}
-    }
+    return {row["name"]: row["url"] for row in rows if grants(_projects(row), project)}
 
 
 # How a sign-in by the browser ended, as the journal writes it: one action each.

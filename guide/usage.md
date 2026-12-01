@@ -73,7 +73,7 @@ ponos mcp list     # the address to paste in Claude, the MCP clients and their l
 ponos mcp revoke <client>    # take back every key of one client
 ponos hook pre-tool-use --rules <file>   # what Claude Code runs before each tool: the guards of a session (guide/safety.md)
 ponos vault list   # Ponos's own vault: names, projects, last use — never a value
-ponos vault set <NAME> --project <P>   # keep a value, read from stdin or asked without echo (--kind login|note, --description, --expires, --url for its site, given as <NAME>_URL)
+ponos vault set <NAME> --project <P>   # keep a value, read from stdin or asked without echo (--all-projects: every project, those added later too; --kind login|note, --description, --expires, --url for its site, given as <NAME>_URL)
 ponos vault rm <NAME>       # remove an entry for good (--yes without a terminal)
 ponos vault rotate          # seal every entry again under a new key
 ```

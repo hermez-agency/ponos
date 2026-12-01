@@ -2229,6 +2229,11 @@ def command_hook(args: argparse.Namespace) -> int:
     return guards.main(["--rules", args.rules])
 
 
+def _vault_projects(projects: list[str]) -> str:
+    """The projects an entry is granted to, as `ponos vault` says them."""
+    return "every project" if vault_store.EVERY in projects else ", ".join(projects)
+
+
 def command_vault(args: argparse.Namespace) -> int:
     """Ponos's own vault, from a terminal: list, set, remove, rotate — see vault_store.py.
 
@@ -2246,7 +2251,7 @@ def command_vault(args: argparse.Namespace) -> int:
             if not entries:
                 print("  no entry yet — ponos vault set NAME --project PROJECT")
             for entry in entries:
-                projects = ", ".join(entry["projects"]) or f"{YELLOW}no project{RESET}"
+                projects = _vault_projects(entry["projects"]) or f"{YELLOW}no project{RESET}"
                 printed = f" {DIM}{entry['print']}{RESET}" if entry["print"] else ""
                 used = entry["last_used"] or "never"
                 print(
@@ -2260,6 +2265,9 @@ def command_vault(args: argparse.Namespace) -> int:
             known = {entry["name"]: entry for entry in vault_store.listing()}
             # `umami login` is UMAMI_LOGIN, as the entry is written.
             args.name = vault_store.normalized(args.name) or args.name
+            # `--all-projects` is `*`, as the vault keeps it: see vault_store.EVERY.
+            if getattr(args, "all_projects", False):
+                args.project = [vault_store.EVERY]
             if args.name in known:
                 values = _vault_value(known[args.name]["kind"])
                 vault_store.change(
@@ -2284,7 +2292,7 @@ def command_vault(args: argparse.Namespace) -> int:
                 by=who,
                 url=args.url or "",
             )
-            ok(f"{made['name']}: kept, for {', '.join(made['projects']) or 'no project yet'}")
+            ok(f"{made['name']}: kept, for {_vault_projects(made['projects']) or 'no project yet'}")
             print(f"{DIM}  a session sees {', '.join(made['variables'])}{RESET}")
             return 0
         if action == "rm":
@@ -2966,6 +2974,11 @@ def _add_console_commands(subparsers: argparse._SubParsersAction[argparse.Argume
         "--project",
         action="append",
         help="a project whose sessions are given it (again for another one)",
+    )
+    setting.add_argument(
+        "--all-projects",
+        action="store_true",
+        help="given to the sessions of every project, those added later too",
     )
     setting.add_argument(
         "--kind",

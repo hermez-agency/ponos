@@ -537,6 +537,95 @@ def a_key_granted_to_leadz_reaches_a_leadz_session_and_no_other(vault_home: Path
 
 
 @case
+def a_key_for_every_project_reaches_each_one_and_the_file_cannot_widen_another(
+    vault_home: Path,
+) -> None:
+    """Every project is `["*"]`: given to each, later ones and « Sans projet » too — sealed like a list."""
+    every = vault_store.create("UMAMI_TOKEN", "token", {"value": SECRET}, ["Leadz", "*"])
+    assert every["projects"] == [vault_store.EVERY], "every project swallows the names beside it"
+    vault_store.create("TWO_ONLY", "token", {"value": SECRET + "-2"}, ["Leadz", "Opoil"])
+    runner = _bare_runner(None)
+    runner.dry_run = False
+    for project in ("Leadz", "A project made afterwards", "Sans projet"):
+        assert runner._secrets(_job(project))["UMAMI_TOKEN"] == SECRET, project
+    assert set(runner._secrets(_job("opoil"))) == {"UMAMI_TOKEN", "TWO_ONLY"}
+    assert set(runner._secrets(_job("Ponos"))) == {"UMAMI_TOKEN"}, "only the two chosen"
+    assert vault_store.granted("") == {}, "no project asking, nothing given"
+    vault_store.create(
+        "SHOP", "login", {"user": "admin", "password": "hunter2-hunter2"}, ["*"], url="shop.example"
+    )
+    assert vault_store.logins("Ponos") == {"SHOP": "https://shop.example"}
+    assert vault_store.addresses("Ponos") == {"SHOP_URL": "https://shop.example"}
+
+    # To a list and back, each said in the journal like any change of projects.
+    vault_store.change("UMAMI_TOKEN", projects=["Leadz"], by="Salva")
+    assert "UMAMI_TOKEN" not in runner._secrets(_job("Ponos"))
+    vault_store.change("UMAMI_TOKEN", projects=["*"], by="Salva")
+    assert vault_store.read("UMAMI_TOKEN") == SECRET, "sealed again, and it opens"
+    moments = vault_store.history(every["id"])
+    assert [(m["action"], m["project"]) for m in moments if m["action"] == "projects"] == [
+        ("projects", "*"),
+        ("projects", "Leadz"),
+    ]
+
+    # Widened by hand in vault.db: every project is sealed with the value, as a list is.
+    connection = sqlite3.connect(vault_store.path())
+    connection.execute("UPDATE entries SET projects = '[\"*\"]' WHERE name = 'TWO_ONLY'")
+    connection.commit()
+    connection.close()
+    assert "changed, or moved" in _refused(vault_store.read, "TWO_ONLY")
+    assert "TWO_ONLY" not in runner._secrets(_job("Ponos")), "refused, not given"
+
+    # A name that became the runner's own since is never given, to every project no more.
+    reserved = C.reserved_variables
+    C.reserved_variables = lambda: reserved() | {"UMAMI_TOKEN", "SHOP_URL"}
+    try:
+        assert "UMAMI_TOKEN" not in vault_store.granted("Leadz")
+        assert "SHOP_URL" not in vault_store.addresses("Leadz")
+    finally:
+        C.reserved_variables = reserved
+
+
+@case
+def the_band_gives_an_entry_granted_to_nobody_to_every_project_once_confirmed(
+    vault_home: Path,
+) -> None:
+    alone = vault_store.create("OPEN_ROUTER", "token", {"value": SECRET}, [])
+    vault_store.create("ANTHROPIC_KEY", "token", {"value": SECRET}, [])
+    vault_store.create("LISTED", "token", {"value": SECRET}, ["Leadz"])
+    warned = next(check for check in health.settings._vault_store() if "no project" in check.said)
+    assert warned.params == {"names": "ANTHROPIC_KEY, OPEN_ROUTER"}, "nothing moved unasked"
+    assert warned.fix and warned.fix["action"] == "vault_every_project", warned.fix
+    assert warned.fix["target"] == "ANTHROPIC_KEY,OPEN_ROUTER"
+    try:
+        health.fix(None, None, "vault_every_project", warned.fix["target"])  # type: ignore[arg-type]  # no board: the vault alone
+    except PermissionError:
+        pass
+    else:
+        raise AssertionError("a fix is made only once confirmed")
+    # Given projects meanwhile: kept as they are, and LISTED, never named, is left alone.
+    vault_store.change("ANTHROPIC_KEY", projects=["Ponos"])
+    done = health.fix(
+        None,  # type: ignore[arg-type]  # no board: the vault alone
+        None,  # type: ignore[arg-type]  # nor a client
+        "vault_every_project",
+        warned.fix["target"] + ",LISTED",
+        confirmed=True,
+        by="salva",
+    )
+    assert done == "1 entry given to every project", done
+    projects = {entry["name"]: entry["projects"] for entry in vault_store.listing()}
+    assert projects == {"ANTHROPIC_KEY": ["Ponos"], "LISTED": ["Leadz"], "OPEN_ROUTER": ["*"]}
+    assert vault_store.history(alone["id"])[0] == {
+        **vault_store.history(alone["id"])[0],
+        "action": "projects",
+        "by": "salva",
+        "project": "*",
+    }
+    assert not [check for check in health.settings._vault_store() if "no project" in check.said]
+
+
+@case
 def what_a_session_prints_of_a_vault_key_is_masked_everywhere(vault_home: Path) -> None:
     """`echo $MA_CLE` leaves `***` in the transcript, the board, the console and the phone."""
     vault_store.create("MA_CLE", "token", {"value": SECRET}, ["Leadz"])
@@ -826,6 +915,35 @@ def the_vault_api_is_an_admins_says_no_value_and_asks_for_the_password_again(
                 console, "POST", "/api/vault", {**new, "projects": {"x": SECRET}}, cookie=owner
             )
             assert status == 400 and SECRET not in json.dumps(refused), refused
+            # No `projects`: every project; an empty list is none, as it was.
+            status, _, every = _ask(
+                console,
+                "POST",
+                "/api/vault",
+                {"name": "PARTOUT", "kind": "token", "value": SECRET},
+                cookie=owner,
+            )
+            assert status == 200 and every["projects"] == ["*"], every
+            status, _, none = _ask(
+                console,
+                "POST",
+                "/api/vault",
+                {**new, "name": "NULLE_PART", "projects": []},
+                cookie=owner,
+            )
+            assert status == 200 and none["projects"] == [], none
+            for made_now in (every, none):
+                _ask(console, "DELETE", f"/api/vault/{made_now['id']}", {}, cookie=owner)
+            # The band's fix writes to the vault: locked, it is refused before anything is read.
+            sessions._proven.clear()
+            fixing = {"action": "vault_every_project", "target": "MA_CLE", "confirmed": True}
+            status, _, refused = _ask(console, "POST", "/api/health/fix", fixing, cookie=owner)
+            assert status == 403 and refused["locked"] is True, refused
+            assert vault_store.listing()[0]["projects"] == ["Leadz", "Opoil"]
+            status, _, _ = _ask(
+                console, "POST", "/api/vault/unlock", {"password": "the owner's own"}, cookie=owner
+            )
+            assert status == 200
 
             status, _, listed = _ask(console, "GET", "/api/vault", cookie=owner)
             assert status == 200 and listed["proven"] is True
@@ -1016,6 +1134,8 @@ def ponos_vault_reads_a_value_from_stdin_and_never_prints_it(vault_home: Path) -
         )
         sys.stdin = io.StringIO(SECRET + "-again\n")
         assert main(["vault", "set", "MA_CLE"]) == 0, "set again replaces the value"
+        sys.stdin = io.StringIO(SECRET + "-everywhere\n")
+        assert main(["vault", "set", "PARTOUT", "--all-projects"]) == 0
         assert main(["vault", "list"]) == 0
         assert main(["vault", "rotate"]) == 0
         sys.stdin = io.StringIO("")
@@ -1028,6 +1148,8 @@ def ponos_vault_reads_a_value_from_stdin_and_never_prints_it(vault_home: Path) -
     assert "LEADZ_URL: https://leadz.example/login" in said, "list says the address"
     assert SECRET not in said and "hunter2" not in said, said
     assert vault_store.read("MA_CLE") == SECRET + "-again"
-    assert [entry["name"] for entry in vault_store.listing()] == ["MA_CLE"]
+    assert "PARTOUT: kept, for every project" in said, said
+    assert [entry["name"] for entry in vault_store.listing()] == ["MA_CLE", "PARTOUT"]
+    assert vault_store.listing()[1]["projects"] == ["*"]
     kept = vault_store.listing()[0]
     assert vault_store.history(kept["id"])[-1]["by"].startswith("cli:")

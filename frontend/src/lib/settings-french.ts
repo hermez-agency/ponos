@@ -129,6 +129,9 @@ export const SETTINGS_FRENCH: Record<string, string> = {
   Kind: "Type",
   "Variable name": "Nom de la variable",
   "Projects allowed": "Projets autorisés",
+  "Its sessions, whatever the project — including projects added later.":
+    "Ses sessions, quel que soit le projet — y compris les projets ajoutés plus tard.",
+  "Choose at least one project, or tick Every project.": "Choisis au moins un projet, ou coche Tous les projets.",
   "Expires on (optional)": "Expire le (facultatif)",
   ticket: "ticket",
   "Keep in the vault": "Garder dans le coffre",
