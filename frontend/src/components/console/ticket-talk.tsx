@@ -12,21 +12,25 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Message, MessageContent, MessageHeader } from "@/components/ui/message"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Textarea } from "@/components/ui/textarea"
 import { useConsole } from "@/hooks/use-console"
 import { api } from "@/lib/api"
 import { currentBoard, patchTicket, titleOf, useBoard } from "@/lib/board-store"
 import {
+  FIX_SPENT,
   type Reply,
   answersIn,
   askedAt,
   itemsOf,
   labelOf,
   listed,
+  offered,
+  promptOf,
   quiet,
   repliesOf,
   typedOf,
 } from "@/lib/decision"
-import { currentLanguage, t as translate, useT } from "@/lib/i18n"
+import { currentLanguage, t as translate, useFrench, useT } from "@/lib/i18n"
 import { optimistic } from "@/lib/optimistic"
 import { secretsIn } from "@/lib/secrets"
 import type { ColumnKey, Decision, Solution, Ticket } from "@/lib/types"
@@ -40,6 +44,7 @@ import { ConfirmDialog } from "./confirm-dialog"
 import { Markdown } from "./markdown"
 import { Robot } from "./robot"
 import { NO_COMMIT, blockSaid, lasted } from "./ticket-bits"
+import { fixWords } from "./ticket-fix"
 import { Turn } from "./turn"
 
 /** An instant as the language the console is in would write it, or nothing at all. */
@@ -104,6 +109,9 @@ export function TicketTalk({ ticket, onSession }: { ticket: Ticket; onSession: (
   // To a session that runs: given when it has finished what it does, not as a correction now.
   const [after, setAfter] = React.useState(false)
   const [abandoning, setAbandoning] = React.useState(false)
+  // « Rebase, resolve and fix » on a conflict to decide: its field open, and what to keep.
+  const [fixing, setFixing] = React.useState(false)
+  const [choice, setChoice] = React.useState("")
   // Answered: the replies are done with, though the stream has yet to say the ticket moved.
   const [answered, setAnswered] = React.useState(false)
   React.useEffect(() => setAnswered(false), [ticket.column])
@@ -181,6 +189,11 @@ export function TicketTalk({ ticket, onSession }: { ticket: Ticket; onSession: (
   }
 
   function reply(chosen: Reply<Solution>) {
+    // A conflict to decide: what to keep is asked first, and welcome rather than required.
+    if (chosen.offer?.key === "fix" && chosen.offer.needs === "note") {
+      setFixing((open) => !open)
+      return
+    }
     if (chosen.offer) {
       decide(chosen.offer, chosen.text ? translate(chosen.text) : "")
       return
@@ -226,6 +239,9 @@ export function TicketTalk({ ticket, onSession }: { ticket: Ticket; onSession: (
   const replies = decision ? repliesOf(ticket.column, solutions) : []
   const retry = replies[replies.length - 1]
   const abandon = solutions.find((solution) => solution.key === "abandon")
+  const fix = solutions.find((solution) => solution.key === "fix")
+  // What a conflict's field and a spent one say, in French: fetched with the discussion.
+  useFrench(fixWords)
   const models = solutions.some((solution) => solution.key === "model")
     ? (board.choices?.model ?? []).filter((one) => one.value && one.value !== decision?.model)
     : []
@@ -250,19 +266,56 @@ export function TicketTalk({ ticket, onSession }: { ticket: Ticket; onSession: (
             <Button
               key={chosen.offer ? `${chosen.offer.key}-${chosen.offer.number}` : "plain"}
               type="button"
-              variant="outline"
+              // « Rebase, resolve and fix » is the way forward of a ticket stopped short of its merge.
+              variant={chosen.offer?.key === "fix" ? "default" : "outline"}
               size="sm"
               data-reply={chosen.offer?.key ?? "plain"}
-              disabled={working || answered}
+              disabled={working || answered || (chosen.offer ? !offered(chosen.offer) : false)}
+              aria-expanded={chosen.offer?.key === "fix" && chosen.offer.needs === "note" ? fixing : undefined}
               className="h-auto min-h-8 max-w-full justify-start rounded-2xl py-1.5 text-left whitespace-normal"
               onClick={() => void reply(chosen)}
             >
               <span className="min-w-0 break-words">
                 {chosen.offer?.key === "option" ? chosen.label : t(chosen.label)}
+                {chosen.offer?.spent ? ` — ${t(FIX_SPENT, { count: String(chosen.offer.tried ?? 0) })}` : ""}
               </span>
             </Button>
           ))}
         </div>
+      ) : null}
+      {fixing && fix && acting ? (
+        <form
+          data-slot="fix-choice"
+          className="flex flex-col gap-1.5 sm:pl-8"
+          onSubmit={(event) => {
+            event.preventDefault()
+            setFixing(false)
+            decide(fix, choice.trim())
+          }}
+        >
+          <Textarea
+            autoFocus
+            rows={2}
+            value={choice}
+            aria-label={t(promptOf(fix))}
+            placeholder={t(promptOf(fix))}
+            onChange={(event) => setChoice(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+                event.preventDefault()
+                event.currentTarget.form?.requestSubmit()
+              }
+            }}
+          />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" size="sm" onClick={() => setFixing(false)}>
+              {t("Cancel")}
+            </Button>
+            <Button type="submit" size="sm" disabled={working || answered}>
+              {t("Send and run again")}
+            </Button>
+          </div>
+        </form>
       ) : null}
     </React.Fragment>
   )

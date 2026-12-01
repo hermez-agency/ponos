@@ -59,6 +59,15 @@ test("a merge refused on a red CI is retried without a session, once confirmed",
   await expect(page.getByText("“A merge refused on a red CI” moved to Validated")).toBeVisible()
 })
 
+test("a red job is rebased, resolved and fixed by a session, once confirmed", async ({ page }) => {
+  await open(page, "00000000000000000000000000fe4903", "A red job to fix")
+  await page.getByRole("button", { name: "Rebase, resolve and fix" }).first().click()
+  await expect(dialog(page)).toContainText("rebases it on the up-to-date base")
+  await expect(dialog(page)).toContainText("paid for")
+  await dialog(page).getByRole("button", { name: "Cancel" }).click()
+  await expect(dialog(page)).toBeHidden()
+})
+
 test("a Ready ticket is set aside in one click, and made ready again once confirmed", async ({ page }) => {
   await open(page, "0000000000000000000000000000a51d", "A ticket to set aside")
   const aside = page.getByRole("button", { name: "Set aside" })

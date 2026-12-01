@@ -1506,6 +1506,7 @@ _SAID: dict[str, dict[str, str]] = {
         "fr": "abandonné, classé sans suite",
     },
     "decided-other": {"en": "an instruction", "fr": "une consigne"},
+    "decided-fix": {"en": "rebase, resolve and fix", "fr": "rebaser, résoudre et corriger"},
     # The one line the console writes on a ticket it was asked to stop: what was
     # done, and nothing of how.
     "ticket-paused": {"en": "Paused", "fr": "Mis en pause"},
@@ -1572,6 +1573,49 @@ _SAID: dict[str, dict[str, str]] = {
     "told-rebase": {
         "en": "Rebase the branch onto the base branch and resolve what conflicts.",
         "fr": "Rebase la branche sur la branche de base et résous les conflits.",
+    },
+    # « Rebase, resolve and fix »: the mission written under the decision, which
+    # the session that takes the pull request's branch up again reads — see
+    # decisions.py.
+    "told-fix-pr": {"en": "Pull request: {url}", "fr": "Pull request : {url}"},
+    "told-fix": {
+        "en": (
+            "1. Fetch the up-to-date base and rebase this branch onto it.\n"
+            "2. Resolve the conflicts, keeping both what this ticket meant to do and what was "
+            "merged on the base since. A conflict that needs a choice nobody gave here: stop "
+            "and ask it, precisely (`CATEGORY: conflict`).\n"
+            "3. Run the local CI, then fix the pull request's red jobs from their logs "
+            "(`gh pr checks`, `gh run view --log-failed`): the real cause — never disable a "
+            "test or lower a threshold. If the same job is red on the base too, it is not this "
+            "pull request's: say so, and do not dress the pull request up to hide it.\n"
+            "4. Commit: Ponos pushes the branch (force-with-lease) and the ticket goes the usual "
+            "way, validation then merge. In your report, name the conflicts resolved (files) "
+            "and the jobs fixed, or why it could not be done."
+        ),
+        "fr": (
+            "1. Récupère la base à jour et rebase cette branche dessus.\n"
+            "2. Résous les conflits en gardant à la fois l'intention de ce ticket et ce qui a "
+            "été fusionné sur la base depuis. Un conflit qui demande un choix que personne n'a "
+            "donné ici : arrête-toi et pose-le, précisément (`CATEGORY: conflict`).\n"
+            "3. Lance la CI locale, puis corrige les jobs rouges de la pull request d'après "
+            "leurs logs (`gh pr checks`, `gh run view --log-failed`) : la vraie cause — ne "
+            "désactive jamais un test, ne baisse jamais un seuil. Si le même job est rouge sur "
+            "la base aussi, ce n'est pas cette pull request : dis-le, et ne la maquille pas "
+            "pour le cacher.\n"
+            "4. Commite : Ponos pousse la branche (force-with-lease) et le ticket reprend le "
+            "circuit normal, validation puis fusion. Dans ton rapport, nomme les conflits "
+            "résolus (fichiers) et les jobs corrigés, ou pourquoi c'était impossible."
+        ),
+    },
+    "told-fix-choice": {
+        "en": "For the conflict: {text}",
+        "fr": "Pour le conflit : {text}",
+    },
+    "fix-spent": {
+        "en": "Rebase, resolve and fix was already tried {count} times on this ticket: say "
+        "something else to do",
+        "fr": "Rebaser, résoudre et corriger a déjà été tenté {count} fois sur ce ticket : "
+        "dites autre chose à faire",
     },
     "told-caveat": {
         "en": "Deal with this before review: {caveat}",

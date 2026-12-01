@@ -374,6 +374,7 @@ ponos comment <ticket> "text"
 ponos on <ticket> "prompt"            # the « On » prompt; empty clears it
 ponos edit <ticket> [--title …] [--body …|-] [--on …] [--priority …] [--model …] [--validation …] [--project …] [--type …] [--subtype …] [--at …] [--after PON-36,…]
 ponos schedule <ticket> <when>
+ponos fix <ticket> [--choice "…"]     # rebase, resolve and fix a ticket stopped short of its merge
 ```
 
 - To stop a session in progress, use `ponos stop` rather than `ponos move … paused`: `ponos stop <ticket>`
@@ -500,6 +501,33 @@ billing above all), or checks that are red on the base branch too — then the c
 and the ticket waits for the base to be green. Nor for a closed pull request, while a session of
 that run is on the ticket, or while the checks of the last push are still running: a retry is
 only sent on a verdict, never on a pending.
+
+<a id="rebase-resolve-and-fix"></a>**Rebase, resolve and fix: one click on a ticket stopped short
+of its merge.** A ticket blocked on the merge chain — a red job on its pull request
+(`merge.checks-failed`), the local CI (`merge.local-ci-failed`), a base moving too fast
+(`merge.base-moving`), a merge GitHub refused, a branch behind or conflicting
+(`merge.refused`), conflicts left open (`merge.conflict-unfinished`), a conflict to decide
+(`merge.conflict-decision`), or the CI retries above spent (`ci.rework-exhausted`) — offers
+**Rebase, resolve and fix** before *Run it again as it is*: on its card, in its discussion and
+in the *Unblock* series. Never for `ci.billing` (nothing in the branch would pay the bill), nor
+for an access or a question. One click writes the decision on the ticket — *Answered from the
+console by Léa. Decision: rebase, resolve and fix.* — with the pull request and a standard
+mission, and puts the ticket back in *Ready*: like any ready ticket, it waits for a place of its
+project, for credit, and for [Ponos to be resumed](console.md#pausing-ponos) if it is paused.
+The session takes the pull request's branch up again where it is, and is told to fetch the base
+and rebase onto it; resolve the conflicts, keeping both the ticket's intent and what was merged
+on the base since — a conflict that needs a choice nobody gave makes it stop and ask, as before;
+run the local CI and fix the red jobs from their logs (`gh run view --log-failed`), saying so
+rather than dressing the pull request up when it is the base that is red; and name, in its
+report, the conflicts resolved (files) and the jobs fixed, or why it could not. Ponos then
+replays the branch, runs the local CI, pushes it on a lease (`--force-with-lease`) and the
+ticket goes the usual way: review, validation, merge. On a conflict to decide, the button opens
+a field first — *Instruction for the conflict*, « keep main's version » —, optional, given to
+the session. **Twice at most:** the tries are counted on the ticket, and after two that did not
+get it merged the button says *Already tried 2 times* and is refused, the ticket staying blocked
+on its cause for somebody to say something else. The same gesture is `fix` in the API
+(`POST /api/tickets/<id>/decision`) and in the MCP's `apply_solution`, and `ponos fix <ticket>
+[--choice "…"]` for an `On` prompt.
 
 <a id="github-reviews"></a>**Reviewing on GitHub: the ticket hears the pull request.** A reviewer who
 lives in GitHub no longer has to go back to the ticket. For a ticket in *In review* with a pull request,
