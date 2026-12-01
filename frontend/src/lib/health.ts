@@ -40,6 +40,40 @@ export function failing(checks: HealthCheck[]): HealthCheck[] {
     .map(({ check }) => check)
 }
 
+/** The errors that stop the runner from taking tickets: these keep the band at the top of the dashboard.
+ *
+ * Chosen among the doctor's checks (`health/`): the board cannot be read
+ * (`board.tickets`), `claude` is missing or signed out, `git` or the database
+ * or the version's environment is unusable, the disk is too full to start a
+ * ticket (`machine.disk`), the daemon is off (`machine.runner`), a project's
+ * repository or the workspace folder is not found. What only loses an output —
+ * a pull request that cannot open (`github.*`, `projects.remote`), a
+ * notification channel, a setting — is a thing to fix, not a stop: it goes to
+ * the pill of the runner's line. The runner's own stops (credit, spending
+ * limit, `claude` absent) are drawn by `RunnerStrip`, from the runner's state. */
+const STOPPING = new Set([
+  "board.tickets",
+  "claude.installed",
+  "claude.login",
+  "machine.git",
+  "machine.database",
+  "machine.environment",
+  "machine.disk",
+  "machine.runner",
+  "projects.path",
+  "projects.workspace",
+])
+
+/** Whether a check is one of those that stop tickets: only an error can be. */
+export function stopping(check: HealthCheck): boolean {
+  return check.state === "error" && STOPPING.has(check.code)
+}
+
+/** Whether a check asks for something to be done — an error, or a warning Ponos has a fix for — rather than only informing: the pill is amber for it, grey otherwise. */
+export function asks(check: HealthCheck): boolean {
+  return check.state === "error" || Boolean(check.fix)
+}
+
 /** The checks that report a channel the notifications go through. */
 const CHANNEL = "machine.notify"
 

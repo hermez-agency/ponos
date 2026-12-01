@@ -10,6 +10,7 @@ import { money, number } from "@/lib/numbers"
 import type { Board, Places, Waiting } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
+import { HealthPill } from "./health-pill"
 import { Rich } from "./text"
 
 /* The runner's three numbers, in one line over the board.
@@ -294,7 +295,10 @@ export function RunnerStrip({ action }: { action?: React.ReactNode }) {
             note={t("{{amount}} spent so far", { amount: money(runner?.spend ?? 0) })}
           />
         </div>
-        {action ? <div className="ml-auto shrink-0">{action}</div> : null}
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <HealthPill />
+          {action}
+        </div>
       </div>
     </div>
   )
