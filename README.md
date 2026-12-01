@@ -200,6 +200,10 @@ Which of the two you get is decided by the ticket's **Type** when it has one —
 names a repository produces code, a project that names none — or a ticket with no project
 at all — produces a document. A ticket that reaches *Ready* with no type is classified
 first, and a doubt stops it before anything runs. See [The type of a ticket](guide/board.md#the-type-of-a-ticket).
+Only a code ticket comes back as a pull request: the session of any other type changes no
+repository, its report goes into the ticket's result, and Ponos refuses it a push or a pull
+request — unless its mission carries the line `deliver: pull_request`. See
+[A ticket that is not code pushes nothing](guide/safety.md#what-protects-your-code).
 The board's columns, statuses and options have fixed names: [The tickets database](guide/board.md#the-tickets-database).
 
 A ticket that needs a key — an npm token, a Dokploy login — never carries it. **Context →

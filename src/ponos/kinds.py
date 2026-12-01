@@ -89,6 +89,14 @@ RISKY = ("external", "publication")
 # they produce does not go into one — nor does it ever ask for a commit.
 WITHOUT_REPOSITORY = ("writing", "external", "publication", "diagnostic")
 
+# The line of a mission that lets a ticket of another type deliver files by pull
+# request all the same — an article a `writing` ticket writes into a repository,
+# a migration an `external` one carries out with its PR. Written by a person, in
+# the ticket or in the schedule its tickets are born from: see `delivers`.
+DELIVER_LINE = re.compile(
+    r"^[\s>*_`-]*deliver[\s*_`]*:[\s*_`]*pull[\s_-]?request[\s*_`.]*$", re.IGNORECASE | re.MULTILINE
+)
+
 # How close a word typed in an answer must be to a type's name to be read as
 # it: “readction” is Rédaction, “action” alone is not. A name of four
 # letters or fewer is spelled right or not at all — “mode” is not Code.
@@ -348,6 +356,19 @@ def worked_in(project: Project, kind: str) -> Project:
     if kind in WITHOUT_REPOSITORY and project.is_code:
         return replace(project, path=None)
     return project
+
+
+def delivers(kind: str, body: str) -> bool:
+    """Whether the session of a ticket of this type may push a branch and open a PR.
+
+    A code ticket does, and the runner opens its pull request. The other four
+    have no branch: what they produce goes into the ticket's result, and a
+    session that commits a journal into its project's repository anyway is
+    refused its push and its pull request (guards.py) — unless the mission
+    says otherwise, on a line of its own: `deliver: pull_request`. A ticket
+    with no type is run the way it always was, and kept as it was too.
+    """
+    return kind not in WITHOUT_REPOSITORY or bool(DELIVER_LINE.search(body or ""))
 
 
 def _word(value: object) -> str:

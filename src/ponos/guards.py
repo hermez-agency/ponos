@@ -24,6 +24,16 @@ pas du JSON : la session continue, et l'erreur va sur la sortie d'erreur. Un
 garde-fou qui plante ne doit pas arrêter un ticket. Chaque blocage est une ligne
 JSON de plus dans `blocks`, que le runner recopie dans le journal du ticket.
 
+**Un ticket qui n'est pas du code ne livre rien dans un dépôt.** Une rédaction,
+une action externe, une publication ou un diagnostic n'a pas de branche : son
+compte rendu va dans le résultat du ticket. Une session qui commitait quand même
+un journal dans le dépôt de son projet ouvrait une PR à chaque passage — neuf PR
+jamais fusionnées pour une récurrence quotidienne. `deliver` faux, le hook refuse
+tout `git push` et tout `gh pr create`, où que la session se trouve ; ses commits
+restent sur la machine, et le runner les nomme sur le ticket (voir
+`Execution._kept_commits`). La porte de sortie est la ligne `deliver:
+pull_request` dans la mission du ticket — voir `kinds.delivers`.
+
 **C'est un filet, pas une prison.** Un `Bash` peut écrire un fichier de cent façons ;
 on repère les gestes courants (redirections, `sed -i`, `rm`, `mv`, `cp`, `tee`…),
 pas ceux qu'on invente exprès pour contourner.
@@ -74,6 +84,8 @@ class Rules:
     delete_branch: bool = True
     # The branch a push may not reach, besides `main` and `master`.
     default_branch: str = ""
+    # False for a session that is no code ticket's: no push, no pull request at all.
+    deliver: bool = True
 
     @property
     def active(self) -> bool:
@@ -84,6 +96,7 @@ class Rules:
             or self.push_default
             or self.force_push
             or self.delete_branch
+            or not self.deliver
         )
 
     def to_json(self) -> dict[str, Any]:
@@ -95,6 +108,7 @@ class Rules:
             "force_push": self.force_push,
             "delete_branch": self.delete_branch,
             "default_branch": self.default_branch,
+            "deliver": self.deliver,
         }
 
 
@@ -168,6 +182,7 @@ def rules_from(raw: dict[str, Any]) -> Rules:
         force_push=raw.get("force_push", True) is not False,
         delete_branch=raw.get("delete_branch", True) is not False,
         default_branch=str(raw.get("default_branch") or "").strip(),
+        deliver=raw.get("deliver", True) is not False,
     )
 
 
@@ -335,11 +350,36 @@ def _push(arguments: list[str], rules: Rules, cwd: str) -> str:
     return ""
 
 
+# Why a session that delivers nothing is refused its push or its pull request.
+UNDELIVERED = (
+    "ce ticket n'est pas un ticket de code : il ne pousse aucune branche et n'ouvre aucune "
+    "pull request, son compte rendu va dans le résultat du ticket (garde-fou `deliver`)"
+)
+
+
+def _pull_request(words: list[str]) -> bool:
+    """Whether a command is `gh pr create`, its own options skipped."""
+    index = 0
+    while index < len(words) and (
+        "=" in words[index].split("/")[-1][:40] or words[index] in ("env", "sudo", "command")
+    ):
+        index += 1
+    if index >= len(words) or os.path.basename(words[index]) != "gh":
+        return False
+    # `gh -R owner/name pr create`: an option's value is a word too.
+    rest = [one for one in words[index + 1 :] if not one.startswith("-")]
+    return any(rest[at : at + 2] == ["pr", "create"] for at in range(len(rest)))
+
+
 def _git(words: list[str], rules: Rules, cwd: str) -> str:
+    if not rules.deliver and _pull_request(words):
+        return UNDELIVERED
     found = _git_words(words)
     if not found:
         return ""
     sub, arguments = found
+    if sub == "push" and not rules.deliver:
+        return UNDELIVERED
     if sub == "push":
         return _push(arguments, rules, cwd)
     if sub == "branch" and rules.delete_branch:

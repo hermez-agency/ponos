@@ -176,6 +176,10 @@ the gap.
 8. Your answer itself — not `ANSWER.md` — is the ticket's journal: before the \
 final line, say in a few lines what you did, what you checked and what you \
 could not, and what is left. No heading.
+9. Change no repository: no commit, no branch, no push, no pull request. What \
+you have to keep — a journal, a list, what was done — goes into `ANSWER.md`, \
+the ticket's result. Ponos refuses a push or a pull request from this session, \
+unless the ticket's mission carries the line `deliver: pull_request`.
 {language}
 End with a final line, exactly one of these two. It is read on a phone, as a \
 notification, so it is one sentence of under 200 characters and it is cut where \
@@ -217,6 +221,10 @@ interrupted may have got there — and if it is, say where rather than doing it 
 again.
 4. Nothing else. No file to fix, no adjacent improvement, no follow-up you \
 thought of: those are other tickets.
+5. Change no repository: no commit, no branch, no push, no pull request — what \
+you have to keep goes into your answer, which is the ticket's report. Ponos \
+refuses a push or a pull request from this session, unless the ticket's \
+mission carries the line `deliver: pull_request`.
 {language}
 End with a final line, exactly one of these two. It is read on a phone, as a \
 notification, so it is one sentence of under 200 characters and it is cut where \
@@ -335,7 +343,8 @@ nobody to talk to: no one can answer a question while the session runs.
 written for every change of status of this ticket, and says by itself which \
 ones concern it. If it asks nothing of this one, do nothing and say so.
 2. The repository, if there is one, is read-only for you — work that belongs in \
-it is a ticket, not an edit made from here. Creating tickets on the board and \
+it is a ticket, not an edit made from here: no commit, no push, no pull request \
+(Ponos refuses the last two). Creating tickets on the board and \
 writing on this one are yours to do.
 3. To act on another ticket of the board, use the commands of Ponos: \
 `ponos move <ticket> <status> [--from <status>]` changes its status (the ID is \

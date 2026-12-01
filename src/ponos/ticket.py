@@ -91,6 +91,10 @@ class Job:
     # one. Both empty for a ticket run the way every ticket used to be.
     kind: str = ""
     reference: Path | None = None
+    # Whether its session may push a branch and open a pull request: false for
+    # a ticket that is not code, unless its mission says so — see
+    # `kinds.delivers`, and guards.py for what holds it to that.
+    delivers: bool = True
     # What kind of change a code ticket is — see subtypes.py — "" for none.
     subtype: str = ""
     # The browser an external ticket acts in, once the run has chosen: "ponos"

@@ -57,7 +57,7 @@ import time
 from collections.abc import Container
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -1510,6 +1510,7 @@ class Delivery(Base):
             return None
         self._claim_publication(job)
         job.workdir.mkdir(parents=True, exist_ok=True)
+        since = datetime.now(UTC)
         try:
             outcome = self._publication_session(job, prepared)
         except (OSError, FileNotFoundError) as error:
@@ -1540,15 +1541,19 @@ class Delivery(Base):
             # texts, not proposed to anybody a second time.
             state.release(ticket.id)
             return cut
+        # What it committed on the way, which no pull request carries: said
+        # under the report either way — see `Execution._kept_commits`.
+        kept = self._kept_commits(job, since)
         if not outcome.ok:
-            failed = self._publication_failed(job, outcome, forced)
+            failed = self._publication_failed(job, outcome, self.voice.paragraphs(forced, kept))
             state.release(ticket.id)
             return failed
-        return self._published(job, outcome, forced)
+        return self._published(job, outcome, self.voice.paragraphs(forced, kept))
 
     def _publication_job(self, ticket: Ticket, project: Project) -> Job:
         """The job a publication runs as, in a scratch directory of its own."""
         short = short_id(ticket.id)
+        body = self._body(ticket, done=True)
         # The role, if the ticket names one: the account to post to and the
         # voice to post in are exactly the sort of thing an agent page carries.
         return Job(
@@ -1557,7 +1562,11 @@ class Delivery(Base):
             branch="",
             base="",
             workdir=state_dir() / "scratch" / f"deliver-{short}",
-            body=self._body(ticket, done=True),
+            body=body,
+            # Putting out what the ticket holds is never a pull request — the
+            # journal of a daily schedule committed and pushed at every pass
+            # was. Unless the mission says so: see `kinds.delivers`.
+            delivers=kinds.delivers("publication", body),
             session_id=session.new_id(),
             log=state.log_file(short),
             model=str(store.read(ticket.page, self.config.board.prop("model")) or ""),

@@ -228,6 +228,7 @@ class Preparation(Base):
             kind=kind,
             reference=reference,
             subtype=subtype,
+            delivers=kinds.delivers(kind, body),
         )
 
     def _planning(self, ticket: Ticket, job: Job) -> None:

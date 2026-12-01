@@ -207,6 +207,11 @@ out**, not by what it is about:
 | **Publication** | public and irreversible: a post, a message sent. **In two steps** — see below | *In review*, nothing published; then *Done* once you validated it |
 | **Diagnostic** | « X does not work »: an investigation, **read only** — the repository, its pull requests, Ponos's logs and what its project declares — see [A diagnostic](#a-diagnostic-the-cause-then-the-tickets-that-fix-it) | *Done*, the cause and its proof in the page, and the **fix tickets it wrote** on the board; *Blocked* with a question when no cause is found |
 
+Only *Code* opens a pull request. The four others change no repository, even on a project
+that has one: their session is refused every push and every pull request, unless the
+mission says `deliver: pull_request` on a line of its own — see
+[What protects your code](safety.md#what-protects-your-code).
+
 **Empty is a request.** A ticket that reaches *Ready* with no type is classified before
 anything else happens to it: a short session on a light model (`runner.classify_model`,
 `haiku` by default) reads its title, its content, what was said in its comments, and

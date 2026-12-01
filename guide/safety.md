@@ -68,6 +68,24 @@ them on the program's normal path:
   It is a net, not a prison: a Bash command can write a file in a hundred ways, and the hook
   spots the usual ones (redirections, `sed -i`, `rm`, `mv`, `cp`, `tee`…). A hook that cannot
   read its rules lets the session go on rather than stopping the ticket.
+- **A ticket that is not code pushes nothing.** A *Writing*, *External action*,
+  *Publication* or *Diagnostic* ticket has no branch: what it produces — a report, a
+  journal of what was done — goes into the ticket's result, and its session is told to
+  change no repository. A guard holds it to that, wherever the session is: every
+  `git push` and every `gh pr create` is refused, and so are those of a publishing session
+  and of an `On` prompt. A session that commits anyway keeps its commits on a local branch
+  of the project's repository; the ticket names the files and the branch, and says that
+  its type opens no pull request. A ticket born from a schedule has the schedule told too,
+  in a comment on its page — *its session writes into the repository* — for its mission to
+  be corrected: a journal kept in a file whose commits are never merged is a journal the
+  next pass never reads. The way out, for a ticket that really delivers files — an
+  article written into a repository, a migration carried out with its pull request — is a
+  line of its own in its mission (or its schedule's, or the `On` prompt):
+  ```
+  deliver: pull_request
+  ```
+  A *Code* ticket is not concerned: its session commits, and the runner pushes its branch
+  and opens its pull request, as ever.
 - **One scheduler, never two.** The daemon holds a file lock for as long as it lives: a
   `ponos run` that finds it held asks the daemon to look rather than starting tickets
   beside it, so no ticket is claimed twice and no place counted twice.
