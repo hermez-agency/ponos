@@ -843,6 +843,40 @@ def commits_ahead(worktree: Path, base: str) -> int:
     return 0
 
 
+def local_commits(repository: Path, since: datetime, skip: str = "") -> dict[str, list[str]]:
+    """The local branches holding commits made since `since` that no remote has, and their files.
+
+    What a session that was given no branch committed anyway, in its project's
+    repository or in a worktree of it — a worktree's branches are the
+    repository's. Branches under `skip`, the runner's own prefix, are left
+    out: they are the code tickets running beside it. Nothing when git cannot
+    say: this is a report, never a reason to fail a ticket.
+    """
+    listed = git(["for-each-ref", "--format=%(refname:short)", "refs/heads"], repository)
+    if not listed.ok:
+        return {}
+    found: dict[str, list[str]] = {}
+    for branch in listed.out.splitlines():
+        if not branch.strip() or (skip and branch.startswith(skip)):
+            continue
+        log = git(
+            [
+                "log",
+                branch,
+                "--not",
+                "--remotes",
+                f"--since={since.isoformat(timespec='seconds')}",
+                "--name-only",
+                "--format=",
+            ],
+            repository,
+        )
+        files = list(dict.fromkeys(line.strip() for line in log.out.splitlines() if line.strip()))
+        if log.ok and files:
+            found[branch] = files
+    return found
+
+
 def branch_diff(worktree: Path, base: str) -> str:
     """What the branch changes against its base, from where the two parted — "" when git cannot say.
 

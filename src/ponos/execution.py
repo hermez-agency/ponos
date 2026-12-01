@@ -37,6 +37,7 @@ import sqlite3
 import time
 from collections.abc import Callable
 from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -82,7 +83,7 @@ from . import prompt as prompt_module
 from . import voice as voice_module
 from .base import Base
 from .question import Question
-from .ticket import Job, short_id
+from .ticket import Job, named, short_id
 
 logger = logging.getLogger(__name__)
 
@@ -627,12 +628,20 @@ class Execution(Base):
         """The rules file of this session's guards, or None when nothing is forbidden.
 
         Rules that cannot be written leave the session unguarded and say so: a
-        ticket is not stopped by the net under it. See guards.py.
+        ticket is not stopped by the net under it. See guards.py. A session that
+        delivers nothing — a ticket that is not code — is guarded with or
+        without a repository of its own: what it must not do is push or open a
+        pull request anywhere.
         """
-        if not job.project.path:
+        if not job.project.path and job.delivers:
             return None
         try:
-            rules = guards.for_job(self.config.guards, job.workdir, job.base)
+            rules = (
+                guards.for_job(self.config.guards, job.workdir, job.base)
+                if job.project.path
+                else guards.Rules()
+            )
+            rules = replace(rules, deliver=job.delivers)
             return guards.write(log.with_suffix(".guards.json"), rules) if rules.active else None
         except OSError as error:
             self.say(f"    ! the guards of this ticket could not be written: {error}")
@@ -1715,6 +1724,7 @@ class Execution(Base):
         ticket = job.ticket
         job.workdir.mkdir(parents=True, exist_ok=True)
         job.adoptable = True
+        since = datetime.now(UTC)
         try:
             outcome = self._run_session(
                 job,
@@ -1766,18 +1776,71 @@ class Execution(Base):
         if not outcome.ok or not content:
             return self._document_failed(job, outcome, content)
 
+        # Said on the ticket whatever its type: in its result when that is a
+        # report, beside it when it is a text to publish or a diagnosis whose
+        # tickets are drawn from it.
+        kept = self._kept_commits(job, since)
         if job.kind == "diagnostic":
+            if kept:
+                self._comment(ticket, kept)
             return self._diagnosed(job, outcome, content)
 
         opened, note = self._adopted(outcome)
+        if kept and job.kind != "publication":
+            content = self.voice.paragraphs(content, kept)
         return self._deliver_text(
             job,
             outcome,
             content,
             review=anyway or bool(opened),
             kept=answer_file,
-            note=note,
+            note=self.voice.paragraphs(note, kept) if job.kind == "publication" else note,
             pull_request=opened[-1] if opened else "",
+        )
+
+    def _kept_commits(self, job: Job, since: datetime) -> str:
+        """What a session that delivers nothing committed anyway — "" when it committed nothing.
+
+        Never pushed: the guard refused it (guards.py). The commits stay where
+        the session made them, on a local branch of the project's repository,
+        and the ticket says which files, and that its type opens no pull
+        request. A ticket born from a schedule has the schedule told too, on its
+        page: it is the schedule's mission that wants correcting, or every pass
+        writes into the repository again — and, its commits never merged, reads
+        a journal that never moves.
+        """
+        repository = job.reference or job.project.path
+        if job.delivers or repository is None or self.dry_run:
+            return ""
+        kept = git.local_commits(repository, since, self.config.runner.branch_prefix)
+        if not kept:
+            return ""
+        said = self.voice
+        names = list(dict.fromkeys(name for files in kept.values() for name in files))
+        listed = ", ".join(f"`{name}`" for name in names)
+        kind = self.kind_name(job.kind or self.kind(job.ticket) or "publication")
+        self.say(f"    · committed, not pushed — a {kind} opens no pull request: {listed}")
+        if schedule := state.schedule_of(job.ticket.id):
+            try:
+                self.client.comment(
+                    schedule,
+                    said.say(
+                        "schedule-writes",
+                        ticket=named(job.ticket),
+                        names=listed,
+                        repository=repository,
+                        kind=kind,
+                    ),
+                )
+            except store.StoreError as error:
+                self.say(f"    ! the schedule could not be warned: {voice_module.line(error)}")
+        return said.say(
+            "commits-kept",
+            files=said.count(len(names), "file"),
+            repository=repository,
+            names=listed,
+            branches=", ".join(f"`{branch}`" for branch in kept),
+            kind=kind,
         )
 
     def _switch_to_code(self, job: Job, outcome: session.Outcome) -> dict[str, Any] | None:

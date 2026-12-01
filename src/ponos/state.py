@@ -1026,6 +1026,19 @@ def made_since(schedule: str, since: datetime) -> bool:
         return False
 
 
+def schedule_of(ticket: str) -> str:
+    """The schedule a ticket was born from, as a page id — "" for one written by hand."""
+    try:
+        with db.transaction(immediate=False) as connection:
+            row = connection.execute(
+                "SELECT schedule FROM occurrences WHERE ticket = ? ORDER BY id DESC LIMIT 1",
+                (ticket.replace("-", ""),),
+            ).fetchone()
+    except db.ERRORS:
+        return ""
+    return str(row[0]) if row else ""
+
+
 def occurrences(schedule: str) -> list[dict[str, Any]]:
     """Every occurrence of a schedule kept, the latest first."""
     try:

@@ -486,3 +486,14 @@ def a_board_without_the_column_or_the_setting_runs_tickets_as_before() -> None:
         job = runner.prepare(ticket)
     assert job is not None
     assert asked == [] and job.kind == "" and job.project.is_code
+
+
+@case
+def only_code_delivers_by_pull_request_unless_the_mission_says_so() -> None:
+    assert kinds.delivers("code", "") and kinds.delivers("", ""), "as it always was"
+    for kind in ("writing", "external", "publication", "diagnostic"):
+        assert not kinds.delivers(kind, "Like 3 posts, follow 2 accounts."), kind
+    mission = "Écris l'article de la semaine.\n\ndeliver: pull_request\n"
+    assert kinds.delivers("writing", mission)
+    assert kinds.delivers("external", "- **Deliver: `pull-request`**")
+    assert not kinds.delivers("writing", "Do not deliver: pull_request is for code tickets.")

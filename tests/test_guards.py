@@ -240,3 +240,24 @@ def a_session_is_given_its_hook_beside_its_unsigned_settings(state_home: Path) -
     assert set(steered["hooks"]) == {"PreToolUse", "PostToolUse", "Stop"}, (
         "the queue's and the guards'"
     )
+
+
+@case
+def a_session_that_delivers_nothing_is_refused_every_push_and_pull_request() -> None:
+    closed = guards.Rules(push_default=False, force_push=False, delete_branch=False, deliver=False)
+    assert closed.active, "a rule of its own"
+    for command in (
+        "git push -u origin notes/x-engagement-2026-11-30",
+        "cd ~/workspace/hermez.dev && git add notes && git commit -qm x && git push",
+        "git -C ../repo push origin HEAD",
+        'gh pr create --title "notes: journal" --body x',
+        "gh -R hermez-agency/hermez.dev pr create --fill",
+        "GH_TOKEN=x gh pr create --fill",
+    ):
+        assert "garde-fou `deliver`" in _bash(command, closed), command
+    for command in ("git commit -qm journal", "gh pr list", "gh pr view 205", "git status"):
+        assert _bash(command, closed) == "", command
+    assert _bash("git push -u origin ticket/x") == "", "a code ticket's session pushes its branch"
+    assert _bash('gh pr create --title "x"') == "", "and may open its pull request"
+    written = guards.rules_from(closed.to_json())
+    assert written.deliver is False and guards.rules_from(RULES.to_json()).deliver is True

@@ -631,6 +631,27 @@ _SAID: dict[str, dict[str, str]] = {
         "porte : {paths}. Retirez-les des commits de la branche (historique compris) puis "
         "répondez pour relancer le push — la branche `{branch}` est conservée ici.",
     },
+    "commits-kept": {
+        "en": "The session committed {files} in `{repository}` ({names}), on the local "
+        "branch {branches}; a ticket of type {kind} opens no pull request, so nothing was "
+        "pushed. Its report belongs in the ticket's result. Should this ticket really "
+        "deliver files, add the line `deliver: pull_request` to its mission.",
+        "fr": "La session a commité {files} dans `{repository}` ({names}), sur la branche "
+        "locale {branches} ; un ticket de type {kind} n'ouvre pas de PR, rien n'a donc été "
+        "poussé. Son compte rendu va dans le résultat du ticket. Si ce ticket doit vraiment "
+        "livrer des fichiers, ajoutez la ligne `deliver: pull_request` à sa mission.",
+    },
+    "schedule-writes": {
+        "en": "Its session writes into the repository: {ticket} committed {names} in "
+        "`{repository}`. A ticket of type {kind} opens no pull request, so those commits "
+        "stay on this machine and the next pass will not see them — correct the mission "
+        "so that it keeps nothing in a file, or add the line `deliver: pull_request` to it.",
+        "fr": "Sa session écrit dans le dépôt : {ticket} a commité {names} dans "
+        "`{repository}`. Un ticket de type {kind} n'ouvre pas de PR : ces commits restent "
+        "sur cette machine et le passage suivant ne les verra pas — corrigez la mission "
+        "pour qu'elle ne tienne rien dans un fichier, ou ajoutez-y la ligne "
+        "`deliver: pull_request`.",
+    },
     "push-refused-detail": {
         "en": "The branch `{branch}` is kept here, so nothing is lost.",
         "fr": "La branche `{branch}` est conservée ici, donc rien n'est perdu.",
@@ -1599,6 +1620,8 @@ _SAID: dict[str, dict[str, str]] = {
     # -- counted things -------------------------------------------------------
     # The words are each language's; when the plural starts is too — see
     # `_SINGULAR`.
+    "file": {"en": "{count} file", "fr": "{count} fichier"},
+    "files": {"en": "{count} files", "fr": "{count} fichiers"},
     "commit": {"en": "{count} commit", "fr": "{count} commit"},
     "commits": {"en": "{count} commits", "fr": "{count} commits"},
     "block": {"en": "{count} block", "fr": "{count} bloc"},

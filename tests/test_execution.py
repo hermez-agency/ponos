@@ -2,18 +2,30 @@
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import tempfile
 import time
 from collections.abc import Callable, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 from types import TracebackType
 from typing import Any, cast
 
 from support import _board_runner, _BoardClient, _git_answering, _reviewed, case
 
-from ponos import execution, projects, resources, session, state, stopping, store
+from ponos import (
+    execution,
+    guards,
+    kinds,
+    projects,
+    resources,
+    session,
+    state,
+    stopping,
+    store,
+)
 from ponos import git as git_module
 from ponos import github_token as github_token_module
 from ponos import ticket as ticket_module
@@ -942,3 +954,138 @@ def a_setup_that_outlasts_its_time_is_killed_and_said_so(state_home: Path) -> No
         subprocess.Popen.wait = saved  # type: ignore[method-assign]  # the double taken off
     assert not ran.ok and ran.timed_out
     assert "stopped after 1 minutes" in (root / "s.log").read_text()
+
+
+# -- a ticket that is not code delivers nothing --------------------------------------
+
+
+def _repository_with_a_remote(root: Path) -> Path:
+    """A repository whose `main` is on its remote: what a project's checkout is."""
+    remote, repository = root / "remote.git", root / "repository"
+
+    def run(*args: str, cwd: Path = repository) -> None:
+        subprocess.run(args, cwd=cwd, check=True, capture_output=True)
+
+    run("git", "init", "-q", "--bare", str(remote), cwd=root)
+    run("git", "init", "-q", "-b", "main", str(repository), cwd=root)
+    run("git", "config", "user.email", "t@example.com")
+    run("git", "config", "user.name", "t")
+    (repository / "README.md").write_text("hermez.dev\n")
+    run("git", "add", ".")
+    run("git", "commit", "-qm", "init")
+    run("git", "remote", "add", "origin", str(remote))
+    run("git", "push", "-q", "origin", "main")
+    return repository
+
+
+def _commits_a_journal(repository: Path) -> None:
+    """What the X schedule's session did: a branch of its own, and its journal committed on it."""
+    subprocess.run(
+        ["git", "checkout", "-qb", "notes/x-engagement-2026-11-30"], cwd=repository, check=True
+    )
+    (repository / "notes").mkdir()
+    (repository / "notes" / "x-engagement.md").write_text("## 2026-11-30\n- @phodal\n")
+    subprocess.run(["git", "add", "notes"], cwd=repository, check=True)
+    subprocess.run(["git", "commit", "-qm", "notes: journal"], cwd=repository, check=True)
+
+
+@case
+def a_publication_that_commits_a_file_pushes_nothing_and_lists_it(state_home: Path) -> None:
+    runner, page, _ = _runner()
+    runner.config.runner.branch_prefix = "ticket/"
+    job = _job(page=page)
+    repository = _repository_with_a_remote(job.workdir.parent)
+    job.kind, job.reference, job.delivers = "publication", repository, False
+    state.occurred("sched-x", "born", ticket=job.ticket.id)
+
+    rules = runner._guard(job, state_home / "s.jsonl")
+    assert rules is not None, "guarded, though it has no repository of its own"
+    held = guards.rules_from(json.loads(rules.read_text()))
+    event = {"tool_name": "Bash", "cwd": str(repository)}
+    for command in ("git push -u origin notes/x-engagement-2026-11-30", "gh pr create --fill"):
+        assert guards.decide({**event, "tool_input": {"command": command}}, held), command
+
+    def committed(job: ticket_module.Job, template: str) -> session.Outcome:
+        _commits_a_journal(repository)
+        (job.workdir / "ANSWER.md").write_text("Le post, prêt à partir.")
+        return _outcome()
+
+    runner._run_session = committed  # type: ignore[method-assign, assignment]  # a double: it commits
+    result = runner._execute_document(job)
+    assert result is not None and "pull_request" not in result
+    remote = subprocess.run(
+        ["git", "branch", "-r"], cwd=repository, capture_output=True, text=True
+    ).stdout
+    assert "notes/" not in remote, "nothing pushed"
+    report, warning = _client(runner).comments_written[-1], _client(runner).comments_written[0]
+    assert "`notes/x-engagement.md`" in report and "deliver: pull_request" in report, report
+    assert "`notes/x-engagement-2026-11-30`" in report, "the branch it stays on"
+    assert "x-engagement.md" in warning and "writes into the repository" in warning, "told"
+    assert all("x-engagement" not in body for body in _client(runner).bodies), (
+        "a text to publish is not added to"
+    )
+
+
+@case
+def a_writing_ticket_that_commits_says_so_in_its_result(state_home: Path) -> None:
+    runner, page, _ = _runner()
+    job = _job(page=page)
+    repository = _repository_with_a_remote(job.workdir.parent)
+    job.kind, job.reference, job.delivers = "writing", repository, False
+    written: list[str] = []
+
+    def kept(ticket: ticket_module.Ticket, text: str, *, strict: bool = False) -> bool:
+        written.append(text)
+        return True
+
+    runner._write_result = kept  # type: ignore[method-assign]  # a double: the result kept
+
+    def committed(job: ticket_module.Job, template: str) -> session.Outcome:
+        _commits_a_journal(repository)
+        (job.workdir / "ANSWER.md").write_text("Le compte rendu.")
+        return _outcome()
+
+    runner._run_session = committed  # type: ignore[method-assign, assignment]  # a double: it commits
+    runner._execute_document(job)
+    assert written[-1].startswith("Le compte rendu."), written
+    assert "1 fichier" in written[-1] or "1 file" in written[-1], written
+    assert "`notes/x-engagement.md`" in written[-1], written
+
+
+@case
+def a_code_ticket_still_pushes_and_opens_its_pull_request(state_home: Path) -> None:
+    runner, page, _ = _runner()
+    job = _job(code=True, page=page)
+    job.kind = "code"
+    assert job.delivers, "code delivers by default"
+    subprocess.run(["git", "init", "-q", str(job.workdir)], check=True, capture_output=True)
+    rules = runner._guard(job, state_home / "s.jsonl")
+    held = guards.rules_from(json.loads(rules.read_text())) if rules else None
+    assert held is not None and held.deliver
+    event = {"tool_name": "Bash", "cwd": str(job.workdir)}
+    for command in ("git push -u origin ticket/x", "gh pr create --fill"):
+        assert guards.decide({**event, "tool_input": {"command": command}}, held) == "", command
+    assert runner._kept_commits(job, datetime.now(UTC)) == ""
+
+
+@case
+def a_ticket_whose_mission_says_deliver_by_pull_request_still_does(state_home: Path) -> None:
+    runner, page, _ = _runner()
+    job = _job(page=page)
+    repository = _repository_with_a_remote(job.workdir.parent)
+    job.kind, job.reference = "writing", repository
+    job.delivers = kinds.delivers("writing", "L'article de la semaine.\n\ndeliver: pull_request")
+    assert job.delivers
+    assert runner._guard(job, state_home / "s.jsonl") is None, "no rule holds it back"
+    opened = "https://github.com/hermez-agency/hermez.dev/pull/210"
+
+    def delivered(job: ticket_module.Job, template: str) -> session.Outcome:
+        _commits_a_journal(repository)
+        (job.workdir / "ANSWER.md").write_text("L'article est dans la PR.")
+        return _outcome()
+
+    runner._run_session = delivered  # type: ignore[method-assign, assignment]  # a double: it opens a PR
+    runner._adopted = lambda outcome: ([opened], "")  # type: ignore[method-assign]  # a double: gh pr create
+    result = runner._execute_document(job)
+    assert result is not None and result["pull_request"] == opened
+    assert all("deliver: pull_request" not in said for said in _client(runner).comments_written)

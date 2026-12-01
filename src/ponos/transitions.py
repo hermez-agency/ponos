@@ -41,9 +41,10 @@ from __future__ import annotations
 
 import time
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
-from . import conversation, db, session, state, store
+from . import conversation, db, guards, kinds, session, state, store
 from . import prompt as prompt_module
 from . import voice as voice_module
 from .base import Base
@@ -345,6 +346,22 @@ class Transitions(Base):
         said = self.voice.say("on-failed", old=row["old"], new=row["new"], reason=reason)
         self._comment(Ticket(page), said)
 
+    def _on_guard(self, log: Path, prompt: str) -> Path | None:
+        """The rules of an `On` session: no push, no pull request — see guards.py.
+
+        Not the ticket's session, whatever its type: work that belongs in the
+        repository is a ticket, and a prompt that runs at every change of status
+        would otherwise open a pull request at each. Its own line
+        `deliver: pull_request` lets it, as a mission's does (`kinds.delivers`).
+        """
+        if kinds.delivers("publication", prompt):
+            return None
+        try:
+            return guards.write(log.with_suffix(".guards.json"), guards.Rules(deliver=False))
+        except OSError as error:
+            self.say(f"    ! the guards of this prompt could not be written: {error}")
+            return None
+
     def _fire(self, row: dict[str, Any]) -> dict[str, Any] | None:
         """Run one change's prompt. The row is finished here, whatever happens."""
         settings = self.config.board
@@ -389,11 +406,13 @@ class Transitions(Base):
             or agent.model
             or self.config.runner.model
         )
+        log = state.log_file(f"{short}-on")
         outcome = self._paid(
             ticket.id,
             text,
             cwd=workdir,
-            log=state.log_file(f"{short}-on"),
+            log=log,
+            guard=self._on_guard(log, prompt),
             model=model,
             permission_mode=self.config.runner.on_permission_mode
             or self.config.runner.permission_mode,
