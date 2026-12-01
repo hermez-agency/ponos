@@ -318,16 +318,20 @@ class Asking:
         """The page that sent this is the console, as far as the browser says.
 
         The guard header already needs a page of this origin to be set at all;
-        this is the second lock on the one write that replaces the code the
-        console runs. A browser names the page a POST comes from in `Origin`,
-        and a script outside a browser — which carries the token anyway — sends
-        none, which is allowed.
+        this is the second lock on every write the console's page makes. A
+        browser names the page a write comes from in `Origin`, and a script
+        outside a browser — which carries the token anyway — sends none, which
+        is allowed. The origin `web.url` names is the console's too: a proxy in
+        front of it may hand the request on under another `Host`.
         """
         origin = self.headers.get("Origin")
         if origin is None:
             return True
         host = self.headers.get("Host") or ""
-        return origin in (f"http://{host}", f"https://{host}")
+        if origin in (f"http://{host}", f"https://{host}"):
+            return True
+        url = urlparse(self.api.config.web.url or "")
+        return bool(url.scheme and url.netloc) and origin == f"{url.scheme}://{url.netloc}"
 
     def presented(self) -> str:
         header = self.headers.get("Authorization") or ""
@@ -638,7 +642,9 @@ class Guard:
         route = scope["path"]
         reading = scope["method"] == "GET"
         if not asking.host_is_ours():
-            return fail(421, "this console is not served under that name")
+            # A 403 and not a 421: whoever sent it is not misdirected but
+            # turned away — a page that resolved a name of its own to this port.
+            return fail(403, "this console is not served under that name")
         if not asking.funnel_allows(route):
             return fail(404, "no such route")
         if reading and (route in OPEN_READS or route.startswith(("/.well-known/", "/static/pwa/"))):
@@ -666,6 +672,11 @@ class Guard:
             # set a header of its own without a preflight this server never
             # answers.
             if asking.headers.get(GUARD_HEADER) != "1":
+                return fail(403, "this request did not come from the console")
+            # The second lock, which does not lean on the browser refusing to
+            # send a header unasked: a write the browser says another page sent
+            # is turned away, whatever it carries.
+            if not asking.same_origin():
                 return fail(403, "this request did not come from the console")
             return None
         # The token arrived in the URL: put it in a cookie and get it out of the

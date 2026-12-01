@@ -1704,13 +1704,13 @@ def a_loopback_console_answers_the_name_web_url_gives_it_and_no_other(state_home
                 return error.code
 
         try:
-            assert status("laptop.tail1234.ts.net") == 421, "no web.url: only this machine's names"
+            assert status("laptop.tail1234.ts.net") == 403, "no web.url: only this machine's names"
             assert status(f"127.0.0.1:{port}") == 200
             api._config.web.url = "https://laptop.tail1234.ts.net"
             assert status("laptop.tail1234.ts.net") == 200
             assert status("laptop.tail1234.ts.net:443") == 200
-            assert status("other.tail1234.ts.net") == 421, "another machine of the same tailnet"
-            assert status("evil.example") == 421
+            assert status("other.tail1234.ts.net") == 403, "another machine of the same tailnet"
+            assert status("evil.example") == 403
             assert status(f"127.0.0.1:{port}") == 200
         finally:
             console.shutdown()
