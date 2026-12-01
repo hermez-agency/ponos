@@ -304,6 +304,13 @@ class After(Payload):
     """The tickets it waits for, all of them — `PON-36` or an id; empty waits for none."""
 
 
+class Halting(Payload):
+    mode: str = "drain"
+    """`drain`: the sessions in flight finish; `now`: they are paused too."""
+    until: str = ""
+    """When to resume on its own — ISO 8601, "+1h", "demain 9h"; empty: by hand."""
+
+
 class Move(Payload):
     column: str = ""
     # The column the page last saw the ticket in: a move from a board that is
@@ -467,6 +474,23 @@ def ticket_audit(ticket_id: str) -> Response:
 @router.get("/api/state", response_model=answers.RunnerState)
 def state(request: Request) -> Response:
     return answer(_api(request).state(local=not request.state.asking.outside()))
+
+
+@router.get("/api/runner", response_model=answers.Halt)
+def runner_pause(request: Request) -> Response:
+    return answer(_api(request).runner_pause())
+
+
+@router.post("/api/runner/pause", response_model=answers.Halt)
+def pause_runner(request: Request, payload: Halting = Body(default_factory=Halting)) -> Response:
+    who = _who(request)
+    by = who.name if who else "console"
+    return answer(_api(request).pause_runner(payload.mode, payload.until, by))
+
+
+@router.post("/api/runner/resume", response_model=answers.Halt)
+def resume_runner(request: Request) -> Response:
+    return answer(_api(request).resume_runner())
 
 
 @router.get("/api/board", response_model=answers.Board)

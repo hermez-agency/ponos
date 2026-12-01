@@ -37,6 +37,7 @@ from . import (
     launches,
     leftovers,
     log,
+    pause,
     priority,
     projectless,
     session,
@@ -47,6 +48,7 @@ from . import (
     systemd,
     ticket_page,
     tickets,
+    timestamps,
     vault,
     vault_store,
     voice,
@@ -127,6 +129,12 @@ def command_run(args: argparse.Namespace) -> int:
         return _environment_first()
     if not args.dry_run and _asked_the_daemon(args):
         return 0 if not getattr(args, "_refused", False) else 1
+    held = pause.current()
+    if held is not None and not args.dry_run:
+        # With no daemon this process would be the one to start sessions — and
+        # Ponos is paused: what a daemon would refuse, this refuses too.
+        print(f"{YELLOW}{_paused_line(held)}{RESET} — nothing is run; `ponos resume` first")
+        return 1
     configuration = load_config()
     runner = Runner(configuration, dry_run=args.dry_run, announce_idle=sys.stdout.isatty())
     try:
@@ -606,6 +614,7 @@ def command_status(args: argparse.Namespace) -> int:
 
     title("Services")
     _status_services(configuration)
+    _status_pause()
     _status_run()
     _status_credits(configuration)
     _status_budget(configuration)
@@ -695,6 +704,7 @@ WAITS = {
     "date": "not before {detail}",
     "credits": "out of credit",
     "reserve": "the credit reserve is reached",
+    "paused": "Ponos is paused",
 }
 
 
@@ -709,6 +719,26 @@ def _since(started: str) -> str:
     except ValueError:
         return ""
     return f", since {_moment(moment)} ({_span(time.time() - moment)})"
+
+
+def _paused_line(held: pause.Pause) -> str:
+    """`paused since 14:32 by Léa, until Tue 01 Dec 09:00` — the pause, as `status` and `pause` say it."""
+    since = timestamps.parse(held.since)
+    end = held.ends()
+    return (
+        "Ponos is paused"
+        + (f" since {_moment(since.timestamp())}" if since else "")
+        + (f" by {held.by}" if held.by else "")
+        + (f", until {_moment(end.timestamp())}" if end else ", until `ponos resume`")
+        + (" — sessions in flight were paused too" if held.mode == pause.NOW else "")
+    )
+
+
+def _status_pause() -> None:
+    """`ponos status`: Ponos paused as a whole, said before the places it keeps empty."""
+    held = pause.current()
+    if held is not None:
+        warn(_paused_line(held) + " — nothing new is started, merged or published")
 
 
 def _status_credits(configuration: config_module.Config) -> None:
@@ -1092,11 +1122,99 @@ def command_stop(args: argparse.Namespace) -> int:
     return _stop_one(Api.alone(configuration), configuration, record, action)
 
 
+def _flush_moves(api: Any) -> str:
+    """Send every move waiting in the outbox; "" once they are all on the board — see `_flush_move`."""
+    for _ in range(4):
+        wait = api.outbox.flush(api._send, lambda: None)
+        marks = api.outbox.marks()
+        if not marks:
+            return ""
+        refused = [write for write in marks.values() if write.state != "pending"]
+        if refused:
+            write = refused[0]
+            return write.error or f"the board did not take {write.status}"
+        time.sleep(min(wait, 5.0))
+    return "the board did not answer in time"
+
+
+def command_pause(args: argparse.Namespace) -> int:
+    """Pause Ponos as a whole — the console's Pause button, without its login. See pause.py.
+
+    Nothing new starts, nothing is merged or published; `--now` pauses the
+    sessions in flight too, by the path of `ponos stop`. `--until` resumes on
+    its own at that moment. Pausing a paused Ponos changes its mode and its end.
+    """
+    from .web.api import Api
+
+    configuration = load_config()
+    until = " ".join(args.until or []).strip()
+    try:
+        pause.until_of(until)
+    except ValueError as error:
+        print(f"{RED}refused:{RESET} {error}", file=sys.stderr)
+        return 1
+    mode = pause.NOW if args.now else pause.DRAIN
+    api = Api.alone(configuration)
+    if mode == pause.NOW:
+        running = _running(configuration)
+        if running:
+            title(f"{len(running)} session(s) to pause with Ponos")
+            for record in running:
+                print(f"  {_running_line(record, api.runner.client)}")
+            if not _confirmed(f"Pause Ponos and these {len(running)} session(s)?", args.yes):
+                print("Nothing paused.")
+                return 1
+            print("Stopping the sessions… each has up to a minute to end", flush=True)
+    try:
+        api.pause_runner(mode, until, "terminal")
+    except (ValueError, LookupError, store.StoreError) as error:
+        print(f"{RED}refused:{RESET} {error}", file=sys.stderr)
+        return 1
+    problem = _flush_moves(api)
+    held = pause.current()
+    if held is None:
+        print(f"{RED}refused:{RESET} the pause was not kept", file=sys.stderr)
+        return 1
+    print(_paused_line(held))
+    if held.stopped:
+        print(f"  {len(held.stopped)} session(s) paused, work saved — back in Ready at the resume")
+    if problem:
+        print(f"{RED}the board:{RESET} {problem}", file=sys.stderr)
+        return 1
+    print(f"{DIM}ponos resume   to start again{RESET}")
+    return 0
+
+
 def command_resume(args: argparse.Namespace) -> int:
-    """Put a paused ticket back in « Ready » — `ponos move <ticket> ready`, from « paused » only."""
-    return command_move(
-        argparse.Namespace(ticket=args.ticket, status="ready", source="paused", at="")
-    )
+    """Without a ticket, Ponos resumed as a whole; with one, a paused ticket back in « Ready ».
+
+    The second is `ponos move <ticket> ready`, from « paused » only. The first
+    is the console's Resume button: the tickets the pause stopped in flight go
+    back in Ready, and the daemon is woken to start what is ready.
+    """
+    if args.ticket:
+        return command_move(
+            argparse.Namespace(ticket=args.ticket, status="ready", source="paused", at="")
+        )
+    from .web.api import Api
+
+    held = pause.current()
+    if held is None:
+        print("Ponos is not paused.")
+        return 0
+    api = Api.alone(load_config())
+    try:
+        api.resume_runner()
+    except (ValueError, LookupError, store.StoreError) as error:
+        print(f"{RED}refused:{RESET} {error}", file=sys.stderr)
+        return 1
+    problem = _flush_moves(api)
+    back = f" — {len(held.stopped)} ticket(s) back in Ready" if held.stopped else ""
+    print(f"Ponos resumed{back}")
+    if problem:
+        print(f"{RED}the board:{RESET} {problem}", file=sys.stderr)
+        return 1
+    return 0
 
 
 def command_schedule(args: argparse.Namespace) -> int:
@@ -2592,10 +2710,33 @@ def _add_reading_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     stopping_one.add_argument("--yes", action="store_true", help="do not ask to confirm")
     stopping_one.set_defaults(function=command_stop)
 
-    resuming = subparsers.add_parser(
-        "resume", help="put a paused ticket back in Ready (ponos move <ticket> ready)"
+    pausing = subparsers.add_parser(
+        "pause",
+        help="pause Ponos as a whole: nothing new starts, nothing is merged or published",
+        description="Pause Ponos as the console's Pause button does: the sessions in flight "
+        "finish (or, with --now, are paused too, their work saved), nothing new starts, nothing "
+        "is merged or published; recurring tickets are still born and wait. The console and "
+        "the chat stay up. `ponos resume` starts again.",
     )
-    resuming.add_argument("ticket", help="the ticket's ID, in any form")
+    pausing.add_argument(
+        "--now", action="store_true", help="pause the sessions in flight too, their work saved"
+    )
+    pausing.add_argument(
+        "--until",
+        nargs="+",
+        metavar="WHEN",
+        help='resume on its own then: "+1h", "demain 9h", "2026-12-01 09:00" — none: by hand',
+    )
+    pausing.add_argument("--yes", action="store_true", help="do not ask to confirm --now")
+    pausing.set_defaults(function=command_pause)
+
+    resuming = subparsers.add_parser(
+        "resume",
+        help="resume Ponos after `ponos pause`; with a ticket, put that paused ticket back in Ready",
+    )
+    resuming.add_argument(
+        "ticket", nargs="?", help="a paused ticket's ID, in any form — none: Ponos itself"
+    )
     resuming.set_defaults(function=command_resume)
 
     scheduling_one = subparsers.add_parser(

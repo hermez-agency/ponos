@@ -138,7 +138,8 @@ tickets wait.* — with how many ready tickets it holds back and the command tha
 (`ponos service on`, or `ponos daemon` without systemd), to copy: the console does not start
 it itself. The ready cards do not repeat it, since it is the machine's state rather than
 theirs — they keep the waits of their own, a date or the tickets they come after — and the
-band goes as soon as a daemon runs, on a phone as on a desktop. A ready card carries **Run now** — not filled, since a ready ticket starts on its own; *Set aside* is behind its *…* —: the daemon gives it a free place at once, or says
+band goes as soon as a daemon runs, on a phone as on a desktop. Beside the places, **Pause**
+stops Ponos as a whole, and **Resume** starts it again — see [Pausing Ponos](#pausing-ponos). A ready card carries **Run now** — not filled, since a ready ticket starts on its own; *Set aside* is behind its *…* —: the daemon gives it a free place at once, or says
 none is free and offers to run it past the limit, once. A card in review carries a
 **validate** button, where the board has that column: confirm it and the daemon merges its
 pull request at once, or publishes what it holds at the next free place; *run again* asks
@@ -1009,6 +1010,54 @@ by hand), `POST /api/ideas/<id>` (reworded), `POST /api/ideas/generate`, `POST
 /api/ideas/score` (score them). Every idea it reads carries `score`, `score_reason`, `tone` and
 `scoring`.
 
+### Pausing Ponos
+
+To make Ponos stop working without switching anything off — a month's budget to watch, no
+credit left, the machine wanted for something else, a demo during which nothing in production
+may move, a week away — **Pause**, beside the places over the board. `ponos service off`
+does it too, but takes the console and the Tailscale doors with it; the pause leaves them up.
+
+Its menu has two modes, each for a length — until somebody resumes, an hour, until tomorrow
+9:00, or a date picked in a calendar, after which Ponos resumes on its own:
+
+- **Stop launching** (one click): the sessions in flight go on to their end, nothing new
+  starts;
+- **Stop everything now** (asked first): each session in flight is paused as a ticket's own
+  *Pause* button pauses it — its work saved in a commit on its branch, its ticket in *Paused*,
+  a comment saying so. Those tickets, and only those, go back to *Ready* at the resume.
+
+While Ponos is paused, the daemon starts no session — no ready ticket, no « On » prompt, no
+answer to a comment, no scheduled search for ideas, no *Run now*, no `ponos run` — and merges and publishes
+nothing: the validated column waits, and a forced validation at the end of a session leaves
+its ticket in *Validated* for the first pass after the resume. What only writes on the board
+goes on: a recurrence still makes its ticket at its hour, which waits in *Ready*; a waiting
+ticket whose moment has come moves to *Ready*; a pull request merged by hand closes its ticket.
+The console's conversation stays usable — you started it by hand.
+
+A band over every page says it — *Ponos is paused since 14:32, until Tue 1 Dec 09:00 — 3
+ready tickets wait*, who paused it, and **Resume** —, the tab's title starts with ⏸, and the
+installed app's icon carries a dot where the system draws badges. The ready cards say
+*waiting for Ponos to resume* rather than looking stuck, and the palette (Ctrl+K) has
+*Pause Ponos* or *Resume Ponos*. The pause and the resume, by hand or at its end, are
+announced on the desktop and on the configured channels (Telegram, Slack), as running out of
+credit is. A reader is not offered the buttons; the API refuses them all the same.
+
+It is kept in the state directory (`pause.json`), so it survives `ponos service on`, an update
+and a reboot. From elsewhere:
+
+```sh
+ponos pause                          # stop launching, until `ponos resume`
+ponos pause --now --until "+1h"      # stop everything now (asks, --yes: no question), resume in an hour
+ponos resume                         # back at work; with a ticket, that paused ticket back in Ready
+ponos status                         # says the pause, its end and who set it
+```
+
+`GET /api/runner` answers the pause (or `null`) and how many ready tickets wait;
+`POST /api/runner/pause` takes `{"mode": "drain" | "now", "until": "…"}` — `until` as
+`ponos schedule` reads it, empty for a resume by hand — and pausing a paused Ponos changes
+its mode and its end; `POST /api/runner/resume` ends it. The MCP has `pause_runner` and
+`resume_runner`, and `runner_status` says the pause.
+
 ### Keeping it running
 
 It already is. `install.sh` arms the console's unit along with the daemon's, and
@@ -1351,7 +1400,9 @@ back is a task, a project, an idea, an amount — never a page or a property.
 | `update_project` | Modifier un projet | write | the same fields of an existing project (by id or name): only the fields given change; a new `repository` is cloned like at creation; `archived` archives it (`true`) or unarchives it (`false`) — see [Archiving a project](board.md#archiving-a-project). **No tool deletes a project** — that stays in the console |
 | `list_tasks` | Tâches | read | the tasks, each with its goal, filtered by project, by status, or `waiting_for_you` (the blocked ones) |
 | `get_task` | Détail d'une tâche | read | one task: its goal, its mission, its result and its journal apart, the last turns of its discussion and the question it waits on, the pull request, the cost, the session, the last runs |
-| `runner_status` | Runner et dépenses | read | the daemon, its places and its queue with why each task waits, the sessions in flight, the tasks running, what was spent today, over the period and project by project |
+| `runner_status` | Runner et dépenses | read | the daemon, the pause if Ponos is paused, its places and its queue with why each task waits, the sessions in flight, the tasks running, what was spent today, over the period and project by project |
+| `pause_runner` | Mettre Ponos en pause | write | pauses Ponos as the console's **Pause** does — `mode` `drain` (the sessions in flight finish) or `now` (they are paused too, their work saved: the client is told to ask you first), `until` for a resume on its own — see [Pausing Ponos](#pausing-ponos) |
+| `resume_runner` | Reprendre le travail de Ponos | write | ends the pause: the tasks it stopped go back to *ready*, and the daemon takes the queue again at once |
 | `list_ideas` | Idées | read | the ideas of a project, or of the workspace, by state, each with its score and why |
 | `list_goals` | Objectifs | read | the goals: status, due date, criterion, projects and progress — tasks done out of all but the cancelled ones |
 | `create_task` | Créer une tâche | write | a *draft* task, with its description, project, type, priority, model, `on` prompt, date it is scheduled for (`scheduled`: ISO 8601, or `demain 9h`, `+2d`…) and goal (by name, whatever the case, or id) — through the console's *New ticket*, so the same rules as any other; it is launched from the console, or by `launch_task` once you said yes |

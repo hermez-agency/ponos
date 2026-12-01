@@ -67,6 +67,7 @@ How to install Ponos, configure it and use it, one page per subject. Working on 
 - [The web console](console.md#the-web-console)
   - [Goals](console.md#goals)
   - [Ideas](console.md#ideas)
+  - [Pausing Ponos](console.md#pausing-ponos)
   - [Keeping it running](console.md#keeping-it-running)
   - [What is behind that port](console.md#what-is-behind-that-port)
   - [The first connection](console.md#the-first-connection)

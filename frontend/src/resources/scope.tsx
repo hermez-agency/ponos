@@ -1,3 +1,4 @@
+import type * as React from "react"
 import { ActionList } from "react-data-form"
 import {
   createAdminLayout,
@@ -6,7 +7,7 @@ import {
   type ScopeInterface,
 } from "react-resource-view"
 
-import { BoardCount, Mark, SidebarFooter, TopBarEnd } from "@/components/console/shell"
+import { BoardCount, Mark, PauseSlot, SidebarFooter, TopBarEnd } from "@/components/console/shell"
 import { t } from "@/lib/i18n"
 import { SCOPE } from "@/lib/resource-view"
 import { canAct, isAdmin } from "@/lib/role"
@@ -94,6 +95,24 @@ const FOOTER_MENU: MenuItemInterface[] = [
   entry(settings.icon, "Settings", () => settingsHref(), undefined, () => !isAdmin()),
 ]
 
+const AdminLayout = createAdminLayout({
+  logo: <Mark />,
+  topBarEnd: <TopBarEnd />,
+  sidebarFooter: <SidebarFooter />,
+  footerMenu: FOOTER_MENU,
+})
+
+/* The admin layout, with what is said over every page before the page itself:
+ * Ponos paused as a whole (`pause.tsx`). */
+function Layout({ children }: React.PropsWithChildren) {
+  return (
+    <AdminLayout>
+      <PauseSlot />
+      {children}
+    </AdminLayout>
+  )
+}
+
 export const consoleScope: ScopeInterface = {
   name: SCOPE,
   label: "Ponos",
@@ -113,12 +132,7 @@ export const consoleScope: ScopeInterface = {
     scopedIdeas,
     ...Object.values(pairResources),
   ],
-  decoratorComponent: createAdminLayout({
-    logo: <Mark />,
-    topBarEnd: <TopBarEnd />,
-    sidebarFooter: <SidebarFooter />,
-    footerMenu: FOOTER_MENU,
-  }),
+  decoratorComponent: Layout,
   menu: MENU,
   // An address that names nothing is the board.
   defaultViewResourceContextParams: {

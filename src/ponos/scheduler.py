@@ -28,6 +28,13 @@ and nowhere else: a merge validated at 14:20 waited for a session started at
 asks — and a publication, which is a session, is handed to the places rather
 than started on the side.
 
+**Paused, it holds the places empty** (see pause.py): nothing is taken off the
+queue, no « Run now » is honoured, and the upkeep leaves the « On » prompts and
+the validated column alone — what it does to the board alone goes on. Its end,
+when it has one, is the daemon's to notice (`_halt`): the tickets the pause
+stopped in flight go back to Ready, and the phones are told, as they were told
+of the pause.
+
 What is written down for `status` and the console, every time it changes, is
 the places — which ticket holds each, per project — and the queue, each ticket
 with why it waits (see `snapshot`).
@@ -46,6 +53,7 @@ from datetime import datetime
 from typing import Any
 
 from . import adoption, board, launches, state, store
+from . import pause as pause_module
 from . import update as update_module
 from . import voice as voice_module
 from .projects import Project
@@ -129,6 +137,10 @@ class Scheduler(adoption.Adoption):
         self._ending_at: tuple[str, float] | None = None
         self._upkeeping = threading.Lock()
         self._rotated_at = 0.0
+        # The pause in force, read at every turn — and the one last told to the
+        # phones, so that a restart does not tell it again.
+        self._pause = pause_module.current()
+        self._pause_said = self._pause.since if self._pause else ""
         pool = ThreadPoolExecutor(max_workers=THREADS, thread_name_prefix="tr-place")
         for ticket_id, project, title, work in self.orphans():
             self._occupy(pool, Place("ticket", ticket_id, title, project), work)
@@ -160,6 +172,8 @@ class Scheduler(adoption.Adoption):
                     now = time.time()
                     asked = signals.wake.is_set()
                     signals.wake.clear()
+                    if self._halt():
+                        asked = True
                     if now - released_at >= RELEASE_SECONDS:
                         released_at = now
                         self._release()
@@ -240,7 +254,7 @@ class Scheduler(adoption.Adoption):
         talk = heard != self._heard or (
             time.time() - self._talked_at >= self.config.runner.interval_seconds
         )
-        if not self._free() or not (publishing or self._queued or talk):
+        if self._pause is not None or not self._free() or not (publishing or self._queued or talk):
             self.explain(self._queued, self.width)
             return
         if self._held_by_credit():
@@ -402,6 +416,9 @@ class Scheduler(adoption.Adoption):
             if ticket.id in self._hand:
                 launches.answer(identifier, "started", "already running")
                 continue
+            if self._pause is not None:
+                launches.answer(identifier, "refused", "Ponos is paused — resume it first")
+                continue
             project = self.in_repository(ticket)
             limit = max(1, self.config.runner.max_concurrent_per_project)
             crowded = bool(project) and self._hand.holding(project) >= limit
@@ -447,14 +464,25 @@ class Scheduler(adoption.Adoption):
         self._comments.clear()
         self.answers()
         self.digest()
-        results = self.transitions()
+        # Read here rather than taken from the loop: this thread may have
+        # slept a whole interval since the loop last looked.
+        paused = pause_module.current() is not None
+        # An « On » prompt is a session: one held back now runs at the next
+        # change once resumed, since it is read off the status of the moment.
+        results = [] if paused else self.transitions()
         if not self.dry_run:
             self.sweep()
             self.close_merged()
             self.tidy()
             self._rotate_logs()
         # Recorded by `born` itself, as it happens: not again with the rest.
+        # Born while paused too: the ticket waits in Ready for the resume.
         self.born()
+        if paused:
+            # Nothing merged, nothing published: the validated column waits.
+            with self._lock:
+                self._said += results
+            return
         settled, fresh = self.delivering(self._carried)
         results += settled
         for entry in settled:
@@ -466,6 +494,70 @@ class Scheduler(adoption.Adoption):
             self._said += results
         if fresh:
             self.say(f"  ↺ {len(fresh)} ticket(s) validated — carried out at the next free place")
+
+    def _halt(self) -> bool:
+        """The pause, read afresh: ended once its moment has passed, and told when it changed.
+
+        Whether it has just been lifted: the queue is then looked at at once.
+        """
+        was = self._pause is not None
+        over = pause_module.expired()
+        if over is not None and not self.dry_run:
+            self._resume(over)
+        held = pause_module.current()
+        said = held.since if held else ""
+        if said != self._pause_said:
+            if held is not None:
+                self._tell_paused(held)
+            elif not self.dry_run:
+                self.say("▶ resumed — the queue is looked at again")
+                self._announce(
+                    self.voice.say("runner-resumed"), self.voice.say("runner-resumed-detail")
+                )
+            self._pause_said = said
+        self._pause = held
+        return was and held is None
+
+    def _tell_paused(self, held: pause_module.Pause) -> None:
+        end = held.ends()
+        self.say(
+            f"⏸ paused{f' until {end:%Y-%m-%d %H:%M}' if end else ''} — nothing new is started"
+        )
+        if self.dry_run:
+            return
+        said = self.voice
+        until = (
+            said.say("runner-paused-until", when=f"{end:%d/%m %H:%M}")
+            if end
+            else said.say("runner-paused-by-hand")
+        )
+        detail = said.say(
+            "runner-paused-now" if held.mode == pause_module.NOW else "runner-paused-drain"
+        )
+        self._announce(said.say("runner-paused"), f"{until} {detail}")
+
+    def _resume(self, over: pause_module.Pause) -> None:
+        """A pause whose end has passed, ended: the tickets it stopped, back in Ready."""
+        if pause_module.end() is None:
+            return  # ended by somebody else meanwhile
+        settings = self.config.board
+        status = settings.prop("status")
+        back = 0
+        for ticket_id in over.stopped:
+            try:
+                page = self.client.page(ticket_id)
+            except store.StoreError as error:
+                self.say(
+                    f"  ! {ticket_id} could not be read to resume it: {voice_module.line(error)}"
+                )
+                continue
+            if store.read(page, status) != settings.state("paused"):
+                continue  # moved by hand since: left where it was put
+            self._set(Ticket(page), **{status: settings.state("ready")})
+            back += 1
+        self.say(f"▶ the pause has ended{f' — {back} ticket(s) back in Ready' if back else ''}")
+        self._announce(self.voice.say("runner-resumed"), self.voice.say("runner-resumed-on-time"))
+        self._pause_said = ""
 
     def _rotate_logs(self) -> None:
         """The logs' ceiling, at the start and then once an hour — in the upkeep, never in a place."""
@@ -534,7 +626,8 @@ class Scheduler(adoption.Adoption):
         for ticket in self._queued:
             project = self._projects.get(ticket.id, "")
             why = (
-                self._stalled
+                ("paused" if getattr(self, "_pause", None) is not None else "")
+                or self._stalled
                 or ("project" if project and self._hand.holding(project) >= limit else "")
                 or "places"
             )

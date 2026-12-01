@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, BinaryIO
 
-from .. import log, notifications, progress, state, store
+from .. import log, notifications, pause, progress, state, store
 
 logger = logging.getLogger(__name__)
 
@@ -44,7 +44,7 @@ IDLE_SECONDS = 180
 # What is kept as a *state* rather than as an event (see `Hub`): a browser that
 # connects wants the board as it is and the sessions running now, not the last
 # twenty versions of either.
-STATES = ("board", "state", "sessions", "sync", "upgrade", "notifications")
+STATES = ("board", "state", "sessions", "sync", "upgrade", "notifications", "pause")
 
 # How much of a log is read at a time, from its end, to find its last line —
 # which is enough, nearly always, to find it in one read.
@@ -414,6 +414,8 @@ class Watch:
         self.nudges = 0
         # The bell last published: a pass that finds the same says nothing.
         self._bell = ""
+        # The pause last published, the same way — see `halted`.
+        self._halt: str | None = None
 
     def ensure_running(self) -> None:
         with self._lock:
@@ -514,6 +516,19 @@ class Watch:
         else:
             self.hub.publish_board(board, {**found, "base": base, "version": self._version})
 
+    def halted(self) -> None:
+        """Publish the pause when it changed — begun, changed or ended, from here or elsewhere.
+
+        The CLI, the MCP and the daemon reaching its end write the same file
+        (pause.py): it is looked at, once a second, as the bell is.
+        """
+        held = pause.current()
+        fingerprint = json.dumps(held.as_dict() if held else None, sort_keys=True)
+        if fingerprint == self._halt:
+            return
+        self._halt = fingerprint
+        self.hub.publish("pause", pause=held.as_dict() if held else None)
+
     def _loop(self) -> None:
         next_board = 0.0
         while not self._stop.is_set():
@@ -533,6 +548,7 @@ class Watch:
             try:
                 self.tail.pass_once()
                 self.ring()
+                self.halted()
             except Exception as error:
                 logger.exception(
                     "live: the session logs could not be followed", extra=log.FILE_ONLY

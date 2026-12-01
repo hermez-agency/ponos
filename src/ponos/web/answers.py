@@ -1447,7 +1447,7 @@ class Waiting(Shape):
     title: str
     project: str
     why: str
-    """`places`, `project`, `after`, `date`, `credits` or `reserve`."""
+    """`places`, `project`, `after`, `date`, `credits`, `reserve` or `paused`."""
     detail: str
 
 
@@ -1469,6 +1469,28 @@ class Launched(Shape):
     message: str
 
 
+class RunnerPause(Shape):
+    """Ponos paused as a whole — see pause.py."""
+
+    since: str
+    """When it was paused, ISO 8601 with its offset."""
+    by: str
+    """Who paused it: an account's name, `terminal`, an MCP client — or ""."""
+    until: str
+    """When it resumes on its own, ISO 8601 with its offset; "" for a resume by hand."""
+    mode: str
+    """`drain`: the sessions in flight go on to their end; `now`: they were paused too."""
+    stopped: list[str]
+    """The tickets the pause stopped in flight, put back in Ready by the resume."""
+
+
+class Halt(Shape):
+    """Whether Ponos is paused, and how many ready tickets wait for it."""
+
+    pause: RunnerPause | None
+    ready: int
+
+
 class RunnerState(Shape):
     daemon: str
     """`running`, or why it is not: `stopped`, `disabled`, `failed`, `not installed`…"""
@@ -1485,6 +1507,8 @@ class RunnerState(Shape):
     """`budget.daily_usd` once it is spent — 0 while there is room, or no limit."""
     budget_spent: float
     """What the sessions have cost since midnight."""
+    pause: RunnerPause | None
+    """Ponos paused as a whole, or None while it works."""
     workspace_root: str
     interval_seconds: int
     model: str

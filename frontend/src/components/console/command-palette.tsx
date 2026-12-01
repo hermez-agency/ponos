@@ -11,6 +11,8 @@ import {
   MessageCircle,
   MessageSquarePlus,
   MessagesSquare,
+  Pause,
+  Play,
   Plus,
   RefreshCw,
   Scale,
@@ -32,10 +34,11 @@ import {
   CommandShortcut,
 } from "@/components/ui/command"
 import { useConsole } from "@/hooks/use-console"
+import { pause, pauseWords, resume } from "./pause"
 import { hotkeyLabel, useHotkeys } from "@/hooks/use-hotkeys"
 import { titleOf, useBoardWith } from "@/lib/board-store"
 import type { Board, Ticket } from "@/lib/types"
-import { useT } from "@/lib/i18n"
+import { useFrench, useT } from "@/lib/i18n"
 import { OPENED } from "@/lib/palette"
 import { says, ticketsFor } from "@/lib/palette-search"
 import { useRoute } from "@/lib/router"
@@ -111,7 +114,9 @@ export function CommandPalette() {
   const t = useT()
   const navigate = useNavigate()
   const listed = useProjects()
-  const { refresh, newChat } = useConsole()
+  const { refresh, newChat, runner, reloadState } = useConsole()
+  // What pausing and resuming say in their toasts.
+  useFrench(pauseWords)
   const { params } = useRoute()
   // The project whose page is open, if one is: a new ticket starts with it.
   // Only one with a page of its own can be a ticket's.
@@ -239,6 +244,21 @@ export function CommandPalette() {
           openTalk()
         }),
     },
+    // Ponos as a whole: stop launching anything, until somebody resumes — the
+    // gentle mode, as the button's one click; its menu has the others.
+    runner?.pause
+      ? {
+          value: t("Resume Ponos"),
+          keywords: ["resume", "start", "pause", "runner"],
+          icon: Play,
+          onSelect: () => run(() => void resume(reloadState)),
+        }
+      : {
+          value: t("Pause Ponos"),
+          keywords: ["pause", "stop", "runner", "halt"],
+          icon: Pause,
+          onSelect: () => run(() => void pause("drain", "", reloadState)),
+        },
     {
       value: t("Resynchronise now"),
       keywords: ["refresh", "sync"],

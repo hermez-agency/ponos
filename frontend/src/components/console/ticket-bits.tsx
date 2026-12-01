@@ -221,6 +221,10 @@ export function TicketHeld({ ticket, card = false }: { ticket: Ticket; card?: bo
     running: t("waiting: a session is still on it — run again once it ends"),
     limit: t("waiting: --limit reached for this run"),
     daemon: t("waiting: no daemon is running — nothing takes it"),
+    // Not blocked: Ponos was paused on purpose, and the card waits for the resume.
+    paused: held.detail
+      ? t("waiting: Ponos is paused until {{at}}", { at: when(held.detail) })
+      : t("waiting for Ponos to resume"),
   }
   return (
     <div className="flex flex-wrap gap-1.5" data-slot="ticket-held">

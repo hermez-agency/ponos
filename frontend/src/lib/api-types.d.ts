@@ -75,6 +75,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/runner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Runner Pause */
+        get: operations["runner_pause_api_runner_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runner/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause Runner */
+        post: operations["pause_runner_api_runner_pause_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runner/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume Runner */
+        post: operations["resume_runner_api_runner_resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/board": {
         parameters: {
             query?: never;
@@ -3801,6 +3852,19 @@ export interface components {
         HTTPValidationError: {
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** @description Whether Ponos is paused, and how many ready tickets wait for it. */
+        Halt: {
+            pause: components["schemas"]["RunnerPause"] | null;
+            ready: number;
+        };
+        Halting: {
+            /** @default drain */
+            mode: string;
+            /** @default  */
+            until: string;
+        } & {
+            [key: string]: unknown;
+        };
         /** @description One check of `health.py`: a sentence with `{{name}}` holes, and the params that fill them. */
         HealthCheck: {
             code: string;
@@ -4874,6 +4938,19 @@ export interface components {
             more: boolean;
             ended: boolean;
         };
+        /** @description Ponos paused as a whole — see pause.py. */
+        RunnerPause: {
+            /** @description When it was paused, ISO 8601 with its offset. */
+            since: string;
+            /** @description Who paused it: an account's name, `terminal`, an MCP client — or "". */
+            by: string;
+            /** @description When it resumes on its own, ISO 8601 with its offset; "" for a resume by hand. */
+            until: string;
+            /** @description `drain`: the sessions in flight go on to their end; `now`: they were paused too. */
+            mode: string;
+            /** @description The tickets the pause stopped in flight, put back in Ready by the resume. */
+            stopped: string[];
+        };
         RunnerState: {
             /** @description `running`, or why it is not: `stopped`, `disabled`, `failed`, `not installed`… */
             daemon: string;
@@ -4890,6 +4967,8 @@ export interface components {
             budget: number;
             /** @description What the sessions have cost since midnight. */
             budget_spent: number;
+            /** @description Ponos paused as a whole, or None while it works. */
+            pause: components["schemas"]["RunnerPause"] | null;
             workspace_root: string;
             interval_seconds: number;
             model: string;
@@ -6198,7 +6277,7 @@ export interface components {
             ticket: string;
             title: string;
             project: string;
-            /** @description `places`, `project`, `after`, `date`, `credits` or `reserve`. */
+            /** @description `places`, `project`, `after`, `date`, `credits`, `reserve` or `paused`. */
             why: string;
             detail: string;
         };
@@ -6327,6 +6406,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunnerState"];
+                };
+            };
+        };
+    };
+    runner_pause_api_runner_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Halt"];
+                };
+            };
+        };
+    };
+    pause_runner_api_runner_pause_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["Halting"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Halt"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_runner_api_runner_resume_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Halt"];
                 };
             };
         };

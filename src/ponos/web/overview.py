@@ -15,7 +15,7 @@ from typing import Any
 from .. import config as config_module
 from .. import credits, journal, session, spending, state, systemd
 from .. import update as update_module
-from . import live, statistics
+from . import halting, live, statistics
 from .base import Base
 
 
@@ -67,6 +67,8 @@ class Overview(Base):
             # the moment the figure crosses the line, not at the next pass.
             "budget": budget_limit if budget_spent >= budget_limit > 0 else 0.0,
             "budget_spent": round(budget_spent, 2),
+            # Ponos paused as a whole — see pause.py — or None.
+            "pause": halting.shown(),
             "workspace_root": str(configuration.runner.workspace_root),
             "interval_seconds": configuration.runner.interval_seconds,
             "model": configuration.runner.model or "default",
