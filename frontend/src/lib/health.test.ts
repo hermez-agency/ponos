@@ -5,7 +5,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { blocking, byGroup, failing, fixParams, quoted, shown, silent } from "./health.ts"
+import { blocking, byGroup, dismissKey, dismissible, failing, forget, sift, fixParams, quoted, shown, silent } from "./health.ts"
 import type { HealthCheck } from "./types.ts"
 
 const check = (code: string, state: HealthCheck["state"], extra: Partial<HealthCheck> = {}): HealthCheck => ({
@@ -79,4 +79,26 @@ test("in French, the names a sentence quotes are quoted the French way", () => {
     missing: "« Type », « Sous-type »",
   })
   assert.deepEqual(quoted(params, false), params, "English keeps its own quotes")
+})
+
+test("a hidden warning is hidden under its code and its message, and comes back when the message changes", () => {
+  const a = check("projects.ci", "warn", { params: { n: "1634" } })
+  const b = check("projects.ci", "warn", { params: { n: "2000" } })
+  const hidden = { [dismissKey(a)]: true as const }
+  assert.deepEqual(sift([a], hidden).hidden, [a])
+  assert.deepEqual(sift([b], hidden).visible, [b])
+  assert.equal(dismissKey(a), dismissKey(check("projects.ci", "warn", { params: { n: "1634" } })))
+})
+
+test("an error is never hidden", () => {
+  const e = check("board.read", "error")
+  assert.equal(dismissible(e), false)
+  assert.deepEqual(sift([e], { [dismissKey(e)]: true }).visible, [e])
+})
+
+test("what the server no longer says is forgotten", () => {
+  const a = check("a.x", "warn")
+  const b = check("b.x", "warn")
+  const kept = forget([a], { [dismissKey(a)]: true, [dismissKey(b)]: true })
+  assert.deepEqual(Object.keys(kept), [dismissKey(a)])
 })

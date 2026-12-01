@@ -1,11 +1,11 @@
 import * as React from "react"
-import { AlertTriangle, ChevronRight, ExternalLink, Loader2, OctagonAlert, RefreshCw } from "lucide-react"
+import { AlertTriangle, ChevronRight, ExternalLink, Loader2, OctagonAlert, RefreshCw, X } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { api, why } from "@/lib/api"
-import { blocking, failing, fixParams, quoted, shown, silent } from "@/lib/health"
+import { blocking, dismissKey, dismissible, failing, fixParams, forget, quoted, shown, sift, silent } from "@/lib/health"
 import type { HealthCheck, HealthReport } from "@/lib/types"
 import { counted, useFrench, useLanguage, useT } from "@/lib/i18n"
 import { count } from "@/lib/numbers"
@@ -47,6 +47,9 @@ import { ConfirmDialog } from "./confirm-dialog"
  */
 
 const OPEN_KEY = "ponos-health-open"
+/* The warnings hidden in this browser: an object, each hidden warning's key
+ * (its check and its message, see `dismissKey`) set to true. */
+const DISMISSED_KEY = "ponos.health.dismissed"
 
 /* The checks' own sentences, in French: fetched when the band is drawn, see `health-french.ts`. */
 const words = () => import("@/lib/health-french").then((module) => module.HEALTH_FRENCH)
@@ -72,6 +75,27 @@ function useOpen() {
   return [open, choose] as const
 }
 
+/* The warnings the user hid, kept with the browser: never a reason for the page to fail. */
+function useDismissed() {
+  const [dismissed, setDismissed] = React.useState<Record<string, true>>(() => {
+    try {
+      const read: unknown = JSON.parse(localStorage.getItem(DISMISSED_KEY) ?? "{}")
+      return read && typeof read === "object" && !Array.isArray(read) ? (read as Record<string, true>) : {}
+    } catch {
+      return {}
+    }
+  })
+  const keep = React.useCallback((next: Record<string, true>) => {
+    setDismissed(next)
+    try {
+      localStorage.setItem(DISMISSED_KEY, JSON.stringify(next))
+    } catch {
+      // Storage off: the choice lasts as long as the tab.
+    }
+  }, [])
+  return [dismissed, keep] as const
+}
+
 const chevron = (open: boolean) => (
   <ChevronRight
     className={cn("text-muted-foreground size-3.5 shrink-0 transition-transform", open && "rotate-90")}
@@ -84,7 +108,10 @@ export function HealthBand() {
   const [report, setReport] = React.useState<HealthReport | null>(null)
   const [checking, setChecking] = React.useState(false)
   const [open, choose] = useOpen()
+  const french = useLanguage() === "fr"
   const worded = useFrench(words)
+  const [dismissed, keep] = useDismissed()
+  const [showHidden, setShowHidden] = React.useState(false)
   // The newest request wins: an answer that arrives after a later one is stale.
   const asked = React.useRef(0)
 
@@ -110,6 +137,13 @@ export function HealthBand() {
     return () => window.removeEventListener("ponos:health", listener)
   }, [])
 
+  // What the server no longer says is forgotten, so the storage does not fill.
+  React.useEffect(() => {
+    if (!report) return
+    const kept = forget(report.checks, dismissed)
+    if (Object.keys(kept).length !== Object.keys(dismissed).length) keep(kept)
+  }, [report, dismissed, keep])
+
   const fix = async (one: HealthCheck) => {
     if (!one.fix) return false
     try {
@@ -124,7 +158,29 @@ export function HealthBand() {
   }
 
   if (!report || !worded || !shown(report.checks)) return null
-  const checks = failing(report.checks)
+  const { visible: checks, hidden } = sift(failing(report.checks), dismissed)
+  const hide = (one: HealthCheck) => keep({ ...dismissed, [dismissKey(one)]: true })
+  const restore = (one: HealthCheck) => {
+    const { [dismissKey(one)]: _gone, ...rest } = dismissed
+    keep(rest)
+  }
+  if (checks.length === 0 && !showHidden) {
+    return (
+      <section className="py-1" data-testid="health-hidden-note">
+        <p className="text-muted-foreground flex items-center gap-1.5 px-4 text-xs">
+          {counted(hidden.length, "{{count}} warning hidden", "{{count}} warnings hidden")} ·
+          <button
+            type="button"
+            className="hover:text-foreground underline underline-offset-2"
+            onClick={() => setShowHidden(true)}
+            data-testid="health-hidden-show"
+          >
+            {t("Show")}
+          </button>
+        </p>
+      </section>
+    )
+  }
   const stopping = checks.filter(blocking).length
   const channels = silent(checks)
   const errors = stopping > 0
@@ -161,7 +217,7 @@ export function HealthBand() {
                 checks.length > fixes && counted(checks.length - fixes, "{{count}} warning", "{{count}} warnings"),
               ]
                 .filter(Boolean)
-                .join(" · ")}
+                .join(" · ") || t("No warning to show")}
             </span>
           </CollapsibleTrigger>
           <Button variant="outline" size="sm" onClick={() => check(true)} disabled={checking} data-testid="health-recheck">
@@ -172,16 +228,75 @@ export function HealthBand() {
         <CollapsibleContent>
           <ul className="flex flex-col gap-2 px-4 pb-3">
             {checks.map((one) => (
-              <Problem key={`${one.code}:${Object.values(one.params).join(":")}`} check={one} onFix={fix} />
+              <Problem
+                key={`${one.code}:${Object.values(one.params).join(":")}`}
+                check={one}
+                onFix={fix}
+                onHide={dismissible(one) ? () => hide(one) : undefined}
+              />
             ))}
           </ul>
+          {hidden.length > 0 ? (
+            <div className="flex flex-col gap-2 px-4 pb-3" data-testid="health-hidden">
+              <div className="text-muted-foreground flex items-center gap-3 text-xs">
+                <button
+                  type="button"
+                  className="hover:text-foreground underline underline-offset-2"
+                  onClick={() => setShowHidden(!showHidden)}
+                  data-testid="health-hidden-toggle"
+                >
+                  {showHidden
+                    ? t("Hide the {{count}} hidden", { count: hidden.length })
+                    : t("Show the {{count}} hidden", { count: hidden.length })}
+                </button>
+                {showHidden ? (
+                  <button
+                    type="button"
+                    className="hover:text-foreground underline underline-offset-2"
+                    onClick={() => keep({})}
+                    data-testid="health-restore-all"
+                  >
+                    {t("Show all again")}
+                  </button>
+                ) : null}
+              </div>
+              {showHidden ? (
+                <ul className="flex flex-col gap-2">
+                  {hidden.map((one) => (
+                    <li
+                      key={dismissKey(one)}
+                      className="text-muted-foreground flex items-center gap-2 rounded-lg border px-3 py-2 text-sm opacity-60"
+                      data-testid="health-hidden-check"
+                      data-code={one.code}
+                    >
+                      <p className="min-w-0 flex-1">
+                        <span className="font-medium">{t(one.title, quoted(one.params, french))}</span>
+                        <span> — {t(one.said, quoted(one.params, french))}</span>
+                      </p>
+                      <Button variant="outline" size="sm" onClick={() => restore(one)} data-testid="health-restore">
+                        {t("Show again")}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ) : null}
         </CollapsibleContent>
       </Collapsible>
     </section>
   )
 }
 
-function Problem({ check, onFix }: { check: HealthCheck; onFix: (check: HealthCheck) => Promise<boolean | void> }) {
+function Problem({
+  check,
+  onFix,
+  onHide,
+}: {
+  check: HealthCheck
+  onFix: (check: HealthCheck) => Promise<boolean | void>
+  onHide?: () => void
+}) {
   const t = useT()
   const french = useLanguage() === "fr"
   const [more, setMore] = React.useState(false)
@@ -238,6 +353,17 @@ function Problem({ check, onFix }: { check: HealthCheck; onFix: (check: HealthCh
                 {chevron(more)}
                 {t("Details")}
               </CollapsibleTrigger>
+            ) : null}
+            {onHide ? (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={onHide}
+                aria-label={t("Hide this warning")}
+                data-testid="health-dismiss"
+              >
+                <X />
+              </Button>
             ) : null}
           </div>
         </div>
