@@ -77,3 +77,30 @@ export function quoted(params: Record<string, string>, french: boolean): Record<
   if (!french) return params
   return Object.fromEntries(Object.entries(params).map(([key, value]) => [key, value.replace(/“([^”]*)”/g, "« $1 »")]))
 }
+
+/** The key a warning is hidden under: which check, and what it says now — a changed message is another key, so it comes back. */
+export function dismissKey(check: HealthCheck): string {
+  const params = Object.entries(check.params).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+  return JSON.stringify([check.code, check.said, params])
+}
+
+/** Whether a check can be hidden: a warning, never an error. */
+export function dismissible(check: HealthCheck): boolean {
+  return check.state === "warn"
+}
+
+/** The failing checks split into those still shown and those hidden under `dismissed`. */
+export function sift(checks: HealthCheck[], dismissed: Record<string, true>): { visible: HealthCheck[]; hidden: HealthCheck[] } {
+  const hidden = checks.filter((check) => dismissible(check) && dismissed[dismissKey(check)])
+  return { visible: checks.filter((check) => !hidden.includes(check)), hidden }
+}
+
+/** What is kept of `dismissed` once the server has answered: only the warnings it still says, so the storage does not fill. */
+export function forget(checks: HealthCheck[], dismissed: Record<string, true>): Record<string, true> {
+  const kept: Record<string, true> = {}
+  for (const check of checks) {
+    const key = dismissKey(check)
+    if (dismissible(check) && dismissed[key]) kept[key] = true
+  }
+  return kept
+}

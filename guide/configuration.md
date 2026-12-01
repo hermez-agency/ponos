@@ -126,7 +126,10 @@ GitHub, the board and every project are read — so the page shows what they fou
 five minutes ago. Past that, the page still opens at once on the last answer, and the
 checks run again behind it: what they find replaces the band as soon as it is in.
 **Recheck**, a **Configure** and a saved setting check again at once, and wait for it. It
-is not drawn while everything is green. `ponos doctor` prints the same
+is not drawn while everything is green. A warning you accept can be hidden with its cross: the
+choice is kept in this browser, the band counts only what is left, and a hidden warning comes
+back when its message changes (an error cannot be hidden); *Show the hidden* lists them, each
+with a **Show again**. `ponos doctor` prints the same
 checks (`src/ponos/health/`) — every one of them, `doctor` asks nothing on its own —
 grouped as the band groups them (*Board*, *GitHub*, *Claude*, *Projects*, *Machine*,
 *Settings*), with the settings it only describes in grey, which the band leaves out. The one
