@@ -12,7 +12,7 @@ from datetime import datetime
 from .. import config as config_module
 from .. import idea_schedule, kinds, library, project_settings, speech, vault, vault_store, voice
 from ..web import attempts
-from .check import ERROR, INFO, OK, WARN, Check, _check
+from .check import ERROR, INFO, OK, WARN, Check, _check, _fix
 
 
 def _settings(config: config_module.Config) -> list[Check]:
@@ -505,6 +505,14 @@ def _vault_store() -> list[Check]:
                 "Granted to no project, so given to no session: {{names}}.",
                 params={"names": ", ".join(alone)},
                 steps=["Choose its projects in Context → Vault."],
+                # Never made for them: the entries named here, once confirmed — see fixing.py.
+                fix=_fix(
+                    "vault_every_project",
+                    "Allow for every project",
+                    "Give {{missing}} to the sessions of every project, those added later too?",
+                    alone,
+                    target=",".join(alone),
+                ),
             )
         )
     if not found or all(check.state == OK for check in found):

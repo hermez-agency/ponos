@@ -1020,7 +1020,8 @@ class VaultWrite(BaseModel):
 class VaultNew(VaultWrite):
     name: str = ""
     kind: str = vault_store.TOKEN
-    projects: list[str] = Field(default_factory=list)
+    # Left out, every project (`["*"]`, those added later too); given, as given — `[]` is none.
+    projects: list[str] | None = None
     description: str = ""
     expires: str = ""
     url: str = ""
@@ -1190,7 +1191,7 @@ def vault_create(request: Request, payload: VaultNew = Body(default_factory=Vaul
             payload.name,
             payload.kind,
             payload.values(),
-            payload.projects,
+            [vault_store.EVERY] if payload.projects is None else payload.projects,
             description=payload.description,
             expires=payload.expires,
             by=_by(request),
@@ -2036,7 +2037,12 @@ def clean_disk(request: Request) -> Response:
 
 @router.post("/api/health/fix", response_model=answers.HealthFixed)
 def fix_health(request: Request, payload: Fields = Body(default_factory=dict)) -> Response:
-    return answer(_api(request).fix_health(payload))
+    if payload.get("action") == "vault_every_project":
+        # A write to the vault like the page's: it is open for this browser, or nothing is done.
+        refused = _unproven(request, "")
+        if refused is not None:
+            return refused
+    return answer(_api(request).fix_health(payload, by=_by(request)))
 
 
 @router.post("/api/mcp/test", response_model=answers.McpTest)

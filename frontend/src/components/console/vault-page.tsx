@@ -235,6 +235,17 @@ function State({ minutes, asleep, onLock }: { minutes: number; asleep: boolean; 
   )
 }
 
+/** What `projects` holds for an entry given to every project, those added later too — `vault_store.EVERY`. */
+const EVERY = "*"
+
+const NO_PROJECT = "Choose at least one project, or tick Every project."
+
+/** The projects an entry is granted to, as its row says them. */
+function grantedTo(projects: string[]): string {
+  return projects.includes(EVERY) ? t("Every project") : projects.join(", ")
+}
+
+/* « Every project » first, ticked: the boxes of the projects only once it is unticked. */
 function Projects({
   known,
   chosen,
@@ -245,17 +256,35 @@ function Projects({
   onChange: (projects: string[]) => void
 }) {
   const t = useT()
+  const every = chosen.includes(EVERY)
   const toggle = (name: string, on: boolean) =>
     onChange(on ? [...chosen, name] : chosen.filter((one) => one !== name))
-  if (!known.length) return <p className="text-muted-foreground text-xs">{t("No project on the board yet.")}</p>
   return (
-    <div className="flex flex-wrap gap-x-4 gap-y-2" data-slot="vault-projects">
-      {known.map((name) => (
-        <label key={name} className="flex items-center gap-2 text-sm">
-          <Checkbox checked={chosen.includes(name)} onCheckedChange={(on) => toggle(name, on === true)} aria-label={name} />
-          {name}
-        </label>
-      ))}
+    <div className="flex flex-col gap-2">
+      <label className="flex items-start gap-2 text-sm">
+        <Checkbox
+          checked={every}
+          onCheckedChange={(on) => onChange(on === true ? [EVERY] : [])}
+          className="mt-0.5"
+          data-slot="vault-every-project"
+        />
+        <span className="flex flex-col">
+          <span>{t("Every project")}</span>
+          <span className="text-muted-foreground text-xs">{t("Its sessions, whatever the project — including projects added later.")}</span>
+        </span>
+      </label>
+      {every ? null : known.length ? (
+        <div className="flex flex-wrap gap-x-4 gap-y-2" data-slot="vault-projects">
+          {known.map((name) => (
+            <label key={name} className="flex items-center gap-2 text-sm">
+              <Checkbox checked={chosen.includes(name)} onCheckedChange={(on) => toggle(name, on === true)} aria-label={name} />
+              {name}
+            </label>
+          ))}
+        </div>
+      ) : (
+        <p className="text-muted-foreground text-xs">{t("No project on the board yet.")}</p>
+      )}
     </div>
   )
 }
@@ -439,7 +468,8 @@ interface Draft {
   expires: string
 }
 
-const EMPTY: Omit<Draft, "kind"> = { name: "", value: 0, user: 0, password: 0, url: "", projects: [], description: "", expires: "" }
+// Every project unless unticked: a key kept for none is given to nobody.
+const EMPTY: Omit<Draft, "kind"> = { name: "", value: 0, user: 0, password: 0, url: "", projects: [EVERY], description: "", expires: "" }
 
 /** Why `typed` cannot name an entry of `kind`, given what the vault already holds — or nothing. */
 function nameProblem(typed: string, kind: string, vault: Vault): string {
@@ -751,7 +781,13 @@ function newForm(known: React.RefObject<Vault>): FormInterface<Draft> {
           if (siteAddress(String(typed ?? "")) === null) throw new Error(t(NO_SITE))
         },
       },
-      projects: { label: "Projects allowed", controller: ProjectsController },
+      projects: {
+        label: "Projects allowed",
+        controller: ProjectsController,
+        validator: (chosen) => {
+          if (!(chosen as string[] | undefined)?.length) throw new Error(t(NO_PROJECT))
+        },
+      },
       description: { label: "Description", controller: TextController },
       expires: { label: "Expires on (optional)", type: "date", controller: TextController },
     },
@@ -887,7 +923,7 @@ function Row({ entry, vault, guard, onChanged }: { entry: VaultEntry; vault: Vau
   const value = React.useRef<HTMLInputElement | HTMLTextAreaElement>(null)
   const user = React.useRef<HTMLInputElement>(null)
   const password = React.useRef<HTMLInputElement>(null)
-  const known = [...new Set([...vault.projects, ...entry.projects])].sort((a, b) => a.localeCompare(b))
+  const known = [...new Set([...vault.projects, ...entry.projects])].filter((name) => name !== EVERY).sort((a, b) => a.localeCompare(b))
 
   // Given up at the password: the window stays open, with what was typed in it.
   const failed = (what: string, error: unknown) => {
@@ -947,7 +983,7 @@ function Row({ entry, vault, guard, onChanged }: { entry: VaultEntry; vault: Vau
             {entry.print ? <span className="text-muted-foreground font-mono text-xs" title={t("The end of the value")}>{entry.print}</span> : null}
           </p>
           <p className="text-muted-foreground text-xs">
-            {entry.projects.length ? entry.projects.join(", ") : <span className="text-destructive">{t("no project: given to no session")}</span>}
+            {entry.projects.length ? grantedTo(entry.projects) : <span className="text-destructive">{t("no project: given to no session")}</span>}
             {entry.kind === "login" ? ` · ${entry.variables.join(", ")}` : ""}
             {entry.url ? (
               <>
@@ -986,6 +1022,7 @@ function Row({ entry, vault, guard, onChanged }: { entry: VaultEntry; vault: Vau
           description={t("Only the sessions of these projects are given it.")}
           confirm={t("Save")}
           onConfirm={regrant}
+          disabled={!projects.length}
           onOpenChange={(open) => open && setProjects(entry.projects)}
           trigger={
             <Button variant="ghost" size="sm" data-slot="vault-regrant">
@@ -994,7 +1031,14 @@ function Row({ entry, vault, guard, onChanged }: { entry: VaultEntry; vault: Vau
             </Button>
           }
         >
-          <Projects known={known} chosen={projects} onChange={setProjects} />
+          <div className="flex flex-col gap-2">
+            <Projects known={known} chosen={projects} onChange={setProjects} />
+            {projects.length ? null : (
+              <p role="alert" className="text-destructive text-xs" data-slot="vault-problem">
+                {t(NO_PROJECT)}
+              </p>
+            )}
+          </div>
         </ConfirmDialog>
         <ConfirmDialog
           title={t("Site of {{name}}", { name: entry.name })}

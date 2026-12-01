@@ -560,7 +560,7 @@ does not see the page, and the API answers them 403), or `ponos vault` in a term
 
 An entry is one of three kinds — an **API key / token**, a **login + password** (given as
 `<NAME>_USER` and `<NAME>_PASSWORD`), a **secret note** of several lines (a certificate) —
-with the name of its variable, the **projects allowed** (none by default), a description,
+with the name of its variable, the **projects allowed** (every project by default, below), a description,
 an optional expiry date and an optional **site**. The name is corrected rather than refused:
 upper case, accents dropped, spaces, dashes and dots made `_` — `umami login` is kept as
 `UMAMI_LOGIN`, and the form shows the variables it will give (`UMAMI_LOGIN`, or
@@ -574,6 +574,23 @@ environment variable, the way every `[vault]` key does, and is masked the same w
 nothing more is needed in `config.toml`. A line of `[vault]` may still name one —
 `NPM_TOKEN = "ponos:NPM_TOKEN"` — and wins over the page for the same variable. The
 console's chat, which is no ticket, is given none of them.
+
+**Every project, or a few.** Above the projects' boxes, *Every project* is ticked for a new
+entry: the list is hidden, and the entry is given to the sessions of every project —
+those added later too, and « Sans projet », whose tickets would otherwise lose a key meant
+for all. Untick it to choose the projects one by one, as before; unticked with none chosen,
+the form refuses to keep the entry (*choose at least one project, or tick Every project*),
+so none is kept for no project by mistake. The list of entries says *Every project* rather
+than the names, and *Projects* on a row changes it either way. The vault keeps it as
+`["*"]` in `projects`, sealed with the value like a list of names — a row widened to it by
+hand in `vault.db` opens nothing. The runner's own variables are never given, to every
+project no more than to one. The API reads `projects` as it is given (`["*"]` for every
+project, `[]` for none) and, when it is left out of a new entry, gives it to every project;
+the CLI says it with `--all-projects` (`--project` alone, or nothing, as before). An entry
+from before, granted to no project, keeps its list: `ponos doctor` and the health band warn
+about it, and the band's *Allow for every project* gives it to them all, once confirmed —
+with the vault unlocked, like any change to it. Each change, to every project or back to a
+list, is written in the entry's journal.
 
 **The site of an entry.** Any entry may say where it is used: the sign-in page of a login,
 the dashboard where a token is managed or renewed (OpenRouter's keys, Dokploy, a cloud
@@ -611,6 +628,7 @@ and `POST /api/vault/lock` do the same for a script, which may also send the pas
 
 ```sh
 ponos vault set LEADZ_DOKPLOY_TOKEN --project Leadz   # asks for the value, without echo
+ponos vault set UMAMI_TOKEN --all-projects            # every project, those added later too
 printf '%s\n%s\n' admin "$PASSWORD" | ponos vault set DOKPLOY --kind login --project Leadz \
   --url https://dokploy.example.com/login              # its site: DOKPLOY_URL in a session
 ponos vault list                                       # names, projects, sites, last use — never a value

@@ -287,6 +287,9 @@ export const HEALTH_FRENCH: Record<string, string> = {
   "Expiring within {{days}} days in the vault: {{names}}.": "Expirent dans moins de {{days}} jours dans le coffre : {{names}}.",
   "Granted to no project, so given to no session: {{names}}.": "Autorisées pour aucun projet, donc données à aucune session : {{names}}.",
   "Choose its projects in Context → Vault.": "Choisis ses projets dans Contexte → Coffre-fort.",
+  "Allow for every project": "Autoriser pour tous les projets",
+  "Give {{missing}} to the sessions of every project, those added later too?":
+    "Donner {{missing}} aux sessions de tous les projets, y compris ceux ajoutés plus tard ?",
   "The vault of Ponos holds {{count}} entries.": "Le coffre de Ponos contient {{count}} entrées.",
   "The secret provider {{provider}} cannot be asked.": "Le fournisseur de secrets {{provider}} ne peut pas être interrogé.",
   "The token [github_access] token_item names cannot be read.": "Le jeton que nomme [github_access] token_item est illisible.",

@@ -147,11 +147,49 @@ describe("New entry", () => {
       user: "admin",
       password: "correct horse battery",
       url: "umami.example.com",
+      // Every project, untouched: those added later too.
+      projects: ["*"],
     })
     // Sent, then gone from the page: nothing keeps it.
     await waitFor(() => expect(field("password").querySelector("input")!.value).toBe(""))
     expect(field("user").querySelector("input")!.value).toBe("")
     expect(document.querySelectorAll('[role="alert"]')).toHaveLength(0)
+  })
+
+  test("gives a new entry to every project unless unticked, and then to the projects chosen", async () => {
+    const user = typing()
+    world.answers.push(() => Promise.resolve({ name: "UMAMI_TOKEN", variables: ["UMAMI_TOKEN"], url_variable: "" }))
+    draw()
+    const every = field("projects").querySelector('[data-slot="vault-every-project"]') as HTMLElement
+    expect(every.getAttribute("aria-checked")).toBe("true")
+    expect(field("projects").textContent).toContain("including projects added later")
+    // Ticked: the projects' boxes are not even drawn.
+    expect(within(field("projects")).queryByRole("checkbox", { name: "Leadz" })).toBeNull()
+    await user.click(every)
+    expect(every.getAttribute("aria-checked")).toBe("false")
+    await user.click(within(field("projects")).getByRole("checkbox", { name: "Leadz" }))
+    await user.click(within(field("projects")).getByRole("checkbox", { name: "Ponos" }))
+    await user.type(field("name").querySelector("input")!, "UMAMI_TOKEN")
+    await user.type(field("value").querySelector("input")!, "a-real-token-0123")
+    await user.click(screen.getByRole("button", { name: "Keep in the vault" }))
+    await waitFor(() => expect(world.sent).toHaveLength(1))
+    expect(world.sent[0]).toMatchObject({ name: "UMAMI_TOKEN", projects: ["Leadz", "Ponos"] })
+  })
+
+  test("refuses an entry unticked from every project with no project chosen", async () => {
+    const user = typing()
+    draw()
+    await user.click(field("projects").querySelector('[data-slot="vault-every-project"]') as HTMLElement)
+    await user.type(field("name").querySelector("input")!, "OPEN_ROUTER")
+    await user.type(field("value").querySelector("input")!, "a-real-token-0123")
+    await user.click(screen.getByRole("button", { name: "Keep in the vault" }))
+    await waitFor(() =>
+      expect(within(field("projects")).getByRole("alert").textContent).toBe("Choose at least one project, or tick Every project.")
+    )
+    expect(world.sent).toHaveLength(0)
+    // Ticked again: nothing more to say, and it goes.
+    await user.click(field("projects").querySelector('[data-slot="vault-every-project"]') as HTMLElement)
+    expect(within(field("projects")).queryByRole("alert")).toBeNull()
   })
 })
 

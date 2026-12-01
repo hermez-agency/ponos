@@ -118,7 +118,7 @@ class Upkeep(Base):
 
         threading.Thread(target=work, name="ponos-health", daemon=True).start()
 
-    def fix_health(self, payload: dict[str, Any]) -> dict[str, Any]:
+    def fix_health(self, payload: dict[str, Any], by: str = "") -> dict[str, Any]:
         """One fix a check offered, once the page says it was confirmed."""
         if payload.get("confirmed") is not True:
             raise ValueError("a fix is made only once it is confirmed")
@@ -128,6 +128,7 @@ class Upkeep(Base):
             str(payload.get("action") or ""),
             str(payload.get("target") or ""),
             confirmed=True,
+            by=by,
         )
         # The board's shape just changed under the cache that reads it.
         self.forget_projects()
