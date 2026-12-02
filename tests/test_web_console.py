@@ -29,7 +29,7 @@ from support import (
     case,
 )
 
-from ponos import openrouter, session
+from ponos import openrouter, session, skills
 from ponos.__main__ import subcommands
 from ponos.web import attachments as web_attachments
 from ponos.web import chats as web_chats
@@ -234,6 +234,42 @@ def a_message_of_words_alone_reaches_the_session_as_it_was_typed() -> None:
             "text": "what is on the board?",
         }
         assert "attachments" not in chat.history()[0], "no files, no empty list"
+
+
+@case
+def the_assistant_receives_the_skills_of_ponos_in_its_workspace() -> None:
+    with tempfile.TemporaryDirectory() as raw:
+        workspace = Path(raw)
+        with _chat(workspace_root=workspace) as chat:
+            skills.create("pour-tous", "Pour tous.", "tous\n")
+            skills.create("pour-x", "Pour X.", "x\n", ["proj-x"])
+            skills.create("eteinte", "Éteinte.", "off\n", enabled=False)
+            # What is not Ponos's: another author's skill, and the settings beside it.
+            other = workspace / ".claude/skills/autre"
+            other.mkdir(parents=True)
+            (other / "SKILL.md").write_text("---\nname: autre\ndescription: x\n---\n")
+            (workspace / ".claude/settings.local.json").write_text('{"a": 1}')
+            chat.chats.project_id = lambda name: "proj-x" if name == "X" else ""
+            found = workspace / ".claude/skills"
+
+            chat.send("hello")
+            _said_to(chat)
+            assert sorted(path.name for path in found.iterdir()) == ["autre", "pour-tous"]
+            assert (found / "pour-tous" / skills.MARKER).is_file()
+            assert (found / "pour-tous" / ".gitignore").read_text() == "*\n"
+
+            chat.chats.link(chat.id, "X")
+            chat.send("again")
+            _said_to(chat)
+            assert (found / "pour-x" / "SKILL.md").is_file(), "the project's own"
+
+            skills.update(skills.listing()[1]["id"], enabled=False)  # pour-tous
+            skills.delete(next(item["id"] for item in skills.listing() if item["name"] == "pour-x"))
+            chat.send("and again")
+            _said_to(chat)
+            assert sorted(path.name for path in found.iterdir()) == ["autre"]
+            assert (other / "SKILL.md").is_file(), "no marker, never touched"
+            assert (workspace / ".claude/settings.local.json").read_text() == '{"a": 1}'
 
 
 @case

@@ -1292,8 +1292,8 @@ export const SETTINGS_FRENCH: Record<string, string> = {
   "Import a folder": "Importer un dossier",
   "Import a .zip": "Importer un .zip",
   "New skill": "Nouvelle skill",
-  "The Claude Code skills Ponos gives its sessions. Each is put in the worktree of a ticket under .claude/skills, for every session or for some projects.":
-    "Les skills Claude Code que Ponos donne à ses sessions. Chacune est posée dans le worktree d'un ticket, sous .claude/skills, pour toutes les sessions ou pour certains projets.",
+  "The Claude Code skills Ponos gives its sessions. Each is put in the worktree of a ticket under .claude/skills, for every session or for some projects. The ones for every session also go to the console's assistant, in its workspace.":
+    "Les skills Claude Code que Ponos donne à ses sessions. Chacune est posée dans le worktree d'un ticket, sous .claude/skills, pour toutes les sessions ou pour certains projets. Celles de toutes les sessions vont aussi à l'assistant de la console, dans son dossier de travail.",
   "No skill yet.": "Aucune skill pour l'instant.",
   "In the repositories": "Dans les dépôts",
   "Skills the projects' repositories already hold. Read only: they are changed in their repository.":

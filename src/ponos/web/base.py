@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol, Self
 
 from .. import config as config_module
-from .. import images, notifications
+from .. import images, notifications, store
 from ..config import Config
 from ..runner import Runner
 from . import board as board_module
@@ -116,7 +116,7 @@ class Base(Chapters):
         self._images: images.Cache | None = None
         self.hub = live.Hub()
         self.commands = console.Commands(self.hub.publish, _subcommands())
-        self.chat = console.Chats(config, self.hub.publish, self.brief)
+        self.chat = console.Chats(config, self.hub.publish, self.brief, self._project_id)
         # What the ideas keep while they are found and scored: the scopes a
         # batch is being written for, under the lock that keeps a second click
         # from paying for the same batch, and who signs one written by hand.
@@ -199,6 +199,15 @@ class Base(Chapters):
             self._schedules_held = None
             self.chat.config = fresh
         return self._config
+
+    def _project_id(self, name: str) -> str:
+        """The id of the project a conversation is about, by its name — or "" if the board has none."""
+        try:
+            known = self.projects().values()
+        except store.StoreError:
+            return ""
+        wanted = name.strip().lower()
+        return next((item["id"] for item in known if item["name"].strip().lower() == wanted), "")
 
     @property
     def runner(self) -> Runner:

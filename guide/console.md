@@ -821,6 +821,15 @@ that the skills are in no commit and no pull request — and `.claude/` as a who
 commits besides ([No agent tool's files in the repository](tickets.md#no-agent-tools-files-in-the-repository)). A worktree picked up again has its skills
 redone, and a skill disabled since is removed from it. Another project's skills are never there.
 
+**The console's assistant gets them too.** Before each turn of a conversation, the assistant's working
+folder (`workspace_root`) receives the same skills — the active ones for every session, plus the
+project's own when the conversation is linked to one — under `.claude/skills/<name>/`, with the same
+marker and `.gitignore`. Only folders Ponos marked are ever rewritten or removed (a skill disabled or
+deleted since goes away); the other skills of that folder and the rest of `.claude/` are left alone.
+When the folder is not there and the assistant falls back to the home folder, nothing is placed.
+Two conversations running at once in that folder, on different projects, share it: the last turn
+started decides which project skills are there.
+
 **The repository wins.** A skill the repository already provides (`.claude/skills/<name>` in the
 worktree) is never overwritten: Ponos's skill of that name is not placed for that project, the run
 says so, and the row shows a warning naming the projects concerned. Below the list, *In the

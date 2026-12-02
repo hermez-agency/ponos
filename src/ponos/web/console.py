@@ -47,7 +47,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from .. import disk, openrouter, progress, provider, session, speech, voice
+from .. import db, disk, openrouter, progress, provider, session, skills, speech, voice
 from .. import log as log_module
 from ..config import Config, state_dir
 from . import agui, chats
@@ -269,10 +269,13 @@ class Chats:
         config: Config,
         publish: Callable[..., None],
         brief: Callable[[], str] | None = None,
+        project_id: Callable[[str], str] | None = None,
     ) -> None:
         self._config = config
         self.publish = publish
         self.brief = brief or (lambda: "")
+        # A conversation names its project; the skills' scope keys it by id.
+        self.project_id = project_id or (lambda name: "")
         self.lock = threading.RLock()
         self._held: dict[str, Chat] = {}
         files.prune(attachments_dir(), self._config.web.attachment_days)
@@ -965,10 +968,12 @@ class Chat:
             message = f"[This conversation is about the project “{self.project}”.]\n\n{message}"
         prompt = f"{self.brief()}\n\n{message}" if first else message
         chosen = self.effective_model()
+        cwd = self._cwd()
+        self._place_skills(cwd)
         try:
             outcome = session.run(
                 prompt,
-                cwd=self._cwd(),
+                cwd=cwd,
                 log=log,
                 # A slug is OpenRouter's to name; Fable is Opus where it is not allowed.
                 model=chosen
@@ -1093,6 +1098,20 @@ class Chat:
             self._emit(turn.read(event))
         for step in progress.describe(event):
             self.publish("chat", stage="step", label=step.label, detail=step.detail, said=step.said)
+
+    def _place_skills(self, cwd: Path) -> None:
+        """The skills Ponos gives its sessions, put where this turn starts — see skills.py.
+
+        Each turn, so that a skill edited or disabled in the console is the next
+        turn's. Never in the home folder, the fallback of `_cwd`: that is Claude
+        Code's own `~/.claude/skills`, not a workspace of ours.
+        """
+        if cwd == Path.home():
+            return
+        try:
+            skills.install(cwd, self.chats.project_id(self.project) if self.project else "")
+        except (OSError, *db.ERRORS) as error:
+            logger.warning("skills not placed in %s: %s", cwd, error)
 
     def _cwd(self) -> Path:
         root = self.config.runner.workspace_root
