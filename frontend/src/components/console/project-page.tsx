@@ -6,8 +6,9 @@ import { Link, ResourceViewButton, useCurrentViewResourceContext, useNavigate } 
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { why } from "@/lib/api"
+import { api, why } from "@/lib/api"
 import { copy } from "@/lib/copy"
 import { counted, useT } from "@/lib/i18n"
 import { useRoute } from "@/lib/router"
@@ -42,6 +43,9 @@ import { Chip } from "./ticket-bits"
 
 /* A project's own switches, a tab opened now and then: kept out of the first
  * load, which has a budget. */
+const ProjectMemory = React.lazy(() =>
+  import("./project-memory").then((module) => ({ default: module.ProjectMemory }))
+)
 const ProjectSettingsTab = React.lazy(() =>
   import("./project-settings").then((module) => ({ default: module.ProjectSettingsTab }))
 )
@@ -169,7 +173,7 @@ export function ProjectPage() {
   )
 }
 
-/* The tabs of a project: its tickets, its ideas, its schedules, its brief and its settings.
+/* The tabs of a project: its tickets, its ideas, its schedules, its context (the brief and the memory) and its settings.
  *
  * The tickets come first, because a project is opened more often to see what is
  * being done on it than to reread what every ticket is told; the ideas next, as
@@ -180,7 +184,7 @@ export function ProjectPage() {
  * the configuration alone names has no page for an idea to point at, and no
  * ideas tab; nor a page for a schedule's tickets to be for, and no schedules
  * tab; nor a page for its settings to be kept under, and no settings tab
- * either — no ticket points at it to be validated anyway. The one picked is written in the address (`&tab=brief`), so a
+ * either — no ticket points at it to be validated anyway. The one picked is written in the address (`&tab=context`), so a
  * reload or a pasted link comes back to it; the tickets are the tab of an
  * address that says nothing, and of one that says something else. Beside the
  * list, the panel holds the tab instead (see `ProjectInPanel`), and a project
@@ -188,7 +192,9 @@ export function ProjectPage() {
  * The facts and the statistics open the tickets tab, under the tabs: the tabs
  * sit right under the header, where the settings are one click away.
  */
-const TABS = ["tickets", "ideas", "schedules", "brief", "settings"] as const
+const TABS = ["tickets", "ideas", "schedules", "context", "settings"] as const
+/** The address the context tab had when it was the brief: it still opens it. */
+const RENAMED: Record<string, Tab> = { brief: "context" }
 /** The tabs only a project with a page has. */
 const PAGED: readonly string[] = ["ideas", "schedules", "settings"]
 type Tab = (typeof TABS)[number]
@@ -200,12 +206,35 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
   const { params } = useRoute()
   const { panel } = useShown()
   const mine = params.resourceAction === ActionList.read && String(params.id ?? "") === project.id
-  const named = panel ? panel.tab : mine ? new URLSearchParams(searchStr).get("tab") : null
+  const asked = panel ? panel.tab : mine ? new URLSearchParams(searchStr).get("tab") : null
+  const named = (asked && RENAMED[asked]) || asked
   const ideas = isAPage(project.id)
   const tab: Tab =
     TABS.includes(named as Tab) && (!PAGED.includes(named ?? "") || ideas)
       ? (named as Tab)
       : "tickets"
+  // An old link says `tab=brief`: the address is rewritten to the tab's new name.
+  React.useEffect(() => {
+    if (panel || !mine || !asked || !RENAMED[asked]) return
+    const rest = searchStr
+      .replace(/^\?/, "")
+      .split("&")
+      .filter((part) => part && !part.startsWith("tab="))
+    router.history.replace(`${pathname}?${[...rest, `tab=${RENAMED[asked]}`].join("&")}`)
+  }, [asked, mine, panel, pathname, router, searchStr])
+  // The proposals waiting on this project, counted on the tab.
+  const [waiting, setWaiting] = React.useState(0)
+  React.useEffect(() => {
+    if (!ideas || !canAct()) return
+    let live = true
+    api
+      .memories({ scope: project.id, status: "proposed" })
+      .then((answer) => live && setWaiting(answer.memories.length))
+      .catch(() => live && setWaiting(0))
+    return () => {
+      live = false
+    }
+  }, [ideas, project.id, tab])
   const pick = (value: string) => {
     if (panel) return panel.onTab(value)
     if (!mine) return
@@ -231,8 +260,13 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
             {t("Schedules")}
           </TabsTrigger>
         ) : null}
-        <TabsTrigger value="brief" data-slot="project-brief-tab">
-          {t("Brief")}
+        <TabsTrigger value="context" data-slot="project-context-tab">
+          {t("Context")}
+          {waiting ? (
+            <Badge variant="secondary" data-slot="project-context-waiting" aria-label={t("{{count}} proposal(s) waiting", { count: String(waiting) })}>
+              {waiting}
+            </Badge>
+          ) : null}
         </TabsTrigger>
         {/* A project's own settings — its forced validation among them — are an admin's. */}
         {ideas && isAdmin() ? (
@@ -280,7 +314,17 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
           </React.Suspense>
         </TabsContent>
       ) : null}
-      <TabsContent value="brief">{children}</TabsContent>
+      <TabsContent value="context" className="flex flex-col gap-8">
+        {children}
+        {ideas ? (
+          <section data-slot="project-memory" className="flex flex-col gap-4">
+            <h2 className="text-lg font-semibold">{t("Memory")}</h2>
+            <React.Suspense fallback={null}>
+              <ProjectMemory project={project} />
+            </React.Suspense>
+          </section>
+        ) : null}
+      </TabsContent>
       {ideas && isAdmin() ? (
         <TabsContent value="settings">
           <React.Suspense fallback={null}>

@@ -526,7 +526,7 @@ It is drawn in **three layouts**, and the tab you are on is in the address. *Col
 it opens on, puts the list on the left, one compact line per project (icon, name, type, tickets,
 last activity), and on the right the project picked in the list (the global context is no longer here: it has [its own page](#the-context-page)): its
 page, the very one its address opens — the same header (*+ Ticket*, *Edit*, the “…” menu), the
-same figures and the same *Tickets*, *Ideas*, *Schedules*, *Brief* and *Settings* tabs — without the way back
+same figures and the same *Tickets*, *Ideas*, *Schedules*, *Context* and *Settings* tabs — without the way back
 to a list that is right there, and with *Open the project's page ↗* to see it alone, on the tab
 the panel is on (`&tab=ideas`). The tab picked is kept from one project to the next, and a
 project is read once for the panel and the page alone. On a screen too narrow for two columns,
@@ -965,7 +965,12 @@ ideas” to Telegram and Slack. The page shows the next pass and the last one (w
 projects skipped), and the recurrences' calendar draws the passes to come, read only
 (`GET`/`POST /api/ideas/schedule`; `idea_schedule.py` knows when and who, `web/planned.py` does it).
 
-A project's page has an *Ideas* tab, beside *Tickets* and *Brief* (`&tab=ideas`): every idea of
+A project's *Context* tab (`&tab=context`; the old `&tab=brief` still opens it) holds the project's brief, and under it the
+memory of that project: the same list as Context › Memory — proposals waiting first, filters, adding, editing —
+limited to this project, whose new memories are the project's. The memories shared by all the projects, which
+its sessions are told as well, are folded below it and read-only. A badge on the tab counts the proposals waiting.
+
+A project's page has an *Ideas* tab, beside *Tickets* and *Context* (`&tab=ideas`): every idea of
 the project with a count per status, and filters by status, by category, by score colour (green,
 orange, red or not scored) and by author (Ponos or us), and an order: *Most relevant first* (the
 highest score first, those not scored last — where the new ideas rest) or *Newest first* (where

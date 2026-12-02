@@ -476,7 +476,6 @@ export const FRENCH: Record<string, string> = {
   Sessions: "Sessions",
   created: "créé",
   "the brief": "le brief",
-  Brief: "Brief",
   "The brief could not be read": "Le brief n'a pas pu être lu",
   "The brief is saved": "Le brief est enregistré",
   "The next ticket of this project is told this.":
@@ -1155,6 +1154,7 @@ export const FRENCH: Record<string, string> = {
 
   /* -- the standing context --------------------------------------------------- */
   Context: "Contexte",
+  "{{count}} proposal(s) waiting": "{{count}} proposition(s) en attente",
   "The changes made to the global context are not saved.":
     "Les modifications du contexte global ne sont pas enregistrées.",
   "Inherits the global context ↑": "Hérite du contexte global ↑",

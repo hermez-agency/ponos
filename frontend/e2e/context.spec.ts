@@ -109,7 +109,7 @@ test.describe("at 1440px", () => {
   })
 
   test("a project's brief links to the Context page", async ({ page }) => {
-    await open(page, "/?view=console/projects/read/0000000000000000000000000000cafe&tab=brief")
+    await open(page, "/?view=console/projects/read/0000000000000000000000000000cafe&tab=context")
     await page.getByRole("link", { name: "Inherits the global context ↑" }).click()
     await expect(page).toHaveURL(/view=console\/context\/read\/context/)
     await expect(block(page)).toBeVisible()
