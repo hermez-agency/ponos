@@ -54,13 +54,13 @@ test.describe("at 1440px", () => {
   test("the panel is the page of the project: its tabs, its figures, its tickets", async ({ page }) => {
     await open(page)
     await item(page, "Website").click()
-    for (const name of ["Tickets", "Ideas", "Brief", "Settings"]) await expect(tab(panel(page), name)).toBeVisible()
+    for (const name of ["Tickets", "Ideas", "Context", "Settings"]) await expect(tab(panel(page), name)).toBeVisible()
     await expect(tab(panel(page), "Tickets")).toHaveAttribute("aria-selected", "true")
     await expect(panel(page).locator('[data-slot="statistics-band"]')).toBeVisible()
     // No way back to a list that is right there.
     await expect(panel(page).getByRole("link", { name: "Projects", exact: true })).toHaveCount(0)
 
-    await tab(panel(page), "Brief").click()
+    await tab(panel(page), "Context").click()
     await expect(panel(page).getByText("The brief of Website.")).toBeVisible()
     // The list's address is the list's: the tab is the panel's to keep.
     await expect(page).not.toHaveURL(/tab=/)
@@ -95,12 +95,12 @@ test.describe("at 1440px", () => {
   test("the panel leads to the page of the project, on the same tab", async ({ page }) => {
     await open(page)
     await item(page, "Website").click()
-    await tab(panel(page), "Brief").click()
+    await tab(panel(page), "Context").click()
     await panel(page).getByRole("link", { name: "Open the project's page" }).click()
     await expect(page).toHaveURL(/view=console\/projects\/read/)
-    await expect(page).toHaveURL(/tab=brief/)
+    await expect(page).toHaveURL(/tab=context/)
     await expect(page.getByRole("heading", { name: "Website" })).toBeVisible()
-    await expect(tab(page, "Brief")).toHaveAttribute("aria-selected", "true")
+    await expect(tab(page, "Context")).toHaveAttribute("aria-selected", "true")
     await expect(page.getByText("The brief of Website.")).toBeVisible()
     // Alone, the page has no link to itself.
     await expect(page.getByRole("link", { name: "Open the project's page" })).toHaveCount(0)

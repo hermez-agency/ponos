@@ -301,22 +301,29 @@ test.describe("the page of a project", () => {
     await onThePageOf(page, "Website")
     await expect(tab(page, "Tickets")).toHaveAttribute("aria-selected", "true")
 
-    await tab(page, "Brief").click()
+    await tab(page, "Context").click()
     await expect(page.getByText("The brief of Website.")).toBeVisible()
-    await expect(page).toHaveURL(/tab=brief/)
+    await expect(page).toHaveURL(/tab=context/)
 
     await page.reload()
-    await expect(tab(page, "Brief")).toHaveAttribute("aria-selected", "true")
+    await expect(tab(page, "Context")).toHaveAttribute("aria-selected", "true")
     await expect(page.getByText("The brief of Website.")).toBeVisible()
 
     await tab(page, "Tickets").click()
     await expect(page).toHaveURL(/tab=tickets/)
   })
 
-  test("the brief is edited in place, saved with Ctrl+S, and guarded while unsaved", async ({ page }) => {
+  test("the old address of the context tab, tab=brief, opens it and is rewritten", async ({ page }) => {
     await open(page, "/?view=console/projects/read/0000000000000000000000000000cafe&tab=brief")
     await onThePageOf(page, "Website")
-    const edit = page.getByRole("tabpanel", { name: "Brief" }).getByRole("button", { name: "Edit" })
+    await expect(tab(page, "Context")).toHaveAttribute("aria-selected", "true")
+    await expect(page).toHaveURL(/tab=context/)
+  })
+
+  test("the brief is edited in place, saved with Ctrl+S, and guarded while unsaved", async ({ page }) => {
+    await open(page, "/?view=console/projects/read/0000000000000000000000000000cafe&tab=context")
+    await onThePageOf(page, "Website")
+    const edit = page.getByRole("tabpanel", { name: "Context" }).getByRole("button", { name: "Edit" }).first()
     await edit.click()
     const editor = page.locator('[data-slot="project-brief-editor"]')
     await expect(editor).toBeVisible()
@@ -401,7 +408,7 @@ test.describe("the page of a project", () => {
     await onThePageOf(page, "Website")
     await expect(content).toHaveAttribute("data-full-width", "true")
     const project = await widthOf()
-    await tab(page, "Brief").click()
+    await tab(page, "Context").click()
     await expect(page.getByText("The brief of Website.")).toBeVisible()
     expect(await widthOf()).toBe(project)
 

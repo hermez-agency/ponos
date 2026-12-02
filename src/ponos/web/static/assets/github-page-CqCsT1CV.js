@@ -1,1 +1,0 @@
-export{n as GithubPage}from"./github-page-Bcx0XRX1.js";

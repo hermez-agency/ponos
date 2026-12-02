@@ -14,7 +14,13 @@
    back to English. Same rule as there: the English sentence is the key. */
 
 export const SETTINGS_FRENCH: Record<string, string> = {
-  // The Memory page (components/console/memory-page.tsx).
+  // The Memory page (components/console/memory-list.tsx).
+  "What Ponos remembers for this project. Its sessions are told the accepted ones, and the global ones below.":
+    "Ce que Ponos retient pour ce projet. Ses sessions reçoivent les souvenirs acceptés, et les globaux plus bas.",
+  "{{count}} memories shared by all the projects": "{{count}} souvenirs partagés par tous les projets",
+  "{{project}}'s sessions are told these too. They are changed in":
+    "Les sessions de {{project}} les reçoivent aussi. Ils se modifient dans",
+  "Context › Memory": "Contexte › Mémoire",
   Person: "Personne",
   "Preference or instruction": "Préférence ou consigne",
   Reference: "Référence",
