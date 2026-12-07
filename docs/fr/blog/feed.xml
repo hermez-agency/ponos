@@ -5,8 +5,23 @@
   <link href="https://the-ponos.app/fr/blog/feed.xml" rel="self"/>
   <link href="https://the-ponos.app/fr/blog/"/>
   <id>https://the-ponos.app/fr/blog/</id>
-  <updated>2026-11-30T00:00:00Z</updated>
+  <updated>2026-12-07T00:00:00Z</updated>
   <author><name>Hermez</name><uri>https://hermez.dev</uri></author>
+  <entry>
+    <title>Comment relire les pull requests d&#x27;un agent de code : une routine qui tient en dix minutes</title>
+    <link href="https://the-ponos.app/fr/blog/relire-les-pull-requests-d-un-agent-de-code/"/>
+    <id>https://the-ponos.app/fr/blog/relire-les-pull-requests-d-un-agent-de-code/</id>
+    <published>2026-12-07T00:00:00Z</published>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <author><name>Hermez</name><uri>https://hermez.dev</uri></author>
+    <summary>Relire les pull requests écrites par Claude Code, ce n&#x27;est pas relire celles d&#x27;un collègue. Une routine concrète sur un board de démonstration — lire le brief d&#x27;abord, s&#x27;appuyer sur la relecture automatique, renvoyer les corrections depuis GitHub, et fusionner exactement le commit relu.</summary>
+    <category term="Ponos"/>
+    <category term="Claude Code"/>
+    <category term="pull request"/>
+    <category term="relecture"/>
+    <category term="agent de code"/>
+    <category term="cas d&#x27;usage"/>
+  </entry>
   <entry>
     <title>Une colonne En attente, des tickets modifiables depuis Claude, une limite de 95 % qui lit ta vraie consommation : les nouveautés de Ponos</title>
     <link href="https://the-ponos.app/fr/blog/une-colonne-en-attente-modifier-ses-tickets-depuis-le-mcp-une-limite-qui-lit-la-vraie-conso/"/>

@@ -5,8 +5,23 @@
   <link href="https://the-ponos.app/blog/feed.xml" rel="self"/>
   <link href="https://the-ponos.app/blog/"/>
   <id>https://the-ponos.app/blog/</id>
-  <updated>2026-11-30T00:00:00Z</updated>
+  <updated>2026-12-07T00:00:00Z</updated>
   <author><name>Hermez</name><uri>https://hermez.dev</uri></author>
+  <entry>
+    <title>How to review the pull requests a coding agent writes: a checklist that fits in ten minutes</title>
+    <link href="https://the-ponos.app/blog/review-pull-requests-written-by-claude-code/"/>
+    <id>https://the-ponos.app/blog/review-pull-requests-written-by-claude-code/</id>
+    <published>2026-12-07T00:00:00Z</published>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <author><name>Hermez</name><uri>https://hermez.dev</uri></author>
+    <summary>Reviewing pull requests written by Claude Code is not reviewing a colleague&#x27;s. A practical routine on a demo board — read the brief first, use the agent&#x27;s own self-review, send changes back from GitHub, and merge exactly the commit you read.</summary>
+    <category term="Ponos"/>
+    <category term="Claude Code"/>
+    <category term="pull request"/>
+    <category term="code review"/>
+    <category term="coding agent"/>
+    <category term="use case"/>
+  </entry>
   <entry>
     <title>A Waiting column, tickets you can edit from Claude, and a 95% limit that reads your real usage: what&#x27;s new in Ponos</title>
     <link href="https://the-ponos.app/blog/a-waiting-column-edit-tickets-from-mcp-a-limit-that-reads-real-usage/"/>

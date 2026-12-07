@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comment relire les pull requests d&#x27;un agent de code : une routine qui tient en dix minutes — Ponos</title>
+<meta name="description" content="Relire les pull requests écrites par Claude Code, ce n&#x27;est pas relire celles d&#x27;un collègue. Une routine concrète sur un board de démonstration — lire le brief d&#x27;abord, s&#x27;appuyer sur la relecture automatique, renvoyer les corrections depuis GitHub, et fusionner exactement le commit relu.">
+<link rel="canonical" href="https://the-ponos.app/fr/blog/relire-les-pull-requests-d-un-agent-de-code/">
+<link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/blog/relire-les-pull-requests-d-un-agent-de-code/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/blog/review-pull-requests-written-by-claude-code/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/blog/review-pull-requests-written-by-claude-code/">
+<link rel="alternate" type="application/atom+xml" title="Flux Atom" href="https://the-ponos.app/fr/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=tete">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="Comment relire les pull requests d&#x27;un agent de code : une routine qui tient en dix minutes — Ponos">
+<meta property="og:description" content="Relire les pull requests écrites par Claude Code, ce n&#x27;est pas relire celles d&#x27;un collègue. Une routine concrète sur un board de démonstration — lire le brief d&#x27;abord, s&#x27;appuyer sur la relecture automatique, renvoyer les corrections depuis GitHub, et fusionner exactement le commit relu.">
+<meta property="og:url" content="https://the-ponos.app/fr/blog/relire-les-pull-requests-d-un-agent-de-code/">
+<meta property="og:locale" content="fr">
+<meta property="og:image" content="https://the-ponos.app/blog/illustrations/review-an-agents-pull-request-share.jpg">
+<meta property="og:image:alt" content="Une fiche aux lignes rangées dont une est marquée en orange, lue à travers un grand anneau, puis un rail menant à un petit rond fermé">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Comment relire les pull requests d&#x27;un agent de code : une routine qui tient en dix minutes — Ponos">
+<meta name="twitter:description" content="Relire les pull requests écrites par Claude Code, ce n&#x27;est pas relire celles d&#x27;un collègue. Une routine concrète sur un board de démonstration — lire le brief d&#x27;abord, s&#x27;appuyer sur la relecture automatique, renvoyer les corrections depuis GitHub, et fusionner exactement le commit relu.">
+<meta name="twitter:image" content="https://the-ponos.app/blog/illustrations/review-an-agents-pull-request-share.jpg">
+<meta name="twitter:image:alt" content="Une fiche aux lignes rangées dont une est marquée en orange, lue à travers un grand anneau, puis un rail menant à un petit rond fermé">
+<meta property="article:published_time" content="2026-12-07">
+<meta property="article:tag" content="Ponos">
+<meta property="article:tag" content="Claude Code">
+<meta property="article:tag" content="pull request">
+<meta property="article:tag" content="relecture">
+<meta property="article:tag" content="agent de code">
+<meta property="article:tag" content="cas d&#x27;usage">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://the-ponos.app/fr/blog/relire-les-pull-requests-d-un-agent-de-code/"
+  },
+  "headline": "Comment relire les pull requests d'un agent de code : une routine qui tient en dix minutes",
+  "description": "Relire les pull requests écrites par Claude Code, ce n'est pas relire celles d'un collègue. Une routine concrète sur un board de démonstration — lire le brief d'abord, s'appuyer sur la relecture automatique, renvoyer les corrections depuis GitHub, et fusionner exactement le commit relu.",
+  "image": [
+    "https://the-ponos.app/blog/illustrations/review-an-agents-pull-request-share.jpg"
+  ],
+  "datePublished": "2026-12-07",
+  "dateModified": "2026-12-07",
+  "inLanguage": "fr",
+  "author": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://the-ponos.app/apple-touch-icon.png"
+    }
+  },
+  "keywords": "Ponos, Claude Code, pull request, relecture, agent de code, cas d'usage",
+  "url": "https://the-ponos.app/fr/blog/relire-les-pull-requests-d-un-agent-de-code/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/fr/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://the-ponos.app/fr/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Comment relire les pull requests d'un agent de code : une routine qui tient en dix minutes",
+      "item": "https://the-ponos.app/fr/blog/relire-les-pull-requests-d-un-agent-de-code/"
+    }
+  ]
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/fr/" aria-label="Ponos, accueil">
+      <img src="/mascot/favicon.svg?v=tete" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <a class="btn btn-ghost btn-sm" href="/fr/blog/" aria-current="page">Blog</a>
+      <a class="btn btn-outline btn-sm" href="https://github.com/hermez-agency/ponos#readme">Docs</a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/blog/review-pull-requests-written-by-claude-code/" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Basculer entre clair et sombre"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="crumbs wrap"><a href="/fr/blog/">← Blog</a></div>
+<article class="prose">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=tete" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Cas d&#x27;usage</span></p>
+  <h1>Comment relire les pull requests d&#x27;un agent de code : une routine qui tient en dix minutes</h1>
+  <p class="lead">Relire les pull requests écrites par Claude Code, ce n&#x27;est pas relire celles d&#x27;un collègue. Une routine concrète sur un board de démonstration — lire le brief d&#x27;abord, s&#x27;appuyer sur la relecture automatique, renvoyer les corrections depuis GitHub, et fusionner exactement le commit relu.</p>
+  <p class="byline"><span class="by">Hermez</span><span aria-hidden="true">·</span><time datetime="2026-12-07">7 décembre 2026</time><span aria-hidden="true">·</span><span>7 min de lecture</span></p>
+</header>
+<figure class="wide"><div class="ill"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Une fiche aux lignes rangées dont une est marquée en orange, lue à travers un grand anneau, puis un rail menant à un petit rond fermé" data-brand="ponos" stroke-linecap="round" stroke-linejoin="round">
+<style>
+svg[data-brand="ponos"]{--ill-bg:#f5f2ef;--ill-surface:#e9e4df;--ill-line:#cdc6bf;--ill-ink:#1c1917;--ill-mute:#9a928a;--ill-accent:#e8611a;--ill-soft:#f8d5bf}
+.dark svg[data-brand="ponos"]{--ill-bg:#17140f;--ill-surface:#26211c;--ill-line:#413a33;--ill-ink:#f5f2ef;--ill-mute:#7d746a;--ill-accent:#f2803f;--ill-soft:#4a2a16}
+.light svg[data-brand="ponos"]{--ill-bg:#f5f2ef;--ill-surface:#e9e4df;--ill-line:#cdc6bf;--ill-ink:#1c1917;--ill-mute:#9a928a;--ill-accent:#e8611a;--ill-soft:#f8d5bf}
+</style>
+<rect width="1600" height="900" fill="var(--ill-bg)"/>
+<rect x="260" y="200" width="620" height="500" rx="40" fill="var(--ill-surface)" stroke="var(--ill-ink)" stroke-width="8"/>
+<line x1="340" y1="300" x2="700" y2="300" stroke="var(--ill-line)" stroke-width="12"/>
+<line x1="340" y1="400" x2="780" y2="400" stroke="var(--ill-line)" stroke-width="12"/>
+<rect x="340" y="480" width="300" height="40" rx="20" fill="var(--ill-accent)"/>
+<line x1="340" y1="600" x2="620" y2="600" stroke="var(--ill-line)" stroke-width="12"/>
+<circle cx="700" cy="500" r="110" fill="none" stroke="var(--ill-ink)" stroke-width="8"/>
+<line x1="780" y1="580" x2="860" y2="660" stroke="var(--ill-ink)" stroke-width="12"/>
+<line x1="960" y1="450" x2="1240" y2="450" stroke="var(--ill-line)" stroke-width="8"/>
+<circle cx="960" cy="450" r="14" fill="var(--ill-mute)"/>
+<circle cx="1320" cy="450" r="80" fill="var(--ill-soft)" stroke="var(--ill-ink)" stroke-width="12"/>
+<circle cx="1320" cy="450" r="20" fill="var(--ill-ink)"/>
+</svg></div></figure>
+<p>La première semaine où tu laisses un agent de code dérouler ton backlog, le goulot se déplace. Écrire le code n&#x27;est plus le plus long ; <strong>le relire l&#x27;est</strong>. Dix tickets finis dans la nuit, ce sont dix pull requests le lundi matin, écrites par quelque chose qui n&#x27;a jamais pu te poser une question. Si tu les relis comme celles d&#x27;un collègue, tu vas soit te noyer, soit cliquer sur <em>Merge</em> sans lire.</p>
+<p>Cet article décrit la routine avec laquelle nous relisons les pull requests que Claude Code écrit via Ponos, sur un board de démonstration aux données inventées. Elle prend environ dix minutes par pull request, et l&#x27;essentiel est arrangé pour que les vérifications ennuyeuses soient déjà faites quand tu arrives.</p>
+<h2 id="pourquoi-la-pull-request-d-un-agent-se-relit-autrement">Pourquoi la pull request d&#x27;un agent se relit autrement</h2>
+<p>Un collègue qui hésite pose la question. Une session qui tourne seule ne le peut pas : elle choisit une interprétation et continue. L&#x27;échec habituel n&#x27;est donc pas du code bâclé, c&#x27;est <strong>une réponse assurée à une question légèrement différente</strong> — un test demandé et jamais écrit, un fichier généré qu&#x27;on n&#x27;a pas régénéré, un critère de fin tenu en paroles seulement.</p>
+<p>Cela dit où regarder. Tu ne chasses pas les fautes de frappe ; tu confrontes le diff au ticket.</p>
+<h2 id="etape-1-lis-le-brief-pas-le-diff">Étape 1 : lis le brief, pas le diff</h2>
+<p>Ouvre le ticket avant la pull request. Dans Ponos, la page du ticket s&#x27;ouvre sur le <strong>Résultat</strong> : ce qui a changé et pourquoi, en mots simples, puis la pull request, l&#x27;état de sa CI et les fichiers touchés. Dessous, le rapport de la session est toujours découpé pareil : <em>ce qui a été fait</em>, <em>à valider</em> (les choix que quelqu&#x27;un doit confirmer), <em>vérifié</em> et <em>non vérifié</em>.</p>
+<figure class="wide"><div><img src="/console/ticket-light.webp" alt="Un ticket en relecture dans la console de Ponos : son brief, sa pull request, son coût et ses checks." loading="lazy"></div><figcaption>Un ticket en relecture sur le board de démonstration : le résultat d&#x27;abord, le brief dessous.</figcaption></figure>
+<p>Lis d&#x27;abord <em>À valider</em> et <em>Non vérifié</em>. C&#x27;est l&#x27;agent qui te dit où il a hésité, et le chemin le plus court vers l&#x27;unique décision qui est vraiment la tienne. Relis ensuite la liste <strong>Critère de fin</strong> du brief : ce sont les phrases contre lesquelles tu vas vérifier le diff.</p>
+<h2 id="etape-2-laisse-une-seconde-lecture-passer-avant-toi">Étape 2 : laisse une seconde lecture passer avant toi</h2>
+<p>Avant tout push, Ponos lance une seconde session, courte, qui lit la branche en mode plan, où elle ne peut pas écrire. Elle reçoit le ticket (son critère de fin d&#x27;abord), le <code>AGENTS.md</code> ou <code>CLAUDE.md</code> du projet et le diff, et cherche ce qu&#x27;une lecture contre le ticket trouve en une minute : un critère non tenu, une demande non faite, des tests manquants, un fichier généré ou une traduction oubliés. Le style n&#x27;est pas son affaire.</p>
+<p>Si elle soulève des points, la session du ticket est reprise une seule fois pour corriger ce qu&#x27;elle approuve et dire, point par point, ce qu&#x27;elle a corrigé et ce qu&#x27;elle a laissé. La pull request s&#x27;ouvre quoi qu&#x27;il arrive, avec une section <strong>Review</strong> dans sa description qui liste tout.</p>
+<p>Pour toi, cette section est une carte. <em>Rien de bloquant</em> veut dire que les erreurs bon marché ont été cherchées. Un point laissé est un endroit où l&#x27;agent et un relecteur n&#x27;étaient pas d&#x27;accord, donc là où ton attention vaut le plus. Le passage coûte peu, s&#x27;ajoute au coût du ticket, et un projet peut le couper dans ses réglages.</p>
+<h2 id="etape-3-confronte-le-diff-au-critere-de-fin">Étape 3 : confronte le diff au critère de fin</h2>
+<p>Lis maintenant le diff, la liste en main. Quelques questions suffisent :</p>
+<ul><li><strong>Chaque phrase du critère de fin se voit-elle dans le diff ?</strong> Un test rouge avant et vert maintenant se voit ; « gère le cas vide » ne se voit pas, tant que tu n&#x27;as pas trouvé la ligne.</li><li><strong>Est-il resté dans le périmètre ?</strong> Les fichiers hors du module nommé dans le brief sont la première chose à regarder, et le seul endroit où les bonnes intentions d&#x27;un agent deviennent du bruit dans ton historique.</li><li><strong>Les noms publics existent-ils toujours ?</strong> Un export renommé est la casse silencieuse qu&#x27;une CI verte n&#x27;attrape pas toujours.</li><li><strong>Quelque chose est-il généré, traduit ou documenté ailleurs ?</strong> La seconde lecture regarde, mais tu connais ton dépôt.</li></ul>
+<p>Deux choses ne figurent <em>pas</em> sur la liste, exprès. Que le code compile et que les tests passent, c&#x27;est le travail de la CI, et Ponos en montre l&#x27;état sur la carte : un check rouge l&#x27;emporte sur un check en cours. Et ce que l&#x27;agent avait le droit de faire a été décidé avant : avant chaque appel d&#x27;outil, un hook confronte l&#x27;appel aux garde-fous du projet, si bien qu&#x27;un push sur la branche principale, un push forcé ou la suppression d&#x27;une branche sont refusés sauf si tu les as permis.</p>
+<h2 id="etape-4-dis-ce-qui-ne-va-pas-la-ou-ca-ne-va-pas">Étape 4 : dis ce qui ne va pas là où ça ne va pas</h2>
+<p>Tu as trois façons de renvoyer le travail, et aucune ne recommence de zéro.</p>
+<ul><li><strong>Demander une modification</strong> sur le ticket. Ta consigne s&#x27;écrit sur le ticket et il repart en <em>Ready</em> ; la session suivante lit le résultat tel qu&#x27;il est et rend une nouvelle version, la précédente gardée.</li><li><strong>Relire sur GitHub.</strong> Si tu préfères lire dans GitHub, fais-le là. Ponos lit les reviews et les commentaires de ligne de ses pull requests environ une fois par minute. Une review qui <strong>demande des changements</strong>, ou un commentaire qui commence par <code>@ponos</code>, remet le ticket en <em>Ready</em>. La session reprend sur la même branche, pousse, et répond à chaque commentaire dans son fil : ce qui a changé, ou pourquoi rien n&#x27;a changé.</li><li><strong>Ne rien faire pour une CI rouge.</strong> Un ticket en relecture dont les checks finissent rouges, ou dont la pull request ne fusionne plus, repart seul en <em>Ready</em>, avec un commentaire qui dit à la session suivante de rebaser, lire les logs en échec et corriger la cause — sans désactiver un test ni abaisser un seuil. Cela arrive cinq fois au plus par défaut, affiché sur la carte <em>CI retry n/5</em>, puis le ticket est bloqué et t&#x27;attend.</li></ul>
+<p>Un ticket arrêté avant sa fusion — un conflit, une base qui a bougé — propose un bouton de plus, <strong>Rebase, resolve and fix</strong>, qui demande exactement cela en un clic.</p>
+<h2 id="etape-5-fusionne-le-commit-que-tu-as-lu">Étape 5 : fusionne le commit que tu as lu</h2>
+<p>Quand la pull request est bonne, fusionne-la toi-même, ou passe le ticket en <strong>Validated</strong> et laisse le runner le faire. La seconde voie a une propriété à connaître : valider, c&#x27;est valider <strong>le commit que tu as lu</strong>. Ponos note la tête de la pull request quand le ticket entre en relecture, puis après chaque push qu&#x27;il fait lui-même. Si un autre commit est arrivé au moment où tu valides, le ticket n&#x27;est <em>pas fusionné</em> : il retourne en <em>In review</em> avec un commentaire qui nomme les deux commits, et c&#x27;est le nouveau qu&#x27;il faut lire. Une CI rouge ou encore en cours bloque aussi la fusion.</p>
+<figure class="wide"><div><img src="/console/board-light.webp" alt="Le board de démonstration : brouillons, tickets prêts et tickets en cours, chaque carte avec sa priorité, son modèle et son projet." loading="lazy"></div><figcaption>Le board : un ticket que tu n&#x27;as pas lu reste en relecture, quoi que fasse l&#x27;agent ensuite.</figcaption></figure>
+<p>Rien n&#x27;est jamais fusionné dans ton dos. La décision est la tienne ; seule sa conséquence est automatique.</p>
+<h2 id="la-routine-en-une-liste">La routine, en une liste</h2>
+<ol><li>Lis <em>À valider</em> et <em>Non vérifié</em> dans le résultat.</li><li>Lis la section <strong>Review</strong> de la pull request : ce qui a été soulevé, ce qui a été laissé.</li><li>Confronte le diff au critère de fin, puis au périmètre, puis aux noms publics.</li><li>Renvoie ce qui ne va pas là où tu l&#x27;as vu — console ou GitHub.</li><li>Valide, et laisse le runner fusionner le commit que tu as lu.</li></ol>
+<p>Plus le brief est bon, plus tout cela raccourcit. Un critère de fin précis, c&#x27;est ce que l&#x27;agent vise, que la seconde lecture contrôle et que tu vérifies.</p>
+<h2 id="essaie-sur-ton-propre-backlog">Essaie sur ton propre backlog</h2>
+<p>Le <a href="https://github.com/hermez-agency/ponos/blob/main/guide/installation.md" rel="noopener">guide d&#x27;installation</a> prend quelques minutes sous Linux ou macOS. Écris un petit ticket avec une liste <em>Critère de fin</em>, passe-le en <em>Ready</em>, et relis ce qui revient avec la routine ci-dessus. Le <a href="https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md" rel="noopener">guide des tickets</a> décrit chaque statut et chaque geste utilisés ici.</p>
+<p><em>Un produit Hermez.</em></p>
+<footer class="article-foot"><span>Ponos</span><span>Claude Code</span><span>pull request</span><span>relecture</span><span>agent de code</span><span>cas d&#x27;usage</span><span class="signature">Un produit Hermez</span></footer>
+</article>
+<section class="wrap more" aria-labelledby="more"><h2 id="more">À lire aussi</h2><div class="cards"><a class="card" href="/fr/blog/une-colonne-en-attente-modifier-ses-tickets-depuis-le-mcp-une-limite-qui-lit-la-vraie-conso/">
+  <picture class="ill-light"><source type="image/avif" srcset="/blog/illustrations/waiting-and-reach-480.avif 480w, /blog/illustrations/waiting-and-reach-960.avif 960w" sizes="(min-width: 64rem) 20rem, 90vw"><source type="image/webp" srcset="/blog/illustrations/waiting-and-reach-480.webp 480w, /blog/illustrations/waiting-and-reach-960.webp 960w" sizes="(min-width: 64rem) 20rem, 90vw"><img src="/blog/illustrations/waiting-and-reach-960.webp" alt="" loading="lazy" width="960" height="540"></picture><picture class="ill-dark"><source type="image/avif" srcset="/blog/illustrations/waiting-and-reach-dark-480.avif 480w, /blog/illustrations/waiting-and-reach-dark-960.avif 960w" sizes="(min-width: 64rem) 20rem, 90vw"><source type="image/webp" srcset="/blog/illustrations/waiting-and-reach-dark-480.webp 480w, /blog/illustrations/waiting-and-reach-dark-960.webp 960w" sizes="(min-width: 64rem) 20rem, 90vw"><img src="/blog/illustrations/waiting-and-reach-dark-960.webp" alt="" loading="lazy" width="960" height="540"></picture>
+  <div class="card-body">
+    <p class="card-product">Ponos</p>
+    <p class="card-title">Une colonne En attente, des tickets modifiables depuis Claude, une limite de 95 % qui lit ta vraie consommation : les nouveautés de Ponos</p>
+    <p class="card-meta"><time datetime="2026-11-30">30 novembre 2026</time> · 7 min</p>
+  </div>
+</a><a class="card" href="/fr/blog/un-ticket-pas-a-pas-du-brief-a-la-pull-request-relue/">
+  <picture class="ill-light"><source type="image/avif" srcset="/blog/illustrations/one-ticket-step-by-step-480.avif 480w, /blog/illustrations/one-ticket-step-by-step-960.avif 960w" sizes="(min-width: 64rem) 20rem, 90vw"><source type="image/webp" srcset="/blog/illustrations/one-ticket-step-by-step-480.webp 480w, /blog/illustrations/one-ticket-step-by-step-960.webp 960w" sizes="(min-width: 64rem) 20rem, 90vw"><img src="/blog/illustrations/one-ticket-step-by-step-960.webp" alt="" loading="lazy" width="960" height="540"></picture><picture class="ill-dark"><source type="image/avif" srcset="/blog/illustrations/one-ticket-step-by-step-dark-480.avif 480w, /blog/illustrations/one-ticket-step-by-step-dark-960.avif 960w" sizes="(min-width: 64rem) 20rem, 90vw"><source type="image/webp" srcset="/blog/illustrations/one-ticket-step-by-step-dark-480.webp 480w, /blog/illustrations/one-ticket-step-by-step-dark-960.webp 960w" sizes="(min-width: 64rem) 20rem, 90vw"><img src="/blog/illustrations/one-ticket-step-by-step-dark-960.webp" alt="" loading="lazy" width="960" height="540"></picture>
+  <div class="card-body">
+    <p class="card-product">Ponos</p>
+    <p class="card-title">Un ticket pas à pas : du brief écrit à la pull request relue, avec Claude Code</p>
+    <p class="card-meta"><time datetime="2026-11-23">23 novembre 2026</time> · 6 min</p>
+  </div>
+</a><a class="card" href="/fr/blog/corriger-une-session-claude-code-en-cours-et-programmer-ses-tickets/">
+  <picture class="ill-light"><source type="image/avif" srcset="/blog/illustrations/steer-and-schedule-480.avif 480w, /blog/illustrations/steer-and-schedule-960.avif 960w" sizes="(min-width: 64rem) 20rem, 90vw"><source type="image/webp" srcset="/blog/illustrations/steer-and-schedule-480.webp 480w, /blog/illustrations/steer-and-schedule-960.webp 960w" sizes="(min-width: 64rem) 20rem, 90vw"><img src="/blog/illustrations/steer-and-schedule-960.webp" alt="" loading="lazy" width="960" height="540"></picture><picture class="ill-dark"><source type="image/avif" srcset="/blog/illustrations/steer-and-schedule-dark-480.avif 480w, /blog/illustrations/steer-and-schedule-dark-960.avif 960w" sizes="(min-width: 64rem) 20rem, 90vw"><source type="image/webp" srcset="/blog/illustrations/steer-and-schedule-dark-480.webp 480w, /blog/illustrations/steer-and-schedule-dark-960.webp 960w" sizes="(min-width: 64rem) 20rem, 90vw"><img src="/blog/illustrations/steer-and-schedule-dark-960.webp" alt="" loading="lazy" width="960" height="540"></picture>
+  <div class="card-body">
+    <p class="card-product">Ponos</p>
+    <p class="card-title">Corriger une session Claude Code en cours, la reprendre à n&#x27;importe quelle étape, programmer ses tickets : les nouveautés de Ponos</p>
+    <p class="card-meta"><time datetime="2026-11-23">23 novembre 2026</time> · 8 min</p>
+  </div>
+</a></div></section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>Ponos — licence MIT · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">Un produit Hermez</a></div>
+    <nav aria-label="Elsewhere">
+      <a href="/fr/blog/">Blog</a>
+      <a href="https://github.com/hermez-agency/ponos#readme">Documentation</a>
+      <a href="https://github.com/hermez-agency/ponos">Dépôt</a>
+      <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="/fr/blog/feed.xml">Flux Atom</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+</script>
+</body>

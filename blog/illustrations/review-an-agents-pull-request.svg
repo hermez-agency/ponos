@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="A card of tidy lines where one is marked in orange, read through a large ring, then a rail leading to a small closed circle" data-brand="ponos" stroke-linecap="round" stroke-linejoin="round">
+<style>
+svg[data-brand="ponos"]{--ill-bg:#f5f2ef;--ill-surface:#e9e4df;--ill-line:#cdc6bf;--ill-ink:#1c1917;--ill-mute:#9a928a;--ill-accent:#e8611a;--ill-soft:#f8d5bf}
+@media (prefers-color-scheme:dark){svg[data-brand="ponos"]{--ill-bg:#17140f;--ill-surface:#26211c;--ill-line:#413a33;--ill-ink:#f5f2ef;--ill-mute:#7d746a;--ill-accent:#f2803f;--ill-soft:#4a2a16}}
+.dark svg[data-brand="ponos"]{--ill-bg:#17140f;--ill-surface:#26211c;--ill-line:#413a33;--ill-ink:#f5f2ef;--ill-mute:#7d746a;--ill-accent:#f2803f;--ill-soft:#4a2a16}
+.light svg[data-brand="ponos"]{--ill-bg:#f5f2ef;--ill-surface:#e9e4df;--ill-line:#cdc6bf;--ill-ink:#1c1917;--ill-mute:#9a928a;--ill-accent:#e8611a;--ill-soft:#f8d5bf}
+</style>
+<rect width="1600" height="900" fill="var(--ill-bg)"/>
+<rect x="260" y="200" width="620" height="500" rx="40" fill="var(--ill-surface)" stroke="var(--ill-ink)" stroke-width="8"/>
+<line x1="340" y1="300" x2="700" y2="300" stroke="var(--ill-line)" stroke-width="12"/>
+<line x1="340" y1="400" x2="780" y2="400" stroke="var(--ill-line)" stroke-width="12"/>
+<rect x="340" y="480" width="300" height="40" rx="20" fill="var(--ill-accent)"/>
+<line x1="340" y1="600" x2="620" y2="600" stroke="var(--ill-line)" stroke-width="12"/>
+<circle cx="700" cy="500" r="110" fill="none" stroke="var(--ill-ink)" stroke-width="8"/>
+<line x1="780" y1="580" x2="860" y2="660" stroke="var(--ill-ink)" stroke-width="12"/>
+<line x1="960" y1="450" x2="1240" y2="450" stroke="var(--ill-line)" stroke-width="8"/>
+<circle cx="960" cy="450" r="14" fill="var(--ill-mute)"/>
+<circle cx="1320" cy="450" r="80" fill="var(--ill-soft)" stroke="var(--ill-ink)" stroke-width="12"/>
+<circle cx="1320" cy="450" r="20" fill="var(--ill-ink)"/>
+</svg>
