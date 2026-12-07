@@ -46,5 +46,13 @@
   "fr/une-colonne-en-attente-modifier-ses-tickets-depuis-le-mcp-une-limite-qui-lit-la-vraie-conso": {
     "file": "waiting-and-reach",
     "alt": "Un rail dont le milieu est en pointillés, une fiche en tirets qui attend au-dessus, menant à un grand anneau orange"
+  },
+  "en/review-pull-requests-written-by-claude-code": {
+    "file": "review-an-agents-pull-request",
+    "alt": "A card of tidy lines with one marked in orange, read through a large ring, then a rail leading to a small closed circle"
+  },
+  "fr/relire-les-pull-requests-d-un-agent-de-code": {
+    "file": "review-an-agents-pull-request",
+    "alt": "Une fiche aux lignes rangées dont une est marquée en orange, lue à travers un grand anneau, puis un rail menant à un petit rond fermé"
   }
 }
