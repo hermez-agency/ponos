@@ -923,6 +923,39 @@ def read(variable: str) -> str:
     return ""
 
 
+def values() -> list[str]:
+    """Every value the entries hold, whichever project they are granted to — to be masked.
+
+    What `vault.mask` replaces wherever the runner or the console writes,
+    given to the session that printed it or not. A login's user is left out:
+    it is no secret (`OPEN_FIELDS`), and masking an address everywhere would
+    hide the word rather than a key. An entry that does not open is skipped,
+    as everywhere else.
+    """
+    if not exists():
+        return []
+    found: list[str] = []
+    with _lock, _connected() as connection:
+        rows = connection.execute("SELECT id FROM entries").fetchall()
+        if not rows:
+            return []
+        key = _key(connection, create=False)
+        for identifier in rows:
+            # Read after `_key`, which may have sealed every entry anew.
+            row = _row(connection, identifier["id"])
+            try:
+                held: dict[str, str] = json.loads(
+                    _open(key.raw, row["nonce"], row["sealed"], _bound(row))
+                )
+            except VaultStoreError:
+                continue
+            for variable, value in held.items():
+                if row["kind"] == LOGIN and variable.endswith("_USER"):
+                    continue
+                found.append(value)
+    return found
+
+
 def addresses(project: str) -> dict[str, str]:
     """The addresses of the entries granted to `project`, as `<NAME>_URL` — none for an entry without.
 
@@ -1015,7 +1048,8 @@ def _own_associated(name: str) -> bytes:
     return f"ponos-own:1\n{name}".encode()
 
 
-def _stamp() -> tuple[str, int, int, int] | None:
+def stamp() -> tuple[str, int, int, int] | None:
+    """Which `vault.db` is there, and as it was last written — None for none."""
     try:
         stat = path().stat()
     except OSError:
@@ -1030,11 +1064,11 @@ def own() -> dict[str, str]:
     a token that cannot be read is no token, and the caller says so.
     """
     global _own_kept
-    stamp = _stamp()
-    if stamp is None:
+    before = stamp()
+    if before is None:
         return {}
     with _lock:
-        if _own_kept is not None and _own_kept[0] == stamp:
+        if _own_kept is not None and _own_kept[0] == before:
             return dict(_own_kept[1])
         with _connected() as connection:
             rows = connection.execute("SELECT * FROM own ORDER BY name").fetchall()
@@ -1046,7 +1080,7 @@ def own() -> dict[str, str]:
                         key.raw, row["nonce"], row["sealed"], _own_associated(row["name"])
                     ).decode()
         # Stamped after: opening the file may have added the `own` table to it.
-        _own_kept = (_stamp() or stamp, found)
+        _own_kept = (stamp() or before, found)
         return dict(found)
 
 

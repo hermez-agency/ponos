@@ -115,5 +115,5 @@ def a_value_of_the_vault_is_never_typed_nor_said_back() -> None:
             assert text.startswith("refused: that is a value of the vault"), text
             assert PASSWORD not in text
         assert engine._page is None
-        assert engine.masked(f"Bonjour ada@hermez.test, {PASSWORD}") == "Bonjour ***, ***"
+        assert engine.masked(f"Bonjour ada@hermez.test, {PASSWORD}") == "Bonjour ••••, ••••"
         assert PASSWORD not in engine.masked_safely(f"TimeoutError: {PASSWORD}")

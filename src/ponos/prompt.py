@@ -856,7 +856,7 @@ def held_secrets(names: Iterable[str], addresses: Iterable[str] = ()) -> str:
             f"This project's secrets are in your environment: {listed}. Use them by "
             "name (`$NAME`), and never print, echo, commit or write their values "
             "anywhere — not in a file, a comment, a log or your report. Any value that "
-            "slips out is replaced by *** before it reaches the board or the console.\n"
+            "slips out is replaced by •••• before it reaches the board or the console.\n"
         )
     if places:
         text += (

@@ -1504,7 +1504,7 @@ def a_500_leaves_its_trace_in_the_journal_masked(state_home: Path) -> None:
     assert "Traceback (most recent call last)" in written and "in broken" in written, written
     assert "console: GET /api/board → 500" in written, written
     assert secret not in written and token not in written, written
-    assert "the board refused *** and ••••••" in written, written
+    assert "the board refused •••• and ••••••" in written, written
     assert "token=tok" not in written, "a request is logged by its path, never its query"
     assert served == written.splitlines()
 

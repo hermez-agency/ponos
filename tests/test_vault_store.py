@@ -31,7 +31,7 @@ from support import (
 )
 
 from ponos import config as C
-from ponos import health, ledger, pages, prompt, push, session, tickets, vault, vault_store
+from ponos import health, ledger, pages, prompt, push, session, store, tickets, vault, vault_store
 from ponos.channels import request as channel_request
 
 if TYPE_CHECKING:
@@ -425,7 +425,7 @@ def a_logins_user_may_be_short_and_its_password_may_not(vault_home: Path) -> Non
     read = vault.read(vault_store.granted("Leadz"), "env")
     assert read.values == {"UMAMI_USER": "admin", "UMAMI_PASSWORD": SECRET}, read
     assert read.missing == []
-    assert vault.mask(f"admin signed in with {SECRET}") == "admin signed in with ***"
+    assert vault.mask(f"admin signed in with {SECRET}") == "admin signed in with ••••"
     # A short value under any other provider is still left out.
     os.environ["SHORT_ONE_USER"] = "abc"
     try:
@@ -491,7 +491,7 @@ def a_key_granted_to_leadz_reaches_a_leadz_session_and_no_other(vault_home: Path
     runner.dry_run = False
     assert runner._secrets(_job("Ponos")) == {}, "nobody else's keys"
     assert runner._secrets(_job("leadz", "ticket-42")) == {"MA_CLE": SECRET}
-    assert vault.mask(f"echo {SECRET}") == "echo ***", "read is remembered, and masked"
+    assert vault.mask(f"echo {SECRET}") == "echo ••••", "read is remembered, and masked"
     used = vault_store.listing()[0]
     assert (used["last_ticket"], used["last_project"]) == ("ticket-42", "leadz")
     assert vault_store.history(made["id"])[0]["action"] == "read"
@@ -627,7 +627,7 @@ def the_band_gives_an_entry_granted_to_nobody_to_every_project_once_confirmed(
 
 @case
 def what_a_session_prints_of_a_vault_key_is_masked_everywhere(vault_home: Path) -> None:
-    """`echo $MA_CLE` leaves `***` in the transcript, the board, the console and the phone."""
+    """`echo $MA_CLE` leaves `••••` in the transcript, the board, the console and the phone."""
     vault_store.create("MA_CLE", "token", {"value": SECRET}, ["Leadz"])
     runner = _bare_runner(None)
     runner.dry_run = False
@@ -659,9 +659,9 @@ def what_a_session_prints_of_a_vault_key_is_masked_everywhere(vault_home: Path) 
     finally:
         os.environ["PATH"] = previous
     assert outcome.ok, outcome.error
-    assert SECRET not in outcome.answer and "echo: ***" in outcome.answer
+    assert SECRET not in outcome.answer and f"echo: {vault.MASK}" in outcome.answer
     assert SECRET not in (home / "s.jsonl").read_text() and SECRET not in json.dumps(seen)
-    assert (home / "s.err").read_text() == "echo: ***\n"
+    assert (home / "s.err").read_text() == f"echo: {vault.MASK}\n"
     sent: list[bytes] = []
 
     def answered(request: httpx.Request) -> httpx.Response:
@@ -686,7 +686,7 @@ def what_a_session_prints_of_a_vault_key_is_masked_everywhere(vault_home: Path) 
         finally:
             push.encrypt = encrypt
     assert len(sent) == 3 and all(SECRET.encode() not in body for body in sent), sent
-    assert sealed and SECRET.encode() not in sealed[0] and b"***" in sealed[0], sealed
+    assert sealed and SECRET.encode() not in sealed[0] and vault.MASK.encode() in sealed[0], sealed
     # The comment on the ticket, in ponos.db.
     settings = _config("").board
     board = ledger.Ledger(pages.Pages(settings), settings)
@@ -697,7 +697,7 @@ def what_a_session_prints_of_a_vault_key_is_masked_everywhere(vault_home: Path) 
         [record.title for record in tickets.listing()]
         + [remark.text for record in tickets.listing() for remark in tickets.comments(record.id)]
     )
-    assert SECRET not in written and "***" in written
+    assert SECRET not in written and vault.MASK in written
     # The console, its JSON and its stream.
     with _board() as markdown:
         api = _ideas_api(markdown)
@@ -712,7 +712,50 @@ def what_a_session_prints_of_a_vault_key_is_masked_everywhere(vault_home: Path) 
             api.hub.publish("notice", text="before")
             api.hub.publish("notice", text=f"the key is {SECRET}")
             streamed = _streamed(console, "/api/events?after=1", "the key is")
-            assert "the key is ***" in streamed and SECRET not in streamed, streamed
+            assert f"the key is {vault.MASK}" in streamed and SECRET not in streamed, streamed
+
+
+@case
+def a_vault_key_a_session_was_never_given_is_masked_all_the_same(vault_home: Path) -> None:
+    """A key of another project, printed into ANSWER.md, reaches neither the ticket nor GitHub.
+
+    Nothing in this process read it: it is masked because the vault holds it.
+    """
+    from ponos import execution, git
+    from ponos.ticket import Ticket
+
+    vault_store.create("AUTRE_CLE", "token", {"value": SECRET}, ["Leadz"])
+    vault_store.create("SITE", "login", {"user": "ada.lovelace", "password": "pw_" + SECRET}, [])
+    assert vault.mask(f"x {SECRET} y") == f"x {vault.MASK} y"
+    assert vault.mask("ada.lovelace") == "ada.lovelace", "a login's user is no secret"
+    # The ticket's result, from the ANSWER.md the session left.
+    record = tickets.create("Rédiger le compte rendu")
+    work = vault_home.parent / "work"
+    work.mkdir()
+    (work / "ANSWER.md").write_text(f"Déployé avec la clé {SECRET}.\n", encoding="utf-8")
+    runner = _bare_runner(None)
+    runner.dry_run = False
+    ticket = Ticket(store.Page(id=record.id, url="", title=record.title))
+    assert runner._write_result(ticket, execution._answer(work))
+    kept = tickets.get(record.id)
+    assert kept is not None
+    assert SECRET not in kept.result, kept.result
+    assert f"Déployé avec la clé {vault.MASK}." in kept.result, kept.result
+    # A key added since is masked from then on: the vault is read again when it changes.
+    vault_store.create("NOUVELLE", "token", {"value": "nv_0123456789abcdef"}, [])
+    assert vault.mask("nv_0123456789abcdef") == vault.MASK
+    # GitHub: the pull request's title and body, and a comment on it.
+    with _tools(
+        {"gh": "open(os.environ['GH_SAID'], 'a').write(repr(sys.argv[1:]) + '\\n')\n"}
+    ) as home:
+        os.environ["GH_SAID"] = str(home / "said")
+        try:
+            git.run(["gh", "pr", "create", "--title", f"Clé {SECRET}", "--body", SECRET])
+            git.comment_pull_request("https://github.com/o/r/pull/1", f"done: pw_{SECRET}")
+        finally:
+            os.environ.pop("GH_SAID")
+        said = (home / "said").read_text()
+    assert SECRET not in said and said.count(vault.MASK) == 3, said
 
 
 # -- doctor ----------------------------------------------------------------------

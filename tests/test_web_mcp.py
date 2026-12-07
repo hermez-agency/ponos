@@ -2001,8 +2001,8 @@ def a_batch_of_mcp_messages_is_masked_as_one_message_is(state_home: Path) -> Non
             console.shutdown()
             console.server_close()
             vault.forget()
-    assert b"npm_supersecret_42" not in one and b"***" in one, one
-    assert b"npm_supersecret_42" not in batch and b"***" in batch, batch
+    assert b"npm_supersecret_42" not in one and "••••".encode() in one, one
+    assert b"npm_supersecret_42" not in batch and "••••".encode() in batch, batch
 
 
 # -- why a ticket stopped -----------------------------------------------------
