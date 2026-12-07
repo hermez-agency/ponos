@@ -1661,6 +1661,9 @@ class Execution(Base):
         )
         values.update(self._measures(outcome))
         self._set(job.ticket, **values)
+        if column == "review":
+            # What the review reads: a validation merges this commit and no other.
+            state.reviewing(job.ticket.id, git.pull_request_head(pull_request, self.config.github))
 
     def _code_told(
         self,

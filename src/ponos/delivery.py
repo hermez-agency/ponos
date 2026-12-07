@@ -387,6 +387,8 @@ class Delivery(Base):
             )
         if state_of == "MERGED":
             return self._merged(ticket, url, said.say("merged-before"))
+        if moved := self._moved_since_review(ticket, url):
+            return moved
         if self._waits_for_base(ticket, url) or self._waits_for_billing(ticket, url):
             return None
         method = self.config.runner.merge_method
@@ -413,6 +415,44 @@ class Delivery(Base):
                     return None
                 return self._refused(ticket, url, error)
         return self._merged(ticket, url, said.say("merged-with", method=method))
+
+    def _moved_since_review(self, ticket: Ticket, url: str) -> dict[str, Any] | None:
+        """A pull request pushed to after its review: back to review, not merged.
+
+        Validating answers "is this what you wanted?" about the commit that was
+        read. The head is recorded when the ticket goes to review (and again
+        after each push the runner makes itself), and a different one now is a
+        commit nobody saw. The new head is recorded as the one to read, so the
+        next validation merges it unless it moves again. Nothing recorded, or a
+        head GitHub did not give, is not a reason to refuse.
+        """
+        reviewed = state.reviewed_head(ticket.id)
+        head = git.pull_request_head(url, self.config.github) if reviewed else ""
+        if not head or head == reviewed:
+            return None
+        said = self.voice
+        state.forget_rebases(ticket.id)
+        state.reviewing(ticket.id, head)
+        self.say(f"  · {ticket.title} — {url} moved since its review, back in review")
+        self._set(
+            ticket,
+            **{self.config.board.prop("status"): self.config.board.state("review")},
+            **self._refusal_cleared(ticket),
+        )
+        self._comment(
+            ticket,
+            said.paragraphs(
+                said.say("pushed-after-review"),
+                said.say(
+                    "pushed-after-review-detail", url=url, reviewed=reviewed[:7], head=head[:7]
+                ),
+            ),
+        )
+        return {"ticket": ticket.title, "id": ticket.id, "status": "review", "moved": url}
+
+    def _reviewed_again(self, ticket: Ticket, url: str) -> None:
+        """The runner pushed to the branch itself: that commit is the one reviewed now."""
+        state.reviewing(ticket.id, git.pull_request_head(url, self.config.github))
 
     def _to_mend(
         self, ticket: Ticket, url: str, refusal: object, resolving: list[tuple[Ticket, Project]]
@@ -702,6 +742,7 @@ class Delivery(Base):
                 said.paragraphs(checked, told, said.say("repair-push-refused", error=failure)),
                 outcome,
             )
+        self._reviewed_again(ticket, url)
         pushed = said.say("repair-fixed", names=names)
         git.comment_pull_request(url, f"Ponos — {said.paragraphs(pushed, told)}", accounts)
         checks, again = self._checked(ticket, url, job.workdir, job.base)
@@ -990,6 +1031,7 @@ class Delivery(Base):
         if failure:
             self.say(f"    ! {branch} not replayed: {failure}")
             return self._refused(ticket, url, refusal, failure)
+        self._reviewed_again(ticket, url)
         count = self._replayed(ticket, url)
         if project.path and (project.path / ".github" / "workflows").is_dir():
             # The commit just pushed has no check yet: GitHub takes a few
@@ -1198,7 +1240,7 @@ class Delivery(Base):
             stopped = self._resolution_stopped(job, replay, outcome, facts, told)
             if stopped:
                 return stopped
-        refused = self._push_resolution(job, replay, facts)
+        refused = self._push_resolution(job, url, replay, facts)
         if refused:
             return refused
         return self._merge_resolved(job, url, said.paragraphs(facts, told), outcome)
@@ -1242,11 +1284,14 @@ class Delivery(Base):
             )
         return None
 
-    def _push_resolution(self, job: Job, replay: git.Replay, facts: str) -> dict[str, Any] | None:
+    def _push_resolution(
+        self, job: Job, url: str, replay: git.Replay, facts: str
+    ) -> dict[str, Any] | None:
         """The resolved branch pushed on its lease: nothing, or the refusal said."""
         ticket, said = job.ticket, self.voice
         failure = git.push_leased(job.workdir, job.branch, replay.was, self.config.github)
         if not failure:
+            self._reviewed_again(ticket, url)
             return None
         aside = self._aside(job, replay)
         if git.pushed_over(failure):

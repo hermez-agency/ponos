@@ -935,6 +935,14 @@ In review     ──────▶     you read it. Good?
 Done          ◀───────────  and only then
 ```
 
+Validating is a validation of the commit you read. The runner notes the pull request's head
+when the ticket goes to *In review* (and again after every push it makes itself: a rebase, a
+conflict resolution, a CI repair). If the pull request has received another commit by the
+time you validate, it is **not merged**: the ticket goes back to *In review* with a comment
+naming both commits, and the new one is the one to read. A red or still-running CI blocks the
+merge too. A ticket with no recorded commit — it reached review before this was kept — is
+merged as it always was.
+
 **A pull request** is merged with `gh`, the way `merge_method` says — `squash` by default,
 `merge` or `rebase` if that is your repository's habit. One that has fallen behind or
 conflicts with its base is replayed and, if need be, resolved first — see *Ten tickets on
