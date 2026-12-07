@@ -558,7 +558,7 @@ def the_tables_of_the_former_board_service_go_with_a_copy_taken_first() -> None:
 def the_ready_tickets_whose_moment_has_not_come_are_moved_to_waiting() -> None:
     """`_tickets_wait`: a date ahead, or a ticket « Après » neither done nor validated."""
     location = Path(tempfile.mkdtemp()) / "ponos.db"
-    before = db.open_at(location, db.MIGRATIONS[:-1])
+    before = db.open_at(location, db.MIGRATIONS[: db.MIGRATIONS.index(db._tickets_wait)])
     try:
         rows = [
             ("dated", "ready", "2999-01-01T09:00+00:00"),

@@ -1207,3 +1207,60 @@ def a_ci_github_refuses_for_the_accounts_billing_waits_validated_and_is_said_onc
     assert [one[-1] for one in reran] == ["github.com/Acme/site", "github.com/Acme/shop"], reran
     assert state.billing_holds() == [] and health._github_billing() == []
     assert len(told) == 1, "said once for the account, and not again once it is paid"
+
+
+# -- validating merges the commit that was reviewed, and only a green one ----
+
+
+_validated_page: list[store.Page] = []
+
+
+def _validated_at(head: str, reviewed: str, red: bool = False) -> tuple[Any, list[str], list[Any]]:
+    """`deliver` on a validated pull request now at `head`, reviewed at `reviewed`."""
+    url = "https://github.com/x/y/pull/1"
+    page = _reviewed("ppr", "validated", url)
+    runner = _board_runner([page], {"review": "review"})
+    state.reviewing(ticket_module.Ticket(page).id, reviewed)
+    _validated_page[:] = [page]
+    merged: list[str] = []
+
+    def merge(url: str, method: str = "squash", accounts: Any = None, signed: bool = True) -> str:
+        if red:
+            raise github_checks.ChecksNotGreen("failed", ["frontend"])
+        merged.append(url)
+        return "merged"
+
+    with _github({url: "OPEN"}, merge=merge):
+        git_module.pull_request_head = lambda url, accounts=None: head
+        results = runner.deliver()
+    return runner, merged, results
+
+
+@case
+def a_pull_request_unchanged_since_its_review_is_merged(state_home: Path) -> None:
+    runner, merged, results = _validated_at("aaa1111", "aaa1111")
+    assert merged == ["https://github.com/x/y/pull/1"]
+    assert results and results[0]["status"] == "done"
+
+
+@case
+def a_pull_request_pushed_to_after_its_review_goes_back_to_review_unmerged(
+    state_home: Path,
+) -> None:
+    runner, merged, results = _validated_at("bbb2222", "aaa1111")
+    assert merged == []
+    assert results and results[0]["status"] == "review"
+    assert _client(runner).written == [("ppr", {"statut": "review"})]
+    said = _client(runner).comments_written[0]
+    assert "aaa1111" in said and "bbb2222" in said
+    # The new head is the one to read: validating again merges it.
+    assert state.reviewed_head(ticket_module.Ticket(_validated_page[0]).id) == "bbb2222"
+
+
+@case
+def a_pull_request_with_a_red_job_is_not_merged_even_at_its_reviewed_commit(
+    state_home: Path,
+) -> None:
+    runner, merged, results = _validated_at("aaa1111", "aaa1111", red=True)
+    assert merged == []
+    assert results and results[0]["status"] == "blocked"

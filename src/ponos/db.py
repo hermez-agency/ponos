@@ -564,6 +564,13 @@ def _mends(connection: sqlite3.Connection) -> None:
     )
 
 
+def _reviewed_heads(connection: sqlite3.Connection) -> None:
+    connection.execute(
+        "CREATE TABLE reviewed_heads (ticket TEXT PRIMARY KEY, head TEXT NOT NULL, "
+        "at TEXT NOT NULL DEFAULT '')"
+    )
+
+
 def _ideas_have_a_category(connection: sqlite3.Connection) -> None:
     connection.execute("ALTER TABLE ideas ADD COLUMN category TEXT NOT NULL DEFAULT ''")
 
@@ -1477,6 +1484,7 @@ MIGRATIONS: tuple[Migration, ...] = (
     _tickets_have_a_public_id,
     _projects_can_be_shelved,
     _tickets_wait,
+    _reviewed_heads,
 )
 
 # Any way a read or a write of the database can fail. A note the runner keeps

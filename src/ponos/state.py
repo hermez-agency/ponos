@@ -764,6 +764,37 @@ def forget_mending(ticket_id: str, head: str) -> None:
         pass
 
 
+def reviewed_head(ticket_id: str) -> str:
+    """The commit the ticket's pull request was at when it went to review, or "".
+
+    What a validation is a validation *of*: a push that lands after it was read
+    is a commit nobody read. Nothing recorded (a ticket that reached review
+    before this was kept, a table that cannot be read) is no reason to refuse.
+    """
+    try:
+        with db.transaction(immediate=False) as connection:
+            row = connection.execute(
+                "SELECT head FROM reviewed_heads WHERE ticket = ?", (ticket_id,)
+            ).fetchone()
+    except db.ERRORS:
+        return ""
+    return str(row[0]) if row else ""
+
+
+def reviewing(ticket_id: str, head: str) -> None:
+    """The ticket goes to review (or the runner pushed to it) with its branch at `head`."""
+    if not head:
+        return
+    try:
+        with db.transaction() as connection:
+            connection.execute(
+                "INSERT OR REPLACE INTO reviewed_heads (ticket, head, at) VALUES (?, ?, ?)",
+                (ticket_id, head, datetime.now(UTC).isoformat(timespec="seconds")),
+            )
+    except db.ERRORS:
+        pass
+
+
 def ci_rows() -> dict[str, dict[str, Any]]:
     """{ticket id without dashes: what the runner last read of its pull request's checks}.
 

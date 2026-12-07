@@ -692,6 +692,22 @@ _SAID: dict[str, dict[str, str]] = {
         "en": "Ponos does not merge a pull request with a red job ({names}): {url}",
         "fr": "Ponos ne fusionne pas une pull request dont un job est rouge ({names}) : {url}",
     },
+    "pushed-after-review": {
+        "en": "Not merged: the pull request received a commit after it was reviewed",
+        "fr": "Pas fusionnée : la PR a reçu un commit après la revue",
+    },
+    "pushed-after-review-detail": {
+        "en": (
+            "{url} was at `{reviewed}` when it went to review and is now at `{head}`. "
+            "Nobody has read what was pushed since, so the ticket is back in review: "
+            "validate it again to merge it."
+        ),
+        "fr": (
+            "{url} était à `{reviewed}` quand elle est passée en revue, elle est maintenant à "
+            "`{head}`. Personne n'a relu ce qui a été poussé depuis : le ticket revient en "
+            "revue, valide-le de nouveau pour la fusionner."
+        ),
+    },
     "merge-checks-running": {
         "en": "CI still running ({names}): left validated, asked again at the next pass",
         "fr": "CI encore en cours ({names}) : laissée validée, redemandée à la prochaine passe",
