@@ -49,7 +49,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import github_app, github_token
+from . import github_app, github_token, vault
 from .config import state_dir
 
 
@@ -83,6 +83,12 @@ def run(
     pull request that follows it. Empty leaves the environment alone, and the
     command answers as whoever `gh` is signed in as.
     """
+    if args and Path(args[0]).name == "gh":
+        # What `gh` is handed is published — a pull request's title and body,
+        # a comment, a reply to a review —, and goes out masked like any
+        # other text the runner writes: see vault.py. Its token is in the
+        # environment, never among the arguments.
+        args = [args[0], *(vault.mask(argument) for argument in args[1:])]
     extra = dict(environment or {})
     environment = {**os.environ, **extra} if extra else None
     if token:

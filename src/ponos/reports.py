@@ -49,6 +49,7 @@ from . import (
     store,
     ticket_page,
     tickets,
+    vault,
 )
 from . import config as config_module
 from . import question as question_module
@@ -115,7 +116,10 @@ class Reports(Base):
         if self.dry_run or not text.strip():
             return False
         try:
-            return tickets.set_result(ticket.page.id, text, source="session") is not None
+            # The database is a door like the others: an ANSWER.md that quotes
+            # a key of the vault reaches the page masked — see vault.py.
+            masked = vault.mask(text)
+            return tickets.set_result(ticket.page.id, masked, source="session") is not None
         except (*db.ERRORS, ValueError) as error:
             if strict:
                 raise store.StoreError(str(error)) from error

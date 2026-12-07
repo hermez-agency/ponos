@@ -509,11 +509,15 @@ ticket gets; one that cannot be read is said in the log, by name, and the ticket
 without it.
 
 And a value read is a value **masked**. A session may still print its key — an `env` to
-debug a deploy, a verbose `npm publish` — so every value read is replaced by `***` before
-anything goes out: the comments and pages written to `ponos.db`, the
-session's transcript and stderr, the runner's log, Telegram and Slack, the console's
-answers. By value, not by name: what leaks is never `$NPM_TOKEN`, it is what it expands
-to. A value under six characters is too short to mask without masking the code around it,
+debug a deploy, a verbose `npm publish` — so every value read is replaced by `••••` before
+anything goes out: the comments, results and pages written to `ponos.db` (an `ANSWER.md`
+included), the session's transcript and stderr, the runner's log, Telegram and Slack, the
+console's answers, and what `gh` is handed — a pull request's title and description, a
+comment on it, a reply to a review. By value, not by name: what leaks is never
+`$NPM_TOKEN`, it is what it expands to. Every value of Ponos's own vault (Context → Vault)
+is masked that way too, whether the session that printed it was given it or not, and
+from the moment it is added. Nothing rewrites what was already pushed: a key committed
+into a branch stays in its history. A value under six characters is too short to mask without masking the code around it,
 and is not handed over at all — except the user of a login of Ponos's vault, which is no
 secret: `admin` is handed over as it is, and left unmasked.
 

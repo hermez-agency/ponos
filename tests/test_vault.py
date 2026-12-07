@@ -85,7 +85,7 @@ def each_provider_reads_a_secret_and_tells_a_missing_one_from_a_locked_vault() -
         assert found.values == {"NPM_TOKEN": "npm_granular_abcdef", "DOKPLOY": "bw_dokploy_value"}
         assert found.missing == ["GONE (pass: no such item)"], found.missing
         assert "npm_granular_abcdef" not in "".join(found.missing)
-        assert vault.mask("token npm_granular_abcdef here") == "token *** here", (
+        assert vault.mask("token npm_granular_abcdef here") == "token •••• here", (
             "read is remembered"
         )
     try:
@@ -105,19 +105,19 @@ def a_secret_read_is_masked_wherever_it_would_be_written() -> None:
         assert vault.mask("abc") == "abc"
         vault.remember('tok"en\\value')
         vault.remember("npm_0123456789")
-        assert vault.mask("NPM=npm_0123456789!") == "NPM=***!"
-        assert vault.mask(json.dumps({"x": 'tok"en\\value'})) == '{"x": "***"}', (
+        assert vault.mask("NPM=npm_0123456789!") == "NPM=••••!"
+        assert vault.mask(json.dumps({"x": 'tok"en\\value'})) == '{"x": "••••"}', (
             "the JSON spelling too"
         )
         assert vault.masked({"a": ["npm_0123456789", 3], "b": {"c": "ok"}}) == {
-            "a": ["***", 3],
+            "a": ["••••", 3],
             "b": {"c": "ok"},
         }
         with tempfile.TemporaryDirectory() as directory:
             stderr = Path(directory) / "x.err"
             stderr.write_text("auth failed for npm_0123456789\n")
             vault.scrub(stderr)
-            assert stderr.read_text() == "auth failed for ***\n"
+            assert stderr.read_text() == "auth failed for ••••\n"
             # The database.
             settings = _config("").board
             board = ledger.Ledger(pages.Pages(settings), settings)
@@ -133,7 +133,7 @@ def a_secret_read_is_masked_wherever_it_would_be_written() -> None:
                     for remark in tickets.comments(record.id)
                 ]
             )
-            assert "npm_0123456789" not in written and "***" in written, written
+            assert "npm_0123456789" not in written and "••••" in written, written
     finally:
         vault.forget()
 
@@ -170,10 +170,10 @@ def a_session_given_a_secret_never_writes_it_down() -> None:
             os.environ["PATH"] = previous
             vault.forget()
         assert outcome.ok, outcome.error
-        assert "npm_supersecret_42" not in outcome.answer and "***" in outcome.answer
+        assert "npm_supersecret_42" not in outcome.answer and "••••" in outcome.answer
         assert "npm_supersecret_42" not in json.dumps(seen)
         assert "npm_supersecret_42" not in (home / "s.jsonl").read_text()
-        assert (home / "s.err").read_text() == "debug ***\n"
+        assert (home / "s.err").read_text() == "debug ••••\n"
 
 
 @case
@@ -191,7 +191,7 @@ def a_ticket_session_is_given_its_project_secrets_by_name_only(state_home: Path)
     try:
         assert runner._secrets(other) == {}, "nobody else's keys"
         assert runner._secrets(leadz) == {"LEADZ_TEST_KEY": "leadz_secret_value"}
-        assert vault.mask("leadz_secret_value") == "***"
+        assert vault.mask("leadz_secret_value") == "••••"
     finally:
         os.environ.pop("LEADZ_TEST_KEY")
         vault.forget()

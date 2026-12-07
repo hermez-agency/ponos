@@ -209,7 +209,7 @@ The board's columns, statuses and options have fixed names: [The tickets databas
 A ticket that needs a key — an npm token, a Dokploy login — never carries it. **Context →
 Vault** keeps it encrypted (AES-256-GCM, entry by entry, under a key kept apart from the
 data), for the projects you tick; their sessions get it as an environment variable, by
-name, and its value is replaced by `***` everywhere Ponos writes. It protects a copy of
+name, and every value the vault holds is replaced by `••••` everywhere Ponos writes. It protects a copy of
 `vault.db` and the logs, not somebody with the Unix account that runs Ponos:
 [Ponos's own vault](guide/configuration.md#ponoss-own-vault-context--vault).
 

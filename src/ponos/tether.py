@@ -47,7 +47,7 @@ from typing import Any
 def _mask(text: str, forms: list[str]) -> str:
     for form in forms:
         if form in text:
-            text = text.replace(form, "***")
+            text = text.replace(form, "••••")
     return text
 
 

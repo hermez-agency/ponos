@@ -96,7 +96,7 @@ def a_token_with_what_a_code_ticket_needs_is_kept_and_never_shown() -> None:
         assert github_token.source() == github_token.VAULT
         assert "github_pat_abcdef123456" not in C.config_path().read_text()
         assert b"github_pat_abcdef123456" not in vault_store.path().read_bytes()
-        assert vault.mask("pushed with github_pat_abcdef123456") == "pushed with ***"
+        assert vault.mask("pushed with github_pat_abcdef123456") == "pushed with ••••"
         assert "github_pat_abcdef123456" not in json.dumps(github_token.describe())
         assert github_token.forget() is True and github_token.token() == ""
 
@@ -245,7 +245,7 @@ def a_token_is_read_from_the_environment_or_a_vault_and_masked() -> None:
         github_token._kept = None
         assert github_token.token() == "github_pat_from_the_container"
         assert github_token.source() == C.GITHUB_TOKEN_ENV
-        assert vault.mask("echo github_pat_from_the_container") == "echo ***"
+        assert vault.mask("echo github_pat_from_the_container") == "echo ••••"
         assert github_token.forget() is False, "a token the environment gives is not ours to drop"
     with (
         _token_answering(
@@ -256,7 +256,7 @@ def a_token_is_read_from_the_environment_or_a_vault_and_masked() -> None:
         assert github_token.token() == "github_pat_from_pass"
         assert github_token.source() == "pass:ponos/github"
         assert github_token.unavailable() == ""
-        assert vault.mask("github_pat_from_pass") == "***"
+        assert vault.mask("github_pat_from_pass") == "••••"
     with (
         _token_answering(lambda *_: (200, {}, {}), '[github_access]\ntoken_item = "pass:absent"\n'),
         _tools(

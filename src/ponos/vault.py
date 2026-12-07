@@ -20,9 +20,16 @@ failing deploy — and what it prints travels into its transcript, the steps
 written live into the ticket, the comment that closes it, the console and the
 phone. Each of those has one door everything goes through (`session.run`,
 the ledger's writes, a channel's request, the
-console's JSON), and `mask` stands in it: every value this process has read is
-replaced by `***` before it goes out. Masked by value rather than by name,
-because what leaks is never `$NPM_TOKEN`, it is what it expands to.
+console's JSON, the arguments handed to `gh`), and `mask` stands in it: every
+value this process has read is replaced by `••••` before it goes out. Masked by
+value rather than by name, because what leaks is never `$NPM_TOKEN`, it is what
+it expands to.
+
+"Read by this process" is not enough for Ponos's own vault: a session may
+print a key it was not given — found in a file, in another project's
+environment —, and the console's process never read the keys the runner's
+handed out. So every value `vault.db` holds is masked too, whoever read it or
+not (`_from_the_vault`), read again each time the file changes.
 """
 
 from __future__ import annotations
@@ -39,7 +46,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 # What a value is replaced with, wherever it would have been written.
-MASK = "***"
+MASK = "••••"
 
 # Below this, a value is not masked: replacing every "1234" in a transcript
 # would mask the code rather than the key. A secret that short is no token
@@ -319,66 +326,110 @@ _lock = threading.Lock()
 # The forms each value is looked for under, longest first — so that a secret
 # that contains another is masked whole.
 _forms: tuple[str, ...] = ()
+# Every value of Ponos's vault, and the state of `vault.db` they were read
+# from: read again only when the file changes, since `mask` is asked at every
+# line written.
+_stored: frozenset[str] = frozenset()
+_stored_from: object = None
+
+
+def _spelled() -> None:
+    """`_forms`, again, from what was read and what the vault holds. Under `_lock`."""
+    global _forms
+    every = _known | _stored
+    # As it is, and as JSON writes it: a transcript is JSON lines, and a
+    # value with a quote or a backslash in it is not spelled the same there.
+    forms = set(every) | {json.dumps(known)[1:-1] for known in every}
+    _forms = tuple(sorted(forms, key=len, reverse=True))
 
 
 def remember(value: str) -> None:
     """Mask this value from now on, wherever this process writes."""
-    global _forms
     if len(value) < SHORTEST:
         return
     with _lock:
         if value in _known:
             return
         _known.add(value)
-        # As it is, and as JSON writes it: a transcript is JSON lines, and a
-        # value with a quote or a backslash in it is not spelled the same there.
-        forms = set(_known) | {json.dumps(known)[1:-1] for known in _known}
-        _forms = tuple(sorted(forms, key=len, reverse=True))
+        _spelled()
+
+
+def _from_the_vault() -> None:
+    """Every value of Ponos's vault, masked — read again when `vault.db` has changed.
+
+    Never a reason for a write to fail: a vault that cannot be opened here (no
+    key, a file being written) masks what it masked before, and is asked
+    again the next time the file changes.
+    """
+    global _stored, _stored_from
+    from . import vault_store  # which imports this module
+
+    if vault_store.stamp() == _stored_from:
+        return
+    try:
+        values = frozenset(value for value in vault_store.values() if len(value) >= SHORTEST)
+    except Exception:  # noqa: BLE001 — what masks a line never stops it from being written
+        values = _stored
+    with _lock:
+        # Stamped after: opening the file may have written to it (vault_store.own).
+        _stored, _stored_from = values, vault_store.stamp()
+        _spelled()
 
 
 def forget() -> None:
     """Mask nothing any more — for the tests, which read values of their own."""
-    global _forms
+    global _forms, _stored, _stored_from
     with _lock:
         _known.clear()
+        _stored, _stored_from = frozenset(), None
         _forms = ()
 
 
 def forms() -> tuple[str, ...]:
     """Every form `mask` looks for — what a session's tether is handed (see tether.py)."""
+    _from_the_vault()
     return _forms
 
 
-def mask(text: str) -> str:
-    """`text` with every value this process has read replaced by `***`."""
+def _replaced(text: str) -> str:
     for form in _forms:
         if form in text:
             text = text.replace(form, MASK)
     return text
 
 
+def mask(text: str) -> str:
+    """`text` with every value this process has read, and every one of the vault, replaced."""
+    _from_the_vault()
+    return _replaced(text)
+
+
+def _walked(value: Any) -> Any:
+    if isinstance(value, str):
+        return _replaced(value)
+    if isinstance(value, dict):
+        return {key: _walked(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_walked(item) for item in value]
+    return value
+
+
 def masked(value: Any) -> Any:
     """The same, through a JSON-shaped value: dicts, lists and the strings in them."""
-    if not _forms:
-        return value
-    if isinstance(value, str):
-        return mask(value)
-    if isinstance(value, dict):
-        return {key: masked(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [masked(item) for item in value]
-    return value
+    _from_the_vault()
+    return _walked(value) if _forms else value
 
 
 def scrub(path: Path) -> None:
     """Mask a file another process wrote — a session's stderr — in place."""
+    _from_the_vault()
     if not _forms:
         return
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return
-    cleaned = mask(text)
+    cleaned = _replaced(text)
     if cleaned != text:
         try:
             path.write_text(cleaned, encoding="utf-8")
