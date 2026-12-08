@@ -1003,17 +1003,22 @@ class Execution(Base):
             outcome=outcome,
         )
 
-    def _place_skills(self, job: Job) -> None:
-        """The skills Ponos gives this project, put in the worktree for its session — see skills.py."""
+    def _place_skills(self, job: Job, *, repository: bool = True) -> None:
+        """The skills Ponos gives this project, put in the worktree for its session — see skills.py.
+
+        A scratch directory is no repository: there is nothing to keep out of
+        commits and no `AGENTS.md` to point to, so only the skills go in.
+        """
         if self.dry_run:
             return
-        try:
-            # Before anything is placed: the files below are kept out of
-            # commits from the start — see agent_files.py.
-            if agent_files.prepare(job.workdir):
-                self.say(f"    · {agent_files.CLAUDE} pointing to {agent_files.INSTRUCTIONS}")
-        except OSError as error:
-            logger.warning("agent files not prepared in %s: %s", job.workdir, error)
+        if repository:
+            try:
+                # Before anything is placed: the files below are kept out of
+                # commits from the start — see agent_files.py.
+                if agent_files.prepare(job.workdir):
+                    self.say(f"    · {agent_files.CLAUDE} pointing to {agent_files.INSTRUCTIONS}")
+            except OSError as error:
+                logger.warning("agent files not prepared in %s: %s", job.workdir, error)
         try:
             placed = skills.install(job.workdir, job.project.page_id)
         except (OSError, *db.ERRORS) as error:
@@ -1732,6 +1737,9 @@ class Execution(Base):
         """A ticket with no repository: the deliverable is the ticket's own page."""
         ticket = job.ticket
         job.workdir.mkdir(parents=True, exist_ok=True)
+        # Every start, a resumed ticket included: the directory is kept between
+        # attempts, and a skill enabled since is placed, one disabled is removed.
+        self._place_skills(job, repository=False)
         job.adoptable = True
         since = datetime.now(UTC)
         try:
