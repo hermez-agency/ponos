@@ -1555,6 +1555,7 @@ class Delivery(Base):
             return None
         self._claim_publication(job)
         job.workdir.mkdir(parents=True, exist_ok=True)
+        self._place_skills(job, repository=False)
         since = datetime.now(UTC)
         try:
             outcome = self._publication_session(job, prepared)

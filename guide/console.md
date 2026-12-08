@@ -821,6 +821,11 @@ that the skills are in no commit and no pull request — and `.claude/` as a who
 commits besides ([No agent tool's files in the repository](tickets.md#no-agent-tools-files-in-the-repository)). A worktree picked up again has its skills
 redone, and a skill disabled since is removed from it. Another project's skills are never there.
 
+A ticket with no repository gets them too, in its scratch folder, before its session and before the
+session that publishes it once validated. There is no repository there: no `.gitignore` of the
+worktree to extend and no `AGENTS.md` to point to, only the skills. A ticket started again is placed
+again, a skill disabled since is removed.
+
 **The console's assistant gets them too.** Before each turn of a conversation, the assistant's working
 folder (`workspace_root`) receives the same skills — the active ones for every session, plus the
 project's own when the conversation is linked to one — under `.claude/skills/<name>/`, with the same
