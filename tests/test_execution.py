@@ -22,6 +22,7 @@ from ponos import (
     projects,
     resources,
     session,
+    skills,
     state,
     stopping,
     store,
@@ -1089,3 +1090,24 @@ def a_ticket_whose_mission_says_deliver_by_pull_request_still_does(state_home: P
     result = runner._execute_document(job)
     assert result is not None and result["pull_request"] == opened
     assert all("deliver: pull_request" not in said for said in _client(runner).comments_written)
+
+
+@case
+def a_ticket_without_repository_gets_the_enabled_skills_and_not_the_disabled(
+    state_home: Path,
+) -> None:
+    skills.create("navigateurs-chrome", "Les deux Chrome.", "# Chrome\n")
+    skills.create("eteinte", "Désactivée.", "# Non\n", enabled=False)
+    runner, page, _ = _runner()
+    job = _job(page=page)
+    seen: list[bool] = []
+
+    def looked(job: ticket_module.Job, template: str) -> session.Outcome:
+        base = job.workdir / ".claude" / "skills"
+        seen.append((base / "navigateurs-chrome" / "SKILL.md").is_file())
+        seen.append((base / "eteinte").exists())
+        return _outcome()
+
+    runner._run_session = looked  # type: ignore[method-assign, assignment]  # a double: looks at the directory
+    runner._execute_document(job)
+    assert seen == [True, False], seen
