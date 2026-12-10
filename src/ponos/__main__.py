@@ -2064,6 +2064,139 @@ def command_import(args: argparse.Namespace) -> int:
     return 0
 
 
+def command_migrate(args: argparse.Namespace) -> int:
+    """This Ponos moved whole to another machine, and back — see migration.py and guide/server.md."""
+    from . import migration
+
+    if args.action == "export":
+        return _migrate_export(args)
+    if args.action == "import":
+        return _migrate_import(args)
+    configuration = load_config()
+    running = [f"{_public(record.id)}  {record.title}" for record in _running(configuration)]
+    title("Before moving")
+    held = pause.current()
+    (ok if held else warn)(_paused_line(held) if held else "not paused — ponos pause")
+    for line in migration.blockers(running):
+        bad(line)
+    if not running:
+        ok("no session running")
+    if migration.console_answers(configuration.web.port):
+        warn(
+            f"the console answers on port {configuration.web.port} — `ponos service off` before the export"
+        )
+    found = migration.worktrees()
+    unsaved = [one for one in found if one.unsaved]
+    title(f"{len(found)} worktree(s), {len(unsaved)} with work only this machine has")
+    for one in unsaved:
+        warn(f"{one.path.name}  {one.branch or '?'}  {DIM}{one.state}{RESET}")
+    with db.transaction(immediate=False) as connection:
+        _print_migration_board(
+            migration.unclonable(connection),
+            migration.recurrences(connection),
+            migration.mentions(connection),
+        )
+    print(f"{DIM}this machine's timezone: {schedules_module.timezone_name() or 'unknown'}{RESET}")
+    return 0
+
+
+def _print_migration_board(
+    by_hand: list[tuple[str, str]], recurrences: list[Any], mentions: list[Any]
+) -> None:
+    """What to look at again on the other machine: clones, recurrences, the browsers of before."""
+    if by_hand:
+        title(f"{len(by_hand)} project(s) with no GitHub repository — copy their clone by hand")
+        for name, path in by_hand:
+            warn(f"{name}  {DIM}{path}{RESET}")
+    title(f"{len(recurrences)} recurrence(s) — check each one's hour after the import")
+    for one in recurrences:
+        mark = f"{GREEN}✓{RESET}" if one.active else f"{DIM}·{RESET}"
+        when = " ".join(part for part in (one.cadence, one.day, one.at) if part)
+        line = f"  {mark} {one.title}  {DIM}{when}{RESET}"
+        if one.outdated:
+            line += f"  {YELLOW}names {', '.join(one.outdated)}{RESET}"
+        print(line)
+    if mentions:
+        title(f"{len(mentions)} other place(s) naming Claude in Chrome or a deviceId")
+        for one in mentions:
+            warn(f"{one.kind}: {one.title}  {DIM}{', '.join(one.words)}{RESET}")
+
+
+def _migrate_export(args: argparse.Namespace) -> int:
+    from . import migration
+
+    configuration = load_config()
+    running = [f"{_public(record.id)}  {record.title}" for record in _running(configuration)]
+    target = Path(args.output or migration.filename())
+    if target.is_dir():
+        target = target / migration.filename()
+    try:
+        manifest = migration.pack(target, running)
+    except migration.MigrationError as error:
+        print(f"{RED}refused:{RESET} {error}", file=sys.stderr)
+        return 1
+    print(f"written {target} — {', '.join(manifest['carried'])}")
+    unsaved = [one for one in migration.worktrees() if one.unsaved]
+    if unsaved:
+        warn(
+            f"{len(unsaved)} worktree(s) hold work that is not in the archive — ponos migrate check"
+        )
+    if migration.KEY in manifest["carried"]:
+        print(
+            f"{YELLOW}it holds the vault and its key: every secret of this Ponos.{RESET} "
+            "Carry it over the tailnet, and delete it once imported."
+        )
+    return 0
+
+
+def _migrate_import(args: argparse.Namespace) -> int:
+    from . import migration
+
+    apply = not args.dry_run
+    if apply and not args.yes:
+        if not sys.stdin.isatty():
+            print(
+                f"{RED}refused:{RESET} the import replaces this Ponos — add --yes to confirm it",
+                file=sys.stderr,
+            )
+            return 1
+        answer = input(
+            "Replace this Ponos with the archive's? What is here is moved aside. Type yes: "
+        )
+        if answer.strip().lower() != "yes":
+            print("nothing imported")
+            return 1
+    try:
+        port = config_module.load().web.port
+    except config_module.ConfigError:
+        port = 8787
+    try:
+        said = migration.unpack(Path(args.archive), apply=apply, port=port)
+    except migration.MigrationError as error:
+        print(f"{RED}refused:{RESET} {error}", file=sys.stderr)
+        return 1
+    counts = ", ".join(f"{table} {number}" for table, number in said["counts"].items())
+    print(
+        f"{'imported' if apply else 'would import'} a Ponos {said['ponos']} of {said['created']} — {counts}"
+    )
+    if said["kept"]:
+        print(f"what was here: {said['kept']}")
+    if said["key"]:
+        print(f"the vault's key: {said['key']}")
+    zones = said["timezone"]
+    if zones["archive"] and zones["archive"] != zones["here"]:
+        warn(
+            f"the recurrences were written for {zones['archive']}, and this machine is in "
+            f"{zones['here'] or 'an unknown zone'}: set TZ={zones['archive']}"
+        )
+    if said["paths_dropped"]:
+        print(f"cloned again from GitHub at their first ticket: {', '.join(said['paths_dropped'])}")
+    _print_migration_board(said["by_hand"], said["recurrences"], said["mentions"])
+    if apply:
+        print(f"{BOLD}Ponos is paused.{RESET} Check, then: ponos resume")
+    return 0
+
+
 def command_extras(args: argparse.Namespace) -> int:
     """`ponos extras list|add|remove`: the optional extras of the environment in use.
 
@@ -2969,6 +3102,27 @@ def _add_setup_commands(subparsers: argparse._SubParsersAction[argparse.Argument
         help="import this category only; may be given more than once",
     )
     importing.set_defaults(function=command_import)
+
+    migrating = subparsers.add_parser(
+        "migrate", help="this Ponos moved whole to another machine — its vault included — and back"
+    )
+    moves = migrating.add_subparsers(dest="action", help="what to do (default: check)")
+    moves.add_parser(
+        "check", help="what stands in the way, the worktrees, the recurrences to look at again"
+    )
+    packing = moves.add_parser(
+        "export", help="write this Ponos, secrets included, to one .tar.gz — sessions stopped"
+    )
+    packing.add_argument("-o", "--output", default="", help="the file, or the folder, to write")
+    unpacking = moves.add_parser(
+        "import", help="replace this Ponos with an archive of migrate export; left paused"
+    )
+    unpacking.add_argument("archive", help="the .tar.gz ponos migrate export wrote")
+    unpacking.add_argument(
+        "--dry-run", action="store_true", help="say what the import would do, write nothing"
+    )
+    unpacking.add_argument("--yes", action="store_true", help="confirm without asking")
+    migrating.set_defaults(function=command_migrate, action="check")
 
     updating = subparsers.add_parser("update", help="move the installation to the newest version")
     updating.add_argument(

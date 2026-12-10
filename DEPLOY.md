@@ -162,6 +162,84 @@ curl -s https://ifconfig.me; echo                                   # the server
 curl -s --socks5-hostname 10.87.0.2:1055 https://ifconfig.me; echo # the browsers
 ```
 
+## Move an installation here
+
+An installation that already runs your tickets on a laptop comes over whole — board, history,
+recurrences, ideas, memories, skills, Context, vault, the pages' files, the library,
+`config.toml` — with [`ponos migrate`](guide/installation.md#moving-a-whole-installation),
+and goes back the same way. **One instance works at a time**: the laptop is switched off
+before the export, and the server arrives paused.
+
+The repositories are not carried: each project is cloned again from GitHub by its first
+ticket. The sign-ins are not carried either — Claude, GitHub, and each account of the browser
+profiles are signed in to again by you, on the Machine page's desktop ([First
+start](#first-start)); nothing asks for a password anywhere else.
+
+**On the laptop:**
+
+```sh
+ponos migrate check          # the worktrees holding unpushed work, the recurrences, the projects without GitHub
+ponos pause                  # nothing new starts; the sessions in flight go to their end
+ponos migrate check          # again, until "no session running"
+ponos service off            # daemon, console and Tailscale door stopped — the units are kept
+ponos migrate export -o ~/   # ~/ponos-migration-<date>.tar.gz, private: it holds the vault and its key
+```
+
+A worktree `check` lists as *uncommitted* or *unpushed* holds work only the laptop has —
+usually a blocked ticket's: finish it, or push its branch, before the export.
+
+**On the server**, the stack deployed as above with `TZ=Europe/Paris` (the recurrences' hours
+are read in it) and `PONOS_VAULT_KEY` left empty — the laptop's key comes in the archive and
+goes into `/data/config/ponos/vault.key`. From the server's shell (the Machine page's terminal
+goes with the console the import stops); `docker ps` gives the container's name, on Dokploy
+`<appName>-ponos-1`:
+
+```sh
+scp laptop:ponos-migration-<date>.tar.gz /tmp/ && docker cp /tmp/ponos-migration-<date>.tar.gz <container>:/data/
+docker exec <container> supervisorctl stop daemon console
+docker exec <container> ponos migrate import /data/ponos-migration-<date>.tar.gz --dry-run
+docker exec <container> ponos migrate import /data/ponos-migration-<date>.tar.gz --yes
+docker exec <container> supervisorctl start daemon console
+docker exec <container> rm /data/ponos-migration-<date>.tar.gz && rm /tmp/ponos-migration-<date>.tar.gz
+```
+
+What was on the server is moved into `/data/state/ponos/before-migration-<date>/`; the
+server's own keys of `config.toml` — `workspace_root`, the console's address, `[machine]`,
+`[browsers.*]` — are kept, the laptop's settings taken for the rest. The import ends with
+what to look at: the recurrences with their hours, and every recurrence, context page, skill
+or memory that still names Claude in Chrome or a `deviceId`. Rewrite those for the browser
+profiles — a line `Navigateur : cardona` or `Navigateur : hermez` in the mission, see
+[Browser profiles](guide/configuration.md#browser-profiles-one-session-at-a-time-each).
+
+**The checklist:**
+
+- [ ] laptop: `ponos migrate check` — no worktree with unsaved work left behind
+- [ ] laptop: `ponos pause`, then no session running
+- [ ] laptop: `ponos service off`, `ponos migrate export`
+- [ ] server: `TZ=Europe/Paris`, `PONOS_VAULT_KEY` empty, `PONOS_BROWSER_PROFILES=cardona hermez`
+- [ ] server: daemon and console stopped, `ponos migrate import --dry-run`, then `--yes`
+- [ ] server: daemon and console started; the archive deleted on both sides
+- [ ] server: Claude Code signed in (`ponos doctor`), `gh` and the ssh key ([First start](#first-start))
+- [ ] server: `[browsers.cardona]` and `[browsers.hermez]` declared, each profile signed in to its accounts from the desktop
+- [ ] server: `ifconfig.me` in a profile shows the home address
+- [ ] server: each recurrence's hour checked, the missions naming Claude in Chrome or a `deviceId` rewritten
+- [ ] server: the console's *Summary* has nothing red; `ponos resume`
+- [ ] laptop: `ponos service status` still says stopped — one instance at a time
+
+### Going back
+
+The same commands the other way round. On the server: `ponos pause`, until no session runs;
+`supervisorctl stop daemon console`, then `ponos migrate export -o /data/` and `docker cp` it out. On
+the laptop, its services still off: `ponos migrate import <archive> --yes`, then
+`ponos service on` and, once checked, `ponos resume`. Stop the server's stack (Dokploy's
+**Stop**) so that only the laptop works. The laptop keeps its own `workspace_root` and
+console address, and finds its clones again by their GitHub remote; what it held before the
+import is in `~/.local/state/ponos/before-migration-<date>/`.
+
+An import is undone without any archive, too: stop the daemon and the console, then move the
+files of `before-migration-<date>/` back into the state directory (`config.toml` and
+`vault.key` into the configuration directory).
+
 ## Update
 
 A new version is a new image; nothing updates itself in a container.

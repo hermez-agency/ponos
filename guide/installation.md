@@ -259,6 +259,45 @@ An archive written by a newer Ponos, in a format this one does not read yet, is 
 the versions of both: update, then import again. A project's path is the other machine's —
 check it in the project's settings if the repositories are somewhere else here.
 
+### Moving a whole installation
+
+An export is made to be chosen from, merged, and handed over without a secret. Moving the
+installation that runs your tickets — a laptop to a server, and back — is the opposite:
+nothing to choose, nothing to merge, and the vault has to come too. That is `ponos migrate`:
+
+```sh
+ponos migrate check                  # what stands in the way, and what to look at again on the other side
+ponos migrate export -o ~/           # ponos-migration-<date>.tar.gz: everything, the vault and its key included
+ponos migrate import <archive> --dry-run   # what would arrive — writes nothing
+ponos migrate import <archive> --yes       # this Ponos replaced, left paused
+```
+
+**What goes in**: `ponos.db` (tickets, history, recurrences, ideas, memories, skills, Context,
+projects and their settings, conversations), `vault.db` and its key, the files the pages and
+the library carried, the channels' memory, and `config.toml`. The archive holds every secret
+of the installation: it is private to your account, carried over the tailnet, and deleted once
+imported. The clones, the worktrees, the logs and the caches stay behind — each project is
+cloned again from GitHub by its first ticket.
+
+**The export waits for a quiet machine.** It is refused while a session runs or the daemon is
+up: `ponos pause`, wait for the sessions to end, `ponos service off`. `check` lists the
+worktrees holding work nobody pushed — a blocked ticket's diff — since those do not travel.
+
+**The import replaces, and keeps what it replaced.** It is refused while the daemon or the
+console runs on that machine. What was there is moved into `before-migration-<date>/` in the
+state directory. The keys of `config.toml` that belong to the machine — `workspace_root`, the
+console's `host`, `port` and `url`, `[install] extras`, `[machine]`, `[browsers.*]` — keep
+this machine's values; the rest is the archive's. A project's path that leads nowhere here is
+dropped when the project names its GitHub repository; one without says so, to be copied by
+hand. A `PONOS_VAULT_KEY` that holds another key is refused: leave it empty, and the archive's
+key is written where this machine keeps its own. Ponos arrives **paused**: `ponos resume` once
+you have looked. The import says what to look at — each recurrence and its hour, a timezone
+other than the archive's, and every recurrence, context page, skill or memory that still names
+Claude in Chrome or a `deviceId`.
+
+The whole procedure, from a laptop to the server and back, with its checklist, is
+[Move an installation here](../DEPLOY.md#move-an-installation-here).
+
 ## Optional extras (voice, browser)
 
 Two features need a package the base installation does not carry: `voice` (`piper-tts`,
