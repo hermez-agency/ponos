@@ -101,7 +101,9 @@ installation code then the password are what stand between the Internet and the 
 The image is another way to install the runner, not another program: the same Python and
 the same packages — httpx, pydantic, cryptography, the console's FastAPI and uvicorn —, installed from
 `requirements.txt` when it is built (a container has no per-version `.venv`), with what `install.sh` would have found on the machine — git,
-`gh`, Node and Claude Code. The console is not built in it; it is committed, built.
+`gh`, Node and npm, Claude Code — and what a desktop gave the sessions: Chromium, driven by
+Playwright MCP, on a screen of its own with an XFCE desktop a person can watch and take over
+(see [The browser and the desktop](#the-browser-and-the-desktop)). The console is not built in it; it is committed, built.
 
 ```sh
 docker compose up -d
@@ -113,24 +115,34 @@ Dokploy, below). To open it on your own machine, add `ports: ["127.0.0.1:8787:87
 the service, then open `http://127.0.0.1:8787` — the request comes from Docker's network
 rather than from loopback, so the first connection asks for the code from the logs.
 
-**One service, two halves.** The container runs the daemon — `ponos daemon`, the one
-process that holds the places and starts the next ready ticket the moment one frees,
-started again should it ever stop — and the console in the foreground, whose logs are the
-container's. The daemon reads the configuration again when it changes: the minute a board is
+**One service, supervised.** supervisord, as the `ponos` user, runs six programs and starts
+each one again alone when it stops: the daemon — `ponos daemon`, the one process that holds
+the places and starts the next ready ticket the moment one frees — and the console, whose
+logs are the container's (`docker compose logs`), then the screen (TigerVNC's `Xvnc`), its
+clipboard, the XFCE desktop and noVNC, whose logs are under `/tmp`. A desktop that crashes
+takes nothing else with it; `docker compose exec ponos supervisorctl -c
+/app/docker/supervisord.conf status` says what runs. The daemon reads the configuration again when it changes: the minute a board is
 connected, it starts looking at it. Until there is one, it says so once and waits. The image sets the interval to 60 seconds in the configuration it writes on
 first start — so there is a board to write a ticket on at once, in `ponos.db` on the data volume; with `ANTHROPIC_API_KEY`
 and no `CLAUDE_CODE_OAUTH_TOKEN`, the `api_key` provider. That file is written once: the
 console changes it afterwards. `GET /healthz` answers `{"ok": true}` without a key, and is
 the image's `HEALTHCHECK`.
 
-**The volumes** are the four places that outlive a container:
+**The volumes** are the places that outlive a container — a restart, a redeploy, a new
+image:
 
 | Volume | Mounted on | What it holds |
 |---|---|---|
-| `ponos-data` | `/data` | `XDG_CONFIG_HOME` and `XDG_STATE_HOME`: `config.toml`, the journal, the logs, the worktrees |
+| `ponos-data` | `/data` | `XDG_CONFIG_HOME` and `XDG_STATE_HOME`: `config.toml`, `ponos.db`, the vault, the attachments, the logs, the worktrees — and `gh`'s sign-in (`/data/config/gh`) and git's global configuration (`/data/config/git/config`), which follow `XDG_CONFIG_HOME` |
 | `ponos-workspace` | `/workspace` | `workspace_root`: the projects, cloned there by Ponos when they are missing |
-| `ponos-claude` | `/home/ponos/.claude` | Claude Code's sign-in and its sessions |
-| `ponos-gh` | `/home/ponos/.config/gh` | `gh`'s sign-in, when it is not `GH_TOKEN` |
+| `ponos-claude` | `/home/ponos/.claude` | `CLAUDE_CONFIG_DIR`: Claude Code's sign-in, its settings and its sessions |
+| `ponos-profiles` | `/data/profiles` | the browser profiles, one folder each: their cookies are the sessions' sign-ins |
+| `ponos-ssh` | `/home/ponos/.ssh` | the keys `git` and `ssh` use, and `known_hosts` |
+| `ponos-cache` | `/home/ponos/.cache` | npm's cache (`npm_config_cache`) among others |
+
+An installation made before the browser came had a `ponos-gh` volume on
+`/home/ponos/.config/gh`: `gh` never wrote there — it follows `XDG_CONFIG_HOME` — and
+`docker-compose.yml` no longer mounts it.
 
 **The variables**, each optional, read from the environment or from a `.env` beside the
 compose file. **This is where a container's secrets go** — Dokploy's *Environment* tab, below
@@ -151,6 +163,12 @@ variables stay a way in of their own: nothing is moved out of the environment.
 | `OPENROUTER_API_KEY` | The OpenRouter key. |
 | `CLAUDE_CODE_OAUTH_TOKEN` | The subscription without a terminal: the token `claude setup-token` prints, read by Claude Code itself. |
 | `PONOS_LANGUAGE` | `en` or `fr`: `runner.language` when the file names none — the reports, and the console until somebody picks another. |
+| `PONOS_BROWSER_PROFILES` | The browser profiles, by name, separated by spaces (`cardona hermez`): a folder each under `/data/profiles`, and a launcher each on the desktop. `default` when empty. |
+| `PONOS_DESKTOP_HOST`, `PONOS_DESKTOP_PORT` | Where noVNC listens: `127.0.0.1` and `6080`, the container's own loopback. |
+| `PONOS_DESKTOP_GEOMETRY` | The screen's size when nobody resizes it, `1600x1000`. |
+
+At build time, `--build-arg PONOS_UID=… --build-arg PONOS_GID=…` give the `ponos` user a
+host's numbers (1000 otherwise), for a bind mount in the place of a volume.
 
 **Signing Claude Code in**, for the `cli` provider: `CLAUDE_CODE_OAUTH_TOKEN`, above, or
 once from a terminal in the container, and the sign-in is kept in its volume.
@@ -169,10 +187,68 @@ unit to restart — and the version in the console's header says so instead of o
 button. A release publishes `ghcr.io/hermez-agency/ponos` with its version as the tag,
 and `latest`.
 
+### The browser and the desktop
+
+Debian's Chromium, not Playwright's download nor Google Chrome — updated by apt, on amd64 and
+arm64 alike —, driven by [Playwright MCP](https://github.com/microsoft/playwright-mcp)
+(`@playwright/mcp`, pinned), and always shown on the container's screen, never headless: a
+headless browser is easier to detect, and nobody could watch it. Any client that speaks MCP
+drives it, Claude or not:
+
+```sh
+ponos-browser-mcp cardona          # Playwright MCP over stdio, on /data/profiles/cardona
+ponos-browser cardona              # the same profile, opened by hand from the desktop
+```
+
+- **One server per session, over stdio**: it closes its browser when it leaves. An HTTP
+  server a session forgot would keep the profile, and refuse everybody else.
+- **One profile, one user at a time.** Chromium locks its folder: a second server on the
+  same profile is refused at once (*Browser is already in use*); a person who opens the
+  launcher while a session holds it gets a window in the session's own browser. The locks a
+  killed container leaves are cleared when the next one starts.
+- **The cookies are written on the way out** — about every thirty seconds otherwise: close a
+  window opened by hand with its ×, and give a stopping container its `stop_grace_period`.
+- **No sandbox.** Chromium runs with `--no-sandbox`, as Playwright starts it in Docker: its
+  sandbox needs a seccomp profile Docker's default refuses.
+
+**The desktop** is XFCE on TigerVNC's `Xvnc` — the X server and the VNC server in one
+process —, which listens to the container's loopback only and asks no password. noVNC
+(`websockify`) serves it on port 6080 of the same loopback: nothing publishes either, and
+the console's guard is the way a person is meant to reach it. To look at it on your own
+machine before then, open it to the container's network and publish it on loopback:
+
+```yaml
+    environment:
+      PONOS_DESKTOP_HOST: 0.0.0.0
+    ports: ["127.0.0.1:6080:6080"]
+```
+
+then `http://127.0.0.1:6080/vnc.html?autoconnect=1&resize=remote`. Never on a server: the
+desktop is the browsers, signed in.
+
+How it was chosen, and measured: `notes/essai-navigateur-conteneur-2026-12.md`.
+
+### What a container answers instead of the machine
+
+Nothing in the image knows a user's name or home: what an installation by `install.sh` finds
+on its machine, the container is told.
+
+| On a machine | In the image |
+|---|---|
+| `~/.config/ponos/config.toml`, `~/.local/state/ponos/` | `XDG_CONFIG_HOME=/data/config`, `XDG_STATE_HOME=/data/state` |
+| `~/workspace` | `workspace_root = "/workspace"`, written in the first configuration |
+| `~/.claude`, `~/.claude.json` | `CLAUDE_CONFIG_DIR=/home/ponos/.claude` — everything Ponos reads of Claude Code follows it |
+| `~/.config/gh`, `~/.gitconfig` | under `XDG_CONFIG_HOME`, on `/data` |
+| `~/.local/share/ponos/app-*`, the per-version `.venv`, `~/.local/bin/ponos` | `/app`, the image's own Python; a new version is a new image (`PONOS_CONTAINER`) |
+| `ponos.service`, `ponos-web.service` (systemd) | supervisord; `PONOS_CONTAINER` turns every systemd and update path off |
+| the desktop's Chrome, Claude in Chrome | Chromium and Playwright MCP, on `/data/profiles` |
+| desktop notifications, the `ponos://` handler | none: Telegram or Slack, and `session_host` |
+| the user's uid | `ponos`, 1000 unless `PONOS_UID` says otherwise |
+
 **What you lose** in a container, against a machine:
 
-- **Claude in Chrome**, unless the provider is the CLI *and* a Chrome is reachable from the
-  container — which it is not by default: the image carries no browser;
+- **Claude in Chrome**: the container has no desktop Chrome. Its browser is Playwright MCP's
+  (above), which the sessions are not handed yet;
 - **desktop notifications** — there is no desktop. Telegram or Slack are the only ways to be
   told, which is why the first connection asks for them;
 - **`ponos://` links** — a session cannot open in a terminal on your machine from there;
@@ -230,10 +306,11 @@ What the template decides for you, and why:
   same commit as `__version__`, and `release.py check` and the tests refuse a tree where they
   lag. A new version is a new pin: change the tag in the *General* tab's compose, then
   **Deploy**;
-- **the four volumes** of [Docker](#docker) — the configuration, the board and the
-  journal on `ponos-data`, the clones and their worktrees on `ponos-workspace`, and the
-  sign-ins of Claude Code and `gh` on `ponos-claude` and `ponos-gh` — so a restart, a
-  redeploy or a new image keep everything;
+- **four volumes** of [Docker](#docker) — the configuration, the board, the journal and
+  `gh`'s sign-in on `ponos-data`, the clones on `ponos-workspace`, and Claude Code's sign-in
+  on `ponos-claude` (`ponos-gh` is mounted too, and stays empty) — so a restart, a redeploy
+  or a new image keep everything. The browser profiles land on `ponos-data`, under
+  `/data/profiles`; the ssh keys and the caches are not kept by the template yet;
 - **the `ponos` user**, as in the image, never root: Claude Code refuses `bypassPermissions`
   to root;
 - **a healthcheck** on `/healthz`, which needs no key, with a minute of grace for the first

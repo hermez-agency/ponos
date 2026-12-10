@@ -887,7 +887,7 @@ def reap(target: subprocess.Popen[str] | int) -> None:
         pass
 
 
-PROJECTS = Path.home() / ".claude" / "projects"
+PROJECTS = config.claude_dir() / "projects"
 
 
 def exists(session_id: str) -> bool:

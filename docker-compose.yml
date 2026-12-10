@@ -17,6 +17,13 @@ services:
     image: ghcr.io/hermez-agency/ponos:latest
     build: .
     restart: unless-stopped
+    # Chromium names a profile's lock after the hostname: a fixed one keeps a
+    # recreated container from taking its own profiles for another machine's.
+    hostname: ponos
+    # Chromium's tabs share memory through /dev/shm, which Docker caps at 64 MB.
+    shm_size: 1gb
+    # Time for a browser to close, and write its cookies, when the container stops.
+    stop_grace_period: 30s
     expose:
       - "8787"
     environment:
@@ -43,14 +50,26 @@ services:
       # password is then counted against the visitor, not against Traefik.
       # Comma-separated addresses or networks; empty, only this container.
       PONOS_WEB_TRUSTED_PROXIES: ${PONOS_WEB_TRUSTED_PROXIES:-}
+      # The browser profiles, by name, separated by spaces: a folder each under
+      # /data/profiles, driven by `ponos-browser-mcp <name>`, and a launcher
+      # each on the desktop. Empty, the image's one: `default`.
+      PONOS_BROWSER_PROFILES: ${PONOS_BROWSER_PROFILES:-default}
     volumes:
       - ponos-data:/data
       - ponos-workspace:/workspace
       - ponos-claude:/home/ponos/.claude
-      - ponos-gh:/home/ponos/.config/gh
+      # The browser profiles: their cookies are the sign-ins of the sessions.
+      - ponos-profiles:/data/profiles
+      # The keys git and ssh use, and their known_hosts.
+      - ponos-ssh:/home/ponos/.ssh
+      # npm's cache among others: a session that installs a project's
+      # dependencies downloads them once.
+      - ponos-cache:/home/ponos/.cache
 
 volumes:
   ponos-data:
   ponos-workspace:
   ponos-claude:
-  ponos-gh:
+  ponos-profiles:
+  ponos-ssh:
+  ponos-cache:
