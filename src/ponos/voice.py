@@ -1573,6 +1573,12 @@ _SAID: dict[str, dict[str, str]] = {
         "en": "I did what you asked by hand: check it and carry on.",
         "fr": "J'ai fait à la main ce que tu demandais : vérifie et reprends.",
     },
+    # « I'm done, run it again » from the panel of « Unblock on the machine »:
+    # the page was got past by hand, in the profile the session was stopped in.
+    "told-unblocked-on-machine": {
+        "en": "Unblocked on the machine, in the browser profile `{profile}`: the page that stopped you is behind us. Go on in that profile.",
+        "fr": "Débloqué sur la machine, dans le profil de navigateur `{profile}` : la page qui t'a arrêté est passée. Reprends dans ce profil.",
+    },
     "told-close": {
         "en": "Closed as you proposed: nothing more to do on this ticket.",
         "fr": "Clos comme tu le proposais : plus rien à faire sur ce ticket.",

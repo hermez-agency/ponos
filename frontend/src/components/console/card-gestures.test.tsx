@@ -96,6 +96,35 @@ describe("a card of the board", () => {
     expect(filled(container)[0].textContent).toContain(offered ? "Rebase, resolve and fix" : "Unblock")
   })
 
+  test.each([
+    ["access.browser", true],
+    ["access.credentials", false],
+    ["merge.refused", false],
+  ])("blocked on %s, it offers Unblock on the machine: %s", async (code, offered) => {
+    const stopped = ticket("blocked", {
+      block: { code, family: "access", label: { en: "", fr: "" }, help: { en: "", fr: "" } },
+    } as Partial<Ticket>)
+    const { container } = render(<TicketActions ticket={stopped} card />)
+    if (offered) await screen.findByRole("button", { name: "Unblock on the machine" })
+    else expect(screen.queryByRole("button", { name: "Unblock on the machine" })).toBeNull()
+    // Beside Unblock, which stays the one filled button.
+    expect(filled(container)).toHaveLength(1)
+    expect(filled(container)[0].textContent).toContain("Unblock")
+  })
+
+  test("blocked on a browser, a member is not offered the machine", () => {
+    document.documentElement.dataset.role = "member"
+    try {
+      const stopped = ticket("blocked", {
+        block: { code: "access.browser", family: "access", label: { en: "", fr: "" }, help: { en: "", fr: "" } },
+      } as Partial<Ticket>)
+      render(<TicketActions ticket={stopped} card />)
+      expect(screen.queryByRole("button", { name: "Unblock on the machine" })).toBeNull()
+    } finally {
+      delete document.documentElement.dataset.role
+    }
+  })
+
   test("in progress, its one filled button is Pause", async () => {
     const { container } = render(<TicketActions ticket={ticket("running")} card />)
     expect(await screen.findByRole("button", { name: "Pause" })).toBeTruthy()

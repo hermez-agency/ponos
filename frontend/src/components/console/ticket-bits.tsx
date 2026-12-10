@@ -39,7 +39,7 @@ import { money } from "@/lib/numbers"
 import { DEFAULT_SCORE } from "@/lib/priority"
 import type { Block, Board, BlockFamily, Ci, CiState, Earlier, Subtype, Ticket } from "@/lib/types"
 import { cn } from "@/lib/utils"
-import { canAct } from "@/lib/role"
+import { canAct, isAdmin } from "@/lib/role"
 
 /* What a ticket wears wherever it is drawn — on its card, at the top of its
  * page: the column it is in, the tags, the links out, and the gestures it
@@ -679,6 +679,12 @@ export function TicketFoot({ ticket, className }: { ticket: Ticket; className?: 
 const StopGestures = React.lazy(() => import("@/components/console/ticket-stop"))
 // « Rebase, resolve and fix » and its dialog, on a card stopped short of its merge: see `ticket-fix.tsx`.
 const FixButton = React.lazy(() => import("@/components/console/ticket-fix"))
+const UnblockOnMachine = React.lazy(() => import("@/components/console/machine-unblock"))
+
+/** Whether a blocked ticket offers « Unblock on the machine »: a page stopped it in a browser
+ * profile, and the machine is an admin's to open — see `machine-unblock.tsx`. */
+export const unblocksOnMachine = (ticket: Ticket): boolean =>
+  ticket.column === "blocked" && ticket.block?.code === "access.browser" && isAdmin()
 
 /* A gesture that costs something once it is made — a pull request merged, a
  * paid session started — asked for twice: once on the card, once in a dialog
@@ -993,6 +999,11 @@ export function TicketActions({
               : undefined
           }
         />
+        {unblocksOnMachine(ticket) ? (
+          <React.Suspense fallback={null}>
+            <UnblockOnMachine ticket={ticket} />
+          </React.Suspense>
+        ) : null}
         {refused && card ? (
           <>
             {cardMenu(

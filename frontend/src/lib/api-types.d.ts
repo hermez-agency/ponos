@@ -2938,6 +2938,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/machine/unblock/{ticket_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Machine Unblock
+         * @description « Unblock on the machine »: the ticket's profile opened at the page that stopped it.
+         *
+         *     Behind the desktop's own locks — the tailnet, the second factor — since it
+         *     shows the desktop; written down as an opening of it. See machine.py.
+         */
+        post: operations["machine_unblock_api_machine_unblock__ticket_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/machine/unblock/{ticket_id}/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Machine Unblock Keep
+         * @description The panel is still open: the profile stays yours a while longer.
+         */
+        post: operations["machine_unblock_keep_api_machine_unblock__ticket_id__keep_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/machine/unblock/{ticket_id}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Machine Unblock Done
+         * @description « I'm done, run it again »: the window closed, the profile given back, the ticket ready.
+         */
+        post: operations["machine_unblock_done_api_machine_unblock__ticket_id__done_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/machine/unblock/{ticket_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Machine Unblock Cancel
+         * @description « Cancel »: the window closed and the profile given back; the ticket stays blocked.
+         */
+        post: operations["machine_unblock_cancel_api_machine_unblock__ticket_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4289,6 +4372,29 @@ export interface components {
             profiles: components["schemas"]["MachineProfile"][];
             /** @description The latest openings, newest first. */
             openings: components["schemas"]["MachineOpening"][];
+        };
+        /** @description The second factor's code, when there is one. */
+        MachineUnblock: {
+            /** @default  */
+            code: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** @description A ticket being unblocked on the machine: the desktop's pass, and what to get past there. */
+        MachineUnblocking: {
+            pass: string;
+            /** @description The browser profile opened on the desktop, held by you until « I'm done » or « Cancel ». */
+            profile: string;
+            /** @description The page that stopped the session, which the profile was opened at. */
+            url: string;
+            /** @description Why the session stopped, as it said it. */
+            reason: string;
+            /** @description What it asked of you, if it asked something. */
+            ask: string;
+            /** @description How long the profile stays yours once the panel is closed: `[machine] unblock_minutes`. */
+            minutes: number;
+            /** @description How often the open panel says so, for the profile to stay yours. */
+            keep_seconds: number;
         };
         /**
          * @description The tickets created, as cells: by day or by week (named by its Monday), and for the period
@@ -12187,6 +12293,134 @@ export interface operations {
             header?: never;
             path: {
                 name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_unblock_api_machine_unblock__ticket_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MachineUnblock"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineUnblocking"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_unblock_keep_api_machine_unblock__ticket_id__keep_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_unblock_done_api_machine_unblock__ticket_id__done_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Decided"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_unblock_cancel_api_machine_unblock__ticket_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
             };
             cookie?: never;
         };

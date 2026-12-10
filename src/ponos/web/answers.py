@@ -2104,6 +2104,24 @@ class MachinePass(Shape):
     pass_: str = Field(alias="pass")
 
 
+class MachineUnblocking(Shape):
+    """A ticket being unblocked on the machine: the desktop's pass, and what to get past there."""
+
+    pass_: str = Field(alias="pass")
+    profile: str
+    """The browser profile opened on the desktop, held by you until « I'm done » or « Cancel »."""
+    url: str
+    """The page that stopped the session, which the profile was opened at."""
+    reason: str
+    """Why the session stopped, as it said it."""
+    ask: str
+    """What it asked of you, if it asked something."""
+    minutes: int
+    """How long the profile stays yours once the panel is closed: `[machine] unblock_minutes`."""
+    keep_seconds: int
+    """How often the open panel says so, for the profile to stay yours."""
+
+
 class McpServer(Shape):
     """One MCP server Claude Code holds, as `claude mcp list` says it."""
 

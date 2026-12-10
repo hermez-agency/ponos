@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 from support import _board, _environment, _file_config, _ideas_api, case
 
 from ponos import config as C
-from ponos import machine, profiles
+from ponos import machine, profiles, question, voice
 
 if TYPE_CHECKING:
     from starlette.testclient import TestClient
@@ -121,12 +121,42 @@ def a_profile_held_long_by_a_person_is_given_back(state_home: Path) -> None:
     assert set(profiles.holds()) == {"hermez"}, "a session's hold is not the page's to end"
 
 
+@case
+def a_person_holds_a_profile_for_a_ticket_and_no_session_ends_it(state_home: Path) -> None:
+    assert profiles.take(["hermez"], "T-1", who="salva@example.com") == []
+    hold = profiles.holds()["hermez"]
+    assert (hold.holder, hold.ticket, hold.who) == (profiles.PERSON, "T-1", "salva@example.com")
+    assert profiles.take(["hermez"], "T-1") == ["hermez"], "no session opens it meanwhile"
+    assert profiles.take(["hermez"], "T-2", who="remy@example.com") == ["hermez"]
+    assert profiles.held_by("T-1") == (), "the ticket's session is not given it"
+    assert profiles.release("T-1") == [] and profiles.sweep(set()) == []
+    assert profiles.take(["hermez"], "T-3", who="salva@example.com") == [], "theirs still"
+    assert profiles.holds()["hermez"].ticket == "T-3"
+    assert machine.unblocking("T-3") == machine.Unblocking("T-3", "hermez", "salva@example.com")
+    assert machine.unblocking("T-1") is None
+
+
+@case
+def a_profile_whose_panel_was_closed_is_given_back_after_the_delay(state_home: Path) -> None:
+    assert profiles.take(["hermez"], "T-1", who="salva@example.com") == []
+    assert profiles.take(["cardona"], "T-2", who="salva@example.com") == []
+    machine.keep("hermez", now=0)
+    machine.keep("cardona", now=10 * 60)
+    assert machine.lapsed(15, now=14 * 60) == []
+    assert machine.lapsed(15, now=16 * 60) == ["hermez"]
+    assert set(profiles.holds()) == {"cardona"}, "the other panel is still heard of"
+    machine.keep("cardona", now=20 * 60)
+    assert machine.lapsed(15, now=30 * 60) == []
+    profiles.release(profile="cardona")  # its window's ×, or « Give back »
+    assert machine.lapsed(15, now=100 * 60) == [], "forgotten, not given back twice"
+
+
 # -- through the door -----------------------------------------------------------------
 
 
 @contextmanager
 def _door(
-    address: str = "127.0.0.1", **machine_table: Any
+    address: str = "127.0.0.1", browsers: C.Browsers | None = None, **machine_table: Any
 ) -> Iterator[tuple[web_app.Console, TestClient]]:
     from starlette.testclient import TestClient
 
@@ -140,6 +170,7 @@ def _door(
             path=Path("/nowhere/config.toml"),
             web=C.Web(),
             machine=C.Machine(**machine_table),
+            browsers=browsers or C.Browsers(),
         )
         console = web_app.Console(("127.0.0.1", 0), api, "tok")
         client = TestClient(
@@ -279,3 +310,143 @@ def a_reader_or_a_member_never_reaches_the_machine(state_home: Path) -> None:
         assert client.get("/api/machine").status_code == 401
         _refused(client, "/api/machine/terminal?pass=x")
         _refused(client, "/api/other")
+
+
+# -- « Unblock on the machine » --------------------------------------------------------
+
+STOPPED = (
+    "J'ai ouvert LinkedIn.\nDONE: nothing\nWHY: LinkedIn demande un CAPTCHA\n"
+    "CATEGORY: browser\nPROFILE: hermez\nURL: <https://www.linkedin.com/checkpoint/x>\n"
+    "QUESTION: Passe le CAPTCHA sur la machine, puis réponds « fait ».\nMODE: free\n"
+    "RESULT: blocked — un CAPTCHA"
+)
+
+# A Chromium that writes down how it was started, and stays open until it is
+# closed — a second one hands its address to the first and exits, as Chromium does.
+CHROMIUM = """#!/bin/sh
+here="$(dirname "$0")"
+printf '%s\\n' "$@" > "$here/started"
+[ -e "$here/running" ] && exit 0
+touch "$here/running"
+trap 'rm -f "$here/running"; echo closed > "$here/closed"; exit 0' TERM
+while :; do sleep 0.1; done
+"""
+
+
+@contextmanager
+def _unblockable(tmp: Path) -> Iterator[tuple[web_app.Console, TestClient, str]]:
+    """A console with a desktop, the hermez profile, a fake Chromium, and a ticket a CAPTCHA stopped."""
+    settings = C.BoardNames()
+    program = tmp / "bin" / "chromium"
+    program.parent.mkdir(parents=True)
+    program.write_text(CHROMIUM)
+    program.chmod(0o755)
+    browsers = C.Browsers(
+        profiles={"hermez": C.BrowserProfile("hermez", tmp / "profiles" / "hermez")}
+    )
+    asked = question.parse(STOPPED)
+    assert asked is not None
+    said = voice.Voice("fr")
+    report = said.report(said.verdict("blocked", asked.done), *said.question(asked))
+    with (
+        _environment(PATH=f"{program.parent}:/usr/bin:/bin"),
+        _door(desktop="127.0.0.1:5999", browsers=browsers) as (console, client),
+    ):
+        board = console.api.runner.client
+        blocked = board.create_row(
+            "tickets", "Commenter sur LinkedIn", {"statut": settings.state("blocked")}
+        )
+        board.comment(blocked, report)
+        try:
+            yield console, client, blocked
+        finally:
+            machine.give_back("hermez")
+
+
+def _waited(path: Path) -> str:
+    import time
+
+    for _ in range(100):
+        if path.exists() and path.read_text():
+            return path.read_text()
+        time.sleep(0.05)
+    raise AssertionError(f"{path.name} never came")
+
+
+@case
+def unblocking_on_the_machine_opens_the_profile_at_the_page_and_done_makes_it_ready(
+    state_home: Path,
+) -> None:
+    import tempfile
+
+    tmp = Path(tempfile.mkdtemp())
+    with _unblockable(tmp) as (console, client, blocked):
+        opened = client.post(f"/api/machine/unblock/{blocked}", json={})
+        assert opened.status_code == 200, opened.text
+        given = opened.json()
+        assert given["profile"] == "hermez" and given["pass"]
+        assert given["url"] == "https://www.linkedin.com/checkpoint/x"
+        assert given["reason"] == "LinkedIn demande un CAPTCHA"
+        assert given["ask"].startswith("Passe le CAPTCHA") and given["minutes"] == 15
+        started = _waited(tmp / "bin" / "started").split()
+        assert started[-1] == "https://www.linkedin.com/checkpoint/x", started
+        assert f"--user-data-dir={tmp / 'profiles' / 'hermez'}" in started
+        hold = profiles.holds()["hermez"]
+        assert (hold.holder, hold.ticket) == (profiles.PERSON, blocked)
+        assert profiles.take(["hermez"], blocked) == ["hermez"], "no session while you hold it"
+        assert machine.openings()[0]["profile"] == "hermez"
+
+        assert client.post(f"/api/machine/unblock/{blocked}/keep").json() == {"ok": True}
+        again = client.post(f"/api/machine/unblock/{blocked}", json={})
+        assert again.status_code == 200, "the panel reopened: the same profile, still yours"
+
+        done = client.post(f"/api/machine/unblock/{blocked}/done")
+        assert done.status_code == 200, done.text
+        assert done.json()["column"] == "ready"
+        assert _waited(tmp / "bin" / "closed").strip() == "closed", "Chromium closed properly"
+        assert profiles.holds() == {}
+        said = console.api.runner.client.comments(blocked)[-1].text
+        assert "Débloqué sur la machine" in said or "Unblocked on the machine" in said, said
+        assert console.api.outbox.marks()[blocked].column == "ready"
+        gone = client.post(f"/api/machine/unblock/{blocked}/keep")
+        assert gone.status_code == 404
+
+
+@case
+def cancelling_gives_the_profile_back_and_the_ticket_stays_blocked(state_home: Path) -> None:
+    import tempfile
+
+    tmp = Path(tempfile.mkdtemp())
+    with _unblockable(tmp) as (console, client, blocked):
+        comments = len(console.api.runner.client.comments(blocked))
+        assert client.post(f"/api/machine/unblock/{blocked}", json={}).status_code == 200
+        _waited(tmp / "bin" / "started")
+        assert client.post(f"/api/machine/unblock/{blocked}/cancel").json() == {"ok": True}
+        assert _waited(tmp / "bin" / "closed").strip() == "closed"
+        assert profiles.holds() == {}
+        assert len(console.api.runner.client.comments(blocked)) == comments, "nothing said"
+        assert blocked not in console.api.outbox.marks(), "not moved"
+
+
+@case
+def only_a_ticket_a_browser_page_stopped_is_unblocked_on_the_machine(state_home: Path) -> None:
+    import tempfile
+
+    tmp = Path(tempfile.mkdtemp())
+    settings = C.BoardNames()
+    with _unblockable(tmp) as (console, client, blocked):
+        other = console.api.runner.client.create_row(
+            "tickets", "Installer Tailscale", {"statut": settings.state("blocked")}
+        )
+        console.api.runner.client.comment(
+            other,
+            f"{voice.MARKS['blocked']} Bloqué\nAction manuelle requise : il faut l'installer",
+        )
+        refused = client.post(f"/api/machine/unblock/{other}", json={})
+        assert refused.status_code == 400 and "browser" in refused.json()["error"]
+        assert profiles.holds() == {}
+    with _door("192.168.1.10", desktop="127.0.0.1:5999") as (_, client):
+        assert client.post(f"/api/machine/unblock/{blocked}", json={}).status_code == 403
+    from ponos.web import app as web_app
+
+    assert web_app.needed("POST", f"/api/machine/unblock/{blocked}/done") == "admin"

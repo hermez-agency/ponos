@@ -69,6 +69,21 @@ export const MACHINE_FRENCH: Record<string, string> = {
   "Starting the shell…": "Démarrage du shell…",
   "Close the terminal": "Fermer le terminal",
   "— the shell is closed —": "— le shell est fermé —",
+  // « Unblock on the machine », from a card a page stopped: `machine-unblock.tsx`.
+  "Unblock “{{title}}” on the machine?": "Débloquer « {{title}} » sur la machine ?",
+  "Ponos takes the ticket's browser profile for you — no session opens it meanwhile — opens it on the machine's desktop at the page that stopped it, and shows the desktop here. It gives full control of the machine; the opening is written down, with your name and your address.":
+    "Ponos réserve pour vous le profil de navigateur du ticket — aucune session ne l'ouvre pendant ce temps —, l'ouvre sur le bureau de la machine à la page qui l'a arrêté, et affiche le bureau ici. Cela donne le contrôle complet de la machine ; l'ouverture est consignée, avec votre nom et votre adresse.",
+  "Unblock on the machine — {{profile}}": "Débloquer sur la machine — {{profile}}",
+  "A page stopped the session in the {{profile}} profile": "Une page a arrêté la session dans le profil {{profile}}",
+  "Get past it on the desktop below, then click « I'm done, run it again ».":
+    "Passez-la sur le bureau ci-dessous, puis cliquez sur « J'ai fini, relancer ».",
+  "I'm done, run it again": "J'ai fini, relancer",
+  "Unblocked on the machine: run again": "Débloqué sur la machine : relancé",
+  "The ticket stays blocked.": "Le ticket reste bloqué.",
+  "The ticket was not run again": "Le ticket n'a pas été relancé",
+  "The {{name}} profile stays yours for {{minutes}} minutes": "Le profil {{name}} reste à vous pendant {{minutes}} minutes",
+  "The ticket stays blocked. The same button shows the desktop again.":
+    "Le ticket reste bloqué. Le même bouton réaffiche le bureau.",
   // What the doors refuse with (app.py, machine.py): see `machine.ts`.
   "say which door: desktop or terminal": "dites quelle porte : le bureau ou le terminal",
   "the machine opens from this machine or the tailnet only, not from {{address}}":
@@ -81,4 +96,10 @@ export const MACHINE_FRENCH: Record<string, string> = {
   "a session holds it, for {{ticket}}": "une session le tient, pour {{ticket}}",
   "{{who}} holds it": "{{who}} le tient",
   "Chromium did not start: {{error}}": "Chromium n'a pas démarré : {{error}}",
+  "the page's address is not a web address": "l'adresse de la page n'est pas une adresse web",
+  "only a blocked ticket is unblocked on the machine": "seul un ticket bloqué se débloque sur la machine",
+  "this ticket was not stopped by a page in a browser": "ce ticket n'a pas été arrêté par une page dans un navigateur",
+  "the block names no browser profile": "le blocage ne nomme aucun profil de navigateur",
+  "no browser profile is named {{profile}}": "aucun profil de navigateur ne s'appelle {{profile}}",
+  "nobody holds a browser profile for this ticket any more": "plus personne ne tient de profil de navigateur pour ce ticket",
 }

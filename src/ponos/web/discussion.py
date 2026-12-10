@@ -323,6 +323,32 @@ class Discussion(Base):
             "created": [ticket["id"] for ticket in created],
         }
 
+    def stopped_in_browser(self, page_id: str) -> decisions.Blockage:
+        """A ticket a page stopped in a browser profile: why, which profile, which page.
+
+        What « Unblock on the machine » opens (machine.py). Refused for any
+        other ticket: there is no profile to open, nor a page to open it at.
+        """
+        _, column, comments = self._waiting(page_id)
+        if column != "blocked":
+            raise ValueError("only a blocked ticket is unblocked on the machine")
+        stopped = decisions.blockage(comment.text for comment in comments)
+        if stopped.category != "browser":
+            raise ValueError("this ticket was not stopped by a page in a browser")
+        if not stopped.profile:
+            raise ValueError("the block names no browser profile")
+        return stopped
+
+    def unblocked_on_machine(self, page_id: str, profile: str, who: str = "") -> dict[str, Any]:
+        """« I'm done, run it again »: said on the ticket, and the ticket made ready.
+
+        The choice « done by hand, run it again » the ticket already offers,
+        with the words that say where it was done — the next session reads them.
+        """
+        said = self.runner.voice
+        text = said.say("told-unblocked-on-machine", profile=profile)
+        return self.decide(page_id, "done-retry", text=text, who=who)
+
     def revise(self, page_id: str, instruction: str, who: str = "") -> dict[str, Any]:
         """« Request a change » on a ticket's result: the instruction, then back to work.
 

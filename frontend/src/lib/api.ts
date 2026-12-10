@@ -351,6 +351,18 @@ export const api = {
   /** A profile a person holds given back, its window closed. */
   releaseProfile: (name: string) =>
     answer(client.POST("/api/machine/profiles/{name}/release", { params: { path: { name } } })),
+  /** « Unblock on the machine »: the ticket's browser profile opened at the page that stopped it — the desktop's pass. */
+  unblockOnMachine: (ticket: string, code = "") =>
+    answer(client.POST("/api/machine/unblock/{ticket_id}", { params: { path: { ticket_id: ticket } }, body: { code } })),
+  /** The unblocking panel is still open: the profile stays yours. */
+  keepUnblocking: (ticket: string) =>
+    answer(client.POST("/api/machine/unblock/{ticket_id}/keep", { params: { path: { ticket_id: ticket } } })),
+  /** « I'm done, run it again »: the window closed, the profile given back, the ticket ready. */
+  unblockedOnMachine: (ticket: string) =>
+    answer(client.POST("/api/machine/unblock/{ticket_id}/done", { params: { path: { ticket_id: ticket } } })),
+  /** « Cancel »: the window closed and the profile given back; the ticket stays blocked. */
+  cancelUnblocking: (ticket: string) =>
+    answer(client.POST("/api/machine/unblock/{ticket_id}/cancel", { params: { path: { ticket_id: ticket } } })),
   /** Ponos's browser: its profiles by project, and the browsers running now. */
   browser: () => answer(client.GET("/api/browser")),
   /** Forget everything a project's browser kept: every site signed out. */

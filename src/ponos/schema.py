@@ -383,6 +383,7 @@ class MachineTable(Table):
 
     desktop: Text = ""
     networks: Annotated[tuple[str, ...], BeforeValidator(_networks)] = ()
+    unblock_minutes: AtLeast1 = 15
 
 
 class BrowserProfileTable(Table):
