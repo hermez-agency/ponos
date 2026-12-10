@@ -276,6 +276,15 @@
     display: none;
   }
 
+  /* The sidebar is the frame, on its own step: react-resource-view paints it
+     `bg-card`, the colour of the cards it frames, and a frame as light as what
+     it holds is read as one more card. The console's `--sidebar` says where it
+     sits instead — below the page in the dark, a shade under it in the light. */
+  [data-slot="sidebar"] {
+    background-color: var(--sidebar);
+    border-color: var(--sidebar-border);
+  }
+
   /* Every control on the page is a filled box, and every one of them is filled
      from here.
 
