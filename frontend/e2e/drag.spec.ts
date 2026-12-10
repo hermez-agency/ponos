@@ -45,7 +45,17 @@ for (const [id, title, grip] of [
     expect(await together(card, LONG)).toBe(false)
 
     const handle = grip === "title" ? card.getByRole("link", { name: title }) : card.locator('[data-slot="card-foot"]')
-    await handle.dragTo(page.locator(`[data-ticket-card="${LONG}"]`))
+    const target = page.locator(`[data-ticket-card="${LONG}"]`)
+    // Both on the screen before the card is picked up: left to dragTo, the
+    // board — snapped column by column — scrolls under a card already held,
+    // and the drop goes nowhere once the board is long enough to scroll. Ready
+    // first, Blocked beside it, both fit in 1440px.
+    await page
+      .locator('[data-board-column="ready"]')
+      .evaluate((column) => column.scrollIntoView({ block: "start", inline: "start" }))
+    await target.scrollIntoViewIfNeeded()
+    await handle.scrollIntoViewIfNeeded()
+    await handle.dragTo(target)
 
     await expect.poll(() => together(card, LONG)).toBe(true)
     await expect
