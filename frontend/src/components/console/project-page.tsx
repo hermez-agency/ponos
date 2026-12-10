@@ -245,94 +245,102 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
     router.history.replace(`${pathname}?${[...rest, `tab=${value}`].join("&")}`)
   }
   return (
-    <Tabs value={tab} onValueChange={pick} className={cn("gap-4", panel ? "mt-0" : "mt-6")}>
-      <TabsList className="w-full sm:w-fit">
-        <TabsTrigger value="tickets" data-slot="project-tickets-tab">
-          {t("Tickets")}
-        </TabsTrigger>
-        {ideas ? (
-          <TabsTrigger value="ideas" data-slot="project-ideas-tab">
-            {t("Ideas")}
+    <>
+      {/* Over the tabs, not in the first of them: the cover is the project's,
+          whichever tab is read, and under the tabs it came and went with
+          "Tickets". A project with a page has its pictures; one the
+          configuration alone names has neither page nor pictures to show. */}
+      {ideas ? (
+        <div className={panel ? undefined : "mt-6"}>
+          <ProjectCover project={project} editable={canAct()} compact={Boolean(panel)} />
+        </div>
+      ) : null}
+      <Tabs value={tab} onValueChange={pick} className={cn("gap-4", panel || ideas ? "mt-0" : "mt-6")}>
+        <TabsList className="w-full sm:w-fit">
+          <TabsTrigger value="tickets" data-slot="project-tickets-tab">
+            {t("Tickets")}
           </TabsTrigger>
-        ) : null}
-        {ideas ? (
-          <TabsTrigger value="schedules" data-slot="project-schedules-tab">
-            {t("Schedules")}
-          </TabsTrigger>
-        ) : null}
-        <TabsTrigger value="context" data-slot="project-context-tab">
-          {t("Context")}
-          {waiting ? (
-            <Badge variant="secondary" data-slot="project-context-waiting" aria-label={t("{{count}} proposal(s) waiting", { count: String(waiting) })}>
-              {waiting}
-            </Badge>
+          {ideas ? (
+            <TabsTrigger value="ideas" data-slot="project-ideas-tab">
+              {t("Ideas")}
+            </TabsTrigger>
           ) : null}
-        </TabsTrigger>
-        {/* A project's own settings — its forced validation among them — are an admin's. */}
-        {ideas && isAdmin() ? (
-          <TabsTrigger value="settings" data-slot="project-settings-tab">
-            {t("Settings")}
+          {ideas ? (
+            <TabsTrigger value="schedules" data-slot="project-schedules-tab">
+              {t("Schedules")}
+            </TabsTrigger>
+          ) : null}
+          <TabsTrigger value="context" data-slot="project-context-tab">
+            {t("Context")}
+            {waiting ? (
+              <Badge variant="secondary" data-slot="project-context-waiting" aria-label={t("{{count}} proposal(s) waiting", { count: String(waiting) })}>
+                {waiting}
+              </Badge>
+            ) : null}
           </TabsTrigger>
-        ) : null}
-      </TabsList>
-      <TabsContent value="tickets" className="flex flex-col gap-4">
-        {/* A project with a page has its pictures; one the configuration
-            alone names has neither page nor pictures to show. */}
-        {ideas ? <ProjectCover project={project} editable={canAct()} compact={Boolean(panel)} /> : null}
-        {project.source === "config" || project.configured ? (
-          <div className="flex flex-wrap items-center gap-1.5">
-            {project.source === "config" ? <Chip>{t("from the configuration")}</Chip> : null}
-            {project.configured && project.source === "board" ? <Chip>{t("path set in the configuration")}</Chip> : null}
-          </div>
-        ) : null}
-        <Facts>
-          <Fact label={t("repository")}>
-            <Repository declared={project.repository} />
-          </Fact>
-          <Fact label={t("on this machine")}>
-            <Where path={project.where} kind={project.kind} />
-          </Fact>
-        </Facts>
-        {/* The goals it serves: a goal points at a page, never at a line of the configuration. */}
-        {ideas ? (
-          <React.Suspense fallback={null}>
-            <ProjectGoals project={project.name} />
-          </React.Suspense>
-        ) : null}
-        <StatisticsBand project={project.name} />
-        <ProjectTickets project={project} />
-      </TabsContent>
-      {ideas ? (
-        <TabsContent value="ideas">
-          <ScopedIdeas project={project.id.replace(/-/g, "")} name={project.name} find />
-        </TabsContent>
-      ) : null}
-      {ideas ? (
-        <TabsContent value="schedules">
-          <React.Suspense fallback={null}>
-            <ProjectSchedules project={project} />
-          </React.Suspense>
-        </TabsContent>
-      ) : null}
-      <TabsContent value="context" className="flex flex-col gap-8">
-        {children}
-        {ideas ? (
-          <section data-slot="project-memory" className="flex flex-col gap-4">
-            <h2 className="text-lg font-semibold">{t("Memory")}</h2>
+          {/* A project's own settings — its forced validation among them — are an admin's. */}
+          {ideas && isAdmin() ? (
+            <TabsTrigger value="settings" data-slot="project-settings-tab">
+              {t("Settings")}
+            </TabsTrigger>
+          ) : null}
+        </TabsList>
+        <TabsContent value="tickets" className="flex flex-col gap-4">
+          {project.source === "config" || project.configured ? (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {project.source === "config" ? <Chip>{t("from the configuration")}</Chip> : null}
+              {project.configured && project.source === "board" ? <Chip>{t("path set in the configuration")}</Chip> : null}
+            </div>
+          ) : null}
+          <Facts>
+            <Fact label={t("repository")}>
+              <Repository declared={project.repository} />
+            </Fact>
+            <Fact label={t("on this machine")}>
+              <Where path={project.where} kind={project.kind} />
+            </Fact>
+          </Facts>
+          {/* The goals it serves: a goal points at a page, never at a line of the configuration. */}
+          {ideas ? (
             <React.Suspense fallback={null}>
-              <ProjectMemory project={project} />
+              <ProjectGoals project={project.name} />
             </React.Suspense>
-          </section>
-        ) : null}
-      </TabsContent>
-      {ideas && isAdmin() ? (
-        <TabsContent value="settings">
-          <React.Suspense fallback={null}>
-            <ProjectSettingsTab project={project.id} />
-          </React.Suspense>
+          ) : null}
+          <StatisticsBand project={project.name} />
+          <ProjectTickets project={project} />
         </TabsContent>
-      ) : null}
-    </Tabs>
+        {ideas ? (
+          <TabsContent value="ideas">
+            <ScopedIdeas project={project.id.replace(/-/g, "")} name={project.name} find />
+          </TabsContent>
+        ) : null}
+        {ideas ? (
+          <TabsContent value="schedules">
+            <React.Suspense fallback={null}>
+              <ProjectSchedules project={project} />
+            </React.Suspense>
+          </TabsContent>
+        ) : null}
+        <TabsContent value="context" className="flex flex-col gap-8">
+          {children}
+          {ideas ? (
+            <section data-slot="project-memory" className="flex flex-col gap-4">
+              <h2 className="text-lg font-semibold">{t("Memory")}</h2>
+              <React.Suspense fallback={null}>
+                <ProjectMemory project={project} />
+              </React.Suspense>
+            </section>
+          ) : null}
+        </TabsContent>
+        {ideas && isAdmin() ? (
+          <TabsContent value="settings">
+            <React.Suspense fallback={null}>
+              <ProjectSettingsTab project={project.id} />
+            </React.Suspense>
+          </TabsContent>
+        ) : null}
+      </Tabs>
+    </>
   )
 }
 
