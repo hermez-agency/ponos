@@ -28,6 +28,7 @@ describe("a ready card", () => {
     ["budget", "00:00", "spending limit"],
     ["daemon", "", "no daemon is running"],
     ["date", "2026-12-01", "scheduled for"],
+    ["browser", "hermez", "browser profile hermez is in use"],
   ])("still says why it waits: %s", (reason, detail, words) => {
     expect(said(reason, detail)?.textContent).toContain(words)
   })

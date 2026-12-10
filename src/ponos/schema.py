@@ -50,6 +50,7 @@ from .config import (
     IDEAS_SCOPES,
     MERGE_METHODS,
     MOST_RESERVED,
+    PROFILE_NAME,
     PROVIDERS,
     SECRETS,
     UPDATE_CHANNELS,
@@ -362,6 +363,24 @@ class GithubAccessTable(Table):
     token_item: Text = ""
 
 
+class BrowserProfileTable(Table):
+    """`[browsers.<name>]`: a profile's folder, and the identity it is signed in as."""
+
+    folder: Text = ""
+    identity: Text = ""
+
+
+def _profile_name(value: object) -> str:
+    """A profile's name, lowercased: a folder, a server and a word of a ticket at once."""
+    name = str(value).strip().lower()
+    if not re.fullmatch(PROFILE_NAME, name):
+        raise ValueError(f"{value!r} is no profile name: letters, digits, - and _ only")
+    return name
+
+
+ProfileName = Annotated[str, BeforeValidator(_profile_name)]
+
+
 def _owners(table: dict[str, str]) -> dict[str, str]:
     """`[github]`, lowercased on the way in: GitHub does not care how an owner is spelled."""
     return {
@@ -381,6 +400,7 @@ class File(Table):
     guards: GuardsTable = Field(default_factory=GuardsTable)
     vault: VaultTable = Field(default_factory=VaultTable)
     install: InstallTable = Field(default_factory=InstallTable)
+    browsers: dict[ProfileName, BrowserProfileTable] = Field(default_factory=dict)
     github: Annotated[dict[str, str], AfterValidator(_owners)] = Field(default_factory=dict)
     github_access: GithubAccessTable = Field(default_factory=GithubAccessTable)
 

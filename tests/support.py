@@ -804,6 +804,7 @@ def _board_runner(
     runner._claimed = set()
     runner._red = set()
     runner._holding, runner._explained = {}, None
+    runner._needs, runner._busy_profiles = {}, {}
     runner._following = set()
     runner._comments = {}
     runner._usage_warned = False

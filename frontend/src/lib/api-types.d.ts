@@ -3524,6 +3524,10 @@ export interface components {
             reason?: string;
             done?: string;
             detail?: string;
+            /** @description A browser block's profile — see profiles.py — empty for every other stop. */
+            profile?: string;
+            /** @description The address of the page that stopped a browser block. */
+            url?: string;
             question?: components["schemas"]["Question"] | null;
             model?: string;
             summary?: string;

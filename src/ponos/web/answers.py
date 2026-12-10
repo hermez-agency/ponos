@@ -2598,6 +2598,10 @@ class Decision(Shape):
     reason: str = omitted()
     done: str = omitted()
     detail: str = omitted()
+    profile: str = omitted()
+    """A browser block's profile — see profiles.py — empty for every other stop."""
+    url: str = omitted()
+    """The address of the page that stopped a browser block."""
     question: Question | None = omitted()
     model: str = omitted()
     summary: str = omitted()

@@ -31,6 +31,7 @@ export const CATEGORIES: Record<string, string> = {
   ci: "Failing checks",
   conflict: "Conflict",
   split: "Too big for one ticket",
+  browser: "Browser blocked",
   other: "Stuck",
 }
 

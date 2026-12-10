@@ -100,6 +100,9 @@ class Job:
     # The browser an external ticket acts in, once the run has chosen: "ponos"
     # for Ponos's own (browser.py), "" for Claude in Chrome as before.
     browser: str = ""
+    # The browser profiles its session holds, and is given as `browser-<name>`
+    # servers — see profiles.py. Empty for every ticket that named none.
+    profiles: tuple[str, ...] = ()
     # Whether `session_id` names a conversation Claude Code already has, to be
     # carried on rather than opened. Only ever true for a ticket that came back
     # ticked as waiting for credit — see `prepare`.

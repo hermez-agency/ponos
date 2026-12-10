@@ -481,3 +481,33 @@ def rebase_resolve_and_fix_writes_its_mission_and_stops_after_two_tries(state_ho
             pass
         else:
             raise AssertionError("nothing in the branch would settle a bill")
+
+
+@case
+def a_page_that_stops_a_browser_says_its_profile_and_its_address() -> None:
+    """CATEGORY: browser, with PROFILE and URL: written under why, and read back."""
+    from ponos import decisions
+
+    asked = question.parse(
+        "J'ai ouvert LinkedIn.\nDONE: nothing\nWHY: LinkedIn demande un CAPTCHA\n"
+        "CATEGORY: browser\nPROFILE: Hermez\nURL: <https://www.linkedin.com/checkpoint/x>\n"
+        "QUESTION: Passe le CAPTCHA sur la machine, puis réponds « fait ».\nMODE: free\n"
+        "RESULT: blocked — un CAPTCHA"
+    )
+    assert asked is not None and asked.category == "browser"
+    assert asked.profile == "hermez" and asked.url == "https://www.linkedin.com/checkpoint/x"
+    other = question.parse(
+        "WHY: x\nCATEGORY: access\nPROFILE: hermez\nQUESTION: ?\nRESULT: blocked"
+    )
+    assert other is not None and other.profile == "", "a profile only on a browser block"
+    for language, named in (("fr", "Navigateur bloqué : "), ("en", "Browser blocked: ")):
+        said = voice.Voice(language)
+        report = said.report(said.verdict("blocked", asked.done), *said.question(asked))
+        assert named + "LinkedIn demande un CAPTCHA" in report
+        found = decisions.blockage([report])
+        assert found.category == "browser" and found.declared
+        assert found.reason == "LinkedIn demande un CAPTCHA", "the profile's line is not the reason"
+        assert found.profile == "hermez" and found.url == asked.url
+        assert found.question is not None and found.question.ask.startswith("Passe le CAPTCHA")
+        keys = [solution.key for solution in decisions.unblocking(found)]
+        assert keys == ["answer", "done-retry", "instruct", "abandon", "other"], keys

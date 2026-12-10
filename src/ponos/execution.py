@@ -63,6 +63,7 @@ from . import (
     pause,
     planning,
     preview,
+    profiles,
     progress,
     project_settings,
     resources,
@@ -381,7 +382,21 @@ class Execution(Base):
         Playwright or its Chromium is missing. See browser.py.
         """
         job.browser = ""
-        if job.kind != "external" or self.dry_run:
+        job.profiles = ()
+        if self.dry_run:
+            return ""
+        if self.config.browsers.profiles and (held := profiles.held_by(job.ticket.id)):
+            # The profiles the ticket named, taken with its place (`Board.pick`):
+            # their servers replace both other browsers, whatever its type.
+            job.profiles = held
+            given = profiles.described(self.config, held)
+            others = [
+                profile
+                for name, profile in self.config.browsers.profiles.items()
+                if name not in held
+            ]
+            return "\n\n" + prompt_module.held_profiles(given, others)
+        if job.kind != "external":
             return ""
         if browser.chosen(self.config, job.project.page_id, job.body) != browser.PONOS:
             return ""
@@ -399,7 +414,14 @@ class Execution(Base):
             return {}
 
     def _browsing(self, job: Job, log: Path) -> dict[str, Any]:
-        """What `session.run` is given for the browser: Claude in Chrome, or `ponos-browser`."""
+        """What `session.run` is given for the browser: Claude in Chrome, `ponos-browser`, or profiles."""
+        if job.profiles:
+            return {
+                "chrome": False,
+                "mcp_config": profiles.mcp_config(
+                    log.with_suffix(".mcp.json"), self.config, job.profiles
+                ),
+            }
         if job.browser != browser.PONOS:
             return {}
         environment = browser.server_environment(

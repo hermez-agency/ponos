@@ -413,4 +413,11 @@ export const HEALTH_FRENCH: Record<string, string> = {
   "Playwright and its Chromium are installed; browser.default sends external tickets to Claude in Chrome.": "Playwright et son Chromium sont installés ; browser.default envoie les tickets externes vers Claude in Chrome.",
   "browser.default is ponos: every external ticket falls back on Claude in Chrome.": "browser.default vaut ponos : chaque ticket externe se rabat sur Claude in Chrome.",
   "Install it into Ponos's Python: `{{install}}`, then `{{chromium}}`.": "Installez-le dans le Python de Ponos : `{{install}}`, puis `{{chromium}}`.",
+  "Browser profiles": "Profils de navigateur",
+  "Playwright MCP is not found: `{{command}}`.": "Playwright MCP est introuvable : `{{command}}`.",
+  "A ticket that names a profile starts without its browser.": "Un ticket qui nomme un profil démarre sans son navigateur.",
+  "Install it (`npm install -g @playwright/mcp`), or set PONOS_PLAYWRIGHT_MCP.": "Installez-le (`npm install -g @playwright/mcp`), ou réglez PONOS_PLAYWRIGHT_MCP.",
+  "No folder yet for {{names}}: its browser opens signed in nowhere.": "Pas encore de dossier pour {{names}} : son navigateur s'ouvre connecté nulle part.",
+  "Open it once from the machine and sign in, then check again.": "Ouvrez-le une fois depuis la machine et connectez-vous, puis revérifiez.",
+  "{{names}}: one session at a time each, as `browser-<name>`.": "{{names}} : une session à la fois chacun, en `browser-<nom>`.",
 }

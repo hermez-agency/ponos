@@ -283,6 +283,13 @@ _SAID: dict[str, dict[str, str]] = {
     "category-ci": {"en": "Failing checks", "fr": "CI en échec"},
     "category-conflict": {"en": "Conflict", "fr": "Conflit"},
     "category-split": {"en": "Too big for one ticket", "fr": "Trop gros pour un ticket"},
+    "category-browser": {"en": "Browser blocked", "fr": "Navigateur bloqué"},
+    # Under a browser block's reason: where it happened, read back by the
+    # console to show the profile and a link to the page — decisions.py.
+    "browser-where": {
+        "en": "In the browser: profile `{profile}`, page {url}",
+        "fr": "Dans le navigateur : profil `{profile}`, page {url}",
+    },
     "category-other": {"en": "Stuck", "fr": "Bloqué"},
     "because": {"en": "{category}: {why}", "fr": "{category} : {why}"},
     # A line of a review report: what the session could not check itself.
@@ -1975,6 +1982,10 @@ class Voice:
             named = self.say(f"category-{category}")
             why = self.say("because", category=named, why=why) if why else named
         lines = [why]
+        if category == "browser":
+            profile, url = getattr(asked, "profile", ""), getattr(asked, "url", "")
+            if profile or url:
+                lines.append(self.say("browser-where", profile=profile or "?", url=url or "—"))
         if code := getattr(asked, "code", ""):
             lines.append(f"`{code}`")
         # The commands a session could not run itself, ready to paste, between

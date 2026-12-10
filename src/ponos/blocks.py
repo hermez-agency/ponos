@@ -508,6 +508,20 @@ _CAUSES = (
         ),
     ),
     _cause(
+        "access.browser",
+        "access",
+        "user",
+        "answer",
+        "ask",
+        ("Browser blocked", "Navigateur bloqué"),
+        (
+            "A page stopped the session in a browser profile — a CAPTCHA, a sign-in, a "
+            "verification, a limit: get past it on the machine, then answer « done ».",
+            "Une page a arrêté la session dans un profil de navigateur — CAPTCHA, connexion, "
+            "vérification, limite : passez-la sur la machine, puis répondez « fait ».",
+        ),
+    ),
+    _cause(
         "project.no-repo",
         "access",
         "user",

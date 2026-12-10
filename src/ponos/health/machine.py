@@ -8,6 +8,7 @@ database, leftovers — is `installation`, apart for its length only.
 from __future__ import annotations
 
 import os
+import shlex
 import shutil
 import sys
 from datetime import datetime
@@ -33,6 +34,7 @@ def _machine(config: config_module.Config) -> list[Check]:
         *_tools(),
         *_docker(config),
         *_browser(config),
+        *_profiles(config),
         *_disk(config),
         *_private_state(),
         *_memory(config),
@@ -126,6 +128,55 @@ def _browser(config: config_module.Config) -> list[Check]:
             else "",
             steps=["Install it into Ponos's Python: `{{install}}`, then `{{chromium}}`."],
             params={"install": commands[0], "chromium": commands[1]},
+        )
+    ]
+
+
+def _profiles(config: config_module.Config) -> list[Check]:
+    """The browser profiles of `[browsers]`: Playwright MCP to drive them, a folder each.
+
+    Nothing when none is declared. A folder that is not there yet is a warning,
+    not an error: Chromium makes it, empty — signed in nowhere, which is what
+    the first session to open it would meet.
+    """
+    declared = config.browsers.profiles
+    if not declared:
+        return []
+    title = "Browser profiles"
+    command = (shlex.split(config.browsers.command) or ["playwright-mcp"])[0]
+    if not shutil.which(command):
+        return [
+            _check(
+                "machine.profiles",
+                WARN,
+                title,
+                "Playwright MCP is not found: `{{command}}`.",
+                cause="A ticket that names a profile starts without its browser.",
+                steps=[
+                    "Install it (`npm install -g @playwright/mcp`), or set PONOS_PLAYWRIGHT_MCP."
+                ],
+                params={"command": command},
+            )
+        ]
+    missing = [profile for profile in declared.values() if not profile.folder.is_dir()]
+    if missing:
+        return [
+            _check(
+                "machine.profiles",
+                WARN,
+                title,
+                "No folder yet for {{names}}: its browser opens signed in nowhere.",
+                cause="Open it once from the machine and sign in, then check again.",
+                params={"names": ", ".join(profile.name for profile in missing)},
+            )
+        ]
+    return [
+        _check(
+            "machine.profiles",
+            OK,
+            title,
+            "{{names}}: one session at a time each, as `browser-<name>`.",
+            params={"names": ", ".join(declared)},
         )
     ]
 

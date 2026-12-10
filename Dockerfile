@@ -12,6 +12,8 @@
 # browser. Debian's rather than Playwright's download or Google Chrome: a
 # distribution package, updated by apt, on amd64 and arm64 alike. What the
 # spike measured and why these options: notes/essai-navigateur-conteneur-2026-12.md.
+# The sessions reach it as `browser-<profile>` servers (profiles.py), started by
+# PONOS_PLAYWRIGHT_MCP with the same options as `ponos-browser-mcp`.
 # Bookworm, as the spike was: the packages and versions it validated.
 #
 # Everything that has to outlive the container is on a volume
@@ -50,7 +52,8 @@ ENV PONOS_CONTAINER=1 \
     PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
     DISPLAY=:1 \
     PONOS_PROFILES=/data/profiles \
-    PONOS_BROWSER_PROFILES=default
+    PONOS_BROWSER_PROFILES=default \
+    PONOS_PLAYWRIGHT_MCP="playwright-mcp --config /app/docker/playwright-mcp.json"
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \

@@ -719,6 +719,14 @@ class Reports(Base):
             and blocks.known(question.code)
         ):
             code = question.code
+        # And a page that stopped it in a browser profile has a cause of its
+        # own: the card says it at a glance, apart from the questions.
+        if (
+            blocked
+            and isinstance(question, question_module.Question)
+            and question.category == "browser"
+        ):
+            code = "access.browser"
         blocks.cause(code)
         spent = {**(self._measures(outcome) if outcome else {}), **self._blocked_by(code)}
         ended: dict[str, object] = (

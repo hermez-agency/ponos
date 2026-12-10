@@ -32,6 +32,7 @@ from . import (
     journal,
     kinds,
     priority,
+    profiles,
     projectless,
     resources,
     state,
@@ -93,6 +94,8 @@ class InHand:
         self._projects: dict[str, str] = {}
         self._left: dict[str, float] = {}
         self._futures: dict[Future[dict[str, Any] | None], str] = {}
+        # The tickets that took browser profiles: given back when they leave.
+        self._lent: set[str] = set()
 
     def take(self, ticket_id: str, project: str = "") -> None:
         """`project` is the repository it works in, if any: see `holding`."""
@@ -104,8 +107,23 @@ class InHand:
         """How many sessions of this pass are working in that project's repository."""
         return sum(1 for name in self._projects.values() if name == project)
 
+    def lend(self, ticket_id: str) -> None:
+        """The ticket took browser profiles: `leave` gives them back — see profiles.py."""
+        self._lent.add(ticket_id)
+
+    def working(self) -> set[str]:
+        """The tickets a session of this pass is on right now."""
+        return set(self._working)
+
     def leave(self, ticket_id: str) -> None:
-        """The pass is done with it: whatever it wrote on the board stands."""
+        """The pass is done with it: whatever it wrote on the board stands.
+
+        Its browser profiles are given back here, whichever way its work
+        ended: this is where every place's end goes through.
+        """
+        if ticket_id in self._lent:
+            self._lent.discard(ticket_id)
+            profiles.release(ticket_id)
         self._working.discard(ticket_id)
         self._projects.pop(ticket_id, None)
         self._left[ticket_id] = time.monotonic()
@@ -970,6 +988,10 @@ class Board(Base):
         behind it — another project's — goes first. The tickets passed over stay
         queued, and say why on the board. A ticket a session of this pass is
         already on is dropped from the queue, as it always was.
+
+        A browser profile is the other thing a ticket may wait for: one that
+        names a profile somebody holds stays queued the same way, and the one
+        behind it goes first — see profiles.py. Taken here, with the place.
         """
         limit = max(1, self.config.runner.max_concurrent_per_project)
         index = 0
@@ -983,12 +1005,52 @@ class Board(Base):
                 self._holding.setdefault(ticket.id, (ticket, "project"))
                 index += 1
                 continue
+            if busy := self.take_profiles(ticket, hand):
+                self._holding[ticket.id] = (ticket, "browser")
+                self._busy_profiles[ticket.id] = ", ".join(busy)
+                index += 1
+                continue
             queued.pop(index)
-            if self._holding.get(ticket.id, (None, ""))[1] == "project":
+            if self._holding.get(ticket.id, (None, ""))[1] in ("project", "browser"):
                 del self._holding[ticket.id]
+            self._busy_profiles.pop(ticket.id, None)
             hand.take(ticket.id, name)
             return ticket
         return None
+
+    def take_profiles(self, ticket: Ticket, hand: InHand) -> list[str]:
+        """Take the browser profiles the ticket names; those somebody else holds, if any.
+
+        All or none (`profiles.take`), and lent to `hand`, which gives them
+        back when the ticket leaves it. Nothing for a ticket that names none.
+        """
+        needed = self._profiles_needed(ticket)
+        if not needed or self.dry_run:
+            return []
+        busy = profiles.take(needed, ticket.id)
+        if not busy:
+            hand.lend(ticket.id)
+        return busy
+
+    def _profiles_needed(self, ticket: Ticket) -> tuple[str, ...]:
+        """The profiles a ticket's body names — read again only once it has been edited.
+
+        `pick` asks at every free place, twice a second while a ticket waits
+        for a profile: its body is read once per edit, not once per turn.
+        """
+        if not self.config.browsers.profiles:
+            return ()
+        stamp = str(ticket.page.raw.get("last_edited_time") or "")
+        known = self._needs.get(ticket.id)
+        if known is not None and known[0] == stamp:
+            return known[1]
+        try:
+            body = ticket_page.mission(self.client.blocks_text(ticket.page.id, live=False))
+        except store.StoreError:
+            body = ""
+        needed = profiles.named(self.config, body)
+        self._needs[ticket.id] = (stamp, needed)
+        return needed
 
     def explain(
         self, queued: list[Ticket], width: int, *, limited: bool = False, done: bool = False
@@ -1018,7 +1080,14 @@ class Board(Base):
         if not self.dry_run:
             state.hold(
                 {
-                    key: (why, {"places": str(width), "project": str(limit)}.get(why, ""))
+                    key: (
+                        why,
+                        {
+                            "places": str(width),
+                            "project": str(limit),
+                            "browser": self._busy_profiles.get(key, ""),
+                        }.get(why, ""),
+                    )
                     for key, (_, why) in reasons.items()
                 }
             )
@@ -1030,6 +1099,8 @@ class Board(Base):
                 "places": f"all {width} place(s) taken — it starts at the next free one",
                 "limit": "--limit reached for this run",
                 "project": f"its project already holds {limit} place(s) — it starts when one frees",
+                "browser": f"its browser profile {self._busy_profiles.get(key, '')} is in use "
+                "— it starts once it is given back",
             }[why]
             self.say(f"  … {ticket.title} — waiting: {said}")
         self._explained = {key: why for key, (_, why) in reasons.items()}

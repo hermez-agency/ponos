@@ -15,10 +15,13 @@ from typing import Any, cast
 
 from support import _board_runner, _BoardClient, _git_answering, _reviewed, case
 
+from ponos import config as C
 from ponos import (
+    db,
     execution,
     guards,
     kinds,
+    profiles,
     projects,
     resources,
     session,
@@ -1111,3 +1114,32 @@ def a_ticket_without_repository_gets_the_enabled_skills_and_not_the_disabled(
     runner._run_session = looked  # type: ignore[method-assign, assignment]  # a double: looks at the directory
     runner._execute_document(job)
     assert seen == [True, False], seen
+
+
+@case
+def a_ticket_that_holds_browser_profiles_is_given_their_servers_and_no_chrome(
+    state_home: Path,
+) -> None:
+    runner, _, _ = _runner()
+    runner.config.browsers = C.Browsers(
+        profiles={
+            name: C.BrowserProfile(name, state_home / name, f"{name}'s accounts")
+            for name in ("cardona", "hermez")
+        }
+    )
+    job = _job()
+    job.kind = "text"
+    try:
+        assert (
+            runner._browser_prompt(job) == "" and runner._browsing(job, state_home / "a.log") == {}
+        )
+        profiles.take(("hermez",), job.ticket.id)
+        told = runner._browser_prompt(job)
+        assert job.profiles == ("hermez",), "whatever its type: the ticket named it"
+        assert "`browser-hermez` — the `hermez` profile: hermez's accounts" in told
+        given = runner._browsing(job, state_home / "a.log")
+        assert given["chrome"] is False
+        servers = json.loads(Path(given["mcp_config"]).read_text())["mcpServers"]
+        assert list(servers) == ["browser-hermez"]
+    finally:
+        db.close()

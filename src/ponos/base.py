@@ -92,6 +92,7 @@ if TYPE_CHECKING:
         def close_merged(self) -> int: ...
         def in_repository(self, ticket: Ticket) -> str: ...
         def pick(self, queued: list[Ticket], hand: InHand) -> Ticket | None: ...
+        def take_profiles(self, ticket: Ticket, hand: InHand) -> list[str]: ...
         def explain(
             self, queued: list[Ticket], width: int, *, limited: bool = False, done: bool = False
         ) -> None: ...
@@ -331,6 +332,11 @@ class Base(Chapters):
         # after, and what they wait for — see `Board._after`.
         self._waiting_on: dict[str, tuple[Ticket, str]] = {}
         self._explained: dict[str, str] | None = None
+        # The browser profiles each queued ticket names, with the edit they
+        # were read at, and those somebody else held when it was last passed
+        # over for them — see `Board.pick` and profiles.py.
+        self._needs: dict[str, tuple[str, tuple[str, ...]]] = {}
+        self._busy_profiles: dict[str, str] = {}
         # The tickets whose own session is being followed right now — the one
         # thing in flight a restart carries on (see adoption.py). What else is
         # in flight is what the daemon waits for before it `exec`s.
