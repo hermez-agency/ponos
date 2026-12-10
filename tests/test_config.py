@@ -473,6 +473,7 @@ def a_secret_left_in_config_toml_is_never_read() -> None:
         '[web]\ntoken = "tok"\npassword = "pw"\n[claude]\napi_key = "sk-ant-x"\n'
         '[openrouter]\nkey = "sk-or-x"\n[github_access]\ntoken = "github_pat_x"\n'
         '[notify.telegram]\ntoken = "123:abc"\nchat = "42"\n[notify.slack]\ntoken = "xoxb-1"\n'
+        '[machine]\nsecond_factor = "JBSWY3DPEHPK3PXP"\n'
     )
     config = C.load(path)
     assert not config.web.token and not config.web.password
@@ -481,6 +482,7 @@ def a_secret_left_in_config_toml_is_never_read() -> None:
     )
     assert "token" not in config.notify.telegram and config.notify.telegram["chat"] == "42"
     assert "token" not in config.notify.slack
+    assert not config.machine.second_factor
     assert set(config.exposed) == {f"{table}.{key}" for table, key in C.SECRETS}
 
     # An empty value is where a token went, not one.

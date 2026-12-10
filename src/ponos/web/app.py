@@ -31,12 +31,13 @@ import html
 import json
 import logging
 import mimetypes
+import os
 import queue
 import re
 import socket
 import threading
 import time
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Callable, Coroutine
 from http.cookies import SimpleCookie
 from typing import Any
 from urllib.parse import parse_qsl, quote, unquote, urlparse
@@ -49,13 +50,15 @@ from fastapi.responses import StreamingResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
-from starlette.requests import ClientDisconnect
+from starlette.requests import ClientDisconnect, HTTPConnection
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+from starlette.websockets import WebSocket, WebSocketDisconnect, WebSocketState
 
 from .. import (
     __version__,
     db,
     library,
+    machine,
     openrouter,
     tailscale,
     tickets,
@@ -147,6 +150,10 @@ class Console:
         self.hook_attempts = attempts.Attempts()
         # How many clients each address registered this hour — see `oauth.register`.
         self.registrations = attempts.Quota(oauth.REGISTRATIONS_PER_HOUR, 3600)
+        # The Machine page's doors: what a confirmation gets back for its
+        # WebSocket, and the second factor's codes already used — see machine.py.
+        self.passes = machine.Passes()
+        self.factor = machine.Factor()
         host, port = address
         self.socket = socket.create_server(
             (host.strip("[]"), port),
@@ -163,7 +170,9 @@ class Console:
                 self.app,
                 lifespan="off",
                 http="h11",
-                ws="none",
+                # The Machine page's desktop and terminal (machine.py), and
+                # nothing else: the page's own stream is SSE.
+                ws="wsproto",
                 # A console is not a web server; its log is the terminal it runs in.
                 access_log=False,
                 log_level="warning",
@@ -222,7 +231,7 @@ def is_local(address: str) -> bool:
 class Asking:
     """Who sent one request, and with what: the questions the guard asks of it."""
 
-    def __init__(self, request: Request, console: Console) -> None:
+    def __init__(self, request: HTTPConnection, console: Console) -> None:
         self.request = request
         self.headers = request.headers
         self.console = console
@@ -313,6 +322,27 @@ class Asking:
             self.headers.get("X-Forwarded-For") or "",
             attempts.proxies(self.console.api.config.web.trusted_proxies),
         )
+
+    def address(self) -> str:
+        """The address this request comes from, unfolded — see `machine.client`."""
+        client = self.request.client
+        return machine.client(
+            str(client.host) if client else "",
+            self.headers.get("X-Forwarded-For") or "",
+            attempts.proxies(self.console.api.config.web.trusted_proxies),
+        )
+
+    def private(self) -> bool:
+        """From this machine, the tailnet, or a network `[machine]` names — never through Funnel."""
+        if self.headers.get(tailscale.FUNNEL_HEADER):
+            return False
+        return machine.private(self.address(), self.api.config.machine.networks)
+
+    def who(self) -> str:
+        """Who to write down for what this request opens: the account's email, else the token."""
+        if self.account is not None:
+            return self.account.email or self.account.name or f"account {self.account.id}"
+        return "token"
 
     def same_origin(self) -> bool:
         """The page that sent this is the console, as far as the browser says.
@@ -542,6 +572,7 @@ ADMIN_WRITES = (
     "/api/memories/options",
     "/api/export",
     "/api/import",
+    "/api/machine",
 )
 ADMIN_READS = (
     "/api/accounts",
@@ -550,8 +581,12 @@ ADMIN_READS = (
     "/api/setup/",
     "/api/vault",
     "/api/browser",
+    "/api/machine",
 )
 _PROJECT_OWN = re.compile(r"/api/projects/[0-9a-fA-F-]{32,36}/(settings|delete)")
+
+# The WebSockets there are: the Machine page's two doors, and nothing else.
+MACHINE_SOCKETS = ("/api/machine/desktop", "/api/machine/terminal")
 
 # The writes a reader makes all the same: they change nothing but what this
 # browser has seen.
@@ -612,6 +647,9 @@ class Guard:
         self.console = console
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "websocket":
+            await self._socket(scope, receive, send)
+            return
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
@@ -636,6 +674,44 @@ class Guard:
             await refused(scope, receive, dressed)
             return
         await self.app(scope, receive, dressed)
+
+    async def _socket(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """A WebSocket: the Machine page's doors, and refused before it is accepted otherwise.
+
+        The guard's header cannot be asked of one — a browser opens a
+        WebSocket from any page, the cookie attached, with no header of the
+        page's own — so what stands for it is the `Origin`, which a browser
+        always sends and no page can forge. Then what the doors ask beyond
+        the console's way in: an admin, from this machine or the tailnet. The
+        route itself spends the pass the confirmation gave (machine.py).
+        """
+        asking = Asking(HTTPConnection(scope), self.console)
+        scope["state"] = {**scope.get("state", {}), "asking": asking}
+        why = self._socket_refused(scope, asking)
+        if why:
+            logger.warning("console: WebSocket %s refused — %s", scope["path"], why)
+            # Closed before it is accepted: the browser gets a 403, and the page an error.
+            await receive()
+            await send({"type": "websocket.close", "code": 1008})
+            return
+        await self.app(scope, receive, send)
+
+    def _socket_refused(self, scope: Scope, asking: Asking) -> str:
+        if not str(scope["path"]).startswith(MACHINE_SOCKETS):
+            return "no such door"
+        if not asking.host_is_ours():
+            return "not served under that name"
+        if asking.headers.get(tailscale.FUNNEL_HEADER):
+            return "through Funnel"
+        if not asking.headers.get("Origin") or not asking.same_origin():
+            return "not opened by the console's page"
+        if not asking.authorised():
+            return "not signed in"
+        if not asking.may(accounts.ADMIN):
+            return f"a {asking.role} may not"
+        if not asking.private():
+            return f"{asking.address()} is neither this machine nor the tailnet"
+        return ""
 
     def _refused(self, scope: Scope, asking: Asking) -> Response | None:
         """What answers in the route's place — or None, and the route answers."""
@@ -737,7 +813,7 @@ class Guard:
         return dressed
 
 
-def _journal(request: Request, status: int) -> None:
+def _journal(request: HTTPConnection, status: int) -> None:
     """A request that went wrong, into the journal: the 2xx and 3xx are no news.
 
     The path without its query: `?token=…` is how a console is opened.
@@ -745,7 +821,10 @@ def _journal(request: Request, status: int) -> None:
     if status < 400:
         return
     (logger.error if status >= 500 else logger.warning)(
-        "console: %s %s → %d", request.method, triggers.mask(request.url.path), status
+        "console: %s %s → %d",
+        request.scope.get("method", "GET"),
+        triggers.mask(request.url.path),
+        status,
     )
 
 
@@ -1711,3 +1790,206 @@ def _proven(console: Console, form: dict[str, str]) -> bool:
         return entry.opens(form.get("email", ""), form.get("password", ""))
     offered = form.get("token", "").strip()
     return bool(offered) and hmac.compare_digest(offered.encode(), console.secret.encode())
+
+
+# -- the Machine page: the desktop and a shell, see machine.py ------------------------
+
+
+class MachineOpen(routes.Payload):
+    """Which door, the second factor's code when there is one, and a profile to open on the desktop."""
+
+    door: str = ""
+    code: str = ""
+    profile: str = ""
+
+
+@doors.get("/api/machine", response_model=answers.MachineState)
+def machine_state(request: Request) -> Response:
+    asking = _asking(request)
+    return answer(
+        {
+            **machine.state(_console(request).api.config),
+            "reachable": asking.private(),
+            "address": asking.address(),
+        }
+    )
+
+
+@doors.post("/api/machine/open", response_model=answers.MachinePass)
+def machine_open(
+    request: Request, payload: MachineOpen = Body(default_factory=MachineOpen)
+) -> Response:
+    """A door confirmed: written down, and a pass for its WebSocket — see machine.py."""
+    console, asking = _console(request), _asking(request)
+    config = console.api.config
+    door, profile = payload.door.strip(), payload.profile.strip().lower()
+    if door not in machine.DOORS or (profile and door != machine.DESKTOP):
+        return fail(400, "say which door: desktop or terminal")
+    if not asking.private():
+        return fail(
+            403,
+            f"the machine opens from this machine or the tailnet only, not from {asking.address()}",
+        )
+    if door == machine.DESKTOP and machine.desktop_address(config) is None:
+        return fail(409, "there is no desktop here")
+    secret = config.machine.second_factor
+    if secret and not console.factor.check(secret, payload.code):
+        console.attempts.failed(asking.knocker())
+        return fail(403, "the code is wrong, or already used")
+    who = asking.who()
+    if profile:
+        refused = machine.open_profile(config, profile, who)
+        if refused:
+            return fail(409, refused)
+    machine.record(door, who, asking.address(), profile)
+    return answer({"pass": console.passes.issue(door, who, profile)})
+
+
+@doors.post("/api/machine/profiles/{name}/release", response_model=answers.Ok)
+def machine_release(request: Request, name: str) -> Response:
+    """A profile a person holds, given back — its window closed. A session's is not refused, but kept."""
+    if name not in _console(request).api.config.browsers.profiles:
+        return fail(404, "no such profile")
+    machine.give_back(name)
+    return answer({"ok": True})
+
+
+async def _together(*works: Coroutine[Any, Any, None]) -> None:
+    """Run both halves of a relay; the first to end ends the other."""
+    tasks = [asyncio.ensure_future(work) for work in works]
+    try:
+        await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+    finally:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+
+async def _closed(socket: WebSocket, code: int = 1000, reason: str = "") -> None:
+    if socket.application_state != WebSocketState.DISCONNECTED:
+        try:
+            await socket.close(code=code, reason=reason)
+        except (RuntimeError, OSError):
+            pass
+
+
+def _spent(socket: WebSocket, door: str) -> machine.Pass | None:
+    console: Console = socket.app.state.console
+    return console.passes.redeem(socket.query_params.get("pass", ""), door)
+
+
+@doors.websocket("/api/machine/desktop")
+async def machine_desktop(socket: WebSocket) -> None:
+    """noVNC's WebSocket, relayed to the desktop's VNC server: websockify, behind the door."""
+    if _spent(socket, machine.DESKTOP) is None:
+        await socket.close(code=1008, reason="no pass, or a spent one")
+        return
+    console: Console = socket.app.state.console
+    address = machine.desktop_address(console.api.config)
+    try:
+        if address is None:
+            raise OSError("no desktop")
+        reader, writer = await asyncio.wait_for(asyncio.open_connection(*address), 5)
+    except (OSError, TimeoutError):
+        await socket.close(code=1011, reason="the desktop does not answer")
+        return
+    offered = socket.scope.get("subprotocols") or []
+    await socket.accept(subprotocol="binary" if "binary" in offered else None)
+
+    async def upstream() -> None:
+        while True:
+            message = await socket.receive()
+            if message["type"] == "websocket.disconnect":
+                return
+            data = message.get("bytes") or (message.get("text") or "").encode()
+            writer.write(data)
+            await writer.drain()
+
+    async def downstream() -> None:
+        while data := await reader.read(65536):
+            await socket.send_bytes(data)
+
+    try:
+        await _together(upstream(), downstream())
+    except (OSError, WebSocketDisconnect):
+        pass
+    finally:
+        writer.close()
+        await _closed(socket)
+
+
+@doors.websocket("/api/machine/terminal")
+async def machine_terminal(socket: WebSocket) -> None:
+    """A shell on a pseudo-terminal, for as long as the WebSocket stays open.
+
+    What the page types comes as binary frames, written to the terminal as
+    they are; a text frame is the page saying its size (`{"resize": [columns,
+    rows]}`). What the shell writes goes back as binary frames. The shell
+    exited, the WebSocket closes; the WebSocket closed, the shell is hung up.
+    """
+    if _spent(socket, machine.TERMINAL) is None:
+        await socket.close(code=1008, reason="no pass, or a spent one")
+        return
+    console: Console = socket.app.state.console
+
+    def size(name: str, default: int) -> int:
+        written = socket.query_params.get(name, "")
+        return int(written) if written.isdigit() else default
+
+    try:
+        shell = machine.start_shell(console.api.config, size("columns", 80), size("rows", 24))
+    except OSError as error:
+        await socket.close(code=1011, reason=f"no shell: {error}"[:120])
+        return
+    await socket.accept()
+    loop = asyncio.get_running_loop()
+    output: asyncio.Queue[bytes | None] = asyncio.Queue()
+
+    def readable() -> None:
+        try:
+            data = os.read(shell.fd, 65536)
+        except BlockingIOError:
+            return
+        except OSError:
+            # EIO: the shell is gone, and the terminal with it.
+            data = b""
+        if not data:
+            loop.remove_reader(shell.fd)
+            output.put_nowait(None)
+        else:
+            output.put_nowait(data)
+
+    loop.add_reader(shell.fd, readable)
+
+    async def downstream() -> None:
+        while (data := await output.get()) is not None:
+            await socket.send_bytes(data)
+
+    async def upstream() -> None:
+        while True:
+            message = await socket.receive()
+            if message["type"] == "websocket.disconnect":
+                return
+            if message.get("text") is not None:
+                try:
+                    said = json.loads(message["text"])
+                    columns, rows = said["resize"]
+                    shell.resize(int(columns), int(rows))
+                except (ValueError, TypeError, KeyError):
+                    pass
+                continue
+            data = message.get("bytes") or b""
+            while data:
+                try:
+                    data = data[os.write(shell.fd, data) :]
+                except BlockingIOError:
+                    await asyncio.sleep(0.01)
+
+    try:
+        await _together(upstream(), downstream())
+    except (OSError, WebSocketDisconnect):
+        pass
+    finally:
+        loop.remove_reader(shell.fd)
+        await run_in_threadpool(shell.end)
+        await _closed(socket)

@@ -215,9 +215,12 @@ ponos-browser cardona              # the same profile, opened by hand from the d
 
 **The desktop** is XFCE on TigerVNC's `Xvnc` — the X server and the VNC server in one
 process —, which listens to the container's loopback only and asks no password. noVNC
-(`websockify`) serves it on port 6080 of the same loopback: nothing publishes either, and
-the console's guard is the way a person is meant to reach it. To look at it on your own
-machine before then, open it to the container's network and publish it on loopback:
+(`websockify`) serves it on port 6080 of the same loopback: nothing publishes either. A
+person reaches it through the console's **Machine** page, which relays it itself, behind the
+console's sign-in, for an admin, from this machine or the tailnet only — see
+[The Machine page](console.md#the-machine-page-the-desktop-and-a-terminal); the same page has
+a terminal in the container. To look at it without the console — the image being debugged —,
+open noVNC to the container's network and publish it on loopback:
 
 ```yaml
     environment:

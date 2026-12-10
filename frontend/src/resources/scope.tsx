@@ -15,6 +15,7 @@ import { canAct, isAdmin } from "@/lib/role"
 import { context, contextHref } from "./context"
 import { goals, goalsHref } from "./goals"
 import { ideas, ideasHref, scopedIdeas } from "./ideas"
+import { machine, machineHref } from "./machine"
 import { pairResources } from "./pairs"
 import { projects, projectsHref } from "./projects"
 import { projectSchedules, schedules, schedulesHref } from "./schedules"
@@ -91,6 +92,8 @@ const FOOTER_MENU: MenuItemInterface[] = [
   entry(schedules.icon, "Schedules", schedulesHref, undefined, () => !phone()),
   entry(goals.icon, "Goals", goalsHref, undefined, () => !phone()),
   entry(context.icon, "Context", () => contextHref(), undefined, () => !phone()),
+  // The machine's desktop and a shell: the whole machine, an admin's alone.
+  entry(machine.icon, "Machine", machineHref, undefined, () => !isAdmin()),
   // How the console runs is an admin's: the others are not sent to a page of fields they may not save.
   entry(settings.icon, "Settings", () => settingsHref(), undefined, () => !isAdmin()),
 ]
@@ -127,6 +130,7 @@ export const consoleScope: ScopeInterface = {
     sessions,
     context,
     settings,
+    machine,
     projectTickets,
     projectSchedules,
     scopedIdeas,

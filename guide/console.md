@@ -1372,6 +1372,68 @@ its comments as before.
 A key for the MCP server (*Connect Ponos to Claude* below) is an admin's to give: signed in as
 a member or a reader, the consent page asks for the console's own credentials.
 
+### The Machine page: the desktop and a terminal
+
+*Machine*, at the foot of the menu, is the machine Ponos runs on, from the console: its
+**desktop** — in the container, the screen the sessions' browsers are shown on — and a
+**terminal**, a shell as the user Ponos runs as, in the workspace. It is there to take the
+hand when a session stopped on a captcha or a sign-in, and any other time, with no ticket
+blocked.
+
+- **The desktop** is noVNC, relayed by the console itself to the container's VNC server
+  (`Xvnc`, on the container's loopback): the same address and the same sign-in as the
+  rest of the page, and no VNC port, nor noVNC's own page, published anywhere. It is scaled
+  to the tab; the **resize** button gives the screen the tab's size instead — for everyone,
+  the sessions' browsers included, so leave it off while one works. **Full screen**, a
+  **clipboard** both ways (what is copied on the desktop appears in its box; what you put
+  there is pasted on the desktop with its own Ctrl+V), and, for a phone or a tablet whose
+  keyboard the screen does not raise, a **type** field with Enter, ⌫, Tab and Esc. A tap is
+  a click: enough for a captcha.
+- **Open the Cardona profile**, **Open the Hermez profile** — one button per profile of
+  [`[browsers]`](configuration.md#browser-profiles-one-session-at-a-time-each) — take the
+  profile as a person, open it in Chromium on the desktop and show the desktop. While you
+  hold it, no session takes it (a ticket that names it waits in *Ready*); a profile a session
+  holds is not offered — its card says for which ticket. Close the window with its × and the
+  profile is given back; **Give back** closes it from the page; one left open is given back
+  after four hours.
+- **The terminal** is xterm.js on a pseudo-terminal the console starts for it, and hangs up
+  when it is closed. On a touch screen, a row of the keys a phone's keyboard lacks — Esc,
+  Tab, Ctrl+C, Ctrl+D and the arrows.
+
+**Both are the whole machine**: the vault's keys on disk, the clones, the browsers signed in
+to every account. So they open behind more than the console's door:
+
+- **An admin's.** The page is not in a member's or a reader's menu, and the API refuses them
+  with a 403.
+- **From this machine or the tailnet only.** The address the request comes from — or, from a
+  proxy on loopback such as `tailscale serve`, the address it relays — must be loopback or
+  Tailscale's (`100.64.0.0/10`, `fd7a:115c:a1e0::/48`), never through Funnel. A console
+  published on a domain, behind Traefik, shows the page and says from where it is reached,
+  but opens nothing. Another network — a LAN, the Docker network a tailnet sidecar relays
+  from — is added with `[machine] networks`:
+
+  ```toml
+  [machine]
+  networks = ["192.168.1.0/24"]
+  ```
+
+- **Confirmed, each time.** A window says what is being opened; what it gets back is a pass
+  for that door, good once and for a minute, which the WebSocket must carry along with the
+  console's own page as its `Origin`. Reloading the page is another confirmation.
+- **A second factor, if you want one.** `ponos machine totp` draws a TOTP secret, keeps it in
+  Ponos's vault as `PONOS_MACHINE_TOTP` and shows it once, with its `otpauth://` line for an
+  authenticator app; from then on the window asks the app's six-digit code, each code good
+  once. `ponos machine totp --off` removes it (a lost phone). The variable may also come from
+  the container's environment.
+- **Written down.** Every opening — who (the account's email, or *the token*), when, which
+  door, which profile, from which address — is a row in `ponos.db`, listed at the foot of the
+  page, and a line of the console's log.
+
+Outside a container there is no desktop to show — the machine's own is its owner's — and the
+page has its terminal only. `[machine] desktop = "host:port"` names a VNC server of your own
+(on loopback: it is relayed with no password of its own). `ponos doctor` checks that the
+desktop answers, and says whether a second factor is set.
+
 ---
 
 <a id="driving-it-from-claude-the-mcp-server"></a>

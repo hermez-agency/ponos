@@ -88,8 +88,9 @@ def every_key_the_example_documents_is_one_the_model_reads_and_back() -> None:
     documented = _documented()
     assert documented - modelled == set(), f"documented, never read: {documented - modelled}"
     assert modelled - documented == set(), f"read, never documented: {modelled - documented}"
-    # 61: the browser profiles' table (`[browsers]`) came after the cut.
-    assert len(modelled) <= 61, f"the file was cut down to what is changed: {len(modelled)} keys"
+    # 61: the browser profiles' table (`[browsers]`) came after the cut; 63: the
+    # Machine page's (`[machine]`), its desktop and the networks it opens to.
+    assert len(modelled) <= 63, f"the file was cut down to what is changed: {len(modelled)} keys"
 
 
 def _written(table: str, key: str) -> str:

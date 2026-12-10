@@ -60,6 +60,7 @@ SECRETS: dict[tuple[str, str], str] = {
     ("claude", "api_key"): ANTHROPIC_KEY_ENV,
     ("openrouter", "key"): OPENROUTER_KEY_ENV,
     ("github_access", "token"): GITHUB_TOKEN_ENV,
+    ("machine", "second_factor"): "PONOS_MACHINE_TOTP",
 }
 
 # The ones the environment wins for — see the module's docstring.
@@ -752,6 +753,31 @@ def profiles_root() -> Path:
     return Path(given).expanduser() if given else state_dir() / "profiles"
 
 
+@dataclass
+class Machine:
+    """`[machine]`: the console's Machine page — the desktop and a shell, see machine.py.
+
+    `desktop` is the VNC server the page's desktop is relayed to, `host:port`:
+    the container's own screen by default (`DISPLAY`'s, on loopback), none on a
+    machine, whose desktop is its owner's. `networks` are the addresses, besides
+    this machine's and the tailnet's, the two doors open to. `second_factor` is
+    the secret of a TOTP code asked before either opens — in Ponos's vault or
+    the environment, never in the file.
+    """
+
+    desktop: str = ""
+    networks: tuple[str, ...] = ()
+    second_factor: str = ""
+
+
+def default_desktop() -> str:
+    """The container's own screen, as Xvnc serves it: 5900 plus `DISPLAY`'s number."""
+    if not in_container():
+        return ""
+    number = os.environ.get("DISPLAY", "").rpartition(":")[2].split(".")[0]
+    return f"127.0.0.1:{5900 + int(number)}" if number.isdigit() else ""
+
+
 # How GitHub is reached. Empty is the whole of the old behaviour: a GitHub App
 # when one is connected, the `gh` accounts otherwise — and a token, when one is
 # given, only in the place of `gh`. `app` and `token` say which of the two wins.
@@ -911,6 +937,7 @@ class Config:
     speech: Speech = field(default_factory=Speech)
     browser: Browser = field(default_factory=Browser)
     browsers: Browsers = field(default_factory=Browsers)
+    machine: Machine = field(default_factory=Machine)
     claude: Claude = field(default_factory=Claude)
     budget: Budget = field(default_factory=Budget)
     review: Review = field(default_factory=Review)
@@ -1550,6 +1577,11 @@ def load(path: Path | None = None, *, secrets: dict[str, str] | None = None) -> 
         speech=Speech(),
         browser=Browser(),
         browsers=_browsers(file.browsers),
+        machine=Machine(
+            desktop=file.machine.desktop or default_desktop(),
+            networks=file.machine.networks,
+            second_factor=secret(stored, "machine", "second_factor"),
+        ),
         claude=Claude(
             provider=file.claude.provider,
             api_key=secret(stored, "claude", "api_key"),

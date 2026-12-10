@@ -420,4 +420,11 @@ export const HEALTH_FRENCH: Record<string, string> = {
   "No folder yet for {{names}}: its browser opens signed in nowhere.": "Pas encore de dossier pour {{names}} : son navigateur s'ouvre connecté nulle part.",
   "Open it once from the machine and sign in, then check again.": "Ouvrez-le une fois depuis la machine et connectez-vous, puis revérifiez.",
   "{{names}}: one session at a time each, as `browser-<name>`.": "{{names}} : une session à la fois chacun, en `browser-<nom>`.",
+  "Machine desktop": "Bureau de la machine",
+  "The desktop at {{address}} does not answer: the Machine page cannot show it.": "Le bureau à {{address}} ne répond pas : la page Machine ne peut pas l'afficher.",
+  "The container's screen (Xvnc) is not running, or `[machine] desktop` names another address.": "L'écran du conteneur (Xvnc) ne tourne pas, ou `[machine] desktop` nomme une autre adresse.",
+  "`supervisorctl status screen` in the container, or correct `[machine] desktop`.": "`supervisorctl status screen` dans le conteneur, ou corrigez `[machine] desktop`.",
+  "The desktop at {{address}} answers; the Machine page asks a TOTP code before it opens.": "Le bureau à {{address}} répond ; la page Machine demande un code TOTP avant de l'ouvrir.",
+  "The desktop at {{address}} answers; the Machine page opens without a second factor.": "Le bureau à {{address}} répond ; la page Machine s'ouvre sans second facteur.",
+  "Draw one with `ponos machine totp`, and keep it in the vault as PONOS_MACHINE_TOTP.": "Tirez-en un avec `ponos machine totp`, et gardez-le dans le coffre sous PONOS_MACHINE_TOTP.",
 }

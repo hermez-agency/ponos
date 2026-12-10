@@ -2260,6 +2260,37 @@ def _vault_projects(projects: list[str]) -> str:
     return "every project" if vault_store.EVERY in projects else ", ".join(projects)
 
 
+def command_machine(args: argparse.Namespace) -> int:
+    """The Machine page's second factor: a TOTP secret drawn, kept in the vault, shown once.
+
+    Kept as PONOS_MACHINE_TOTP, one of Ponos's own secrets, which the console
+    reads again as soon as the vault changes. Shown once, here, for an
+    authenticator app: the page never shows it, and `--off` is how a lost
+    phone is undone.
+    """
+    from . import machine
+
+    name = config_module.SECRETS[("machine", "second_factor")]
+    try:
+        if getattr(args, "off", False):
+            config_module.keep_secrets({name: None})
+            print("  the Machine page opens without a second factor now")
+            return 0
+        secret = machine.new_secret()
+        config_module.keep_secrets({name: secret})
+    except (vault.VaultError, sqlite3.Error, OSError) as error:
+        print(f"{RED}the vault cannot be written: {error}{RESET}", file=sys.stderr)
+        return 1
+    title("Second factor of the Machine page")
+    print(f"  secret: {secret}")
+    print(f"  {machine.uri(secret, args.label or getpass.getuser())}")
+    print(
+        f"  {DIM}add it to an authenticator app (the secret, or a QR code of the line above);"
+        f" kept in the vault as {name}, it is shown only now{RESET}"
+    )
+    return 0
+
+
 def command_vault(args: argparse.Namespace) -> int:
     """Ponos's own vault, from a terminal: list, set, remove, rotate — see vault_store.py.
 
@@ -3040,6 +3071,17 @@ def _add_console_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     removing.add_argument("--yes", action="store_true", help="without asking")
     kept.add_parser("rotate", help="seal every entry again under a new key")
     keeping.set_defaults(function=command_vault, action="list")
+
+    computer = subparsers.add_parser(
+        "machine", help="the console's Machine page: `machine totp` draws its second factor"
+    )
+    doing = computer.add_subparsers(dest="action", help="what to do")
+    drawing_code = doing.add_parser(
+        "totp", help="draw a TOTP secret, asked before the desktop or the shell opens"
+    )
+    drawing_code.add_argument("--label", help="the name the authenticator app shows")
+    drawing_code.add_argument("--off", action="store_true", help="remove it: no second factor")
+    computer.set_defaults(function=command_machine, action="totp")
 
     tailnet = subparsers.add_parser(
         "tailscale", help="the console on your tailnet, the MCP connector through Funnel"

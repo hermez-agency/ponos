@@ -33,10 +33,11 @@ canaux (Telegram, Slack) permettent de suivre le travail ou d'y répondre.
 
 Deux mondes séparés, à ne pas mélanger :
 
-- **Cœur** — Python 3.11+, la bibliothèque standard et cinq dépendances
+- **Cœur** — Python 3.11+, la bibliothèque standard et six dépendances
   d'exécution : **httpx** et **pydantic** pour le runner, **cryptography** pour
   les push (`push.py`), **FastAPI** servi par
-  **uvicorn** pour la console (`web/app.py`, `web/routes.py`) — `dependencies` dans
+  **uvicorn** pour la console (`web/app.py`, `web/routes.py`), et **wsproto**, par
+  lequel uvicorn parle WebSocket (le bureau et le terminal de la page Machine) — `dependencies` dans
   `pyproject.toml`, exportées avec leurs sommes dans `requirements.txt`. Le
   groupe `dev` porte l'outillage (ruff, mypy, pytest, pytest-cov), le tout figé
   dans `uv.lock`. Chaque version installée a son `.venv` (`environment.py`), qui

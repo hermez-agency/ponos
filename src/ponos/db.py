@@ -585,6 +585,19 @@ def _browser_holds(connection: sqlite3.Connection) -> None:
     )
 
 
+def _machine_openings(connection: sqlite3.Connection) -> None:
+    """Who opened the Machine page's desktop or shell, when, and from where — see machine.py.
+
+    Kept with the board rather than in the console's log: the log turns over,
+    and this is what somebody reads back after the fact, on the page itself.
+    """
+    connection.execute(
+        "CREATE TABLE machine_openings (id INTEGER PRIMARY KEY AUTOINCREMENT, "
+        "at TEXT NOT NULL, who TEXT NOT NULL, door TEXT NOT NULL, "
+        "address TEXT NOT NULL DEFAULT '', profile TEXT NOT NULL DEFAULT '')"
+    )
+
+
 def _ideas_have_a_category(connection: sqlite3.Connection) -> None:
     connection.execute("ALTER TABLE ideas ADD COLUMN category TEXT NOT NULL DEFAULT ''")
 
@@ -1500,6 +1513,7 @@ MIGRATIONS: tuple[Migration, ...] = (
     _tickets_wait,
     _reviewed_heads,
     _browser_holds,
+    _machine_openings,
 )
 
 # Any way a read or a write of the database can fail. A note the runner keeps

@@ -2,6 +2,7 @@
 #
 # `dependencies` is what the code imports beyond the standard library — httpx
 # for the runner, FastAPI served by uvicorn for the console (src/ponos/web/app.py),
+# wsproto for uvicorn to speak WebSocket (the Machine page's desktop and terminal),
 # each one by a ticket of its own (see the audit). They reach installations as
 # `requirements.txt`, the export of `uv.lock`, which each version installs in
 # its own `.venv` (environment.py): `install.sh` still asks the machine for
@@ -28,6 +29,7 @@ dependencies = [
     "uvicorn>=0.54.0",
     "pydantic>=2.14.1",
     "cryptography>=50.0.2",
+    "wsproto>=1.3.2",
 ]
 
 [project.optional-dependencies]

@@ -72,6 +72,7 @@ How to install Ponos, configure it and use it, one page per subject. Working on 
   - [What is behind that port](console.md#what-is-behind-that-port)
   - [The first connection](console.md#the-first-connection)
   - [Signing in instead of pasting a token](console.md#signing-in-instead-of-pasting-a-token)
+  - [The Machine page: the desktop and a terminal](console.md#the-machine-page-the-desktop-and-a-terminal)
 - [Connect Ponos to Claude](console.md#connect-ponos-to-claude)
   - [What Claude can do with it](console.md#what-claude-can-do-with-it)
   - [How the connection works](console.md#how-the-connection-works)
