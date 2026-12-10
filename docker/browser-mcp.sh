@@ -9,7 +9,9 @@
 # One profile, one user at a time: Chromium locks its folder, and a second
 # server, or a window a person opened, is refused at once with "Browser is
 # already in use". The options are in playwright-mcp.json beside this script;
-# `viewport: null` keeps the page the size of the maximised window.
+# `viewport: null` keeps the page the size of the maximised window. The proxy,
+# when compose.yaml gives one, is Playwright MCP's own PLAYWRIGHT_MCP_PROXY_SERVER,
+# read from the environment by this server and by the sessions' alike.
 set -eu
 
 profile=${1:?usage: ponos-browser-mcp <profile> [playwright-mcp options]}

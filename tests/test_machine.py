@@ -151,6 +151,18 @@ def a_profile_whose_panel_was_closed_is_given_back_after_the_delay(state_home: P
     assert machine.lapsed(15, now=100 * 60) == [], "forgotten, not given back twice"
 
 
+@case
+def a_window_opened_by_hand_leaves_by_the_sessions_proxy() -> None:
+    # compose.yaml gives Playwright MCP Tailscale's SOCKS server: a window a person
+    # opens on the same profile must leave by the same address.
+    assert machine.proxied({}) == []
+    assert machine.proxied({"PLAYWRIGHT_MCP_PROXY_SERVER": "  "}) == []
+    assert machine.proxied({"PLAYWRIGHT_MCP_PROXY_SERVER": "socks5://tailscale:1055"}) == [
+        "--proxy-server=socks5://tailscale:1055",
+        "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+    ]
+
+
 # -- through the door -----------------------------------------------------------------
 
 

@@ -184,7 +184,8 @@ le lundi — CONTRIBUTING.md, « Dependencies ».
 - `tests/functional.py` — les tests du parcours complet, avec leurs doublures :
   un état jetable (son propre `ponos.db`), un dépôt git et son remote bare, un
   `claude` et un `gh` en tête du `PATH`.
-- `Dockerfile`, `docker-compose.yml`, `docker/entrypoint.sh` — l'image : une
+- `Dockerfile`, `compose.yaml` (avec `.env.example` et `DEPLOY.md` : Ponos, dind et
+  Tailscale), `docker/entrypoint.sh` — l'image : une
   autre façon d'installer, pas un autre programme. `PONOS_CONTAINER` y dit au
   cœur qu'il n'y a ni systemd ni mise à jour automatique (`config.in_container`).
 - `systemd/` — gabarits des unités (`.service.in`) posées par `install.sh` pour

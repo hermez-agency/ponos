@@ -17,7 +17,7 @@
 # Bookworm, as the spike was: the packages and versions it validated.
 #
 # Everything that has to outlive the container is on a volume
-# (docker-compose.yml): /data (XDG_CONFIG_HOME and XDG_STATE_HOME — the
+# (compose.yaml): /data (XDG_CONFIG_HOME and XDG_STATE_HOME — the
 # configuration, the board, the logs, the vault, the attachments, the worktrees,
 # gh's sign-in and git's global configuration), /data/profiles (the browser
 # profiles), /workspace (the clones), ~/.claude (Claude Code's sign-in and
@@ -30,6 +30,11 @@
 # an installation code. See guide/server.md, "Docker".
 
 FROM node:22-bookworm-slim AS node
+
+# The Docker client and its compose plugin, for the projects whose tests start
+# a database or a stack: static binaries, talking to compose.yaml's `docker`
+# service (docker:dind) through DOCKER_HOST — never to the host's socket.
+FROM docker:29-cli AS docker
 
 FROM python:3.13-slim-bookworm
 
@@ -73,6 +78,9 @@ RUN apt-get update \
 
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+COPY --from=docker /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=docker /usr/local/libexec/docker/cli-plugins/docker-compose \
+     /usr/local/libexec/docker/cli-plugins/docker-compose
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
  && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
  && npm install -g --cache /tmp/npm @anthropic-ai/claude-code @playwright/mcp@0.0.86 \
