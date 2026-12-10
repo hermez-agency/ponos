@@ -133,7 +133,13 @@ Deux profils ouverts en même temps : compter 1,5 Go.
   (`Chromium sandboxing failed!`) avec le profil seccomp par défaut de Docker,
   marche avec `security_opt: seccomp=unconfined`. Le lanceur manuel ajoute
   `--test-type`, qui cache le bandeau.
-- Les connexions réelles (LinkedIn, X) restent à faire par Salvador.
+- Les connexions réelles (LinkedIn, X) n'ont pas de résultat consigné : le
+  ticket a été bloqué avec le lien noVNC, puis remis en *Ready* sans réponse,
+  et le conteneur comme son volume de profils avaient été supprimés entre-temps.
+  Elles restent à faire, de préférence sur l'image du ticket 2, à travers
+  l'exit node, là où le résultat compte : `docker compose up -d --build` dans
+  `docker/browser-spike/`, le lanceur « Chromium — profil test » par noVNC,
+  connexion, fermeture par ×, puis une session qui relit le fil d'actualité.
 
 ## Ajustements au plan
 
