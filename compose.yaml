@@ -1,0 +1,178 @@
+# Ponos on a server: three services, started as they are by `docker compose up -d`
+# and by a Compose service in Dokploy. DEPLOY.md is the walk through it; the
+# variables are in .env.example.
+#
+#   ponos      the runner, its console, Chromium and the desktop (the Dockerfile)
+#   docker     docker:dind, the Docker the projects' tests start their stacks on
+#   tailscale  the only way in, and the browsers' only way out
+#
+# No port is published and no domain is attached: the console is reached on
+# the tailnet, at https://<TS_HOSTNAME>.<tailnet>.ts.net, which `tailscale serve`
+# relays to it. Nothing else of the containers is reachable from outside — the
+# desktop and a terminal only through the console's Machine page.
+#
+# Why the network is drawn this way:
+#
+# - ponos lives in docker's network namespace (`network_mode: service:docker`).
+#   A database a project starts with `docker compose up` publishes its port on
+#   dind's interfaces, which are then ponos's own: the project's tests reach it
+#   on localhost, as they would on a laptop. dockerd listens on that loopback
+#   alone — no TLS to share, and nobody but these two containers reaches it.
+#   The host's socket is never mounted: a session that runs `docker` drives an
+#   isolated daemon, not the server's.
+# - tailscale runs in userspace mode, in a container of its own. In that mode
+#   tailscaled hands every connection the tailnet makes to it over to its own
+#   loopback: sharing ponos's namespace would publish the VNC server, noVNC and
+#   dockerd to the tailnet. Alone, it serves the console and nothing else.
+# - Only the browsers leave through the exit node. In userspace mode the exit
+#   node carries what goes through tailscaled's SOCKS5 server, and nothing
+#   else: Chromium is given that proxy (PLAYWRIGHT_MCP_PROXY_SERVER, read by
+#   Playwright MCP, by `ponos-browser` and by the Machine page), while Claude,
+#   npm, git and dind leave by the server's own connection. LinkedIn, X and
+#   Google see the home address; the rest is not slowed by it.
+# - The network is fixed, 10.87.0.0/24, so that the addresses are too: the
+#   console believes the X-Forwarded-For of tailscale's address only, and the
+#   SOCKS server listens on it only. Should 10.87.0.0/24 be taken on the
+#   server, change it everywhere it is written in this file.
+
+services:
+  ponos:
+    image: ghcr.io/hermez-agency/ponos:latest
+    build: .
+    restart: unless-stopped
+    # dind's network, see above — and its hostname, which comes with it.
+    network_mode: service:docker
+    depends_on:
+      - docker
+    # Chromium's tabs share memory through /dev/shm, which Docker caps at 64 MB.
+    shm_size: 1gb
+    # Time for a browser to close, and write its cookies, when the container stops.
+    stop_grace_period: 30s
+    environment:
+      # Both set: the console is claimed before anybody opens it, and the first
+      # connection starts after the account.
+      PONOS_WEB_EMAIL: ${PONOS_WEB_EMAIL:-}
+      PONOS_WEB_PASSWORD: ${PONOS_WEB_PASSWORD:-}
+      # The pull requests: gh reads it as is, and git pushes through gh.
+      GH_TOKEN: ${GH_TOKEN:-}
+      # Every other secret is a variable too, and never a line of config.toml:
+      # the runner does not read one from there. One the console is given is
+      # sealed in Ponos's vault on the data volume, and wins over these.
+      PONOS_TELEGRAM_TOKEN: ${PONOS_TELEGRAM_TOKEN:-}
+      PONOS_SLACK_TOKEN: ${PONOS_SLACK_TOKEN:-}
+      PONOS_WEB_TOKEN: ${PONOS_WEB_TOKEN:-}
+      PONOS_VAULT_KEY: ${PONOS_VAULT_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      # The subscription without a terminal: `claude setup-token`, run once on
+      # a machine with a browser, prints it.
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
+      # en or fr: the reports, and the console until somebody picks another.
+      PONOS_LANGUAGE: ${PONOS_LANGUAGE:-}
+      # The zone a schedule's hours are read in.
+      TZ: ${TZ:-UTC}
+      # The browser profiles, by name, separated by spaces: a folder each under
+      # /data/profiles, driven by `ponos-browser-mcp <name>`, and a launcher
+      # each on the desktop.
+      PONOS_BROWSER_PROFILES: ${PONOS_BROWSER_PROFILES:-cardona hermez}
+      # Not settings: they follow the network drawn above.
+      # `tailscale serve` relays the console from tailscale's address.
+      PONOS_WEB_TRUSTED_PROXIES: 127.0.0.1,::1,10.87.0.2
+      # The browsers' way out: tailscaled's SOCKS5 server, the exit node behind it.
+      PLAYWRIGHT_MCP_PROXY_SERVER: socks5://10.87.0.2:1055
+      # dind, on the loopback both containers share.
+      DOCKER_HOST: tcp://127.0.0.1:2375
+    volumes:
+      - ponos-data:/data
+      - ponos-workspace:/workspace
+      - ponos-claude:/home/ponos/.claude
+      # The browser profiles: their cookies are the sign-ins of the sessions.
+      - ponos-profiles:/data/profiles
+      # The keys git and ssh use, and their known_hosts.
+      - ponos-ssh:/home/ponos/.ssh
+      # npm's cache among others: a session that installs a project's
+      # dependencies downloads them once.
+      - ponos-cache:/home/ponos/.cache
+
+  docker:
+    image: docker:29-dind
+    restart: unless-stopped
+    # dind needs it to run containers of its own. It is this container that is
+    # privileged, not ponos, which only talks to it.
+    privileged: true
+    # ponos's hostname, since ponos lives here: Chromium names a profile's lock
+    # after it, and a fixed one keeps a recreated container from taking its own
+    # profiles for another machine's.
+    hostname: ponos
+    # Loopback only, hence without TLS: only ponos, in this namespace, reaches it.
+    command: ["dockerd", "--host=tcp://127.0.0.1:2375", "--tls=false"]
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+    networks:
+      default:
+        ipv4_address: 10.87.0.3
+    volumes:
+      # Its images, containers and volumes: a project's database outlives a
+      # restart, and an image is pulled once.
+      - ponos-docker:/var/lib/docker
+      # A bind mount names a path of dind's filesystem, not of ponos's: the
+      # clones and the worktrees (under /data/state) are mounted on the same
+      # paths, so that `./src:/app` in a project's compose file finds its files.
+      - ponos-data:/data
+      - ponos-workspace:/workspace
+
+  tailscale:
+    image: tailscale/tailscale:v1.104.7
+    restart: unless-stopped
+    hostname: ${TS_HOSTNAME:-ponos}
+    environment:
+      # An auth key from the admin console (Settings › Keys), used once: the
+      # node's identity is then kept in the tailscale-state volume.
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_HOSTNAME: ${TS_HOSTNAME:-ponos}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "true"
+      # On the network's address only: tailscaled hands what the tailnet sends
+      # it over to its own loopback, where the proxy therefore is not.
+      TS_SOCKS5_SERVER: 10.87.0.2:1055
+      TS_SERVE_CONFIG: /config/serve.json
+      # Empty, the browsers leave by the server's connection, through the proxy
+      # all the same. A name that is not an approved exit node stops the
+      # container with the reason in its logs, rather than letting the browsers
+      # out by the wrong address.
+      TS_EXTRA_ARGS: --exit-node=${TS_EXIT_NODE:-}
+    configs:
+      - source: tailscale-serve
+        target: /config/serve.json
+    networks:
+      default:
+        ipv4_address: 10.87.0.2
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+
+configs:
+  # The console on 443 of the node's tailnet name, in HTTPS with Tailscale's
+  # certificate, relayed to ponos at dind's address. `$$` keeps the name for
+  # tailscaled, which fills it in.
+  tailscale-serve:
+    content: |
+      {
+        "TCP": {"443": {"HTTPS": true}},
+        "Web": {"$${TS_CERT_DOMAIN}:443": {"Handlers": {"/": {"Proxy": "http://10.87.0.3:8787"}}}}
+      }
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.87.0.0/24
+
+volumes:
+  ponos-data:
+  ponos-workspace:
+  ponos-claude:
+  ponos-profiles:
+  ponos-ssh:
+  ponos-cache:
+  ponos-docker:
+  tailscale-state:

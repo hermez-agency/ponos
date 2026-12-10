@@ -161,6 +161,8 @@ installer arms, how Ponos updates itself and every variable it reads are in
 Or in a container, on your machine or behind a domain: `docker compose up -d`, then the
 console's first connection — see [Docker](guide/server.md#docker). On Dokploy, a template does it in one
 click: [Install with Dokploy](guide/server.md#install-with-dokploy).
+On a server of your own, reached by your tailnet only, with Docker for the projects and the
+browsers leaving by your home connection: [DEPLOY.md](DEPLOY.md).
 
 ---
 

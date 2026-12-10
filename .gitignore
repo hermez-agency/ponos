@@ -13,3 +13,6 @@ playwright-report/
 # What `pytest --cov` writes.
 .coverage
 htmlcov/
+
+# compose.yaml's real values; .env.example is the commented copy.
+.env

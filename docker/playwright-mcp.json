@@ -5,7 +5,8 @@
       "executablePath": "/usr/bin/chromium",
       "headless": false,
       "ignoreDefaultArgs": ["--enable-automation"],
-      "args": ["--disable-blink-features=AutomationControlled", "--start-maximized"]
+      "args": ["--disable-blink-features=AutomationControlled", "--start-maximized",
+               "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"]
     },
     "contextOptions": { "viewport": null }
   }

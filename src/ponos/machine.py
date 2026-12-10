@@ -59,7 +59,7 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -393,6 +393,21 @@ def browser_program() -> str:
     return ""
 
 
+# The proxy Playwright MCP gives the sessions' browsers, read from the same
+# variable: compose.yaml points it at Tailscale's SOCKS server, whose exit node
+# is a home connection. A window a person opens must leave by the same address,
+# or a site sees one account come from two places.
+PROXY_ENV = "PLAYWRIGHT_MCP_PROXY_SERVER"
+
+
+def proxied(environ: Mapping[str, str] = os.environ) -> list[str]:
+    """Chromium's arguments for the sessions' proxy, if there is one; WebRTC held to it."""
+    server = environ.get(PROXY_ENV, "").strip()
+    if not server:
+        return []
+    return [f"--proxy-server={server}", "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"]
+
+
 def open_profile(config: Config, name: str, who: str, *, url: str = "", ticket: str = "") -> str:
     """Take a profile for `who` and open it on the desktop; "" once it is, else why not.
 
@@ -435,6 +450,7 @@ def open_profile(config: Config, name: str, who: str, *, url: str = "", ticket: 
         "--start-maximized",
         "--no-first-run",
         "--no-default-browser-check",
+        *proxied(),
         *([url] if url else []),
     ]
     if open_already:

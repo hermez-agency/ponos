@@ -1247,6 +1247,7 @@ def ponos_is_named_on_the_site_in_the_readme_and_in_the_console() -> None:
 DOCUMENTATION = [
     "README.md",
     "CONTRIBUTING.md",
+    "DEPLOY.md",
     *sorted(str(path.relative_to(ROOT)) for path in (ROOT / "guide").glob("*.md")),
 ]
 

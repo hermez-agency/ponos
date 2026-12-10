@@ -110,10 +110,15 @@ docker compose up -d
 docker compose logs ponos          # the address, and "code  XXXX-XXXX"
 ```
 
-`docker-compose.yml` publishes no port, because on a server the proxy reaches it (see
-Dokploy, below). To open it on your own machine, add `ports: ["127.0.0.1:8787:8787"]` to
-the service, then open `http://127.0.0.1:8787` — the request comes from Docker's network
-rather than from loopback, so the first connection asks for the code from the logs.
+`compose.yaml` runs it beside two services: `docker` (`docker:dind`), the Docker a project's
+tests start their stacks on — `ponos` shares its network, so what they publish answers on
+`localhost` —, and `tailscale`, which serves the console on the tailnet and carries the
+browsers' traffic, and theirs only, through an exit node at home. It publishes no port and
+names no domain: [DEPLOY.md](../DEPLOY.md) is the walk through it — the tailnet, Dokploy, the
+first start, updates, backups. To open the console on your own machine without a tailnet,
+add `ports: ["127.0.0.1:8787:8787"]` to the `docker` service, whose network `ponos` uses,
+then open `http://127.0.0.1:8787` — the request comes from Docker's network rather than
+from loopback, so the first connection asks for the code from the logs.
 
 **One service, supervised.** supervisord, as the `ponos` user, runs six programs and starts
 each one again alone when it stops: the daemon — `ponos daemon`, the one process that holds
@@ -142,7 +147,8 @@ image:
 
 An installation made before the browser came had a `ponos-gh` volume on
 `/home/ponos/.config/gh`: `gh` never wrote there — it follows `XDG_CONFIG_HOME` — and
-`docker-compose.yml` no longer mounts it.
+`compose.yaml` no longer mounts it. `compose.yaml` adds two of its own: `ponos-docker`,
+dind's images and containers, and `tailscale-state`, the node's identity on the tailnet.
 
 **The variables**, each optional, read from the environment or from a `.env` beside the
 compose file. **This is where a container's secrets go** — Dokploy's *Environment* tab, below
@@ -166,6 +172,8 @@ variables stay a way in of their own: nothing is moved out of the environment.
 | `PONOS_BROWSER_PROFILES` | The browser profiles, by name, separated by spaces (`cardona hermez`): a folder each under `/data/profiles`, and a launcher each on the desktop. `default` when empty. |
 | `PONOS_DESKTOP_HOST`, `PONOS_DESKTOP_PORT` | Where noVNC listens: `127.0.0.1` and `6080`, the container's own loopback. |
 | `PONOS_DESKTOP_GEOMETRY` | The screen's size when nobody resizes it, `1600x1000`. |
+| `PLAYWRIGHT_MCP_PROXY_SERVER` | The browsers' proxy — Playwright MCP's own variable, read by `ponos-browser` and the Machine page too, so a profile leaves by one address whoever drives it. `compose.yaml` sets it to Tailscale's SOCKS server. |
+| `DOCKER_HOST` | The Docker `docker` and `docker compose` drive: `compose.yaml` sets it to its `docker` service. |
 
 At build time, `--build-arg PONOS_UID=… --build-arg PONOS_GID=…` give the `ponos` user a
 host's numbers (1000 otherwise), for a bind mount in the place of a volume.
@@ -341,11 +349,14 @@ python3 -c 'import base64, json; print(base64.b64encode(json.dumps({"compose": o
 
 ### From this repository instead
 
-The template is the short road. The long one is the repository's own compose file, which
-builds the image — for a fork, or a commit no release carries yet.
+The template is the short road, on a public domain. The repository's own `compose.yaml`
+builds the image, and is reached by a tailnet only — no domain at all: that road is
+[DEPLOY.md](../DEPLOY.md). What follows is the template's single service built from the
+repository instead — for a fork, or a commit no release carries yet —, still behind a domain.
 
-1. **Create a Compose service** from this repository (or from your fork), compose file
-   `docker-compose.yml`. Dokploy builds the image; a release's `ghcr.io` image works too.
+1. **Create a Compose service** from this repository (or from your fork), with a compose
+   file that keeps the `ponos` service of `compose.yaml` alone. Dokploy builds the image; a
+   release's `ghcr.io` image works too.
 2. **Environment** tab: whichever of the variables above you want — at the least
    `GH_TOKEN`, and the provider's key unless you sign the CLI in. `PONOS_WEB_EMAIL` and
    `PONOS_WEB_PASSWORD` make the console yours before it is ever reachable. Every secret
