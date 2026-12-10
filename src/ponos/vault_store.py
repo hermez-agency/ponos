@@ -291,6 +291,43 @@ def whereabouts() -> dict[str, str]:
     return {"source": found.source, "where": found.where}
 
 
+def master_key() -> bytes | None:
+    """The key the vault is sealed with, wherever it is kept — None when there is none.
+
+    For `migration.py` alone, which carries it with `vault.db` to another
+    machine: the two are worth nothing apart.
+    """
+    found = _found()
+    return found.raw if found else None
+
+
+def adopt_key(raw: bytes, *, apply: bool = True) -> str:
+    """Make `raw` this machine's key, for a `vault.db` sealed with it; where it is kept.
+
+    Kept where this machine already keeps one — its keyring, or `vault.key` —
+    and in the file when it has none. A `PONOS_VAULT_KEY` that says another key
+    cannot be rewritten from here: refused, before anything was moved.
+    """
+    if len(raw) != KEY_BYTES:
+        raise VaultStoreError(f"a vault key is {KEY_BYTES} bytes")
+    found = _found()
+    if found is not None and found.raw == raw:
+        return found.where
+    if found is not None and found.source == "env":
+        raise VaultStoreError(
+            f"{VAULT_KEY_ENV} is set here and does not open the vault being brought in: "
+            f"remove it from the environment (the key then goes into {key_path()}), "
+            "or set it to the other machine's key"
+        )
+    if found is not None and found.source == "keyring":
+        if apply and not (_keyring_write(_MASTER, raw) and _keyring_read(_MASTER) == raw):
+            raise VaultStoreError("the system keyring refused the vault's key")
+        return found.where
+    if apply:
+        _file_write(key_path(), raw)
+    return str(key_path())
+
+
 # -- sealing -------------------------------------------------------------------
 
 

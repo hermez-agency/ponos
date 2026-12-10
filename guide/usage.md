@@ -57,6 +57,9 @@ ponos export --conversations  # also the conversations with the assistant (--ski
 ponos import <archive>       # merge an export in: what is missing is added, nothing here is replaced, conflicts listed
 ponos import <archive> --dry-run  # the preview: what would be imported, ignored, in conflict — writes nothing
 ponos import <archive> --replace --yes  # empty the chosen categories first, ponos.db copied beside itself before (--only <category>: that one only)
+ponos migrate check          # before moving: sessions, daemon, worktrees with unpushed work, recurrences and missions naming Claude in Chrome (installation.md#moving-a-whole-installation)
+ponos migrate export -o <dir>  # this Ponos whole, vault and its key included, to ponos-migration-<date>.tar.gz in that file or folder (--output) — refused while a session or the daemon runs
+ponos migrate import <archive> --yes  # replace this Ponos with it, what was here moved to before-migration-<date>/, left paused (--dry-run: say what would arrive)
 ponos service on   # write the units, (re)start the daemon and the console — the sessions in flight carry on
 ponos service off  # stop the daemon, the console and the Tailscale doors
 ponos service status         # the state of ponos.service, ponos-web.service and ponos-tailscale.service
