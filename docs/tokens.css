@@ -39,7 +39,7 @@
   /* The base radius; every other one is derived from it (see `index.css`). */
   --radius: 0.75rem;
 
-  --background: #fafaf9;
+  --background: #f4f3f1;
   --foreground: #1c1917;
   --card: #ffffff;
   --card-foreground: #1c1917;
@@ -47,9 +47,9 @@
   --popover-foreground: #1c1917;
   --primary: #bf4a02;
   --primary-foreground: #ffffff;
-  --secondary: #f5f5f4;
+  --secondary: #e7e4e0;
   --secondary-foreground: #292524;
-  --muted: #f5f5f4;
+  --muted: #e7e4e0;
   --muted-foreground: #57534e;
   --accent: #fff6ee;
   --accent-foreground: #1c1917;
@@ -58,22 +58,22 @@
      the same red, a step deeper. */
   --destructive: #cc2020;
   --destructive-foreground: #ffffff;
-  --border: #e7e5e4;
-  --input: #d6d3d1;
+  --border: #d0ccc8;
+  --input: #a8a29e;
   --ring: #e46212;
-  --field: #f5f5f4;
+  --field: #f4f3f1;
   /* The logo's orange, the robot's head: for headings, icons and the logo
      only, never running text — it is 3.3:1 on a light ground. The same in
      both themes, like the logo; text in orange is `--primary`. */
   --brand: #e8611a;
 
-  --sidebar: #f5f5f4;
+  --sidebar: #e9e7e4;
   --sidebar-foreground: #1c1917;
   --sidebar-primary: #bf4a02;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eeecea;
+  --sidebar-accent: #e2dfdb;
   --sidebar-accent-foreground: #1c1917;
-  --sidebar-border: #e7e5e4;
+  --sidebar-border: #d0ccc8;
   --sidebar-ring: #e46212;
 
   --tr-green: #147a3a;
@@ -128,36 +128,39 @@
 }
 
 .dark {
-  --background: #141414;
+  --background: #0f0e0d;
   --foreground: #fafaf9;
-  --card: #1c1917;
+  --card: #2f2b28;
   --card-foreground: #fafaf9;
-  --popover: #1c1917;
+  --popover: #35302d;
   --popover-foreground: #fafaf9;
   --primary: #f2803f;
-  --primary-foreground: #141414;
-  --secondary: #292524;
+  --primary-foreground: #0f0e0d;
+  --secondary: #322d2a;
   --secondary-foreground: #e7e5e4;
-  --muted: #292524;
+  /* Under the card, not beside it: a track or a chip filled with `--muted`
+     sits on a card more often than on the page, and a fill the card's own
+     colour is not drawn at all. */
+  --muted: #1f1c1a;
   --muted-foreground: #a8a29e;
   --accent: #2b1c12;
   --accent-foreground: #fafaf9;
   --destructive: #f87171;
   --destructive-foreground: #141414;
-  --border: #292524;
-  --input: #44403c;
+  --border: #45403b;
+  --input: #6b6560;
   --ring: #f2803f;
-  --field: #221f1d;
+  --field: #1f1c1a;
 
   /* A shade below the page, not above it: the sidebar is the frame, and a
      frame that glows brighter than what it holds is a frame you keep reading. */
-  --sidebar: #0c0b0a;
+  --sidebar: #0a0908;
   --sidebar-foreground: #fafaf9;
   --sidebar-primary: #f2803f;
-  --sidebar-primary-foreground: #141414;
-  --sidebar-accent: #292524;
+  --sidebar-primary-foreground: #0f0e0d;
+  --sidebar-accent: #2e2a27;
   --sidebar-accent-foreground: #fafaf9;
-  --sidebar-border: #292524;
+  --sidebar-border: #2e2a27;
   --sidebar-ring: #f2803f;
 
   --tr-green: #4ade80;

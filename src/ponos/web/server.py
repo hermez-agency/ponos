@@ -321,11 +321,11 @@ def claimable(config: Config, entry: SignIn | None) -> bool:
 # the same line of `localStorage` its `index.html` reads before the first paint,
 # so the door and the room behind it are the same colour.
 _STYLE = """<style>
- :root{--background:#fafaf9;--foreground:#1c1917;--card:#fff;--field:#f5f5f4;--border:#e7e5e4;
+ :root{--background:#f4f3f1;--foreground:#1c1917;--card:#fff;--field:#f4f3f1;--border:#d0ccc8;
        --muted-foreground:#57534e;--primary:#bf4a02;--primary-foreground:#fff;--ring:#e46212;
        --destructive:#cc2020;--shadow:0 1px 2px 0 rgb(28 25 23/.064);color-scheme:light}
- .dark{--background:#141414;--foreground:#fafaf9;--card:#1c1917;--field:#221f1d;--border:#292524;
-       --muted-foreground:#a8a29e;--primary:#f2803f;--primary-foreground:#141414;--ring:#f2803f;
+ .dark{--background:#0f0e0d;--foreground:#fafaf9;--card:#2f2b28;--field:#1f1c1a;--border:#45403b;
+       --muted-foreground:#a8a29e;--primary:#f2803f;--primary-foreground:#0f0e0d;--ring:#f2803f;
        --destructive:#f87171;--shadow:0 1px 2px 0 rgb(0 0 0/.32);color-scheme:dark}
  body{background:var(--background);color:var(--foreground);margin:0;display:grid;place-items:center;min-height:100vh;
       font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;

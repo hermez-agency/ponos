@@ -276,6 +276,43 @@
     display: none;
   }
 
+  /* And the table's own "Properties" menu, which hides the same columns a
+     second time, on a line of its own inside the table: one menu is enough,
+     and it is the one on the search bar's line. */
+  [data-slot="ticket-search"] ~ * [data-slot="table-toolbar"] {
+    display: none;
+  }
+
+  /* The sidebar is the frame, on its own step: react-resource-view paints it
+     `bg-card`, the colour of the cards it frames, and a frame as light as what
+     it holds is read as one more card. The console's `--sidebar` says where it
+     sits instead — below the page in the dark, a shade under it in the light. */
+  [data-slot="sidebar"] {
+    background-color: var(--sidebar);
+    border-color: var(--sidebar-border);
+  }
+
+  /* The filled button a card carries is tinted, not solid. A board shows
+     the same gesture once per card — "Make ready" down a whole column of
+     drafts, "Turn into a ticket" on every idea — and a dozen solid oranges
+     leave nothing for the one action of the page, nor for the eye to rest
+     on. It stays the card's `default` button (the one gesture the ticket
+     waits for, among outlines), in the primary's ink on `--accent`, the wash
+     of it the palette already has. */
+  [data-slot="card-gestures"] [data-variant="default"],
+  [data-slot="ideas-ticket"] {
+    background-color: var(--accent);
+    color: var(--primary);
+  }
+
+  /* A project's cover before it has a picture: a wash of the project's own
+     hue, at the lightness of the theme around it (`--cover-l`, what the dark
+     theme takes off it) — the pastel of the light
+     theme is a lamp in the dark one. */
+  .dark {
+    --cover-l: -0.56;
+  }
+
   /* Every control on the page is a filled box, and every one of them is filled
      from here.
 
@@ -419,6 +456,15 @@
     }
     nav[aria-label="Breadcrumb"] li:nth-last-child(2) svg {
       display: none;
+    }
+  }
+
+  /* A tab's head on the line of what it is over. The package sets the tab's
+     content in from the edge (`md:p-2`) and not the card that names it, which
+     then stood 8px wider than every section under it. */
+  @media (width >= 48rem) {
+    [data-slot="tabs-content"] > [data-slot="card-header"] {
+      margin-inline: 0.5rem;
     }
   }
 
