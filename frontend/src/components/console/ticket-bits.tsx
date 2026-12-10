@@ -220,6 +220,7 @@ export function TicketHeld({ ticket, card = false }: { ticket: Ticket; card?: bo
     budget: t("waiting: today's spending limit reached until {{at}}", { at: held.detail }),
     running: t("waiting: a session is still on it — run again once it ends"),
     limit: t("waiting: --limit reached for this run"),
+    browser: t("waiting: the browser profile {{profile}} is in use", { profile: held.detail }),
     daemon: t("waiting: no daemon is running — nothing takes it"),
     // Not blocked: Ponos was paused on purpose, and the card waits for the resume.
     paused: held.detail

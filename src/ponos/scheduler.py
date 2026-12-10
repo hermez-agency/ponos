@@ -52,7 +52,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-from . import adoption, board, launches, state, store
+from . import adoption, board, launches, profiles, state, store
 from . import pause as pause_module
 from . import update as update_module
 from . import voice as voice_module
@@ -354,6 +354,19 @@ class Scheduler(adoption.Adoption):
         )
         if new:
             self.say(f"↺ {len(new)} ticket(s) ready — {len(fresh)} in the queue")
+        self._sweep_profiles()
+
+    def _sweep_profiles(self) -> None:
+        """The browser profiles held for a ticket no session of this daemon is on, given back.
+
+        What a daemon killed mid-session, or a machine restarted, left in
+        `ponos.db`: nothing else would ever give them back. The sessions it
+        adopted are in hand by now, and keep theirs — see profiles.py.
+        """
+        if self.dry_run or not self.config.browsers.profiles:
+            return
+        if given := profiles.sweep(self._hand.working()):
+            self.say(f"  ↺ browser profile(s) given back: {', '.join(given)}")
 
     def _release(self) -> None:
         """The waiting tickets whose moment has come, made ready — what blocked one, recorded."""
@@ -424,6 +437,12 @@ class Scheduler(adoption.Adoption):
             crowded = bool(project) and self._hand.holding(project) >= limit
             if not force and (not self._free() or crowded):
                 launches.answer(identifier, "full", self._fullness(project, crowded))
+                continue
+            if busy := self.take_profiles(ticket, self._hand):
+                # Not even forced: Chromium refuses a second user of a profile.
+                launches.answer(
+                    identifier, "refused", f"its browser profile {', '.join(busy)} is in use"
+                )
                 continue
             if not self._free() or crowded:
                 # Past the limit, once: the place it takes is not counted.

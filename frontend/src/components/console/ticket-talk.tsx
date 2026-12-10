@@ -43,7 +43,7 @@ import { ModelChoice } from "./model-input"
 import { ConfirmDialog } from "./confirm-dialog"
 import { Markdown } from "./markdown"
 import { Robot } from "./robot"
-import { NO_COMMIT, blockSaid, lasted } from "./ticket-bits"
+import { NO_COMMIT, blockSaid, lasted, reachable } from "./ticket-bits"
 import { fixWords } from "./ticket-fix"
 import { Turn } from "./turn"
 
@@ -557,6 +557,16 @@ export function Asked({ decision, when }: { decision: Decision; when: string }) 
         </div>
       ) : null}
       {reason && reason !== ask ? <Markdown text={reason} /> : null}
+      {decision.category === "browser" && (decision.profile || decision.url) ? (
+        <p className="text-muted-foreground flex flex-wrap gap-x-2 text-sm" data-slot="talk-browser">
+          {decision.profile ? <span>{t("In the {{profile}} browser profile", { profile: decision.profile })}</span> : null}
+          {decision.url && reachable(decision.url) ? (
+            <a className="underline underline-offset-2" href={decision.url} target="_blank" rel="noreferrer">
+              {t("Open the page that stopped it")}
+            </a>
+          ) : null}
+        </p>
+      ) : null}
       {!reason && !ask ? (
         <p>{decision.reported ? t("The run did not say why.") : t("Set aside by hand: no run said why.")}</p>
       ) : null}

@@ -707,6 +707,51 @@ class Browser:
     headless: bool = True
 
 
+# The browser profiles of `[browsers]`: a Chromium profile each, with its own
+# sign-ins, driven by Playwright MCP — see profiles.py. A name is a word: it is
+# a folder, a server (`browser-<name>`) and a line of a ticket.
+PROFILE_NAME = r"[A-Za-z0-9_-]+"
+
+
+@dataclass(frozen=True)
+class BrowserProfile:
+    """One profile of `[browsers.profiles]`: its folder, and who it is signed in as.
+
+    `identity` is said to every session given the profile — the accounts it
+    holds, what it publishes and where — so that choosing a server is choosing
+    who acts.
+    """
+
+    name: str
+    folder: Path
+    identity: str = ""
+
+
+# Playwright MCP as this machine starts it, when it is not `playwright-mcp` on
+# the PATH: the image names its own, with the options of its screen.
+PLAYWRIGHT_MCP_ENV = "PONOS_PLAYWRIGHT_MCP"
+
+
+@dataclass
+class Browsers:
+    """`[browsers]`: the browser profiles sessions may be given, one at a time each.
+
+    `command` is Playwright MCP as this machine starts it (`PONOS_PLAYWRIGHT_MCP`,
+    not a key of the file); Ponos adds the profile's folder (`--user-data-dir`)
+    and where its files go. Empty `profiles` is the feature off: no ticket is
+    given a `browser-<name>` server.
+    """
+
+    command: str = "playwright-mcp"
+    profiles: dict[str, BrowserProfile] = field(default_factory=dict)
+
+
+def profiles_root() -> Path:
+    """Where a profile with no `folder` of its own is kept: `PONOS_PROFILES`, or the state's."""
+    given = os.environ.get("PONOS_PROFILES", "").strip()
+    return Path(given).expanduser() if given else state_dir() / "profiles"
+
+
 # How GitHub is reached. Empty is the whole of the old behaviour: a GitHub App
 # when one is connected, the `gh` accounts otherwise — and a token, when one is
 # given, only in the place of `gh`. `app` and `token` say which of the two wins.
@@ -865,6 +910,7 @@ class Config:
     openrouter: OpenRouter = field(default_factory=OpenRouter)
     speech: Speech = field(default_factory=Speech)
     browser: Browser = field(default_factory=Browser)
+    browsers: Browsers = field(default_factory=Browsers)
     claude: Claude = field(default_factory=Claude)
     budget: Budget = field(default_factory=Budget)
     review: Review = field(default_factory=Review)
@@ -1503,6 +1549,7 @@ def load(path: Path | None = None, *, secrets: dict[str, str] | None = None) -> 
         ),
         speech=Speech(),
         browser=Browser(),
+        browsers=_browsers(file.browsers),
         claude=Claude(
             provider=file.claude.provider,
             api_key=secret(stored, "claude", "api_key"),
@@ -1576,6 +1623,23 @@ def _runner(table: schema.RunnerTable) -> Runner:
             "language": table.language or os.environ.get(LANGUAGE_ENV, "").strip(),
             **{f"force_validated_{kind}": kind in forced for kind in VALIDATED},
         }
+    )
+
+
+def _browsers(tables: dict[str, schema.BrowserProfileTable]) -> Browsers:
+    """The profiles the file declares, each with its folder — the default one when it names none."""
+    return Browsers(
+        command=os.environ.get(PLAYWRIGHT_MCP_ENV, "").strip() or Browsers.command,
+        profiles={
+            name: BrowserProfile(
+                name=name,
+                folder=Path(os.path.expanduser(profile.folder))
+                if profile.folder
+                else profiles_root() / name,
+                identity=profile.identity,
+            )
+            for name, profile in tables.items()
+        },
     )
 
 

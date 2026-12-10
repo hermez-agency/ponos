@@ -737,3 +737,52 @@ CAPTCHA or a second factor, signing in with Google or another OAuth provider in 
 place, and filling in a means of payment. Irreversible actions — sending, paying, deleting,
 publishing — stay under the rules of external tickets: the session stops at its first
 doubt.
+
+### Browser profiles: one session at a time each
+
+Where Ponos runs with Chromium and [Playwright MCP](server.md#the-browser-and-the-desktop) —
+the Docker image, or a machine where `playwright-mcp` is on the `PATH` — a ticket can act in
+a **browser profile**: a Chromium folder with its own accounts signed in, kept from one
+ticket to the next. Each one is declared in `config.toml`, with who it is signed in as:
+
+```toml
+[browsers.cardona]
+folder = "/data/profiles/cardona"
+identity = "Salvador Cardona: the projects, X @salvadevme and @hermez_agency, the Hermez LinkedIn page, posted as the page"
+
+[browsers.hermez]
+folder = "/data/profiles/hermez"
+identity = "Rémy Martinez, CEO of Hermez, on LinkedIn: his posts, comments and invitations"
+```
+
+`folder` defaults to `$PONOS_PROFILES/<name>` (the image's `/data/profiles/<name>`), or to
+`profiles/<name>` in the state directory. Playwright MCP is `playwright-mcp`, or the command
+`PONOS_PLAYWRIGHT_MCP` says — the image sets it, with the options of its screen.
+
+**A ticket names its profiles**, one line of its body: `Navigateur : hermez`, or
+`Browsers: cardona, hermez` for both. Its session is then given one MCP server per profile,
+`browser-<name>` — Playwright MCP started on that folder —, and neither Claude in Chrome nor
+`ponos-browser`: **choosing a browser is choosing a server**, there is no device to select.
+The prompt says who each profile is (its `identity`), keeps the publication rules — never
+in the name of one identity from another's profile —, and names the profiles the ticket was
+not given, so that a session that needs one asks for it instead. A ticket that names no
+profile is given none.
+
+**One user at a time.** Chromium locks its folder: a second user is refused at once. So a
+profile is taken with the ticket's place, before its session starts, and stays taken until
+the ticket's work ends — delivered, blocked, failed or crashed. A ready ticket whose profile
+somebody else holds stays in Ready, says *waiting: the browser profile … is in use* on its
+card, and the tickets behind it go first; it starts as soon as the profile is given back.
+« Run now » refuses it while the profile is held — forcing it would only meet the lock. A
+ticket that needs two profiles takes both at once or neither, so two tickets never each hold
+half of what the other waits for. A daemon killed in the middle of a session leaves its
+profiles taken in `ponos.db`: the next one gives back, at its first look at the board,
+those no session of its own is on.
+
+**When a page stops it.** A CAPTCHA, a sign-in, a verification or a limit is never forced:
+the session stops *Blocked* with `CATEGORY: browser`, the profile and the page's address
+(`PROFILE:`, `URL:`). The card says **Browser blocked**, the ticket's page says which profile
+and links to the page; get past it on the machine, then answer « done ».
+
+`ponos doctor` checks that Playwright MCP is there and that each profile has its folder — one
+that has none yet opens signed in nowhere.

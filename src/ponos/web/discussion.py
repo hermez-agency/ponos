@@ -190,6 +190,8 @@ class Discussion(Base):
             "reason": stopped.reason,
             "done": stopped.done,
             "detail": stopped.detail,
+            "profile": stopped.profile,
+            "url": stopped.url,
             "question": (
                 {"ask": asked.ask, "mode": asked.mode, "options": asked.options} if asked else None
             ),

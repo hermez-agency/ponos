@@ -11,7 +11,8 @@ from typing import Any, cast
 
 from support import _board_runner, _BoardClient, _in_progress, _ready, _reviewed, case
 
-from ponos import conversation, db, journal, priority, projects, state, store, voice
+from ponos import config as C
+from ponos import conversation, db, journal, priority, profiles, projects, state, store, voice
 from ponos.board import InHand
 from ponos.config import state_dir
 from ponos.runner import Runner
@@ -694,3 +695,31 @@ def a_ready_ticket_given_a_date_or_an_unfinished_dependency_waits_and_comes_back
         # And a draft stays a draft: it is not meant to run yet at all.
         api.set_after(first, [second])
         assert _status(first) == "draft"
+
+
+@case
+def a_ticket_whose_browser_profile_is_held_waits_and_the_next_one_goes(state_home: Path) -> None:
+    runner = _board_runner([], STATUS)
+    runner.config.browsers = C.Browsers(
+        profiles={"hermez": C.BrowserProfile("hermez", Path("/data/profiles/hermez"))}
+    )
+    bodies = {"a1": "Navigateur : hermez", "a2": "Navigateur : hermez", "a3": "Rien."}
+    runner.client.blocks_text = lambda page_id, *rest, **named: bodies[page_id]  # type: ignore[method-assign]  # a double: the bodies above
+    runner.in_repository = lambda ticket: ""  # type: ignore[method-assign]  # a double: no repository
+    queued = [Ticket(_page(page_id)) for page_id in ("a1", "a2", "a3")]
+    hand = InHand(settle=0)
+    try:
+        assert _picked(runner, queued, hand) == "a1"
+        assert profiles.held_by("a1") == ("hermez",), "taken with its place"
+        assert _picked(runner, queued, hand) == "a3", "a2 waits for the profile a1 holds"
+        assert runner._holding["a2"] == (queued[0], "browser")
+        runner.explain(queued, 4)
+        assert state.held()["a2"] == ("browser", "hermez"), "the card says which profile"
+        assert runner.pick(queued, hand) is None
+
+        hand.leave("a1")
+        assert profiles.held_by("a1") == (), "given back when its place ends"
+        assert _picked(runner, queued, hand) == "a2"
+        assert "a2" not in runner._holding and profiles.held_by("a2") == ("hermez",)
+    finally:
+        db.close()

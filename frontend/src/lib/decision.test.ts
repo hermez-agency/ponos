@@ -58,7 +58,7 @@ test("a blocked ticket opens on its discussion, one in review on Decide, and no 
 })
 
 test("every category the runner names has a name, and an unknown one reads as stuck", () => {
-  for (const key of ["question", "access", "manual", "credits", "ci", "conflict", "split", "other"])
+  for (const key of ["question", "access", "manual", "credits", "ci", "conflict", "split", "browser", "other"])
     assert.ok(CATEGORIES[key], key)
   assert.equal(categoryOf("weather"), "Stuck")
   assert.equal(categoryOf(undefined), "Stuck")

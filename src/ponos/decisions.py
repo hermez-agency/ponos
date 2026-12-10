@@ -63,6 +63,7 @@ DEFAULTS = {
     "ci": ("retry", "instruct", "model", "abandon"),
     "conflict": ("retry", "instruct", "abandon"),
     "split": ("split", "instruct", "abandon"),
+    "browser": ("done-retry", "instruct", "abandon"),
     "other": ("retry", "instruct", "model", "abandon"),
 }
 
@@ -226,6 +227,9 @@ class Blockage:
     declared: bool = False
     # Whether there is a report at all: a ticket set aside by hand has none.
     reported: bool = False
+    # A browser block's profile, and the page that stopped it.
+    profile: str = ""
+    url: str = ""
 
 
 @dataclass
@@ -339,6 +343,7 @@ def blockage(comments: Iterable[str]) -> Blockage:
     told = lines[1:]
     if asked:
         told = told[: -2 if asked.mode == "choice" else -1]
+    profile, url, told = _where(told)
     why = " ".join(told)
     category, why = _labelled(why) if why else ("", "")
     declared = bool(category)
@@ -357,7 +362,21 @@ def blockage(comments: Iterable[str]) -> Blockage:
         detail=" ".join(rest.split()),
         declared=declared,
         reported=True,
+        profile=profile,
+        url=url,
     )
+
+
+def _where(told: list[str]) -> tuple[str, str, list[str]]:
+    """A browser block's profile and page, and the reason's lines without that one."""
+    openings = voice_module.openings("browser-where")
+    for index, line in enumerate(told):
+        if line.startswith(openings):
+            profile = re.search(r"`([^`]+)`", line)
+            url = re.search(r"https?://\S+", line)
+            named = profile.group(1) if profile and profile.group(1) != "?" else ""
+            return named, url.group(0) if url else "", told[:index] + told[index + 1 :]
+    return "", "", told
 
 
 def delivered(comments: Iterable[str]) -> Delivered:

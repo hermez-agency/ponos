@@ -249,6 +249,9 @@ export const FRENCH: Record<string, string> = {
   "All {{count}} places are taken": "Les {{count}} places sont prises",
   "{{project}} already holds its {{count}} places": "{{project}} occupe déjà ses {{count}} places",
   "waiting: --limit reached for this run": "en attente : --limit atteint pour ce lancement",
+  "waiting: the browser profile {{profile}} is in use": "en attente : le profil de navigateur {{profile}} est pris",
+  "In the {{profile}} browser profile": "Dans le profil de navigateur {{profile}}",
+  "Open the page that stopped it": "Ouvrir la page qui l'a arrêté",
   waiting: "en attente",
   "“{{title}}” did not reach the board":
     "« {{title}} » n’est pas arrivé sur le board",
@@ -1713,6 +1716,7 @@ export const FRENCH: Record<string, string> = {
   "Out of credit": "Crédits épuisés",
   "Failing checks": "CI en échec",
   Conflict: "Conflit",
+  "Browser blocked": "Navigateur bloqué",
   "Too big for one ticket": "Trop gros pour un ticket",
   Stuck: "Bloqué",
   "Yes, go ahead": "Oui, vas-y",

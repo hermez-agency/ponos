@@ -360,3 +360,22 @@ def a_board_without_a_review_column_is_never_even_queried() -> None:
         {"done": "done"},
     )
     assert closed == 0 and client.written == []
+
+
+@case
+def a_page_that_stops_a_browser_is_a_block_of_its_own_on_the_card() -> None:
+    asked = question.Question(
+        ask="Passe le CAPTCHA, puis réponds « fait ».",
+        why="LinkedIn demande un CAPTCHA",
+        category="browser",
+        profile="hermez",
+        url="https://www.linkedin.com/checkpoint/x",
+    )
+    runner, comment, sent = _asking(asked)
+    assert comment.split("\n")[1:3] == [
+        "Navigateur bloqué : LinkedIn demande un CAPTCHA",
+        "Dans le navigateur : profil `hermez`, page https://www.linkedin.com/checkpoint/x",
+    ], comment
+    assert "profil `hermez`" in sent[0], "the phone says where too"
+    (_, written), *_ = _board(runner).written
+    assert written[runner.config.board.prop("block")] == "access.browser"

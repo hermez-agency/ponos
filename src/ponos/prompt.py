@@ -76,6 +76,8 @@ from pathlib import Path
 
 from . import memory as memory_module
 from . import notes as notes_module
+from . import profiles
+from .config import BrowserProfile
 
 DEFAULT = """\
 You are working through a ticket for the {project} project, alone and with \
@@ -899,6 +901,51 @@ def held_browser(logins: dict[str, str]) -> str:
         "try to get past it: stop, and end `RESULT: blocked` with `CATEGORY: manual`, asking "
         "the person to finish signing in from the console (the project's settings, Browser) "
         "and to answer « done ».\n"
+    )
+
+
+def held_profiles(given: list[BrowserProfile], others: list[BrowserProfile]) -> str:
+    """What a session given browser profiles is told: its servers, who each one is, how to stop.
+
+    Choosing a profile is choosing a server — `browser-hermez` acts as
+    whoever `hermez` is signed in as, and nothing else does: see profiles.py.
+    The profiles it was not given are named too, so that a ticket that needs
+    one of them asks for it rather than acting as somebody else.
+    """
+    listed = "".join(
+        f"- `{profiles.server(profile.name)}` — the `{profile.name}` profile"
+        + (f": {profile.identity}" if profile.identity else "")
+        + "\n"
+        for profile in given
+    )
+    elsewhere = ", ".join(f"`{profile.name}`" for profile in others)
+    return (
+        "# The browsers\n\n"
+        "This ticket acts in Chromium, driven by Playwright MCP, not in Claude in Chrome: "
+        "there is no device to select. Each browser profile is its own MCP server, with "
+        "its own accounts signed in — choosing a browser is choosing the server whose "
+        "tools you call:\n\n"
+        + listed
+        + "\nAct as a profile only through its own server, and check on the screen which "
+        "account is signed in before you publish, comment or invite. Never publish in "
+        "the name of one identity from another's profile, unless the identity above says "
+        "so. Each profile is yours alone for this session: close nothing you did not open, "
+        "and do not try to start Chromium on it yourself.\n\n"
+        + (
+            f"The other profiles ({elsewhere}) are not given to this ticket: if it needs "
+            "one of them, stop and ask for it (`CATEGORY: question`) — a line `Navigateur : "
+            "<profile>` in the ticket gives it.\n\n"
+            if elsewhere
+            else ""
+        )
+        + "If a page stops you — a CAPTCHA, a sign-in or a password asked for, a "
+        "verification (a code, a device to confirm), a limit (too many requests, an "
+        "account restricted) — do not try to get past it. Stop, and end `RESULT: blocked` "
+        "with `CATEGORY: browser`, and two more lines before `QUESTION:`:\n\n"
+        "PROFILE: <the profile it happened in, as named above>\n"
+        "URL: <the address of the page that stopped you>\n\n"
+        "`WHY:` is the reason in a few words (« LinkedIn asks for a CAPTCHA »), and the "
+        "question asks the person to get past it on the machine and answer « done ».\n"
     )
 
 

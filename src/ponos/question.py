@@ -39,7 +39,20 @@ MODES = ("yes-no", "choice", "free")
 # What kind of thing a ticket stopped on, as the session names it. Said on the
 # comment, in front of why it stops, and what the console offers to do about it
 # depends on it — see decisions.py. `other` is what nothing else fits.
-CATEGORIES = ("question", "access", "manual", "credits", "ci", "conflict", "split", "other")
+# `browser` is a page that stopped a session in a browser profile — a CAPTCHA,
+# a sign-in, a verification, a limit — and carries the profile and the page's
+# address with it (`PROFILE:`, `URL:`), for the person who gets past it.
+CATEGORIES = (
+    "question",
+    "access",
+    "manual",
+    "credits",
+    "ci",
+    "conflict",
+    "split",
+    "browser",
+    "other",
+)
 
 # The blocks that mean "run this yourself, then say done": the session prepares
 # the commands and asks nothing. See `prompt.PERMISSIONS`.
@@ -53,7 +66,8 @@ MOST = 4
 # The fields a blocked session writes before its RESULT line. Uppercase like the
 # RESULT line itself, because a model reads them as the same kind of thing.
 _FIELD = re.compile(
-    r"^(DONE|WHY|CATEGORY|QUESTION|MODE|OPTION|CODE|COMMAND)\s*:\s*(.*)$", re.IGNORECASE
+    r"^(DONE|WHY|CATEGORY|QUESTION|MODE|OPTION|CODE|COMMAND|PROFILE|URL)\s*:\s*(.*)$",
+    re.IGNORECASE,
 )
 
 # What a session that ends ok hands over for whoever reviews it: one line per
@@ -159,6 +173,10 @@ class Question:
     # nobody can say yes to a session that has no password.
     code: str = ""
     commands: list[str] = field(default_factory=list)
+    # A browser block's profile and the address of the page that stopped it —
+    # kept on a `browser` question only.
+    profile: str = ""
+    url: str = ""
 
     def __post_init__(self) -> None:
         # A choice of one is a yes-no that does not know it, and a choice
@@ -171,6 +189,11 @@ class Question:
         if self.mode != "choice":
             self.options = []
         self.category = self.category if self.category in CATEGORIES else ""
+        if self.category != "browser":
+            self.profile = self.url = ""
+        self.profile = self.profile.strip("`").lower()
+        if not re.match(r"https?://\S+$", self.url):
+            self.url = ""
         if self.code in CODES:
             self.mode = "free"
             self.options = []
@@ -250,6 +273,8 @@ def parse(answer: str) -> Question | None:
         category=found.get("CATEGORY", "").lower().strip(" .`"),
         code=found.get("CODE", "").lower(),
         commands=commands,
+        profile=found.get("PROFILE", ""),
+        url=found.get("URL", "").strip("<>"),
     )
 
 

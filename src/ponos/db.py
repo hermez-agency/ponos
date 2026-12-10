@@ -571,6 +571,20 @@ def _reviewed_heads(connection: sqlite3.Connection) -> None:
     )
 
 
+def _browser_holds(connection: sqlite3.Connection) -> None:
+    """Who holds each browser profile — see profiles.py.
+
+    A row is a profile taken: by a ticket's session (`ticket`), or by a person
+    (`who`). In the database rather than in the daemon's memory, because the
+    console is another process, and a person opening a profile there must see,
+    and be seen by, the sessions the daemon starts.
+    """
+    connection.execute(
+        "CREATE TABLE browser_holds (profile TEXT PRIMARY KEY, holder TEXT NOT NULL, "
+        "ticket TEXT NOT NULL DEFAULT '', who TEXT NOT NULL DEFAULT '', since TEXT NOT NULL)"
+    )
+
+
 def _ideas_have_a_category(connection: sqlite3.Connection) -> None:
     connection.execute("ALTER TABLE ideas ADD COLUMN category TEXT NOT NULL DEFAULT ''")
 
@@ -1485,6 +1499,7 @@ MIGRATIONS: tuple[Migration, ...] = (
     _projects_can_be_shelved,
     _tickets_wait,
     _reviewed_heads,
+    _browser_holds,
 )
 
 # Any way a read or a write of the database can fail. A note the runner keeps

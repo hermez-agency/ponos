@@ -152,3 +152,21 @@ provider = "env"
 # installs it and writes this line; `ponos extras list` shows where each stands.
 [install]
 extras = []
+
+# The browser profiles sessions may be given — Chromium driven by Playwright
+# MCP, each with its own sign-ins. A profile is a server of its own,
+# `browser-<name>`, held by one session (or one person) at a time: a ticket
+# names the ones it needs in its body (`Navigateur : hermez`), and waits in
+# Ready while somebody else holds one. Playwright MCP is `playwright-mcp`, or
+# the command PONOS_PLAYWRIGHT_MCP says (the image's has its screen's options);
+# Ponos adds `--user-data-dir` (the profile's folder) and `--output-dir`.
+# `folder` defaults to $PONOS_PROFILES/<name>, or to profiles/<name> in the
+# state directory; `identity` is said to every session given the profile —
+# whose accounts, what it publishes and where. None declared, none is given.
+# [browsers.cardona]
+# folder = "/data/profiles/cardona"
+# identity = "Salvador Cardona: the projects (Dokploy, Umami, Indy, Gmail), X @salvadevme and @hermez_agency, the Hermez LinkedIn page, posted as the page"
+#
+# [browsers.hermez]
+# folder = "/data/profiles/hermez"
+# identity = "Rémy Martinez, CEO of Hermez, on LinkedIn: his posts, comments and invitations"

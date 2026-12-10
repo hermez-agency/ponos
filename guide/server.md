@@ -205,7 +205,9 @@ ponos-browser cardona              # the same profile, opened by hand from the d
 - **One profile, one user at a time.** Chromium locks its folder: a second server on the
   same profile is refused at once (*Browser is already in use*); a person who opens the
   launcher while a session holds it gets a window in the session's own browser. The locks a
-  killed container leaves are cleared when the next one starts.
+  killed container leaves are cleared when the next one starts. Ponos itself never gives a
+  profile to two sessions at once: see
+  [Browser profiles](configuration.md#browser-profiles-one-session-at-a-time-each).
 - **The cookies are written on the way out** — about every thirty seconds otherwise: close a
   window opened by hand with its ×, and give a stopping container its `stop_grace_period`.
 - **No sandbox.** Chromium runs with `--no-sandbox`, as Playwright starts it in Docker: its
@@ -248,7 +250,9 @@ on its machine, the container is told.
 **What you lose** in a container, against a machine:
 
 - **Claude in Chrome**: the container has no desktop Chrome. Its browser is Playwright MCP's
-  (above), which the sessions are not handed yet;
+  (above): a ticket is handed a profile as a `browser-<name>` server when it names it, once
+  the profile is declared in `[browsers]` — see
+  [Browser profiles](configuration.md#browser-profiles-one-session-at-a-time-each);
 - **desktop notifications** — there is no desktop. Telegram or Slack are the only ways to be
   told, which is why the first connection asks for them;
 - **`ponos://` links** — a session cannot open in a terminal on your machine from there;
