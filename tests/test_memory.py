@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from support import case
+from support import _environment, case
 
 from ponos import memory, prompt, question
 
@@ -137,3 +137,11 @@ def the_assistants_memory_files_are_imported_once(state_home: Path) -> None:
     assert kinds == {"It is a ROG Ally X": "person", "Short reports": "preference"}
     assert all(item["source"] == "chat" for item in memory.listing())
     assert memory.files_folder("/home/a/work").parts[-2] == "-home-a-work"
+
+
+@case
+def the_assistants_memory_files_follow_claude_config_dir() -> None:
+    """In the image, Claude Code's directory is a volume `CLAUDE_CONFIG_DIR` names."""
+    with _environment(CLAUDE_CONFIG_DIR="/home/ponos/.claude"):
+        folder = memory.files_folder("/workspace")
+    assert folder == Path("/home/ponos/.claude/projects/-workspace/memory")

@@ -35,7 +35,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from . import db
+from . import config, db
 
 KINDS = ("person", "preference", "project", "reference")
 SOURCES = ("ticket", "chat", "manual")
@@ -341,7 +341,7 @@ def parse(text: str) -> tuple[str, str, str] | None:
 def files_folder(workspace_root: str | Path) -> Path:
     """Where Claude Code keeps the memory of a session opened in the workspace."""
     mangled = re.sub(r"[^A-Za-z0-9]", "-", str(Path(workspace_root).expanduser()))
-    return Path.home() / ".claude" / "projects" / mangled / "memory"
+    return config.claude_dir() / "projects" / mangled / "memory"
 
 
 def _read_file(path: Path) -> tuple[str, str] | None:

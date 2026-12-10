@@ -93,6 +93,12 @@ def config_dir() -> Path:
     return Path(base) / "ponos"
 
 
+def claude_dir() -> Path:
+    """Claude Code's own directory: `CLAUDE_CONFIG_DIR` moves it as a whole, sessions included."""
+    directory = os.environ.get("CLAUDE_CONFIG_DIR", "").strip()
+    return Path(directory).expanduser() if directory else Path.home() / ".claude"
+
+
 class RealStateRefused(Exception):
     """Ponos runs from a repository, and was not told which state to write."""
 
