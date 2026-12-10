@@ -91,7 +91,11 @@ function useShown(): Shown & { resource: ReturnType<typeof useCurrentViewResourc
   }
 }
 
-/** The page of a project, beside the list: its header, then the page itself. */
+/** The page of a project, beside the list: its header, then the page itself.
+ *
+ * On the page, not in a card: what it holds — the cover, the facts, the
+ * goals, the statistics — is drawn in cards already, and a card around
+ * cards was one grey slab more between the list and what was picked in it. */
 export function ProjectInPanel({
   project,
   tab,
@@ -104,7 +108,7 @@ export function ProjectInPanel({
   const shown = React.useMemo(() => ({ project, panel: { tab, onTab } }), [project, tab, onTab])
   return (
     <ShownProject.Provider value={shown}>
-      <section data-project-panel className="bg-card flex min-w-0 flex-col gap-5 rounded-xl border p-4">
+      <section data-project-panel className="flex min-w-0 flex-col gap-5">
         <ProjectHead />
         <ProjectPage />
       </section>
