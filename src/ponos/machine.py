@@ -31,6 +31,16 @@ through its reservation (profiles.py), so a session never meets a Chromium a
 person left open on its profile, and a person never opens one under a
 session's feet. The window closed, the profile is given back; one left open is
 given back after `PERSON_HOURS` by the next look at the page.
+
+**Unblocking a ticket** is the same, from the ticket a page stopped (a
+CAPTCHA, a sign-in): its profile is taken for the person, for that ticket,
+and opened at the page's address. The panel that shows the desktop beside it
+says it is still open, every minute (`keep`); « I'm done » closes the window
+and gives the profile back, and the ticket goes back to work. A panel closed
+without either leaves the window open on nobody's screen, and the sessions
+waiting for its profile: so a profile not heard of for `[machine]
+unblock_minutes` is given back (`lapsed`), and the ticket stays blocked.
+Watched here, in the console that opened the window and can close it.
 """
 
 from __future__ import annotations
@@ -383,8 +393,11 @@ def browser_program() -> str:
     return ""
 
 
-def open_profile(config: Config, name: str, who: str) -> str:
+def open_profile(config: Config, name: str, who: str, *, url: str = "", ticket: str = "") -> str:
     """Take a profile for `who` and open it on the desktop; "" once it is, else why not.
+
+    At `url`, when one is given — the page that stopped `ticket` —, in a new tab
+    of the window already open, if there is one.
 
     Taken first: a profile a session holds is refused — its Chromium would
     open the window in the session's own browser, under its feet. Opened as
@@ -400,29 +413,39 @@ def open_profile(config: Config, name: str, who: str) -> str:
     program = browser_program()
     if not program:
         return "Chromium is not installed"
+    if url and not url.startswith(("https://", "http://")):
+        return "the page's address is not a web address"
     with _windows_lock:
         window = _windows.get(name)
-        if window is not None and window.poll() is None:
-            return ""
-    busy = profiles.take([name], who=who)
+        open_already = window is not None and window.poll() is None
+    if open_already and not ticket:
+        return ""
+    busy = profiles.take([name], ticket, who=who)
     if busy:
         hold = profiles.holds().get(name)
         if hold and hold.holder == profiles.SESSION:
             return f"a session holds it, for {hold.ticket}"
         return f"{hold.who if hold else 'somebody'} holds it"
+    command = [
+        program,
+        f"--user-data-dir={profile.folder}",
+        "--password-store=basic",
+        "--no-sandbox",
+        "--test-type",
+        "--start-maximized",
+        "--no-first-run",
+        "--no-default-browser-check",
+        *([url] if url else []),
+    ]
+    if open_already:
+        # Chromium hands the address to the window open on that folder, and exits.
+        if url:
+            _start(command, config)
+        return ""
     profile.folder.mkdir(parents=True, exist_ok=True)
     try:
         window = subprocess.Popen(
-            [
-                program,
-                f"--user-data-dir={profile.folder}",
-                "--password-store=basic",
-                "--no-sandbox",
-                "--test-type",
-                "--start-maximized",
-                "--no-first-run",
-                "--no-default-browser-check",
-            ],
+            command,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -436,6 +459,23 @@ def open_profile(config: Config, name: str, who: str) -> str:
         _windows[name] = window
     threading.Thread(target=_given_back_when_closed, args=(name, who, window), daemon=True).start()
     return ""
+
+
+def _start(command: list[str], config: Config) -> None:
+    """A Chromium that only passes an address on: started, and waited for out of the way."""
+    try:
+        process = subprocess.Popen(
+            command,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            env=_on_screen(config),
+            start_new_session=True,
+        )
+    except OSError:
+        logger.warning("machine: Chromium did not take the address", exc_info=True)
+        return
+    threading.Thread(target=process.wait, daemon=True).start()
 
 
 def _on_screen(config: Config) -> dict[str, str]:
@@ -465,8 +505,12 @@ def give_back(name: str) -> None:
     """Close the window this console opened on a profile, and give the profile back.
 
     Closed with SIGTERM, which Chromium takes as its window's ×: it writes its
-    cookies on the way out. A session's hold is not a person's to give back.
+    cookies on the way out — waited for a few seconds, so that a session
+    started at once on the profile finds its folder free. A session's hold is
+    not a person's to give back.
     """
+    with _seen_lock:
+        _seen.pop(name, None)
     with _windows_lock:
         window = _windows.pop(name, None)
     if window is not None and window.poll() is None:
@@ -474,6 +518,10 @@ def give_back(name: str) -> None:
             os.killpg(window.pid, signal.SIGTERM)
         except OSError:
             pass
+        try:
+            window.wait(timeout=CLOSING_SECONDS)
+        except subprocess.TimeoutExpired:
+            logger.warning("machine: the %s window is still closing", name)
     hold = profiles.holds().get(name)
     if hold and hold.holder == profiles.PERSON:
         profiles.release(profile=name)
@@ -494,6 +542,91 @@ def expire(now: datetime | None = None) -> list[str]:
             give_back(name)
             given.append(name)
     return given
+
+
+# -- unblocking a ticket on the desktop ---------------------------------------------
+
+# How long Chromium is given to close and write its cookies, before the
+# profile is said free all the same.
+CLOSING_SECONDS = 10
+
+# How often the panel of a ticket being unblocked says it is still open — the
+# page's clock, said here for the watch that counts it.
+KEEP_SECONDS = 60
+
+# The profiles taken to unblock a ticket, and when their panel last said it was
+# open — `time.monotonic()`.
+_seen: dict[str, float] = {}
+_seen_lock = threading.Lock()
+_watching = threading.Event()
+
+
+@dataclass(frozen=True)
+class Unblocking:
+    """A ticket being unblocked by a person: which profile, by whom."""
+
+    ticket: str
+    profile: str
+    who: str
+
+
+def unblock(config: Config, ticket: str, name: str, url: str, who: str) -> str:
+    """Take `name` for `who` to unblock `ticket`, and open it at `url`; "" once it is, else why not."""
+    refused = open_profile(config, name, who, url=url, ticket=ticket)
+    if refused:
+        return refused
+    keep(name)
+    if not _watching.is_set():
+        _watching.set()
+        threading.Thread(target=_watch, args=(config.machine.unblock_minutes,), daemon=True).start()
+    return ""
+
+
+def unblocking(ticket: str) -> Unblocking | None:
+    """The profile a person holds for `ticket`, if one does."""
+    for name, hold in profiles.holds().items():
+        if hold.holder == profiles.PERSON and hold.ticket == ticket:
+            return Unblocking(ticket, name, hold.who)
+    return None
+
+
+def keep(name: str, now: float | None = None) -> None:
+    """The panel unblocking with `name` is still open."""
+    with _seen_lock:
+        _seen[name] = time.monotonic() if now is None else now
+
+
+def lapsed(minutes: int, now: float | None = None) -> list[str]:
+    """Give back the profiles whose panel has not been heard of for `minutes`; their names.
+
+    And forget those given back meanwhile some other way: their window's ×,
+    the Machine page's « Give back ».
+    """
+    moment = time.monotonic() if now is None else now
+    held = profiles.holds()
+    with _seen_lock:
+        for name in [name for name in _seen if name not in held]:
+            del _seen[name]
+        late = [name for name, seen in _seen.items() if moment - seen > minutes * 60]
+    for name in late:
+        logger.warning("machine: %s given back, its panel closed %d minutes ago", name, minutes)
+        give_back(name)
+    return late
+
+
+def _watch(minutes: int) -> None:
+    """Count the panels' silence while any profile is taken to unblock a ticket."""
+    while True:
+        time.sleep(min(KEEP_SECONDS, minutes * 60) / 2)
+        try:
+            lapsed(minutes)
+        except Exception:
+            logger.exception("machine: the unblocking panels could not be counted")
+        with _seen_lock:
+            if not _seen:
+                # Under the lock `keep` takes: a profile kept after this starts another watch.
+                _watching.clear()
+                return
 
 
 def state(config: Config) -> dict[str, Any]:

@@ -1854,6 +1854,89 @@ def machine_release(request: Request, name: str) -> Response:
     return answer({"ok": True})
 
 
+class MachineUnblock(routes.Payload):
+    """The second factor's code, when there is one."""
+
+    code: str = ""
+
+
+@doors.post("/api/machine/unblock/{ticket_id:ticket}", response_model=answers.MachineUnblocking)
+def machine_unblock(
+    request: Request, ticket_id: str, payload: MachineUnblock = Body(default_factory=MachineUnblock)
+) -> Response:
+    """« Unblock on the machine »: the ticket's profile opened at the page that stopped it.
+
+    Behind the desktop's own locks — the tailnet, the second factor — since it
+    shows the desktop; written down as an opening of it. See machine.py.
+    """
+    console, asking = _console(request), _asking(request)
+    config = console.api.config
+    if not asking.private():
+        return fail(
+            403,
+            f"the machine opens from this machine or the tailnet only, not from {asking.address()}",
+        )
+    if machine.desktop_address(config) is None:
+        return fail(409, "there is no desktop here")
+    stopped = console.api.stopped_in_browser(ticket_id)
+    if stopped.profile not in config.browsers.profiles:
+        return fail(409, f"no browser profile is named {stopped.profile}")
+    secret = config.machine.second_factor
+    if secret and not console.factor.check(secret, payload.code):
+        console.attempts.failed(asking.knocker())
+        return fail(403, "the code is wrong, or already used")
+    who = asking.who()
+    refused = machine.unblock(config, ticket_id, stopped.profile, stopped.url, who)
+    if refused:
+        return fail(409, refused)
+    machine.record(machine.DESKTOP, who, asking.address(), stopped.profile)
+    routes._done(request, ticket_id, "unblocking", stopped.profile)
+    return answer(
+        {
+            "pass": console.passes.issue(machine.DESKTOP, who, stopped.profile),
+            "profile": stopped.profile,
+            "url": stopped.url,
+            "reason": stopped.reason,
+            "ask": stopped.question.ask if stopped.question else "",
+            "minutes": config.machine.unblock_minutes,
+            "keep_seconds": machine.KEEP_SECONDS,
+        }
+    )
+
+
+def _unblocking(ticket_id: str) -> machine.Unblocking:
+    found = machine.unblocking(ticket_id)
+    if found is None:
+        raise LookupError("nobody holds a browser profile for this ticket any more")
+    return found
+
+
+@doors.post("/api/machine/unblock/{ticket_id:ticket}/keep", response_model=answers.Ok)
+def machine_unblock_keep(request: Request, ticket_id: str) -> Response:
+    """The panel is still open: the profile stays yours a while longer."""
+    machine.keep(_unblocking(ticket_id).profile)
+    return answer({"ok": True})
+
+
+@doors.post("/api/machine/unblock/{ticket_id:ticket}/done", response_model=answers.Decided)
+def machine_unblock_done(request: Request, ticket_id: str) -> Response:
+    """« I'm done, run it again »: the window closed, the profile given back, the ticket ready."""
+    held = _unblocking(ticket_id)
+    machine.give_back(held.profile)
+    decided = _console(request).api.unblocked_on_machine(
+        ticket_id, held.profile, who=routes._signed(request)
+    )
+    routes._done(request, ticket_id, "decided", "done-retry")
+    return answer(decided)
+
+
+@doors.post("/api/machine/unblock/{ticket_id:ticket}/cancel", response_model=answers.Ok)
+def machine_unblock_cancel(request: Request, ticket_id: str) -> Response:
+    """« Cancel »: the window closed and the profile given back; the ticket stays blocked."""
+    machine.give_back(_unblocking(ticket_id).profile)
+    return answer({"ok": True})
+
+
 async def _together(*works: Coroutine[Any, Any, None]) -> None:
     """Run both halves of a relay; the first to end ends the other."""
     tasks = [asyncio.ensure_future(work) for work in works]

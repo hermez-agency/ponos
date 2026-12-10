@@ -1,1 +1,0 @@
-export{k as DefaultViewComponent}from"./views-BTKk_QqR.js";

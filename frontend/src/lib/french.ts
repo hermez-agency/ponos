@@ -1673,6 +1673,10 @@ export const FRENCH: Record<string, string> = {
 
   /* -- Unblock and Decide (ticket-decision.tsx, lib/decision.ts) ----------- */
   Unblock: "Débloquer",
+  // A card a page stopped in a browser profile: see `machine-unblock.tsx`, whose other words are in `machine-french.ts`.
+  "Unblock on the machine": "Débloquer sur la machine",
+  "Open the browser profile on the machine's desktop, at the page that stopped it, and take the hand.":
+    "Ouvrir le profil de navigateur sur le bureau de la machine, à la page qui l'a arrêté, et prendre la main.",
   Decide: "Décider",
   /* The series of a column's tickets, one after another (ticket-series.tsx). */
   "Unblock ({{count}})": "Débloquer ({{count}})",

@@ -177,8 +177,12 @@ extras = []
 # `desktop` is the VNC server its desktop is relayed to, `host:port`: in the
 # container, its own screen (127.0.0.1:5901) unless this says otherwise; outside,
 # none. `networks` are the other addresses or networks the two doors open to.
+# `unblock_minutes` is how long a profile taken by « Unblock on the machine »
+# stays taken once its panel is closed without « I'm done » — the ticket stays
+# blocked, and the profile goes back to the sessions.
 # The second factor, a TOTP secret, is not a key of this file: `ponos machine
 # totp` keeps it in the vault, as PONOS_MACHINE_TOTP.
 [machine]
 desktop = ""
 networks = []
+unblock_minutes = 15

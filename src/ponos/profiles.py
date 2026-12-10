@@ -21,6 +21,11 @@ profile a ticket names is taken in one transaction, or none is: a ticket that
 needs two never holds one while it waits for the other, so two tickets cannot
 each hold the half the other waits for.
 
+**A person may hold one for a ticket**: the one a page stopped, taken to get
+past it on the machine's desktop (machine.py's unblocking). Still a person's
+hold — the daemon's look leaves it alone, the ticket's session is not given it
+— but the ticket is written down, for the page to say why it is held.
+
 **Given back however the session ends.** When the ticket's place ends —
 delivered, failed, crashed (`InHand.leave`); and by the daemon's look, a hold
 whose ticket no session of its is on any more (`sweep`): a daemon killed, a
@@ -99,9 +104,11 @@ def take(names: tuple[str, ...] | list[str], ticket: str = "", *, who: str = "")
     """Take every profile of `names` for a ticket's session (or a person, with `who`).
 
     All of them or none. Returns those somebody else holds — empty when they
-    were taken. A profile this same ticket already holds is its own still.
+    were taken. A profile this same ticket already holds is its own still, and
+    one a person holds is still theirs to take again for a ticket, or for none:
+    the ticket written is the last one they said.
     """
-    holder = PERSON if who and not ticket else SESSION
+    holder = PERSON if who else SESSION
     try:
         with db.transaction() as connection:
             taken = {
@@ -110,15 +117,23 @@ def take(names: tuple[str, ...] | list[str], ticket: str = "", *, who: str = "")
                     "SELECT profile, holder, ticket, who FROM browser_holds"
                 )
             }
-            busy = [
-                name
-                for name in names
-                if taken.get(name, (holder, ticket, who)) != (holder, ticket, who)
-            ]
+
+            def mine(name: str) -> bool:
+                found = taken.get(name, (holder, ticket, who))
+                if holder == PERSON:
+                    return found[0] == PERSON and found[2] == who
+                return found == (holder, ticket, who)
+
+            busy = [name for name in names if not mine(name)]
             if busy:
                 return busy
             since = _now()
             for name in names:
+                if holder == PERSON:
+                    connection.execute(
+                        "UPDATE browser_holds SET ticket = ? WHERE profile = ? AND holder = ?",
+                        (ticket, name, PERSON),
+                    )
                 connection.execute(
                     "INSERT OR IGNORE INTO browser_holds (profile, holder, ticket, who, since) "
                     "VALUES (?, ?, ?, ?, ?)",
@@ -132,9 +147,9 @@ def take(names: tuple[str, ...] | list[str], ticket: str = "", *, who: str = "")
 
 
 def release(ticket: str = "", *, profile: str = "") -> list[str]:
-    """Give back what a ticket holds, or one profile whoever holds it; the names given back.
+    """Give back what a ticket's session holds, or one profile whoever holds it; the names given back.
 
-    Never raises: a profile that could not be given back is the sweep's to find.
+    A person's hold for the ticket is not its session's to end. Never raises: a profile that could not be given back is the sweep's to find.
     """
     if not ticket and not profile:
         return []
@@ -142,9 +157,12 @@ def release(ticket: str = "", *, profile: str = "") -> list[str]:
         with db.transaction() as connection:
             if ticket:
                 rows = connection.execute(
-                    "SELECT profile FROM browser_holds WHERE ticket = ?", (ticket,)
+                    "SELECT profile FROM browser_holds WHERE ticket = ? AND holder = ?",
+                    (ticket, SESSION),
                 ).fetchall()
-                connection.execute("DELETE FROM browser_holds WHERE ticket = ?", (ticket,))
+                connection.execute(
+                    "DELETE FROM browser_holds WHERE ticket = ? AND holder = ?", (ticket, SESSION)
+                )
             else:
                 rows = connection.execute(
                     "SELECT profile FROM browser_holds WHERE profile = ?", (profile,)
@@ -168,8 +186,14 @@ def holds() -> dict[str, Hold]:
 
 
 def held_by(ticket: str) -> tuple[str, ...]:
-    """The profiles a ticket's session holds, by name."""
-    return tuple(sorted(name for name, hold in holds().items() if hold.ticket == ticket))
+    """The profiles a ticket's session holds, by name — not those a person holds for it."""
+    return tuple(
+        sorted(
+            name
+            for name, hold in holds().items()
+            if hold.ticket == ticket and hold.holder == SESSION
+        )
+    )
 
 
 def sweep(alive: set[str]) -> list[str]:

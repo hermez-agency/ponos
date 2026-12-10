@@ -762,12 +762,14 @@ class Machine:
     machine, whose desktop is its owner's. `networks` are the addresses, besides
     this machine's and the tailnet's, the two doors open to. `second_factor` is
     the secret of a TOTP code asked before either opens — in Ponos's vault or
-    the environment, never in the file.
+    the environment, never in the file. `unblock_minutes` is how long a profile
+    taken to unblock a ticket stays taken once its page is no longer open.
     """
 
     desktop: str = ""
     networks: tuple[str, ...] = ()
     second_factor: str = ""
+    unblock_minutes: int = 15
 
 
 def default_desktop() -> str:
@@ -1581,6 +1583,7 @@ def load(path: Path | None = None, *, secrets: dict[str, str] | None = None) -> 
             desktop=file.machine.desktop or default_desktop(),
             networks=file.machine.networks,
             second_factor=secret(stored, "machine", "second_factor"),
+            unblock_minutes=file.machine.unblock_minutes,
         ),
         claude=Claude(
             provider=file.claude.provider,

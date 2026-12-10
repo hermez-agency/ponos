@@ -782,7 +782,10 @@ those no session of its own is on.
 **When a page stops it.** A CAPTCHA, a sign-in, a verification or a limit is never forced:
 the session stops *Blocked* with `CATEGORY: browser`, the profile and the page's address
 (`PROFILE:`, `URL:`). The card says **Browser blocked**, the ticket's page says which profile
-and links to the page; get past it on the machine, then answer « done ».
+and links to the page; get past it on the machine — **Unblock on the machine**, on the card,
+opens that profile at that page on the desktop, see
+[Unblocking a ticket on the machine](console.md#unblocking-a-ticket-on-the-machine) — then
+answer « done ».
 
 `ponos doctor` checks that Playwright MCP is there and that each profile has its folder — one
 that has none yet opens signed in nowhere.

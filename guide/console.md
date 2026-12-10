@@ -1434,6 +1434,36 @@ page has its terminal only. `[machine] desktop = "host:port"` names a VNC server
 (on loopback: it is relayed with no password of its own). `ponos doctor` checks that the
 desktop answers, and says whether a second factor is set.
 
+#### Unblocking a ticket on the machine
+
+A ticket a page stopped in a browser profile — a CAPTCHA, a sign-in, a verification; the card
+says **Browser blocked** — has a second button beside **Unblock**: **Unblock on the machine**.
+It is an admin's, and only on such a ticket.
+
+1. It asks what *Open the desktop* asks — the same locks, the code of the second factor when
+   there is one — and the opening is written down with the others.
+2. Ponos takes the ticket's profile for you, for that ticket: no session opens it while you
+   hold it (a ready ticket that names it waits). It starts Chromium with that profile on the
+   desktop, **at the address of the page that stopped the session**, and shows the desktop in
+   a panel over the board — its **full screen** button for the whole screen — under a band
+   that says why the session stopped and what it asked.
+3. Take the hand: mouse, keyboard, the clipboard, the type field of a phone.
+4. **I'm done, run it again** closes that Chromium properly (it writes its cookies on the
+   way out), gives the profile back, says on the ticket that it was unblocked on the machine,
+   in which profile, and makes it ready: the next session takes up where the last one stopped.
+   **Cancel** closes the window and gives the profile back, and leaves the ticket blocked.
+
+A panel closed with neither — its ×, the tab closed, the connection lost — leaves the profile
+yours: the same button opens the panel again on it. While the panel is open it says so every
+minute; once nothing has said so for 15 minutes, the console closes the window and gives the
+profile back to the sessions, and the ticket stays blocked. The delay is
+`[machine] unblock_minutes`:
+
+```toml
+[machine]
+unblock_minutes = 30
+```
+
 ---
 
 <a id="driving-it-from-claude-the-mcp-server"></a>

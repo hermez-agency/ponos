@@ -25,6 +25,12 @@ const REFUSED = refusals([
   "a session holds it, for {{ticket}}",
   "{{who}} holds it",
   "Chromium did not start: {{error}}",
+  "the page's address is not a web address",
+  "only a blocked ticket is unblocked on the machine",
+  "this ticket was not stopped by a page in a browser",
+  "the block names no browser profile",
+  "no browser profile is named {{profile}}",
+  "nobody holds a browser profile for this ticket any more",
 ])
 
 /** A refusal of a door, in the page's language. */

@@ -1,0 +1,1 @@
+export{n as ModelInputController}from"./model-input-XtNM6MH1.js";
