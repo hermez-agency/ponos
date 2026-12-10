@@ -170,3 +170,15 @@ extras = []
 # [browsers.hermez]
 # folder = "/data/profiles/hermez"
 # identity = "Rémy Martinez, CEO of Hermez, on LinkedIn: his posts, comments and invitations"
+
+# The console's Machine page: the desktop and a terminal of the machine Ponos
+# runs on, an admin's, opened from this machine or the tailnet only (loopback,
+# 100.64.0.0/10, fd7a:115c:a1e0::/48) — see guide/console.md, "The Machine page".
+# `desktop` is the VNC server its desktop is relayed to, `host:port`: in the
+# container, its own screen (127.0.0.1:5901) unless this says otherwise; outside,
+# none. `networks` are the other addresses or networks the two doors open to.
+# The second factor, a TOTP secret, is not a key of this file: `ponos machine
+# totp` keeps it in the vault, as PONOS_MACHINE_TOTP.
+[machine]
+desktop = ""
+networks = []

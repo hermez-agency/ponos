@@ -27,6 +27,7 @@ have taken one more dependency to say less, and was left out.
 from __future__ import annotations
 
 import difflib
+import ipaddress
 import math
 import re
 from pathlib import Path
@@ -363,6 +364,27 @@ class GithubAccessTable(Table):
     token_item: Text = ""
 
 
+def _networks(value: object) -> tuple[str, ...]:
+    """Addresses or networks, as `ipaddress` reads them: a typo would open nothing, silently."""
+    found: list[str] = []
+    for item in [value] if isinstance(value, str) else _words(value):
+        written = str(item).strip()
+        if not written:
+            continue
+        try:
+            found.append(str(ipaddress.ip_network(written, strict=False)))
+        except ValueError:
+            raise ValueError(f"{written!r} is no address nor network") from None
+    return tuple(found)
+
+
+class MachineTable(Table):
+    """`[machine]`: where the Machine page's desktop is, and who may reach its doors."""
+
+    desktop: Text = ""
+    networks: Annotated[tuple[str, ...], BeforeValidator(_networks)] = ()
+
+
 class BrowserProfileTable(Table):
     """`[browsers.<name>]`: a profile's folder, and the identity it is signed in as."""
 
@@ -401,6 +423,7 @@ class File(Table):
     vault: VaultTable = Field(default_factory=VaultTable)
     install: InstallTable = Field(default_factory=InstallTable)
     browsers: dict[ProfileName, BrowserProfileTable] = Field(default_factory=dict)
+    machine: MachineTable = Field(default_factory=MachineTable)
     github: Annotated[dict[str, str], AfterValidator(_owners)] = Field(default_factory=dict)
     github_access: GithubAccessTable = Field(default_factory=GithubAccessTable)
 

@@ -2881,6 +2881,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/machine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Machine State */
+        get: operations["machine_state_api_machine_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/machine/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Machine Open
+         * @description A door confirmed: written down, and a pass for its WebSocket — see machine.py.
+         */
+        post: operations["machine_open_api_machine_open_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/machine/profiles/{name}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Machine Release
+         * @description A profile a person holds, given back — its window closed. A session's is not refused, but kept.
+         */
+        post: operations["machine_release_api_machine_profiles__name__release_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4178,6 +4235,60 @@ export interface components {
         };
         Logs: {
             logs: components["schemas"]["LogEntry"][];
+        };
+        /** @description Which door, the second factor's code when there is one, and a profile to open on the desktop. */
+        MachineOpen: {
+            /** @default  */
+            door: string;
+            /** @default  */
+            code: string;
+            /** @default  */
+            profile: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** @description One door opened: who, when, from where. */
+        MachineOpening: {
+            at: string;
+            who: string;
+            /** @enum {string} */
+            door: "desktop" | "terminal";
+            address: string;
+            profile: string;
+        };
+        /** @description What a confirmed door gets: the pass its WebSocket carries, good once, for a minute. */
+        MachinePass: {
+            pass: string;
+        };
+        /** @description A browser profile of `[browsers]`, and who holds it. */
+        MachineProfile: {
+            name: string;
+            identity: string;
+            /**
+             * @description "" when nobody holds it.
+             * @enum {string}
+             */
+            holder: "" | "session" | "person";
+            /** @description The ticket whose session holds it. */
+            ticket: string;
+            /** @description The person who holds it. */
+            who: string;
+            since: string;
+        };
+        /** @description What the Machine page is drawn from. */
+        MachineState: {
+            /** @description Whether there is a desktop to show: the container's screen, or `[machine] desktop`. */
+            desktop: boolean;
+            terminal: boolean;
+            /** @description Whether a TOTP code is asked before a door opens. */
+            second_factor: boolean;
+            /** @description Whether this request comes from this machine or the tailnet, where the doors open. */
+            reachable: boolean;
+            /** @description The address this request comes from, as the console reads it. */
+            address: string;
+            profiles: components["schemas"]["MachineProfile"][];
+            /** @description The latest openings, newest first. */
+            openings: components["schemas"]["MachineOpening"][];
         };
         /**
          * @description The tickets created, as cells: by day or by week (named by its Monday), and for the period
@@ -12005,6 +12116,90 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_state_api_machine_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineState"];
+                };
+            };
+        };
+    };
+    machine_open_api_machine_open_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MachineOpen"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachinePass"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_release_api_machine_profiles__name__release_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
             };
             /** @description Validation Error */
             422: {

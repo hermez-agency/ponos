@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import shlex
 import shutil
+import socket
 import sys
 from datetime import datetime
 
@@ -20,6 +21,7 @@ from .. import (
     git,
     leftovers,
     local_ci,
+    machine,
     resources,
     rotation,
     state,
@@ -35,6 +37,7 @@ def _machine(config: config_module.Config) -> list[Check]:
         *_docker(config),
         *_browser(config),
         *_profiles(config),
+        *_desktop(config),
         *_disk(config),
         *_private_state(),
         *_memory(config),
@@ -177,6 +180,59 @@ def _profiles(config: config_module.Config) -> list[Check]:
             title,
             "{{names}}: one session at a time each, as `browser-<name>`.",
             params={"names": ", ".join(declared)},
+        )
+    ]
+
+
+def _desktop(config: config_module.Config) -> list[Check]:
+    """The desktop the Machine page relays: its VNC server answers, and who may open it.
+
+    Nothing where there is none — a machine's desktop is its owner's, and the
+    page has its terminal only. The second factor is said either way: a
+    console reached from the tailnet with none opens the machine to whoever
+    holds a signed-in browser there.
+    """
+    address = machine.desktop_address(config)
+    if address is None:
+        return []
+    title = "Machine desktop"
+    written = f"{address[0]}:{address[1]}"
+    try:
+        socket.create_connection(address, timeout=1).close()
+    except OSError:
+        return [
+            _check(
+                "machine.desktop",
+                WARN,
+                title,
+                "The desktop at {{address}} does not answer: the Machine page cannot show it.",
+                cause="The container's screen (Xvnc) is not running, or `[machine] desktop` names another address.",
+                steps=[
+                    "`supervisorctl status screen` in the container, or correct `[machine] desktop`."
+                ],
+                params={"address": written},
+            )
+        ]
+    if config.machine.second_factor:
+        return [
+            _check(
+                "machine.desktop",
+                OK,
+                title,
+                "The desktop at {{address}} answers; the Machine page asks a TOTP code before it opens.",
+                params={"address": written},
+            )
+        ]
+    return [
+        _check(
+            "machine.desktop",
+            OK,
+            title,
+            "The desktop at {{address}} answers; the Machine page opens without a second factor.",
+            steps=[
+                "Draw one with `ponos machine totp`, and keep it in the vault as PONOS_MACHINE_TOTP."
+            ],
+            params={"address": written},
         )
     ]
 

@@ -746,7 +746,10 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     # runner's strip, the tab's title and the app's badge, the words of a ready
     # card that waits for the resume, the palette's two commands — added
     # 0.65 kB with its button and its band behind a `lazy()`, and the ceiling
-    # went to 516 kB, by ticket.
+    # went to 516 kB, by ticket. The Machine page (PON-743) — its entry in the
+    # menu, and the three calls of its API — added 0.28 kB once its page, noVNC,
+    # xterm.js and their French went behind `lazy()`s and its icons were ones the
+    # bundle already had, and the ceiling went to 517 kB, by ticket.
     # For a reader of French, that is with the dictionary the page then asks
     # for: the heavier of the two first loads is the one held to the budget.
     page = (STATIC / "index.html").read_text(encoding="utf-8")
@@ -757,7 +760,7 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     assert len(french) == 1, f"one French dictionary expected, the build left {french}"
     assert french[0] not in first, "the French dictionary is fetched by readers of English too"
     weight = sum(len(gzip.compress(path.read_bytes(), compresslevel=9)) for path in first + french)
-    assert weight < 516_000, f"the first load in French is {weight // 1000} kB compressed"
+    assert weight < 517_000, f"the first load in French is {weight // 1000} kB compressed"
 
 
 @case
@@ -1675,7 +1678,7 @@ def no_two_routes_of_the_console_answer_one_path() -> None:
     Each route is given a path its parameters accept — a page ID, a chat
     identifier, a number, a word — and that path must find that route alone.
     """
-    from starlette.routing import Route
+    from starlette.routing import Route, WebSocketRoute
 
     from ponos.web import app, routes
 
@@ -1691,7 +1694,10 @@ def no_two_routes_of_the_console_answer_one_path() -> None:
     }
     filed = [*routes.router.routes, *app.doors.routes]
     table = [route for route in filed if isinstance(route, Route)]
-    assert len(table) == len(filed), "a route that is not a path"
+    sockets = [route.path for route in filed if isinstance(route, WebSocketRoute)]
+    assert len(table) + len(sockets) == len(filed), "a route that is not a path"
+    # The guard lets a WebSocket through by its path alone: the Machine page's two.
+    assert sorted(sockets) == sorted(app.MACHINE_SOCKETS), sockets
     assert len({route.name for route in table}) == len(table), "two routes, one name"
     for route in table:
         path = route.path_format

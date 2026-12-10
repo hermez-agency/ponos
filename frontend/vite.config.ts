@@ -140,6 +140,8 @@ export default defineConfig({
       "/api": {
         target: process.env.PONOS_ORIGIN || "http://127.0.0.1:8787",
         changeOrigin: false,
+        // The Machine page's desktop and terminal are WebSockets.
+        ws: true,
       },
     },
   },

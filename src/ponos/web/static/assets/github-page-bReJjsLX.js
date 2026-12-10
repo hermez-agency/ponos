@@ -1,1 +1,0 @@
-export{n as GithubPage}from"./github-page-DOB5N-S4.js";

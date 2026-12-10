@@ -1,10 +1,10 @@
 #!/bin/sh
 # The container's screen: TigerVNC's Xvnc is the X server and the VNC server at
 # once — one process instead of Xvfb plus x11vnc scraping it. It listens to
-# localhost only and asks no password: nobody reaches it but websockify, beside
-# it, and whoever reaches websockify is let in by the console (ticket 5), never
-# by a published VNC port. -AcceptSetDesktopSize lets noVNC's `resize=remote`
-# give the screen the size of the tab.
+# localhost only and asks no password: nobody reaches it but what runs beside
+# it — websockify, and the console, which relays it to whoever its Machine page
+# lets in (machine.py) —, never a published VNC port. -AcceptSetDesktopSize lets
+# noVNC's `resize=remote` give the screen the size of the tab.
 set -eu
 
 display=${DISPLAY:-:1}

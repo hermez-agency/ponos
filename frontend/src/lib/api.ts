@@ -343,6 +343,14 @@ export const api = {
   unlockVault: (password: string) => answer(client.POST("/api/vault/unlock", { body: { password } })),
   /** The vault closed now: the next write asks for the password. */
   lockVault: () => answer(client.POST("/api/vault/lock")),
+  /** The Machine page: whether there is a desktop, the profiles and who holds them, the latest openings. */
+  machine: () => answer(client.GET("/api/machine")),
+  /** A door confirmed — the desktop (a profile opened on it, maybe) or the terminal: the pass its WebSocket carries. */
+  openMachine: (door: "desktop" | "terminal", code = "", profile = "") =>
+    answer(client.POST("/api/machine/open", { body: { door, code, profile } })),
+  /** A profile a person holds given back, its window closed. */
+  releaseProfile: (name: string) =>
+    answer(client.POST("/api/machine/profiles/{name}/release", { params: { path: { name } } })),
   /** Ponos's browser: its profiles by project, and the browsers running now. */
   browser: () => answer(client.GET("/api/browser")),
   /** Forget everything a project's browser kept: every site signed out. */

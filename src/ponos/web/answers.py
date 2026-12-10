@@ -2054,6 +2054,56 @@ class BrowserOpened(Shape):
     id: str
 
 
+# -- the Machine page — see machine.py -------------------------------------------
+
+
+class MachineProfile(Shape):
+    """A browser profile of `[browsers]`, and who holds it."""
+
+    name: str
+    identity: str
+    holder: Literal["", "session", "person"]
+    """"" when nobody holds it."""
+    ticket: str
+    """The ticket whose session holds it."""
+    who: str
+    """The person who holds it."""
+    since: str
+
+
+class MachineOpening(Shape):
+    """One door opened: who, when, from where."""
+
+    at: str
+    who: str
+    door: Literal["desktop", "terminal"]
+    address: str
+    profile: str
+
+
+class MachineState(Shape):
+    """What the Machine page is drawn from."""
+
+    desktop: bool
+    """Whether there is a desktop to show: the container's screen, or `[machine] desktop`."""
+    terminal: bool
+    second_factor: bool
+    """Whether a TOTP code is asked before a door opens."""
+    reachable: bool
+    """Whether this request comes from this machine or the tailnet, where the doors open."""
+    address: str
+    """The address this request comes from, as the console reads it."""
+    profiles: list[MachineProfile]
+    openings: list[MachineOpening]
+    """The latest openings, newest first."""
+
+
+class MachinePass(Shape):
+    """What a confirmed door gets: the pass its WebSocket carries, good once, for a minute."""
+
+    pass_: str = Field(alias="pass")
+
+
 class McpServer(Shape):
     """One MCP server Claude Code holds, as `claude mcp list` says it."""
 
