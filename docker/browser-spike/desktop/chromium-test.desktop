@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Chromium — profil test
+Exec=/opt/spike/browser.sh test
+Icon=chromium
+Terminal=false

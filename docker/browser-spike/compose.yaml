@@ -1,0 +1,24 @@
+# docker compose up -d --build, from this directory; the desktop is then at
+# http://127.0.0.1:6080/vnc.html?autoconnect=1&resize=remote
+services:
+  browser-spike:
+    build: .
+    image: ponos-browser-spike
+    container_name: ponos-browser-spike
+    # Chromium names its profile lock after the hostname: a fixed one keeps a
+    # recreated container from taking its own profiles for another machine's
+    # (start.sh also clears stale locks).
+    hostname: ponos-browser
+    shm_size: 1gb
+    restart: unless-stopped
+    environment:
+      MCP_PORT: "8931"
+    ports:
+      - "127.0.0.1:6080:6080"
+      - "127.0.0.1:8931:8931"
+    volumes:
+      - profiles:/data/profiles
+
+volumes:
+  profiles:
+    name: ponos-browser-spike-profiles
