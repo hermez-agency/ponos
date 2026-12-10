@@ -157,7 +157,7 @@ export function ProjectCover({
   const hue = hueOf(project.name)
 
   return (
-    <div className={compact ? "mb-6" : "mb-8"}>
+    <div className={compact ? "mb-3" : "mb-4"}>
       <div
         className={cn(
           "group relative w-full overflow-visible rounded-xl border",
@@ -167,7 +167,8 @@ export function ProjectCover({
           cover
             ? undefined
             : {
-                background: `linear-gradient(120deg, oklch(0.9 0.05 ${hue}), oklch(0.82 0.08 ${(hue + 40) % 360}))`,
+                // `--cover-l`: what the dark theme takes off the lightness (index.css).
+                background: `linear-gradient(120deg, oklch(calc(0.9 + var(--cover-l, 0)) 0.05 ${hue}), oklch(calc(0.82 + var(--cover-l, 0)) 0.08 ${(hue + 40) % 360}))`,
               }
         }
       >

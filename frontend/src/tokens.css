@@ -136,9 +136,12 @@
   --popover-foreground: #fafaf9;
   --primary: #f2803f;
   --primary-foreground: #0f0e0d;
-  --secondary: #2e2a27;
+  --secondary: #322d2a;
   --secondary-foreground: #e7e5e4;
-  --muted: #2e2a27;
+  /* Under the card, not beside it: a track or a chip filled with `--muted`
+     sits on a card more often than on the page, and a fill the card's own
+     colour is not drawn at all. */
+  --muted: #1f1c1a;
   --muted-foreground: #a8a29e;
   --accent: #2b1c12;
   --accent-foreground: #fafaf9;

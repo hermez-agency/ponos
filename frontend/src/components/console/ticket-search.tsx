@@ -377,6 +377,7 @@ export function TicketSearch({
   tickets,
   shown,
   projects = true,
+  trailing,
 }: {
   /** Every ticket of the list, whatever the query: what the filters offer, and the total. */
   tickets: Ticket[]
@@ -384,6 +385,8 @@ export function TicketSearch({
   shown: number
   /** Whether to offer the project: not on a project's own page. */
   projects?: boolean
+  /** What the list sets at the end of the bar's line: the List's menu of columns. */
+  trailing?: React.ReactNode
 }) {
   const t = useT()
   const choices = useBoardWith(choicesOf)
@@ -596,6 +599,8 @@ export function TicketSearch({
             {shown} / {tickets.length}
           </span>
         ) : null}
+
+        {trailing ? <div className={cn("shrink-0", !filtering && "ms-auto")}>{trailing}</div> : null}
 
         <div
           data-slot="ticket-filters"

@@ -1500,23 +1500,26 @@ const LazyBulkBar = React.lazy(() =>
 /* The table, under the same search bar as the board: the package's own table,
  * handed the rows the search keeps.
  *
- * Over it, the package's "Shown fields" menu: the columns hidden and shown,
- * kept in this browser. The package draws it over every layout of the list,
- * where the board's cards and the agenda's events would not follow it; it is
- * drawn here instead, and the package's own is not (see `index.css`). */
+ * At the end of the bar's line, the package's "Shown fields" menu: the columns
+ * hidden and shown, kept in this browser. The package draws it over every
+ * layout of the list, where the board's cards and the agenda's events would
+ * not follow it; it is drawn here instead, and the package's own is not — nor
+ * the "Properties" menu its table repeats it with (see `index.css`). */
 function TicketTable({ rows: all = [] }: ListComponentPropsInterface) {
   const { kept, filtering } = useTicketFilter(all)
   const everyTicket = React.useMemo(() => all.map((row) => row.data as Ticket), [all])
   const { resource } = useCurrentViewResourceContext()
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <div data-slot="ticket-fields" className="flex justify-end">
-        <FieldsMenu />
-      </div>
       <TicketSearch
         tickets={everyTicket}
         shown={kept.length}
         projects={resource["@id"] !== PROJECT_TICKETS}
+        trailing={
+          <div data-slot="ticket-fields">
+            <FieldsMenu />
+          </div>
+        }
       />
       {filtering && !kept.length ? <NoMatch /> : <ListTable rows={kept} />}
     </div>
