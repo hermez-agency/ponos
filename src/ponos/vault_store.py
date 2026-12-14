@@ -620,6 +620,24 @@ def history(identifier: str) -> list[dict[str, Any]]:
         return [dict(row) for row in rows]
 
 
+def events(limit: int = 100) -> list[dict[str, Any]]:
+    """The latest additions, replacements and revocations, newest first — for the activity journal.
+
+    Only what the journal needs to say that an entry was made, changed or
+    revoked: its name, who did it and when. Never a value, an address or the
+    journal's `detail`, which may hold one.
+    """
+    if not exists():
+        return []
+    with _lock, _connected() as connection:
+        rows = connection.execute(
+            "SELECT id, name, action, by, at FROM journal"
+            " WHERE action IN ('created', 'replaced', 'revoked') ORDER BY id DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+
 def _write_down(
     connection: sqlite3.Connection,
     row: dict[str, Any] | sqlite3.Row,

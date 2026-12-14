@@ -46,6 +46,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.convertors import Convertor, register_url_convertor
 
 from .. import (
+    activity,
     browser,
     environment,
     journal,
@@ -629,6 +630,28 @@ def ideas_schedule(request: Request) -> Response:
 def ideas_unscored(request: Request, project: str = "", scope: str = "") -> Response:
     # What scoring the ideas with none would take: said before it is started.
     return answer(_api(request).unscored_ideas(None if scope == "all" else project))
+
+
+@router.get("/api/activity", response_model=answers.Activity)
+def activity_journal(
+    project: str = "",
+    type: str = "",
+    since: str = "",
+    until: str = "",
+    page: int = 1,
+    per_page: int = activity.PAGE,
+) -> Response:
+    """The journal of activities, newest first: `type` is a comma-separated list of kinds."""
+    return answer(
+        activity.events(
+            project=project,
+            types=[kind.strip() for kind in type.split(",")],
+            since=since,
+            until=until,
+            page=page,
+            per_page=per_page,
+        )
+    )
 
 
 @router.get("/api/history", response_model=answers.History)

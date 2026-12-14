@@ -1628,6 +1628,36 @@ class History(Shape):
     entries: list[dict[str, Any]]
 
 
+class ActivityEvent(Shape):
+    """One thing that happened, as the journal of activities tells it.
+
+    `type` says what; `actor` who ("runner" for Ponos itself, a name for a
+    person, "" when nobody is named); `detail` the few facts the sentence is
+    made of — a status's `from` and `to`, a session's `seconds`, `cost` and
+    `reason`, a pull request's `url`, a vault entry's `name`. Never a value of
+    the vault. `ticket` is the ticket's id, `public_id` the one said out loud.
+    """
+
+    id: str
+    at: str
+    type: str
+    ticket: str
+    public_id: str
+    title: str
+    project: str
+    actor: str
+    detail: dict[str, Any]
+
+
+class Activity(Shape):
+    """One page of the journal of activities, the most recent first."""
+
+    events: list[ActivityEvent]
+    total: int
+    page: int
+    per_page: int
+
+
 class ServiceLog(Shape):
     """The end of `ponos.log`, masked: what `ponos logs --service` prints."""
 

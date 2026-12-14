@@ -749,7 +749,12 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     # went to 516 kB, by ticket. The Machine page (PON-743) — its entry in the
     # menu, and the three calls of its API — added 0.28 kB once its page, noVNC,
     # xterm.js and their French went behind `lazy()`s and its icons were ones the
-    # bundle already had, and the ceiling went to 517 kB, by ticket.
+    # bundle already had, and the ceiling went to 517 kB, by ticket. The journal
+    # (PON-718) came with react-resource-view 2.4, which weighs about 3 kB more
+    # than the 2.2 the console was on (its palette is off here, the console has
+    # its own); the page itself — words, filters, live reading — is behind a
+    # `lazy()` and adds the layout's icons and a few lines of French, and the
+    # ceiling went to 522 kB, by ticket.
     # For a reader of French, that is with the dictionary the page then asks
     # for: the heavier of the two first loads is the one held to the budget.
     page = (STATIC / "index.html").read_text(encoding="utf-8")
@@ -760,7 +765,7 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     assert len(french) == 1, f"one French dictionary expected, the build left {french}"
     assert french[0] not in first, "the French dictionary is fetched by readers of English too"
     weight = sum(len(gzip.compress(path.read_bytes(), compresslevel=9)) for path in first + french)
-    assert weight < 517_000, f"the first load in French is {weight // 1000} kB compressed"
+    assert weight < 522_000, f"the first load in French is {weight // 1000} kB compressed"
 
 
 @case

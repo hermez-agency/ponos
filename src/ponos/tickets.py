@@ -352,6 +352,11 @@ def update(ticket: str, **values: Any) -> Record | None:
                     [(ticket, item) for item in wanted],
                 )
                 moved["after"] = wanted
+        if "status" in moved:
+            connection.execute(
+                "INSERT INTO ticket_moves (ticket, at, old, new) VALUES (?, ?, ?, ?)",
+                (ticket, _now(), before.status, moved["status"]),
+            )
         if moved:
             sets = ", ".join(f"{name} = ?" for name in moved if name != "after")
             if sets:
