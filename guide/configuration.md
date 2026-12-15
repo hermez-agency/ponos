@@ -263,6 +263,52 @@ Neither, and nothing runs: a ticket goes on as it always did. The command runs w
 
 The session is told the preparation has already run and not to install again. If the command fails, or outlasts `runner.setup_timeout_minutes`, the ticket is **blocked** with the code `worktree.setup-failed` and the last lines of the output, and no session is started or paid for; fix the command, answer on the ticket, and it runs again. `ponos doctor` lists the projects that have a setup command.
 
+### Containers in a worktree: run them as you
+
+A session on a Docker project runs its tools where the project runs them:
+`docker compose exec app composer install`, `phpunit`, `npm ci` in a `node` image. The
+worktree is mounted into the container, and most images run as **root** — so `vendor/`,
+`var/`, `node_modules/`, `.phpunit.cache` or `config/jwt` come back owned by root, not by
+you. Ponos is not the one starting those containers: the session is, through the project's
+own commands.
+
+Those files are what makes a worktree hard to remove. `git worktree remove`, `ponos clean`
+and the daily tidy run as you, and you may not delete a file root owns inside a folder root
+owns: the removal stops halfway, the folder stays under `worktrees/`, and the next attempt
+of that ticket finds it in the way (`worktree.residue`). One ticket of a Symfony project left
+29 660 such entries out of 32 180. Ponos copes with them when it removes a worktree, but the
+cure is not to write them in the first place — on the project's side, in one of two ways:
+
+- **Compose runs the service as you.** In a `compose.override.yaml` beside the project's
+  `compose.yaml` — Compose reads it on its own:
+
+  ```yaml
+  services:
+    app:
+      user: "${UID:-1000}:${GID:-1000}"
+  ```
+
+  A worktree only holds what is committed: an override listed in `.gitignore` is not in it,
+  so commit it, or write it from the project's [setup command](#preparing-a-worktree-before-the-session).
+  `UID` is a shell variable that is not exported and `GID` does not exist at all — the
+  defaults above are what Compose gets unless the environment says otherwise
+  (`export UID GID=$(id -g)`).
+- **Each command runs as you**, the service unchanged:
+
+  ```sh
+  docker compose exec --user "$(id -u):$(id -g)" app composer install
+  docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/app" -w /app node:22 npm ci
+  ```
+
+  A line in the project's `AGENTS.md` that gives the command in that form is the line the
+  sessions copy.
+
+Not every image allows it: one whose entrypoint changes owners, installs packages or listens
+on a port under 1024 wants root, and stays as it is — its writes then go to a named volume
+rather than into the worktree (`vendor:/app/vendor`) where it can. Every session is told the
+same: in the worktree, start a container with your uid when its image allows it, and leave no
+file owned by root behind.
+
 ### Before and after captures of an interface ticket
 
 Judging an interface ticket means starting the project and looking at it, which a phone cannot do. Give the project a **preview** — in its **Settings** tab (*Before and after captures*): the command that starts it (`npm run dev`), the address it answers on (`http://127.0.0.1:5173`) and the pages to photograph (`/`, `/settings`) — and every code ticket of that project comes back with pictures.

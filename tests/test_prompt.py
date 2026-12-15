@@ -59,6 +59,18 @@ def an_unsigned_session_is_asked_for_commits_and_pull_requests_that_name_no_ai()
 
 
 @case
+def a_code_session_is_told_to_run_its_containers_with_its_own_uid() -> None:
+    """Files a container wrote as root in the worktree are what keeps it from being removed."""
+    common: dict[str, Any] = dict(
+        project="Northwind", title="t", body="b", repo="/r", branch="br", base="main", url="u"
+    )
+    text = prompt.build(prompt.DEFAULT, **common)
+    assert '--user "$(id -u):$(id -g)"' in text
+    assert "no file owned by root behind" in text
+    assert text.index("--user") < text.index("4. Commit inside the worktree")
+
+
+@case
 def a_goal_frames_the_task_between_the_project_and_the_role() -> None:
     common: dict[str, Any] = dict(
         project="Animalink",
