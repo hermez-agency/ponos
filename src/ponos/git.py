@@ -759,6 +759,43 @@ def _orphan_changes(repo: Path, path: Path, base: str, branch: str) -> list[str]
     ]
 
 
+def orphan_changes(path: Path, prefix: str, base: str = "") -> list[str]:
+    """`_make_room`'s check, for whoever has only the orphan: `clean`, the tidy.
+
+    The repository is the one its `.git` file names — the registration is gone,
+    the repository's own `.git` is still there — and the branch the ticket's,
+    found by the short ID that ends the directory's name (`ticket_branch`).
+    What `_orphan_changes` answers: nothing when the orphan can go, else the
+    changed files or the reason it could not be compared. An orphan whose
+    repository is gone cannot be compared with anything, and is kept.
+    """
+    repo = _orphan_repository(path)
+    if repo is None:
+        return ["(the repository it was a worktree of is gone)"]
+    base = base or default_branch(repo)
+    branch = ticket_branch(repo, prefix, path.name.rsplit("-", 1)[-1]) or base
+    return _orphan_changes(repo, path, base, branch)
+
+
+def _orphan_repository(path: Path) -> Path | None:
+    """The repository an orphan's `.git` file names: `<repo>/.git/worktrees/<id>`."""
+    try:
+        text = (path / ".git").read_text(errors="replace").strip()
+    except OSError:
+        return None
+    if not text.startswith("gitdir:"):
+        return None
+    registration = Path(text[len("gitdir:") :].strip())
+    if not registration.is_absolute():
+        registration = path / registration
+    if registration.parent.name != "worktrees":
+        return None
+    common = registration.parent.parent
+    if not (common / "HEAD").is_file():
+        return None
+    return common.parent if common.name == ".git" else common
+
+
 def repository_of(worktree: Path) -> Path | None:
     """The repository `worktree` is a linked worktree of — or None.
 

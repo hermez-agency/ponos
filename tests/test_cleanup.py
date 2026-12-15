@@ -11,11 +11,24 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from support import _git_answering, _plain, _state_home, case
+from support import (
+    _bare_runner,
+    _config,
+    _git_answering,
+    _orphaned,
+    _plain,
+    _state_home,
+    _ticket_worktree,
+    _writable,
+    case,
+)
 
+from ponos import config as config_module
 from ponos import git as git_module
 from ponos import state
 from ponos.__main__ import main as cli_main
+from ponos.health.check import WARN
+from ponos.runner import Runner
 
 # -- clean, and the branch a failure leaves behind ----------------------------
 
@@ -40,6 +53,9 @@ def _cleaning(worktrees: dict[str, dict[str, Any]]) -> tuple[str, list[str]]:
             # What a linked worktree carries, and what `clean` now asks for
             # before it lets any repository answer for a directory.
             (root / name / ".git").write_text(f"gitdir: {repo}/.git/worktrees/{name}\n")
+            # And its registration, pointing back: a worktree git knows, not an orphan.
+            (repo / ".git" / "worktrees" / name).mkdir(parents=True)
+            (repo / ".git" / "worktrees" / name / "gitdir").write_text(f"{root / name}/.git\n")
 
         def facts(worktree: str | Path) -> dict[str, Any]:
             return worktrees[Path(worktree).name]
@@ -215,3 +231,174 @@ def clean_never_removes_a_branch_that_carries_something_of_its_own() -> None:
     assert "https://github.com/x/y/pull/12" in printed
     assert "ticket/le-bandeau-3ca45168 kept — the worktree has changes" in printed
     assert printed.count("branch -D ") == 3, "each kept branch says what is left to do"
+
+
+# -- orphaned worktrees: what `git worktree remove --force` left (LN-389) -----
+
+
+def _cleaned(*args: str) -> str:
+    """`ponos clean` with no configuration file, and what it printed."""
+    printed = io.StringIO()
+    previous = os.environ.get("PONOS_CONFIG")
+    os.environ["PONOS_CONFIG"] = str(config_module.state_dir() / "nothing.toml")
+    try:
+        with contextlib.redirect_stdout(printed):
+            assert cli_main(["clean", *args]) == 0
+    finally:
+        if previous is None:
+            os.environ.pop("PONOS_CONFIG", None)
+        else:
+            os.environ["PONOS_CONFIG"] = previous
+    return _plain(printed.getvalue())
+
+
+@case
+def clean_puts_an_orphan_it_cannot_delete_aside_and_says_so(state_home: Path) -> None:
+    """`clean --force` ran `rmtree(ignore_errors=True)` on an orphan and printed
+    `removed` while root's files were still there: the output lied."""
+
+    original = shutil.which
+    try:
+        shutil.which = lambda _name: None  # type: ignore[assignment]  # a double: no Docker
+        repo, path = _ticket_worktree(state_home)
+        _orphaned(repo, path)
+        assert git_module.is_orphan(path)
+        printed = _cleaned("--force")
+        assert not path.exists(), "the orphan is still in the way"
+        aside = list((state_home / "leftovers").iterdir())
+        assert [entry.name.startswith(path.name) for entry in aside] == [True]
+        assert f"moved {path} to {aside[0]}" in printed
+        assert f"removed {path}" not in printed, printed
+    finally:
+        shutil.which = original
+        _writable(state_home)
+
+
+@case
+def clean_without_force_removes_an_orphan_that_can_be_deleted(state_home: Path) -> None:
+    """An orphan holds nothing git could lose once it matches the ticket's branch:
+    like residue, it goes without `--force`."""
+
+    original = shutil.which
+    try:
+        shutil.which = lambda _name: None  # type: ignore[assignment]  # a double: no Docker
+        repo, path = _ticket_worktree(state_home)
+        _writable(path)  # nothing root-owned this time
+        _orphaned(repo, path)
+        printed = _cleaned()
+        assert not path.exists() and not (state_home / "leftovers").exists()
+        assert f"removed {path}" in printed and "Nothing left behind." in printed
+    finally:
+        shutil.which = original
+        _writable(state_home)
+
+
+@case
+def clean_keeps_an_orphan_holding_changes_and_says_how_to_put_it_aside(state_home: Path) -> None:
+
+    original = shutil.which
+    try:
+        shutil.which = lambda _name: None  # type: ignore[assignment]  # a double: no Docker
+        repo, path = _ticket_worktree(state_home)
+        (path / "app.php").write_text("<?php echo 'not committed';\n")
+        _orphaned(repo, path)
+        printed = _cleaned("--force")
+        assert "not committed" in (path / "app.php").read_text() and git_module.is_orphan(path)
+        assert f"{path} kept" in printed and "app.php" in printed
+        assert f"mv {path} {state_home / 'orphans'}/" in printed
+        assert f"removed {path}" not in printed and f"moved {path}" not in printed
+    finally:
+        shutil.which = original
+        _writable(state_home)
+
+
+def _tidier(said: list[str]) -> Runner:
+    """A run with nothing but its configuration, whose every sentence is kept."""
+    runner = _bare_runner(None)
+    runner.say = said.append  # type: ignore[method-assign,assignment]  # a double: what it says, kept
+    return runner
+
+
+@case
+def the_tidy_drops_an_orphan_instead_of_keeping_it_for_ever(state_home: Path) -> None:
+    """`_drop_worktree` returned False on a `.git` without a repository: an
+    orphan of a done ticket stayed under `worktrees/`, and nothing said so."""
+
+    original = shutil.which
+    said: list[str] = []
+    try:
+        shutil.which = lambda _name: None  # type: ignore[assignment]  # a double: no Docker
+        repo, path = _ticket_worktree(state_home)
+        _orphaned(repo, path)
+        removed, kept = _tidier(said).drop_for({"9d2cb790"})
+        assert removed == [path] and kept == [] and not path.exists()
+        assert any("orphaned worktree moved aside to" in line for line in said), said
+    finally:
+        shutil.which = original
+        _writable(state_home)
+
+
+@case
+def the_tidy_keeps_an_orphan_holding_changes_and_a_clone(state_home: Path) -> None:
+
+    said: list[str] = []
+    try:
+        repo, path = _ticket_worktree(state_home)
+        (path / "app.php").write_text("<?php echo 'not committed';\n")
+        _orphaned(repo, path)
+        clone = state_home / "worktrees" / "copy-1a2b3c4d"
+        subprocess.run(["git", "init", "-q", str(clone)], check=True, capture_output=True)
+        tidier = _tidier(said)
+        assert tidier.drop_for({"9d2cb790", "1a2b3c4d"}) == ([], [clone, path])
+        assert "not committed" in (path / "app.php").read_text()
+        assert (clone / ".git").is_dir()
+        assert any(path.name in line and "app.php" in line and "mv " in line for line in said)
+    finally:
+        _writable(state_home)
+
+
+@case
+def doctor_counts_an_orphan_with_the_residue(state_home: Path) -> None:
+    from ponos.health import machine
+
+    try:
+        repo, path = _ticket_worktree(state_home)
+        _orphaned(repo, path)
+        (state_home / "worktrees" / "left-22222222" / "var").mkdir(parents=True)
+        checks = machine._disk(_config(""))
+        residue = next(check for check in checks if check.code == "machine.residue")
+        assert residue.state == WARN and residue.params == {"count": "2"}, residue
+    finally:
+        _writable(state_home)
+
+
+@case
+def abandoning_a_ticket_takes_its_orphan_away_or_says_it_could_not(state_home: Path) -> None:
+    """The console's `_remove` ran `rmtree(ignore_errors=True)` and went on as if
+    the directory were gone."""
+    from ponos.web import tickets
+
+    original = (shutil.which, shutil.rmtree)
+    try:
+        shutil.which = lambda _name: None  # type: ignore[assignment]  # a double: no Docker
+        repo, path = _ticket_worktree(state_home)
+        _orphaned(repo, path)
+        tickets._remove(path)
+        assert not path.exists() and (state_home / "leftovers").is_dir()
+        # Neither deleted nor moved: said, not swallowed.
+        path.mkdir()
+        (path / "var").mkdir()
+        shutil.rmtree = lambda *_args, **_kept: None  # type: ignore[assignment]  # a double: refused
+        renamed = Path.rename
+        Path.rename = lambda *_args: (_ for _ in ()).throw(OSError("read-only"))  # type: ignore[method-assign]
+        try:
+            tickets._remove(path)
+        except git_module.GitError as error:
+            assert str(path) in str(error)
+        else:
+            raise AssertionError("a directory left in place was taken for removed")
+        finally:
+            Path.rename = renamed  # type: ignore[method-assign]
+    finally:
+        shutil.which, shutil.rmtree = original
+        _writable(state_home)

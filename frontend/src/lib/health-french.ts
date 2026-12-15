@@ -352,7 +352,7 @@ export const HEALTH_FRENCH: Record<string, string> = {
   "{{base}} has only skipped CI runs at push: a red base would go unseen.": "{{base}} n'a que des CI sautées au push : une base rouge passerait inaperçue.",
   "{{count}} process(es) left running in the worktree {{name}}.": "{{count}} processus laissés en marche dans le worktree {{name}}.",
   "Stop the {{count}} process(es) left running in the worktree {{name}}?": "Arrêter les {{count}} processus laissés en marche dans le worktree {{name}} ?",
-  "{{count}} worktree directories are only residue (no .git: files a container created).": "{{count}} dossiers de worktree ne sont que des résidus (pas de .git : des fichiers créés par un conteneur).",
+  "{{count}} worktree directories are only residue or orphaned worktrees (no .git, or one pointing at nothing).": "{{count}} dossiers de worktree ne sont que des résidus ou des worktrees orphelins (pas de .git, ou un .git qui ne pointe plus sur rien).",
   "{{current}} installed, {{available}} available.": "{{current}} installée, {{available}} disponible.",
   "{{file}} still holds {{keys}}: ignored, and moved into Ponos's vault at the next launch.": "{{file}} contient encore {{keys}} : ignorés, et déplacés dans le coffre-fort de Ponos au prochain lancement.",
   "{{target}} still holds secrets in clear: moved into Ponos's vault, and deleted, at the next launch.": "{{target}} contient encore des secrets en clair : déplacés dans le coffre-fort de Ponos, et le fichier effacé, au prochain lancement.",

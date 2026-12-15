@@ -1349,14 +1349,24 @@ def _worktrees(short: str) -> list[Path]:
 
 
 def _remove(path: Path) -> None:
-    """Take a ticket's directory away, worktree registration and residue included."""
+    """Take a ticket's directory away, worktree registration and residue included.
+
+    An orphaned worktree (`git.is_orphan`) goes through `git.discard` like
+    residue: deleted, emptied by a container or moved aside. A directory that is
+    still there afterwards raises, naming it, rather than abandoning the ticket
+    as if it were gone.
+    """
     repo = git.repository_of(path)
     if repo is not None:
         git.remove_worktree(repo, path)
-    if path.exists():
-        shutil.rmtree(path, ignore_errors=True)
-    if path.exists():
+    elif git.is_residue(path) or git.is_orphan(path):
         git.discard(path)
+    elif path.exists():
+        # A clone a session made in its scratch directory: what cannot be
+        # deleted raises, with its name.
+        shutil.rmtree(path)
+    if path.exists():
+        raise git.GitError(f"{path} could not be removed — remove it by hand")
 
 
 def _session_id(value: str) -> str:

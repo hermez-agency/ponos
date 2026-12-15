@@ -465,14 +465,20 @@ def _disk(config: config_module.Config) -> list[Check]:
                 params={"free": str(room[0]), "minimum": str(minimum)},
             )
         )
-    leftover = git.residues(state / "worktrees")
+    root = state / "worktrees"
+    # An orphan — a `.git` file naming a registration git removed — is as stuck
+    # as residue: no git command works in it, and the ticket cannot use its path.
+    orphaned = (
+        [entry for entry in sorted(root.iterdir()) if git.is_orphan(entry)] if root.is_dir() else []
+    )
+    leftover = git.residues(root) + orphaned
     if leftover:
         found.append(
             _check(
                 "machine.residue",
                 WARN,
                 "Worktrees",
-                "{{count}} worktree directories are only residue (no .git: files a container created).",
+                "{{count}} worktree directories are only residue or orphaned worktrees (no .git, or one pointing at nothing).",
                 params={"count": str(len(leftover))},
                 steps=["Run `ponos clean --force` to empty them."],
             )
