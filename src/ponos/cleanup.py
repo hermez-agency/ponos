@@ -446,6 +446,8 @@ class Cleanup(Base):
         commit pushed.
         """
         repo = git.repository_of(directory)
+        if repo is None and git.is_orphan(directory):
+            return self._drop_orphan(directory)
         if forgotten and repo is None:
             return False
         if repo is None:
@@ -472,4 +474,38 @@ class Cleanup(Base):
         # recoverable from there, and ticket branches would pile up otherwise.
         if branch and unpushed == 0:
             git.delete_branch(repo, branch)
+        return True
+
+    def _drop_orphan(self, directory: Path) -> bool:
+        """An orphaned worktree (`git.is_orphan`): no git command works in it, so
+        nothing above can ask it anything — kept for good, before, and silently.
+
+        Compared with its ticket's branch instead, as a ticket does before
+        clearing its own path: changes nobody committed keep it, said with the
+        command that puts it aside; otherwise it goes, or is moved aside when
+        what containers wrote in it cannot be deleted.
+        """
+        changed = git.orphan_changes(
+            directory, self.config.runner.branch_prefix, self.config.runner.base_branch
+        )
+        if changed:
+            shown = ", ".join(changed[:5]) + (f" (+{len(changed) - 5})" if len(changed) > 5 else "")
+            aside = state_dir() / "orphans"
+            self.say(
+                f"  ! {directory.name} kept: an orphaned worktree holding changes never"
+                f" committed ({shown}) — mkdir -p {aside} && mv {directory} {aside}/"
+            )
+            return False
+        try:
+            moved = git.discard(directory)
+        except git.GitError as error:
+            self.say(f"  ! {directory.name} kept: {error}")
+            return False
+        if moved:
+            self.say(f"  {directory.name}: orphaned worktree moved aside to {moved}")
+            return True
+        if directory.exists():
+            self.say(f"  ! {directory.name} kept: an orphaned worktree that could not be removed")
+            return False
+        self.say(f"  {directory.name}: orphaned worktree removed")
         return True

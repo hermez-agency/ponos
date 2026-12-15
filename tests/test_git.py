@@ -21,8 +21,11 @@ from support import (
     _config,
     _git_answering,
     _github,
+    _orphaned,
     _reviewed,
     _state_home,
+    _ticket_worktree,
+    _writable,
     case,
 )
 
@@ -2007,48 +2010,6 @@ def clean_removes_a_residue_and_leaves_a_real_worktree() -> None:
         kept = cli._clear_residues(sorted(worktrees.iterdir()))
         assert not (worktrees / "left-22222222").exists()
         assert (real / ".git").exists() and kept == [real]
-
-
-def _ticket_worktree(root: Path, branch: str = "ticket/le-header-9d2cb790") -> tuple[Path, Path]:
-    """A real repository, and the ticket's worktree on its own branch, as `add_worktree` makes it."""
-    repo, path = root / "repo", root / "worktrees" / "leadz-9d2cb790"
-    repo.mkdir(parents=True)
-    for args in (["init", "-q", "-b", "main"], ["commit", "-q", "--allow-empty", "-m", "x"]):
-        subprocess.run(
-            ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
-            cwd=repo,
-            check=True,
-            capture_output=True,
-        )
-    (repo / "app.php").write_text("<?php\n")
-    for args in (["add", "app.php"], ["commit", "-q", "-m", "app"]):
-        subprocess.run(
-            ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
-            cwd=repo,
-            check=True,
-            capture_output=True,
-        )
-    git_module.add_worktree(repo, path, branch, "main")
-    # What a project's tests in Docker leave, as root: nothing in it can be
-    # unlinked by the runner's user.
-    (path / "vendor" / "lib").mkdir(parents=True)
-    (path / "vendor" / "lib" / "a.php").write_text("x")
-    (path / "vendor").chmod(0o500)
-    return repo, path
-
-
-def _orphaned(repo: Path, path: Path) -> None:
-    """What `git worktree remove --force` leaves when it stops half-way: the
-    worktree's `.git` file, pointing at a registration that is no more."""
-    marker = (path / ".git").read_text()
-    shutil.rmtree(repo / ".git" / "worktrees")
-    (path / ".git").write_text(marker)
-
-
-def _writable(*tops: Path) -> None:
-    for top in tops:
-        for directory, _names, _files in os.walk(top):
-            os.chmod(directory, 0o700)
 
 
 @case

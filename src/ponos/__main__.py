@@ -1754,23 +1754,22 @@ def _sweep(directories: list[Path]) -> None:
     except config_module.ConfigError:
         configured_base, accounts = "", {}
     for directory in directories:
+        if git.is_orphan(directory):
+            # `_clear_residues` has weighed every orphan already, and said why
+            # this one holds changes: only moving it aside by hand saves them.
+            warn(f"{directory} kept — an orphaned worktree holding changes, see above")
+            continue
         # Only a repository that lists this directory as one of its worktrees
         # is touched — see `git.repository_of`. Anything else is a directory,
         # and goes as one.
         repo = git.repository_of(directory)
         if not (repo and repo.exists()):
             if (directory / ".git").exists():
+                # A clone a session made: git has nothing to say about it.
                 shutil.rmtree(directory, ignore_errors=True)
-                print(f"  removed {directory}")
+                _said_gone(directory, "")
                 continue
-            try:
-                aside = git.discard(directory)
-            except git.GitError as error:
-                warn(str(error))
-                continue
-            print(f"  removed {directory}")
-            if aside:
-                print(f"    {DIM}not deletable by this user — moved to {aside}{RESET}")
+            _discard(directory)
             continue
         branch = git.git(["rev-parse", "--abbrev-ref", "HEAD"], directory).out
         # A detached HEAD names no branch — `HEAD` is what git answers then, and
@@ -1783,9 +1782,12 @@ def _sweep(directories: list[Path]) -> None:
             if branch
             else ""
         )
-        git.remove_worktree(repo, directory)
-        print(f"  removed {directory}")
-        if not branch:
+        try:
+            aside = git.remove_worktree(repo, directory)
+        except git.GitError as error:
+            warn(str(error))
+            continue
+        if not _said_gone(directory, aside) or not branch:
             continue
         if kept:
             warn(f"branch {branch} kept — {kept}")
@@ -1801,26 +1803,75 @@ def _sweep(directories: list[Path]) -> None:
             warn(f"branch {branch} kept — {dropped.err or dropped.out}")
 
 
+def _said_gone(directory: Path, aside: str) -> bool:
+    """Say what became of a directory `clean` took away — what is true, not what was meant.
+
+    `removed` only once it is no longer there, `moved to` when it was put aside,
+    and what is left of it otherwise. Whether it is out of the way.
+    """
+    if aside:
+        print(f"  moved {directory} to {aside}")
+        print(f"    {DIM}not deletable by this user — remove it with sudo when convenient{RESET}")
+        return True
+    if not directory.exists():
+        print(f"  removed {directory}")
+        return True
+    left = sorted(str(entry) for entry in directory.iterdir()) if directory.is_dir() else []
+    shown = ", ".join(left[:5]) + (f" … {len(left)} in all" if len(left) > 5 else "")
+    warn(f"{directory} could not be removed — still there: {shown or 'the directory itself'}")
+    return False
+
+
+def _discard(directory: Path) -> bool:
+    """`git.discard`, said: residue and orphans only. Whether it is out of the way."""
+    try:
+        aside = git.discard(directory)
+    except git.GitError as error:
+        warn(str(error))
+        return False
+    return _said_gone(directory, aside)
+
+
+def _orphan_held(directory: Path, prefix: str) -> bool:
+    """Whether an orphaned worktree holds changes nobody committed — said, with what to do."""
+    changed = git.orphan_changes(directory, prefix)
+    if not changed:
+        return False
+    shown = ", ".join(changed[:5]) + (f" (+{len(changed) - 5})" if len(changed) > 5 else "")
+    aside = config_module.state_dir() / "orphans"
+    warn(f"{directory} kept — an orphaned worktree holding changes never committed: {shown}")
+    print(f"    {DIM}mkdir -p {aside} && mv {directory} {aside}/   puts it aside{RESET}")
+    return True
+
+
 def _clear_residues(directories: list[Path]) -> list[Path]:
-    """Empty the worktree directories that are only residue; the others, untouched."""
+    """Empty the worktree directories that are only residue, and the orphaned
+    worktrees holding nothing uncommitted (`git.is_orphan`); the others, untouched.
+
+    An orphan is a worktree git no longer knows: no `git` command works in it,
+    so `clean --force` could never remove it as a worktree. What it holds is
+    compared with the ticket's branch first — the same check a ticket makes
+    before clearing its own path — and changes there keep it, with the command
+    that puts it aside.
+    """
+    try:
+        prefix = config_module.load().runner.branch_prefix
+    except config_module.ConfigError:
+        prefix = config_module.Runner().branch_prefix
     kept: list[Path] = []
     found = 0
     for directory in directories:
-        if directory.parent.name != "worktrees" or not git.is_residue(directory):
+        orphan = git.is_orphan(directory)
+        residue = directory.parent.name == "worktrees" and git.is_residue(directory)
+        if not (orphan or residue) or (orphan and _orphan_held(directory, prefix)):
             kept.append(directory)
             continue
-        try:
-            aside = git.discard(directory)
-        except git.GitError as error:
-            warn(str(error))
+        if not _discard(directory):
             kept.append(directory)
             continue
         found += 1
-        print(f"  removed {directory}")
-        if aside:
-            print(f"    {DIM}not deletable by this user — moved to {aside}{RESET}")
     if found:
-        print(f"  {found} residue(s) emptied")
+        print(f"  {found} residue(s) and orphaned worktree(s) emptied")
     return kept
 
 

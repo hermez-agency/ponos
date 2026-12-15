@@ -42,7 +42,7 @@ ponos subtypes --backfill    # fill the empty ones from their prefix (--dry-run:
 ponos schedules    # what comes back on its own, and when it next does
 ponos schedules --run <name>  # make its ticket now, without waiting for the hour (refused if the last one is still open, or if one was already made today — or this hour, for an hourly schedule; --force: anyway)
 ponos doctor       # full diagnostics
-ponos clean                  # empty worktree directories that are only root-owned residue (no .git)
+ponos clean                  # empty worktree directories that are only root-owned residue (no .git) or orphaned worktrees (a .git pointing at nothing) with nothing uncommitted
 ponos clean --force          # remove worktrees, their branches, and scratch dirs
 ponos clean --force --days <n>  # and drop the session logs older than that many days (default 14)
 ponos update       # move the installation to the newest version
@@ -161,7 +161,14 @@ passed without anything touching it; even then a worktree whose ticket is in
 progress, or that holds uncommitted changes or commits no remote has, is kept
 and named. A branch is deleted only when a remote holds all its commits. A
 folder under `worktrees/` that no repository knows, with no `.git` and no ticket
-on the board, goes like an orphan scratch directory.
+on the board, goes like an orphan scratch directory. An orphaned worktree — its
+`.git` file names a registration git already removed, what `git worktree remove
+--force` leaves when containers wrote files as root in it — is compared with its
+ticket's branch: with no uncommitted change it is removed, or moved aside to
+`leftovers/` when it cannot be deleted, and the tidy says which; otherwise it is
+kept and named, with the `mv` that puts it aside. `ponos clean` does the same, and
+says `removed` only once the directory is really gone; `ponos doctor` counts
+orphans with residue under *Worktrees*.
 
 Apart from that daily tidy, `logs/` has a ceiling of its own: `runner.log_max_mb`
 (4 096 MB). At the daemon's start and then at most once an hour, a folder over it
