@@ -87,9 +87,15 @@ test.describe("on a desktop", () => {
     // One field, the composer's, and the rarer gestures behind ⋯.
     await expect(ticketWindow(page).getByRole("textbox")).toHaveCount(1)
     await expect(ticketWindow(page).getByRole("textbox", { name: "Answer Ponos or give it an instruction…" })).toBeVisible()
-    await ticketWindow(page).locator('[data-slot="talk-menu"]').click()
-    await expect(page.getByRole("menuitem")).toHaveText(["Run it again as it is", "Abandon", "See the session"])
-    await page.keyboard.press("Escape")
+    // No "…" any more: what it held is in the rail, with the status.
+    await expect(ticketWindow(page).locator('[data-slot="talk-menu"]')).toHaveCount(0)
+    await expect(ticketWindow(page).locator('[data-slot="ticket-actions"]').getByRole("button")).toHaveText([
+      "Run it again as it is",
+    ])
+    await expect(ticketWindow(page).locator('[data-slot="ticket-actions-end"]').getByRole("button")).toHaveText([
+      "See the session",
+      "Abandon the ticket",
+    ])
     // The other tabs are a click away, and the button in the window's header comes back to it.
     await ticketWindow(page).locator('[data-slot="ticket-mission-tab"]').click()
     await expect(question(page)).toBeHidden()
@@ -165,11 +171,10 @@ test.describe("on a desktop", () => {
     expect(said.messages[said.messages.length - 1].text).toContain("Decision: yes, close it — moved to done.")
   })
 
-  test("abandon is behind ⋯, asks first, and files the ticket as cancelled", async ({ page }) => {
+  test("abandon is in the rail, asks first, and files the ticket as cancelled", async ({ page }) => {
     await open(page)
     await answer(page, GIVE_UP)
-    await ticketWindow(page).locator('[data-slot="talk-menu"]').click()
-    await page.getByRole("menuitem", { name: "Abandon" }).click()
+    await ticketWindow(page).getByRole("button", { name: "Abandon the ticket" }).click()
     const asking = page.getByRole("alertdialog")
     await expect(asking).toContainText("Abandon — move to cancelled")
     await asking.getByRole("button", { name: /^Abandon/ }).click()

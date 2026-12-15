@@ -53,6 +53,9 @@ import { Eyebrow } from "./frame"
 const words = () => import("@/lib/ticket-french").then((module) => module.TICKET_FRENCH)
 
 // The Discussion tab is opened on demand: its chat stays out of the first load.
+const TicketMoreActions = React.lazy(() =>
+  import("./ticket-actions").then((module) => ({ default: module.TicketMoreActions }))
+)
 const TicketTalk = React.lazy(() => import("./ticket-talk").then((module) => ({ default: module.TicketTalk })))
 
 /* One ticket, as a page.
@@ -160,6 +163,10 @@ export function TicketPage() {
               }
             >
               <TicketStatus ticket={ticket} />
+              {/* What the discussion's "…" held: run it again, then — at the foot — the session and giving up. */}
+              <React.Suspense fallback={null}>
+                <TicketMoreActions ticket={ticket} onSession={() => setAsked({ tab: "live", at: Date.now() })} />
+              </React.Suspense>
               <TicketFacts
                 ticket={{ ...ticket, model_in_use: brief.model }}
                 rail={rail}
@@ -610,7 +617,7 @@ function TicketTabs({
       </TabsContent>
       <TabsContent value="discussion">
         <React.Suspense fallback={null}>
-          <TicketTalk ticket={ticket} onSession={() => show("live", true)} />
+          <TicketTalk ticket={ticket} />
         </React.Suspense>
       </TabsContent>
       <TabsContent value="live">
