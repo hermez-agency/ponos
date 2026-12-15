@@ -945,29 +945,45 @@ def docs_holds_the_site_and_nothing_written_for_the_team() -> None:
 
 @case
 def the_console_and_the_landing_page_share_one_set_of_tokens() -> None:
-    """One file of colours, faces and radius, and the site has no other.
+    """One theme, Brand Assets', and the site has no other.
 
-    The console imports `frontend/src/tokens.css`; the site has no build step,
-    so it links `docs/tokens.css`, which `npm run build` copies. A copy that
-    drifts is two identities again — and the site's own stylesheet naming a
-    colour of its own is the same drift, written by hand.
+    The console imports `frontend/src/theme.css`, which Brand Assets' registry
+    writes, and `frontend/src/tokens.css`, what Ponos builds from it; the site
+    has no build step, so it links `docs/tokens.css`, the two in one file, which
+    `npm run build` writes (`publishedTokens` in `vite.config.ts`, less the
+    theme's `@import`s of npm packages). A copy that drifts is two identities
+    again — and a colour, a face or a shadow of Ponos's own in `tokens.css`, or
+    the site's own stylesheet naming a colour, is the same drift, written by hand.
     """
+    theme = (FRONTEND / "src/theme.css").read_text(encoding="utf-8")
     source = (FRONTEND / "src/tokens.css").read_text(encoding="utf-8")
+    kept = [line for line in theme.split("\n") if not re.match(r'@import "[^.]', line)]
+    published = "\n".join(kept).lstrip() + "\n" + source
     copy = (ROOT / "docs/tokens.css").read_text(encoding="utf-8")
-    assert copy == source, "docs/tokens.css is stale — run npm run build in frontend/ and commit it"
+    assert copy == published, (
+        "docs/tokens.css is stale — run npm run build in frontend/ and commit it"
+    )
+    assert "hermez.dev/brand-assets/r/hermez.json" in theme, (
+        "the theme is not Brand Assets' registry's"
+    )
     for name in (
         "--primary",
         "--background",
         "--radius",
-        "--tr-green",
-        "--series-1",
-        "--sans",
-        "--mono",
-        "--heading",
+        "--success",
+        "--typeface-body",
+        "--typeface-mono",
+        "--typeface-heading",
     ):
-        assert f"{name}:" in source, f"{name} is not among the tokens"
-    assert ".dark {" in source, "the tokens have no dark theme"
+        assert f"{name}:" in theme, f"{name} is not among Brand Assets' tokens"
+    assert ".dark {" in theme, "the theme has no dark side"
+    body = re.sub(r"/\*.*?\*/", "", source, flags=re.S)
+    values = re.findall(r"--[\w-]+:\s*([^;]+);", body)
+    assert "--series-1" in body, "the chart's series are not among the tokens"
+    own = [value for value in values if not value.strip().startswith("var(--")]
+    assert not own, f"tokens.css sets values of its own rather than Brand Assets' tokens: {own}"
     index = (FRONTEND / "src/index.css").read_text(encoding="utf-8")
+    assert '@import "./theme.css";' in index, "the console no longer reads Brand Assets' theme"
     assert '@import "./tokens.css";' in index, "the console no longer reads the tokens"
     assert "--primary:" not in index, "the console declares a colour outside the tokens"
     vite = (FRONTEND / "vite.config.ts").read_text(encoding="utf-8")
@@ -983,7 +999,10 @@ def the_console_and_the_landing_page_share_one_set_of_tokens() -> None:
         assert not re.search(rf"(?<!\w){re.escape(gone)}(?!\w)", page), (
             f"{gone} is the old identity"
         )
-    assert "family=Bricolage+Grotesque" in page, "the site does not load the headings' face"
+    assert "@fontsource-variable/schibsted-grotesk" in page, (
+        "the site does not load the headings' face"
+    )
+    assert "Bricolage" not in page, "Bricolage Grotesque is the old headings' face"
     for gone in ("DM+Sans", "JetBrains+Mono"):
         assert gone not in page, f"{gone} is the old identity"
     assert "ponos-theme" in page and "prefers-color-scheme" in page, (

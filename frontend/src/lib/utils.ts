@@ -1,6 +1,3 @@
-import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
-
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
-}
+/* `cn` is Brand Assets' (`components/ui/cn.ts`, which its registry writes with
+   the theme): the console's components import it from here, as shadcn's do. */
+export { cn } from "@/components/ui/cn"

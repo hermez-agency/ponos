@@ -118,7 +118,7 @@ export function Report({ done }: { done: Provisioned | null }) {
         <ul className="text-muted-foreground list-disc pl-5 text-xs leading-relaxed">
           {done.steps.map(([verb, what], index) => (
             <li key={index}>
-              <span className="text-tr-green font-medium">{verb}</span> {what}
+              <span className="text-success font-medium">{verb}</span> {what}
             </li>
           ))}
         </ul>

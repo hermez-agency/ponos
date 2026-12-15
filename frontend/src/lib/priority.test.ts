@@ -5,21 +5,20 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { readScore, scoreTone } from "./priority.ts"
+import { readScore, scoreColor } from "./priority.ts"
 
-test("a score is drawn grey-blue at 0, green at 25, yellow at 50, orange at 75, red at 100", () => {
-  assert.deepEqual(scoreTone(0), { hue: 215, saturation: 22 })
-  assert.deepEqual(scoreTone(25), { hue: 142, saturation: 58 })
-  assert.deepEqual(scoreTone(50), { hue: 48, saturation: 92 })
-  assert.deepEqual(scoreTone(75), { hue: 27, saturation: 92 })
-  assert.deepEqual(scoreTone(100), { hue: 0, saturation: 78 })
+test("a score is drawn in info at 0, success at 25, gold at 50, warning at 75, destructive at 100", () => {
+  assert.equal(scoreColor(0), "var(--info)")
+  assert.equal(scoreColor(25), "var(--success)")
+  assert.equal(scoreColor(50), "var(--chart-3)")
+  assert.equal(scoreColor(75), "var(--warning)")
+  assert.equal(scoreColor(100), "var(--destructive)")
 })
 
-test("a score between two stops is a shade between them, and one outside is the end it passed", () => {
-  const between = scoreTone(60)
-  assert.ok(between.hue < 48 && between.hue > 27, String(between.hue))
-  assert.deepEqual(scoreTone(150), scoreTone(100))
-  assert.deepEqual(scoreTone(-5), scoreTone(0))
+test("a score between two stops is a mix of them, and one outside is the end it passed", () => {
+  assert.equal(scoreColor(60), "color-mix(in oklch, var(--warning) 40%, var(--chart-3))")
+  assert.equal(scoreColor(150), scoreColor(100))
+  assert.equal(scoreColor(-5), scoreColor(0))
 })
 
 test("a typed score is a whole number from 0 to 100, nothing typed is none, anything else is refused", () => {

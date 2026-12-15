@@ -1,8 +1,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* The palette, the faces and the radius live in a file of their own, shared
-   with the landing page: see its header. */
+/* The palette, the faces, the radii and the shadows are Brand Assets', as its
+   registry writes them (`theme.css`, never edited by hand); what Ponos builds
+   from them is `tokens.css`. Both are shared with the landing page: see their
+   headers. */
+@import "./theme.css";
 @import "./tokens.css";
 
 /* Milkdown's Crepe, the Markdown editor (see `markdown-editor.tsx`), sheet by
@@ -49,81 +52,13 @@
   inherits: false;
 }
 
-@custom-variant dark (&:is(.dark *));
-
+/* The colours, the faces, the radii and the shadows are mapped to utilities
+   by `theme.css`. What is left is the console's own type scale. */
 @theme inline {
-  /* The radii, Hermez's: all of them proportions of `--radius`, up to the
-     2xl–4xl shadcn's newer components round in, so a theme with square
-     corners has no pill left anywhere. */
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.6);
-  --radius-3xl: calc(var(--radius) * 1.8);
-  --radius-4xl: calc(var(--radius) * 2.2);
-
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-
-  --color-tr-green: var(--tr-green);
-  --color-tr-amber: var(--tr-amber);
-  --color-tr-red: var(--tr-red);
-  --color-tr-violet: var(--tr-violet);
-  --color-tr-pink: var(--tr-pink);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-series-1: var(--series-1);
-  --color-series-2: var(--series-2);
-
-  --color-field: var(--field);
-  --color-brand: var(--brand);
-
-  /* The faces are the tokens' — see `tokens.css`. */
-  --font-sans: var(--sans);
-  --font-heading: var(--heading);
-  --font-mono: var(--mono);
-
   /* What a message says, in the console and on a ticket: a step above the
      small print around it, with the room to breathe that size asks for. */
   --text-message: 0.9375rem;
   --text-message--line-height: 1.6;
-}
-
-/* The shadows, Hermez's, in the colour and the strength the tokens give them. */
-@theme {
-  --shadow-sm: 0 1px 2px 0 rgb(var(--shadow-color) / calc(var(--shadow-strength) * 0.8));
-  --shadow-md: 0 4px 12px -2px rgb(var(--shadow-color) / var(--shadow-strength));
-  --shadow-lg: 0 12px 28px -6px rgb(var(--shadow-color) / calc(var(--shadow-strength) * 1.2));
 }
 
 /* The bar of a plan nobody has written yet: a stretch that crosses the track
@@ -283,15 +218,6 @@
     display: none;
   }
 
-  /* The sidebar is the frame, on its own step: react-resource-view paints it
-     `bg-card`, the colour of the cards it frames, and a frame as light as what
-     it holds is read as one more card. The console's `--sidebar` says where it
-     sits instead — below the page in the dark, a shade under it in the light. */
-  [data-slot="sidebar"] {
-    background-color: var(--sidebar);
-    border-color: var(--sidebar-border);
-  }
-
   /* The filled button a card carries is tinted, not solid. A board shows
      the same gesture once per card — "Make ready" down a whole column of
      drafts, "Turn into a ticket" on every idea — and a dozen solid oranges
@@ -313,32 +239,11 @@
     --cover-l: -0.56;
   }
 
-  /* Every control on the page is a filled box, and every one of them is filled
-     from here.
-
-     The console draws forms it does not own: the settings tab is its own, but
-     the new-ticket dialog is react-data-form's, and both packages ship their
-     own compiled copies of shadcn's `Input`, `Textarea` and `SelectTrigger` —
-     `bg-transparent` included. A rule in the components layer would lose to
-     those; a rule here does not, because Tailwind's utilities and this block
-     are the same layer and this block is written after the import. So the fill
-     is stated once, on the `data-slot` every copy carries, and a field looks
-     the same whoever drew it.
-
-     The two below it are the same argument about proportion: a label sitting a
-     whole line above its box reads as a heading over a table, and these forms
-     are read as forms. */
-  [data-slot="input"],
-  [data-slot="textarea"],
-  [data-slot="select-trigger"] {
-    background-color: var(--field);
-    border-color: var(--border);
-  }
-  [data-slot="input"]:focus-visible,
-  [data-slot="textarea"]:focus-visible,
-  [data-slot="select-trigger"]:focus-visible {
-    background-color: var(--background);
-  }
+  /* The two below are about proportion: a label sitting a whole line above
+     its box reads as a heading over a table, and these forms are read as
+     forms. The console draws forms it does not own — the new-ticket dialog is
+     react-data-form's — so they are stated on the `data-slot` every copy of
+     shadcn's field carries, and a field looks the same whoever drew it. */
   [data-slot="field-label"] {
     margin-bottom: 0.375rem;
   }
@@ -597,16 +502,6 @@
   }
 }
 
-/* Every heading in the design system's face, weight and tracking, whoever
-   drew it — the console's own pages and the packages' alike. Outside any
-   layer, so it wins over a `font-semibold` written on the heading itself, and
-   in `:where`, so a rule of the console's that does mean to differ still can. */
-:where(h1, h2, h3, h4, h5, h6) {
-  font-family: var(--heading);
-  font-weight: var(--heading-weight);
-  letter-spacing: var(--heading-tracking);
-}
-
 /* The Markdown editor, in the console's palette and at the size of a form.
 
    Outside any layer, because Crepe's own sheets are: a rule in a layer loses to
@@ -630,27 +525,25 @@
   --crepe-color-on-secondary: var(--accent-foreground);
   --crepe-color-inverse: var(--foreground);
   --crepe-color-on-inverse: var(--background);
-  --crepe-color-inline-code: var(--tr-pink);
+  --crepe-color-inline-code: var(--glory);
   --crepe-color-error: var(--destructive);
   --crepe-color-hover: var(--accent);
   --crepe-color-selected: color-mix(in srgb, var(--primary), transparent 75%);
   --crepe-color-inline-area: var(--muted);
   --crepe-base-font-size: 14px;
-  --crepe-font-title: var(--heading);
-  --crepe-font-default: var(--sans);
-  --crepe-font-code: var(--mono);
-  --crepe-shadow-1: 0 1px 3px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.2);
-  --crepe-shadow-2: 0 4px 12px rgb(0 0 0 / 0.16), 0 1px 3px rgb(0 0 0 / 0.2);
+  --crepe-font-title: var(--typeface-heading);
+  --crepe-font-default: var(--typeface-body);
+  --crepe-font-code: var(--typeface-mono);
+  --crepe-shadow-1: var(--shadow-sm);
+  --crepe-shadow-2: var(--shadow-md);
 }
 [data-slot="markdown-editor"] {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--border);
+  border: 1px solid var(--input);
   border-radius: calc(var(--radius) * 0.8);
-  background-color: var(--field);
 }
 [data-slot="markdown-editor"]:focus-within {
-  background-color: var(--background);
   border-color: var(--ring);
 }
 [data-slot="markdown-editor"] > div,

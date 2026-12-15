@@ -249,7 +249,7 @@ export function SchedulePanel({ schedule }: { schedule: Schedule }) {
         </Alert>
       ) : null}
       {read?.problem ? (
-        <p className="text-tr-amber border-tr-amber/30 bg-tr-amber/10 rounded-xl border px-4 py-2.5 text-sm">
+        <p className="text-warning border-warning/30 bg-warning/10 rounded-xl border px-4 py-2.5 text-sm">
           {read.problem}
         </p>
       ) : null}

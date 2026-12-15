@@ -231,6 +231,27 @@ le lundi — CONTRIBUTING.md, « Dependencies ».
   dans `settings-french.ts` et `setup-french.ts`, chargées de même — comme
   celles que seule la vue d'un ticket ouvert dit, dans `ticket-french.ts`.
 
+## Le thème Brand Assets
+
+Les couleurs (clair et sombre), les polices, les rayons et les ombres de la
+console sont ceux de Brand Assets, la charte Hermez, et viennent de son registry
+shadcn dans `frontend/src/theme.css` (`tailwind.css` de `components.json`) —
+jamais édité à la main. Quand Brand Assets change, depuis `frontend/` :
+
+```sh
+npx shadcn@latest add https://hermez.dev/brand-assets/r/hermez.json --yes --overwrite
+npm run build   # réécrit aussi docs/tokens.css, la copie du site
+```
+
+`hermez.json` tire `hermez-theme.json` (les tokens) et `cn.json`
+(`src/components/ui/cn.ts`, que `src/lib/utils.ts` réexporte) ; relancée sans
+changement, la commande ne réécrit rien. Commite `theme.css`, `package.json`,
+`package-lock.json`, `docs/tokens.css` et `src/ponos/web/static`, puis reporte
+les valeurs changées dans `_STYLE` de `web/server.py` (la page de connexion,
+qui ne charge pas le bundle). `frontend/src/tokens.css` ne garde que ce que
+Ponos construit par-dessus, chaque token un `var()` d'un token Brand Assets — un
+test refuse une valeur à lui.
+
 ## Pièges connus
 
 - **`src/ponos/web/static/` est un artefact commité, pas du code à
@@ -254,6 +275,9 @@ le lundi — CONTRIBUTING.md, « Dependencies ».
   test de `tests/test_release.py` refuse un `.md` sous `docs/` et toute entrée
   de sa racine qui n'est pas dans la liste du site.
 - **`docs/blog/`, `docs/fr/blog/`, `docs/sitemap.xml` et le bloc Blog de `docs/llms.txt` sont générés** par `scripts/build_blog.py` depuis `blog/content/` ; un article s'ajoute là, pas dans `docs/` — CONTRIBUTING.md, « The site's blog ».
+- **`frontend/src/theme.css` ne s'édite jamais directement** : c'est le thème de
+  Brand Assets, réécrit par son registry (voir « Le thème Brand Assets »). Une
+  couleur qui manque se construit dans `tokens.css` à partir de ses tokens.
 - **`diagrams/architecture.html` ne s'édite jamais directement.** Il est
   généré par l'outil `archify` à partir de
   `diagrams/ponos.architecture.json`, qui est le fichier à modifier.

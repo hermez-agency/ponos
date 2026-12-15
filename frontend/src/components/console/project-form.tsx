@@ -210,7 +210,7 @@ export const BoxInputController: InputControllerComponentInterface = ({ formInpu
     autoComplete="off"
     spellCheck={false}
     aria-invalid={Boolean(formInput.violations?.length) || undefined}
-    className="bg-field placeholder:text-muted-foreground focus-visible:ring-ring/50 aria-invalid:border-destructive h-11 w-full min-w-0 rounded-md border px-3 font-mono text-[13px] outline-none focus-visible:ring-[3px] sm:h-9"
+    className="bg-transparent dark:bg-input/30 placeholder:text-muted-foreground focus-visible:ring-ring/50 aria-invalid:border-destructive h-11 w-full min-w-0 rounded-md border border-input px-3 font-mono text-[13px] outline-none focus-visible:ring-[3px] sm:h-9"
   />
 )
 
@@ -335,7 +335,7 @@ export function ProjectFields() {
                       data-slot="project-source"
                       onClick={() => setSource(one)}
                       className={cn(
-                        "bg-field text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] sm:min-h-8",
+                        "bg-transparent dark:bg-input/30 text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] sm:min-h-8",
                         source === one && "border-primary bg-primary/16 text-foreground"
                       )}
                     >

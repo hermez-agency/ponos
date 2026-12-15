@@ -123,7 +123,7 @@ export function ContextBlock() {
       </p>
 
       {problem ? (
-        <p className="text-tr-amber border-tr-amber/30 bg-tr-amber/10 rounded-xl border px-4 py-3 text-sm">
+        <p className="text-warning border-warning/30 bg-warning/10 rounded-xl border px-4 py-3 text-sm">
           {problem}
         </p>
       ) : !drawn ? (

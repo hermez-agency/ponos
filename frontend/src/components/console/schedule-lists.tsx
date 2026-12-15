@@ -164,7 +164,9 @@ function ScheduleCard({ schedule }: { schedule: ScheduleItem }) {
  * launches or more of the same schedule is one event, "24 launches", and its
  * hours are in the window it opens.
  */
-const PAST_COLOR = "#94a3b8"
+/* Brand Assets' stone (`--muted-foreground` of its dark theme), written out:
+   the calendar appends an alpha to the colour, which only a hex survives. */
+const PAST_COLOR = "#a8a29e"
 
 export interface Launch {
   id: string

@@ -52,7 +52,7 @@ export function StepForks({ step, forks }: { step: Step; forks?: Forks }) {
       {branches.length ? (
         <span
           data-slot="step-branches"
-          className="text-tr-violet inline-flex items-center gap-0.5 font-mono text-[0.7rem]"
+          className="text-glory inline-flex items-center gap-0.5 font-mono text-[0.7rem]"
           title={t("Started again from here")}
         >
           <GitFork aria-hidden="true" className="size-3" />

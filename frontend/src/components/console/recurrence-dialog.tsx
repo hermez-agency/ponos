@@ -50,7 +50,7 @@ export const SegmentsInputController: InputControllerComponentInterface = ({ for
       role="group"
       aria-label={t(String(formInput.label ?? ""))}
       data-slot="segmented"
-      className="bg-field flex gap-0.5 rounded-lg border p-0.5"
+      className="bg-muted flex gap-0.5 rounded-lg border p-0.5"
     >
       {(formInput.valueOptions ?? []).map((option: ValueOptionInterface) => {
         const key = String(option.value ?? "")
@@ -97,7 +97,7 @@ export const DayInputController: InputControllerComponentInterface = ({ formInpu
             title={dayName(index, "long")}
             onClick={() => set(day)}
             className={cn(
-              "bg-field text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex size-11 items-center justify-center rounded-full border text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px]",
+              "bg-transparent dark:bg-input/30 text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex size-11 items-center justify-center rounded-full border text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px]",
               index === chosen && "border-primary bg-primary text-primary-foreground hover:text-primary-foreground"
             )}
           >

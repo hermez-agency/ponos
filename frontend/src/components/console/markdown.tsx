@@ -166,7 +166,7 @@ export function Markdown({ text, className }: { text: string; className?: string
             return (
               <blockquote
                 key={index}
-                className="border-tr-violet/50 text-muted-foreground border-l-2 pl-3"
+                className="border-glory/50 text-muted-foreground border-l-2 pl-3"
               >
                 <Inline text={block.text} />
               </blockquote>

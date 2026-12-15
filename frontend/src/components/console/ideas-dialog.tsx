@@ -507,8 +507,8 @@ function Stamp({ side, shown }: { side: Side; shown: number }) {
       className={cn(
         "pointer-events-none absolute top-14 rounded-md border-4 px-2 py-0.5 text-lg font-bold",
         keep
-          ? "left-4 -rotate-12 border-green-500 text-green-500"
-          : "right-4 rotate-12 border-red-500 text-red-500"
+          ? "left-4 -rotate-12 border-success text-success"
+          : "right-4 rotate-12 border-destructive text-destructive"
       )}
       style={{ opacity: shown }}
     >
@@ -536,7 +536,7 @@ function Controls({
       <Button
         variant="outline"
         size="icon"
-        className="size-14 rounded-full border-red-500/50 text-red-500 hover:text-red-500"
+        className="size-14 rounded-full border-destructive/50 text-destructive hover:text-destructive"
         data-slot="ideas-discard"
         aria-label={t("Throw away")}
         disabled={disabled}
@@ -557,7 +557,7 @@ function Controls({
       <Button
         variant="outline"
         size="icon"
-        className="size-14 rounded-full border-green-500/50 text-green-500 hover:text-green-500"
+        className="size-14 rounded-full border-success/50 text-success hover:text-success"
         data-slot="ideas-keep"
         aria-label={t("Keep")}
         disabled={disabled}

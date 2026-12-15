@@ -105,12 +105,12 @@ export const choiceWord = (value: string): string => (value ? t(BOARD_WORDS[valu
 
 /** The colour of a column, as text. */
 export const TONE: Record<string, string> = {
-  waiting: "text-tr-green",
-  ready: "text-tr-green",
+  waiting: "text-success",
+  ready: "text-success",
   running: "text-primary",
-  blocked: "text-tr-amber",
-  review: "text-tr-violet",
-  validated: "text-tr-pink",
+  blocked: "text-warning",
+  review: "text-glory",
+  validated: "text-info",
   cancelled: "text-muted-foreground line-through",
 }
 
@@ -119,12 +119,12 @@ export const TONE: Record<string, string> = {
  * the one end apart from the other. Waiting is ready's green hollowed out:
  * the same ticket, its moment not come yet. */
 export const SEED: Record<string, string> = {
-  waiting: "ring-tr-green bg-transparent ring-[1.5px] ring-inset",
-  ready: "bg-tr-green",
+  waiting: "ring-success bg-transparent ring-[1.5px] ring-inset",
+  ready: "bg-success",
   running: "bg-primary",
-  blocked: "bg-tr-amber",
-  review: "bg-tr-violet",
-  validated: "bg-tr-pink",
+  blocked: "bg-warning",
+  review: "bg-glory",
+  validated: "bg-info",
   cancelled: "ring-muted-foreground bg-transparent ring-[1.5px] ring-inset",
 }
 
@@ -232,7 +232,7 @@ export function TicketHeld({ ticket, card = false }: { ticket: Ticket; card?: bo
       <Chip
         className={cn(
           "whitespace-normal",
-          ["daemon", "credits", "budget"].includes(held.reason) && "border-tr-amber text-tr-amber"
+          ["daemon", "credits", "budget"].includes(held.reason) && "border-warning text-warning"
         )}
       >
         {said[held.reason] ?? t("waiting")}
@@ -324,9 +324,9 @@ export function TicketEarlier({ earlier }: { earlier?: Earlier | null }) {
 }
 
 const CI_STATE: Record<CiState, { icon: LucideIcon; color: string; spin?: boolean }> = {
-  pending: { icon: LoaderCircle, color: "text-tr-amber", spin: true },
-  passed: { icon: CircleCheck, color: "text-tr-green" },
-  failed: { icon: CircleX, color: "text-tr-red" },
+  pending: { icon: LoaderCircle, color: "text-warning", spin: true },
+  passed: { icon: CircleCheck, color: "text-success" },
+  failed: { icon: CircleX, color: "text-destructive" },
 }
 
 const CI_WORDS = (): Record<CiState, string> => ({
@@ -429,7 +429,7 @@ export function TicketCi({
           ) : null}
           {retried}
           {!open && failing.length ? (
-            <span className="text-tr-red min-w-0 truncate text-xs" data-slot="ticket-ci-failing">
+            <span className="text-destructive min-w-0 truncate text-xs" data-slot="ticket-ci-failing">
               {failing.map((check) => check.name).join(", ")}
             </span>
           ) : null}
@@ -557,8 +557,8 @@ export function TicketSync({ ticket }: { ticket: Ticket }) {
       <Chip
         className={cn(
           ticket.sync === "pending" && "animate-pulse",
-          ticket.sync === "failed" && "border-tr-red text-tr-red",
-          ticket.sync === "conflict" && "border-tr-amber text-tr-amber"
+          ticket.sync === "failed" && "border-destructive text-destructive",
+          ticket.sync === "conflict" && "border-warning text-warning"
         )}
       >
         <span title={(ticket.sync === "conflict" ? conflictSaid(ticket) : ticket.sync_error) || undefined}>{said}</span>
@@ -580,7 +580,7 @@ function FootCi({ ci }: { ci?: Ci | null }) {
       data-state={ci.state}
       className={cn(
         "flex shrink-0 items-center gap-1 whitespace-nowrap",
-        ci.state === "failed" && "text-tr-red font-semibold"
+        ci.state === "failed" && "text-destructive font-semibold"
       )}
     >
       <Icon className={cn("size-3", color, spin && "animate-spin")} />

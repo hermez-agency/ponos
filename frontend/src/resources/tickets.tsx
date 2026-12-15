@@ -961,7 +961,7 @@ function heading(
         <span
           className={cn(
             "bg-background ms-auto shrink-0 rounded-full px-2 py-0.5 text-xs font-normal tabular-nums",
-            full && filled >= places ? "text-tr-amber" : "text-muted-foreground"
+            full && filled >= places ? "text-warning" : "text-muted-foreground"
           )}
         >
           {full ? `${filled}/${places}` : total === undefined ? count : `${count} / ${total}`}

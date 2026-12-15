@@ -51,14 +51,14 @@ const og = `<!doctype html><html class="dark"><meta charset="utf-8">${fonts}
 <style>
   html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
   body { background: radial-gradient(700px 420px at 28% 30%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 70%), var(--background);
-         color: var(--foreground); font-family: var(--sans); display: flex; align-items: center; gap: 40px; padding: 0 80px; box-sizing: border-box; }
+         color: var(--foreground); font-family: var(--typeface-body); display: flex; align-items: center; gap: 40px; padding: 0 80px; box-sizing: border-box; }
   .bot { width: 380px; flex: none; }
-  .mark { font: 700 60px/1 var(--sans); letter-spacing: -.035em; margin: 0 0 26px; }
-  h1 { font: 700 76px/1.02 var(--sans); margin: 0; letter-spacing: -.035em; }
+  .mark { font: 700 60px/1 var(--typeface-body); letter-spacing: -.035em; margin: 0 0 26px; }
+  h1 { font: 700 76px/1.02 var(--typeface-body); margin: 0; letter-spacing: -.035em; }
   h1 span { color: var(--primary); }
   p { font-size: 28px; line-height: 1.4; color: var(--muted-foreground); margin: 26px 0 0; }
   p b { color: var(--foreground); font-weight: 600; }
-  code { font: 20px var(--mono); color: var(--primary); display: block; margin-top: 30px; }
+  code { font: 20px var(--typeface-mono); color: var(--primary); display: block; margin-top: 30px; }
 </style>
 <div class="bot">${standalone({ state: 'success', theme: 'dark' })}</div>
 <div><div class="mark">Ponos</div><h1>Write the ticket.<br><span>It comes back done.</span></h1>
@@ -73,15 +73,15 @@ const faces = Object.keys(STATES).map((name) => `<div class="box" style="width:2
 const sheet = `<!doctype html><meta charset="utf-8">${fonts}
 <style>
   html, body { margin: 0; width: 1200px; }
-  body { font-family: var(--sans); }
+  body { font-family: var(--typeface-body); }
   .row { display: grid; grid-template-columns: repeat(${Object.keys(STATES).length}, 1fr); gap: 12px; padding: 28px 28px 20px; }
   .light, .dark { background: var(--background); color: var(--foreground); }
   figure { margin: 0; text-align: center; }
   .bot { width: min(150px, 100%); margin: 0 auto; }
   figcaption { font-size: 13px; opacity: .75; margin-top: 8px; }
-  figcaption b { display: block; font: 600 15px var(--mono); opacity: 1; margin-bottom: 2px; }
+  figcaption b { display: block; font: 600 15px var(--typeface-mono); opacity: 1; margin-bottom: 2px; }
   .sizes { display: flex; align-items: flex-end; gap: 28px; padding: 16px 28px 32px; }
-  .sizes span { font: 12px/1.5 var(--mono); opacity: .6; align-self: center; max-width: 150px; }
+  .sizes span { font: 12px/1.5 var(--typeface-mono); opacity: .6; align-self: center; max-width: 150px; }
   .sizes .faces { display: flex; gap: 14px; margin-left: auto; align-self: center; }
   .box { container-type: inline-size; flex: none; }
 </style>

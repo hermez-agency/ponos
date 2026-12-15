@@ -159,7 +159,7 @@ export function PushCard() {
           </p>
         )}
         {said ? (
-          <p className={said.bad ? "text-destructive text-[13px]" : "text-[13px] text-emerald-700 dark:text-emerald-400"}>
+          <p className={said.bad ? "text-destructive text-[13px]" : "text-[13px] text-success"}>
             {said.text}
           </p>
         ) : null}

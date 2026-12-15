@@ -529,7 +529,7 @@ function TicketTabs({
             {t(action)}
             <CircleAlert
               data-slot="ticket-decide-badge"
-              className="text-tr-pink size-4"
+              className="text-info size-4"
               aria-label={t("your decision is awaited")}
             />
           </TabsTrigger>
@@ -550,7 +550,7 @@ function TicketTabs({
           {brief.on?.trim() ? (
             <Zap
               data-slot="ticket-on-badge"
-              className="text-tr-amber size-3.5"
+              className="text-warning size-3.5"
               aria-label={t("has an automation prompt")}
             />
           ) : null}
@@ -563,7 +563,7 @@ function TicketTabs({
           {waiting ? (
             <MessageCircleQuestion
               data-slot="ticket-waiting-badge"
-              className="text-tr-amber size-4"
+              className="text-warning size-4"
               aria-label={t("a question is waiting for you")}
             />
           ) : null}

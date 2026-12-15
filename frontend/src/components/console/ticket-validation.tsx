@@ -80,7 +80,7 @@ export function TicketValidation({
       <div
         role="group"
         aria-label={t("Review")}
-        className="bg-field flex w-fit flex-wrap gap-0.5 rounded-lg border p-0.5"
+        className="bg-muted flex w-fit flex-wrap gap-0.5 rounded-lg border p-0.5"
       >
         {CHOICES.map((choice) => (
           <button

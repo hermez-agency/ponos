@@ -13,8 +13,11 @@ import type { RowInterface } from "react-resource-view"
  * Apart from the agenda, which is fetched when it is first drawn: `getIcon` is
  * declared with the resource, on the first load, and this is all it needs. */
 
-/** The colour of a recurrence's moments: apart from the tickets', which are the console's own. */
-export const RECURRENCE_COLOR = "#8b5cf6"
+/** The colour of a recurrence's moments: apart from the tickets', which are the
+ * console's own. A value of Brand Assets' (`--chart-3`, its gold, in the light
+ * theme) written out rather than a `var()`: the calendar appends an alpha to it
+ * (`color + "30"`), which only a hex survives, and this gold reads on both themes. */
+export const RECURRENCE_COLOR = "#b08a2e"
 
 /** A moment a schedule will write a ticket at: not a ticket yet. */
 export interface Recurrence {
