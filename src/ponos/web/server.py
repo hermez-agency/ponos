@@ -315,35 +315,35 @@ def claimable(config: Config, entry: SignIn | None) -> bool:
 # -- the pages a browser sees before it is in ---------------------------
 
 # The palette, the card, the field and the button are the console's own — Hermez's
-# stone and orange, the values of `frontend/src/tokens.css` and the shapes of its
-# shadcn `Card`, `Input` and `Button` — copied rather than linked, because the
+# stone and orange, the values of `frontend/src/tokens.css` (the design system's
+# registry) and the shapes of its `@hermez` `Card`, `Input` and `Button` — copied rather than linked, because the
 # bundle is behind this door. Dark unless this browser chose light in the console:
 # the same line of `localStorage` its `index.html` reads before the first paint,
 # so the door and the room behind it are the same colour.
 _STYLE = """<style>
- :root{--background:#f4f3f1;--foreground:#1c1917;--card:#fff;--field:#f4f3f1;--border:#d0ccc8;
+ :root{--background:#fafaf9;--foreground:#1c1917;--card:#fff;--input:#d6d3d1;--border:#e7e5e4;
        --muted-foreground:#57534e;--primary:#bf4a02;--primary-foreground:#fff;--ring:#e46212;
-       --destructive:#cc2020;--shadow:0 1px 2px 0 rgb(28 25 23/.064);color-scheme:light}
- .dark{--background:#0f0e0d;--foreground:#fafaf9;--card:#2f2b28;--field:#1f1c1a;--border:#45403b;
-       --muted-foreground:#a8a29e;--primary:#f2803f;--primary-foreground:#0f0e0d;--ring:#f2803f;
+       --destructive:#dc2626;--shadow:0 1px 2px 0 rgb(28 25 23/.064);color-scheme:light}
+ .dark{--background:#141414;--foreground:#fafaf9;--card:#1c1917;--input:#44403c;--border:#292524;
+       --muted-foreground:#a8a29e;--primary:#f2803f;--primary-foreground:#141414;--ring:#f2803f;
        --destructive:#f87171;--shadow:0 1px 2px 0 rgb(0 0 0/.32);color-scheme:dark}
  body{background:var(--background);color:var(--foreground);margin:0;display:grid;place-items:center;min-height:100vh;
       font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
       -webkit-font-smoothing:antialiased}
  form{box-sizing:border-box;width:min(26rem,92vw);background:var(--card);border:1px solid var(--border);
       border-radius:1.05rem;padding:1.5rem;box-shadow:var(--shadow)}
- h1{font:600 1.25rem/1.2 "Bricolage Grotesque Variable","Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+ h1{font:600 1.25rem/1.2 "Schibsted Grotesk Variable","Schibsted Grotesk",ui-sans-serif,system-ui,sans-serif;
     letter-spacing:-.02em;margin:0 0 .375rem}
  p{color:var(--muted-foreground);margin:0 0 1.25rem;font-size:.875rem}
  label{display:block;font-size:.875rem;font-weight:500;margin:1rem 0 .375rem}
- input{width:100%;box-sizing:border-box;height:2.25rem;background:var(--field);border:1px solid var(--border);
-       color:inherit;border-radius:.6rem;padding:.25rem .75rem;font:inherit;outline:none}
- input:focus-visible{background:var(--background);border-color:var(--ring);box-shadow:0 0 0 3px rgb(228 98 18/.5)}
+ input{width:100%;box-sizing:border-box;height:2.25rem;background:color-mix(in srgb,var(--input) 50%,transparent);
+       border:1px solid var(--border);color:inherit;border-radius:1.35rem;padding:.25rem 1rem;font:inherit;outline:none}
+ input:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px rgb(228 98 18/.3)}
  button:focus-visible,a:focus-visible{outline:none;box-shadow:0 0 0 3px rgb(228 98 18/.5)}
  button{margin-top:1.25rem;width:100%;height:2.25rem;background:var(--primary);color:var(--primary-foreground);
-        border:0;border-radius:.6rem;padding:0 1rem;font:inherit;font-weight:500;cursor:pointer}
+        border:0;border-radius:.5rem;padding:0 .75rem;font:inherit;font-weight:500;cursor:pointer}
  button:hover{opacity:.9}
- code{background:var(--field);padding:.1rem .35rem;border-radius:.45rem;color:var(--foreground);
+ code{background:color-mix(in srgb,var(--input) 50%,transparent);padding:.1rem .35rem;border-radius:.45rem;color:var(--foreground);
       font:.8125rem ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
  .said{color:var(--destructive);margin:.9rem 0 0;min-height:1.2em}
 </style>

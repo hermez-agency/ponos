@@ -127,10 +127,10 @@ export function ActivityChart({
   }
 
   const series = [
-    { key: "created", label: labels.created, color: "var(--series-1)", value: (_: StatisticsDay) => _.created, format: number },
-    { key: "closed", label: labels.closed, color: "var(--series-2)", value: (_: StatisticsDay) => _.closed, format: number },
-    { key: "open", label: labels.open, color: "var(--series-3)", value: (_: StatisticsDay) => _.open, format: number },
-    { key: "spent", label: labels.spent, color: "var(--series-4)", value: (_: StatisticsDay, index: number) => spent[index], format: money },
+    { key: "created", label: labels.created, color: "var(--chart-1)", value: (_: StatisticsDay) => _.created, format: number },
+    { key: "closed", label: labels.closed, color: "var(--chart-2)", value: (_: StatisticsDay) => _.closed, format: number },
+    { key: "open", label: labels.open, color: "var(--chart-3)", value: (_: StatisticsDay) => _.open, format: number },
+    { key: "spent", label: labels.spent, color: "var(--chart-4)", value: (_: StatisticsDay, index: number) => spent[index], format: money },
   ]
   const line = points.map((point, index) => `${index ? "L" : "M"}${x(index)},${y(point.open, right)}`).join("")
   const spending = points.map((_, index) => `${index ? "L" : "M"}${x(index)},${y(spent[index], dear)}`).join("")
@@ -194,7 +194,7 @@ export function ActivityChart({
                 dy="0.32em"
                 textAnchor="start"
                 className="font-mono text-[0.65rem]"
-                style={{ fill: "var(--series-3)" }}
+                style={{ fill: "var(--chart-3)" }}
               >
                 {number(value)}
               </text>
@@ -208,7 +208,7 @@ export function ActivityChart({
                 dy="0.32em"
                 textAnchor="start"
                 className="font-mono text-[0.65rem]"
-                style={{ fill: "var(--series-4)" }}
+                style={{ fill: "var(--chart-4)" }}
               >
                 {money(value, 0)}
               </text>
@@ -260,7 +260,7 @@ export function ActivityChart({
               <path
                 d={line}
                 fill="none"
-                stroke="var(--series-3)"
+                stroke="var(--chart-3)"
                 strokeWidth={2}
                 strokeLinejoin="round"
                 strokeLinecap="round"
@@ -271,7 +271,7 @@ export function ActivityChart({
               <path
                 d={spending}
                 fill="none"
-                stroke="var(--series-4)"
+                stroke="var(--chart-4)"
                 strokeWidth={2}
                 strokeLinejoin="round"
                 strokeLinecap="round"
@@ -284,7 +284,7 @@ export function ActivityChart({
                   cx={x(hovered)}
                   cy={y(at.open, right)}
                   r={4}
-                  fill="var(--series-3)"
+                  fill="var(--chart-3)"
                   className="stroke-card"
                   strokeWidth={2}
                 />
@@ -292,7 +292,7 @@ export function ActivityChart({
                   cx={x(hovered)}
                   cy={y(spent[hovered], dear)}
                   r={4}
-                  fill="var(--series-4)"
+                  fill="var(--chart-4)"
                   className="stroke-card"
                   strokeWidth={2}
                 />

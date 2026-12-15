@@ -1348,7 +1348,7 @@ def the_door_is_drawn_in_the_consoles_palette_in_both_themes() -> None:
 
     tokens = (ROOT / "frontend" / "src" / "tokens.css").read_text()
     light, dark = tokens.split("\n.dark {", 1)
-    for name in ("background", "card", "primary", "field", "foreground"):
+    for name in ("background", "card", "primary", "input", "foreground"):
         ours = re.findall(rf"--{name}:([^;]+);", web_server._STYLE)
         assert ours[0] in light.replace("#ffffff", "#fff"), name
         assert ours[1] in dark, name

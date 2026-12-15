@@ -260,7 +260,7 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
         </div>
       ) : null}
       <Tabs value={tab} onValueChange={pick} className={cn("gap-4", panel || ideas ? "mt-0" : "mt-6")}>
-        <TabsList className="w-full sm:w-fit">
+        <TabsList activateOnFocus className="w-full sm:w-fit">
           <TabsTrigger value="tickets" data-slot="project-tickets-tab">
             {t("Tickets")}
           </TabsTrigger>

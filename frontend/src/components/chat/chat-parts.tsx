@@ -58,7 +58,7 @@ function TextPartView({
 }) {
   return (
     <div data-slot="chat-text-part" className={className}>
-      <Markdown text={part.content} className="text-message font-medium" />
+      <Markdown text={part.content} className="text-sm" />
       {streaming && <Caret />}
     </div>
   )

@@ -4,9 +4,10 @@
  * `node --test` reads it as it is: it imports nothing.
  *
  * The colour is a gradient rather than four tones, because a score is not
- * four levels: grey-blue towards 0, green at 25, yellow at 50, orange at 75,
- * red at 100, and every score between two of them a shade between the two.
- * The hue and the saturation only: how light, the badge says per theme. */
+ * four levels: the muted grey towards 0, the success green at 25, the warning
+ * amber at 50, the brand's orange at 75, the destructive red at 100 — the
+ * design system's own colours, none of the console's — and every score between
+ * two of them a mix of the two. */
 
 /** What an empty cell is worth, and what a ticket nobody ranked is given. */
 export const DEFAULT_SCORE = 50
@@ -14,30 +15,27 @@ export const DEFAULT_SCORE = 50
 export const LOWEST_SCORE = 0
 export const HIGHEST_SCORE = 100
 
-/** The stops of the gradient: a score, and the hue and saturation it is drawn in. */
-const STOPS: [number, number, number][] = [
-  [0, 215, 22],
-  [25, 142, 58],
-  [50, 48, 92],
-  [75, 27, 92],
-  [100, 0, 78],
+/** The stops of the gradient: a score, and the token it is drawn in. */
+const STOPS: [number, string][] = [
+  [0, "--muted-foreground"],
+  [25, "--success"],
+  [50, "--warning"],
+  [75, "--chart-1"],
+  [100, "--destructive"],
 ]
 
-/** The hue (degrees) and saturation (percent) a score is drawn in. */
-export function scoreTone(score: number): { hue: number; saturation: number } {
+/** The colour a score is drawn in, as CSS: a token, or a mix of the two around it. */
+export function scoreTone(score: number): string {
   const at = Math.min(Math.max(Number.isFinite(score) ? score : DEFAULT_SCORE, LOWEST_SCORE), HIGHEST_SCORE)
-  for (let index = 1; index < STOPS.length; index++) {
-    const [to, hue, saturation] = STOPS[index]
+  for (let index = 0; index < STOPS.length; index++) {
+    const [to, token] = STOPS[index]
     if (at > to) continue
-    const [from, fromHue, fromSaturation] = STOPS[index - 1]
-    const share = (at - from) / (to - from)
-    return {
-      hue: Math.round(fromHue + (hue - fromHue) * share),
-      saturation: Math.round(fromSaturation + (saturation - fromSaturation) * share),
-    }
+    if (at === to || index === 0) return `var(${token})`
+    const [from, fromToken] = STOPS[index - 1]
+    const share = Math.round(((at - from) / (to - from)) * 100)
+    return `color-mix(in oklab, var(${token}) ${share}%, var(${fromToken}))`
   }
-  const [, hue, saturation] = STOPS[STOPS.length - 1]
-  return { hue, saturation }
+  return `var(${STOPS[STOPS.length - 1][1]})`
 }
 
 /** A score as somebody typed it: the whole number, `null` for nothing typed,

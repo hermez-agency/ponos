@@ -316,17 +316,16 @@ export function CommandPalette() {
       onOpenChange={change}
       title={t("Command palette")}
       description={t("Find a page, a project or a ticket, or run an action.")}
-      closeLabel={t("Close")}
       className="top-[20%] translate-y-0 sm:max-w-xl"
       shouldFilter={false}
-      onCloseAutoFocus={(event) => {
-        event.preventDefault()
+      finalFocus={() => {
         const back = before.current
         before.current = null
         if (back?.isConnected) back.focus()
         const action = pending.current
         pending.current = null
         action?.()
+        return false
       }}
     >
       <CommandInput

@@ -294,12 +294,10 @@ function PriorityPicker({ onPick }: { onPick: (score: number) => void }) {
   }
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button variant="outline" size="sm">
+      <PopoverTrigger render={<Button variant="outline" size="sm" />}>
           <Gauge />
           <span className="max-sm:sr-only">{t("Priority")}</span>
-        </Button>
-      </PopoverTrigger>
+        </PopoverTrigger>
       <PopoverContent side="top" className="flex w-64 flex-col gap-2">
         <div className="grid grid-cols-4 gap-1">
           {[100, 75, 50, 25].map((value) => (

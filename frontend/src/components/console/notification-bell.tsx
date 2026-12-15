@@ -44,11 +44,11 @@ const ICONS: Record<NotificationKind, typeof BellIcon> = {
 }
 
 const TONES: Record<NotificationKind, string> = {
-  question: "text-tr-amber",
-  review: "text-tr-green",
-  ci: "text-tr-red",
-  failed: "text-tr-red",
-  blocked: "text-tr-amber",
+  question: "text-warning",
+  review: "text-success",
+  ci: "text-destructive",
+  failed: "text-destructive",
+  blocked: "text-warning",
 }
 
 export function NotificationBell() {
@@ -61,27 +61,24 @@ export function NotificationBell() {
     <Popover open={open} onOpenChange={setOpen}>
       <Tooltip>
         <TooltipTrigger asChild>
-          <PopoverTrigger asChild>
-            <Button
+          <PopoverTrigger render={<Button
               variant="ghost"
               size="icon-sm"
               className="relative"
               aria-label={
                 unread ? t("Notifications, {{count}} unread", { count: String(unread) }) : t("Notifications")
-              }
-            >
+              } />}>
               <BellIcon />
               {label ? (
                 <span
                   aria-hidden
                   data-testid="bell-badge"
-                  className="bg-tr-red absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[0.6rem] leading-none text-white dark:text-background"
+                  className="bg-destructive absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[0.6rem] leading-none text-white dark:text-background"
                 >
                   {label}
                 </span>
               ) : null}
-            </Button>
-          </PopoverTrigger>
+            </PopoverTrigger>
         </TooltipTrigger>
         <TooltipContent>{t("what asks for your attention")}</TooltipContent>
       </Tooltip>

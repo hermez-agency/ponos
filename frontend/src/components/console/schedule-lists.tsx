@@ -164,7 +164,9 @@ function ScheduleCard({ schedule }: { schedule: ScheduleItem }) {
  * launches or more of the same schedule is one event, "24 launches", and its
  * hours are in the window it opens.
  */
-const PAST_COLOR = "#94a3b8"
+/* The design system's `--chart-4`, its stone grey, written out: the calendar
+ * appends an alpha to the colour it is given, which a `var()` does not take. */
+const PAST_COLOR = "#78716c"
 
 export interface Launch {
   id: string

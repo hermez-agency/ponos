@@ -477,7 +477,7 @@ function Ponos({
           {when ? <span className="font-normal normal-case">{` · ${when}`}</span> : null}
         </MessageHeader>
         <Bubble variant={variant} align="start" className="max-w-[92%]">
-          <BubbleContent className="text-message flex flex-col gap-2 font-medium [&_:is(p,div)]:max-w-[80ch]">
+          <BubbleContent className="flex flex-col gap-2 text-sm [&_:is(p,div)]:max-w-[80ch]">
             {children}
           </BubbleContent>
         </Bubble>

@@ -105,7 +105,7 @@ export const Turn = React.memo(function Turn({
             {/* Prose stops at a reading width, however wide the drawer is
                 pulled; code runs to the edge of the bubble and scrolls. */}
             <BubbleContent className="[&_:is(p,h3,h4,h5,blockquote,div.flex)]:max-w-[80ch]">
-              <Markdown text={text} className="text-message font-medium" />
+              <Markdown text={text} className="text-sm" />
             </BubbleContent>
           </Bubble>
         ) : null}

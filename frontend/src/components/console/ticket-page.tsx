@@ -373,8 +373,9 @@ function useBrief(page: TicketDetail | undefined, finished: boolean) {
  * `talking` says the discussion held is this ticket's, and not still the last
  * one's.
  */
-const TRIGGER =
-  "data-[state=active]:border-b-primary -mb-px h-10 flex-none rounded-none border-0 border-b-2 border-transparent bg-transparent px-2.5 data-[state=active]:bg-transparent data-[state=active]:shadow-none sm:px-3"
+/* The `line` tabs of the design system; a tab keeps its width, so the row
+   scrolls sideways on a phone rather than squeezing five labels. */
+const TRIGGER = "flex-none"
 
 const TABS = ["result", "mission", "discussion", "live", "decide"] as const
 type Tab = (typeof TABS)[number]
@@ -517,19 +518,19 @@ function TicketTabs({
       <div className="border-b">
       {/* Scrolled sideways only: the pixel by which its tabs sit on the line
           under them made it a thing the wheel scrolled, one pixel, instead of the page. */}
-      <TabsList className="scroll-thin -mb-px h-auto w-full justify-start gap-0.5 overflow-x-auto overflow-y-hidden rounded-none bg-transparent p-0 pb-px sm:gap-1">
+      <TabsList variant="line" activateOnFocus className="scroll-thin w-full justify-start overflow-x-auto overflow-y-hidden">
         {/* What the ticket waits for, first. */}
         {deciding && action ? (
           <TabsTrigger
           value={deciding} data-slot="ticket-decide-tab"
           // On a phone the filled button above the tabs is the way in: the tab
           // shows once it is the one open, and the four others fit the width.
-          className={cn(TRIGGER, "max-sm:data-[state=inactive]:hidden")}
+          className={cn(TRIGGER, "max-sm:not-data-active:hidden")}
         >
             {t(action)}
             <CircleAlert
               data-slot="ticket-decide-badge"
-              className="text-tr-pink size-4"
+              className="text-info size-4"
               aria-label={t("your decision is awaited")}
             />
           </TabsTrigger>
@@ -550,7 +551,7 @@ function TicketTabs({
           {brief.on?.trim() ? (
             <Zap
               data-slot="ticket-on-badge"
-              className="text-tr-amber size-3.5"
+              className="text-warning size-3.5"
               aria-label={t("has an automation prompt")}
             />
           ) : null}
@@ -563,7 +564,7 @@ function TicketTabs({
           {waiting ? (
             <MessageCircleQuestion
               data-slot="ticket-waiting-badge"
-              className="text-tr-amber size-4"
+              className="text-warning size-4"
               aria-label={t("a question is waiting for you")}
             />
           ) : null}

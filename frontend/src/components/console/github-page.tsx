@@ -5,7 +5,7 @@ import { toast } from "sonner"
 import { ConfirmDialog } from "@/components/console/confirm-dialog"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -218,7 +218,7 @@ function HeldToken({ token, onGone }: { token: GithubToken; onGone: () => void }
       <CardHeader className="gap-1 px-5 pt-5 pb-3 sm:px-6">
         <CardTitle className="flex items-center gap-2 text-base">
           {t("Access token")}
-          <Badge variant="outline" className="text-tr-green border-tr-green/30">
+          <Badge variant="outline" className="text-success border-success/30">
             {t("Connected")}
           </Badge>
         </CardTitle>
@@ -305,7 +305,7 @@ function Connected({ app, onGone }: { app: GithubApp; onGone: () => void }) {
       <CardHeader className="gap-1 px-5 pt-5 pb-3 sm:px-6">
         <CardTitle className="flex items-center gap-2 text-base">
           {app.name || app.slug}
-          <Badge variant="outline" className="text-tr-green border-tr-green/30">
+          <Badge variant="outline" className="text-success border-success/30">
             {t("Connected")}
           </Badge>
         </CardTitle>
@@ -345,12 +345,10 @@ function Connected({ app, onGone }: { app: GithubApp; onGone: () => void }) {
           </div>
         ))}
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="outline" asChild>
-            <a href={app.install_url}>
+          <a href={app.install_url} className={buttonVariants({ variant: "outline", size: "sm" })}>
               <ExternalLink />
               {t("Add repositories")}
             </a>
-          </Button>
           <ConfirmDialog
             title={t("Disconnect {{app}}?", { app: app.name || app.slug })}
             description={t("Its keys are deleted from this machine, and tickets go back to gh for its repositories. The app stays on GitHub until you delete it there.")}

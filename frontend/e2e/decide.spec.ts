@@ -217,7 +217,8 @@ test.describe("on a desktop", () => {
     // What the ticket waits for is the first tab.
     await expect(page.getByRole("tablist").getByRole("tab").first()).toHaveText(/^Decide/)
     const button = status.locator(`[data-decide="${REVIEW}"]`)
-    await expect(button).toHaveAttribute("data-variant", "default")
+    // The filled button: the design system's `Button` says its variant by its classes alone.
+    await expect(button).toHaveClass(/(^|\s)bg-primary(\s|$)/)
     await button.click()
     await expect(tab(page)).toHaveAttribute("aria-selected", "true")
     // On its tab already: the button would only point at where you are.

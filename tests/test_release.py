@@ -959,8 +959,8 @@ def the_console_and_the_landing_page_share_one_set_of_tokens() -> None:
         "--primary",
         "--background",
         "--radius",
-        "--tr-green",
-        "--series-1",
+        "--success",
+        "--chart-1",
         "--sans",
         "--mono",
         "--heading",
@@ -983,8 +983,8 @@ def the_console_and_the_landing_page_share_one_set_of_tokens() -> None:
         assert not re.search(rf"(?<!\w){re.escape(gone)}(?!\w)", page), (
             f"{gone} is the old identity"
         )
-    assert "family=Bricolage+Grotesque" in page, "the site does not load the headings' face"
-    for gone in ("DM+Sans", "JetBrains+Mono"):
+    assert "family=Schibsted+Grotesk" in page, "the site does not load the headings' face"
+    for gone in ("DM+Sans", "JetBrains+Mono", "Bricolage"):
         assert gone not in page, f"{gone} is the old identity"
     assert "ponos-theme" in page and "prefers-color-scheme" in page, (
         "the site has no light and dark"

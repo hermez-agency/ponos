@@ -70,8 +70,7 @@ export const GoalTicketsInputController: InputControllerComponentInterface = ({ 
       ) : null}
       {/* Modal, or the dialog the form is drawn in keeps the wheel from scrolling the list. */}
       <Popover open={open} onOpenChange={setOpen} modal>
-        <PopoverTrigger asChild>
-          <button
+        <PopoverTrigger render={<button
             ref={field}
             type="button"
             id={formInput.id}
@@ -79,17 +78,13 @@ export const GoalTicketsInputController: InputControllerComponentInterface = ({ 
             role="combobox"
             aria-expanded={open}
             aria-haspopup="listbox"
-            className="border-input text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 flex h-9 w-full cursor-pointer items-center gap-2 rounded-md border bg-transparent px-3 py-2 text-left text-sm shadow-xs outline-none focus-visible:ring-[3px]"
-          >
+            className="border-input text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 flex h-9 w-full cursor-pointer items-center gap-2 rounded-md border bg-transparent px-3 py-2 text-left text-sm shadow-xs outline-none focus-visible:ring-[3px]" />}>
             <Plus className="size-4 shrink-0" />
             <span className="truncate">{t("Add a ticket…")}</span>
-          </button>
-        </PopoverTrigger>
+          </PopoverTrigger>
         <PopoverContent
           align="start"
-          className="w-(--radix-popover-trigger-width) p-0"
-          // The dialog under it would take Escape as its own and close too.
-          onEscapeKeyDown={(event) => event.stopPropagation()}
+          className="w-(--anchor-width) p-0"
         >
           {/* Filtered here rather than by cmdk: the scope and the twenty are the search's. */}
           <Command shouldFilter={false}>

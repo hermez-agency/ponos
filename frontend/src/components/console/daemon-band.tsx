@@ -41,7 +41,7 @@ export default function DaemonBand({ state, waiting }: { state?: string; waiting
   if (!worded) return null
   const command = startCommand(state)
   return (
-    <Alert className="border-tr-amber/40 bg-tr-amber/10 [&>svg]:text-tr-amber" data-slot="daemon-band">
+    <Alert className="border-warning/40 bg-warning/10 [&>svg]:text-warning" data-slot="daemon-band">
       <PowerOff aria-hidden />
       <AlertTitle className="line-clamp-none">
         {t("No daemon is running: ready tickets wait.")}{" "}

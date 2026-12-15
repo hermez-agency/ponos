@@ -301,7 +301,7 @@ export function TicketResult({
             ) : null}
           </>
         ) : journal.trim() && !running ? (
-          <p className="text-tr-amber flex items-center gap-1.5 text-sm" data-slot="ticket-no-result">
+          <p className="text-warning flex items-center gap-1.5 text-sm" data-slot="ticket-no-result">
             <TriangleAlert className="size-4" />
             {t("No result rendered: the session said what it did, in the Activity tab, but handed back no deliverable.")}
           </p>

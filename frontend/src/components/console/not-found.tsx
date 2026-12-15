@@ -1,7 +1,7 @@
 import { Compass } from "lucide-react"
 
 import { EmptyState } from "@/components/console/empty-state"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { useT } from "@/lib/i18n"
 
 /* An address the console does not have.
@@ -33,9 +33,7 @@ export function NotFound() {
         title={t("Page not found")}
         className="w-full max-w-lg"
         action={VIEWS.map(([name, href]) => (
-          <Button key={href} asChild variant={href === VIEWS[0][1] ? "default" : "outline"} size="sm">
-            <a href={href}>{t(name)}</a>
-          </Button>
+          <a href={href} key={href} className={buttonVariants({ variant: href === VIEWS[0][1] ? "default" : "outline", size: "sm" })}>{t(name)}</a>
         ))}
       >
         {t("This console has no page at {{path}}. Its pages are these:", {

@@ -1,7 +1,7 @@
 import { CircleAlert, CircleCheck, ExternalLink, LoaderCircle, RefreshCw, Stethoscope } from "lucide-react"
 
 import { Said } from "@/components/console/setup/bits"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { useT } from "@/lib/i18n"
 import type { demoOutcome, StepKey } from "@/lib/setup"
 import type { Demo } from "@/lib/types"
@@ -41,7 +41,7 @@ export function DemoProgress({
         {outcome === "waiting" ? (
           <LoaderCircle className="text-primary size-4 animate-spin" />
         ) : outcome === "done" ? (
-          <CircleCheck className="text-tr-green size-4" />
+          <CircleCheck className="text-success size-4" />
         ) : (
           <CircleAlert className="text-destructive size-4" />
         )}
@@ -53,12 +53,10 @@ export function DemoProgress({
           </span>
         </span>
         {demo.url ? (
-          <Button asChild size="sm" variant="outline">
-            <a href={demo.url} target="_blank" rel="noreferrer">
+          <a href={demo.url} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline", size: "sm" })}>
               {t("Open the ticket")}
               <ExternalLink />
             </a>
-          </Button>
         ) : null}
       </div>
       {outcome === "done" ? (

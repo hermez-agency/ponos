@@ -25,8 +25,8 @@ import { lasted, when } from "./ticket-bits"
 
 const STATE: Record<string, { word: string; tone: string }> = {
   pending: { word: "not started", tone: "text-muted-foreground" },
-  running: { word: "being run", tone: "text-tr-amber" },
-  ok: { word: "ran", tone: "text-tr-green" },
+  running: { word: "being run", tone: "text-warning" },
+  ok: { word: "ran", tone: "text-success" },
   failed: { word: "stopped on an error", tone: "text-destructive" },
   skipped: { word: "not run", tone: "text-muted-foreground" },
 }

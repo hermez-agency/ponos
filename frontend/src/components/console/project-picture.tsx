@@ -39,13 +39,6 @@ type Slot = "cover" | "icon"
 /** How wide a cover is kept, and how large an icon: what the page draws them at, and no more. */
 const LONGEST: Record<Slot, number> = { cover: 1500, icon: 280 }
 
-/** A colour of the project's own, from its name — the same one every time. */
-function hueOf(name: string): number {
-  let hash = 0
-  for (const character of name) hash = (hash * 31 + character.codePointAt(0)!) % 360
-  return hash
-}
-
 /** The letter a project without a picture is recognised by. */
 function initialOf(name: string): string {
   return [...name.trim()][0]?.toUpperCase() ?? "?"
@@ -77,16 +70,14 @@ export function ProjectThumb({
     picture?.kind === "image" && picture.src && !broken.includes(picture.src) ? picture.src : ""
   const icon = project.icon
   const image = drawable(icon) || (icon?.kind === "emoji" && icon.emoji ? "" : drawable(project.cover))
-  const hue = hueOf(project.name)
-  const initial = !image && !(icon?.kind === "emoji" && icon.emoji)
   return (
     <span
       aria-hidden
       className={cn(
-        "bg-muted @container relative inline-flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border",
+        // On the design system's muted fill, an initial included: no hue of the project's own.
+        "bg-muted text-muted-foreground @container relative inline-flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border",
         className
       )}
-      style={initial ? { background: `oklch(0.9 0.06 ${hue})`, color: `oklch(0.38 0.12 ${hue})` } : undefined}
     >
       {image ? (
         <Img src={image} className="size-full object-cover" onMissing={() => setBroken([...broken, image])} />
@@ -154,23 +145,16 @@ export function ProjectCover({
   }, [project])
 
   const cover = pictures.cover.kind === "image" && pictures.cover.src !== broken ? pictures.cover : null
-  const hue = hueOf(project.name)
 
   return (
     <div className={compact ? "mb-3" : "mb-4"}>
       <div
         className={cn(
           "group relative w-full overflow-visible rounded-xl border",
-          compact ? "h-24 sm:h-28" : "h-32 sm:h-44"
+          compact ? "h-24 sm:h-28" : "h-32 sm:h-44",
+          // Before it has a picture, the design system's muted fill: no hue of its own.
+          !cover && "bg-muted"
         )}
-        style={
-          cover
-            ? undefined
-            : {
-                // `--cover-l`: what the dark theme takes off the lightness (index.css).
-                background: `linear-gradient(120deg, oklch(calc(0.9 + var(--cover-l, 0)) 0.05 ${hue}), oklch(calc(0.82 + var(--cover-l, 0)) 0.08 ${(hue + 40) % 360}))`,
-              }
-        }
       >
         {cover ? (
           <Img
@@ -397,7 +381,7 @@ function PictureDialog({
         </DialogHeader>
 
         <Tabs value={slot} onValueChange={(value) => setSlot(value as Slot)}>
-          <TabsList className="w-full">
+          <TabsList activateOnFocus className="w-full">
             <TabsTrigger value="cover">{t("Cover")}</TabsTrigger>
             <TabsTrigger value="icon">{t("Icon")}</TabsTrigger>
           </TabsList>

@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, CircleCheck, CircleX, ExternalLink, ServerCrash,
 import { useNavigate } from "react-resource-view"
 import { toast } from "sonner"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { TicketId } from "@/components/console/ticket-id"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { Robot } from "@/components/console/robot"
@@ -225,6 +225,13 @@ function Series({ column, onClose }: { column: SeriesColumn; onClose: () => void
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target as HTMLElement)) return
     const key = event.key.toLowerCase()
+    // At the end, Enter closes — on the Close button, or on the window itself,
+    // where Base UI may have put the focus back when the last ticket left.
+    if ((finished || (!items.length && queue)) && key === "enter" && event.target === event.currentTarget) {
+      event.preventDefault()
+      onClose()
+      return
+    }
     const move = column === "draft" ? draftMove(key) : null
     // Enter is the ticket's own only when it holds the focus: on a button it is that button's.
     if (move && (key !== "enter" || event.target === panel.current)) {
@@ -259,10 +266,7 @@ function Series({ column, onClose }: { column: SeriesColumn; onClose: () => void
         aria-modal="true"
         onKeyDown={onKeyDown}
         // The focus goes to the ticket, not to the first button of the list.
-        onOpenAutoFocus={(event) => {
-          event.preventDefault()
-          panel.current?.focus({ preventScroll: true })
-        }}
+        initialFocus={panel}
         className="top-0 left-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 p-0 sm:top-4 sm:left-4 sm:h-[calc(100dvh-2rem)] sm:w-[calc(100%-2rem)] sm:max-w-none sm:rounded-2xl sm:border"
       >
         <header className="flex flex-col gap-2 border-b px-4 pt-3 pb-2 sm:px-6">
@@ -325,9 +329,9 @@ function Series({ column, onClose }: { column: SeriesColumn; onClose: () => void
             <p
               role="status"
               data-slot="series-settled"
-              className="bg-tr-green/10 text-foreground flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm"
+              className="bg-success/10 text-foreground flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm"
             >
-              <CircleCheck className="text-tr-green size-4 shrink-0" />
+              <CircleCheck className="text-success size-4 shrink-0" />
               <span className="min-w-0 flex-1 truncate">
                 {t(words.settled)}
                 {seen.current.get(undoable.id) ? ` — ${titleOf(seen.current.get(undoable.id)!)}` : ""}
@@ -405,12 +409,10 @@ function Series({ column, onClose }: { column: SeriesColumn; onClose: () => void
               {t("Skip")}
               <ArrowRight />
             </Button>
-            <Button asChild variant="ghost" size="sm">
-              <a href={ticketHref(ticket.id)} target="_blank" rel="noreferrer">
+            <a href={ticketHref(ticket.id)} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "ghost", size: "sm" })}>
                 <ExternalLink />
                 {t("Open the ticket")}
               </a>
-            </Button>
             <p className="text-muted-foreground ms-auto hidden font-mono text-xs lg:block">
               {column === "draft"
                 ? t("↵ or R: ready · A: abandon · → or J: skip · ← or K: previous · Esc: close")
@@ -547,7 +549,7 @@ function Entry({
       )}
     >
       {done ? (
-        <CircleCheck className="text-tr-green size-3.5 shrink-0" aria-label={t("Decided")} />
+        <CircleCheck className="text-success size-3.5 shrink-0" aria-label={t("Decided")} />
       ) : (
         <span className="text-muted-foreground font-mono tabular-nums">{number}</span>
       )}
@@ -580,7 +582,12 @@ function Recap({
   const t = useT()
   // Enter closes only here, at the end: the Close button holds the focus, so the key is the button's own.
   const close = React.useRef<HTMLButtonElement>(null)
-  React.useEffect(() => close.current?.focus({ preventScroll: true }), [])
+  // After Base UI has given the focus back to the window, as it does when the
+  // element that held it (the last ticket) leaves the page.
+  React.useEffect(() => {
+    const later = window.setTimeout(() => close.current?.focus({ preventScroll: true }), 0)
+    return () => window.clearTimeout(later)
+  }, [])
   const said =
     column === "blocked"
       ? counted(done, "{{count}} ticket unblocked", "{{count}} tickets unblocked")

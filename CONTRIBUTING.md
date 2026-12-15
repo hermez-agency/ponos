@@ -173,16 +173,24 @@ tests run one after another, and one for everything else, in parallel — a cons
 single conversation, and a turn left running there would be in every other test's way. Set
 `PONOS_E2E_PORT` to pin them (the chat takes the next port).
 
-**One set of tokens for the console and the site.** The colours of both themes —
-Hermez's, the design system in hermez-agency/brand-assets, on its stone greys and its
-orange —, the faces (Bricolage Grotesque for headings, the system's own for the rest), the
-radius, the `--tr-*` status colours and the chart
-series live in `frontend/src/tokens.css`, which `index.css` imports. The landing page has
-no build step, so it links `docs/tokens.css` — a copy that `npm run build` writes and that
-`tests/run.py` checks is still byte for byte the source. Change a colour in
-`frontend/src/tokens.css`, build, and commit both; `docs/index.html` names no colour of its
-own, and recopies the shapes of the console's shadcn button, badge, card and tabs as plain
-classes.
+**One set of tokens for the console and the site, and they are the design system's.**
+The console is Hermez's design system as its registry gives it
+(<https://hermez.dev/brand-assets/r/registry.json>, hermez-agency/brand-assets):
+`frontend/components.json` declares it as `@hermez`, and the components of
+`frontend/src/components/ui` that the registry has — `button`, `card`, `dialog`,
+`select`, `tabs`… — are its own, installed with `npx shadcn@latest add @hermez/<name>
+--overwrite` and never edited by hand; a gesture of the console's goes where the
+component is used, not into the component. The tokens of `@hermez/hermez-theme` — both
+themes, the semantic colours (`success`, `warning`, `info`, `glory`, `destructive`), the
+five chart colours, Schibsted Grotesk for headings and the system's faces for the rest,
+the radius and the shadows — live in `frontend/src/tokens.css`, copied from the registry,
+which `index.css` imports. The console names no colour of its own: a state is a semantic
+colour, a series of a chart a `--chart-*`. The landing page has no build step, so it
+links `docs/tokens.css` — a copy that `npm run build` writes and that `tests/run.py`
+checks is still byte for byte the source. A token changes in brand-assets first, then
+here: copy it into `frontend/src/tokens.css`, build, and commit both; `docs/index.html`
+names no colour of its own, and recopies the shapes of the console's button, badge,
+card and tabs as plain classes.
 
 `npm test` runs `src/lib/*.test.ts` with Node's own test runner, which reads TypeScript as it
 is (Node 22.18 or later): what it covers is what the message bar decides without a page —
@@ -367,7 +375,7 @@ under) and `favicon.svg` (the simple one). It is the favicon of the site and of 
 the icon a dock and a notification show, and the Dokploy template's. An app icon is square:
 the head on a `#1c1917` stone ground at about 73 % of the side — a rounded square for the
 installed app, the stone to the edge for iOS and for the maskable icon, the head inside its
-safe zone. Its orange is the `--brand` token of `tokens.css`: headings, icons and the logo,
+safe zone. Its orange is the `--hermez-orange` token of `tokens.css`: headings, icons and the logo,
 never running text.
 
 ### In the console

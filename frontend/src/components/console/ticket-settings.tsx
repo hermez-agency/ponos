@@ -121,8 +121,32 @@ export function ModelField({
   }
   // What the session runs on when the ticket names none: the runner's, said by its name when known.
   const runner = used && !value ? used.label.replace(/^claude\//, "") : ""
+  // The labels the closed field shows: the same words as the list's.
+  const items = [
+    {
+      value: RUNNER,
+      label: runner ? (
+        <>
+          {runner}
+          <span className="text-muted-foreground font-normal"> · {t("default")}</span>
+        </>
+      ) : (
+        t("The runner's model")
+      ),
+    },
+    ...(value && !offered.some((choice) => choice.value === value)
+      ? [{ value, label: ticket.model_label || value }]
+      : []),
+    ...offered
+      .filter((choice) => choice.value)
+      .map((choice) => ({ value: choice.value, label: choice.label.replace(/^claude\//, "") })),
+  ]
   return (
-    <Select value={value || RUNNER} onValueChange={(next) => void choose(next === RUNNER ? "" : next)}>
+    <Select
+      value={value || RUNNER}
+      onValueChange={(next) => next !== null && void choose(next === RUNNER ? "" : next)}
+      items={items}
+    >
       <SelectTrigger
         size="sm"
         className="h-7 max-w-44 gap-1 px-2 text-xs"
@@ -193,7 +217,7 @@ export function ProjectField({ ticket, children }: { ticket: Ticket; children: R
     }
   }
   return (
-    <Select value={ticket.project_id ?? ""} onValueChange={(id) => void choose(id)} onOpenChange={load}>
+    <Select value={ticket.project_id ?? ""} onValueChange={(id) => id !== null && void choose(id)} onOpenChange={load}>
       <SelectTrigger
         size="sm"
         className="h-7 max-w-44 gap-1 px-2 text-xs font-semibold"
@@ -261,16 +285,13 @@ export function ScheduledField({ ticket, children }: { ticket: Ticket; children:
         if (next) setDraft(ticket.scheduled ?? "")
       }}
     >
-      <PopoverTrigger asChild>
-        <button
+      <PopoverTrigger render={<button
           type="button"
           data-slot="ticket-scheduled-field"
           aria-label={t("Change the date")}
-          className="hover:bg-accent -mx-1 rounded-md px-1 text-left underline-offset-2 hover:underline"
-        >
+          className="hover:bg-accent -mx-1 rounded-md px-1 text-left underline-offset-2 hover:underline" />}>
           {ticket.scheduled ? children : <span className="text-muted-foreground">{t("As soon as possible")}</span>}
-        </button>
-      </PopoverTrigger>
+        </PopoverTrigger>
       <PopoverContent align="start" className="flex w-80 flex-col gap-3">
         <p className="text-sm font-medium">{t("Scheduled for")}</p>
         <SchedulePicker value={draft} onChange={setDraft} disabled={busy} />

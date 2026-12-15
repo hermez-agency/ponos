@@ -15,7 +15,7 @@ import {
 import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { api, libraryUrl, why } from "@/lib/api"
@@ -175,7 +175,7 @@ function Preview({ file, onClose }: { file: LibraryFile | null; onClose: () => v
   const t = useT()
   return (
     <Dialog open={file !== null} onOpenChange={(next) => (next ? null : onClose())}>
-      <DialogContent closeLabel={t("Close")} className="max-w-[min(92vw,1100px)] gap-2 sm:max-w-[min(92vw,1100px)]">
+      <DialogContent className="max-w-[min(92vw,1100px)] gap-2 sm:max-w-[min(92vw,1100px)]">
         <DialogTitle>{file?.name}</DialogTitle>
         <DialogDescription className="sr-only">{t("A file of the library")}</DialogDescription>
         {file?.kind === "image" ? (
@@ -288,11 +288,9 @@ function LibraryTab() {
           <Eye />
         </Button>
       ) : null}
-      <Button size="icon-sm" variant="ghost" aria-label={t("Download")} asChild>
-        <a href={libraryUrl(file.id, true)} download={file.name}>
+      <a href={libraryUrl(file.id, true)} download={file.name} aria-label={t("Download")} className={buttonVariants({ variant: "ghost", size: "icon-sm" })}>
           <Download />
         </a>
-      </Button>
       {mayAct ? (
         <>
           <Button size="icon-sm" variant="ghost" aria-label={t("Edit")} onClick={() => setEditing(file.id)}>
@@ -451,7 +449,7 @@ function LibraryTab() {
       </div>
 
       {problem ? (
-        <p className="text-tr-amber border-tr-amber/30 bg-tr-amber/10 rounded-xl border px-4 py-3 text-sm">{problem}</p>
+        <p className="text-warning border-warning/30 bg-warning/10 rounded-xl border px-4 py-3 text-sm">{problem}</p>
       ) : null}
 
       {mayAct ? (

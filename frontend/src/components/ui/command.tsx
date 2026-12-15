@@ -29,24 +29,22 @@ function CommandDialog({
   description = "Search for a command to run...",
   children,
   className,
-  closeLabel,
-  onCloseAutoFocus,
+  finalFocus,
   shouldFilter,
   ...props
-}: React.ComponentProps<typeof Dialog> & {
+}: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
+  children?: React.ReactNode
   title?: string
   description?: string
   className?: string
-  closeLabel?: string
   shouldFilter?: boolean
-  onCloseAutoFocus?: React.ComponentProps<typeof DialogContent>["onCloseAutoFocus"]
+  finalFocus?: React.ComponentProps<typeof DialogContent>["finalFocus"]
 }) {
   return (
     <Dialog {...props}>
       <DialogContent
         className={cn("overflow-hidden p-0", className)}
-        closeLabel={closeLabel}
-        onCloseAutoFocus={onCloseAutoFocus}
+        finalFocus={finalFocus}
       >
         <DialogHeader className="sr-only">
           <DialogTitle>{title}</DialogTitle>

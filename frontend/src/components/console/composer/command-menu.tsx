@@ -77,7 +77,7 @@ export function CommandMenu({
           onClick={() => onPick(verb)}
         >
           <TerminalIcon className="text-muted-foreground size-3.5" />
-          <span className="text-tr-amber">&gt;</span>
+          <span className="text-warning">&gt;</span>
           {verb}
         </button>
       ))}

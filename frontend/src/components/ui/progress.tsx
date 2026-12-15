@@ -20,7 +20,7 @@ function Progress({
       <div
         data-slot="progress-indicator"
         className={cn(
-          "bg-tr-green h-full rounded-full",
+          "bg-success h-full rounded-full",
           known
             ? "transition-[width] duration-500"
             : "w-2/5 animate-indeterminate motion-reduce:animate-none"

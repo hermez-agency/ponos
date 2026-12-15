@@ -88,7 +88,7 @@ export function DecideButton({
       data-decide={ticket.id}
       title={title}
       className={cn(
-        tabs || filled ? "" : blocked ? "text-tr-amber hover:text-tr-amber" : "text-tr-pink hover:text-tr-pink",
+        tabs || filled ? "" : blocked ? "text-warning hover:text-warning" : "text-info hover:text-info",
         className
       )}
       onClick={(event) => (tabs ? tabs.goTo(tab) : openOnTheTab(event))}
@@ -131,8 +131,8 @@ export function SeriesButton({ column }: { column: SeriesColumn }) {
         draft
           ? "text-muted-foreground"
           : blocked
-            ? "text-tr-amber hover:text-tr-amber"
-            : "text-tr-pink hover:text-tr-pink"
+            ? "text-warning hover:text-warning"
+            : "text-info hover:text-info"
       )}
       onClick={(event) => {
         event.stopPropagation()

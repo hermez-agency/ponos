@@ -23,7 +23,9 @@
     "types": "python3 ../scripts/openapi.py | node --import ./scripts/typescript-5.mjs node_modules/openapi-typescript/bin/cli.js -o src/lib/api-types.d.ts"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@base-ui/react": "^1.9.0",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "@fontsource/outfit": "^5.3.1",
     "@milkdown/crepe": "^7.22.3",
     "@milkdown/kit": "^7.22.3",
     "@novnc/novnc": "^1.7.0",
@@ -48,7 +50,7 @@
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "date-fns": "^4.4.0",
-    "lucide-react": "^1.59.0",
+    "lucide-react": "^0.577.0",
     "openapi-fetch": "^0.14.1",
     "react": "~19.2.9",
     "react-data-form": "^0.5.0",
@@ -57,7 +59,7 @@
     "react-resource-view": "^2.4.0",
     "resource-registry": "^0.1.0",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.0",
+    "tailwind-merge": "^3.7.3",
     "tw-animate-css": "^1.4.0"
   },
   "devDependencies": {

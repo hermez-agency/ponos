@@ -41,8 +41,8 @@ export const TITLES: Record<StepKey, string> = {
 
 /** A step's mark: done, or still something to see to. */
 const MARKS: Record<SetupHealth, { label: string; icon: React.ComponentType<{ className?: string }>; tone: string }> = {
-  ok: { label: "OK", icon: CircleCheck, tone: "text-tr-green" },
-  missing: { label: "Missing", icon: CircleAlert, tone: "text-tr-amber" },
+  ok: { label: "OK", icon: CircleCheck, tone: "text-success" },
+  missing: { label: "Missing", icon: CircleAlert, tone: "text-warning" },
   error: { label: "Error", icon: CircleAlert, tone: "text-destructive" },
 }
 

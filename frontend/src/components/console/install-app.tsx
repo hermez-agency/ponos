@@ -39,7 +39,7 @@ export function InstallApp() {
   }
   return (
     <Popover>
-      <PopoverTrigger asChild>{button}</PopoverTrigger>
+      <PopoverTrigger render={button} />
       <PopoverContent align="end" className="text-sm">
         <p className="font-medium">{t("Install the app")}</p>
         <p className="text-muted-foreground mt-1">{t("Share → Add to Home Screen")}</p>

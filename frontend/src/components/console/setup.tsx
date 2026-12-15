@@ -14,7 +14,7 @@ import { Stepper } from "@/components/console/setup/stepper"
 import { SetupSummary as SummaryCard } from "@/components/console/setup/summary"
 import { SummaryStep } from "@/components/console/setup/summary-step"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { api, why } from "@/lib/api"
 import { Worded as WordedIn, useT } from "@/lib/i18n"
 import { nextStep, stepFrom, stepStates, stepsFor, type StepKey } from "@/lib/setup"
@@ -213,12 +213,10 @@ function Shell({ back = false, children }: { back?: boolean; children: React.Rea
     <main className="bg-background text-foreground min-h-svh px-4 py-10">
       <div className="mx-auto w-full max-w-3xl">
         {back ? (
-          <Button asChild variant="ghost" size="sm" className="-ml-2 mb-4">
-            <a href="/">
+          <a href="/" className={buttonVariants({ variant: "ghost", size: "sm", className: "-ml-2 mb-4" })}>
               <ArrowLeft />
               {t("Back to the console")}
             </a>
-          </Button>
         ) : null}
         <header className="mb-6">
           <p className="text-muted-foreground font-mono text-xs">Ponos</p>

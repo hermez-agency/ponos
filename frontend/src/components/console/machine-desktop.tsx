@@ -170,11 +170,9 @@ export function MachineDesktop({
         <Popover>
           <Tooltip>
             <TooltipTrigger asChild>
-              <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon-sm" aria-label={t("Clipboard")} disabled={!live}>
+              <PopoverTrigger render={<Button variant="ghost" size="icon-sm" aria-label={t("Clipboard")} disabled={!live} />}>
                   <Copy />
-                </Button>
-              </PopoverTrigger>
+                </PopoverTrigger>
             </TooltipTrigger>
             <TooltipContent>{t("Clipboard")}</TooltipContent>
           </Tooltip>

@@ -1,5 +1,5 @@
 import * as React from "react"
-import * as SelectPrimitive from "@radix-ui/react-select"
+import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { ChevronDown, SlidersHorizontal } from "lucide-react"
 import { InputControllerProvider, getFormInputsFromForm, useFormContext } from "react-data-form"
 
@@ -111,11 +111,11 @@ export function FilterSelect({
      * placed against the page rather than against the bar widens a phone's
      * screen. */
     <div className="relative">
-      <Select value={value || ANY} onValueChange={(next) => onChange(next === ANY ? "" : next)}>
-        <SelectPrimitive.Trigger asChild>
-          <FilterButton label={label} on={on} aria-label={label} className={className} {...props}>
-            {chosen && (on || always) ? chosen.label : null}
-          </FilterButton>
+      <Select value={value || ANY} onValueChange={(next) => next !== null && onChange(next === ANY ? "" : next)}>
+        <SelectPrimitive.Trigger
+          render={<FilterButton label={label} on={on} aria-label={label} className={className} {...props} />}
+        >
+          {chosen && (on || always) ? chosen.label : null}
         </SelectPrimitive.Trigger>
         <SelectContent>
           {options.map((option) => (

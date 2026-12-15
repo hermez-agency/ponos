@@ -94,7 +94,7 @@ export const SegmentedInputController: InputControllerComponentInterface = ({ fo
       role="group"
       aria-label={t(String(formInput.label ?? ""))}
       data-slot="segmented"
-      className="bg-field flex flex-wrap gap-0.5 rounded-lg border p-0.5"
+      className="bg-input/50 flex flex-wrap gap-0.5 rounded-lg border p-0.5"
     >
       {(formInput.valueOptions ?? []).map((option: ValueOptionInterface) => {
         const key = String(option.value ?? "")
@@ -137,7 +137,7 @@ export const PillsInputController: InputControllerComponentInterface = ({ formIn
               aria-pressed={chosen}
               onClick={() => onChange({ ...formInput, value: chosen ? "" : key, violations: [] })}
               className={cn(
-                "bg-field text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 rounded-full border px-2.5 py-0.5 text-xs transition-colors outline-none focus-visible:ring-[3px]",
+                "bg-input/50 text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 rounded-full border px-2.5 py-0.5 text-xs transition-colors outline-none focus-visible:ring-[3px]",
                 chosen && "border-primary bg-primary/15 text-foreground"
               )}
             >

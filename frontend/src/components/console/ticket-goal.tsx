@@ -60,7 +60,11 @@ export function TicketGoal({ ticket }: { ticket: Ticket }) {
         </Link>
       ) : null}
       {pointable ? (
-        <Select value={ticket.goal_id || NONE} onValueChange={(value) => void choose(value === NONE ? "" : value)}>
+        <Select
+          value={ticket.goal_id || NONE}
+          onValueChange={(value) => value !== null && void choose(value === NONE ? "" : value)}
+          items={[{ value: NONE, label: t("No goal") }, ...offered.map((goal) => ({ value: goal.id, label: goal.name }))]}
+        >
           <SelectTrigger size="sm" className="h-6 w-auto gap-1 px-2 text-xs" aria-label={t("Change the goal")} data-slot="ticket-goal-select" title={t("The goal this ticket serves")}>
             <Target className="size-3.5 shrink-0" />
             <SelectValue />

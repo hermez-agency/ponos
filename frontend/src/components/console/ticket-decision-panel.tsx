@@ -11,7 +11,7 @@ import {
 import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { ModelChoice } from "@/components/console/model-input"
@@ -128,29 +128,25 @@ function Delivered({ decision }: { decision: Decision }) {
         {decision.facts ? <p className="text-muted-foreground text-xs">{decision.facts}</p> : null}
         <div className="flex flex-wrap items-center gap-1.5">
           {decision.pull_request ? (
-            <Button asChild variant="outline" size="sm">
-              <a href={decision.pull_request} target="_blank" rel="noreferrer">
+            <a href={decision.pull_request} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline", size: "sm" })}>
                 <GitPullRequest />
                 {t("Pull request")}
                 <ExternalLink className="opacity-60" />
               </a>
-            </Button>
           ) : null}
           {checks?.link ? (
-            <Button asChild variant="outline" size="sm">
-              <a href={checks.link} target="_blank" rel="noreferrer">
+            <a href={checks.link} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline", size: "sm" })}>
                 {t("CI")}
                 <ExternalLink className="opacity-60" />
               </a>
-            </Button>
           ) : null}
           <Badge
             variant="outline"
             data-checks={state}
             className={cn(
-              state === "passed" && "text-tr-green",
+              state === "passed" && "text-success",
               state === "failed" && "text-destructive",
-              state === "pending" && "text-tr-amber"
+              state === "pending" && "text-warning"
             )}
           >
             <Mark />
@@ -178,10 +174,10 @@ function Delivered({ decision }: { decision: Decision }) {
 }
 
 const JOB = {
-  passed: { icon: CircleCheck, color: "text-tr-green" },
+  passed: { icon: CircleCheck, color: "text-success" },
   failed: { icon: CircleX, color: "text-destructive" },
   skipped: { icon: CircleMinus, color: "text-muted-foreground" },
-  pending: { icon: LoaderCircle, color: "text-tr-amber animate-spin" },
+  pending: { icon: LoaderCircle, color: "text-warning animate-spin" },
 } as const
 
 /* Each job of the pull request's CI, as GitHub said it when the panel opened:
@@ -230,7 +226,7 @@ function Files({ decision }: { decision: Decision }) {
       <Heading>
         {t("Files changed")}{" "}
         <span className="text-muted-foreground font-mono text-sm font-normal tabular-nums">
-          {files.length} · <span className="text-tr-green">+{additions}</span>{" "}
+          {files.length} · <span className="text-success">+{additions}</span>{" "}
           <span className="text-destructive">−{deletions}</span>
         </span>
       </Heading>
@@ -238,7 +234,7 @@ function Files({ decision }: { decision: Decision }) {
         {files.slice(0, FILES_SHOWN).map((file) => (
           <li key={file.path} className="flex items-baseline gap-2">
             <span className="min-w-0 flex-1 break-all">{file.path}</span>
-            <span className="text-tr-green shrink-0 tabular-nums">+{file.additions}</span>
+            <span className="text-success shrink-0 tabular-nums">+{file.additions}</span>
             <span className="text-destructive shrink-0 tabular-nums">−{file.deletions}</span>
           </li>
         ))}

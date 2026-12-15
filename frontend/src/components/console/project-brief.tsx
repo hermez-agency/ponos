@@ -175,9 +175,14 @@ function BriefEditor({
     enableBeforeUnload: () => changed,
     withResolver: true,
   })
+  // Kept editing, the focus goes back into the text — never to the tab that was
+  // clicked: a tab activates on focus, and would leave after all, the editor
+  // closed by a save made while the window was still fading out.
+  const box = React.useRef<HTMLDivElement>(null)
+  const backToText = () => box.current?.querySelector<HTMLElement>(".ProseMirror") ?? false
 
   return (
-    <div className="flex flex-col gap-3" data-slot="project-brief-editor">
+    <div ref={box} className="flex flex-col gap-3" data-slot="project-brief-editor">
       {conflict ? (
         <Alert variant="destructive">
           <AlertTitle>{t("This brief changed on the board since you opened it.")}</AlertTitle>
@@ -190,7 +195,7 @@ function BriefEditor({
         </Alert>
       ) : null}
       {kinds.length ? (
-        <p className="text-tr-amber border-tr-amber/30 bg-tr-amber/10 rounded-xl border px-4 py-3 text-sm">
+        <p className="text-warning border-warning/30 bg-warning/10 rounded-xl border px-4 py-3 text-sm">
           {t("Saving rewrites the page from this text. The page holds what Markdown cannot keep, and it will be lost:")}{" "}
           {kinds.map(([kind, count]) => `${lostName(kind, t)} (${count})`).join(", ")}.
         </p>
@@ -232,6 +237,7 @@ function BriefEditor({
         cancel={t("Keep editing")}
         confirm={t("Leave")}
         onConfirm={() => leaving.proceed?.()}
+        contentProps={{ finalFocus: backToText }}
       />
     </div>
   )

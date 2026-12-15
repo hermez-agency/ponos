@@ -90,7 +90,7 @@ export function VersionBadge({ offerOnly = false }: { offerOnly?: boolean }) {
               className={cn(
                 "flex items-center gap-1 rounded-md px-2 py-1 text-[0.7rem] font-medium outline-hidden transition-colors",
                 "hover:bg-accent focus-visible:ring-ring/30 focus-visible:ring-2",
-                mode === "failed" ? "text-tr-red" : "text-tr-amber"
+                mode === "failed" ? "text-destructive" : "text-warning"
               )}
             >
               {mode === "working" ? (
@@ -105,7 +105,7 @@ export function VersionBadge({ offerOnly = false }: { offerOnly?: boolean }) {
               ) : null}
               {/* How many commits behind: the one figure worth the room. */}
               {mode === "offer" && upgrade?.behind ? (
-                <span className="bg-tr-amber/15 rounded-full px-1.5 font-mono tabular-nums">
+                <span className="bg-warning/15 rounded-full px-1.5 font-mono tabular-nums">
                   {upgrade.behind}
                 </span>
               ) : null}
@@ -211,11 +211,10 @@ function UpgradeDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md" closeLabel={t("Close")}>
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription asChild>
-            <div className="flex flex-col gap-1">
+          <DialogDescription render={<div className="flex flex-col gap-1" />}>
               {done ? (
                 <span>{t("restarted on {{version}}", { version: upgrade.target })}</span>
               ) : (
@@ -223,7 +222,7 @@ function UpgradeDialog({
                   v{runner.version}
                   {upgrade.current ? ` · ${upgrade.current}` : ""}
                   {" → "}
-                  <span className="text-tr-amber">
+                  <span className="text-warning">
                     {upgrade.tag ? `${upgrade.tag} · ${upgrade.latest}` : upgrade.latest || upgrade.target}
                   </span>
                 </span>
@@ -239,8 +238,7 @@ function UpgradeDialog({
                   <ExternalLinkIcon className="size-3" />
                 </a>
               ) : null}
-            </div>
-          </DialogDescription>
+            </DialogDescription>
         </DialogHeader>
 
         {mode === "offer" && !done ? (
@@ -373,9 +371,9 @@ function Progress({ upgrade }: { upgrade: Upgrade }) {
               )}
             >
               {state === "done" ? (
-                <CheckIcon className="text-tr-green size-4 shrink-0" />
+                <CheckIcon className="text-success size-4 shrink-0" />
               ) : state === "current" ? (
-                <Loader2Icon className="text-tr-amber size-4 shrink-0 animate-spin" />
+                <Loader2Icon className="text-warning size-4 shrink-0 animate-spin" />
               ) : (
                 <CircleIcon className="size-4 shrink-0 opacity-40" />
               )}

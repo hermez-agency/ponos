@@ -49,7 +49,7 @@ export function HealthPill() {
         className={cn(
           "focus-visible:ring-ring/50 flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium tabular-nums outline-none focus-visible:ring-2",
           amber
-            ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+            ? "border-warning/40 bg-warning/10 text-warning"
             : "text-muted-foreground hover:text-foreground"
         )}
         aria-label={label}

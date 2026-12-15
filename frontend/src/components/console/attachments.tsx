@@ -220,7 +220,7 @@ export function AttachedGallery({ items, align }: { items: Attached[]; align: "s
       </AttachmentGroup>
       <Dialog open={open !== null} onOpenChange={(next) => (next ? null : setOpen(null))}>
         <DialogContent
-          closeLabel={t("Close")}
+         
           className="w-auto max-w-[min(92vw,1400px)] gap-2 border-none bg-transparent p-0 shadow-none sm:max-w-[min(92vw,1400px)] [&>button]:bg-background/80 [&>button]:rounded-full [&>button]:p-1"
         >
           <DialogTitle className="sr-only">{open?.name}</DialogTitle>

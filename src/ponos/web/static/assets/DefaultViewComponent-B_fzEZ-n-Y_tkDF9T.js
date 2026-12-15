@@ -1,0 +1,1 @@
+export{j as DefaultViewComponent}from"./views-Bzntw-3I.js";

@@ -51,7 +51,7 @@ export function ForkDialog({ run, step, onClose }: { run: Run; step: Step; onClo
           </DialogDescription>
         </DialogHeader>
         <p data-slot="fork-files" className="bg-muted/50 flex items-start gap-2 rounded-md border px-3 py-2 text-sm">
-          <TriangleAlert aria-hidden="true" className="text-tr-amber mt-0.5 size-4 shrink-0" />
+          <TriangleAlert aria-hidden="true" className="text-warning mt-0.5 size-4 shrink-0" />
           <span>
             {t(
               "The files are not taken back: the worktree and the branch stay as this session left them, with what it changed after this step. The new session is told so, and looks at them first."

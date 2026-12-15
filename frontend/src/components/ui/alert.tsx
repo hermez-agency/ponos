@@ -11,7 +11,7 @@ const alertVariants = cva(
         default: "bg-card text-card-foreground",
         destructive:
           "text-destructive bg-destructive/10 border-destructive/30 [&>svg]:text-current",
-        success: "text-tr-green bg-tr-green/10 border-tr-green/30",
+        success: "text-success bg-success/10 border-success/30",
       },
     },
     defaultVariants: {

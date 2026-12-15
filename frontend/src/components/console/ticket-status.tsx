@@ -67,12 +67,12 @@ import {
 /** The banner's tint: the column's colour, as on the board. A column without
  * one is plain. A colour and not ten classes: see `Unfolded`, on the budget. */
 const BAND: Record<string, string> = {
-  waiting: "var(--tr-green)",
-  ready: "var(--tr-green)",
+  waiting: "var(--success)",
+  ready: "var(--success)",
   running: "var(--primary)",
-  blocked: "var(--tr-amber)",
-  review: "var(--tr-violet)",
-  validated: "var(--tr-pink)",
+  blocked: "var(--warning)",
+  review: "var(--glory)",
+  validated: "var(--info)",
 }
 
 const boardColumns = (board: Board) => board.columns

@@ -226,12 +226,8 @@ export function IdeasDialog({
       <DialogContent
         data-slot="ideas-dialog"
         className="flex flex-col gap-3 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none max-sm:border-0 sm:h-[85dvh] sm:max-h-[85dvh] sm:max-w-[44rem]"
-        closeLabel={t("Close")}
         onKeyDown={onKeyDown}
-        onOpenAutoFocus={(event) => {
-          event.preventDefault()
-          focus.current?.focus({ preventScroll: true })
-        }}
+        initialFocus={focus}
       >
         <DialogTitle className="flex items-center gap-2 pr-6">
           {project && name ? t("Ideas for {{name}}", { name }) : t("Ideas")}
@@ -240,7 +236,7 @@ export function IdeasDialog({
           {t("Swipe right to keep an idea, left to throw it away.")}
         </DialogDescription>
         <Tabs value={tab} onValueChange={setTab} className="min-h-0 flex-1 gap-3">
-          <TabsList className="w-full">
+          <TabsList activateOnFocus className="w-full">
             <TabsTrigger value="ideas" data-slot="ideas-pile-tab">
               {t("Swipe")}
             </TabsTrigger>
@@ -507,8 +503,8 @@ function Stamp({ side, shown }: { side: Side; shown: number }) {
       className={cn(
         "pointer-events-none absolute top-14 rounded-md border-4 px-2 py-0.5 text-lg font-bold",
         keep
-          ? "left-4 -rotate-12 border-green-500 text-green-500"
-          : "right-4 rotate-12 border-red-500 text-red-500"
+          ? "left-4 -rotate-12 border-success text-success"
+          : "right-4 rotate-12 border-destructive text-destructive"
       )}
       style={{ opacity: shown }}
     >
@@ -536,7 +532,7 @@ function Controls({
       <Button
         variant="outline"
         size="icon"
-        className="size-14 rounded-full border-red-500/50 text-red-500 hover:text-red-500"
+        className="size-14 rounded-full border-destructive/50 text-destructive hover:text-destructive"
         data-slot="ideas-discard"
         aria-label={t("Throw away")}
         disabled={disabled}
@@ -557,7 +553,7 @@ function Controls({
       <Button
         variant="outline"
         size="icon"
-        className="size-14 rounded-full border-green-500/50 text-green-500 hover:text-green-500"
+        className="size-14 rounded-full border-success/50 text-success hover:text-success"
         data-slot="ideas-keep"
         aria-label={t("Keep")}
         disabled={disabled}

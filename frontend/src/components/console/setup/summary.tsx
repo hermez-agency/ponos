@@ -24,8 +24,8 @@ import type { SetupHealth, Summary } from "@/lib/types"
 /* -- the summary, wherever it is drawn -------------------------------------- */
 
 const STATES: Record<SetupHealth, { label: string; icon: React.ComponentType<{ className?: string }>; tone: string }> = {
-  ok: { label: "OK", icon: CircleCheck, tone: "text-tr-green border-tr-green/40" },
-  missing: { label: "Missing", icon: CircleDashed, tone: "text-tr-amber border-tr-amber/40" },
+  ok: { label: "OK", icon: CircleCheck, tone: "text-success border-success/40" },
+  missing: { label: "Missing", icon: CircleDashed, tone: "text-warning border-warning/40" },
   error: { label: "Error", icon: CircleAlert, tone: "text-destructive border-destructive/40" },
 }
 

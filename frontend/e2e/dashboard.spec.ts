@@ -224,7 +224,7 @@ test("the tickets created by type open on every type, so they add up to the card
   await open(page)
 
   const made = band(page).locator('[data-slot="made-chart"]')
-  await expect(made.getByRole("combobox", { name: "Type" })).toHaveText("All types")
+  await expect(made.getByRole("combobox", { name: "Type" }).locator('[data-slot="select-value"]')).toHaveText("All types")
   await expect(made.locator('figure ul li[data-subtype="-"]')).toHaveText("Unclassified1")
 
   // A type that has none says which, rather than that nothing was created.

@@ -52,7 +52,7 @@ export function StepForks({ step, forks }: { step: Step; forks?: Forks }) {
       {branches.length ? (
         <span
           data-slot="step-branches"
-          className="text-tr-violet inline-flex items-center gap-0.5 font-mono text-[0.7rem]"
+          className="text-glory inline-flex items-center gap-0.5 font-mono text-[0.7rem]"
           title={t("Started again from here")}
         >
           <GitFork aria-hidden="true" className="size-3" />
@@ -308,7 +308,20 @@ function JournalLive({
         <span>·</span>
         {counted(read.count, "{{count}} step", "{{count}} steps")}
         {runs.length > 1 ? (
-          <Select value={String(run.id)} onValueChange={(value) => setChosen(Number(value))}>
+          <Select
+            value={String(run.id)}
+            onValueChange={(value) => value !== null && setChosen(Number(value))}
+            items={runs.map((candidate, index) => ({
+              value: String(candidate.id),
+              label:
+                runLabel(
+                  candidate,
+                  runs.length - index,
+                  t,
+                  candidate.parent != null ? numbers.get(candidate.parent) : undefined
+                ) + (branched && index === 0 ? ` · ${t("current branch")}` : ""),
+            }))}
+          >
             <SelectTrigger size="sm" className="ml-auto h-7 font-sans text-xs" aria-label={t("Run")}>
               <SelectValue />
             </SelectTrigger>

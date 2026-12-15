@@ -12,7 +12,7 @@ import {
 } from "react-resource-view"
 
 import { UpdateNotice } from "@/components/console/install-app"
-import { Toaster } from "@/components/ui/sonner"
+import { ConsoleToaster } from "@/components/console/toaster"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { ConsoleProvider, useConsole } from "@/hooks/use-console"
 import { RunnerMoodProvider } from "@/hooks/use-mood"
@@ -180,7 +180,7 @@ export default function App() {
       <ConsoleProvider>
         <RunnerMoodProvider>
           <RouterProvider router={router} />
-          <Toaster />
+          <ConsoleToaster />
           <UpdateNotice />
         </RunnerMoodProvider>
       </ConsoleProvider>

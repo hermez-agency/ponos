@@ -5,7 +5,7 @@ import { StepCard } from "@/components/console/setup/bits"
 import { Diagnosis } from "@/components/console/setup/diagnosis"
 import { TITLES } from "@/components/console/setup/stepper"
 import { SetupSummary } from "@/components/console/setup/summary"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { api } from "@/lib/api"
 import { useT } from "@/lib/i18n"
 import type { StepKey } from "@/lib/setup"
@@ -26,12 +26,10 @@ export function SummaryStep({ onStep }: { onStep: (step: StepKey) => void }) {
         "One line per thing that has to work. A line that is missing can be fixed from its step now, or later from the settings — this summary is at the top of them."
       )}
       footer={
-        <Button asChild>
-          <a href="/?view=console/tickets/list">
+        <a href="/?view=console/tickets/list" className={buttonVariants()}>
             {t("Open the console")}
             <ArrowRight />
           </a>
-        </Button>
       }
     >
       <SetupSummary

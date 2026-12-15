@@ -155,6 +155,7 @@ function RecordWindow({
   const drawn = React.useDeferredValue(true, false)
   // Asked whatever the window, so that the hooks are the same: a window without one never matches.
   const wide = useMedia(roomy?.media ?? "not all")
+  const popup = React.useRef<HTMLDivElement>(null)
   return (
     <Dialog open onOpenChange={(next) => (next ? undefined : onClose())}>
       <DialogContent
@@ -166,10 +167,8 @@ function RecordWindow({
         // The window itself takes the focus, not the first thing in it that
         // can: that was the goal's choice, under the title, ringed as if it
         // were what the window is for. Tab goes on from the top all the same.
-        onOpenAutoFocus={(event) => {
-          event.preventDefault()
-          ;(event.currentTarget as HTMLElement | null)?.focus()
-        }}
+        ref={popup}
+        initialFocus={popup}
         // Described by its line under the title when it has one.
         {...(description ? {} : { "aria-describedby": undefined })}
         className={cn("gap-0 p-0 outline-none sm:max-w-3xl", className)}
@@ -200,11 +199,9 @@ function RecordWindow({
               <Maximize2 />
             </Link>
           ) : null}
-          <DialogClose asChild>
-            <Button variant="ghost" size="icon-sm" title={t("Close")} aria-label={t("Close")}>
+          <DialogClose render={<Button variant="ghost" size="icon-sm" title={t("Close")} aria-label={t("Close")} />}>
               <XIcon />
-            </Button>
-          </DialogClose>
+            </DialogClose>
         </DialogHeader>
         <div className="min-h-0 overflow-y-auto px-5 py-4">
           <CloseWindow value={onClose}>{drawn ? children : null}</CloseWindow>

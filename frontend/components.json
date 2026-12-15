@@ -18,5 +18,7 @@
     "lib": "@/lib",
     "hooks": "@/hooks"
   },
-  "registries": {}
+  "registries": {
+    "@hermez": "https://hermez.dev/brand-assets/r/{name}.json"
+  }
 }

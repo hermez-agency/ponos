@@ -66,7 +66,7 @@ export function ProjectWindow({ close, children }: OpenFrameProps) {
         showCloseButton={false}
         aria-modal="true"
         aria-describedby={undefined}
-        className="max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=open]:slide-in-from-bottom max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 max-sm:data-[state=closed]:zoom-out-100 max-sm:data-[state=open]:zoom-in-100 sm:max-w-[640px] sm:rounded-2xl"
+        className="max-sm:data-closed:slide-out-to-bottom max-sm:data-open:slide-in-from-bottom max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 max-sm:data-closed:zoom-out-100 max-sm:data-open:zoom-in-100 sm:max-w-[640px] sm:rounded-2xl"
       >
         <ProjectWindowContext value={{ close, ticket, setTicket, source, setSource }}>{children}</ProjectWindowContext>
       </DialogContent>
@@ -210,7 +210,7 @@ export const BoxInputController: InputControllerComponentInterface = ({ formInpu
     autoComplete="off"
     spellCheck={false}
     aria-invalid={Boolean(formInput.violations?.length) || undefined}
-    className="bg-field placeholder:text-muted-foreground focus-visible:ring-ring/50 aria-invalid:border-destructive h-11 w-full min-w-0 rounded-md border px-3 font-mono text-[13px] outline-none focus-visible:ring-[3px] sm:h-9"
+    className="bg-input/50 placeholder:text-muted-foreground focus-visible:ring-ring/50 aria-invalid:border-destructive h-11 w-full min-w-0 rounded-md border px-3 font-mono text-[13px] outline-none focus-visible:ring-[3px] sm:h-9"
   />
 )
 
@@ -335,7 +335,7 @@ export function ProjectFields() {
                       data-slot="project-source"
                       onClick={() => setSource(one)}
                       className={cn(
-                        "bg-field text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] sm:min-h-8",
+                        "bg-input/50 text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] sm:min-h-8",
                         source === one && "border-primary bg-primary/16 text-foreground"
                       )}
                     >

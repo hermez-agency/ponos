@@ -2,7 +2,7 @@ import * as React from "react"
 import { format, subDays } from "date-fns"
 import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, ChevronRight, ChevronUp, Download } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -305,7 +305,7 @@ export function StatisticsBand({ project }: { project?: string }) {
             </div>
           ) : null}
           <Tabs value={period.range} onValueChange={(value) => choose(value as Range)}>
-            <TabsList className="h-8">
+            <TabsList activateOnFocus className="h-8">
               {RANGES.map((range) => (
                 <TabsTrigger key={range.key} value={range.key} className="text-xs">
                   {t(range.label)}
@@ -314,19 +314,17 @@ export function StatisticsBand({ project }: { project?: string }) {
             </TabsList>
           </Tabs>
           {valid ? (
-            <Button variant="outline" size="sm" asChild>
-              <a href={spendingLink(period.from, period.to, project)} download>
+            <a href={spendingLink(period.from, period.to, project)} download className={buttonVariants({ variant: "outline", size: "sm" })}>
                 <Download aria-hidden />
                 {t("Export (CSV)")}
               </a>
-            </Button>
           ) : null}
         </div>
       </div>
 
       <CollapsibleContent className="flex min-w-0 flex-col gap-3">
         {problem ? (
-          <p className="text-tr-amber border-tr-amber/30 bg-tr-amber/10 rounded-xl border px-4 py-2.5 text-sm">
+          <p className="text-warning border-warning/30 bg-warning/10 rounded-xl border px-4 py-2.5 text-sm">
             {problem}
           </p>
         ) : null}
@@ -537,7 +535,15 @@ function MadeChart({ made, project }: { made: Made; project?: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-2.5" data-slot="made-chart">
       <div className="flex flex-wrap items-center gap-2">
-        <Select value={kind} onValueChange={setKind}>
+        <Select
+          value={kind}
+          onValueChange={(next) => next !== null && setKind(next)}
+          items={[
+            { value: EVERY, label: t("All types") },
+            ...KINDS.map((one) => ({ value: one.key, label: t(one.label) })),
+            { value: NONE, label: t("No type") },
+          ]}
+        >
           <SelectTrigger size="sm" className="h-7 text-xs" aria-label={t("Type")}>
             <SelectValue />
           </SelectTrigger>
@@ -554,7 +560,11 @@ function MadeChart({ made, project }: { made: Made; project?: string }) {
         {project === undefined ? (
           <Select
             value={chosen === null ? EVERY : chosen || NONE}
-            onValueChange={(value) => setChosen(value === EVERY ? null : value === NONE ? "" : value)}
+            onValueChange={(value) => value !== null && setChosen(value === EVERY ? null : value === NONE ? "" : value)}
+            items={[
+              { value: EVERY, label: t("All projects") },
+              ...projects.map((name) => ({ value: name || NONE, label: name || t("No project") })),
+            ]}
           >
             <SelectTrigger size="sm" className="h-7 max-w-48 text-xs" aria-label={t("Project")}>
               <SelectValue />
@@ -582,7 +592,7 @@ function MadeChart({ made, project }: { made: Made; project?: string }) {
             <span
               className={cn(
                 "inline-flex items-center gap-0.5 font-mono tabular-nums",
-                going === "up" ? "text-tr-red" : going === "down" ? "text-tr-green" : "text-muted-foreground"
+                going === "up" ? "text-destructive" : going === "down" ? "text-success" : "text-muted-foreground"
               )}
               data-trend={going}
             >
@@ -711,8 +721,8 @@ function MadeChart({ made, project }: { made: Made; project?: string }) {
                   <td className="py-1 text-right font-mono text-xs tabular-nums">{number(row.broken)}</td>
                   <td className="py-1 text-right font-mono text-xs font-semibold tabular-nums">
                     {row.rate === null ? "—" : percent(row.rate)}
-                    {going === "up" ? <span className="text-tr-red"> ↑</span> : null}
-                    {going === "down" ? <span className="text-tr-green"> ↓</span> : null}
+                    {going === "up" ? <span className="text-destructive"> ↑</span> : null}
+                    {going === "down" ? <span className="text-success"> ↓</span> : null}
                   </td>
                 </tr>
               )
@@ -974,7 +984,7 @@ function Bars({ rows, most }: { rows: { label: string; count: number }[]; most: 
           <span className="bg-muted h-2 overflow-hidden rounded-full">
             <span
               className="block h-full rounded-full"
-              style={{ width: `${(row.count / most) * 100}%`, background: fade("var(--series-1)") }}
+              style={{ width: `${(row.count / most) * 100}%`, background: fade("var(--chart-1)") }}
             />
           </span>
           <span className="font-mono text-xs font-semibold tabular-nums">{number(row.count)}</span>

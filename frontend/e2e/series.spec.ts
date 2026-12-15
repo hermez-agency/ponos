@@ -58,7 +58,12 @@ const recap = (page: Page) => series(page).locator('[data-slot="series-recap"]')
 async function numbered(page: Page) {
   const choices = series(page).locator('[data-slot="decision-choices"] [data-solution]')
   const drawn = await choices.evaluateAll((all) =>
-    all.map((one) => [one.getAttribute("data-key"), one.getAttribute("data-variant"), one.textContent?.trim() ?? ""])
+    // The design system's `Button` says its variant by its classes alone.
+    all.map((one) => [
+      one.getAttribute("data-key"),
+      one.classList.contains("bg-primary") ? "default" : one.classList.contains("bg-destructive/10") ? "destructive" : "outline",
+      one.textContent?.trim() ?? "",
+    ])
   )
   expect(drawn.length).toBeGreaterThan(1)
   drawn.forEach(([key, variant, text], index) => {
@@ -181,7 +186,7 @@ test.describe("on a desktop", () => {
     const choices = series(page).locator('[data-slot="decision-choices"] [data-solution]')
     await expect(choices.last()).toHaveAttribute("data-solution", "reject")
     await page.keyboard.press((await reject.getAttribute("data-key")) ?? "")
-    await expect(reject).toHaveAttribute("data-variant", "destructive")
+    await expect(reject).toHaveClass(/(^|\s)bg-destructive\/10(\s|$)/)
     await series(page).getByRole("button", { name: "Confirm" }).click()
     const settled = series(page).locator('[data-slot="series-settled"]')
     await expect(settled).toContainText("Ticket decided")

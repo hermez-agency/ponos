@@ -55,8 +55,7 @@ export const ComboboxInputController: InputControllerComponentInterface = ({
     // Modal, or the dialog the form is drawn in keeps the wheel from
     // scrolling a long list.
     <Popover open={open} onOpenChange={setOpen} modal>
-      <PopoverTrigger asChild>
-        <button
+      <PopoverTrigger render={<button
           type="button"
           id={formInput.id}
           name={formInput.name}
@@ -64,7 +63,16 @@ export const ComboboxInputController: InputControllerComponentInterface = ({
           aria-expanded={open}
           aria-haspopup="listbox"
           onKeyDown={(event) => {
-            if (open || event.ctrlKey || event.metaKey || event.altKey) return
+            if (event.ctrlKey || event.metaKey || event.altKey) return
+            if (open) {
+              // Base UI moves the focus to the search a frame after the list
+              // opens: the letters typed meanwhile still go to the search.
+              if (event.key.length === 1) {
+                event.preventDefault()
+                setSearch((typed) => typed + event.key)
+              }
+              return
+            }
             if (event.key === "ArrowDown") {
               event.preventDefault()
               show()
@@ -76,24 +84,20 @@ export const ComboboxInputController: InputControllerComponentInterface = ({
           className={cn(
             "border-input focus-visible:border-ring focus-visible:ring-ring/50 flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-md border bg-transparent px-3 py-2 text-left text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px]",
             !chosen && "text-muted-foreground"
-          )}
-        >
+          )} />}>
           <span className="truncate">{chosen ? said(chosen) : t(formInput.placeholder ?? "Select...")}</span>
           <ChevronsUpDown className="text-muted-foreground size-4 shrink-0 opacity-50" />
-        </button>
-      </PopoverTrigger>
+        </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="w-(--radix-popover-trigger-width) p-0"
-        // The dialog under it would take Escape as its own and close too.
-        onEscapeKeyDown={(event) => event.stopPropagation()}
+        className="w-(--anchor-width) p-0"
         // The letter that opened the list is the start of the search, not a
-        // selection the next letter would replace.
-        onOpenAutoFocus={(event) => {
-          event.preventDefault()
+        // selection the next letter would replace. (Escape closes this list
+        // only: Base UI hands it to the topmost layer, not the dialog under it.)
+        initialFocus={() => {
           const field = searchField.current
-          field?.focus()
           field?.setSelectionRange(field.value.length, field.value.length)
+          return field
         }}
       >
         <Command>

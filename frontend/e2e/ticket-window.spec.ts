@@ -86,10 +86,10 @@ test.describe("at 1440px", () => {
       .toBe(true)
     const before = [(await title.boundingBox())?.y, (await tab.boundingBox())?.y]
     await tab.click()
-    await expect(tab).toHaveAttribute("data-state", "active")
+    await expect(tab).toHaveAttribute("aria-selected", "true")
     await window_(page).locator('[data-slot="ticket-mission-tab"]').click()
     await window_(page).locator('[data-slot="ticket-live-tab"]').click()
-    await expect(window_(page).locator('[data-slot="ticket-live-tab"]')).toHaveAttribute("data-state", "active")
+    await expect(window_(page).locator('[data-slot="ticket-live-tab"]')).toHaveAttribute("aria-selected", "true")
     expect([(await title.boundingBox())?.y, (await tab.boundingBox())?.y]).toEqual(before)
   })
 

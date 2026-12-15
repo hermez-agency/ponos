@@ -7,17 +7,16 @@ import { test } from "node:test"
 
 import { readScore, scoreTone } from "./priority.ts"
 
-test("a score is drawn grey-blue at 0, green at 25, yellow at 50, orange at 75, red at 100", () => {
-  assert.deepEqual(scoreTone(0), { hue: 215, saturation: 22 })
-  assert.deepEqual(scoreTone(25), { hue: 142, saturation: 58 })
-  assert.deepEqual(scoreTone(50), { hue: 48, saturation: 92 })
-  assert.deepEqual(scoreTone(75), { hue: 27, saturation: 92 })
-  assert.deepEqual(scoreTone(100), { hue: 0, saturation: 78 })
+test("a score is drawn grey at 0, green at 25, amber at 50, orange at 75, red at 100 — the tokens", () => {
+  assert.equal(scoreTone(0), "var(--muted-foreground)")
+  assert.equal(scoreTone(25), "var(--success)")
+  assert.equal(scoreTone(50), "var(--warning)")
+  assert.equal(scoreTone(75), "var(--chart-1)")
+  assert.equal(scoreTone(100), "var(--destructive)")
 })
 
-test("a score between two stops is a shade between them, and one outside is the end it passed", () => {
-  const between = scoreTone(60)
-  assert.ok(between.hue < 48 && between.hue > 27, String(between.hue))
+test("a score between two stops is a mix of them, and one outside is the end it passed", () => {
+  assert.equal(scoreTone(60), "color-mix(in oklab, var(--chart-1) 40%, var(--warning))")
   assert.deepEqual(scoreTone(150), scoreTone(100))
   assert.deepEqual(scoreTone(-5), scoreTone(0))
 })

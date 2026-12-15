@@ -32,13 +32,29 @@ function DropdownMenuTrigger({
 function DropdownMenuContent({
   className,
   sideOffset = 4,
+  onEscapeKeyDown,
+  ref,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+  const node = React.useRef<HTMLDivElement | null>(null)
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
+        ref={(element) => {
+          node.current = element
+          if (typeof ref === "function") ref(element)
+          else if (ref) ref.current = element
+        }}
+        // Escape closes the menu, and only the menu: the windows are Base UI's
+        // (`@hermez/dialog`), which listen past Radix's layers and would close too.
+        // A menu on its way out — an item that opened a window, 150 ms of
+        // fading — still hears the key, and lets it through to that window.
+        onEscapeKeyDown={(event) => {
+          if (node.current?.dataset.state === "open") event.stopPropagation()
+          onEscapeKeyDown?.(event)
+        }}
         className={cn(
           "z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[8rem] origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
           className

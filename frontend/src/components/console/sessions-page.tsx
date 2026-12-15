@@ -289,7 +289,17 @@ function RenameDialog({
       />
       <Label className="flex-col items-start gap-1.5 text-sm font-normal">
         {t("Project")}
-        <Select value={project} onValueChange={setProject}>
+        <Select
+          value={project}
+          onValueChange={(next) => next !== null && setProject(next)}
+          items={[
+            { value: NO_PROJECT, label: t("No project") },
+            ...(session?.project && !projects.some((item) => item.name === session.project)
+              ? [{ value: session.project, label: session.project }]
+              : []),
+            ...projects.map((item) => ({ value: item.name, label: item.name })),
+          ]}
+        >
           <SelectTrigger className="w-full" data-session-project>
             <SelectValue />
           </SelectTrigger>

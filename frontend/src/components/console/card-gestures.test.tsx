@@ -43,7 +43,8 @@ vi.mock(import("@/components/console/record-window"), async (importOriginal) => 
 const ticket = (column: string, more: Partial<Ticket> = {}) =>
   ({ id: "abc", title: "A ticket", column, pull_request: "", ...more }) as unknown as Ticket
 
-const filled = (container: HTMLElement) => container.querySelectorAll('button[data-variant="default"]')
+// The design system's `Button` says its variant by its classes alone: the filled one is `bg-primary`.
+const filled = (container: HTMLElement) => container.querySelectorAll("button.bg-primary")
 
 beforeEach(() => {
   world.moved = []

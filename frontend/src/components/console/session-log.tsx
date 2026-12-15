@@ -93,7 +93,7 @@ function ToolLine({ step, aside }: { step: Step; aside?: Aside }) {
             !detail && "invisible"
           )}
         />
-        <span className={cn("shrink-0 font-medium", failed ? "text-destructive" : "text-tr-violet")}>
+        <span className={cn("shrink-0 font-medium", failed ? "text-destructive" : "text-glory")}>
           {step.label}
         </span>
         {detail ? (
@@ -140,7 +140,7 @@ function OutlineLine({
       data-open={open || undefined}
       className={cn(
         "bg-card my-1.5 rounded-lg border-l-2 px-3 py-2",
-        line.said ? "border-tr-violet/40" : "border-border"
+        line.said ? "border-glory/40" : "border-border"
       )}
     >
       {line.said && withoutProtocol(line.said.label) ? (
@@ -178,7 +178,7 @@ function OutlineLine({
             {line.errors ? (
               <span
                 data-slot="session-line-errors"
-                className="text-tr-red ml-0.5 inline-flex shrink-0 items-center gap-1"
+                className="text-destructive ml-0.5 inline-flex shrink-0 items-center gap-1"
                 title={counted(line.errors, "{{count}} step went wrong", "{{count}} steps went wrong")}
               >
                 <TriangleAlert aria-hidden="true" className="size-3" />
@@ -337,9 +337,9 @@ export function PlanList({ tasks }: { tasks: Task[] }) {
             )}
           >
             {task.status === "completed" ? (
-              <CircleCheck className="text-tr-green mt-0.5 size-3.5 shrink-0" />
+              <CircleCheck className="text-success mt-0.5 size-3.5 shrink-0" />
             ) : task.status === "in_progress" ? (
-              <LoaderCircle className="text-tr-violet mt-0.5 size-3.5 shrink-0 motion-safe:animate-spin" />
+              <LoaderCircle className="text-glory mt-0.5 size-3.5 shrink-0 motion-safe:animate-spin" />
             ) : (
               <Circle className="mt-0.5 size-3.5 shrink-0" />
             )}
@@ -355,7 +355,7 @@ export function PlanList({ tasks }: { tasks: Task[] }) {
 export function Pulse({ className }: { className?: string }) {
   return (
     <span className={cn("relative inline-flex size-2 shrink-0", className)} aria-hidden>
-      <span className="bg-tr-green relative inline-flex size-2 rounded-full motion-safe:animate-pulse" />
+      <span className="bg-success relative inline-flex size-2 rounded-full motion-safe:animate-pulse" />
     </span>
   )
 }

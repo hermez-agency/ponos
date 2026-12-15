@@ -1,13 +1,30 @@
+/* The console's stylesheet: Tailwind, the Hermez design system, and nothing
+ * else of its own but what the design system has no word for.
+ *
+ * The colours, faces, radii and shadows are `@hermez/hermez-theme`, in
+ * `tokens.css` (see its header); the components are `@hermez/*`, installed in
+ * `components/ui` by `npx shadcn add` (`components.json` declares the
+ * registry). What is left below is one of three things, each said where it
+ * stands: a fix to how fast the page restyles, the place of a package's part
+ * in the console's layout, or the Markdown editor, which is not a shadcn
+ * component and has to be told the tokens. None of it names a colour, a
+ * face, a radius or a shadow that is not a token.
+ */
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* The palette, the faces and the radius live in a file of their own, shared
-   with the landing page: see its header. */
+/* The tokens, shared with the landing page: see the header of `tokens.css`. */
 @import "./tokens.css";
+
+/* The faces `@hermez/hermez` installs: Schibsted Grotesk for the headings,
+   Outfit for the logo's word, both bundled — the console is served on a
+   loopback port and does not ask a font service for anything. */
+@import "@fontsource-variable/schibsted-grotesk/index.css";
+@import "@fontsource/outfit/700.css";
 
 /* Milkdown's Crepe, the Markdown editor (see `markdown-editor.tsx`), sheet by
    sheet: only the features it is built with, and none of its themes — the
-   colours are the console's, mapped at the foot of this file. */
+   colours are the tokens, mapped at the foot of this file. */
 @import "@milkdown/crepe/theme/common/prosemirror.css";
 @import "@milkdown/crepe/theme/common/reset.css";
 @import "@milkdown/crepe/theme/common/block-edit.css";
@@ -21,7 +38,7 @@
 /* The views and the forms are written in Tailwind classes against the shadcn
    variables of `tokens.css`, so Tailwind has to read their compiled files to emit the
    classes they use. Their own `styles.css` is not imported: the palette is
-   this file's. */
+   the design system's. */
 @source "../node_modules/react-resource-view/dist";
 @source "../node_modules/react-data-form/dist";
 @source "../node_modules/@shadcn/react/dist";
@@ -40,6 +57,12 @@
    use yet; `stylesheet.test.ts` keeps the built sheet free of both shapes. */
 @source not inline("group-has-disabled/field:opacity-50 group-has-data-horizontal/field:text-balance group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:self-start has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px");
 
+/* The same shape in `@hermez/alert-dialog`: its title moves to the second
+   column when the confirmation has a picture (`AlertDialogMedia`). No
+   confirmation of the console has one, so the class is left out rather than
+   written again. */
+@source not inline("sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2");
+
 /* `react-remove-scroll-bar` sets this on `<body>` while a window holds the page
    still. Nothing reads it, and inherited — what an unregistered property is —
    every element under the body was restyled to carry it: 16 ms at 2,000 nodes,
@@ -51,18 +74,16 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme inline {
-  /* The radii, Hermez's: all of them proportions of `--radius`, up to the
-     2xl–4xl shadcn's newer components round in, so a theme with square
-     corners has no pill left anywhere. */
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.6);
-  --radius-3xl: calc(var(--radius) * 1.8);
-  --radius-4xl: calc(var(--radius) * 2.2);
+/* The `@hermez` components write their orientation as `data-horizontal:` and
+   `data-vertical:` (tabs, separator), attributes Base UI 1.9 does not set: it
+   says `data-orientation`. Read as that, or a tab list lays its tabs out beside
+   its panels. */
+@custom-variant data-horizontal (&[data-orientation="horizontal"]);
+@custom-variant data-vertical (&[data-orientation="vertical"]);
 
+/* `@hermez/hermez-theme`'s mapping of the tokens to Tailwind, as the registry
+   writes it. */
+@theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -79,55 +100,51 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-glory: var(--glory);
+  --color-glory-foreground: var(--glory-foreground);
+  --color-warning: var(--warning);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-
-  --color-tr-green: var(--tr-green);
-  --color-tr-amber: var(--tr-amber);
-  --color-tr-red: var(--tr-red);
-  --color-tr-violet: var(--tr-violet);
-  --color-tr-pink: var(--tr-pink);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --color-series-1: var(--series-1);
-  --color-series-2: var(--series-2);
-
-  --color-field: var(--field);
-  --color-brand: var(--brand);
-
-  /* The faces are the tokens' — see `tokens.css`. */
-  --font-sans: var(--sans);
-  --font-heading: var(--heading);
-  --font-mono: var(--mono);
-
-  /* What a message says, in the console and on a ticket: a step above the
-     small print around it, with the room to breathe that size asks for. */
-  --text-message: 0.9375rem;
-  --text-message--line-height: 1.6;
-}
-
-/* The shadows, Hermez's, in the colour and the strength the tokens give them. */
-@theme {
+  --font-sans: var(--typeface-body);
+  --font-heading: var(--typeface-heading);
+  --font-mono: var(--typeface-mono);
+  --font-logo: var(--typeface-logo);
+  --color-hermez-orange: var(--hermez-orange);
+  --color-hermez-orange-on-dark: var(--hermez-orange-on-dark);
+  --color-hermez-ink: var(--hermez-ink);
+  --color-hermez-dark: var(--hermez-dark);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-3xl: calc(var(--radius) * 1.8);
+  --radius-4xl: calc(var(--radius) * 2.2);
   --shadow-sm: 0 1px 2px 0 rgb(var(--shadow-color) / calc(var(--shadow-strength) * 0.8));
   --shadow-md: 0 4px 12px -2px rgb(var(--shadow-color) / var(--shadow-strength));
   --shadow-lg: 0 12px 28px -6px rgb(var(--shadow-color) / calc(var(--shadow-strength) * 1.2));
 }
 
-/* The bar of a plan nobody has written yet: a stretch that crosses the track
- * rather than a length, because no length is known. */
+/* `@hermez/hermez`'s keyframes, for its `animate-spin-slow`. */
+@keyframes rrv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Not the design system's: a motion it has no word for. The bar of a plan
+ * nobody has written yet: a stretch that crosses the track rather than a
+ * length, because no length is known. */
 @theme {
   --animate-indeterminate: indeterminate 1.4s ease-in-out infinite;
   @keyframes indeterminate {
@@ -141,23 +158,15 @@
 }
 
 @layer base {
+  /* `@hermez/hermez`'s base rules. */
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
-
   body {
-    @apply bg-background text-foreground font-sans;
-    /* The page scrolls, and nothing inside it does on its behalf. The admin
-       layout is drawn for that: its bar is sticky at the top, its menu sticky
-       at the height of the screen, and the page between them is as tall as
-       what it holds. The console used to be panes that scrolled inside
-       themselves, under a body told not to — kept past the move to the admin
-       layout, that `overflow: hidden` reached the viewport and every page
-       taller than the screen stopped at its bottom edge. A dialog still locks
-       the page while it is open: Radix sets that on the body itself, and takes
-       it back when the dialog closes. */
-    font-synthesis-weight: none;
-    text-rendering: optimizeLegibility;
+    @apply bg-background font-sans text-foreground antialiased;
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
   }
 
   /* A modal window — a dialog, a sheet, a confirmation — also sets
@@ -183,12 +192,12 @@
     pointer-events: auto !important;
   }
 
-  /* The bar the browser draws is the one part of the page that never heard the
-     console was dark: pale, wide, and laid over the panel rather than living in
-     it. `color-scheme` is what stops it guessing, and it settles the dropdowns
-     and the caret with it. */
-  :root { color-scheme: light; }
-  .dark { color-scheme: dark; }
+  /* The light theme says so too: `@hermez/hermez` sets `color-scheme` on
+     `.dark` only, and a browser left to guess paints its scroll bars and its
+     native controls for whatever the system prefers. */
+  :root {
+    color-scheme: light;
+  }
 
   /* Tailwind 4's preflight no longer gives `<button>` the hand, so what can be
      clicked says so here, once, and what cannot says no. */
@@ -215,6 +224,14 @@
 }
 
 @layer utilities {
+  /* `@hermez/hermez`'s utilities. */
+  .fc::first-letter {
+    text-transform: uppercase;
+  }
+  .animate-spin-slow {
+    animation: rrv-spin 3s linear infinite;
+  }
+
   /* The classes kept out of the build at the top of this file, each matching
      what Tailwind's rule matched, at the same specificity.
 
@@ -283,69 +300,6 @@
     display: none;
   }
 
-  /* The sidebar is the frame, on its own step: react-resource-view paints it
-     `bg-card`, the colour of the cards it frames, and a frame as light as what
-     it holds is read as one more card. The console's `--sidebar` says where it
-     sits instead — below the page in the dark, a shade under it in the light. */
-  [data-slot="sidebar"] {
-    background-color: var(--sidebar);
-    border-color: var(--sidebar-border);
-  }
-
-  /* The filled button a card carries is tinted, not solid. A board shows
-     the same gesture once per card — "Make ready" down a whole column of
-     drafts, "Turn into a ticket" on every idea — and a dozen solid oranges
-     leave nothing for the one action of the page, nor for the eye to rest
-     on. It stays the card's `default` button (the one gesture the ticket
-     waits for, among outlines), in the primary's ink on `--accent`, the wash
-     of it the palette already has. */
-  [data-slot="card-gestures"] [data-variant="default"],
-  [data-slot="ideas-ticket"] {
-    background-color: var(--accent);
-    color: var(--primary);
-  }
-
-  /* A project's cover before it has a picture: a wash of the project's own
-     hue, at the lightness of the theme around it (`--cover-l`, what the dark
-     theme takes off it) — the pastel of the light
-     theme is a lamp in the dark one. */
-  .dark {
-    --cover-l: -0.56;
-  }
-
-  /* Every control on the page is a filled box, and every one of them is filled
-     from here.
-
-     The console draws forms it does not own: the settings tab is its own, but
-     the new-ticket dialog is react-data-form's, and both packages ship their
-     own compiled copies of shadcn's `Input`, `Textarea` and `SelectTrigger` —
-     `bg-transparent` included. A rule in the components layer would lose to
-     those; a rule here does not, because Tailwind's utilities and this block
-     are the same layer and this block is written after the import. So the fill
-     is stated once, on the `data-slot` every copy carries, and a field looks
-     the same whoever drew it.
-
-     The two below it are the same argument about proportion: a label sitting a
-     whole line above its box reads as a heading over a table, and these forms
-     are read as forms. */
-  [data-slot="input"],
-  [data-slot="textarea"],
-  [data-slot="select-trigger"] {
-    background-color: var(--field);
-    border-color: var(--border);
-  }
-  [data-slot="input"]:focus-visible,
-  [data-slot="textarea"]:focus-visible,
-  [data-slot="select-trigger"]:focus-visible {
-    background-color: var(--background);
-  }
-  [data-slot="field-label"] {
-    margin-bottom: 0.375rem;
-  }
-  [data-slot="field-description"] {
-    font-size: 0.75rem;
-    line-height: 1.5;
-  }
 
   /* The settings read their sections down a column, and a section is named by
      a sentence — "The columns of the ticket database" is wider than the column
@@ -369,7 +323,9 @@
     min-width: 10rem;
   }
 
-  /* Written twice, because it is two features. WebKit and Chrome take the
+
+  /* Not the design system's: the bar a row that scrolls sideways is drawn with,
+     in the tokens' border. Written twice, because it is two features. WebKit and Chrome take the
      pseudo-elements, which is where the rounded thumb and the gap around it
      come from; Firefox has none of those and takes the pair of standard
      properties instead — asked for only where the pseudo-elements are not
@@ -597,25 +553,34 @@
   }
 }
 
-/* Every heading in the design system's face, weight and tracking, whoever
-   drew it — the console's own pages and the packages' alike. Outside any
-   layer, so it wins over a `font-semibold` written on the heading itself, and
-   in `:where`, so a rule of the console's that does mean to differ still can. */
+/* `@hermez/hermez`'s headings: every one in the design system's face, weight
+   and tracking, whoever drew it — the console's own pages and the packages'
+   alike. */
 :where(h1, h2, h3, h4, h5, h6) {
-  font-family: var(--heading);
+  font-family: var(--typeface-heading);
   font-weight: var(--heading-weight);
+}
+:where(h1) {
   letter-spacing: var(--heading-tracking);
 }
+:where(h2) {
+  letter-spacing: calc(var(--heading-tracking) / 2);
+}
+:where(h3, h4, h5, h6) {
+  letter-spacing: 0;
+}
 
-/* The Markdown editor, in the console's palette and at the size of a form.
+/* The Markdown editor, told the tokens: it is not a shadcn component.
 
    Outside any layer, because Crepe's own sheets are: a rule in a layer loses to
    an unlayered one whatever its specificity. The variables are Crepe's names
-   for shadcn's colours, so the dark mode needs nothing of its own. The sizes
+   for the tokens, so the dark mode needs nothing of its own, and its shadows
+   are the design system's `shadow-sm` and `shadow-md`. The box is an `Input`'s
+   (`components/ui/input.tsx`): its border, its fill, its ring. The sizes
    are a form's rather than Crepe's: Crepe draws a document, sixty pixels of
    margin and a title in 42px serif, and these are fields in a form. The left
    gutter is the room the block handle is drawn in — on a page of its own: in a
-   form, the text starts where the other fields' does, at 12px, and the handle
+   form, the text starts where an `Input`'s does, at 16px, and the handle
    is not drawn, since a dialog has no margin to put it in. */
 .milkdown {
   --crepe-color-background: transparent;
@@ -630,28 +595,28 @@
   --crepe-color-on-secondary: var(--accent-foreground);
   --crepe-color-inverse: var(--foreground);
   --crepe-color-on-inverse: var(--background);
-  --crepe-color-inline-code: var(--tr-pink);
+  --crepe-color-inline-code: var(--glory);
   --crepe-color-error: var(--destructive);
   --crepe-color-hover: var(--accent);
   --crepe-color-selected: color-mix(in srgb, var(--primary), transparent 75%);
   --crepe-color-inline-area: var(--muted);
   --crepe-base-font-size: 14px;
-  --crepe-font-title: var(--heading);
-  --crepe-font-default: var(--sans);
-  --crepe-font-code: var(--mono);
-  --crepe-shadow-1: 0 1px 3px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.2);
-  --crepe-shadow-2: 0 4px 12px rgb(0 0 0 / 0.16), 0 1px 3px rgb(0 0 0 / 0.2);
+  --crepe-font-title: var(--typeface-heading);
+  --crepe-font-default: var(--typeface-body);
+  --crepe-font-code: var(--typeface-mono);
+  --crepe-shadow-1: 0 1px 2px 0 rgb(var(--shadow-color) / calc(var(--shadow-strength) * 0.8));
+  --crepe-shadow-2: 0 4px 12px -2px rgb(var(--shadow-color) / var(--shadow-strength));
 }
 [data-slot="markdown-editor"] {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--border);
-  border-radius: calc(var(--radius) * 0.8);
-  background-color: var(--field);
+  border-radius: calc(var(--radius) * 1.4);
+  background-color: color-mix(in srgb, var(--input) 50%, transparent);
 }
 [data-slot="markdown-editor"]:focus-within {
-  background-color: var(--background);
   border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 30%, transparent);
 }
 [data-slot="markdown-editor"] > div,
 [data-slot="markdown-editor"] .milkdown,
@@ -665,8 +630,8 @@
   padding: 0.75rem 1rem 0.75rem 3.25rem;
 }
 [data-slot="markdown-editor"][data-field] .milkdown .ProseMirror {
-  padding-left: 0.75rem;
-  padding-right: 0.75rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
 }
 [data-slot="markdown-editor"][data-field] .milkdown-block-handle {
   display: none;

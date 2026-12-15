@@ -38,7 +38,7 @@ function ChatMessage({
     switch (part.type) {
       case "text":
         return isUser ? (
-          <p key={index} className="text-message font-medium break-words whitespace-pre-wrap">
+          <p key={index} className="text-sm break-words whitespace-pre-wrap">
             {part.content}
           </p>
         ) : (

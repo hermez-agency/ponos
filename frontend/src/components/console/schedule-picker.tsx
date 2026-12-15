@@ -58,7 +58,7 @@ export function SchedulePicker({
               data-shortcut={name}
               onClick={() => onChange(chosen ? "" : iso)}
               className={cn(
-                "bg-field text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 rounded-full border px-2.5 py-0.5 text-xs transition-colors outline-none focus-visible:ring-[3px] disabled:opacity-50",
+                "bg-input/50 text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 rounded-full border px-2.5 py-0.5 text-xs transition-colors outline-none focus-visible:ring-[3px] disabled:opacity-50",
                 chosen && "border-primary bg-primary/15 text-foreground"
               )}
             >

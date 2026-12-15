@@ -1,6 +1,7 @@
 import * as React from "react"
 import type { InputControllerComponentInterface } from "react-data-form"
 
+import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { t, useT } from "@/lib/i18n"
 import { DEFAULT_SCORE, HIGHEST_SCORE, LOWEST_SCORE, readScore, scoreTone } from "@/lib/priority"
@@ -8,28 +9,25 @@ import { cn } from "@/lib/utils"
 
 /* A ticket's priority, as a badge with its score in it: in the gradient
  * `scoreTone` gives, so a glance down a column tells the urgent from what can
- * wait without reading a number. The tone is the score's; how light the
- * background and the figure are is the theme's — a pale badge with a dark
- * figure in light, a deep one with a bright figure in dark, each of them
- * readable on every hue of the gradient, yellow included. */
+ * wait without reading a number. Drawn as the design system's tinted badges
+ * are (`warning`, `destructive`): the colour itself on the figure, a tenth of
+ * it behind. */
 export function PriorityBadge({ score, className }: { score: number; className?: string }) {
   const t = useT()
-  const { hue, saturation } = scoreTone(score)
   const said = t("Priority {{score}} out of 100", { score: String(score) })
   return (
-    <span
+    <Badge
       data-slot="priority-badge"
       title={said}
-      style={{ "--score-hue": hue, "--score-saturation": `${saturation}%` } as React.CSSProperties}
+      variant="outline"
+      style={{ "--score": scoreTone(score) } as React.CSSProperties}
       className={cn(
-        "inline-flex min-w-7 items-center justify-center rounded-md border px-1.5 py-0.5 text-[0.7rem] leading-none font-semibold whitespace-nowrap tabular-nums",
-        "border-[hsl(var(--score-hue)_var(--score-saturation)_78%)] bg-[hsl(var(--score-hue)_var(--score-saturation)_92%)] text-[hsl(var(--score-hue)_var(--score-saturation)_24%)]",
-        "dark:border-[hsl(var(--score-hue)_var(--score-saturation)_32%)] dark:bg-[hsl(var(--score-hue)_var(--score-saturation)_18%)] dark:text-[hsl(var(--score-hue)_var(--score-saturation)_78%)]",
+        "min-w-7 border-[color-mix(in_oklab,var(--score)_40%,transparent)] bg-[color-mix(in_oklab,var(--score)_10%,transparent)] text-(--score) tabular-nums",
         className
       )}
     >
       {score}
-    </span>
+    </Badge>
   )
 }
 
@@ -55,7 +53,7 @@ export const PriorityInputController: InputControllerComponentInterface = ({ for
           value={score ?? DEFAULT_SCORE}
           onChange={(event) => set(event.target.value)}
           className="min-w-0 flex-1"
-          style={{ accentColor: `hsl(${tone.hue} ${tone.saturation}% 45%)` }}
+          style={{ accentColor: tone }}
         />
         <Input
           type="number"

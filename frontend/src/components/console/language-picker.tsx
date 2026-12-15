@@ -29,7 +29,7 @@ export function LanguagePicker() {
   return (
     <div className="mb-5 flex max-w-prose flex-col gap-1.5">
       <Label htmlFor="console-language" className="leading-snug font-semibold">{t("Language of the console, in this browser")}</Label>
-      <Select value={language} onValueChange={(value) => setLanguage(value as Language)}>
+      <Select value={language} onValueChange={(value) => value !== null && setLanguage(value as Language)}>
         <SelectTrigger id="console-language" className="w-full max-w-68">
           <SelectValue>
             <span aria-hidden className="mr-1.5">

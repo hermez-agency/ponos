@@ -249,7 +249,7 @@ export function SchedulePanel({ schedule }: { schedule: Schedule }) {
         </Alert>
       ) : null}
       {read?.problem ? (
-        <p className="text-tr-amber border-tr-amber/30 bg-tr-amber/10 rounded-xl border px-4 py-2.5 text-sm">
+        <p className="text-warning border-warning/30 bg-warning/10 rounded-xl border px-4 py-2.5 text-sm">
           {read.problem}
         </p>
       ) : null}
@@ -454,7 +454,7 @@ function ScheduleTabs({ schedule, activity }: { schedule: Schedule; activity?: S
   const tab: Tab = TABS.includes(named as Tab) ? (named as Tab) : "tickets"
   return (
     <Tabs value={tab} onValueChange={pick} className="gap-4">
-      <TabsList className="w-full sm:w-fit">
+      <TabsList activateOnFocus className="w-full sm:w-fit">
         <TabsTrigger value="tickets" data-slot="schedule-tickets-tab">
           {t("Tickets")}
         </TabsTrigger>

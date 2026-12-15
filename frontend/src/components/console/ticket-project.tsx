@@ -68,7 +68,11 @@ export function TicketProjectChoice({ ticket }: { ticket: Ticket }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2" data-slot="ticket-project-choice">
-      <Select value={chosen} onValueChange={setChosen}>
+      <Select
+        value={chosen}
+        onValueChange={(next) => next !== null && setChosen(next)}
+        items={offered.map((project) => ({ value: project.id, label: project.name }))}
+      >
         <SelectTrigger size="sm" className="min-w-48" aria-label={t("Choose a project")} data-slot="ticket-project-select">
           <FolderGit2 className="size-3.5 shrink-0" />
           <SelectValue placeholder={t("Choose a project")} />

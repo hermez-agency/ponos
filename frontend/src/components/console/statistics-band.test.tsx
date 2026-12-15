@@ -214,7 +214,7 @@ describe("what was created", () => {
     const band = await drawn()
     const made = band.querySelector<HTMLElement>('[data-slot="made-chart"]')!
     const type = within(made).getByRole("combobox", { name: "Type" })
-    expect(type.textContent).toBe("All types")
+    expect(type.querySelector('[data-slot="select-value"]')?.textContent).toBe("All types")
     await user.click(type)
     await user.click(await screen.findByRole("option", { name: "Writing" }))
     expect(within(made).getByText("No Writing ticket created in the period.")).toBeTruthy()

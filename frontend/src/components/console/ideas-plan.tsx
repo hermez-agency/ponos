@@ -155,12 +155,10 @@ export function IdeasSettingsButton() {
   if (!isAdmin()) return null
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm" variant="outline" data-slot="ideas-settings">
+      <DialogTrigger render={<Button size="sm" variant="outline" data-slot="ideas-settings" />}>
           <Settings2 />
           {t("Settings")}
-        </Button>
-      </DialogTrigger>
+        </DialogTrigger>
       {open ? <IdeasSettings onClose={() => setOpen(false)} /> : null}
     </Dialog>
   )
@@ -251,7 +249,11 @@ function IdeasSettings({ onClose }: { onClose: () => void }) {
           <fieldset className="flex flex-col gap-3" data-slot="ideas-frequency">
             <legend className="mb-1 text-sm font-semibold">{t("Frequency")}</legend>
             <Row id="ideas-schedule" label={t("How often")}>
-              <Select value={draft.schedule} onValueChange={(schedule) => change({ schedule })}>
+              <Select
+                value={draft.schedule}
+                onValueChange={(schedule) => schedule !== null && change({ schedule })}
+                items={SCHEDULES.map((name) => ({ value: name, label: labels[name] }))}
+              >
                 <SelectTrigger id="ideas-schedule" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
@@ -266,7 +268,11 @@ function IdeasSettings({ onClose }: { onClose: () => void }) {
             </Row>
             {draft.schedule === "weekly" ? (
               <Row id="ideas-day" label={t("On which day")}>
-                <Select value={draft.day} onValueChange={(day) => change({ day })}>
+                <Select
+                  value={draft.day}
+                  onValueChange={(day) => day !== null && change({ day })}
+                  items={WEEKDAYS.map((name, index) => ({ value: name, label: dayName(index, "long") }))}
+                >
                   <SelectTrigger id="ideas-day" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
@@ -314,7 +320,14 @@ function IdeasSettings({ onClose }: { onClose: () => void }) {
           <fieldset className="flex flex-col gap-3" data-slot="ideas-scope">
             <legend className="mb-1 text-sm font-semibold">{t("Projects")}</legend>
             <Row id="ideas-scope" label={t("Which projects")}>
-              <Select value={draft.scope} onValueChange={(scope) => change({ scope })}>
+              <Select
+                value={draft.scope}
+                onValueChange={(scope) => scope !== null && change({ scope })}
+                items={[
+                  { value: "all", label: t("All projects, the ones added later too") },
+                  { value: "selected", label: t("Selected projects") },
+                ]}
+              >
                 <SelectTrigger id="ideas-scope" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
