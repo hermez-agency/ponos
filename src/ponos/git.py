@@ -35,6 +35,7 @@ wait instead.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import shutil
@@ -51,6 +52,8 @@ from typing import Any
 
 from . import github_app, github_token, vault
 from .config import state_dir
+
+logger = logging.getLogger(__name__)
 
 
 class GitError(Exception):
@@ -337,6 +340,10 @@ class Worktree:
     # up — see `rescue`. Independent of `reused`: the ticket may have had no
     # branch of its own worth keeping, and the backup is still there to read.
     backup: str = ""
+    # What was cleared from the ticket's directory to make room: "" when it
+    # was empty or a worktree git knew, else a sentence saying what was done
+    # with what an earlier attempt left there — see `_make_room`.
+    cleared: str = ""
 
 
 def _held_at(repo: Path, branch: str) -> str:
@@ -488,13 +495,13 @@ def _add_worktree(
     path.parent.mkdir(parents=True, exist_ok=True)
 
     if not local and not remote:
-        _make_room(repo, path, base)
+        cleared = _make_room(repo, path, base, branch)
         result = git(["worktree", "add", *deferred, "-b", branch, str(path), start], repo)
         if not result.ok:
             raise GitError(f"git worktree add: {result.err or result.out}")
         if exclude:
             _leave_out(path, exclude)
-        return Worktree(backup=backup)
+        return Worktree(backup=backup, cleared=cleared)
 
     held = _held_at(repo, branch)
     if held and not _same(held, path):
@@ -503,10 +510,11 @@ def _add_worktree(
             f"ticket is either running or was kept for a post-mortem.\n"
             f"  git -C {repo} worktree remove {held}   once you are done with it"
         )
+    cleared = ""
     if held:
         why = "held"
     else:
-        _make_room(repo, path, base)
+        cleared = _make_room(repo, path, base, branch)
         add = (
             ["worktree", "add", *deferred, str(path), branch]
             if local
@@ -536,6 +544,7 @@ def _add_worktree(
         start=start,
         failure=rebase(path, start),
         backup=backup,
+        cleared=cleared,
     )
 
 
@@ -582,7 +591,7 @@ def rescue(repo: Path, path: Path, branch: str) -> str:
     stops the ticket, and the worktree with it, rather than lose the work.
     Returns the branch's name, or '' when there was nothing to save.
     """
-    if not (path / ".git").exists():
+    if not (path / ".git").exists() or is_orphan(path):
         return ""
     operation = interrupted(path)
     if not operation:
@@ -636,24 +645,118 @@ def save(worktree: Path, message: str) -> bool:
     return result.ok
 
 
-def _make_room(repo: Path, path: Path, base: str) -> None:
+def _make_room(repo: Path, path: Path, base: str, branch: str) -> str:
     """Clear the ticket's directory, unless what is in it is somebody's work.
 
     Only ever the leavings of an earlier attempt at this same ticket: the path
     is made of the project and the ticket's ID, and nothing else writes there.
     A worktree with commits of its own or changes never committed is not ours to
-    remove, and it is the one case where the ticket still has to stop.
+    remove, and it is the one case where the ticket still has to stop. Neither
+    is one git cannot be asked about: a `rev-list` or a `status` that fails
+    there says nothing about the work in it, and is never read as "clean".
+
+    An orphan (see `is_orphan`) cannot be asked at all — its registration is
+    gone with HEAD and the index — so it is compared with the ticket's branch
+    instead, which the commits are safe in: see `_orphan_changes`.
+
+    What was done, as a sentence for the ticket's journal — "" when the
+    directory was not there.
     """
     if not path.exists():
-        return
-    if (path / ".git").exists() and (commits_ahead(path, base) or is_dirty(path)):
+        return ""
+    if is_orphan(path):
+        changed = _orphan_changes(repo, path, base, branch)
+        if changed:
+            shown = ", ".join(changed[:5]) + (f" (+{len(changed) - 5})" if len(changed) > 5 else "")
+            raise GitError(
+                f"{path} is what is left of a worktree git no longer knows, and it holds "
+                f"changes that were never committed: {shown}.\n"
+                f"  mkdir -p {state_dir() / 'orphans'} && mv {path} {state_dir() / 'orphans'}/"
+                "   puts it aside, and the ticket can run again"
+            )
+        logger.warning("%s: orphaned worktree, with nothing uncommitted — cleared", path)
+        return _said(path, discard(path))
+    if (path / ".git").exists():
+        ahead, dirty = _held_work(path, base)
+        if ahead or dirty:
+            raise GitError(
+                f"{path} still holds work from an earlier attempt.\n"
+                "  ponos clean --force   removes it, and says so when it would not"
+            )
+    return _said(path, remove_worktree(repo, path))
+
+
+def _said(path: Path, aside: str) -> str:
+    """What clearing the ticket's directory did, for its journal."""
+    if aside:
+        return f"leftovers of an earlier attempt moved aside to {aside}"
+    return "" if path.exists() else "leftovers of an earlier attempt removed"
+
+
+def _held_work(path: Path, base: str) -> tuple[int, bool]:
+    """`commits_ahead` and `is_dirty`, for a worktree about to be thrown away.
+
+    Those two read a git that fails as "nothing": fine for a report, not for
+    deciding to delete. Here a failure is an answer of its own, and stops the
+    ticket with the reason.
+    """
+    for reference in (f"origin/{base}", base):
+        counted = git(["rev-list", "--count", f"{reference}..HEAD"], path)
+        if counted.ok and counted.out.isdigit():
+            ahead = int(counted.out)
+            break
+    else:
         raise GitError(
-            f"{path} still holds work from an earlier attempt.\n"
+            f"{path} cannot be checked for commits of its own: "
+            f"{counted.err or counted.out or 'git rev-list failed'}\n"
             "  ponos clean --force   removes it, and says so when it would not"
         )
-    remove_worktree(repo, path)
-    if path.exists():
-        discard(path)
+    status = git(["status", "--porcelain"], path)
+    if not status.ok:
+        raise GitError(
+            f"{path} cannot be checked for uncommitted changes: "
+            f"{status.err or status.out or 'git status failed'}\n"
+            "  ponos clean --force   removes it, and says so when it would not"
+        )
+    return ahead, bool(status.out)
+
+
+def _orphan_changes(repo: Path, path: Path, base: str, branch: str) -> list[str]:
+    """The tracked files an orphan holds changed, against the ticket's branch.
+
+    No registration means no index: one is made for the occasion, in a
+    temporary file, from the branch (`refs/heads/<branch>`, else
+    `origin/<branch>`, else the base when the branch is gone too), and the
+    directory compared with it. A file git deleted on its way out (`D`) is no
+    loss, and what is not tracked — `vendor/`, `var/`, caches — never was
+    anybody's work; anything else is. A comparison that cannot be made answers
+    with its reason, which stops the ticket like a change would.
+    """
+    candidates = (
+        f"refs/heads/{branch}",
+        f"refs/remotes/origin/{branch}",
+        f"refs/remotes/origin/{base}",
+        f"refs/heads/{base}",
+    )
+    reference = next((name for name in candidates if has_ref(repo, name)), "")
+    if not reference:
+        return [f"(no {branch} nor {base} to compare it with)"]
+    with tempfile.TemporaryDirectory(prefix="ponos-orphan-") as scratch:
+        environment = {"GIT_INDEX_FILE": str(Path(scratch) / "index")}
+        tree = ["--work-tree", str(path)]
+        read = git([*tree, "read-tree", reference], repo, environment=environment)
+        if not read.ok:
+            return [f"(git read-tree {reference}: {read.err or read.out})"]
+        # Its exit code says files differ, which is the next command's to tell.
+        git([*tree, "update-index", "-q", "--refresh"], repo, environment=environment)
+        compared = git([*tree, "diff-files", "--name-status"], repo, environment=environment)
+    if not compared.ok:
+        return [f"(git diff-files: {compared.err or compared.out})"]
+    return [
+        line.split("\t", 1)[-1]
+        for line in compared.out.splitlines()
+        if line.strip() and not line.startswith("D")
+    ]
 
 
 def repository_of(worktree: Path) -> Path | None:
@@ -691,15 +794,31 @@ def repository_of(worktree: Path) -> Path | None:
     return None
 
 
-def remove_worktree(repo: Path, path: Path) -> None:
+def remove_worktree(repo: Path, path: Path) -> str:
+    """Remove a worktree and its registration — and never leave an orphan behind.
+
+    `git worktree remove --force` drops the registration even when it stops at
+    the first file it cannot delete (what a project's containers wrote as root),
+    and, depending on the order it reads the directory in, the `.git` file
+    pointing at that registration may be left: an orphan, that no later `git`
+    command can either use or remove. So whatever is still there afterwards goes
+    through `discard`. "" when the directory is gone, else where it was put
+    aside; a `GitError` naming it when it could be neither.
+    """
     with _writing(repo):
-        git(["worktree", "remove", "--force", str(path)], repo)
-        if path.exists():
-            try:
-                discard(path)
-            except GitError:
-                pass  # still there: the next worktree asked for here says so, loudly
-        git(["worktree", "prune"], repo)
+        removed = git(["worktree", "remove", "--force", str(path)], repo)
+        aside = ""
+        try:
+            if path.exists():
+                if not removed.ok:
+                    logger.warning("git worktree remove %s: %s", path, removed.err or removed.out)
+                # Logs what it did, the directory moved aside included.
+                aside = discard(path)
+                if not aside and path.exists():
+                    logger.warning("%s is still there after git worktree remove", path)
+        finally:
+            git(["worktree", "prune"], repo)
+    return aside
 
 
 def add_base_worktree(repo: Path, path: Path, base: str) -> str:
@@ -739,6 +858,59 @@ def is_residue(path: Path) -> bool:
     return path.is_dir() and not path.is_symlink() and not (path / ".git").exists()
 
 
+def is_orphan(path: Path) -> bool:
+    """A worktree whose registration is gone: a `.git` file pointing at nothing.
+
+    What `git worktree remove --force` leaves when it stops at a file it cannot
+    delete — the registration is removed anyway, the `.git` file may not be (LN-389).
+    git can do nothing in there: every command fails with "not a git
+    repository", and `worktree add` refuses the directory as already there.
+
+    Read off the files alone, without running git in the directory: a `.git`
+    *file* saying `gitdir: X`, where `X` is not there, or holds a `gitdir` that
+    names another directory, or none at all while it is a worktree's
+    registration (it has a `commondir`). A `.git` directory — a clone — never is
+    one; nor is a submodule's checkout, whose `X` has neither file.
+    """
+    if not path.is_dir() or path.is_symlink():
+        return False
+    marker = path / ".git"
+    if marker.is_symlink() or not marker.is_file():
+        return False
+    try:
+        text = marker.read_text(errors="replace").strip()
+    except OSError:
+        return False
+    if not text.startswith("gitdir:"):
+        return False
+    registration = Path(text[len("gitdir:") :].strip())
+    if not registration.is_absolute():
+        registration = path / registration
+    if not registration.exists():
+        return True
+    try:
+        pointed = (registration / "gitdir").read_text(errors="replace").strip()
+    except FileNotFoundError:
+        return (registration / "commondir").is_file()
+    except OSError:
+        return False
+    back = Path(pointed)
+    if not back.is_absolute():
+        back = registration / back
+    return not _same(str(back.parent), path)
+
+
+def _remaining(path: Path, shown: int = 5) -> str:
+    """What is still under `path`: a few of the entries, then how many in all."""
+    found: list[str] = []
+    for directory, names, files in os.walk(path):
+        found.extend(os.path.join(directory, name) for name in (*names, *files))
+    if not found:
+        return "nothing"
+    listed = ", ".join(found[:shown])
+    return f"{listed} … {len(found)} in all" if len(found) > shown else listed
+
+
 def discard(path: Path) -> str:
     """Get `path` out of the way: "" when it is gone, else where it was moved to.
 
@@ -747,16 +919,23 @@ def discard(path: Path) -> str:
     nothing in the directory's name is ever interpreted; and when there is no
     Docker either, moved aside — renaming needs the right to write the parent
     directory, not the files inside it, so it works where deleting cannot, and
-    the ticket gets a fresh directory instead of a refusal. Returns "" for a
-    directory with a `.git`, too, and leaves it exactly where it is.
+    the ticket gets a fresh directory instead of a refusal.
+
+    Only for residue and orphans (`is_residue`, `is_orphan`): returns "" for any
+    other directory with a `.git` — a worktree git knows, a clone — and leaves it
+    exactly where it is. Each step that does not finish the job says why in the
+    log, with what it left.
     """
-    if not is_residue(path):
+    if not (is_residue(path) or is_orphan(path)):
         return ""
+    # A first try: whatever this user may delete goes, the `.git` of an orphan
+    # included — the top of the directory is ours, only what containers made is not.
     shutil.rmtree(path, ignore_errors=True)
     if not path.exists():
         return ""
+    logger.warning("%s could not be deleted by this user — left: %s", path, _remaining(path))
     if shutil.which("docker"):
-        run(
+        emptied = run(
             [
                 "docker",
                 "run",
@@ -778,14 +957,28 @@ def discard(path: Path) -> str:
             pass
         if not path.exists():
             return ""
+        # 125 is Docker's own failure — the image could not be pulled, the
+        # daemon is not there —, anything else `find`'s.
+        logger.warning(
+            "%s: docker run %s could not empty it (exit %d): %s — left: %s",
+            path,
+            DOCKER_IMAGE,
+            emptied.code,
+            emptied.err or emptied.out or "no output",
+            _remaining(path),
+        )
+    else:
+        logger.warning("%s: no docker on this machine to empty it with", path)
     aside = state_dir() / LEFTOVERS
     aside.mkdir(parents=True, exist_ok=True)
     target = aside / f"{path.name}-{time.strftime('%Y%m%d-%H%M%S')}"
     try:
         path.rename(target)
-    except OSError:
+    except OSError as error:
         # Another filesystem, or nowhere to write: nothing better than saying so.
+        logger.error("%s could not be moved aside to %s: %s", path, target, error)
         raise GitError(f"{path} cannot be emptied or moved aside — remove it by hand") from None
+    logger.warning("%s: directory moved aside to %s", path, target)
     return str(target)
 
 
