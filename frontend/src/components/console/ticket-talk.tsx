@@ -1,15 +1,9 @@
 import * as React from "react"
-import { MoreHorizontal, RotateCw } from "lucide-react"
+import { RotateCw } from "lucide-react"
 import { useNavigate } from "react-resource-view"
 
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { Message, MessageContent, MessageHeader } from "@/components/ui/message"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
@@ -22,7 +16,6 @@ import {
   answersIn,
   askedAt,
   itemsOf,
-  labelOf,
   listed,
   offered,
   promptOf,
@@ -40,7 +33,6 @@ import { boardHref } from "@/resources/tickets"
 
 import { Composer } from "./composer"
 import { ModelChoice } from "./model-input"
-import { ConfirmDialog } from "./confirm-dialog"
 import { Markdown } from "./markdown"
 import { Robot } from "./robot"
 import { NO_COMMIT, blockSaid, lasted, reachable } from "./ticket-bits"
@@ -94,7 +86,7 @@ const REREAD = 20_000
  * comment carries text, and a + that attached nothing would be a + that lied.
  * The steps of a running session are not here either — they are the next tab.
  */
-export function TicketTalk({ ticket, onSession }: { ticket: Ticket; onSession: () => void }) {
+export function TicketTalk({ ticket }: { ticket: Ticket }) {
   const acting = canAct()
   const { talk, mention, tell, rereadTalk, talkLoading, talkWaiting, runner, move } = useConsole()
   const board = useBoard()
@@ -108,7 +100,6 @@ export function TicketTalk({ ticket, onSession }: { ticket: Ticket; onSession: (
   const [model, setModel] = React.useState("")
   // To a session that runs: given when it has finished what it does, not as a correction now.
   const [after, setAfter] = React.useState(false)
-  const [abandoning, setAbandoning] = React.useState(false)
   // « Rebase, resolve and fix » on a conflict to decide: its field open, and what to keep.
   const [fixing, setFixing] = React.useState(false)
   const [choice, setChoice] = React.useState("")
@@ -237,8 +228,6 @@ export function TicketTalk({ ticket, onSession }: { ticket: Ticket; onSession: (
   }
 
   const replies = decision ? repliesOf(ticket.column, solutions) : []
-  const retry = replies[replies.length - 1]
-  const abandon = solutions.find((solution) => solution.key === "abandon")
   const fix = solutions.find((solution) => solution.key === "fix")
   // What a conflict's field and a spent one say, in French: fetched with the discussion.
   useFrench(fixWords)
@@ -360,37 +349,6 @@ export function TicketTalk({ ticket, onSession }: { ticket: Ticket; onSession: (
           <RotateCw className={talkLoading ? "animate-spin" : undefined} />
           {talkLoading ? t("Reading…") : t("Reread")}
         </Button>
-        {/* The rarer gestures, out of the way of the answer. */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              data-slot="talk-menu"
-              aria-label={t("More actions")}
-              title={t("More actions")}
-            >
-              <MoreHorizontal />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {blocked && retry && acting ? (
-              <DropdownMenuItem disabled={working || answered} onSelect={() => void reply(retry)}>
-                {t("Run it again as it is")}
-              </DropdownMenuItem>
-            ) : null}
-            {blocked && abandon && acting ? (
-              <DropdownMenuItem
-                disabled={answered}
-                className="text-destructive focus:text-destructive"
-                onSelect={() => setAbandoning(true)}
-              >
-                {t("Abandon")}
-              </DropdownMenuItem>
-            ) : null}
-            <DropdownMenuItem onSelect={onSession}>{t("See the session")}</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
       </div>
 
       {/* A log rather than a scroller of its own: the page already scrolls,
@@ -445,25 +403,12 @@ export function TicketTalk({ ticket, onSession }: { ticket: Ticket; onSession: (
           ) : null
         }
       /> : null}
-      {abandon ? (
-        <ConfirmDialog
-          open={abandoning}
-          onOpenChange={setAbandoning}
-          destructive
-          title={t("Abandon this ticket?")}
-          description={t(labelOf(abandon))}
-          confirm={t("Abandon")}
-          onConfirm={async () => {
-            await decide(abandon, "")
-          }}
-        />
-      ) : null}
     </div>
   )
 }
 
 /** Why a blocked ticket waits and what it offers, read when it is blocked and again when it is blocked anew. */
-function useDecision(ticket: Ticket, blocked: boolean): Decision | null {
+export function useDecision(ticket: Ticket, blocked: boolean): Decision | null {
   const [decision, setDecision] = React.useState<{ id: string; decision: Decision } | null>(null)
   const { talk } = useConsole()
   const reports = answersIn(talk)

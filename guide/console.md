@@ -316,8 +316,8 @@ it again as it is*. A ticket stopped short of its merge — a red job, a conflic
 moved — has **Rebase, resolve and fix** first, on its card too: see
 [Rebase, resolve and fix](tickets.md#rebase-resolve-and-fix). One field under them takes an answer or an instruction alike (Enter or
 Ctrl+Enter sends), with the model to run it on next beside it on a board with a *Model*
-column; *Run it again as it is*, *Abandon* — confirmed first — and *See the session* are behind
-the ⋯ of the discussion. Once something is sent, Ponos is shown at work under it — the robot
+column; *Run it again as it is* is a button right under the status, in the right-hand column,
+and *See the session* and *Abandon the ticket* — confirmed first — close that column, no ⋯ to open. Once something is sent, Ponos is shown at work under it — the robot
 of the *Activity* tab, *Ponos is working…* — until it says something back, or the session fails,
 which is said in its place; the quick replies wait meanwhile. The run's lines in passing —
 *Model chosen automatically*, a session that committed nothing — are one small grey line

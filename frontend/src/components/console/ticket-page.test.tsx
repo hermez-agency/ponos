@@ -93,6 +93,7 @@ vi.mock("./session-log", () => ({ Pulse: () => null }))
 vi.mock("./ticket-live", () => ({ TicketLive: () => <p>the session's journal</p> }))
 
 vi.mock("./ticket-talk", () => ({ TicketTalk: () => <p>the discussion</p> }))
+vi.mock("./ticket-actions", () => ({ TicketMoreActions: () => null }))
 
 vi.mock("./ticket-on", () => ({ TicketOn: () => null }))
 vi.mock("./ticket-validation", () => ({ TicketValidation: () => null }))
