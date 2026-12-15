@@ -91,7 +91,11 @@ def _worktree_for(
             path.mkdir(parents=True)
             # What a worktree has instead of a repository: the file that points
             # back at the one it belongs to.
-            (path / ".git").write_text(f"gitdir: {repo}/.git/worktrees/site-9d2cb790\n")
+            registration = repo / ".git" / "worktrees" / "site-9d2cb790"
+            registration.mkdir(parents=True)
+            (path / ".git").write_text(f"gitdir: {registration}\n")
+            # And the registration, pointing back: a worktree git knows, not an orphan.
+            (registration / "gitdir").write_text(f"{path / '.git'}\n")
         with _git_answering(git=fake):
             made: git_module.Worktree | git_module.GitError
             try:
@@ -1971,8 +1975,8 @@ def a_directory_with_a_git_is_never_a_residue() -> None:
 
     with tempfile.TemporaryDirectory() as home:
         worktrees = Path(home) / "worktrees"
-        (worktrees / "real-11111111").mkdir(parents=True)
-        (worktrees / "real-11111111" / ".git").write_text("gitdir: /elsewhere")
+        # A clone: its `.git` is a directory, and nothing an orphan is made of either.
+        (worktrees / "real-11111111" / ".git").mkdir(parents=True)
         (worktrees / "left-22222222" / "vendor").mkdir(parents=True)
         assert git_module.residues(worktrees) == [worktrees / "left-22222222"]
         assert git_module.discard(worktrees / "real-11111111") == ""
@@ -2003,6 +2007,134 @@ def clean_removes_a_residue_and_leaves_a_real_worktree() -> None:
         kept = cli._clear_residues(sorted(worktrees.iterdir()))
         assert not (worktrees / "left-22222222").exists()
         assert (real / ".git").exists() and kept == [real]
+
+
+def _ticket_worktree(root: Path, branch: str = "ticket/le-header-9d2cb790") -> tuple[Path, Path]:
+    """A real repository, and the ticket's worktree on its own branch, as `add_worktree` makes it."""
+    repo, path = root / "repo", root / "worktrees" / "leadz-9d2cb790"
+    repo.mkdir(parents=True)
+    for args in (["init", "-q", "-b", "main"], ["commit", "-q", "--allow-empty", "-m", "x"]):
+        subprocess.run(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
+            cwd=repo,
+            check=True,
+            capture_output=True,
+        )
+    (repo / "app.php").write_text("<?php\n")
+    for args in (["add", "app.php"], ["commit", "-q", "-m", "app"]):
+        subprocess.run(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
+            cwd=repo,
+            check=True,
+            capture_output=True,
+        )
+    git_module.add_worktree(repo, path, branch, "main")
+    # What a project's tests in Docker leave, as root: nothing in it can be
+    # unlinked by the runner's user.
+    (path / "vendor" / "lib").mkdir(parents=True)
+    (path / "vendor" / "lib" / "a.php").write_text("x")
+    (path / "vendor").chmod(0o500)
+    return repo, path
+
+
+def _orphaned(repo: Path, path: Path) -> None:
+    """What `git worktree remove --force` leaves when it stops half-way: the
+    worktree's `.git` file, pointing at a registration that is no more."""
+    marker = (path / ".git").read_text()
+    shutil.rmtree(repo / ".git" / "worktrees")
+    (path / ".git").write_text(marker)
+
+
+def _writable(*tops: Path) -> None:
+    for top in tops:
+        for directory, _names, _files in os.walk(top):
+            os.chmod(directory, 0o700)
+
+
+@case
+def a_worktree_that_cannot_be_emptied_leaves_no_orphan_behind(state_home: Path) -> None:
+    """`git worktree remove --force` drops the registration and stops at the
+    first file it cannot delete: what it leaves is put aside, never left in place."""
+
+    original = shutil.which
+    root = state_home / "ponos"
+    try:
+        shutil.which = lambda _name: None  # type: ignore[assignment]  # a double: no Docker
+        repo, path = _ticket_worktree(root)
+        git_module.remove_worktree(repo, path)
+        assert not path.exists()
+        aside = list((state_home / "leftovers").iterdir())
+        assert [entry.name.startswith(path.name) for entry in aside] == [True]
+        assert not git_module.is_orphan(aside[0]) and not (aside[0] / ".git").exists()
+    finally:
+        shutil.which = original
+        _writable(state_home)
+
+
+@case
+def an_orphaned_worktree_is_cleared_and_the_ticket_gets_its_worktree(state_home: Path) -> None:
+    """LN-389: a `.git` pointing at a registration git had already removed, and
+    root's files under it — seven attempts refused with « already exists »."""
+
+    original = shutil.which
+    root = state_home / "ponos"
+    branch = "ticket/le-header-9d2cb790"
+    try:
+        shutil.which = lambda _name: None  # type: ignore[assignment]  # a double: no Docker
+        repo, path = _ticket_worktree(root, branch)
+        _orphaned(repo, path)
+        assert git_module.is_orphan(path)
+        made = git_module.add_worktree(repo, path, branch, "main")
+        assert made.cleared and (path / "app.php").exists()
+        assert not git_module.is_orphan(path) and git_module.repository_of(path) == repo
+    finally:
+        shutil.which = original
+        _writable(state_home)
+
+
+@case
+def an_orphaned_worktree_with_changes_stops_the_ticket_and_says_where(state_home: Path) -> None:
+
+    original = shutil.which
+    root = state_home / "ponos"
+    branch = "ticket/le-header-9d2cb790"
+    try:
+        shutil.which = lambda _name: None  # type: ignore[assignment]  # a double: no Docker
+        repo, path = _ticket_worktree(root, branch)
+        (path / "app.php").write_text("<?php echo 'not committed';\n")
+        _orphaned(repo, path)
+        try:
+            git_module.add_worktree(repo, path, branch, "main")
+        except git_module.GitError as error:
+            assert str(path) in str(error) and "mv " in str(error)
+        else:
+            raise AssertionError("an orphan holding changes was cleared")
+        assert "not committed" in (path / "app.php").read_text()
+        assert (path / "vendor" / "lib" / "a.php").exists() and git_module.is_orphan(path)
+        assert not (state_home / "leftovers").exists()
+    finally:
+        shutil.which = original
+        _writable(state_home)
+
+
+@case
+def a_clone_is_never_an_orphan() -> None:
+
+    with tempfile.TemporaryDirectory() as home:
+        clone = Path(home) / "leadz-9d2cb790"
+        subprocess.run(["git", "init", "-q", str(clone)], check=True, capture_output=True)
+        assert not git_module.is_orphan(clone)
+        assert git_module.discard(clone) == "" and (clone / ".git").is_dir()
+        # Nor a worktree whose registration is where it says, pointing back at it.
+        registration = Path(home) / "repo" / ".git" / "worktrees" / "leadz"
+        registration.mkdir(parents=True)
+        worktree = Path(home) / "worktree"
+        worktree.mkdir()
+        (worktree / ".git").write_text(f"gitdir: {registration}\n")
+        (registration / "gitdir").write_text(f"{worktree / '.git'}\n")
+        assert not git_module.is_orphan(worktree)
+        (registration / "gitdir").write_text(f"{Path(home) / 'elsewhere' / '.git'}\n")
+        assert git_module.is_orphan(worktree)
 
 
 @case

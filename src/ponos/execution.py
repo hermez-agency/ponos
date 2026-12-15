@@ -1349,6 +1349,10 @@ class Execution(Base):
 
     def _note_worktree(self, job: Job, worktree: git.Worktree) -> None:
         """What the session is about to meet in its worktree, said before it starts."""
+        if worktree.cleared:
+            # What an earlier attempt left in the ticket's directory, and where
+            # it went: a directory moved aside is somebody's to look at.
+            self.say(f"    · {worktree.cleared}")
         if worktree.reused:
             # A ticket that has run before: said out loud, because the session
             # about to start is continuing somebody's work rather than opening
