@@ -1447,6 +1447,28 @@ def _tickets_wait(connection: sqlite3.Connection) -> None:
 # a migration under the old version number. What a migration returns, if
 # anything, runs once its transaction is committed.
 Migration = Callable[[sqlite3.Connection], None]
+
+
+def _ticket_moves(connection: sqlite3.Connection) -> None:
+    # Le journal des activités de la console (activity.py) : un changement de
+    # statut n'était écrit nulle part — la ligne du ticket ne garde que le
+    # statut d'aujourd'hui, `transitions` ne suit que les tickets qui portent
+    # un « On ». Une ligne par changement, écrite par `tickets.update` dans la
+    # transaction même qui le fait ; rien n'est reconstitué pour le passé.
+    connection.execute(
+        """
+        CREATE TABLE ticket_moves (
+            id      INTEGER PRIMARY KEY AUTOINCREMENT,
+            ticket  TEXT NOT NULL,
+            at      TEXT NOT NULL,
+            old     TEXT NOT NULL DEFAULT '',
+            new     TEXT NOT NULL DEFAULT ''
+        )
+        """
+    )
+    connection.execute("CREATE INDEX ticket_moves_by_at ON ticket_moves (at)")
+
+
 MIGRATIONS: tuple[Migration, ...] = (
     _runs_and_steps,
     _steps_name_their_tool,
@@ -1514,6 +1536,7 @@ MIGRATIONS: tuple[Migration, ...] = (
     _reviewed_heads,
     _browser_holds,
     _machine_openings,
+    _ticket_moves,
 )
 
 # Any way a read or a write of the database can fail. A note the runner keeps

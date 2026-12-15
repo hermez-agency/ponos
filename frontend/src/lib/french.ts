@@ -31,6 +31,36 @@
  *   « Chat » in a phone's bottom bar, where « Conversations » is cut.
  */
 export const FRENCH: Record<string, string> = {
+  /* -- le journal des activités ---------------------------------------- */
+  "What happened in Ponos, newest first.": "Ce qui s'est passé dans Ponos, du plus récent au plus ancien.",
+  "Ticket created by a schedule": "Ticket créé par une récurrence",
+  "Ticket created from an idea": "Ticket créé depuis une idée",
+  "Moved from {{from}} to {{to}}": "Passé de {{from}} à {{to}}",
+  "Status changed": "Statut changé",
+  "Session started": "Session lancée",
+  "Session finished": "Session terminée",
+  "Session finished · {{took}}": "Session terminée · {{took}}",
+  "Session blocked": "Session bloquée",
+  "Session failed": "Session échouée",
+  "Pull request opened": "Pull request ouverte",
+  "Pull request merged": "Pull request fusionnée",
+  "Validated automatically": "Validé automatiquement",
+  "Comment added": "Commentaire ajouté",
+  "Schedule fired": "Récurrence déclenchée",
+  "Idea proposed": "Idée proposée",
+  "Idea proposed: {{title}}": "Idée proposée : {{title}}",
+  "Vault entry added": "Entrée du coffre ajoutée",
+  "Vault entry replaced": "Entrée du coffre remplacée",
+  "Vault entry revoked": "Entrée du coffre révoquée",
+  "Vault entry added: {{name}}": "Entrée du coffre ajoutée : {{name}}",
+  "Vault entry replaced: {{name}}": "Entrée du coffre remplacée : {{name}}",
+  "Vault entry revoked: {{name}}": "Entrée du coffre révoquée : {{name}}",
+  "All events": "Tous les événements",
+  Event: "Événement",
+  "Last 24 hours": "Dernières 24 heures",
+  "Pull requests": "Pull requests",
+  Validations: "Validations",
+  Comments: "Commentaires",
   /* -- what the packages say ---------------------------------------------- */
   // react-resource-view and react-data-form draw a board, a form and a panel,
   // and say a few things of their own along the way. A word they already say

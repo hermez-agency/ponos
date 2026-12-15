@@ -1,0 +1,1 @@
+export{I as ItemTable}from"./views-lmLJRZ3S.js";

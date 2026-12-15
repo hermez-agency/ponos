@@ -12,6 +12,7 @@ import { t } from "@/lib/i18n"
 import { SCOPE } from "@/lib/resource-view"
 import { canAct, isAdmin } from "@/lib/role"
 
+import { activity, activityHref } from "./activity"
 import { context, contextHref } from "./context"
 import { goals, goalsHref } from "./goals"
 import { ideas, ideasHref, scopedIdeas } from "./ideas"
@@ -82,6 +83,8 @@ const MENU: MenuItemInterface[] = [
   // The conversations are with Claude on this machine: a reader has none to read or start.
   entry(sessions.icon, "Conversations", sessionsHref, undefined, () => !canAct(), "Chat"),
   entry(context.icon, "Context", () => contextHref(), undefined, phone),
+  // What happened, newest first; a phone reaches it behind More, with the other pages it cannot fit.
+  entry(activity.icon, "Journal", activityHref, undefined, phone),
 ]
 
 /* The rest, pinned at the foot of the sidebar, over its version and its
@@ -92,6 +95,7 @@ const FOOTER_MENU: MenuItemInterface[] = [
   entry(schedules.icon, "Schedules", schedulesHref, undefined, () => !phone()),
   entry(goals.icon, "Goals", goalsHref, undefined, () => !phone()),
   entry(context.icon, "Context", () => contextHref(), undefined, () => !phone()),
+  entry(activity.icon, "Journal", activityHref, undefined, () => !phone()),
   // The machine's desktop and a shell: the whole machine, an admin's alone.
   entry(machine.icon, "Machine", machineHref, undefined, () => !isAdmin()),
   // How the console runs is an admin's: the others are not sent to a page of fields they may not save.
@@ -103,6 +107,8 @@ const AdminLayout = createAdminLayout({
   topBarEnd: <TopBarEnd />,
   sidebarFooter: <SidebarFooter />,
   footerMenu: FOOTER_MENU,
+  // react-resource-view 2.3 opens its own palette on Cmd+K by default; the console has its own (`palette.ts`).
+  commandPalette: false,
 })
 
 /* The admin layout, with what is said over every page before the page itself:
@@ -129,6 +135,7 @@ export const consoleScope: ScopeInterface = {
     goals,
     sessions,
     context,
+    activity,
     settings,
     machine,
     projectTickets,

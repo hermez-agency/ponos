@@ -1031,6 +1031,30 @@ by hand), `POST /api/ideas/<id>` (reworded), `POST /api/ideas/generate`, `POST
 /api/ideas/score` (score them). Every idea it reads carries `score`, `score_reason`, `tone` and
 `scoring`.
 
+### The Journal page: what happened, newest first
+
+*Journal*, in the menu (behind **More** on a phone), is the feed of what happened in Ponos, newest
+first, gathered by day — Today, Yesterday, then the date. Each event has an icon for its kind, a
+short sentence, the ticket's public id (`PON-123`) and title, its project and the time since. A
+click anywhere on an event opens its ticket; the vault's and the ideas' events lead to the Vault and
+the Ideas pages instead.
+
+What it tells: a ticket created (by hand, by a schedule, from an idea), a status changed (and by whom,
+when the move was made from the console), a session started or finished with its duration and cost, a
+session blocked or failed with the short reason, a pull request opened or merged, a ticket validated
+automatically, a comment added, a schedule fired, an idea proposed, and the vault's additions,
+replacements and revocations — by **name only, never a value**.
+
+The filters are the project, the kind of event (one, or a family: all the sessions) and the period
+(24 hours, 7 or 30 days); they live in the address. The page reads again by itself when the board
+moves, on its first page only, so a page further back is not shifted under you. The same list is
+`GET /api/activity` (`project`, `type` — comma-separated —, `since`, `until`, `page`, `per_page`).
+
+It reads what Ponos already keeps — the tickets and their comments, the runs, the history, the
+schedules' occurrences, the ideas, the vault's journal — except for status changes, which were written
+nowhere and now are (`ticket_moves`, from this version on: older moves are not reconstructed). A pull
+request closed without a merge is not recorded anywhere either, so it has no event.
+
 ### Pausing Ponos
 
 To make Ponos stop working without switching anything off — a month's budget to watch, no

@@ -500,6 +500,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Activity Journal
+         * @description The journal of activities, newest first: `type` is a comma-separated list of kinds.
+         */
+        get: operations["activity_journal_api_activity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/history": {
         parameters: {
             query?: never;
@@ -3043,6 +3063,35 @@ export interface components {
         Accounts: {
             accounts: components["schemas"]["Account"][];
             invitations: components["schemas"]["Invitation"][];
+        };
+        /** @description One page of the journal of activities, the most recent first. */
+        Activity: {
+            events: components["schemas"]["ActivityEvent"][];
+            total: number;
+            page: number;
+            per_page: number;
+        };
+        /**
+         * @description One thing that happened, as the journal of activities tells it.
+         *
+         *     `type` says what; `actor` who ("runner" for Ponos itself, a name for a
+         *     person, "" when nobody is named); `detail` the few facts the sentence is
+         *     made of — a status's `from` and `to`, a session's `seconds`, `cost` and
+         *     `reason`, a pull request's `url`, a vault entry's `name`. Never a value of
+         *     the vault. `ticket` is the ticket's id, `public_id` the one said out loud.
+         */
+        ActivityEvent: {
+            id: string;
+            at: string;
+            type: string;
+            ticket: string;
+            public_id: string;
+            title: string;
+            project: string;
+            actor: string;
+            detail: {
+                [key: string]: unknown;
+            };
         };
         After: {
             /** @default [] */
@@ -7684,6 +7733,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Unscored"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activity_journal_api_activity_get: {
+        parameters: {
+            query?: {
+                project?: string;
+                type?: string;
+                since?: string;
+                until?: string;
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Activity"];
                 };
             };
             /** @description Validation Error */

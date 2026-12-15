@@ -333,6 +333,9 @@ export const api = {
       client.DELETE("/api/skills/{identifier}/file", { params: { path: { identifier: id }, query: { path } } })
     ),
   importSkill: (values: Record<string, unknown>) => answer(client.POST("/api/skills/import", { body: values })),
+  /** The journal of activities, the most recent first: one page, narrowed by what is asked. */
+  activity: (query: { project?: string; type?: string; since?: string; until?: string; page?: number; per_page?: number }) =>
+    answer(client.GET("/api/activity", { params: { query } })),
   /** Ponos's own vault, without a value: an admin's. */
   vault: () => answer(client.GET("/api/vault")),
   vaultHistory: (id: string) =>
