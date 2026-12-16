@@ -715,6 +715,12 @@ are Hermez, never a person). The look is Brand Assets' `Article`
 (`site/src/ui/article.tsx`) written as plain CSS in `docs/blog/blog.css`; a change
 to that component is made there first, then copied here.
 
+Every page of the site — the landing page, its French twin, the blog — loads
+`docs/events.js`, which sends to Umami what the visits alone do not tell: the install
+command copied, the film played, a click out to GitHub. The events, their properties and
+how to check them locally are listed in [`notes/site-events.md`](notes/site-events.md);
+a test keeps that list and the script in step, and a name, once sent, is never renamed.
+
 ## Dependencies
 
 Two things watch them, and neither is a check every pull request waits on.
