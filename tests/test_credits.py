@@ -1221,3 +1221,258 @@ def an_expired_sign_in_is_not_sent_and_reads_as_unknown() -> None:
             encoding="utf-8",
         )
         assert credits.used() is None and not asked
+
+
+# -- the sign-in, asked beside the places --------------------------------------
+
+
+class _Clock:
+    """`time`, with a `time()` a test moves by hand — the rest is the real module."""
+
+    def __init__(self) -> None:
+        self.now = time.time()
+
+    def time(self) -> float:
+        return self.now
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(time, name)
+
+
+@contextmanager
+def _login(answers: list[Any], *, ends_at: float = 0.0) -> Iterator[_Clock]:
+    """`claude auth status` answering each of `answers` in turn — True, False, or a Check —
+    and the clock of credits.py and reports.py held in the test's hand."""
+    from ponos import provider, reports
+
+    clock = _Clock()
+    asked = list(answers)
+
+    def cli_login() -> provider.Check:
+        answer = asked.pop(0) if len(asked) > 1 else asked[0]
+        if isinstance(answer, provider.Check):
+            return answer
+        return provider.Check(
+            bool(answer), "me@example.com" if answer else "not signed in", ends_at
+        )
+
+    # Set by name: `time` is the modules' own import, not an attribute they export.
+    name, clocked = "time", (credits, reports)
+    original, kept = provider.cli_login, [vars(module)[name] for module in clocked]
+    provider.cli_login = cli_login
+    for module in clocked:
+        setattr(module, name, clock)
+    try:
+        yield clock
+    finally:
+        provider.cli_login = original
+        for module, was in zip(clocked, kept, strict=True):
+            setattr(module, name, was)
+
+
+def _probed(pages: list[store.Page] | None = None) -> tuple[Runner, list[tuple[str, str]]]:
+    """A board runner on the subscription, and what it tells the phones."""
+    runner = _reserving(pages if pages is not None else [_ready("p-1"), _ready("p-2")])
+    told: list[tuple[str, str]] = []
+    runner._announce = lambda title, body: told.append((title, body))  # type: ignore[method-assign]  # a double: no notification
+    return runner, told
+
+
+@case
+def a_login_lost_with_an_empty_queue_is_found_without_a_session(state_home: Path) -> None:
+    """The daemon's probe: nothing in the queue, no session started, and the phones told once."""
+    from ponos.scheduler import Signals
+
+    runner, told = _probed([])
+    signals = Signals()
+    started: list[str] = []
+    runner.prepare = lambda ticket: started.append(ticket.id)  # type: ignore[method-assign]  # a double: no worktree
+    with _login([False]):
+        original = runner.check_login
+
+        def once(*, force: bool = False) -> None:
+            try:
+                original(force=force)
+            finally:
+                signals.stop.set()
+
+        runner.check_login = once  # type: ignore[method-assign]  # a double: one round of the probe
+        runner._probe_login(signals)
+    assert credits.held(what="login"), "the one wait the sign-in is kept in"
+    assert [title for title, _ in told] == ["Ponos is signed out of Claude"]
+    assert "claude auth login" in told[0][1] and "0 tickets waiting" in told[0][1], told
+    assert started == []
+
+
+@case
+def a_login_lost_under_the_reserve_or_out_of_credit_is_found_too(state_home: Path) -> None:
+    """The two waits that start no session are exactly where nothing else would find it."""
+    runner, told = _probed()
+    credits.hold(time.time() + 3600)
+    with _login([False]) as clock:
+        runner.check_login()
+        assert [title for title, _ in told] == ["Ponos is signed out of Claude"]
+        assert "2 tickets waiting" in told[0][1], told
+        # And the journal names the sign-in, not the credit.
+        said: list[str] = []
+        runner.say = said.append  # type: ignore[assignment, method-assign]  # a double: what it says is kept
+        runner._credit_read, runner._stalled, runner._stall_cause = 0.0, "", ""
+        assert runner._held_by_credit() == "credits"
+        assert said == [
+            "  ⏸ signed out of Claude — nothing new is started until `claude auth login`"
+        ]
+
+        credits.release()
+        credits.release(what="login")
+        told.clear()
+        clock.now += 1000
+        with _endpoint(97):
+            runner._credit_read = 0.0
+            assert runner._held_by_credit() == "reserve"
+            runner.check_login(force=True)
+            assert [title for title, _ in told] == [
+                "Ponos is leaving you the rest",
+                "Ponos is signed out of Claude",
+            ]
+
+
+@case
+def a_login_lost_is_said_once_reminded_at_one_hour_then_every_four_then_back_once(
+    state_home: Path,
+) -> None:
+    from ponos import reports
+
+    runner, told = _probed()
+
+    def titles() -> list[str]:
+        return [title for title, _ in told]
+
+    with _login([False]) as clock:
+        began = clock.now
+        for _ in range(3):
+            runner.check_login(force=True)
+            clock.now += 600
+        assert titles() == ["Ponos is signed out of Claude"]
+
+        clock.now = began + reports.LOGIN_FIRST_REMINDER + 1
+        runner.check_login(force=True)
+        runner.check_login(force=True)
+        assert titles()[1:] == ["Ponos is still signed out of Claude"]
+        assert credits.moment(began) in told[1][1], "since the start of the episode"
+
+        # A restarted daemon reads when it last reminded: not again straight away.
+        runner, told = _probed()
+        clock.now += 3600
+        runner.check_login(force=True)
+        assert told == []
+        clock.now = began + reports.LOGIN_FIRST_REMINDER + reports.LOGIN_REMINDER_EVERY + 2
+        runner.check_login(force=True)
+        clock.now += 600
+        runner.check_login(force=True)
+        assert titles() == ["Ponos is still signed out of Claude"]
+        assert credits.since(what="login") == began, "one episode, however long"
+
+    with _login([True]) as clock:
+        clock.now = began + 6 * 3600
+        runner.check_login(force=True)
+        runner.check_login(force=True)
+        assert runner.waiting_for_credits() == 0.0
+    assert titles()[1:] == ["Ponos is signed in to Claude again"]
+    assert "6 h" in told[-1][1], told
+    assert not credits.since(what="login") and not credits.since(what="login-reminded")
+
+
+@case
+def a_login_back_is_said_once_when_a_pass_finds_it_first(state_home: Path) -> None:
+    """`waiting_for_credits` and the probe lift the same wait: whichever comes first says it."""
+    runner, told = _probed()
+    with _login([False, True]):
+        runner.check_login(force=True)
+        assert runner.waiting_for_credits() == 0.0
+        runner.check_login(force=True)
+    assert [title for title, _ in told] == [
+        "Ponos is signed out of Claude",
+        "Ponos is signed in to Claude again",
+    ]
+
+
+@case
+def a_login_past_its_end_date_is_signed_out_even_when_logged_in(state_home: Path) -> None:
+    """`loginExpiresAt` is the CLI's word that it is over, whatever `loggedIn` says."""
+    from ponos import provider
+
+    def status(payload: dict[str, Any]) -> provider.Check:
+        original = subprocess.run, session.available
+        session.available = lambda: "/usr/bin/claude"
+        answered = json.dumps(payload)
+        subprocess.run = lambda *_, **__: subprocess.CompletedProcess([], 0, answered, "")  # type: ignore[assignment]  # a double: `claude auth status`
+        try:
+            return provider.cli_login()
+        finally:
+            subprocess.run, session.available = original
+
+    past = status({"loggedIn": True, "email": "a@b.c", "loginExpiresAt": "2026-01-12T16:25:01Z"})
+    assert not past.ok and past.answered and past.ends_at > 0, past
+    future = status({"loggedIn": True, "email": "a@b.c", "loginExpiresAt": "2099-01-12T16:25:01Z"})
+    assert (
+        future.ok
+        and future.ends_at == datetime.fromisoformat("2099-01-12T16:25:01+00:00").timestamp()
+    )
+    in_ms = status({"loggedIn": True, "loginExpiresAt": (time.time() + 3600) * 1000})
+    assert in_ms.ok and abs(in_ms.ends_at - time.time() - 3600) < 5
+    token = status({"loggedIn": True, "authMethod": "oauth_token"})
+    assert token.ok, "CLAUDE_CODE_OAUTH_TOKEN has no sign-in to end"
+
+    runner, told = _probed()
+    with _login([past]):
+        runner.check_login(force=True)
+    assert [title for title, _ in told] == ["Ponos is signed out of Claude"]
+
+    # A CLI that did not answer says nothing about the sign-in.
+    credits.release(what="login")
+    told.clear()
+    with _login([provider.Check(False, "claude auth status: timed out", answered=False)]):
+        runner.check_login(force=True)
+    assert told == [] and not credits.held(what="login")
+
+
+@case
+def a_login_ending_within_three_days_is_said_once_a_day(state_home: Path) -> None:
+    runner, told = _probed()
+    ends_at = time.time() + 4 * 24 * 3600
+    with _login([True], ends_at=ends_at) as clock:
+        runner.check_login(force=True)
+        assert told == [], "four days out: nothing yet"
+        clock.now = ends_at - 3 * 24 * 3600 + 60
+        for _ in range(5):
+            runner.check_login(force=True)
+            clock.now += 3600
+        assert [title for title, _ in told] == ["Ponos's Claude sign-in is about to end"]
+        day, hour = credits.moment(ends_at).split(" ")
+        assert f"ends on {day} at {hour}" in told[0][1], told
+        clock.now += 24 * 3600
+        runner.check_login(force=True)
+        assert len(told) == 2, "the next day, once more"
+
+
+@case
+def no_usage_unknown_alert_while_the_login_is_lost(state_home: Path) -> None:
+    """A token that expired with the sign-in: one alert, `signed-out`, and not `usage-unknown` too."""
+    credits.release(what="usage-unknown")
+    with _usage(None):
+        (Path(os.environ["CLAUDE_CONFIG_DIR"]) / ".credentials.json").write_text(
+            json.dumps({"claudeAiOauth": {"accessToken": "tok", "expiresAt": 1000}}),
+            encoding="utf-8",
+        )
+        runner, told = _probed()
+        with _login([False]):
+            for _ in range(3):
+                assert runner.under_reserve() > 0.0, "nothing new starts"
+        assert [title for title, _ in told] == ["Ponos is signed out of Claude"]
+        assert not credits.held(what="usage-unknown")
+
+        # And with the wait already standing, the usage is not asked about at all.
+        runner, told = _probed()
+        with _login([False]):
+            assert runner._reserve() > 0.0
+        assert told == []

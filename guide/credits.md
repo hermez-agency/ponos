@@ -48,6 +48,26 @@ sign Claude in again (`claude auth login`). No clock ends that wait: the daemon 
 `claude auth status` at every free place, and the first answer that finds Claude signed
 in again carries on by itself, with the ticket it put back.
 
+The daemon does not wait for a session to die to find it out. Every five minutes, beside
+the places — the queue empty, out of credit or under the reserve alike — it asks
+`claude auth status`, which starts no session and spends nothing. Claude counts as signed
+out when it says so, or when the date its sign-in ends (`loginExpiresAt`: a
+`claude auth login` has a fixed end that using it does not push back) is past; a
+`CLAUDE_CODE_OAUTH_TOKEN` counts as signed in. Then, on Telegram and Slack:
+
+- **one alert** when it is found: « Ponos est déconnecté de Claude — reconnecte
+  (`claude auth login`), le travail reprend tout seul », with since when and how many
+  tickets wait (*ready*, and waiting for credit);
+- **a reminder** an hour in, then every four hours, for as long as it lasts — when the
+  last one went is kept in `ponos.db`, so a restarted daemon does not send it again;
+- **one alert on the way back**, « Ponos est reconnecté à Claude — le travail reprend »,
+  with how long it lasted;
+- and, signed in, **once a day in the last three days** of a sign-in: « la connexion de
+  Claude se termine le JJ/MM à HH:MM — relance `claude auth login` avant ».
+
+While it lasts, a usage that cannot be read is not reported as *unknown* on top of it: the
+sign-in is the one thing you are told about.
+
 Set `runner.wait_for_credits = false` to have the old behaviour back — an exhausted quota
 reported as the session failure it looks like. There is one case for it: an
 `ANTHROPIC_API_KEY` runner, which is billed per token and hits nothing to wait for.

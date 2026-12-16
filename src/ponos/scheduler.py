@@ -52,7 +52,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-from . import adoption, board, launches, profiles, state, store
+from . import adoption, board, credits, launches, profiles, reports, state, store
 from . import pause as pause_module
 from . import update as update_module
 from . import voice as voice_module
@@ -68,6 +68,15 @@ LOOK_SECONDS = 2.0
 # How often the waiting column is read for tickets whose moment has come — see
 # `Board.release`. A ticket held until 9:00 starts within that of 9:00.
 RELEASE_SECONDS = 10.0
+
+# What the journal says when nothing new may start, one sentence per cause: a
+# sign-in that is gone is not a credit that is out.
+STALLED = {
+    "login": "signed out of Claude — nothing new is started until `claude auth login`",
+    "credits": "out of credit — nothing new is started until it is back",
+    "reserve": "the reserve is reached — nothing new is started until the window rolls over",
+    "budget": "today's spending limit is reached — nothing new is started before midnight",
+}
 
 # How long a stopping daemon waits for the work that cannot be carried on —
 # a push, a merge, a reply — before it goes anyway. Under systemd's own 90 s.
@@ -131,6 +140,7 @@ class Scheduler(adoption.Adoption):
         self._stalled = ""
         self._parked: set[str] = set()
         self._credit_read = 0.0
+        self._stall_cause = ""
         self._projects: dict[str, str] = {}
         self._talked_at = 0.0
         self._heard = -1
@@ -148,8 +158,14 @@ class Scheduler(adoption.Adoption):
         beside = threading.Thread(
             target=self._upkeep, args=(signals,), name="tr-upkeep", daemon=True
         )
+        # The sign-in, asked on its own clock: the upkeep's is `interval_seconds`,
+        # half an hour by default, and an empty queue starts no session to ask.
+        probe = threading.Thread(
+            target=self._probe_login, args=(signals,), name="tr-login", daemon=True
+        )
         if upkeep:
             beside.start()
+            probe.start()
         look_at = 0.0
         counted_at = 0.0
         released_at = 0.0
@@ -401,15 +417,22 @@ class Scheduler(adoption.Adoption):
         if time.time() - self._credit_read < LOOK_SECONDS:
             return self._stalled
         self._credit_read = time.time()
-        why = ""
+        cause = ""
         if self.waiting_for_credits():
-            why = "credits"
-        elif self.under_reserve():
-            why = "reserve"
-        if why != self._stalled:
-            self._stalled = why
-            if why:
-                self.say("  ⏸ out of credit — nothing new is started until it is back")
+            cause = "credits"
+        elif self._reserve():
+            cause = "reserve"
+        elif self.budget_reached():
+            cause = "budget"
+        if cause and credits.held(what="login"):
+            cause = "login"
+        # What the console reads stays the two words it knows.
+        why = "credits" if cause in ("credits", "login") else "reserve" if cause else ""
+        if cause != self._stall_cause:
+            self._stall_cause = cause
+            if cause:
+                self.say(f"  ⏸ {STALLED[cause]}")
+        self._stalled = why
         return why
 
     def _launches(self, pool: ThreadPoolExecutor) -> None:
@@ -478,6 +501,15 @@ class Scheduler(adoption.Adoption):
             signals.wake.set()
             signals.upkeep.wait(self.config.runner.interval_seconds)
             signals.upkeep.clear()
+
+    def _probe_login(self, signals: Signals) -> None:
+        """`check_login`, every `LOGIN_CHECK_SECONDS`, whatever the places hold — see reports.py."""
+        while not (signals.stop.is_set() or signals.reload.is_set()):
+            try:
+                self.check_login()
+            except Exception:
+                logger.exception("the sign-in could not be checked")
+            signals.stop.wait(reports.LOGIN_CHECK_SECONDS)
 
     def _upkeep_once(self) -> None:
         self._comments.clear()

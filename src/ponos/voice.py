@@ -1366,6 +1366,33 @@ _SAID: dict[str, dict[str, str]] = {
         "en": "Sign Claude in again ({command}): work resumes by itself.",
         "fr": "Reconnecte Claude ({command}) : le travail reprend tout seul.",
     },
+    # The probe's — see `Reports.check_login`: how long, and what it holds up.
+    "signed-out-waiting": {
+        "en": "Sign Claude in again ({command}): work resumes by itself. "
+        "Signed out since {since} — {waiting} waiting.",
+        "fr": "Reconnecte Claude ({command}) : le travail reprend tout seul. "
+        "Déconnecté depuis {since} — {waiting} en attente.",
+    },
+    "signed-out-still": {
+        "en": "Ponos is still signed out of Claude",
+        "fr": "Ponos est toujours déconnecté de Claude",
+    },
+    "signed-in-again": {
+        "en": "Ponos is signed in to Claude again",
+        "fr": "Ponos est reconnecté à Claude",
+    },
+    "signed-in-again-detail": {
+        "en": "Work resumes — signed out for {lasted}.",
+        "fr": "Le travail reprend — coupure de {lasted}.",
+    },
+    "login-ending": {
+        "en": "Ponos's Claude sign-in is about to end",
+        "fr": "La connexion de Ponos à Claude se termine bientôt",
+    },
+    "login-ending-detail": {
+        "en": "The Claude sign-in ends on {day} at {hour} — run {command} before.",
+        "fr": "La connexion de Claude se termine le {day} à {hour} — relance {command} avant.",
+    },
     "credit-again": {"en": "Ponos has credit again", "fr": "Ponos a de nouveau du crédit"},
     "credit-again-detail": {
         "en": "{used}% of the subscription spent — back to work.",
@@ -1740,6 +1767,8 @@ _SAID: dict[str, dict[str, str]] = {
     "minute": {"en": "{count} minute", "fr": "{count} minute"},
     "minutes": {"en": "{count} minutes", "fr": "{count} minutes"},
     "under-a-minute": {"en": "under a minute", "fr": "moins d'une minute"},
+    "ticket": {"en": "{count} ticket", "fr": "{count} ticket"},
+    "tickets": {"en": "{count} tickets", "fr": "{count} tickets"},
     # -- a ticket's page, in its two parts — see ticket_page.py ----------------
     # The headings are read back as well as written: every language's is
     # recognised, whatever the runner speaks today.
@@ -1870,6 +1899,13 @@ class Voice:
         if seconds < 60:
             return self.say("under-a-minute")
         return self.count(round(seconds / 60), "minute")
+
+    def lasted(self, seconds: float) -> str:
+        """A stretch of hours — a sign-in lost overnight — as `minutes` would not: “7 h 05”."""
+        if seconds < 3600:
+            return self.minutes(seconds)
+        hours, rest = divmod(round(seconds / 60), 60)
+        return f"{hours} h {rest:02d}" if rest else f"{hours} h"
 
     def money(self, dollars: float) -> str:
         """A price, with the currency where each language puts it."""
