@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Le blog du site, ses comparatifs, ses cas d'usage et sa documentation, des fichiers Markdown aux pages que GitHub Pages sert.
 
-    python3 scripts/build_blog.py          écrit docs/blog/, docs/compare/, docs/use-cases/ (et leurs /fr/), docs/docs/ (depuis guide/), sitemap.xml et les blocs Blog, Docs, Compare et Use cases de llms.txt
+    python3 scripts/build_blog.py          écrit docs/blog/, docs/compare/, docs/use-cases/ (et leurs /fr/), docs/docs/ (depuis guide/), les pages légales, sitemap.xml et les blocs Blog, Docs, Compare et Use cases de llms.txt
     python3 scripts/build_blog.py --check  ne touche à rien, échoue si ce qui est commité n'est plus ce que les articles donnent
 
 Pourquoi un build commité plutôt qu'une étape du workflow : GitHub Pages sert
@@ -25,6 +25,13 @@ pas le droit d'une dépendance de plus pour un script de site, et les articles
 n'ont besoin que d'un sous-ensemble — titres, paragraphes, listes, code,
 citations, tableaux, images, liens, emphase. Ce qui n'y est pas se dit par du
 HTML brut dans l'article.
+
+Les mentions légales et la politique de confidentialité passent par le même
+build (`blog/legal/<lang>/<slug>.md`, servies à `/<slug>/` et `/fr/<slug>/`) :
+elles prennent l'habillage du blog, son pied de page et le sitemap sans une
+page HTML de plus à tenir à la main. Leurs adresses sont fixées dans
+`LEGAL_PAGES`, que chaque pied de page du site nomme : une page renommée ici
+serait un lien mort partout ailleurs.
 """
 
 from __future__ import annotations
@@ -43,6 +50,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "blog" / "content"
 COMPARISONS = ROOT / "compare" / "content"
 USE_CASES = ROOT / "use-cases" / "content"
+LEGAL = ROOT / "blog" / "legal"
 INSTALL_COMMAND = "curl -LsSf https://the-ponos.app/install | sh"
 DOCS = ROOT / "docs"
 SITE = "https://the-ponos.app"
@@ -73,6 +81,13 @@ GUIDE = ROOT / "guide"
 MONTHS = {
     "en": "January February March April May June July August September October November December",
     "fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre",
+}
+
+# L'adresse de chaque page légale, par langue : le nom du fichier source, et le lien
+# que les pieds de page de docs/index.html, docs/fr/index.html et docs/404.html écrivent.
+LEGAL_PAGES = {
+    "en": {"legal": "legal", "privacy": "privacy"},
+    "fr": {"legal": "mentions-legales", "privacy": "confidentialite"},
 }
 
 OTHER_LINKS = {
@@ -119,6 +134,9 @@ WORDS: dict[str, dict[str, str]] = {
         "all_use_cases": "All four kinds",
         "ticket": "ticket",
         "demo_note": "Demonstration board, made-up data",
+        "legal": "Legal notice",
+        "privacy": "Privacy",
+        "updated": "Updated",
     },
     "fr": {
         "blog": "Blog",
@@ -157,6 +175,9 @@ WORDS: dict[str, dict[str, str]] = {
         "all_use_cases": "Les quatre sortes",
         "ticket": "ticket",
         "demo_note": "Tableau de démonstration, données fictives",
+        "legal": "Mentions légales",
+        "privacy": "Confidentialité",
+        "updated": "Mis à jour le",
     },
 }
 
@@ -174,10 +195,12 @@ class Article:
     category: str
     body: str
     source: Path = field(repr=False, default=Path())
+    # Le dossier du site où la page est servie : `blog/` pour un article, rien pour une page légale.
+    folder: str = "blog/"
 
     @property
     def path(self) -> str:
-        return f"{_prefix(self.lang)}blog/{self.slug}/"
+        return f"{_prefix(self.lang)}{self.folder}{self.slug}/"
 
     @property
     def url(self) -> str:
@@ -208,7 +231,7 @@ def format_date(iso: str, lang: str) -> str:
 # -- le frontmatter -----------------------------------------------------------------
 
 
-def parse(source: Path, lang: str) -> Article:
+def parse(source: Path, lang: str, folder: str = "blog/") -> Article:
     raw = source.read_text(encoding="utf-8")
     match = re.match(r"---\n(.*?)\n---\n(.*)\Z", raw, flags=re.S)
     if not match:
@@ -247,6 +270,7 @@ def parse(source: Path, lang: str) -> Article:
         category=meta.get("category", ""),
         body=match.group(2).strip() + "\n",
         source=source,
+        folder=folder,
     )
 
 
@@ -264,6 +288,25 @@ def load() -> dict[str, list[Article]]:
                     raise SystemExit(
                         f"{article.source}: `translation: {article.translation}` n'existe pas en {other}"
                     )
+    return found
+
+
+def load_legal() -> dict[str, list[Article]]:
+    """Les pages légales : chacune dans les deux langues, aux adresses de `LEGAL_PAGES`."""
+    found = {
+        lang: [parse(source, lang, folder="") for source in sorted((LEGAL / lang).glob("*.md"))]
+        for lang in LANGS
+    }
+    for lang, pages in found.items():
+        slugs = {p.slug for p in pages}
+        if slugs != set(LEGAL_PAGES[lang].values()):
+            raise SystemExit(
+                f"{LEGAL / lang}: les pages légales sont {sorted(slugs)}, "
+                f"les pieds de page attendent {sorted(LEGAL_PAGES[lang].values())}"
+            )
+        for p in pages:
+            if _twin(p, found) is None:
+                raise SystemExit(f"{p.source}: une page légale sans sa traduction (`translation:`)")
     return found
 
 
@@ -615,6 +658,10 @@ def _head(
     return "\n".join(tags)
 
 
+def legal_href(lang: str, page: str) -> str:
+    return f"/{_prefix(lang)}{LEGAL_PAGES[lang][page]}/"
+
+
 def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") -> str:
     w = WORDS[lang]
     current = {
@@ -664,6 +711,8 @@ def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") ->
       <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">{changelog}</a>
       <a href="/{_prefix(lang)}blog/feed.xml">{w["feed"]}</a>
       <a href="/llms.txt">llms.txt</a>
+      <a href="{legal_href(lang, "legal")}">{w["legal"]}</a>
+      <a href="{legal_href(lang, "privacy")}">{w["privacy"]}</a>
       <a href="{home_other(lang)}" hreflang="{"fr" if lang == "en" else "en"}" lang="{"fr" if lang == "en" else "en"}">{"Français" if lang == "en" else "English"}</a>
     </nav>
   </div>
@@ -847,6 +896,38 @@ def index_page(
 <section class="wrap" aria-label="{w["section_of"]}"><div class="cards">{cards}</div></section>"""
     switch = f"/{_prefix('fr' if lang == 'en' else 'en')}blog/"
     return f'<!doctype html>\n<html lang="{lang}">\n<head>\n{head}\n</head>\n{_chrome(lang, switch, body)}\n'
+
+
+def legal_page(p: Article, legal: dict[str, list[Article]]) -> str:
+    w = WORDS[p.lang]
+    twin = _twin(p, legal)
+    assert twin is not None  # load_legal le refuse
+    alternates = {p.lang: p.path, twin.lang: twin.path}
+    alternates["x-default"] = (p if p.lang == "en" else twin).path
+    page: dict[str, object] = {
+        "@type": "WebPage",
+        "name": p.title,
+        "description": p.description,
+        "url": p.url,
+        "inLanguage": p.lang,
+        "dateModified": p.published,
+        "publisher": ORG,
+    }
+    head = _head(
+        lang=p.lang, title=f"{p.title} — Ponos", description=p.description, path=p.path,
+        alternates=alternates, og_type="website", image=f"{SITE}/{DEFAULT_COVER}",
+        image_alt="Ponos", json_ld=[page],
+    )  # fmt: skip
+    body = f"""<article class="prose">
+<header>
+  <h1>{_e(p.title)}</h1>
+  <p class="lead">{_e(p.description)}</p>
+  <p class="byline"><span>{w["updated"]} <time datetime="{p.published}">{format_date(p.published, p.lang)}</time></span></p>
+</header>
+{markdown(p.body)}
+<footer class="article-foot"><span class="signature">{w["signature"]}</span></footer>
+</article>"""
+    return f'<!doctype html>\n<html lang="{p.lang}">\n<head>\n{head}\n</head>\n{_chrome(p.lang, f"/{twin.path}", body, section="")}\n'
 
 
 def feed(lang: str, articles: list[Article]) -> str:
@@ -1883,6 +1964,7 @@ def sitemap(
     comparisons: dict[str, list[Comparison]],
     guide: list[GuidePage],
     use_cases: dict[str, list[UseCase]],
+    legal: dict[str, list[Article]],
 ) -> str:
     def entry(loc: str, alternates: dict[str, str], lastmod: str = "") -> str:
         links = "".join(
@@ -1909,6 +1991,15 @@ def sitemap(
     for lang in LANGS:
         for c in comparisons[lang]:
             entries.append(entry(c.path, c.alternates(), c.verified))
+        for p in legal[lang]:
+            twin = _twin(p, legal)
+            assert twin is not None
+            alternates = {
+                p.lang: p.path,
+                twin.lang: twin.path,
+                "x-default": (p if p.lang == "en" else twin).path,
+            }
+            entries.append(entry(p.path, alternates, p.published))
     for lang in LANGS:
         for u in use_cases[lang]:
             entries.append(entry(u.path, u.alternates()))
@@ -1980,6 +2071,7 @@ def llms(
 
 def outputs() -> dict[Path, str]:
     articles = load()
+    legal = load_legal()
     ills = load_illustrations(articles)
     files: dict[Path, str] = {}
     for lang in LANGS:
@@ -1996,11 +2088,14 @@ def outputs() -> dict[Path, str]:
     for page in guide:
         files[DOCS / page.path / "index.html"] = guide_page(page, guide)
         files[DOCS / page.path / "search.json"] = guide_search(page)
+    for lang in LANGS:
+        for p in legal[lang]:
+            files[DOCS / p.path / "index.html"] = legal_page(p, legal)
     use_cases = load_use_cases()
     for lang in LANGS:
         for u in use_cases[lang]:
             files[DOCS / u.path / "index.html"] = use_case_page(u, use_cases)
-    files[DOCS / "sitemap.xml"] = sitemap(articles, comparisons, guide, use_cases)
+    files[DOCS / "sitemap.xml"] = sitemap(articles, comparisons, guide, use_cases, legal)
     files[DOCS / "llms.txt"] = llms(articles, comparisons, guide, use_cases)
     return files
 

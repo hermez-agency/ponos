@@ -677,6 +677,15 @@ code fences, tables, `> quotes` (end with `> — source` for a citation),
 (its title is the caption).
 ```
 
+The legal notice and the privacy policy go through the same build:
+`blog/legal/<lang>/<slug>.md`, served at `/<slug>/` and `/fr/<slug>/` with the
+blog's look, footer and sitemap entry. Their front matter is an article's, without
+tags; `date` is the « Updated » date the page shows. Their addresses are fixed in
+`LEGAL_PAGES` (`scripts/build_blog.py`), which every footer of the site links —
+the hand-written ones of `docs/index.html`, `docs/fr/index.html` and `docs/404.html`
+included, and a test holds them together. These texts commit Hermez: a change to
+them is read by the agency before it is merged.
+
 ### An article's illustration
 
 Every article has an illustration — a flat SVG drawn by Claude to Brand Assets' grammar

@@ -337,6 +337,7 @@ code fences, tables, `&gt; quotes` (end with `&gt; — source` for a citation),
 `&gt; [!NOTE] Title` for an aside, and an image alone on its line for a wide figure
 (its title is the caption).
 </code></pre>
+<p>The legal notice and the privacy policy go through the same build: <code>blog/legal/&lt;lang&gt;/&lt;slug&gt;.md</code>, served at <code>/&lt;slug&gt;/</code> and <code>/fr/&lt;slug&gt;/</code> with the blog&#x27;s look, footer and sitemap entry. Their front matter is an article&#x27;s, without tags; <code>date</code> is the « Updated » date the page shows. Their addresses are fixed in <code>LEGAL_PAGES</code> (<code>scripts/build_blog.py</code>), which every footer of the site links — the hand-written ones of <code>docs/index.html</code>, <code>docs/fr/index.html</code> and <code>docs/404.html</code> included, and a test holds them together. These texts commit Hermez: a change to them is read by the agency before it is merged.</p>
 <h3 id="an-articles-illustration">An article&#x27;s illustration<a class="h-anchor" href="#an-articles-illustration" aria-label="Link to this section">#</a></h3>
 <p>Every article has an illustration — a flat SVG drawn by Claude to Brand Assets&#x27; grammar and Ponos&#x27; palette (no text, no logo, no character; the same grammar as the other Hermez blogs, only the palette changes). The method, the palettes and the tool live in <a href="https://github.com/hermez-agency/brand-assets" rel="noopener">brand-assets</a> — its <code>skills/illustrations-article/SKILL.md</code> — and are not copied here. With a clone of it and <code>pnpm install</code> run once in its <code>site/</code>:</p>
 <ol><li>Draw the SVG from <code>pnpm illustrations template ponos</code>, check it (<code>pnpm illustrations check</code>) and look at its rasters in both themes, as the skill says. Keep the source in <code>blog/illustrations/&lt;name&gt;.svg</code>.</li><li><p>Write the rasters next to the pages, with absolute paths:</p>
@@ -425,6 +426,8 @@ git tag -a v0.2.0 -m &quot;ponos 0.2.0&quot; &amp;&amp; git push origin v0.2.0
       <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
       <a href="/blog/feed.xml">Atom feed</a>
       <a href="/llms.txt">llms.txt</a>
+      <a href="/legal/">Legal notice</a>
+      <a href="/privacy/">Privacy</a>
       <a href="/fr/" hreflang="fr" lang="fr">Français</a>
     </nav>
   </div>
