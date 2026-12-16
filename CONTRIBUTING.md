@@ -687,6 +687,18 @@ included, and a test holds them together. These texts commit Hermez: a change to
 them is read by the agency before it is merged, and where each fact comes from
 is kept in `notes/pages-legales-sources-2026-12.md`.
 
+The same build recounts the proof — « 721 of the repository's 780 pull requests »,
+in the hero and the *Made by Ponos himself* section of both landing pages, their
+JSON-LD (`interactionStatistic`), `docs/llms.txt` and the README. A pull request is
+Ponos's when its branch starts with `ticket/`, the one the runner opens for a
+ticket; the total is every pull request of the repository, open, closed or merged.
+The build pages through the GitHub API (`GH_TOKEN` or `GITHUB_TOKEN` when set,
+anonymous otherwise), writes both numbers and the day of the count into
+`blog/pull-requests.json`, then into each element a `data-pr` attribute marks —
+never type a number there by hand. Without the network, or when the API refuses,
+it keeps the last count it knows and says so; an unchanged count keeps its date,
+and `--check` never asks the API.
+
 ### An article's illustration
 
 Every article has an illustration — a flat SVG drawn by Claude to Brand Assets' grammar
