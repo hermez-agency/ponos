@@ -772,6 +772,51 @@ def a_schedule_saves_its_validation_and_refuses_an_unknown_one() -> None:
 
 
 @case
+def a_listed_schedule_says_whether_it_leaves_unreviewed_and_what_its_tickets_came_to() -> None:
+    """The list answers "does it work?": the review that will really apply, the
+    last ticket and how it ended, what this month cost, and a ticket that waits
+    for an answer — from the board the console holds, never read for it."""
+    from datetime import datetime
+
+    with _board() as board:
+        api = _local_api(board)
+        page_id = api.create_schedule("Revue", {"cadence": "Daily", "at": "09:00"})["id"]
+        (row,) = api.schedules()["schedules"]
+        assert row["unreviewed"] is False and "latest" not in row and "waiting" not in row
+        api.save_schedule(page_id, {"validation": "forced"})
+        (row,) = api.schedules()["schedules"]
+        assert row["unreviewed"] is True
+
+        now = datetime.now().astimezone().isoformat(timespec="seconds")
+        cards = [
+            {
+                "id": "a" * 32,
+                "title": "Revue — 2020-01-01",
+                "column": "done",
+                "cost": 9.0,
+                "created": "2020-01-01T09:00:00+00:00",
+            },
+            {
+                "id": "b" * 32,
+                "title": f"Revue — {now[:10]}",
+                "column": "blocked",
+                "cost": 1.5,
+                "created": now,
+                "block": {"action": "answer"},
+            },
+            {"id": "c" * 32, "title": "Autre", "column": "done", "cost": 4.0, "created": now},
+        ]
+        api._drawn = (0.0, 0, {"tickets": cards})
+        (row,) = api.schedules()["schedules"]
+        assert row["latest"]["id"] == "b" * 32 and row["latest"]["outcome"] == "blocked"
+        assert row["waiting"]["id"] == "b" * 32
+        assert row["month_cost"] == 1.5
+        cards[1]["block"] = {"action": "retry"}
+        (row,) = api.schedules()["schedules"]
+        assert row["latest"]["outcome"] == "failed" and "waiting" not in row
+
+
+@case
 def changing_the_hour_moves_the_next_occurrence_and_makes_no_ticket() -> None:
     from datetime import datetime
 

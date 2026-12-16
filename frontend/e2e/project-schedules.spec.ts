@@ -49,7 +49,7 @@ test("the schedules tab lists the project's, and a new one is for the project", 
   const tab = page.getByRole("tab", { name: "Schedules", exact: true })
   await expect(tab).toHaveAttribute("aria-selected", "true")
   const panel = page.getByRole("tabpanel", { name: "Schedules" })
-  await expect(panel.getByRole("link", { name: "Weekly digest" })).toBeVisible()
+  await expect(panel.getByRole("button", { name: "Weekly digest" })).toBeVisible()
   await expect(panel.getByText("Test email")).toHaveCount(0)
 
   await panel.getByText("New schedule").click()
@@ -61,6 +61,7 @@ test("the schedules tab lists the project's, and a new one is for the project", 
   expect(sent[0]).toMatchObject({ name: "Revue", project: WEBSITE })
   // Back on the project's page, on the same tab.
   await expect(page).toHaveURL(/projects\/read/)
+  await expect(page).not.toHaveURL(/schedule=/)
   await expect(tab).toHaveAttribute("aria-selected", "true")
 })
 
@@ -123,7 +124,7 @@ test("a project of the configuration says why it has no New ticket, and has no s
   await expect(window_.locator('[data-slot="project-name-taken"]')).toHaveCount(0)
 })
 
-test("a schedule opened from the tab keeps the tab behind its window, and its trash stays on the page", async ({ page }) => {
+test("a schedule opened from the tab keeps the tab behind its panel, and its trash stays on the page", async ({ page }) => {
   await oneForWebsite(page)
   // Answered here: the board is shared, and the schedule stays on it for the others.
   const deleted: string[] = []
@@ -135,18 +136,20 @@ test("a schedule opened from the tab keeps the tab behind its window, and its tr
   await page.goto(`${PAGE}&tab=schedules`)
   const tab = page.getByRole("tab", { name: "Schedules", exact: true })
   const panel = page.getByRole("tabpanel", { name: "Schedules" })
-  await panel.getByRole("link", { name: "Weekly digest" }).click()
-  const window_ = page.getByRole("dialog")
-  await expect(window_).toBeVisible()
+  await panel.getByRole("button", { name: "Weekly digest" }).click()
+  const sheet = page.locator("[data-schedule-sheet]")
+  await expect(sheet).toBeVisible()
   await expect(page).toHaveURL(/tab=schedules/)
   await page.keyboard.press("Escape")
-  await expect(window_).not.toBeAttached()
+  await expect(sheet).not.toBeAttached()
   await expect(tab).toHaveAttribute("aria-selected", "true")
 
-  await panel.locator('[data-slot="table-row"]', { hasText: "Weekly digest" }).locator("[data-delete-schedule]").click()
+  await panel.getByRole("button", { name: "Weekly digest" }).click()
+  await sheet.locator("[data-delete-schedule]").click()
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete the schedule" }).click()
   await expect(page.getByText("Schedule “Weekly digest” deleted")).toBeVisible()
   expect(deleted).toHaveLength(1)
   await expect(page).toHaveURL(/projects\/read/)
+  await expect(page).not.toHaveURL(/schedule=/)
   await expect(tab).toHaveAttribute("aria-selected", "true")
 })

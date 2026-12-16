@@ -5330,6 +5330,14 @@ export interface components {
             problem: string;
             /** @description Written by an MCP client and not yet turned on: the console asks for a read. */
             review: boolean;
+            /** @description Its tickets are validated without waiting for anybody: its own Review, or the project's. */
+            unreviewed?: boolean;
+            /** @description The last ticket it made, as the board the console holds says it — absent before one. */
+            latest?: components["schemas"]["ScheduleTicketBrief"] | null;
+            /** @description One of its tickets blocked on a question for you — absent when none is. */
+            waiting?: components["schemas"]["ScheduleTicketBrief"] | null;
+            /** @description What the tickets it made this month cost, added up. */
+            month_cost?: number;
         };
         /** @description What one schedule made — `web/lineage.py`. */
         ScheduleActivity: {
@@ -5389,6 +5397,14 @@ export interface components {
             problem: string;
             /** @description Written by an MCP client and not yet turned on: the console asks for a read. */
             review: boolean;
+            /** @description Its tickets are validated without waiting for anybody: its own Review, or the project's. */
+            unreviewed?: boolean;
+            /** @description The last ticket it made, as the board the console holds says it — absent before one. */
+            latest?: components["schemas"]["ScheduleTicketBrief"] | null;
+            /** @description One of its tickets blocked on a question for you — absent when none is. */
+            waiting?: components["schemas"]["ScheduleTicketBrief"] | null;
+            /** @description What the tickets it made this month cost, added up. */
+            month_cost?: number;
             body: string;
         };
         /** @description The ticket a schedule launched by hand was born as. */
@@ -5440,6 +5456,19 @@ export interface components {
              * @enum {string}
              */
             linked: "recorded" | "title";
+        };
+        /** @description One ticket a schedule made, as its row in the list names it. */
+        ScheduleTicketBrief: {
+            id: string;
+            public_id: string;
+            title: string;
+            column: string;
+            /**
+             * @description How it ended: done, waiting for an answer, stopped on an error, given up — or not yet.
+             * @enum {string}
+             */
+            outcome: "done" | "blocked" | "failed" | "cancelled" | "running";
+            created: string;
         };
         ScheduleTotals: {
             tickets: number;

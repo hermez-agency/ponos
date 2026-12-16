@@ -1,0 +1,1 @@
+export{n as ProjectMenu}from"./project-delete-D-Nd3ken.js";

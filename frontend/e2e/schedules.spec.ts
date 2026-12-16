@@ -6,8 +6,8 @@ import { expect, test, type Page } from "@playwright/test"
  * will never fire, and used to show that stale date as its next one; the one
  * still on fires on the next pass, which is not three weeks ago either. The
  * rule is said in a sentence, in the console's language. And at 390px each
- * schedule is a card, its switch, its next date and its name on the screen,
- * not past an edge a table scrolls to.
+ * schedule is a line whose cells wrap under its name, its switch, its next
+ * date and its name on the screen, not past an edge a table scrolls to.
  */
 
 const LIST = "/?view=console/schedules/list&variant=table"
@@ -17,10 +17,14 @@ test.use({ viewport: { width: 390, height: 844 }, locale: "fr-FR" })
 async function open(page: Page) {
   await page.context().addCookies([{ name: "ponos_token", value: "e2e", url: test.info().project.use.baseURL }])
   await page.goto(LIST)
+  await expect(page.getByText("Weekly digest")).toBeVisible()
+  // The paused are folded under their heading.
+  await page.locator("[data-schedule-group=paused]").getByRole("button").first().click()
   await expect(page.getByText("Test email")).toBeVisible()
 }
 
-const row = (page: Page, name: string) => page.locator("[data-schedule-card]", { hasText: name })
+const row = (page: Page, name: string) => page.locator("[data-schedule-item]", { hasText: name })
+const sheet = (page: Page) => page.locator("[data-schedule-sheet]")
 
 test("a paused schedule has no next date, and the rule is said in French", async ({ page }) => {
   await open(page)
@@ -36,20 +40,20 @@ test("a paused schedule has no next date, and the rule is said in French", async
   await expect(page.getByText("1 active sur 2")).toBeVisible()
 })
 
-test("at 390px each schedule is a card, its switch, next date and name on the screen", async ({ page }) => {
+test("at 390px each schedule is a line, its switch, next date and name on the screen", async ({ page }) => {
   await open(page)
   await expect(page.locator('[data-slot="table"]')).toHaveCount(0)
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(overflow, "the page scrolls sideways").toBeLessThanOrEqual(0)
   const paused = row(page, "Test email")
-  for (const part of [paused.getByRole("switch"), paused.getByText("en pause"), paused.getByRole("link", { name: "Test email" })]) {
+  for (const part of [paused.getByRole("switch"), paused.getByText("en pause").first(), paused.getByRole("button", { name: "Test email" })]) {
     const box = await part.boundingBox()
     expect(box, "drawn").not.toBeNull()
     expect(box!.x + box!.width).toBeLessThanOrEqual(390)
   }
-  // The last date is one line, not "09/09/202" over "6 - 21:00".
-  const last = paused.locator('[data-slot="badge"]')
-  const box = await last.boundingBox()
+  // The next date is one line, not "09/09/202" over "6 - 21:00".
+  const next = row(page, "Weekly digest").locator('[data-slot="badge"]').first()
+  const box = await next.boundingBox()
   expect(box!.height).toBeLessThan(30)
 })
 
@@ -59,6 +63,7 @@ test("the search, the project and the state live in the address", async ({ page 
   await expect.poll(() => decodeURIComponent(decodeURIComponent(page.url()))).toContain('"q":"digest"')
   await expect(row(page, "Weekly digest")).toBeVisible()
   await expect(row(page, "Test email")).toHaveCount(0)
+  // Only the paused left: their group is open.
   await page.goto(`${LIST}&filter=${encodeURIComponent(JSON.stringify({ state: "paused" }))}`)
   await expect(row(page, "Test email")).toBeVisible()
   await expect(row(page, "Weekly digest")).toHaveCount(0)
@@ -69,30 +74,28 @@ test("the search, the project and the state live in the address", async ({ page 
   await expect(row(page, "Weekly digest")).toBeVisible()
 })
 
-test("a schedule's name opens it in the window of the board, full screen on a phone", async ({ page }) => {
+test("a schedule's name opens it in the panel, the whole screen on a phone", async ({ page }) => {
   await open(page)
-  await row(page, "Test email").getByRole("link", { name: "Test email" }).click()
-  const window_ = page.getByRole("dialog")
-  await expect(window_.locator('[data-slot="dialog-title"]')).toHaveText("Modifier la récurrence")
-  await expect(window_.locator('[data-slot="dialog-header"]')).toContainText("Test email")
-  await expect(window_.getByText("Ce que Ponos doit faire à chaque fois").first()).toBeVisible()
+  await row(page, "Test email").getByRole("button", { name: "Test email" }).click()
+  await expect(sheet(page).getByRole("heading", { name: "Test email" })).toBeVisible()
+  await expect(sheet(page).getByText("Mission", { exact: true })).toBeVisible()
   await expect
     .poll(async () => {
-      const box = await window_.boundingBox()
+      const box = await sheet(page).boundingBox()
       return box && [Math.round(box.x), Math.round(box.y), Math.round(box.width), Math.round(box.height)]
     })
     .toEqual([0, 0, 390, 844])
   await page.keyboard.press("Escape")
-  await expect(window_).not.toBeAttached()
+  await expect(sheet(page)).not.toBeAttached()
   await expect(page).toHaveURL(/schedules\/list/)
 })
 
-test("the window's button leads to the schedule's page", async ({ page }) => {
+test("the panel's button leads to the schedule's page", async ({ page }) => {
   await open(page)
-  await row(page, "Test email").getByRole("link", { name: "Test email" }).click()
-  await page.getByRole("dialog").getByRole("link", { name: "Ouvrir en page complète" }).click()
-  await expect(page).toHaveURL(/schedules\/update\/[0-9a-f]+/)
-  await expect(page.getByRole("dialog")).not.toBeAttached()
+  await row(page, "Test email").getByRole("button", { name: "Test email" }).click()
+  await sheet(page).getByRole("link", { name: "Ouvrir en pleine page" }).click()
+  await expect(page).toHaveURL(/schedules\/read\/[0-9a-f]+/)
+  await expect(page.locator("[data-schedule-page]").getByText("Ce que Ponos doit faire à chaque fois").first()).toBeVisible()
 })
 
 /* The play button, with the launch answered by the test rather than the board:
@@ -134,8 +137,8 @@ test("a launch that fails says why", async ({ page }) => {
 test("the opened schedule has the button in its header", async ({ page }) => {
   const calls = await launchAnswers(page, { status: 200, body: { ticket: "abc", title: "Test email — 2026-10-14" } })
   await open(page)
-  await row(page, "Test email").getByRole("link", { name: "Test email" }).click()
-  await page.getByRole("dialog").getByRole("button", { name: "Lancer maintenant" }).click()
+  await row(page, "Test email").getByRole("button", { name: "Test email" }).click()
+  await sheet(page).getByRole("button", { name: "Lancer maintenant" }).click()
   await expect(page.getByText("Ticket créé")).toBeVisible()
   expect(calls).toHaveLength(1)
 })
@@ -143,7 +146,7 @@ test("the opened schedule has the button in its header", async ({ page }) => {
 test.describe("on a desktop", () => {
   test.use({ viewport: { width: 1280, height: 800 } })
 
-  test("the table says the rule in one column, and the switch writes only itself", async ({ page }) => {
+  test("a line says the rule in a sentence, and the switch writes only itself", async ({ page }) => {
     const sent: unknown[] = []
     await page.route(/\/api\/schedules\/[0-9a-f]+$/, async (route) => {
       if (route.request().method() !== "POST") return route.fallback()
@@ -151,10 +154,7 @@ test.describe("on a desktop", () => {
       await route.fulfill({ json: { id: "x" } })
     })
     await open(page)
-    const header = page.locator('[data-slot="table-header"]')
-    await expect(header).toContainText("Règle")
-    for (const gone of ["Cadence", "À", "Jour"]) await expect(header.getByText(gone, { exact: true })).toHaveCount(0)
-    const paused = page.locator('[data-slot="table-row"]', { hasText: "Test email" })
+    const paused = row(page, "Test email")
     await expect(paused).toContainText("Chaque heure à :00")
     await paused.getByRole("switch").click()
     await expect.poll(() => sent).toEqual([{ active: true }])

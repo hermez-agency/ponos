@@ -2048,10 +2048,23 @@ export const FRENCH: Record<string, string> = {
   "Change it in the Ideas page's Settings":
     "À modifier dans les Réglages de la page Idées",
 
-  /* -- a schedule beside the list (schedule-panel.tsx) ---------------------- */
-  "Pick a schedule": "Choisissez une récurrence",
-  "Its tickets, what they cost, and every pass it made are shown here.":
-    "Ses tickets, ce qu'ils ont coûté et chacune de ses exécutions s'affichent ici.",
+  /* -- a schedule opened over the list, or on its page (schedule-panel.tsx) -- */
+  "This week": "Cette semaine",
+  Later: "Plus tard",
+  "Previous schedule": "Récurrence précédente",
+  "Next schedule": "Récurrence suivante",
+  Succeeded: "Réussi",
+  "Leaves without review": "Part sans relecture",
+  "Each ticket is validated as soon as its session succeeds, without waiting for your review.":
+    "Chaque ticket est validé dès que sa session réussit, sans attendre votre relecture.",
+  "Waits for your answer": "Attend votre réponse",
+  "Waits for your review": "Attend votre relecture",
+  "Last result": "Dernier résultat",
+  "This month": "Ce mois-ci",
+  "Cost this month": "Coût ce mois-ci",
+  "Mission and settings": "Mission et réglages",
+  "Edit in full page": "Modifier en pleine page",
+  "No mission written yet.": "Aucune mission écrite pour l'instant.",
   Active: "Active",
   Paused: "En pause",
   "To review": "À relire",

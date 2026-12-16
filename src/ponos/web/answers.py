@@ -981,6 +981,18 @@ class ContextSaved(Shape):
 # -- schedules -----------------------------------------------------------------
 
 
+class ScheduleTicketBrief(Shape):
+    """One ticket a schedule made, as its row in the list names it."""
+
+    id: str
+    public_id: str
+    title: str
+    column: str
+    outcome: Literal["done", "blocked", "failed", "cancelled", "running"]
+    """How it ended: done, waiting for an answer, stopped on an error, given up — or not yet."""
+    created: str
+
+
 class Schedule(Shape):
     """One row of the Schedules database: a recipe for a ticket, and how often it is born."""
 
@@ -1020,6 +1032,14 @@ class Schedule(Shape):
     """What stops this schedule being acted on, in the words `doctor` prints."""
     review: bool
     """Written by an MCP client and not yet turned on: the console asks for a read."""
+    unreviewed: bool = omitted()
+    """Its tickets are validated without waiting for anybody: its own Review, or the project's."""
+    latest: ScheduleTicketBrief | None = omitted()
+    """The last ticket it made, as the board the console holds says it — absent before one."""
+    waiting: ScheduleTicketBrief | None = omitted()
+    """One of its tickets blocked on a question for you — absent when none is."""
+    month_cost: float = omitted()
+    """What the tickets it made this month cost, added up."""
 
 
 class ScheduleDetail(Schedule):
