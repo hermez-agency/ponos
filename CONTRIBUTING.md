@@ -591,7 +591,7 @@ checkout and drives headless Chrome (`$CHROME`, or `google-chrome`) over the boa
 projects and the schedules — how long each page takes to be drawn, and the longest the
 browser is held on the way. `--throttle` slows the CPU down by that factor.
 
-The film the landing page shows under its hero is the console too, and it is
+The film the landing page shows in its hero is the console too, and it is
 regenerated the same way:
 
 ```sh

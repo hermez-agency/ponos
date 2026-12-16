@@ -243,20 +243,41 @@
   .list .more:hover { text-decoration: underline; text-underline-offset: 3px; }
   .list pre { margin-top: .625rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 
-  /* -- 1. hero -- */
-  .hero { padding-top: 4rem; }
-  .hero-in { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
-  @media (max-width: 900px) { .hero-in { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; } }
-  h1 { font-size: clamp(2.75rem, 7vw, 4.75rem); line-height: 1; margin: 0; }
+  /* -- 1. hero: the promise on the left, the console filmed doing it on the
+     right — on a phone, one under the other, the film cropped so its cards
+     stay readable. The first screen holds the title, what it brings, the
+     install, the proof and the console: nothing of it below the fold. -- */
+  .hero { padding-top: 3rem; }
+  .hero-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.5rem; align-items: center; }
+  @media (max-width: 900px) { .hero-in { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
+  h1 { font-size: clamp(2.25rem, 4.6vw, 3.75rem); line-height: 1; margin: 0; }
   h1 span { color: var(--primary); display: block; }
-  /* What it is, in one line, before what it does: read first, so a little
+  /* What it brings, in one line, before what it is: read first, so a little
      louder than the paragraph under it. */
-  .tagline { font-size: clamp(1.125rem, 2.2vw, 1.375rem); line-height: 1.45; font-weight: 500; letter-spacing: -.01em; margin: 1.5rem 0 0; max-width: 36rem; }
-  .lede { font-size: clamp(1rem, 1.8vw, 1.125rem); color: var(--muted-foreground); margin: 1rem 0 0; max-width: 36rem; }
+  .tagline { font-size: clamp(1.0625rem, 1.9vw, 1.3125rem); line-height: 1.4; font-weight: 500; letter-spacing: -.01em; margin: 1.25rem 0 0; max-width: 34rem; }
+  .lede { font-size: clamp(.9375rem, 1.5vw, 1.0625rem); color: var(--muted-foreground); margin: .75rem 0 0; max-width: 34rem; }
   .lede strong { color: var(--foreground); font-weight: 600; }
-  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 2rem; }
-  .cta .link { margin-left: .5rem; font-size: .875rem; font-weight: 500; color: var(--muted-foreground); text-underline-offset: 3px; }
-  .cta .link:hover { color: var(--foreground); }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1.5rem; }
+  /* The main button copies the install command, and says so where the eye
+     is: on itself. On a phone, where nobody installs, it sends the link
+     instead — the share sheet, or a mail to oneself. */
+  .get .done-icon, .get.copied .copy-icon { display: none; }
+  .get.copied .done-icon { display: block; }
+  .send { display: none; }
+  .command { margin: .75rem 0 0; font: .8125rem/1.6 var(--typeface-mono); color: var(--muted-foreground); max-width: 34rem; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  .command .p { color: var(--primary); user-select: none; }
+  .command code { background: none; border: 0; padding: 0; font-size: inherit; color: var(--foreground); }
+  .proof-line { margin: 1rem 0 0; font-size: .875rem; color: var(--muted-foreground); max-width: 34rem; }
+  .proof-line a { color: var(--foreground); font-weight: 500; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--primary) 50%, transparent); }
+  .proof-line a:hover { text-decoration-color: var(--primary); }
+  @media (max-width: 640px) {
+    .get, .command { display: none; }
+    .send { display: inline-flex; }
+    .cta .btn { flex: 1 1 auto; }
+    .tagline { margin-top: 1rem; }
+    .cta { margin-top: 1.125rem; }
+    .proof-line { margin-top: .75rem; font-size: .8125rem; }
+  }
   /* The command on one line, on a phone too: the short address the site
      serves (docs/install) keeps it short enough, and a narrower screen
      scrolls it sideways rather than breaking it over four lines. */
@@ -268,7 +289,6 @@
   .install .p { color: var(--primary); user-select: none; }
   .install code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; background: none; border: 0; padding: 0; font-size: inherit; scrollbar-width: none; }
   .install.wide { max-width: none; margin-top: 0; }
-  .byline { margin-top: 1.25rem; font-size: .875rem; color: var(--muted-foreground); max-width: 36rem; }
   /* On a phone the line takes the whole width, without its prompt, and Copy
      goes under it: beside it, the command would be cut. */
   @media (max-width: 480px) {
@@ -278,48 +298,27 @@
     .install .btn { width: 100%; }
   }
 
-  /* The hero's picture: Ponos himself, going round the three states a ticket
-     puts him in — waiting for one, at work on it, back with it for your yes.
-     One attribute, data-state, says which; the page's script moves it round,
-     and without script — or with motion unwelcome — it rests on the last. */
-  .hero-bot {
-    margin: 0; display: grid; justify-items: center; gap: 1.25rem; padding: 2.5rem 1.5rem 1.75rem;
-    border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm);
-    background: radial-gradient(55% 50% at 50% 40%, color-mix(in srgb, var(--primary) 16%, transparent), transparent), var(--card);
-  }
-  .hero-bot ponos-robot { width: min(12rem, 46vw); }
-  .hero-states { display: flex; flex-wrap: wrap; justify-content: center; gap: .375rem; list-style: none; margin: 0; padding: 0; }
-  .hero-states li {
-    padding: .25rem .75rem; border: 1px solid var(--border); border-radius: 999px; font-size: .8125rem; font-weight: 500;
-    color: var(--muted-foreground); background: var(--background); transition: color .4s, border-color .4s, background-color .4s;
-  }
-  .hero-bot[data-state="idle"] [data-for="idle"], .hero-bot[data-state="working"] [data-for="working"], .hero-bot[data-state="success"] [data-for="success"] {
-    color: var(--foreground); border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--background));
-  }
-  .hero-bot figcaption { max-width: 22rem; text-align: center; color: var(--muted-foreground); font-size: .8125rem; }
-  @media (max-width: 900px) { .hero-bot { padding: 1.75rem 1rem 1.25rem; } .hero-bot ponos-robot { width: 7.5rem; } }
-  @media (prefers-reduced-motion: reduce) { .hero-states li { transition: none; } }
-
-  /* -- 2. the loop: the console filmed doing it, and the four gestures beside
-     it as its legend — the one the film is at lit, from the film's own clock
-     (data-cues-*, written by scripts/film-console.mjs). The third, your
-     decision, is drawn apart whatever the film shows: it is the promise. On a
-     phone the film is shown twice as large and follows the card across the
-     board: whole, its text would be a few pixels high. -- */
-  .reel { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
-  @media (max-width: 900px) { .reel { grid-template-columns: minmax(0, 1fr); } }
-  .console-film { margin: 0; }
-  .console-film .frame { position: relative; overflow: hidden; aspect-ratio: 8 / 5; background: var(--muted); }
+  /* The hero's picture: the console itself, filmed by scripts/film-console.mjs,
+     the light film or the dark one as the page is. Its poster is the first
+     paint; the film is fetched once the page has loaded, and played while it
+     is on screen — never on its own when motion is unwelcome. Under it, Ponos
+     in small goes round the three states a ticket puts him in, from the film's
+     own clock (data-cues-*): waiting for one, at work on it, back for your yes.
+     On a phone the film is shown twice as large and follows the card across
+     the board: whole, its text would be a few pixels high. */
+  .hero-film { margin: 0; display: grid; gap: .75rem; min-width: 0; }
+  /* The poster is the frame's background, the one of the page's theme only: a
+     poster="" in the markup is the light one, fetched on a dark page too. The
+     script gives it to the film as soon as it runs. */
+  .console-film .frame { position: relative; overflow: hidden; aspect-ratio: 8 / 5; background: var(--muted) url(../media/console-loop-light-poster.webp) center / cover no-repeat; }
+  .dark .console-film .frame { background-image: url(../media/console-loop-dark-poster.webp); }
   .console-film .frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
   .console-film .play { top: 50%; }
   .console-film:not(.held) .play, .console-film:not(.ready) .window-bar .btn { display: none; }
   .console-film .play-icon, .console-film.playing .pause-icon { display: block; }
   .console-film .pause-icon, .console-film.playing .play-icon { display: none; }
   @media (max-width: 640px) {
-    /* The four gestures, one under the other, are taller than a phone: the
-       film stays pinned under the bar while they go by. */
-    .reel .console-film { position: sticky; top: 4.25rem; z-index: 1; }
-    .console-film .frame { aspect-ratio: 5 / 4; }
+    .console-film .frame { aspect-ratio: 16 / 9; }
     .console-film .frame video {
       position: absolute; left: 0; top: 0; width: 200%; height: auto; aspect-ratio: 8 / 5;
       transform: translate(-25%, -30%); transition: transform .8s cubic-bezier(.4, 0, .2, 1);
@@ -328,8 +327,25 @@
     .console-film[data-step="3"] .frame video { transform: translate(-48%, -30%); }
   }
   @media (prefers-reduced-motion: reduce) { .console-film .frame video { transition: none; } }
-  .gestures { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
-  .step { padding: .625rem 1rem .75rem; border-left: 2px solid var(--border); transition: border-color .3s, opacity .3s; }
+  .hero-states { display: flex; align-items: center; justify-content: center; gap: .5rem; }
+  .hero-states ponos-robot { width: 2rem; flex: none; }
+  .hero-states ol { display: flex; flex-wrap: wrap; gap: .375rem; list-style: none; margin: 0; padding: 0; }
+  .hero-states li {
+    padding: .125rem .625rem; border: 1px solid var(--border); border-radius: 999px; font-size: .75rem; font-weight: 500;
+    color: var(--muted-foreground); background: var(--background); transition: color .4s, border-color .4s, background-color .4s;
+  }
+  .hero-film[data-state="idle"] [data-for="idle"], .hero-film[data-state="working"] [data-for="working"], .hero-film[data-state="success"] [data-for="success"] {
+    color: var(--foreground); border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--background));
+  }
+  @media (max-width: 640px) { .hero-states li { font-size: .6875rem; padding-inline: .5rem; } .hero-states ponos-robot { width: 1.75rem; } }
+  @media (prefers-reduced-motion: reduce) { .hero-states li { transition: none; } }
+
+  /* -- 2. the loop: the four gestures the film above shows, in a row. The
+     third, your decision, is drawn apart: it is the promise. -- */
+  .gestures { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+  @media (max-width: 900px) { .gestures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .gestures { grid-template-columns: minmax(0, 1fr); gap: .5rem; } }
+  .step { padding: .625rem 1rem .75rem; border-left: 2px solid var(--border); }
   .step .num { font: 600 .75rem/1 var(--typeface-mono); color: var(--primary); }
   .step h3 { margin: .375rem 0 0; font: 600 1rem/1.3 var(--typeface-body); letter-spacing: -.01em; }
   .step p { margin: .25rem 0 0; color: var(--muted-foreground); font-size: .875rem; line-height: 1.5; }
@@ -341,10 +357,6 @@
   .step.key h3 { font-size: 1.1875rem; }
   .step.key p { color: var(--foreground); }
   .step.key a { font-weight: 500; }
-  .gestures.live .step:not(.on):not(.key) { opacity: .7; }
-  .gestures .step.on:not(.key) { border-left-color: var(--primary); }
-  .gestures .step.key.on { box-shadow: 0 0 0 1px var(--primary), var(--shadow-sm); }
-  @media (prefers-reduced-motion: reduce) { .step { transition: none; } }
 
   /* -- 3. the proof, right under the loop: a band across the page, and the
      number counted on the repository rather than written from memory -- */
@@ -464,7 +476,7 @@
   ponos-robot { display: inline-block; aspect-ratio: 1; vertical-align: middle; }
   @media (max-width: 640px) {
     section { padding-top: 3.5rem; }
-    .hero { padding-top: 2rem; }
+    .hero { padding-top: 1rem; }
     .band { margin-top: 3.5rem; padding: 2.5rem 0; }
     .sub-head { margin-top: 2.5rem; }
   }
@@ -506,36 +518,53 @@
 
 <section class="hero" id="top">
   <div class="wrap hero-in">
-    <div>
+    <div class="hero-text">
       <h1>Écris le ticket. <span>Il revient fait.</span></h1>
-      <p class="tagline">Un harnais autour de Claude Code qui exécute tes tâches sur ta machine — code, rédaction, actions, publications.</p>
-      <p class="lede">
-        Écris le ticket sur le tableau de <strong>Ponos</strong> — la console.
-        Il te rapporte une pull request, un texte, une action menée à bien ou une
-        publication prête à partir. Tu réponds d’un mot, même depuis ton téléphone, et rien ne part sans ton oui.
-      </p>
+      <p class="tagline">Ton backlog avance pendant que tu fais autre chose. Rien ne part sans ton oui.</p>
+      <p class="lede">Ponos fait tourner <strong>Claude Code</strong> sur ta machine, ticket par ticket, depuis son propre tableau — une pull request, un texte, une action ou une publication te revient, même sur ton téléphone.</p>
       <div class="cta">
-        <a class="btn btn-primary btn-lg" href="#loop" data-umami-event="see-in-action" data-umami-event-place="hero">
+        <button class="btn btn-primary btn-lg get" id="copy-install" type="button" data-done="Copiée — colle-la dans un terminal">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="done-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          <span>Copier la commande d’installation</span>
+        </button>
+        <a class="btn btn-primary btn-lg send" id="send-link" href="mailto:?subject=Installer%20Ponos%20sur%20mon%20ordinateur&amp;body=%C3%80%20lancer%20dans%20un%20terminal%2C%20sur%20mon%20ordinateur%C2%A0%3A%0A%0Acurl%20-LsSf%20https%3A%2F%2Fthe-ponos.app%2Finstall%20%7C%20sh%0A%0Ahttps%3A%2F%2Fthe-ponos.app%2Ffr%2F"
+           data-title="Installer Ponos sur mon ordinateur" data-text="À lancer dans un terminal, sur mon ordinateur : curl -LsSf https://the-ponos.app/install | sh" data-url="https://the-ponos.app/fr/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+          M’envoyer le lien
+        </a>
+        <a class="btn btn-outline btn-lg" href="#loop" data-umami-event="see-in-action" data-umami-event-place="hero">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg>
           Le voir en action
         </a>
-        <a class="link" href="https://github.com/hermez-agency/ponos">Le code source →</a>
       </div>
-      <div class="install">
-        <span class="p" aria-hidden="true">$</span>
-        <code id="install-cmd">curl -LsSf https://the-ponos.app/install | sh</code>
-        <button class="btn btn-outline btn-sm" id="copy-install" type="button" aria-label="Copier la commande d’installation">Copier</button>
-      </div>
-      <p class="byline">Libre et gratuit, MIT · Linux · macOS · Python et git · Demande Claude Code — <a href="#integrations">GitHub est facultatif</a>.</p>
+      <p class="command"><span class="p" aria-hidden="true">$</span> <code id="install-cmd">curl -LsSf https://the-ponos.app/install | sh</code></p>
+      <p class="sent sr-only" id="install-said" role="status"></p>
+      <p class="proof-line"><a href="#handmade">663 PR sur 716 ouvertes par Ponos</a> · MIT · tourne sur ta machine</p>
     </div>
-    <figure class="hero-bot" id="hero-figure" data-state="success">
-      <ponos-robot id="hero-bot" state="success" role="img" aria-label="Ponos, le robot : il attend un ticket, y travaille, puis revient avec pour ton oui."></ponos-robot>
-      <ol class="hero-states" aria-hidden="true">
-        <li data-for="idle">Prêt</li>
-        <li data-for="working">Au travail</li>
-        <li data-for="success">De retour pour ton oui</li>
-      </ol>
-      <figcaption>Il porte le nom du dieu grec de la peine : il fait la partie fastidieuse, tu gardes les décisions.</figcaption>
+    <figure class="hero-film" id="hero-figure" data-state="success">
+        <div class="window console-film" id="loop-film" data-step="1">
+          <div class="window-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>127.0.0.1:8787 — la console</span><button class="btn btn-ghost btn-icon" type="button" data-toggle aria-label="Mettre le film en pause"><svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg><svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
+          <div class="frame">
+            <video muted loop playsinline preload="none" width="1280" height="800"
+                   data-light="../media/console-loop-light.mp4" data-dark="../media/console-loop-dark.mp4"
+                   data-poster-light="../media/console-loop-light-poster.webp" data-poster-dark="../media/console-loop-dark-poster.webp"
+                   data-cues-light="0.0 6.8 11.0 13.5" data-cues-dark="0.0 6.8 11.0 13.5"
+                   aria-label="La console, filmée : un ticket s’écrit dans New ticket et arrive dans Ready ; Ponos le prend en In progress, sa carte disant chaque étape en direct — Read, Edit, Write, Bash npm test ; il revient en In review avec son coût, 0,84 $ ; on clique sur validate, on confirme, et il passe en Validated.">
+              <source src="../media/console-loop-light.mp4" type="video/mp4">
+            </video>
+            <button class="btn play" type="button" data-play aria-label="Lancer le film"><svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg></button>
+          </div>
+        </div>
+      <figcaption class="hero-states">
+        <ponos-robot id="hero-bot" state="success" aria-hidden="true"></ponos-robot>
+        <span class="sr-only">Ponos, le robot, suit le film : prêt, au travail, de retour pour ton oui.</span>
+        <ol aria-hidden="true">
+          <li data-for="idle">Prêt</li>
+          <li data-for="working">Au travail</li>
+          <li data-for="success">De retour pour ton oui</li>
+        </ol>
+      </figcaption>
     </figure>
   </div>
 </section>
@@ -547,43 +576,28 @@
       <h2>Toute la boucle, en quatre gestes.</h2>
       <p>Deux sont les tiens, de quelques secondes chacun. Les deux du milieu sont ceux de Ponos.</p>
     </div>
-    <div class="reel">
-      <figure class="window console-film" id="loop-film" data-step="1">
-        <div class="window-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>127.0.0.1:8787 — la console</span><button class="btn btn-ghost btn-icon" type="button" data-toggle aria-label="Mettre le film en pause"><svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg><svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
-        <div class="frame">
-          <video muted loop playsinline preload="none" width="1280" height="800" poster="../media/console-loop-light-poster.webp"
-                 data-light="../media/console-loop-light.mp4" data-dark="../media/console-loop-dark.mp4"
-                 data-poster-light="../media/console-loop-light-poster.webp" data-poster-dark="../media/console-loop-dark-poster.webp"
-                 data-cues-light="0.0 6.8 11.0 13.5" data-cues-dark="0.0 6.8 11.0 13.5"
-                 aria-label="La console, filmée : un ticket s’écrit dans New ticket et arrive dans Ready ; Ponos le prend en In progress, sa carte disant chaque étape en direct — Read, Edit, Write, Bash npm test ; il revient en In review avec son coût, 0,84 $ ; on clique sur validate, on confirme, et il passe en Validated.">
-            <source src="../media/console-loop-light.mp4" type="video/mp4">
-          </video>
-          <button class="btn play" type="button" data-play aria-label="Lancer le film"><svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg></button>
-        </div>
-      </figure>
-      <ol class="gestures">
-        <li class="step">
-          <span class="num">01 · toi</span>
-          <h3>Tu écris le ticket</h3>
-          <p>Ce que tu dirais à un collègue, sur ton tableau — puis tu le passes en <em>Ready</em>. Un ticket sans type est classé d’abord, et un doute te le renvoie.</p>
-        </li>
-        <li class="step">
-          <span class="num">02 · Ponos</span>
-          <h3>Ponos le fait</h3>
-          <p>Pendant que tu fais autre chose, sur ta machine : une pull request sur son worktree jetable, un texte écrit dans le ticket, une action menée à bien.</p>
-        </li>
-        <li class="step key">
-          <span class="num">03 · toi</span>
-          <h3>Tu décides</h3>
-          <p>Le résultat t’arrive — dans la console, ou sur ton téléphone, où <em>oui</em> est une réponse complète. <b>Rien ne part tant que tu n’as pas appuyé sur <em>Validate</em>.</b> <em>Run again</em>, avec une remarque, et il le reprend. <a href="https://github.com/hermez-agency/ponos/blob/main/guide/safety.md#what-protects-your-code">Ce qui protège ton code →</a></p>
-        </li>
-        <li class="step">
-          <span class="num">04 · Ponos</span>
-          <h3>Il livre</h3>
-          <p>La pull request est fusionnée, la publication mise en ligne — et c’est seulement alors qu’il est <em>Done</em>. Tu as changé d’avis ? <em>Cancelled</em> le range.</p>
-        </li>
-      </ol>
-    </div>
+    <ol class="gestures">
+      <li class="step">
+        <span class="num">01 · toi</span>
+        <h3>Tu écris le ticket</h3>
+        <p>Ce que tu dirais à un collègue, sur ton tableau — puis tu le passes en <em>Ready</em>. Un ticket sans type est classé d’abord, et un doute te le renvoie.</p>
+      </li>
+      <li class="step">
+        <span class="num">02 · Ponos</span>
+        <h3>Ponos le fait</h3>
+        <p>Pendant que tu fais autre chose, sur ta machine : une pull request sur son worktree jetable, un texte écrit dans le ticket, une action menée à bien.</p>
+      </li>
+      <li class="step key">
+        <span class="num">03 · toi</span>
+        <h3>Tu décides</h3>
+        <p>Le résultat t’arrive — dans la console, ou sur ton téléphone, où <em>oui</em> est une réponse complète. <b>Rien ne part tant que tu n’as pas appuyé sur <em>Validate</em>.</b> <em>Run again</em>, avec une remarque, et il le reprend. <a href="https://github.com/hermez-agency/ponos/blob/main/guide/safety.md#what-protects-your-code">Ce qui protège ton code →</a></p>
+      </li>
+      <li class="step">
+        <span class="num">04 · Ponos</span>
+        <h3>Il livre</h3>
+        <p>La pull request est fusionnée, la publication mise en ligne — et c’est seulement alors qu’il est <em>Done</em>. Tu as changé d’avis ? <em>Cancelled</em> le range.</p>
+      </li>
+    </ol>
   </div>
 </section>
 
@@ -982,6 +996,41 @@ url = "https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net"</pre>
     var btn = line.querySelector('button');
     btn.addEventListener('click', function () { copy(line.querySelector('code').textContent.trim(), btn, copied); });
   });
+  /* The hero's main button: the command copied, and the button itself says so
+     for a moment — the eye is on it, not on a line under it. */
+  var get = document.getElementById('copy-install');
+  var getLabel = get.querySelector('span');
+  var getSaid = document.getElementById('install-said');
+  var getText = getLabel.textContent, getTimer = 0;
+  get.addEventListener('click', function () {
+    var say = function (label, ok) {
+      clearTimeout(getTimer);
+      getLabel.textContent = label; getSaid.textContent = label;
+      get.classList.toggle('copied', ok);
+      getTimer = setTimeout(function () { getLabel.textContent = getText; getSaid.textContent = ''; get.classList.remove('copied'); }, 2400);
+      if (ok) copied();
+    };
+    var text = document.getElementById('install-cmd').textContent.trim();
+    var ok = function () { say(get.getAttribute('data-done'), true); };
+    var ko = function () { say('Échec', false); };
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(ok, ko); return; }
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:absolute;left:-9999px';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); ok(); } catch (e) { ko(); }
+    document.body.removeChild(ta);
+  });
+  /* On a phone: the share sheet when there is one, else the mailto: the link
+     carries, to write to oneself. A share given up is not a mail to open. */
+  var send = document.getElementById('send-link');
+  if (navigator.share) {
+    send.addEventListener('click', function (e) {
+      e.preventDefault();
+      navigator.share({ title: send.getAttribute('data-title'), text: send.getAttribute('data-text'), url: send.getAttribute('data-url') })
+        .catch(function () {});
+    });
+  }
   Array.prototype.forEach.call(document.querySelectorAll('pre[data-copy]'), function (pre) {
     var btn = document.createElement('button');
     btn.type = 'button';
@@ -1016,16 +1065,20 @@ url = "https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net"</pre>
     });
   });
 
-  /* --- the loop, filmed on the console: the light film or the dark one, as
-     the page is; nothing fetched before the section is near; playing only
-     while it is on screen, and never on its own if motion is unwelcome. The
-     gesture the film is at is lit beside it, from its own clock. --- */
+  /* --- the console, filmed, in the hero: the light film or the dark one, as
+     the page is; the poster first, the film fetched once the page has loaded
+     — it is the first screen, but not what paints it; playing only while it
+     is on screen, and never on its own if motion is unwelcome. Ponos, under
+     it, is at the state of the ticket the film shows, from its own clock;
+     without script or motion, he rests on the last, as the markup has it. --- */
   var reel = document.getElementById('loop-film');
   var shown = reel.querySelector('video');
   var reelToggle = reel.querySelector('[data-toggle]');
+  var heroFigure = document.getElementById('hero-figure');
+  var heroBot = document.getElementById('hero-bot');
+  var states = ['idle', 'working', 'success', 'success'];
   function cues() { return shown.getAttribute('data-cues-' + shade()).split(' ').map(Number); }
-  var gestures = Array.prototype.slice.call(document.querySelectorAll('.gestures .step'));
-  var reelNear = false, lit = -1;
+  var reelNear = false, reelSeen = false, lit = -1;
   function shade() { return root.classList.contains('dark') ? 'dark' : 'light'; }
   function dress() {
     var theme = shade();
@@ -1047,18 +1100,17 @@ url = "https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net"</pre>
     if (step === lit) return;
     lit = step;
     reel.setAttribute('data-step', String(step));
-    gestures[0].parentNode.classList.add('live');
-    gestures.forEach(function (g, i) {
-      g.classList.toggle('on', i === step);
-      if (i === step) g.setAttribute('aria-current', 'step'); else g.removeAttribute('aria-current');
-    });
+    heroFigure.setAttribute('data-state', states[step]);
+    heroBot.setAttribute('state', states[step]);
   }
   shown.addEventListener('timeupdate', function () {
+    if (shown.paused) return;
     var step = 0;
     cues().forEach(function (at, i) { if (shown.currentTime >= at) step = i; });
     light(step);
   });
-  function rollReel() { reel.classList.remove('held'); shown.play().catch(function () {}); }
+  function roll() { if (reelNear && reelSeen && !reel.classList.contains('held')) shown.play().catch(function () {}); }
+  function rollReel() { reel.classList.remove('held'); reelNear = true; reelSeen = true; dress(); shown.play().catch(function () {}); }
   function holdReel() { reel.classList.add('held'); shown.pause(); }
   shown.addEventListener('play', function () { reel.classList.add('playing'); reelToggle.setAttribute('aria-label', 'Mettre le film en pause'); });
   shown.addEventListener('pause', function () { reel.classList.remove('playing'); reelToggle.setAttribute('aria-label', 'Lancer le film'); });
@@ -1066,42 +1118,18 @@ url = "https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net"</pre>
   reel.querySelector('[data-play]').addEventListener('click', rollReel);
   reel.classList.add('ready');
   reel.classList.toggle('held', reduce);
+  if (reduce) heroBot.setAttribute('still', '');
   dress();
   new MutationObserver(dress).observe(root, { attributes: true, attributeFilter: ['class'] });
+  function near() { if (reel.classList.contains('held')) return; reelNear = true; dress(); roll(); }
+  if (document.readyState === 'complete') near(); else window.addEventListener('load', near, { once: true });
   if ('IntersectionObserver' in window) {
-    var approach = new IntersectionObserver(function (entries) {
-      if (!entries[0].isIntersecting) return;
-      reelNear = true; approach.disconnect(); dress();
-    }, { rootMargin: '600px 0px' });
-    approach.observe(reel);
     new IntersectionObserver(function (entries) {
-      if (!entries[0].isIntersecting) { shown.pause(); return; }
-      if (!reel.classList.contains('held')) shown.play().catch(function () {});
+      reelSeen = entries[0].isIntersecting;
+      if (!reelSeen) shown.pause(); else roll();
     }, { threshold: 0.4 }).observe(reel);
   } else {
-    reelNear = true; dress(); reel.classList.add('held');
-  }
-
-  /* --- the hero's Ponos: waiting for a ticket, at work on it, back with it
-     for your yes — and round again. Held on the last, as the markup has it,
-     when motion is unwelcome; stopped while the tab is hidden. --- */
-  var heroFigure = document.getElementById('hero-figure');
-  var heroBot = document.getElementById('hero-bot');
-  var states = [['idle', 2200], ['working', 4200], ['success', 3600]];
-  var heroTimer = 0;
-  function pose(n) {
-    heroFigure.setAttribute('data-state', states[n][0]);
-    heroBot.setAttribute('state', states[n][0]);
-    heroTimer = setTimeout(function () { pose((n + 1) % states.length); }, states[n][1]);
-  }
-  if (reduce) {
-    heroBot.setAttribute('still', '');
-  } else {
-    pose(0);
-    document.addEventListener('visibilitychange', function () {
-      clearTimeout(heroTimer);
-      if (!document.hidden) pose(0);
-    });
+    reel.classList.add('held');
   }
 })();
 </script>

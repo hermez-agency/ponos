@@ -1083,27 +1083,32 @@ def the_landing_page_opens_on_ponos_and_tells_the_loop_in_seven_sections() -> No
 
 
 @case
-def the_heros_picture_is_ponos_going_round_and_the_loop_puts_your_decision_first() -> None:
-    """The robot in the hero, and the decision drawn apart in the loop.
+def the_heros_picture_is_the_console_filmed_with_ponos_going_round_under_it() -> None:
+    """The console in the hero, Ponos in small under it, the decision drawn apart in the loop.
 
-    A schema of the loop in the hero told the four gestures right under it a
-    second time, and its last step — the decision, the whole promise — was its
-    palest. The hero shows Ponos himself going round idle, working, success,
-    resting on success without script or motion; the loop draws its third
-    gesture, yours, apart — the console's own two buttons named in it.
+    A grey card with the robot made the first screen; the console itself only
+    came on the second, and on a phone the robot fell below the fold. The hero
+    now shows the console filmed, and Ponos under it going round idle, working,
+    success from the film's own clock — resting on success without script or
+    motion. The loop under it draws its third gesture, yours, apart — the
+    console's own two buttons named in it.
     """
     for file in (LANDING, ROOT / "docs/fr/index.html"):
         page = file.read_text(encoding="utf-8")
         hero = page.split('<section class="hero" id="top">', 1)[1].split("</section>", 1)[0]
         assert 'class="flow' not in page, f"{file.name}: the hero's schema is back"
-        figure = _searched(r'<figure class="hero-bot" id="hero-figure" data-state="(\w+)"', hero)
+        assert 'class="hero-bot"' not in hero, f"{file.name}: the robot's card is back"
+        figure = _searched(r'<figure class="hero-film" id="hero-figure" data-state="(\w+)"', hero)
         assert figure.group(1) == "success", "without script, the hero is not at the result"
         assert '<ponos-robot id="hero-bot" state="success"' in hero
+        assert hero.index('id="loop-film"') < hero.index('<ponos-robot id="hero-bot"'), (
+            "Ponos is not under the film"
+        )
         states = re.findall(r'<li data-for="(\w+)">', hero)
         assert states == ["idle", "working", "success"], f"the hero's round: {states}"
         script = page.split("<script>\n(function", 1)[1]
-        assert "['idle', " in script and "['working', " in script and "['success', " in script, (
-            "the script no longer moves the hero's robot round"
+        assert "['idle', 'working', 'success', 'success']" in script, (
+            "the robot no longer follows the film's four gestures"
         )
         loop = page.split('<section id="loop">', 1)[1].split("</section>", 1)[0]
         steps = re.findall(r'<li class="step( key)?">', loop)
@@ -1120,51 +1125,78 @@ def the_heros_picture_is_ponos_going_round_and_the_loop_puts_your_decision_first
 
 
 @case
-def the_landing_page_shows_the_console_filmed_right_after_its_hero() -> None:
-    """The hero promises; the section under it shows the real console doing it.
+def the_first_screen_shows_the_console_the_benefit_the_proof_and_the_install() -> None:
+    """Title, what it brings, the console, the proof and the install, above the fold.
 
-    A schematic board drawn in the page's own markup came second, and it looked
-    like no screen of the product. What comes second now is the console itself,
-    filmed by `scripts/film-console.mjs`: light and dark, each light enough for
-    the second screen of a page, fetched only as the section comes near and
-    started by the script — never by an `autoplay` the browser would honour
-    before the page could ask whether motion is welcome. The four gestures stay
-    beside it as its legend, lit from the film's clock.
+    The hero said « a harness around Claude Code », its main button only
+    scrolled to the loop, and the console came on the second screen. Now: the
+    benefit under the title, Claude Code still named; the main button copies
+    the install command — on a phone, where nobody installs, it sends the link
+    instead; *See it in action* is the second one; the proof in one line under
+    them, the same count as the band's, without GitHub's stars; and the
+    console, filmed by `scripts/film-console.mjs`, light and dark. The page
+    paints its poster — the theme's only, from the stylesheet — and fetches the
+    film once loaded, started by the script, never by an `autoplay` the
+    browser would honour before the page could ask whether motion is welcome.
     """
-    page = LANDING.read_text(encoding="utf-8")
-    order = re.findall(r'<section\b[^>]*\bid="([^"]+)"', page)
-    assert order[:2] == ["top", "loop"], f"the loop no longer follows the hero: {order}"
-    assert "board-demo" not in page and 'id="board"' not in page, "the schematic board is back"
-    loop = page.split('<section id="loop">', 1)[1].split("</section>", 1)[0]
-    video = _searched(r"<video\b[^>]*>", loop, re.S).group(0)
-    for attribute in ("muted", "loop", "playsinline", 'preload="none"'):
-        assert re.search(rf"\s{attribute}(?=[\s>])", video), f"the film is not {attribute}"
-    assert "autoplay" not in video, "the film starts before the page can ask about motion"
-    assert re.search(r'\sposter="media/console-loop-light-poster\.webp"', video), (
-        "the film has no poster"
-    )
-    for theme in ("light", "dark"):
-        for attribute, name in (
-            (f"data-{theme}", f"console-loop-{theme}.mp4"),
-            (f"data-poster-{theme}", f"console-loop-{theme}-poster.webp"),
-        ):
-            assert f'{attribute}="media/{name}"' in video, f"the {theme} film lacks {attribute}"
-            file = ROOT / "docs/media" / name
-            assert file.exists(), f"docs/media/{name} is missing — node scripts/film-console.mjs"
-            assert file.stat().st_size < 2_000_000, (
-                f"docs/media/{name} is too heavy for the second screen"
+    for file, prefix in ((LANDING, ""), (ROOT / "docs/fr/index.html", "../")):
+        page = file.read_text(encoding="utf-8")
+        order = re.findall(r'<section\b[^>]*\bid="([^"]+)"', page)
+        assert order[:2] == ["top", "loop"], f"the loop no longer follows the hero: {order}"
+        assert "board-demo" not in page and 'id="board"' not in page, "the schematic board is back"
+        hero = page.split('<section class="hero" id="top">', 1)[1].split("</section>", 1)[0]
+        assert "harness" not in hero and "harnais" not in hero, f"{file.name}: the old tagline"
+        assert "<strong>Claude Code</strong>" in hero, f"{file.name}: Claude Code is not named"
+        cta = hero.split('<div class="cta">', 1)[1].split("</div>", 1)[0]
+        buttons = re.findall(r'<(?:a|button) class="btn ([^"]+)"[^>]*\bid="([\w-]+)"', cta)
+        assert buttons[:2] == [
+            ("btn-primary btn-lg get", "copy-install"),
+            ("btn-primary btn-lg send", "send-link"),
+        ], f"{file.name}: the main button is not the install: {buttons}"
+        assert re.search(
+            r'<a class="btn btn-outline btn-lg" href="#loop" data-umami-event="see-in-action"', cta
+        ), f"{file.name}: See it in action is not the second button"
+        assert 'href="mailto:?subject=' in cta and "the-ponos.app%2Finstall" in cta
+        assert "navigator.share" in page, "a phone does not get the share sheet"
+        proof = _searched(r'<p class="proof-line">(.*?)</p>', hero).group(1)
+        band = page.split('<section id="handmade"', 1)[1]
+        figure = _searched(r'<div class="proof-figure">\s*<b>(\d+)</b>', band).group(1)
+        assert re.search(rf"\b{figure}\b", proof) and "MIT" in proof, f"{file.name}: {proof}"
+        assert "star" not in proof.lower() and "étoile" not in proof.lower()
+        video = _searched(r"<video\b[^>]*>", hero, re.S).group(0)
+        for attribute in ("muted", "loop", "playsinline", 'preload="none"'):
+            assert re.search(rf"\s{attribute}(?=[\s>])", video), f"the film is not {attribute}"
+        assert "autoplay" not in video, "the film starts before the page can ask about motion"
+        assert " poster=" not in video, "the light poster is fetched on a dark page too"
+        style = page.split("<style>", 1)[1].split("</style>", 1)[0]
+        for theme in ("light", "dark"):
+            assert f"url({prefix}media/console-loop-{theme}-poster.webp)" in style, (
+                f"{file.name}: the {theme} poster is not the frame's background"
             )
-    for theme in ("light", "dark"):
-        cues = [
-            float(at) for at in _searched(rf'data-cues-{theme}="([^"]+)"', video).group(1).split()
-        ]
-        assert len(cues) == 4 and cues[0] == 0 and cues == sorted(cues), (
-            f"one cue per gesture, in order: {cues}"
-        )
-    assert len(re.findall(r'<li class="step[ "]', loop)) == 4, (
-        "the four gestures are no longer the legend"
-    )
-    assert loop.index("<video") < loop.index('class="gestures"'), "the legend comes before the film"
+            for attribute, name in (
+                (f"data-{theme}", f"console-loop-{theme}.mp4"),
+                (f"data-poster-{theme}", f"console-loop-{theme}-poster.webp"),
+            ):
+                assert f'{attribute}="{prefix}media/{name}"' in video, (
+                    f"the {theme} film lacks {attribute}"
+                )
+                media = ROOT / "docs/media" / name
+                assert media.exists(), (
+                    f"docs/media/{name} is missing — node scripts/film-console.mjs"
+                )
+                limit = 2_000_000 if name.endswith(".mp4") else 60_000
+                assert media.stat().st_size < limit, (
+                    f"docs/media/{name} is too heavy for the first screen"
+                )
+            cues = [
+                float(at)
+                for at in _searched(rf'data-cues-{theme}="([^"]+)"', video).group(1).split()
+            ]
+            assert len(cues) == 4 and cues[0] == 0 and cues == sorted(cues), (
+                f"one cue per gesture, in order: {cues}"
+            )
+        loop = page.split('<section id="loop">', 1)[1].split("</section>", 1)[0]
+        assert len(re.findall(r'<li class="step[ "]', loop)) == 4, "the four gestures are gone"
     script = (ROOT / "scripts/film-console.mjs").read_text(encoding="utf-8")
     assert "data-cues" in script, "the film's script no longer writes the cues into the page"
     assert "node scripts/film-console.mjs" in (ROOT / "CONTRIBUTING.md").read_text(
