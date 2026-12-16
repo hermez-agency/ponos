@@ -36,13 +36,15 @@ async function open(page: Page, url = LIST) {
   })
   await page.context().addCookies([{ name: "ponos_token", value: "e2e", url: test.info().project.use.baseURL }])
   await page.goto(url)
-  await expect(page.getByText("Test email").first()).toBeVisible()
+  await expect(page.getByText("Weekly digest").first()).toBeVisible()
   return deleted
 }
 
 test("the trash can asks first, and the schedule leaves the list", async ({ page }) => {
   const deleted = await open(page)
-  const row = page.locator("tr", { hasText: "Test email" })
+  await page.locator("[data-schedule-group=paused]").getByRole("button").first().click()
+  await page.locator("[data-schedule-item]", { hasText: "Test email" }).getByRole("button", { name: "Test email" }).click()
+  const row = page.locator("[data-schedule-sheet]")
   await row.getByRole("button", { name: /Supprimer la récurrence/ }).click()
   const dialog = page.getByRole("alertdialog")
   await expect(dialog).toContainText("Supprimer « Test email » ?")
@@ -54,8 +56,9 @@ test("the trash can asks first, and the schedule leaves the list", async ({ page
 
   await row.getByRole("button", { name: /Supprimer la récurrence/ }).click()
   await page.getByRole("alertdialog").getByRole("button", { name: /Supprimer la récurrence/ }).click()
-  await expect(page.locator("tr", { hasText: "Test email" })).toHaveCount(0)
-  await expect(page.locator("tr", { hasText: "Weekly digest" })).toBeVisible()
+  await expect(page.locator("[data-schedule-sheet]")).toHaveCount(0)
+  await expect(page.locator("[data-schedule-item]", { hasText: "Test email" })).toHaveCount(0)
+  await expect(page.locator("[data-schedule-item]", { hasText: "Weekly digest" })).toBeVisible()
   expect(deleted).toHaveLength(1)
 })
 

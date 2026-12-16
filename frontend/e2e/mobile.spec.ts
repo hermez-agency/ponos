@@ -133,7 +133,8 @@ test("at 375 × 812 the first idea and the first schedule are in sight without a
   )
   for (const [path, first] of [
     ["/?view=console/ideas/list", '[data-slot="ideas-item"]'],
-    ["/?view=console/schedules/list", "[data-schedule-item]"],
+    // The first group of schedules, its heading first: under it, the first line.
+    ["/?view=console/schedules/list", "[data-schedule-group]"],
   ]) {
     await open(page, path)
     const row = page.locator(first).first()

@@ -11,6 +11,8 @@ import { expect, test, type Page } from "@playwright/test"
  */
 
 const LIST = "/?view=console/schedules/list&variant=table"
+// The paused schedule of the e2e board, whose page writes it.
+const PAUSED = "00000000000000000000000000005ed1"
 
 test.use({ locale: "fr-FR", timezoneId: "Europe/Paris" })
 
@@ -29,7 +31,7 @@ async function open(page: Page) {
   })
   await page.context().addCookies([{ name: "ponos_token", value: "e2e", url: test.info().project.use.baseURL }])
   await page.goto(LIST)
-  await expect(page.getByText("Test email")).toBeVisible()
+  await expect(page.getByText("Weekly digest")).toBeVisible()
   const button = page.getByText("Nouvelle récurrence")
   await button.click()
   const window_ = page.getByRole("dialog")
@@ -159,7 +161,7 @@ test("on a phone the window is the whole screen", async ({ page }) => {
   await expect(window_.getByRole("button", { name: "Créer la récurrence" })).toBeInViewport()
 })
 
-test("an opened schedule is the same window, saved with its box", async ({ page }) => {
+test("an opened schedule is the same form on its page, saved with its box", async ({ page }) => {
   const saved: Record<string, unknown>[] = []
   await page.route(/\/api\/schedules\/[0-9a-f]+$/, async (route) => {
     if (route.request().method() !== "POST") return route.fallback()
@@ -167,10 +169,8 @@ test("an opened schedule is the same window, saved with its box", async ({ page 
     await route.fulfill({ json: { id: "x" } })
   })
   await page.context().addCookies([{ name: "ponos_token", value: "e2e", url: test.info().project.use.baseURL }])
-  await page.goto(LIST)
-  await page.getByRole("link", { name: "Test email" }).click()
-  const window_ = page.getByRole("dialog")
-  await expect(window_.locator('[data-slot="dialog-title"]')).toHaveText("Modifier la récurrence")
+  await page.goto(`/?view=console/schedules/read/${PAUSED}`)
+  const window_ = page.locator("[data-schedule-settings]")
   await expect(window_.getByRole("button", { name: "Chaque heure" })).toHaveAttribute("aria-pressed", "true")
   const box = window_.getByRole("checkbox", { name: "Activée" })
   await expect(box).not.toBeChecked()
@@ -233,7 +233,9 @@ test("the project its tickets are for is chosen, written, and said by the list",
   await window_.getByRole("button", { name: "Créer la récurrence" }).click()
   await expect(window_).not.toBeAttached()
   expect(sent[0].body).toMatchObject({ name: "Revue", project: WEBSITE })
-  await expect(page.locator('[data-slot="table-row"]', { hasText: "Revue" })).toContainText("Website")
+  // Written off, it is with the paused, folded under their heading.
+  await page.locator("[data-schedule-group=paused]").getByRole("button").first().click()
+  await expect(page.locator("[data-schedule-item]", { hasText: "Revue" })).toContainText("Website")
 })
 
 test("opened from a project, the new schedule is for that project", async ({ page }) => {
@@ -257,9 +259,8 @@ test("an opened schedule changes project", async ({ page }) => {
     await route.fulfill({ json: { id: "x" } })
   })
   await page.context().addCookies([{ name: "ponos_token", value: "e2e", url: test.info().project.use.baseURL }])
-  await page.goto(LIST)
-  await page.getByRole("link", { name: "Test email" }).click()
-  const window_ = page.getByRole("dialog")
+  await page.goto(`/?view=console/schedules/read/${PAUSED}`)
+  const window_ = page.locator("[data-schedule-settings]")
   const project = window_.getByRole("combobox", { name: "Projet" })
   await project.click()
   await page.getByRole("option", { name: /Journal/ }).click()

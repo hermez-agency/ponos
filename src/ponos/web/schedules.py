@@ -15,12 +15,14 @@ import time
 from datetime import datetime
 from typing import Any
 
+from .. import ids, project_settings, state, store, subtypes, timestamps
 from .. import kinds as kinds_module
 from .. import priority as priority_module
-from .. import project_settings, state, store, subtypes
 from .. import schedules as schedules_module
+from ..config import VALIDATED
 from . import lineage
 from .base import Base
+from .statistics import day_of
 
 logger = logging.getLogger(__name__)
 
@@ -233,12 +235,14 @@ class Schedules(Base):
         # project is not in it still carries the page it points at, and the
         # console writes the name in once its list of projects arrives.
         projects = self._projects
+        listed = [self._schedule(row, projects) for row in rows]
+        self._standings(listed)
         return {
             "enabled": self.config.runner.schedule,
             # The zone the hours are said in, for the calendar to lay them out in.
             "timezone": schedules_module.timezone_name(),
             "database": database,
-            "schedules": [self._schedule(row, projects) for row in rows],
+            "schedules": listed,
             # The passes that find ideas, drawn on the same calendar and not
             # editable from it: they are set on the Ideas page.
             "ideas_pass": self.planned.calendar(),
@@ -376,6 +380,56 @@ class Schedules(Base):
             state.occurrences(wanted),
         )
 
+    def _standings(self, rows: list[dict[str, Any]]) -> None:
+        """What each schedule's tickets came to, written on its row: the list answers
+        "does it work?" without opening every one.
+
+        Read from the board the console already holds, never from the board
+        itself: the list is answered from what is held (see `schedules`), and a
+        read of 2 000 tickets under it would undo that. No board drawn yet, and
+        the rows say nothing — the next answer will. Linked as `lineage` links
+        them, without the runner's history: a whole history read per listing is
+        the cost the panel pays once, not the list at every opening.
+        """
+        drawn: tuple[float, int, dict[str, Any]] | None = getattr(self, "_drawn", None)
+        tickets: list[dict[str, Any]] = list(drawn[2].get("tickets", [])) if drawn else []
+        if not tickets:
+            return
+        today = datetime.now().astimezone().date()
+        for row in rows:
+            how = lineage.linked(row, tickets, [], state.occurrences(row["id"]))
+            mine = sorted(
+                (ticket for ticket in tickets if ids.bare(ticket.get("id")) in how),
+                key=lambda ticket: timestamps.sortable(ticket.get("created")),
+                reverse=True,
+            )
+            spent = 0.0
+            for ticket in mine:
+                born = day_of(str(ticket.get("created") or ""))
+                if born and (born.year, born.month) == (today.year, today.month):
+                    spent += float(ticket.get("cost") or 0)
+            row["month_cost"] = round(spent, 2)
+            if mine:
+                row["latest"] = _brief(mine[0])
+            waiting = next((ticket for ticket in mine if _asks(ticket)), None)
+            if waiting is not None:
+                row["waiting"] = _brief(waiting)
+
+    def _unreviewed(self, schedule: schedules_module.Schedule) -> bool:
+        """Whether its tickets are validated without anybody reading them.
+
+        The schedule's own word first, then the project's switches or the file's
+        for the type its tickets are born as — a ticket's type guessed at birth
+        counted as code, as a ticket page counts one (`_validation_of`).
+        """
+        if schedule.validation == project_settings.FORCED:
+            return True
+        if schedule.validation == project_settings.FREE:
+            return False
+        kind = self.config.board.kind_of(schedule.kind)
+        kind = kind if kind in VALIDATED else "code"
+        return bool(project_settings.forced_validation(self.config, kind, schedule.project))
+
     def _goal_of(self, schedule: schedules_module.Schedule) -> dict[str, Any]:
         """The goal a schedule points at as the goals' index holds it; none for a goal that is gone."""
         if not schedule.goal:
@@ -428,7 +482,42 @@ class Schedules(Base):
             "goal_lost": bool(schedule.goal) and not goal.get("active", False),
             # Written by an MCP client and never turned on: a person reads it first.
             "review": schedule.page.id.replace("-", "") in review,
+            # Whether its tickets leave without a review, the project's setting
+            # counted: the one fact of the form a list has to say.
+            "unreviewed": self._unreviewed(schedule),
         }
+
+
+def _brief(ticket: dict[str, Any]) -> dict[str, Any]:
+    """One of a schedule's tickets, as its row names it: enough to link to it and say how it ended."""
+    return {
+        "id": ids.bare(ticket.get("id")),
+        "public_id": str(ticket.get("public_id") or ""),
+        "title": str(ticket.get("title") or ""),
+        "column": str(ticket.get("column") or ""),
+        "outcome": _outcome(ticket),
+        "created": str(ticket.get("created") or ""),
+    }
+
+
+def _asks(ticket: dict[str, Any]) -> bool:
+    """A blocked ticket that waits for somebody's answer, rather than for Ponos."""
+    if ticket.get("column") != "blocked":
+        return False
+    block = ticket.get("block")
+    return not isinstance(block, dict) or block.get("action") == "answer"
+
+
+def _outcome(ticket: dict[str, Any]) -> str:
+    """How a ticket ended, in the four words the list says — "running" while it has not."""
+    column = ticket.get("column")
+    if column == "done":
+        return "done"
+    if column == "cancelled":
+        return "cancelled"
+    if column == "blocked":
+        return "blocked" if _asks(ticket) else "failed"
+    return "running"
 
 
 def _said(held: Held) -> tuple[Any, ...]:

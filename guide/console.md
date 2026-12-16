@@ -564,32 +564,47 @@ at a trashed project is blocked by the runner, never worked on.
 
 **Schedules** is [what comes back on its own](tickets.md#what-comes-back-on-its-own), read the way
 `ponos schedules` reads it: what repeats, at what rhythm, when the next ticket is
-due and when the last one was made. Like the board and the projects, it is drawn in the
-layouts the view package brings rather than in a design of its own — and the pair is the
-point. *Table* is for comparing them, and for the one gesture this whole feature is built
-around: `Active` is the only cell you can type in, so **unticking a row in the list stops
-it**, without deleting anything and without opening a form. *Calendar* is for the only
-question a schedule really answers — when the next one lands: the occurrences are laid out
-by day, week or month, and clicking one opens what it will make.
+due and when the last one was made. It is drawn in two layouts, *List* and *Calendar*.
+*List*, the one it opens on, answers **what is going to run, whether it works, and whether it
+leaves without anybody reading it**: the schedules over the page's whole width, grouped by
+when they next fire — *Today*, *This week*, *Later*, and *Paused*, folded at the end — the
+next one first in each. A line says the project's icon, the whole name, the project and the
+rule, the next run, how the last ticket ended (*Succeeded*, *Blocked*, *Failed*, *Cancelled*,
+or *In progress*), what its tickets cost this month, a *Leaves without review* badge when the
+review that will really apply — the schedule's own, or its project's setting — validates its
+tickets as soon as their session succeeds, a *Waits for your answer* link straight to a ticket
+of it blocked on a question, and its switch: **unticking it stops the schedule**, without
+deleting anything and without opening a form. *Calendar* is for the question a schedule
+answers best — when the next one lands: the occurrences are laid out by day, week or month.
+The address of the layout in columns that came before (`&variant=split`) opens the list.
 The list is answered from the rows the console already holds — read once when `ponos service run`
 starts — so it opens at once: a schedule written elsewhere — from the CLI, from another tab — shows a
 moment later, once the read the console makes behind the answer finds it, and the page reads its
-list again then.
+list again then. How a line's tickets went is read from the board the console holds, never
+from the board itself, so a console that has drawn no board yet says nothing of it.
 
-*Split*, the layout the page opens on, is the projects' two columns: the schedules on the
-left — rule, switch, next run, project, a badge when something is wrong — and on the right
-the one picked, in the address (`&schedule=<id>`) so a link opens on it: its header and its
-actions (run now, edit, delete, the switch that pauses it), what it made — tickets, their
-standing, their total and average cost, their average duration, how many of those that
-finished are done, a chart by week — and three tabs under them: *Tickets*, every ticket it
-made, newest first, each opening in its window; *Runs*, every time it came due, with the ticket it made
-or why it made none (skipped because the last one was still open, or refused by the board);
-*Settings*, its form, written on the spot. On a phone the one picked takes the whole screen,
-with a way back to the list. The runner keeps a line per occurrence in `ponos.db` for this;
-the tickets made before it did are found by its history and by their dated title
-(`web/lineage.py`), and the times it made none before it are not known.
+A click on a line — or on *Open the schedule* in the calendar — opens it in a **panel over the
+right edge of the list**, Notion's *side peek*: the list keeps its width, its scroll and the
+line marked, and the panel is written in the address (`&schedule=<id>`), so a link opens on it
+and Back closes it. Its arrows, and ↑ ↓ on the keyboard, go to the previous and the next
+schedule of the list as it is drawn without closing it; Escape, its cross or a click beside it
+close it, and the focus goes back to the line. On a phone it takes the whole screen. It says, in
+this order: the schedule's icon and name, its project and goal, its switch, *Run now* and
+*Delete*; then its cadence and next run, how its last ticket ended with a link to it, its
+review, its model and what it cost this month; then its mission, read; then three tabs —
+*Tickets*, every ticket it made, newest first, each opening in its window; *Runs*, every
+time it came due, with the ticket it made or why it made none (skipped because the last one
+was still open, or refused by the board); *Statistics*, its figures and a chart by week. The
+runner keeps a line per occurrence in `ponos.db` for this; the tickets made before it did are
+found by its history and by their dated title (`web/lineage.py`), and the times it made none
+before it are not known.
 
-*New schedule* and the name of a row open the window that writes the six columns a schedule
+*Open in full page* leads to the schedule's own page, `/?view=console/schedules/read/<id>`:
+the same content in the same order, with the mission and every setting written on the spot
+instead of read — a mission is often long, and the panel does not edit it. Back from it comes
+back to the panel.
+
+*New schedule* — and *Edit* on a schedule's page — open the window that writes the six columns a schedule
 is written in — the cadence, the hour, the day, the tick, and the project, model and priority
 the ticket inherits — as buttons rather than selects: the day only appears for a weekly or a
 monthly one, the hour is a time field, and a line under them says when the next ticket is born.

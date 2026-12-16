@@ -3,7 +3,6 @@ import {
   CalendarCheck,
   CalendarClock,
   CalendarOff,
-  Columns2,
   ExternalLink,
   Loader2,
   Play,
@@ -294,9 +293,11 @@ export function DeleteButton({
       data: item(fresh?.schedules.find((schedule) => schedule.id === id) ?? ({ id, name } as Schedule)),
       action: ActionList.delete,
     })
-    // On the schedule's own page or in its window there is nothing left to show.
+    // On the schedule's own page, in its window or in the panel over the list
+    // there is nothing left to show: the list, the project's tab under a project.
     if (!project) void navigate({ to: schedulesHref() })
-    else if (params.childViewResource) void navigate({ to: projectHref(project, "schedules") })
+    else if (params.childViewResource || new URLSearchParams(window.location.search).has("schedule"))
+      void navigate({ to: projectHref(project, "schedules") })
   }
   return (
     <ConfirmDialog
@@ -769,43 +770,51 @@ function later<P extends object>(load: () => Promise<React.ComponentType<P>>): R
 // A chunk of its own, with the calendar (`schedule-lists.tsx`): the list opens
 // beside its panel, and its first load has a weight it answers for.
 const lists = () => import("@/components/console/schedule-lists")
-const ScheduleRows = later(() => lists().then((module) => module.ScheduleRows))
+const ScheduleGroups = later(() => lists().then((module) => module.ScheduleGroups))
 
-/* -- the list beside its panel ----------------------------------------------- */
+/* -- the panel over the list ------------------------------------------------- */
 
-/* The layout the list opens on, as the projects' does: the schedules on the
- * left, one line each, and on the right the one picked — its tickets, what they
- * cost, its passes (see `schedule-panel.tsx`). Picking is not navigating: the
- * list stays where it was, and the panel is the page.
+/* A schedule opened from the list or the calendar lands in a panel over its
+ * right edge, written in the address (`&schedule=<id>`) — see
+ * `schedule-panel.tsx`, a chunk of its own since it imports this file. Its own
+ * page is the `read` view, the same content with its mission written on the spot.
  *
- * Unlike a project's, the one picked is written in the address — `&schedule=`,
- * and the panel's tab with it, `&tab=` — so a link to it is a link to that
- * schedule, and a reload keeps it. Replaced beside the list, where picking is
- * not a step to go back through; pushed on a phone, where the panel is the
- * whole screen and Back is the way back to the list. */
-
-// A chunk of its own: only the split layout shows it, and it imports this file.
-// The list too: its picking and the address it writes are only the split layout's.
+ * The layout in columns it replaces was called `split`: an address, a bookmark
+ * or a layout remembered from it opens the list, with the schedule it had
+ * picked open in the panel. */
 const panel = () => import("@/components/console/schedule-panel")
-const ScheduleAside = later(() => panel().then((module) => module.ScheduleAside))
-const ScheduleMaster = later(() => panel().then((module) => module.ScheduleMaster))
+export const ScheduleSheet = later(() => panel().then((module) => module.ScheduleSheet))
+const SchedulePage = later(() => panel().then((module) => module.SchedulePage))
 
-export const SPLIT = "split"
+const SPLIT = "split"
+
+/** The layout in columns, gone: its address is the list's. */
+function useNoMoreSplit() {
+  const { viewVariant, setViewResource } = useCurrentViewResourceContext()
+  const navigate = useNavigate()
+  const carried = new URLSearchParams(window.location.search).get("variant")
+  React.useEffect(() => {
+    if (viewVariant !== SPLIT && carried !== SPLIT) return
+    const search = new URLSearchParams(window.location.search)
+    search.delete("variant")
+    search.delete("tab")
+    setViewResource((current) => ({ ...current, viewVariant: "table" }))
+    void navigate({ to: `/?${search.toString().replace(/%2F/g, "/")}`, replace: true })
+  }, [viewVariant, carried, navigate, setViewResource])
+}
 
 /* -- what sits around the list -------------------------------------------- */
 
-/** How many of them are on, said where the list opens — and why nothing was read, where nothing was.
- * In the split layout, the schedule picked beside the list: see `ScheduleAside`. */
+/** How many of them are on, said where the list opens — and why nothing was read, where nothing was;
+ * and the schedule open over the list, when one is. */
 function SchedulesTop() {
   const { drawn, problem } = useSchedules()
-  const { viewVariant } = useCurrentViewResourceContext()
+  useNoMoreSplit()
   useLayoutInTheAddress(SCHEDULES)
   return (
     <>
       <SchedulesCount drawn={drawn} problem={problem} />
-      {viewVariant === SPLIT ? (
-        <ScheduleAside />
-      ) : null}
+      <ScheduleSheet />
     </>
   )
 }
@@ -1007,7 +1016,8 @@ const options: ResourceDefinition<ScheduleItem, ScheduleWrite> = {
   // A row is opened in its form, and deleted to the board's trash; unticking
   // it only stops it. A new one is offered where the board has a database to write it to.
   permissions: {
-    read: false,
+    // Its own page: the panel's content, with the mission written on the spot.
+    read: true,
     create: () => Boolean(read.drawn?.database),
     // Not a button of the package's on each row (`rowActions` is empty): the
     // trash can is `DeleteButton`, drawn in every layout. What the package
@@ -1126,14 +1136,7 @@ const options: ResourceDefinition<ScheduleItem, ScheduleWrite> = {
        * every language. At the width of the page, as the board and the
        * projects are. */
       layouts: [
-        layout.table({
-          id: SPLIT,
-          label: "Split",
-          icon: Columns2,
-          fullWidth: true,
-          components: { list: ScheduleMaster },
-        }),
-        layout.table({ label: "List", fullWidth: true, components: { list: ScheduleRows } }),
+        layout.table({ label: "List", fullWidth: true, components: { list: ScheduleGroups } }),
         // Typed against the launches `ScheduleCalendar` hands the package, not
         // against the rows — hence the cast into the rows' list of layouts.
         layout.calendar<Launch>({
@@ -1167,6 +1170,10 @@ const options: ResourceDefinition<ScheduleItem, ScheduleWrite> = {
       open: newScheduleWindow,
       buttonLabel: "New schedule",
     },
+    read: {
+      title: "Schedule",
+      components: { view: SchedulePage },
+    },
     update: {
       title: "Edit the schedule",
       form: editForm,
@@ -1191,9 +1198,8 @@ window.addEventListener("ponos:schedules", () => {
 /* The same schedules under a project's tab, as the tickets and the ideas have
  * theirs: this declaration, kept to the project's (see `ProjectSchedules`),
  * with a bar that has no project to choose and an empty line that speaks of
- * the project. Without the split layout and the `top` of the list, which both
- * write in the address — the layout, the schedule picked and its tab — and
- * the address there is the project's, whose own `&tab=` is this one. */
+ * the project. Without the `top` of the list, which writes the layout in the
+ * address — and the address there is the project's. */
 export const PROJECT_SCHEDULES = "project-schedules"
 
 // Its count and its empty line, with the table: only that tab draws them.
@@ -1208,7 +1214,7 @@ export const projectSchedules = createViewResource<ScheduleItem, ScheduleWrite>(
       ...options.views?.list,
       filters: projectFormFilter,
       components: { top: ProjectSchedulesTop, empty: NoProjectSchedule },
-      layouts: options.views?.list?.layouts?.filter((each) => each.id !== SPLIT),
+      layouts: options.views?.list?.layouts,
     },
   },
 })
@@ -1236,6 +1242,6 @@ export const newScheduleHref = () =>
     childViewResource: { resource: schedules, resourceAction: ActionList.create },
   })
 
-/** A schedule's own page: its form, as the window over the list draws it. */
+/** A schedule's own page: what the panel says, and its mission written on the spot. */
 export const scheduleHref = (id: string) =>
-  generateLinkByResource({ resource: schedules, resourceAction: ActionList.update, id })
+  generateLinkByResource({ resource: schedules, resourceAction: ActionList.read, id })

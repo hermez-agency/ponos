@@ -1,8 +1,17 @@
 import * as React from "react"
 import { useLocation, useRouter } from "@tanstack/react-router"
-import { ArrowLeft, ExternalLink, GitPullRequest, Pencil, TriangleAlert } from "lucide-react"
+import {
+  CalendarClock,
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  GitPullRequest,
+  Maximize2,
+  MessageCircleQuestion,
+  X,
+} from "lucide-react"
 import { ActionList } from "react-data-form"
-import { Link, ViewResourceContextProvider, type ListComponentPropsInterface } from "react-resource-view"
+import { Link, ViewResourceContextProvider, useCurrentViewResourceContext } from "react-resource-view"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -13,9 +22,17 @@ import { api, why } from "@/lib/api"
 import { useT } from "@/lib/i18n"
 import { money, number } from "@/lib/numbers"
 import { locale } from "@/lib/recurrence"
-import type { Schedule, ScheduleActivity, ScheduleRun, ScheduleTicket, StatisticsDay } from "@/lib/types"
+import { beside, grouped, walked } from "@/lib/schedule-groups"
+import type {
+  Schedule,
+  ScheduleActivity,
+  ScheduleRun,
+  ScheduleTicket,
+  ScheduleTicketBrief,
+  StatisticsDay,
+} from "@/lib/types"
 import { cn } from "@/lib/utils"
-import { projectHref, useWide } from "@/resources/projects"
+import { projectHref, useProjects } from "@/resources/projects"
 import { goalHref } from "@/resources/goals"
 import {
   ActivateButton,
@@ -26,6 +43,7 @@ import {
   Moment,
   NextOf,
   ProjectOf,
+  load,
   ruleSaid,
   scheduleHref,
   schedules,
@@ -37,27 +55,37 @@ import { ticketHref, tickets } from "@/resources/tickets"
 import { ActivityChart } from "./activity-chart"
 import { EmptyState } from "./empty-state"
 import { Eyebrow, Panel } from "./frame"
+import { Markdown } from "./markdown"
+import { ProjectThumb } from "./project-picture"
 import { useOpensOverTheList } from "./record-window"
 import { Robot } from "./robot"
 import { Tile } from "./tile"
 import { SEED, ago, columnTitle, lasted, reachable } from "./ticket-bits"
 
-/* What sits beside the list of schedules: the one picked, as the projects have
- * theirs (see `project-panel.tsx`) — its header and its actions, its figures,
- * then its tabs under them: the tickets it made, its passes, and its settings.
+/* A schedule, opened: over the list in a panel at its right edge — Notion's
+ * "side peek" — or on a page of its own. The same content in the same order
+ * both ways (`ScheduleDetail`): what it is, when it fires, how its last ticket
+ * ended, whether its tickets leave without a review, what they cost this month,
+ * then what it asks for every time. The figures and the chart come after, in a
+ * tab of their own: they answer "how has it gone", which is not the first
+ * question the page is opened with.
  *
- * Which one is picked is said by the address (`&schedule=<id>`), so a link
- * opens on it and a reload keeps it. Wide, the panel is a column beside the
- * list, sticky and scrolled on its own (see `index.css`); narrower, it is the
- * whole screen over the list, with a way back to it.
+ * The panel is written in the address (`&schedule=<id>`), pushed: a link to it
+ * is a link to that schedule over the list, and Back closes it — as Back from
+ * the full page comes back to it. It sits over the list rather than beside it,
+ * so the list keeps its width, its scroll and its row marked; a click beside it,
+ * Escape or its cross closes it, and the focus goes back to the row. Previous
+ * and next walk the list as it is drawn — its groups, its search — without
+ * closing it, from its buttons or the arrows of the keyboard.
  *
- * What a schedule made is asked of the server when it is picked, and again
- * when its `Last` moves — a launch, a pass: see `web/lineage.py`, which also
- * says how the tickets born before Ponos kept the link are found.
+ * What a schedule made is asked of the server when it is opened, and again when
+ * its `Last` moves — a launch, a pass: see `web/lineage.py`. The mission is read
+ * with the schedule (`GET /api/schedules/<id>`), the list carrying none.
  */
 
-const PICKED = "schedule"
-const TAB = "tab"
+const PEEKED = "schedule"
+// Not `tab`: under a project's page the project's own tab is `tab`.
+const PANE = "pane"
 
 /** The address, with these parameters changed — an empty one taken out. */
 function addressWith(pathname: string, searchStr: string, changes: Record<string, string>): string {
@@ -71,149 +99,535 @@ function addressWith(pathname: string, searchStr: string, changes: Record<string
   return `${pathname}?${[...kept, ...added].join("&")}`
 }
 
-/** The schedule picked in the split layout, by its id; empty when none is. */
-export function usePickedSchedule(): string {
-  return new URLSearchParams(useLocation().searchStr).get(PICKED) ?? ""
+/** The schedule open in the panel, by its id; empty when none is. */
+export function usePeeked(): string {
+  return new URLSearchParams(useLocation().searchStr).get(PEEKED) ?? ""
 }
 
-/* Whether the panel over the list on a phone was put there by a push of ours:
- * then the way back is Back, which a reload or a pasted link has none of. */
+/** What a ticket opened from here keeps in the address: the panel it was opened from, behind its window. */
+function useKeptPeek(): string {
+  const id = usePeeked()
+  return id ? `${PEEKED}=${id}` : ""
+}
+
+/* Whether the panel was put in the address by a push of ours: then closing it
+ * is Back, which a reload or a pasted link has none of. */
 let pushed = false
 
-/** Pick a schedule, or none with "". */
-export function usePickSchedule(): (id: string) => void {
+/* The row the panel was last opened from, for the focus to come back to. */
+let opener = ""
+
+const rowOf = (id: string) =>
+  document.querySelector<HTMLElement>(`[data-schedule-item][data-id="${CSS.escape(id)}"] [data-schedule-open]`)
+
+/** Open a schedule in the panel, walk to another, or close it. */
+export function usePeek(): { open: (id: string) => void; close: () => void } {
   const { pathname, searchStr } = useLocation()
   const router = useRouter()
-  const wide = useWide()
-  return (id: string) => {
-    const to = addressWith(pathname, searchStr, { [PICKED]: id, [TAB]: "" })
-    if (wide || !id) return router.history.replace(to)
-    pushed = true
-    router.history.push(to)
+  const current = new URLSearchParams(searchStr).get(PEEKED) ?? ""
+  return {
+    open: (id: string) => {
+      opener = id
+      const to = addressWith(pathname, searchStr, { [PEEKED]: id, [PANE]: "" })
+      // From one schedule to the next is not a step to go back through.
+      if (current) return router.history.replace(to)
+      pushed = true
+      router.history.push(to)
+    },
+    close: () => {
+      const back = opener || current
+      if (pushed) {
+        pushed = false
+        router.history.back()
+      } else router.history.replace(addressWith(pathname, searchStr, { [PEEKED]: "", [PANE]: "" }))
+      // Once the list has the address without the panel.
+      window.setTimeout(() => rowOf(back)?.focus(), 0)
+    },
   }
 }
 
-/** The way back to the list, from the schedule open over it on a phone. */
-export function useLeaveSchedule(): () => void {
-  const pick = usePickSchedule()
-  const router = useRouter()
-  return () => {
-    if (pushed) {
-      pushed = false
-      return router.history.back()
-    }
-    pick("")
-  }
-}
-
-/** The tab the panel is on, by its name in the address, and the hand that changes it. */
-export function useScheduleTab(): [string, (tab: string) => void] {
+/** The tab the detail is on, by its name in the address, and the hand that changes it. */
+function usePane(): [string, (tab: string) => void] {
   const { pathname, searchStr } = useLocation()
   const router = useRouter()
-  const tab = new URLSearchParams(searchStr).get(TAB) ?? ""
-  return [tab, (value: string) => router.history.replace(addressWith(pathname, searchStr, { [TAB]: value }))]
+  const tab = new URLSearchParams(searchStr).get(PANE) ?? ""
+  return [tab, (value: string) => router.history.replace(addressWith(pathname, searchStr, { [PANE]: value }))]
 }
 
-/** The list on the left: a line per schedule, each one a button that fills the panel. */
-export function ScheduleMaster({ rows = [] }: ListComponentPropsInterface<ScheduleItem>) {
-  const t = useT()
-  const chosen = usePickedSchedule()
-  const pick = usePickSchedule()
-  const wide = useWide()
-  return (
-    <ul className="flex w-full flex-col gap-1.5">
-      {rows.map((row) => {
-        const schedule = row.data
-        if (!schedule) return null
-        const on = chosen === schedule.id
-        const rule = ruleSaid(schedule)
-        return (
-          <li key={schedule.id} className="relative">
-            <button
-              type="button"
-              data-schedule-item
-              data-selected={on || undefined}
-              aria-pressed={on}
-              onClick={() => pick(on && wide ? "" : schedule.id)}
-              className={cn(
-                "bg-card flex w-full min-w-0 flex-col gap-1 rounded-xl border px-3 py-2.5 pr-14 text-left",
-                "hover:border-primary/50 hover:bg-accent/40",
-                "focus-visible:ring-ring/50 focus-visible:border-ring outline-none transition-colors focus-visible:ring-[3px]",
-                on && "border-primary bg-accent/40 ring-primary/30 ring-[3px]"
-              )}
-            >
-              <span className="flex min-w-0 items-center gap-2">
-                <span className="truncate text-sm font-semibold" title={schedule.name}>
-                  {schedule.name}
-                </span>
-                <ReviewBadge schedule={schedule} />
-                {schedule.problem ? (
-                  <Badge variant="destructive" className="shrink-0 px-1.5 py-0 text-[0.65rem]" title={schedule.problem}>
-                    <TriangleAlert />
-                    {t("Problem")}
-                  </Badge>
-                ) : null}
-              </span>
-              {rule ? <span className="text-muted-foreground truncate text-xs">{rule}</span> : null}
-              <span className="text-muted-foreground flex min-w-0 items-center justify-between gap-3 text-xs">
-                <span className="min-w-0 truncate">
-                  <ProjectOf said={schedule.project} page={schedule.project_id} />
-                </span>
-                <span className="shrink-0 [&_[data-slot=badge]]:text-[0.65rem]">
-                  <NextOf schedule={schedule} />
-                </span>
-              </span>
-            </button>
-            {/* Beside the button and not in it: a switch in a button is a click on both. */}
-            <span className="absolute top-2.5 right-3">
-              <ActiveSwitch id={schedule.id} on={schedule.active} name={schedule.name} />
-            </span>
-          </li>
-        )
-      })}
-    </ul>
-  )
+/* -- the order the panel walks ------------------------------------------------- */
+
+/* The ids as the list last drew them, published by the list: the panel walks
+ * what is on the screen, search and groups included. Under the calendar there
+ * is no list: every schedule then, in the list's order. */
+let drawnOrder: string[] | null = null
+
+export function setDrawnOrder(order: string[] | null) {
+  drawnOrder = order
 }
 
-export function ScheduleAside() {
+function useOrder(): string[] {
+  const { drawn } = useSchedules()
+  if (drawnOrder) return drawnOrder
+  return walked(grouped(drawn?.schedules ?? [], new Date()))
+}
+
+/* -- the panel ----------------------------------------------------------------- */
+
+const OUTSIDE_IGNORED = [
+  "[data-schedule-sheet]",
+  "[data-schedule-item]",
+  "[role=dialog]",
+  "[role=alertdialog]",
+  "[role=menu]",
+  "[role=listbox]",
+  "[data-radix-popper-content-wrapper]",
+  "[data-sonner-toaster]",
+].join(",")
+
+/** Whether something drawn over the page — a window, a confirmation — has the keyboard rather than the panel. */
+const somethingOver = () => Boolean(document.querySelector("[role=dialog]:not([data-schedule-sheet]), [role=alertdialog]"))
+
+const typing = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.closest("[role=tablist]") !== null)
+
+export function ScheduleSheet() {
   const t = useT()
-  const id = usePickedSchedule()
-  const wide = useWide()
+  const id = usePeeked()
   const { drawn } = useSchedules()
   const found = drawn?.schedules.find((schedule) => schedule.id === id)
-  const leave = useLeaveSchedule()
-  const aside = React.useRef<HTMLElement>(null)
-  // The panel scrolls on its own: a schedule picked starts at its header.
+  const { open, close } = usePeek()
+  const order = useOrder()
+  const previous = beside(order, id, -1)
+  const next = beside(order, id, 1)
+  const sheet = React.useRef<HTMLElement>(null)
+  const latest = React.useRef({ open, close, previous, next })
+  React.useLayoutEffect(() => {
+    latest.current = { open, close, previous, next }
+  })
+  // A link opened cold: the rows are read for it.
   React.useEffect(() => {
-    aside.current?.scrollTo({ top: 0 })
+    if (id && !drawn) void load().catch(() => undefined)
+  }, [id, drawn])
+  // Opened, or walked to another: the panel starts at its top, and has the focus.
+  const shown = Boolean(found)
+  React.useEffect(() => {
+    if (!id) return
+    sheet.current?.scrollTo({ top: 0 })
+    sheet.current?.focus({ preventScroll: true })
+  }, [id, shown])
+  React.useEffect(() => {
+    if (!id) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || somethingOver()) return
+      const { open, close, previous, next } = latest.current
+      if (event.key === "Escape") {
+        event.preventDefault()
+        close()
+      } else if ((event.key === "ArrowUp" || event.key === "ArrowDown") && !typing(event.target)) {
+        const to = event.key === "ArrowUp" ? previous : next
+        if (!to || event.altKey || event.ctrlKey || event.metaKey) return
+        event.preventDefault()
+        open(to)
+      }
+    }
+    const onPointer = (event: PointerEvent) => {
+      const target = event.target
+      if (!(target instanceof Element) || target.closest(OUTSIDE_IGNORED) || somethingOver()) return
+      latest.current.close()
+    }
+    document.addEventListener("keydown", onKey)
+    document.addEventListener("pointerdown", onPointer)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      document.removeEventListener("pointerdown", onPointer)
+    }
   }, [id])
-  if (!wide)
-    return found ? (
-      <div data-schedule-screen className="bg-background fixed inset-0 z-40 overflow-y-auto px-3 pt-3 pb-24">
-        <Button variant="ghost" size="sm" className="mb-2 -ml-1" onClick={leave} data-schedule-back>
-          <ArrowLeft />
-          {t("Schedules")}
-        </Button>
-        <SchedulePanel key={id} schedule={found} />
-      </div>
-    ) : null
+  if (!id) return null
   return (
-    // Laid out by the projects' rules (`index.css`): the same grid, the same column.
-    <aside ref={aside} data-projects-aside data-schedules-aside className="flex min-w-0 flex-col gap-4">
-      {found ? (
-        <SchedulePanel key={id} schedule={found} />
-      ) : (
-        <div className="bg-card rounded-xl border">
-          <EmptyState robot="idle" title={t("Pick a schedule")}>
-            {t("Its tickets, what they cost, and every pass it made are shown here.")}
-          </EmptyState>
-        </div>
+    <aside
+      ref={sheet}
+      tabIndex={-1}
+      data-schedule-sheet
+      aria-label={found ? found.name : t("Schedule")}
+      className={cn(
+        "bg-background fixed inset-y-0 right-0 z-40 flex w-full flex-col overflow-y-auto border-l shadow-2xl outline-none",
+        "sm:w-[min(44rem,calc(100vw-3rem))]"
       )}
+    >
+      <div className="bg-background/95 sticky top-0 z-10 flex items-center gap-1 border-b px-3 py-2 backdrop-blur">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={() => open(previous)}
+          disabled={!previous}
+          aria-label={t("Previous schedule")}
+          title={t("Previous schedule")}
+          data-schedule-previous
+        >
+          <ChevronUp />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={() => open(next)}
+          disabled={!next}
+          aria-label={t("Next schedule")}
+          title={t("Next schedule")}
+          data-schedule-next
+        >
+          <ChevronDown />
+        </Button>
+        <span className="flex-1" />
+        <Link
+          to={scheduleHref(id)}
+          onClick={() => {
+            // The full page is a step forward from the panel: Back comes back to it.
+            pushed = false
+          }}
+          data-schedule-full
+          className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+        >
+          <Maximize2 />
+          {t("Open in full page")}
+        </Link>
+        <Button variant="ghost" size="icon-sm" onClick={close} aria-label={t("Close")} title={t("Close")} data-schedule-close>
+          <X />
+        </Button>
+      </div>
+      <div className="px-4 py-4 sm:px-6">
+        {found ? (
+          <ScheduleDetail key={id} schedule={found} />
+        ) : drawn ? (
+          <EmptyState robot="sleep" title={t("This schedule is no longer on the board.")}>{null}</EmptyState>
+        ) : (
+          <Waiting />
+        )}
+      </div>
     </aside>
   )
 }
 
-/** What a schedule made, read when it is picked and again when its last pass moves. */
+/* -- the full page --------------------------------------------------------------- */
+
+/** A schedule's own page: the same content as the panel, and its mission written on the spot. */
+export function SchedulePage() {
+  const t = useT()
+  const context = useCurrentViewResourceContext()
+  const id = String(context.id ?? "")
+  const { drawn } = useSchedules()
+  React.useEffect(() => {
+    if (!drawn) void load().catch(() => undefined)
+  }, [drawn])
+  // The rows the list holds, fresher than the page read on the way in: a switch
+  // pressed here is said at once.
+  const schedule = drawn?.schedules.find((one) => one.id === id) ?? (context.data as ScheduleItem | undefined)
+  if (!schedule)
+    return context.error ? (
+      <EmptyState robot="sleep" title={t("This schedule is no longer on the board.")}>{null}</EmptyState>
+    ) : (
+      <Waiting />
+    )
+  return (
+    <div data-schedule-page className="mx-auto w-full max-w-3xl">
+      <ScheduleDetail schedule={schedule} full />
+    </div>
+  )
+}
+
+/* -- what both say ------------------------------------------------------------- */
+
+/** What a schedule is recognised by: its project's icon, or a calendar where it has none. */
+export function ScheduleMark({ schedule, className }: { schedule: Pick<Schedule, "project_id" | "project" | "name">; className?: string }) {
+  const known = useProjects()
+  const project = known?.projects.find((one) => one.id === schedule.project_id)
+  if (!project)
+    return (
+      <span
+        aria-hidden
+        className={cn("bg-muted text-muted-foreground inline-flex size-8 shrink-0 items-center justify-center rounded-lg border", className)}
+      >
+        <CalendarClock className="size-1/2" />
+      </span>
+    )
+  return <ProjectThumb project={project} className={cn("size-8", className)} />
+}
+
+const OUTCOME_SAID: Record<ScheduleTicketBrief["outcome"], { label: string; seed: string }> = {
+  done: { label: "Succeeded", seed: SEED.done ?? "bg-success" },
+  blocked: { label: "Blocked", seed: SEED.blocked ?? "bg-warning" },
+  failed: { label: "Failed", seed: SEED.failed ?? "bg-destructive" },
+  cancelled: { label: "Cancelled", seed: SEED.cancelled ?? "bg-muted-foreground" },
+  running: { label: "In progress", seed: SEED.running ?? "bg-primary" },
+}
+
+/** How the last ticket ended, as a dot and a word. */
+export function OutcomeOf({ latest }: { latest?: ScheduleTicketBrief | null }) {
+  const t = useT()
+  if (!latest) return <span className="text-muted-foreground">{t("never yet")}</span>
+  const said = OUTCOME_SAID[latest.outcome] ?? OUTCOME_SAID.running
+  return (
+    <span data-schedule-outcome={latest.outcome} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+      <span className={cn("size-2 rounded-full", said.seed)} />
+      {t(said.label)}
+    </span>
+  )
+}
+
+/** Its tickets leave without anybody reading them: said where it cannot be missed. */
+export function UnreviewedBadge({ schedule }: { schedule: Pick<Schedule, "unreviewed"> }) {
+  const t = useT()
+  if (!schedule.unreviewed) return null
+  return (
+    <Badge
+      variant="outline"
+      data-schedule-unreviewed
+      className="border-warning/50 text-warning shrink-0 px-1.5 py-0 text-[0.65rem]"
+      title={t("Each ticket is validated as soon as its session succeeds, without waiting for your review.")}
+    >
+      {t("Leaves without review")}
+    </Badge>
+  )
+}
+
+/** One of its tickets waits for your answer: the way straight to it. */
+export function WaitingLink({ schedule, className }: { schedule: Pick<Schedule, "waiting">; className?: string }) {
+  const t = useT()
+  const waiting = schedule.waiting
+  const open = useOpensOverTheList(tickets, "read", waiting?.id ?? "", useKeptPeek())
+  if (!waiting) return null
+  return (
+    <Link
+      to={ticketHref(waiting.id)}
+      onClick={open}
+      data-schedule-waiting
+      title={waiting.title}
+      className={cn(
+        "border-warning/40 bg-warning/10 text-warning relative z-10 inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium hover:underline",
+        className
+      )}
+    >
+      <MessageCircleQuestion className="size-3.5 shrink-0" />
+      <span className="truncate">{t("Waits for your answer")}</span>
+    </Link>
+  )
+}
+
+const dollars = (value: number) => money(value, value >= 100 ? 0 : 2)
+
+/* The validation word of a schedule, said as the form says it. */
+const REVIEW_SAID: Record<string, string> = { "": "As the project", forced: "Never", free: "Always" }
+
+export function ScheduleDetail({ schedule, full = false }: { schedule: Schedule; full?: boolean }) {
+  const t = useT()
+  const read = useActivity(schedule.id, schedule.last)
+  const activity = read?.activity
+  return (
+    <section data-schedule-panel className="flex min-w-0 flex-col gap-5">
+      <ScheduleHead schedule={schedule} full={full} />
+      {schedule.problem ? (
+        <Alert variant="destructive">
+          <AlertDescription>{schedule.problem}</AlertDescription>
+        </Alert>
+      ) : null}
+      {schedule.goal_lost ? (
+        <Alert data-schedule-goal-lost>
+          <AlertDescription>{t("Its goal is gone or over: its tickets are born without one.")}</AlertDescription>
+        </Alert>
+      ) : null}
+      <Facts schedule={schedule} />
+      <Mission schedule={schedule} full={full} />
+      {read?.problem ? (
+        <p className="text-warning border-warning/30 bg-warning/10 rounded-xl border px-4 py-2.5 text-sm">
+          {read.problem}
+        </p>
+      ) : null}
+      <ScheduleTabs schedule={schedule} activity={activity} />
+    </section>
+  )
+}
+
+/* -- the header ------------------------------------------------------------- */
+
+/* Its mark, its name whole, and under it the project it works for and the goal
+ * it serves. Under them what can be done to it: the switch, run it now, delete.
+ * On the full page the layout's header already says the name and deletes: the
+ * name is not said twice, nor the trash can drawn twice. */
+function ScheduleHead({ schedule, full }: { schedule: Schedule; full: boolean }) {
+  const t = useT()
+  return (
+    <header className="flex flex-col gap-3">
+      <ScheduleMark schedule={schedule} className="size-12" />
+      <div className="min-w-0">
+        {full ? (
+          <ReviewBadge schedule={schedule} />
+        ) : (
+          <>
+            <Eyebrow>{t("Schedule")}</Eyebrow>
+            <h2 className="flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight break-words">
+              {schedule.name}
+              <ReviewBadge schedule={schedule} />
+            </h2>
+          </>
+        )}
+        <p className="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          {schedule.project_id ? (
+            <Link
+              to={projectHref(schedule.project_id)}
+              data-schedule-project
+              className="hover:text-foreground underline-offset-2 hover:underline"
+            >
+              <ProjectOf said={schedule.project} page={schedule.project_id} />
+            </Link>
+          ) : null}
+          {schedule.goal_id && schedule.goal && !schedule.goal_lost ? (
+            <Link
+              to={goalHref(schedule.goal_id)}
+              data-schedule-goal
+              className="hover:text-foreground underline-offset-2 hover:underline"
+            >
+              {schedule.goal}
+            </Link>
+          ) : null}
+          {reachable(schedule.url) ? (
+            <a
+              href={schedule.url}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="hover:text-foreground inline-flex items-center gap-1 text-xs underline-offset-2 hover:underline"
+            >
+              {t("Open the schedule's page on the board")}
+              <ExternalLink className="size-3" />
+            </a>
+          ) : null}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="mr-1 flex items-center gap-2 text-sm">
+          <ActiveSwitch id={schedule.id} on={schedule.active} name={schedule.name} />
+          <span className={cn(!schedule.active && "text-muted-foreground")}>
+            {schedule.active ? t("Active") : t("Paused")}
+          </span>
+        </label>
+        <ActivateButton schedule={schedule} />
+        <LaunchButton id={schedule.id} labelled />
+        {full ? null : <DeleteButton id={schedule.id} name={schedule.name} labelled />}
+      </div>
+    </header>
+  )
+}
+
+/* -- the facts ------------------------------------------------------------------ */
+
+function Fact({ label, children, wide = false }: { label: string; children: React.ReactNode; wide?: boolean }) {
+  return (
+    <div className={cn("flex min-w-0 flex-col gap-0.5", wide && "sm:col-span-2")}>
+      <dt className="text-muted-foreground text-xs">{label}</dt>
+      <dd className="min-w-0 text-sm">{children}</dd>
+    </div>
+  )
+}
+
+/* What the page is opened for, in the order it is asked: when, how it went, and
+ * whether anybody reads what it makes. */
+function Facts({ schedule }: { schedule: Schedule }) {
+  const t = useT()
+  const latest = schedule.latest
+  const open = useOpensOverTheList(tickets, "read", latest?.id ?? "", useKeptPeek())
+  return (
+    <dl data-schedule-facts className="bg-card grid grid-cols-1 gap-x-6 gap-y-3 rounded-xl border p-4 sm:grid-cols-2">
+      <Fact label={t("Cadence")}>{ruleSaid(schedule) || "—"}</Fact>
+      <Fact label={t("Next launch")}>
+        <NextOf schedule={schedule} />
+      </Fact>
+      <Fact label={t("Last result")} wide>
+        <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <OutcomeOf latest={latest} />
+          {latest ? (
+            <Link
+              to={ticketHref(latest.id)}
+              onClick={open}
+              data-schedule-latest
+              className="min-w-0 truncate underline-offset-2 hover:underline"
+              title={latest.title}
+            >
+              {latest.public_id ? `${latest.public_id} · ` : ""}
+              {latest.title}
+            </Link>
+          ) : null}
+          <WaitingLink schedule={schedule} />
+        </span>
+      </Fact>
+      <Fact label={t("Review")}>
+        <span className="flex flex-wrap items-center gap-2" data-schedule-review-said>
+          {schedule.unreviewed ? <UnreviewedBadge schedule={schedule} /> : t("Waits for your review")}
+          <span className="text-muted-foreground text-xs">{t(REVIEW_SAID[schedule.validation ?? ""] ?? "As the project")}</span>
+        </span>
+      </Fact>
+      <Fact label={t("Model")}>{schedule.model || <span className="text-muted-foreground">{t("the runner's model")}</span>}</Fact>
+      <Fact label={t("This month")}>
+        <span data-schedule-month-cost className="tabular-nums">
+          {dollars(schedule.month_cost ?? 0)}
+        </span>
+      </Fact>
+    </dl>
+  )
+}
+
+/* -- the mission ---------------------------------------------------------------- */
+
+/** Its body, as it is written: read once opened. */
+function useBody(id: string): { body?: string; problem?: string } | null {
+  const [read, setRead] = React.useState<{ id: string; body?: string; problem?: string } | null>(null)
+  React.useEffect(() => {
+    if (!id) return
+    let current = true
+    api
+      .schedule(id)
+      .then((detail) => current && setRead({ id, body: (detail as { body?: string }).body ?? "" }))
+      .catch((error) => current && setRead({ id, problem: why(error) }))
+    return () => {
+      current = false
+    }
+  }, [id])
+  return read && read.id === id ? read : null
+}
+
+/* In the panel, read: a mission is often long, and it is written on the full
+ * page, where it has the room. There, the whole form — the mission and every
+ * setting with it, saved together, the same save as the window's. */
+function Mission({ schedule, full }: { schedule: Schedule; full: boolean }) {
+  const t = useT()
+  const read = useBody(full ? "" : schedule.id)
+  if (full)
+    return (
+      <div data-schedule-settings className="flex flex-col gap-2">
+        <h3 className="text-sm font-semibold">{t("Mission and settings")}</h3>
+        <ViewResourceContextProvider resource={schedules} resourceAction={ActionList.update} id={schedule.id} />
+      </div>
+    )
+  return (
+    <div data-schedule-mission className="flex flex-col gap-2">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-sm font-semibold">{t("Mission")}</h3>
+        <Link to={scheduleHref(schedule.id)} className="text-muted-foreground hover:text-foreground text-xs underline-offset-2 hover:underline">
+          {t("Edit in full page")}
+        </Link>
+      </div>
+      {!read ? (
+        <Skeleton className="h-16 w-full" />
+      ) : read.problem ? (
+        <p className="text-muted-foreground text-sm">{read.problem}</p>
+      ) : read.body?.trim() ? (
+        <Markdown text={read.body} className="text-sm" />
+      ) : (
+        <p className="text-muted-foreground text-sm">{t("No mission written yet.")}</p>
+      )}
+    </div>
+  )
+}
+
+/** What a schedule made, read when it is opened and again when its last pass moves. */
 function useActivity(id: string, last: string) {
   const [read, setRead] = React.useState<{ activity?: ScheduleActivity; problem?: string } | null>(null)
   React.useEffect(() => {
@@ -229,123 +643,8 @@ function useActivity(id: string, last: string) {
   return read
 }
 
-export function SchedulePanel({ schedule }: { schedule: Schedule }) {
-  const t = useT()
-  const read = useActivity(schedule.id, schedule.last)
-  const activity = read?.activity
-  return (
-    <section data-schedule-panel className="bg-card flex min-w-0 flex-col gap-5 rounded-xl border p-4">
-      <ScheduleHead schedule={schedule} />
-      {schedule.problem ? (
-        <Alert variant="destructive">
-          <AlertDescription>{schedule.problem}</AlertDescription>
-        </Alert>
-      ) : null}
-      {schedule.goal_lost ? (
-        <Alert data-schedule-goal-lost>
-          <AlertDescription>
-            {t("Its goal is gone or over: its tickets are born without one.")}
-          </AlertDescription>
-        </Alert>
-      ) : null}
-      {read?.problem ? (
-        <p className="text-warning border-warning/30 bg-warning/10 rounded-xl border px-4 py-2.5 text-sm">
-          {read.problem}
-        </p>
-      ) : null}
-      {activity ? (
-        <Figures schedule={schedule} activity={activity} />
-      ) : read?.problem ? null : (
-        <p className="text-muted-foreground flex items-center gap-3 text-sm">
-          <Robot state="thinking" size={32} />
-          {t("Counting the tickets…")}
-        </p>
-      )}
-      <ScheduleTabs schedule={schedule} activity={activity} />
-    </section>
-  )
-}
-
-/* -- the header ------------------------------------------------------------- */
-
-/* The name, and under it what it is: the rule in a sentence, the project it
- * works for — a link to its page — and the way to its page on the board. On the
- * right, what can be done to it: the switch that pauses it, run it now, edit
- * it in its window, delete it. */
-function ScheduleHead({ schedule }: { schedule: Schedule }) {
-  const t = useT()
-  const open = useOpensOverTheList(schedules, "update", schedule.id, `schedule=${schedule.id}`)
-  const rule = ruleSaid(schedule)
-  return (
-    <header data-slot="admin-header" className="w-full">
-      <div className="border-border flex flex-wrap items-end gap-x-6 gap-y-3 border-b pb-4">
-        <div className="min-w-0 flex-1">
-          <Eyebrow>{t("Schedule")}</Eyebrow>
-          <h2 className="flex flex-wrap items-center gap-2 text-xl font-semibold tracking-tight break-words">
-            {schedule.name}
-            <ReviewBadge schedule={schedule} />
-          </h2>
-          <p className="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            {rule ? <span data-schedule-rule>{rule}</span> : null}
-            {schedule.project_id ? (
-              <Link
-                to={projectHref(schedule.project_id)}
-                data-schedule-project
-                className="hover:text-foreground underline-offset-2 hover:underline"
-              >
-                <ProjectOf said={schedule.project} page={schedule.project_id} />
-              </Link>
-            ) : null}
-            {schedule.goal_id && schedule.goal && !schedule.goal_lost ? (
-              <Link
-                to={goalHref(schedule.goal_id)}
-                data-schedule-goal
-                className="hover:text-foreground underline-offset-2 hover:underline"
-              >
-                {schedule.goal}
-              </Link>
-            ) : null}
-            {reachable(schedule.url) ? (
-              <a
-                href={schedule.url}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="hover:text-foreground inline-flex items-center gap-1 text-xs underline-offset-2 hover:underline"
-              >
-                {t("Open the schedule's page on the board")}
-                <ExternalLink className="size-3" />
-              </a>
-            ) : null}
-          </p>
-        </div>
-        <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">
-          <label className="mr-1 flex items-center gap-2 text-sm">
-            <ActiveSwitch id={schedule.id} on={schedule.active} name={schedule.name} />
-            <span className={cn(!schedule.active && "text-muted-foreground")}>
-              {schedule.active ? t("Active") : t("Paused")}
-            </span>
-          </label>
-          <ActivateButton schedule={schedule} />
-          <LaunchButton id={schedule.id} labelled />
-          <Link
-            to={scheduleHref(schedule.id)}
-            onClick={open}
-            data-schedule-edit
-            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "bg-card")}
-          >
-            <Pencil />
-            {t("Edit")}
-          </Link>
-          <DeleteButton id={schedule.id} name={schedule.name} labelled />
-        </div>
-      </div>
-    </header>
-  )
-}
-
 /* -- the figures ------------------------------------------------------------ */
 
-const dollars = (value: number) => money(value, value >= 100 ? 0 : 2)
 const percent = (rate: number) => `${Math.round(rate * 100)} %`
 
 /* The columns a schedule's tickets are told by: the four the eye looks for,
@@ -442,15 +741,15 @@ function Figures({ schedule, activity }: { schedule: Schedule; activity: Schedul
 
 /* -- the tabs ---------------------------------------------------------------- */
 
-/* Under the figures, as on a project's page: the tickets it made first — what
- * it is opened for — then its passes, then its settings, written on the spot.
- * The tab is kept in the address with the schedule (`&tab=runs`). */
-const TABS = ["tickets", "runs", "settings"] as const
+/* Under the mission: the tickets it made first — what it is opened for — then
+ * its passes, then its figures and their chart, which answer "how has it gone"
+ * and come after what it is. The tab is kept in the address (`&pane=runs`). */
+const TABS = ["tickets", "runs", "statistics"] as const
 type Tab = (typeof TABS)[number]
 
 function ScheduleTabs({ schedule, activity }: { schedule: Schedule; activity?: ScheduleActivity }) {
   const t = useT()
-  const [named, pick] = useScheduleTab()
+  const [named, pick] = usePane()
   const tab: Tab = TABS.includes(named as Tab) ? (named as Tab) : "tickets"
   return (
     <Tabs value={tab} onValueChange={pick} className="gap-4">
@@ -461,20 +760,23 @@ function ScheduleTabs({ schedule, activity }: { schedule: Schedule; activity?: S
         <TabsTrigger value="runs" data-slot="schedule-runs-tab">
           {t("Runs")}
         </TabsTrigger>
-        <TabsTrigger value="settings" data-slot="schedule-settings-tab">
-          {t("Settings")}
+        <TabsTrigger value="statistics" data-slot="schedule-statistics-tab">
+          {t("Statistics")}
         </TabsTrigger>
       </TabsList>
       <TabsContent value="tickets">
         {activity ? <TicketList schedule={schedule} activity={activity} /> : <Waiting />}
       </TabsContent>
-      <TabsContent value="runs">{activity ? <RunList schedule={schedule} activity={activity} /> : <Waiting />}</TabsContent>
-      <TabsContent value="settings">
-        {/* The window's own form, drawn in the tab rather than over the list:
-            the same fields, the same save. */}
-        <div data-schedule-settings>
-          <ViewResourceContextProvider resource={schedules} resourceAction={ActionList.update} id={schedule.id} />
-        </div>
+      <TabsContent value="runs">{activity ? <RunList activity={activity} /> : <Waiting />}</TabsContent>
+      <TabsContent value="statistics">
+        {activity ? (
+          <Figures schedule={schedule} activity={activity} />
+        ) : (
+          <p className="text-muted-foreground flex items-center gap-3 text-sm">
+            <Robot state="thinking" size={32} />
+            {t("Counting the tickets…")}
+          </p>
+        )}
       </TabsContent>
     </Tabs>
   )
@@ -521,7 +823,7 @@ function TicketList({ schedule, activity }: { schedule: Schedule; activity: Sche
     <div className="flex flex-col gap-3">
       <ul data-schedule-tickets className="overflow-hidden rounded-md border">
         {activity.tickets.map((ticket) => (
-          <TicketRow key={ticket.id} schedule={schedule.id} ticket={ticket} />
+          <TicketRow key={ticket.id} ticket={ticket} />
         ))}
       </ul>
       {activity.matched ? (
@@ -542,9 +844,9 @@ function TicketList({ schedule, activity }: { schedule: Schedule; activity: Sche
  * kept in the address, so the panel is still there behind it and when it
  * closes — and under it where it stands, when it was born, what it cost and
  * took, and its pull request. */
-function TicketRow({ schedule, ticket }: { schedule: string; ticket: ScheduleTicket }) {
+function TicketRow({ ticket }: { ticket: ScheduleTicket }) {
   const t = useT()
-  const open = useOpensOverTheList(tickets, "read", ticket.id, `schedule=${schedule}`)
+  const open = useOpensOverTheList(tickets, "read", ticket.id, useKeptPeek())
   return (
     <li data-schedule-ticket className="flex min-w-0 flex-col gap-1 border-b px-3 py-2.5 text-sm last:border-b-0">
       <Link to={ticketHref(ticket.id)} onClick={open} className="truncate font-medium hover:underline" title={ticket.title}>
@@ -578,14 +880,14 @@ const OUTCOME: Record<ScheduleRun["outcome"], { label: string; variant: "seconda
   failed: { label: "Error", variant: "destructive" },
 }
 
-function RunList({ schedule, activity }: { schedule: Schedule; activity: ScheduleActivity }) {
+function RunList({ activity }: { activity: ScheduleActivity }) {
   const t = useT()
   return (
     <div className="flex flex-col gap-3">
       {activity.runs.length ? (
         <ul data-schedule-runs className="overflow-hidden rounded-md border">
           {activity.runs.map((run, index) => (
-            <RunRow key={`${run.at}-${index}`} schedule={schedule.id} run={run} />
+            <RunRow key={`${run.at}-${index}`} run={run} />
           ))}
         </ul>
       ) : (
@@ -602,9 +904,9 @@ function RunList({ schedule, activity }: { schedule: Schedule; activity: Schedul
   )
 }
 
-function RunRow({ schedule, run }: { schedule: string; run: ScheduleRun }) {
+function RunRow({ run }: { run: ScheduleRun }) {
   const t = useT()
-  const open = useOpensOverTheList(tickets, "read", run.ticket, `schedule=${schedule}`)
+  const open = useOpensOverTheList(tickets, "read", run.ticket, useKeptPeek())
   const said = OUTCOME[run.outcome]
   return (
     <li

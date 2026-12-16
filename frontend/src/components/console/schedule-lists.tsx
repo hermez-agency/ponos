@@ -1,9 +1,8 @@
 import * as React from "react"
-import { SearchX, X } from "lucide-react"
+import { ChevronRight, SearchX, TriangleAlert, X } from "lucide-react"
 import {
   Link,
   ListCalendar,
-  ListTable,
   useCurrentViewResourceContext,
   useListViewContext,
   type ListComponentPropsInterface,
@@ -12,24 +11,35 @@ import {
 } from "react-resource-view"
 
 import { EmptyState } from "@/components/console/empty-state"
-import { useOpensOverTheList } from "@/components/console/record-window"
+import {
+  OutcomeOf,
+  ScheduleMark,
+  ScheduleSheet,
+  UnreviewedBadge,
+  WaitingLink,
+  setDrawnOrder,
+  usePeek,
+  usePeeked,
+} from "@/components/console/schedule-panel"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { t } from "@/lib/i18n"
+import { money } from "@/lib/numbers"
+import { grouped, walked, type MomentKey } from "@/lib/schedule-groups"
 import { filtering } from "@/lib/schedule-search"
+import { cn } from "@/lib/utils"
 import { ideasHref } from "@/resources/ideas"
 import {
   ActiveSwitch,
   DeleteButton,
   LaunchButton,
-  Moment,
   NextOf,
   NoSchedule,
   ProjectOf,
-  ScheduleName,
+  ReviewBadge,
   SchedulesCount,
   ruleSaid,
   scheduleHref,
-  schedules,
   useSchedules,
   type ScheduleItem,
 } from "@/resources/schedules"
@@ -45,7 +55,12 @@ export function ProjectSchedulesTop() {
   const { drawn, problem } = useSchedules()
   const project = String(useCurrentViewResourceContext().filter?.project ?? "")
   const mine = drawn && { ...drawn, schedules: drawn.schedules.filter((schedule) => schedule.project_id === project) }
-  return <SchedulesCount drawn={mine} problem={problem} />
+  return (
+    <>
+      <SchedulesCount drawn={mine} problem={problem} />
+      <ScheduleSheet />
+    </>
+  )
 }
 
 /* The empty line under a project: the project is the list's and not a search,
@@ -78,76 +93,182 @@ export function NoProjectSchedule() {
   )
 }
 
-/* -- the list, at both widths --------------------------------------------- */
+/* -- the list, by moment --------------------------------------------------- */
 
-/* The package's table where it fits, and a card per schedule where it does
- * not: nine columns do not fit 390px, and folding them away left the dates
- * broken over two lines and the project and the problem nowhere. A card says
- * all of it, the switch and the run button in reach of a thumb. One or the
- * other, never both hidden by turns: a name drawn twice is a link found twice. */
-const NARROW = "(max-width: 39.99rem)"
+/* What the page is opened for: what is going to run, whether it works, and
+ * whether it leaves without anybody reading it. One line per schedule, in the
+ * groups of `lib/schedule-groups.ts` — the paused folded at the end — and on
+ * each line its mark, its whole name, its project, when it fires next, how its
+ * last ticket ended, what it cost this month, and its switch. A click on the
+ * line opens it in the panel over the list (`ScheduleSheet`); the switch, the
+ * play button and the link to a ticket that waits for an answer are their own
+ * gestures, drawn over the line's button rather than in it.
+ *
+ * At every width the same line: the cells wrap under the name on a phone
+ * rather than being folded into a table that scrolls sideways. */
 
-/** Whether the screen is too narrow for the table: a phone's. */
-function useNarrow(): boolean {
-  return React.useSyncExternalStore(
-    (listener) => {
-      const query = window.matchMedia(NARROW)
-      query.addEventListener("change", listener)
-      return () => query.removeEventListener("change", listener)
-    },
-    () => window.matchMedia(NARROW).matches
+const GROUP_SAID: Record<MomentKey, string> = {
+  today: "Today",
+  week: "This week",
+  later: "Later",
+  paused: "Paused",
+}
+
+/** The time `ScheduleGroups` reads "today" against, moved on every minute. */
+function useNow(): Date {
+  const [now, setNow] = React.useState(() => new Date())
+  React.useEffect(() => {
+    const every = window.setInterval(() => setNow(new Date()), 60_000)
+    return () => window.clearInterval(every)
+  }, [])
+  return now
+}
+
+export function ScheduleGroups({ rows = [] }: ListComponentPropsInterface<ScheduleItem>) {
+  const now = useNow()
+  const found = rows.flatMap((row) => (row.data ? [row.data] : []))
+  const groups = grouped(found, now)
+  const order = walked(groups).join(",")
+  React.useEffect(() => {
+    setDrawnOrder(order ? order.split(",") : [])
+    return () => setDrawnOrder(null)
+  }, [order])
+  return (
+    <div data-schedule-groups className="flex w-full min-w-0 flex-col gap-5">
+      {groups.length ? <ScheduleColumns /> : null}
+      {groups.map((group) => (
+        <MomentGroup key={group.key} moment={group.key} rows={group.rows} alone={groups.length === 1} />
+      ))}
+    </div>
   )
 }
 
-export function ScheduleRows({ rows = [] }: ListComponentPropsInterface<ScheduleItem>) {
-  const narrow = useNarrow()
-  if (!narrow) return <ListTable rows={rows} />
+function MomentGroup({ moment, rows, alone }: { moment: MomentKey; rows: ScheduleItem[]; alone: boolean }) {
+  const peeked = usePeeked()
+  // The paused are folded unless they are all there is, or one of them is open.
+  const [open, setOpen] = React.useState(moment !== "paused" || alone || rows.some((row) => row.id === peeked))
+  const heading = `${t(GROUP_SAID[moment])} · ${rows.length}`
   return (
-    <ul className="flex w-full flex-col gap-2">
-      {rows.map((row) => (row.data ? <ScheduleCard key={row.data.id} schedule={row.data} /> : null))}
-    </ul>
+    <section data-schedule-group={moment} className="flex min-w-0 flex-col gap-1.5">
+      <h3 className="m-0">
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex items-center gap-1 rounded-md px-1 text-xs font-semibold tracking-wide outline-none focus-visible:ring-[3px]"
+        >
+          <ChevronRight className={cn("size-3.5 transition-transform", open && "rotate-90")} />
+          {heading}
+        </button>
+      </h3>
+      {open ? (
+        <ul className="bg-card flex min-w-0 flex-col overflow-hidden rounded-xl border">
+          {rows.map((schedule) => (
+            <ScheduleLine key={schedule.id} schedule={schedule} />
+          ))}
+        </ul>
+      ) : null}
+    </section>
   )
 }
 
-function ScheduleCard({ schedule }: { schedule: ScheduleItem }) {
-  const said = ruleSaid(schedule)
+const money2 = (value: number) => money(value, value >= 100 ? 0 : 2)
+
+function ScheduleLine({ schedule }: { schedule: ScheduleItem }) {
+  const { open } = usePeek()
+  const peeked = usePeeked()
+  const on = peeked === schedule.id
+  const rule = ruleSaid(schedule)
   return (
-    <li data-schedule-card className="bg-card flex flex-col gap-2 rounded-xl border p-3 text-sm">
-      <div className="flex items-start justify-between gap-3">
-        <span className="min-w-0 font-medium break-words">
-          <ScheduleName id={schedule.id} name={schedule.name} url={schedule.url} review={schedule.review && !schedule.active} />
+    <li
+      data-schedule-item
+      data-id={schedule.id}
+      data-selected={on || undefined}
+      className={cn(
+        "relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 border-b px-3 py-2.5 last:border-b-0",
+        "md:grid-cols-[2rem_minmax(0,1fr)_9.5rem_7.5rem_4.5rem_5.5rem]",
+        "hover:bg-accent/40 transition-colors",
+        on && "bg-accent/60 before:bg-primary before:absolute before:inset-y-0 before:left-0 before:w-0.5"
+      )}
+    >
+      <ScheduleMark schedule={schedule} />
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+          {/* The line's own button, stretched over the whole line: what is drawn
+              over it — the switch, the links — stays a gesture of its own. */}
+          <button
+            type="button"
+            data-schedule-open
+            aria-current={on || undefined}
+            onClick={() => open(schedule.id)}
+            className={cn(
+              "min-w-0 text-left text-sm font-medium break-words outline-none",
+              "after:absolute after:inset-0 after:content-['']",
+              "focus-visible:after:ring-ring/50 focus-visible:after:ring-[3px] focus-visible:after:ring-inset"
+            )}
+          >
+            {schedule.name}
+          </button>
+          <ReviewBadge schedule={schedule} />
+          <UnreviewedBadge schedule={schedule} />
+          {schedule.problem ? (
+            <Badge variant="destructive" className="shrink-0 px-1.5 py-0 text-[0.65rem]" title={schedule.problem}>
+              <TriangleAlert />
+              {t("Problem")}
+            </Badge>
+          ) : null}
         </span>
-        <span className="flex shrink-0 items-center gap-1">
-          <LaunchButton id={schedule.id} />
-          <DeleteButton id={schedule.id} name={schedule.name} />
-          <ActiveSwitch id={schedule.id} on={schedule.active} name={schedule.name} />
+        <span className="text-muted-foreground flex min-w-0 flex-wrap items-center gap-x-2 text-xs">
+          {schedule.project || schedule.project_id ? (
+            <span className="min-w-0 break-words">
+              <ProjectOf said={schedule.project} page={schedule.project_id} />
+            </span>
+          ) : null}
+          {rule ? <span>{rule}</span> : null}
+          <WaitingLink schedule={schedule} />
+        </span>
+        {/* Under the name where the columns do not fit. */}
+        <span className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs md:hidden">
+          <span className="[&_[data-slot=badge]]:text-[0.65rem]">
+            <NextOf schedule={schedule} />
+          </span>
+          <OutcomeOf latest={schedule.latest} />
+          <span className="tabular-nums" title={t("Cost this month")}>
+            {money2(schedule.month_cost ?? 0)}
+          </span>
         </span>
       </div>
-      {said ? <p className="text-muted-foreground">{said}</p> : null}
-      <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 text-xs">
-        <dt className="text-muted-foreground">{t("Next launch")}</dt>
-        <dd>
-          <NextOf schedule={schedule} />
-        </dd>
-        {schedule.last ? (
-          <>
-            <dt className="text-muted-foreground">{t("Last")}</dt>
-            <dd>
-              <Moment value={schedule.last} />
-            </dd>
-          </>
-        ) : null}
-        {schedule.project || schedule.project_id ? (
-          <>
-            <dt className="text-muted-foreground">{t("Project")}</dt>
-            <dd className="min-w-0 break-words">
-              <ProjectOf said={schedule.project} page={schedule.project_id} />
-            </dd>
-          </>
-        ) : null}
-      </dl>
-      {schedule.problem ? <p className="text-destructive text-xs">{schedule.problem}</p> : null}
+      <span className="hidden text-xs md:block [&_[data-slot=badge]]:text-[0.65rem]" data-schedule-next-cell>
+        <NextOf schedule={schedule} />
+      </span>
+      <span className="hidden text-xs md:block">
+        <OutcomeOf latest={schedule.latest} />
+      </span>
+      <span className="text-muted-foreground hidden text-right text-xs tabular-nums md:block" title={t("Cost this month")}>
+        {money2(schedule.month_cost ?? 0)}
+      </span>
+      <span className="relative z-10 flex items-center justify-end gap-1">
+        <LaunchButton id={schedule.id} />
+        <ActiveSwitch id={schedule.id} on={schedule.active} name={schedule.name} />
+      </span>
     </li>
+  )
+}
+
+/** The names of the columns, over the groups, where there are columns. */
+function ScheduleColumns() {
+  return (
+    <div
+      aria-hidden
+      className="text-muted-foreground -mb-3 hidden grid-cols-[2rem_minmax(0,1fr)_9.5rem_7.5rem_4.5rem_5.5rem] gap-x-3 px-3.5 text-[0.7rem] md:grid"
+    >
+      <span />
+      <span>{t("Schedule")}</span>
+      <span>{t("Next launch")}</span>
+      <span>{t("Last result")}</span>
+      <span className="text-right">{t("This month")}</span>
+      <span />
+    </div>
   )
 }
 
@@ -266,7 +387,7 @@ export const LaunchPreview = (props: RowComponentPropsInterface<Launch>) => (
 const Preview = ({ row }: RowComponentPropsInterface<Launch>) => {
   const launch = row?.data
   const { drawn } = useSchedules()
-  const open = useOpensOverTheList(schedules, "update", launch?.schedule ?? "")
+  const { open } = usePeek()
   if (!launch) return null
   if (launch.ideas)
     return (
@@ -293,7 +414,12 @@ const Preview = ({ row }: RowComponentPropsInterface<Launch>) => {
       ) : null}
       <Link
         to={scheduleHref(launch.schedule)}
-        onClick={open}
+        onClick={(event: React.MouseEvent) => {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+          // The same panel as a line of the list: the calendar stays behind it.
+          event.preventDefault()
+          open(launch.schedule)
+        }}
         className="text-primary underline-offset-2 hover:underline"
       >
         {t("Open the schedule")}
