@@ -195,6 +195,9 @@ footer.site, body > footer { margin-top: 6rem; border-top: 1px solid var(--borde
 .install .p { color: var(--muted-foreground); font-family: var(--typeface-mono); }
 .install code { flex: 1; white-space: nowrap; font-size: .9375rem; }
 .get-ponos .install-source { font-size: .875rem; }
+.get-ponos .install-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+/* Sous un article, le bloc précède « Keep reading » : il garde l'air qu'il a au-dessus. */
+.get-ponos ~ .more { margin-top: 4rem; }
 .get-ponos .install-source a { color: var(--primary); }
 
 /* -- les cas d'usage (/use-cases/) : la colonne des comparatifs, le ticket tel qu'on

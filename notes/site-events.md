@@ -15,12 +15,12 @@ site's own words — a section, a question's id, the address of a link.
 
 | Event | When | Properties |
 | --- | --- | --- |
-| `copy-install` | *Copy* beside the install command, or the hero's *Copy the install command* — on a comparison or a use case, the block it ends on | `place`: `hero` or `install` |
+| `copy-install` | *Copy* beside the install command, or the hero's *Copy the install command* — on a comparison, a use case, the safety page or an article, the block it ends on | `place`: `hero` or `install` |
 | `copy-mcp` | *Copy* on the `claude mcp add` command | `place`: `integrations` |
 | `copy-code` | *Copy* on any other code block | `place`: the section, or `faq` |
 | `film-play` | the console's film played by hand (the play button, or the toggle while paused) | `at`: the second it was at |
 | `film-pause` | the console's film paused by hand | `at`: the second it was at |
-| `see-in-action` | *See it in action* / *Le voir en action* | `place`: `hero` |
+| `see-in-action` | *See it in action* / *Le voir en action* — the hero's, or the one in the install block under an article (it leads to the landing page's film) | `place`: `hero` or `install` |
 | `language-switch` | a link to the page in the other language | `to`: `en` or `fr`; `place`: `header`, `footer` |
 | `theme-switch` | the light/dark button | `to`: `dark` or `light`; `place`: `header` |
 | `faq-open` | a question of the FAQ opened — the landing page's, or a comparison's or a use case's | `question`: its id (`stuck`, `dokploy`, `remote-access`; on a comparison or a use case, the question's slug) |

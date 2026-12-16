@@ -677,6 +677,13 @@ code fences, tables, `> quotes` (end with `> — source` for a citation),
 (its title is the caption).
 ```
 
+Every article ends on the same block, written by the build and not by the
+article: the install command with its *Copy* button, then *See it in action*
+(the landing page's film) and the repository — `_install_block` in
+`scripts/build_blog.py`, the one the comparisons and use cases end on, with
+their Umami events (`notes/site-events.md`). An article's last section may still
+say how to try what it showed, but it does not repeat the install command.
+
 The legal notice and the privacy policy go through the same build:
 `blog/legal/<lang>/<slug>.md`, served at `/<slug>/` and `/fr/<slug>/` with the
 blog's look, footer and sitemap entry. Their front matter is an article's, without
