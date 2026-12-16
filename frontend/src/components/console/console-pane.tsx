@@ -9,6 +9,7 @@ import type { ChatMessageData } from "@/components/chat/chat-types"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useConsole, type Entry } from "@/hooks/use-console"
+import { useConversation } from "@/hooks/use-conversation"
 import { hotkeyLabel, useHotkeys } from "@/hooks/use-hotkeys"
 import { useSpeaker } from "@/hooks/use-speaker"
 import { useVoiceMode } from "@/hooks/use-voice-mode"
@@ -62,7 +63,9 @@ const transcribe = async (audio: Blob) => (await api.transcribe(audio, currentLa
 const carriesFiles = (event: React.DragEvent) => event.dataTransfer.types.includes("Files")
 
 export function ConsolePane() {
-  const { newChat, chat, reloadState } = useConsole()
+  const { reloadState } = useConsole()
+  // The tab's conversation, or the one of the panel it is drawn in (`use-conversation.tsx`).
+  const { newChat, chat, inPanel } = useConversation()
   const t = useT()
   const composer = React.useRef<ComposerHandle>(null)
   // A turn in flight is not interrupted by a new conversation: it goes on
@@ -71,7 +74,8 @@ export function ConsolePane() {
     await newChat()
     composer.current?.focus()
   }, [newChat])
-  useHotkeys({ newChat: () => void startOver() })
+  // In a panel the page chooses the conversations, and the shortcut stays the drawer's.
+  useHotkeys(inPanel ? {} : { newChat: () => void startOver() })
   const shortcut = hotkeyLabel("newChat")
   const [dragging, setDragging] = React.useState(false)
 
@@ -104,12 +108,13 @@ export function ConsolePane() {
           is. Room at the right for the drawer's own close and its full-screen
           switch, which float over this corner. Creating a ticket is the
           board's job; here Ponos makes one when asked. */}
-      <div className="flex items-center gap-2 border-b py-2 pr-12 pl-3.5 sm:pr-20">
+      <div className={cn("flex items-center gap-2 border-b py-2 pl-3.5", inPanel ? "pr-2" : "pr-12 sm:pr-20")}>
+        {/* A panel says its conversation's title in its own header. */}
         <span
           className="text-muted-foreground min-w-0 flex-1 truncate text-sm font-medium"
           title={chat?.title || undefined}
         >
-          {chat?.title || "Ponos"}
+          {inPanel ? null : chat?.title || "Ponos"}
         </span>
         <ModelPicker
           chat={chat?.id ?? ""}
@@ -117,6 +122,8 @@ export function ConsolePane() {
           onChosen={() => void reloadState()}
           settingsTo={settingsHref("models")}
         />
+        {inPanel ? null : (
+          <>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -134,6 +141,8 @@ export function ConsolePane() {
           <TooltipContent side="bottom">{`${t("Start a new conversation")} · ${shortcut.label}`}</TooltipContent>
         </Tooltip>
         <TalkHistory />
+          </>
+        )}
       </div>
 
       {/* One `useChat` per conversation: opening another one from the history,
@@ -177,9 +186,9 @@ function Talk({
     elsewhere,
     submit,
     stopChat,
-    runner,
     say,
-  } = useConsole()
+  } = useConversation()
+  const { runner } = useConsole()
   const t = useT()
   const connection = React.useMemo(() => connectionFor(threadId), [threadId])
   const upload = React.useCallback((file: File, name: string) => api.attach(threadId, file, name), [threadId])

@@ -81,7 +81,26 @@ export interface Transcript {
 }
 
 let counter = 0
-const nextId = () => ++counter
+/** A fresh id for an entry of a transcript: this tab's, or a panel's. */
+export const nextId = () => ++counter
+
+/* The stream's events about the conversations and the commands, handed on as
+ * they arrive: this hook follows the tab's conversation, and the panels of the
+ * Conversations page each follow their own (`use-conversation.tsx`). */
+type Heard = { chat: ChatEvent } | { command: CommandEvent }
+const hearers = new Set<(heard: Heard) => void>()
+
+/** Hears every conversation's events and every command's, until the returned function is called. */
+export function hearChats(hearer: (heard: Heard) => void) {
+  hearers.add(hearer)
+  return () => {
+    hearers.delete(hearer)
+  }
+}
+
+const hand = (heard: Heard) => {
+  for (const hearer of hearers) hearer(heard)
+}
 
 /** `reloadState`: the header read again, once a turn or a command is over. */
 export function useTranscript(reloadState: () => Promise<void>) {
@@ -238,6 +257,7 @@ export function useTranscript(reloadState: () => Promise<void>) {
 
   const on = {
     chat: (event: ChatEvent) => {
+      hand({ chat: event })
       // A step moves ten times a second and changes nothing a list shows.
       if (event.stage !== "step") {
         setActivity((count) => count + 1)
@@ -282,6 +302,7 @@ export function useTranscript(reloadState: () => Promise<void>) {
     },
 
     command: (event: CommandEvent) => {
+      hand({ command: event })
       if (event.stage === "started") {
         setTranscript((entries) => [
           ...entries,

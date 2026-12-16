@@ -136,12 +136,16 @@ export function TalkDrawer() {
                 there it stood over whatever scrolled under its corner — a
                 ticket's « Expand all », a card's link, an idea's button — with
                 nowhere to scroll them out of its way. A phone opens the
-                drawer from More, with the pages (`SidebarFooter`). */}
+                drawer from More, with the pages (`SidebarFooter`). Nor
+                beside the panels of the Conversations page, where it stood
+                over the send button of the panel in that corner: the
+                conversations are on the page already, and the shortcut still
+                opens the drawer. */}
             <Button
               size="icon-lg"
               aria-label={t("Open {{pane}}", { pane: label })}
               aria-keyshortcuts={shortcut.aria}
-              className="fixed right-4 bottom-4 z-40 size-12 rounded-full shadow-lg data-[state=open]:hidden max-md:hidden"
+              className="fixed right-4 bottom-4 z-40 size-12 rounded-full shadow-lg data-[state=open]:hidden max-md:hidden [:root:has([data-session-tile])_&]:hidden"
             >
               <MessageCircle className="size-5" />
             </Button>
