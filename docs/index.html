@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ponos — Write the ticket. It comes back done.</title>
-<meta name="description" content="Write the ticket. It comes back done. Ponos is a harness around Claude Code that runs your tasks on your machine — code, writing, actions, posts — on a board of its own, the console. GitHub and your phone plug in when you want them, and nothing ships until you say yes.">
+<title>Ponos — Kanban board that runs Claude Code on your tickets</title>
+<meta name="description" content="Write the ticket. It comes back done. Ponos runs Claude Code on your kanban tickets, on your machine. Open source: nothing ships until you say yes.">
 <link rel="canonical" href="https://the-ponos.app/">
 <link rel="alternate" hreflang="en" href="https://the-ponos.app/">
 <link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/">
@@ -13,8 +13,8 @@
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Ponos — Write the ticket. It comes back done.">
-<meta property="og:description" content="A harness around Claude Code that runs your tasks on your machine — a pull request, a text, an action, a post. A board of its own; GitHub only if you want it.">
+<meta property="og:title" content="Ponos — Kanban board that runs Claude Code on your tickets">
+<meta property="og:description" content="Write the ticket. It comes back done. Ponos runs Claude Code on your kanban tickets, on your machine. Open source: nothing ships until you say yes.">
 <meta property="og:url" content="https://the-ponos.app/">
 <meta property="og:locale" content="en">
 <meta property="og:locale:alternate" content="fr">
@@ -23,8 +23,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Ponos — Write the ticket. It comes back done.">
-<meta name="twitter:description" content="A harness around Claude Code that runs your tasks on your machine — code, writing, actions, posts. A board of its own.">
+<meta name="twitter:title" content="Ponos — Kanban board that runs Claude Code on your tickets">
+<meta name="twitter:description" content="Write the ticket. It comes back done. Ponos runs Claude Code on your kanban tickets, on your machine. Open source: nothing ships until you say yes.">
 <meta name="twitter:image" content="https://the-ponos.app/mascot/og.png?v=tete">
 <script type="application/ld+json">
 {
@@ -60,8 +60,40 @@
   ],
   "author": {
     "@type": "Organization",
+    "@id": "https://hermez.dev/#organization",
     "name": "Hermez",
     "url": "https://hermez.dev"
+  },
+  "isPartOf": {
+    "@id": "https://the-ponos.app/#website"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://hermez.dev/#organization",
+  "name": "Hermez",
+  "alternateName": "Hermez agency",
+  "url": "https://hermez.dev",
+  "sameAs": [
+    "https://github.com/hermez-agency"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://the-ponos.app/#website",
+  "name": "Ponos",
+  "alternateName": "Ponos — Kanban board that runs Claude Code on your tickets",
+  "description": "Write the ticket. It comes back done. Ponos runs Claude Code on your kanban tickets, on your machine. Open source: nothing ships until you say yes.",
+  "url": "https://the-ponos.app/",
+  "inLanguage": "en",
+  "publisher": {
+    "@id": "https://hermez.dev/#organization"
   }
 }
 </script>
@@ -687,7 +719,7 @@
   <div class="wrap">
     <div class="sec-head split">
       <span class="label">The console</span>
-      <h2>A board of its own.</h2>
+      <h2>A board of its own for Claude Code.</h2>
       <p>Ponos needs nobody else’s board. The console, on <code>127.0.0.1</code>, is where you write a ticket, drag it to <em>Ready</em> and watch its session live; the tickets are in <code>ponos.db</code>, on your machine.</p>
     </div>
     <figure class="shots">

@@ -6,6 +6,7 @@ import argparse
 import ast
 import contextlib
 import gzip
+import html
 import io
 import json
 import os
@@ -1070,17 +1071,117 @@ def the_landing_page_opens_on_ponos_and_tells_the_loop_in_seven_sections() -> No
     assert "Write the ticket." in hero and "It comes back done." in hero, (
         "the promise is not the headline"
     )
-    title = _searched(r"<title>(.*?)</title>", page).group(1)
-    assert "Write the ticket. It comes back done." in title
-    assert "Claude" not in title and "GitHub" not in title, (
-        "the promise leans on somebody else's brand"
-    )
     description = _searched(r'<meta name="description" content="([^"]*)"', page).group(1)
-    assert "It comes back done." in description
-    assert "It comes back done." in _searched(
-        r'<meta property="og:title" content="([^"]*)"', page
-    ).group(1)
+    assert description.startswith("Write the ticket. It comes back done."), (
+        "the promise left the description"
+    )
     assert "It comes back done." in (ROOT / "docs/llms.txt").read_text(encoding="utf-8")
+
+
+SEARCHED_PAGES = {
+    "docs/index.html": ("en", ("kanban", "on your machine", "open source", "say yes")),
+    "docs/fr/index.html": ("fr", ("kanban", "sur ta machine", "open source", "ton oui")),
+    "docs/blog/index.html": ("en", ("kanban", "on your machine", "open source")),
+    "docs/fr/blog/index.html": ("fr", ("kanban", "sur ta machine", "open source")),
+}
+
+
+def _structured_data(page: str) -> dict[str, dict[str, object]]:
+    """Each JSON-LD block of a page, by its `@type` — one block that does not parse fails."""
+    blocks = re.findall(r'<script type="application/ld\+json">\n(.*?)\n</script>', page, re.S)
+    found: dict[str, dict[str, object]] = {}
+    for block in blocks:
+        data = json.loads(block)
+        assert data["@context"] == "https://schema.org", data
+        found[data["@type"]] = data
+    return found
+
+
+@case
+def the_home_and_the_blog_are_titled_with_the_words_people_search() -> None:
+    """« Write the ticket. It comes back done. » is the headline, not what anyone types.
+
+    The audit of 16/12/2026: a search for « Ponos Claude Code » found no page of
+    the site, and the name Ponos is worn by other brands. The `<title>`, the
+    previews (`og:`, `twitter:`) and `llms.txt` now say Claude Code and the
+    category; the description says tickets on a kanban, on your machine, open
+    source, and the yes that ships nothing without it — the promise stays the H1
+    and opens the description.
+    """
+    for path, (lang, words) in SEARCHED_PAGES.items():
+        page = (ROOT / path).read_text(encoding="utf-8")
+        title = html.unescape(_searched(r"<title>(.*?)</title>", page).group(1))
+        assert len(title) <= 60 and "Claude Code" in title, f"{path}: {title!r}"
+        description = html.unescape(
+            _searched(r'<meta name="description" content="([^"]*)"', page).group(1)
+        )
+        assert 120 <= len(description) <= 160, f"{path}: {len(description)} characters"
+        for word in ("Claude Code", *words):
+            assert word.lower() in description.lower(), f"{path}: no {word!r} in the description"
+        for tag in ('property="og:title"', 'name="twitter:title"'):
+            assert (
+                html.unescape(_searched(rf'<meta {tag} content="([^"]*)"', page).group(1)) == title
+            ), f"{path}: {tag} is not the title"
+        for tag in ('property="og:description"', 'name="twitter:description"'):
+            assert (
+                html.unescape(_searched(rf'<meta {tag} content="([^"]*)"', page).group(1))
+                == description
+            ), f"{path}: {tag} is not the description"
+        assert f'<html lang="{lang}">' in page
+    for path in ("docs/index.html", "docs/fr/index.html"):
+        page = (ROOT / path).read_text(encoding="utf-8")
+        assert any("Claude Code" in h2 for h2 in re.findall(r"<h2[^>]*>(.*?)</h2>", page, re.S)), (
+            f"{path}: no H2 says Claude Code"
+        )
+    first = (ROOT / "docs/llms.txt").read_text(encoding="utf-8").splitlines()[0]
+    assert first.startswith("# Ponos") and "Claude Code" in first, first
+
+
+@case
+def every_page_of_the_site_has_one_h1() -> None:
+    for page in sorted((ROOT / "docs").rglob("*.html")):
+        count = len(re.findall(r"<h1\b", page.read_text(encoding="utf-8")))
+        assert count == 1, f"{page.relative_to(ROOT)}: {count} H1"
+
+
+@case
+def the_home_tells_a_search_engine_who_makes_ponos_and_which_site_it_is() -> None:
+    """`SoftwareApplication`, `Organization` (Hermez) and `WebSite`, tied by their `@id`.
+
+    A rich-results reader takes each block on its own: the product names its
+    maker and its site by the same `@id` the two other blocks declare, so the
+    three read as one graph rather than three strangers.
+    """
+    for path, url in (
+        ("docs/index.html", "https://the-ponos.app/"),
+        ("docs/fr/index.html", "https://the-ponos.app/fr/"),
+    ):
+        page = (ROOT / path).read_text(encoding="utf-8")
+        data = _structured_data(page)
+        assert {"SoftwareApplication", "Organization", "WebSite", "FAQPage"} <= set(data), (
+            f"{path}: {sorted(data)}"
+        )
+        organization, site, app = data["Organization"], data["WebSite"], data["SoftwareApplication"]
+        assert organization["name"] == "Hermez" and organization["url"] == "https://hermez.dev"
+        assert site["name"] == "Ponos" and site["url"] == "https://the-ponos.app/"
+        assert site["publisher"] == {"@id": organization["@id"]}
+        author = app["author"]
+        assert isinstance(author, dict) and author["@id"] == organization["@id"]
+        assert app["isPartOf"] == {"@id": site["@id"]} and app["url"] == url
+        language = _searched(r'<html lang="(\w+)">', page).group(1)
+        assert site["inLanguage"] == language
+        assert site["description"] == html.unescape(
+            _searched(r'<meta name="description" content="([^"]*)"', page).group(1)
+        )
+    for path in ("docs/blog/index.html", "docs/fr/blog/index.html"):
+        data = _structured_data((ROOT / path).read_text(encoding="utf-8"))
+        assert {"Blog", "BreadcrumbList"} <= set(data), f"{path}: {sorted(data)}"
+        blog = data["Blog"]
+        assert (
+            "Claude Code" in str(blog["name"])
+            and isinstance(blog["publisher"], dict)
+            and blog["publisher"]["name"] == "Hermez"
+        )
 
 
 @case
