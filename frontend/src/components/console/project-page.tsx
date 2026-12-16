@@ -260,7 +260,9 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
         </div>
       ) : null}
       <Tabs value={tab} onValueChange={pick} className={cn("gap-4", panel || ideas ? "mt-0" : "mt-6")}>
-        <TabsList className="w-full sm:w-fit">
+        {/* Five tabs on a phone's 358 px: the triggers keep the narrower padding there,
+            Brand Assets' `px-3` would push the page sideways. */}
+        <TabsList className="w-full max-sm:*:data-[slot=tabs-trigger]:px-2 sm:w-fit">
           <TabsTrigger value="tickets" data-slot="project-tickets-tab">
             {t("Tickets")}
           </TabsTrigger>
