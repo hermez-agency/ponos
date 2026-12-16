@@ -394,6 +394,27 @@
   }
   @media (max-width: 640px) { .hero-states li { font-size: .6875rem; padding-inline: .5rem; } .hero-states ponos-robot { width: 1.75rem; } }
   @media (prefers-reduced-motion: reduce) { .hero-states li { transition: none; } }
+  /* Under the first screen, what Ponos works with: Claude Code, the one it
+     needs, then the optional ones, each linked to where the page says more.
+     Monochrome marks in currentColor, so one drawing serves light and dark;
+     a brand whose rules forbid a one-colour mark, or that publishes none
+     (Claude, Slack, OpenRouter), is written as its name only. -- */
+  .works-with { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
+  .works-with .label { margin: 0; }
+  .works-with ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .625rem 1.5rem; }
+  .works-with li { display: flex; }
+  .works-with a { display: inline-flex; align-items: center; gap: .4375rem; color: var(--muted-foreground); text-decoration: none; font: 600 .9375rem/1.2 var(--typeface-heading); letter-spacing: -.01em; transition: color .15s; }
+  .works-with a:hover { color: var(--foreground); }
+  .works-with svg { width: 1.125rem; height: 1.125rem; flex: none; }
+  .works-with .needed { align-items: center; gap: .5rem; padding-right: 1.5rem; border-right: 1px solid var(--border); }
+  .works-with .needed a { color: var(--foreground); }
+  .works-with .note { margin: 0; font-size: .8125rem; color: var(--muted-foreground); flex-basis: 100%; }
+  @media (max-width: 640px) {
+    .works-with { margin-top: 2rem; padding-top: 1rem; gap: .625rem 1rem; }
+    .works-with ul { gap: .5rem 1.125rem; }
+    .works-with .needed { padding-right: 1.125rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .works-with a { transition: none; } }
 
   /* -- 2. the loop: the four gestures the film above shows, in a row. The
      third, your decision, is drawn apart: it is the promise. -- */
@@ -621,6 +642,19 @@
       </figcaption>
     </figure>
   </div>
+  <div class="wrap works-with">
+    <p class="label" aria-hidden="true">Works with</p>
+    <ul aria-label="Works with">
+      <li class="needed"><a href="#install">Claude Code</a> <span class="badge">required</span></li>
+      <li><a href="#github"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a></li>
+      <li><a href="#channels"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>Telegram</a></li>
+      <li><a href="#channels">Slack</a></li>
+      <li><a href="#openrouter">OpenRouter</a></li>
+      <li><a href="#server"><svg viewBox="0 0 632 578" fill="currentColor" aria-hidden="true"><path d="M464 4C462 8 461 12 462 21C464 43 477 71 492 84C500 91 520 101 525 101C528 101 528 102 521 113C514 124 502 134 489 139C474 145 446 145 423 141C402 136 393 132 321 98C227 52 225 52 213 48C202 45 192 45 132 44C85 43 60 43 54 44C33 49 16 63 7 83C1 96-1 119 0 159C1 184 2 191 5 201C11 221 23 234 42 245C159 306 197 321 253 329C273 333 326 333 346 330C376 326 411 316 440 303C454 298 490 278 522 259C591 218 601 211 604 203C607 193 599 181 589 181C585 181 586 181 543 207C435 272 403 287 349 296C316 301 259 299 227 290C192 281 184 277 105 238C55 214 44 208 40 202C36 198 34 195 34 193C34 192 47 192 79 192L124 193L144 200C154 204 174 213 188 219C230 238 261 245 306 245C349 245 387 237 431 220C491 196 534 160 555 117C557 113 559 109 559 109C559 108 566 107 574 107C594 105 608 98 622 84L632 74V52V30L625 35C618 41 606 44 592 44C580 44 566 51 557 61L550 69L549 65C545 50 530 36 512 30C496 25 489 21 483 11C480 6 477 2 476 1C472-1 467 0 464 4ZM206 81C216 83 225 87 252 101C261 105 280 114 294 121C308 128 333 140 349 147C395 169 405 173 430 175L444 177L431 183C415 191 402 196 380 202C351 209 340 210 305 210C259 210 237 206 197 187C141 161 139 160 80 159C46 158 36 157 34 155C28 149 30 102 37 91C41 85 47 81 55 78C58 77 90 77 128 77C181 78 198 79 206 81Z M127 106C117 110 113 121 117 129C122 139 133 142 141 134C148 129 148 117 142 111C137 107 131 104 127 106Z M9 251C1 255-1 262 0 284C2 307 5 322 12 349C43 453 113 529 211 562C264 581 324 583 375 568C460 545 532 484 569 404C589 363 602 311 602 275C602 258 599 252 591 250C582 247 558 261 516 291C448 341 423 356 389 368C364 376 347 380 319 382C265 386 206 373 157 346C139 336 85 298 58 277C29 254 27 253 20 251C16 250 12 250 9 251ZM568 308C566 314 565 320 565 322C565 324 563 326 560 328C557 330 548 337 540 345C531 352 520 361 515 365C510 369 499 378 490 386C470 403 441 424 424 433C409 442 377 453 353 458C285 472 205 457 152 419C117 395 41 331 39 325C36 318 33 304 34 302C34 301 42 306 51 313C106 356 156 386 194 399C233 412 257 416 299 416C338 416 363 413 396 401C435 388 453 378 505 340C539 316 568 297 570 297C571 297 570 302 568 308ZM543 388C543 389 541 393 539 397C532 412 514 436 500 452C459 497 409 527 354 539C331 544 271 544 248 539C172 520 111 475 70 407C65 399 61 392 61 391C62 391 77 403 97 418C115 433 137 449 144 453C197 486 246 499 312 497C346 496 369 491 400 481C436 468 462 451 513 410C538 389 543 386 543 388Z"/></svg>Dokploy</a></li>
+      <li><a href="#remote-access"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm-9 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm0-9a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm6-6a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0-.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 24a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0-.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm18 .5a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0-.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm9-9a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm-3 2.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 3a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM3 5.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>Tailscale</a></li>
+    </ul>
+    <p class="note">Only Claude Code is required; everything else is optional.</p>
+  </div>
 </section>
 
 <section id="loop">
@@ -797,17 +831,17 @@
       <p>Ponos needs Claude Code and nothing else. Each of these is one more token in the settings, and none of them is a requirement.</p>
     </div>
     <ul class="list">
-      <li>
+      <li id="github">
         <h3>GitHub <span class="badge">optional</span></h3>
         <p>A code ticket comes back as a <b>pull request</b>, merged on your yes. Connect GitHub in one click from the console — Ponos creates its own GitHub App, you pick the repositories — or keep <code>gh</code>. Writing, actions and posts need none of it.</p>
         <a class="more" href="docs/configuration/#connect-github-in-one-click">Connect GitHub in one click →</a>
       </li>
-      <li>
+      <li id="channels">
         <h3>Telegram · Slack <span class="badge">optional</span></h3>
         <p>A question or a result reaches <b>your phone</b>, and your answer — <em>oui</em> will do — lands on the ticket.</p>
         <a class="more" href="docs/channels/#being-told-and-answering-with-one-word">Telegram and Slack →</a>
       </li>
-      <li>
+      <li id="openrouter">
         <h3>OpenRouter <span class="badge">optional</span></h3>
         <p><b>Every other model</b>, with one key: a GPT writes the copy, a model transcribes a voice note — or the sessions themselves run on the model you name.</p>
         <a class="more" href="docs/configuration/#every-other-model">Every other model →</a>

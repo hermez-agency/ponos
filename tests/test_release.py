@@ -1309,6 +1309,34 @@ def the_first_screen_shows_the_console_the_benefit_the_proof_and_the_install() -
 
 
 @case
+def the_hero_ends_on_what_ponos_works_with_claude_code_alone_required() -> None:
+    """Under the first screen, a row of what Ponos works with, each linked.
+
+    The integrations only came at the fifth section. The row names Claude Code
+    first, marked required, then the optional ones, each linked to the place on
+    the page that says more; its marks are inline monochrome SVG in
+    currentColor — one drawing for light and dark, nothing to fetch — and a
+    brand whose mark is in doubt is written as its name only.
+    """
+    names = ["Claude Code", "GitHub", "Telegram", "Slack", "OpenRouter", "Dokploy", "Tailscale"]
+    for file, required in ((LANDING, "required"), (ROOT / "docs/fr/index.html", "requis")):
+        page = file.read_text(encoding="utf-8")
+        hero = page.split('<section class="hero" id="top">', 1)[1].split("</section>", 1)[0]
+        row = hero.split('<div class="wrap works-with">', 1)[1]
+        assert hero.index('id="hero-figure"') < hero.index("works-with"), "the row is not under"
+        links = re.findall(r'<a href="#([\w-]+)">(?:<svg[^>]*>.*?</svg>)?([^<]+)</a>', row)
+        assert [name for _, name in links] == names, f"{file.name}: {links}"
+        ids = set(re.findall(r'\bid="([^"]+)"', page))
+        for anchor, name in links:
+            assert anchor in ids, f"{file.name}: {name} links #{anchor}, which is not there"
+        needed = _searched(r'<li class="needed">(.*?)</li>', row).group(1)
+        assert "Claude Code" in needed and f'<span class="badge">{required}</span>' in needed
+        assert "<img" not in row, "a mark is fetched rather than drawn"
+        for svg in re.findall(r"<svg[^>]*>", row):
+            assert 'fill="currentColor"' in svg and 'aria-hidden="true"' in svg, svg
+
+
+@case
 def the_proof_that_ponos_builds_ponos_comes_right_after_the_loop() -> None:
     """Made by Ponos himself, with a number, under the loop rather than after the FAQ.
 
