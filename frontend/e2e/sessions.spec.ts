@@ -190,8 +190,12 @@ test("a new conversation starts from the drawer, on the same model, and the old 
  * caps its tiles at 44rem, and a tall screen showed a band of nothing under them. */
 test("the panels reach the bottom of the window, laptop or tall screen, field included", async ({ page }) => {
   await openConsole(page)
+  // A conversation of its own: the drawer reopens the last one, whose answer is already
+  // there, and an Escape pressed while the turn runs stops it instead of closing the drawer.
+  await page.locator("[data-new-chat]").click()
   await ask(page, "reach the bottom")
-  await expect(page.getByText("Done. The board has 13 tickets.")).toBeVisible()
+  await expect(page.getByText("Done. The board has 13 tickets.", { exact: true })).toBeVisible()
+  await expect(page.getByText(/^answered in /)).toBeVisible()
   await page.keyboard.press("Escape")
   await openSessions(page)
   await rowOf(page, "reach the bottom").getByRole("button", { name: "Open reach the bottom", exact: true }).click()
