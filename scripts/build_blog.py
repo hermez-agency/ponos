@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Le blog du site, ses comparatifs, ses cas d'usage, sa page sécurité et sa documentation, des fichiers Markdown aux pages que GitHub Pages sert.
 
-    python3 scripts/build_blog.py          écrit docs/blog/, docs/compare/, docs/use-cases/, docs/safety/ (et leurs /fr/), docs/docs/ (depuis guide/), les pages légales, sitemap.xml et les blocs Blog, Docs, Compare, Use cases et Safety de llms.txt
+    python3 scripts/build_blog.py          écrit docs/blog/, docs/compare/, docs/use-cases/, docs/safety/ (et leurs /fr/), docs/docs/ (depuis guide/), les pages légales, sitemap.xml, les blocs Blog, Docs, Compare, Use cases et Safety de llms.txt, et le compte des pull requests de Ponos (accueil, README, llms.txt)
     python3 scripts/build_blog.py --check  ne touche à rien, échoue si ce qui est commité n'est plus ce que les articles donnent
 
 Pourquoi un build commité plutôt qu'une étape du workflow : GitHub Pages sert
@@ -39,12 +39,15 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 import re
 import sys
+import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "blog" / "content"
@@ -2247,8 +2250,10 @@ def llms(
     guide: list[GuidePage],
     use_cases: dict[str, list[UseCase]],
     safety: dict[str, Safety],
+    proof: Proof,
 ) -> str:
     text = (DOCS / "llms.txt").read_text(encoding="utf-8")
+    text = _replace_block(text, LLMS_PROOF_START, LLMS_PROOF_END, llms_proof_block(proof))
     text = _replace_block(text, LLMS_START, LLMS_END, llms_block(all_articles))
     text = _replace_block(text, LLMS_DOCS_START, LLMS_DOCS_END, llms_docs_block(guide))
     text = _replace_block(
@@ -2260,7 +2265,168 @@ def llms(
     return _replace_block(text, LLMS_SAFETY_START, LLMS_SAFETY_END, llms_safety_block(safety))
 
 
-def outputs() -> dict[Path, str]:
+# -- la preuve : les pull requests ouvertes par Ponos --------------------------------
+#
+# « 721 des 780 pull requests du dépôt » : le chiffre de l'accueil (le hero et la
+# section #handmade, en anglais et en français), de son JSON-LD, de llms.txt et du
+# README. Une pull request est de Ponos quand sa branche commence par `ticket/` —
+# celle que le runner ouvre pour chaque ticket ; le total compte toutes celles du
+# dépôt, ouvertes, fermées ou fusionnées. Le build les recompte par l'API GitHub et
+# garde le compte dans PULL_REQUESTS : sans réseau, ou si l'API refuse (sa limite sans
+# jeton est de 60 requêtes par heure), il reprend le dernier compte connu plutôt que
+# d'échouer, et `--check` ne le demande jamais — il ne doit dépendre que du dépôt.
+
+PULL_REQUESTS = ROOT / "blog" / "pull-requests.json"
+PONOS_BRANCH = "ticket/"
+PULLS_API = "https://api.github.com/repos/hermez-agency/ponos/pulls"
+PROOF_PAGES = (DOCS / "index.html", DOCS / "fr" / "index.html", ROOT / "README.md")
+LLMS_PROOF_START = "<!-- proof:start — écrit par scripts/build_blog.py -->"
+LLMS_PROOF_END = "<!-- proof:end -->"
+
+
+@dataclass(frozen=True)
+class Proof:
+    ponos: int
+    total: int
+    counted: str  # la date du compte, ISO
+
+    def text(self) -> str:
+        return (
+            json.dumps(
+                {"ponos": self.ponos, "total": self.total, "counted": self.counted}, indent=2
+            )
+            + "\n"
+        )
+
+
+def stored_proof() -> Proof:
+    data = json.loads(PULL_REQUESTS.read_text(encoding="utf-8"))
+    return Proof(int(data["ponos"]), int(data["total"]), str(data["counted"]))
+
+
+def _pulls_page(page: int) -> list[dict[str, Any]]:
+    request = urllib.request.Request(
+        f"{PULLS_API}?state=all&per_page=100&page={page}",
+        headers={"Accept": "application/vnd.github+json", "User-Agent": "ponos-site-build"},
+    )
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if token:
+        request.add_header("Authorization", f"Bearer {token}")
+    with urllib.request.urlopen(request, timeout=10) as answer:  # noqa: S310 — une adresse fixe, en https
+        found = json.load(answer)
+    if not isinstance(found, list):
+        raise ValueError("l'API GitHub n'a pas répondu une liste")
+    return found
+
+
+def count_pull_requests(
+    fetch: Callable[[int], list[dict[str, Any]]] = _pulls_page,
+) -> tuple[int, int]:
+    """(celles de Ponos, toutes) : les pages de l'API, cent par cent, jusqu'à la première vide."""
+    ponos = total = 0
+    page = 1
+    while found := fetch(page):
+        total += len(found)
+        ponos += sum(1 for pr in found if str(pr["head"]["ref"]).startswith(PONOS_BRANCH))
+        page += 1
+    return ponos, total
+
+
+def refreshed_proof(
+    known: Proof,
+    fetch: Callable[[int], list[dict[str, Any]]] = _pulls_page,
+    today: date | None = None,
+) -> Proof:
+    """Le compte d'aujourd'hui, ou `known` si l'API ne le donne pas.
+
+    Un compte inchangé garde sa date : rebâtir le site sans nouvelle pull request ne
+    réécrit pas l'accueil. Un total plus petit que le dernier connu n'est pas cru — une
+    pull request ne s'efface pas de GitHub, c'est une réponse tronquée.
+    """
+    try:
+        ponos, total = count_pull_requests(fetch)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print(
+            f"pull requests : l'API GitHub ne répond pas ({error}), compte du {known.counted} gardé",
+            file=sys.stderr,
+        )
+        return known
+    if total < known.total or ponos > total:
+        print(
+            f"pull requests : {ponos} sur {total}, moins que le compte du {known.counted}, gardé",
+            file=sys.stderr,
+        )
+        return known
+    if (ponos, total) == (known.ponos, known.total):
+        return known
+    return Proof(ponos, total, (today or date.today()).isoformat())
+
+
+def _counted_on(iso: str, lang: str) -> str:
+    """« 23 November 2026 », comme le reste de l'accueil — pas la date des articles."""
+    if lang == "fr":
+        return format_date(iso, lang)
+    day = date.fromisoformat(iso)
+    return f"{day.day} {MONTHS[lang].split()[day.month - 1]} {day.year}"
+
+
+_PROOF_TAG = re.compile(r'<(data|span|time)\b[^>]*\bdata-pr="(\w+)"[^>]*>[^<]*</\1>')
+_PROOF_JSON_LD = re.compile(r'^  "interactionStatistic": \{\n.*?^  \},\n', re.S | re.M)
+
+
+def proof_page(text: str, proof: Proof, lang: str) -> str:
+    """Les nombres et la date d'une page, là où un `data-pr` les marque, et son JSON-LD."""
+
+    def tag(m: re.Match[str]) -> str:
+        name, key = m.group(1), m.group(2)
+        if key == "counted":
+            return f'<time datetime="{proof.counted}" data-pr="counted">{_counted_on(proof.counted, lang)}</time>'
+        value = {"ponos": proof.ponos, "total": proof.total}[key]
+        if name == "data":
+            return f'<data value="{value}" data-pr="{key}">{value}</data>'
+        return f'<{name} data-pr="{key}">{value}</{name}>'
+
+    text = _PROOF_TAG.sub(tag, text)
+    description = {
+        "en": f"Pull requests opened by Ponos in its own repository, out of {proof.total}",
+        "fr": f"Pull requests ouvertes par Ponos dans son propre dépôt, sur {proof.total}",
+    }[lang]
+    statistic = {
+        "@type": "InteractionCounter",
+        "description": description,
+        "interactionType": "https://schema.org/CreateAction",
+        "userInteractionCount": proof.ponos,
+        "endTime": proof.counted,
+    }
+    block = "\n".join(
+        "  " + line for line in f'"interactionStatistic": {_json(statistic)},'.splitlines()
+    )
+    return _PROOF_JSON_LD.sub(lambda _: block + "\n", text, count=1)
+
+
+def llms_proof_block(proof: Proof) -> str:
+    return "\n".join(
+        [
+            LLMS_PROOF_START,
+            f"Made by Ponos itself: {proof.ponos} of the {proof.total} pull requests in its"
+            " repository were opened by Ponos, from tickets on its own board — counted on"
+            f" {_counted_on(proof.counted, 'en')}; a pull request is Ponos's when its branch"
+            f" starts with `{PONOS_BRANCH}`, the branch the runner opens for a ticket.",
+            LLMS_PROOF_END,
+        ]
+    )
+
+
+def proof_outputs(proof: Proof) -> dict[Path, str]:
+    files = {PULL_REQUESTS: proof.text()}
+    for path in PROOF_PAGES:
+        lang = "fr" if path.parent.name == "fr" else "en"
+        files[path] = proof_page(path.read_text(encoding="utf-8"), proof, lang)
+    return files
+
+
+def outputs(proof: Proof | None = None) -> dict[Path, str]:
+    proof = proof or stored_proof()
     articles = load()
     legal = load_legal()
     ills = load_illustrations(articles)
@@ -2290,7 +2456,8 @@ def outputs() -> dict[Path, str]:
     for lang in LANGS:
         files[DOCS / safety[lang].path / "index.html"] = safety_page(safety[lang])
     files[DOCS / "sitemap.xml"] = sitemap(articles, comparisons, guide, use_cases, legal, safety)
-    files[DOCS / "llms.txt"] = llms(articles, comparisons, guide, use_cases, safety)
+    files[DOCS / "llms.txt"] = llms(articles, comparisons, guide, use_cases, safety, proof)
+    files.update(proof_outputs(proof))
     return files
 
 
@@ -2328,7 +2495,8 @@ def main() -> int:
         help="ne rien écrire ; échouer si le build commité est périmé",
     )
     args = parser.parse_args()
-    files = outputs()
+    # --check ne lit que le dépôt : le compte recommité, jamais l'API.
+    files = outputs(None if args.check else refreshed_proof(stored_proof()))
     stale = stale_pages(files)
     behind = [
         p for p, text in files.items() if not p.exists() or p.read_text(encoding="utf-8") != text

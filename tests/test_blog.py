@@ -2,11 +2,18 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import re
 import subprocess
 import sys
+import urllib.error
+from collections.abc import Callable
+from datetime import date
+from email.message import Message
 from pathlib import Path
+from typing import Any
 
 import build_blog
 from support import ROOT, case
@@ -437,3 +444,74 @@ def the_safety_page_shows_what_it_claims_and_the_landing_pages_lead_there() -> N
             assert 'href="safety/"' in part, f"{landing}: the {said} does not lead to /safety/"
     article = next((ROOT / "docs/blog").glob("*/index.html")).read_text(encoding="utf-8")
     assert 'href="/safety/"' in article.rsplit("<footer>", 1)[1]
+
+
+def _pulls(*pages: list[str]) -> Callable[[int], list[dict[str, Any]]]:
+    """A stand-in for the GitHub API: the head branch of each pull request, page by page."""
+
+    def fetch(page: int) -> list[dict[str, Any]]:
+        if page > len(pages):
+            return []
+        return [{"head": {"ref": ref}} for ref in pages[page - 1]]
+
+    return fetch
+
+
+@case
+def a_pull_request_is_ponoss_when_its_branch_starts_with_ticket() -> None:
+    fetch = _pulls(["ticket/a", "main-fix", "ticket/b"], ["dependabot/npm/x", "ticket/c"])
+    assert build_blog.count_pull_requests(fetch) == (3, 5)
+
+
+@case
+def the_proof_is_recounted_and_dated_and_kept_when_github_does_not_answer() -> None:
+    known = build_blog.Proof(ponos=2, total=3, counted="2026-11-23")
+    today = date(2026, 12, 16)
+    fresh = build_blog.refreshed_proof(known, _pulls(["ticket/a"] * 4 + ["x"]), today)
+    assert fresh == build_blog.Proof(4, 5, "2026-12-16")
+    # Nothing new: the date of the count stays, the landing page is not rewritten.
+    assert build_blog.refreshed_proof(known, _pulls(["ticket/a", "ticket/b", "x"]), today) == known
+
+    def offline(page: int) -> list[dict[str, Any]]:
+        raise urllib.error.URLError("no network")
+
+    def refused(page: int) -> list[dict[str, Any]]:
+        raise urllib.error.HTTPError("https://api.github.com", 403, "rate limit", Message(), None)
+
+    for fetch in (offline, refused):
+        with contextlib.redirect_stderr(io.StringIO()):
+            assert build_blog.refreshed_proof(known, fetch, today) == known
+    # A truncated answer is not believed: a pull request never leaves GitHub.
+    with contextlib.redirect_stderr(io.StringIO()):
+        assert build_blog.refreshed_proof(known, _pulls(["ticket/a"]), today) == known
+
+
+@case
+def every_place_that_shows_the_proof_takes_it_from_the_build() -> None:
+    """The landing pages, their JSON-LD, llms.txt and the README say the count of the build.
+
+    No number is left written by hand: each one sits in an element `data-pr` marks,
+    which the build rewrites, and a count the build has never seen would show here.
+    """
+    proof = build_blog.stored_proof()
+    other = build_blog.Proof(proof.ponos + 1, proof.total + 2, "2030-01-01")
+    for path in build_blog.PROOF_PAGES:
+        lang = "fr" if path.parent.name == "fr" else "en"
+        page = path.read_text(encoding="utf-8")
+        assert page.count('data-pr="ponos"') >= 1 and page.count('data-pr="total"') >= 1
+        moved = build_blog.proof_page(page, other, lang)
+        assert str(proof.total) not in re.findall(r'data-pr="\w+"[^>]*>([^<]*)<', moved)
+        for value in (other.ponos, other.total):
+            assert f">{value}<" in moved, f"{path.name}: {value}"
+        if path.suffix != ".html":
+            continue
+        assert f'datetime="{other.counted}" data-pr="counted"' in moved
+        assert "Counted on" in page or "Compté le" in page
+        blocks = re.findall(r'<script type="application/ld\+json">\n(.*?)\n</script>', moved, re.S)
+        app = next(json.loads(b) for b in blocks if '"SoftwareApplication"' in b)
+        assert app["interactionStatistic"]["userInteractionCount"] == other.ponos
+        assert app["interactionStatistic"]["endTime"] == other.counted
+        # The whole page outside the marked elements and the JSON-LD stays as it was.
+        assert build_blog.proof_page(moved, proof, lang) == page
+    llms = (ROOT / "docs/llms.txt").read_text(encoding="utf-8")
+    assert build_blog.llms_proof_block(proof) in llms

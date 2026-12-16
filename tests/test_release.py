@@ -1265,7 +1265,7 @@ def the_first_screen_shows_the_console_the_benefit_the_proof_and_the_install() -
         assert "navigator.share" in page, "a phone does not get the share sheet"
         proof = _searched(r'<p class="proof-line">(.*?)</p>', hero).group(1)
         band = page.split('<section id="handmade"', 1)[1]
-        figure = _searched(r'<div class="proof-figure">\s*<b>(\d+)</b>', band).group(1)
+        figure = _searched(r'<div class="proof-figure">\s*<b><data value="(\d+)"', band).group(1)
         assert re.search(rf"\b{figure}\b", proof) and "MIT" in proof, f"{file.name}: {proof}"
         assert "star" not in proof.lower() and "étoile" not in proof.lower()
         video = _searched(r"<video\b[^>]*>", hero, re.S).group(0)
@@ -1351,11 +1351,14 @@ def the_proof_that_ponos_builds_ponos_comes_right_after_the_loop() -> None:
         order = re.findall(r'<section\b[^>]*\bid="([^"]+)"', page)
         assert order[:3] == ["top", "loop", "handmade"], f"{file.name}: the proof moved: {order}"
         proof = page.split('<section id="handmade"', 1)[1].split("</section>", 1)[0]
-        figure = int(_searched(r"<div class=\"proof-figure\">\s*<b>(\d+)</b>", proof).group(1))
+        figure = int(
+            _searched(r"<div class=\"proof-figure\">\s*<b><data value=\"(\d+)\"", proof).group(1)
+        )
         assert re.search(rf"\b{figure}\b", proof.split("</div>", 1)[1]), (
             "the figure is not the one the paragraph says"
         )
-        assert re.search(r"(?:Counted on|Compté le) \d{1,2} \w+ 20\d\d", proof), (
+        said = re.sub(r"<[^>]+>", "", proof)  # the numbers and the date sit in tags the build fills
+        assert re.search(r"(?:Counted on|Compté le) \d{1,2} \w+ 20\d\d", said), (
             f"{file.name}: the count does not say when it was made"
         )
         counts.append(figure)
