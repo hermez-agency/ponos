@@ -12,14 +12,14 @@ Timon and Ponos start from the same idea: the agents work on your machine, from 
 | | Ponos | Timon | Sources |
 | --- | --- | --- | --- |
 | What it is | A harness around Claude Code: a ticket in *Ready* becomes a session, and comes back for you to read | An “agentic workstation”: a desktop app that runs coding agents in parallel | [Timon](https://timon-ai.com/) · [Ponos](https://github.com/hermez-agency/ponos/blob/main/README.md#the-loop-in-four-gestures) |
-| Agents | Claude Code; any other model through an OpenRouter key | Claude Code, Codex, Grok, GitHub Copilot, opencode, Hermes, and any ACP agent | [Timon](https://github.com/ai-timon/timon#readme) · [Ponos](https://github.com/hermez-agency/ponos/blob/main/guide/configuration.md#who-answers-the-sessions) |
-| A subscription runs dry | The ticket waits for the credits to come back | The work moves to the next provider, same thread | [Timon](https://github.com/ai-timon/timon#readme) · [Ponos](https://github.com/hermez-agency/ponos/blob/main/guide/credits.md#when-the-credits-run-out) |
-| Going in | You move the ticket to *Validated*, then Ponos merges; skipping the review is a switch per type, off by default | A reviewer agent reads the diff with another model, a merger agent lands the branch | [Timon](https://github.com/ai-timon/timon#readme) · [Ponos](https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md#review-validated-without-waiting-for-you) |
-| Kinds of task | Code, writing, external action, publication | Coding tasks, plus routines, webhooks and visual workflows | [Timon](https://timon-ai.com/) · [Ponos](https://github.com/hermez-agency/ponos/blob/main/guide/board.md#the-type-of-a-ticket) |
-| Systems | Linux, macOS, WSL; a Docker image and a Dokploy template for a server | Windows 10+, macOS 13.5+ on Apple silicon, Linux x64 | [Timon](https://github.com/ai-timon/timon#readme) · [Ponos](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md#installation) |
-| From your phone | The console over Tailscale; Telegram and Slack, where your answer lands on the ticket | The web interface served by your machine, push notifications, Telegram | [Timon](https://timon-ai.com/) · [Ponos](https://github.com/hermez-agency/ponos/blob/main/guide/channels.md#being-told-and-answering-with-one-word) |
+| Agents | Claude Code; any other model through an OpenRouter key | Claude Code, Codex, Grok, GitHub Copilot, opencode, Hermes, and any ACP agent | [Timon](https://github.com/ai-timon/timon#readme) · [Ponos](https://the-ponos.app/docs/configuration/#who-answers-the-sessions) |
+| A subscription runs dry | The ticket waits for the credits to come back | The work moves to the next provider, same thread | [Timon](https://github.com/ai-timon/timon#readme) · [Ponos](https://the-ponos.app/docs/credits/#when-the-credits-run-out) |
+| Going in | You move the ticket to *Validated*, then Ponos merges; skipping the review is a switch per type, off by default | A reviewer agent reads the diff with another model, a merger agent lands the branch | [Timon](https://github.com/ai-timon/timon#readme) · [Ponos](https://the-ponos.app/docs/tickets/#review-validated-without-waiting-for-you) |
+| Kinds of task | Code, writing, external action, publication | Coding tasks, plus routines, webhooks and visual workflows | [Timon](https://timon-ai.com/) · [Ponos](https://the-ponos.app/docs/board/#the-type-of-a-ticket) |
+| Systems | Linux, macOS, WSL; a Docker image and a Dokploy template for a server | Windows 10+, macOS 13.5+ on Apple silicon, Linux x64 | [Timon](https://github.com/ai-timon/timon#readme) · [Ponos](https://the-ponos.app/docs/installation/#installation) |
+| From your phone | The console over Tailscale; Telegram and Slack, where your answer lands on the ticket | The web interface served by your machine, push notifications, Telegram | [Timon](https://timon-ai.com/) · [Ponos](https://the-ponos.app/docs/channels/#being-told-and-answering-with-one-word) |
 | Licence and price | MIT, free | AGPL-3.0 (plugins exempt); a Free plan for one user on one machine, Pro and Cloud priced at launch | [Timon licence](https://github.com/ai-timon/timon/blob/main/LICENSING.md) · [Timon pricing](https://timon-ai.com/pricing) · [Ponos](https://github.com/hermez-agency/ponos/blob/main/LICENSE) |
-| Install | One command, `curl … \| sh` | An installer (`.exe`, `.deb`, AppImage) or a one-line script | [Timon](https://timon-ai.com/installation) · [Ponos](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md#installation) |
+| Install | One command, `curl … \| sh` | An installer (`.exe`, `.deb`, AppImage) or a one-line script | [Timon](https://timon-ai.com/installation) · [Ponos](https://the-ponos.app/docs/installation/#installation) |
 
 ## Nothing goes in without your yes
 
@@ -46,7 +46,7 @@ Both keep your data on your machine. Ponos's board is its console and `ponos.db`
 Read on December 16, 2026:
 
 - Timon — [home page](https://timon-ai.com/), [installation](https://timon-ai.com/installation), [pricing](https://timon-ai.com/pricing), [comparisons](https://timon-ai.com/compare), [repository](https://github.com/ai-timon/timon) and its [licensing](https://github.com/ai-timon/timon/blob/main/LICENSING.md).
-- Ponos — [README](https://github.com/hermez-agency/ponos#readme), [the types of ticket](https://github.com/hermez-agency/ponos/blob/main/guide/board.md#the-type-of-a-ticket), [Validated](https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md#validated-and-what-it-sets-off), [installation](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md#installation), [licence](https://github.com/hermez-agency/ponos/blob/main/LICENSE).
+- Ponos — [README](https://github.com/hermez-agency/ponos#readme), [the types of ticket](https://the-ponos.app/docs/board/#the-type-of-a-ticket), [Validated](https://the-ponos.app/docs/tickets/#validated-and-what-it-sets-off), [installation](https://the-ponos.app/docs/installation/#installation), [licence](https://github.com/hermez-agency/ponos/blob/main/LICENSE).
 
 ## FAQ
 

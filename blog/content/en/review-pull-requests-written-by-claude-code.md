@@ -139,10 +139,10 @@ the agent aims at, the second reading checks and you verify.
 
 ## Try it on your own backlog
 
-The [installation guide](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md)
+The [installation guide](https://the-ponos.app/docs/installation/)
 takes a few minutes on Linux or macOS. Write one small ticket with a *Done when*
 list, move it to *Ready*, and review what comes back with the routine above. The
-[ticket guide](https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md)
+[ticket guide](https://the-ponos.app/docs/tickets/)
 describes every status and gesture used here.
 
 *A Hermez product.*

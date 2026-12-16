@@ -98,8 +98,8 @@ raccourcis, les mêmes fenêtres, seulement plus vite à ouvrir et à remplir.
 
 Mets Ponos à jour en 0.3.0 avec ta commande habituelle, ouvre un board de
 quelques centaines de tickets, puis la palette et une fenêtre de ticket l'une
-après l'autre. Le [guide de la console](https://github.com/hermez-agency/ponos/blob/main/guide/console.md)
-décrit les vues, et le [guide d'installation](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md)
+après l'autre. Le [guide de la console](https://the-ponos.app/docs/console/)
+décrit les vues, et le [guide d'installation](https://the-ponos.app/docs/installation/)
 couvre la mise à jour.
 
 *Un produit Hermez.*

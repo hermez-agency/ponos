@@ -749,6 +749,29 @@ page that the other tool's own site, documentation or repository does not say: c
 again on the day you change the page, and move `verified`. In a table cell, a literal
 `|` is written `\|`.
 
+### The documentation on the site
+
+`/docs/` is the guide itself: one page per file of `guide/` — in the order and under the
+names of `guide/README.md`'s summary, which becomes `/docs/` — and this file as
+`/docs/contributing/`. The same script builds them, so a change to a guide is a change to
+its page: run `python3 scripts/build_blog.py` and commit what it writes (the
+`site-built-from-sources` pre-commit hook does it for you; `--check`, in the tests, fails
+otherwise). Nothing is copied by hand, and nothing is written for the site only.
+
+The anchors are GitHub's — `guide/tickets.md#the-statuses` is
+`/docs/tickets/#the-statuses` —, a link between guides lands on the site's page, an image
+under `docs/` is served from the site's root, and any other file of the repository stays
+a link to GitHub. Each page has a sidebar (the pages, and the headings of the one open),
+an *Edit on GitHub* link, its canonical, `hreflang` (English only, said in French on the
+page), `BreadcrumbList` and `TechArticle` JSON-LD, its place in `sitemap.xml` and in the
+Docs block of `llms.txt`. The search is `docs/docs/search.js`, by hand: on the first word
+typed it fetches the `search.json` the build writes beside each page — its headings and
+their text — so two branches touching two guides never touch the same file. The guide's
+Markdown is GitHub's (nested lists, code inside a list, raw HTML), rendered by
+`GuideMarkdown`, not by the articles' `markdown()`; the look is `.docs-*` and `.guide` in
+`docs/blog/blog.css`. The site links the documentation at `/docs/…`, never at
+`blob/main/guide/` — a test refuses it on the landing pages.
+
 ## Dependencies
 
 Two things watch them, and neither is a check every pull request waits on.

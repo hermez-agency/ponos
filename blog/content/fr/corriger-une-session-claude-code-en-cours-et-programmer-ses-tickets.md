@@ -157,14 +157,14 @@ Des changements plus petits, que tu croiseras tous les jours :
 
 Tout cela est fusionné sur `main` et listé sous *Unreleased* dans le changelog ;
 ça arrive sur ton installation avec la prochaine version. Le guide décrit déjà
-chaque partie : [corriger un ticket en cours](https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md#correcting-a-ticket-while-it-runs),
-[repartir d'une étape](https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md#starting-again-from-one-step-of-a-session),
-[les garde-fous](https://github.com/hermez-agency/ponos/blob/main/guide/safety.md#what-protects-your-code)
-et [l'export et l'import](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md#export-and-import).
+chaque partie : [corriger un ticket en cours](https://the-ponos.app/docs/tickets/#correcting-a-ticket-while-it-runs),
+[repartir d'une étape](https://the-ponos.app/docs/tickets/#starting-again-from-one-step-of-a-session),
+[les garde-fous](https://the-ponos.app/docs/safety/#what-protects-your-code)
+et [l'export et l'import](https://the-ponos.app/docs/installation/#export-and-import).
 
 ## Essaie
 
-Le [guide d'installation](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md)
+Le [guide d'installation](https://the-ponos.app/docs/installation/)
 prend quelques minutes sous Linux ou macOS. Écris un petit ticket, passe-le en
 *Ready* et, pendant qu'il tourne, ouvre son journal et envoie-lui une correction
 d'une ligne. Puis date le suivant pour demain matin, et retrouve-le sur l'Agenda.

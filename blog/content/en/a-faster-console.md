@@ -92,9 +92,9 @@ shortcuts, the same windows, only quicker to open and to type in.
 
 Update Ponos to 0.3.0 with your usual command, open a board with a few
 hundred tickets, and open the palette and a ticket window back to back. The
-[guide's console page](https://github.com/hermez-agency/ponos/blob/main/guide/console.md)
+[guide's console page](https://the-ponos.app/docs/console/)
 describes the views, and the
-[installation guide](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md)
+[installation guide](https://the-ponos.app/docs/installation/)
 covers an update.
 
 *A Hermez product.*

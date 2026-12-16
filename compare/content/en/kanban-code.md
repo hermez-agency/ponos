@@ -12,14 +12,14 @@ Kanban Code and Ponos both put Claude Code on a kanban. Kanban Code is a **cockp
 | | Ponos | Kanban Code | Sources |
 | --- | --- | --- | --- |
 | What it is | A harness around Claude Code: a ticket in *Ready* becomes a session, and comes back for you to read | A kanban board for managing Claude Code sessions, as a native app | [Kanban Code](https://github.com/langwatch/kanban-code#readme) · [Ponos](https://github.com/hermez-agency/ponos/blob/main/README.md#the-loop-in-four-gestures) |
-| Agents | Claude Code; any other model through an OpenRouter key | Claude Code | [Kanban Code](https://github.com/langwatch/kanban-code#readme) · [Ponos](https://github.com/hermez-agency/ponos/blob/main/guide/configuration.md#who-answers-the-sessions) |
-| Sessions | Started by Ponos when a ticket reaches *Ready*, one at a time or several in parallel | Yours: it discovers every Claude Code session from `~/.claude/projects/`, each in tmux | [Kanban Code](https://github.com/langwatch/kanban-code#readme) · [Ponos](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md#installation) |
-| Pull requests | Opened by Ponos; merged when you move the ticket to *Validated* | Found through `gh` once the branch is pushed, followed on the card with its checks and review | [Kanban Code](https://github.com/langwatch/kanban-code#readme) · [Ponos](https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md#validated-and-what-it-sets-off) |
-| Kinds of task | Code, writing, external action, publication | Coding sessions | [Kanban Code](https://github.com/langwatch/kanban-code#readme) · [Ponos](https://github.com/hermez-agency/ponos/blob/main/guide/board.md#the-type-of-a-ticket) |
-| Systems | Linux, macOS, WSL; a Docker image and a Dokploy template | macOS 26 (Tahoe); Windows built from source | [Kanban Code](https://github.com/langwatch/kanban-code#readme) · [Ponos](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md#installation) |
-| From your phone | The console over Tailscale; Telegram and Slack, where your answer lands on the ticket | Its iPhone app, by push; Pushover as an option | [Kanban Code](https://github.com/langwatch/kanban-code#readme) · [Ponos](https://github.com/hermez-agency/ponos/blob/main/guide/channels.md#being-told-and-answering-with-one-word) |
+| Agents | Claude Code; any other model through an OpenRouter key | Claude Code | [Kanban Code](https://github.com/langwatch/kanban-code#readme) · [Ponos](https://the-ponos.app/docs/configuration/#who-answers-the-sessions) |
+| Sessions | Started by Ponos when a ticket reaches *Ready*, one at a time or several in parallel | Yours: it discovers every Claude Code session from `~/.claude/projects/`, each in tmux | [Kanban Code](https://github.com/langwatch/kanban-code#readme) · [Ponos](https://the-ponos.app/docs/installation/#installation) |
+| Pull requests | Opened by Ponos; merged when you move the ticket to *Validated* | Found through `gh` once the branch is pushed, followed on the card with its checks and review | [Kanban Code](https://github.com/langwatch/kanban-code#readme) · [Ponos](https://the-ponos.app/docs/tickets/#validated-and-what-it-sets-off) |
+| Kinds of task | Code, writing, external action, publication | Coding sessions | [Kanban Code](https://github.com/langwatch/kanban-code#readme) · [Ponos](https://the-ponos.app/docs/board/#the-type-of-a-ticket) |
+| Systems | Linux, macOS, WSL; a Docker image and a Dokploy template | macOS 26 (Tahoe); Windows built from source | [Kanban Code](https://github.com/langwatch/kanban-code#readme) · [Ponos](https://the-ponos.app/docs/installation/#installation) |
+| From your phone | The console over Tailscale; Telegram and Slack, where your answer lands on the ticket | Its iPhone app, by push; Pushover as an option | [Kanban Code](https://github.com/langwatch/kanban-code#readme) · [Ponos](https://the-ponos.app/docs/channels/#being-told-and-answering-with-one-word) |
 | Licence | MIT | Apache-2.0 | [Kanban Code](https://github.com/langwatch/kanban-code/blob/main/LICENSE) · [Ponos](https://github.com/hermez-agency/ponos/blob/main/LICENSE) |
-| Install | One command, `curl … \| sh` | The `.app` from its releases, dragged to Applications | [Kanban Code](https://github.com/langwatch/kanban-code/releases) · [Ponos](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md#installation) |
+| Install | One command, `curl … \| sh` | The `.app` from its releases, dragged to Applications | [Kanban Code](https://github.com/langwatch/kanban-code/releases) · [Ponos](https://the-ponos.app/docs/installation/#installation) |
 
 ## Nothing goes in without your yes
 
@@ -45,7 +45,7 @@ Kanban Code is at its best with you at the keyboard, running several sessions. P
 Read on December 16, 2026:
 
 - Kanban Code — [repository and README](https://github.com/langwatch/kanban-code), [releases](https://github.com/langwatch/kanban-code/releases) (latest 0.1.32, August 10, 2026), [licence](https://github.com/langwatch/kanban-code/blob/main/LICENSE).
-- Ponos — [README](https://github.com/hermez-agency/ponos#readme), [the types of ticket](https://github.com/hermez-agency/ponos/blob/main/guide/board.md#the-type-of-a-ticket), [Validated](https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md#validated-and-what-it-sets-off), [installation](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md#installation), [licence](https://github.com/hermez-agency/ponos/blob/main/LICENSE).
+- Ponos — [README](https://github.com/hermez-agency/ponos#readme), [the types of ticket](https://the-ponos.app/docs/board/#the-type-of-a-ticket), [Validated](https://the-ponos.app/docs/tickets/#validated-and-what-it-sets-off), [installation](https://the-ponos.app/docs/installation/#installation), [licence](https://github.com/hermez-agency/ponos/blob/main/LICENSE).
 
 ## FAQ
 

@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contributing to Ponos — Ponos docs</title>
+<meta name="description" content="This page is for working on Ponos itself: how it is put together, the console&#x27;s code, the tests, the mascot and the releases. Using it is in the guide.">
+<link rel="canonical" href="https://the-ponos.app/docs/contributing/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/docs/contributing/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/docs/contributing/">
+<link rel="alternate" type="application/atom+xml" title="Atom feed" href="https://the-ponos.app/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=tete">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="Contributing to Ponos — Ponos docs">
+<meta property="og:description" content="This page is for working on Ponos itself: how it is put together, the console&#x27;s code, the tests, the mascot and the releases. Using it is in the guide.">
+<meta property="og:url" content="https://the-ponos.app/docs/contributing/">
+<meta property="og:locale" content="en">
+<meta property="og:image" content="https://the-ponos.app/mascot/og.png?v=tete">
+<meta property="og:image:alt" content="Ponos">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Contributing to Ponos — Ponos docs">
+<meta name="twitter:description" content="This page is for working on Ponos itself: how it is put together, the console&#x27;s code, the tests, the mascot and the releases. Using it is in the guide.">
+<meta name="twitter:image" content="https://the-ponos.app/mascot/og.png?v=tete">
+<meta name="twitter:image:alt" content="Ponos">
+<script src="/docs/search.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Docs",
+      "item": "https://the-ponos.app/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Contributing",
+      "item": "https://the-ponos.app/docs/contributing/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Contributing to Ponos",
+  "description": "This page is for working on Ponos itself: how it is put together, the console's code, the tests, the mascot and the releases. Using it is in the guide.",
+  "url": "https://the-ponos.app/docs/contributing/",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Ponos",
+    "url": "https://the-ponos.app/"
+  }
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5/index.css" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="/events.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="Ponos, home">
+      <img src="/mascot/favicon.svg?v=tete" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <a class="btn btn-ghost btn-sm" href="/blog/">Blog</a>
+      <a class="btn btn-ghost btn-sm" href="/compare/">Compare</a>
+      <a class="btn btn-outline btn-sm" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/fr/" hreflang="fr" lang="fr" aria-label="Lire cette page en français">FR</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<nav class="crumbs wrap" aria-label="Breadcrumb"><a href="/">Ponos</a> <span aria-hidden="true">›</span> <a href="/docs/">Docs</a> <span aria-hidden="true">›</span> <span aria-current="page">Contributing</span></nav>
+<div class="wrap docs-layout">
+<aside class="docs-side">
+  <div class="docs-search" role="search">
+    <input type="search" id="docs-search" placeholder="Search the docs" aria-label="Search the documentation" autocomplete="off">
+    <ol id="docs-results" class="docs-results" hidden></ol>
+  </div>
+  <nav aria-label="Documentation"><ul class="docs-pages"><li><a href="/docs/">Overview</a></li><li><a href="/docs/installation/">Installing Ponos</a></li><li><a href="/docs/configuration/">Configuring Ponos</a></li><li><a href="/docs/board/">The board</a></li><li><a href="/docs/tickets/">A ticket&#x27;s life</a></li><li><a href="/docs/channels/">Telegram and Slack</a></li><li><a href="/docs/console/">The console</a></li><li><a href="/docs/usage/">Every command</a></li><li><a href="/docs/safety/">Safety</a></li><li><a href="/docs/credits/">Credits and limits</a></li><li><a href="/docs/server/">Servers and containers</a></li><li><a href="/docs/troubleshooting/">Troubleshooting</a></li><li><a href="/docs/contributing/" aria-current="page">Contributing</a><ul class="docs-toc" aria-label="On this page"><li class="toc-2"><a href="#architecture">Architecture</a></li><li class="toc-3"><a href="#where-each-piece-lives">Where each piece lives</a></li><li class="toc-3"><a href="#regenerating-it">Regenerating it</a></li><li class="toc-2"><a href="#the-consoles-own-code">The console&#x27;s own code</a></li><li class="toc-2"><a href="#ponos-the-mascot">Ponos, the mascot</a></li><li class="toc-3"><a href="#the-logo">The logo</a></li><li class="toc-3"><a href="#in-the-console">In the console</a></li><li class="toc-3"><a href="#layers">Layers</a></li><li class="toc-3"><a href="#colours">Colours</a></li><li class="toc-3"><a href="#adding-a-state">Adding a state</a></li><li class="toc-3"><a href="#regenerating-the-files">Regenerating the files</a></li><li class="toc-2"><a href="#tests">Tests</a></li><li class="toc-2"><a href="#the-sites-blog">The site&#x27;s blog</a></li><li class="toc-3"><a href="#an-articles-illustration">An article&#x27;s illustration</a></li><li class="toc-3"><a href="#the-comparisons">The comparisons</a></li><li class="toc-3"><a href="#the-documentation-on-the-site">The documentation on the site</a></li><li class="toc-2"><a href="#dependencies">Dependencies</a></li><li class="toc-2"><a href="#releases-and-versions">Releases and versions</a></li><li class="toc-3"><a href="#cutting-one">Cutting one</a></li></ul></li></ul></nav>
+</aside>
+<article class="guide">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=tete" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Docs</span></p>
+  <h1>Contributing to Ponos</h1>
+  
+  <p class="byline"><a class="docs-edit" href="https://github.com/hermez-agency/ponos/edit/main/CONTRIBUTING.md">Edit on GitHub</a><span aria-hidden="true">·</span><span lang="fr">Cette documentation n'existe qu'en anglais.</span></p>
+</header>
+<p>This page is for working on Ponos itself: how it is put together, the console&#x27;s code, the tests, the mascot and the releases. Using it is in <a href="/docs/">the guide</a>.</p>
+<ul><li><a href="#architecture">Architecture</a></li><li><a href="#the-consoles-own-code">The console&#x27;s own code</a></li><li><a href="#ponos-the-mascot">Ponos, the mascot</a></li><li><a href="#tests">Tests</a></li><li><a href="#releases-and-versions">Releases and versions</a></li></ul>
+<hr>
+<h2 id="architecture">Architecture<a class="h-anchor" href="#architecture" aria-label="Link to this section">#</a></h2>
+<p><img src="https://github.com/hermez-agency/ponos/blob/main/diagrams/ponos.png" alt="The pieces of Ponos and how they fit together" loading="lazy"></p>
+<p>Everything inside the dotted frame runs on your machine and nowhere else. Three things are outside it, and they are the only three the runner reaches: Claude, which answers the sessions, GitHub when a branch becomes a pull request, and the channel you chose to be asked questions on. The board itself — the console and <code>ponos.db</code> — is inside.</p>
+<p>The picture is a still of an interactive diagram. <code>diagrams/architecture.html</code> is a single self-contained file — open it in a browser and you can follow the five guided views (one pass, a ticket with code, a ticket without, validated, where it reaches you), focus a component, or click a node through to the file it is drawn from.</p>
+<h3 id="where-each-piece-lives">Where each piece lives<a class="h-anchor" href="#where-each-piece-lives" aria-label="Link to this section">#</a></h3>
+<p>A run is deliberately one object — one store, one reading of the workspace, one cache of a page&#x27;s comments — so what is split is the work, not the state. <code>base.py</code> holds that state and says why the split is shaped the way it is; <code>scheduler.py</code> is the daemon&#x27;s loop — the places, filled the moment they free — and <code>runner.py</code> a run with no daemon behind it. The rest is one chapter per module:</p>
+<div class="table"><table><thead><tr><th>File</th><th>What it holds</th></tr></thead><tbody><tr><td><code>scheduler.py</code></td><td>the daemon&#x27;s places: the next ready ticket the moment one frees, the upkeep beside them</td></tr><tr><td><code>adoption.py</code></td><td>the sessions a daemon before this one started, taken back after a restart or an update</td></tr><tr><td><code>runner.py</code></td><td>a run with no daemon behind it: what <code>ponos run</code> does alone</td></tr><tr><td><code>base.py</code></td><td>the state of a run, and what every chapter has under its hand</td></tr><tr><td><code>board.py</code></td><td>reading the board, and the tidyings done before reading it</td></tr><tr><td><code>preparation.py</code></td><td>locating the project, naming the nameless, telling its type, claiming the ticket</td></tr><tr><td><code>execution.py</code></td><td>the session, and the two ways a ticket comes back from one</td></tr><tr><td><code>delivery.py</code></td><td>the validated column: merging, or publishing what the ticket holds</td></tr><tr><td><code>recurrence.py</code></td><td>what a due schedule becomes — an ordinary ticket</td></tr><tr><td><code>replies.py</code></td><td>answering the comments that are waiting for an answer</td></tr><tr><td><code>transitions.py</code></td><td>the <code>On</code> column: the prompt a ticket runs at each change of its status</td></tr><tr><td><code>reports.py</code></td><td>what is written on a ticket, and what reaches your phone</td></tr><tr><td><code>ticket.py</code></td><td><code>Ticket</code> and <code>Job</code>, the two nouns everything else passes around</td></tr></tbody></table></div>
+<p>Around them sit the modules a run leans on rather than consists of: <code>store.py</code> and the board behind it (<code>ledger.py</code>, the tickets of <code>ponos.db</code>, and <code>pages.py</code>, the other pages kept there), <code>git.py</code>, <code>github_checks.py</code> (a pull request&#x27;s checks, and the merge that waits on them), <code>github_app.py</code> (the GitHub App and its tokens), <code>session.py</code> (and <code>tether.py</code>, what holds a session once its daemon is gone), <code>daemon.py</code> (the process around the scheduler: its lock, its signals, its <code>exec</code>), <code>launches.py</code> (« Run now »), <code>voice.py</code>, <code>kinds.py</code> (the four types of ticket, and what counts as a doubt), <code>progress.py</code>, <code>conversation.py</code>, <code>schedules.py</code>, <code>credits.py</code>, <code>db.py</code> (the local SQLite memory, <code>ponos.db</code>, and its numbered migrations), <code>journal.py</code> (every run and its steps, in it), <code>channels/</code> and <code>web/</code>.</p>
+<h3 id="regenerating-it">Regenerating it<a class="h-anchor" href="#regenerating-it" aria-label="Link to this section">#</a></h3>
+<p>The diagram is generated by <a href="https://github.com/tt-a1i/archify" rel="noopener">archify</a> from <code>diagrams/ponos.architecture.json</code>, which is the file to edit — never the HTML. The renderer is installed rather than vendored, and <code>.gitignore</code> keeps it out of the tree (<code>skills-lock.json</code>, which the installer writes beside it, is not committed either):</p>
+<pre><code class="language-bash">npx skills add tt-a1i/archify --skill archify --agent claude-code --copy   # archify 2.16
+ARCHIFY=.claude/skills/archify/bin/archify.mjs
+
+# The source declares a pinned revision, so the file links it draws are checked
+# against a real checkout: bump meta.repository.revision when you regenerate.
+node $ARCHIFY validate architecture diagrams/ponos.architecture.json \
+  --quality showcase --repo-root .
+
+node $ARCHIFY deliver architecture diagrams/ponos.architecture.json \
+  diagrams/architecture.html --quality showcase --repo-root .
+
+# Recapture the still this page shows, and keep the 2048x1320 light one
+node $ARCHIFY visual-check diagrams/architecture.html
+cp diagrams/architecture.visual-check.2048x1320.light.png diagrams/ponos.png
+rm diagrams/architecture.visual-check.*
+</code></pre>
+<p><code>deliver</code> refuses to write an artefact that fails its own layout and composition checks, so a diagram that lands is a diagram that reads.</p>
+<hr>
+<h2 id="the-consoles-own-code">The console&#x27;s own code<a class="h-anchor" href="#the-consoles-own-code" aria-label="Link to this section">#</a></h2>
+<p>The page is a <strong>React</strong> application — TypeScript, <a href="https://vite.dev" rel="noopener">Vite</a>, <a href="https://ui.shadcn.com" rel="noopener">shadcn/ui</a> on Tailwind v4, and react-resource-view&#x27;s admin layout over TanStack Router — and it lives in <code>frontend/</code>. What ships in the package is the <em>build</em>: <code>src/ponos/web/static/</code> holds <code>index.html</code> and the files under <code>assets/</code> — the console&#x27;s script and stylesheet, and the chunks loaded only when a page asks for them (the Markdown editor is the largest) — and those are committed. Every name under <code>assets/</code> carries a hash of the file, so <code>serve</code> lets a browser keep them for a year and gzips them on the way out; <code>index.html</code>, which names the current ones, is never kept, and that is how an update reaches a browser that cached the last build.</p>
+<p>That is the whole arrangement, and it is deliberate. <code>install.sh</code> clones this repository onto a machine that has <code>python3</code> and <code>git</code>, and <code>ponos service run</code> is <a href="https://fastapi.tiangolo.com" rel="noopener">FastAPI</a>, served by <a href="https://uvicorn.dev" rel="noopener">uvicorn</a>, in the version&#x27;s own <code>.venv</code>. <strong>Nothing about the console asks the machine that runs it for Node.</strong> Node is a thing you need to <em>change</em> the console, not to use it.</p>
+<p>The server side is four modules of <code>src/ponos/web/</code>. <code>server.py</code> is the door — the token, the sign-in, the pages shown before it, <code>serve</code> — and stays standard library only, because an installation still on v0.1.0 checks a new version by importing it with the machine&#x27;s <code>python3</code>. <code>app.py</code> is the application: one middleware, the guard, in front of every route — the token or the session cookie, the <code>Host</code>, the <code>X-Ponos</code> header on a write, the headers every answer carries — then the pages, the event stream (a <code>StreamingResponse</code>), the first connection, the update and the MCP server. <code>routes.py</code> is the API the page reads and writes, its bodies described by pydantic models; <code>answers.py</code> describes what it answers, the models its routes name — every route that answers JSON names one, and a test holds it; the three that answer bytes (a project&#x27;s picture, a file of the board, a file of the conversation) say none. The schema of all of it is served at <strong><code>/openapi.json</code></strong>, behind the same token as the rest — the schema only: the pages that draw one load their scripts from a CDN, which the console&#x27;s policy refuses.</p>
+<p>What the routes call is one object, <code>Api</code>, built the way a run is: one holder of the state — the configuration reread when its file changes, the project index, the tickets database ID, the tickets held between two readings, the moves queued for the board — in <code>web/base.py</code>, and the work split into chapters that add their methods to it. <code>web/api.py</code> puts them together and says why:</p>
+<div class="table"><table><thead><tr><th>File</th><th>What it holds</th></tr></thead><tbody><tr><td><code>web/tickets.py</code></td><td>the board and its tickets: reading, opening, creating, moving one</td></tr><tr><td><code>web/projects.py</code></td><td>the project index, a project&#x27;s page and its pictures</td></tr><tr><td><code>web/creation.py</code>, <code>web/removal.py</code></td><td>creating a project, deleting one</td></tr><tr><td><code>web/goals.py</code></td><td>the goals, and how far their tickets have gone</td></tr><tr><td><code>web/schedules.py</code></td><td>the schedules, and launching one now</td></tr><tr><td><code>web/configuration.py</code></td><td>the settings, a project&#x27;s own, the standing context</td></tr><tr><td><code>web/overview.py</code></td><td>the header&#x27;s state and the statistics</td></tr><tr><td><code>web/upkeep.py</code></td><td>the health checks and their fixes, the disk and the tidy</td></tr><tr><td><code>web/journals.py</code></td><td>the history, the session logs, the runs of a ticket</td></tr><tr><td><code>web/discussion.py</code></td><td>a ticket&#x27;s discussion, the decisions a card waits on, the chat&#x27;s frame</td></tr><tr><td><code>web/ideas.py</code></td><td>finding ideas, scoring them, turning the kept ones into tickets</td></tr></tbody></table></div>
+<pre><code class="language-sh">curl -H &quot;Authorization: Bearer $(ponos service run --print-token)&quot; http://127.0.0.1:8787/openapi.json
+</code></pre>
+<pre><code class="language-sh">cd frontend
+npm install
+npm run build      # writes ../src/ponos/web/static — commit what it writes
+npm run dev        # hot reload, proxying /api to a console you started yourself
+npm run dev:demo   # the same, on the made-up console of scripts/demo.py (below)
+npm run lint       # tsc, in the strict configuration the build uses
+npm run lint:hooks # oxlint: rules-of-hooks and exhaustive-deps, nothing else
+npm run types      # src/lib/api-types.d.ts, from the schema — commit what it writes
+npm run test:e2e   # the built console in your Chrome, on a board of files of its own
+npm test           # node --test on the message bar&#x27;s decisions — nothing to install
+npm run test:components  # Vitest in jsdom: one component at a time, drawn and clicked
+</code></pre>
+<p>The page reaches that API through one client, <code>frontend/src/lib/api.ts</code>, built with <a href="https://openapi-ts.dev/openapi-fetch/" rel="noopener">openapi-fetch</a> on the same <code>api-types.d.ts</code>: a call names its route and its method, and its parameters, its body and what it answers are read off the schema rather than written at the call. A path the server does not have, a body of the wrong shape or an answer taken for something it is not fails <code>npm run lint</code>. What the client adds is the rest — the <code>X-Ponos</code> header and the cookie on every request, the way back to the sign-in on a 401, the server&#x27;s sentence in an <code>ApiError</code>, and the raw bodies of a picture, a file or a recording, which the schema does not describe.</p>
+<p><code>npm run test:e2e</code> is Playwright, driving the Chrome already installed rather than a browser of its own: <code>e2e/console.py</code> starts a real <code>ponos service run</code> on a throwaway board, so the tests read the build that <code>npm run build</code> last wrote and nothing of yours. They hold what neither Python suite can see — that a page taller than the screen scrolls, by the wheel and by the keyboard, and still does once a dialog has come and gone. Two servers are started, on free ports: one for the conversation with the workspace, whose tests run one after another, and one for everything else, in parallel — a console holds a single conversation, and a turn left running there would be in every other test&#x27;s way. Set <code>PONOS_E2E_PORT</code> to pin them (the chat takes the next port).</p>
+<p><strong>One theme for the console and the site: Brand Assets&#x27;.</strong> The colours of both themes, the faces (Schibsted Grotesk for headings, the system&#x27;s own for the rest), the radii and the shadows are Hermez&#x27;s design system, hermez-agency/brand-assets, and come from its shadcn registry into <code>frontend/src/theme.css</code> — a file nobody edits by hand (AGENTS.md, « Le thème Brand Assets », says how to update it). <code>frontend/src/tokens.css</code> holds only what Ponos needs on top — the chart series, the families of blocks, the sub-types of a ticket — each a <code>var()</code> of a Brand Assets token, never a value: <code>tests/run.py</code> refuses one. A colour the charter lacks is built from its tokens there, and named in the pull request as a candidate to move up into Brand Assets. <code>index.css</code> imports both. The landing page has no build step, so it links <code>docs/tokens.css</code> — the two files in one, which <code>npm run build</code> writes and <code>tests/run.py</code> checks; <code>docs/index.html</code> names no colour of its own, and recopies the shapes of Brand Assets&#x27; button, badge, card and tabs as plain classes. The scroll bars are the theme&#x27;s too — thin, in the colour of a border, on every element — and nothing in the console draws them again.</p>
+<p>The components Brand Assets also ships — button, badge, card, input, label, checkbox, tabs, popover, dialog, alert dialog, select, sonner — are its classes in <code>frontend/src/components/ui/</code>, but not its files: Brand Assets writes them on Base UI (a <code>render</code> prop), the console on Radix (<code>asChild</code>, used everywhere). To follow a change, read <code>https://hermez.dev/brand-assets/r/&lt;name&gt;.json</code> and carry its classes over, with Radix&#x27;s attributes where Base UI has its own (<code>data-[state=open]</code> for <code>data-open</code>, <code>data-[state=checked]</code> for <code>data-checked</code>, <code>data-[state=active]</code> for <code>data-active</code>, <code>data-[orientation=…]</code> for <code>data-horizontal</code>). What stays Ponos&#x27; is said in a comment on the spot: the layout of a window or a popover (its gap, its width), a <code>group-has-*</code> that <code>stylesheet.test.ts</code> refuses, a toast that follows the console&#x27;s theme and wears the robot.</p>
+<p><code>npm test</code> runs <code>src/lib/*.test.ts</code> with Node&#x27;s own test runner, which reads TypeScript as it is (Node 22.18 or later): what it covers is what the message bar decides without a page — which file it takes, what a pasted capture is called, when the arrow is off, what <code>&gt;st</code> completes to — kept in <code>src/lib/composer.ts</code>, which imports nothing for that reason.</p>
+<p><code>npm run test:components</code> is the layer between the two: Vitest, with Testing Library, draws one component at a time in jsdom — the message bar, a ticket&#x27;s page, the statistics band — and checks what a reader would see: which file is refused and why, when the arrow lights up, which tab a ticket opens on. The tests sit beside their component as <code>*.test.tsx</code> (<code>.test.ts</code> stays Node&#x27;s), mock what the component reads around it rather than start a server, and ask for the English sentence of a <code>t(&quot;...&quot;)</code>, which is its key: the console is drawn in English there whatever the machine&#x27;s language, so a French translation that changes moves no test.</p>
+<p><code>npm run dev</code> proxies <code>/api</code> to <code>http://127.0.0.1:8787</code> — set <code>PONOS_ORIGIN</code> for another address. Open the real console once first (<code>ponos service run</code>, then its URL with the token): the dev server borrows the cookie that URL sets, because the API refuses anything else.</p>
+<p><strong>Working on the console with nothing real behind it.</strong> Three lines:</p>
+<pre><code class="language-sh">python3 scripts/demo.py            # a console on made-up data, port 8791, token &quot;demo&quot;
+cd frontend &amp;&amp; npm run dev:demo    # the page, hot reloaded, proxying /api to it
+# open http://127.0.0.1:8791/?token=demo once (the cookie), then http://127.0.0.1:5173
+</code></pre>
+<p><code>scripts/demo.py</code> is a real <code>ponos service run</code> on a throwaway board in <code>ponos.db</code>, under a temporary <code>XDG_STATE_HOME</code> and <code>HOME</code>, with a stand-in <code>claude</code>, <code>gh</code> and <code>systemctl</code> first in the <code>PATH</code> — no network, nothing of yours read or written, and the directory removed when you press Ctrl-C. The board is drawn to be looked at: eight projects, sixty-odd tickets in every column, six weeks of sessions and costs, a stop of every family, recurrences, goals, ideas, a bell and conversations. It is deterministic (one seed, dates counted back from the start), and it shares only its harness (<code>scripts/workbench.py</code>) with <code>e2e/console.py</code>, whose data stay the tests&#x27; own.</p>
+<p><strong>Adding a component.</strong> The project is a plain shadcn/ui project — <code>frontend/components.json</code> is its configuration, and the components live in <code>frontend/src/components/ui/</code> where the CLI puts them:</p>
+<pre><code class="language-sh">cd frontend
+npx shadcn@latest add dialog dropdown-menu
+</code></pre>
+<p>The repository also declares the <strong>shadcn MCP server</strong> in <code>.mcp.json</code>, pointed at <code>frontend/</code>, so an agent working in this repository can search the registry, read a component&#x27;s source and install it without leaving the session. Claude Code asks before it starts a server a repository declares; <code>/mcp</code> is where you say yes, and where you check it came up.</p>
+<p><code>components.json</code> carries an empty <code>&quot;registries&quot;: {}</code> on purpose. The CLI merges its own defaults over that key, so declaring <code>@shadcn</code> there by hand would <em>replace</em> its style-aware URL and quietly break <code>add</code>; leaving the key present but empty is what makes the MCP server announce the registry — without it, <code>get_project_registries</code> answers that none is configured and <code>list_items_in_registries</code> refuses to look.</p>
+<p><strong>The frame is react-resource-view&#x27;s.</strong> Every page of the console is a resource of one <a href="https://github.com/hermez-agency/react-resource-view" rel="noopener">react-resource-view</a> <em>scope</em> — <code>frontend/src/resources/scope.tsx</code> — and the frame around them is the package&#x27;s <code>AdminLayout</code>: the sidebar built from the scope&#x27;s menu, the bar over the page, the page&#x27;s heading, and a navigation bar along the bottom edge on a phone. The console adds its mark, the end of the bar (the stream&#x27;s dot, the version, <em>Refresh</em>, the light) and an entry component that puts a count beside a name; the conversation with the workspace stays outside the frame, in the drawer the bubble opens.</p>
+<p>The resources are <code>frontend/src/resources/*.tsx</code>. The board, the ticket page and the <em>New ticket</em> form are one declaration — <code>tickets.tsx</code> — which the package renders as the column layout, the table, the header the list opens on, the panel a new ticket is written in and the addresses from it, with the forms drawn by <a href="https://github.com/hermez-agency/react-data-form" rel="noopener">react-data-form</a>. The projects, the schedules and the settings are declared the same way. The one text every ticket is told is not a resource at all: it is a block at the top of the projects&#x27; list, which it covers.</p>
+<p>The package knows neither this router nor this API. The router is <a href="https://tanstack.com/router" rel="noopener">TanStack Router</a>, reached through the adapter the package ships (<code>react-resource-view/tanstack</code>), in the package&#x27;s <code>query</code> routing mode — the one page the Python server serves is <code>/</code>, so the board is <code>/?view=console/tickets/list</code>, a ticket <code>/?view=console/tickets/read/&lt;id&gt;</code>, and the same ticket in its window over the board <code>/?view=console/tickets/list/tickets/read/&lt;id&gt;</code> — a reload opens it there again, Back closes it. The <em>dialect</em> is twenty lines in <code>frontend/src/lib/resource-view.ts</code>, because every read and write of a resource is its own (the rows come off the stream, a ticket off <code>/api/tickets/&lt;id&gt;</code>, a drop is <code>POST …/status</code>). The two transcripts — the workspace&#x27;s and a ticket&#x27;s — are shadcn&#x27;s <code>message</code> and <code>message-scroller</code>.</p>
+<p><strong>Adding a sentence.</strong> The console is written in English and the sentence <em>is</em> the key: <code>t(&quot;Nothing is running.&quot;)</code> through <a href="https://github.com/hermez-agency/react-mini-i18n" rel="noopener">react-mini-i18n</a>, whose dictionary for French is <code>frontend/src/lib/french.ts</code> — one line per sentence, and a key nobody has translated is drawn as it was written rather than as a name nobody meant to read. The machinery is <code>frontend/src/lib/i18n.ts</code>: which language, how it was guessed, and <code>useT()</code>, which is <code>t</code> plus the redraw. The checks of the dashboard&#x27;s health band (<code>health/</code>) keep their French apart, in <code>frontend/src/lib/health-french.ts</code>, which the band fetches when it is drawn (<code>useFrench</code>, or <code>&lt;Worded&gt;</code> around a part): the first load of a French page is held to 505 kB, and most pages never say one of those sentences. So do the settings pages, in <code>settings-french.ts</code>, and the first connection&#x27;s steps, in <code>setup-french.ts</code> — a sentence the board, or a page that does not fetch them, also says stays in <code>french.ts</code>. Two of the sentences the console shows are not written in it — what a setting is called and the line of help under it come from <code>web/settings.py</code> — and they are looked up by those very words, in <code>settings-french.ts</code> (the six pages&#x27; titles, which the tabs draw first, in <code>french.ts</code>), so a sentence reworded on the Python side has to be reworded here too. A test says so by name.</p>
+<p>Two rules the console keeps, and they predate React:</p>
+<ul><li><strong>The stream is the truth.</strong> A click posts and says nothing; what appears on the screen is what came back on <code>/api/events</code>. So two open tabs show the same thing, and an answer typed on a phone shows up on the laptop without either of them asking. The board travels on it whole once, when a tab connects, then as the tickets that changed (<code>changes</code>, numbered after the board they follow): a tab that finds a number missing asks for the whole board again, and a tab that reconnects is given it if it moved meanwhile.</li><li><strong>Nothing is loaded from anywhere but this machine.</strong> No CDN, no web font, no analytics — a console that reached off the machine would look broken on a train and would tell somebody else when you opened it. A test asserts it against the shipped files.</li></ul>
+<p>The page opens dark, because it sits beside a terminal and the thing it shows most of the time is a log. The switch at the end of the bar changes that, and the choice is one line in the browser&#x27;s <code>localStorage</code> — read before the first paint, so the page never flashes white on the way to dark.</p>
+<hr>
+<a id="mascot"></a>
+<h2 id="ponos-the-mascot">Ponos, the mascot<a class="h-anchor" href="#ponos-the-mascot" aria-label="Link to this section">#</a></h2>
+<p><img src="/mascot/states.png" alt="Ponos in every state, light and dark, and the same SVG from 18 to 160 px" loading="lazy"></p>
+<p>The product is called <strong>Ponos</strong>, and so is its face: a small robot named after the Greek god of toil, whose mood follows a ticket. He is a head and nothing else — the logo&#x27;s very head, flat, in two oranges: two ears, a flame with its heart, a shell whose screen is his face — and every state is said by the face alone. What a machine runs or addresses keeps the first name — the command, the package, the repository, the paths and the element&#x27;s tag all stay <code>ponos</code>. He lives in one file, <a href="/mascot/ponos-robot.js"><code>docs/mascot/ponos-robot.js</code></a> — a Web Component in vanilla JavaScript, because the landing page is a single static file with no build step and has to load it from a <code>&lt;script&gt;</code> tag:</p>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;mascot/ponos-robot.js&quot;&gt;&lt;/script&gt;
+&lt;ponos-robot state=&quot;working&quot; theme=&quot;dark&quot; size=&quot;96&quot;&gt;&lt;/ponos-robot&gt;
+</code></pre>
+<div class="table"><table><thead><tr><th>Attribute</th><th>Values</th></tr></thead><tbody><tr><td><code>state</code></td><td><code>idle</code> (default), <code>thinking</code>, <code>working</code>, <code>success</code>, <code>error</code>, <code>sleep</code>, <code>waiting</code> — any key of <code>STATES</code></td></tr><tr><td><code>theme</code></td><td><code>auto</code> (default, follows <code>prefers-color-scheme</code>), <code>light</code>, <code>dark</code></td></tr><tr><td><code>size</code></td><td>a width in pixels; without it the robot takes the width of its container (the element is a square, and so is the head)</td></tr><tr><td><code>still</code></td><td>present, and the robot holds the pose of its state: no animation, no blinking — for a list of many</td></tr></tbody></table></div>
+<div class="table"><table><thead><tr><th>State</th><th>On the board</th><th>The face</th></tr></thead><tbody><tr><td><code>idle</code></td><td>waiting for a ticket</td><td>oval eyes, a small smile; breathes, the flame wavers, blinks at random</td></tr><tr><td><code>thinking</code></td><td>a ticket is in progress</td><td>eyes up to the right, a flat mouth; the flame wavers faster</td></tr><tr><td><code>working</code></td><td>Claude Code is at it</td><td>eyes narrowed to bars, a flat mouth; breathes quicker, the flame flickers</td></tr><tr><td><code>success</code></td><td>the pull request is open</td><td>eyes in arcs, a wide smile, an orange spark that twinkles</td></tr><tr><td><code>error</code></td><td>the ticket is blocked</td><td>round eyes, a pout, the flame grey and still, its heart paler — a fire gone out</td></tr><tr><td><code>sleep</code></td><td>the queue is empty</td><td>eyes closed, a small round mouth, the flame down to an ember, two *z*s drifting</td></tr><tr><td><code>waiting</code></td><td>a person has the next move — a review, the credits</td><td>three dots that tick</td></tr></tbody></table></div>
+<p>The animations stay small — a breath, a blink, the flame in a draught. With <code>prefers-reduced-motion</code>, every one of them stops and the robot holds the pose of its state, which the face says on its own.</p>
+<p>At 24 pixels and under — a card, a toast — ears, the flame&#x27;s heart and a thin mouth are a smudge, so the robot is the logo&#x27;s simple head, with each state&#x27;s <code>tiny</code> face: bigger eyes, thicker strokes, the mouth left out where the eyes say enough. The state still reads. It is a container query on the element (and a media query in the standalone SVG, or <code>standalone({ small: true })</code> to force it), so nothing has to ask for it.</p>
+<h3 id="the-logo">The logo<a class="h-anchor" href="#the-logo" aria-label="Link to this section">#</a></h3>
+<p>The app&#x27;s icon is the <strong>logo</strong>: the robot&#x27;s head in its <code>idle</code> face — ears, flame, orange shell, dark screen, eyes and mouth — with no frame, on a transparent ground. It is the same on a light page and a dark one, so it has one version. At 24 px and under it is drawn simpler, larger and without ears, flame heart or mouth, with bigger eyes — the robot&#x27;s own SMALL rule, at the same size. It lives in <a href="/mascot/ponos-logo.js"><code>docs/mascot/ponos-logo.js</code></a>, and is written out as <code>docs/mascot/logo.svg</code> (both drawings, a media query picking the simple one at 24 px and under) and <code>favicon.svg</code> (the simple one). It is the favicon of the site and of the console, the icon a dock and a notification show, and the Dokploy template&#x27;s. An app icon is square: the head on a <code>#1c1917</code> stone ground at about 73 % of the side — a rounded square for the installed app, the stone to the edge for iOS and for the maskable icon, the head inside its safe zone. Its orange is Brand Assets&#x27; <code>--hermez-orange</code> (<code>theme.css</code>): headings, icons and the logo, never running text.</p>
+<h3 id="in-the-console">In the console<a class="h-anchor" href="#in-the-console" aria-label="Link to this section">#</a></h3>
+<p>The web console bundles the same file — <code>frontend/</code> imports it through the <code>@mascot</code> alias, and its favicon is <code>docs/mascot/favicon.svg</code> — so the robot is never drawn twice. It is the mark at the top of the menu — in the bar, on a phone — in the runner&#x27;s mood right now (asleep on an empty queue, thinking while a ticket is claimed, working while a session runs, happy for a few seconds when a ticket comes back, put out when one has just been blocked or the stream is lost, waiting when the credits are out), with its name beside it; one per card and per row of the board, in the mood of its column; and the face of every empty list, loading page, error and toast. Only a ticket in progress moves on the board — the others are <code>still</code> — and every robot follows the console&#x27;s own light or dark theme and is hidden from screen readers, the words beside it carrying the state. The right end of the bar keeps words only — the stream, the version, the sync with the board — and no face.</p>
+<h3 id="layers">Layers<a class="h-anchor" href="#layers" aria-label="Link to this section">#</a></h3>
+<p>The drawing sits on the logo&#x27;s 120 × 120 grid, flat colours only, and its groups carry a <code>data-layer</code>:</p>
+<pre><code>rig                            everything that breathes
+└── head
+    ├── the ears                .full
+    ├── flame                   its heart (.full), or the simple flame (.simple)
+    ├── the shell, its screen   .full, with a face per state — [data-face=&quot;idle&quot;]…, only the state&#x27;s own is shown
+    └── the simple head         .simple, with a tiny face per state — shown at 24 px and under
+fx                             what a state draws around the head: the spark, the z&#x27;s
+</code></pre>
+<p>Each layer that turns or scales has its pivot in <code>PIVOTS</code>, in the grid&#x27;s own units, so a state scales the flame without knowing how big the robot is drawn.</p>
+<h3 id="colours">Colours<a class="h-anchor" href="#colours" aria-label="Link to this section">#</a></h3>
+<p>Colours are CSS variables, never literal fills in the drawing; <code>PALETTES</code> holds a <code>light</code> and a <code>dark</code> set — the same values, since the orange head reads on both grounds. A page can override any of them on the element itself:</p>
+<div class="table"><table><thead><tr><th>Variable</th><th>Used for</th><th>Value</th></tr></thead><tbody><tr><td><code>--robot-body</code></td><td>the head</td><td><code>#E8611A</code></td></tr><tr><td><code>--robot-body-shade</code></td><td>the ears</td><td><code>#BF4A02</code></td></tr><tr><td><code>--robot-screen</code></td><td>the screen</td><td><code>#1c1917</code></td></tr><tr><td><code>--robot-eye</code></td><td>eyes, mouth and the flame&#x27;s heart</td><td><code>#FFE1CC</code></td></tr><tr><td><code>--robot-flame</code></td><td>the flame, the spark, the *z*s</td><td><code>#E8611A</code></td></tr><tr><td><code>--robot-ash</code></td><td><code>error</code>: the flame gone out</td><td><code>#a8a29e</code></td></tr><tr><td><code>--robot-ash-core</code></td><td><code>error</code>: its heart</td><td><code>#e7e5e4</code></td></tr></tbody></table></div>
+<pre><code class="language-css">ponos-robot.holiday { --robot-body: #4ade80; --robot-flame: #fde047; }
+</code></pre>
+<h3 id="adding-a-state">Adding a state<a class="h-anchor" href="#adding-a-state" aria-label="Link to this section">#</a></h3>
+<p>A state is one entry in <code>STATES</code>, never a copy of the drawing: a label, what it means, its <code>face</code> — SVG on the screen, inked with the classes <code>ink</code> (a fill) and <code>line</code> (a stroke) — its <code>tiny</code> face, the same on the simple head, an optional <code>fx</code> around the head, and a map of layer → CSS declarations. The plain declarations are the pose; <code>animation</code> names a keyframe from <code>KEYFRAMES</code> (without its <code>robot-</code> prefix); <code>blink: true</code> lets the component close the eyes — the group of class <code>eyes</code> — at random moments.</p>
+<pre><code class="language-js">// in STATES
+surprised: {
+  label: &#x27;Surprised&#x27;,
+  means: &#x27;a comment just arrived&#x27;,
+  blink: true,
+  face: `&lt;g class=&quot;eyes&quot;&gt;&lt;circle class=&quot;ink&quot; cx=&quot;46&quot; cy=&quot;66&quot; r=&quot;8&quot;/&gt;&lt;circle class=&quot;ink&quot; cx=&quot;74&quot; cy=&quot;66&quot; r=&quot;8&quot;/&gt;&lt;/g&gt;
+    &lt;circle class=&quot;ink&quot; cx=&quot;60&quot; cy=&quot;84&quot; r=&quot;4&quot;/&gt;`,
+  tiny: &#x27;&lt;g class=&quot;eyes&quot;&gt;&lt;circle class=&quot;ink&quot; cx=&quot;44&quot; cy=&quot;72&quot; r=&quot;12&quot;/&gt;&lt;circle class=&quot;ink&quot; cx=&quot;76&quot; cy=&quot;72&quot; r=&quot;12&quot;/&gt;&lt;/g&gt;&#x27;,
+  layers: { flame: { animation: &#x27;boing .5s ease-out infinite&#x27; } },
+},
+// in KEYFRAMES
+boing: &#x27;0%, 100% { transform: scaleY(1) } 40% { transform: scaleY(1.25) }&#x27;,
+</code></pre>
+<h3 id="regenerating-the-files">Regenerating the files<a class="h-anchor" href="#regenerating-the-files" aria-label="Link to this section">#</a></h3>
+<p>The standalone SVGs, the favicons, the Open Graph card, the sheet above and every icon are written from the two modules — none of them is drawn by hand:</p>
+<pre><code class="language-bash">node scripts/mascot.mjs   # robot.svg, logo.svg, favicon.svg, og.png, states.png in docs/mascot/;
+                          # the app icons in frontend/public/pwa/; favicon.ico and apple-touch-icon.png in docs/;
+                          # the desktop icons in src/ponos/icons/; docker/dokploy/ponos.svg
+</code></pre>
+<p>The PNGs are screenshots from headless Chrome (<code>$CHROME</code>, or <code>google-chrome</code> on the <code>PATH</code>), only for the places that will not take an SVG; on the page, the robot is always vector. Run it again after any change to either module, and commit what it writes.</p>
+<hr>
+<h2 id="tests">Tests<a class="h-anchor" href="#tests" aria-label="Link to this section">#</a></h2>
+<pre><code class="language-sh">uv sync                        # httpx, pydantic, cryptography, FastAPI, uvicorn and the tools below
+uv run python tests/run.py     # one process per core; -j 1 runs the cases one after the other
+uv run python tests/functional.py
+</code></pre>
+<p>No framework, and no dependency beyond the runner&#x27;s own: a suite that needs more of an install than the runner does is a suite that stops being run. <code>python3 tests/run.py</code> works just as well with <code>requirements.txt</code> installed in that Python — which is what the CI does — and runs itself again under the checkout&#x27;s <code>.venv</code> when <code>python3</code> has no FastAPI, which the console&#x27;s cases start for real: <code>uv sync</code> once, and the command stays the same. The browser tests&#x27; <code>e2e/console.py</code> does the same. The requests the runner sends go through <code>ponos/http.py</code>, and the tests answer them with an <code>httpx.MockTransport</code> (<code>_http_answering</code> in <code>tests/support.py</code>); the functional suite keeps its own <code>ponos.db</code>, in a temporary state directory.</p>
+<p>The pure part is written one file per module — <code>tests/test_update.py</code> for <code>update.py</code>, <code>tests/test_web_server.py</code> for <code>web/server.py</code> — so that two tickets touching two modules touch two files; what several of them share, the doubles of a session or of a board, is in <code>tests/support.py</code>. A case is a function registered with <code>@case</code>, and what it needs set up and taken down around it — a state directory of its own (<code>state_home</code>), an installation of this very runner (<code>installation</code>), a whole machine for the functional suite (<code>machine</code>, with <code>@runner_settings(...)</code> for what it changes of <code>[runner]</code>) — it names as a parameter: a fixture, written once in <code>support.py</code> or <code>functional.py</code> with <code>@fixture</code>. <code>tests/run.py</code> imports every <code>tests/test_*.py</code> and runs what they registered, opening each fixture a case names; both scripts share the cases among one process per core, each of them with directories of its own, so that no case leans on another having run first. A case that cannot run where it is — the version&#x27;s commit, in a copy without <code>.git</code> — raises <code>support.Skip(&quot;why&quot;)</code>: both runners report it skipped, with its reason.</p>
+<p>The same cases also run under <strong>pytest</strong>, with the contributor&#x27;s tools that <code>pyproject.toml</code> declares and <code>uv.lock</code> pins — <a href="https://docs.astral.sh/uv/" rel="noopener">uv</a> installs them into <code>.venv</code>:</p>
+<pre><code class="language-sh">uv sync                              # pytest, pytest-cov, pytest-xdist, ruff and mypy, at the locked versions
+uv run pytest                        # both suites, one worker per core: -k to pick a case, -x to stop at the first failure
+uv run pytest tests/test_update.py   # one module
+uv run pytest -m &quot;not functional&quot;    # the pure part only
+uv run pytest -n 0                   # in one process and in order, for a debugger
+uv run pytest --cov=src/ponos        # with the coverage, the CI&#x27;s floor being 80 %
+uv run ruff check .                  # the lint the CI runs
+uv run ruff format .                 # the format the CI checks
+uv run mypy                          # the types of src/ponos, tests/ and scripts/: strict, every file
+</code></pre>
+<p>The same checks can run before each commit rather than minutes after the push, with <a href="https://pre-commit.com" rel="noopener">pre-commit</a>, which <code>uv sync</code> brings along:</p>
+<pre><code class="language-sh">uv run pre-commit install                      # once per clone: the hook goes into .git/hooks
+uv run --frozen pre-commit run --all-files     # every hook, on the whole tree
+</code></pre>
+<p><code>.pre-commit-config.yaml</code> runs <code>ruff check --fix</code> and <code>ruff format</code> on the staged Python, <code>uv lock --check</code> when <code>pyproject.toml</code> or <code>uv.lock</code> changes, rewrites <code>requirements.txt</code> from the lockfile with the CI&#x27;s own command — a diff fails the commit, and the file left behind is the one to stage — and refuses a commit that changes <code>src/ponos/web/static/</code> without changing anything in <code>frontend/</code>, since that directory is what <code>npm run build</code> writes. Every hook runs the tools <code>uv.lock</code> pins, so nothing is fetched and nothing drifts from the CI. Run it by hand with <code>--frozen</code>: a plain <code>uv run</code> updates <code>uv.lock</code> before the hook can see that it lagged. It is a contributor&#x27;s tool and nothing more: no installation reads the file. <code>SKIP=static-built-from-frontend git commit</code> lets through a rebuild that has no source change, a new Node for instance.</p>
+<p><code>tests/conftest.py</code> hands pytest the very cases the two scripts run, one test each under its own name, and the same fixtures: nothing is written twice. The coverage counts the Python a test starts in a subprocess — <code>python3 -m ponos</code>, an update trying its new code — as well (<code>[tool.coverage.run] patch = [&quot;subprocess&quot;]</code>); the doubles of <code>tests/functional.py</code> (<code>git</code>, <code>gh</code>, <code>claude</code>) start with <code>python -S</code>, without the <code>.pth</code> that does it, since they hold none of <code>src/ponos</code> and <code>git</code> alone runs dozens of times a scenario. Ruff checks pyflakes, the pycodestyle errors, warnings, bugbear, the order of imports, the syntax of Python 3.11 and some simplifications, with no exception list: a deviation is fixed, or justified by a <code># noqa</code> on its line. <code>ruff format</code> is enforced too; the commit that formatted the whole repository is in <code>.git-blame-ignore-revs</code>, which GitHub reads and <code>git config blame.ignoreRevsFile .git-blame-ignore-revs</code> makes local <code>git blame</code> read. The technical audit of October 2026, with what comes next, is <a href="https://github.com/hermez-agency/ponos/blob/main/notes/audit-technique-2026-10.md" rel="noopener">notes/audit-technique-2026-10.md</a>.</p>
+<p>The first covers the pure part — identifier collisions, status mapping, the ticket page in its two parts, deep links, property encoding, which message answers which ticket, who a comment is addressed to — which is to say what has already gone wrong once, or would go wrong silently. It touches neither git nor the network.</p>
+<p>The second covers the road itself, which is the half that breaks quietly: ready ticket → worktree → session → branch → pull request, and the status written back onto the ticket. Four scenarios — a code ticket that comes back as a pull request, a writing ticket answered in its own page without a single git command, a session that fails without leaving an orphan worktree, and a board with two projects where the ticket has to run in the repository its <code>Project</code> relation names. Two more follow a ticket with no <code>Type</code>: one classified <em>Publication</em>, prepared into <em>In review</em> without a worktree and published only once it was moved to <em>Validated</em>; one the classification hesitated over, blocked with the question while a ticket typed by hand runs beside it. Nothing is mocked: a <strong>board of its own</strong> — a <code>ponos.db</code> in a temporary state directory — keeps a state the assertions read back, a repository and a bare remote stand in for GitHub, and a <code>claude</code> and a <code>gh</code> at the head of <code>PATH</code> do what the real ones do minus the thinking and the network. Nothing leaves the machine, nothing is written outside a temporary directory — <code>XDG_STATE_HOME</code> moves with the test — and the four of them take a handful of seconds.</p>
+<p>How fast the console goes from page to page is a browser&#x27;s question, so it is not in either suite:</p>
+<pre><code class="language-sh">node scripts/measure-console.mjs --runs 3 --throttle 4
+</code></pre>
+<p>writes a throwaway board of 350 tickets, 340 of them Done, serves it from this checkout and drives headless Chrome (<code>$CHROME</code>, or <code>google-chrome</code>) over the board, the projects and the schedules — how long each page takes to be drawn, and the longest the browser is held on the way. <code>--throttle</code> slows the CPU down by that factor.</p>
+<p>The film the landing page shows in its hero is the console too, and it is regenerated the same way:</p>
+<pre><code class="language-sh">node scripts/film-console.mjs
+</code></pre>
+<p>writes the demonstration board of the screenshots, serves it from this checkout and films headless Chrome through one ticket — <em>New ticket</em>, <em>In progress</em> with its live line, <em>In review</em> with its cost, <em>Decide</em> then <em>Validate</em> — in light and in dark, into <code>docs/media/console-loop-{light,dark}.mp4</code> and their posters (ffmpeg makes the videos). No Claude Code session runs: a stand-in holds the scheduler&#x27;s place, writes the session log and moves the ticket with the runner&#x27;s own pieces, so the console shows what it shows of a real run. The script also writes, into <code>docs/index.html</code> and its French twin <code>docs/fr/index.html</code>, the second at which each of the four gestures begins, for the legend beside the film to follow it.</p>
+<p><code>.github/workflows/ci.yml</code> runs both suites on every pull request and on every push to <code>main</code>, on Python 3.11 — the oldest the runner promises — after installing <code>requirements.txt</code> as an installation does, and nothing else — the runner opens its own PRs, and none of them was checked before merge until this ran. On 3.13, that job only runs the pure part under <code>TZ=Australia/Sydney</code>, a zone with summer time: 3.13 itself is the quality job&#x27;s, below, and each check runs once per variant that can fail it. A second job builds and lints <code>frontend/</code> the same way, but only when <code>frontend/**</code> or <code>src/ponos/web/**</code> changed — the browser tests open the console&#x27;s server as much as its page — and then fails if <code>src/ponos/web/static</code> is not exactly what that build produces: the console is served from the committed build, so a change to the console without its build is a change nobody receives. The workflow only ever reads the repository (<code>permissions: contents: read</code>). A third job runs <code>uv sync --locked</code>, ruff, checks that <code>requirements.txt</code> is the export of <code>uv.lock</code>, and runs both suites under pytest with their coverage, which fails under 80 %. <code>.github/workflows/release.yml</code> is separate: it re-runs both suites once more, at the tagged commit, when a version is published. <code>.github/workflows/links.yml</code>, on Mondays and by hand, asks the network whether every external link of the README, this file, the guide and the site still answers (<code>python3 scripts/check-links.py</code> does the same locally); it gates no pull request, since a site down for an hour is no reason to refuse a commit.</p>
+<p><code>.github/workflows/install.yml</code> installs Ponos from nothing, the way a stranger does: <code>install.sh</code> piped into <code>sh</code> by a user who is not root, in an <code>ubuntu:24.04</code> with curl, git and python3 only — no systemd session, no python3-venv. Neither suite ever ran <code>install.sh</code>, and it took a throwaway container ten minutes to find a fresh installation offered to go back from <code>main</code> to v0.2.0, its <code>workspace_root</code> missing and <code>ponos doctor</code> red. <code>scripts/fresh-install.sh</code> is the whole scenario: the commit under test becomes <code>main</code> of a bare repository that git is told is github.com/hermez-agency/ponos, and the release its <code>__version__</code> names is tagged on it there — moved if that number is already released —, so the installation, which takes the newest release, makes its real <code>git clone --depth 1</code> of that commit and its real fetch of the tags, without the network but for PyPI. Then four checks, each said even when another failed: the installation ends and <code>ponos --version</code> says the release&#x27;s number, the console answers <code>GET /api/setup</code> unclaimed, <code>ponos doctor</code> has no problem but Claude Code missing (the first connection&#x27;s), and <code>ponos update --check</code> answers and never offers a version older than the one installed. It runs on a pull request that touches <code>install.sh</code>, <code>update.py</code>, <code>environment.py</code>, <code>health/</code> or the job itself, every night on <code>main</code>, and by hand; locally, from a clone with its tags:</p>
+<pre><code class="language-sh">docker run --rm -v &quot;$PWD:/repo:ro&quot; ubuntu:24.04 sh /repo/scripts/fresh-install.sh
+</code></pre>
+<hr>
+<h2 id="the-sites-blog">The site&#x27;s blog<a class="h-anchor" href="#the-sites-blog" aria-label="Link to this section">#</a></h2>
+<p>Articles are Markdown files in the repository; publishing one is adding a file and running the build. They live in <code>blog/content/&lt;lang&gt;/&lt;slug&gt;.md</code> (<code>en</code> and <code>fr</code>) — not under <code>docs/</code>, which is served as it is and where a test refuses Markdown. The file name is the slug: <code>/blog/&lt;slug&gt;/</code>, <code>/fr/blog/&lt;slug&gt;/</code>.</p>
+<pre><code class="language-markdown">---
+title: &quot;The title&quot;
+description: One or two sentences — the meta description, the Open Graph text and the lead.
+date: 2026-11-13
+updated: 2026-12-01      # optional
+tags: [Claude Code, backlog]
+lang: en
+translation: slug-of-the-french-version   # optional; one side is enough
+category: Behind the scenes               # optional
+---
+
+Body in Markdown: `##` and `###` headings (the page&#x27;s `h1` is the title), lists,
+code fences, tables, `&gt; quotes` (end with `&gt; — source` for a citation),
+`&gt; [!NOTE] Title` for an aside, and an image alone on its line for a wide figure
+(its title is the caption).
+</code></pre>
+<h3 id="an-articles-illustration">An article&#x27;s illustration<a class="h-anchor" href="#an-articles-illustration" aria-label="Link to this section">#</a></h3>
+<p>Every article has an illustration — a flat SVG drawn by Claude to Brand Assets&#x27; grammar and Ponos&#x27; palette (no text, no logo, no character; the same grammar as the other Hermez blogs, only the palette changes). The method, the palettes and the tool live in <a href="https://github.com/hermez-agency/brand-assets" rel="noopener">brand-assets</a> — its <code>skills/illustrations-article/SKILL.md</code> — and are not copied here. With a clone of it and <code>pnpm install</code> run once in its <code>site/</code>:</p>
+<ol><li>Draw the SVG from <code>pnpm illustrations template ponos</code>, check it (<code>pnpm illustrations check</code>) and look at its rasters in both themes, as the skill says. Keep the source in <code>blog/illustrations/&lt;name&gt;.svg</code>.</li><li><p>Write the rasters next to the pages, with absolute paths:</p>
+<pre><code class="language-sh">pnpm --dir &lt;brand-assets&gt;/site illustrations rasterize &lt;ponos&gt;/blog/illustrations/&lt;name&gt;.svg \
+  --out &lt;ponos&gt;/docs/blog/illustrations --themes light,dark
+</code></pre>
+<p>That gives <code>&lt;name&gt;-480|960.avif|webp</code> (and <code>-dark-</code>) and <code>&lt;name&gt;-share.jpg</code>, 1200 × 630.</p></li><li>Declare it in <code>blog/illustrations/illustrations.json</code>, under <code>&lt;lang&gt;/&lt;slug&gt;</code> — one entry per article, the English and French versions sharing the file, each with its own <code>alt</code>.</li></ol>
+<p>The page inlines the SVG, so it follows the site&#x27;s light/dark switch (an <code>&lt;img&gt;</code> would follow only the system&#x27;s setting); the index and the &quot;read also&quot; cards serve the rasters in a <code>&lt;picture&gt;</code> (AVIF, then WebP, 480 and 960 wide), one per theme, and <code>og:image</code> is the share JPEG. The build has no Node and does not rasterize: it fails, naming the file, when an article has no illustration, or when a declared one lacks its SVG or one of its nine rasters.</p>
+<p>Then <code>python3 scripts/build_blog.py</code> writes the article page, both blog indexes (newest first, as cards), one Atom feed per language, <code>docs/sitemap.xml</code> and the Blog block of <code>docs/llms.txt</code>; commit what it writes. <code>--check</code> writes nothing and fails when the committed pages are behind the sources — <code>tests/test_blog.py</code> runs it. Every page gets its canonical, <code>hreflang</code> between the two versions, Open Graph and Twitter Card, and JSON-LD (<code>BlogPosting</code>, <code>BreadcrumbList</code>; the author and publisher are Hermez, never a person). The look is Brand Assets&#x27; <code>Article</code> (<code>site/src/ui/article.tsx</code>) written as plain CSS in <code>docs/blog/blog.css</code>; a change to that component is made there first, then copied here.</p>
+<p>Every page of the site — the landing page, its French twin, the blog — loads <code>docs/events.js</code>, which sends to Umami what the visits alone do not tell: the install command copied, the film played, a click out to GitHub. The events, their properties and how to check them locally are listed in <a href="https://github.com/hermez-agency/ponos/blob/main/notes/site-events.md" rel="noopener"><code>notes/site-events.md</code></a>; a test keeps that list and the script in step, and a name, once sent, is never renamed.</p>
+<h3 id="the-comparisons">The comparisons<a class="h-anchor" href="#the-comparisons" aria-label="Link to this section">#</a></h3>
+<p><code>/compare/</code> and one page per tool (<code>/compare/&lt;slug&gt;/</code>, <code>/fr/compare/&lt;slug&gt;/</code>) are built by the same script, from <code>compare/content/&lt;lang&gt;/&lt;slug&gt;.md</code> — <code>index.md</code> for <code>/compare/</code>, and the same slug in both languages, which is what makes them twins:</p>
+<pre><code class="language-markdown">---
+name: Timon                      # the breadcrumb, the cards, the links between pages
+title: Ponos vs Timon
+description: The lead and the meta description.
+verified: 2026-12-16             # the day every fact was checked on the tool&#x27;s own pages
+order: 1                         # its place on the index
+---
+
+A short introduction, then `## At a glance`: a table whose last column, on every row,
+links where each side was read. Then the arguments, `## When Timon is the best choice`,
+`## Sources`, and last `## FAQ`, one `### question` per entry.
+</code></pre>
+<p>The page adds the breadcrumb, the verification date, the FAQ as <code>&lt;details&gt;</code> and as <code>FAQPage</code> JSON-LD (beside <code>BreadcrumbList</code>), the links to the other comparisons, and ends on the install command. A comparison without a date, a FAQ or its sources does not build, and <code>tests/test_blog.py</code> refuses a row of the table that cites nothing. Nothing goes on a page that the other tool&#x27;s own site, documentation or repository does not say: check it again on the day you change the page, and move <code>verified</code>. In a table cell, a literal <code>|</code> is written <code>\|</code>.</p>
+<h3 id="the-documentation-on-the-site">The documentation on the site<a class="h-anchor" href="#the-documentation-on-the-site" aria-label="Link to this section">#</a></h3>
+<p><code>/docs/</code> is the guide itself: one page per file of <code>guide/</code> — in the order and under the names of <code>guide/README.md</code>&#x27;s summary, which becomes <code>/docs/</code> — and this file as <code>/docs/contributing/</code>. The same script builds them, so a change to a guide is a change to its page: run <code>python3 scripts/build_blog.py</code> and commit what it writes (the <code>site-built-from-sources</code> pre-commit hook does it for you; <code>--check</code>, in the tests, fails otherwise). Nothing is copied by hand, and nothing is written for the site only.</p>
+<p>The anchors are GitHub&#x27;s — <code>guide/tickets.md#the-statuses</code> is <code>/docs/tickets/#the-statuses</code> —, a link between guides lands on the site&#x27;s page, an image under <code>docs/</code> is served from the site&#x27;s root, and any other file of the repository stays a link to GitHub. Each page has a sidebar (the pages, and the headings of the one open), an <em>Edit on GitHub</em> link, its canonical, <code>hreflang</code> (English only, said in French on the page), <code>BreadcrumbList</code> and <code>TechArticle</code> JSON-LD, its place in <code>sitemap.xml</code> and in the Docs block of <code>llms.txt</code>. The search is <code>docs/docs/search.js</code>, by hand: on the first word typed it fetches the <code>search.json</code> the build writes beside each page — its headings and their text — so two branches touching two guides never touch the same file. The guide&#x27;s Markdown is GitHub&#x27;s (nested lists, code inside a list, raw HTML), rendered by <code>GuideMarkdown</code>, not by the articles&#x27; <code>markdown()</code>; the look is <code>.docs-*</code> and <code>.guide</code> in <code>docs/blog/blog.css</code>. The site links the documentation at <code>/docs/…</code>, never at <code>blob/main/guide/</code> — a test refuses it on the landing pages.</p>
+<h2 id="dependencies">Dependencies<a class="h-anchor" href="#dependencies" aria-label="Link to this section">#</a></h2>
+<p>Two things watch them, and neither is a check every pull request waits on.</p>
+<p><strong>Dependabot</strong> (<code>.github/dependabot.yml</code>) opens its pull requests on Mondays, for three ecosystems: npm in <code>frontend/</code>, uv at the root (<code>pyproject.toml</code> and <code>uv.lock</code>) and the GitHub actions of the workflows. The minor and patch updates of an ecosystem come together, in one pull request per week; a major one comes alone, because it may want code. Look for them in the repository&#x27;s <em>Pull requests</em> tab, by <code>dependabot[bot]</code>; its security alerts are in <em>Security → Dependabot</em>. Two files no Dependabot pull request rewrites by itself, and the CI refuses it until they are: <code>requirements.txt</code>, the export of <code>uv.lock</code>, and <code>src/ponos/web/static</code>, the console&#x27;s committed build. On its branch:</p>
+<pre><code class="language-sh">uv export --no-dev --no-emit-project --format requirements-txt -o requirements.txt
+cd frontend &amp;&amp; npm ci &amp;&amp; npm run build
+</code></pre>
+<p><strong>Two TypeScripts in <code>frontend/</code>.</strong> <code>typescript</code> is TypeScript 7, the native compiler that <code>npm run lint</code> and <code>npm run build</code> run. <code>typescript-5</code> (an alias of <code>typescript@~5.9</code>) is there for openapi-typescript alone: it writes <code>api-types.d.ts</code> with the compiler API that TypeScript 7 no longer ships, and <code>scripts/typescript-5.mjs</code> hands it that one during <code>npm run types</code>. It stays on 5 for as long as openapi-typescript asks for <code>typescript ^5.x</code> — a pull request that moves it along with <code>typescript</code> breaks <code>npm run types</code>.</p>
+<p><strong>The audit</strong> (<code>.github/workflows/audit.yml</code>) asks whether a published vulnerability touches what an installation runs: <code>npm audit --omit=dev --audit-level=moderate</code> in <code>frontend/</code> — the packages that end up in the console&#x27;s build — and <code>uvx pip-audit -r requirements.txt</code>. The tooling is left out: it never runs on an installation. It runs every night on <code>main</code>, by hand, and on a pull request only when that pull request changes a dependency file — one that brings in a vulnerable version is refused. It is not a step of <code>ci.yml</code>: an advisory is published without the repository changing, and the runner merges only behind a green CI, so an advisory published on a Sunday would turn every Monday pull request red for a package none of them touched. A red night shows in the <em>Actions</em> tab, under <em>audit</em>; the same two commands say the same thing locally.</p>
+<h2 id="releases-and-versions">Releases and versions<a class="h-anchor" href="#releases-and-versions" aria-label="Link to this section">#</a></h2>
+<p><code>ponos</code> typed alone presents the product and the version it is running — as do <code>ponos --version</code> and the console, at the foot of its menu. Off a release tag the number is followed by the commit (<code>0.2.0+2489ec6</code>): every commit between two releases runs under the same number. The number is a real one, and <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md" rel="noopener"><code>CHANGELOG.md</code></a> says what each one changed, in the words a user would use rather than in commit subjects. The numbers are <a href="https://semver.org/" rel="noopener">semantic</a>, read from an installed runner&#x27;s point of view: <strong>major</strong> when your installation needs a hand to keep working, <strong>minor</strong> when the runner gained something, <strong>patch</strong> when it stopped getting something wrong.</p>
+<p><strong>A release is what an installation updates to.</strong> By default the runner follows the newest <code>vX.Y.Z</code> tag and nothing pushed in between, so tagging a version <em>is</em> shipping it to every installation within the hour — and merging into <code>main</code> is not. An installation that would rather have every commit as it is merged says <code>runner.update_channel = &quot;main&quot;</code>. Tags are also for people: the changelog you read before an update lands, and</p>
+<pre><code class="language-sh">TR_REF=v0.1.0 sh install.sh
+</code></pre>
+<p>for an installation that would rather sit still. The runner says so itself — a fixed revision reports <em>&quot;pinned to a fixed revision — nothing to follow&quot;</em> and stops updating, because a version you chose is a choice, not a state to be corrected.</p>
+<h3 id="cutting-one">Cutting one<a class="h-anchor" href="#cutting-one" aria-label="Link to this section">#</a></h3>
+<p>The whole thing is four files and one rule: the version lives in <code>__version__</code>, the notes live under <code>## [Unreleased]</code>, and nothing writes either of them by hand.</p>
+<pre><code class="language-sh">python3 scripts/release.py bump minor    # promotes the notes and writes the version
+python3 tests/run.py
+python3 scripts/release.py check         # everything that must be true before a tag
+git commit -am &quot;release: 0.2.0&quot;
+git tag -a v0.2.0 -m &quot;ponos 0.2.0&quot; &amp;&amp; git push origin v0.2.0
+</code></pre>
+<p>The tag push is the whole request. <code>.github/workflows/release.yml</code> re-runs both suites at that commit and creates the GitHub release with the <code>## [0.2.0]</code> section as its body — so the release notes cannot say something the repository does not.</p>
+<p>And because this is a project whose whole point is that a session does the work: the procedure is a skill, <code>release</code>, that Ponos gives the sessions of this project (Contexte › Skills, scoped to Ponos — <a href="/docs/console/#skills">guide/console.md</a>) rather than a file of the repository, and <code>/release minor</code> runs it. It stops before the tag and asks — publishing is visible to everyone who installs the runner, and that stays a decision somebody makes on purpose.</p>
+<nav class="docs-neighbours" aria-label="Previous and next pages"><a class="docs-prev" href="/docs/troubleshooting/"><span>Previous</span>Troubleshooting</a></nav>
+<footer class="article-foot"><a class="docs-edit" href="https://github.com/hermez-agency/ponos/edit/main/CONTRIBUTING.md">Edit this page on GitHub</a><span class="signature">A Hermez product</span></footer>
+</article>
+</div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>Ponos — MIT licence · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">A Hermez product</a></div>
+    <nav aria-label="Elsewhere">
+      <a href="/blog/">Blog</a>
+      <a href="/compare/">Compare</a>
+      <a href="/docs/">Documentation</a>
+      <a href="https://github.com/hermez-agency/ponos">Repository</a>
+      <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="/blog/feed.xml">Atom feed</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/fr/" hreflang="fr" lang="fr">Français</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+</script>
+</body>

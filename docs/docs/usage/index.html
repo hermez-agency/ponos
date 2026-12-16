@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every command — Ponos docs</title>
+<meta name="description" content="The ponos command, from a terminal.">
+<link rel="canonical" href="https://the-ponos.app/docs/usage/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/docs/usage/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/docs/usage/">
+<link rel="alternate" type="application/atom+xml" title="Atom feed" href="https://the-ponos.app/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=tete">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="Every command — Ponos docs">
+<meta property="og:description" content="The ponos command, from a terminal.">
+<meta property="og:url" content="https://the-ponos.app/docs/usage/">
+<meta property="og:locale" content="en">
+<meta property="og:image" content="https://the-ponos.app/mascot/og.png?v=tete">
+<meta property="og:image:alt" content="Ponos">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Every command — Ponos docs">
+<meta name="twitter:description" content="The ponos command, from a terminal.">
+<meta name="twitter:image" content="https://the-ponos.app/mascot/og.png?v=tete">
+<meta name="twitter:image:alt" content="Ponos">
+<script src="/docs/search.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Docs",
+      "item": "https://the-ponos.app/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Every command",
+      "item": "https://the-ponos.app/docs/usage/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Every command",
+  "description": "The ponos command, from a terminal.",
+  "url": "https://the-ponos.app/docs/usage/",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Ponos",
+    "url": "https://the-ponos.app/"
+  }
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5/index.css" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="/events.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="Ponos, home">
+      <img src="/mascot/favicon.svg?v=tete" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <a class="btn btn-ghost btn-sm" href="/blog/">Blog</a>
+      <a class="btn btn-ghost btn-sm" href="/compare/">Compare</a>
+      <a class="btn btn-outline btn-sm" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/fr/" hreflang="fr" lang="fr" aria-label="Lire cette page en français">FR</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<nav class="crumbs wrap" aria-label="Breadcrumb"><a href="/">Ponos</a> <span aria-hidden="true">›</span> <a href="/docs/">Docs</a> <span aria-hidden="true">›</span> <span aria-current="page">Every command</span></nav>
+<div class="wrap docs-layout">
+<aside class="docs-side">
+  <div class="docs-search" role="search">
+    <input type="search" id="docs-search" placeholder="Search the docs" aria-label="Search the documentation" autocomplete="off">
+    <ol id="docs-results" class="docs-results" hidden></ol>
+  </div>
+  <nav aria-label="Documentation"><ul class="docs-pages"><li><a href="/docs/">Overview</a></li><li><a href="/docs/installation/">Installing Ponos</a></li><li><a href="/docs/configuration/">Configuring Ponos</a></li><li><a href="/docs/board/">The board</a></li><li><a href="/docs/tickets/">A ticket&#x27;s life</a></li><li><a href="/docs/channels/">Telegram and Slack</a></li><li><a href="/docs/console/">The console</a></li><li><a href="/docs/usage/" aria-current="page">Every command</a><ul class="docs-toc" aria-label="On this page"><li class="toc-2"><a href="#usage">Usage</a></li><li class="toc-3"><a href="#exit-codes">Exit codes</a></li><li class="toc-3"><a href="#the-runner-gives-way-to-your-desktop">The runner gives way to your desktop</a></li><li class="toc-3"><a href="#what-clean-removes-and-what-it-refuses-to">What clean removes, and what it refuses to</a></li></ul></li><li><a href="/docs/safety/">Safety</a></li><li><a href="/docs/credits/">Credits and limits</a></li><li><a href="/docs/server/">Servers and containers</a></li><li><a href="/docs/troubleshooting/">Troubleshooting</a></li><li><a href="/docs/contributing/">Contributing</a></li></ul></nav>
+</aside>
+<article class="guide">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=tete" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Docs</span></p>
+  <h1>Every command</h1>
+  
+  <p class="byline"><a class="docs-edit" href="https://github.com/hermez-agency/ponos/edit/main/guide/usage.md">Edit on GitHub</a><span aria-hidden="true">·</span><span lang="fr">Cette documentation n'existe qu'en anglais.</span></p>
+</header>
+<p>The <code>ponos</code> command, from a terminal.</p>
+<h2 id="usage">Usage<a class="h-anchor" href="#usage" aria-label="Link to this section">#</a></h2>
+<pre><code class="language-sh">ponos config       # convert config.toml if an older version wrote it, else open it in your editor
+ponos config --convert       # convert it if it needs it, and never open an editor
+ponos list         # the ready tickets, and their project
+ponos daemon       # hold the places and fill each one as it frees — what ponos.service runs (--dry-run)
+ponos run          # start now what can start: the daemon is asked, or this runs alone when there is none
+ponos run --dry-run          # what it would do, touching nothing
+ponos run --ticket &lt;url&gt;     # that one ticket now, in a free place — or says none is (--force: past the limit, once)
+ponos run --limit &lt;n&gt;        # with no daemon: at most that many tickets in this run
+ponos logs -f      # follow the running session (--follow)
+ponos logs &lt;ticket&gt;          # the last session of that ticket (--raw: the raw JSON stream)
+ponos logs &lt;ticket&gt; --runs   # the ticket&#x27;s runs, from the local journal
+ponos logs --service         # the runner&#x27;s and the console&#x27;s own log, ponos.log
+ponos show &lt;ticket&gt;          # its mission, its result and its journal
+ponos show &lt;ticket&gt; --result # the result alone, as it is — to pipe into a clipboard or a file
+ponos move &lt;ticket&gt; &lt;status&gt; # change a ticket&#x27;s status as the console does, without its login (--from &lt;status&gt;: only if it is still in that one; --at &lt;when&gt;: scheduled for then) — see « On »
+ponos fix &lt;ticket&gt;             # rebase, resolve and fix a ticket blocked on its merge — red job, conflict, base moved (--choice &quot;…&quot;: for a conflict to decide); twice at most
+ponos stop [&lt;ticket&gt;]          # pause a session in progress (--abandon: abandon the ticket; --all: every session; --yes: no question); alone, lists what is running
+ponos resume &lt;ticket&gt;          # a paused ticket back in Ready (`ponos move &lt;ticket&gt; ready`)
+ponos pause                    # pause Ponos as a whole: nothing new starts, nothing merged or published — the sessions in flight finish (see Pausing Ponos in console.md)
+ponos pause --now --until &quot;demain 9h&quot;  # pause the sessions in flight too, work saved (--yes: no question); --until: resume on its own then
+ponos resume                   # without a ticket: Ponos back at work, the tickets the pause stopped back in Ready
+ponos comment &lt;ticket&gt; &quot;text&quot;  # comment on a ticket, as a reply from the console does
+ponos on &lt;ticket&gt; &quot;prompt&quot;     # write a ticket&#x27;s « On » prompt (empty: clear it)
+ponos edit &lt;ticket&gt; --title …  # change fields (--body, --on, --priority, --model, --validation, --project, --type, --subtype, --at, --after); an empty value clears
+ponos schedule &lt;ticket&gt; &lt;when&gt;  # hold it back until then: &quot;2026-11-21 09:00&quot;, &quot;demain 9h&quot;, &quot;+2d&quot; — `now` removes the date (see Scheduled in board.md)
+ponos status       # daemon, console, the pause, places taken and free per project, the queue and why each waits, recent tickets
+ponos history      # what has been handled, with the pull requests (-n, --number: how many)
+ponos history --csv --project &lt;name&gt; --month 2026-10   # every session of a project and what it cost, as CSV (--since, --to: another period)
+ponos projects     # project → local repository mapping
+ponos diagnose &quot;&lt;what does not work&gt;&quot; --project &lt;name&gt;  # a Diagnostic ticket, ready: the cause found, then its fix tickets (--draft: leave it in the drafts)
+ponos subtypes     # the code tickets by sub-type
+ponos subtypes --backfill    # fill the empty ones from their prefix (--dry-run: write nothing, --all: done and cancelled ones too)
+ponos schedules    # what comes back on its own, and when it next does
+ponos schedules --run &lt;name&gt;  # make its ticket now, without waiting for the hour (refused if the last one is still open, or if one was already made today — or this hour, for an hourly schedule; --force: anyway)
+ponos doctor       # full diagnostics
+ponos clean                  # empty worktree directories that are only root-owned residue (no .git) or orphaned worktrees (a .git pointing at nothing) with nothing uncommitted
+ponos clean --force          # remove worktrees, their branches, and scratch dirs
+ponos clean --force --days &lt;n&gt;  # and drop the session logs older than that many days (default 14)
+ponos update       # move the installation to the newest version
+ponos update --check         # what is available, changing nothing
+ponos update --environment   # make the .venv of the version in use again
+ponos extras list            # the optional extras (voice, browser): installed and declared?
+ponos extras add voice       # install one in the environment in use, and keep it through updates
+ponos extras remove voice    # stop keeping it, and uninstall it
+ponos export       # this Ponos in one archive, ponos-export-&lt;date&gt;.zip — never the vault, never a secret (installation.md#export-and-import)
+ponos export --no-tickets -o &lt;file&gt;  # without the tickets (--tickets: with them, the default), to that file or folder (--output)
+ponos export --conversations  # also the conversations with the assistant (--skip &lt;category&gt;: leave one out)
+ponos import &lt;archive&gt;       # merge an export in: what is missing is added, nothing here is replaced, conflicts listed
+ponos import &lt;archive&gt; --dry-run  # the preview: what would be imported, ignored, in conflict — writes nothing
+ponos import &lt;archive&gt; --replace --yes  # empty the chosen categories first, ponos.db copied beside itself before (--only &lt;category&gt;: that one only)
+ponos migrate check          # before moving: sessions, daemon, worktrees with unpushed work, recurrences and missions naming Claude in Chrome (installation.md#moving-a-whole-installation)
+ponos migrate export -o &lt;dir&gt;  # this Ponos whole, vault and its key included, to ponos-migration-&lt;date&gt;.tar.gz in that file or folder (--output) — refused while a session or the daemon runs
+ponos migrate import &lt;archive&gt; --yes  # replace this Ponos with it, what was here moved to before-migration-&lt;date&gt;/, left paused (--dry-run: say what would arrive)
+ponos service on   # write the units, (re)start the daemon and the console — the sessions in flight carry on
+ponos service off  # stop the daemon, the console and the Tailscale doors
+ponos service status         # the state of ponos.service, ponos-web.service and ponos-tailscale.service
+ponos service run  # the web console, in this terminal (it already runs on its own)
+ponos service run --host &lt;address&gt; --port &lt;port&gt;  # bind elsewhere than web.host and web.port
+ponos service run --print-token    # print the console&#x27;s token, and exit
+ponos service run --sign-out-everywhere  # end every browser&#x27;s and every connector&#x27;s sign-in, and exit
+ponos open &lt;uri&gt;   # what a ponos://session/&lt;id&gt;?cwd=&lt;path&gt; link runs on the desktop
+ponos tailscale [status|apply|enable|disable|watch]  # the console on your tailnet, MCP through Funnel (--interval: seconds, for watch)
+ponos machine totp          # the Machine page&#x27;s second factor: a TOTP secret kept in the vault, shown once (--label for the app, --off to remove it)
+ponos notify [message]       # send yourself a test message on Telegram or Slack
+ponos notify --pair          # find your Telegram chat id and save it
+ponos notify --digest        # send the digest of the period under way, now
+ponos mcp token    # a key to the MCP server, for a client that cannot sign in (--read-only, --name)
+ponos mcp list     # the address to paste in Claude, the MCP clients and their last writes (-n, --number: how many)
+ponos mcp revoke &lt;client&gt;    # take back every key of one client
+ponos hook pre-tool-use --rules &lt;file&gt;   # what Claude Code runs before each tool: the guards of a session (guide/safety.md)
+ponos vault list   # Ponos&#x27;s own vault: names, projects, last use — never a value
+ponos vault set &lt;NAME&gt; --project &lt;P&gt;   # keep a value, read from stdin or asked without echo (--all-projects: every project, those added later too; --kind login|note, --description, --expires, --url for its site, given as &lt;NAME&gt;_URL)
+ponos vault rm &lt;NAME&gt;       # remove an entry for good (--yes without a terminal)
+ponos vault rotate          # seal every entry again under a new key
+</code></pre>
+<p>The first attempt is best made by hand, on a ticket you choose:</p>
+<pre><code class="language-sh">ponos run --ticket http://127.0.0.1:8787/tickets/... --dry-run   # look first
+ponos run --ticket http://127.0.0.1:8787/tickets/...             # then go
+</code></pre>
+<h3 id="exit-codes">Exit codes<a class="h-anchor" href="#exit-codes" aria-label="Link to this section">#</a></h3>
+<p>What a script, a cron line or a container&#x27;s healthcheck can read from <code>$?</code>:</p>
+<div class="table"><table><thead><tr><th>Code</th><th>Means</th></tr></thead><tbody><tr><td><code>0</code></td><td>Done — and also a <code>run</code> that found the daemon and asked it to look, or a network that is down: the next look is the one that does the work.</td></tr><tr><td><code>1</code></td><td>A problem to look at: <code>doctor</code> found some, the board could not be read, a <code>run</code> whose every ticket failed (one failed out of three is still <code>0</code>), a <code>run --ticket</code> the daemon had no free place for.</td></tr><tr><td><code>2</code></td><td>Nothing was tried: the configuration cannot be read or is unusable (<code>run</code>, <code>status</code>, <code>doctor</code>, <code>notify</code>…), a command line <code>ponos</code> does not understand, or a checkout refused because it would write the real state.</td></tr><tr><td><code>130</code></td><td>Stopped with Ctrl-C.</td></tr></tbody></table></div>
+<h3 id="the-runner-gives-way-to-your-desktop">The runner gives way to your desktop<a class="h-anchor" href="#the-runner-gives-way-to-your-desktop" aria-label="Link to this section">#</a></h3>
+<p>The sessions run in the daemon&#x27;s unit, <code>ponos.service</code>, and the unit puts them in the background: <code>Nice=10</code>, <code>CPUWeight=20</code> (the desktop&#x27;s apps keep the default 100), <code>IOSchedulingClass=idle</code> (they touch the disk when nothing else wants it), and <code>MemoryHigh=60%</code> — past 60% of the machine&#x27;s memory, the kernel reclaims theirs and slows them down rather than yours. Five sessions at once no longer make the browser they share with you crawl; they take longer instead.</p>
+<p><code>ponos service on</code> rewrites the unit, and <code>ponos doctor</code> reads back what systemd applies (<em>Priority</em>, under the machine): a unit written before this warns until it is rewritten. To give the runner more room, override a line in a drop-in rather than in the unit, which <code>ponos service on</code> and every update write again:</p>
+<pre><code class="language-ini"># ~/.config/systemd/user/ponos.service.d/priority.conf
+[Service]
+MemoryHigh=80%
+</code></pre>
+<p>then <code>systemctl --user daemon-reload</code>.</p>
+<h3 id="what-clean-removes-and-what-it-refuses-to">What <code>clean</code> removes, and what it refuses to<a class="h-anchor" href="#what-clean-removes-and-what-it-refuses-to" aria-label="Link to this section">#</a></h3>
+<p>A branch is named after its ticket, so it is the same name on every attempt. A run that finds it there picks it up rather than refusing the ticket — the branch is checked out again, replayed on top of the newest base, and the session continues what the last one committed. <code>clean --force</code> is what you run when you would rather it started over: it removes the branch along with the worktree, but only when nothing on it is anybody&#x27;s but the runner&#x27;s.</p>
+<p>A branch with commits of its own that are not on the base branch, one whose pull request is still open, or a worktree holding changes that were never committed: those are kept, named, and given the reason. That ticket stays blocked until you look at it — which is the point, since a commit that failed to push is sometimes the only copy there is — and the line printed under it is the command that drops the branch once you have what you need.</p>
+<p><code>clean --force</code> leaves alone the worktree of every ticket in flight — a session followed, a session written down for the daemon to take back, a ticket claimed: a worktree kept by a failure and the worktree a session is working in right now sit side by side, and nothing on disk tells them apart. And it only ever acts on a repository that claims the directory: a directory counts as a worktree when it carries git&#x27;s <code>.git</code> <em>file</em> and the repository that file names lists it among its worktrees. Anything else — a scratch directory, a clone a session made inside one — is removed as a directory, and git is never asked from inside it, where it would have climbed to whatever repository the state directory sits in.</p>
+<p>Nobody has to remember it, though. Once a day the daemon tidies on its own — the retention is <code>log_retention_days</code>: session logs older than that — and in <code>ponos.db</code> the steps of the runs of that age (the runs themselves stay, with their outcome and cost), the sync journal, the MCP calls and the finished transitions, the file being compacted once a quarter of it is free — and, with <code>clean_done_worktrees</code> on, the worktrees and scratch directories of tickets the board says have been <strong>done</strong> or <strong>cancelled</strong> for that long, plus the scratch directories of tickets no longer on the board. A ticket in progress, blocked, failed or in review keeps its directory until <code>stale_worktree_days</code> (30) have passed without anything touching it; even then a worktree whose ticket is in progress, or that holds uncommitted changes or commits no remote has, is kept and named. A branch is deleted only when a remote holds all its commits. A folder under <code>worktrees/</code> that no repository knows, with no <code>.git</code> and no ticket on the board, goes like an orphan scratch directory. An orphaned worktree — its <code>.git</code> file names a registration git already removed, what <code>git worktree remove --force</code> leaves when containers wrote files as root in it — is compared with its ticket&#x27;s branch: with no uncommitted change it is removed, or moved aside to <code>leftovers/</code> when it cannot be deleted, and the tidy says which; otherwise it is kept and named, with the <code>mv</code> that puts it aside. <code>ponos clean</code> does the same, and says <code>removed</code> only once the directory is really gone; <code>ponos doctor</code> counts orphans with residue under <em>Worktrees</em>.</p>
+<p>Apart from that daily tidy, <code>logs/</code> has a ceiling of its own: <code>runner.log_max_mb</code> (4 096 MB). At the daemon&#x27;s start and then at most once an hour, a folder over it loses its oldest files — by modification date, the service journal&#x27;s rotated <code>ponos.log.N</code> included — down to 90 % of the ceiling. The logs of a ticket a session is working on, or that is running, blocked, in review or validated, and the live <code>ponos.log</code>, are never removed: when only those remain over the ceiling, the journal says so (WARNING) and so does <code>ponos doctor</code>, which also shows the folder&#x27;s size. Each rotation is noted in <code>ponos.log</code> (files, size freed); a log that was removed is reported as &quot;removed by the rotation&quot; by <code>ponos logs &lt;id&gt;</code> and by the console, and <code>ponos.db</code> keeps the run, its outcome and its cost.</p>
+<p>The same tidy empties the temporary folders — each session works in a <code>TMPDIR</code> of its own under <code>~/.cache/ponos/tmp</code>, removed when it ends, and what is left after <code>tmp_retention_hours</code> goes, with the old <code>tmp*</code> folders of <code>~/.cache</code> and <code>~</code> — and prunes Docker (<code>docker_prune</code>): the images, build cache and volumes no container refers to. <code>ponos doctor</code> shows the temporary folders in the size of what Ponos holds, and what Docker could give back. <code>ponos clean --force</code> never lists, nor stops what runs in, the worktree of a ticket in progress.</p>
+<p>The disk is watched too. Under <code>min_free_disk_mb</code> free, the run tidies before it starts a ticket (at most every ten minutes), and if the space is still short it starts nothing — the ticket stays in Ready, not Blocked, and the console and a notification say so. <code>worktree_exclude = &quot;docs/media&quot;</code> makes new worktrees without those folders (a sparse checkout, decided before the first file is written), so a repository&#x27;s videos never fill the disk once per ticket. The <em>General</em> page of the console&#x27;s settings shows the space the three directories take, with a <strong>Clean up</strong> button that applies the same retention straight away — once confirmed, since what it removes does not come back — and <code>ponos doctor</code> says both.</p>
+<nav class="docs-neighbours" aria-label="Previous and next pages"><a class="docs-prev" href="/docs/console/"><span>Previous</span>The console</a><a class="docs-next" href="/docs/safety/"><span>Next</span>Safety</a></nav>
+<footer class="article-foot"><a class="docs-edit" href="https://github.com/hermez-agency/ponos/edit/main/guide/usage.md">Edit this page on GitHub</a><span class="signature">A Hermez product</span></footer>
+</article>
+</div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>Ponos — MIT licence · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">A Hermez product</a></div>
+    <nav aria-label="Elsewhere">
+      <a href="/blog/">Blog</a>
+      <a href="/compare/">Compare</a>
+      <a href="/docs/">Documentation</a>
+      <a href="https://github.com/hermez-agency/ponos">Repository</a>
+      <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="/blog/feed.xml">Atom feed</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/fr/" hreflang="fr" lang="fr">Français</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+</script>
+</body>

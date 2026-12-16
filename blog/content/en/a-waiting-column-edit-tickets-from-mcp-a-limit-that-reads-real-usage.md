@@ -122,14 +122,14 @@ wrong while you type.
 
 All of this is listed under *Unreleased* in the changelog and reaches your
 installation with the next release. The guide describes each part:
-[tickets that come after another](https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md#a-ticket-that-comes-after-another),
-[the credit limit](https://github.com/hermez-agency/ponos/blob/main/guide/credits.md#stopping-before-the-wall),
-[archiving a project](https://github.com/hermez-agency/ponos/blob/main/guide/board.md#archiving-a-project)
-and [the command line](https://github.com/hermez-agency/ponos/blob/main/guide/usage.md).
+[tickets that come after another](https://the-ponos.app/docs/tickets/#a-ticket-that-comes-after-another),
+[the credit limit](https://the-ponos.app/docs/credits/#stopping-before-the-wall),
+[archiving a project](https://the-ponos.app/docs/board/#archiving-a-project)
+and [the command line](https://the-ponos.app/docs/usage/).
 
 ## Try it
 
-The [installation guide](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md)
+The [installation guide](https://the-ponos.app/docs/installation/)
 takes a few minutes on Linux or macOS. Write two tickets, make the second one come
 after the first, and move both to *Ready*: watch the second one wait, then start on
 its own.

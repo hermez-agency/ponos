@@ -116,7 +116,7 @@
     <nav class="nav-links" aria-label="Site">
       <a class="btn btn-ghost btn-sm" href="/fr/blog/" aria-current="page">Blog</a>
       <a class="btn btn-ghost btn-sm" href="/fr/compare/">Comparatifs</a>
-      <a class="btn btn-outline btn-sm" href="https://github.com/hermez-agency/ponos#readme">Docs</a>
+      <a class="btn btn-outline btn-sm" href="/docs/" hreflang="en">Docs</a>
       <a class="btn btn-ghost btn-sm lang-switch" href="/blog/steer-a-running-claude-code-session-and-schedule-tickets/" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
       <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Basculer entre clair et sombre"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
     </nav>
@@ -184,9 +184,9 @@ commands = [&quot;terraform\\s+destroy&quot;]
 <p>Des changements plus petits, que tu croiseras tous les jours :</p>
 <ul><li><strong>Un id court par ticket</strong> : <code>PON-142</code>, numéroté par projet et affiché après le titre. Un clic le copie, et la CLI, l&#x27;API et le MCP l&#x27;acceptent partout où l&#x27;on désigne un ticket.</li><li><strong>La relecture, dite en question</strong> : le réglage qui s&#x27;appelait <em>Force validated</em> s&#x27;appelle <em>Relecture</em>, avec <em>Selon le projet</em>, <em>Jamais</em> et <em>Toujours</em>. Une récurrence peut le régler pour les tickets qu&#x27;elle crée.</li><li><strong>Une vue de ticket en deux colonnes</strong> sur grand écran : les onglets à gauche, un rail à droite avec le statut et son geste principal, les faits modifiables sur place, et la pull request dite une seule fois.</li><li><strong>Une barre de filtres qui se replie</strong> : la recherche, <em>Projet</em>, <em>Statut</em> et <em>Priorité</em> restent à portée ; le reste passe derrière un bouton <strong>Filtres</strong>, et les filtres actifs s&#x27;affichent en pastilles.</li><li><strong>Un seul bandeau quand aucun démon ne tourne</strong>, avec la commande qui le démarre, au lieu d&#x27;une alerte sur chaque carte prête.</li><li><strong>Les conversations de la console replient leurs étapes</strong> en une ligne au titre clair.</li></ul>
 <h2 id="quand-en-profiter">Quand en profiter</h2>
-<p>Tout cela est fusionné sur <code>main</code> et listé sous <em>Unreleased</em> dans le changelog ; ça arrive sur ton installation avec la prochaine version. Le guide décrit déjà chaque partie : <a href="https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md#correcting-a-ticket-while-it-runs" rel="noopener">corriger un ticket en cours</a>, <a href="https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md#starting-again-from-one-step-of-a-session" rel="noopener">repartir d&#x27;une étape</a>, <a href="https://github.com/hermez-agency/ponos/blob/main/guide/safety.md#what-protects-your-code" rel="noopener">les garde-fous</a> et <a href="https://github.com/hermez-agency/ponos/blob/main/guide/installation.md#export-and-import" rel="noopener">l&#x27;export et l&#x27;import</a>.</p>
+<p>Tout cela est fusionné sur <code>main</code> et listé sous <em>Unreleased</em> dans le changelog ; ça arrive sur ton installation avec la prochaine version. Le guide décrit déjà chaque partie : <a href="https://the-ponos.app/docs/tickets/#correcting-a-ticket-while-it-runs">corriger un ticket en cours</a>, <a href="https://the-ponos.app/docs/tickets/#starting-again-from-one-step-of-a-session">repartir d&#x27;une étape</a>, <a href="https://the-ponos.app/docs/safety/#what-protects-your-code">les garde-fous</a> et <a href="https://the-ponos.app/docs/installation/#export-and-import">l&#x27;export et l&#x27;import</a>.</p>
 <h2 id="essaie">Essaie</h2>
-<p>Le <a href="https://github.com/hermez-agency/ponos/blob/main/guide/installation.md" rel="noopener">guide d&#x27;installation</a> prend quelques minutes sous Linux ou macOS. Écris un petit ticket, passe-le en <em>Ready</em> et, pendant qu&#x27;il tourne, ouvre son journal et envoie-lui une correction d&#x27;une ligne. Puis date le suivant pour demain matin, et retrouve-le sur l&#x27;Agenda.</p>
+<p>Le <a href="https://the-ponos.app/docs/installation/">guide d&#x27;installation</a> prend quelques minutes sous Linux ou macOS. Écris un petit ticket, passe-le en <em>Ready</em> et, pendant qu&#x27;il tourne, ouvre son journal et envoie-lui une correction d&#x27;une ligne. Puis date le suivant pour demain matin, et retrouve-le sur l&#x27;Agenda.</p>
 <p><em>Un produit Hermez.</em></p>
 <footer class="article-foot"><span>Ponos</span><span>Claude Code</span><span>agents IA</span><span>garde-fous</span><span>planification</span><span>backlog</span><span class="signature">Un produit Hermez</span></footer>
 </article>
@@ -202,7 +202,7 @@ commands = [&quot;terraform\\s+destroy&quot;]
   <div class="card-body">
     <p class="card-product">Ponos</p>
     <p class="card-title">Une colonne En attente, des tickets modifiables depuis Claude, une limite de 95 % qui lit ta vraie consommation : les nouveautés de Ponos</p>
-    <p class="card-meta"><time datetime="2026-11-30">30 novembre 2026</time> · 7 min</p>
+    <p class="card-meta"><time datetime="2026-11-30">30 novembre 2026</time> · 6 min</p>
   </div>
 </a><a class="card" href="/fr/blog/un-ticket-pas-a-pas-du-brief-a-la-pull-request-relue/">
   <picture class="ill-light"><source type="image/avif" srcset="/blog/illustrations/one-ticket-step-by-step-480.avif 480w, /blog/illustrations/one-ticket-step-by-step-960.avif 960w" sizes="(min-width: 64rem) 20rem, 90vw"><source type="image/webp" srcset="/blog/illustrations/one-ticket-step-by-step-480.webp 480w, /blog/illustrations/one-ticket-step-by-step-960.webp 960w" sizes="(min-width: 64rem) 20rem, 90vw"><img src="/blog/illustrations/one-ticket-step-by-step-960.webp" alt="" loading="lazy" width="960" height="540"></picture><picture class="ill-dark"><source type="image/avif" srcset="/blog/illustrations/one-ticket-step-by-step-dark-480.avif 480w, /blog/illustrations/one-ticket-step-by-step-dark-960.avif 960w" sizes="(min-width: 64rem) 20rem, 90vw"><source type="image/webp" srcset="/blog/illustrations/one-ticket-step-by-step-dark-480.webp 480w, /blog/illustrations/one-ticket-step-by-step-dark-960.webp 960w" sizes="(min-width: 64rem) 20rem, 90vw"><img src="/blog/illustrations/one-ticket-step-by-step-dark-960.webp" alt="" loading="lazy" width="960" height="540"></picture>
@@ -220,7 +220,7 @@ commands = [&quot;terraform\\s+destroy&quot;]
     <nav aria-label="Elsewhere">
       <a href="/fr/blog/">Blog</a>
       <a href="/fr/compare/">Comparatifs</a>
-      <a href="https://github.com/hermez-agency/ponos#readme">Documentation</a>
+      <a href="/docs/" hreflang="en">Documentation (en anglais)</a>
       <a href="https://github.com/hermez-agency/ponos">Dépôt</a>
       <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
       <a href="/fr/blog/feed.xml">Flux Atom</a>

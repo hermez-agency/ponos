@@ -128,10 +128,10 @@ Three habits made this ticket work, and none of them is specific to Ponos:
 
 ## Try it on your own backlog
 
-The [installation guide](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md)
+The [installation guide](https://the-ponos.app/docs/installation/)
 takes a few minutes on Linux or macOS. Then write one small ticket in the
 shape above, move it to *Ready*, and watch the first session run. The
-[ticket guide](https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md)
+[ticket guide](https://the-ponos.app/docs/tickets/)
 describes every status and every gesture used here.
 
 *A Hermez product.*

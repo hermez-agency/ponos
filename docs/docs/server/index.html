@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servers and containers — Ponos docs</title>
+<meta name="description" content="Ponos on a server, in Docker, or on Dokploy.">
+<link rel="canonical" href="https://the-ponos.app/docs/server/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/docs/server/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/docs/server/">
+<link rel="alternate" type="application/atom+xml" title="Atom feed" href="https://the-ponos.app/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=tete">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="Servers and containers — Ponos docs">
+<meta property="og:description" content="Ponos on a server, in Docker, or on Dokploy.">
+<meta property="og:url" content="https://the-ponos.app/docs/server/">
+<meta property="og:locale" content="en">
+<meta property="og:image" content="https://the-ponos.app/mascot/og.png?v=tete">
+<meta property="og:image:alt" content="Ponos">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Servers and containers — Ponos docs">
+<meta name="twitter:description" content="Ponos on a server, in Docker, or on Dokploy.">
+<meta name="twitter:image" content="https://the-ponos.app/mascot/og.png?v=tete">
+<meta name="twitter:image:alt" content="Ponos">
+<script src="/docs/search.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Docs",
+      "item": "https://the-ponos.app/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Servers and containers",
+      "item": "https://the-ponos.app/docs/server/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Servers and containers",
+  "description": "Ponos on a server, in Docker, or on Dokploy.",
+  "url": "https://the-ponos.app/docs/server/",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Ponos",
+    "url": "https://the-ponos.app/"
+  }
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5/index.css" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="/events.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="Ponos, home">
+      <img src="/mascot/favicon.svg?v=tete" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <a class="btn btn-ghost btn-sm" href="/blog/">Blog</a>
+      <a class="btn btn-ghost btn-sm" href="/compare/">Compare</a>
+      <a class="btn btn-outline btn-sm" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/fr/" hreflang="fr" lang="fr" aria-label="Lire cette page en français">FR</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<nav class="crumbs wrap" aria-label="Breadcrumb"><a href="/">Ponos</a> <span aria-hidden="true">›</span> <a href="/docs/">Docs</a> <span aria-hidden="true">›</span> <span aria-current="page">Servers and containers</span></nav>
+<div class="wrap docs-layout">
+<aside class="docs-side">
+  <div class="docs-search" role="search">
+    <input type="search" id="docs-search" placeholder="Search the docs" aria-label="Search the documentation" autocomplete="off">
+    <ol id="docs-results" class="docs-results" hidden></ol>
+  </div>
+  <nav aria-label="Documentation"><ul class="docs-pages"><li><a href="/docs/">Overview</a></li><li><a href="/docs/installation/">Installing Ponos</a></li><li><a href="/docs/configuration/">Configuring Ponos</a></li><li><a href="/docs/board/">The board</a></li><li><a href="/docs/tickets/">A ticket&#x27;s life</a></li><li><a href="/docs/channels/">Telegram and Slack</a></li><li><a href="/docs/console/">The console</a></li><li><a href="/docs/usage/">Every command</a></li><li><a href="/docs/safety/">Safety</a></li><li><a href="/docs/credits/">Credits and limits</a></li><li><a href="/docs/server/" aria-current="page">Servers and containers</a><ul class="docs-toc" aria-label="On this page"><li class="toc-2"><a href="#on-a-server">On a server</a></li><li class="toc-3"><a href="#who-can-write-a-ticket-can-run-commands-on-that-machine">Who can write a ticket can run commands on that machine</a></li><li class="toc-2"><a href="#docker">Docker</a></li><li class="toc-3"><a href="#the-browser-and-the-desktop">The browser and the desktop</a></li><li class="toc-3"><a href="#what-a-container-answers-instead-of-the-machine">What a container answers instead of the machine</a></li><li class="toc-2"><a href="#install-with-dokploy">Install with Dokploy</a></li><li class="toc-3"><a href="#from-this-repository-instead">From this repository instead</a></li></ul></li><li><a href="/docs/troubleshooting/">Troubleshooting</a></li><li><a href="/docs/contributing/">Contributing</a></li></ul></nav>
+</aside>
+<article class="guide">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=tete" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Docs</span></p>
+  <h1>Servers and containers</h1>
+  
+  <p class="byline"><a class="docs-edit" href="https://github.com/hermez-agency/ponos/edit/main/guide/server.md">Edit on GitHub</a><span aria-hidden="true">·</span><span lang="fr">Cette documentation n'existe qu'en anglais.</span></p>
+</header>
+<p>Ponos on a server, in Docker, or on Dokploy.</p>
+<h2 id="on-a-server">On a server<a class="h-anchor" href="#on-a-server" aria-label="Link to this section">#</a></h2>
+<p>The runner is at its best where it never sleeps. Nothing about it assumes a desktop, but five things change when it moves off your laptop.</p>
+<p><strong>Claude Code needs its own credentials there.</strong> This is the real prerequisite, and it is worth settling before anything else: a headless machine has no browser to log in with. Authenticate once, or provide <code>ANTHROPIC_API_KEY</code> — which bills per token rather than against a subscription, and changes the economics of a ten-second cadence considerably.</p>
+<p><strong><code>gh</code> has no keyring.</strong> Password-store lookups fail silently in a systemd service and you get pushed branches with no pull request. Put a token in the unit instead:</p>
+<pre><code class="language-ini"># ~/.config/systemd/user/ponos.service
+Environment=GH_TOKEN=ghp_…
+</code></pre>
+<p>Scope it to the repositories the runner may touch, and nothing else.</p>
+<p><strong>Paths differ from your laptop.</strong> A project&#x27;s <code>Path</code> property on the board names one machine&#x27;s layout, and the server&#x27;s is not the same. That is why the <em>Repository path</em> of a project&#x27;s Settings tab, kept in that machine&#x27;s <code>ponos.db</code>, wins over it: each machine overrides what it needs, and the board keeps the mapping that suits the machine you use most.</p>
+<p><strong>The session link must cross the network.</strong> A session that ran on the server left its transcript there, so a link opening a local terminal would find nothing. Set <code>session_host</code> to the ssh destination and the Session cell keeps working from your laptop — the click opens the conversation over ssh:</p>
+<pre><code class="language-toml">[runner]
+session_host = &quot;salva@vps.example.com&quot;
+</code></pre>
+<p>A link is something anybody can paste into a cell, so the handler reads it as data and nothing else: the destination must look like one — letters, digits and <code>. _ : @ [ ] -</code>, never a leading dash — the session identifier must be letters, digits and dashes, and ssh is given the destination after <code>--</code>. A link that does not fit is refused with the reason rather than opened, which is what keeps <code>?host=-oProxyCommand=…</code> from being an option.</p>
+<p><strong>Desktop notifications are pointless there.</strong> They fail quietly, so nothing breaks, but set <code>notify = false</code> to stop trying. This is where <a href="/docs/channels/#being-told-and-answering-with-one-word">Telegram or Slack</a> stops being a convenience and becomes the way you hear about anything at all: a server has no screen to draw on, and a question nobody is told about waits until you next open the board.</p>
+<p>And the thing to make sure of: <strong>run one runner, not two.</strong> Claiming a ticket is a read then a write, not an atomic operation, so two runners watching the same board will occasionally start the same ticket twice. If you keep a copy on your laptop, keep it stopped (<code>ponos service off</code>) and use it for <code>--ticket</code> runs on demand.</p>
+<h3 id="who-can-write-a-ticket-can-run-commands-on-that-machine">Who can write a ticket can run commands on that machine<a class="h-anchor" href="#who-can-write-a-ticket-can-run-commands-on-that-machine" aria-label="Link to this section">#</a></h3>
+<p>This deserves saying plainly rather than burying it. The runner starts sessions in <code>bypassPermissions</code>: the worktree protects your <em>repository</em>, not the machine. Anyone who can move a ticket to the ready column can therefore have arbitrary commands run under the account the runner uses.</p>
+<p>On a personal laptop where you are the only author, that is the same trust you already give Claude Code. On a server whose board is shared — a console partners sign into, a ticket someone else can edit — it is a different proposition. What makes it sound:</p>
+<ul><li>a <strong>dedicated account</strong> on the server, holding the repositories and nothing else: no other project&#x27;s secrets, no keys that reach beyond what the runner needs;</li><li>a <strong>narrowly scoped <code>GH_TOKEN</code></strong>, so the worst case stays inside the repositories the runner already writes to;</li><li><strong>editing rights on the tickets database limited</strong> to the people you would let run a command on that machine — which is the honest way to read that permission. Since the comments of a ticket reach the prompt too, and since answering a ticket the runner has already handled starts a run of its own, that includes <strong>comment-only</strong> collaborators: on a shared board, they are the same permission.</li></ul>
+<p>The same holds of the <strong>messaging channels</strong>, one step removed: an answer typed in Telegram or Slack becomes a comment on the ticket, and a comment wakes it. With <code>allowed_users</code> empty — the default, and the old behaviour — anybody who can write where the runner reads can do that: only you in a private Telegram chat, but every member of a Telegram group or of the Slack channel. On anything shared, fill in <code>[notify.telegram] allowed_users</code> and <code>[notify.slack] allowed_users</code> with the ids of the people you would let run a command on that machine; <code>ponos doctor</code> warns about a channel that answers to anybody.</p>
+<p>Setting <code>permission_mode = &quot;acceptEdits&quot;</code> narrows it further, at the cost of sessions that stall the first time one needs to run the test suite. It is the right setting for a shared board and the wrong one for a private machine.</p>
+<p>The same sentence covers the web console, more directly: whoever can reach that port can run commands on that machine. On a server, leave it on loopback and reach it through the ssh tunnel above — never on <code>0.0.0.0</code> because it happened to be easier that evening. In a container behind a domain, see <a href="#docker">Docker</a>: there it listens to the proxy, and the installation code then the password are what stand between the Internet and the runner.</p>
+<h2 id="docker">Docker<a class="h-anchor" href="#docker" aria-label="Link to this section">#</a></h2>
+<p>The image is another way to install the runner, not another program: the same Python and the same packages — httpx, pydantic, cryptography, the console&#x27;s FastAPI and uvicorn —, installed from <code>requirements.txt</code> when it is built (a container has no per-version <code>.venv</code>), with what <code>install.sh</code> would have found on the machine — git, <code>gh</code>, Node and npm, Claude Code — and what a desktop gave the sessions: Chromium, driven by Playwright MCP, on a screen of its own with an XFCE desktop a person can watch and take over (see <a href="#the-browser-and-the-desktop">The browser and the desktop</a>). The console is not built in it; it is committed, built.</p>
+<pre><code class="language-sh">docker compose up -d
+docker compose logs ponos          # the address, and &quot;code  XXXX-XXXX&quot;
+</code></pre>
+<p><code>compose.yaml</code> runs it beside two services: <code>docker</code> (<code>docker:dind</code>), the Docker a project&#x27;s tests start their stacks on — <code>ponos</code> shares its network, so what they publish answers on <code>localhost</code> —, and <code>tailscale</code>, which serves the console on the tailnet and carries the browsers&#x27; traffic, and theirs only, through an exit node at home. It publishes no port and names no domain: <a href="https://github.com/hermez-agency/ponos/blob/main/DEPLOY.md" rel="noopener">DEPLOY.md</a> is the walk through it — the tailnet, Dokploy, the first start, updates, backups. To open the console on your own machine without a tailnet, add <code>ports: [&quot;127.0.0.1:8787:8787&quot;]</code> to the <code>docker</code> service, whose network <code>ponos</code> uses, then open <code>http://127.0.0.1:8787</code> — the request comes from Docker&#x27;s network rather than from loopback, so the first connection asks for the code from the logs.</p>
+<p><strong>One service, supervised.</strong> supervisord, as the <code>ponos</code> user, runs six programs and starts each one again alone when it stops: the daemon — <code>ponos daemon</code>, the one process that holds the places and starts the next ready ticket the moment one frees — and the console, whose logs are the container&#x27;s (<code>docker compose logs</code>), then the screen (TigerVNC&#x27;s <code>Xvnc</code>), its clipboard, the XFCE desktop and noVNC, whose logs are under <code>/tmp</code>. A desktop that crashes takes nothing else with it; <code>docker compose exec ponos supervisorctl -c /app/docker/supervisord.conf status</code> says what runs. The daemon reads the configuration again when it changes: the minute a board is connected, it starts looking at it. Until there is one, it says so once and waits. The image sets the interval to 60 seconds in the configuration it writes on first start — so there is a board to write a ticket on at once, in <code>ponos.db</code> on the data volume; with <code>ANTHROPIC_API_KEY</code> and no <code>CLAUDE_CODE_OAUTH_TOKEN</code>, the <code>api_key</code> provider. That file is written once: the console changes it afterwards. <code>GET /healthz</code> answers <code>{&quot;ok&quot;: true}</code> without a key, and is the image&#x27;s <code>HEALTHCHECK</code>.</p>
+<p><strong>The volumes</strong> are the places that outlive a container — a restart, a redeploy, a new image:</p>
+<div class="table"><table><thead><tr><th>Volume</th><th>Mounted on</th><th>What it holds</th></tr></thead><tbody><tr><td><code>ponos-data</code></td><td><code>/data</code></td><td><code>XDG_CONFIG_HOME</code> and <code>XDG_STATE_HOME</code>: <code>config.toml</code>, <code>ponos.db</code>, the vault, the attachments, the logs, the worktrees — and <code>gh</code>&#x27;s sign-in (<code>/data/config/gh</code>) and git&#x27;s global configuration (<code>/data/config/git/config</code>), which follow <code>XDG_CONFIG_HOME</code></td></tr><tr><td><code>ponos-workspace</code></td><td><code>/workspace</code></td><td><code>workspace_root</code>: the projects, cloned there by Ponos when they are missing</td></tr><tr><td><code>ponos-claude</code></td><td><code>/home/ponos/.claude</code></td><td><code>CLAUDE_CONFIG_DIR</code>: Claude Code&#x27;s sign-in, its settings and its sessions</td></tr><tr><td><code>ponos-profiles</code></td><td><code>/data/profiles</code></td><td>the browser profiles, one folder each: their cookies are the sessions&#x27; sign-ins</td></tr><tr><td><code>ponos-ssh</code></td><td><code>/home/ponos/.ssh</code></td><td>the keys <code>git</code> and <code>ssh</code> use, and <code>known_hosts</code></td></tr><tr><td><code>ponos-cache</code></td><td><code>/home/ponos/.cache</code></td><td>npm&#x27;s cache (<code>npm_config_cache</code>) among others</td></tr></tbody></table></div>
+<p>An installation made before the browser came had a <code>ponos-gh</code> volume on <code>/home/ponos/.config/gh</code>: <code>gh</code> never wrote there — it follows <code>XDG_CONFIG_HOME</code> — and <code>compose.yaml</code> no longer mounts it. <code>compose.yaml</code> adds two of its own: <code>ponos-docker</code>, dind&#x27;s images and containers, and <code>tailscale-state</code>, the node&#x27;s identity on the tailnet.</p>
+<p><strong>The variables</strong>, each optional, read from the environment or from a <code>.env</code> beside the compose file. <strong>This is where a container&#x27;s secrets go</strong> — Dokploy&#x27;s <em>Environment</em> tab, below — and never into a <code>config.toml</code> copied into the image or onto a volume: the runner does not read a secret from that file anyway (see <a href="/docs/configuration/#configuration">Configuration</a>). A secret typed in the console&#x27;s first connection or Settings is sealed in Ponos&#x27;s vault, <code>/data/state/ponos/vault.db</code> on the <code>ponos-data</code> volume, and wins over the variable — the variables stay a way in of their own: nothing is moved out of the environment.</p>
+<div class="table"><table><thead><tr><th>Variable</th><th>What it does</th></tr></thead><tbody><tr><td><code>PONOS_WEB_EMAIL</code>, <code>PONOS_WEB_PASSWORD</code></td><td>Both set: the console is claimed before anybody opens it, and the first connection starts after the account.</td></tr><tr><td><code>PONOS_TELEGRAM_TOKEN</code>, <code>PONOS_SLACK_TOKEN</code></td><td>The bots that reach your phone.</td></tr><tr><td><code>PONOS_WEB_TOKEN</code></td><td>The console&#x27;s token, for scripts; drawn and kept in the volume when empty.</td></tr><tr><td><code>PONOS_VAULT_KEY</code></td><td>The key of Ponos&#x27;s own vault (32 bytes, base64: <code>python3 -c &quot;import secrets, base64; print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())&quot;</code>). Without it, the image has no keyring and the key is a file on the same volume as <code>vault.db</code> — see <a href="/docs/configuration/#ponoss-own-vault-context--vault">Ponos&#x27;s own vault</a>.</td></tr><tr><td><code>GH_TOKEN</code></td><td>The account pull requests are opened as; <code>git</code> pushes through <code>gh</code> with it.</td></tr><tr><td><code>ANTHROPIC_API_KEY</code></td><td>The key of the <code>api_key</code> provider.</td></tr><tr><td><code>OPENROUTER_API_KEY</code></td><td>The OpenRouter key.</td></tr><tr><td><code>CLAUDE_CODE_OAUTH_TOKEN</code></td><td>The subscription without a terminal: the token <code>claude setup-token</code> prints, read by Claude Code itself.</td></tr><tr><td><code>PONOS_LANGUAGE</code></td><td><code>en</code> or <code>fr</code>: <code>runner.language</code> when the file names none — the reports, and the console until somebody picks another.</td></tr><tr><td><code>PONOS_BROWSER_PROFILES</code></td><td>The browser profiles, by name, separated by spaces (<code>cardona hermez</code>): a folder each under <code>/data/profiles</code>, and a launcher each on the desktop. <code>default</code> when empty.</td></tr><tr><td><code>PONOS_DESKTOP_HOST</code>, <code>PONOS_DESKTOP_PORT</code></td><td>Where noVNC listens: <code>127.0.0.1</code> and <code>6080</code>, the container&#x27;s own loopback.</td></tr><tr><td><code>PONOS_DESKTOP_GEOMETRY</code></td><td>The screen&#x27;s size when nobody resizes it, <code>1600x1000</code>.</td></tr><tr><td><code>PLAYWRIGHT_MCP_PROXY_SERVER</code></td><td>The browsers&#x27; proxy — Playwright MCP&#x27;s own variable, read by <code>ponos-browser</code> and the Machine page too, so a profile leaves by one address whoever drives it. <code>compose.yaml</code> sets it to Tailscale&#x27;s SOCKS server.</td></tr><tr><td><code>DOCKER_HOST</code></td><td>The Docker <code>docker</code> and <code>docker compose</code> drive: <code>compose.yaml</code> sets it to its <code>docker</code> service.</td></tr></tbody></table></div>
+<p>At build time, <code>--build-arg PONOS_UID=… --build-arg PONOS_GID=…</code> give the <code>ponos</code> user a host&#x27;s numbers (1000 otherwise), for a bind mount in the place of a volume.</p>
+<p><strong>Signing Claude Code in</strong>, for the <code>cli</code> provider: <code>CLAUDE_CODE_OAUTH_TOKEN</code>, above, or once from a terminal in the container, and the sign-in is kept in its volume.</p>
+<pre><code class="language-sh">docker compose exec ponos claude auth login
+</code></pre>
+<p>The first connection shows the command and checks the sign-in afterwards; <code>docker compose exec ponos ponos doctor</code> says the same from a terminal. The runner runs as the <code>ponos</code> user, not as root — Claude Code refuses <code>bypassPermissions</code> to root.</p>
+<p><strong>Updating</strong> is pulling a new image: <code>docker compose pull &amp;&amp; docker compose up -d</code>. Inside a container the runner never updates itself — there is no install directory to move and no unit to restart — and the version in the console&#x27;s header says so instead of offering a button. A release publishes <code>ghcr.io/hermez-agency/ponos</code> with its version as the tag, and <code>latest</code>.</p>
+<h3 id="the-browser-and-the-desktop">The browser and the desktop<a class="h-anchor" href="#the-browser-and-the-desktop" aria-label="Link to this section">#</a></h3>
+<p>Debian&#x27;s Chromium, not Playwright&#x27;s download nor Google Chrome — updated by apt, on amd64 and arm64 alike —, driven by <a href="https://github.com/microsoft/playwright-mcp" rel="noopener">Playwright MCP</a> (<code>@playwright/mcp</code>, pinned), and always shown on the container&#x27;s screen, never headless: a headless browser is easier to detect, and nobody could watch it. Any client that speaks MCP drives it, Claude or not:</p>
+<pre><code class="language-sh">ponos-browser-mcp cardona          # Playwright MCP over stdio, on /data/profiles/cardona
+ponos-browser cardona              # the same profile, opened by hand from the desktop
+</code></pre>
+<ul><li><strong>One server per session, over stdio</strong>: it closes its browser when it leaves. An HTTP server a session forgot would keep the profile, and refuse everybody else.</li><li><strong>One profile, one user at a time.</strong> Chromium locks its folder: a second server on the same profile is refused at once (<em>Browser is already in use</em>); a person who opens the launcher while a session holds it gets a window in the session&#x27;s own browser. The locks a killed container leaves are cleared when the next one starts. Ponos itself never gives a profile to two sessions at once: see <a href="/docs/configuration/#browser-profiles-one-session-at-a-time-each">Browser profiles</a>.</li><li><strong>The cookies are written on the way out</strong> — about every thirty seconds otherwise: close a window opened by hand with its ×, and give a stopping container its <code>stop_grace_period</code>.</li><li><strong>No sandbox.</strong> Chromium runs with <code>--no-sandbox</code>, as Playwright starts it in Docker: its sandbox needs a seccomp profile Docker&#x27;s default refuses.</li></ul>
+<p><strong>The desktop</strong> is XFCE on TigerVNC&#x27;s <code>Xvnc</code> — the X server and the VNC server in one process —, which listens to the container&#x27;s loopback only and asks no password. noVNC (<code>websockify</code>) serves it on port 6080 of the same loopback: nothing publishes either. A person reaches it through the console&#x27;s <strong>Machine</strong> page, which relays it itself, behind the console&#x27;s sign-in, for an admin, from this machine or the tailnet only — see <a href="/docs/console/#the-machine-page-the-desktop-and-a-terminal">The Machine page</a>; the same page has a terminal in the container. To look at it without the console — the image being debugged —, open noVNC to the container&#x27;s network and publish it on loopback:</p>
+<pre><code class="language-yaml">    environment:
+      PONOS_DESKTOP_HOST: 0.0.0.0
+    ports: [&quot;127.0.0.1:6080:6080&quot;]
+</code></pre>
+<p>then <code>http://127.0.0.1:6080/vnc.html?autoconnect=1&amp;resize=remote</code>. Never on a server: the desktop is the browsers, signed in.</p>
+<p>How it was chosen, and measured: <code>notes/essai-navigateur-conteneur-2026-12.md</code>.</p>
+<h3 id="what-a-container-answers-instead-of-the-machine">What a container answers instead of the machine<a class="h-anchor" href="#what-a-container-answers-instead-of-the-machine" aria-label="Link to this section">#</a></h3>
+<p>Nothing in the image knows a user&#x27;s name or home: what an installation by <code>install.sh</code> finds on its machine, the container is told.</p>
+<div class="table"><table><thead><tr><th>On a machine</th><th>In the image</th></tr></thead><tbody><tr><td><code>~/.config/ponos/config.toml</code>, <code>~/.local/state/ponos/</code></td><td><code>XDG_CONFIG_HOME=/data/config</code>, <code>XDG_STATE_HOME=/data/state</code></td></tr><tr><td><code>~/workspace</code></td><td><code>workspace_root = &quot;/workspace&quot;</code>, written in the first configuration</td></tr><tr><td><code>~/.claude</code>, <code>~/.claude.json</code></td><td><code>CLAUDE_CONFIG_DIR=/home/ponos/.claude</code> — everything Ponos reads of Claude Code follows it</td></tr><tr><td><code>~/.config/gh</code>, <code>~/.gitconfig</code></td><td>under <code>XDG_CONFIG_HOME</code>, on <code>/data</code></td></tr><tr><td><code>~/.local/share/ponos/app-*</code>, the per-version <code>.venv</code>, <code>~/.local/bin/ponos</code></td><td><code>/app</code>, the image&#x27;s own Python; a new version is a new image (<code>PONOS_CONTAINER</code>)</td></tr><tr><td><code>ponos.service</code>, <code>ponos-web.service</code> (systemd)</td><td>supervisord; <code>PONOS_CONTAINER</code> turns every systemd and update path off</td></tr><tr><td>the desktop&#x27;s Chrome, Claude in Chrome</td><td>Chromium and Playwright MCP, on <code>/data/profiles</code></td></tr><tr><td>desktop notifications, the <code>ponos://</code> handler</td><td>none: Telegram or Slack, and <code>session_host</code></td></tr><tr><td>the user&#x27;s uid</td><td><code>ponos</code>, 1000 unless <code>PONOS_UID</code> says otherwise</td></tr></tbody></table></div>
+<p><strong>What you lose</strong> in a container, against a machine:</p>
+<ul><li><strong>Claude in Chrome</strong>: the container has no desktop Chrome. Its browser is Playwright MCP&#x27;s (above): a ticket is handed a profile as a <code>browser-&lt;name&gt;</code> server when it names it, once the profile is declared in <code>[browsers]</code> — see <a href="/docs/configuration/#browser-profiles-one-session-at-a-time-each">Browser profiles</a>;</li><li><strong>desktop notifications</strong> — there is no desktop. Telegram or Slack are the only ways to be told, which is why the first connection asks for them;</li><li><strong><code>ponos://</code> links</strong> — a session cannot open in a terminal on your machine from there; <code>session_host</code> with an ssh destination is the way back to one.</li></ul>
+<h2 id="install-with-dokploy">Install with Dokploy<a class="h-anchor" href="#install-with-dokploy" aria-label="Link to this section">#</a></h2>
+<p>
+<a href="https://templates.dokploy.com/?q=ponos"><picture><source media="(prefers-color-scheme: dark)" srcset="/media/dokploy/deploy-on-dokploy-dark.svg"><img src="/media/dokploy/deploy-on-dokploy-light.svg" width="190" height="40" alt="Deploy on Dokploy"></picture></a>
+</p>
+<p><a href="https://dokploy.com" rel="noopener">Dokploy</a> runs a compose file behind Traefik, with HTTPS and a domain, and that is the whole of what the console needs. Ponos is in its template catalogue — the <a href="https://templates.dokploy.com/?q=ponos" rel="noopener">Ponos card</a> —, from the files in <a href="https://github.com/hermez-agency/ponos/tree/main/docker/dokploy" rel="noopener"><code>docker/dokploy/</code></a>. Three steps:</p>
+<ol><li><strong>Create it.</strong> In your Dokploy, a project, then <strong>Templates</strong> › search <em>Ponos</em> › <strong>Create</strong>. Dokploy draws a domain, a password and a token, and writes them in the service&#x27;s <em>Environment</em> tab.</li><li><strong>Give it a way to reach Claude</strong> — the only thing required — in that <em>Environment</em> tab: your subscription, with the token <code>claude setup-token</code> prints on any machine with a browser, in <code>CLAUDE_CODE_OAUTH_TOKEN</code>; or an Anthropic key in <code>ANTHROPIC_API_KEY</code>. The rest is optional, and can be added later the same way.</li><li><strong>Deploy, and open the domain</strong> (<em>Domains</em> tab; turn HTTPS on). Sign in with <code>PONOS_WEB_EMAIL</code> and <code>PONOS_WEB_PASSWORD</code>, shown in the <em>Environment</em> tab. The console&#x27;s <em>Summary</em> says what is still missing, and the step that fills it in.</li></ol>
+<p>Every variable, as <code>template.toml</code> gives it — each one carries the same comment there:</p>
+<div class="table"><table><thead><tr><th>Variable</th><th>Filled in by</th><th>What it does</th></tr></thead><tbody><tr><td><code>PONOS_WEB_EMAIL</code></td><td>the template: <code>admin@&lt;the domain&gt;</code></td><td>the console&#x27;s sign-in — only a login, never written to; change it to yours if you like</td></tr><tr><td><code>PONOS_WEB_PASSWORD</code></td><td>the template: <code>${password:32}</code></td><td>its password; the <em>Environment</em> tab shows it whenever you need it</td></tr><tr><td><code>PONOS_WEB_TOKEN</code></td><td>the template: <code>${password:48}</code></td><td>what a script carries in <code>Authorization: Bearer</code></td></tr><tr><td><code>CLAUDE_CODE_OAUTH_TOKEN</code></td><td><strong>you</strong>, or the next one</td><td>your Claude subscription: <code>claude setup-token</code>, run once on a machine with a browser, prints it</td></tr><tr><td><code>ANTHROPIC_API_KEY</code></td><td><strong>you</strong>, or the previous one</td><td>an Anthropic key, billed by the token; given without the token above, the provider is <code>api_key</code> from the first start</td></tr><tr><td><code>OPENROUTER_API_KEY</code></td><td>you, optional</td><td>an OpenRouter key, in every session&#x27;s environment for the other models a ticket calls; the sessions run there only once <em>Settings › OpenRouter</em> says so — see <a href="/docs/configuration/#every-other-model">Every other model</a></td></tr><tr><td><code>GH_TOKEN</code></td><td>you, optional</td><td>the account pull requests are opened as (<code>repo</code> scope, or fine-grained with Contents and Pull requests on read and write). Empty: create a GitHub App from the console instead, <em>Settings › GitHub › Connect GitHub</em> — see <a href="/docs/configuration/#connect-github-in-one-click">Connect GitHub in one click</a></td></tr><tr><td><code>PONOS_TELEGRAM_TOKEN</code></td><td>you, optional</td><td>a bot from @BotFather; say anything to it, then <code>ponos notify --pair</code> in Dokploy&#x27;s <em>Terminal</em> tab finds your chat</td></tr><tr><td><code>PONOS_SLACK_TOKEN</code></td><td>you, optional</td><td>a Slack bot (<code>xoxb-…</code>); the channel&#x27;s ID goes in <em>Settings › Slack</em></td></tr><tr><td><code>PONOS_LANGUAGE</code></td><td>the template: <code>en</code></td><td><code>en</code> or <code>fr</code> — the reports, and the console until you pick another</td></tr><tr><td><code>TZ</code></td><td>the template: <code>UTC</code></td><td>the zone a schedule&#x27;s hours are read in — <code>Europe/Paris</code>, say: 09:00 is then nine in Paris</td></tr></tbody></table></div>
+<p><strong>Only Claude is required</strong>, and one way to it is enough. With nothing else, the container starts on a board kept in <code>ponos.db</code> and the console is the whole of the interface: sign in, add a project, write a ticket. Everything not given yet is said in the console&#x27;s <em>Summary</em> — <code>missing</code>, and the step that fills it in — rather than by a container restarting in a loop; the image answers its healthcheck on <code>/healthz</code> whatever is configured. A variable changed in the <em>Environment</em> tab is read at the next <strong>Deploy</strong>.</p>
+<p>What the template decides for you, and why:</p>
+<ul><li><strong>the image is pinned</strong> to a release, <code>ghcr.io/hermez-agency/ponos:&lt;version&gt;</code>, never <code>latest</code>, and <code>meta.json</code> says the same version: <code>scripts/release.py bump</code> moves both in the same commit as <code>__version__</code>, and <code>release.py check</code> and the tests refuse a tree where they lag. A new version is a new pin: change the tag in the <em>General</em> tab&#x27;s compose, then <strong>Deploy</strong>;</li><li><strong>four volumes</strong> of <a href="#docker">Docker</a> — the configuration, the board, the journal and <code>gh</code>&#x27;s sign-in on <code>ponos-data</code>, the clones on <code>ponos-workspace</code>, and Claude Code&#x27;s sign-in on <code>ponos-claude</code> (<code>ponos-gh</code> is mounted too, and stays empty) — so a restart, a redeploy or a new image keep everything. The browser profiles land on <code>ponos-data</code>, under <code>/data/profiles</code>; the ssh keys and the caches are not kept by the template yet;</li><li><strong>the <code>ponos</code> user</strong>, as in the image, never root: Claude Code refuses <code>bypassPermissions</code> to root;</li><li><strong>a healthcheck</strong> on <code>/healthz</code>, which needs no key, with a minute of grace for the first start;</li><li><strong>a memory ceiling of 4 GB</strong> (<code>deploy.resources.limits.memory</code>): a ceiling, not a reservation — enough for the two sessions <code>runner.max_concurrent</code> allows by default. Raise it in the compose with that number;</li><li><strong>the domain</strong> on port <code>8787</code> of the <code>ponos</code> service, the port the console listens on; turn HTTPS on and every cookie the console sets is <code>Secure</code>. <code>https://&lt;the domain&gt;/mcp</code> is then what you paste in Claude — see <a href="/docs/console/#connect-ponos-to-claude">Connect Ponos to Claude</a>.</li></ul>
+<p><strong>When the catalogue is not there</strong> — a Dokploy too old to have Ponos in it, or a template newer than the catalogue&#x27;s copy —, the same thing is one import away: a <strong>Compose</strong> service, <em>Advanced › Import</em>, and the Base64 of the two files —</p>
+<pre><code class="language-sh">python3 -c &#x27;import base64, json; print(base64.b64encode(json.dumps({&quot;compose&quot;: open(&quot;docker/dokploy/docker-compose.yml&quot;).read(), &quot;config&quot;: open(&quot;docker/dokploy/template.toml&quot;).read()}, indent=2).encode()).decode())&#x27;
+</code></pre>
+<p>— which is what the catalogue&#x27;s own <em>Copy Base64</em> button produces. Then steps 2 and 3 above.</p>
+<h3 id="from-this-repository-instead">From this repository instead<a class="h-anchor" href="#from-this-repository-instead" aria-label="Link to this section">#</a></h3>
+<p>The template is the short road, on a public domain. The repository&#x27;s own <code>compose.yaml</code> builds the image, and is reached by a tailnet only — no domain at all: that road is <a href="https://github.com/hermez-agency/ponos/blob/main/DEPLOY.md" rel="noopener">DEPLOY.md</a>. What follows is the template&#x27;s single service built from the repository instead — for a fork, or a commit no release carries yet —, still behind a domain.</p>
+<ol><li><strong>Create a Compose service</strong> from this repository (or from your fork), with a compose file that keeps the <code>ponos</code> service of <code>compose.yaml</code> alone. Dokploy builds the image; a release&#x27;s <code>ghcr.io</code> image works too.</li><li><strong>Environment</strong> tab: whichever of the variables above you want — at the least <code>GH_TOKEN</code>, and the provider&#x27;s key unless you sign the CLI in. <code>PONOS_WEB_EMAIL</code> and <code>PONOS_WEB_PASSWORD</code> make the console yours before it is ever reachable. Every secret goes here — <code>PONOS_TELEGRAM_TOKEN</code>, <code>PONOS_SLACK_TOKEN</code> too — rather than into a file: Dokploy keeps them out of the repository and out of the image.</li><li><strong>Domains</strong> tab: a domain on the service <code>ponos</code>, port <code>8787</code>, HTTPS on. Traefik terminates TLS and says so in <code>X-Forwarded-Proto</code>, and every cookie the console sets is then <code>Secure</code>. It also says who it relays in <code>X-Forwarded-For</code>, which the console only believes from a proxy it was told about: <code>PONOS_WEB_TRUSTED_PROXIES</code> in the <strong>Environment</strong> tab, Traefik&#x27;s address on Dokploy&#x27;s network (<code>docker inspect dokploy-traefik</code> on the server). Without it, a wrong password is counted against Traefik, and so against every visitor at once. <code>https://&lt;the domain&gt;/mcp</code> is then what you paste in Claude — see <a href="/docs/console/#connect-ponos-to-claude">Connect Ponos to Claude</a>.</li><li><strong>Deploy</strong>, then <strong>Logs</strong>: the line <code>code  XXXX-XXXX</code> is the installation code the first connection asks for — unless the console was claimed by the two variables.</li><li>Open the domain and go through the steps. For the <code>cli</code> provider, Dokploy&#x27;s <strong>Terminal</strong> tab on the service is where <code>claude auth login</code> is typed.</li></ol>
+<p>The console behind a domain is reachable by the whole Internet, and behind it sits a runner with <code>bypassPermissions</code>: the installation code is what keeps the first stranger from claiming it, and the password is what keeps everybody out after you. Choose it accordingly.</p>
+<nav class="docs-neighbours" aria-label="Previous and next pages"><a class="docs-prev" href="/docs/credits/"><span>Previous</span>Credits and limits</a><a class="docs-next" href="/docs/troubleshooting/"><span>Next</span>Troubleshooting</a></nav>
+<footer class="article-foot"><a class="docs-edit" href="https://github.com/hermez-agency/ponos/edit/main/guide/server.md">Edit this page on GitHub</a><span class="signature">A Hermez product</span></footer>
+</article>
+</div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>Ponos — MIT licence · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">A Hermez product</a></div>
+    <nav aria-label="Elsewhere">
+      <a href="/blog/">Blog</a>
+      <a href="/compare/">Compare</a>
+      <a href="/docs/">Documentation</a>
+      <a href="https://github.com/hermez-agency/ponos">Repository</a>
+      <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="/blog/feed.xml">Atom feed</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/fr/" hreflang="fr" lang="fr">Français</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+</script>
+</body>

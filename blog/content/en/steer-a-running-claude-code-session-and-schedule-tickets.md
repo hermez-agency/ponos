@@ -146,14 +146,14 @@ Smaller changes you will meet every day:
 
 All of this is merged on `main` and listed under *Unreleased* in the changelog; it
 reaches your installation with the next release. The guide already describes each
-part: [correcting a running ticket](https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md#correcting-a-ticket-while-it-runs),
-[starting again from a step](https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md#starting-again-from-one-step-of-a-session),
-[the guards](https://github.com/hermez-agency/ponos/blob/main/guide/safety.md#what-protects-your-code)
-and [export and import](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md#export-and-import).
+part: [correcting a running ticket](https://the-ponos.app/docs/tickets/#correcting-a-ticket-while-it-runs),
+[starting again from a step](https://the-ponos.app/docs/tickets/#starting-again-from-one-step-of-a-session),
+[the guards](https://the-ponos.app/docs/safety/#what-protects-your-code)
+and [export and import](https://the-ponos.app/docs/installation/#export-and-import).
 
 ## Try it
 
-The [installation guide](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md)
+The [installation guide](https://the-ponos.app/docs/installation/)
 takes a few minutes on Linux or macOS. Write a small ticket, move it to *Ready*,
 and while it runs, open its journal and send it a one-line correction. Then date
 the next one for tomorrow morning and find it on the Agenda.
