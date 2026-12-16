@@ -1,0 +1,45 @@
+# The site's Umami events
+
+The site (`docs/`, at the-ponos.app) counts its visits with Umami
+(`umami.cardona.digital/nx.js`, website `a3af4ed4-…`, only on the `the-ponos.app`
+domain) and, on top of them, the events below — on the landing page, its French
+twin and every page of the blog, in both languages. They are sent by
+`docs/events.js`, but for `see-in-action`, written on its link.
+
+A name is never renamed: a renamed event is a series that stops in Umami and a
+new one that starts at zero. A new event is added here and in `docs/events.js`
+together — `tests/test_release.py` refuses one without the other.
+
+No cookie and nothing personal: Umami sets none, and every property is the
+site's own words — a section, a question's id, the address of a link.
+
+| Event | When | Properties |
+| --- | --- | --- |
+| `copy-install` | *Copy* beside the install command | `place`: `hero` or `install` |
+| `copy-mcp` | *Copy* on the `claude mcp add` command | `place`: `integrations` |
+| `copy-code` | *Copy* on any other code block | `place`: the section, or `faq` |
+| `film-play` | the console's film played by hand (the play button, or the toggle while paused) | `at`: the second it was at |
+| `film-pause` | the console's film paused by hand | `at`: the second it was at |
+| `see-in-action` | *See it in action* / *Le voir en action* | `place`: `hero` |
+| `language-switch` | a link to the page in the other language | `to`: `en` or `fr`; `place`: `header`, `footer` |
+| `theme-switch` | the light/dark button | `to`: `dark` or `light`; `place`: `header` |
+| `faq-open` | a question of the FAQ opened | `question`: its id (`stuck`, `dokploy`, `remote-access`) |
+| `outbound` | any link off the site | `destination`; `url`; `place`: `hero`, a section's id, `faq`, `header`, `footer`, `article`, `crumbs` |
+| `blog-end-link` | a link in the last section of an article (its « Try it ») | `destination` (`site` for a page of the site); `url` |
+| `blog-read-also` | one of the *Read also* cards under an article | `url`: the article it opens |
+
+`destination` groups the links: `github-repo` (the repository),
+`github-docs` (the README, the guide, CONTRIBUTING), `github-pr` (the pull
+requests), `github-issues`, `github-file` (any other file of the repository:
+the changelog, `install.sh`), `github` (anything else on GitHub), `dokploy`
+(dokploy.com and its template catalogue), `hermez` (hermez.dev) — otherwise the
+host, `tailscale.com` or `claude.com`. `url` is the address without its query
+string, a page of the site by its path.
+
+Automatic plays — the film starting when it scrolls into view, stopping when it
+leaves — are not events: only a hand on the film is.
+
+To check them without sending anything to the real Umami: serve `docs/` under
+the `the-ponos.app` name and answer the tracker's `POST /api/nx` locally — a
+Playwright `page.route` on both does it — then read each payload's `name` and
+`data`. Live, they are under *Events* of the website in Umami.

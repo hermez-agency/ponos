@@ -524,6 +524,7 @@ def _head(
         '<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5/index.css" rel="stylesheet">',
         '<link rel="stylesheet" href="/blog/blog.css">',
         '<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>',
+        '<script src="/events.js" defer></script>',
     ]
     return "\n".join(tags)
 

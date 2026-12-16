@@ -944,11 +944,44 @@ def docs_holds_the_site_and_nothing_written_for_the_team() -> None:
     assert not markdown, f"docs/ is the public site, and these are not pages of it: {markdown}"
     site = {
         ".nojekyll", "404.html", "CNAME", "apple-touch-icon.png", "architecture.png",
-        "architecture.webp", "blog", "console", "favicon.ico", "fr", "index.html", "install",
+        "architecture.webp", "blog", "console", "events.js", "favicon.ico", "fr", "index.html", "install",
         "llms.txt", "mascot", "media", "robots.txt", "sitemap.xml", "tokens.css",
     }  # fmt: skip
     unknown = sorted({path.parts[1] for path in files if len(path.parts) > 1} - site)
     assert not unknown, f"docs/ is the public site — is this meant to be served? {unknown}"
+
+
+@case
+def every_page_of_the_site_counts_the_events_its_list_names() -> None:
+    """The site's Umami events are listed in `notes/site-events.md`, and kept.
+
+    A page without `events.js` counts its visits and none of its gestures; an
+    event sent and not listed is a name nobody reads in Umami; one listed and
+    no longer sent is a series that stopped without anyone deciding it.
+    """
+    pages = [
+        LANDING,
+        ROOT / "docs/fr/index.html",
+        *sorted((ROOT / "docs").glob("**/blog/**/index.html")),
+    ]
+    for page in pages:
+        html = page.read_text(encoding="utf-8")
+        assert re.search(r'<script src="(\.\./|/)?events\.js" defer></script>', html), (
+            f"{page.relative_to(ROOT)} does not load events.js"
+        )
+    script = (ROOT / "docs/events.js").read_text(encoding="utf-8")
+    sent = set(re.findall(r"\b(?:track|mark)\([^'()]*'([a-z-]+)'", script))
+    for page in pages:
+        sent |= set(re.findall(r'data-umami-event="([a-z-]+)"', page.read_text(encoding="utf-8")))
+    listed = set(
+        re.findall(
+            r"^\| `([a-z-]+)` \|", (ROOT / "notes/site-events.md").read_text(encoding="utf-8"), re.M
+        )
+    )
+    assert sent == listed, (
+        f"sent but not listed: {sorted(sent - listed)}; listed but not sent: {sorted(listed - sent)}"
+    )
+    assert {"copy-install", "copy-mcp", "film-play", "film-pause", "outbound", "faq-open"} <= sent
 
 
 @case
