@@ -295,7 +295,7 @@
   .list p { margin: .375rem 0 0; color: var(--muted-foreground); font-size: .9375rem; }
   .list p b, .list p q { color: var(--foreground); font-weight: 600; }
   .list q { font-weight: 500; }
-  .list .more { display: inline-block; margin-top: .375rem; font-size: .875rem; font-weight: 500; color: var(--primary); text-decoration: none; }
+  .list .more, .task .more { display: inline-block; margin-top: .375rem; font-size: .875rem; font-weight: 500; color: var(--primary); text-decoration: none; }
   .list .more:hover { text-decoration: underline; text-underline-offset: 3px; }
   .list pre { margin-top: .625rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 
@@ -436,6 +436,7 @@
   .task .ask small { display: block; font: 400 .6875rem/1.5 var(--typeface-mono); color: var(--muted-foreground); margin-bottom: .125rem; }
   .task p { margin: 0; color: var(--muted-foreground); font-size: .9375rem; }
   .task p b { color: var(--foreground); font-weight: 600; }
+  .task .more { margin-top: auto; }
 
   /* A window around a capture: on the light page, a bar and an edge a shade
      deeper than the card keep it from bleeding into the white around. */
@@ -682,21 +683,25 @@
         <div class="card-header"><span class="badge">Code</span><h3 class="card-title">Une pull request.</h3></div>
         <div class="ask"><small>ticket</small>Console : limiter la colonne Done</div>
         <p>Sa propre branche, sur un worktree jetable ; les tests tournent. <b>Fusionnée quand tu valides.</b></p>
+        <a class="more" href="use-cases/code/">Un ticket de code, du début à la fin →</a>
       </article>
       <article class="card task writing">
         <div class="card-header"><span class="badge">Rédaction</span><h3 class="card-title">Un texte, dans le ticket.</h3></div>
         <div class="ask"><small>ticket</small>Rédiger la newsletter d’octobre</div>
         <p>Notes de version, brief, résumé : écrits dans le ticket, prêts à copier. <b>Aucun dépôt nécessaire.</b></p>
+        <a class="more" href="use-cases/writing/">Une newsletter, rédigée dans le ticket →</a>
       </article>
       <article class="card task action">
         <div class="card-header"><span class="badge">Action externe</span><h3 class="card-title">Fait, et consigné.</h3></div>
         <div class="ask"><small>ticket</small>Ajouter les enregistrements DNS du nouveau domaine</div>
         <p>Dans le navigateur ou les réglages d’un service, avec <b>chaque changement consigné</b> — avant, après, ce qui a été vérifié. Il s’arrête au premier doute.</p>
+        <a class="more" href="use-cases/external-action/">Des enregistrements DNS, avec leur journal →</a>
       </article>
       <article class="card task publication">
         <div class="card-header"><span class="badge">Publication</span><h3 class="card-title">Préparée, puis publiée.</h3></div>
         <div class="ask"><small>ticket</small>Annoncer la version 1.2 sur LinkedIn</div>
         <p>Un post, un site mis en ligne, un message envoyé : préparé et montré d’abord. <b>Publié quand tu dis oui.</b></p>
+        <a class="more" href="use-cases/publication/">Un post LinkedIn, après ton oui →</a>
       </article>
     </div>
 

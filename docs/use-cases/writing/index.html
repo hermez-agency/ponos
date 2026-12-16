@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write a newsletter or release notes with Claude Code, in the ticket — Ponos</title>
+<meta name="description" content="A newsletter, release notes, a brief, a summary: Claude Code writes it straight into the ticket, ready to copy. No repository needed, nothing sent anywhere — the text is yours to read and use.">
+<link rel="canonical" href="https://the-ponos.app/use-cases/writing/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/use-cases/writing/">
+<link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/use-cases/writing/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/use-cases/writing/">
+<script>
+  /* Only from the default page (x-default), and with location.replace, so Back
+     does not land on a page that sends you on again. The switch — a link with
+     both hreflang and lang — keeps the visitor's choice, which then wins over
+     the browser's languages. */
+  (function () {
+    var key = "ponos-lang", page = document.documentElement.lang, pages = {};
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a[hreflang][lang]");
+      if (link) try { localStorage.setItem(key, link.getAttribute("hreflang")); } catch (error) {}
+    }, true);
+    var links = document.querySelectorAll('link[rel="alternate"][hreflang]');
+    for (var i = 0; i < links.length; i++) pages[links[i].hreflang.toLowerCase()] = links[i].href;
+    if (!pages["x-default"] || pages[page] !== pages["x-default"]) return;
+    var kept = null;
+    try { kept = localStorage.getItem(key); } catch (error) { /* storage off: the browser decides */ }
+    var asked = kept ? [kept] : navigator.languages || [navigator.language || ""];
+    for (var j = 0; j < asked.length; j++) {
+      var code = String(asked[j]).toLowerCase().split("-")[0];
+      if (code === page) return;
+      if (pages[code]) return location.replace(new URL(pages[code]).pathname + location.search + location.hash);
+    }
+  })();
+</script>
+<link rel="alternate" type="application/atom+xml" title="Atom feed" href="https://the-ponos.app/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=tete">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="Write a newsletter or release notes with Claude Code, in the ticket — Ponos">
+<meta property="og:description" content="A newsletter, release notes, a brief, a summary: Claude Code writes it straight into the ticket, ready to copy. No repository needed, nothing sent anywhere — the text is yours to read and use.">
+<meta property="og:url" content="https://the-ponos.app/use-cases/writing/">
+<meta property="og:locale" content="en">
+<meta property="og:image" content="https://the-ponos.app/use-cases/media/writing-en-light.webp">
+<meta property="og:image:alt" content="The ticket&#x27;s window in the Ponos console, Done: its result is the newsletter itself — a subject, three short paragraphs on dark mode, CSV export and faster search, a word for the holidays.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Write a newsletter or release notes with Claude Code, in the ticket — Ponos">
+<meta name="twitter:description" content="A newsletter, release notes, a brief, a summary: Claude Code writes it straight into the ticket, ready to copy. No repository needed, nothing sent anywhere — the text is yours to read and use.">
+<meta name="twitter:image" content="https://the-ponos.app/use-cases/media/writing-en-light.webp">
+<meta name="twitter:image:alt" content="The ticket&#x27;s window in the Ponos console, Done: its result is the newsletter itself — a subject, three short paragraphs on dark mode, CSV export and faster search, a word for the holidays.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Use cases",
+      "item": "https://the-ponos.app/use-cases/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Writing",
+      "item": "https://the-ponos.app/use-cases/writing/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can it write in French, or in my voice?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It writes in the language of the ticket, and reads your workspace's context page every time — put your tone, your audience and your words to avoid there."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if I want it to send the text too?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Make it a publication: the text is prepared and shown to you first, and only sent once you move the ticket to Validated."
+      }
+    }
+  ]
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5/index.css" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="/events.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="Ponos, home">
+      <img src="/mascot/favicon.svg?v=tete" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <a class="btn btn-ghost btn-sm" href="/blog/">Blog</a>
+      <a class="btn btn-ghost btn-sm" href="/compare/">Compare</a>
+      <a class="btn btn-outline btn-sm" href="/docs/">Docs</a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/fr/use-cases/writing/" hreflang="fr" lang="fr" aria-label="Lire cette page en français">FR</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<nav class="crumbs wrap" aria-label="Breadcrumb"><a href="/">Ponos</a> <span aria-hidden="true">›</span> <a href="/use-cases/">Use cases</a> <span aria-hidden="true">›</span> <span aria-current="page">Writing</span></nav>
+<article class="prose compare use-case">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=tete" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Use cases</span></p>
+  <h1>Write a newsletter or release notes with Claude Code, in the ticket</h1>
+  <p class="lead">A newsletter, release notes, a brief, a summary: Claude Code writes it straight into the ticket, ready to copy. No repository needed, nothing sent anywhere — the text is yours to read and use.</p>
+</header>
+<p>Not every ticket ends in code. A newsletter, the notes of a release, a brief for a client, the summary of a long thread: Claude Code writes them well, and a ticket is a good place to ask and to keep them.</p>
+<h2 id="the-ticket-as-you-write-it">The ticket, as you write it</h2>
+<div class="ticket-card"><p class="ticket-head"><small>ticket</small><span class="badge">Writing</span><span class="ticket-project">Newsletter — no repository</span></p><p class="ticket-title">Draft the December newsletter</p><p class="ticket-mission">The December newsletter for our customers: the three changes of the month (dark mode, CSV export, faster search), one sentence each, and a word for the holidays. 150 words at most, our usual tone.</p></div>
+<p>What to write, for whom, how long, in what tone. The context page of your workspace — who you are, how you write — is read with every ticket, so you do not repeat it each time.</p>
+<h2 id="what-ponos-brings-back">What Ponos brings back</h2>
+<figure class="wide shot"><div><img class="shot-light" src="/use-cases/media/writing-en-light.webp" alt="The ticket&#x27;s window in the Ponos console, Done: its result is the newsletter itself — a subject, three short paragraphs on dark mode, CSV export and faster search, a word for the holidays." width="1280" height="800" loading="lazy"><img class="shot-dark" src="/use-cases/media/writing-en-dark.webp" alt="The ticket&#x27;s window in the Ponos console, Done: its result is the newsletter itself — a subject, three short paragraphs on dark mode, CSV export and faster search, a word for the holidays." width="1280" height="800" loading="lazy"></div><figcaption>The ticket in <em>Done</em>: the newsletter is the result, ready to copy or download. <span>Demonstration board, made-up data.</span></figcaption></figure>
+<p>A writing ticket runs in a <strong>scratch directory</strong>, with no repository to change: on a project that has one, the session may read it — the changelog, the docs — and never write to it. The text lands in the ticket&#x27;s <strong>Result</strong>, ready to copy or download; the journal under it says what was chosen and what was not checked.</p>
+<h2 id="what-you-validate">What you validate</h2>
+<p>You read the text. It is right: copy it where it goes. Almost: edit it in place, or ask for a change in a comment and a new version is written — every version is kept, none is overwritten.</p>
+<p>Nothing leaves the ticket. Sending the newsletter is a different kind of task — a <a href="https://the-ponos.app/use-cases/publication/">publication</a> —, which waits for your yes.</p>
+<h2 id="the-guardrails">The guardrails</h2>
+<ul><li><strong>No repository changed</strong>: the session is refused every push and every pull request — <a href="https://the-ponos.app/docs/board/#the-type-of-a-ticket">the type of a ticket</a>.</li><li><strong>Every result is a version</strong>, by a session or by your hand, and the earlier ones stay — <a href="https://the-ponos.app/docs/tickets/#a-tickets-page-the-mission-the-result-and-the-journal">a ticket&#x27;s page</a>.</li><li><strong>A doubt is a question</strong>: a ticket that does not say enough stops with a question, which you answer from the console or your phone.</li></ul>
+<h2 id="questions">FAQ</h2>
+<div class="faq" id="faq">
+<details id="can-it-write-in-french-or-in-my-voice"><summary><h3>Can it write in French, or in my voice?</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-body"><p>It writes in the language of the ticket, and reads your workspace&#x27;s context page every time — put your tone, your audience and your words to avoid there.</p></div></details>
+<details id="what-if-i-want-it-to-send-the-text-too"><summary><h3>What if I want it to send the text too?</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-body"><p>Make it a publication: the text is prepared and shown to you first, and only sent once you move the ticket to <em>Validated</em>.</p></div></details>
+</div>
+<footer class="article-foot"><span class="signature">A Hermez product</span></footer>
+</article>
+<section class="wrap more compare-more" aria-labelledby="more"><h2 id="more">The other kinds of task</h2><ul><li><a href="/use-cases/code/">Code</a></li><li><a href="/use-cases/external-action/">External action</a></li><li><a href="/use-cases/publication/">Publication</a></li><li><a href="/use-cases/">All four kinds</a></li></ul></section>
+<section class="wrap get-ponos" id="install" aria-labelledby="install-title">
+  <h2 id="install-title">Try Ponos: one command</h2>
+  <p>It checks what your machine has, says what is missing, starts Ponos and opens its console in your browser. Linux or macOS — or WSL —, Python 3.11+, git and Claude Code.</p>
+  <div class="install">
+    <span class="p" aria-hidden="true">$</span>
+    <code>curl -LsSf https://the-ponos.app/install | sh</code>
+    <button class="btn btn-outline btn-sm" type="button" aria-label="Copy the install command" data-done="Copied">Copy</button>
+  </div>
+  <p class="install-source">The short address runs <a href="https://github.com/hermez-agency/ponos/blob/main/install.sh" rel="noopener">install.sh</a> from the repository — read it first if you like. MIT licence.</p>
+</section>
+<script>
+  /* Copier la commande, et le bouton le dit un instant. */
+  document.querySelector('.install button').addEventListener('click', function () {
+    var btn = this, label = btn.textContent;
+    var done = function (said) { btn.textContent = said; setTimeout(function () { btn.textContent = label; }, 2000); };
+    var text = document.querySelector('.install code').textContent.trim();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(btn.getAttribute('data-done')); }, function () { done('×'); });
+    }
+  });
+</script>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>Ponos — MIT licence · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">A Hermez product</a></div>
+    <nav aria-label="Elsewhere">
+      <a href="/blog/">Blog</a>
+      <a href="/compare/">Compare</a>
+      <a href="/docs/">Documentation</a>
+      <a href="https://github.com/hermez-agency/ponos">Repository</a>
+      <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="/blog/feed.xml">Atom feed</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/fr/" hreflang="fr" lang="fr">Français</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+</script>
+</body>

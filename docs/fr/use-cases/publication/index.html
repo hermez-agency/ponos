@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Publier sur LinkedIn avec Claude Code, seulement après ton oui — Ponos</title>
+<meta name="description" content="Un post LinkedIn, l&#x27;annonce d&#x27;une version, un message à envoyer : Claude Code le prépare et te le montre dans le ticket, ne publie rien, et le poste mot pour mot seulement quand tu passes le ticket en Validé.">
+<link rel="canonical" href="https://the-ponos.app/fr/use-cases/publication/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/use-cases/publication/">
+<link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/use-cases/publication/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/use-cases/publication/">
+<script>
+  /* Only from the default page (x-default), and with location.replace, so Back
+     does not land on a page that sends you on again. The switch — a link with
+     both hreflang and lang — keeps the visitor's choice, which then wins over
+     the browser's languages. */
+  (function () {
+    var key = "ponos-lang", page = document.documentElement.lang, pages = {};
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a[hreflang][lang]");
+      if (link) try { localStorage.setItem(key, link.getAttribute("hreflang")); } catch (error) {}
+    }, true);
+    var links = document.querySelectorAll('link[rel="alternate"][hreflang]');
+    for (var i = 0; i < links.length; i++) pages[links[i].hreflang.toLowerCase()] = links[i].href;
+    if (!pages["x-default"] || pages[page] !== pages["x-default"]) return;
+    var kept = null;
+    try { kept = localStorage.getItem(key); } catch (error) { /* storage off: the browser decides */ }
+    var asked = kept ? [kept] : navigator.languages || [navigator.language || ""];
+    for (var j = 0; j < asked.length; j++) {
+      var code = String(asked[j]).toLowerCase().split("-")[0];
+      if (code === page) return;
+      if (pages[code]) return location.replace(new URL(pages[code]).pathname + location.search + location.hash);
+    }
+  })();
+</script>
+<link rel="alternate" type="application/atom+xml" title="Flux Atom" href="https://the-ponos.app/fr/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=tete">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="Publier sur LinkedIn avec Claude Code, seulement après ton oui — Ponos">
+<meta property="og:description" content="Un post LinkedIn, l&#x27;annonce d&#x27;une version, un message à envoyer : Claude Code le prépare et te le montre dans le ticket, ne publie rien, et le poste mot pour mot seulement quand tu passes le ticket en Validé.">
+<meta property="og:url" content="https://the-ponos.app/fr/use-cases/publication/">
+<meta property="og:locale" content="fr">
+<meta property="og:image" content="https://the-ponos.app/use-cases/media/publication-fr-light.webp">
+<meta property="og:image:alt" content="La fenêtre du ticket dans la console Ponos, en revue : son résultat est le post LinkedIn tel qu&#x27;il partira, trois flèches pour le mode sombre, l&#x27;export CSV et la recherche, et le lien du changelog ; le panneau dit que la décision est attendue.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Publier sur LinkedIn avec Claude Code, seulement après ton oui — Ponos">
+<meta name="twitter:description" content="Un post LinkedIn, l&#x27;annonce d&#x27;une version, un message à envoyer : Claude Code le prépare et te le montre dans le ticket, ne publie rien, et le poste mot pour mot seulement quand tu passes le ticket en Validé.">
+<meta name="twitter:image" content="https://the-ponos.app/use-cases/media/publication-fr-light.webp">
+<meta name="twitter:image:alt" content="La fenêtre du ticket dans la console Ponos, en revue : son résultat est le post LinkedIn tel qu&#x27;il partira, trois flèches pour le mode sombre, l&#x27;export CSV et la recherche, et le lien du changelog ; le panneau dit que la décision est attendue.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/fr/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Cas d'usage",
+      "item": "https://the-ponos.app/fr/use-cases/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Publication",
+      "item": "https://the-ponos.app/fr/use-cases/publication/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Sur quels réseaux peut-il publier ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Tout ce que ta machine atteint : LinkedIn, X ou un outil de newsletter dans le navigateur, un service avec une API ou un serveur MCP. Le ticket dit où."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Puis-je programmer le post ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Valide-le quand tu veux qu'il parte, ou dis le moment dans la mission. Un post qui revient chaque semaine est un ticket récurrent."
+      }
+    }
+  ]
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5/index.css" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="/events.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/fr/" aria-label="Ponos, accueil">
+      <img src="/mascot/favicon.svg?v=tete" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <a class="btn btn-ghost btn-sm" href="/fr/blog/">Blog</a>
+      <a class="btn btn-ghost btn-sm" href="/fr/compare/">Comparatifs</a>
+      <a class="btn btn-outline btn-sm" href="/docs/" hreflang="en">Docs</a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/use-cases/publication/" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Basculer entre clair et sombre"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<nav class="crumbs wrap" aria-label="Fil d&#x27;Ariane"><a href="/fr/">Ponos</a> <span aria-hidden="true">›</span> <a href="/fr/use-cases/">Cas d&#x27;usage</a> <span aria-hidden="true">›</span> <span aria-current="page">Publication</span></nav>
+<article class="prose compare use-case">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=tete" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Cas d'usage</span></p>
+  <h1>Publier sur LinkedIn avec Claude Code, seulement après ton oui</h1>
+  <p class="lead">Un post LinkedIn, l&#x27;annonce d&#x27;une version, un message à envoyer : Claude Code le prépare et te le montre dans le ticket, ne publie rien, et le poste mot pour mot seulement quand tu passes le ticket en Validé.</p>
+</header>
+<p>Un post, une fois sorti, est sorti. C&#x27;est pour ça qu&#x27;une publication prend <strong>deux étapes</strong> dans Ponos : une session la prépare, une seconde la publie — et entre les deux, ton oui.</p>
+<h2 id="le-ticket-tel-que-tu-l-ecris">Le ticket, tel que tu l&#x27;écris</h2>
+<div class="ticket-card"><p class="ticket-head"><small>ticket</small><span class="badge">Publication</span><span class="ticket-project">Acme — sans dépôt</span></p><p class="ticket-title">Annoncer la version 2.4 sur LinkedIn</p><p class="ticket-mission">Un post sur la page entreprise Acme pour la version 2.4 : mode sombre, export CSV, recherche plus rapide. Court, sans avalanche de hashtags, le lien du changelog à la fin.</p></div>
+<p>Où il va, au nom de qui, ce qu&#x27;il dit. Plus le ticket en dit sur le compte et le moment, moins il y a à demander.</p>
+<h2 id="ce-que-ponos-rapporte">Ce que Ponos rapporte</h2>
+<figure class="wide shot"><div><img class="shot-light" src="/use-cases/media/publication-fr-light.webp" alt="La fenêtre du ticket dans la console Ponos, en revue : son résultat est le post LinkedIn tel qu&#x27;il partira, trois flèches pour le mode sombre, l&#x27;export CSV et la recherche, et le lien du changelog ; le panneau dit que la décision est attendue." width="1280" height="800" loading="lazy"><img class="shot-dark" src="/use-cases/media/publication-fr-dark.webp" alt="La fenêtre du ticket dans la console Ponos, en revue : son résultat est le post LinkedIn tel qu&#x27;il partira, trois flèches pour le mode sombre, l&#x27;export CSV et la recherche, et le lien du changelog ; le panneau dit que la décision est attendue." width="1280" height="800" loading="lazy"></div><figcaption>Le ticket <em>En revue</em> : le post tel qu&#x27;il sera publié, et rien de publié encore. <span>Tableau de démonstration, données fictives.</span></figcaption></figure>
+<p>La première session prépare tout — le texte, les visuels, la cible, le moment — et <strong>ne publie rien</strong> : pas de post, pas d&#x27;envoi, pas de brouillon laissé sur le service. Le ticket revient <em>En revue</em> avec le post dans son résultat, exactement tel qu&#x27;il partira.</p>
+<h2 id="ce-que-tu-valides">Ce que tu valides</h2>
+<p>Tu lis le post. Change un mot sur place, ou demande un autre angle en commentaire. Quand il est juste, passe le ticket en <em>Validé</em> : une seconde session le publie <strong>mot pour mot</strong>, tel que la page le tient, et le ticket passe en <em>Terminé</em> avec l&#x27;endroit où il est parti.</p>
+<p>Depuis ton téléphone, le même geste : Telegram ou Slack te disent que le post est prêt, et ta réponse arrive sur le ticket — <a href="https://the-ponos.app/docs/channels/#being-told-and-answering-with-one-word">être prévenu, et répondre d&#x27;un mot</a> (en anglais).</p>
+<h2 id="les-garde-fous">Les garde-fous</h2>
+<ul><li><strong>Rien ne sort avant ton oui</strong> : la première session a pour consigne de ne rien publier, et la seconde ne publie que ce que le ticket contient — <a href="https://the-ponos.app/docs/tickets/#validated-and-what-it-sets-off">Validé, et ce qui s&#x27;ensuit</a>.</li><li><strong>Dans le doute, la route la plus prudente</strong> : un ticket qui pourrait être un texte ou une publication fait l&#x27;objet d&#x27;une question, jamais lancé comme un texte qui partirait ensuite.</li><li><strong>Écrit une fois parti</strong> : le ticket passe en <em>Terminé</em> avec l&#x27;endroit où le post est parti, et le journal garde les deux sessions.</li><li><strong>Tes clés restent à toi</strong> : les jetons viennent du coffre, jamais du ticket — <a href="https://the-ponos.app/docs/safety/#what-protects-your-code">ce qui protège ton code</a>.</li></ul>
+<h2 id="questions">FAQ</h2>
+<div class="faq" id="faq">
+<details id="sur-quels-reseaux-peut-il-publier"><summary><h3>Sur quels réseaux peut-il publier ?</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-body"><p>Tout ce que ta machine atteint : LinkedIn, X ou un outil de newsletter dans le navigateur, un service avec une API ou un serveur MCP. Le ticket dit où.</p></div></details>
+<details id="puis-je-programmer-le-post"><summary><h3>Puis-je programmer le post ?</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-body"><p>Valide-le quand tu veux qu&#x27;il parte, ou dis le moment dans la mission. Un post qui revient chaque semaine est un ticket récurrent.</p></div></details>
+</div>
+<footer class="article-foot"><span class="signature">Un produit Hermez</span></footer>
+</article>
+<section class="wrap more compare-more" aria-labelledby="more"><h2 id="more">Les autres sortes de tâche</h2><ul><li><a href="/fr/use-cases/code/">Code</a></li><li><a href="/fr/use-cases/writing/">Rédaction</a></li><li><a href="/fr/use-cases/external-action/">Action externe</a></li><li><a href="/fr/use-cases/">Les quatre sortes</a></li></ul></section>
+<section class="wrap get-ponos" id="install" aria-labelledby="install-title">
+  <h2 id="install-title">Essayer Ponos : une commande</h2>
+  <p>Elle vérifie ce que ta machine a, dit ce qui manque, démarre Ponos et ouvre sa console dans ton navigateur. Linux ou macOS — ou WSL —, Python 3.11+, git et Claude Code.</p>
+  <div class="install">
+    <span class="p" aria-hidden="true">$</span>
+    <code>curl -LsSf https://the-ponos.app/install | sh</code>
+    <button class="btn btn-outline btn-sm" type="button" aria-label="Copier la commande d&#x27;installation" data-done="Copié">Copier</button>
+  </div>
+  <p class="install-source">L&#x27;adresse courte lance <a href="https://github.com/hermez-agency/ponos/blob/main/install.sh" rel="noopener">install.sh</a> depuis le dépôt — lis-le d&#x27;abord si tu veux. Licence MIT.</p>
+</section>
+<script>
+  /* Copier la commande, et le bouton le dit un instant. */
+  document.querySelector('.install button').addEventListener('click', function () {
+    var btn = this, label = btn.textContent;
+    var done = function (said) { btn.textContent = said; setTimeout(function () { btn.textContent = label; }, 2000); };
+    var text = document.querySelector('.install code').textContent.trim();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(btn.getAttribute('data-done')); }, function () { done('×'); });
+    }
+  });
+</script>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>Ponos — licence MIT · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">Un produit Hermez</a></div>
+    <nav aria-label="Elsewhere">
+      <a href="/fr/blog/">Blog</a>
+      <a href="/fr/compare/">Comparatifs</a>
+      <a href="/docs/" hreflang="en">Documentation (en anglais)</a>
+      <a href="https://github.com/hermez-agency/ponos">Dépôt</a>
+      <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="/fr/blog/feed.xml">Flux Atom</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+</script>
+</body>
