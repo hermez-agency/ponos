@@ -837,6 +837,19 @@ use case's own picture, when the screen is the same. A picture missing in one la
 theme stops the build. The hero, the step where you decide and the footer of the landing
 pages link the page, and so does the footer of every page the script builds.
 
+### The help page
+
+`/help/` and `/fr/help/` — why a star or a share matters to an open-source project, then a few
+one-minute gestures — are built by the same script, from `help/content/<lang>.md`: a
+frontmatter (`name`, the breadcrumb and the footer link; `title`; `description`), a few
+paragraphs, then four to six gestures in a row. A gesture is a `### Title {#id}` heading, its
+text, and a last line that is a link alone, which becomes its button (one that leads to `#share`
+opens the phone's share sheet, or copies the address). The ids are the same in both languages:
+they are the `gesture` of the `help-gesture` event and the keys of what the visitor ticked,
+kept in their browser (`ponos-help` in localStorage) and never sent. The page asks for a hand
+and promises nothing in return. Every page's header has *Star* beside *Docs* (`star`), its
+footer *Help Ponos*, and an article leads there under its install block (`help-open`).
+
 ### The documentation on the site
 
 `/docs/` is the guide itself: one page per file of `guide/` — in the order and under the

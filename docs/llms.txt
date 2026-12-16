@@ -34,7 +34,7 @@ step. The repository, the
 command and the Python package are called ponos.
 
 <!-- proof:start — écrit par scripts/build_blog.py -->
-Made by Ponos itself: 725 of the 784 pull requests in its repository were opened by Ponos, from tickets on its own board — counted on 16 December 2026; a pull request is Ponos's when its branch starts with `ticket/`, the branch the runner opens for a ticket.
+Made by Ponos itself: 726 of the 785 pull requests in its repository were opened by Ponos, from tickets on its own board — counted on 16 December 2026; a pull request is Ponos's when its branch starts with `ticket/`, the branch the runner opens for a ticket.
 <!-- proof:end -->
 
 ## Docs

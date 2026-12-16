@@ -307,6 +307,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/safety/"/>
   </url>
   <url>
+    <loc>https://the-ponos.app/help/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/help/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/"/>
+  </url>
+  <url>
     <loc>https://the-ponos.app/docs/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/docs/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/docs/"/>

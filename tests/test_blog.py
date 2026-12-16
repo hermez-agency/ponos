@@ -356,6 +356,7 @@ def every_page_of_the_site_sends_a_french_browser_to_its_french_page_once() -> N
         *sorted((ROOT / "docs").glob("**/compare/**/index.html")),
         *sorted((ROOT / "docs").glob("**/use-cases/**/index.html")),
         *sorted((ROOT / "docs").glob("**/safety/index.html")),
+        *sorted((ROOT / "docs").glob("**/help/index.html")),
         *sorted((ROOT / "docs/docs").glob("**/index.html")),
     ]
     for page in pages:
@@ -465,6 +466,45 @@ def the_safety_page_shows_what_it_claims_and_the_landing_pages_lead_there() -> N
             assert 'href="safety/"' in part, f"{landing}: the {said} does not lead to /safety/"
     article = next((ROOT / "docs/blog").glob("*/index.html")).read_text(encoding="utf-8")
     assert 'href="/safety/"' in article.rsplit("<footer>", 1)[1]
+
+
+@case
+def the_help_page_asks_a_few_gestures_and_every_page_leads_there() -> None:
+    """`/help/`, in both languages: why it matters, then four to six one-minute gestures.
+
+    The same gestures in the same order in both languages (their id is the Umami
+    property, and the key the browser keeps), each a button counted by
+    `help-gesture`, and nothing sent but that: what is ticked stays in localStorage.
+    Every page has *Star* beside *Docs*, and *Help Ponos* in its footer; an article
+    leads there under its install block.
+    """
+    pages = build_blog.load_help()
+    sitemap = (ROOT / "docs/sitemap.xml").read_text(encoding="utf-8")
+    ids = [g.id for g in pages["en"].gestures]
+    assert ids[0] == "star" and 4 <= len(ids) <= 6
+    for lang, help_page in pages.items():
+        page = (ROOT / "docs" / help_page.path / "index.html").read_text(encoding="utf-8")
+        assert f'<html lang="{lang}">' in page
+        assert f'<link rel="canonical" href="{help_page.url}">' in page
+        for code in ("en", "fr", "x-default"):
+            assert f'hreflang="{code}"' in page, f"{help_page.path} has no hreflang {code}"
+        assert [g.id for g in help_page.gestures] == ids
+        for gesture in ids:
+            assert f'data-umami-event="help-gesture" data-umami-event-gesture="{gesture}"' in page
+        assert "localStorage" in page and "PONOS-GESTURES" not in page and "{#" not in page
+        assert "fetch(" not in page and "sendBeacon" not in page
+        assert f"<loc>{help_page.url}</loc>" in sitemap
+    for landing in ("docs/index.html", "docs/fr/index.html"):
+        text = (ROOT / landing).read_text(encoding="utf-8")
+        nav = text.split('<header class="nav">', 1)[1].split("</header>", 1)[0]
+        assert 'class="btn btn-ghost btn-sm nav-star"' in nav and 'data-umami-event="star"' in nav
+        assert nav.index("Docs</a>") < nav.index("nav-star"), f"{landing}: Star is beside Docs"
+        assert 'href="help/"' in text.rsplit("<footer>", 1)[1], f"{landing}: no footer link"
+    article = next((ROOT / "docs/blog").glob("*/index.html")).read_text(encoding="utf-8")
+    assert 'data-umami-event="star"' in article
+    assert 'href="/help/"' in article.rsplit("<footer>", 1)[1]
+    install = article.split('id="install"', 1)[1].split("</section>", 1)[0]
+    assert 'href="/help/" data-umami-event="help-open" data-umami-event-place="install"' in install
 
 
 def _pulls(*pages: list[str]) -> Callable[[int], list[dict[str, Any]]]:
