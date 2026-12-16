@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Le blog du site, des fichiers Markdown aux pages que GitHub Pages sert.
+"""Le blog du site et ses comparatifs, des fichiers Markdown aux pages que GitHub Pages sert.
 
-    python3 scripts/build_blog.py          écrit docs/blog/, docs/fr/blog/, sitemap.xml et le bloc Blog de llms.txt
+    python3 scripts/build_blog.py          écrit docs/blog/, docs/compare/ (et leurs /fr/), sitemap.xml et les blocs Blog et Compare de llms.txt
     python3 scripts/build_blog.py --check  ne touche à rien, échoue si ce qui est commité n'est plus ce que les articles donnent
 
 Pourquoi un build commité plutôt qu'une étape du workflow : GitHub Pages sert
@@ -40,6 +40,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "blog" / "content"
+COMPARISONS = ROOT / "compare" / "content"
+INSTALL_COMMAND = "curl -LsSf https://the-ponos.app/install | sh"
 DOCS = ROOT / "docs"
 SITE = "https://the-ponos.app"
 LANGS = ("en", "fr")
@@ -57,6 +59,8 @@ ILLUSTRATION_RASTERS = (
 DOCS_URL = "https://github.com/hermez-agency/ponos#readme"
 LLMS_START = "<!-- blog:start — écrit par scripts/build_blog.py -->"
 LLMS_END = "<!-- blog:end -->"
+LLMS_COMPARE_START = "<!-- compare:start — écrit par scripts/build_blog.py -->"
+LLMS_COMPARE_END = "<!-- compare:end -->"
 
 MONTHS = {
     "en": "January February March April May June July August September October November December",
@@ -71,6 +75,7 @@ OTHER_LINKS = {
 WORDS: dict[str, dict[str, str]] = {
     "en": {
         "blog": "Blog",
+        "compare": "Compare",
         "home": "Ponos",
         "docs": "Docs",
         "minutes": "min read",
@@ -87,9 +92,23 @@ WORDS: dict[str, dict[str, str]] = {
         "feed": "Atom feed",
         "licence": "Ponos — MIT licence",
         "section_of": "Articles",
+        "compare_title": "Ponos compared — Ponos",
+        "compare_lead": "How Ponos differs from the other tools that run coding agents, each page checked against the tool's own site and repository on the day it was written.",
+        "verified": "Verified on",
+        "sources_note": "sources under each row and at the end of the page",
+        "other_comparisons": "Other comparisons",
+        "all_comparisons": "All comparisons",
+        "install_title": "Try Ponos: one command",
+        "install_text": "It checks what your machine has, says what is missing, starts Ponos and opens its console in your browser. Linux or macOS — or WSL —, Python 3.11+, git and Claude Code.",
+        "install_copy": "Copy",
+        "install_copy_label": "Copy the install command",
+        "install_copied": "Copied",
+        "install_source": "The short address runs [install.sh](https://github.com/hermez-agency/ponos/blob/main/install.sh) from the repository — read it first if you like. MIT licence.",
+        "breadcrumb": "Breadcrumb",
     },
     "fr": {
         "blog": "Blog",
+        "compare": "Comparatifs",
         "home": "Ponos",
         "docs": "Docs",
         "minutes": "min de lecture",
@@ -106,6 +125,19 @@ WORDS: dict[str, dict[str, str]] = {
         "feed": "Flux Atom",
         "licence": "Ponos — licence MIT",
         "section_of": "Articles",
+        "compare_title": "Ponos comparé — Ponos",
+        "compare_lead": "Ce qui distingue Ponos des autres outils qui font travailler des agents de code, chaque page vérifiée sur le site et le dépôt de l'outil le jour de sa rédaction.",
+        "verified": "Vérifié le",
+        "sources_note": "sources sous chaque ligne et en fin de page",
+        "other_comparisons": "Les autres comparatifs",
+        "all_comparisons": "Tous les comparatifs",
+        "install_title": "Essayer Ponos : une commande",
+        "install_text": "Elle vérifie ce que ta machine a, dit ce qui manque, démarre Ponos et ouvre sa console dans ton navigateur. Linux ou macOS — ou WSL —, Python 3.11+, git et Claude Code.",
+        "install_copy": "Copier",
+        "install_copy_label": "Copier la commande d'installation",
+        "install_copied": "Copié",
+        "install_source": "L'adresse courte lance [install.sh](https://github.com/hermez-agency/ponos/blob/main/install.sh) depuis le dépôt — lis-le d'abord si tu veux. Licence MIT.",
+        "breadcrumb": "Fil d'Ariane",
     },
 }
 
@@ -335,7 +367,10 @@ def inline(text: str) -> str:
 
 
 def _cells(row: str) -> list[str]:
-    return [c.strip() for c in row.strip().strip("|").split("|")]
+    """Les cellules d'une ligne ; `\\|` est une barre dans une cellule, comme sur GitHub."""
+    row = row.strip().removeprefix("|")
+    row = row[:-1] if row.endswith("|") and not row.endswith("\\|") else row
+    return [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", row)]
 
 
 def markdown(source: str) -> str:
@@ -529,8 +564,11 @@ def _head(
     return "\n".join(tags)
 
 
-def _chrome(lang: str, switch_href: str, content: str) -> str:
+def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") -> str:
     w = WORDS[lang]
+    current = {
+        name: ' aria-current="page"' if name == section else "" for name in ("blog", "compare")
+    }
     home = f"/{_prefix(lang)}"
     doc, repo, changelog = OTHER_LINKS[lang]
     toggle = (
@@ -548,7 +586,8 @@ def _chrome(lang: str, switch_href: str, content: str) -> str:
       Ponos
     </a>
     <nav class="nav-links" aria-label="Site">
-      <a class="btn btn-ghost btn-sm" href="{home}blog/" aria-current="page">{w["blog"]}</a>
+      <a class="btn btn-ghost btn-sm" href="{home}blog/"{current["blog"]}>{w["blog"]}</a>
+      <a class="btn btn-ghost btn-sm" href="{home}compare/"{current["compare"]}>{w["compare"]}</a>
       <a class="btn btn-outline btn-sm" href="{DOCS_URL}">{w["docs"]}</a>
       <a class="btn btn-ghost btn-sm lang-switch" href="{switch_href}" hreflang="{"fr" if lang == "en" else "en"}" lang="{"fr" if lang == "en" else "en"}" aria-label="{_e(w["switch_label"])}">{w["switch"]}</a>
       <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="{_e(w["toggle"])}">{toggle}</button>
@@ -565,6 +604,7 @@ def _chrome(lang: str, switch_href: str, content: str) -> str:
     <div>{w["licence"]} · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">{w["signature"]}</a></div>
     <nav aria-label="Elsewhere">
       <a href="{home}blog/">{w["blog"]}</a>
+      <a href="{home}compare/">{w["compare"]}</a>
       <a href="{DOCS_URL}">{doc}</a>
       <a href="https://github.com/hermez-agency/ponos">{repo}</a>
       <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">{changelog}</a>
@@ -786,12 +826,265 @@ def feed(lang: str, articles: list[Article]) -> str:
 """
 
 
+# -- les comparatifs ------------------------------------------------------------------
+#
+# `/compare/` et une page par outil, en anglais et en français, écrites comme les
+# articles : un Markdown par page (`compare/content/<lang>/<slug>.md`, `index.md` pour
+# l'index), le même slug dans les deux langues. Ce que le Markdown ne dit pas, la page
+# l'ajoute : le fil d'Ariane, la date de vérification, la FAQ en `<details>` et en
+# `FAQPage`, les liens vers les autres comparatifs et, pour finir, la commande
+# d'installation. Une page sans date de vérification ou sans sources ne se construit pas :
+# un comparatif ne dit rien d'un autre outil qu'il ne puisse montrer.
+
+
+@dataclass
+class Comparison:
+    lang: str
+    slug: str
+    name: str
+    title: str
+    description: str
+    verified: str
+    order: int
+    body: str
+    source: Path = field(repr=False, default=Path())
+
+    @property
+    def path(self) -> str:
+        own = "" if self.slug == "index" else f"{self.slug}/"
+        return f"{_prefix(self.lang)}compare/{own}"
+
+    @property
+    def url(self) -> str:
+        return f"{SITE}/{self.path}"
+
+    def alternates(self) -> dict[str, str]:
+        """La même page dans chaque langue : un comparatif garde son slug d'une langue à l'autre."""
+        own = "" if self.slug == "index" else f"{self.slug}/"
+        pages = {lang: f"{_prefix(lang)}compare/{own}" for lang in LANGS}
+        return {**pages, "x-default": pages["en"]}
+
+    def parts(self) -> tuple[str, list[tuple[str, str]]]:
+        """Le texte avant `## FAQ`, et chaque question (`### …`) avec sa réponse en Markdown."""
+        main, sep, faq = self.body.partition("\n## FAQ\n")
+        questions: list[tuple[str, str]] = []
+        if sep:
+            for block in re.split(r"^### ", faq, flags=re.M)[1:]:
+                question, _, answer = block.partition("\n")
+                questions.append((question.strip(), answer.strip()))
+        return main.strip() + "\n", questions
+
+
+def parse_comparison(source: Path, lang: str) -> Comparison:
+    raw = source.read_text(encoding="utf-8")
+    match = re.match(r"---\n(.*?)\n---\n(.*)\Z", raw, flags=re.S)
+    if not match:
+        raise SystemExit(f"{source}: il manque le frontmatter (--- … ---) en tête")
+    meta: dict[str, str] = {}
+    for line in match.group(1).splitlines():
+        key, sep, value = line.partition(":")
+        if sep:
+            meta[key.strip()] = value.strip().strip("\"'")
+    for required in ("name", "title", "description", "verified", "order"):
+        if not meta.get(required):
+            raise SystemExit(f"{source}: le frontmatter n'a pas de `{required}`")
+    try:
+        date.fromisoformat(meta["verified"])
+    except ValueError:
+        raise SystemExit(f"{source}: `verified` doit s'écrire AAAA-MM-JJ") from None
+    comparison = Comparison(
+        lang=lang, slug=source.stem, name=meta["name"], title=meta["title"],
+        description=meta["description"], verified=meta["verified"], order=int(meta["order"]),
+        body=match.group(2).strip() + "\n", source=source,
+    )  # fmt: skip
+    _, questions = comparison.parts()
+    if not questions:
+        raise SystemExit(f"{source}: pas de FAQ (`## FAQ`, puis une `### question` chacune)")
+    if comparison.slug != "index" and "\n## Sources\n" not in comparison.body:
+        raise SystemExit(f"{source}: un comparatif cite ses sources, sous `## Sources`")
+    return comparison
+
+
+def load_comparisons() -> dict[str, list[Comparison]]:
+    found: dict[str, list[Comparison]] = {lang: [] for lang in LANGS}
+    for lang in LANGS:
+        for source in sorted((COMPARISONS / lang).glob("*.md")):
+            found[lang].append(parse_comparison(source, lang))
+        found[lang].sort(key=lambda c: (c.order, c.slug))
+    slugs = {lang: {c.slug for c in found[lang]} for lang in LANGS}
+    if slugs["en"] != slugs["fr"]:
+        raise SystemExit(
+            f"compare/content : chaque page existe dans les deux langues ({slugs['en'] ^ slugs['fr']})"
+        )
+    if found["en"] and "index" not in slugs["en"]:
+        raise SystemExit("compare/content : il manque index.md, la page /compare/")
+    return found
+
+
+def _faq(questions: list[tuple[str, str]]) -> tuple[str, dict[str, object]]:
+    """La FAQ dessinée (`#faq`, que `events.js` compte comme celle de l'accueil) et son `FAQPage`."""
+    items: list[str] = []
+    entities: list[dict[str, object]] = []
+    for question, answer in questions:
+        answer_html = markdown(answer)
+        items.append(
+            f'<details id="{slugify(question)[:48].rstrip("-")}"><summary><h3>{inline(question)}</h3>'
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
+            f'</summary><div class="faq-body">{answer_html}</div></details>'
+        )
+        text = html.unescape(re.sub(r"<[^>]+>", "", answer_html.replace("\n", " ")))
+        entities.append(
+            {
+                "@type": "Question",
+                "name": html.unescape(re.sub(r"<[^>]+>", "", inline(question))),
+                "acceptedAnswer": {"@type": "Answer", "text": " ".join(text.split())},
+            }
+        )
+    drawn = (
+        f'<h2 id="questions">FAQ</h2>\n<div class="faq" id="faq">\n{chr(10).join(items)}\n</div>'
+    )
+    return drawn, {"@type": "FAQPage", "mainEntity": entities}
+
+
+def _install_block(lang: str) -> str:
+    """La fin de chaque comparatif : la commande, et `Copier` (`copy-install`, `place: install`)."""
+    w = WORDS[lang]
+    return f"""<section class="wrap get-ponos" id="install" aria-labelledby="install-title">
+  <h2 id="install-title">{w["install_title"]}</h2>
+  <p>{_e(w["install_text"])}</p>
+  <div class="install">
+    <span class="p" aria-hidden="true">$</span>
+    <code>{_e(INSTALL_COMMAND)}</code>
+    <button class="btn btn-outline btn-sm" type="button" aria-label="{_e(w["install_copy_label"])}" data-done="{_e(w["install_copied"])}">{w["install_copy"]}</button>
+  </div>
+  <p class="install-source">{inline(w["install_source"])}</p>
+</section>
+<script>
+  /* Copier la commande, et le bouton le dit un instant. */
+  document.querySelector('.install button').addEventListener('click', function () {{
+    var btn = this, label = btn.textContent;
+    var done = function (said) {{ btn.textContent = said; setTimeout(function () {{ btn.textContent = label; }}, 2000); }};
+    var text = document.querySelector('.install code').textContent.trim();
+    if (navigator.clipboard && window.isSecureContext) {{
+      navigator.clipboard.writeText(text).then(function () {{ done(btn.getAttribute('data-done')); }}, function () {{ done('×'); }});
+    }}
+  }});
+</script>"""
+
+
+def _crumbs(c: Comparison, index: Comparison) -> tuple[str, dict[str, object]]:
+    w = WORDS[c.lang]
+    home = f"{SITE}/{_prefix(c.lang)}"
+    trail: list[tuple[str, str]] = [("Ponos", home), (w["compare"], index.url)]
+    if c.slug != "index":
+        trail.append((c.name, c.url))
+    links = []
+    for position, (name, url) in enumerate(trail, start=1):
+        if position == len(trail):
+            links.append(f'<span aria-current="page">{_e(name)}</span>')
+        else:
+            links.append(f'<a href="{url.removeprefix(SITE)}">{_e(name)}</a>')
+    drawn = (
+        f'<nav class="crumbs wrap" aria-label="{_e(w["breadcrumb"])}">'
+        + ' <span aria-hidden="true">›</span> '.join(links)
+        + "</nav>"
+    )
+    data: dict[str, object] = {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": position, "name": name, "item": url}
+            for position, (name, url) in enumerate(trail, start=1)
+        ],
+    }
+    return drawn, data
+
+
+def comparison_page(c: Comparison, all_comparisons: dict[str, list[Comparison]]) -> str:
+    w = WORDS[c.lang]
+    pages = all_comparisons[c.lang]
+    index = next(x for x in pages if x.slug == "index")
+    tools = [x for x in pages if x.slug != "index"]
+    main, questions = c.parts()
+    faq, faq_data = _faq(questions)
+    crumbs, crumbs_data = _crumbs(c, index)
+    alternates = c.alternates()
+    json_ld: list[dict[str, object]] = [crumbs_data, faq_data]
+    if c.slug == "index":
+        json_ld.append(
+            {
+                "@type": "ItemList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": n, "name": t.name, "url": t.url}
+                    for n, t in enumerate(tools, start=1)
+                ],
+            }
+        )
+    head = _head(
+        lang=c.lang, title=f"{c.title} — Ponos", description=c.description, path=c.path,
+        alternates=alternates, og_type="article" if c.slug != "index" else "website",
+        image=f"{SITE}/{DEFAULT_COVER}", image_alt="Ponos", json_ld=json_ld,
+    )  # fmt: skip
+    verified = f'<span>{w["verified"]} <time datetime="{c.verified}">{format_date(c.verified, c.lang)}</time></span>'
+    if c.slug == "index":
+        cards = "".join(
+            f'<a class="card compare-card" href="/{t.path}"><div class="card-body">'
+            f'<p class="card-product">Ponos vs</p><p class="card-title">{_e(t.name)}</p>'
+            f"<p>{_e(t.description)}</p>"
+            f'<p class="card-meta">{w["verified"]} <time datetime="{t.verified}">{format_date(t.verified, c.lang)}</time></p>'
+            "</div></a>"
+            for t in tools
+        )
+        after = f'<section class="wrap" aria-label="{_e(w["compare"])}"><div class="cards">{cards}</div></section>'
+        byline = f'<p class="byline"><span class="by">Hermez</span><span aria-hidden="true">·</span>{verified}</p>'
+    else:
+        others = "".join(
+            f'<li><a href="/{t.path}">Ponos vs {_e(t.name)}</a></li>'
+            for t in tools
+            if t.slug != c.slug
+        )
+        after = (
+            f'<section class="wrap more compare-more" aria-labelledby="more"><h2 id="more">{w["other_comparisons"]}</h2>'
+            f'<ul>{others}<li><a href="/{index.path}">{w["all_comparisons"]}</a></li></ul></section>'
+        )
+        byline = (
+            f'<p class="byline"><span class="by">Hermez</span><span aria-hidden="true">·</span>{verified}'
+            f'<span aria-hidden="true">·</span><span>{w["sources_note"]}</span></p>'
+        )
+    # L'index montre ses comparatifs sous l'en-tête, avant de dire comment ils sont écrits.
+    between = ""
+    if c.slug == "index":
+        between = f'</article>\n{after}\n<article class="prose compare">\n'
+        after = ""
+    body = f"""{crumbs}
+<article class="prose compare">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v={MASCOT_VERSION}" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>{w["compare"]}</span></p>
+  <h1>{_e(c.title)}</h1>
+  <p class="lead">{_e(c.description)}</p>
+  {byline}
+</header>
+{between}{markdown(main)}
+{faq}
+<footer class="article-foot"><span class="signature">{w["signature"]}</span></footer>
+</article>
+{after}
+{_install_block(c.lang)}"""
+    other = "fr" if c.lang == "en" else "en"
+    return (
+        f'<!doctype html>\n<html lang="{c.lang}">\n<head>\n{head}\n</head>\n'
+        f"{_chrome(c.lang, '/' + alternates[other], body, section='compare')}\n"
+    )
+
+
 def _twin(a: Article, all_articles: dict[str, list[Article]]) -> Article | None:
     other = all_articles["fr" if a.lang == "en" else "en"]
     return next((t for t in other if t.slug == a.translation or t.translation == a.slug), None)
 
 
-def sitemap(all_articles: dict[str, list[Article]]) -> str:
+def sitemap(
+    all_articles: dict[str, list[Article]], comparisons: dict[str, list[Comparison]]
+) -> str:
     def entry(loc: str, alternates: dict[str, str], lastmod: str = "") -> str:
         links = "".join(
             f'\n    <xhtml:link rel="alternate" hreflang="{k}" href="{SITE}/{v}"/>'
@@ -814,6 +1107,9 @@ def sitemap(all_articles: dict[str, list[Article]]) -> str:
                     "x-default": (a if a.lang == "en" else twin).path,
                 }
             entries.append(entry(a.path, alternates, a.updated or a.published))
+    for lang in LANGS:
+        for c in comparisons[lang]:
+            entries.append(entry(c.path, c.alternates(), c.verified))
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
@@ -837,14 +1133,27 @@ def llms_block(all_articles: dict[str, list[Article]]) -> str:
     return "\n".join(lines)
 
 
-def llms(all_articles: dict[str, list[Article]]) -> str:
-    text = (DOCS / "llms.txt").read_text(encoding="utf-8")
-    block = llms_block(all_articles)
-    if LLMS_START in text:
-        return re.sub(
-            re.escape(LLMS_START) + r".*?" + re.escape(LLMS_END), lambda _: block, text, flags=re.S
-        )
+def llms_compare_block(comparisons: dict[str, list[Comparison]]) -> str:
+    lines = [LLMS_COMPARE_START, "## Compare", ""]
+    for lang in LANGS:
+        for c in comparisons[lang]:
+            lines.append(f"- [{c.title}]({c.url}) ({lang}, verified {c.verified}): {c.description}")
+    lines.append(LLMS_COMPARE_END)
+    return "\n".join(lines)
+
+
+def _replace_block(text: str, start: str, end: str, block: str) -> str:
+    if start in text:
+        return re.sub(re.escape(start) + r".*?" + re.escape(end), lambda _: block, text, flags=re.S)
     return text.rstrip("\n") + "\n\n" + block + "\n"
+
+
+def llms(all_articles: dict[str, list[Article]], comparisons: dict[str, list[Comparison]]) -> str:
+    text = (DOCS / "llms.txt").read_text(encoding="utf-8")
+    text = _replace_block(text, LLMS_START, LLMS_END, llms_block(all_articles))
+    return _replace_block(
+        text, LLMS_COMPARE_START, LLMS_COMPARE_END, llms_compare_block(comparisons)
+    )
 
 
 def outputs() -> dict[Path, str]:
@@ -857,17 +1166,24 @@ def outputs() -> dict[Path, str]:
         files[folder / "feed.xml"] = feed(lang, articles[lang])
         for a in articles[lang]:
             files[folder / a.slug / "index.html"] = article_page(a, articles, ills)
-    files[DOCS / "sitemap.xml"] = sitemap(articles)
-    files[DOCS / "llms.txt"] = llms(articles)
+    comparisons = load_comparisons()
+    for lang in LANGS:
+        for c in comparisons[lang]:
+            files[DOCS / c.path / "index.html"] = comparison_page(c, comparisons)
+    files[DOCS / "sitemap.xml"] = sitemap(articles, comparisons)
+    files[DOCS / "llms.txt"] = llms(articles, comparisons)
     return files
 
 
 def stale_pages(files: dict[Path, str]) -> list[Path]:
-    """Les pages d'article que plus aucun source ne produit (un article retiré)."""
+    """Les pages d'article ou de comparatif que plus aucun source ne produit (une page retirée)."""
     kept = set(files)
     found: list[Path] = []
     for lang in LANGS:
         folder = DOCS / _prefix(lang) / "blog"
+        if folder.is_dir():
+            found += [p for p in folder.glob("*/index.html") if p not in kept]
+        folder = DOCS / _prefix(lang) / "compare"
         if folder.is_dir():
             found += [p for p in folder.glob("*/index.html") if p not in kept]
     return found

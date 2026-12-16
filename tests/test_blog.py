@@ -143,3 +143,61 @@ def the_blog_index_shares_the_mascot_the_landing_page_shares() -> None:
         assert f'<meta property="og:image" content="{shared[1]}">' in index, prefix or "en"
         assert f'<meta name="twitter:image" content="{shared[1]}">' in index, prefix or "en"
         assert f'href="/{icon[1]}"' in index, prefix or "en"
+
+
+@case
+def every_comparison_is_dated_sourced_and_ends_on_the_install_command() -> None:
+    """A page that compares Ponos with another tool says what it read, where, and when.
+
+    Each row of its table names its sources; the page carries the date it was
+    verified, a breadcrumb and a FAQ a search engine reads (`BreadcrumbList`,
+    `FAQPage`), its twin in the other language, and closes on the install command.
+    """
+    comparisons = build_blog.load_comparisons()
+    sitemap = (ROOT / "docs/sitemap.xml").read_text(encoding="utf-8")
+    llms = (ROOT / "docs/llms.txt").read_text(encoding="utf-8")
+    slugs = {c.slug for c in comparisons["en"]}
+    assert {"index", "timon", "vibe-kanban", "kanban-code", "kittyclaw", "claude-code"} <= slugs
+    for lang, items in comparisons.items():
+        for c in items:
+            page = (ROOT / "docs" / c.path / "index.html").read_text(encoding="utf-8")
+            assert f'<html lang="{lang}">' in page
+            assert f'<link rel="canonical" href="{c.url}">' in page
+            for code in ("en", "fr", "x-default"):
+                assert f'hreflang="{code}"' in page, f"{c.path} has no hreflang {code}"
+            blocks = re.findall(
+                r'<script type="application/ld\+json">\n(.*?)\n</script>', page, re.S
+            )
+            kinds = {json.loads(block)["@type"] for block in blocks}
+            assert {"BreadcrumbList", "FAQPage"} <= kinds, f"{c.path}: {kinds}"
+            assert f'<time datetime="{c.verified}">' in page, f"{c.path} is not dated"
+            assert page.rstrip().count(build_blog.INSTALL_COMMAND) == 1
+            last = page.rsplit('<section class="wrap', 1)[1]
+            assert 'id="install"' in last, f"{c.path} does not end on the install command"
+            assert f"<loc>{c.url}</loc>" in sitemap and c.url in llms
+            if c.slug == "index":
+                continue
+            main, _ = c.parts()
+            rows = [
+                line for line in main.splitlines() if line.startswith("| ") and "---" not in line
+            ]
+            for row in rows[1:]:
+                assert re.search(r"\]\(https://", build_blog._cells(row)[-1]), (
+                    f"{c.source.name}: a row of its table cites no source — {row[:60]}"
+                )
+            assert "## Sources" in main and ("best choice" in main or "meilleur choix" in main)
+
+
+@case
+def the_landing_pages_and_the_blog_link_the_comparisons() -> None:
+    for page, label in (("docs/index.html", "Compare"), ("docs/fr/index.html", "Comparatifs")):
+        text = (ROOT / page).read_text(encoding="utf-8")
+        assert f'<a class="btn btn-ghost btn-sm" href="compare/">{label}</a>' in text
+        assert f'<a href="compare/">{label}</a>' in text
+    blog = (ROOT / "docs/blog/index.html").read_text(encoding="utf-8")
+    assert 'href="/compare/">Compare</a>' in blog
+
+
+@case
+def a_table_cell_may_hold_an_escaped_pipe() -> None:
+    assert build_blog._cells("| a | `x \\| y` | b |") == ["a", "`x | y`", "b"]

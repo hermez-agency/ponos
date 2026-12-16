@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ponos ou Vibe Kanban — Ponos</title>
+<meta name="description" content="Vibe Kanban met dix agents de code derrière un même kanban, chaque tâche dans un worktree, avec la relecture du diff intégrée. Ponos pilote Claude Code sur quatre sortes de tâches, garde son tableau sur ta machine et te répond sur Telegram ou Slack.">
+<link rel="canonical" href="https://the-ponos.app/fr/compare/vibe-kanban/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/compare/vibe-kanban/">
+<link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/compare/vibe-kanban/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/compare/vibe-kanban/">
+<link rel="alternate" type="application/atom+xml" title="Flux Atom" href="https://the-ponos.app/fr/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=tete">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="Ponos ou Vibe Kanban — Ponos">
+<meta property="og:description" content="Vibe Kanban met dix agents de code derrière un même kanban, chaque tâche dans un worktree, avec la relecture du diff intégrée. Ponos pilote Claude Code sur quatre sortes de tâches, garde son tableau sur ta machine et te répond sur Telegram ou Slack.">
+<meta property="og:url" content="https://the-ponos.app/fr/compare/vibe-kanban/">
+<meta property="og:locale" content="fr">
+<meta property="og:image" content="https://the-ponos.app/mascot/og.png?v=tete">
+<meta property="og:image:alt" content="Ponos">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ponos ou Vibe Kanban — Ponos">
+<meta name="twitter:description" content="Vibe Kanban met dix agents de code derrière un même kanban, chaque tâche dans un worktree, avec la relecture du diff intégrée. Ponos pilote Claude Code sur quatre sortes de tâches, garde son tableau sur ta machine et te répond sur Telegram ou Slack.">
+<meta name="twitter:image" content="https://the-ponos.app/mascot/og.png?v=tete">
+<meta name="twitter:image:alt" content="Ponos">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/fr/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Comparatifs",
+      "item": "https://the-ponos.app/fr/compare/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Vibe Kanban",
+      "item": "https://the-ponos.app/fr/compare/vibe-kanban/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Vibe Kanban est-il encore maintenu ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Son entreprise, bloop, a fermé le 10 avril 2026 en annonçant que le projet continuait, open source et maintenu par sa communauté. Les versions ont repris en novembre 2026 ; la dernière, 0.1.48, date du 5 décembre 2026."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Vibe Kanban a-t-il encore un kanban sans serveur ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Depuis 0.1.47, les tickets, le kanban et l'accès distant demandent un serveur Vibe Kanban Cloud que tu héberges toi-même. Les espaces de travail, les agents, la relecture et les opérations git fonctionnent toujours sur ta machine, sans compte."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Ponos peut-il lancer Codex ou Gemini CLI ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Non. Ponos lance des sessions Claude Code ; une clé OpenRouter permet à un autre modèle d'y répondre, mais l'agent reste Claude Code."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Les deux ouvrent-ils des pull requests ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Oui. Les deux donnent à chaque tâche son worktree et sa branche et ouvrent une pull request GitHub ; Ponos la fusionne quand tu passes le ticket en Validé."
+      }
+    }
+  ]
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5/index.css" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="/events.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/fr/" aria-label="Ponos, accueil">
+      <img src="/mascot/favicon.svg?v=tete" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <a class="btn btn-ghost btn-sm" href="/fr/blog/">Blog</a>
+      <a class="btn btn-ghost btn-sm" href="/fr/compare/" aria-current="page">Comparatifs</a>
+      <a class="btn btn-outline btn-sm" href="https://github.com/hermez-agency/ponos#readme">Docs</a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/compare/vibe-kanban/" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Basculer entre clair et sombre"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<nav class="crumbs wrap" aria-label="Fil d&#x27;Ariane"><a href="/fr/">Ponos</a> <span aria-hidden="true">›</span> <a href="/fr/compare/">Comparatifs</a> <span aria-hidden="true">›</span> <span aria-current="page">Vibe Kanban</span></nav>
+<article class="prose compare">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=tete" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Comparatifs</span></p>
+  <h1>Ponos ou Vibe Kanban</h1>
+  <p class="lead">Vibe Kanban met dix agents de code derrière un même kanban, chaque tâche dans un worktree, avec la relecture du diff intégrée. Ponos pilote Claude Code sur quatre sortes de tâches, garde son tableau sur ta machine et te répond sur Telegram ou Slack.</p>
+  <p class="byline"><span class="by">Hermez</span><span aria-hidden="true">·</span><span>Vérifié le <time datetime="2026-12-16">16 décembre 2026</time></span><span aria-hidden="true">·</span><span>sources sous chaque ligne et en fin de page</span></p>
+</header>
+<p>Vibe Kanban a popularisé le kanban des agents de code : une tâche, un git worktree, un agent, un diff à relire, une pull request. Ponos partage cette route pour le code. Ce qui les distingue : <strong>combien d&#x27;agents</strong>, <strong>ce qu&#x27;une tâche peut être</strong>, et — depuis la fermeture de son entreprise en avril 2026 — <strong>où vit le tableau de Vibe Kanban</strong>.</p>
+<h2 id="en-un-coup-d-il">En un coup d&#x27;œil</h2>
+<table><thead><tr><th></th><th>Ponos</th><th>Vibe Kanban</th><th>Sources</th></tr></thead><tbody><tr><td>Ce que c&#x27;est</td><td>Un harnais autour de Claude Code : un ticket en <em>Prêt</em> devient une session, et revient pour que tu le lises</td><td>Un kanban pour planifier et relire le travail des agents de code</td><td><a href="https://vibekanban.com/docs" rel="noopener">Vibe Kanban</a> · <a href="https://github.com/hermez-agency/ponos/blob/main/README.md#the-loop-in-four-gestures" rel="noopener">Ponos</a></td></tr><tr><td>Agents</td><td>Claude Code ; tout autre modèle avec une clé OpenRouter</td><td>Claude Code, Codex, Gemini CLI, GitHub Copilot, Amp, Cursor, OpenCode, Droid, CCR, Qwen Code</td><td><a href="https://github.com/BloopAI/vibe-kanban#readme" rel="noopener">Vibe Kanban</a> · <a href="https://github.com/hermez-agency/ponos/blob/main/guide/configuration.md#who-answers-the-sessions" rel="noopener">Ponos</a></td></tr><tr><td>Une tâche, un worktree</td><td>Oui, un worktree jetable sur sa propre branche</td><td>Oui, créé avec l&#x27;espace de travail</td><td><a href="https://vibekanban.com/docs/getting-started" rel="noopener">Vibe Kanban</a> · <a href="https://github.com/hermez-agency/ponos/blob/main/guide/safety.md#what-protects-your-code" rel="noopener">Ponos</a></td></tr><tr><td>L&#x27;intégration</td><td>Tu passes le ticket en <em>Validé</em>, puis Ponos fusionne la pull request</td><td>Tu ouvres une pull request ou fusionnes la branche en local, depuis l&#x27;interface</td><td><a href="https://vibekanban.com/docs/workspaces/git-operations" rel="noopener">Vibe Kanban</a> · <a href="https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md#validated-and-what-it-sets-off" rel="noopener">Ponos</a></td></tr><tr><td>Sortes de tâches</td><td>Code, rédaction, action externe, publication</td><td>Tâches de code</td><td><a href="https://vibekanban.com/docs" rel="noopener">Vibe Kanban</a> · <a href="https://github.com/hermez-agency/ponos/blob/main/guide/board.md#the-type-of-a-ticket" rel="noopener">Ponos</a></td></tr><tr><td>Le tableau</td><td>La console et <code>ponos.db</code>, sur ta machine</td><td>Depuis 0.1.47, les tickets et le kanban demandent un serveur Vibe Kanban Cloud que tu héberges ; espaces de travail, agents et relecture tournent en local sans lui</td><td><a href="https://vibekanban.com/docs/self-hosting/overview" rel="noopener">Vibe Kanban</a> · <a href="https://github.com/hermez-agency/ponos/blob/main/guide/board.md#where-the-tickets-live" rel="noopener">Ponos</a></td></tr><tr><td>Depuis ton téléphone</td><td>La console via Tailscale ; Telegram et Slack, où ta réponse arrive sur le ticket</td><td>Accès distant par un serveur et un relais auto-hébergés ; notifications push du navigateur</td><td><a href="https://vibekanban.com/docs/remote-access" rel="noopener">Vibe Kanban</a> · <a href="https://github.com/hermez-agency/ponos/blob/main/guide/channels.md#being-told-and-answering-with-one-word" rel="noopener">Ponos</a></td></tr><tr><td>Systèmes</td><td>Linux, macOS, WSL ; une image Docker et un modèle Dokploy</td><td>Linux, macOS, Windows (x64 et arm64)</td><td><a href="https://github.com/BloopAI/vibe-kanban/tree/main/npx-cli" rel="noopener">Vibe Kanban</a> · <a href="https://github.com/hermez-agency/ponos/blob/main/guide/installation.md#installation" rel="noopener">Ponos</a></td></tr><tr><td>Licence</td><td>MIT</td><td>Apache-2.0</td><td><a href="https://github.com/BloopAI/vibe-kanban/blob/main/LICENSE" rel="noopener">Vibe Kanban</a> · <a href="https://github.com/hermez-agency/ponos/blob/main/LICENSE" rel="noopener">Ponos</a></td></tr><tr><td>Maintenu par</td><td>Hermez</td><td>Sa communauté, depuis la fermeture de bloop — l&#x27;entreprise qui le portait — le 10 avril 2026 ; dernière version 0.1.48 le 5 décembre 2026</td><td><a href="https://www.vibekanban.com/blog/shutdown" rel="noopener">Vibe Kanban</a> · <a href="https://github.com/BloopAI/vibe-kanban/releases" rel="noopener">versions</a></td></tr><tr><td>Installation</td><td>Une commande, <code>curl … | sh</code></td><td><code>npx vibe-kanban</code></td><td><a href="https://github.com/BloopAI/vibe-kanban#readme" rel="noopener">Vibe Kanban</a> · <a href="https://github.com/hermez-agency/ponos/blob/main/guide/installation.md#installation" rel="noopener">Ponos</a></td></tr></tbody></table>
+<h2 id="rien-n-entre-sans-ton-oui">Rien n&#x27;entre sans ton oui</h2>
+<p>Vibe Kanban protège ta branche principale — un agent ne peut ni pousser ni fusionner sans toi — et te laisse le geste suivant, dans son interface. Ponos fait de ce geste une étape du tableau : un ticket revient en <em>En revue</em>, tu le lis là ou sur GitHub, et le passer en <em>Validé</em> fusionne la pull request ou publie le texte. Le tableau se met ensuite à jour tout seul.</p>
+<h2 id="quatre-sortes-de-taches-pas-seulement-du-code">Quatre sortes de tâches, pas seulement du code</h2>
+<p>Vibe Kanban est un kanban de tâches de code. Un ticket Ponos peut aussi être de la <strong>rédaction</strong> — un texte écrit dans le ticket —, une <strong>action externe</strong> menée dans un navigateur ou les réglages d&#x27;un service, chaque changement journalisé, ou une <strong>publication</strong> préparée puis envoyée seulement une fois validée. Un seul tableau pour tout le backlog, pas seulement son code.</p>
+<h2 id="un-tableau-a-toi-et-ton-telephone">Un tableau à toi, et ton téléphone</h2>
+<p>Le tableau de Ponos, c&#x27;est sa console et <code>ponos.db</code>, sur ta machine, sans rien à héberger à côté. Quand un ticket pose une question ou revient, Telegram ou Slack te prévient, et ce que tu y réponds arrive sur le ticket — <em>oui</em> est une réponse entière.</p>
+<h2 id="quand-vibe-kanban-est-le-meilleur-choix">Quand Vibe Kanban est le meilleur choix</h2>
+<ul><li><strong>Tu passes d&#x27;un agent de code à l&#x27;autre</strong> — Codex, Gemini CLI, Amp, Cursor et d&#x27;autres. Ponos ne pilote que Claude Code.</li><li><strong>Tu travailles sous Windows</strong>, en natif. Ponos y demande WSL.</li><li><strong>Tu relis les diffs dans l&#x27;outil</strong>, avec des commentaires en ligne renvoyés à l&#x27;agent, et prévisualises ton application dans son navigateur intégré.</li><li><strong>Un espace de travail couvre plusieurs dépôts</strong>, ou ton code est sur Azure Repos.</li><li><strong>Tu veux l&#x27;essayer sans installation</strong> : <code>npx vibe-kanban</code>.</li></ul>
+<h2 id="sources">Sources</h2>
+<p>Lues le 16 décembre 2026 :</p>
+<ul><li>Vibe Kanban — <a href="https://github.com/BloopAI/vibe-kanban#readme" rel="noopener">README</a>, <a href="https://vibekanban.com/docs" rel="noopener">documentation</a>, <a href="https://vibekanban.com/docs/self-hosting/overview" rel="noopener">auto-hébergement</a>, <a href="https://vibekanban.com/docs/remote-access" rel="noopener">accès distant</a>, <a href="https://vibekanban.com/docs/workspaces/git-operations" rel="noopener">opérations git</a>, <a href="https://www.vibekanban.com/blog/shutdown" rel="noopener">l&#x27;annonce de fermeture</a>, <a href="https://github.com/BloopAI/vibe-kanban/releases" rel="noopener">versions</a>, <a href="https://github.com/BloopAI/vibe-kanban/blob/main/LICENSE" rel="noopener">licence</a>.</li><li>Ponos — <a href="https://github.com/hermez-agency/ponos#readme" rel="noopener">README</a>, <a href="https://github.com/hermez-agency/ponos/blob/main/guide/board.md#the-type-of-a-ticket" rel="noopener">les types de ticket</a>, <a href="https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md#validated-and-what-it-sets-off" rel="noopener">Validé</a>, <a href="https://github.com/hermez-agency/ponos/blob/main/guide/channels.md#being-told-and-answering-with-one-word" rel="noopener">Telegram et Slack</a>, <a href="https://github.com/hermez-agency/ponos/blob/main/LICENSE" rel="noopener">licence</a>.</li></ul>
+<h2 id="questions">FAQ</h2>
+<div class="faq" id="faq">
+<details id="vibe-kanban-est-il-encore-maintenu"><summary><h3>Vibe Kanban est-il encore maintenu ?</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-body"><p>Son entreprise, bloop, a fermé le 10 avril 2026 en annonçant que le projet continuait, open source et maintenu par sa communauté. Les versions ont repris en novembre 2026 ; la dernière, 0.1.48, date du 5 décembre 2026.</p></div></details>
+<details id="vibe-kanban-a-t-il-encore-un-kanban-sans-serveur"><summary><h3>Vibe Kanban a-t-il encore un kanban sans serveur ?</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-body"><p>Depuis 0.1.47, les tickets, le kanban et l&#x27;accès distant demandent un serveur Vibe Kanban Cloud que tu héberges toi-même. Les espaces de travail, les agents, la relecture et les opérations git fonctionnent toujours sur ta machine, sans compte.</p></div></details>
+<details id="ponos-peut-il-lancer-codex-ou-gemini-cli"><summary><h3>Ponos peut-il lancer Codex ou Gemini CLI ?</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-body"><p>Non. Ponos lance des sessions Claude Code ; une clé OpenRouter permet à un autre modèle d&#x27;y répondre, mais l&#x27;agent reste Claude Code.</p></div></details>
+<details id="les-deux-ouvrent-ils-des-pull-requests"><summary><h3>Les deux ouvrent-ils des pull requests ?</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-body"><p>Oui. Les deux donnent à chaque tâche son worktree et sa branche et ouvrent une pull request GitHub ; Ponos la fusionne quand tu passes le ticket en <em>Validé</em>.</p></div></details>
+</div>
+<footer class="article-foot"><span class="signature">Un produit Hermez</span></footer>
+</article>
+<section class="wrap more compare-more" aria-labelledby="more"><h2 id="more">Les autres comparatifs</h2><ul><li><a href="/fr/compare/timon/">Ponos vs Timon</a></li><li><a href="/fr/compare/kanban-code/">Ponos vs Kanban Code</a></li><li><a href="/fr/compare/kittyclaw/">Ponos vs KittyClaw</a></li><li><a href="/fr/compare/claude-code/">Ponos vs Claude Code seul</a></li><li><a href="/fr/compare/">Tous les comparatifs</a></li></ul></section>
+<section class="wrap get-ponos" id="install" aria-labelledby="install-title">
+  <h2 id="install-title">Essayer Ponos : une commande</h2>
+  <p>Elle vérifie ce que ta machine a, dit ce qui manque, démarre Ponos et ouvre sa console dans ton navigateur. Linux ou macOS — ou WSL —, Python 3.11+, git et Claude Code.</p>
+  <div class="install">
+    <span class="p" aria-hidden="true">$</span>
+    <code>curl -LsSf https://the-ponos.app/install | sh</code>
+    <button class="btn btn-outline btn-sm" type="button" aria-label="Copier la commande d&#x27;installation" data-done="Copié">Copier</button>
+  </div>
+  <p class="install-source">L&#x27;adresse courte lance <a href="https://github.com/hermez-agency/ponos/blob/main/install.sh" rel="noopener">install.sh</a> depuis le dépôt — lis-le d&#x27;abord si tu veux. Licence MIT.</p>
+</section>
+<script>
+  /* Copier la commande, et le bouton le dit un instant. */
+  document.querySelector('.install button').addEventListener('click', function () {
+    var btn = this, label = btn.textContent;
+    var done = function (said) { btn.textContent = said; setTimeout(function () { btn.textContent = label; }, 2000); };
+    var text = document.querySelector('.install code').textContent.trim();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(btn.getAttribute('data-done')); }, function () { done('×'); });
+    }
+  });
+</script>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>Ponos — licence MIT · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">Un produit Hermez</a></div>
+    <nav aria-label="Elsewhere">
+      <a href="/fr/blog/">Blog</a>
+      <a href="/fr/compare/">Comparatifs</a>
+      <a href="https://github.com/hermez-agency/ponos#readme">Documentation</a>
+      <a href="https://github.com/hermez-agency/ponos">Dépôt</a>
+      <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="/fr/blog/feed.xml">Flux Atom</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+</script>
+</body>

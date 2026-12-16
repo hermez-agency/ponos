@@ -122,4 +122,88 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/blog/write-the-ticket-it-comes-back-done/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/blog/write-the-ticket-it-comes-back-done/"/>
   </url>
+  <url>
+    <loc>https://the-ponos.app/compare/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/compare/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/compare/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/compare/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/compare/timon/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/compare/timon/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/compare/timon/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/compare/timon/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/compare/vibe-kanban/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/compare/vibe-kanban/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/compare/vibe-kanban/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/compare/vibe-kanban/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/compare/kanban-code/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/compare/kanban-code/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/compare/kanban-code/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/compare/kanban-code/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/compare/kittyclaw/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/compare/kittyclaw/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/compare/kittyclaw/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/compare/kittyclaw/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/compare/claude-code/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/compare/claude-code/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/compare/claude-code/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/compare/claude-code/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/compare/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/compare/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/compare/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/compare/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/compare/timon/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/compare/timon/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/compare/timon/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/compare/timon/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/compare/vibe-kanban/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/compare/vibe-kanban/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/compare/vibe-kanban/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/compare/vibe-kanban/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/compare/kanban-code/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/compare/kanban-code/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/compare/kanban-code/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/compare/kanban-code/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/compare/kittyclaw/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/compare/kittyclaw/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/compare/kittyclaw/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/compare/kittyclaw/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/compare/claude-code/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/compare/claude-code/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/compare/claude-code/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/compare/claude-code/"/>
+  </url>
 </urlset>

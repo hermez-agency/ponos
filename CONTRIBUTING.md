@@ -721,6 +721,34 @@ command copied, the film played, a click out to GitHub. The events, their proper
 how to check them locally are listed in [`notes/site-events.md`](notes/site-events.md);
 a test keeps that list and the script in step, and a name, once sent, is never renamed.
 
+### The comparisons
+
+`/compare/` and one page per tool (`/compare/<slug>/`, `/fr/compare/<slug>/`) are built by
+the same script, from `compare/content/<lang>/<slug>.md` — `index.md` for `/compare/`, and
+the same slug in both languages, which is what makes them twins:
+
+```markdown
+---
+name: Timon                      # the breadcrumb, the cards, the links between pages
+title: Ponos vs Timon
+description: The lead and the meta description.
+verified: 2026-12-16             # the day every fact was checked on the tool's own pages
+order: 1                         # its place on the index
+---
+
+A short introduction, then `## At a glance`: a table whose last column, on every row,
+links where each side was read. Then the arguments, `## When Timon is the best choice`,
+`## Sources`, and last `## FAQ`, one `### question` per entry.
+```
+
+The page adds the breadcrumb, the verification date, the FAQ as `<details>` and as
+`FAQPage` JSON-LD (beside `BreadcrumbList`), the links to the other comparisons, and ends
+on the install command. A comparison without a date, a FAQ or its sources does not build,
+and `tests/test_blog.py` refuses a row of the table that cites nothing. Nothing goes on a
+page that the other tool's own site, documentation or repository does not say: check it
+again on the day you change the page, and move `verified`. In a table cell, a literal
+`|` is written `\|`.
+
 ## Dependencies
 
 Two things watch them, and neither is a check every pull request waits on.
