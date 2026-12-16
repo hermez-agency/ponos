@@ -26,7 +26,7 @@ runner writes; and the schedules' calendar — the recurring tickets to come, la
 week or month in the console.
 
 The board is the console, its tickets kept in `ponos.db` — the source of truth. The installer checks the machine,
-starts the console and opens it (Linux or macOS; WSL works without systemd): the rest — who answers the sessions, GitHub, a first project, a demonstration
+starts the console and opens it (Linux, macOS, or Windows through WSL — `wsl --install`, then the same command in Ubuntu; without systemd, `ponos daemon` runs in the background, and the console opens in the Windows browser on http://127.0.0.1:8787: https://the-ponos.app/docs/installation/#on-windows-through-wsl): the rest — who answers the sessions, GitHub, a first project, a demonstration
 ticket played on the spot — is the console's first connection, step by step. Python
 3.11+; the installer puts its five dependencies (httpx, pydantic, cryptography, FastAPI, uvicorn) into an
 environment of its own, fetched from PyPI, so it needs the network while it installs — no build
@@ -34,7 +34,7 @@ step. The repository, the
 command and the Python package are called ponos.
 
 <!-- proof:start — écrit par scripts/build_blog.py -->
-Made by Ponos itself: 723 of the 782 pull requests in its repository were opened by Ponos, from tickets on its own board — counted on 16 December 2026; a pull request is Ponos's when its branch starts with `ticket/`, the branch the runner opens for a ticket.
+Made by Ponos itself: 725 of the 784 pull requests in its repository were opened by Ponos, from tickets on its own board — counted on 16 December 2026; a pull request is Ponos's when its branch starts with `ticket/`, the branch the runner opens for a ticket.
 <!-- proof:end -->
 
 ## Docs

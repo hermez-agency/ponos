@@ -60,7 +60,7 @@
   "url": "https://the-ponos.app/",
   "codeRepository": "https://github.com/hermez-agency/ponos",
   "applicationCategory": "DeveloperApplication",
-  "operatingSystem": "Linux, macOS",
+  "operatingSystem": "Linux, macOS, Windows (WSL)",
   "license": "https://github.com/hermez-agency/ponos/blob/main/LICENSE",
   "offers": {
     "@type": "Offer",
@@ -84,9 +84,9 @@
   ],
   "interactionStatistic": {
     "@type": "InteractionCounter",
-    "description": "Pull requests opened by Ponos in its own repository, out of 782",
+    "description": "Pull requests opened by Ponos in its own repository, out of 784",
     "interactionType": "https://schema.org/CreateAction",
-    "userInteractionCount": 723,
+    "userInteractionCount": 725,
     "endTime": "2026-12-16"
   },
   "author": {
@@ -133,6 +133,14 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "And on Windows?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Through WSL, the Linux that Windows 10 and 11 carry: there is no native Windows version. 1. In PowerShell, as administrator, run wsl --install, then restart Windows. 2. Open Ubuntu from the Start menu and choose a user name and a password. 3. Run the install command there: curl -LsSf https://the-ponos.app/install | sh. Without systemd, ponos daemon runs in the background until WSL restarts (ponos service run and ponos daemon start the console and the daemon again), and the console opens in the Windows browser on http://127.0.0.1:8787."
+      }
+    },
     {
       "@type": "Question",
       "name": "How do I reach Ponos from my phone, away from my desk?",
@@ -351,6 +359,10 @@
   .command { margin: .75rem 0 0; font: .8125rem/1.6 var(--typeface-mono); color: var(--muted-foreground); max-width: 34rem; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
   .command .p { color: var(--primary); user-select: none; }
   .command code { background: none; border: 0; padding: 0; font-size: inherit; color: var(--foreground); }
+  /* Where it runs, under the command: a Windows visitor reads at once that
+     WSL is the way, and the link takes them to the three steps. */
+  .platforms { margin: .375rem 0 0; font-size: .875rem; color: var(--muted-foreground); }
+  .platforms a { color: var(--foreground); font-weight: 500; text-underline-offset: 3px; }
   .proof-line { margin: 1rem 0 0; font-size: .875rem; color: var(--muted-foreground); max-width: 34rem; }
   .proof-line a { color: var(--foreground); font-weight: 500; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--primary) 50%, transparent); }
   .proof-line a:hover { text-decoration-color: var(--primary); }
@@ -543,6 +555,8 @@
   .server-steps li { counter-increment: step; color: var(--muted-foreground); font-size: .875rem; }
   .server-steps li::before { content: counter(step); display: inline-grid; place-items: center; width: 1.375rem; height: 1.375rem; margin-right: .375rem; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font: 600 .6875rem var(--typeface-mono); }
   .server-steps b { color: var(--foreground); }
+  .windows .card-header { grid-template-columns: minmax(0, 1fr); }
+  .server-note { margin: 0; padding: 0 1.5rem; color: var(--muted-foreground); font-size: .875rem; }
   .server-foot { margin: 0; padding: 0 1.5rem; color: var(--muted-foreground); font-size: .875rem; }
   .server-foot a { color: var(--primary); font-weight: 500; text-decoration: none; }
   .server-foot a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -697,7 +711,8 @@
       </div>
       <p class="command"><span class="p" aria-hidden="true">$</span> <code id="install-cmd">curl -LsSf https://the-ponos.app/install | sh</code></p>
       <p class="sent sr-only" id="install-said" role="status"></p>
-      <p class="proof-line"><a href="#handmade"><data value="723" data-pr="ponos">723</data> of <data value="782" data-pr="total">782</data> pull requests opened by Ponos</a> · MIT · runs on your machine · <a href="safety/">What protects your code</a></p>
+      <p class="platforms">Linux · macOS · Windows (<a href="#windows">WSL</a>)</p>
+      <p class="proof-line"><a href="#handmade"><data value="725" data-pr="ponos">725</data> of <data value="784" data-pr="total">784</data> pull requests opened by Ponos</a> · MIT · runs on your machine · <a href="safety/">What protects your code</a></p>
     </div>
     <figure class="hero-film" id="hero-figure" data-state="success">
       <div class="window console-film" id="loop-film" data-step="1">
@@ -774,13 +789,13 @@
 <section id="handmade" class="band">
   <div class="wrap proof">
     <div class="proof-figure">
-      <b><data value="723" data-pr="ponos">723</data></b>
-      <span>of the repository’s <data value="782" data-pr="total">782</data> pull requests</span>
+      <b><data value="725" data-pr="ponos">725</data></b>
+      <span>of the repository’s <data value="784" data-pr="total">784</data> pull requests</span>
     </div>
     <div>
       <span class="label">The proof</span>
       <h2>Made by Ponos himself.</h2>
-      <p>Of the <data value="782" data-pr="total">782</data> pull requests in Ponos’s repository, <b><data value="723" data-pr="ponos">723</data> were opened by Ponos</b>, from tickets on its own board — this page included. A developer writes the tickets and says yes; the releases are cut the same way.</p>
+      <p>Of the <data value="784" data-pr="total">784</data> pull requests in Ponos’s repository, <b><data value="725" data-pr="ponos">725</data> were opened by Ponos</b>, from tickets on its own board — this page included. A developer writes the tickets and says yes; the releases are cut the same way.</p>
       <p class="foot-note">Counted on <time datetime="2026-12-16" data-pr="counted">16 December 2026</time>. <a href="https://github.com/hermez-agency/ponos/pulls?q=is%3Apr">The pull requests, on GitHub →</a> · A Hermez product, <a href="https://hermez.dev" target="_blank" rel="noopener">hermez.dev</a></p>
     </div>
   </div>
@@ -959,11 +974,27 @@
       <div>
         <h3>What it needs</h3>
         <ul>
-          <li>Linux or macOS — or WSL, where <code>ponos daemon</code> runs in the background without systemd;</li>
+          <li>Linux, macOS, or Windows through <a href="#windows">WSL</a>;</li>
           <li><code>python3</code> ≥ 3.11, and network access to PyPI while it installs its dependencies into an environment of its own;</li>
           <li><code>git</code> and <a href="https://claude.com/claude-code" target="_blank" rel="noopener">Claude Code</a>, which the installer offers to install. <code>gh</code> is optional.</li>
         </ul>
       </div>
+    </div>
+
+    <div class="card server windows" id="windows">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">On Windows, through WSL</h3>
+          <p>No Windows version of its own: Ponos runs in WSL, the Linux that Windows 10 and 11 carry, installed with the same command.</p>
+        </div>
+      </div>
+      <ol class="server-steps">
+        <li><b>Install WSL:</b> in PowerShell, as administrator, <code>wsl --install</code>, then restart Windows.</li>
+        <li><b>Open Ubuntu</b> from the Start menu, and choose a user name and a password.</li>
+        <li><b>Run the command above</b> in it, the same one as on Linux.</li>
+      </ol>
+      <p class="server-note">Without systemd, the installer starts the console and <code>ponos daemon</code> in the background until WSL restarts — <code>ponos service run</code> and <code>ponos daemon</code> start them again. Open <code>http://127.0.0.1:8787</code>, as the installer prints it, in your Windows browser: WSL 2 lets it reach the console.</p>
+      <p class="server-foot"><a href="docs/installation/#on-windows-through-wsl">Windows, in the documentation →</a></p>
     </div>
 
     <div class="card server" id="server">
@@ -998,6 +1029,15 @@
                 <li><b>The console does not open.</b> Go to <code>http://127.0.0.1:8787</code> yourself; if nothing answers, <code>ponos service run</code> starts it and says why it cannot.</li>
                 <li><b>The demonstration ticket fails.</b> The console shows what the run said; <em>Run the full diagnosis</em> on the summary — or <code>ponos doctor</code> in a terminal — checks everything, and is the text to paste when asking for help.</li>
               </ul>
+            </div>
+          </details>
+          <details id="on-windows">
+            <summary>
+              <h4>And on Windows?</h4>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-body">
+              <p>Through WSL, the Linux that Windows 10 and 11 carry — there is no native Windows version. In PowerShell, as administrator, <code>wsl --install</code>; restart, open <em>Ubuntu</em> from the Start menu, and run the install command there. Without systemd, <code>ponos daemon</code> runs in the background until WSL restarts, and the console opens in your Windows browser on <code>http://127.0.0.1:8787</code>. The three steps are <a href="#windows">above</a>.</p>
             </div>
           </details>
           <details id="dokploy">

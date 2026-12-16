@@ -25,7 +25,7 @@ curl -LsSf https://raw.githubusercontent.com/hermez-agency/ponos/main/install.sh
 ```
 
 <p align="center">
-  <b><a href="https://the-ponos.app/#handmade"><span data-pr="ponos">723</span> of the <span data-pr="total">782</span> pull requests in this repository were opened by Ponos</a></b>, from tickets on its own board.
+  <b><a href="https://the-ponos.app/#handmade"><span data-pr="ponos">725</span> of the <span data-pr="total">784</span> pull requests in this repository were opened by Ponos</a></b>, from tickets on its own board.
 </p>
 
 <p align="center">
@@ -158,7 +158,7 @@ the sessions; GitHub in one click; a first project; and a demonstration ticket, 
 and then, which is the proof that every step holds. The board needs no step: the tickets are
 in `ponos.db`.
 
-It needs Linux or macOS (WSL works too, without systemd: [the daemon then runs in the background until the machine restarts](guide/installation.md)), `python3` ≥ 3.11 — what it imports, httpx and pydantic for the
+It needs Linux, macOS or Windows through WSL ([three steps](guide/installation.md#on-windows-through-wsl); without systemd, the daemon then runs in the background until WSL restarts), `python3` ≥ 3.11 — what it imports, httpx and pydantic for the
 runner, cryptography for the pushes to your phone and FastAPI and uvicorn for the console, goes into an environment of its own, made by the installer —,
 `git` and [Claude Code](https://claude.com/claude-code), which the installer offers to
 install when it is missing. `gh` is optional: the console connects GitHub itself. What the
