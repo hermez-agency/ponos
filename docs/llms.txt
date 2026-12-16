@@ -116,3 +116,10 @@ command and the Python package are called ponos.
 - [Automatiser des changements DNS avec Claude Code, avec le journal avant / après](https://the-ponos.app/fr/use-cases/external-action/) (fr): Ajouter des enregistrements DNS, changer un réglage d'un service, mettre à jour un déploiement : Claude Code le fait dans le navigateur ou la console du service, consigne chaque changement avec sa valeur avant et après et la façon dont il l'a vérifié, et s'arrête au premier doute.
 - [Publier sur LinkedIn avec Claude Code, seulement après ton oui](https://the-ponos.app/fr/use-cases/publication/) (fr): Un post LinkedIn, l'annonce d'une version, un message à envoyer : Claude Code le prépare et te le montre dans le ticket, ne publie rien, et le poste mot pour mot seulement quand tu passes le ticket en Validé.
 <!-- use-cases:end -->
+
+<!-- safety:start — écrit par scripts/build_blog.py -->
+## Safety
+
+- [What protects your code — and your accounts — when Claude Code works alone](https://the-ponos.app/safety/) (en): Ponos runs Claude Code with nobody watching, so the frame is written in the code rather than asked in a prompt: nothing merged or published without your yes, one disposable worktree per ticket, hooks that refuse forbidden actions, keys kept out of tickets, a console on 127.0.0.1 — and what it does not guarantee.
+- [Ce qui protège ton code — et tes comptes — quand Claude Code travaille seul](https://the-ponos.app/fr/safety/) (fr): Ponos fait travailler Claude Code sans personne pour le surveiller : le cadre est donc écrit dans le code plutôt que demandé dans un prompt. Rien n'est fusionné ni publié sans ton oui, un worktree jetable par ticket, des hooks qui refusent les actions interdites, des clés jamais dans le ticket, une console sur 127.0.0.1 — et ce qu'il ne garantit pas.
+<!-- safety:end -->

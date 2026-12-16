@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Le blog du site, ses comparatifs, ses cas d'usage et sa documentation, des fichiers Markdown aux pages que GitHub Pages sert.
+"""Le blog du site, ses comparatifs, ses cas d'usage, sa page sécurité et sa documentation, des fichiers Markdown aux pages que GitHub Pages sert.
 
-    python3 scripts/build_blog.py          écrit docs/blog/, docs/compare/, docs/use-cases/ (et leurs /fr/), docs/docs/ (depuis guide/), les pages légales, sitemap.xml et les blocs Blog, Docs, Compare et Use cases de llms.txt
+    python3 scripts/build_blog.py          écrit docs/blog/, docs/compare/, docs/use-cases/, docs/safety/ (et leurs /fr/), docs/docs/ (depuis guide/), les pages légales, sitemap.xml et les blocs Blog, Docs, Compare, Use cases et Safety de llms.txt
     python3 scripts/build_blog.py --check  ne touche à rien, échoue si ce qui est commité n'est plus ce que les articles donnent
 
 Pourquoi un build commité plutôt qu'une étape du workflow : GitHub Pages sert
@@ -51,6 +51,7 @@ CONTENT = ROOT / "blog" / "content"
 COMPARISONS = ROOT / "compare" / "content"
 USE_CASES = ROOT / "use-cases" / "content"
 LEGAL = ROOT / "blog" / "legal"
+SAFETY = ROOT / "safety" / "content"
 INSTALL_COMMAND = "curl -LsSf https://the-ponos.app/install | sh"
 DOCS = ROOT / "docs"
 SITE = "https://the-ponos.app"
@@ -74,6 +75,8 @@ LLMS_COMPARE_START = "<!-- compare:start — écrit par scripts/build_blog.py --
 LLMS_COMPARE_END = "<!-- compare:end -->"
 LLMS_USE_CASES_START = "<!-- use-cases:start — écrit par scripts/build_blog.py -->"
 LLMS_USE_CASES_END = "<!-- use-cases:end -->"
+LLMS_SAFETY_START = "<!-- safety:start — écrit par scripts/build_blog.py -->"
+LLMS_SAFETY_END = "<!-- safety:end -->"
 LLMS_DOCS_START = "<!-- docs:start — écrit par scripts/build_blog.py -->"
 LLMS_DOCS_END = "<!-- docs:end -->"
 GUIDE = ROOT / "guide"
@@ -137,6 +140,7 @@ WORDS: dict[str, dict[str, str]] = {
         "legal": "Legal notice",
         "privacy": "Privacy",
         "updated": "Updated",
+        "safety": "Safety",
     },
     "fr": {
         "blog": "Blog",
@@ -178,6 +182,7 @@ WORDS: dict[str, dict[str, str]] = {
         "legal": "Mentions légales",
         "privacy": "Confidentialité",
         "updated": "Mis à jour le",
+        "safety": "Sécurité",
     },
 }
 
@@ -706,6 +711,7 @@ def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") ->
     <nav aria-label="Elsewhere">
       <a href="{home}blog/">{w["blog"]}</a>
       <a href="{home}compare/">{w["compare"]}</a>
+      <a href="{home}safety/">{w["safety"]}</a>
       <a href="{DOCS_URL}"{docs_lang}>{doc}</a>
       <a href="https://github.com/hermez-agency/ponos">{repo}</a>
       <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">{changelog}</a>
@@ -1426,6 +1432,186 @@ def use_case_page(u: UseCase, all_cases: dict[str, list[UseCase]]) -> str:
     )
 
 
+# -- ce qui protège ton code ------------------------------------------------------------
+#
+# `/safety/` et `/fr/safety/` : l'argument principal du site — rien ne part sans ton oui —
+# a sa page, écrite comme un cas d'usage (`safety/content/<lang>.md`, un fichier par
+# langue) et construite pareil : fil d'Ariane, FAQ, commande d'installation. Chaque
+# affirmation y renvoie au guide qui la détaille ; la page ne promet rien que le guide
+# ne dise. Ses captures sont des lignes `{{shot <dossier>/<nom> | <alt> | <légende>}}` :
+# l'image `/<dossier>/media/<nom>-<lang>-<thème>.webp`, prise sur la vraie console —
+# `scripts/shoot-safety.mjs` pour les siennes (`safety/…`), celles des cas d'usage
+# (`use-cases/…`) quand l'écran est le même. Une capture qui manque arrête le build.
+
+SHOT = re.compile(r"^\{\{shot ([a-z-]+)/([a-z-]+) \| (.+?) \| (.+?)\}\}$", flags=re.M)
+
+
+@dataclass
+class Safety:
+    lang: str
+    name: str
+    title: str
+    description: str
+    body: str
+    source: Path = field(repr=False, default=Path())
+
+    @property
+    def path(self) -> str:
+        return f"{_prefix(self.lang)}safety/"
+
+    @property
+    def url(self) -> str:
+        return f"{SITE}/{self.path}"
+
+    def alternates(self) -> dict[str, str]:
+        pages = {lang: f"{_prefix(lang)}safety/" for lang in LANGS}
+        return {**pages, "x-default": pages["en"]}
+
+    def shot(self, folder: str, name: str, theme: str) -> str:
+        return f"/{folder}/media/{name}-{self.lang}-{theme}.webp"
+
+    def parts(self) -> tuple[str, list[tuple[str, str]]]:
+        main, sep, faq = self.body.partition("\n## FAQ\n")
+        questions: list[tuple[str, str]] = []
+        if sep:
+            for block in re.split(r"^### ", faq, flags=re.M)[1:]:
+                question, _, answer = block.partition("\n")
+                questions.append((question.strip(), answer.strip()))
+        return main.strip() + "\n", questions
+
+
+def parse_safety(source: Path, lang: str) -> Safety:
+    raw = source.read_text(encoding="utf-8")
+    match = re.match(r"---\n(.*?)\n---\n(.*)\Z", raw, flags=re.S)
+    if not match:
+        raise SystemExit(f"{source}: il manque le frontmatter (--- … ---) en tête")
+    meta: dict[str, str] = {}
+    for line in match.group(1).splitlines():
+        key, sep, value = line.partition(":")
+        if sep:
+            meta[key.strip()] = value.strip().strip("\"'")
+    for key in ("name", "title", "description"):
+        if not meta.get(key):
+            raise SystemExit(f"{source}: le frontmatter n'a pas de `{key}`")
+    page = Safety(
+        lang=lang, name=meta["name"], title=meta["title"], description=meta["description"],
+        body=match.group(2).strip() + "\n", source=source,
+    )  # fmt: skip
+    shots = SHOT.findall(page.body)
+    if not shots:
+        raise SystemExit(f"{source}: la page montre ce qu'elle affirme ({{{{shot …}}}})")
+    for folder, name, _, _ in shots:
+        for theme in ("light", "dark"):
+            if not (DOCS / page.shot(folder, name, theme).lstrip("/")).is_file():
+                raise SystemExit(
+                    f"{source}: pas de capture {page.shot(folder, name, theme)} — node scripts/shoot-{folder}.mjs"
+                )
+    _, questions = page.parts()
+    if not questions:
+        raise SystemExit(f"{source}: pas de FAQ (`## FAQ`, puis une `### question` chacune)")
+    return page
+
+
+def load_safety() -> dict[str, Safety]:
+    found: dict[str, Safety] = {}
+    for lang in LANGS:
+        source = SAFETY / f"{lang}.md"
+        if not source.is_file():
+            raise SystemExit(
+                f"safety/content : il manque {lang}.md, la page /{_prefix(lang)}safety/"
+            )
+        found[lang] = parse_safety(source, lang)
+    return found
+
+
+def _shot(page: Safety, found: re.Match[str]) -> str:
+    """Une capture de la console : celle du thème de la page (`.dark`), l'autre jamais chargée."""
+    folder, name, alt, caption = found.groups()
+    images = "".join(
+        f'<img class="shot-{theme}" src="{page.shot(folder, name, theme)}" alt="{_e(alt)}" '
+        'width="1280" height="800" loading="lazy">'
+        for theme in ("light", "dark")
+    )
+    note = WORDS[page.lang]["demo_note"]
+    return (
+        f'<figure class="wide shot"><div>{images}</div>'
+        f"<figcaption>{inline(caption)} <span>{_e(note)}.</span></figcaption></figure>"
+    )
+
+
+def safety_page(page: Safety) -> str:
+    w = WORDS[page.lang]
+    main, questions = page.parts()
+    figures: list[str] = []
+
+    def hold(found: re.Match[str]) -> str:
+        # Mise de côté pendant la conversion : le Markdown en ferait un paragraphe.
+        figures.append(_shot(page, found))
+        return f"PONOS-SHOT-{len(figures) - 1}"
+
+    drawn = markdown(SHOT.sub(hold, main))
+    for n, figure in enumerate(figures):
+        drawn = drawn.replace(f"<p>PONOS-SHOT-{n}</p>", figure)
+    if "PONOS-SHOT-" in drawn:
+        raise SystemExit(f"{page.source}: une ligne {{{{shot …}}}} est un paragraphe à elle seule")
+    faq, faq_data = _faq(questions)
+    crumbs, crumbs_data = _trail(page.lang, w["safety"], page.url, None)
+    alternates = page.alternates()
+    first = SHOT.search(main)
+    assert first is not None  # parse_safety l'a vérifié
+    json_ld: list[dict[str, object]] = [
+        {
+            "@type": "WebPage",
+            "name": page.title,
+            "description": page.description,
+            "url": page.url,
+            "inLanguage": page.lang,
+            "publisher": ORG,
+            "about": {
+                "@type": "SoftwareApplication",
+                "name": "Ponos",
+                "applicationCategory": "DeveloperApplication",
+                "operatingSystem": "Linux, macOS",
+                "url": f"{SITE}/",
+            },
+        },
+        crumbs_data,
+        faq_data,
+    ]
+    head = _head(
+        lang=page.lang, title=f"{page.title} — Ponos", description=page.description,
+        path=page.path, alternates=alternates, og_type="article",
+        image=f"{SITE}{page.shot(first.group(1), first.group(2), 'light')}",
+        image_alt=first.group(3), json_ld=json_ld,
+    )  # fmt: skip
+    body = f"""{crumbs}
+<article class="prose compare use-case safety">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v={MASCOT_VERSION}" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>{w["safety"]}</span></p>
+  <h1>{_e(page.title)}</h1>
+  <p class="lead">{_e(page.description)}</p>
+</header>
+{drawn}
+{faq}
+<footer class="article-foot"><span class="signature">{w["signature"]}</span></footer>
+</article>
+{_install_block(page.lang)}"""
+    other = "fr" if page.lang == "en" else "en"
+    return (
+        f'<!doctype html>\n<html lang="{page.lang}">\n<head>\n{head}\n</head>\n'
+        f"{_chrome(page.lang, '/' + alternates[other], body, section='safety')}\n"
+    )
+
+
+def llms_safety_block(safety: dict[str, Safety]) -> str:
+    lines = [LLMS_SAFETY_START, "## Safety", ""]
+    for lang in LANGS:
+        page = safety[lang]
+        lines.append(f"- [{page.title}]({page.url}) ({lang}): {page.description}")
+    lines.append(LLMS_SAFETY_END)
+    return "\n".join(lines)
+
+
 # -- la documentation -----------------------------------------------------------------
 #
 # `/docs/` et une page par fichier de `guide/` (plus `CONTRIBUTING.md`, `/docs/contributing/`),
@@ -1965,6 +2151,7 @@ def sitemap(
     guide: list[GuidePage],
     use_cases: dict[str, list[UseCase]],
     legal: dict[str, list[Article]],
+    safety: dict[str, Safety],
 ) -> str:
     def entry(loc: str, alternates: dict[str, str], lastmod: str = "") -> str:
         links = "".join(
@@ -2003,6 +2190,8 @@ def sitemap(
     for lang in LANGS:
         for u in use_cases[lang]:
             entries.append(entry(u.path, u.alternates()))
+    for lang in LANGS:
+        entries.append(entry(safety[lang].path, safety[lang].alternates()))
     for page in guide:  # en anglais seulement : la page est sa propre alternative
         entries.append(entry(page.path, {"en": page.path, "x-default": page.path}))
     return (
@@ -2057,6 +2246,7 @@ def llms(
     comparisons: dict[str, list[Comparison]],
     guide: list[GuidePage],
     use_cases: dict[str, list[UseCase]],
+    safety: dict[str, Safety],
 ) -> str:
     text = (DOCS / "llms.txt").read_text(encoding="utf-8")
     text = _replace_block(text, LLMS_START, LLMS_END, llms_block(all_articles))
@@ -2064,9 +2254,10 @@ def llms(
     text = _replace_block(
         text, LLMS_COMPARE_START, LLMS_COMPARE_END, llms_compare_block(comparisons)
     )
-    return _replace_block(
+    text = _replace_block(
         text, LLMS_USE_CASES_START, LLMS_USE_CASES_END, llms_use_cases_block(use_cases)
     )
+    return _replace_block(text, LLMS_SAFETY_START, LLMS_SAFETY_END, llms_safety_block(safety))
 
 
 def outputs() -> dict[Path, str]:
@@ -2095,8 +2286,11 @@ def outputs() -> dict[Path, str]:
     for lang in LANGS:
         for u in use_cases[lang]:
             files[DOCS / u.path / "index.html"] = use_case_page(u, use_cases)
-    files[DOCS / "sitemap.xml"] = sitemap(articles, comparisons, guide, use_cases, legal)
-    files[DOCS / "llms.txt"] = llms(articles, comparisons, guide, use_cases)
+    safety = load_safety()
+    for lang in LANGS:
+        files[DOCS / safety[lang].path / "index.html"] = safety_page(safety[lang])
+    files[DOCS / "sitemap.xml"] = sitemap(articles, comparisons, guide, use_cases, legal, safety)
+    files[DOCS / "llms.txt"] = llms(articles, comparisons, guide, use_cases, safety)
     return files
 
 
