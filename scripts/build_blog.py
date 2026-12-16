@@ -134,6 +134,8 @@ WORDS: dict[str, dict[str, str]] = {
         "install_copy_label": "Copy the install command",
         "install_copied": "Copied",
         "install_source": "The short address runs [install.sh](https://github.com/hermez-agency/ponos/blob/main/install.sh) from the repository — read it first if you like. MIT licence.",
+        "install_demo": "See it in action",
+        "install_repo": "Ponos on GitHub",
         "breadcrumb": "Breadcrumb",
         "use_cases": "Use cases",
         "other_use_cases": "The other kinds of task",
@@ -176,6 +178,8 @@ WORDS: dict[str, dict[str, str]] = {
         "install_copy_label": "Copier la commande d'installation",
         "install_copied": "Copié",
         "install_source": "L'adresse courte lance [install.sh](https://github.com/hermez-agency/ponos/blob/main/install.sh) depuis le dépôt — lis-le d'abord si tu veux. Licence MIT.",
+        "install_demo": "Le voir en action",
+        "install_repo": "Ponos sur GitHub",
         "breadcrumb": "Fil d'Ariane",
         "use_cases": "Cas d'usage",
         "other_use_cases": "Les autres sortes de tâche",
@@ -855,6 +859,7 @@ def article_page(
 {cover}{markdown(a.body)}
 <footer class="article-foot">{tags}<span class="signature">{w["signature"]}</span></footer>
 </article>
+{_install_block(a.lang, links=True)}
 {cards}"""
     switch = f"/{twin.path}" if twin else f"/{_prefix(other_lang)}blog/"
     return f'<!doctype html>\n<html lang="{a.lang}">\n<head>\n{head}\n</head>\n{_chrome(a.lang, switch, body)}\n'
@@ -1091,9 +1096,23 @@ def _faq(questions: list[tuple[str, str]]) -> tuple[str, dict[str, object]]:
     return drawn, {"@type": "FAQPage", "mainEntity": entities}
 
 
-def _install_block(lang: str) -> str:
-    """La fin de chaque comparatif : la commande, et `Copier` (`copy-install`, `place: install`)."""
+def _install_block(lang: str, *, links: bool = False) -> str:
+    """La fin de chaque comparatif, cas d'usage ou article : la commande, et `Copier`
+    (`copy-install`, `place: install`).
+
+    Sous un article (`links`), deux liens de plus pour qui n'est pas prêt à installer : le
+    film de l'accueil (`see-in-action`, `place: install`) et le dépôt (`outbound`,
+    `github-repo`, que `events.js` marque) — l'article ne l'écrit plus lui-même, un nouvel
+    article le reçoit donc sans rien faire.
+    """
     w = WORDS[lang]
+    more = ""
+    if links:
+        more = f"""
+  <p class="install-links">
+    <a class="btn btn-outline btn-sm" href="/{_prefix(lang)}#loop" data-umami-event="see-in-action" data-umami-event-place="install">{w["install_demo"]}</a>
+    <a class="btn btn-outline btn-sm" href="{REPOSITORY}">{w["install_repo"]}</a>
+  </p>"""
     return f"""<section class="wrap get-ponos" id="install" aria-labelledby="install-title">
   <h2 id="install-title">{w["install_title"]}</h2>
   <p>{_e(w["install_text"])}</p>
@@ -1101,7 +1120,7 @@ def _install_block(lang: str) -> str:
     <span class="p" aria-hidden="true">$</span>
     <code>{_e(INSTALL_COMMAND)}</code>
     <button class="btn btn-outline btn-sm" type="button" aria-label="{_e(w["install_copy_label"])}" data-done="{_e(w["install_copied"])}">{w["install_copy"]}</button>
-  </div>
+  </div>{more}
   <p class="install-source">{inline(w["install_source"])}</p>
 </section>
 <script>

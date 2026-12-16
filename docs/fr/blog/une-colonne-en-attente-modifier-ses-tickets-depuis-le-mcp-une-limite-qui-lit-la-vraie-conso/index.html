@@ -208,6 +208,31 @@ svg[data-brand="ponos"]{--ill-bg:#f5f2ef;--ill-surface:#e9e4df;--ill-line:#cdc6b
 <p><em>Un produit Hermez.</em></p>
 <footer class="article-foot"><span>Ponos</span><span>Claude Code</span><span>MCP</span><span>backlog</span><span>planification</span><span>crédits</span><span class="signature">Un produit Hermez</span></footer>
 </article>
+<section class="wrap get-ponos" id="install" aria-labelledby="install-title">
+  <h2 id="install-title">Essayer Ponos : une commande</h2>
+  <p>Elle vérifie ce que ta machine a, dit ce qui manque, démarre Ponos et ouvre sa console dans ton navigateur. Linux ou macOS — ou WSL —, Python 3.11+, git et Claude Code.</p>
+  <div class="install">
+    <span class="p" aria-hidden="true">$</span>
+    <code>curl -LsSf https://the-ponos.app/install | sh</code>
+    <button class="btn btn-outline btn-sm" type="button" aria-label="Copier la commande d&#x27;installation" data-done="Copié">Copier</button>
+  </div>
+  <p class="install-links">
+    <a class="btn btn-outline btn-sm" href="/fr/#loop" data-umami-event="see-in-action" data-umami-event-place="install">Le voir en action</a>
+    <a class="btn btn-outline btn-sm" href="https://github.com/hermez-agency/ponos">Ponos sur GitHub</a>
+  </p>
+  <p class="install-source">L&#x27;adresse courte lance <a href="https://github.com/hermez-agency/ponos/blob/main/install.sh" rel="noopener">install.sh</a> depuis le dépôt — lis-le d&#x27;abord si tu veux. Licence MIT.</p>
+</section>
+<script>
+  /* Copier la commande, et le bouton le dit un instant. */
+  document.querySelector('.install button').addEventListener('click', function () {
+    var btn = this, label = btn.textContent;
+    var done = function (said) { btn.textContent = said; setTimeout(function () { btn.textContent = label; }, 2000); };
+    var text = document.querySelector('.install code').textContent.trim();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(btn.getAttribute('data-done')); }, function () { done('×'); });
+    }
+  });
+</script>
 <section class="wrap more" aria-labelledby="more"><h2 id="more">À lire aussi</h2><div class="cards"><a class="card" href="/fr/blog/relire-les-pull-requests-d-un-agent-de-code/">
   <picture class="ill-light"><source type="image/avif" srcset="/blog/illustrations/review-an-agents-pull-request-480.avif 480w, /blog/illustrations/review-an-agents-pull-request-960.avif 960w" sizes="(min-width: 64rem) 20rem, 90vw"><source type="image/webp" srcset="/blog/illustrations/review-an-agents-pull-request-480.webp 480w, /blog/illustrations/review-an-agents-pull-request-960.webp 960w" sizes="(min-width: 64rem) 20rem, 90vw"><img src="/blog/illustrations/review-an-agents-pull-request-960.webp" alt="" loading="lazy" width="960" height="540"></picture><picture class="ill-dark"><source type="image/avif" srcset="/blog/illustrations/review-an-agents-pull-request-dark-480.avif 480w, /blog/illustrations/review-an-agents-pull-request-dark-960.avif 960w" sizes="(min-width: 64rem) 20rem, 90vw"><source type="image/webp" srcset="/blog/illustrations/review-an-agents-pull-request-dark-480.webp 480w, /blog/illustrations/review-an-agents-pull-request-dark-960.webp 960w" sizes="(min-width: 64rem) 20rem, 90vw"><img src="/blog/illustrations/review-an-agents-pull-request-dark-960.webp" alt="" loading="lazy" width="960" height="540"></picture>
   <div class="card-body">

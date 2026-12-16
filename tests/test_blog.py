@@ -133,6 +133,27 @@ def every_page_of_the_site_links_its_legal_notice_and_privacy_policy() -> None:
 
 
 @case
+def every_article_ends_on_the_install_command_the_build_writes() -> None:
+    """The block comes from the build, not from the article: a new one gets it untouched.
+
+    After the article and before *Keep reading*: the command with its *Copy* button, the
+    landing page's film (`see-in-action`, `place: install`) and the repository.
+    """
+    for lang, items in build_blog.load().items():
+        film = f'href="/{build_blog._prefix(lang)}#loop" data-umami-event="see-in-action" data-umami-event-place="install"'
+        for a in items:
+            page = (
+                ROOT / "docs" / build_blog._prefix(lang) / "blog" / a.slug / "index.html"
+            ).read_text(encoding="utf-8")
+            after = page.split("</article>", 1)[1]
+            block = after.split('<section class="wrap more"', 1)[0]
+            assert 'id="install"' in block, f"{a.slug} does not end on the install command"
+            assert f"<code>{build_blog._e(build_blog.INSTALL_COMMAND)}</code>" in block
+            assert "<button" in block and film in block
+            assert f'href="{build_blog.REPOSITORY}"' in block
+
+
+@case
 def markdown_keeps_html_out_of_the_text_and_scripts_out_of_links() -> None:
     assert "<h2" in build_blog.markdown("# T\n")  # the page's h1 is the header's
     html = build_blog.markdown("a & b [x](javascript:alert(1)) `<i>`\n")
