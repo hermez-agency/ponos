@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="fr">
-  <title>Blog — Ponos</title>
+  <title>Claude Code sur tes tickets — le blog de Ponos</title>
   <subtitle>Les notes de ceux qui font Ponos : comment il fait tourner Claude Code sur un backlog, et ce qu&#x27;on y apprend.</subtitle>
   <link href="https://the-ponos.app/fr/blog/feed.xml" rel="self"/>
   <link href="https://the-ponos.app/fr/blog/"/>

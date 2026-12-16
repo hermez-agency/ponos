@@ -1,4 +1,4 @@
-# Ponos
+# Ponos — Kanban board that runs Claude Code on your tickets
 
 > Write the ticket. It comes back done. Ponos is a harness around Claude Code that runs your tasks on your machine — code, writing, external actions, publications — on a board of its own: the web console, its tickets kept in a local database. GitHub, Telegram, Slack and OpenRouter plug in when you want them; none of them is required. Nothing is merged or published until you say yes.
 

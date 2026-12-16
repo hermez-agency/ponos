@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ponos — Écris le ticket. Il revient fait.</title>
-<meta name="description" content="Écris le ticket. Il revient fait. Ponos est un harnais autour de Claude Code qui exécute tes tâches sur ta machine — code, rédaction, actions, publications — sur un tableau à lui, la console. GitHub et ton téléphone se branchent si tu le veux, et rien ne part sans ton oui.">
+<title>Ponos — le kanban qui lance Claude Code sur tes tickets</title>
+<meta name="description" content="Écris le ticket. Il revient fait. Ponos lance Claude Code sur les tickets de ton kanban, sur ta machine. Open source : rien ne part sans ton oui.">
 <link rel="canonical" href="https://the-ponos.app/fr/">
 <link rel="alternate" hreflang="en" href="https://the-ponos.app/">
 <link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/">
@@ -13,8 +13,8 @@
 <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Ponos — Écris le ticket. Il revient fait.">
-<meta property="og:description" content="Un harnais autour de Claude Code qui exécute tes tâches sur ta machine — une pull request, un texte, une action, une publication. Un tableau à lui ; GitHub seulement si tu le veux.">
+<meta property="og:title" content="Ponos — le kanban qui lance Claude Code sur tes tickets">
+<meta property="og:description" content="Écris le ticket. Il revient fait. Ponos lance Claude Code sur les tickets de ton kanban, sur ta machine. Open source : rien ne part sans ton oui.">
 <meta property="og:url" content="https://the-ponos.app/fr/">
 <meta property="og:locale" content="fr">
 <meta property="og:locale:alternate" content="en">
@@ -23,8 +23,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Ponos — Écris le ticket. Il revient fait.">
-<meta name="twitter:description" content="Un harnais autour de Claude Code qui exécute tes tâches sur ta machine — code, rédaction, actions, publications. Un tableau à lui.">
+<meta name="twitter:title" content="Ponos — le kanban qui lance Claude Code sur tes tickets">
+<meta name="twitter:description" content="Écris le ticket. Il revient fait. Ponos lance Claude Code sur les tickets de ton kanban, sur ta machine. Open source : rien ne part sans ton oui.">
 <meta name="twitter:image" content="https://the-ponos.app/mascot/og.png?v=tete">
 <script type="application/ld+json">
 {
@@ -61,8 +61,40 @@
   ],
   "author": {
     "@type": "Organization",
+    "@id": "https://hermez.dev/#organization",
     "name": "Hermez",
     "url": "https://hermez.dev"
+  },
+  "isPartOf": {
+    "@id": "https://the-ponos.app/#website"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://hermez.dev/#organization",
+  "name": "Hermez",
+  "alternateName": "Hermez agency",
+  "url": "https://hermez.dev",
+  "sameAs": [
+    "https://github.com/hermez-agency"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://the-ponos.app/#website",
+  "name": "Ponos",
+  "alternateName": "Ponos — le kanban qui lance Claude Code sur tes tickets",
+  "description": "Écris le ticket. Il revient fait. Ponos lance Claude Code sur les tickets de ton kanban, sur ta machine. Open source : rien ne part sans ton oui.",
+  "url": "https://the-ponos.app/",
+  "inLanguage": "fr",
+  "publisher": {
+    "@id": "https://hermez.dev/#organization"
   }
 }
 </script>
@@ -688,7 +720,7 @@
   <div class="wrap">
     <div class="sec-head split">
       <span class="label">La console</span>
-      <h2>Un tableau à lui.</h2>
+      <h2>Un tableau à lui pour Claude Code.</h2>
       <p>Ponos n’a besoin du tableau de personne. La console, sur <code>127.0.0.1</code>, est l’endroit où tu écris un ticket, le glisses vers <em>Ready</em> et regardes sa session en direct ; les tickets sont dans <code>ponos.db</code>, sur ta machine.</p>
     </div>
     <figure class="shots">
