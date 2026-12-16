@@ -601,7 +601,8 @@ node scripts/film-console.mjs
 writes the demonstration board of the screenshots, serves it from this checkout and films
 headless Chrome through one ticket — *New ticket*, *In progress* with its live line,
 *In review* with its cost, *Decide* then *Validate* — in light and in dark, into
-`docs/media/console-loop-{light,dark}.mp4` and their posters (ffmpeg makes the videos). No
+`docs/media/console-loop-{light,dark}.mp4`, their posters and their GIFs — the film the
+README opens on, since GitHub plays no video kept in the repository (ffmpeg makes them all). No
 Claude Code session runs: a stand-in holds the scheduler's place, writes the session log and moves
 the ticket with the runner's own pieces, so the console shows what it shows of a real run.
 The script also writes, into `docs/index.html` and its French twin `docs/fr/index.html`, the second at which each of the four
