@@ -12,21 +12,20 @@ function Checkbox({
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        // `dark:bg-input/30` and `data-[state=checked]:bg-primary` are one
-        // variant each, so the stylesheet's own order decides between them —
-        // and in the dark theme the unchecked background was winning, leaving a
-        // ticked box drawn as an empty one with an invisible mark in it. The
-        // stacked variant sorts after both and says what was meant.
-        "peer border-input dark:bg-input/30 data-[state=checked]:bg-primary dark:data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=checked]:border-primary focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 aria-invalid:border-destructive size-4 shrink-0 rounded-[4px] border shadow-xs transition-shadow outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer",
+        // Brand Assets' classes, with Radix's `data-[state=checked]` where Base
+        // UI says `data-checked`, and without its `group-has-disabled/field`: a
+        // `:has()` before the element it styles, which `stylesheet.test.ts`
+        // refuses (see the top of `index.css`).
+        "peer relative flex size-4 shrink-0 items-center justify-center rounded-[5px] border border-border bg-input/90 transition-shadow outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:data-[state=checked]:bg-primary cursor-pointer",
         className
       )}
       {...props}
     >
       <CheckboxPrimitive.Indicator
         data-slot="checkbox-indicator"
-        className="flex items-center justify-center text-current transition-none"
+        className="grid place-content-center text-current transition-none [&>svg]:size-3.5"
       >
-        <CheckIcon className="size-3.5" />
+        <CheckIcon />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   )

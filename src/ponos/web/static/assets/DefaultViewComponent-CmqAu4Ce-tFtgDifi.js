@@ -1,0 +1,1 @@
+export{A as DefaultViewComponent}from"./views-GIrigiy0.js";

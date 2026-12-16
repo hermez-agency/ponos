@@ -374,7 +374,7 @@ function useBrief(page: TicketDetail | undefined, finished: boolean) {
  * one's.
  */
 const TRIGGER =
-  "data-[state=active]:border-b-primary -mb-px h-10 flex-none rounded-none border-0 border-b-2 border-transparent bg-transparent px-2.5 data-[state=active]:bg-transparent data-[state=active]:shadow-none sm:px-3"
+  "data-[state=active]:border-b-primary dark:data-[state=active]:border-b-primary -mb-px h-10 flex-none rounded-none border-0 border-b-2 border-transparent bg-transparent px-2.5 data-[state=active]:bg-transparent dark:data-[state=active]:bg-transparent data-[state=active]:shadow-none sm:px-3"
 
 const TABS = ["result", "mission", "discussion", "live", "decide"] as const
 type Tab = (typeof TABS)[number]
@@ -517,7 +517,7 @@ function TicketTabs({
       <div className="border-b">
       {/* Scrolled sideways only: the pixel by which its tabs sit on the line
           under them made it a thing the wheel scrolled, one pixel, instead of the page. */}
-      <TabsList className="scroll-thin -mb-px h-auto w-full justify-start gap-0.5 overflow-x-auto overflow-y-hidden rounded-none bg-transparent p-0 pb-px sm:gap-1">
+      <TabsList className="-mb-px h-auto w-full justify-start gap-0.5 overflow-x-auto overflow-y-hidden rounded-none bg-transparent p-0 pb-px sm:gap-1">
         {/* What the ticket waits for, first. */}
         {deciding && action ? (
           <TabsTrigger

@@ -120,7 +120,7 @@
 }
   .dark {
     color-scheme: dark;
-    --background: #141414;
+    --background: #0c0a09;
     --foreground: #fafaf9;
     --card: #1c1917;
     --card-foreground: #fafaf9;
@@ -142,7 +142,7 @@
     --glory: #b595ad;
     --glory-foreground: #141414;
     --warning: #fbbf24;
-    --border: #292524;
+    --border: #fafaf91c;
     --input: #44403c;
     --ring: #f2803f;
     --chart-1: #f2803f;
@@ -157,6 +157,8 @@
 @layer base {
   * {
     @apply border-border;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
     }
   body {
     @apply bg-background font-sans text-foreground antialiased;

@@ -1796,18 +1796,21 @@ def the_console_scrolls_in_its_own_colours() -> None:
     """The bars the console scrolls on are drawn by the console, not the browser.
 
     Left alone, a browser paints them for a light page — pale and wide over a
-    panel that is neither — and the console scrolls almost everywhere. Both
-    spellings have to stay: the pseudo-elements for Chrome and WebKit, the two
-    standard properties for Firefox, which has nothing else.
+    panel that is neither — and the console scrolls almost everywhere. The
+    bars are Brand Assets', on every element (`theme.css`): thin, in the
+    colour of a border, over no track. Nothing in the console draws them a
+    second time — a `::-webkit-scrollbar` of its own would not even be read,
+    Chrome taking the standard properties over the pseudo-elements once they
+    are set.
     """
-    for style in ((FRONTEND / "src/index.css"), _built("css")):
-        text = style.read_text(encoding="utf-8")
-        assert "color-scheme" in text, "the browser is left to guess at the page's colours"
-        assert "::-webkit-scrollbar-thumb" in text, "Chrome and WebKit keep the browser's bar"
-        assert "scrollbar-color" in text, "Firefox keeps the browser's bar"
-        assert "@supports not selector(::-webkit-scrollbar)" in text, (
-            "Chrome prefers the standard properties, and would drop the rounded thumb"
-        )
+    theme = (FRONTEND / "src/theme.css").read_text(encoding="utf-8")
+    assert "scrollbar-width: thin;" in theme, "the bars are the browser's width again"
+    assert "scrollbar-color: var(--border) transparent;" in theme, "the bars left the theme"
+    own = (FRONTEND / "src/index.css").read_text(encoding="utf-8")
+    assert "scrollbar" not in own, "the console draws Brand Assets' bars a second time"
+    built = _built("css").read_text(encoding="utf-8")
+    assert "color-scheme" in built, "the browser is left to guess at the page's colours"
+    assert "scrollbar-color" in built, "the bundle lost the bars"
 
 
 @case

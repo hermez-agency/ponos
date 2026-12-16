@@ -1,5 +1,7 @@
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 
+import { InfoIcon, Loader2Icon, TriangleAlertIcon } from "lucide-react"
+
 import { Robot } from "@/components/console/robot"
 import { useTheme } from "@/hooks/use-theme"
 
@@ -7,10 +9,14 @@ import { useTheme } from "@/hooks/use-theme"
  * Next, and the theme is one class on <html> and a line in localStorage.
  *
  * A toast that went well or badly wears the robot in that mood rather than a
- * tick or a cross — the sentence beside it still says which. */
+ * tick or a cross — the sentence beside it still says which. The others are
+ * Brand Assets' icons. */
 const ICONS: ToasterProps["icons"] = {
   success: <Robot state="success" size={20} />,
+  info: <InfoIcon className="size-4" />,
+  warning: <TriangleAlertIcon className="size-4" />,
   error: <Robot state="error" size={20} />,
+  loading: <Loader2Icon className="size-4 animate-spin" />,
 }
 
 function Toaster({ ...props }: ToasterProps) {
@@ -34,8 +40,15 @@ function Toaster({ ...props }: ToasterProps) {
           "--normal-bg": "var(--popover)",
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
+          "--border-radius": "var(--radius)",
         } as React.CSSProperties
       }
+      toastOptions={{
+        classNames: {
+          toast: "cn-toast",
+          description: "!opacity-100 !text-foreground",
+        },
+      }}
       {...props}
     />
   )

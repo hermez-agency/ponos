@@ -324,7 +324,7 @@ _STYLE = """<style>
  :root{--background:#fafaf9;--foreground:#1c1917;--card:#fff;--muted:#f5f5f4;--border:#e7e5e4;--input:#d6d3d1;
        --muted-foreground:#57534e;--primary:#bf4a02;--primary-foreground:#fff;--ring:#e46212;
        --destructive:#dc2626;--shadow:0 1px 2px 0 rgb(28 25 23/.064);color-scheme:light}
- .dark{--background:#141414;--foreground:#fafaf9;--card:#1c1917;--muted:#292524;--border:#292524;--input:#44403c;
+ .dark{--background:#0c0a09;--foreground:#fafaf9;--card:#1c1917;--muted:#292524;--border:#fafaf91c;--input:#44403c;
        --muted-foreground:#a8a29e;--primary:#f2803f;--primary-foreground:#141414;--ring:#f2803f;
        --destructive:#f87171;--shadow:0 1px 2px 0 rgb(0 0 0/.32);color-scheme:dark}
  body{background:var(--background);color:var(--foreground);margin:0;display:grid;place-items:center;min-height:100vh;

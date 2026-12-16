@@ -128,7 +128,7 @@ function Pending({ chat, item }: { chat: string; item: Queued }) {
             rows={2}
             autoFocus
             aria-label={t("Edit the waiting message")}
-            className="bg-background scroll-thin max-h-48 w-full resize-y rounded-lg border px-3 py-2 text-[0.9375rem] leading-6 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30"
+            className="bg-background max-h-48 w-full resize-y rounded-lg border px-3 py-2 text-[0.9375rem] leading-6 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30"
             onChange={(event) => setText(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Escape") {

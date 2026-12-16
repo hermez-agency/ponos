@@ -82,7 +82,7 @@ function ChatConversation({
         aria-live="polite"
         aria-relevant="additions"
         onScroll={onScroll}
-        className="scroll-thin focus-visible:ring-ring/30 flex-1 overflow-y-auto outline-none contain-strict focus-visible:ring-3"
+        className="focus-visible:ring-ring/30 flex-1 overflow-y-auto outline-none contain-strict focus-visible:ring-3"
       >
         <div ref={content} className="mx-auto flex min-h-full w-full max-w-3xl flex-col gap-6 px-4 py-6">
           {hasMessages ? children : empty}

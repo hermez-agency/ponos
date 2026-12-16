@@ -302,7 +302,7 @@ function Series({ column, onClose }: { column: SeriesColumn; onClose: () => void
             </div>
           ) : null}
           {items.length ? (
-            <ol data-slot="series-list" className="scroll-thin -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+            <ol data-slot="series-list" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
               {items.map((id, index) => (
                 <li key={id} className="shrink-0">
                   <Entry
