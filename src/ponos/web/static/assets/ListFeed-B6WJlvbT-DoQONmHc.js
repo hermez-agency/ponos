@@ -1,0 +1,1 @@
+export{y as ListFeed}from"./views-GIrigiy0.js";

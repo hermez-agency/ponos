@@ -102,7 +102,7 @@ export function TalkHistory() {
         ) : sessions.length === 0 ? (
           <p className="text-muted-foreground px-2 py-1.5 text-sm">{t("No conversation yet.")}</p>
         ) : (
-          <div className="scroll-thin max-h-72 overflow-y-auto">
+          <div className="max-h-72 overflow-y-auto">
             {sessions.slice(0, LATEST).map((session) => (
               <DropdownMenuItem
                 key={session.id}

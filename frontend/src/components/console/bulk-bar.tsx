@@ -251,7 +251,7 @@ export function BulkBar() {
               )}
             </p>
           ) : null}
-          <ul className="scroll-thin bg-muted/40 max-h-48 overflow-y-auto rounded-lg border px-3 py-2 text-xs">
+          <ul className="bg-muted/40 max-h-48 overflow-y-auto rounded-lg border px-3 py-2 text-xs">
             {launched.map((ticket) => (
               <li key={ticket.id} className="flex items-baseline justify-between gap-3 py-0.5">
                 <span className="line-clamp-2 min-w-0 break-words" title={titleOf(ticket)}>

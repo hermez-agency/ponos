@@ -1,1 +1,0 @@
-export{A as DefaultViewComponent}from"./views-CoWp9XVF.js";

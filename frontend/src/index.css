@@ -274,29 +274,6 @@
     min-width: 10rem;
   }
 
-  /* Written twice, because it is two features. WebKit and Chrome take the
-     pseudo-elements, which is where the rounded thumb and the gap around it
-     come from; Firefox has none of those and takes the pair of standard
-     properties instead — asked for only where the pseudo-elements are not
-     understood, since Chrome would otherwise prefer them. */
-  .scroll-thin::-webkit-scrollbar { width: 10px; height: 10px; }
-  .scroll-thin::-webkit-scrollbar-track { background: transparent; }
-  .scroll-thin::-webkit-scrollbar-thumb {
-    background-color: var(--border);
-    border: 3px solid transparent;
-    background-clip: padding-box;
-    border-radius: 999px;
-  }
-  .scroll-thin::-webkit-scrollbar-thumb:hover {
-    background-color: var(--muted-foreground);
-  }
-  @supports not selector(::-webkit-scrollbar) {
-    .scroll-thin {
-      scrollbar-width: thin;
-      scrollbar-color: var(--border) transparent;
-    }
-  }
-
   /* The projects' split layout: the list on the left, the global context and the
      project picked on the right — its whole page, tabs and the board of its
      tickets included, so the list gives it the room: narrow on a middling
@@ -557,9 +534,11 @@
   flex: 1;
   padding: 0.75rem 1rem 0.75rem 3.25rem;
 }
+/* In a form, the text starts where a field's does: Brand Assets' input pads
+   its text by `px-4`. */
 [data-slot="markdown-editor"][data-field] .milkdown .ProseMirror {
-  padding-left: 0.75rem;
-  padding-right: 0.75rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
 }
 [data-slot="markdown-editor"][data-field] .milkdown-block-handle {
   display: none;

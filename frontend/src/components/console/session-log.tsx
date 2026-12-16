@@ -276,7 +276,7 @@ export function SessionLog({
           role="log"
           aria-live={live ? "polite" : "off"}
           className={cn(
-            "scroll-thin bg-muted/30 max-h-[65vh] overflow-y-auto rounded-xl border px-2 py-2",
+            "bg-muted/30 max-h-[65vh] overflow-y-auto rounded-xl border px-2 py-2",
             className
           )}
         >

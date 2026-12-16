@@ -184,7 +184,20 @@ charter lacks is built from its tokens there, and named in the pull request as a
 move up into Brand Assets. `index.css` imports both. The landing page has no build step, so
 it links `docs/tokens.css` — the two files in one, which `npm run build` writes and
 `tests/run.py` checks; `docs/index.html` names no colour of its own, and recopies the shapes
-of the console's shadcn button, badge, card and tabs as plain classes.
+of Brand Assets' button, badge, card and tabs as plain classes. The scroll bars are the
+theme's too — thin, in the colour of a border, on every element — and nothing in the console
+draws them again.
+
+The components Brand Assets also ships — button, badge, card, input, label, checkbox, tabs,
+popover, dialog, alert dialog, select, sonner — are its classes in
+`frontend/src/components/ui/`, but not its files: Brand Assets writes them on Base UI (a
+`render` prop), the console on Radix (`asChild`, used everywhere). To follow a change, read
+`https://hermez.dev/brand-assets/r/<name>.json` and carry its classes over, with Radix's
+attributes where Base UI has its own (`data-[state=open]` for `data-open`,
+`data-[state=checked]` for `data-checked`, `data-[state=active]` for `data-active`,
+`data-[orientation=…]` for `data-horizontal`). What stays Ponos' is said in a comment on the
+spot: the layout of a window or a popover (its gap, its width), a `group-has-*` that
+`stylesheet.test.ts` refuses, a toast that follows the console's theme and wears the robot.
 
 `npm test` runs `src/lib/*.test.ts` with Node's own test runner, which reads TypeScript as it
 is (Node 22.18 or later): what it covers is what the message bar decides without a page —

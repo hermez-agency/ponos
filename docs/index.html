@@ -105,9 +105,10 @@
      and around it a film, a band, a screenshot, lists without frames. Five
      grids of the same cards one after the other read as one long grey wall —
      and one bold fragment per paragraph, or nothing stands out. */
+  /* The radii and the shadows are Brand Assets' (`tokens.css`), named by its
+     `@theme`, which a browser drops: written again here, as it computes them. */
   :root { color-scheme: light; --wrap: 1120px; --radius-md: calc(var(--radius) * 0.8); --radius-xl: calc(var(--radius) * 1.4);
-    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / .05); --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / .1), 0 1px 2px -1px rgb(0 0 0 / .1); }
-  .dark { color-scheme: dark; }
+    --shadow-sm: 0 1px 2px 0 rgb(var(--shadow-color) / calc(var(--shadow-strength) * 0.8)); }
   *, *::before, *::after { box-sizing: border-box; border-color: var(--border); }
   html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -124,56 +125,64 @@
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  /* -- button (shadcn: default, outline, ghost; sizes default, lg, icon) -- */
+  /* -- button (Brand Assets: default, outline, ghost; sizes default, sm, lg,
+     icon — a radius per size, two thirds of the theme's, half on the small) -- */
   .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: .5rem; flex-shrink: 0;
-    height: 2.25rem; padding: 0 1rem; border-radius: var(--radius-md); border: 1px solid transparent;
-    font: 500 .875rem/1 var(--typeface-body); white-space: nowrap; text-decoration: none; cursor: pointer;
-    background: transparent; color: var(--foreground); transition: background-color .15s, color .15s, box-shadow .15s;
+    display: inline-flex; align-items: center; justify-content: center; gap: .375rem; flex-shrink: 0;
+    height: 2.25rem; padding: 0 .75rem; border-radius: calc(var(--radius) * 0.667); border: 1px solid transparent;
+    background-clip: padding-box; font: 500 .875rem/1 var(--typeface-body); white-space: nowrap; text-decoration: none;
+    cursor: pointer; user-select: none; background-color: transparent; color: var(--foreground);
+    transition: background-color var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast), box-shadow var(--duration-fast), transform var(--duration-fast);
   }
-  .btn:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent); }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 30%, transparent); }
   .btn svg { width: 1rem; height: 1rem; flex-shrink: 0; pointer-events: none; }
-  .btn-primary { background: var(--primary); color: var(--primary-foreground); }
-  .btn-primary:hover { background: color-mix(in srgb, var(--primary) 90%, transparent); }
-  .btn-outline { background: var(--background); border-color: var(--border); box-shadow: var(--shadow-xs); }
-  .btn-outline:hover, .btn-ghost:hover { background: var(--accent); color: var(--accent-foreground); }
-  .dark .btn-outline { background: color-mix(in srgb, var(--input) 30%, transparent); border-color: var(--input); }
-  .dark .btn-outline:hover { background: color-mix(in srgb, var(--input) 50%, transparent); }
-  .dark .btn-ghost:hover { background: color-mix(in srgb, var(--accent) 50%, transparent); }
-  .btn-lg { height: 2.5rem; padding: 0 1.5rem; }
-  .btn-sm { height: 2rem; padding: 0 .75rem; gap: .375rem; }
+  .btn-primary { background-color: var(--primary); color: var(--primary-foreground); }
+  .btn-primary:hover { background-color: color-mix(in srgb, var(--primary) 80%, transparent); }
+  .btn-outline { background-color: var(--background); border-color: var(--border); }
+  .btn-outline:hover, .btn-ghost:hover { background-color: var(--muted); color: var(--foreground); }
+  .dark .btn-outline { background-color: transparent; }
+  .dark .btn-outline:hover { background-color: color-mix(in srgb, var(--input) 30%, transparent); }
+  .dark .btn-ghost:hover { background-color: color-mix(in srgb, var(--muted) 50%, transparent); }
+  .btn-lg { height: 2.5rem; padding: 0 1rem; }
+  .btn-sm { height: 2rem; padding: 0 .75rem; gap: .25rem; border-radius: calc(var(--radius) * 0.5); }
   .btn-icon { width: 2.25rem; padding: 0; }
 
   /* -- badge -- */
   .badge {
-    display: inline-flex; align-items: center; justify-content: center; gap: .25rem; width: fit-content;
-    border: 1px solid var(--border); border-radius: var(--radius-md); padding: .125rem .5rem;
+    display: inline-flex; align-items: center; justify-content: center; gap: .25rem; width: fit-content; height: 1.25rem;
+    border: 1px solid var(--border); border-radius: var(--radius-md); padding: .125rem .5rem; overflow: hidden;
     font-size: .75rem; font-weight: 500; line-height: 1.33; white-space: nowrap;
   }
   .dot { width: .5rem; height: .5rem; border-radius: 999px; display: inline-block; flex: none; background: var(--muted-foreground); }
 
   /* -- card -- */
   .card {
-    background: var(--card); color: var(--card-foreground); border: 1px solid var(--border);
-    border-radius: var(--radius-xl); box-shadow: var(--shadow-sm);
-    display: flex; flex-direction: column; gap: 1.5rem; padding: 1.5rem 0;
+    background: var(--card); color: var(--card-foreground); border-radius: var(--radius-xl);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--foreground) 9%, transparent);
+    display: flex; flex-direction: column; gap: 1.5rem; padding: 1.5rem 0; overflow: hidden;
   }
+  .dark .card { box-shadow: 0 0 0 1px color-mix(in srgb, var(--foreground) 10%, transparent); }
   .card > * { padding-inline: 1.5rem; }
   .card-header { display: grid; gap: .375rem; }
-  .card-title { font-weight: 600; line-height: 1.25; margin: 0; font-size: 1.0625rem; }
+  .card-title { font: 500 1.0625rem/1.25 var(--typeface-heading); margin: 0; }
 
   /* -- tabs -- */
   .tabs-list {
-    display: inline-flex; align-items: center; height: 2.25rem; padding: 3px; border-radius: var(--radius);
+    display: inline-flex; align-items: center; height: 2.25rem; padding: .25rem; border-radius: calc(var(--radius) * 2.2);
     background: var(--muted); color: var(--muted-foreground);
   }
   .tabs-trigger {
-    display: inline-flex; align-items: center; justify-content: center; gap: .375rem; flex: 1;
-    height: calc(100% - 1px); padding: .25rem .75rem; border-radius: var(--radius-md); border: 1px solid transparent;
-    font: 500 .875rem/1 var(--typeface-body); white-space: nowrap; background: none; color: inherit; cursor: pointer;
-    transition: color .15s, box-shadow .15s;
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem; flex: 1;
+    height: calc(100% - 1px); padding: .25rem .75rem; border-radius: calc(var(--radius) * 2.2); border: 1px solid transparent;
+    font: 500 .875rem/1 var(--typeface-body); white-space: nowrap; background: none; cursor: pointer;
+    color: color-mix(in srgb, var(--foreground) 60%, transparent);
+    transition: color var(--duration-fast), background-color var(--duration-fast), border-color var(--duration-fast);
   }
-  .tabs-trigger[aria-selected="true"], .tabs-trigger[aria-pressed="true"] { background: var(--background); color: var(--foreground); box-shadow: var(--shadow-sm); }
+  .dark .tabs-trigger { color: var(--muted-foreground); }
+  .tabs-trigger:hover { color: var(--foreground); }
+  .tabs-trigger[aria-selected="true"], .tabs-trigger[aria-pressed="true"] { background: var(--background); color: var(--foreground); }
+  .dark .tabs-trigger[aria-selected="true"], .dark .tabs-trigger[aria-pressed="true"] { background: color-mix(in srgb, var(--input) 30%, transparent); border-color: var(--input); }
 
   /* -- code -- */
   pre {
@@ -224,7 +233,7 @@
   .list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 3rem; }
   @media (max-width: 760px) { .list { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
   .list li { padding-top: 1rem; border-top: 1px solid var(--border); min-width: 0; }
-  .list h3, .list h4 { margin: 0; font: 600 1.0625rem/1.3 var(--typeface-body); letter-spacing: -.01em; display: flex; align-items: center; gap: .5rem; }
+  .list h3, .list h4 { margin: 0; font: 600 1.0625rem/1.3 var(--typeface-heading); letter-spacing: -.01em; display: flex; align-items: center; gap: .5rem; }
   .list .badge { color: var(--muted-foreground); font-family: var(--typeface-body); }
   .list p { margin: .375rem 0 0; color: var(--muted-foreground); font-size: .9375rem; }
   .list p b, .list p q { color: var(--foreground); font-weight: 600; }
@@ -253,7 +262,7 @@
   .install {
     display: flex; align-items: center; gap: .625rem; margin-top: 1.25rem; max-width: 36rem;
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: .375rem .375rem .375rem 1rem;
-    font: .8125rem/1.6 var(--typeface-mono); box-shadow: var(--shadow-xs);
+    font: .8125rem/1.6 var(--typeface-mono); box-shadow: var(--shadow-sm);
   }
   .install .p { color: var(--primary); user-select: none; }
   .install code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; background: none; border: 0; padding: 0; font-size: inherit; scrollbar-width: none; }

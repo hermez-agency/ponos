@@ -1162,7 +1162,7 @@ function PhoneTabs({
       role="tablist"
       aria-label={t("Columns of the board")}
       data-slot="board-tabs"
-      className="scroll-thin -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1"
+      className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1"
     >
       {columns.map((column) => {
         const on = column.key === shown
@@ -1417,7 +1417,7 @@ function BoardColumns({ rows: all = [] }: ListComponentPropsInterface) {
         <div
           ref={strip}
           onScroll={measure}
-          className="scroll-thin flex snap-x snap-mandatory items-start gap-3 overflow-x-auto scroll-smooth pb-2"
+          className="flex snap-x snap-mandatory items-start gap-3 overflow-x-auto scroll-smooth pb-2"
         >
           {columns.map((column) => {
             const name = columnTitle(column.key, column.name)

@@ -516,7 +516,7 @@ const Local = React.memo(function Local({ entry }: { entry: Entry }) {
       <div className="text-muted-foreground mb-1 font-mono text-[0.7rem]">
         ponos {entry.argv.join(" ")}
       </div>
-      <pre className="scroll-thin max-h-96 overflow-auto font-mono text-xs leading-relaxed whitespace-pre-wrap">
+      <pre className="max-h-96 overflow-auto font-mono text-xs leading-relaxed whitespace-pre-wrap">
         {entry.lines.map((line, index) => (
           <React.Fragment key={index}>
             <Flow text={line} />

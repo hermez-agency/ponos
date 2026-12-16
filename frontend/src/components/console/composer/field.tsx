@@ -26,7 +26,6 @@ export function Field({
         {...props}
         className={cn(
           "placeholder:text-muted-foreground field-sizing-content max-h-[200px] min-h-6 w-full flex-1 resize-none bg-transparent text-[0.9375rem] leading-6 outline-none disabled:opacity-60",
-          "scroll-thin",
           command && "text-warning font-mono text-sm",
           className
         )}

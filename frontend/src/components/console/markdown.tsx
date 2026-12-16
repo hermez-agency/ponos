@@ -175,7 +175,7 @@ export function Markdown({ text, className }: { text: string; className?: string
             return (
               <pre
                 key={index}
-                className="scroll-thin bg-muted/60 overflow-x-auto rounded-lg border px-3 py-2 font-mono text-xs leading-relaxed"
+                className="bg-muted/60 overflow-x-auto rounded-lg border px-3 py-2 font-mono text-xs leading-relaxed"
               >
                 {block.lines.join("\n")}
               </pre>
@@ -185,7 +185,7 @@ export function Markdown({ text, className }: { text: string; className?: string
             // than pushing the bubble out.
             const align = (column: number) => ALIGN[block.align[column] ?? "left"]
             return (
-              <div key={index} className="scroll-thin overflow-x-auto rounded-lg border">
+              <div key={index} className="overflow-x-auto rounded-lg border">
                 <table className="w-full border-collapse text-xs">
                   <thead className="bg-muted/60">
                     <tr>
