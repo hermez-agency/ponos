@@ -19,6 +19,7 @@ import threading
 from email.message import Message
 from pathlib import Path
 
+import build_blog
 import release
 from support import (
     FRONTEND,
@@ -945,8 +946,9 @@ def docs_holds_the_site_and_nothing_written_for_the_team() -> None:
     assert not markdown, f"docs/ is the public site, and these are not pages of it: {markdown}"
     site = {
         ".nojekyll", "404.html", "CNAME", "apple-touch-icon.png", "architecture.png",
-        "architecture.webp", "blog", "compare", "console", "docs", "events.js", "favicon.ico", "fr", "help", "index.html", "install",
-        "legal", "llms.txt", "mascot", "media", "privacy", "robots.txt", "safety", "sitemap.xml", "tokens.css", "use-cases",
+        "architecture.webp", "blog", "compare", "console", "de", "docs", "es", "events.js", "favicon.ico", "fr", "help",
+        "index.html", "install", "legal", "llms.txt", "mascot", "media", "privacy", "pt-br", "robots.txt", "safety",
+        "sitemap.xml", "tokens.css", "use-cases",
     }  # fmt: skip
     unknown = sorted({path.parts[1] for path in files if len(path.parts) > 1} - site)
     assert not unknown, f"docs/ is the public site — is this meant to be served? {unknown}"
@@ -961,8 +963,7 @@ def every_page_of_the_site_counts_the_events_its_list_names() -> None:
     no longer sent is a series that stopped without anyone deciding it.
     """
     pages = [
-        LANDING,
-        ROOT / "docs/fr/index.html",
+        *[ROOT / path for path in LANDINGS],
         *sorted((ROOT / "docs").glob("**/blog/**/index.html")),
         *sorted((ROOT / "docs").glob("**/compare/**/index.html")),
         *sorted((ROOT / "docs").glob("**/use-cases/**/index.html")),
@@ -1083,9 +1084,18 @@ def the_landing_page_opens_on_ponos_and_tells_the_loop_in_seven_sections() -> No
     assert "It comes back done." in (ROOT / "docs/llms.txt").read_text(encoding="utf-8")
 
 
+# Every landing page, from `build_blog.HOME_LANGS`: its file, and its address.
+LANDINGS = {
+    f"docs/{home.folder}index.html": f"https://the-ponos.app/{home.folder}"
+    for home in build_blog.HOME_LANGS.values()
+}
+
 SEARCHED_PAGES = {
     "docs/index.html": ("en", ("kanban", "on your machine", "open source", "say yes")),
     "docs/fr/index.html": ("fr", ("kanban", "sur ta machine", "open source", "ton oui")),
+    "docs/de/index.html": ("de", ("kanban", "auf deinem Rechner", "open source", "dein Ja")),
+    "docs/es/index.html": ("es", ("kanban", "en tu máquina", "open source", "tu sí")),
+    "docs/pt-br/index.html": ("pt-BR", ("kanban", "na sua máquina", "open source", "seu sim")),
     "docs/blog/index.html": ("en", ("kanban", "on your machine", "open source")),
     "docs/fr/blog/index.html": ("fr", ("kanban", "sur ta machine", "open source")),
 }
@@ -1133,7 +1143,7 @@ def the_home_and_the_blog_are_titled_with_the_words_people_search() -> None:
                 == description
             ), f"{path}: {tag} is not the description"
         assert f'<html lang="{lang}">' in page
-    for path in ("docs/index.html", "docs/fr/index.html"):
+    for path in LANDINGS:
         page = (ROOT / path).read_text(encoding="utf-8")
         assert any("Claude Code" in h2 for h2 in re.findall(r"<h2[^>]*>(.*?)</h2>", page, re.S)), (
             f"{path}: no H2 says Claude Code"
@@ -1157,10 +1167,7 @@ def the_home_tells_a_search_engine_who_makes_ponos_and_which_site_it_is() -> Non
     maker and its site by the same `@id` the two other blocks declare, so the
     three read as one graph rather than three strangers.
     """
-    for path, url in (
-        ("docs/index.html", "https://the-ponos.app/"),
-        ("docs/fr/index.html", "https://the-ponos.app/fr/"),
-    ):
+    for path, url in LANDINGS.items():
         page = (ROOT / path).read_text(encoding="utf-8")
         data = _structured_data(page)
         assert {"SoftwareApplication", "Organization", "WebSite", "FAQPage"} <= set(data), (
@@ -1173,7 +1180,7 @@ def the_home_tells_a_search_engine_who_makes_ponos_and_which_site_it_is() -> Non
         author = app["author"]
         assert isinstance(author, dict) and author["@id"] == organization["@id"]
         assert app["isPartOf"] == {"@id": site["@id"]} and app["url"] == url
-        language = _searched(r'<html lang="(\w+)">', page).group(1)
+        language = _searched(r'<html lang="([\w-]+)">', page).group(1)
         assert site["inLanguage"] == language
         assert site["description"] == html.unescape(
             _searched(r'<meta name="description" content="([^"]*)"', page).group(1)
@@ -1571,6 +1578,53 @@ def the_site_links_documentation_anchors_that_exist() -> None:
             assert f'id="{anchor}"' in built.read_text(encoding="utf-8"), (
                 f"{source} links /docs/{target}#{anchor}, which has no such heading"
             )
+
+
+@case
+def every_landing_page_answers_the_four_others() -> None:
+    """Five languages, each the same page: one canonical, five `hreflang`, five `og:locale`.
+
+    Each page names the four others, as a search engine wants it (reciprocal
+    `hreflang`, `x-default` on the English one), each is in the sitemap with the
+    same five, and each menu names them all, in their own language. What exists
+    in English only is linked one folder up and says so.
+    """
+    sitemap = (ROOT / "docs/sitemap.xml").read_text(encoding="utf-8")
+    english_ids = set(re.findall(r'\bid="([^"]+)"', LANDING.read_text(encoding="utf-8")))
+    for code, home in build_blog.HOME_LANGS.items():
+        path = f"docs/{home.folder}index.html"
+        page = (ROOT / path).read_text(encoding="utf-8")
+        url = LANDINGS[path]
+        assert f'<html lang="{code}">' in page, path
+        assert page.count('<link rel="canonical"') == 1, path
+        assert f'<link rel="canonical" href="{url}">' in page, path
+        assert f'<meta property="og:locale" content="{build_blog.OG_LOCALES[code]}">' in page, path
+        assert page.count('property="og:locale:alternate"') == len(build_blog.HOME_LANGS) - 1
+        assert 'hreflang="x-default" href="https://the-ponos.app/"' in page, path
+        for other, there in build_blog.HOME_LANGS.items():
+            target = f"https://the-ponos.app/{there.folder}"
+            assert f'<link rel="alternate" hreflang="{other}" href="{target}">' in page, (
+                f"{path} does not name its {other} twin"
+            )
+            if other != code:
+                # The menu, the phone's menu and the footer.
+                assert page.count(f'hreflang="{other}" lang="{other}">{there.name}</a>') == 3, (
+                    f"{path}: {other} is missing from a language menu"
+                )
+        assert f"<loc>{url}</loc>" in sitemap
+        assert set(re.findall(r'\bid="([^"]+)"', page)) == english_ids, (
+            f"{path} no longer shares the English page's anchors"
+        )
+        assert "{{" not in page and "}}" not in page, f"{path}: a sentence left untranslated"
+        if code not in build_blog.LANGS:
+            for section in ("docs", "blog", "compare", "safety", "use-cases"):
+                for found in re.findall(rf'href="\.\./{section}/[^"]*"([^>]*)>', page):
+                    assert 'hreflang="en"' in found, f"{path}: ../{section}/ does not say English"
+                assert f'href="{section}/' not in page, f"{path} links a {section} it has not"
+    entry = re.search(r"<url>\s*<loc>https://the-ponos.app/de/</loc>(.*?)</url>", sitemap, re.S)
+    assert entry, "the German home is not in the sitemap"
+    for there in build_blog.HOME_LANGS.values():
+        assert f'href="https://the-ponos.app/{there.folder}"/>' in entry.group(1)
 
 
 @case

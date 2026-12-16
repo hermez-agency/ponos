@@ -605,12 +605,12 @@ headless Chrome through one ticket — *New ticket*, *In progress* with its live
 README opens on, since GitHub plays no video kept in the repository (ffmpeg makes them all). No
 Claude Code session runs: a stand-in holds the scheduler's place, writes the session log and moves
 the ticket with the runner's own pieces, so the console shows what it shows of a real run.
-The script also writes, into `docs/index.html` and its French twin `docs/fr/index.html`, the second at which each of the four
-gestures begins, for the legend beside the film to follow it.
+The script also writes, into `home/index.html` — the template of every landing page —, the second at which each of the four
+gestures begins, for the legend beside the film to follow it, and rebuilds the landing pages from it.
 On a phone the page does not shrink the whole film: it shows a 400 × 225 zone of it, a
-different one at each gesture (the `data-step` rules of the hero's style, in both landing
-pages). A film whose board is laid out differently needs those four corners checked again.
-`tests/test_site.py` opens both landing pages at 375 × 812 in Playwright's Chromium — the
+different one at each gesture (the `data-step` rules of the hero's style, in
+`home/index.html`). A film whose board is laid out differently needs those four corners checked again.
+`tests/test_site.py` opens every landing page at 375 × 812 in Playwright's Chromium — the
 `browser` extra, which the quality job installs — and fails on a link or a button under
 44 × 44 px, two of them closer than 8 px, anything wider than the screen, or text read
 under 14 px.
@@ -659,6 +659,40 @@ docker run --rm -v "$PWD:/repo:ro" ubuntu:24.04 sh /repo/scripts/fresh-install.s
 
 ---
 
+## The site's landing page, in five languages
+
+`docs/index.html`, `docs/fr/index.html`, `docs/de/index.html`, `docs/es/index.html` and
+`docs/pt-br/index.html` are built by `scripts/build_blog.py` from one template,
+`home/index.html`, and one file of strings per language besides English,
+`home/<code>.json` (`fr`, `de`, `es`, `pt-BR`). The template is the English page: every
+sentence to translate is written between `{{` and `}}`, and the English sentence is the
+key of its translation, as in the console's `french.ts`. `{{=name}}` is a value the build
+computes — the address, the `hreflang` of the five pages, `og:locale`, the language menu,
+the `mailto:` of *Send me the link*. A sentence the English page says two ways takes a
+context the English does not show, `{{(tab) Ideas}}`. The template's links are the English
+page's, from the site's root: the build takes them one folder up for the other languages,
+and what exists in English only — the documentation, and the blog, the comparisons, the use
+cases, the safety page and the legal pages outside English and French — says so with
+`hreflang="en"`.
+
+So a sentence changed in the template is a new key, and the build fails, naming the
+language and the sentence, until every `home/<code>.json` carries it — as it fails on a
+key no sentence uses any more. `--check`, and `tests/test_blog.py` with it, refuse the
+same, and a test checks that each translation keeps the tags and links of its English
+sentence. Edit the template or a strings file, never `docs/*/index.html`, then:
+
+```sh
+python3 scripts/build_blog.py
+```
+
+A language is one more entry in `HOME_LANGS` (its folder, its name in itself), its
+`og:locale` in `OG_LOCALES`, its month names in `MONTHS` and its `home/<code>.json`; the
+sitemap, the `hreflang` of every landing page and the language menu follow. Visitors
+are sent from `/` to their language by `LANGUAGE_SCRIPT` — `pt-BR`, then `pt`, then any
+`pt-…` —, and the menu keeps their choice.
+
+---
+
 ## The site's blog
 
 Articles are Markdown files in the repository; publishing one is adding a file
@@ -696,7 +730,7 @@ The legal notice and the privacy policy go through the same build:
 blog's look, footer and sitemap entry. Their front matter is an article's, without
 tags; `date` is the « Updated » date the page shows. Their addresses are fixed in
 `LEGAL_PAGES` (`scripts/build_blog.py`), which every footer of the site links —
-the hand-written ones of `docs/index.html`, `docs/fr/index.html` and `docs/404.html`
+the landing pages' (`home/index.html`) and the hand-written one of `docs/404.html`
 included, and a test holds them together. These texts commit Hermez: a change to
 them is read by the agency before it is merged, and where each fact comes from
 is kept in `notes/pages-legales-sources-2026-12.md`.

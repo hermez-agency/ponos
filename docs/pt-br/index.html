@@ -1,0 +1,1419 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ponos — o kanban que coloca o Claude Code nos seus tickets</title>
+<meta name="description" content="Escreva o ticket. Ele volta pronto. O Ponos coloca o Claude Code para trabalhar nos tickets do seu kanban, na sua máquina. Open source: nada sai sem o seu sim.">
+<link rel="canonical" href="https://the-ponos.app/pt-br/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/">
+<link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/">
+<link rel="alternate" hreflang="de" href="https://the-ponos.app/de/">
+<link rel="alternate" hreflang="es" href="https://the-ponos.app/es/">
+<link rel="alternate" hreflang="pt-BR" href="https://the-ponos.app/pt-br/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/">
+<script>
+  /* Only from the default page (x-default), and with location.replace, so Back
+     does not land on a page that sends you on again. The switch — a link with
+     both hreflang and lang — keeps the visitor's choice, which then wins over
+     the browser's languages. */
+  (function () {
+    var key = "ponos-lang", page = document.documentElement.lang.toLowerCase(), pages = {};
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a[hreflang][lang]");
+      if (link) try { localStorage.setItem(key, link.getAttribute("hreflang")); } catch (error) {}
+    }, true);
+    var links = document.querySelectorAll('link[rel="alternate"][hreflang]');
+    for (var i = 0; i < links.length; i++) pages[links[i].hreflang.toLowerCase()] = links[i].href;
+    if (!pages["x-default"] || pages[page] !== pages["x-default"]) return;
+    var kept = null;
+    try { kept = localStorage.getItem(key); } catch (error) { /* storage off: the browser decides */ }
+    var asked = kept ? [kept] : navigator.languages || [navigator.language || ""];
+    /* pt-BR, then pt, then any pt-…: a Portuguese from Portugal still reads the
+       Brazilian page rather than the English one. */
+    for (var j = 0; j < asked.length; j++) {
+      var tag = String(asked[j]).toLowerCase(), code = tag.split("-")[0], to = pages[tag] || pages[code];
+      for (var name in pages) if (!to && name !== "x-default" && name.split("-")[0] === code) to = pages[name];
+      if (!to) continue;
+      if (to === pages[page]) return;
+      return location.replace(new URL(to).pathname + location.search + location.hash);
+    }
+  })();
+</script>
+<link rel="icon" type="image/svg+xml" href="../mascot/favicon.svg?v=tete">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ponos — o kanban que coloca o Claude Code nos seus tickets">
+<meta property="og:description" content="Escreva o ticket. Ele volta pronto. O Ponos coloca o Claude Code para trabalhar nos tickets do seu kanban, na sua máquina. Open source: nada sai sem o seu sim.">
+<meta property="og:url" content="https://the-ponos.app/pt-br/">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:image" content="https://the-ponos.app/mascot/og.png?v=tete">
+<meta property="og:image:alt" content="Ponos, a cabeça sorridente do robô, ao lado do nome e das palavras: Write the ticket. It comes back done.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ponos — o kanban que coloca o Claude Code nos seus tickets">
+<meta name="twitter:description" content="Escreva o ticket. Ele volta pronto. O Ponos coloca o Claude Code para trabalhar nos tickets do seu kanban, na sua máquina. Open source: nada sai sem o seu sim.">
+<meta name="twitter:image" content="https://the-ponos.app/mascot/og.png?v=tete">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Ponos",
+  "alternateName": "ponos",
+  "description": "Escreva o ticket. Ele volta pronto. O Ponos é um harness em volta do Claude Code que executa suas tarefas na sua máquina — código, redação, ações externas, publicações — a partir de um quadro próprio, e só faz o merge ou publica depois que você diz sim.",
+  "inLanguage": "pt-BR",
+  "url": "https://the-ponos.app/pt-br/",
+  "codeRepository": "https://github.com/hermez-agency/ponos",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Linux, macOS, Windows (WSL)",
+  "license": "https://github.com/hermez-agency/ponos/blob/main/LICENSE",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "Quatro tipos de tarefa: código, redação, ações externas, publicações",
+    "Uma sessão de agente por ticket, em um git worktree descartável",
+    "Um pull request para os tickets de código, a página redigida para os outros",
+    "Uma coluna Validated que faz o merge dos pull requests ou publica os documentos",
+    "Perguntas e respostas pelo Telegram e pelo Slack",
+    "Respostas aos comentários de um ticket",
+    "Tickets recorrentes a partir de agendamentos, organizados em um calendário",
+    "Ideias propostas, pontuadas e transformadas em tickets",
+    "Metas que contam os tickets concluídos",
+    "Um cofre que entrega a cada projeto só as próprias chaves, mascaradas em todo lugar",
+    "Um quadro próprio: o console web local, com os tickets em um banco de dados local",
+    "Um chat com a máquina, no console",
+    "Integrações opcionais: GitHub, Telegram, Slack, OpenRouter para qualquer outro modelo"
+  ],
+  "interactionStatistic": {
+    "@type": "InteractionCounter",
+    "description": "Pull requests abertos pelo Ponos no próprio repositório, de 785",
+    "interactionType": "https://schema.org/CreateAction",
+    "userInteractionCount": 726,
+    "endTime": "2026-12-16"
+  },
+  "author": {
+    "@type": "Organization",
+    "@id": "https://hermez.dev/#organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "isPartOf": {
+    "@id": "https://the-ponos.app/#website"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://hermez.dev/#organization",
+  "name": "Hermez",
+  "alternateName": "Hermez agency",
+  "url": "https://hermez.dev",
+  "sameAs": [
+    "https://github.com/hermez-agency"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://the-ponos.app/#website",
+  "name": "Ponos",
+  "alternateName": "Ponos — o kanban que coloca o Claude Code nos seus tickets",
+  "description": "Escreva o ticket. Ele volta pronto. O Ponos coloca o Claude Code para trabalhar nos tickets do seu kanban, na sua máquina. Open source: nada sai sem o seu sim.",
+  "url": "https://the-ponos.app/",
+  "inLanguage": "pt-BR",
+  "publisher": {
+    "@id": "https://hermez.dev/#organization"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "E no Windows?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Pelo WSL, o Linux que vem com o Windows 10 e 11: não existe versão nativa para Windows. 1. No PowerShell, como administrador, rode wsl --install e reinicie o Windows. 2. Abra o Ubuntu pelo menu Iniciar e escolha um nome de usuário e uma senha. 3. Rode ali o comando de instalação: curl -LsSf https://the-ponos.app/install | sh. Sem systemd, o ponos daemon roda em segundo plano até o WSL reiniciar (ponos service run e ponos daemon iniciam de novo o console e o daemon), e o console abre no navegador do Windows em http://127.0.0.1:8787."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Como acesso o Ponos pelo celular, longe da minha mesa?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Com o Tailscale, uma rede privada entre os seus próprios dispositivos, gratuita para uso pessoal. 1. Instale o Tailscale na máquina que roda o Ponos: curl -fsSL https://tailscale.com/install.sh | sh, depois sudo tailscale up. 2. Instale o app do Tailscale no celular, conectado à mesma conta. 3. O console só escuta em 127.0.0.1:8787, então sirva-o na sua tailnet por HTTPS: sudo tailscale serve --bg 8787. Ele mostra https://<machine>.<tailnet>.ts.net. 4. Defina url = \"https://<machine>.<tailnet>.ts.net\" em [web] na configuração, ou em Settings › Public address no console: o console só responde a esse nome, e com um 421 a qualquer outro. 5. Abra o endereço no celular e entre. Nunca use tailscale funnel, que coloca o console na Internet pública."
+      }
+    }
+  ]
+}
+</script>
+<script>
+  /* Before the first paint, or the page flashes the wrong way. The choice the
+     visitor made wins; without one, the system's preference — as the console. */
+  try {
+    var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark);
+  } catch (error) { /* storage switched off: the light page, which is the default */ }
+</script>
+<!-- The colours, the faces and the radius are Brand Assets' theme and the
+     console's tokens, written here by its build: frontend/src/theme.css and
+     frontend/src/tokens.css. Nothing below names a colour. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5/index.css" rel="stylesheet">
+<style>
+  /* The landing page is the console's design system written without a build:
+     the same tokens, and the same shapes as its shadcn components — button,
+     badge, card, tabs — recopied as plain classes.
+
+     A rhythm rather than a pile: one grid of cards (the four kinds of task),
+     and around it a film, a band, a screenshot, lists without frames. Five
+     grids of the same cards one after the other read as one long grey wall —
+     and one bold fragment per paragraph, or nothing stands out. */
+  /* The radii and the shadows are Brand Assets' (`tokens.css`), named by its
+     `@theme`, which a browser drops: written again here, as it computes them. */
+  :root { color-scheme: light; --wrap: 1120px; --radius-md: calc(var(--radius) * 0.8); --radius-xl: calc(var(--radius) * 1.4);
+    --shadow-sm: 0 1px 2px 0 rgb(var(--shadow-color) / calc(var(--shadow-strength) * 0.8)); }
+  *, *::before, *::after { box-sizing: border-box; border-color: var(--border); }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0; background: var(--background); color: var(--foreground);
+    font-family: var(--typeface-body); font-size: 16px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden;
+  }
+  .wrap { width: min(100% - 40px, var(--wrap)); margin-inline: auto; }
+  a { color: inherit; }
+  p a, li a, figcaption a { color: var(--primary); text-underline-offset: 3px; }
+  code, kbd, pre { font-family: var(--typeface-mono); }
+  :not(pre) > code { font-size: .85em; background: var(--muted); border: 1px solid var(--border); padding: .1em .35em; border-radius: calc(var(--radius) * 0.6); white-space: nowrap; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* -- button (Brand Assets: default, outline, ghost; sizes default, sm, lg,
+     icon — a radius per size, two thirds of the theme's, half on the small) -- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .375rem; flex-shrink: 0;
+    height: 2.25rem; padding: 0 .75rem; border-radius: calc(var(--radius) * 0.667); border: 1px solid transparent;
+    background-clip: padding-box; font: 500 .875rem/1 var(--typeface-body); white-space: nowrap; text-decoration: none;
+    cursor: pointer; user-select: none; background-color: transparent; color: var(--foreground);
+    transition: background-color var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast), box-shadow var(--duration-fast), transform var(--duration-fast);
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 30%, transparent); }
+  .btn svg { width: 1rem; height: 1rem; flex-shrink: 0; pointer-events: none; }
+  .btn-primary { background-color: var(--primary); color: var(--primary-foreground); }
+  .btn-primary:hover { background-color: color-mix(in srgb, var(--primary) 80%, transparent); }
+  .btn-outline { background-color: var(--background); border-color: var(--border); }
+  .btn-outline:hover, .btn-ghost:hover { background-color: var(--muted); color: var(--foreground); }
+  .dark .btn-outline { background-color: transparent; }
+  .dark .btn-outline:hover { background-color: color-mix(in srgb, var(--input) 30%, transparent); }
+  .dark .btn-ghost:hover { background-color: color-mix(in srgb, var(--muted) 50%, transparent); }
+  .btn-lg { height: 2.5rem; padding: 0 1rem; }
+  .btn-sm { height: 2rem; padding: 0 .75rem; gap: .25rem; border-radius: calc(var(--radius) * 0.5); }
+  .btn-icon { width: 2.25rem; padding: 0; }
+
+  /* -- badge -- */
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center; gap: .25rem; width: fit-content; height: 1.25rem;
+    border: 1px solid var(--border); border-radius: var(--radius-md); padding: .125rem .5rem; overflow: hidden;
+    font-size: .75rem; font-weight: 500; line-height: 1.33; white-space: nowrap;
+  }
+  .dot { width: .5rem; height: .5rem; border-radius: 999px; display: inline-block; flex: none; background: var(--muted-foreground); }
+
+  /* -- card -- */
+  .card {
+    background: var(--card); color: var(--card-foreground); border-radius: var(--radius-xl);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--foreground) 9%, transparent);
+    display: flex; flex-direction: column; gap: 1.5rem; padding: 1.5rem 0; overflow: hidden;
+  }
+  .dark .card { box-shadow: 0 0 0 1px color-mix(in srgb, var(--foreground) 10%, transparent); }
+  .card > * { padding-inline: 1.5rem; }
+  .card-header { display: grid; gap: .375rem; }
+  .card-title { font: 500 1.0625rem/1.25 var(--typeface-heading); margin: 0; }
+
+  /* -- tabs -- */
+  .tabs-list {
+    display: inline-flex; align-items: center; height: 2.25rem; padding: .25rem; border-radius: calc(var(--radius) * 2.2);
+    background: var(--muted); color: var(--muted-foreground);
+  }
+  .tabs-trigger {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem; flex: 1;
+    height: calc(100% - 1px); padding: .25rem .75rem; border-radius: calc(var(--radius) * 2.2); border: 1px solid transparent;
+    font: 500 .875rem/1 var(--typeface-body); white-space: nowrap; background: none; cursor: pointer;
+    color: color-mix(in srgb, var(--foreground) 60%, transparent);
+    transition: color var(--duration-fast), background-color var(--duration-fast), border-color var(--duration-fast);
+  }
+  .dark .tabs-trigger { color: var(--muted-foreground); }
+  .tabs-trigger:hover { color: var(--foreground); }
+  .tabs-trigger[aria-selected="true"], .tabs-trigger[aria-pressed="true"] { background: var(--background); color: var(--foreground); }
+  .dark .tabs-trigger[aria-selected="true"], .dark .tabs-trigger[aria-pressed="true"] { background: color-mix(in srgb, var(--input) 30%, transparent); border-color: var(--input); }
+
+  /* -- code -- */
+  pre {
+    position: relative; margin: 0; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: .875rem 4.5rem .875rem 1rem; overflow-x: auto; font-size: .8125rem; line-height: 1.7; color: var(--foreground);
+  }
+  pre .p { color: var(--primary); user-select: none; }
+  pre .c { color: var(--muted-foreground); }
+  .copy-pre { position: absolute; top: .4rem; right: .4rem; }
+
+  /* -- label, as the console's cards title their figures -- */
+  .label { font: 500 .8125rem/1.4 var(--typeface-mono); color: var(--muted-foreground); }
+
+  /* -- nav -- */
+  header.nav {
+    position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--background) 85%, transparent); backdrop-filter: blur(12px);
+  }
+  .nav-in { display: flex; align-items: center; gap: .5rem; height: 3.75rem; }
+  .brand { display: flex; align-items: center; gap: .5rem; font-weight: 600; font-size: .9375rem; text-decoration: none; margin-right: auto; }
+  .brand ponos-robot { width: 31px; }
+  .nav-links { display: flex; align-items: center; gap: .25rem; }
+  .nav-links .btn-ghost { color: var(--muted-foreground); }
+  .nav-links .btn-ghost:hover { color: var(--foreground); }
+  .nav-links .lang-switch { font-weight: 600; gap: .25rem; }
+  /* The languages, a <details> as the phone's menu: open without a script, each
+     language named in itself. */
+  .lang-menu { position: relative; }
+  .lang-menu > summary { list-style: none; }
+  .lang-menu > summary::-webkit-details-marker { display: none; }
+  .lang-menu > summary svg { width: .875rem; height: .875rem; transition: transform .15s; }
+  .lang-menu[open] > summary svg { transform: rotate(180deg); }
+  .lang-menu-panel {
+    position: absolute; right: 0; top: calc(100% + .375rem); z-index: 60; min-width: 12rem; margin: 0; padding: .375rem; list-style: none;
+    background: var(--popover, var(--background)); color: var(--popover-foreground, var(--foreground));
+    border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 16px 32px -16px rgb(0 0 0 / .35);
+  }
+  .lang-menu-panel a {
+    display: flex; align-items: center; min-height: 2.25rem; padding: 0 .75rem; border-radius: calc(var(--radius) * 0.667);
+    font-size: .875rem; font-weight: 500; text-decoration: none; color: inherit;
+  }
+  .lang-menu-panel a:hover { background: var(--muted); }
+  .lang-menu-panel a[aria-current] { font-weight: 600; background: var(--muted); }
+  /* Narrower, the sections go behind a menu — a <details>, so it opens
+     without a script — and only the install stays in sight, as a button. The
+     width is the longest language's row: French, German and Portuguese need
+     some 1,050 px. */
+  .nav-install, .nav-menu { display: none; }
+  @media (max-width: 1100px) {
+    .nav-links > a, .nav-links > .lang-menu { display: none; }
+    .nav-install { display: inline-flex; }
+    .nav-menu { display: block; }
+  }
+  .nav-menu > summary { list-style: none; }
+  .nav-menu > summary::-webkit-details-marker { display: none; }
+  .nav-menu .close-icon, .nav-menu[open] .menu-icon { display: none; }
+  .nav-menu[open] .close-icon { display: block; }
+  .nav-menu-panel {
+    position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100dvh - 3.75rem); overflow-y: auto;
+    background: var(--background); border-bottom: 1px solid var(--border); box-shadow: 0 24px 40px -24px rgb(0 0 0 / .35);
+  }
+  .nav-menu-panel ul { list-style: none; margin: 0 auto; padding: .5rem 0 1rem; width: min(100% - 40px, var(--wrap)); display: grid; gap: .5rem; }
+  .nav-menu-panel a {
+    display: flex; align-items: center; min-height: 2.75rem; padding: 0 .75rem; border-radius: calc(var(--radius) * 0.667);
+    font-size: 1rem; font-weight: 500; text-decoration: none; color: var(--foreground);
+  }
+  .nav-menu-panel a:hover { background: var(--muted); }
+  .nav-menu-panel li + li.apart { margin-top: .25rem; padding-top: .5rem; border-top: 1px solid var(--border); }
+  .theme-toggle .moon { display: none; }
+  .dark .theme-toggle .moon { display: block; }
+  .dark .theme-toggle .sun { display: none; }
+
+  /* -- sections -- */
+  section { padding: 4.5rem 0 0; }
+  .sec-head { max-width: 680px; margin-bottom: 2rem; }
+  /* A head on two columns — the title, and what it means beside it — where
+     the section under it is as wide as the page. */
+  .sec-head.split { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3rem; align-items: end; }
+  .sec-head.split p { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  @media (max-width: 860px) { .sec-head.split { grid-template-columns: minmax(0, 1fr); } .sec-head.split p { grid-column: auto; grid-row: auto; margin-top: .75rem; } }
+  h1, h2, h3 { font-family: var(--typeface-heading); letter-spacing: var(--heading-tracking); font-weight: var(--heading-weight); }
+  h2 { font-size: clamp(1.875rem, 4vw, 2.5rem); line-height: 1.1; margin: .5rem 0 0; }
+  .sec-head p { color: var(--muted-foreground); font-size: 1.0625rem; margin: .75rem 0 0; }
+  .grid { display: grid; gap: 1rem; }
+  .g4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .sub-head { max-width: 680px; margin: 3.5rem 0 1.5rem; scroll-margin-top: 76px; }
+  .sub-head h3 { font-size: clamp(1.375rem, 2.6vw, 1.625rem); line-height: 1.2; margin: .375rem 0 0; }
+
+  /* -- a list in two columns, without frames: a title, a sentence, a link -- */
+  .list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 3rem; }
+  @media (max-width: 760px) { .list { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
+  .list li { padding-top: 1rem; border-top: 1px solid var(--border); min-width: 0; }
+  .list h3, .list h4 { margin: 0; font: 600 1.0625rem/1.3 var(--typeface-heading); letter-spacing: -.01em; display: flex; align-items: center; gap: .5rem; }
+  .list .badge { color: var(--muted-foreground); font-family: var(--typeface-body); }
+  .list p { margin: .375rem 0 0; color: var(--muted-foreground); font-size: .9375rem; }
+  .list p b, .list p q { color: var(--foreground); font-weight: 600; }
+  .list q { font-weight: 500; }
+  .list .more, .task .more { display: inline-block; margin-top: .375rem; font-size: .875rem; font-weight: 500; color: var(--primary); text-decoration: none; }
+  .list .more:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .list pre { margin-top: .625rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  /* -- 1. hero: the promise on the left, the console filmed doing it on the
+     right — on a phone, one under the other, the film cropped so its cards
+     stay readable. The first screen holds the title, what it brings, the
+     install, the proof and the console: nothing of it below the fold. -- */
+  .hero { padding-top: 3rem; }
+  .hero-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.5rem; align-items: center; }
+  @media (max-width: 900px) { .hero-in { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
+  h1 { font-size: clamp(2.25rem, 4.6vw, 3.75rem); line-height: 1; margin: 0; }
+  h1 span { color: var(--primary); display: block; }
+  /* What it brings, in one line, before what it is: read first, so a little
+     louder than the paragraph under it. */
+  .tagline { font-size: clamp(1.0625rem, 1.9vw, 1.3125rem); line-height: 1.4; font-weight: 500; letter-spacing: -.01em; margin: 1.25rem 0 0; max-width: 34rem; }
+  .lede { font-size: clamp(.9375rem, 1.5vw, 1.0625rem); color: var(--muted-foreground); margin: .75rem 0 0; max-width: 34rem; }
+  .lede strong { color: var(--foreground); font-weight: 600; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1.5rem; }
+  /* The main button copies the install command, and says so where the eye
+     is: on itself. On a phone, where nobody installs, it sends the link
+     instead — the share sheet, or a mail to oneself. */
+  .get .done-icon, .get.copied .copy-icon { display: none; }
+  .get.copied .done-icon { display: block; }
+  .send { display: none; }
+  .command { margin: .75rem 0 0; font: .8125rem/1.6 var(--typeface-mono); color: var(--muted-foreground); max-width: 34rem; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  .command .p { color: var(--primary); user-select: none; }
+  .command code { background: none; border: 0; padding: 0; font-size: inherit; color: var(--foreground); }
+  /* Where it runs, under the command: a Windows visitor reads at once that
+     WSL is the way, and the link takes them to the three steps. */
+  .platforms { margin: .375rem 0 0; font-size: .875rem; color: var(--muted-foreground); }
+  .platforms a { color: var(--foreground); font-weight: 500; text-underline-offset: 3px; }
+  .proof-line { margin: 1rem 0 0; font-size: .875rem; color: var(--muted-foreground); max-width: 34rem; }
+  .proof-line a { color: var(--foreground); font-weight: 500; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--primary) 50%, transparent); }
+  .proof-line a:hover { text-decoration-color: var(--primary); }
+  @media (max-width: 640px) {
+    .get, .command { display: none; }
+    .send { display: inline-flex; }
+    .cta .btn { flex: 1 1 auto; }
+    .tagline { margin-top: 1rem; }
+    .cta { margin-top: 1.125rem; }
+    .proof-line { margin-top: .75rem; font-size: .8125rem; }
+  }
+  /* The command on one line, on a phone too: the short address the site
+     serves (docs/install) keeps it short enough, and a narrower screen
+     scrolls it sideways rather than breaking it over four lines. */
+  .install {
+    display: flex; align-items: center; gap: .625rem; margin-top: 1.25rem; max-width: 36rem;
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: .375rem .375rem .375rem 1rem;
+    font: .8125rem/1.6 var(--typeface-mono); box-shadow: var(--shadow-sm);
+  }
+  .install .p { color: var(--primary); user-select: none; }
+  .install code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; background: none; border: 0; padding: 0; font-size: inherit; scrollbar-width: none; }
+  .install.wide { max-width: none; margin-top: 0; }
+  /* On a phone the line takes the whole width, without its prompt, and Copy
+     goes under it: beside it, the command would be cut. */
+  @media (max-width: 480px) {
+    .install { flex-wrap: wrap; gap: .5rem; padding: .625rem .75rem; font-size: .6875rem; }
+    .install .p { display: none; }
+    .install code { flex: 1 1 100%; }
+    .install .btn { width: 100%; }
+  }
+
+  /* The hero's picture: the console itself, filmed by scripts/film-console.mjs,
+     the light film or the dark one as the page is. Its poster is the first
+     paint; the film is fetched once the page has loaded, and played while it
+     is on screen — never on its own when motion is unwelcome. Under it, Ponos
+     in small goes round the three states a ticket puts him in, from the film's
+     own clock (data-cues-*): waiting for one, at work on it, back for your yes.
+     On a phone the film is shown four times as large and framed on each
+     gesture in turn: whole, its text would be a few pixels high. */
+  .hero-film { margin: 0; display: grid; gap: .75rem; min-width: 0; }
+  /* The poster is the frame's background, the one of the page's theme only: a
+     poster="" in the markup is the light one, fetched on a dark page too. The
+     script gives it to the film as soon as it runs. */
+  .console-film .frame { position: relative; overflow: hidden; aspect-ratio: 8 / 5; background: var(--muted) url(../media/console-loop-light-poster.webp) center / cover no-repeat; }
+  .dark .console-film .frame { background-image: url(../media/console-loop-dark-poster.webp); }
+  .console-film .frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .console-film .play { top: 50%; }
+  .console-film:not(.held) .play, .console-film:not(.ready) .window-bar .btn { display: none; }
+  .console-film .play-icon, .console-film.playing .pause-icon { display: block; }
+  .console-film .pause-icon, .console-film.playing .play-icon { display: none; }
+  @media (max-width: 640px) {
+    .console-film .frame { aspect-ratio: 16 / 9; }
+    /* 400 × 225 of the film's 1280 × 800, near the size it was filmed at, on
+       what each gesture is about: the title being typed in New ticket, the
+       card at work in In progress, the column In review with its cost, the
+       ticket's decision. A percentage of translate is one of the film's own
+       box: the zone's corner, x / 1280 and y / 800. */
+    .console-film .frame video {
+      position: absolute; left: 0; top: 0; width: 320%; height: auto; aspect-ratio: 8 / 5;
+      transform: translate(-46.9%, -54%); transition: transform .8s cubic-bezier(.4, 0, .2, 1);
+    }
+    .console-film[data-step="0"] .frame video { transform: translate(-11%, -3.75%); }
+    .console-film[data-step="2"] .frame video { transform: translate(-46.9%, -60.5%); }
+    .console-film[data-step="3"] .frame video { transform: translate(-11%, -50%); }
+  }
+  @media (prefers-reduced-motion: reduce) { .console-film .frame video { transition: none; } }
+  .hero-states { display: flex; align-items: center; justify-content: center; gap: .5rem; }
+  .hero-states ponos-robot { width: 2rem; flex: none; }
+  .hero-states ol { display: flex; flex-wrap: wrap; gap: .375rem; list-style: none; margin: 0; padding: 0; }
+  .hero-states li {
+    padding: .125rem .625rem; border: 1px solid var(--border); border-radius: 999px; font-size: .75rem; font-weight: 500;
+    color: var(--muted-foreground); background: var(--background); transition: color .4s, border-color .4s, background-color .4s;
+  }
+  .hero-film[data-state="idle"] [data-for="idle"], .hero-film[data-state="working"] [data-for="working"], .hero-film[data-state="success"] [data-for="success"] {
+    color: var(--foreground); border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--background));
+  }
+  @media (max-width: 640px) { .hero-states li { font-size: .6875rem; padding-inline: .5rem; } .hero-states ponos-robot { width: 1.75rem; } }
+  @media (prefers-reduced-motion: reduce) { .hero-states li { transition: none; } }
+  /* Under the first screen, what Ponos works with: Claude Code, the one it
+     needs, then the optional ones, each linked to where the page says more.
+     Monochrome marks in currentColor, so one drawing serves light and dark;
+     a brand whose rules forbid a one-colour mark, or that publishes none
+     (Claude, Slack, OpenRouter), is written as its name only. -- */
+  .works-with { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
+  .works-with .label { margin: 0; }
+  .works-with ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .625rem 1.5rem; }
+  .works-with li { display: flex; }
+  .works-with a { display: inline-flex; align-items: center; gap: .4375rem; color: var(--muted-foreground); text-decoration: none; font: 600 .9375rem/1.2 var(--typeface-heading); letter-spacing: -.01em; transition: color .15s; }
+  .works-with a:hover { color: var(--foreground); }
+  .works-with svg { width: 1.125rem; height: 1.125rem; flex: none; }
+  .works-with .needed { align-items: center; gap: .5rem; padding-right: 1.5rem; border-right: 1px solid var(--border); }
+  .works-with .needed a { color: var(--foreground); }
+  .works-with .note { margin: 0; font-size: .8125rem; color: var(--muted-foreground); flex-basis: 100%; }
+  @media (max-width: 640px) {
+    .works-with { margin-top: 2rem; padding-top: 1rem; gap: .625rem 1rem; }
+    .works-with ul { gap: .5rem 1.125rem; }
+    .works-with .needed { padding-right: 1.125rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .works-with a { transition: none; } }
+
+  /* -- 2. the loop: the four gestures the film above shows, in a row. The
+     third, your decision, is drawn apart: it is the promise. -- */
+  .gestures { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+  @media (max-width: 900px) { .gestures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .gestures { grid-template-columns: minmax(0, 1fr); gap: .5rem; } }
+  .step { padding: .625rem 1rem .75rem; border-left: 2px solid var(--border); }
+  .step .num { font: 600 .75rem/1 var(--typeface-mono); color: var(--primary); }
+  .step h3 { margin: .375rem 0 0; font: 600 1rem/1.3 var(--typeface-body); letter-spacing: -.01em; }
+  .step p { margin: .25rem 0 0; color: var(--muted-foreground); font-size: .875rem; line-height: 1.5; }
+  .step p b { color: var(--foreground); font-weight: 600; }
+  .step.key {
+    padding-block: 1rem; border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--border)); border-left: 4px solid var(--primary);
+    border-radius: var(--radius); background: color-mix(in srgb, var(--primary) 9%, var(--card)); box-shadow: var(--shadow-sm);
+  }
+  .step.key h3 { font-size: 1.1875rem; }
+  .step.key p { color: var(--foreground); }
+  .step.key a { font-weight: 500; }
+
+  /* -- 3. the proof, right under the loop: a band across the page, and the
+     number counted on the repository rather than written from memory -- */
+  .band { margin-top: 5rem; padding: 3.5rem 0; background: var(--card); border-block: 1px solid var(--border); }
+  .proof { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem 3.5rem; align-items: center; }
+  @media (max-width: 760px) { .proof { grid-template-columns: minmax(0, 1fr); } }
+  .proof-figure { display: grid; justify-items: start; }
+  .proof-figure b { font: var(--heading-weight) clamp(4rem, 10vw, 6.75rem)/.95 var(--typeface-heading); letter-spacing: var(--heading-tracking); color: var(--primary); }
+  .proof-figure span { color: var(--muted-foreground); font-size: .9375rem; }
+  .proof p { margin: .75rem 0 0; color: var(--muted-foreground); font-size: 1.0625rem; max-width: 40rem; }
+  .proof p b { color: var(--foreground); font-weight: 600; }
+  .proof .foot-note { font-size: .875rem; }
+
+  /* -- 4. what it does: one card per type of ticket, an example ticket in each -- */
+  .task { gap: 1rem; }
+  .task .card-title { font-size: 1.125rem; }
+  .task .ask {
+    margin: 0 1.5rem; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: .5rem .75rem; background: var(--background); font-size: .8125rem; font-weight: 600; line-height: 1.45;
+  }
+  .task .ask small { display: block; font: 400 .6875rem/1.5 var(--typeface-mono); color: var(--muted-foreground); margin-bottom: .125rem; }
+  .task p { margin: 0; color: var(--muted-foreground); font-size: .9375rem; }
+  .task p b { color: var(--foreground); font-weight: 600; }
+  .task .more { margin-top: auto; }
+
+  /* A window around a capture: on the light page, a bar and an edge a shade
+     deeper than the card keep it from bleeding into the white around. */
+  .window {
+    position: relative; margin: 0; border: 1px solid color-mix(in srgb, var(--foreground) 16%, var(--border));
+    border-radius: var(--radius-xl); overflow: hidden; background: var(--card); box-shadow: 0 24px 60px -30px rgb(0 0 0 / .45);
+  }
+  .dark .window { border-color: var(--border); }
+  .window-bar {
+    display: flex; align-items: center; gap: .375rem; height: 2.25rem; padding: 0 .375rem 0 .875rem;
+    background: var(--muted); border-bottom: 1px solid; border-bottom-color: inherit;
+    font: .75rem/1 var(--typeface-mono); color: var(--muted-foreground);
+  }
+  .window-bar .dot { width: .625rem; height: .625rem; background: color-mix(in srgb, var(--muted-foreground) 45%, transparent); }
+  .window-bar span:not(.dot) { margin-left: .5rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .window-bar .btn { margin-left: auto; width: 1.75rem; height: 1.75rem; color: var(--muted-foreground); }
+  .play {
+    position: absolute; left: 50%; top: calc(50% + 1.125rem); translate: -50% -50%; width: 3.5rem; height: 3.5rem; border-radius: 999px;
+    background: color-mix(in srgb, var(--background) 88%, transparent); border-color: var(--border); box-shadow: var(--shadow-sm);
+  }
+  .play { padding: 0; }
+  .play svg { width: 1.375rem; height: 1.375rem; }
+
+  /* -- 5. the console, across the page -- */
+  .shots { margin: 0; }
+  .shots-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+  .shots-bar .tabs-list { max-width: 100%; overflow-x: auto; }
+  .shot { border: 1px solid var(--border); border-radius: var(--radius-xl); overflow: hidden; box-shadow: 0 24px 60px -30px rgb(0 0 0 / .45); background: var(--card); }
+  .shot img { display: block; width: 100%; height: auto; }
+  .dark .shot .light, html:not(.dark) .shot .dark { display: none; }
+  .shots figcaption { color: var(--muted-foreground); font-size: .875rem; margin-top: .875rem; }
+
+  /* -- 7. install -- */
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 3rem; margin-top: 1.75rem; }
+  @media (max-width: 860px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+  .cols h3 { margin: 0; font: 600 1.0625rem/1.3 var(--typeface-body); }
+  .cols p, .cols ul { margin: .5rem 0 0; color: var(--muted-foreground); font-size: .9375rem; }
+  .cols ul { padding-left: 1.25rem; }
+  .cols li { margin: .25rem 0; }
+  .install-source { margin: .625rem 0 0; color: var(--muted-foreground); font-size: .875rem; }
+  /* On a server: Dokploy's mark, its three steps in a line. */
+  .server { margin-top: 2.5rem; gap: 1rem; padding-block: 1.25rem; }
+  .server .card-header { grid-template-columns: auto 1fr; align-items: center; column-gap: 1rem; }
+  .server .card-header img { display: block; width: 36px; height: 33px; }
+  .dark .server .light, html:not(.dark) .server .dark { display: none; }
+  .server .card-header p { margin: 0; color: var(--muted-foreground); font-size: .9375rem; }
+  .server-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0 1.5rem; list-style: none; counter-reset: step; }
+  @media (max-width: 860px) { .server-steps { grid-template-columns: minmax(0, 1fr); } }
+  .server-steps li { counter-increment: step; color: var(--muted-foreground); font-size: .875rem; }
+  .server-steps li::before { content: counter(step); display: inline-grid; place-items: center; width: 1.375rem; height: 1.375rem; margin-right: .375rem; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font: 600 .6875rem var(--typeface-mono); }
+  .server-steps b { color: var(--foreground); }
+  .windows .card-header { grid-template-columns: minmax(0, 1fr); }
+  .server-note { margin: 0; padding: 0 1.5rem; color: var(--muted-foreground); font-size: .875rem; }
+  .server-foot { margin: 0; padding: 0 1.5rem; color: var(--muted-foreground); font-size: .875rem; }
+  .server-foot a { color: var(--primary); font-weight: 500; text-decoration: none; }
+  .server-foot a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .closing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; margin-top: 3rem; align-items: start; }
+  @media (max-width: 900px) { .closing { grid-template-columns: minmax(0, 1fr); } }
+  .closing > div > h3 { margin: 0 0 .75rem; font-size: 1.25rem; }
+  /* The documentation's index: a column of links, no box around each. */
+  .docs { columns: 3 10.5rem; column-gap: 1.25rem; margin: 0; padding: 0; list-style: none; font-size: .8125rem; line-height: 1.4; }
+  .docs li { break-inside: avoid; padding: .25rem 0; }
+  @media (max-width: 640px) { .docs { columns: 2; } }
+  .docs a { text-decoration: none; color: var(--muted-foreground); }
+  .docs a:hover { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* -- faq: shadcn's accordion, on <details> so it opens without a script -- */
+  .faq { padding: 0 1.25rem; gap: 0; }
+  .faq > * { padding-inline: 0; }
+  .faq details + details { border-top: 1px solid var(--border); }
+  .faq summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0;
+    list-style: none; cursor: pointer; border-radius: var(--radius-md);
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary h4 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.35; }
+  .faq summary:hover h4 { text-decoration: underline; text-underline-offset: 3px; }
+  .faq summary svg { width: 1rem; height: 1rem; flex: none; color: var(--muted-foreground); transition: transform .2s; }
+  .faq details[open] summary svg { transform: rotate(180deg); }
+  @media (prefers-reduced-motion: reduce) { .faq summary svg { transition: none; } }
+  .faq-body { padding-bottom: 1.25rem; color: var(--muted-foreground); font-size: .9375rem; }
+  .faq-body p { margin: 0 0 .75rem; }
+  .faq-body ul, .faq-body ol { margin: 0; padding-left: 1.25rem; }
+  .faq-body li { margin: 0 0 1rem; padding-left: .25rem; }
+  .faq-body li b { color: var(--foreground); }
+  .faq-body pre { margin: .625rem 0 .75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .faq-note { margin: 0; padding: .875rem 1rem; border: 1px solid var(--border); border-left: 3px solid var(--destructive); border-radius: var(--radius); background: var(--muted); }
+  .faq-note b { color: var(--foreground); }
+
+  footer { margin-top: 5rem; border-top: 1px solid var(--border); padding: 2rem 0 3rem; background: var(--card); }
+  .foot { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; font-size: .875rem; color: var(--muted-foreground); }
+  .foot nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+  .foot a { text-decoration: none; }
+  .foot a:hover { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+
+  ponos-robot { display: inline-block; aspect-ratio: 1; vertical-align: middle; }
+  @media (max-width: 640px) {
+    section { padding-top: 3.5rem; }
+    .hero { padding-top: 1rem; }
+    .band { margin-top: 3.5rem; padding: 2.5rem 0; }
+    .sub-head { margin-top: 2.5rem; }
+  }
+  /* -- a phone: every target a thumb's size, 44 × 44 at least and 8 px from
+     the next — the zone, not always the drawing —, every list of links in
+     rows across the page, and nothing read under 14 px. tests/test_site.py
+     measures it all at 375 px. A link inside a sentence is the sentence's. -- */
+  @media (max-width: 640px) {
+    .btn, .btn-sm, .btn-lg { height: 2.75rem; }
+    .btn-icon { width: 2.75rem; }
+    .brand { min-height: 2.75rem; }
+    .label, .badge, .step .num, .proof-line, .works-with .note, .task .ask, .task .ask small, pre, .install { font-size: .875rem; }
+    :not(pre) > code { font-size: max(.85em, .875rem); }
+    .badge { height: auto; }
+    .install code { white-space: normal; }
+    pre { min-height: 3.25rem; }
+    .works-with a { min-height: 2.75rem; min-width: 2.75rem; justify-content: center; }
+    .list .more, .task .more { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: 0; }
+    .window-bar { height: 2.75rem; padding-right: 0; }
+    .window-bar .btn { width: 2.75rem; height: 2.75rem; }
+    .tabs-list { height: auto; flex-wrap: wrap; gap: .5rem; padding: 0; background: none; }
+    .tabs-trigger { flex: 1 1 auto; height: 2.75rem; border-color: var(--border); }
+    .tabs-trigger[aria-selected="true"] { background: var(--muted); }
+    .server-foot { display: grid; gap: .5rem; }
+    .server-foot .sep { display: none; }
+    .server-foot a, .docs a, .foot nav a { display: flex; align-items: center; min-height: 2.75rem; }
+    .docs { columns: 1; font-size: .9375rem; }
+    .docs li { padding: .25rem 0; }
+    .docs li + li, .foot nav a + a { border-top: 1px solid var(--border); }
+    .foot nav { flex-direction: column; flex-wrap: nowrap; gap: .5rem; width: 100%; }
+    .foot nav a + a { padding-top: .5rem; min-height: 3.25rem; }
+  }
+</style>
+<script type="module" src="../mascot/ponos-robot.js?v=tete"></script>
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="../events.js" defer></script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="Ponos, início">
+      <ponos-robot id="brand-bot" state="idle" aria-hidden="true"></ponos-robot>
+      Ponos
+    </a>
+    <a class="btn btn-primary btn-sm nav-install" href="#install">Instalar</a>
+    <nav class="nav-links" aria-label="Seções">
+      <a class="btn btn-ghost btn-sm section-link" href="#loop">Como funciona</a>
+      <a class="btn btn-ghost btn-sm section-link" href="#tasks">O que ele faz</a>
+      <a class="btn btn-ghost btn-sm section-link" href="#console">Console</a>
+      <a class="btn btn-ghost btn-sm section-link" href="#integrations">Integrações</a>
+      <a class="btn btn-ghost btn-sm section-link" href="#install">Instalar</a>
+      <a class="btn btn-ghost btn-sm section-link" href="#faq">FAQ</a>
+      <a class="btn btn-ghost btn-sm" href="../blog/" hreflang="en">Blog</a>
+      <a class="btn btn-ghost btn-sm" href="../compare/" hreflang="en">Comparações</a>
+      <a class="btn btn-outline btn-sm" href="../docs/" hreflang="en">Docs</a>
+      <a class="btn btn-ghost btn-sm nav-star" href="https://github.com/hermez-agency/ponos" aria-label="Star: uma estrela para o Ponos no GitHub" data-umami-event="star" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21.02 7 14.14l-5-4.87 6.91-1.01L12 2Z"/></svg><span>Star</span></a>
+      <details class="lang-menu" id="lang-menu">
+        <summary class="btn btn-ghost btn-sm lang-switch" aria-label="Idioma: Português (Brasil)">PT<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ul class="lang-menu-panel" aria-label="Idioma">
+          <li><a href="../" hreflang="en" lang="en">English</a></li>
+          <li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+          <li><a href="../de/" hreflang="de" lang="de">Deutsch</a></li>
+          <li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+          <li><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR" aria-current="page">Português (Brasil)</a></li>
+        </ul>
+      </details>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Alternar entre claro e escuro">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+    </nav>
+    <details class="nav-menu" id="nav-menu">
+      <summary class="btn btn-ghost btn-icon" id="nav-menu-button" aria-label="Menu"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></summary>
+      <nav class="nav-menu-panel" id="nav-menu-panel" aria-label="Menu">
+        <ul>
+          <li><a href="#loop">Como funciona</a></li>
+          <li><a href="#tasks">O que ele faz</a></li>
+          <li><a href="#console">Console</a></li>
+          <li><a href="#integrations">Integrações</a></li>
+          <li><a href="#install">Instalar</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li class="apart"><a href="../blog/" hreflang="en">Blog</a></li>
+          <li><a href="../compare/" hreflang="en">Comparações</a></li>
+          <li><a href="../docs/" hreflang="en">Docs (em inglês)</a></li>
+          <li><a href="https://github.com/hermez-agency/ponos" data-umami-event="star" data-umami-event-place="menu">Uma estrela no GitHub</a></li>
+          <li class="apart"><a href="../" hreflang="en" lang="en">English</a></li>
+          <li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
+          <li><a href="../de/" hreflang="de" lang="de">Deutsch</a></li>
+          <li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" id="top">
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <h1>Escreva o ticket. <span>Ele volta pronto.</span></h1>
+      <p class="tagline">Seu backlog anda enquanto você faz outra coisa. Nada sai sem o seu sim.</p>
+      <p class="lede">O Ponos roda o <strong>Claude Code</strong> na sua máquina, ticket por ticket, a partir de um quadro próprio — um pull request, um texto, uma ação ou um post volta para você, até no celular.</p>
+      <div class="cta">
+        <button class="btn btn-primary btn-lg get" id="copy-install" type="button" data-done="Copiado — cole em um terminal">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="done-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          <span>Copiar o comando de instalação</span>
+        </button>
+        <a class="btn btn-primary btn-lg send" id="send-link" href="mailto:?subject=Instalar%20o%20Ponos%20no%20meu%20computador&amp;body=Para%20rodar%20em%20um%20terminal%2C%20no%20meu%20computador%3A%0A%0Acurl%20-LsSf%20https%3A%2F%2Fthe-ponos.app%2Finstall%20%7C%20sh%0A%0Ahttps%3A%2F%2Fthe-ponos.app%2Fpt-br%2F"
+           data-title="Instalar o Ponos no meu computador" data-text="Para rodar em um terminal, no meu computador: curl -LsSf https://the-ponos.app/install | sh" data-url="https://the-ponos.app/pt-br/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+          Me envie o link
+        </a>
+        <a class="btn btn-outline btn-lg" href="#loop" data-umami-event="see-in-action" data-umami-event-place="hero">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg>
+          Ver em ação
+        </a>
+      </div>
+      <p class="command"><span class="p" aria-hidden="true">$</span> <code id="install-cmd">curl -LsSf https://the-ponos.app/install | sh</code></p>
+      <p class="sent sr-only" id="install-said" role="status"></p>
+      <p class="platforms">Linux · macOS · Windows (<a href="#windows">WSL</a>)</p>
+      <p class="proof-line"><a href="#handmade"><data value="726" data-pr="ponos">726</data> de <data value="785" data-pr="total">785</data> pull requests abertos pelo Ponos</a> · MIT · roda na sua máquina · <a href="../safety/" hreflang="en">O que protege o seu código</a></p>
+    </div>
+    <figure class="hero-film" id="hero-figure" data-state="success">
+      <div class="window console-film" id="loop-film" data-step="1">
+        <div class="window-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>127.0.0.1:8787 — o console</span><button class="btn btn-ghost btn-icon" type="button" data-toggle aria-label="Pausar o vídeo"><svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg><svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
+        <div class="frame">
+          <video muted loop playsinline preload="none" width="1280" height="800"
+                 data-light="../media/console-loop-light.mp4" data-dark="../media/console-loop-dark.mp4"
+                 data-poster-light="../media/console-loop-light-poster.webp" data-poster-dark="../media/console-loop-dark-poster.webp"
+                 data-cues-light="0.0 6.8 11.0 13.5" data-cues-dark="0.0 6.8 11.0 13.5"
+                 aria-label="O console, filmado: um ticket é escrito em New ticket e chega em Ready; o Ponos o leva para In progress, e o card mostra cada passo ao vivo — Read, Edit, Write, Bash npm test; ele volta para In review com o custo, US$ 0,84; validate é clicado e confirmado, e ele passa para Validated.">
+            <source src="../media/console-loop-light.mp4" type="video/mp4">
+          </video>
+          <button class="btn play" type="button" data-play aria-label="Reproduzir o vídeo"><svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg></button>
+        </div>
+      </div>
+      <figcaption class="hero-states">
+        <ponos-robot id="hero-bot" state="success" aria-hidden="true"></ponos-robot>
+        <span class="sr-only">Ponos, o robô, acompanha o vídeo: pronto, trabalhando, de volta para o seu sim.</span>
+        <ol aria-hidden="true">
+          <li data-for="idle">Pronto</li>
+          <li data-for="working">Trabalhando</li>
+          <li data-for="success">De volta para o seu sim</li>
+        </ol>
+      </figcaption>
+    </figure>
+  </div>
+  <div class="wrap works-with">
+    <p class="label" aria-hidden="true">Funciona com</p>
+    <ul aria-label="Funciona com">
+      <li class="needed"><a href="#install">Claude Code</a> <span class="badge">obrigatório</span></li>
+      <li><a href="#github"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a></li>
+      <li><a href="#channels"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>Telegram</a></li>
+      <li><a href="#channels">Slack</a></li>
+      <li><a href="#openrouter">OpenRouter</a></li>
+      <li><a href="#server"><svg viewBox="0 0 632 578" fill="currentColor" aria-hidden="true"><path d="M464 4C462 8 461 12 462 21C464 43 477 71 492 84C500 91 520 101 525 101C528 101 528 102 521 113C514 124 502 134 489 139C474 145 446 145 423 141C402 136 393 132 321 98C227 52 225 52 213 48C202 45 192 45 132 44C85 43 60 43 54 44C33 49 16 63 7 83C1 96-1 119 0 159C1 184 2 191 5 201C11 221 23 234 42 245C159 306 197 321 253 329C273 333 326 333 346 330C376 326 411 316 440 303C454 298 490 278 522 259C591 218 601 211 604 203C607 193 599 181 589 181C585 181 586 181 543 207C435 272 403 287 349 296C316 301 259 299 227 290C192 281 184 277 105 238C55 214 44 208 40 202C36 198 34 195 34 193C34 192 47 192 79 192L124 193L144 200C154 204 174 213 188 219C230 238 261 245 306 245C349 245 387 237 431 220C491 196 534 160 555 117C557 113 559 109 559 109C559 108 566 107 574 107C594 105 608 98 622 84L632 74V52V30L625 35C618 41 606 44 592 44C580 44 566 51 557 61L550 69L549 65C545 50 530 36 512 30C496 25 489 21 483 11C480 6 477 2 476 1C472-1 467 0 464 4ZM206 81C216 83 225 87 252 101C261 105 280 114 294 121C308 128 333 140 349 147C395 169 405 173 430 175L444 177L431 183C415 191 402 196 380 202C351 209 340 210 305 210C259 210 237 206 197 187C141 161 139 160 80 159C46 158 36 157 34 155C28 149 30 102 37 91C41 85 47 81 55 78C58 77 90 77 128 77C181 78 198 79 206 81Z M127 106C117 110 113 121 117 129C122 139 133 142 141 134C148 129 148 117 142 111C137 107 131 104 127 106Z M9 251C1 255-1 262 0 284C2 307 5 322 12 349C43 453 113 529 211 562C264 581 324 583 375 568C460 545 532 484 569 404C589 363 602 311 602 275C602 258 599 252 591 250C582 247 558 261 516 291C448 341 423 356 389 368C364 376 347 380 319 382C265 386 206 373 157 346C139 336 85 298 58 277C29 254 27 253 20 251C16 250 12 250 9 251ZM568 308C566 314 565 320 565 322C565 324 563 326 560 328C557 330 548 337 540 345C531 352 520 361 515 365C510 369 499 378 490 386C470 403 441 424 424 433C409 442 377 453 353 458C285 472 205 457 152 419C117 395 41 331 39 325C36 318 33 304 34 302C34 301 42 306 51 313C106 356 156 386 194 399C233 412 257 416 299 416C338 416 363 413 396 401C435 388 453 378 505 340C539 316 568 297 570 297C571 297 570 302 568 308ZM543 388C543 389 541 393 539 397C532 412 514 436 500 452C459 497 409 527 354 539C331 544 271 544 248 539C172 520 111 475 70 407C65 399 61 392 61 391C62 391 77 403 97 418C115 433 137 449 144 453C197 486 246 499 312 497C346 496 369 491 400 481C436 468 462 451 513 410C538 389 543 386 543 388Z"/></svg>Dokploy</a></li>
+      <li><a href="#remote-access"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm-9 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm0-9a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm6-6a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0-.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 24a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0-.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm18 .5a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0-.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm9-9a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm-3 2.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 3a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM3 5.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>Tailscale</a></li>
+    </ul>
+    <p class="note">Só o Claude Code é obrigatório; todo o resto é opcional.</p>
+  </div>
+</section>
+
+<section id="loop">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">Como funciona</span>
+      <h2>O ciclo inteiro, em quatro gestos.</h2>
+      <p>Dois são seus, e cada um leva poucos segundos. Os dois do meio ficam com o Ponos.</p>
+    </div>
+    <ol class="gestures">
+      <li class="step">
+        <span class="num">01 · você</span>
+        <h3>Você escreve o ticket</h3>
+        <p>O que você diria a um colega, no seu quadro — e então você o move para <em>Ready</em>. Um ticket sem tipo é classificado primeiro, e na dúvida ele volta para você.</p>
+      </li>
+      <li class="step">
+        <span class="num">02 · Ponos</span>
+        <h3>O Ponos faz</h3>
+        <p>Enquanto você faz outra coisa, na sua máquina: um pull request no próprio worktree descartável, um texto escrito no ticket, uma ação executada.</p>
+      </li>
+      <li class="step key">
+        <span class="num">03 · você</span>
+        <h3>Você decide</h3>
+        <p>O resultado chega até você — no console, ou no celular, onde <em>ok</em> é uma resposta completa. <b>Nada sai até você apertar <em>Validate</em>.</b> <em>Run again</em>, com uma observação, e ele retoma. <a href="../safety/" hreflang="en">O que protege o seu código →</a></p>
+      </li>
+      <li class="step">
+        <span class="num">04 · Ponos</span>
+        <h3>Ele entrega</h3>
+        <p>O pull request recebe o merge, o post é publicado — e só então fica em <em>Done</em>. Mudou de ideia? <em>Cancelled</em> arquiva.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="handmade" class="band">
+  <div class="wrap proof">
+    <div class="proof-figure">
+      <b><data value="726" data-pr="ponos">726</data></b>
+      <span>dos <data value="785" data-pr="total">785</data> pull requests do repositório</span>
+    </div>
+    <div>
+      <span class="label">A prova</span>
+      <h2>Feito pelo próprio Ponos.</h2>
+      <p>Dos <data value="785" data-pr="total">785</data> pull requests do repositório do Ponos, <b><data value="726" data-pr="ponos">726</data> foram abertos pelo Ponos</b>, a partir de tickets do próprio quadro — esta página incluída. Um desenvolvedor escreve os tickets e diz sim; as versões saem do mesmo jeito.</p>
+      <p class="foot-note">Contados em <time datetime="2026-12-16" data-pr="counted">16 de dezembro de 2026</time>. <a href="https://github.com/hermez-agency/ponos/pulls?q=is%3Apr">Os pull requests, no GitHub →</a> · Um produto Hermez, <a href="https://hermez.dev" target="_blank" rel="noopener">hermez.dev</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="tasks">
+  <div class="wrap">
+    <div class="sec-head split">
+      <span class="label">O que ele faz</span>
+      <h2>Não só código. Quatro tipos de tarefa.</h2>
+      <p>O tipo do ticket decide o caminho — escolha você, ou deixe um modelo pequeno ler o ticket e decidir.</p>
+    </div>
+    <div class="grid g4">
+      <article class="card task code">
+        <div class="card-header"><span class="badge">Código</span><h3 class="card-title">Um pull request.</h3></div>
+        <div class="ask"><small>ticket</small>Console: limitar a coluna Done</div>
+        <p>Uma branch própria, em um worktree descartável; os testes rodam. <b>Merge feito quando você valida.</b></p>
+        <a class="more" href="../use-cases/code/" hreflang="en">Um ticket de código, do início ao fim →</a>
+      </article>
+      <article class="card task writing">
+        <div class="card-header"><span class="badge">Redação</span><h3 class="card-title">Um texto, no ticket.</h3></div>
+        <div class="ask"><small>ticket</small>Redigir a newsletter de outubro</div>
+        <p>Notas de versão, um briefing, um resumo: escritos no ticket, prontos para copiar. <b>Nenhum repositório necessário.</b></p>
+        <a class="more" href="../use-cases/writing/" hreflang="en">Uma newsletter, redigida no ticket →</a>
+      </article>
+      <article class="card task action">
+        <div class="card-header"><span class="badge">Ação externa</span><h3 class="card-title">Feito, e registrado.</h3></div>
+        <div class="ask"><small>ticket</small>Adicionar os registros DNS do novo domínio</div>
+        <p>No navegador ou nas configurações de um serviço, com <b>cada mudança registrada</b> — antes, depois, o que foi verificado. Ele para na primeira dúvida.</p>
+        <a class="more" href="../use-cases/external-action/" hreflang="en">Registros DNS, com o histórico de mudanças →</a>
+      </article>
+      <article class="card task publication">
+        <div class="card-header"><span class="badge">Publicação</span><h3 class="card-title">Preparada, depois publicada.</h3></div>
+        <div class="ask"><small>ticket</small>Anunciar a versão 1.2 no LinkedIn</div>
+        <p>Um post, um site no ar, uma mensagem enviada: preparado e mostrado a você primeiro. <b>Publicado quando você diz sim.</b></p>
+        <a class="more" href="../use-cases/publication/" hreflang="en">Um post no LinkedIn, depois do seu sim →</a>
+      </article>
+    </div>
+
+    <div class="sub-head" id="around">
+      <span class="label">Em volta dos tickets</span>
+      <h3>Com quem falar, o que fazer em seguida, para que serve, e quando volta.</h3>
+    </div>
+    <ul class="list">
+      <li>
+        <h4>Um chat com a sua máquina</h4>
+        <p><q>Crie um ticket para a migração para SQLite e coloque em Ready</q> — o chat do console é uma sessão do Claude Code no seu espaço de trabalho, e ela faz.</p>
+      </li>
+      <li>
+        <h4>Projetos, sem cerimônia</h4>
+        <p>Um nome e um briefing. Dê a ele um link do GitHub e o repositório é clonado na primeira vez que um ticket precisar; não dê nenhum e os tickets dele voltam como texto.</p>
+      </li>
+      <li>
+        <h4>Ideias</h4>
+        <p>Dez de cada vez, para o espaço de trabalho ou um projeto, cada uma com uma <b>pontuação de relevância de 0 a 100</b>. Guarde uma, descarte outra de vez, ou transforme em ticket com um clique.</p>
+        <a class="more" href="../docs/console/#ideas" hreflang="en">As ideias →</a>
+      </li>
+      <li>
+        <h4>Metas</h4>
+        <p>Um critério e um prazo; os tickets ligados a ela contam para ela — <b>“3 de 7 tickets concluídos”</b>, <em>Late</em> depois que o dia passa.</p>
+        <a class="more" href="../docs/console/#goals" hreflang="en">As metas →</a>
+      </li>
+      <li>
+        <h4>Chaves, nunca no ticket</h4>
+        <p><code>[vault]</code> lê os tokens onde eles já estão — o ambiente, o chaveiro, <code>pass</code>, Bitwarden — e entrega a cada projeto <b>só os dele</b>, mascarados onde quer que apareçam.</p>
+        <a class="more" href="../docs/configuration/#keys-a-ticket-may-use-the-vault" hreflang="en">O cofre →</a>
+      </li>
+      <li>
+        <h4>Tickets que voltam</h4>
+        <p><q>Toda segunda, revise as dependências</q> — um agendamento escreve o ticket e o coloca em <em>Ready</em> sozinho, organizado em um calendário. Uma máquina desligada por uma semana acorda com um ticket, não sete.</p>
+        <a class="more" href="../docs/tickets/#what-comes-back-on-its-own" hreflang="en">Tickets recorrentes →</a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section id="console">
+  <div class="wrap">
+    <div class="sec-head split">
+      <span class="label">O console</span>
+      <h2>Um quadro próprio para o Claude Code.</h2>
+      <p>O Ponos não precisa do quadro de ninguém. No console, em <code>127.0.0.1</code>, você escreve um ticket, arrasta para <em>Ready</em> e acompanha a sessão ao vivo; os tickets ficam em <code>ponos.db</code>, na sua máquina.</p>
+    </div>
+    <figure class="shots">
+      <div class="shots-bar">
+        <div class="tabs-list" role="tablist" aria-label="Páginas do console">
+          <button class="tabs-trigger" role="tab" type="button" id="tab-board" aria-controls="shot-board" aria-selected="true">Quadro</button>
+          <button class="tabs-trigger" role="tab" type="button" id="tab-ticket" aria-controls="shot-ticket" aria-selected="false" tabindex="-1">Um ticket</button>
+          <button class="tabs-trigger" role="tab" type="button" id="tab-statistics" aria-controls="shot-statistics" aria-selected="false" tabindex="-1">Estatísticas</button>
+          <button class="tabs-trigger" role="tab" type="button" id="tab-ideas" aria-controls="shot-ideas" aria-selected="false" tabindex="-1">Ideias</button>
+          <button class="tabs-trigger" role="tab" type="button" id="tab-goals" aria-controls="shot-goals" aria-selected="false" tabindex="-1">Metas</button>
+          <button class="tabs-trigger" role="tab" type="button" id="tab-schedules" aria-controls="shot-schedules" aria-selected="false" tabindex="-1">Agendamentos</button>
+        </div>
+        <span class="badge">em inglês ou francês · claro ou escuro</span>
+      </div>
+      <div class="shot" role="tabpanel" id="shot-board" aria-labelledby="tab-board">
+        <img class="light" src="../console/board-light.webp" width="1440" height="900" loading="lazy" alt="O quadro do console no tema claro: as colunas Draft, Ready, In progress e Blocked, um card por ticket com a próxima ação, o tipo e o projeto, e o Ponos dizendo o que está editando nos tickets em andamento.">
+        <img class="dark" src="../console/board-dark.webp" width="1440" height="900" loading="lazy" alt="O quadro do console no tema escuro: as colunas Draft, Ready, In progress e Blocked, um card por ticket com a próxima ação, o tipo e o projeto, e o Ponos dizendo o que está editando nos tickets em andamento.">
+      </div>
+      <div class="shot" role="tabpanel" id="shot-ticket" aria-labelledby="tab-ticket" hidden>
+        <img class="light" src="../console/ticket-light.webp" width="1440" height="900" loading="lazy" alt="Um ticket no console, no tema claro: em revisão, o projeto, o tipo e a prioridade, o pull request com quanto custou e quanto tempo levou, os checks do GitHub e o briefing.">
+        <img class="dark" src="../console/ticket-dark.webp" width="1440" height="900" loading="lazy" alt="Um ticket no console, no tema escuro: em revisão, o projeto, o tipo e a prioridade, o pull request com quanto custou e quanto tempo levou, os checks do GitHub e o briefing.">
+      </div>
+      <div class="shot" role="tabpanel" id="shot-statistics" aria-labelledby="tab-statistics" hidden>
+        <img class="light" src="../console/statistics-light.webp" width="1440" height="900" loading="lazy" alt="As estatísticas do console no tema claro: tickets abertos, fechados e criados em uma semana, o que foi gasto, um gráfico por dia, os tickets criados por tipo e por projeto.">
+        <img class="dark" src="../console/statistics-dark.webp" width="1440" height="900" loading="lazy" alt="As estatísticas do console no tema escuro: tickets abertos, fechados e criados em uma semana, o que foi gasto, um gráfico por dia, os tickets criados por tipo e por projeto.">
+      </div>
+      <div class="shot" role="tabpanel" id="shot-ideas" aria-labelledby="tab-ideas" hidden>
+        <img class="light" src="../console/ideas-light.webp" width="1440" height="900" loading="lazy" alt="As ideias do console no tema claro: cards propostos pelo Ponos, cada um com a pontuação de relevância, a categoria e um botão para virar ticket ou criar o projeto.">
+        <img class="dark" src="../console/ideas-dark.webp" width="1440" height="900" loading="lazy" alt="As ideias do console no tema escuro: cards propostos pelo Ponos, cada um com a pontuação de relevância, a categoria e um botão para virar ticket ou criar o projeto.">
+      </div>
+      <div class="shot" role="tabpanel" id="shot-goals" aria-labelledby="tab-goals" hidden>
+        <img class="light" src="../console/goals-light.webp" width="1440" height="900" loading="lazy" alt="As metas do console no tema claro: um card por meta, com o prazo, uma atrasada marcada Late, e quantos dos tickets dela estão concluídos sobre uma barra.">
+        <img class="dark" src="../console/goals-dark.webp" width="1440" height="900" loading="lazy" alt="As metas do console no tema escuro: um card por meta, com o prazo, uma atrasada marcada Late, e quantos dos tickets dela estão concluídos sobre uma barra.">
+      </div>
+      <div class="shot" role="tabpanel" id="shot-schedules" aria-labelledby="tab-schedules" hidden>
+        <img class="light" src="../console/schedules-light.webp" width="1440" height="900" loading="lazy" alt="Os agendamentos do console no tema claro: o calendário de um mês com os tickets recorrentes, as execuções já feitas e as que virão.">
+        <img class="dark" src="../console/schedules-dark.webp" width="1440" height="900" loading="lazy" alt="Os agendamentos do console no tema escuro: o calendário de um mês com os tickets recorrentes, as execuções já feitas e as que virão.">
+      </div>
+      <figcaption>O console atual (aqui em inglês), em um quadro de demonstração. <code>ponos service run</code> — o instalador já o inicia. <a href="../docs/console/#the-web-console" hreflang="en">Tudo o que ele faz →</a></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="integrations">
+  <div class="wrap">
+    <div class="sec-head split">
+      <span class="label">Integrações</span>
+      <h2>Se conecta onde você já trabalha. Se você quiser.</h2>
+      <p>O Ponos precisa do Claude Code e de mais nada. Cada uma destas integrações é um token a mais nas configurações, e nenhuma é obrigatória.</p>
+    </div>
+    <ul class="list">
+      <li id="github">
+        <h3>GitHub <span class="badge">opcional</span></h3>
+        <p>Um ticket de código volta como <b>pull request</b>, com merge no seu sim. Conecte o GitHub com um clique pelo console — o Ponos cria a própria GitHub App e você escolhe os repositórios — ou continue com o <code>gh</code>. Redação, ações e posts não precisam de nada disso.</p>
+        <a class="more" href="../docs/configuration/#connect-github-in-one-click" hreflang="en">Conectar o GitHub com um clique →</a>
+      </li>
+      <li id="channels">
+        <h3>Telegram · Slack <span class="badge">opcional</span></h3>
+        <p>Uma pergunta ou um resultado chega no <b>seu celular</b>, e a sua resposta — <em>ok</em> basta — vai parar no ticket.</p>
+        <a class="more" href="../docs/channels/#being-told-and-answering-with-one-word" hreflang="en">Telegram e Slack →</a>
+      </li>
+      <li id="openrouter">
+        <h3>OpenRouter <span class="badge">opcional</span></h3>
+        <p><b>Qualquer outro modelo</b>, com uma única chave: um GPT escreve o texto, um modelo transcreve um áudio — ou as próprias sessões rodam no modelo que você escolher.</p>
+        <a class="more" href="../docs/configuration/#every-other-model" hreflang="en">Qualquer outro modelo →</a>
+      </li>
+      <li id="claude">
+        <h3>Claude <span class="badge">opcional</span></h3>
+        <p>Suas tarefas e o que está esperando por você, a partir de uma conversa. No claude.ai ou no Claude Desktop, <em>Settings › Connectors › Add custom connector</em> com o endereço do seu console e <code>/mcp</code>, depois <em>Connect</em> — nenhum token para copiar. No Claude Code, uma linha, depois <code>/mcp</code>, <em>Authenticate</em>:</p>
+        <pre data-copy><span class="p">$ </span>claude mcp add --transport http ponos http://127.0.0.1:8787/mcp</pre>
+        <a class="more" href="../docs/console/#connect-ponos-to-claude" hreflang="en">Todas as ferramentas →</a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="sec-head split">
+      <span class="label">Instalação</span>
+      <h2>Um comando.</h2>
+      <p>Ele verifica o que a sua máquina tem, diz o que falta e como instalar, inicia o Ponos e abre o console no seu navegador. Todo o resto acontece lá.</p>
+    </div>
+    <div class="install wide">
+      <span class="p" aria-hidden="true">$</span>
+      <code>curl -LsSf https://the-ponos.app/install | sh</code>
+      <button class="btn btn-outline btn-sm" type="button" aria-label="Copiar o comando de instalação">Copiar</button>
+    </div>
+    <p class="install-source">O endereço curto baixa o <a href="https://github.com/hermez-agency/ponos/blob/main/install.sh">install.sh</a> do repositório e o executa — leia antes, se quiser.</p>
+    <div class="cols">
+      <div>
+        <h3>Depois, o console guia você</h3>
+        <p>Em <code>http://127.0.0.1:8787</code>, uma primeira configuração em etapas, cada uma verificada de verdade antes da próxima: o idioma, a sua senha, quem responde às sessões, o GitHub com um clique, um primeiro projeto e um ticket de demonstração executado na hora para provar que tudo funciona.</p>
+      </div>
+      <div>
+        <h3>Do que ele precisa</h3>
+        <ul>
+          <li>Linux, macOS, ou Windows pelo <a href="#windows">WSL</a>;</li>
+          <li><code>python3</code> ≥ 3.11, e acesso à rede até o PyPI enquanto ele instala as dependências em um ambiente próprio;</li>
+          <li><code>git</code> e o <a href="https://claude.com/claude-code" target="_blank" rel="noopener">Claude Code</a>, que o instalador se oferece para instalar. O <code>gh</code> é opcional.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card server windows" id="windows">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">No Windows, pelo WSL</h3>
+          <p>Sem versão própria para Windows: o Ponos roda no WSL, o Linux que vem com o Windows 10 e 11, instalado com o mesmo comando.</p>
+        </div>
+      </div>
+      <ol class="server-steps">
+        <li><b>Instale o WSL:</b> no PowerShell, como administrador, <code>wsl --install</code>, depois reinicie o Windows.</li>
+        <li><b>Abra o Ubuntu</b> pelo menu Iniciar, e escolha um nome de usuário e uma senha.</li>
+        <li><b>Rode o comando acima</b> ali dentro, o mesmo do Linux.</li>
+      </ol>
+      <p class="server-note">Sem systemd, o instalador inicia o console e o <code>ponos daemon</code> em segundo plano até o WSL reiniciar — <code>ponos service run</code> e <code>ponos daemon</code> os iniciam de novo. Abra <code>http://127.0.0.1:8787</code>, como o instalador mostra, no seu navegador do Windows: o WSL 2 deixa ele chegar ao console.</p>
+      <p class="server-foot"><a href="../docs/installation/#on-windows-through-wsl" hreflang="en">Windows, na documentação →</a></p>
+    </div>
+
+    <div class="card server" id="server">
+      <div class="card-header">
+        <img class="light" src="../media/dokploy/dokploy-black.svg" width="44" height="40" alt="Dokploy">
+        <img class="dark" src="../media/dokploy/dokploy-white.svg" width="44" height="40" alt="Dokploy">
+        <div>
+          <h3 class="card-title">Em um servidor, com o Dokploy</h3>
+          <p>O Ponos está no catálogo de templates do <a href="https://dokploy.com" target="_blank" rel="noopener">Dokploy</a>: HTTPS em um domínio próprio, e os seus dados em volumes nomeados.</p>
+        </div>
+      </div>
+      <ol class="server-steps">
+        <li><b>Crie:</b> <em>Templates</em> › <em>Ponos</em> › <em>Create</em>. Domínio, senha e token são gerados.</li>
+        <li><b>Acesse o Claude:</b> em <em>Environment</em>, <code>CLAUDE_CODE_OAUTH_TOKEN</code> vindo de <code>claude setup-token</code>, ou <code>ANTHROPIC_API_KEY</code>.</li>
+        <li><b>Faça o deploy</b>, abra o domínio, entre com <code>PONOS_WEB_EMAIL</code> e <code>PONOS_WEB_PASSWORD</code>.</li>
+      </ol>
+      <p class="server-foot"><a href="https://templates.dokploy.com/?q=ponos" target="_blank" rel="noopener">O Ponos no catálogo do Dokploy →</a><span class="sep"> · </span><a href="../docs/server/#install-with-dokploy" hreflang="en">Todas as variáveis, e a importação sem o catálogo →</a></p>
+    </div>
+
+    <div class="closing">
+      <div id="faq">
+        <h3>Perguntas e respostas</h3>
+        <div class="card faq">
+          <details id="stuck">
+            <summary>
+              <h4>Não funciona — por onde começo?</h4>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-body">
+              <ul>
+                <li><b>O instalador parou.</b> Ele mostrou o que falta e o comando que instala: rode esse comando, depois a linha de instalação de novo.</li>
+                <li><b>O console não abre.</b> Vá você mesmo em <code>http://127.0.0.1:8787</code>; se nada responder, <code>ponos service run</code> o inicia e diz por que não consegue.</li>
+                <li><b>O ticket de demonstração falha.</b> O console mostra o que a execução disse; <em>Run the full diagnosis</em> no resumo — ou <code>ponos doctor</code> em um terminal — verifica tudo, e é o texto para colar quando for pedir ajuda.</li>
+              </ul>
+            </div>
+          </details>
+          <details id="on-windows">
+            <summary>
+              <h4>E no Windows?</h4>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-body">
+              <p>Pelo WSL, o Linux que vem com o Windows 10 e 11 — não existe versão nativa para Windows. No PowerShell, como administrador, <code>wsl --install</code>; reinicie, abra o <em>Ubuntu</em> pelo menu Iniciar e rode ali o comando de instalação. Sem systemd, o <code>ponos daemon</code> roda em segundo plano até o WSL reiniciar, e o console abre no seu navegador do Windows em <code>http://127.0.0.1:8787</code>. Os três passos estão <a href="#windows">acima</a>.</p>
+            </div>
+          </details>
+          <details id="dokploy">
+            <summary>
+              <h4>O que o template do Dokploy configura, e o que posso acrescentar?</h4>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-body">
+              <p>Os três passos estão <a href="#server">acima</a>. A imagem traz tudo o que um ticket precisa — Claude Code, git, <code>gh</code>, Node —, fixada na versão com que o template foi publicado, e roda com um usuário próprio, nunca root. Quatro volumes nomeados guardam a configuração e o quadro, os clones, e os logins do Claude Code e do <code>gh</code>; um healthcheck consulta <code>/healthz</code>; a memória é limitada a 4 GB.</p>
+              <ul>
+                <li><b>Obrigatório:</b> <code>CLAUDE_CODE_OAUTH_TOKEN</code> (a sua assinatura) ou <code>ANTHROPIC_API_KEY</code>.</li>
+                <li><b>Opcional:</b> <code>OPENROUTER_API_KEY</code> para qualquer outro modelo; <code>GH_TOKEN</code> para os pull requests — ou uma GitHub App, criada pelo console; <code>PONOS_TELEGRAM_TOKEN</code> e <code>PONOS_SLACK_TOKEN</code> para o seu celular.</li>
+                <li><b>Geradas ou definidas por você:</b> <code>PONOS_WEB_EMAIL</code>, <code>PONOS_WEB_PASSWORD</code> e <code>PONOS_WEB_TOKEN</code>; <code>PONOS_LANGUAGE</code>, <code>en</code> ou <code>fr</code>; <code>TZ</code>, o fuso horário em que os horários de um agendamento são lidos.</li>
+              </ul>
+              <p>Um Dokploy sem o Ponos no catálogo o importa: um serviço <em>Compose</em>, <em>Advanced › Import</em>, e o Base64 que a <a href="../docs/server/#install-with-dokploy" hreflang="en">documentação</a> mostra.</p>
+            </div>
+          </details>
+          <details id="remote-access">
+            <summary>
+              <h4>Como acesso o Ponos pelo celular, longe da minha mesa?</h4>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-body">
+              <p>Com o <a href="https://tailscale.com" target="_blank" rel="noopener">Tailscale</a>: uma rede privada entre os seus próprios dispositivos, gratuita para uso pessoal. Nenhuma porta aberta para a Internet.</p>
+              <ol>
+                <li>
+                  <b>Tailscale na máquina que roda o Ponos.</b> Crie uma conta e, no Linux:
+                  <pre data-copy><span class="p">$ </span>curl -fsSL https://tailscale.com/install.sh | sh
+<span class="p">$ </span>sudo tailscale up</pre>
+                </li>
+                <li><b>Tailscale no seu celular.</b> O app, conectado à mesma conta.</li>
+                <li>
+                  <b>Sirva o console na sua tailnet.</b> Ele só escuta em <code>127.0.0.1:8787</code> — de propósito, já que inicia sessões que executam código —, então o endereço <code>100.x</code> da máquina não chega até ele. O Tailscale repassa o tráfego até ele, por HTTPS:
+                  <pre data-copy><span class="p">$ </span>sudo tailscale serve --bg 8787</pre>
+                  Ele mostra o endereço, <code>https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net</code>. Na primeira vez, pode pedir para você ativar o HTTPS na sua tailnet.
+                </li>
+                <li>
+                  <b>Dê esse nome ao Ponos.</b> Na configuração (<code>ponos config</code>), ou em <em>Settings › Public address</em> no console:
+                  <pre data-copy><span class="c"># [web]</span>
+url = "https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net"</pre>
+                  O console responde a esse nome, e só a ele; sem ele, um <code>421</code>. Não precisa reiniciar.
+                </li>
+                <li><b>Abra o endereço no seu celular</b>, e entre como na máquina — seu e-mail e senha, ou o token (<code>ponos service run --print-token</code>).</li>
+              </ol>
+              <p class="faq-note"><b>Nunca <code>tailscale funnel</code>.</b> O Funnel coloca o console na Internet pública, e por trás dele há um runner que executa código na sua máquina. Fique na sua tailnet.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div>
+        <h3>Todo o resto está na documentação <span>(em inglês)</span></h3>
+        <ul class="docs" aria-label="A documentação">
+          <li><a href="../docs/installation/#installation" hreflang="en">A instalação, em detalhes</a></li>
+          <li><a href="../docs/tickets/#the-statuses" hreflang="en">O quadro e as colunas</a></li>
+          <li><a href="../docs/board/#the-tickets-database" hreflang="en">O que um ticket carrega</a></li>
+          <li><a href="../docs/tickets/#validated-and-what-it-sets-off" hreflang="en">Validated: fazer o merge ou publicar</a></li>
+          <li><a href="../docs/tickets/#ten-tickets-on-one-repository" hreflang="en">Dez tickets, um repositório</a></li>
+          <li><a href="../docs/tickets/#talking-to-it-in-the-comments" hreflang="en">Conversar nos comentários</a></li>
+          <li><a href="../docs/channels/#being-told-and-answering-with-one-word" hreflang="en">Telegram e Slack</a></li>
+          <li><a href="../docs/tickets/#what-comes-back-on-its-own" hreflang="en">Tickets que voltam</a></li>
+          <li><a href="../docs/console/#the-web-console" hreflang="en">O console web</a></li>
+          <li><a href="../docs/console/#connect-ponos-to-claude" hreflang="en">Conectar o Ponos ao Claude</a></li>
+          <li><a href="../docs/board/#where-the-tickets-live" hreflang="en">Onde ficam os tickets</a></li>
+          <li><a href="../docs/configuration/#every-other-model" hreflang="en">Qualquer outro modelo</a></li>
+          <li><a href="../docs/configuration/#connect-github-in-one-click" hreflang="en">Conectar o GitHub com um clique</a></li>
+          <li><a href="../docs/configuration/#several-github-accounts" hreflang="en">Várias contas do GitHub</a></li>
+          <li><a href="../docs/credits/#when-the-credits-run-out" hreflang="en">Quando os créditos acabam</a></li>
+          <li><a href="../docs/configuration/#configuration" hreflang="en">Configuração</a></li>
+          <li><a href="../docs/usage/#usage" hreflang="en">Todos os comandos</a></li>
+          <li><a href="../docs/safety/#what-protects-your-code" hreflang="en">O que protege o seu código</a></li>
+          <li><a href="../docs/server/#on-a-server" hreflang="en">Em um servidor</a></li>
+          <li><a href="../docs/server/#install-with-dokploy" hreflang="en">Instalar com o Dokploy</a></li>
+          <li><a href="../docs/troubleshooting/#when-it-does-not-work" hreflang="en">Quando não funciona</a></li>
+          <li><a href="../docs/contributing/#architecture" hreflang="en">Arquitetura</a></li>
+          <li><a href="../docs/contributing/#ponos-the-mascot" hreflang="en">Ponos, o mascote</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>Ponos — licença MIT · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">Um produto Hermez</a></div>
+    <nav aria-label="Em outros lugares">
+      <a href="../docs/" hreflang="en">Documentação (em inglês)</a>
+      <a href="../blog/" hreflang="en">Blog</a>
+      <a href="../compare/" hreflang="en">Comparações</a>
+      <a href="../safety/" hreflang="en">Segurança</a>
+      <a href="../help/" hreflang="en" data-umami-event="help-open" data-umami-event-place="footer">Ajudar o Ponos</a>
+      <a href="https://github.com/hermez-agency/ponos">Repositório</a>
+      <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="#server">Instalar com o Dokploy</a>
+      <a href="https://github.com/hermez-agency/ponos/issues">Relatar um bug</a>
+      <a href="../llms.txt">llms.txt</a>
+      <a href="../legal/" hreflang="en">Aviso legal</a>
+      <a href="../privacy/" hreflang="en">Privacidade</a>
+      <a href="../" hreflang="en" lang="en">English</a>
+      <a href="../fr/" hreflang="fr" lang="fr">Français</a>
+      <a href="../de/" hreflang="de" lang="de">Deutsch</a>
+      <a href="../es/" hreflang="es" lang="es">Español</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.documentElement;
+
+  /* --- light and dark: the robots follow the page, as in the console --- */
+  var robots = document.querySelectorAll('ponos-robot');
+  function paint() {
+    var theme = root.classList.contains('dark') ? 'dark' : 'light';
+    Array.prototype.forEach.call(robots, function (r) { r.setAttribute('theme', theme); });
+  }
+  paint();
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = !root.classList.contains('dark');
+    root.classList.toggle('dark', dark);
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (e) {}
+    paint();
+  });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+    try { if (localStorage.getItem('ponos-theme')) return; } catch (x) {}
+    root.classList.toggle('dark', e.matches);
+    paint();
+  });
+
+  /* --- the header's Ponos: pleased while the name is pointed at or the install
+     command copied, at work while the loop is on screen, idle otherwise. Only a
+     change of state: under reduced motion the robot swaps its face and moves
+     no more than it does anywhere else --- */
+  var brand = document.querySelector('.brand');
+  var brandBot = document.getElementById('brand-bot');
+  var pointed = false, copiedTimer = 0, looping = false;
+  function react() {
+    brandBot.setAttribute('state', pointed || copiedTimer ? 'success' : looping ? 'working' : 'idle');
+  }
+  function point(on) { return function () { pointed = on; react(); }; }
+  ['mouseenter', 'focus'].forEach(function (e) { brand.addEventListener(e, point(true)); });
+  ['mouseleave', 'blur'].forEach(function (e) { brand.addEventListener(e, point(false)); });
+  function copied() {
+    clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(function () { copiedTimer = 0; react(); }, 1500);
+    react();
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      looping = entries[0].isIntersecting; react();
+    }, { threshold: 0.3 }).observe(document.getElementById('loop'));
+  }
+
+  /* --- the phone's menu: closed by the link it leads to, by Escape, or by
+     a tap anywhere else --- */
+  var menu = document.getElementById('nav-menu');
+  menu.addEventListener('click', function (e) { if (e.target.closest('a')) menu.open = false; });
+  document.addEventListener('click', function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
+  });
+  /* --- the languages' menu, closed the same ways --- */
+  var languages = document.getElementById('lang-menu');
+  document.addEventListener('click', function (e) { if (languages.open && !languages.contains(e.target)) languages.open = false; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && languages.open) { languages.open = false; languages.querySelector('summary').focus(); }
+  });
+
+  /* --- copy --- */
+  function flash(btn, label) {
+    var old = btn.textContent;
+    btn.textContent = label;
+    setTimeout(function () { btn.textContent = old; }, 1600);
+  }
+  function copy(text, btn, then) {
+    var done = function () { flash(btn, 'Copiado'); if (then) then(); };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, function () { flash(btn, 'Falhou'); });
+      return;
+    }
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:absolute;left:-9999px';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { flash(btn, 'Falhou'); }
+    document.body.removeChild(ta);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.install'), function (line) {
+    var btn = line.querySelector('button');
+    btn.addEventListener('click', function () { copy(line.querySelector('code').textContent.trim(), btn, copied); });
+  });
+  /* The hero's main button: the command copied, and the button itself says so
+     for a moment — the eye is on it, not on a line under it. */
+  var get = document.getElementById('copy-install');
+  var getLabel = get.querySelector('span');
+  var getSaid = document.getElementById('install-said');
+  var getText = getLabel.textContent, getTimer = 0;
+  get.addEventListener('click', function () {
+    var say = function (label, ok) {
+      clearTimeout(getTimer);
+      getLabel.textContent = label; getSaid.textContent = label;
+      get.classList.toggle('copied', ok);
+      getTimer = setTimeout(function () { getLabel.textContent = getText; getSaid.textContent = ''; get.classList.remove('copied'); }, 2400);
+      if (ok) copied();
+    };
+    var text = document.getElementById('install-cmd').textContent.trim();
+    var ok = function () { say(get.getAttribute('data-done'), true); };
+    var ko = function () { say('Falhou', false); };
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(ok, ko); return; }
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:absolute;left:-9999px';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); ok(); } catch (e) { ko(); }
+    document.body.removeChild(ta);
+  });
+  /* On a phone: the share sheet when there is one, else the mailto: the link
+     carries, to write to oneself. A share given up is not a mail to open. */
+  var send = document.getElementById('send-link');
+  if (navigator.share) {
+    send.addEventListener('click', function (e) {
+      e.preventDefault();
+      navigator.share({ title: send.getAttribute('data-title'), text: send.getAttribute('data-text'), url: send.getAttribute('data-url') })
+        .catch(function () {});
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('pre[data-copy]'), function (pre) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-outline btn-sm copy-pre';
+    btn.textContent = 'Copiar';
+    btn.setAttribute('aria-label', 'Copiar o bloco de código');
+    btn.addEventListener('click', function () {
+      var text = pre.cloneNode(true);
+      Array.prototype.forEach.call(text.querySelectorAll('.p, .copy-pre'), function (n) { n.remove(); });
+      copy(text.textContent.replace(/\n+$/, ''), btn);
+    });
+    pre.appendChild(btn);
+  });
+
+  /* --- the console's pages, as tabs --- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function select(tab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { select(tab); });
+    tab.addEventListener('keydown', function (e) {
+      var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!step) return;
+      var next = tabs[(i + step + tabs.length) % tabs.length];
+      select(next); next.focus(); e.preventDefault();
+    });
+  });
+
+  /* --- the console, filmed, in the hero: the light film or the dark one, as
+     the page is; the poster first, the film fetched once the page has loaded
+     — it is the first screen, but not what paints it; playing only while it
+     is on screen, and never on its own if motion is unwelcome. Ponos, under
+     it, is at the state of the ticket the film shows, from its own clock;
+     without script or motion, he rests on the last, as the markup has it. --- */
+  var reel = document.getElementById('loop-film');
+  var shown = reel.querySelector('video');
+  var reelToggle = reel.querySelector('[data-toggle]');
+  var heroFigure = document.getElementById('hero-figure');
+  var heroBot = document.getElementById('hero-bot');
+  var states = ['idle', 'working', 'success', 'success'];
+  function cues() { return shown.getAttribute('data-cues-' + shade()).split(' ').map(Number); }
+  var reelNear = false, reelSeen = false, lit = -1;
+  function shade() { return root.classList.contains('dark') ? 'dark' : 'light'; }
+  function dress() {
+    var theme = shade();
+    var src = shown.getAttribute('data-' + theme);
+    shown.poster = shown.getAttribute('data-poster-' + theme);
+    if (!reelNear || shown.getAttribute('src') === src) return;
+    // The other film, from where this one was: the two are cut alike.
+    var at = shown.currentTime, playing = !shown.paused;
+    var source = shown.querySelector('source');
+    if (source) shown.removeChild(source);
+    shown.src = src;
+    shown.addEventListener('loadedmetadata', function () {
+      shown.currentTime = at;
+      if (playing) shown.play().catch(function () {});
+    }, { once: true });
+    shown.load();
+  }
+  function light(step) {
+    if (step === lit) return;
+    lit = step;
+    reel.setAttribute('data-step', String(step));
+    heroFigure.setAttribute('data-state', states[step]);
+    heroBot.setAttribute('state', states[step]);
+  }
+  shown.addEventListener('timeupdate', function () {
+    if (shown.paused) return;
+    var step = 0;
+    cues().forEach(function (at, i) { if (shown.currentTime >= at) step = i; });
+    light(step);
+  });
+  function roll() { if (reelNear && reelSeen && !reel.classList.contains('held')) shown.play().catch(function () {}); }
+  function rollReel() { reel.classList.remove('held'); reelNear = true; reelSeen = true; dress(); shown.play().catch(function () {}); }
+  function holdReel() { reel.classList.add('held'); shown.pause(); }
+  shown.addEventListener('play', function () { reel.classList.add('playing'); reelToggle.setAttribute('aria-label', 'Pausar o vídeo'); });
+  shown.addEventListener('pause', function () { reel.classList.remove('playing'); reelToggle.setAttribute('aria-label', 'Reproduzir o vídeo'); });
+  reelToggle.addEventListener('click', function () { if (shown.paused) rollReel(); else holdReel(); });
+  reel.querySelector('[data-play]').addEventListener('click', rollReel);
+  reel.classList.add('ready');
+  reel.classList.toggle('held', reduce);
+  if (reduce) heroBot.setAttribute('still', '');
+  dress();
+  new MutationObserver(dress).observe(root, { attributes: true, attributeFilter: ['class'] });
+  function near() { if (reel.classList.contains('held')) return; reelNear = true; dress(); roll(); }
+  if (document.readyState === 'complete') near(); else window.addEventListener('load', near, { once: true });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      reelSeen = entries[0].isIntersecting;
+      if (!reelSeen) shown.pause(); else roll();
+    }, { threshold: 0.4 }).observe(reel);
+  } else {
+    reel.classList.add('held');
+  }
+})();
+</script>
+</body>
+</html>

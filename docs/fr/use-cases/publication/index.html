@@ -15,7 +15,7 @@
      both hreflang and lang — keeps the visitor's choice, which then wins over
      the browser's languages. */
   (function () {
-    var key = "ponos-lang", page = document.documentElement.lang, pages = {};
+    var key = "ponos-lang", page = document.documentElement.lang.toLowerCase(), pages = {};
     document.addEventListener("click", function (event) {
       var link = event.target.closest && event.target.closest("a[hreflang][lang]");
       if (link) try { localStorage.setItem(key, link.getAttribute("hreflang")); } catch (error) {}
@@ -26,10 +26,14 @@
     var kept = null;
     try { kept = localStorage.getItem(key); } catch (error) { /* storage off: the browser decides */ }
     var asked = kept ? [kept] : navigator.languages || [navigator.language || ""];
+    /* pt-BR, then pt, then any pt-…: a Portuguese from Portugal still reads the
+       Brazilian page rather than the English one. */
     for (var j = 0; j < asked.length; j++) {
-      var code = String(asked[j]).toLowerCase().split("-")[0];
-      if (code === page) return;
-      if (pages[code]) return location.replace(new URL(pages[code]).pathname + location.search + location.hash);
+      var tag = String(asked[j]).toLowerCase(), code = tag.split("-")[0], to = pages[tag] || pages[code];
+      for (var name in pages) if (!to && name !== "x-default" && name.split("-")[0] === code) to = pages[name];
+      if (!to) continue;
+      if (to === pages[page]) return;
+      return location.replace(new URL(to).pathname + location.search + location.hash);
     }
   })();
 </script>
@@ -42,7 +46,7 @@
 <meta property="og:title" content="Publier sur LinkedIn avec Claude Code, seulement après ton oui — Ponos">
 <meta property="og:description" content="Un post LinkedIn, l&#x27;annonce d&#x27;une version, un message à envoyer : Claude Code le prépare et te le montre dans le ticket, ne publie rien, et le poste mot pour mot seulement quand tu passes le ticket en Validé.">
 <meta property="og:url" content="https://the-ponos.app/fr/use-cases/publication/">
-<meta property="og:locale" content="fr">
+<meta property="og:locale" content="fr_FR">
 <meta property="og:image" content="https://the-ponos.app/use-cases/media/publication-fr-light.webp">
 <meta property="og:image:alt" content="La fenêtre du ticket dans la console Ponos, en revue : son résultat est le post LinkedIn tel qu&#x27;il partira, trois flèches pour le mode sombre, l&#x27;export CSV et la recherche, et le lien du changelog ; le panneau dit que la décision est attendue.">
 <meta name="twitter:card" content="summary_large_image">

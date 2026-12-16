@@ -42,6 +42,7 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -60,7 +61,9 @@ INSTALL_COMMAND = "curl -LsSf https://the-ponos.app/install | sh"
 DOCS = ROOT / "docs"
 SITE = "https://the-ponos.app"
 LANGS = ("en", "fr")
-# Change avec celle de docs/index.html à chaque nouveau dessin de la mascotte : un réseau garde
+# L'accueil, lui, se lit en plus de langues que le reste du site : HOME_LANGS, plus bas.
+OG_LOCALES = {"en": "en_US", "fr": "fr_FR", "de": "de_DE", "es": "es_ES", "pt-BR": "pt_BR"}
+# Change avec celle de home/index.html à chaque nouveau dessin de la mascotte : un réseau garde
 # une image par son URL, le favicon et la carte de partage de l'index changent donc d'URL avec lui.
 MASCOT_VERSION = "tete"
 DEFAULT_COVER = f"mascot/og.png?v={MASCOT_VERSION}"
@@ -88,10 +91,13 @@ GUIDE = ROOT / "guide"
 MONTHS = {
     "en": "January February March April May June July August September October November December",
     "fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre",
+    "de": "Januar Februar März April Mai Juni Juli August September Oktober November Dezember",
+    "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre",
+    "pt-BR": "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro",
 }
 
 # L'adresse de chaque page légale, par langue : le nom du fichier source, et le lien
-# que les pieds de page de docs/index.html, docs/fr/index.html et docs/404.html écrivent.
+# que les pieds de page de l'accueil (home/index.html) et de docs/404.html écrivent.
 LEGAL_PAGES = {
     "en": {"legal": "legal", "privacy": "privacy"},
     "fr": {"legal": "mentions-legales", "privacy": "confidentialite"},
@@ -589,8 +595,8 @@ def _json(data: object) -> str:
 ORG = {"@type": "Organization", "name": "Hermez", "url": "https://hermez.dev"}
 
 # La langue du visiteur, écrite une fois pour toutes les pages : celles d'ici,
-# et recopiée telle quelle dans docs/index.html et docs/fr/index.html (un test
-# vérifie que les trois concordent). Elle ne connaît aucune langue par son nom :
+# l'accueil compris (`{{=language_script}}` de home/index.html), et un test vérifie
+# que chacune la porte telle quelle. Elle ne connaît aucune langue par son nom :
 # elle lit les `hreflang` de la page, si bien qu'une langue de plus n'est qu'une
 # page de plus. Côté client, pour que les robots — qui lisent ces mêmes liens
 # et n'exécutent pas ce détour — gardent chaque page à son adresse.
@@ -600,7 +606,7 @@ LANGUAGE_SCRIPT = """<script>
      both hreflang and lang — keeps the visitor's choice, which then wins over
      the browser's languages. */
   (function () {
-    var key = "ponos-lang", page = document.documentElement.lang, pages = {};
+    var key = "ponos-lang", page = document.documentElement.lang.toLowerCase(), pages = {};
     document.addEventListener("click", function (event) {
       var link = event.target.closest && event.target.closest("a[hreflang][lang]");
       if (link) try { localStorage.setItem(key, link.getAttribute("hreflang")); } catch (error) {}
@@ -611,10 +617,14 @@ LANGUAGE_SCRIPT = """<script>
     var kept = null;
     try { kept = localStorage.getItem(key); } catch (error) { /* storage off: the browser decides */ }
     var asked = kept ? [kept] : navigator.languages || [navigator.language || ""];
+    /* pt-BR, then pt, then any pt-…: a Portuguese from Portugal still reads the
+       Brazilian page rather than the English one. */
     for (var j = 0; j < asked.length; j++) {
-      var code = String(asked[j]).toLowerCase().split("-")[0];
-      if (code === page) return;
-      if (pages[code]) return location.replace(new URL(pages[code]).pathname + location.search + location.hash);
+      var tag = String(asked[j]).toLowerCase(), code = tag.split("-")[0], to = pages[tag] || pages[code];
+      for (var name in pages) if (!to && name !== "x-default" && name.split("-")[0] === code) to = pages[name];
+      if (!to) continue;
+      if (to === pages[page]) return;
+      return location.replace(new URL(to).pathname + location.search + location.hash);
     }
   })();
 </script>"""
@@ -655,7 +665,7 @@ def _head(
         f'<meta property="og:title" content="{_e(title)}">',
         f'<meta property="og:description" content="{_e(description)}">',
         f'<meta property="og:url" content="{url}">',
-        f'<meta property="og:locale" content="{lang}">',
+        f'<meta property="og:locale" content="{OG_LOCALES[lang]}">',
         f'<meta property="og:image" content="{_e(image)}">',
         f'<meta property="og:image:alt" content="{_e(image_alt)}">',
         '<meta name="twitter:card" content="summary_large_image">',
@@ -2418,9 +2428,10 @@ def sitemap(
         mod = f"\n    <lastmod>{lastmod}</lastmod>" if lastmod else ""
         return f"  <url>\n    <loc>{SITE}/{loc}</loc>{mod}{links}\n  </url>"
 
-    both = {"en": "", "fr": "fr/", "x-default": ""}
+    homes = {**{code: home_folder(code) for code in HOME_LANGS}, "x-default": ""}
     blog = {"en": "blog/", "fr": "fr/blog/", "x-default": "blog/"}
-    entries = [entry("", both), entry("fr/", both), entry("blog/", blog), entry("fr/blog/", blog)]
+    entries = [entry(home_folder(code), homes) for code in HOME_LANGS]
+    entries += [entry("blog/", blog), entry("fr/blog/", blog)]
     for lang in LANGS:
         for a in all_articles[lang]:
             twin = _twin(a, all_articles)
@@ -2521,6 +2532,181 @@ def llms(
     return _replace_block(text, LLMS_SAFETY_START, LLMS_SAFETY_END, llms_safety_block(safety))
 
 
+# -- l'accueil ----------------------------------------------------------------------
+#
+# Un gabarit, `home/index.html` — la page anglaise, où chaque phrase à traduire est
+# écrite entre {{ et }} —, et un fichier de chaînes par autre langue, `home/<code>.json`,
+# où la phrase anglaise est la clé, comme `french.ts` pour la console. Une phrase
+# changée dans le gabarit est donc une clé nouvelle : chaque langue qui ne la porte
+# pas encore fait échouer le build (et `--check`, et les tests), plutôt que de laisser
+# une page en retard sur l'anglais. Une clé qui ne sert plus échoue de même : une
+# traduction orpheline est une phrase dont l'anglais a changé.
+#
+# Une même phrase anglaise qui se traduit de deux façons selon l'endroit prend un
+# contexte, `{{(tab) Ideas}}`, que l'anglais ne montre pas. `{{=nom}}` est une valeur
+# que le build calcule (l'adresse, les hreflang, le sélecteur de langue).
+#
+# Les liens du gabarit sont ceux de la page anglaise, à la racine ; une page d'un
+# dossier plus bas les reprend un niveau au-dessus, et ce qui n'existe qu'en anglais
+# (la documentation, et le blog, les comparatifs, les cas d'usage, la page sécurité,
+# la page /help/ et les pages légales hors anglais et français) le dit par un hreflang="en".
+
+HOME = ROOT / "home"
+HOME_TEMPLATE = HOME / "index.html"
+
+
+@dataclass(frozen=True)
+class HomeLang:
+    folder: str  # sous docs/, et dans l'adresse
+    name: str  # dans sa propre langue, pour le sélecteur
+    short: str  # le bouton du sélecteur
+
+
+HOME_LANGS = {
+    "en": HomeLang("", "English", "EN"),
+    "fr": HomeLang("fr/", "Français", "FR"),
+    "de": HomeLang("de/", "Deutsch", "DE"),
+    "es": HomeLang("es/", "Español", "ES"),
+    "pt-BR": HomeLang("pt-br/", "Português (Brasil)", "PT"),
+}
+# Ce qui, sous la racine du site, est une page à lire plutôt qu'un fichier : vu d'une
+# langue qui ne l'a pas, le lien mène à l'anglais et le dit.
+SITE_SECTIONS = ("docs", "blog", "compare", "use-cases", "safety", "help", "legal", "privacy")
+PROOF_DESCRIPTION = "Pull requests opened by Ponos in its own repository, out of {total}"
+MAIL_INTRO = "(mail) To run in a terminal, on my computer:"
+# Les clés que le build dit lui-même, hors du gabarit.
+HOME_CODE_KEYS = (PROOF_DESCRIPTION, MAIL_INTRO, "Language")
+_UNIT = re.compile(r"\{\{(?!=)(.*?)\}\}", re.S)
+_VALUE = re.compile(r"\{\{=(\w+)\}\}")
+_CONTEXT = re.compile(r"^\([\w -]+\) ")
+_RELATIVE = re.compile(
+    r'\b(href|src|data-light|data-dark|data-poster-light|data-poster-dark)="(?![#/{]|[a-z][a-z0-9+.-]*:)([^"]*)"'
+)
+
+
+def home_folder(code: str) -> str:
+    return HOME_LANGS[code].folder
+
+
+def home_template() -> str:
+    return HOME_TEMPLATE.read_text(encoding="utf-8")
+
+
+def home_keys(template: str | None = None) -> list[str]:
+    """Chaque phrase de l'accueil, dans l'ordre de la page, puis celles du build."""
+    found = _UNIT.findall(home_template() if template is None else template)
+    return list(dict.fromkeys([*found, *HOME_CODE_KEYS]))
+
+
+def home_strings(code: str) -> dict[str, str]:
+    if code == "en":
+        return {}
+    data = json.loads((HOME / f"{code}.json").read_text(encoding="utf-8"))
+    assert isinstance(data, dict)
+    return {str(k): str(v) for k, v in data.items()}
+
+
+def home_gaps(code: str, template: str | None = None) -> tuple[list[str], list[str]]:
+    """(les clés qui manquent à cette langue, celles qu'elle porte et que plus rien ne dit)."""
+    if code == "en":
+        return [], []
+    keys, strings = home_keys(template), home_strings(code)
+    return [k for k in keys if k not in strings], [k for k in strings if k not in keys]
+
+
+def home_say(key: str, code: str) -> str:
+    if code == "en":
+        return _CONTEXT.sub("", key, count=1)
+    return home_strings(code)[key]
+
+
+def _home_link(code: str, attribute: str, target: str) -> str:
+    top = target.split("/", 1)[0].split("#", 1)[0]
+    if code in LEGAL_PAGES and top in SITE_SECTIONS:
+        if top in LEGAL_PAGES[code]:
+            target = LEGAL_PAGES[code][top] + target[len(top) :]
+        if top != "docs":
+            return f'{attribute}="{target}"'
+    if code == "en":
+        return f'{attribute}="{target}"'
+    said = ' hreflang="en"' if top in SITE_SECTIONS else ""
+    return f'{attribute}="../{target}"{said}'
+
+
+def _language_links(code: str, *, item: str, current: bool) -> str:
+    """Un lien par langue — la page même comprise quand `current` —, chacun dans sa langue."""
+    up = "../" if HOME_LANGS[code].folder else ""
+    links = []
+    for other, home in HOME_LANGS.items():
+        if other == code and not current:
+            continue
+        here = ' aria-current="page"' if other == code else ""
+        href = f"{up}{home.folder}" or "./"
+        links.append(
+            item.format(f'<a href="{href}" hreflang="{other}" lang="{other}"{here}>{home.name}</a>')
+        )
+    return "\n".join(links)
+
+
+def _language_menu(code: str) -> str:
+    label = home_say("Language", code)
+    return f"""      <details class="lang-menu" id="lang-menu">
+        <summary class="btn btn-ghost btn-sm lang-switch" aria-label="{_e(label)}: {_e(HOME_LANGS[code].name)}">{HOME_LANGS[code].short}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ul class="lang-menu-panel" aria-label="{_e(label)}">
+{_language_links(code, item="          <li>{}</li>", current=True)}
+        </ul>
+      </details>"""
+
+
+def _home_values(code: str) -> dict[str, str]:
+    url = f"{SITE}/{home_folder(code)}"
+    alternates = [
+        f'<link rel="alternate" hreflang="{other}" href="{SITE}/{home.folder}">'
+        for other, home in HOME_LANGS.items()
+    ]
+    alternates.append(f'<link rel="alternate" hreflang="x-default" href="{SITE}/">')
+    locales = [f'<meta property="og:locale" content="{OG_LOCALES[code]}">']
+    locales += [
+        f'<meta property="og:locale:alternate" content="{OG_LOCALES[other]}">'
+        for other in HOME_LANGS
+        if other != code
+    ]
+    intro = home_say(MAIL_INTRO, code)
+    body = f"{intro}\n\n{INSTALL_COMMAND}\n\n{url}"
+    subject = home_say("Install Ponos on my computer", code)
+    quote = urllib.parse.quote
+    return {
+        "lang": code,
+        "url": url,
+        "alternates": "\n".join(alternates),
+        "language_script": LANGUAGE_SCRIPT,
+        "og_locale": "\n".join(locales),
+        "language_menu": _language_menu(code),
+        "language_items": _language_links(
+            code, item="          <li>{}</li>", current=False
+        ).replace("<li>", '<li class="apart">', 1),
+        "language_links": _language_links(code, item="      {}", current=False),
+        "mailto": f"mailto:?subject={quote(subject, safe='')}&amp;body={quote(body, safe='')}",
+    }
+
+
+def home_page(code: str, proof: Proof, template: str | None = None) -> str:
+    """L'accueil dans une langue : ses phrases, ses liens vus de son dossier, ses valeurs, son compte."""
+    template = home_template() if template is None else template
+    missing, unused = home_gaps(code, template)
+    if missing or unused:
+        said = [f"home/{code}.json : clé manquante : {k!r}" for k in missing]
+        said += [f"home/{code}.json : clé qui ne sert plus : {k!r}" for k in unused]
+        raise SystemExit("\n".join(said))
+    text = _UNIT.sub(lambda m: home_say(m.group(1), code), template)
+    text = _RELATIVE.sub(lambda m: _home_link(code, m.group(1), m.group(2)), text)
+    if code != "en":
+        text = text.replace("url(media/", "url(../media/")
+    values = _home_values(code)
+    text = _VALUE.sub(lambda m: values[m.group(1)], text)
+    return proof_page(text, proof, code)
+
+
 # -- la preuve : les pull requests ouvertes par Ponos --------------------------------
 #
 # « 721 des 780 pull requests du dépôt » : le chiffre de l'accueil (le hero et la
@@ -2535,7 +2721,7 @@ def llms(
 PULL_REQUESTS = ROOT / "blog" / "pull-requests.json"
 PONOS_BRANCH = "ticket/"
 PULLS_API = "https://api.github.com/repos/hermez-agency/ponos/pulls"
-PROOF_PAGES = (DOCS / "index.html", DOCS / "fr" / "index.html", ROOT / "README.md")
+PROOF_PAGES = (ROOT / "README.md",)  # l'accueil reçoit le sien en se construisant
 LLMS_PROOF_START = "<!-- proof:start — écrit par scripts/build_blog.py -->"
 LLMS_PROOF_END = "<!-- proof:end -->"
 
@@ -2623,7 +2809,12 @@ def _counted_on(iso: str, lang: str) -> str:
     if lang == "fr":
         return format_date(iso, lang)
     day = date.fromisoformat(iso)
-    return f"{day.day} {MONTHS[lang].split()[day.month - 1]} {day.year}"
+    month = MONTHS[lang].split()[day.month - 1]
+    if lang == "de":
+        return f"{day.day}. {month} {day.year}"
+    if lang in ("es", "pt-BR"):
+        return f"{day.day} de {month} de {day.year}"
+    return f"{day.day} {month} {day.year}"
 
 
 _PROOF_TAG = re.compile(r'<(data|span|time)\b[^>]*\bdata-pr="(\w+)"[^>]*>[^<]*</\1>')
@@ -2643,10 +2834,7 @@ def proof_page(text: str, proof: Proof, lang: str) -> str:
         return f'<{name} data-pr="{key}">{value}</{name}>'
 
     text = _PROOF_TAG.sub(tag, text)
-    description = {
-        "en": f"Pull requests opened by Ponos in its own repository, out of {proof.total}",
-        "fr": f"Pull requests ouvertes par Ponos dans son propre dépôt, sur {proof.total}",
-    }[lang]
+    description = home_say(PROOF_DESCRIPTION, lang).format(total=proof.total)
     statistic = {
         "@type": "InteractionCounter",
         "description": description,
@@ -2676,8 +2864,7 @@ def llms_proof_block(proof: Proof) -> str:
 def proof_outputs(proof: Proof) -> dict[Path, str]:
     files = {PULL_REQUESTS: proof.text()}
     for path in PROOF_PAGES:
-        lang = "fr" if path.parent.name == "fr" else "en"
-        files[path] = proof_page(path.read_text(encoding="utf-8"), proof, lang)
+        files[path] = proof_page(path.read_text(encoding="utf-8"), proof, "en")
     return files
 
 
@@ -2711,6 +2898,8 @@ def outputs(proof: Proof | None = None) -> dict[Path, str]:
     safety = load_safety()
     for lang in LANGS:
         files[DOCS / safety[lang].path / "index.html"] = safety_page(safety[lang])
+    for lang in HOME_LANGS:
+        files[DOCS / home_folder(lang) / "index.html"] = home_page(lang, proof)
     help_pages = load_help()
     for lang in LANGS:
         files[DOCS / help_pages[lang].path / "index.html"] = help_page(help_pages[lang])

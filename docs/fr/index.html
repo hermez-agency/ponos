@@ -8,6 +8,9 @@
 <link rel="canonical" href="https://the-ponos.app/fr/">
 <link rel="alternate" hreflang="en" href="https://the-ponos.app/">
 <link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/">
+<link rel="alternate" hreflang="de" href="https://the-ponos.app/de/">
+<link rel="alternate" hreflang="es" href="https://the-ponos.app/es/">
+<link rel="alternate" hreflang="pt-BR" href="https://the-ponos.app/pt-br/">
 <link rel="alternate" hreflang="x-default" href="https://the-ponos.app/">
 <script>
   /* Only from the default page (x-default), and with location.replace, so Back
@@ -15,7 +18,7 @@
      both hreflang and lang — keeps the visitor's choice, which then wins over
      the browser's languages. */
   (function () {
-    var key = "ponos-lang", page = document.documentElement.lang, pages = {};
+    var key = "ponos-lang", page = document.documentElement.lang.toLowerCase(), pages = {};
     document.addEventListener("click", function (event) {
       var link = event.target.closest && event.target.closest("a[hreflang][lang]");
       if (link) try { localStorage.setItem(key, link.getAttribute("hreflang")); } catch (error) {}
@@ -26,10 +29,14 @@
     var kept = null;
     try { kept = localStorage.getItem(key); } catch (error) { /* storage off: the browser decides */ }
     var asked = kept ? [kept] : navigator.languages || [navigator.language || ""];
+    /* pt-BR, then pt, then any pt-…: a Portuguese from Portugal still reads the
+       Brazilian page rather than the English one. */
     for (var j = 0; j < asked.length; j++) {
-      var code = String(asked[j]).toLowerCase().split("-")[0];
-      if (code === page) return;
-      if (pages[code]) return location.replace(new URL(pages[code]).pathname + location.search + location.hash);
+      var tag = String(asked[j]).toLowerCase(), code = tag.split("-")[0], to = pages[tag] || pages[code];
+      for (var name in pages) if (!to && name !== "x-default" && name.split("-")[0] === code) to = pages[name];
+      if (!to) continue;
+      if (to === pages[page]) return;
+      return location.replace(new URL(to).pathname + location.search + location.hash);
     }
   })();
 </script>
@@ -40,8 +47,11 @@
 <meta property="og:title" content="Ponos — le kanban qui lance Claude Code sur tes tickets">
 <meta property="og:description" content="Écris le ticket. Il revient fait. Ponos lance Claude Code sur les tickets de ton kanban, sur ta machine. Open source : rien ne part sans ton oui.">
 <meta property="og:url" content="https://the-ponos.app/fr/">
-<meta property="og:locale" content="fr">
-<meta property="og:locale:alternate" content="en">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="pt_BR">
 <meta property="og:image" content="https://the-ponos.app/mascot/og.png?v=tete">
 <meta property="og:image:alt" content="Ponos, la tête du robot qui sourit, à côté de son nom et des mots : Write the ticket. It comes back done.">
 <meta property="og:image:width" content="1200">
@@ -279,12 +289,32 @@
   .nav-links { display: flex; align-items: center; gap: .25rem; }
   .nav-links .btn-ghost { color: var(--muted-foreground); }
   .nav-links .btn-ghost:hover { color: var(--foreground); }
-  .nav-links .lang-switch { font-weight: 600; }
+  .nav-links .lang-switch { font-weight: 600; gap: .25rem; }
+  /* The languages, a <details> as the phone's menu: open without a script, each
+     language named in itself. */
+  .lang-menu { position: relative; }
+  .lang-menu > summary { list-style: none; }
+  .lang-menu > summary::-webkit-details-marker { display: none; }
+  .lang-menu > summary svg { width: .875rem; height: .875rem; transition: transform .15s; }
+  .lang-menu[open] > summary svg { transform: rotate(180deg); }
+  .lang-menu-panel {
+    position: absolute; right: 0; top: calc(100% + .375rem); z-index: 60; min-width: 12rem; margin: 0; padding: .375rem; list-style: none;
+    background: var(--popover, var(--background)); color: var(--popover-foreground, var(--foreground));
+    border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 16px 32px -16px rgb(0 0 0 / .35);
+  }
+  .lang-menu-panel a {
+    display: flex; align-items: center; min-height: 2.25rem; padding: 0 .75rem; border-radius: calc(var(--radius) * 0.667);
+    font-size: .875rem; font-weight: 500; text-decoration: none; color: inherit;
+  }
+  .lang-menu-panel a:hover { background: var(--muted); }
+  .lang-menu-panel a[aria-current] { font-weight: 600; background: var(--muted); }
   /* Narrower, the sections go behind a menu — a <details>, so it opens
-     without a script — and only the install stays in sight, as a button. */
+     without a script — and only the install stays in sight, as a button. The
+     width is the longest language's row: French, German and Portuguese need
+     some 1,050 px. */
   .nav-install, .nav-menu { display: none; }
-  @media (max-width: 860px) {
-    .nav-links > a { display: none; }
+  @media (max-width: 1100px) {
+    .nav-links > a, .nav-links > .lang-menu { display: none; }
     .nav-install { display: inline-flex; }
     .nav-menu { display: block; }
   }
@@ -661,7 +691,16 @@
       <a class="btn btn-ghost btn-sm" href="compare/">Comparatifs</a>
       <a class="btn btn-outline btn-sm" href="../docs/" hreflang="en">Docs</a>
       <a class="btn btn-ghost btn-sm nav-star" href="https://github.com/hermez-agency/ponos" aria-label="Star : une étoile pour Ponos sur GitHub" data-umami-event="star" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21.02 7 14.14l-5-4.87 6.91-1.01L12 2Z"/></svg><span>Star</span></a>
-      <a class="btn btn-ghost btn-sm lang-switch" href="../" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
+      <details class="lang-menu" id="lang-menu">
+        <summary class="btn btn-ghost btn-sm lang-switch" aria-label="Langue: Français">FR<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ul class="lang-menu-panel" aria-label="Langue">
+          <li><a href="../" hreflang="en" lang="en">English</a></li>
+          <li><a href="../fr/" hreflang="fr" lang="fr" aria-current="page">Français</a></li>
+          <li><a href="../de/" hreflang="de" lang="de">Deutsch</a></li>
+          <li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+          <li><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li>
+        </ul>
+      </details>
       <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Passer du clair au sombre">
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg>
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -681,7 +720,10 @@
           <li><a href="compare/">Comparatifs</a></li>
           <li><a href="../docs/" hreflang="en">Docs (en anglais)</a></li>
           <li><a href="https://github.com/hermez-agency/ponos" data-umami-event="star" data-umami-event-place="menu">Une étoile sur GitHub</a></li>
-          <li><a href="../" hreflang="en" lang="en">English</a></li>
+          <li class="apart"><a href="../" hreflang="en" lang="en">English</a></li>
+          <li><a href="../de/" hreflang="de" lang="de">Deutsch</a></li>
+          <li><a href="../es/" hreflang="es" lang="es">Español</a></li>
+          <li><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li>
         </ul>
       </nav>
     </details>
@@ -718,19 +760,19 @@
       <p class="proof-line"><a href="#handmade"><data value="726" data-pr="ponos">726</data> PR sur <data value="785" data-pr="total">785</data> ouvertes par Ponos</a> · MIT · tourne sur ta machine · <a href="safety/">Ce qui protège ton code</a></p>
     </div>
     <figure class="hero-film" id="hero-figure" data-state="success">
-        <div class="window console-film" id="loop-film" data-step="1">
-          <div class="window-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>127.0.0.1:8787 — la console</span><button class="btn btn-ghost btn-icon" type="button" data-toggle aria-label="Mettre le film en pause"><svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg><svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
-          <div class="frame">
-            <video muted loop playsinline preload="none" width="1280" height="800"
-                   data-light="../media/console-loop-light.mp4" data-dark="../media/console-loop-dark.mp4"
-                   data-poster-light="../media/console-loop-light-poster.webp" data-poster-dark="../media/console-loop-dark-poster.webp"
-                   data-cues-light="0.0 6.8 11.0 13.5" data-cues-dark="0.0 6.8 11.0 13.5"
-                   aria-label="La console, filmée : un ticket s’écrit dans New ticket et arrive dans Ready ; Ponos le prend en In progress, sa carte disant chaque étape en direct — Read, Edit, Write, Bash npm test ; il revient en In review avec son coût, 0,84 $ ; on clique sur validate, on confirme, et il passe en Validated.">
-              <source src="../media/console-loop-light.mp4" type="video/mp4">
-            </video>
-            <button class="btn play" type="button" data-play aria-label="Lancer le film"><svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg></button>
-          </div>
+      <div class="window console-film" id="loop-film" data-step="1">
+        <div class="window-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>127.0.0.1:8787 — la console</span><button class="btn btn-ghost btn-icon" type="button" data-toggle aria-label="Mettre le film en pause"><svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg><svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
+        <div class="frame">
+          <video muted loop playsinline preload="none" width="1280" height="800"
+                 data-light="../media/console-loop-light.mp4" data-dark="../media/console-loop-dark.mp4"
+                 data-poster-light="../media/console-loop-light-poster.webp" data-poster-dark="../media/console-loop-dark-poster.webp"
+                 data-cues-light="0.0 6.8 11.0 13.5" data-cues-dark="0.0 6.8 11.0 13.5"
+                 aria-label="La console, filmée : un ticket s’écrit dans New ticket et arrive dans Ready ; Ponos le prend en In progress, sa carte disant chaque étape en direct — Read, Edit, Write, Bash npm test ; il revient en In review avec son coût, 0,84 $ ; on clique sur validate, on confirme, et il passe en Validated.">
+            <source src="../media/console-loop-light.mp4" type="video/mp4">
+          </video>
+          <button class="btn play" type="button" data-play aria-label="Lancer le film"><svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg></button>
         </div>
+      </div>
       <figcaption class="hero-states">
         <ponos-robot id="hero-bot" state="success" aria-hidden="true"></ponos-robot>
         <span class="sr-only">Ponos, le robot, suit le film : prêt, au travail, de retour pour ton oui.</span>
@@ -997,7 +1039,7 @@
         <li><b>Lance la commande ci-dessus</b> dedans, la même que sous Linux.</li>
       </ol>
       <p class="server-note">Sans systemd, l’installeur démarre la console et <code>ponos daemon</code> en arrière-plan jusqu’au redémarrage de WSL — <code>ponos service run</code> et <code>ponos daemon</code> les relancent. Ouvre <code>http://127.0.0.1:8787</code>, telle que l’installeur l’affiche, dans ton navigateur Windows : WSL 2 le laisse joindre la console.</p>
-      <p class="server-foot"><a href="../docs/installation/#on-windows-through-wsl">Windows, dans la documentation →</a></p>
+      <p class="server-foot"><a href="../docs/installation/#on-windows-through-wsl" hreflang="en">Windows, dans la documentation →</a></p>
     </div>
 
     <div class="card server" id="server">
@@ -1142,6 +1184,9 @@ url = "https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net"</pre>
       <a href="mentions-legales/">Mentions légales</a>
       <a href="confidentialite/">Confidentialité</a>
       <a href="../" hreflang="en" lang="en">English</a>
+      <a href="../de/" hreflang="de" lang="de">Deutsch</a>
+      <a href="../es/" hreflang="es" lang="es">Español</a>
+      <a href="../pt-br/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a>
     </nav>
   </div>
 </footer>
@@ -1202,6 +1247,12 @@ url = "https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net"</pre>
   document.addEventListener('click', function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
+  });
+  /* --- the languages' menu, closed the same ways --- */
+  var languages = document.getElementById('lang-menu');
+  document.addEventListener('click', function (e) { if (languages.open && !languages.contains(e.target)) languages.open = false; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && languages.open) { languages.open = false; languages.querySelector('summary').focus(); }
   });
 
   /* --- copy --- */
