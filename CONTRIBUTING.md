@@ -607,6 +607,13 @@ Claude Code session runs: a stand-in holds the scheduler's place, writes the ses
 the ticket with the runner's own pieces, so the console shows what it shows of a real run.
 The script also writes, into `docs/index.html` and its French twin `docs/fr/index.html`, the second at which each of the four
 gestures begins, for the legend beside the film to follow it.
+On a phone the page does not shrink the whole film: it shows a 400 × 225 zone of it, a
+different one at each gesture (the `data-step` rules of the hero's style, in both landing
+pages). A film whose board is laid out differently needs those four corners checked again.
+`tests/test_site.py` opens both landing pages at 375 × 812 in Playwright's Chromium — the
+`browser` extra, which the quality job installs — and fails on a link or a button under
+44 × 44 px, two of them closer than 8 px, anything wider than the screen, or text read
+under 14 px.
 
 `.github/workflows/ci.yml` runs both suites on every pull request and on every push to
 `main`, on Python 3.11 — the oldest the runner promises — after installing

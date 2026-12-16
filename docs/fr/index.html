@@ -85,9 +85,9 @@
   ],
   "interactionStatistic": {
     "@type": "InteractionCounter",
-    "description": "Pull requests ouvertes par Ponos dans son propre dépôt, sur 780",
+    "description": "Pull requests ouvertes par Ponos dans son propre dépôt, sur 782",
     "interactionType": "https://schema.org/CreateAction",
-    "userInteractionCount": 721,
+    "userInteractionCount": 723,
     "endTime": "2026-12-16"
   },
   "author": {
@@ -272,7 +272,29 @@
   .nav-links .btn-ghost { color: var(--muted-foreground); }
   .nav-links .btn-ghost:hover { color: var(--foreground); }
   .nav-links .lang-switch { font-weight: 600; }
-  @media (max-width: 860px) { .nav-links .btn-ghost.section-link { display: none; } }
+  /* Narrower, the sections go behind a menu — a <details>, so it opens
+     without a script — and only the install stays in sight, as a button. */
+  .nav-install, .nav-menu { display: none; }
+  @media (max-width: 860px) {
+    .nav-links > a { display: none; }
+    .nav-install { display: inline-flex; }
+    .nav-menu { display: block; }
+  }
+  .nav-menu > summary { list-style: none; }
+  .nav-menu > summary::-webkit-details-marker { display: none; }
+  .nav-menu .close-icon, .nav-menu[open] .menu-icon { display: none; }
+  .nav-menu[open] .close-icon { display: block; }
+  .nav-menu-panel {
+    position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100dvh - 3.75rem); overflow-y: auto;
+    background: var(--background); border-bottom: 1px solid var(--border); box-shadow: 0 24px 40px -24px rgb(0 0 0 / .35);
+  }
+  .nav-menu-panel ul { list-style: none; margin: 0 auto; padding: .5rem 0 1rem; width: min(100% - 40px, var(--wrap)); display: grid; gap: .5rem; }
+  .nav-menu-panel a {
+    display: flex; align-items: center; min-height: 2.75rem; padding: 0 .75rem; border-radius: calc(var(--radius) * 0.667);
+    font-size: 1rem; font-weight: 500; text-decoration: none; color: var(--foreground);
+  }
+  .nav-menu-panel a:hover { background: var(--muted); }
+  .nav-menu-panel li + li.apart { margin-top: .25rem; padding-top: .5rem; border-top: 1px solid var(--border); }
   .theme-toggle .moon { display: none; }
   .dark .theme-toggle .moon { display: block; }
   .dark .theme-toggle .sun { display: none; }
@@ -367,8 +389,8 @@
      is on screen — never on its own when motion is unwelcome. Under it, Ponos
      in small goes round the three states a ticket puts him in, from the film's
      own clock (data-cues-*): waiting for one, at work on it, back for your yes.
-     On a phone the film is shown twice as large and follows the card across
-     the board: whole, its text would be a few pixels high. */
+     On a phone the film is shown four times as large and framed on each
+     gesture in turn: whole, its text would be a few pixels high. */
   .hero-film { margin: 0; display: grid; gap: .75rem; min-width: 0; }
   /* The poster is the frame's background, the one of the page's theme only: a
      poster="" in the markup is the light one, fetched on a dark page too. The
@@ -382,12 +404,18 @@
   .console-film .pause-icon, .console-film.playing .play-icon { display: none; }
   @media (max-width: 640px) {
     .console-film .frame { aspect-ratio: 16 / 9; }
+    /* 400 × 225 of the film's 1280 × 800, near the size it was filmed at, on
+       what each gesture is about: the title being typed in New ticket, the
+       card at work in In progress, the column In review with its cost, the
+       ticket's decision. A percentage of translate is one of the film's own
+       box: the zone's corner, x / 1280 and y / 800. */
     .console-film .frame video {
-      position: absolute; left: 0; top: 0; width: 200%; height: auto; aspect-ratio: 8 / 5;
-      transform: translate(-25%, -30%); transition: transform .8s cubic-bezier(.4, 0, .2, 1);
+      position: absolute; left: 0; top: 0; width: 320%; height: auto; aspect-ratio: 8 / 5;
+      transform: translate(-46.9%, -54%); transition: transform .8s cubic-bezier(.4, 0, .2, 1);
     }
-    .console-film[data-step="0"] .frame video { transform: translate(-25%, -8%); }
-    .console-film[data-step="3"] .frame video { transform: translate(-48%, -30%); }
+    .console-film[data-step="0"] .frame video { transform: translate(-11%, -3.75%); }
+    .console-film[data-step="2"] .frame video { transform: translate(-46.9%, -60.5%); }
+    .console-film[data-step="3"] .frame video { transform: translate(-11%, -50%); }
   }
   @media (prefers-reduced-motion: reduce) { .console-film .frame video { transition: none; } }
   .hero-states { display: flex; align-items: center; justify-content: center; gap: .5rem; }
@@ -565,6 +593,35 @@
     .band { margin-top: 3.5rem; padding: 2.5rem 0; }
     .sub-head { margin-top: 2.5rem; }
   }
+  /* -- a phone: every target a thumb's size, 44 × 44 at least and 8 px from
+     the next — the zone, not always the drawing —, every list of links in
+     rows across the page, and nothing read under 14 px. tests/test_site.py
+     measures it all at 375 px. A link inside a sentence is the sentence's. -- */
+  @media (max-width: 640px) {
+    .btn, .btn-sm, .btn-lg { height: 2.75rem; }
+    .btn-icon { width: 2.75rem; }
+    .brand { min-height: 2.75rem; }
+    .label, .badge, .step .num, .proof-line, .works-with .note, .task .ask, .task .ask small, pre, .install { font-size: .875rem; }
+    :not(pre) > code { font-size: max(.85em, .875rem); }
+    .badge { height: auto; }
+    .install code { white-space: normal; }
+    pre { min-height: 3.25rem; }
+    .works-with a { min-height: 2.75rem; min-width: 2.75rem; justify-content: center; }
+    .list .more, .task .more { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: 0; }
+    .window-bar { height: 2.75rem; padding-right: 0; }
+    .window-bar .btn { width: 2.75rem; height: 2.75rem; }
+    .tabs-list { height: auto; flex-wrap: wrap; gap: .5rem; padding: 0; background: none; }
+    .tabs-trigger { flex: 1 1 auto; height: 2.75rem; border-color: var(--border); }
+    .tabs-trigger[aria-selected="true"] { background: var(--muted); }
+    .server-foot { display: grid; gap: .5rem; }
+    .server-foot .sep { display: none; }
+    .server-foot a, .docs a, .foot nav a { display: flex; align-items: center; min-height: 2.75rem; }
+    .docs { columns: 1; font-size: .9375rem; }
+    .docs li { padding: .25rem 0; }
+    .docs li + li, .foot nav a + a { border-top: 1px solid var(--border); }
+    .foot nav { flex-direction: column; flex-wrap: nowrap; gap: .5rem; width: 100%; }
+    .foot nav a + a { padding-top: .5rem; min-height: 3.25rem; }
+  }
 </style>
 <script type="module" src="../mascot/ponos-robot.js?v=tete"></script>
 <script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
@@ -578,6 +635,7 @@
       <ponos-robot id="brand-bot" state="idle" aria-hidden="true"></ponos-robot>
       Ponos
     </a>
+    <a class="btn btn-primary btn-sm nav-install" href="#install">Installer</a>
     <nav class="nav-links" aria-label="Rubriques">
       <a class="btn btn-ghost btn-sm section-link" href="#loop">Comment ça marche</a>
       <a class="btn btn-ghost btn-sm section-link" href="#tasks">Ce qu’il fait</a>
@@ -594,6 +652,23 @@
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
       </button>
     </nav>
+    <details class="nav-menu" id="nav-menu">
+      <summary class="btn btn-ghost btn-icon" id="nav-menu-button" aria-label="Menu"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></summary>
+      <nav class="nav-menu-panel" id="nav-menu-panel" aria-label="Menu">
+        <ul>
+          <li><a href="#loop">Comment ça marche</a></li>
+          <li><a href="#tasks">Ce qu’il fait</a></li>
+          <li><a href="#console">Console</a></li>
+          <li><a href="#integrations">Intégrations</a></li>
+          <li><a href="#install">Installer</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li class="apart"><a href="blog/">Blog</a></li>
+          <li><a href="compare/">Comparatifs</a></li>
+          <li><a href="../docs/" hreflang="en">Docs (en anglais)</a></li>
+          <li><a href="../" hreflang="en" lang="en">English</a></li>
+        </ul>
+      </nav>
+    </details>
   </div>
 </header>
 
@@ -623,7 +698,7 @@
       </div>
       <p class="command"><span class="p" aria-hidden="true">$</span> <code id="install-cmd">curl -LsSf https://the-ponos.app/install | sh</code></p>
       <p class="sent sr-only" id="install-said" role="status"></p>
-      <p class="proof-line"><a href="#handmade"><data value="721" data-pr="ponos">721</data> PR sur <data value="780" data-pr="total">780</data> ouvertes par Ponos</a> · MIT · tourne sur ta machine · <a href="safety/">Ce qui protège ton code</a></p>
+      <p class="proof-line"><a href="#handmade"><data value="723" data-pr="ponos">723</data> PR sur <data value="782" data-pr="total">782</data> ouvertes par Ponos</a> · MIT · tourne sur ta machine · <a href="safety/">Ce qui protège ton code</a></p>
     </div>
     <figure class="hero-film" id="hero-figure" data-state="success">
         <div class="window console-film" id="loop-film" data-step="1">
@@ -700,13 +775,13 @@
 <section id="handmade" class="band">
   <div class="wrap proof">
     <div class="proof-figure">
-      <b><data value="721" data-pr="ponos">721</data></b>
-      <span>des <data value="780" data-pr="total">780</data> pull requests du dépôt</span>
+      <b><data value="723" data-pr="ponos">723</data></b>
+      <span>des <data value="782" data-pr="total">782</data> pull requests du dépôt</span>
     </div>
     <div>
       <span class="label">La preuve</span>
       <h2>Fait par Ponos lui-même.</h2>
-      <p>Sur les <data value="780" data-pr="total">780</data> pull requests du dépôt de Ponos, <b><data value="721" data-pr="ponos">721</data> ont été ouvertes par Ponos</b>, à partir de tickets de son propre tableau — cette page comprise. Un développeur écrit les tickets et dit oui ; les versions sont publiées de la même façon.</p>
+      <p>Sur les <data value="782" data-pr="total">782</data> pull requests du dépôt de Ponos, <b><data value="723" data-pr="ponos">723</data> ont été ouvertes par Ponos</b>, à partir de tickets de son propre tableau — cette page comprise. Un développeur écrit les tickets et dit oui ; les versions sont publiées de la même façon.</p>
       <p class="foot-note">Compté le <time datetime="2026-12-16" data-pr="counted">16 décembre 2026</time>. <a href="https://github.com/hermez-agency/ponos/pulls?q=is%3Apr">Les pull requests, sur GitHub →</a> · Un produit Hermez, <a href="https://hermez.dev" target="_blank" rel="noopener">hermez.dev</a></p>
     </div>
   </div>
@@ -906,7 +981,7 @@
         <li><b>Joindre Claude :</b> dans <em>Environment</em>, <code>CLAUDE_CODE_OAUTH_TOKEN</code> tiré de <code>claude setup-token</code>, ou <code>ANTHROPIC_API_KEY</code>.</li>
         <li><b>Déploie</b>, ouvre le domaine, connecte-toi avec <code>PONOS_WEB_EMAIL</code> et <code>PONOS_WEB_PASSWORD</code>.</li>
       </ol>
-      <p class="server-foot"><a href="https://templates.dokploy.com/?q=ponos" target="_blank" rel="noopener">Ponos dans le catalogue Dokploy →</a> · <a href="../docs/server/#install-with-dokploy" hreflang="en">Chaque variable, et l’import sans le catalogue →</a></p>
+      <p class="server-foot"><a href="https://templates.dokploy.com/?q=ponos" target="_blank" rel="noopener">Ponos dans le catalogue Dokploy →</a><span class="sep"> · </span><a href="../docs/server/#install-with-dokploy" hreflang="en">Chaque variable, et l’import sans le catalogue →</a></p>
     </div>
 
     <div class="closing">
@@ -1076,6 +1151,15 @@ url = "https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net"</pre>
       looping = entries[0].isIntersecting; react();
     }, { threshold: 0.3 }).observe(document.getElementById('loop'));
   }
+
+  /* --- the phone's menu: closed by the link it leads to, by Escape, or by
+     a tap anywhere else --- */
+  var menu = document.getElementById('nav-menu');
+  menu.addEventListener('click', function (e) { if (e.target.closest('a')) menu.open = false; });
+  document.addEventListener('click', function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
+  });
 
   /* --- copy --- */
   function flash(btn, label) {
