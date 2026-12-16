@@ -185,3 +185,29 @@ test("a new conversation starts from the drawer, on the same model, and the old 
   await page.locator("[data-new-chat]").hover()
   await expect(page.getByRole("tooltip", { name: "Start a new conversation · Ctrl+Shift+O" })).toBeVisible()
 })
+
+/* The panels go down to the bottom of the page, whatever its height: react-resource-view
+ * caps its tiles at 44rem, and a tall screen showed a band of nothing under them. */
+for (const size of [
+  { width: 1366, height: 768 },
+  { width: 1920, height: 1400 },
+]) {
+  test(`the panels reach the bottom of a ${size.width}×${size.height} window, field included`, async ({ page }) => {
+    await page.setViewportSize(size)
+    await openConsole(page)
+    await ask(page, "reach the bottom")
+    await expect(page.getByText("Done. The board has 13 tickets.")).toBeVisible()
+    await page.keyboard.press("Escape")
+    await openSessions(page)
+    await rowOf(page, "reach the bottom").getByRole("button", { name: "Open reach the bottom", exact: true }).click()
+    await expect(page.locator("[data-session-tile]")).toHaveCount(1)
+
+    const bottom = async (selector: string) =>
+      page.locator(selector).first().evaluate((node) => node.getBoundingClientRect().bottom)
+    await expect.poll(() => bottom("[data-slot=tiles]")).toBeGreaterThan(size.height - 24)
+    expect(await bottom("[data-slot=tiles]")).toBeLessThanOrEqual(size.height + 1)
+    // The message field stays at the foot of the panel.
+    await expect(panel(page, 0).getByRole("textbox", { name: FIELD })).toBeInViewport()
+    expect(await bottom("[data-session-tile] textarea")).toBeGreaterThan(size.height - 80)
+  })
+}
