@@ -102,7 +102,7 @@
     var button = target.closest('button, summary');
     if (!button) return;
 
-    if (button.matches('.install button')) {
+    if (button.matches('.install button, #copy-install')) {
       track('copy-install', { place: place(button) });
     } else if (button.matches('.copy-pre')) {
       var code = button.closest('pre').textContent;

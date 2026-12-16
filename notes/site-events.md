@@ -15,7 +15,7 @@ site's own words — a section, a question's id, the address of a link.
 
 | Event | When | Properties |
 | --- | --- | --- |
-| `copy-install` | *Copy* beside the install command | `place`: `hero` or `install` |
+| `copy-install` | *Copy* beside the install command, or the hero's *Copy the install command* | `place`: `hero` or `install` |
 | `copy-mcp` | *Copy* on the `claude mcp add` command | `place`: `integrations` |
 | `copy-code` | *Copy* on any other code block | `place`: the section, or `faq` |
 | `film-play` | the console's film played by hand (the play button, or the toggle while paused) | `at`: the second it was at |

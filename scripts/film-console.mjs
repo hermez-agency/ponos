@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * The loop the landing page shows after its hero, filmed on the real console.
+ * The loop the landing page shows in its hero, filmed on the real console.
  *
  *   node scripts/film-console.mjs [--theme light|dark] [--keep] [--look]
  *
@@ -9,7 +9,7 @@
  * back in review with what it cost, and validated — about eighteen seconds,
  * the last picture fading into the first so that the loop has no seam. Then it
  * writes into docs/index.html the second at which each of the four gestures
- * begins (data-cues-light, data-cues-dark), for the legend under the film to
+ * begins (data-cues-light, data-cues-dark), for Ponos under the film to
  * follow it. `--look` films without writing anything, and leaves a contact
  * sheet of the frames to look at instead (with `--keep`).
  *
@@ -517,9 +517,9 @@ for (const theme of themes) {
   said[theme] = shot.cues;
   console.log(`${theme}: ${video} (${size(video)}), ${still} (${size(still)}), gestures at ${shot.cues.map((c) => c.toFixed(1)).join(' ')} s`);
 }
-// The page lights each gesture when the film reaches it: the times go into
-// it, film by film — the board is read again a second or so after each move,
-// and no two films wait the same.
+// Ponos, under the film, takes each gesture's state as the film reaches it:
+// the times go into the page, film by film — the board is read again a second
+// or so after each move, and no two films wait the same.
 if (!look) {
   for (const name of ['index.html', 'fr/index.html']) {
     const page = join(root, 'docs', name);
