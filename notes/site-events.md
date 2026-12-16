@@ -3,8 +3,8 @@
 The site (`docs/`, at the-ponos.app) counts its visits with Umami
 (`umami.cardona.digital/nx.js`, website `a3af4ed4-…`, only on the `the-ponos.app`
 domain) and, on top of them, the events below — on the landing page, its French
-twin, every page of the blog, every comparison (`/compare/`), every use case (`/use-cases/`) and the safety page (`/safety/`), in both languages. They are sent by
-`docs/events.js`, but for `see-in-action`, written on its link.
+twin, every page of the blog, every comparison (`/compare/`), every use case (`/use-cases/`), the safety page (`/safety/`) and the help page (`/help/`), in both languages. They are sent by
+`docs/events.js`, but for `see-in-action`, `star`, `help-open` and `help-gesture`, written on their link or button.
 
 A name is never renamed: a renamed event is a series that stops in Umami and a
 new one that starts at zero. A new event is added here and in `docs/events.js`
@@ -27,6 +27,9 @@ site's own words — a section, a question's id, the address of a link.
 | `outbound` | any link off the site | `destination`; `url`; `place`: `hero`, a section's id, `faq`, `header`, `footer`, `article`, `crumbs` |
 | `blog-end-link` | a link in the last section of an article (its « Try it ») | `destination` (`site` for a page of the site); `url` |
 | `blog-read-also` | one of the *Read also* cards under an article | `url`: the article it opens |
+| `star` | *Star*, beside *Docs* in the header of every page (it leads to the repository; no `outbound` for it) | `place`: `header`, or `menu` in the menu of a home page on a phone |
+| `help-open` | a link to the help page (`/help/`, `/fr/help/`): the footer's *Help Ponos*, or the line under an article's install block | `place`: `footer` or `install` |
+| `help-gesture` | the button of a gesture on the help page — the click is the gesture, and ticks it in the browser (`ponos-help` in localStorage, never sent) | `gesture`: `star`, `linkedin`, `x`, `share`, `issue` or `pull-request` |
 
 `destination` groups the links: `github-repo` (the repository),
 `github-docs` (the README, the guide, CONTRIBUTING), `github-pr` (the pull

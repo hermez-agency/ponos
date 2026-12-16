@@ -45,6 +45,13 @@ header.nav {
 .nav-links .btn-ghost { color: var(--muted-foreground); }
 .nav-links .btn-ghost:hover, .nav-links [aria-current] { color: var(--foreground); }
 .nav-links .lang-switch { font-weight: 600; }
+/* « Star », vers le dépôt : sans compteur. Quand la place manque, l'étoile et la mascotte seules, et la nav resserrée. */
+@media (max-width: 520px) {
+  .nav-star span { display: none; }
+  .brand { font-size: 0; gap: 0; }
+  .nav-links { gap: 0; }
+  .nav-links .btn-sm { padding: 0 .5rem; }
+}
 .theme-toggle .moon { display: none; }
 .dark .theme-toggle .moon { display: block; }
 .dark .theme-toggle .sun { display: none; }
@@ -199,6 +206,8 @@ footer.site, body > footer { margin-top: 6rem; border-top: 1px solid var(--borde
 /* Sous un article, le bloc précède « Keep reading » : il garde l'air qu'il a au-dessus. */
 .get-ponos ~ .more { margin-top: 4rem; }
 .get-ponos .install-source a { color: var(--primary); }
+.get-ponos .install-help { margin-top: 1rem; font-size: .875rem; }
+.get-ponos .install-help a { color: var(--primary); font-weight: 500; }
 
 /* -- les cas d'usage (/use-cases/) : la colonne des comparatifs, le ticket tel qu'on
  *    l'écrit, puis la capture de ce que Ponos rapporte, dans le thème de la page -- */
@@ -252,6 +261,20 @@ footer.site, body > footer { margin-top: 6rem; border-top: 1px solid var(--borde
 .guide > header { padding-top: 1rem; }
 .guide h1 { margin-top: 1rem; font-size: 1.875rem; line-height: 1.2; text-wrap: balance; }
 @media (min-width: 640px) { .guide h1 { font-size: 2.5rem; } }
+/* -- aider Ponos (/help/) : la colonne de l'article, les gestes en cartes, chacun son bouton
+ *    et sa case, cochée dans ce navigateur seulement -- */
+.help > .gestures-progress { margin-top: 1rem; font-size: .9375rem; color: var(--muted-foreground); }
+.help > .gestures { display: grid; gap: .75rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.help .gesture { padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); }
+.help .gesture + .gesture { margin-top: 0; }
+.help .gesture h3 { font-size: 1.125rem; line-height: 1.4; scroll-margin-top: 5rem; }
+.help .gesture p { margin: .375rem 0 0; font-size: 1rem; line-height: 1.75rem; color: var(--muted-foreground); }
+.help .gesture-act { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 1rem; }
+.help .gesture-act label { display: inline-flex; align-items: center; gap: .5rem; font-size: .9375rem; color: var(--muted-foreground); cursor: pointer; }
+.help .gesture-act input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--primary); }
+.help .gesture.done { background: transparent; }
+.help .gesture.done h3 { color: var(--muted-foreground); }
+
 .guide .lead { margin: 1rem 0 0; font-size: 1.125rem; color: var(--muted-foreground); }
 .guide .byline a { color: var(--muted-foreground); text-underline-offset: 3px; }
 .guide .byline a:hover { color: var(--foreground); }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Le blog du site, ses comparatifs, ses cas d'usage, sa page sécurité et sa documentation, des fichiers Markdown aux pages que GitHub Pages sert.
 
-    python3 scripts/build_blog.py          écrit docs/blog/, docs/compare/, docs/use-cases/, docs/safety/ (et leurs /fr/), docs/docs/ (depuis guide/), les pages légales, sitemap.xml, les blocs Blog, Docs, Compare, Use cases et Safety de llms.txt, et le compte des pull requests de Ponos (accueil, README, llms.txt)
+    python3 scripts/build_blog.py          écrit docs/blog/, docs/compare/, docs/use-cases/, docs/safety/, docs/help/ (et leurs /fr/), docs/docs/ (depuis guide/), les pages légales, sitemap.xml, les blocs Blog, Docs, Compare, Use cases et Safety de llms.txt, et le compte des pull requests de Ponos (accueil, README, llms.txt)
     python3 scripts/build_blog.py --check  ne touche à rien, échoue si ce qui est commité n'est plus ce que les articles donnent
 
 Pourquoi un build commité plutôt qu'une étape du workflow : GitHub Pages sert
@@ -55,6 +55,7 @@ COMPARISONS = ROOT / "compare" / "content"
 USE_CASES = ROOT / "use-cases" / "content"
 LEGAL = ROOT / "blog" / "legal"
 SAFETY = ROOT / "safety" / "content"
+HELP = ROOT / "help" / "content"
 INSTALL_COMMAND = "curl -LsSf https://the-ponos.app/install | sh"
 DOCS = ROOT / "docs"
 SITE = "https://the-ponos.app"
@@ -146,6 +147,14 @@ WORDS: dict[str, dict[str, str]] = {
         "privacy": "Privacy",
         "updated": "Updated",
         "safety": "Safety",
+        "help": "Help Ponos",
+        "help_done": "Done",
+        "help_progress": "{done} of {total} done",
+        "help_copied": "Link copied",
+        "help_ask": "Ponos is free and open source, made by a small team.",
+        "help_ask_link": "Help it in a minute",
+        "star": "Star",
+        "star_label": "Star Ponos on GitHub",
     },
     "fr": {
         "blog": "Blog",
@@ -190,6 +199,14 @@ WORDS: dict[str, dict[str, str]] = {
         "privacy": "Confidentialité",
         "updated": "Mis à jour le",
         "safety": "Sécurité",
+        "help": "Aider Ponos",
+        "help_done": "Fait",
+        "help_progress": "{done} sur {total} faits",
+        "help_copied": "Lien copié",
+        "help_ask": "Ponos est gratuit et open source, fait par une petite équipe.",
+        "help_ask_link": "L'aider en une minute",
+        "star": "Star",
+        "star_label": "Star : une étoile pour Ponos sur GitHub",
     },
 }
 
@@ -674,6 +691,14 @@ def legal_href(lang: str, page: str) -> str:
     return f"/{_prefix(lang)}{LEGAL_PAGES[lang][page]}/"
 
 
+# L'étoile du bouton « Star » de la nav, la même que celle des deux accueils, écrits à la main.
+STAR_ICON = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+    'stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 '
+    '5.82 21.02 7 14.14l-5-4.87 6.91-1.01L12 2Z"/></svg>'
+)
+
+
 def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") -> str:
     w = WORDS[lang]
     current = {
@@ -702,6 +727,7 @@ def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") ->
       <a class="btn btn-ghost btn-sm" href="{home}blog/"{current["blog"]}>{w["blog"]}</a>
       <a class="btn btn-ghost btn-sm" href="{home}compare/"{current["compare"]}>{w["compare"]}</a>
       <a class="btn btn-outline btn-sm" href="{DOCS_URL}"{docs_lang}{current["docs"]}>{w["docs"]}</a>
+      <a class="btn btn-ghost btn-sm nav-star" href="{REPOSITORY}" aria-label="{_e(w["star_label"])}" data-umami-event="star" data-umami-event-place="header">{STAR_ICON}<span>{w["star"]}</span></a>
       <a class="btn btn-ghost btn-sm lang-switch" href="{switch_href}" hreflang="{"fr" if lang == "en" else "en"}" lang="{"fr" if lang == "en" else "en"}" aria-label="{_e(w["switch_label"])}">{w["switch"]}</a>
       <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="{_e(w["toggle"])}">{toggle}</button>
     </nav>
@@ -719,6 +745,7 @@ def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") ->
       <a href="{home}blog/">{w["blog"]}</a>
       <a href="{home}compare/">{w["compare"]}</a>
       <a href="{home}safety/">{w["safety"]}</a>
+      <a href="{home}help/" data-umami-event="help-open" data-umami-event-place="footer">{w["help"]}</a>
       <a href="{DOCS_URL}"{docs_lang}>{doc}</a>
       <a href="https://github.com/hermez-agency/ponos">{repo}</a>
       <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">{changelog}</a>
@@ -1103,7 +1130,8 @@ def _install_block(lang: str, *, links: bool = False) -> str:
     Sous un article (`links`), deux liens de plus pour qui n'est pas prêt à installer : le
     film de l'accueil (`see-in-action`, `place: install`) et le dépôt (`outbound`,
     `github-repo`, que `events.js` marque) — l'article ne l'écrit plus lui-même, un nouvel
-    article le reçoit donc sans rien faire.
+    article le reçoit donc sans rien faire. Puis une ligne vers `/help/` (`help-open`,
+    `place: install`), pour qui a aimé l'article sans avoir de backlog à donner.
     """
     w = WORDS[lang]
     more = ""
@@ -1112,7 +1140,8 @@ def _install_block(lang: str, *, links: bool = False) -> str:
   <p class="install-links">
     <a class="btn btn-outline btn-sm" href="/{_prefix(lang)}#loop" data-umami-event="see-in-action" data-umami-event-place="install">{w["install_demo"]}</a>
     <a class="btn btn-outline btn-sm" href="{REPOSITORY}">{w["install_repo"]}</a>
-  </p>"""
+  </p>
+  <p class="install-help">{_e(w["help_ask"])} <a href="/{_prefix(lang)}help/" data-umami-event="help-open" data-umami-event-place="install">{w["help_ask_link"]} →</a></p>"""
     return f"""<section class="wrap get-ponos" id="install" aria-labelledby="install-title">
   <h2 id="install-title">{w["install_title"]}</h2>
   <p>{_e(w["install_text"])}</p>
@@ -1632,6 +1661,211 @@ def llms_safety_block(safety: dict[str, Safety]) -> str:
         lines.append(f"- [{page.title}]({page.url}) ({lang}): {page.description}")
     lines.append(LLMS_SAFETY_END)
     return "\n".join(lines)
+
+
+# -- aider Ponos -------------------------------------------------------------------------
+#
+# `/help/` et `/fr/help/` : pourquoi une étoile ou un partage compte pour un projet open
+# source, puis quelques gestes d'une minute — `help/content/<lang>.md`. Un geste est un
+# `### Titre {#id}`, son texte, et sa dernière ligne, un lien seul, qui devient son bouton
+# (`[Partager le site](#share)` : le partage du téléphone, sinon l'adresse copiée). L'id est
+# le même dans les deux langues : c'est la propriété `gesture` de l'événement `help-gesture`
+# et la clé de ce que le visiteur a coché, gardé dans son navigateur (`ponos-help`) et jamais
+# envoyé. On demande un coup de main ; la page ne promet rien en échange.
+
+GESTURE = re.compile(r"^### (.+?) \{#([a-z-]+)\}\n(.*?)(?=^#{2,3} |\Z)", flags=re.M | re.S)
+ACTION = re.compile(r"^\[(.+)\]\((\S+)\)$")
+
+
+@dataclass
+class Gesture:
+    id: str
+    title: str
+    text: str
+    label: str
+    href: str
+
+
+@dataclass
+class Help:
+    lang: str
+    name: str
+    title: str
+    description: str
+    body: str
+    gestures: list[Gesture]
+    source: Path = field(repr=False, default=Path())
+
+    @property
+    def path(self) -> str:
+        return f"{_prefix(self.lang)}help/"
+
+    @property
+    def url(self) -> str:
+        return f"{SITE}/{self.path}"
+
+    def alternates(self) -> dict[str, str]:
+        pages = {lang: f"{_prefix(lang)}help/" for lang in LANGS}
+        return {**pages, "x-default": pages["en"]}
+
+
+def parse_help(source: Path, lang: str) -> Help:
+    raw = source.read_text(encoding="utf-8")
+    match = re.match(r"---\n(.*?)\n---\n(.*)\Z", raw, flags=re.S)
+    if not match:
+        raise SystemExit(f"{source}: il manque le frontmatter (--- … ---) en tête")
+    meta: dict[str, str] = {}
+    for line in match.group(1).splitlines():
+        key, sep, value = line.partition(":")
+        if sep:
+            meta[key.strip()] = value.strip().strip("\"'")
+    for key in ("name", "title", "description"):
+        if not meta.get(key):
+            raise SystemExit(f"{source}: le frontmatter n'a pas de `{key}`")
+    body = match.group(2).strip() + "\n"
+    found = list(GESTURE.finditer(body))
+    if not 4 <= len(found) <= 6:
+        raise SystemExit(
+            f"{source}: de quatre à six gestes (`### Titre {{#id}}`), pas {len(found)}"
+        )
+    if body[found[0].start() : found[-1].end()] != "".join(m.group(0) for m in found):
+        raise SystemExit(f"{source}: les gestes se suivent, sans autre titre entre eux")
+    gestures: list[Gesture] = []
+    for m in found:
+        lines = m.group(3).strip().splitlines()
+        action = ACTION.match(lines[-1].strip()) if lines else None
+        if not action:
+            raise SystemExit(f"{source}: le geste {m.group(2)} finit sur un lien seul, son bouton")
+        gestures.append(
+            Gesture(
+                id=m.group(2), title=m.group(1).strip(), text="\n".join(lines[:-1]).strip(),
+                label=action.group(1), href=action.group(2),
+            )
+        )  # fmt: skip
+    ids = [g.id for g in gestures]
+    if len(set(ids)) != len(ids):
+        raise SystemExit(f"{source}: deux gestes ont le même id")
+    body = body[: found[0].start()] + "PONOS-GESTURES\n" + body[found[-1].end() :]
+    return Help(
+        lang=lang, name=meta["name"], title=meta["title"], description=meta["description"],
+        body=body, gestures=gestures, source=source,
+    )  # fmt: skip
+
+
+def load_help() -> dict[str, Help]:
+    found: dict[str, Help] = {}
+    for lang in LANGS:
+        source = HELP / f"{lang}.md"
+        if not source.is_file():
+            raise SystemExit(f"help/content : il manque {lang}.md, la page /{_prefix(lang)}help/")
+        found[lang] = parse_help(source, lang)
+    if len({tuple(g.id for g in page.gestures) for page in found.values()}) != 1:
+        raise SystemExit("help/content : les deux langues ont les mêmes gestes, dans le même ordre")
+    return found
+
+
+def _gesture(page: Help, g: Gesture) -> str:
+    w = WORDS[page.lang]
+    event = f'data-umami-event="help-gesture" data-umami-event-gesture="{g.id}"'
+    if g.href == "#share":
+        home = f"{SITE}/{_prefix(page.lang)}"
+        action = (
+            f'<button class="btn btn-outline btn-sm" type="button" data-share="{home}" '
+            f'data-done="{_e(w["help_copied"])}" {event}>{_e(g.label)}</button>'
+        )
+    else:
+        action = f'<a class="btn btn-outline btn-sm" href="{_e(g.href)}" {event}>{_e(g.label)}</a>'
+    return f"""<li class="gesture" data-gesture="{g.id}">
+  <h3 id="{g.id}">{_e(g.title)}</h3>
+  {markdown(g.text)}
+  <div class="gesture-act">{action}<label><input type="checkbox"> {w["help_done"]}</label></div>
+</li>"""
+
+
+def help_page(page: Help) -> str:
+    w = WORDS[page.lang]
+    total = len(page.gestures)
+    progress = w["help_progress"]
+    gestures = (
+        f'<p class="gestures-progress" aria-live="polite" data-said="{_e(progress)}">'
+        f"{_e(progress.format(done=0, total=total))}</p>\n"
+        f'<ol class="gestures">\n{"".join(_gesture(page, g) for g in page.gestures)}\n</ol>'
+    )
+    drawn = markdown(page.body).replace("<p>PONOS-GESTURES</p>", gestures)
+    if "PONOS-GESTURES" in drawn:
+        raise SystemExit(f"{page.source}: les gestes ne sont pas un bloc à eux seuls")
+    crumbs, crumbs_data = _trail(page.lang, w["help"], page.url, None)
+    alternates = page.alternates()
+    json_ld: list[dict[str, object]] = [
+        {
+            "@type": "WebPage",
+            "name": page.title,
+            "description": page.description,
+            "url": page.url,
+            "inLanguage": page.lang,
+            "publisher": ORG,
+        },
+        crumbs_data,
+    ]
+    head = _head(
+        lang=page.lang, title=f"{page.title} — Ponos", description=page.description,
+        path=page.path, alternates=alternates, og_type="website",
+        image=f"{SITE}/{DEFAULT_COVER}", image_alt="Ponos", json_ld=json_ld,
+    )  # fmt: skip
+    body = f"""{crumbs}
+<article class="prose help">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v={MASCOT_VERSION}" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>{w["help"]}</span></p>
+  <h1>{_e(page.title)}</h1>
+  <p class="lead">{_e(page.description)}</p>
+</header>
+{drawn}
+<footer class="article-foot"><span class="signature">{w["signature"]}</span></footer>
+</article>
+<script>
+  /* What the visitor ticked stays in this browser (localStorage, when it is there), and
+     nowhere else. A gesture's button ticks it too: the click is the gesture. */
+  (function () {{
+    var key = 'ponos-help', done = {{}};
+    try {{ done = JSON.parse(localStorage.getItem(key) || '{{}}') || {{}}; }} catch (error) {{ done = {{}}; }}
+    var items = document.querySelectorAll('.gesture'), said = document.querySelector('.gestures-progress');
+    function show() {{
+      var count = 0;
+      Array.prototype.forEach.call(items, function (item) {{
+        var on = !!done[item.getAttribute('data-gesture')];
+        item.querySelector('input').checked = on;
+        item.classList.toggle('done', on);
+        if (on) count++;
+      }});
+      said.textContent = said.getAttribute('data-said').replace('{{done}}', count).replace('{{total}}', items.length);
+    }}
+    function keep(id, on) {{
+      if (on) done[id] = true; else delete done[id];
+      try {{ localStorage.setItem(key, JSON.stringify(done)); }} catch (error) {{}}
+      show();
+    }}
+    Array.prototype.forEach.call(items, function (item) {{
+      var id = item.getAttribute('data-gesture');
+      item.querySelector('input').addEventListener('change', function () {{ keep(id, this.checked); }});
+      item.querySelector('.gesture-act > :first-child').addEventListener('click', function () {{ keep(id, true); }});
+    }});
+    var share = document.querySelector('[data-share]');
+    if (share) share.addEventListener('click', function () {{
+      var url = share.getAttribute('data-share'), label = share.textContent;
+      if (navigator.share) {{ navigator.share({{ title: 'Ponos', url: url }}).catch(function () {{}}); return; }}
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(function () {{
+        share.textContent = share.getAttribute('data-done');
+        setTimeout(function () {{ share.textContent = label; }}, 2000);
+      }}, function () {{}});
+    }});
+    show();
+  }})();
+</script>"""
+    other = "fr" if page.lang == "en" else "en"
+    return (
+        f'<!doctype html>\n<html lang="{page.lang}">\n<head>\n{head}\n</head>\n'
+        f"{_chrome(page.lang, '/' + alternates[other], body, section='help')}\n"
+    )
 
 
 # -- la documentation -----------------------------------------------------------------
@@ -2174,6 +2408,7 @@ def sitemap(
     use_cases: dict[str, list[UseCase]],
     legal: dict[str, list[Article]],
     safety: dict[str, Safety],
+    help_pages: dict[str, Help],
 ) -> str:
     def entry(loc: str, alternates: dict[str, str], lastmod: str = "") -> str:
         links = "".join(
@@ -2214,6 +2449,8 @@ def sitemap(
             entries.append(entry(u.path, u.alternates()))
     for lang in LANGS:
         entries.append(entry(safety[lang].path, safety[lang].alternates()))
+    for lang in LANGS:
+        entries.append(entry(help_pages[lang].path, help_pages[lang].alternates()))
     for page in guide:  # en anglais seulement : la page est sa propre alternative
         entries.append(entry(page.path, {"en": page.path, "x-default": page.path}))
     return (
@@ -2474,7 +2711,12 @@ def outputs(proof: Proof | None = None) -> dict[Path, str]:
     safety = load_safety()
     for lang in LANGS:
         files[DOCS / safety[lang].path / "index.html"] = safety_page(safety[lang])
-    files[DOCS / "sitemap.xml"] = sitemap(articles, comparisons, guide, use_cases, legal, safety)
+    help_pages = load_help()
+    for lang in LANGS:
+        files[DOCS / help_pages[lang].path / "index.html"] = help_page(help_pages[lang])
+    files[DOCS / "sitemap.xml"] = sitemap(
+        articles, comparisons, guide, use_cases, legal, safety, help_pages
+    )
     files[DOCS / "llms.txt"] = llms(articles, comparisons, guide, use_cases, safety, proof)
     files.update(proof_outputs(proof))
     return files
