@@ -389,9 +389,9 @@ function Servers() {
                     variant="outline"
                     className={
                       tone === "success"
-                        ? "text-tr-green border-tr-green/30"
+                        ? "text-success border-success/30"
                         : tone === "warn"
-                          ? "text-tr-amber border-tr-amber/30"
+                          ? "text-warning border-warning/30"
                           : "text-destructive border-destructive/30"
                     }
                   >

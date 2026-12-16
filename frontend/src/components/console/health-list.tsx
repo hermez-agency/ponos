@@ -45,14 +45,14 @@ function Problem({
       <li
         className={cn(
           "flex flex-col gap-1.5 rounded-lg border px-3 py-2 text-sm",
-          error ? "border-destructive/40 bg-destructive/5" : "border-amber-500/40 bg-amber-500/5"
+          error ? "border-destructive/40 bg-destructive/5" : "border-warning/40 bg-warning/5"
         )}
         data-testid="health-check"
         data-code={check.code}
         data-state={check.state}
       >
         <div className="flex items-center gap-2">
-          <Icon className={cn("size-4 shrink-0", error ? "text-destructive" : "text-amber-600")} />
+          <Icon className={cn("size-4 shrink-0", error ? "text-destructive" : "text-warning")} />
           <p className="min-w-0 flex-1">
             <span className="font-medium">{t(check.title, own)}</span>
             <span className="text-muted-foreground"> — {t(check.said, own)}</span>

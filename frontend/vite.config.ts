@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { copyFileSync, readFileSync } from "node:fs"
+import { readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
@@ -27,17 +27,27 @@ const MASCOT = path.resolve(import.meta.dirname, "../docs/mascot")
 
 /* The tokens go the other way: the console owns them, and the landing page
  * links a copy — `docs/` is published as it stands, with no build of its own
- * to import anything through. So every build writes that copy, and a copy
- * that no longer matches the source fails `tests/run.py`.
+ * to import anything through. So every build writes that copy: Brand Assets'
+ * theme (`theme.css`), then what Ponos builds from it (`tokens.css`), in one
+ * file. The theme's `@import`s of npm packages (its faces) are left out — the
+ * site has no `node_modules` to fetch them from and loads its faces itself —
+ * and what is Tailwind's (`@theme`, `@apply`) a browser drops on its own. A
+ * copy that no longer matches fails `tests/run.py`, which writes it the same way.
  */
+export function publishedTokens(theme: string, tokens: string): string {
+  const kept = theme.split("\n").filter((line) => !/^@import "[^.]/.test(line))
+  return `${kept.join("\n").trimStart()}\n${tokens}`
+}
+
 function publishTokens(): Plugin {
   return {
     name: "publish-tokens",
     apply: "build",
     closeBundle() {
-      copyFileSync(
-        path.resolve(import.meta.dirname, "src/tokens.css"),
-        path.resolve(import.meta.dirname, "../docs/tokens.css")
+      const read = (name: string) => readFileSync(path.resolve(import.meta.dirname, "src", name), "utf8")
+      writeFileSync(
+        path.resolve(import.meta.dirname, "../docs/tokens.css"),
+        publishedTokens(read("theme.css"), read("tokens.css"))
       )
     },
   }

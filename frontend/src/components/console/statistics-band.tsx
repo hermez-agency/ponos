@@ -326,7 +326,7 @@ export function StatisticsBand({ project }: { project?: string }) {
 
       <CollapsibleContent className="flex min-w-0 flex-col gap-3">
         {problem ? (
-          <p className="text-tr-amber border-tr-amber/30 bg-tr-amber/10 rounded-xl border px-4 py-2.5 text-sm">
+          <p className="text-warning border-warning/30 bg-warning/10 rounded-xl border px-4 py-2.5 text-sm">
             {problem}
           </p>
         ) : null}
@@ -582,7 +582,7 @@ function MadeChart({ made, project }: { made: Made; project?: string }) {
             <span
               className={cn(
                 "inline-flex items-center gap-0.5 font-mono tabular-nums",
-                going === "up" ? "text-tr-red" : going === "down" ? "text-tr-green" : "text-muted-foreground"
+                going === "up" ? "text-destructive" : going === "down" ? "text-success" : "text-muted-foreground"
               )}
               data-trend={going}
             >
@@ -711,8 +711,8 @@ function MadeChart({ made, project }: { made: Made; project?: string }) {
                   <td className="py-1 text-right font-mono text-xs tabular-nums">{number(row.broken)}</td>
                   <td className="py-1 text-right font-mono text-xs font-semibold tabular-nums">
                     {row.rate === null ? "—" : percent(row.rate)}
-                    {going === "up" ? <span className="text-tr-red"> ↑</span> : null}
-                    {going === "down" ? <span className="text-tr-green"> ↓</span> : null}
+                    {going === "up" ? <span className="text-destructive"> ↑</span> : null}
+                    {going === "down" ? <span className="text-success"> ↓</span> : null}
                   </td>
                 </tr>
               )

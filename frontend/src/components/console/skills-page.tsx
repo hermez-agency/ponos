@@ -296,7 +296,7 @@ function SkillsTab() {
           {skill.files ? <span>{t("{{count}} file(s)", { count: String(skill.files) })}</span> : null}
           <span>{when(skill.updated)}</span>
           {skill.conflicts.length ? (
-            <span data-slot="skill-conflict" className="text-tr-amber inline-flex items-center gap-1">
+            <span data-slot="skill-conflict" className="text-warning inline-flex items-center gap-1">
               <TriangleAlert className="size-3" />
               {t("The repository of {{projects}} already has this skill: the repository's wins, this one is not placed there.", {
                 projects: skill.conflicts.map((clash) => clash.project_name).join(", "),
@@ -393,7 +393,7 @@ function SkillsTab() {
       {adding ? <Editor projects={projects} onDone={() => setAdding(false)} onSaved={() => void read()} /> : null}
 
       {problem ? (
-        <p className="text-tr-amber border-tr-amber/30 bg-tr-amber/10 rounded-xl border px-4 py-3 text-sm">{problem}</p>
+        <p className="text-warning border-warning/30 bg-warning/10 rounded-xl border px-4 py-3 text-sm">{problem}</p>
       ) : null}
 
       {drawn?.skills.length ? (

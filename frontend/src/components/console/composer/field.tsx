@@ -14,7 +14,7 @@ export function Field({
   return (
     <div className="flex items-start gap-2 px-4 pt-3">
       {command ? (
-        <span className="bg-tr-amber/10 text-tr-amber mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[0.65rem] font-semibold">
+        <span className="bg-warning/10 text-warning mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[0.65rem] font-semibold">
           <TerminalIcon className="size-3" />
           {t("command")}
         </span>
@@ -27,7 +27,7 @@ export function Field({
         className={cn(
           "placeholder:text-muted-foreground field-sizing-content max-h-[200px] min-h-6 w-full flex-1 resize-none bg-transparent text-[0.9375rem] leading-6 outline-none disabled:opacity-60",
           "scroll-thin",
-          command && "text-tr-amber font-mono text-sm",
+          command && "text-warning font-mono text-sm",
           className
         )}
       />

@@ -1343,15 +1343,15 @@ def the_gate_says_a_chosen_token_lives_in_the_vault_and_why_a_cookie_was_refused
 
 @case
 def the_door_is_drawn_in_the_consoles_palette_in_both_themes() -> None:
-    """Hermez's stone and orange, dark unless the console was switched to light."""
+    """Brand Assets' theme, dark unless the console was switched to light."""
     from ponos.web import server as web_server
 
-    tokens = (ROOT / "frontend" / "src" / "tokens.css").read_text()
-    light, dark = tokens.split("\n.dark {", 1)
-    for name in ("background", "card", "primary", "field", "foreground"):
+    theme = (ROOT / "frontend" / "src" / "theme.css").read_text()
+    light, dark = re.split(r"\n\s*\.dark \{", theme, maxsplit=1)
+    for name in ("background", "card", "primary", "muted", "border", "input", "foreground"):
         ours = re.findall(rf"--{name}:([^;]+);", web_server._STYLE)
-        assert ours[0] in light.replace("#ffffff", "#fff"), name
-        assert ours[1] in dark, name
+        assert f"--{name}: {ours[0]};" in light.replace("#ffffff", "#fff"), name
+        assert f"--{name}: {ours[1]};" in dark, name
     assert '<html lang="en" class="dark">' in web_server.GATE
     assert "ponos-theme" in web_server.GATE, "the choice made in the console is the door's too"
 

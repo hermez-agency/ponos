@@ -913,7 +913,7 @@ function LocalCiCard({
       </CardHeader>
       <CardContent className="px-5 pb-4 sm:px-6">
         <p className="pt-1 pb-2 text-[13px]" data-slot="docker-state">
-          <span className={localCi.docker ? "font-semibold text-emerald-700 dark:text-emerald-400" : "font-semibold"}>
+          <span className={localCi.docker ? "font-semibold text-success" : "font-semibold"}>
             {localCi.docker ? t("Docker detected") : t("Docker missing")}
           </span>{" "}
           <span className="text-muted-foreground">

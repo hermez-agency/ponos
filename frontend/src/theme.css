@@ -1,0 +1,187 @@
+@import "@fontsource-variable/schibsted-grotesk/index.css";
+@import "@fontsource/outfit/700.css";
+
+/* Brand Assets' theme, as its registry ships it — never edited by hand.
+
+   Written by `npx shadcn@latest add https://hermez.dev/brand-assets/r/hermez.json`
+   (AGENTS.md, « Le thème Brand Assets »): the tokens of both themes, the
+   faces, the radii, the shadows and the base rules of every Hermez product.
+   When Brand Assets changes, run the command again and commit what it wrote.
+   What Ponos needs on top is built from these in `tokens.css`. */
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+    --color-info: var(--info);
+    --color-info-foreground: var(--info-foreground);
+    --color-glory: var(--glory);
+    --color-glory-foreground: var(--glory-foreground);
+    --color-warning: var(--warning);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+    --font-sans: var(--typeface-body);
+    --font-heading: var(--typeface-heading);
+    --font-mono: var(--typeface-mono);
+    --font-logo: var(--typeface-logo);
+    --color-hermez-orange: var(--hermez-orange);
+    --color-hermez-orange-on-dark: var(--hermez-orange-on-dark);
+    --color-hermez-ink: var(--hermez-ink);
+    --color-hermez-dark: var(--hermez-dark);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.6);
+    --radius-3xl: calc(var(--radius) * 1.8);
+    --radius-4xl: calc(var(--radius) * 2.2);
+    --shadow-sm: 0 1px 2px 0 rgb(var(--shadow-color) / calc(var(--shadow-strength) * 0.8));
+    --shadow-md: 0 4px 12px -2px rgb(var(--shadow-color) / var(--shadow-strength));
+    --shadow-lg: 0 12px 28px -6px rgb(var(--shadow-color) / calc(var(--shadow-strength) * 1.2));
+  @keyframes rrv-spin {
+  to {
+    transform: rotate(360deg);
+        }
+    }
+}
+
+:root {
+    --hermez-orange: #e8611a;
+    --hermez-orange-on-dark: #f2803f;
+    --hermez-ink: #18181b;
+    --hermez-dark: #141414;
+    --radius: 0.75rem;
+    --background: #fafaf9;
+    --foreground: #1c1917;
+    --card: #ffffff;
+    --card-foreground: #1c1917;
+    --popover: #ffffff;
+    --popover-foreground: #1c1917;
+    --primary: #bf4a02;
+    --primary-foreground: #ffffff;
+    --secondary: #f5f5f4;
+    --secondary-foreground: #292524;
+    --muted: #f5f5f4;
+    --muted-foreground: #57534e;
+    --accent: #fff6ee;
+    --accent-foreground: #1c1917;
+    --destructive: #dc2626;
+    --destructive-foreground: #ffffff;
+    --success: #4a7049;
+    --success-foreground: #ffffff;
+    --info: #3f5d7a;
+    --info-foreground: #ffffff;
+    --glory: #775068;
+    --glory-foreground: #ffffff;
+    --warning: #b45309;
+    --border: #e7e5e4;
+    --input: #d6d3d1;
+    --ring: #e46212;
+    --chart-1: #e46212;
+    --chart-2: #44403c;
+    --chart-3: #b08a2e;
+    --chart-4: #78716c;
+    --chart-5: #8a4b2c;
+    --duration-fast: 120ms;
+    --duration-base: 200ms;
+    --duration-slow: 400ms;
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --typeface-heading: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+    --typeface-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --typeface-mono: ui-monospace, Menlo, Consolas, monospace;
+    --heading-weight: 600;
+    --heading-tracking: -0.02em;
+    --typeface-logo: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+    --shadow-color: 28 25 23;
+    --shadow-strength: 0.08;
+}
+  .dark {
+    color-scheme: dark;
+    --background: #141414;
+    --foreground: #fafaf9;
+    --card: #1c1917;
+    --card-foreground: #fafaf9;
+    --popover: #1c1917;
+    --popover-foreground: #fafaf9;
+    --primary: #f2803f;
+    --primary-foreground: #141414;
+    --secondary: #292524;
+    --secondary-foreground: #e7e5e4;
+    --muted: #292524;
+    --muted-foreground: #a8a29e;
+    --accent: #2b1c12;
+    --accent-foreground: #fafaf9;
+    --destructive: #f87171;
+    --success: #7fa876;
+    --success-foreground: #141414;
+    --info: #7d9fbd;
+    --info-foreground: #141414;
+    --glory: #b595ad;
+    --glory-foreground: #141414;
+    --warning: #fbbf24;
+    --border: #292524;
+    --input: #44403c;
+    --ring: #f2803f;
+    --chart-1: #f2803f;
+    --chart-2: #e7e5e4;
+    --chart-3: #d9b862;
+    --chart-4: #8a817c;
+    --chart-5: #b5714d;
+    --shadow-color: 0 0 0;
+    --shadow-strength: 0.4;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    transition: background-color var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard);
+    }
+}
+
+@layer utilities {
+  .fc::first-letter {
+    text-transform: uppercase;
+    }
+  .animate-spin-slow {
+    animation: rrv-spin 3s linear infinite;
+    }
+}
+  :where(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--typeface-heading);
+    font-weight: var(--heading-weight);
+}
+  :where(h1) {
+    letter-spacing: var(--heading-tracking);
+}
+  :where(h2) {
+    letter-spacing: calc(var(--heading-tracking) / 2);
+}
+  :where(h3, h4, h5, h6) {
+    letter-spacing: 0;
+}

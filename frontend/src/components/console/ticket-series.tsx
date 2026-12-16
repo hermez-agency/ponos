@@ -325,9 +325,9 @@ function Series({ column, onClose }: { column: SeriesColumn; onClose: () => void
             <p
               role="status"
               data-slot="series-settled"
-              className="bg-tr-green/10 text-foreground flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm"
+              className="bg-success/10 text-foreground flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm"
             >
-              <CircleCheck className="text-tr-green size-4 shrink-0" />
+              <CircleCheck className="text-success size-4 shrink-0" />
               <span className="min-w-0 flex-1 truncate">
                 {t(words.settled)}
                 {seen.current.get(undoable.id) ? ` — ${titleOf(seen.current.get(undoable.id)!)}` : ""}
@@ -547,7 +547,7 @@ function Entry({
       )}
     >
       {done ? (
-        <CircleCheck className="text-tr-green size-3.5 shrink-0" aria-label={t("Decided")} />
+        <CircleCheck className="text-success size-3.5 shrink-0" aria-label={t("Decided")} />
       ) : (
         <span className="text-muted-foreground font-mono tabular-nums">{number}</span>
       )}

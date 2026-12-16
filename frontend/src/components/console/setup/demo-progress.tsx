@@ -41,7 +41,7 @@ export function DemoProgress({
         {outcome === "waiting" ? (
           <LoaderCircle className="text-primary size-4 animate-spin" />
         ) : outcome === "done" ? (
-          <CircleCheck className="text-tr-green size-4" />
+          <CircleCheck className="text-success size-4" />
         ) : (
           <CircleAlert className="text-destructive size-4" />
         )}

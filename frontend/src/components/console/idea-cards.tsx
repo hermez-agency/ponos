@@ -54,9 +54,9 @@ import { ago } from "./ticket-bits"
 /** The colour a status is said in: a dot and a word, the same in both themes. */
 const TONE: Record<IdeaStatus, string> = {
   proposed: "bg-primary",
-  kept: "bg-emerald-500",
+  kept: "bg-success",
   discarded: "bg-muted-foreground/60",
-  ticket: "bg-violet-500",
+  ticket: "bg-glory",
 }
 
 function StatusBadge({ status }: { status: IdeaStatus }) {
@@ -72,10 +72,10 @@ function StatusBadge({ status }: { status: IdeaStatus }) {
 /* A tint each, so a list is sorted at a glance — security the loudest, since
  * it is the one to deal with first. */
 const CATEGORY_TONE: Record<Exclude<IdeaCategory, "">, string> = {
-  ux: "border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300",
-  feature: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  security: "border-rose-500/40 bg-rose-500/15 text-rose-700 dark:text-rose-300",
-  technical: "border-slate-500/30 bg-slate-500/10 text-slate-700 dark:text-slate-300",
+  ux: "border-glory/30 bg-glory/10 text-glory",
+  feature: "border-warning/30 bg-warning/10 text-warning",
+  security: "border-destructive/40 bg-destructive/15 text-destructive",
+  technical: "border-border bg-muted text-muted-foreground",
 }
 
 /** The category an idea was sorted into; nothing for one nobody sorted. */
@@ -96,9 +96,9 @@ export function CategoryBadge({ category }: { category: IdeaCategory }) {
 /* The colour of a score, in the tints the categories use: readable on a light
  * card and on a dark one. Not scored is grey, and says so in words. */
 const SCORE_TONE: Record<Tone, string> = {
-  green: "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  orange: "border-amber-500/45 bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  red: "border-rose-500/40 bg-rose-500/15 text-rose-700 dark:text-rose-300",
+  green: "border-success/40 bg-success/15 text-success",
+  orange: "border-warning/45 bg-warning/15 text-warning",
+  red: "border-destructive/40 bg-destructive/15 text-destructive",
   unscored: "border-border bg-muted text-muted-foreground",
 }
 

@@ -252,7 +252,7 @@ export function RunnerStrip({ action }: { action?: React.ReactNode }) {
                 ? counted(running, "{{count}} ticket in progress", "{{count}} tickets in progress")
                 : t("nothing in progress")
             }
-            tone={sessions.length ? "text-tr-green" : undefined}
+            tone={sessions.length ? "text-success" : undefined}
           />
           <Popover>
             <PopoverTrigger
@@ -273,7 +273,7 @@ export function RunnerStrip({ action }: { action?: React.ReactNode }) {
                       ? counted(places.queue.length, "{{count}} ticket waiting", "{{count}} tickets waiting")
                       : t("nothing waits")
                 }
-                tone={!on ? "text-tr-amber" : paused ? "text-tr-violet" : undefined}
+                tone={!on ? "text-warning" : paused ? "text-glory" : undefined}
                 // "nothing waits" says less than the other two notes: where the
                 // line is short, it is the one that gives way.
                 spare={on && !paused && !places?.queue.length}

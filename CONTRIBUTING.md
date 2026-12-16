@@ -173,16 +173,18 @@ tests run one after another, and one for everything else, in parallel — a cons
 single conversation, and a turn left running there would be in every other test's way. Set
 `PONOS_E2E_PORT` to pin them (the chat takes the next port).
 
-**One set of tokens for the console and the site.** The colours of both themes —
-Hermez's, the design system in hermez-agency/brand-assets, on its stone greys and its
-orange —, the faces (Bricolage Grotesque for headings, the system's own for the rest), the
-radius, the `--tr-*` status colours and the chart
-series live in `frontend/src/tokens.css`, which `index.css` imports. The landing page has
-no build step, so it links `docs/tokens.css` — a copy that `npm run build` writes and that
-`tests/run.py` checks is still byte for byte the source. Change a colour in
-`frontend/src/tokens.css`, build, and commit both; `docs/index.html` names no colour of its
-own, and recopies the shapes of the console's shadcn button, badge, card and tabs as plain
-classes.
+**One theme for the console and the site: Brand Assets'.** The colours of both themes,
+the faces (Schibsted Grotesk for headings, the system's own for the rest), the radii and the
+shadows are Hermez's design system, hermez-agency/brand-assets, and come from its shadcn
+registry into `frontend/src/theme.css` — a file nobody edits by hand (AGENTS.md, « Le thème
+Brand Assets », says how to update it). `frontend/src/tokens.css` holds only what Ponos
+needs on top — the chart series, the families of blocks, the sub-types of a ticket — each a
+`var()` of a Brand Assets token, never a value: `tests/run.py` refuses one. A colour the
+charter lacks is built from its tokens there, and named in the pull request as a candidate to
+move up into Brand Assets. `index.css` imports both. The landing page has no build step, so
+it links `docs/tokens.css` — the two files in one, which `npm run build` writes and
+`tests/run.py` checks; `docs/index.html` names no colour of its own, and recopies the shapes
+of the console's shadcn button, badge, card and tabs as plain classes.
 
 `npm test` runs `src/lib/*.test.ts` with Node's own test runner, which reads TypeScript as it
 is (Node 22.18 or later): what it covers is what the message bar decides without a page —
@@ -367,8 +369,8 @@ under) and `favicon.svg` (the simple one). It is the favicon of the site and of 
 the icon a dock and a notification show, and the Dokploy template's. An app icon is square:
 the head on a `#1c1917` stone ground at about 73 % of the side — a rounded square for the
 installed app, the stone to the edge for iOS and for the maskable icon, the head inside its
-safe zone. Its orange is the `--brand` token of `tokens.css`: headings, icons and the logo,
-never running text.
+safe zone. Its orange is Brand Assets' `--hermez-orange` (`theme.css`): headings, icons and
+the logo, never running text.
 
 ### In the console
 

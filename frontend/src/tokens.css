@@ -1,211 +1,49 @@
-/* Ponos's design tokens: every colour, the faces, the radius.
+/* What Ponos draws that Brand Assets has no name for — built from Brand
+ * Assets' tokens, never from a value of its own.
  *
- * One file, because there are two pages that have to look like one product —
- * the console, which imports it from `index.css`, and the landing page, which
- * has no build step and links `docs/tokens.css`. That second file is this one,
- * copied by `npm run build` and checked by `tests/run.py`: edit this one, never
- * that one. Plain custom properties and nothing Tailwind would have to read,
- * so both pages take the file as it is.
- */
-
-/* The console's palette, as shadcn/ui names things.
+ * The palette, the faces, the radii and the shadows are Brand Assets' and
+ * nobody else's: `theme.css`, which its registry writes (AGENTS.md, « Le thème
+ * Brand Assets »). This file only names, in the console's words, which of
+ * those tokens a series of a chart, a family of blocks or a sub-type of ticket
+ * is drawn in, so a component asks for `var(--subtype-bug)` and gets the same
+ * colour everywhere. Each is a candidate to move up into Brand Assets once
+ * another product needs it; until then, nothing here is a colour.
  *
- * It is Hermez's, the design system every shadcn project of the agency shares
- * (hermez-agency/brand-assets, `site/src/styles.css`, the Portfolio theme):
- * warm "stone" greys, the brand's orange, and the values below are taken from
- * there rather than picked here. The brand's orange itself, `#e46212`, is the
- * focus ring and the first colour of a chart; a button wears the deeper
- * `#bf4a02`, because white on `#e46212` is 3.6:1 and on `#bf4a02` 5.0:1.
+ * The status of a ticket needs no name of its own: a column is drawn in
+ * `success` (ready, waiting), `primary` (running), `warning` (blocked),
+ * `glory` (in review) or `info` (validated), straight from the theme.
  *
- * The design system is light only; the console is not. Dark is still the mode
- * it opens in — it sits beside a terminal and an editor and the thing it
- * shows most of the time is a log — and its dark is the same stone, taken one
- * ladder down: the page, the card on it, the popover above that, and the fill
- * behind a control. The orange lightens to `#f2803f` there, under a stone text
- * (7.5:1).
- *
- * `--tr-*` are the console's own colours: the ones a column heading, a status
- * tag or a session step is drawn in. They are not shadcn's to name, and they
- * are declared here so a component can ask for `text-tr-green` and get the same
- * green everywhere. Each is at least 4.5:1 on every surface it is written on —
- * the page, a card, the muted fill, and the 10–15% tint of itself an alert or a
- * tag is filled with — which is why the light ones are a shade deeper than
- * Tailwind's 700s. `--field` is not shadcn's either: it is the fill every
- * control sits on, and it exists because a form of filled boxes reads as a
- * form where a form of outlines reads as a table.
+ * Plain custom properties and nothing Tailwind has to read: the landing page
+ * links this file too, behind the theme (`docs/tokens.css`, which the build
+ * writes — see `vite.config.ts`).
  */
 
 :root {
-  /* The base radius; every other one is derived from it (see `index.css`). */
-  --radius: 0.75rem;
+  /* The four series the activity chart draws: created, closed, open and
+     spent, each on a token of its own so that no two read alike. */
+  --series-1: var(--chart-1);
+  --series-2: var(--info);
+  --series-3: var(--success);
+  --series-4: var(--glory);
 
-  --background: #f4f3f1;
-  --foreground: #1c1917;
-  --card: #ffffff;
-  --card-foreground: #1c1917;
-  --popover: #ffffff;
-  --popover-foreground: #1c1917;
-  --primary: #bf4a02;
-  --primary-foreground: #ffffff;
-  --secondary: #e7e4e0;
-  --secondary-foreground: #292524;
-  --muted: #e7e4e0;
-  --muted-foreground: #57534e;
-  --accent: #fff6ee;
-  --accent-foreground: #1c1917;
-  /* The design system's `#dc2626` is 4.4:1 on the muted fill a priority's
-     "Urgent" sits on, and less on the tint of itself an error is drawn on:
-     the same red, a step deeper. */
-  --destructive: #cc2020;
-  --destructive-foreground: #ffffff;
-  --border: #d0ccc8;
-  --input: #a8a29e;
-  --ring: #e46212;
-  --field: #f4f3f1;
-  /* The logo's orange, the robot's head: for headings, icons and the logo
-     only, never running text — it is 3.3:1 on a light ground. The same in
-     both themes, like the logo; text in orange is `--primary`. */
-  --brand: #e8611a;
-
-  --sidebar: #e9e7e4;
-  --sidebar-foreground: #1c1917;
-  --sidebar-primary: #bf4a02;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e2dfdb;
-  --sidebar-accent-foreground: #1c1917;
-  --sidebar-border: #d0ccc8;
-  --sidebar-ring: #e46212;
-
-  --tr-green: #147a3a;
-  --tr-amber: #a14a08;
-  --tr-red: #c2312a;
-  --tr-violet: #7c3aed;
-  --tr-pink: #c2206a;
-
-  /* The design system's data palette. */
-  --chart-1: #e46212;
-  --chart-2: #0f766e;
-  --chart-3: #ca8a04;
-  --chart-4: #7c3aed;
-  --chart-5: #2563eb;
-
-  /* What a shadow is made of, the colour as RGB channels and how strong it is:
-     the shadows themselves are drawn in `index.css`. */
-  --shadow-color: 28 25 23;
-  --shadow-strength: 0.08;
-
-  /* The two series a chart draws, and only charts: slots 1 and 2 of a
-     palette checked for colour blindness in both themes, rather than the
-     tags' blue and amber, which were picked to be told from text. */
-  --series-1: #0e8fa8;
-  --series-2: #eb6834;
-  /* A third, for the line drawn over the two: slot 3 of the same palette. */
-  --series-3: #1baf7a;
-  /* A fourth, for the spending line: violet, apart from the other three in both themes. */
-  --series-4: #7a5ad1;
-  /* The five families a block falls in (blocks.py), in a fixed order: slots
-     1 to 5 of the same checked palette, so that a stacked bar of them is
-     still read apart by somebody who does not see red from green. */
-  --family-merge: #2a78d6;
-  --family-session: #eb6834;
-  --family-infrastructure: #1baf7a;
-  --family-question: #eda100;
-  --family-access: #e87ba4;
+  /* The five families a block falls in (blocks.py), in a fixed order. */
+  --family-merge: var(--info);
+  --family-session: var(--chart-1);
+  --family-infrastructure: var(--success);
+  --family-question: var(--warning);
+  --family-access: var(--glory);
 
   /* The sub-types of a code ticket (subtypes.py), on the dot of their badge
-     and in the bars of the statistics — the colour alone tells them apart,
-     with no emoji beside it. `none` is a ticket of no sub-type: a darker grey
-     than Chore's, never mistaken for it. */
-  --subtype-bug: #c8332a;
-  --subtype-feature: #15803d;
-  --subtype-improvement: #2a78d6;
-  --subtype-chore: #6b7280;
-  --subtype-refactor: #7c3aed;
-  --subtype-perf: #c98500;
-  --subtype-docs: #8b6b4a;
-  --subtype-security: #eb6834;
-  --subtype-none: #374151;
-}
-
-.dark {
-  --background: #0f0e0d;
-  --foreground: #fafaf9;
-  --card: #2f2b28;
-  --card-foreground: #fafaf9;
-  --popover: #35302d;
-  --popover-foreground: #fafaf9;
-  --primary: #f2803f;
-  --primary-foreground: #0f0e0d;
-  --secondary: #322d2a;
-  --secondary-foreground: #e7e5e4;
-  /* Under the card, not beside it: a track or a chip filled with `--muted`
-     sits on a card more often than on the page, and a fill the card's own
-     colour is not drawn at all. */
-  --muted: #1f1c1a;
-  --muted-foreground: #a8a29e;
-  --accent: #2b1c12;
-  --accent-foreground: #fafaf9;
-  --destructive: #f87171;
-  --destructive-foreground: #141414;
-  --border: #45403b;
-  --input: #6b6560;
-  --ring: #f2803f;
-  --field: #1f1c1a;
-
-  /* A shade below the page, not above it: the sidebar is the frame, and a
-     frame that glows brighter than what it holds is a frame you keep reading. */
-  --sidebar: #0a0908;
-  --sidebar-foreground: #fafaf9;
-  --sidebar-primary: #f2803f;
-  --sidebar-primary-foreground: #0f0e0d;
-  --sidebar-accent: #2e2a27;
-  --sidebar-accent-foreground: #fafaf9;
-  --sidebar-border: #2e2a27;
-  --sidebar-ring: #f2803f;
-
-  --tr-green: #4ade80;
-  --tr-amber: #e5a94e;
-  --tr-red: #f2685f;
-  --tr-violet: #9b7bff;
-  --tr-pink: #f26bae;
-
-  --shadow-color: 0 0 0;
-  --shadow-strength: 0.4;
-
-  --series-1: #2cb5d4;
-  --series-2: #d95926;
-  --series-3: #199e70;
-  --series-4: #9a7ee6;
-  --family-merge: #3987e5;
-  --family-session: #d95926;
-  --family-infrastructure: #199e70;
-  --family-question: #c98500;
-  --family-access: #d55181;
-
-  --subtype-bug: #f2685f;
-  --subtype-feature: #4ade80;
-  --subtype-improvement: #3987e5;
-  --subtype-chore: #9ca3af;
-  --subtype-refactor: #9b7bff;
-  --subtype-perf: #e5a94e;
-  --subtype-docs: #b8946c;
-  --subtype-security: #f28a55;
-  --subtype-none: #6b7280;
-}
-
-/* The faces, the design system's: Bricolage Grotesque, semi-bold, for the
-   headings, and the machine's own faces for everything else — the prose, and
-   the monospace every fact is written in (an id, a path, a cost, a
-   timestamp). The console is served by a Python process on a loopback port and
-   is not going to ask the network for a typeface before it can show you a log:
-   the heading face is bundled with it (`main.tsx`, from Fontsource), and the
-   landing page fetches it. */
-:root {
-  --heading: "Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui,
-    sans-serif;
-  --heading-weight: 600;
-  --heading-tracking: -0.02em;
-  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    sans-serif;
-  --mono: ui-monospace, Menlo, Consolas, monospace;
+     and in the bars of the statistics — the colour alone tells them apart.
+     `none` is a ticket of no sub-type: the darkest of the stones, never
+     mistaken for Chore's. */
+  --subtype-bug: var(--destructive);
+  --subtype-feature: var(--success);
+  --subtype-improvement: var(--info);
+  --subtype-chore: var(--chart-4);
+  --subtype-refactor: var(--glory);
+  --subtype-perf: var(--chart-3);
+  --subtype-docs: var(--chart-5);
+  --subtype-security: var(--chart-1);
+  --subtype-none: var(--chart-2);
 }

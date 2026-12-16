@@ -345,7 +345,7 @@ const SecretController = ({ formInput, onChange }: InputControllerInterface) => 
           role="status"
           className={cn(
             "flex items-center gap-1.5 text-[13px]",
-            tried.ok ? "text-emerald-700 dark:text-emerald-300" : "text-destructive"
+            tried.ok ? "text-success" : "text-destructive"
           )}
         >
           {tried.ok ? <CircleCheck className="size-4 shrink-0" /> : <CircleAlert className="size-4 shrink-0" />}
@@ -556,12 +556,12 @@ function SettingRow({ formInput, onChange, formInputComponent: Control }: FormGr
         </>
       )}
       {field.unavailable ? (
-        <p className="mt-2 text-xs text-amber-700 dark:text-amber-400" data-slot="setting-unavailable">
+        <p className="mt-2 text-xs text-warning" data-slot="setting-unavailable">
           {t(field.unavailable)}
         </p>
       ) : null}
       {field.environment ? (
-        <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">
+        <p className="mt-2 text-xs text-warning">
           <Rich text={t("Given by the environment variable `{{name}}`.", { name: field.environment })} />
         </p>
       ) : null}
@@ -1043,7 +1043,7 @@ function SaveBar() {
       : note?.bad
         ? { text: note.text, tone: "text-destructive" }
         : note
-          ? { text: t("Saved ✓"), tone: "text-tr-green" }
+          ? { text: t("Saved ✓"), tone: "text-success" }
           : { text: t("No changes"), tone: "text-muted-foreground" }
 
   return (
@@ -1052,7 +1052,7 @@ function SaveBar() {
       className={cn(
         "mt-6 flex flex-wrap items-center justify-end gap-2 border-t py-3",
         changed > 0 &&
-          "bg-background/95 sticky bottom-(--bottom-nav) z-10 pr-16 shadow-[0_-6px_12px_-8px_rgb(0_0_0/0.2)] backdrop-blur"
+          "bg-background/95 sticky bottom-(--bottom-nav) z-10 pr-16 shadow-[0_-4px_12px_-2px_rgb(var(--shadow-color)/var(--shadow-strength))] backdrop-blur"
       )}
     >
       <span

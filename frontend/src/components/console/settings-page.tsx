@@ -319,7 +319,7 @@ function DockerState() {
   if (!docker) return null
   return (
     <p className="pt-1 pb-2 text-[13px]" data-slot="docker-state">
-      <span className={docker.available ? "font-semibold text-emerald-700 dark:text-emerald-400" : "font-semibold"}>
+      <span className={docker.available ? "font-semibold text-success" : "font-semibold"}>
         {docker.available ? t("Docker detected") : t("Docker missing")}
       </span>
     </p>

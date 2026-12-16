@@ -262,7 +262,7 @@ export function PauseBand({ pause: held }: { pause: RunnerPause }) {
   if (!worded) return null
   return (
     <Alert
-      className="border-tr-violet/40 bg-tr-violet/10 [&>svg]:text-tr-violet"
+      className="border-glory/40 bg-glory/10 [&>svg]:text-glory"
       data-slot="pause-band"
     >
       <PauseCircle aria-hidden />

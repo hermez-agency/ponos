@@ -179,7 +179,7 @@ function Outcomes({ read, chosen, onToggle }: { read: Imported; chosen?: Set<str
               <span className="text-muted-foreground">{line}</span>
             </span>
             {category.conflicts.length ? (
-              <span className="text-amber-700 dark:text-amber-400 text-[13px]" data-testid={`conflicts-${category.key}`}>
+              <span className="text-warning text-[13px]" data-testid={`conflicts-${category.key}`}>
                 {counted(
                   category.conflicts.length,
                   "{{count}} conflict, left as it is here:",

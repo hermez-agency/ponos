@@ -218,7 +218,7 @@ function HeldToken({ token, onGone }: { token: GithubToken; onGone: () => void }
       <CardHeader className="gap-1 px-5 pt-5 pb-3 sm:px-6">
         <CardTitle className="flex items-center gap-2 text-base">
           {t("Access token")}
-          <Badge variant="outline" className="text-tr-green border-tr-green/30">
+          <Badge variant="outline" className="text-success border-success/30">
             {t("Connected")}
           </Badge>
         </CardTitle>
@@ -305,7 +305,7 @@ function Connected({ app, onGone }: { app: GithubApp; onGone: () => void }) {
       <CardHeader className="gap-1 px-5 pt-5 pb-3 sm:px-6">
         <CardTitle className="flex items-center gap-2 text-base">
           {app.name || app.slug}
-          <Badge variant="outline" className="text-tr-green border-tr-green/30">
+          <Badge variant="outline" className="text-success border-success/30">
             {t("Connected")}
           </Badge>
         </CardTitle>

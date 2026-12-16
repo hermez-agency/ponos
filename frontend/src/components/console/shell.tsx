@@ -129,11 +129,11 @@ function SyncLine() {
         <span
           className={cn(
             "flex items-center gap-1.5 px-2 font-mono text-[0.7rem]",
-            troubled ? "text-tr-amber" : "text-muted-foreground"
+            troubled ? "text-warning" : "text-muted-foreground"
           )}
         >
           <span
-            className={cn("size-1.5 shrink-0 rounded-full", troubled ? "bg-tr-amber" : "bg-tr-green")}
+            className={cn("size-1.5 shrink-0 rounded-full", troubled ? "bg-warning" : "bg-success")}
           />
           <span>{t("synced {{age}}", { age })}</span>
         </span>
@@ -220,13 +220,13 @@ export function TopBarEnd() {
           <span
             className={cn(
               "flex items-center gap-1.5 px-2 font-mono text-[0.7rem]",
-              connection === "live" ? "text-tr-green" : "text-muted-foreground"
+              connection === "live" ? "text-success" : "text-muted-foreground"
             )}
           >
             <span
               className={cn(
                 "size-1.5 shrink-0 rounded-full",
-                connection === "live" ? "bg-tr-green" : "bg-tr-amber animate-pulse"
+                connection === "live" ? "bg-success" : "bg-warning animate-pulse"
               )}
             />
             <span>{word}</span>
