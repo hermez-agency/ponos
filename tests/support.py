@@ -346,6 +346,7 @@ def _bare_runner(client: Any) -> Runner:
     runner.quiet = True
     runner._comments = {}
     runner._usage_warned = False
+    runner._login_checked_at, runner._login_lock = 0.0, threading.Lock()
     runner._spellings = conversation.names()
     runner._me = ""  # the board never said; the signature is all there is
     runner._identity_error = ""
@@ -808,6 +809,7 @@ def _board_runner(
     runner._following = set()
     runner._comments = {}
     runner._usage_warned = False
+    runner._login_checked_at, runner._login_lock = 0.0, threading.Lock()
     runner._spellings = conversation.names()
     runner._me = ""
     runner._identity_error = ""

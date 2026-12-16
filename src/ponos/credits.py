@@ -162,6 +162,37 @@ def held(*, what: str = "spent") -> float:
     return until if until > time.time() else 0.0
 
 
+def extend(until: float, *, what: str) -> None:
+    """Push a standing wait's moment back, keeping when it began — `hold` if there is none.
+
+    The sign-in's wait is the one that needs it: nobody knows when it ends, so
+    the probe that finds it still signed out moves it on, and `since` stays the
+    start of the episode its reminders and its « back » are counted from.
+    """
+    try:
+        with db.transaction() as connection:
+            moved = connection.execute(
+                "UPDATE waits SET until = ? WHERE what = ?", (float(until), what)
+            ).rowcount
+            if not moved:
+                connection.execute(
+                    "INSERT INTO waits (what, until, since) VALUES (?, ?, ?)",
+                    (what, float(until), time.time()),
+                )
+    except db.ERRORS:
+        pass
+
+
+def since(*, what: str) -> float:
+    """When the wait was written, whether or not its moment has passed — 0.0 without one."""
+    try:
+        with db.transaction(immediate=False) as connection:
+            row = connection.execute("SELECT since FROM waits WHERE what = ?", (what,)).fetchone()
+    except db.ERRORS:
+        return 0.0
+    return float(row[0]) if row else 0.0
+
+
 def release(*, what: str = "spent") -> bool:
     """Forget the wait. True when there was one to forget."""
     try:
@@ -317,6 +348,22 @@ def _token() -> str:
     if isinstance(expires, (int, float)) and expires / 1000 <= time.time():
         return ""
     return token if isinstance(token, str) else ""
+
+
+def token_expired() -> bool:
+    """Is there a subscription token, and has it run out? Not the same as no token at all.
+
+    What tells a reading that failed because the sign-in is over from one that
+    failed for any other reason — see `Reports._reserve`.
+    """
+    try:
+        oauth = json.loads((_config_dir() / ".credentials.json").read_text(encoding="utf-8"))[
+            "claudeAiOauth"
+        ]
+        expires = oauth.get("expiresAt")
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return False
+    return isinstance(expires, (int, float)) and expires / 1000 <= time.time()
 
 
 def _fetch() -> Reading | None:

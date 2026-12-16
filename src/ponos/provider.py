@@ -29,7 +29,9 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import time
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 from . import http, openrouter, session
@@ -62,6 +64,12 @@ class Check:
 
     ok: bool
     said: str
+    # For `cli_login` only. When the sign-in reaches its fixed end
+    # (`loginExpiresAt`, which using it does not push back), 0.0 when it names
+    # none; and whether `claude auth status` answered at all — a CLI that is
+    # missing or timed out says nothing about the sign-in.
+    ends_at: float = 0.0
+    answered: bool = True
 
 
 def chosen(config: Config) -> str:
@@ -121,7 +129,7 @@ def cli_login() -> Check:
     """
     binary = session.available()
     if not binary:
-        return Check(False, "claude is not installed")
+        return Check(False, "claude is not installed", answered=False)
     quiet = {
         name: value
         for name, value in os.environ.items()
@@ -136,7 +144,7 @@ def cli_login() -> Check:
             env=quiet,
         )
     except (OSError, subprocess.SubprocessError) as error:
-        return Check(False, f"claude auth status: {error}")
+        return Check(False, f"claude auth status: {error}", answered=False)
     try:
         status = json.loads(answered.stdout or "{}")
     except ValueError:
@@ -147,9 +155,32 @@ def cli_login() -> Check:
         # `claude setup-token`, given as CLAUDE_CODE_OAUTH_TOKEN: the
         # subscription, with no account to name — and no sign-in to keep.
         return Check(True, f"subscription token ({OAUTH_TOKEN_ENV})")
+    ends_at = _moment(status.get("loginExpiresAt"))
+    if ends_at and ends_at <= time.time():
+        # Not proven that `loggedIn` turns false on the day without a refresh
+        # being tried: the date is the CLI's own word that it is over.
+        return Check(False, f"the sign-in has ended — {LOGIN}", ends_at)
     who = str(status.get("email") or status.get("orgName") or "an account")
     plan = str(status.get("subscriptionType") or "")
-    return Check(True, f"{who} ({plan})" if plan else who)
+    return Check(True, f"{who} ({plan})" if plan else who, ends_at)
+
+
+def _moment(value: object) -> float:
+    """`loginExpiresAt`, in seconds since the epoch — 0.0 when it names no moment.
+
+    An ISO date is what the CLI writes today; a number, in seconds or in
+    milliseconds, is read too rather than taken for no date at all.
+    """
+    if isinstance(value, bool):
+        return 0.0
+    if isinstance(value, (int, float)):
+        return float(value) / 1000 if value > 10**11 else float(value)
+    if not isinstance(value, str) or not value.strip():
+        return 0.0
+    try:
+        return datetime.fromisoformat(value.strip().replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return 0.0
 
 
 def _get(service: str, url: str, headers: dict[str, str]) -> tuple[int, dict[str, Any]]:

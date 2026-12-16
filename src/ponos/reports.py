@@ -77,6 +77,21 @@ UNWORKED = ("waiting", "requeued", "interrupted", "network-retry")
 # Minutes before each new try of a ticket the network cut: the last one repeats.
 NETWORK_WAITS = (5, 15, 45)
 
+# The sign-in, asked of `claude auth status` beside the places — see
+# `check_login`. Not a session, and not a credit spent: a sign-in lost while the
+# queue is empty, or under the reserve, is otherwise found out only by the first
+# session that dies on it.
+LOGIN_CHECK_SECONDS = 300
+# While it lasts, the phones are told again an hour in, then every four hours;
+# when they were last told is a row of `waits` of its own, so that a restarted
+# daemon does not tell them again straight away.
+LOGIN_FIRST_REMINDER = 3600
+LOGIN_REMINDER_EVERY = 4 * 3600
+LOGIN_REMINDED = "login-reminded"
+# A sign-in has a fixed end (`loginExpiresAt`): said once a day in its last three.
+LOGIN_ENDING_NOTICE = 3 * 24 * 3600
+LOGIN_ENDING = "login-ending"
+
 # What a session identifier looks like — `session.new_id` draws a UUID4. Matched
 # rather than trusted because the Session column is a column like any other: a
 # cell somebody typed into must not become a `claude --resume` of its own.
@@ -1053,12 +1068,7 @@ class Reports(Base):
         if outcome.signed_out:
             # Said once, however many sessions die on it: the first wins the
             # note, and the passes after it start nothing that could die again.
-            if credits.hold_once(outcome.resets_at, what="login"):
-                self.say(f"  ⏸ signed out of Claude — nothing is run until `{provider.LOGIN}`")
-                self._announce(
-                    self.voice.say("signed-out"),
-                    self.voice.say("signed-out-detail", command=provider.LOGIN),
-                )
+            self._signed_out()
             return
         credits.hold(outcome.resets_at)
         when = credits.when(outcome.resets_at)
@@ -1293,6 +1303,10 @@ class Reports(Base):
         if not self._waits_for_credits:
             return 0.0
         reading = credits.used()
+        if reading is None and self._signed_out_of_usage():
+            # Not an unknown: the sign-in is gone, and `signed-out` is the one
+            # thing the phones are told about it.
+            return credits.held(what="login")
         if reading is None:
             # Said once per run, not once per free place — a warning repeated
             # every ten seconds is a warning nobody reads — and to the phone
@@ -1420,11 +1434,137 @@ class Reports(Base):
         if signed_out:
             if not provider.cli_login().ok:
                 return signed_out
-            credits.release(what="login")
-            self.say("  ▶ signed in to Claude again — carrying on")
+            self._signed_in_again()
         until = credits.held()
         if until:
             return until
         if credits.release():
             self.say("  ▶ the credits are back — carrying on")
         return 0.0
+
+    # -- the sign-in, asked beside the places ----------------------------------
+
+    def check_login(self, *, force: bool = False) -> None:
+        """Is the CLI still signed in? Asked of `claude auth status`, never of a session.
+
+        Every `LOGIN_CHECK_SECONDS` at most, whoever asks — the daemon's probe,
+        a reading of the usage that failed. The `login` wait of credits.py is
+        the one place the answer is kept, written here as by `_hold_credits`:
+        a queue that is empty, a pause for credit or the reserve start no
+        session, so nothing else would find the sign-in gone. A CLI that did
+        not answer says nothing either way and changes nothing.
+        """
+        if provider.chosen(self.config) != "cli":
+            return
+        # Asked already, by the other thread: the places' loop does not wait
+        # the fifteen seconds `claude auth status` may take for the same answer.
+        if not self._login_lock.acquire(blocking=False):
+            return
+        try:
+            now = time.time()
+            if not force and now - self._login_checked_at < LOGIN_CHECK_SECONDS:
+                return
+            self._login_checked_at = now
+            check = provider.cli_login()
+            if not check.answered:
+                return
+            if not check.ok:
+                self._signed_out()
+                return
+            self._signed_in_again()
+            self._login_ending(check.ends_at)
+        finally:
+            self._login_lock.release()
+
+    def _signed_out(self) -> None:
+        """The sign-in is gone: its wait written once, moved on after, and the phones reminded.
+
+        The wait's moment is pushed back each time it is found still gone, so
+        that it never lapses into a second episode — `since` stays the moment
+        the first one began, which the reminders and the « back » count from.
+        """
+        now = time.time()
+        if credits.hold_once(now + credits.LONGEST_WAIT, what="login"):
+            credits.release(what=LOGIN_REMINDED)
+            self.say(f"  ⏸ signed out of Claude — nothing is run until `{provider.LOGIN}`")
+            self._announce(self.voice.say("signed-out"), self._signed_out_detail(now))
+            return
+        credits.extend(now + credits.LONGEST_WAIT, what="login")
+        began = credits.since(what="login") or now
+        reminded = credits.since(what=LOGIN_REMINDED)
+        due = (
+            now - reminded >= LOGIN_REMINDER_EVERY
+            if reminded
+            else now - began >= LOGIN_FIRST_REMINDER
+        )
+        if due:
+            credits.hold(now + LOGIN_REMINDER_EVERY, what=LOGIN_REMINDED)
+            self._announce(self.voice.say("signed-out-still"), self._signed_out_detail(began))
+
+    def _signed_out_detail(self, began: float) -> str:
+        return self.voice.say(
+            "signed-out-waiting",
+            command=provider.LOGIN,
+            since=credits.moment(began),
+            waiting=self.voice.count(self._tickets_waiting(), "ticket"),
+        )
+
+    def _signed_in_again(self) -> bool:
+        """The sign-in is back: the wait lifted and said once, with how long it lasted."""
+        began = credits.since(what="login")
+        if not credits.release(what="login"):
+            return False
+        credits.release(what=LOGIN_REMINDED)
+        self.say("  ▶ signed in to Claude again — carrying on")
+        self._announce(
+            self.voice.say("signed-in-again"),
+            self.voice.say(
+                "signed-in-again-detail",
+                lasted=self.voice.lasted(time.time() - began if began else 0.0),
+            ),
+        )
+        return True
+
+    def _login_ending(self, ends_at: float) -> None:
+        """A sign-in in its last three days: said once a day, with the day and the hour it ends."""
+        now = time.time()
+        if not ends_at or ends_at - now > LOGIN_ENDING_NOTICE:
+            return
+        if credits.hold_once(now + 24 * 3600, what=LOGIN_ENDING):
+            day, hour = credits.moment(ends_at).split(" ")
+            self.say(f"  ! the Claude sign-in ends on {day} at {hour} — `{provider.LOGIN}` before")
+            self._announce(
+                self.voice.say("login-ending"),
+                self.voice.say("login-ending-detail", day=day, hour=hour, command=provider.LOGIN),
+            )
+
+    def _signed_out_of_usage(self) -> bool:
+        """Did the usage go unread because the sign-in is gone, rather than for any other reason?
+
+        A token that expired is asked about — `claude auth status`, at most
+        every `LOGIN_CHECK_SECONDS` — rather than taken for a sign-in that
+        ended: the CLI refreshes it when it is used, and one nobody used for a
+        while is stale, not lost.
+        """
+        if credits.held(what="login"):
+            return True
+        if not credits.token_expired():
+            return False
+        self.check_login()
+        return bool(credits.held(what="login"))
+
+    def _tickets_waiting(self) -> int:
+        """Ready, and waiting for credit: what a sign-in that is gone holds up."""
+        try:
+            pages = self.client.query(self.database, self._ready_filter())
+            flag = self.waiting_flag()
+            if flag:
+                pages = [
+                    *pages,
+                    *self.client.query(
+                        self.database, {"property": flag, "checkbox": {"equals": True}}
+                    ),
+                ]
+        except store.StoreError:
+            return 0
+        return len({page.id for page in pages})
