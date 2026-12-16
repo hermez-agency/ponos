@@ -266,3 +266,37 @@ def the_landing_pages_send_the_documentation_to_the_site() -> None:
         assert "blob/main/guide/" not in text and "blob/main/CONTRIBUTING" not in text, path
     french = (ROOT / "docs/fr/index.html").read_text(encoding="utf-8")
     assert 'href="../docs/" hreflang="en">Documentation (en anglais)</a>' in french
+
+
+@case
+def every_page_of_the_site_sends_a_french_browser_to_its_french_page_once() -> None:
+    """One script, `build_blog.LANGUAGE_SCRIPT`, in every page's head, and the same.
+
+    The landing pages are written by hand: they copy it as it is, or a fix to one
+    copy leaves the other pages redirecting the old way. It reads the `hreflang`
+    links, so it comes after them; and before the stylesheets, so a visitor sent
+    on does not wait for them first. Canonical and hreflang do not move: robots
+    read the links, the redirection is the browser's alone.
+    """
+    pages = [
+        ROOT / "docs/index.html",
+        ROOT / "docs/fr/index.html",
+        *sorted((ROOT / "docs").glob("**/blog/**/index.html")),
+        *sorted((ROOT / "docs").glob("**/compare/**/index.html")),
+        *sorted((ROOT / "docs/docs").glob("**/index.html")),
+    ]
+    for page in pages:
+        html = page.read_text(encoding="utf-8")
+        name = page.relative_to(ROOT)
+        assert html.count(build_blog.LANGUAGE_SCRIPT) == 1, (
+            f"{name} lacks the language script, or a copy drifted"
+        )
+        at = html.index(build_blog.LANGUAGE_SCRIPT)
+        assert (
+            html.rindex('<link rel="alternate" hreflang=') < at < html.index('rel="stylesheet"')
+        ), name
+        assert html.count("ponos-lang") == 1, name
+    assert (
+        "location.replace(" in build_blog.LANGUAGE_SCRIPT
+        and "x-default" in build_blog.LANGUAGE_SCRIPT
+    )

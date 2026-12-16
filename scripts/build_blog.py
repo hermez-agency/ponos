@@ -503,6 +503,37 @@ def _json(data: object) -> str:
 
 ORG = {"@type": "Organization", "name": "Hermez", "url": "https://hermez.dev"}
 
+# La langue du visiteur, écrite une fois pour toutes les pages : celles d'ici,
+# et recopiée telle quelle dans docs/index.html et docs/fr/index.html (un test
+# vérifie que les trois concordent). Elle ne connaît aucune langue par son nom :
+# elle lit les `hreflang` de la page, si bien qu'une langue de plus n'est qu'une
+# page de plus. Côté client, pour que les robots — qui lisent ces mêmes liens
+# et n'exécutent pas ce détour — gardent chaque page à son adresse.
+LANGUAGE_SCRIPT = """<script>
+  /* Only from the default page (x-default), and with location.replace, so Back
+     does not land on a page that sends you on again. The switch — a link with
+     both hreflang and lang — keeps the visitor's choice, which then wins over
+     the browser's languages. */
+  (function () {
+    var key = "ponos-lang", page = document.documentElement.lang, pages = {};
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a[hreflang][lang]");
+      if (link) try { localStorage.setItem(key, link.getAttribute("hreflang")); } catch (error) {}
+    }, true);
+    var links = document.querySelectorAll('link[rel="alternate"][hreflang]');
+    for (var i = 0; i < links.length; i++) pages[links[i].hreflang.toLowerCase()] = links[i].href;
+    if (!pages["x-default"] || pages[page] !== pages["x-default"]) return;
+    var kept = null;
+    try { kept = localStorage.getItem(key); } catch (error) { /* storage off: the browser decides */ }
+    var asked = kept ? [kept] : navigator.languages || [navigator.language || ""];
+    for (var j = 0; j < asked.length; j++) {
+      var code = String(asked[j]).toLowerCase().split("-")[0];
+      if (code === page) return;
+      if (pages[code]) return location.replace(new URL(pages[code]).pathname + location.search + location.hash);
+    }
+  })();
+</script>"""
+
 
 def _head(
     *,
@@ -527,6 +558,7 @@ def _head(
     ]
     for code, target in alternates.items():
         tags.append(f'<link rel="alternate" hreflang="{code}" href="{SITE}/{target}">')
+    tags.append(LANGUAGE_SCRIPT)
     tags += [
         f'<link rel="alternate" type="application/atom+xml" title="{_e(WORDS[lang]["feed"])}" '
         f'href="{SITE}/{_prefix(lang)}blog/feed.xml">',
