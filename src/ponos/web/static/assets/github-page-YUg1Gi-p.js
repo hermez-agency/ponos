@@ -1,1 +1,0 @@
-export{n as GithubPage}from"./github-page-D7Z89aPI.js";
