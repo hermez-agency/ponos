@@ -192,3 +192,70 @@ def the_english_home_fits_a_thumb_on_a_phone() -> None:
 @case
 def the_french_home_fits_a_thumb_on_a_phone() -> None:
     _assert_fits("fr/index.html")
+
+
+@case
+def the_german_home_fits_a_thumb_on_a_phone() -> None:
+    _assert_fits("de/index.html")
+
+
+@case
+def the_spanish_home_fits_a_thumb_on_a_phone() -> None:
+    _assert_fits("es/index.html")
+
+
+@case
+def the_brazilian_home_fits_a_thumb_on_a_phone() -> None:
+    _assert_fits("pt-br/index.html")
+
+
+def landing_for(languages: list[str], kept: str | None = None) -> str:
+    """Where `/` leaves a browser that asks for `languages` — or whose visitor chose `kept`."""
+    from ponos import browser
+
+    if why := browser.missing():
+        raise Skip(f"no browser to open the site in: {why}")
+    from playwright.sync_api import sync_playwright
+
+    with _served() as origin, sync_playwright() as playwright:
+        chromium = playwright.chromium.launch(args=[f"--lang={languages[0]}"])
+        try:
+            context = chromium.new_context(
+                locale=languages[0], extra_http_headers={"Accept-Language": ",".join(languages)}
+            )
+            page = context.new_page()
+            page.route(
+                "**/*",
+                lambda route: (
+                    route.continue_() if route.request.url.startswith(origin) else route.abort()
+                ),
+            )
+            page.add_init_script(
+                f"Object.defineProperty(navigator, 'languages', {{ get: () => {languages!r} }})"
+            )
+            if kept:
+                page.add_init_script(
+                    f"try {{ localStorage.setItem('ponos-lang', '{kept}') }} catch (e) {{}}"
+                )
+            page.goto(f"{origin}/", wait_until="load")
+            page.wait_for_load_state("load")
+            return page.url[len(origin) :]
+        finally:
+            chromium.close()
+
+
+@case
+def the_root_sends_each_browser_to_its_language_and_keeps_the_visitors_choice() -> None:
+    """A German browser lands on /de/, a Portuguese one — from Portugal too — on /pt-br/.
+
+    An English one, or one in a language the site does not speak, stays on `/`;
+    and a language picked in the menu wins over the browser's.
+    """
+    assert landing_for(["de-AT", "en"]) == "/de/"
+    assert landing_for(["pt-PT"]) == "/pt-br/"
+    assert landing_for(["pt-BR", "en"]) == "/pt-br/"
+    assert landing_for(["es-MX"]) == "/es/"
+    assert landing_for(["en-GB", "de"]) == "/"
+    assert landing_for(["ja", "it"]) == "/"
+    assert landing_for(["de"], kept="pt-BR") == "/pt-br/"
+    assert landing_for(["de"], kept="en") == "/"

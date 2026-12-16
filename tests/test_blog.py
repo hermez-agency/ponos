@@ -94,7 +94,7 @@ def the_landing_pages_link_the_blog_in_header_and_footer() -> None:
 def every_page_of_the_site_links_its_legal_notice_and_privacy_policy() -> None:
     """The site measures its visits: the notice and the policy are one click away, everywhere.
 
-    The landing pages and the 404 are written by hand, the blog and the legal pages by the
+    The 404 is written by hand, the landing pages, the blog and the legal pages by the
     build; each footer names `LEGAL_PAGES` in its own language, and each page exists in both.
     """
     legal = build_blog.load_legal()
@@ -343,15 +343,14 @@ def the_landing_pages_send_the_documentation_to_the_site() -> None:
 def every_page_of_the_site_sends_a_french_browser_to_its_french_page_once() -> None:
     """One script, `build_blog.LANGUAGE_SCRIPT`, in every page's head, and the same.
 
-    The landing pages are written by hand: they copy it as it is, or a fix to one
-    copy leaves the other pages redirecting the old way. It reads the `hreflang`
+    The landing pages take it from the same constant as the built pages: a copy
+    that drifted would leave some pages redirecting the old way. It reads the `hreflang`
     links, so it comes after them; and before the stylesheets, so a visitor sent
     on does not wait for them first. Canonical and hreflang do not move: robots
     read the links, the redirection is the browser's alone.
     """
     pages = [
-        ROOT / "docs/index.html",
-        ROOT / "docs/fr/index.html",
+        *[ROOT / "docs" / home.folder / "index.html" for home in build_blog.HOME_LANGS.values()],
         *sorted((ROOT / "docs").glob("**/blog/**/index.html")),
         *sorted((ROOT / "docs").glob("**/compare/**/index.html")),
         *sorted((ROOT / "docs").glob("**/use-cases/**/index.html")),
@@ -576,3 +575,61 @@ def every_place_that_shows_the_proof_takes_it_from_the_build() -> None:
         assert build_blog.proof_page(moved, proof, lang) == page
     llms = (ROOT / "docs/llms.txt").read_text(encoding="utf-8")
     assert build_blog.llms_proof_block(proof) in llms
+
+
+@case
+def every_language_of_the_home_says_every_sentence_of_the_english_one() -> None:
+    """`home/<code>.json` carries each sentence of `home/index.html`, and nothing else.
+
+    The English sentence is the key: one changed in the template is a key the
+    other languages lack until they say it, and the build stops on it.
+    """
+    for code in build_blog.HOME_LANGS:
+        missing, unused = build_blog.home_gaps(code)
+        assert not missing, f"home/{code}.json lacks {missing[:3]}"
+        assert not unused, f"home/{code}.json still carries {unused[:3]}"
+
+
+@case
+def a_sentence_added_to_the_home_stops_the_build_until_every_language_says_it() -> None:
+    template = build_blog.home_template().replace(
+        "<h1>{{", "<h1>{{A sentence nobody translated yet.}} {{", 1
+    )
+    proof = build_blog.stored_proof()
+    assert "A sentence nobody translated yet." in build_blog.home_page("en", proof, template)
+    for code in build_blog.HOME_LANGS:
+        if code == "en":
+            continue
+        assert build_blog.home_gaps(code, template)[0] == ["A sentence nobody translated yet."]
+        try:
+            build_blog.home_page(code, proof, template)
+        except SystemExit as stop:
+            assert "A sentence nobody translated yet." in str(stop) and f"home/{code}.json" in str(
+                stop
+            )
+        else:
+            raise AssertionError(f"{code}: the page was built without the sentence")
+
+
+@case
+def every_translation_of_the_home_keeps_the_tags_and_links_of_its_sentence() -> None:
+    """A link, a `data-pr` number or an emphasis lost in translation is a page that breaks.
+
+    The translation may only add a bare `<span>` — the « (in English) » the
+    documentation's heading says in a smaller voice. What goes into an attribute,
+    a script string or the JSON-LD stays out of the quotes that would close it.
+    """
+    tag = re.compile(r"<[^>]+>")
+    template = build_blog.home_template()
+    attribute = set(re.findall(r'="\{\{(?!=)(.*?)\}\}"', template))
+    script = set(re.findall(r"'\{\{(?!=)(.*?)\}\}'", template))
+    for code in build_blog.HOME_LANGS:
+        for key, said in build_blog.home_strings(code).items():
+            added = [t for t in tag.findall(said) if t not in ("<span>", "</span>")]
+            kept = [t for t in tag.findall(key) if t not in ("<span>", "</span>")]
+            assert sorted(added) == sorted(kept), f"{code}: {key[:60]!r} → {said[:60]!r}"
+            if key in attribute:
+                assert '"' not in said.replace('\\"', ""), f"{code}: {said!r} closes its attribute"
+            if key in script:
+                assert "'" not in said, f"{code}: {said!r} closes its script string"
+            assert ("{total}" in key) == ("{total}" in said), f"{code}: {key!r}"

@@ -9,9 +9,10 @@
  * in the repository, and the README opens on that GIF: one ticket written in "New ticket", taken by Ponos,
  * back in review with what it cost, and validated — about eighteen seconds,
  * the last picture fading into the first so that the loop has no seam. Then it
- * writes into docs/index.html the second at which each of the four gestures
- * begins (data-cues-light, data-cues-dark), for Ponos under the film to
- * follow it. `--look` films without writing anything, and leaves a contact
+ * writes into home/index.html — the landing page's template, every language's —
+ * the second at which each of the four gestures begins (data-cues-light,
+ * data-cues-dark), for Ponos under the film to follow it, and rebuilds the
+ * landing pages from it (scripts/build_blog.py). `--look` films without writing anything, and leaves a contact
  * sheet of the frames to look at instead (with `--keep`).
  *
  * What is filmed is the console as this checkout builds it (`PYTHONPATH=src`,
@@ -535,18 +536,17 @@ for (const theme of themes) {
 // the times go into the page, film by film — the board is read again a second
 // or so after each move, and no two films wait the same.
 if (!look) {
-  for (const name of ['index.html', 'fr/index.html']) {
-    const page = join(root, 'docs', name);
-    let text = readFileSync(page, 'utf-8');
-    for (const theme of themes) {
-      const cues = said[theme].map((at) => at.toFixed(1)).join(' ');
-      const attribute = new RegExp(`data-cues-${theme}="[^"]*"`);
-      if (!attribute.test(text)) throw new Error(`docs/${name} has no data-cues-${theme} to write`);
-      text = text.replace(attribute, `data-cues-${theme}="${cues}"`);
-    }
-    writeFileSync(page, text);
-    console.log(`docs/${name}: the cues written`);
+  const page = join(root, 'home', 'index.html');
+  let text = readFileSync(page, 'utf-8');
+  for (const theme of themes) {
+    const cues = said[theme].map((at) => at.toFixed(1)).join(' ');
+    const attribute = new RegExp(`data-cues-${theme}="[^"]*"`);
+    if (!attribute.test(text)) throw new Error(`home/index.html has no data-cues-${theme} to write`);
+    text = text.replace(attribute, `data-cues-${theme}="${cues}"`);
   }
+  writeFileSync(page, text);
+  console.log('home/index.html: the cues written');
+  execFileSync('python3', [join(root, 'scripts', 'build_blog.py')], { stdio: 'inherit' });
 }
 if (keep) console.log(`\nKept: ${scratch}`);
 

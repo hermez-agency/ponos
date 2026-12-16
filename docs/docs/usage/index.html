@@ -14,7 +14,7 @@
      both hreflang and lang — keeps the visitor's choice, which then wins over
      the browser's languages. */
   (function () {
-    var key = "ponos-lang", page = document.documentElement.lang, pages = {};
+    var key = "ponos-lang", page = document.documentElement.lang.toLowerCase(), pages = {};
     document.addEventListener("click", function (event) {
       var link = event.target.closest && event.target.closest("a[hreflang][lang]");
       if (link) try { localStorage.setItem(key, link.getAttribute("hreflang")); } catch (error) {}
@@ -25,10 +25,14 @@
     var kept = null;
     try { kept = localStorage.getItem(key); } catch (error) { /* storage off: the browser decides */ }
     var asked = kept ? [kept] : navigator.languages || [navigator.language || ""];
+    /* pt-BR, then pt, then any pt-…: a Portuguese from Portugal still reads the
+       Brazilian page rather than the English one. */
     for (var j = 0; j < asked.length; j++) {
-      var code = String(asked[j]).toLowerCase().split("-")[0];
-      if (code === page) return;
-      if (pages[code]) return location.replace(new URL(pages[code]).pathname + location.search + location.hash);
+      var tag = String(asked[j]).toLowerCase(), code = tag.split("-")[0], to = pages[tag] || pages[code];
+      for (var name in pages) if (!to && name !== "x-default" && name.split("-")[0] === code) to = pages[name];
+      if (!to) continue;
+      if (to === pages[page]) return;
+      return location.replace(new URL(to).pathname + location.search + location.hash);
     }
   })();
 </script>
@@ -41,7 +45,7 @@
 <meta property="og:title" content="Every command — Ponos docs">
 <meta property="og:description" content="The ponos command, from a terminal.">
 <meta property="og:url" content="https://the-ponos.app/docs/usage/">
-<meta property="og:locale" content="en">
+<meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://the-ponos.app/mascot/og.png?v=tete">
 <meta property="og:image:alt" content="Ponos">
 <meta name="twitter:card" content="summary_large_image">
