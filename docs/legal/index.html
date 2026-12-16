@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legal notice — Ponos</title>
+<meta name="description" content="Who publishes the-ponos.app, who hosts it, and who owns what you read on it.">
+<link rel="canonical" href="https://the-ponos.app/legal/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/legal/">
+<link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/mentions-legales/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/legal/">
+<script>
+  /* Only from the default page (x-default), and with location.replace, so Back
+     does not land on a page that sends you on again. The switch — a link with
+     both hreflang and lang — keeps the visitor's choice, which then wins over
+     the browser's languages. */
+  (function () {
+    var key = "ponos-lang", page = document.documentElement.lang, pages = {};
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a[hreflang][lang]");
+      if (link) try { localStorage.setItem(key, link.getAttribute("hreflang")); } catch (error) {}
+    }, true);
+    var links = document.querySelectorAll('link[rel="alternate"][hreflang]');
+    for (var i = 0; i < links.length; i++) pages[links[i].hreflang.toLowerCase()] = links[i].href;
+    if (!pages["x-default"] || pages[page] !== pages["x-default"]) return;
+    var kept = null;
+    try { kept = localStorage.getItem(key); } catch (error) { /* storage off: the browser decides */ }
+    var asked = kept ? [kept] : navigator.languages || [navigator.language || ""];
+    for (var j = 0; j < asked.length; j++) {
+      var code = String(asked[j]).toLowerCase().split("-")[0];
+      if (code === page) return;
+      if (pages[code]) return location.replace(new URL(pages[code]).pathname + location.search + location.hash);
+    }
+  })();
+</script>
+<link rel="alternate" type="application/atom+xml" title="Atom feed" href="https://the-ponos.app/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=tete">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="Legal notice — Ponos">
+<meta property="og:description" content="Who publishes the-ponos.app, who hosts it, and who owns what you read on it.">
+<meta property="og:url" content="https://the-ponos.app/legal/">
+<meta property="og:locale" content="en">
+<meta property="og:image" content="https://the-ponos.app/mascot/og.png?v=tete">
+<meta property="og:image:alt" content="Ponos">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Legal notice — Ponos">
+<meta name="twitter:description" content="Who publishes the-ponos.app, who hosts it, and who owns what you read on it.">
+<meta name="twitter:image" content="https://the-ponos.app/mascot/og.png?v=tete">
+<meta name="twitter:image:alt" content="Ponos">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Legal notice",
+  "description": "Who publishes the-ponos.app, who hosts it, and who owns what you read on it.",
+  "url": "https://the-ponos.app/legal/",
+  "inLanguage": "en",
+  "dateModified": "2026-12-16",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  }
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5/index.css" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="/events.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="Ponos, home">
+      <img src="/mascot/favicon.svg?v=tete" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <a class="btn btn-ghost btn-sm" href="/blog/">Blog</a>
+      <a class="btn btn-ghost btn-sm" href="/compare/">Compare</a>
+      <a class="btn btn-outline btn-sm" href="/docs/">Docs</a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/fr/mentions-legales/" hreflang="fr" lang="fr" aria-label="Lire cette page en français">FR</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<article class="prose">
+<header>
+  <h1>Legal notice</h1>
+  <p class="lead">Who publishes the-ponos.app, who hosts it, and who owns what you read on it.</p>
+  <p class="byline"><span>Updated <time datetime="2026-12-16">December 16, 2026</time></span></p>
+</header>
+<h2 id="publisher">Publisher</h2>
+<p>This site, the-ponos.app, is published by Hermez, a digital agency based in Lyon, France.</p>
+<p>Contact: <a href="mailto:contact@hermez.dev">contact@hermez.dev</a>.</p>
+<p>Publication director: Salvador Cardona.</p>
+<h2 id="host">Host</h2>
+<p>The site&#x27;s pages are hosted on GitHub Pages, a service of GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States — <a href="https://github.com" rel="noopener">github.com</a>.</p>
+<p>The audience measurement (Umami) is hosted by the agency on a virtual private server rented from Hostinger International Ltd, 61 Lordou Vironos Street, 6023 Larnaca, Cyprus — <a href="https://www.hostinger.com" rel="noopener">www.hostinger.com</a>.</p>
+<h2 id="intellectual-property">Intellectual property</h2>
+<p>Ponos&#x27;s code is released under the <a href="https://github.com/hermez-agency/ponos/blob/main/LICENSE" rel="noopener">MIT licence</a>: you may use, change and redistribute it on its terms.</p>
+<p>The texts, illustrations, videos and mascot of this site belong to Hermez, unless stated otherwise. Reproducing them without permission is not allowed.</p>
+<p>The names and trademarks mentioned (Claude, Claude Code, GitHub, Dokploy, Telegram, Slack…) belong to their respective owners and are named only to say what Ponos works with.</p>
+<h2 id="personal-data">Personal data</h2>
+<p>What the site measures, and what Ponos does not send, is described in the <a href="/privacy/">privacy policy</a>.</p>
+<footer class="article-foot"><span class="signature">A Hermez product</span></footer>
+</article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>Ponos — MIT licence · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">A Hermez product</a></div>
+    <nav aria-label="Elsewhere">
+      <a href="/blog/">Blog</a>
+      <a href="/compare/">Compare</a>
+      <a href="/docs/">Documentation</a>
+      <a href="https://github.com/hermez-agency/ponos">Repository</a>
+      <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="/blog/feed.xml">Atom feed</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/legal/">Legal notice</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/fr/" hreflang="fr" lang="fr">Français</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+</script>
+</body>

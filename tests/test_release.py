@@ -946,7 +946,7 @@ def docs_holds_the_site_and_nothing_written_for_the_team() -> None:
     site = {
         ".nojekyll", "404.html", "CNAME", "apple-touch-icon.png", "architecture.png",
         "architecture.webp", "blog", "compare", "console", "docs", "events.js", "favicon.ico", "fr", "index.html", "install",
-        "llms.txt", "mascot", "media", "robots.txt", "sitemap.xml", "tokens.css", "use-cases",
+        "legal", "llms.txt", "mascot", "media", "privacy", "robots.txt", "sitemap.xml", "tokens.css", "use-cases",
     }  # fmt: skip
     unknown = sorted({path.parts[1] for path in files if len(path.parts) > 1} - site)
     assert not unknown, f"docs/ is the public site — is this meant to be served? {unknown}"

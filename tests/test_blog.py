@@ -6,6 +6,7 @@ import json
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 import build_blog
 from support import ROOT, case
@@ -80,6 +81,48 @@ def the_landing_pages_link_the_blog_in_header_and_footer() -> None:
         text = (ROOT / page).read_text(encoding="utf-8")
         assert text.count(f'<a class="btn btn-ghost btn-sm" href="{href}">Blog</a>') == 1
         assert f'<a href="{href}">Blog</a>' in text
+
+
+@case
+def every_page_of_the_site_links_its_legal_notice_and_privacy_policy() -> None:
+    """The site measures its visits: the notice and the policy are one click away, everywhere.
+
+    The landing pages and the 404 are written by hand, the blog and the legal pages by the
+    build; each footer names `LEGAL_PAGES` in its own language, and each page exists in both.
+    """
+    legal = build_blog.load_legal()
+    for items in legal.values():
+        for p in items:
+            page = (ROOT / "docs" / p.path / "index.html").read_text(encoding="utf-8")
+            assert f'<link rel="canonical" href="{p.url}">' in page
+            assert 'hreflang="x-default"' in page and "noindex" not in page
+            assert f"<loc>{p.url}</loc>" in (ROOT / "docs/sitemap.xml").read_text(encoding="utf-8")
+    # The landing pages link relatively, as the rest of their footer does; the others from the root.
+    pages: list[tuple[str, Path, bool]] = [
+        ("en", ROOT / "docs/index.html", True),
+        ("fr", ROOT / "docs/fr/index.html", True),
+        ("en", ROOT / "docs/404.html", False),
+        *[
+            (lang, ROOT / "docs" / build_blog._prefix(lang) / "blog/index.html", False)
+            for lang in build_blog.LANGS
+        ],
+        *[
+            (a.lang, ROOT / "docs" / a.path / "index.html", False)
+            for found in (build_blog.load(), legal)
+            for kept in found.values()
+            for a in kept
+        ],
+    ]
+    for lang, file, relative in pages:
+        footer = re.findall(r"<footer>.*?</footer>", file.read_text(encoding="utf-8"), re.S)
+        assert footer, f"{file.relative_to(ROOT)} has no footer"
+        for page in ("legal", "privacy"):
+            href = build_blog.legal_href(lang, page)
+            if relative:
+                href = f"{build_blog.LEGAL_PAGES[lang][page]}/"
+            assert f'href="{href}">{build_blog.WORDS[lang][page]}</a>' in footer[-1], (
+                f"{file.relative_to(ROOT)} does not link {href} in its footer"
+            )
 
 
 @case

@@ -165,6 +165,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/compare/claude-code/"/>
   </url>
   <url>
+    <loc>https://the-ponos.app/legal/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/legal/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/mentions-legales/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/legal/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/privacy/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/confidentialite/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/privacy/"/>
+  </url>
+  <url>
     <loc>https://the-ponos.app/fr/compare/</loc>
     <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/compare/"/>
@@ -205,6 +219,20 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/compare/claude-code/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/compare/claude-code/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/compare/claude-code/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/confidentialite/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/confidentialite/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/privacy/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/mentions-legales/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/mentions-legales/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/legal/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/legal/"/>
   </url>
   <url>
     <loc>https://the-ponos.app/use-cases/</loc>
