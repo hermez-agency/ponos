@@ -197,6 +197,19 @@ footer.site, body > footer { margin-top: 6rem; border-top: 1px solid var(--borde
 .get-ponos .install-source { font-size: .875rem; }
 .get-ponos .install-source a { color: var(--primary); }
 
+/* -- les cas d'usage (/use-cases/) : la colonne des comparatifs, le ticket tel qu'on
+ *    l'écrit, puis la capture de ce que Ponos rapporte, dans le thème de la page -- */
+.use-case > .ticket-card { margin-top: 1.5rem; padding: 1rem 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); }
+.ticket-card p { margin: 0; }
+.ticket-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .8125rem; line-height: 1.25rem; color: var(--muted-foreground); }
+.ticket-head small { font: 400 .6875rem/1.5 var(--typeface-mono); text-transform: none; }
+.ticket-head .badge { padding: .0625rem .5rem; border: 1px solid var(--border); border-radius: 999px; color: var(--foreground); font-weight: 500; }
+.ticket-title { margin-top: .5rem !important; font: 600 1.125rem/1.4 var(--typeface-heading); }
+.ticket-mission { margin-top: .5rem !important; font-size: 1rem; line-height: 1.75rem; color: var(--muted-foreground); }
+.shot .shot-dark, .dark .shot .shot-light { display: none; }
+.dark .shot .shot-dark { display: block; }
+.shot figcaption span { white-space: nowrap; }
+
 /* -- la documentation (/docs/) : les guides du dépôt, un sommaire latéral à gauche, la
  *    colonne de lecture de l'article à droite. Le Markdown des guides imbrique listes, code
  *    et tableaux : ici les règles valent à toute profondeur, pas seulement sur l'enfant direct. -- */

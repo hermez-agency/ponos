@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automate DNS changes with Claude Code — with a before and after log — Ponos</title>
+<meta name="description" content="Add DNS records, change a service&#x27;s setting, update a deployment: Claude Code does it in the browser or the service&#x27;s console, logs every change with its value before and after and how it was checked, and stops at its first doubt.">
+<link rel="canonical" href="https://the-ponos.app/use-cases/external-action/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/use-cases/external-action/">
+<link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/use-cases/external-action/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/use-cases/external-action/">
+<script>
+  /* Only from the default page (x-default), and with location.replace, so Back
+     does not land on a page that sends you on again. The switch — a link with
+     both hreflang and lang — keeps the visitor's choice, which then wins over
+     the browser's languages. */
+  (function () {
+    var key = "ponos-lang", page = document.documentElement.lang, pages = {};
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a[hreflang][lang]");
+      if (link) try { localStorage.setItem(key, link.getAttribute("hreflang")); } catch (error) {}
+    }, true);
+    var links = document.querySelectorAll('link[rel="alternate"][hreflang]');
+    for (var i = 0; i < links.length; i++) pages[links[i].hreflang.toLowerCase()] = links[i].href;
+    if (!pages["x-default"] || pages[page] !== pages["x-default"]) return;
+    var kept = null;
+    try { kept = localStorage.getItem(key); } catch (error) { /* storage off: the browser decides */ }
+    var asked = kept ? [kept] : navigator.languages || [navigator.language || ""];
+    for (var j = 0; j < asked.length; j++) {
+      var code = String(asked[j]).toLowerCase().split("-")[0];
+      if (code === page) return;
+      if (pages[code]) return location.replace(new URL(pages[code]).pathname + location.search + location.hash);
+    }
+  })();
+</script>
+<link rel="alternate" type="application/atom+xml" title="Atom feed" href="https://the-ponos.app/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=tete">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="Automate DNS changes with Claude Code — with a before and after log — Ponos">
+<meta property="og:description" content="Add DNS records, change a service&#x27;s setting, update a deployment: Claude Code does it in the browser or the service&#x27;s console, logs every change with its value before and after and how it was checked, and stops at its first doubt.">
+<meta property="og:url" content="https://the-ponos.app/use-cases/external-action/">
+<meta property="og:locale" content="en">
+<meta property="og:image" content="https://the-ponos.app/use-cases/media/external-action-en-light.webp">
+<meta property="og:image:alt" content="The ticket&#x27;s window in the Ponos console, Done: its result is a table of three DNS records — MX, SPF and DKIM — with their value before, after, and the dig check that confirmed each.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Automate DNS changes with Claude Code — with a before and after log — Ponos">
+<meta name="twitter:description" content="Add DNS records, change a service&#x27;s setting, update a deployment: Claude Code does it in the browser or the service&#x27;s console, logs every change with its value before and after and how it was checked, and stops at its first doubt.">
+<meta name="twitter:image" content="https://the-ponos.app/use-cases/media/external-action-en-light.webp">
+<meta name="twitter:image:alt" content="The ticket&#x27;s window in the Ponos console, Done: its result is a table of three DNS records — MX, SPF and DKIM — with their value before, after, and the dig check that confirmed each.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Use cases",
+      "item": "https://the-ponos.app/use-cases/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "External action",
+      "item": "https://the-ponos.app/use-cases/external-action/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Which registrars and services does it work with?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Any that a browser can reach, or that has an API or an MCP server on your machine. The session uses what is there; the ticket can say which."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can it undo a change?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The log keeps the value before each change, so a second ticket — put back what PON-142 changed — has everything it needs."
+      }
+    }
+  ]
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5/index.css" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="/events.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="Ponos, home">
+      <img src="/mascot/favicon.svg?v=tete" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <a class="btn btn-ghost btn-sm" href="/blog/">Blog</a>
+      <a class="btn btn-ghost btn-sm" href="/compare/">Compare</a>
+      <a class="btn btn-outline btn-sm" href="/docs/">Docs</a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/fr/use-cases/external-action/" hreflang="fr" lang="fr" aria-label="Lire cette page en français">FR</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<nav class="crumbs wrap" aria-label="Breadcrumb"><a href="/">Ponos</a> <span aria-hidden="true">›</span> <a href="/use-cases/">Use cases</a> <span aria-hidden="true">›</span> <span aria-current="page">External action</span></nav>
+<article class="prose compare use-case">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=tete" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Use cases</span></p>
+  <h1>Automate DNS changes with Claude Code — with a before and after log</h1>
+  <p class="lead">Add DNS records, change a service&#x27;s setting, update a deployment: Claude Code does it in the browser or the service&#x27;s console, logs every change with its value before and after and how it was checked, and stops at its first doubt.</p>
+</header>
+<p>Some work happens outside any repository: a DNS zone at the registrar, a setting in a dashboard, a redeployment. It is tedious, and it is the kind of change you want written down. An external action does it, and writes it down.</p>
+<h2 id="the-ticket-as-you-write-it">The ticket, as you write it</h2>
+<div class="ticket-card"><p class="ticket-head"><small>ticket</small><span class="badge">External action</span><span class="ticket-project">Infrastructure — no repository</span></p><p class="ticket-title">Add the DNS records for mail.acme.example</p><p class="ticket-mission">Our mail provider asks for three records on acme.example: the MX, the SPF and the DKIM key given in their dashboard. In the registrar&#x27;s DNS zone, nothing else changes. Check that they answer.</p></div>
+<p>Say what to change, where, and what must not move. Values the ticket does not give — a key only the provider&#x27;s dashboard shows — the session goes and reads; a value it would have to guess, it asks for.</p>
+<h2 id="what-ponos-brings-back">What Ponos brings back</h2>
+<figure class="wide shot"><div><img class="shot-light" src="/use-cases/media/external-action-en-light.webp" alt="The ticket&#x27;s window in the Ponos console, Done: its result is a table of three DNS records — MX, SPF and DKIM — with their value before, after, and the dig check that confirmed each." width="1280" height="800" loading="lazy"><img class="shot-dark" src="/use-cases/media/external-action-en-dark.webp" alt="The ticket&#x27;s window in the Ponos console, Done: its result is a table of three DNS records — MX, SPF and DKIM — with their value before, after, and the dig check that confirmed each." width="1280" height="800" loading="lazy"></div><figcaption>The ticket in <em>Done</em>: one line per record, before and after, and the check that proves it. <span>Demonstration board, made-up data.</span></figcaption></figure>
+<p>An external action runs with <strong>the browser allowed</strong> — Ponos&#x27;s own, signed in to the services you connected, or Claude in Chrome — and no repository to change. Its result is the <strong>log of every action</strong>: where, what changed, the value before and after, what was checked. What was left for a person to do is said too, even when it is nothing.</p>
+<h2 id="what-you-validate">What you validate</h2>
+<p>The change is made when the ticket comes back: what you review is the log. Compare it with what you asked; the <em>before</em> column is what you would put back if something were wrong. A ticket that touches the outside world never runs on a guess — see below.</p>
+<p>When you would rather read the change before it is made, split it in two: a writing ticket that prepares the exact records, then the external action once you have read them.</p>
+<h2 id="the-guardrails">The guardrails</h2>
+<ul><li><strong>It stops at its first doubt</strong>: a wrong account, a value the ticket does not give, a record that already exists differently — the ticket goes to <em>Blocked</em> with the question rather than acting — <a href="https://the-ponos.app/docs/board/#the-type-of-a-ticket">the type of a ticket</a>.</li><li><strong>Keys never in the ticket</strong>: the vault hands each project only its own tokens, masked wherever they are printed — <a href="https://the-ponos.app/docs/configuration/#keys-a-ticket-may-use-the-vault">the vault</a>.</li><li><strong>Its own browser, its own sign-ins</strong>: one profile per service, one session at a time on it — <a href="https://the-ponos.app/docs/configuration/#ponoss-browser-external-tickets-that-sign-in-on-their-own">Ponos&#x27;s browser</a>.</li><li><strong>A doubtful type is asked, not guessed</strong>: a ticket that could be a text or an action is never run as the more dangerous one without you.</li></ul>
+<h2 id="questions">FAQ</h2>
+<div class="faq" id="faq">
+<details id="which-registrars-and-services-does-it-work-with"><summary><h3>Which registrars and services does it work with?</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-body"><p>Any that a browser can reach, or that has an API or an MCP server on your machine. The session uses what is there; the ticket can say which.</p></div></details>
+<details id="can-it-undo-a-change"><summary><h3>Can it undo a change?</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-body"><p>The log keeps the value before each change, so a second ticket — <em>put back what PON-142 changed</em> — has everything it needs.</p></div></details>
+</div>
+<footer class="article-foot"><span class="signature">A Hermez product</span></footer>
+</article>
+<section class="wrap more compare-more" aria-labelledby="more"><h2 id="more">The other kinds of task</h2><ul><li><a href="/use-cases/code/">Code</a></li><li><a href="/use-cases/writing/">Writing</a></li><li><a href="/use-cases/publication/">Publication</a></li><li><a href="/use-cases/">All four kinds</a></li></ul></section>
+<section class="wrap get-ponos" id="install" aria-labelledby="install-title">
+  <h2 id="install-title">Try Ponos: one command</h2>
+  <p>It checks what your machine has, says what is missing, starts Ponos and opens its console in your browser. Linux or macOS — or WSL —, Python 3.11+, git and Claude Code.</p>
+  <div class="install">
+    <span class="p" aria-hidden="true">$</span>
+    <code>curl -LsSf https://the-ponos.app/install | sh</code>
+    <button class="btn btn-outline btn-sm" type="button" aria-label="Copy the install command" data-done="Copied">Copy</button>
+  </div>
+  <p class="install-source">The short address runs <a href="https://github.com/hermez-agency/ponos/blob/main/install.sh" rel="noopener">install.sh</a> from the repository — read it first if you like. MIT licence.</p>
+</section>
+<script>
+  /* Copier la commande, et le bouton le dit un instant. */
+  document.querySelector('.install button').addEventListener('click', function () {
+    var btn = this, label = btn.textContent;
+    var done = function (said) { btn.textContent = said; setTimeout(function () { btn.textContent = label; }, 2000); };
+    var text = document.querySelector('.install code').textContent.trim();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(btn.getAttribute('data-done')); }, function () { done('×'); });
+    }
+  });
+</script>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>Ponos — MIT licence · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">A Hermez product</a></div>
+    <nav aria-label="Elsewhere">
+      <a href="/blog/">Blog</a>
+      <a href="/compare/">Compare</a>
+      <a href="/docs/">Documentation</a>
+      <a href="https://github.com/hermez-agency/ponos">Repository</a>
+      <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="/blog/feed.xml">Atom feed</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/fr/" hreflang="fr" lang="fr">Français</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+</script>
+</body>

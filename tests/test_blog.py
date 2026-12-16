@@ -283,6 +283,7 @@ def every_page_of_the_site_sends_a_french_browser_to_its_french_page_once() -> N
         ROOT / "docs/fr/index.html",
         *sorted((ROOT / "docs").glob("**/blog/**/index.html")),
         *sorted((ROOT / "docs").glob("**/compare/**/index.html")),
+        *sorted((ROOT / "docs").glob("**/use-cases/**/index.html")),
         *sorted((ROOT / "docs/docs").glob("**/index.html")),
     ]
     for page in pages:
@@ -300,3 +301,49 @@ def every_page_of_the_site_sends_a_french_browser_to_its_french_page_once() -> N
         "location.replace(" in build_blog.LANGUAGE_SCRIPT
         and "x-default" in build_blog.LANGUAGE_SCRIPT
     )
+
+
+@case
+def every_use_case_shows_its_ticket_what_came_back_and_ends_on_the_install_command() -> None:
+    """A page per kind of task: the ticket as written, its capture, its twin, the install.
+
+    The capture is the console's own, one per language and theme
+    (`scripts/shoot-use-cases.mjs`); the page carries a breadcrumb a search engine
+    reads, its twin in the other language, and sits in the sitemap and llms.txt.
+    """
+    cases = build_blog.load_use_cases()
+    sitemap = (ROOT / "docs/sitemap.xml").read_text(encoding="utf-8")
+    llms = (ROOT / "docs/llms.txt").read_text(encoding="utf-8")
+    assert {u.slug for u in cases["en"]} == {
+        "index", "code", "writing", "external-action", "publication",
+    }  # fmt: skip
+    for lang, items in cases.items():
+        for u in items:
+            page = (ROOT / "docs" / u.path / "index.html").read_text(encoding="utf-8")
+            assert f'<html lang="{lang}">' in page
+            assert f'<link rel="canonical" href="{u.url}">' in page
+            for code in ("en", "fr", "x-default"):
+                assert f'hreflang="{code}"' in page, f"{u.path} has no hreflang {code}"
+            blocks = re.findall(
+                r'<script type="application/ld\+json">\n(.*?)\n</script>', page, re.S
+            )
+            assert "BreadcrumbList" in {json.loads(block)["@type"] for block in blocks}
+            assert "Claude Code" in u.title, f"{u.path}: the title says what people search"
+            assert page.count(build_blog.INSTALL_COMMAND) == 1
+            last = page.rsplit('<section class="wrap', 1)[1]
+            assert 'id="install"' in last, f"{u.path} does not end on the install command"
+            assert f"<loc>{u.url}</loc>" in sitemap and u.url in llms
+            if u.slug == "index":
+                continue
+            assert "{{" not in page and 'class="ticket-card"' in page
+            for theme in ("light", "dark"):
+                assert f'src="{u.capture(theme)}"' in page
+                assert (ROOT / "docs" / u.capture(theme).lstrip("/")).is_file()
+
+
+@case
+def the_landing_pages_link_each_kind_of_task_to_its_use_case() -> None:
+    for page in ("docs/index.html", "docs/fr/index.html"):
+        text = (ROOT / page).read_text(encoding="utf-8")
+        for slug in ("code", "writing", "external-action", "publication"):
+            assert f'<a class="more" href="use-cases/{slug}/">' in text, f"{page}: {slug}"

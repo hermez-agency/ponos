@@ -4,8 +4,8 @@
    notes/site-events.md, and a test holds the two together: a name renamed
    here is a series that stops in Umami, so a name is never renamed.
 
-   One file for the landing page, its French twin, every page of the blog and
-   every comparison, none of which has a build. Links are marked rather than listened to: Umami
+   One file for the landing page, its French twin, every page of the blog,
+   every comparison and every use case, none of which has a build. Links are marked rather than listened to: Umami
    (nx.js) reads `data-umami-event` at the click and holds a link that leaves
    the page until the event is sent. The rest — a copy, the film, the theme, a
    question of the FAQ — is a button, sent by `umami.track`. Listened to in the

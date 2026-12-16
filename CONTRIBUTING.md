@@ -749,6 +749,38 @@ page that the other tool's own site, documentation or repository does not say: c
 again on the day you change the page, and move `verified`. In a table cell, a literal
 `|` is written `\|`.
 
+### The use cases
+
+`/use-cases/` and one page per kind of task (`/use-cases/<slug>/`, `/fr/use-cases/<slug>/`:
+`code`, `writing`, `external-action`, `publication`) are built by the same script, from
+`use-cases/content/<lang>/<slug>.md` — `index.md` for `/use-cases/`, the same slug in both
+languages:
+
+```markdown
+---
+name: Code                       # the breadcrumb, the cards, the links between pages
+title: Turn a ticket into a reviewed pull request with Claude Code
+description: The lead and the meta description.
+order: 1                         # its place on the index
+ticket: Pricing page: add a FAQ under the table   # the ticket as somebody writes it…
+type: Code
+project: Landing page — acme/landing
+mission: Under the pricing table, add a FAQ…
+capture: The alt text of the capture.
+caption: The line under it.
+---
+
+An introduction, then the sections, with a line `{{ticket}}` where the ticket goes and a
+line `{{capture}}` where what Ponos brought back goes; `## FAQ` last, if any.
+```
+
+The capture is the console itself: `node scripts/shoot-use-cases.mjs` seeds a throwaway
+board with one made-up ticket per kind and language (its `TICKETS`, which say the same
+mission as the page), opens each ticket's window in headless Chrome, and writes
+`docs/use-cases/media/<slug>-<lang>-<theme>.webp`. A page without its ticket, its capture
+or one of its two pictures does not build. The landing page's four cards link the four
+pages.
+
 ### The documentation on the site
 
 `/docs/` is the guide itself: one page per file of `guide/` — in the order and under the

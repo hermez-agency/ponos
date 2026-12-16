@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automatiser des changements DNS avec Claude Code, avec le journal avant / après — Ponos</title>
+<meta name="description" content="Ajouter des enregistrements DNS, changer un réglage d&#x27;un service, mettre à jour un déploiement : Claude Code le fait dans le navigateur ou la console du service, consigne chaque changement avec sa valeur avant et après et la façon dont il l&#x27;a vérifié, et s&#x27;arrête au premier doute.">
+<link rel="canonical" href="https://the-ponos.app/fr/use-cases/external-action/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/use-cases/external-action/">
+<link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/use-cases/external-action/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/use-cases/external-action/">
+<script>
+  /* Only from the default page (x-default), and with location.replace, so Back
+     does not land on a page that sends you on again. The switch — a link with
+     both hreflang and lang — keeps the visitor's choice, which then wins over
+     the browser's languages. */
+  (function () {
+    var key = "ponos-lang", page = document.documentElement.lang, pages = {};
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a[hreflang][lang]");
+      if (link) try { localStorage.setItem(key, link.getAttribute("hreflang")); } catch (error) {}
+    }, true);
+    var links = document.querySelectorAll('link[rel="alternate"][hreflang]');
+    for (var i = 0; i < links.length; i++) pages[links[i].hreflang.toLowerCase()] = links[i].href;
+    if (!pages["x-default"] || pages[page] !== pages["x-default"]) return;
+    var kept = null;
+    try { kept = localStorage.getItem(key); } catch (error) { /* storage off: the browser decides */ }
+    var asked = kept ? [kept] : navigator.languages || [navigator.language || ""];
+    for (var j = 0; j < asked.length; j++) {
+      var code = String(asked[j]).toLowerCase().split("-")[0];
+      if (code === page) return;
+      if (pages[code]) return location.replace(new URL(pages[code]).pathname + location.search + location.hash);
+    }
+  })();
+</script>
+<link rel="alternate" type="application/atom+xml" title="Flux Atom" href="https://the-ponos.app/fr/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=tete">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="Automatiser des changements DNS avec Claude Code, avec le journal avant / après — Ponos">
+<meta property="og:description" content="Ajouter des enregistrements DNS, changer un réglage d&#x27;un service, mettre à jour un déploiement : Claude Code le fait dans le navigateur ou la console du service, consigne chaque changement avec sa valeur avant et après et la façon dont il l&#x27;a vérifié, et s&#x27;arrête au premier doute.">
+<meta property="og:url" content="https://the-ponos.app/fr/use-cases/external-action/">
+<meta property="og:locale" content="fr">
+<meta property="og:image" content="https://the-ponos.app/use-cases/media/external-action-fr-light.webp">
+<meta property="og:image:alt" content="La fenêtre du ticket dans la console Ponos, terminé : son résultat est un tableau de trois enregistrements DNS — MX, SPF et DKIM — avec leur valeur avant, après, et la vérification dig qui confirme chacun.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Automatiser des changements DNS avec Claude Code, avec le journal avant / après — Ponos">
+<meta name="twitter:description" content="Ajouter des enregistrements DNS, changer un réglage d&#x27;un service, mettre à jour un déploiement : Claude Code le fait dans le navigateur ou la console du service, consigne chaque changement avec sa valeur avant et après et la façon dont il l&#x27;a vérifié, et s&#x27;arrête au premier doute.">
+<meta name="twitter:image" content="https://the-ponos.app/use-cases/media/external-action-fr-light.webp">
+<meta name="twitter:image:alt" content="La fenêtre du ticket dans la console Ponos, terminé : son résultat est un tableau de trois enregistrements DNS — MX, SPF et DKIM — avec leur valeur avant, après, et la vérification dig qui confirme chacun.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/fr/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Cas d'usage",
+      "item": "https://the-ponos.app/fr/use-cases/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Action externe",
+      "item": "https://the-ponos.app/fr/use-cases/external-action/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Avec quels registrars et quels services ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Tous ceux qu'un navigateur atteint, ou qui ont une API ou un serveur MCP sur ta machine. La session utilise ce qui est là ; le ticket peut dire lequel."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Peut-il annuler un changement ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Le journal garde la valeur d'avant chaque changement : un second ticket — remets ce que PON-142 a changé — a tout ce qu'il lui faut."
+      }
+    }
+  ]
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5/index.css" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="/events.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/fr/" aria-label="Ponos, accueil">
+      <img src="/mascot/favicon.svg?v=tete" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <a class="btn btn-ghost btn-sm" href="/fr/blog/">Blog</a>
+      <a class="btn btn-ghost btn-sm" href="/fr/compare/">Comparatifs</a>
+      <a class="btn btn-outline btn-sm" href="/docs/" hreflang="en">Docs</a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/use-cases/external-action/" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Basculer entre clair et sombre"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<nav class="crumbs wrap" aria-label="Fil d&#x27;Ariane"><a href="/fr/">Ponos</a> <span aria-hidden="true">›</span> <a href="/fr/use-cases/">Cas d&#x27;usage</a> <span aria-hidden="true">›</span> <span aria-current="page">Action externe</span></nav>
+<article class="prose compare use-case">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=tete" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Cas d'usage</span></p>
+  <h1>Automatiser des changements DNS avec Claude Code, avec le journal avant / après</h1>
+  <p class="lead">Ajouter des enregistrements DNS, changer un réglage d&#x27;un service, mettre à jour un déploiement : Claude Code le fait dans le navigateur ou la console du service, consigne chaque changement avec sa valeur avant et après et la façon dont il l&#x27;a vérifié, et s&#x27;arrête au premier doute.</p>
+</header>
+<p>Une partie du travail se fait hors de tout dépôt : une zone DNS chez le registrar, un réglage dans un tableau de bord, un redéploiement. C&#x27;est fastidieux, et c&#x27;est le genre de changement qu&#x27;on veut voir écrit quelque part. Une action externe le fait, et l&#x27;écrit.</p>
+<h2 id="le-ticket-tel-que-tu-l-ecris">Le ticket, tel que tu l&#x27;écris</h2>
+<div class="ticket-card"><p class="ticket-head"><small>ticket</small><span class="badge">Action externe</span><span class="ticket-project">Infrastructure — sans dépôt</span></p><p class="ticket-title">Ajouter les enregistrements DNS de mail.acme.example</p><p class="ticket-mission">Notre fournisseur de mail demande trois enregistrements sur acme.example : le MX, le SPF et la clé DKIM donnée dans son tableau de bord. Dans la zone DNS du registrar, rien d&#x27;autre ne change. Vérifie qu&#x27;ils répondent.</p></div>
+<p>Dis quoi changer, où, et ce qui ne doit pas bouger. Les valeurs que le ticket ne donne pas — une clé que seul le tableau de bord du fournisseur affiche —, la session va les lire ; une valeur qu&#x27;il lui faudrait deviner, elle la demande.</p>
+<h2 id="ce-que-ponos-rapporte">Ce que Ponos rapporte</h2>
+<figure class="wide shot"><div><img class="shot-light" src="/use-cases/media/external-action-fr-light.webp" alt="La fenêtre du ticket dans la console Ponos, terminé : son résultat est un tableau de trois enregistrements DNS — MX, SPF et DKIM — avec leur valeur avant, après, et la vérification dig qui confirme chacun." width="1280" height="800" loading="lazy"><img class="shot-dark" src="/use-cases/media/external-action-fr-dark.webp" alt="La fenêtre du ticket dans la console Ponos, terminé : son résultat est un tableau de trois enregistrements DNS — MX, SPF et DKIM — avec leur valeur avant, après, et la vérification dig qui confirme chacun." width="1280" height="800" loading="lazy"></div><figcaption>Le ticket <em>Terminé</em> : une ligne par enregistrement, avant et après, et la vérification qui le prouve. <span>Tableau de démonstration, données fictives.</span></figcaption></figure>
+<p>Une action externe tourne avec <strong>le navigateur autorisé</strong> — celui de Ponos, connecté aux services que tu as reliés, ou Claude in Chrome — et aucun dépôt à modifier. Son résultat est le <strong>journal de chaque action</strong> : où, ce qui a changé, la valeur avant et après, ce qui a été vérifié. Ce qui reste à faire par une personne est dit aussi, même quand c&#x27;est rien.</p>
+<h2 id="ce-que-tu-valides">Ce que tu valides</h2>
+<p>Le changement est fait quand le ticket revient : ce que tu relis, c&#x27;est le journal. Compare-le à ce que tu as demandé ; la colonne <em>avant</em> est ce que tu remettrais si quelque chose n&#x27;allait pas. Un ticket qui touche le monde extérieur ne tourne jamais sur une supposition — voir plus bas.</p>
+<p>Quand tu préfères lire le changement avant qu&#x27;il soit fait, coupe-le en deux : un ticket de rédaction qui prépare les enregistrements exacts, puis l&#x27;action externe une fois que tu les as lus.</p>
+<h2 id="les-garde-fous">Les garde-fous</h2>
+<ul><li><strong>Il s&#x27;arrête au premier doute</strong> : un mauvais compte, une valeur que le ticket ne donne pas, un enregistrement qui existe déjà autrement — le ticket passe en <em>Bloqué</em> avec la question plutôt que d&#x27;agir — <a href="https://the-ponos.app/docs/board/#the-type-of-a-ticket">le type d&#x27;un ticket</a> (en anglais).</li><li><strong>Jamais de clé dans le ticket</strong> : le coffre ne donne à chaque projet que ses propres jetons, masqués partout où ils s&#x27;affichent — <a href="https://the-ponos.app/docs/configuration/#keys-a-ticket-may-use-the-vault">le coffre</a>.</li><li><strong>Son navigateur, ses connexions</strong> : un profil par service, une session à la fois dessus — <a href="https://the-ponos.app/docs/configuration/#ponoss-browser-external-tickets-that-sign-in-on-their-own">le navigateur de Ponos</a>.</li><li><strong>Un type douteux se demande</strong> : un ticket qui pourrait être un texte ou une action n&#x27;est jamais lancé comme le plus risqué des deux sans toi.</li></ul>
+<h2 id="questions">FAQ</h2>
+<div class="faq" id="faq">
+<details id="avec-quels-registrars-et-quels-services"><summary><h3>Avec quels registrars et quels services ?</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-body"><p>Tous ceux qu&#x27;un navigateur atteint, ou qui ont une API ou un serveur MCP sur ta machine. La session utilise ce qui est là ; le ticket peut dire lequel.</p></div></details>
+<details id="peut-il-annuler-un-changement"><summary><h3>Peut-il annuler un changement ?</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="faq-body"><p>Le journal garde la valeur d&#x27;avant chaque changement : un second ticket — <em>remets ce que PON-142 a changé</em> — a tout ce qu&#x27;il lui faut.</p></div></details>
+</div>
+<footer class="article-foot"><span class="signature">Un produit Hermez</span></footer>
+</article>
+<section class="wrap more compare-more" aria-labelledby="more"><h2 id="more">Les autres sortes de tâche</h2><ul><li><a href="/fr/use-cases/code/">Code</a></li><li><a href="/fr/use-cases/writing/">Rédaction</a></li><li><a href="/fr/use-cases/publication/">Publication</a></li><li><a href="/fr/use-cases/">Les quatre sortes</a></li></ul></section>
+<section class="wrap get-ponos" id="install" aria-labelledby="install-title">
+  <h2 id="install-title">Essayer Ponos : une commande</h2>
+  <p>Elle vérifie ce que ta machine a, dit ce qui manque, démarre Ponos et ouvre sa console dans ton navigateur. Linux ou macOS — ou WSL —, Python 3.11+, git et Claude Code.</p>
+  <div class="install">
+    <span class="p" aria-hidden="true">$</span>
+    <code>curl -LsSf https://the-ponos.app/install | sh</code>
+    <button class="btn btn-outline btn-sm" type="button" aria-label="Copier la commande d&#x27;installation" data-done="Copié">Copier</button>
+  </div>
+  <p class="install-source">L&#x27;adresse courte lance <a href="https://github.com/hermez-agency/ponos/blob/main/install.sh" rel="noopener">install.sh</a> depuis le dépôt — lis-le d&#x27;abord si tu veux. Licence MIT.</p>
+</section>
+<script>
+  /* Copier la commande, et le bouton le dit un instant. */
+  document.querySelector('.install button').addEventListener('click', function () {
+    var btn = this, label = btn.textContent;
+    var done = function (said) { btn.textContent = said; setTimeout(function () { btn.textContent = label; }, 2000); };
+    var text = document.querySelector('.install code').textContent.trim();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(btn.getAttribute('data-done')); }, function () { done('×'); });
+    }
+  });
+</script>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>Ponos — licence MIT · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">Un produit Hermez</a></div>
+    <nav aria-label="Elsewhere">
+      <a href="/fr/blog/">Blog</a>
+      <a href="/fr/compare/">Comparatifs</a>
+      <a href="/docs/" hreflang="en">Documentation (en anglais)</a>
+      <a href="https://github.com/hermez-agency/ponos">Dépôt</a>
+      <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="/fr/blog/feed.xml">Flux Atom</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+</script>
+</body>

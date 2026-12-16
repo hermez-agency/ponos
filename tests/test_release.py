@@ -946,7 +946,7 @@ def docs_holds_the_site_and_nothing_written_for_the_team() -> None:
     site = {
         ".nojekyll", "404.html", "CNAME", "apple-touch-icon.png", "architecture.png",
         "architecture.webp", "blog", "compare", "console", "docs", "events.js", "favicon.ico", "fr", "index.html", "install",
-        "llms.txt", "mascot", "media", "robots.txt", "sitemap.xml", "tokens.css",
+        "llms.txt", "mascot", "media", "robots.txt", "sitemap.xml", "tokens.css", "use-cases",
     }  # fmt: skip
     unknown = sorted({path.parts[1] for path in files if len(path.parts) > 1} - site)
     assert not unknown, f"docs/ is the public site — is this meant to be served? {unknown}"
@@ -965,6 +965,7 @@ def every_page_of_the_site_counts_the_events_its_list_names() -> None:
         ROOT / "docs/fr/index.html",
         *sorted((ROOT / "docs").glob("**/blog/**/index.html")),
         *sorted((ROOT / "docs").glob("**/compare/**/index.html")),
+        *sorted((ROOT / "docs").glob("**/use-cases/**/index.html")),
         *sorted((ROOT / "docs/docs").glob("**/index.html")),
     ]
     for page in pages:
@@ -1488,7 +1489,8 @@ def the_site_links_documentation_anchors_that_exist() -> None:
 
     The site sends everything it no longer explains to a heading of the guide it
     serves under /docs/ (built from `guide/`), and so do llms.txt, the blog and the
-    comparisons (`compare/content/`, whose every row cites the guide as its source);
+    comparisons (`compare/content/`, whose every row cites the guide as its source) and
+    the use cases (`use-cases/content/`, whose guardrails link the guide);
     the Dokploy template still points at the README and the guide on GitHub: a heading
     renamed or moved to another page without its links is a reader landing at
     the top of a very long page — or on GitHub's 404.
@@ -1511,6 +1513,9 @@ def the_site_links_documentation_anchors_that_exist() -> None:
     comparisons = [
         str(path.relative_to(ROOT)) for path in sorted(ROOT.glob("compare/content/*/*.md"))
     ]
+    use_cases = [
+        str(path.relative_to(ROOT)) for path in sorted(ROOT.glob("use-cases/content/*/*.md"))
+    ]
     for source in ("docs/index.html", "docs/llms.txt", "docker/dokploy/meta.json", *comparisons):
         for target, anchor in re.findall(repository, (ROOT / source).read_text(encoding="utf-8")):
             assert _resolves(target or "README.md", anchor), (
@@ -1520,7 +1525,9 @@ def the_site_links_documentation_anchors_that_exist() -> None:
     # on the page built, which is what the reader lands on.
     articles = [str(path.relative_to(ROOT)) for path in sorted(ROOT.glob("blog/content/*/*.md"))]
     served = r'(?:https://the-ponos\.app/|"/|"(?:\.\./)?)docs/((?:[\w-]+/)?)#([\w-]+)'
-    sources = ["docs/index.html", "docs/fr/index.html", "docs/llms.txt", *comparisons, *articles]
+    sources = [
+        "docs/index.html", "docs/fr/index.html", "docs/llms.txt", *comparisons, *use_cases, *articles,
+    ]  # fmt: skip
     for source in sources:
         for target, anchor in re.findall(served, (ROOT / source).read_text(encoding="utf-8")):
             built = ROOT / "docs/docs" / target / "index.html"

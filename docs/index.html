@@ -294,7 +294,7 @@
   .list p { margin: .375rem 0 0; color: var(--muted-foreground); font-size: .9375rem; }
   .list p b, .list p q { color: var(--foreground); font-weight: 600; }
   .list q { font-weight: 500; }
-  .list .more { display: inline-block; margin-top: .375rem; font-size: .875rem; font-weight: 500; color: var(--primary); text-decoration: none; }
+  .list .more, .task .more { display: inline-block; margin-top: .375rem; font-size: .875rem; font-weight: 500; color: var(--primary); text-decoration: none; }
   .list .more:hover { text-decoration: underline; text-underline-offset: 3px; }
   .list pre { margin-top: .625rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 
@@ -435,6 +435,7 @@
   .task .ask small { display: block; font: 400 .6875rem/1.5 var(--typeface-mono); color: var(--muted-foreground); margin-bottom: .125rem; }
   .task p { margin: 0; color: var(--muted-foreground); font-size: .9375rem; }
   .task p b { color: var(--foreground); font-weight: 600; }
+  .task .more { margin-top: auto; }
 
   /* A window around a capture: on the light page, a bar and an edge a shade
      deeper than the card keep it from bleeding into the white around. */
@@ -681,21 +682,25 @@
         <div class="card-header"><span class="badge">Code</span><h3 class="card-title">A pull request.</h3></div>
         <div class="ask"><small>ticket</small>Console: limit the Done column</div>
         <p>Its own branch, on a disposable worktree; the tests run. <b>Merged when you validate.</b></p>
+        <a class="more" href="use-cases/code/">A code ticket, start to end →</a>
       </article>
       <article class="card task writing">
         <div class="card-header"><span class="badge">Writing</span><h3 class="card-title">A text, in the ticket.</h3></div>
         <div class="ask"><small>ticket</small>Draft the October newsletter</div>
         <p>Release notes, a brief, a summary: written into the ticket, ready to copy. <b>No repository needed.</b></p>
+        <a class="more" href="use-cases/writing/">A newsletter, written in the ticket →</a>
       </article>
       <article class="card task action">
         <div class="card-header"><span class="badge">External action</span><h3 class="card-title">Done, and logged.</h3></div>
         <div class="ask"><small>ticket</small>Add the DNS records for the new domain</div>
         <p>In the browser or a service’s settings, with <b>every change logged</b> — before, after, what was checked. It stops at its first doubt.</p>
+        <a class="more" href="use-cases/external-action/">DNS records, with their log →</a>
       </article>
       <article class="card task publication">
         <div class="card-header"><span class="badge">Publication</span><h3 class="card-title">Prepared, then published.</h3></div>
         <div class="ask"><small>ticket</small>Post the 1.2 release on LinkedIn</div>
         <p>A post, a site put online, a message sent: prepared and shown to you first. <b>Published once you say yes.</b></p>
+        <a class="more" href="use-cases/publication/">A LinkedIn post, after your yes →</a>
       </article>
     </div>
 

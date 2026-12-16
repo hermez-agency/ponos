@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Le blog du site, ses comparatifs et sa documentation, des fichiers Markdown aux pages que GitHub Pages sert.
+"""Le blog du site, ses comparatifs, ses cas d'usage et sa documentation, des fichiers Markdown aux pages que GitHub Pages sert.
 
-    python3 scripts/build_blog.py          écrit docs/blog/, docs/compare/ (et leurs /fr/), docs/docs/ (depuis guide/), sitemap.xml et les blocs Blog, Docs et Compare de llms.txt
+    python3 scripts/build_blog.py          écrit docs/blog/, docs/compare/, docs/use-cases/ (et leurs /fr/), docs/docs/ (depuis guide/), sitemap.xml et les blocs Blog, Docs, Compare et Use cases de llms.txt
     python3 scripts/build_blog.py --check  ne touche à rien, échoue si ce qui est commité n'est plus ce que les articles donnent
 
 Pourquoi un build commité plutôt qu'une étape du workflow : GitHub Pages sert
@@ -42,6 +42,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "blog" / "content"
 COMPARISONS = ROOT / "compare" / "content"
+USE_CASES = ROOT / "use-cases" / "content"
 INSTALL_COMMAND = "curl -LsSf https://the-ponos.app/install | sh"
 DOCS = ROOT / "docs"
 SITE = "https://the-ponos.app"
@@ -63,6 +64,8 @@ LLMS_START = "<!-- blog:start — écrit par scripts/build_blog.py -->"
 LLMS_END = "<!-- blog:end -->"
 LLMS_COMPARE_START = "<!-- compare:start — écrit par scripts/build_blog.py -->"
 LLMS_COMPARE_END = "<!-- compare:end -->"
+LLMS_USE_CASES_START = "<!-- use-cases:start — écrit par scripts/build_blog.py -->"
+LLMS_USE_CASES_END = "<!-- use-cases:end -->"
 LLMS_DOCS_START = "<!-- docs:start — écrit par scripts/build_blog.py -->"
 LLMS_DOCS_END = "<!-- docs:end -->"
 GUIDE = ROOT / "guide"
@@ -111,6 +114,11 @@ WORDS: dict[str, dict[str, str]] = {
         "install_copied": "Copied",
         "install_source": "The short address runs [install.sh](https://github.com/hermez-agency/ponos/blob/main/install.sh) from the repository — read it first if you like. MIT licence.",
         "breadcrumb": "Breadcrumb",
+        "use_cases": "Use cases",
+        "other_use_cases": "The other kinds of task",
+        "all_use_cases": "All four kinds",
+        "ticket": "ticket",
+        "demo_note": "Demonstration board, made-up data",
     },
     "fr": {
         "blog": "Blog",
@@ -144,6 +152,11 @@ WORDS: dict[str, dict[str, str]] = {
         "install_copied": "Copié",
         "install_source": "L'adresse courte lance [install.sh](https://github.com/hermez-agency/ponos/blob/main/install.sh) depuis le dépôt — lis-le d'abord si tu veux. Licence MIT.",
         "breadcrumb": "Fil d'Ariane",
+        "use_cases": "Cas d'usage",
+        "other_use_cases": "Les autres sortes de tâche",
+        "all_use_cases": "Les quatre sortes",
+        "ticket": "ticket",
+        "demo_note": "Tableau de démonstration, données fictives",
     },
 }
 
@@ -1015,11 +1028,19 @@ def _install_block(lang: str) -> str:
 
 
 def _crumbs(c: Comparison, index: Comparison) -> tuple[str, dict[str, object]]:
-    w = WORDS[c.lang]
-    home = f"{SITE}/{_prefix(c.lang)}"
-    trail: list[tuple[str, str]] = [("Ponos", home), (w["compare"], index.url)]
-    if c.slug != "index":
-        trail.append((c.name, c.url))
+    leaf = None if c.slug == "index" else (c.name, c.url)
+    return _trail(c.lang, WORDS[c.lang]["compare"], index.url, leaf)
+
+
+def _trail(
+    lang: str, section: str, index_url: str, leaf: tuple[str, str] | None
+) -> tuple[str, dict[str, object]]:
+    """Le fil d'Ariane d'une page de section — Ponos › la section › la page — et son `BreadcrumbList`."""
+    w = WORDS[lang]
+    home = f"{SITE}/{_prefix(lang)}"
+    trail: list[tuple[str, str]] = [("Ponos", home), (section, index_url)]
+    if leaf:
+        trail.append(leaf)
     links = []
     for position, (name, url) in enumerate(trail, start=1):
         if position == len(trail):
@@ -1115,6 +1136,212 @@ def comparison_page(c: Comparison, all_comparisons: dict[str, list[Comparison]])
     return (
         f'<!doctype html>\n<html lang="{c.lang}">\n<head>\n{head}\n</head>\n'
         f"{_chrome(c.lang, '/' + alternates[other], body, section='compare')}\n"
+    )
+
+
+# -- les cas d'usage -----------------------------------------------------------------
+#
+# `/use-cases/` et une page par sorte de tâche (code, rédaction, action externe,
+# publication), en anglais et en français, écrites comme les comparatifs : un Markdown par
+# page (`use-cases/content/<lang>/<slug>.md`, `index.md` pour l'index), le même slug dans
+# les deux langues. Deux lignes du Markdown sont remplacées par la page : `{{ticket}}`, le
+# ticket tel qu'on l'écrit (le frontmatter `ticket`, `type`, `project`, `mission`), et
+# `{{capture}}`, ce que Ponos rapporte, pris sur la vraie console par
+# `scripts/shoot-use-cases.mjs` — un tableau de démonstration aux données fictives, une
+# image par langue et par thème. Une page sans l'une ou l'autre ne se construit pas :
+# un cas d'usage montre le ticket et ce qui en revient, pas une promesse.
+
+
+@dataclass
+class UseCase:
+    lang: str
+    slug: str
+    name: str
+    title: str
+    description: str
+    order: int
+    body: str
+    meta: dict[str, str] = field(default_factory=dict)
+    source: Path = field(repr=False, default=Path())
+
+    @property
+    def path(self) -> str:
+        own = "" if self.slug == "index" else f"{self.slug}/"
+        return f"{_prefix(self.lang)}use-cases/{own}"
+
+    @property
+    def url(self) -> str:
+        return f"{SITE}/{self.path}"
+
+    def alternates(self) -> dict[str, str]:
+        own = "" if self.slug == "index" else f"{self.slug}/"
+        pages = {lang: f"{_prefix(lang)}use-cases/{own}" for lang in LANGS}
+        return {**pages, "x-default": pages["en"]}
+
+    def capture(self, theme: str) -> str:
+        """L'image de `scripts/shoot-use-cases.mjs` pour cette langue et ce thème."""
+        return f"/use-cases/media/{self.slug}-{self.lang}-{theme}.webp"
+
+    def parts(self) -> tuple[str, list[tuple[str, str]]]:
+        main, sep, faq = self.body.partition("\n## FAQ\n")
+        questions: list[tuple[str, str]] = []
+        if sep:
+            for block in re.split(r"^### ", faq, flags=re.M)[1:]:
+                question, _, answer = block.partition("\n")
+                questions.append((question.strip(), answer.strip()))
+        return main.strip() + "\n", questions
+
+
+USE_CASE_FIELDS = ("ticket", "type", "project", "mission", "capture", "caption")
+
+
+def parse_use_case(source: Path, lang: str) -> UseCase:
+    raw = source.read_text(encoding="utf-8")
+    match = re.match(r"---\n(.*?)\n---\n(.*)\Z", raw, flags=re.S)
+    if not match:
+        raise SystemExit(f"{source}: il manque le frontmatter (--- … ---) en tête")
+    meta: dict[str, str] = {}
+    for line in match.group(1).splitlines():
+        key, sep, value = line.partition(":")
+        if sep:
+            meta[key.strip()] = value.strip().strip("\"'")
+    required = ["name", "title", "description", "order"]
+    if source.stem != "index":
+        required += USE_CASE_FIELDS
+    for key in required:
+        if not meta.get(key):
+            raise SystemExit(f"{source}: le frontmatter n'a pas de `{key}`")
+    case = UseCase(
+        lang=lang, slug=source.stem, name=meta["name"], title=meta["title"],
+        description=meta["description"], order=int(meta["order"]),
+        body=match.group(2).strip() + "\n", meta=meta, source=source,
+    )  # fmt: skip
+    if case.slug != "index":
+        for line in ("{{ticket}}", "{{capture}}"):
+            if f"\n{line}\n" not in f"\n{case.body}":
+                raise SystemExit(
+                    f"{source}: la page montre le ticket et ce qui en revient ({line})"
+                )
+        for theme in ("light", "dark"):
+            if not (DOCS / case.capture(theme).lstrip("/")).is_file():
+                raise SystemExit(
+                    f"{source}: pas de capture {case.capture(theme)} — node scripts/shoot-use-cases.mjs"
+                )
+    return case
+
+
+def load_use_cases() -> dict[str, list[UseCase]]:
+    found: dict[str, list[UseCase]] = {lang: [] for lang in LANGS}
+    for lang in LANGS:
+        for source in sorted((USE_CASES / lang).glob("*.md")):
+            found[lang].append(parse_use_case(source, lang))
+        found[lang].sort(key=lambda c: (c.order, c.slug))
+    slugs = {lang: {c.slug for c in found[lang]} for lang in LANGS}
+    if slugs["en"] != slugs["fr"]:
+        raise SystemExit(
+            f"use-cases/content : chaque page existe dans les deux langues ({slugs['en'] ^ slugs['fr']})"
+        )
+    if found["en"] and "index" not in slugs["en"]:
+        raise SystemExit("use-cases/content : il manque index.md, la page /use-cases/")
+    return found
+
+
+def _ticket_card(u: UseCase) -> str:
+    """Le ticket tel qu'on l'écrit : son titre, son type, son projet et sa mission."""
+    m = u.meta
+    return (
+        f'<div class="ticket-card"><p class="ticket-head"><small>{WORDS[u.lang]["ticket"]}</small>'
+        f'<span class="badge">{_e(m["type"])}</span><span class="ticket-project">{_e(m["project"])}</span></p>'
+        f'<p class="ticket-title">{inline(m["ticket"])}</p><p class="ticket-mission">{inline(m["mission"])}</p></div>'
+    )
+
+
+def _capture(u: UseCase) -> str:
+    """Ce que Ponos rapporte : la capture du thème de la page (`.dark`), l'autre jamais chargée."""
+    alt = _e(u.meta["capture"])
+    images = "".join(
+        f'<img class="shot-{theme}" src="{u.capture(theme)}" alt="{alt}" width="1280" height="800" loading="lazy">'
+        for theme in ("light", "dark")
+    )
+    note = WORDS[u.lang]["demo_note"]
+    return (
+        f'<figure class="wide shot"><div>{images}</div>'
+        f"<figcaption>{inline(u.meta['caption'])} <span>{_e(note)}.</span></figcaption></figure>"
+    )
+
+
+def use_case_page(u: UseCase, all_cases: dict[str, list[UseCase]]) -> str:
+    w = WORDS[u.lang]
+    pages = all_cases[u.lang]
+    index = next(x for x in pages if x.slug == "index")
+    kinds = [x for x in pages if x.slug != "index"]
+    main, questions = u.parts()
+    if u.slug != "index":
+        main = main.replace("{{ticket}}", _ticket_card(u)).replace("{{capture}}", _capture(u))
+    crumbs, crumbs_data = _trail(
+        u.lang, w["use_cases"], index.url, None if u.slug == "index" else (u.name, u.url)
+    )
+    json_ld: list[dict[str, object]] = [crumbs_data]
+    faq = ""
+    if questions:
+        faq, faq_data = _faq(questions)
+        json_ld.append(faq_data)
+    if u.slug == "index":
+        json_ld.append(
+            {
+                "@type": "ItemList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": n, "name": k.name, "url": k.url}
+                    for n, k in enumerate(kinds, start=1)
+                ],
+            }
+        )
+        image = f"{SITE}/{DEFAULT_COVER}"
+    else:
+        image = f"{SITE}{u.capture('light')}"
+    alternates = u.alternates()
+    head = _head(
+        lang=u.lang, title=f"{u.title} — Ponos", description=u.description, path=u.path,
+        alternates=alternates, og_type="article" if u.slug != "index" else "website",
+        image=image, image_alt=u.meta.get("capture", "Ponos"), json_ld=json_ld,
+    )  # fmt: skip
+    between = after = ""
+    if u.slug == "index":
+        cards = "".join(
+            f'<a class="card compare-card" href="/{k.path}"><div class="card-body">'
+            f'<p class="card-product">{_e(k.meta["type"])}</p><p class="card-title">{_e(k.name)}</p>'
+            f"<p>{_e(k.description)}</p></div></a>"
+            for k in kinds
+        )
+        between = (
+            f'</article>\n<section class="wrap" aria-label="{_e(w["use_cases"])}"><div class="cards">{cards}</div></section>\n'
+            '<article class="prose compare">\n'
+        )
+    else:
+        others = "".join(
+            f'<li><a href="/{k.path}">{_e(k.name)}</a></li>' for k in kinds if k.slug != u.slug
+        )
+        after = (
+            f'<section class="wrap more compare-more" aria-labelledby="more"><h2 id="more">{w["other_use_cases"]}</h2>'
+            f'<ul>{others}<li><a href="/{index.path}">{w["all_use_cases"]}</a></li></ul></section>'
+        )
+    body = f"""{crumbs}
+<article class="prose compare use-case">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v={MASCOT_VERSION}" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>{w["use_cases"]}</span></p>
+  <h1>{_e(u.title)}</h1>
+  <p class="lead">{_e(u.description)}</p>
+</header>
+{between}{markdown(main)}
+{faq}
+<footer class="article-foot"><span class="signature">{w["signature"]}</span></footer>
+</article>
+{after}
+{_install_block(u.lang)}"""
+    other = "fr" if u.lang == "en" else "en"
+    return (
+        f'<!doctype html>\n<html lang="{u.lang}">\n<head>\n{head}\n</head>\n'
+        f"{_chrome(u.lang, '/' + alternates[other], body, section='use-cases')}\n"
     )
 
 
@@ -1655,6 +1882,7 @@ def sitemap(
     all_articles: dict[str, list[Article]],
     comparisons: dict[str, list[Comparison]],
     guide: list[GuidePage],
+    use_cases: dict[str, list[UseCase]],
 ) -> str:
     def entry(loc: str, alternates: dict[str, str], lastmod: str = "") -> str:
         links = "".join(
@@ -1681,6 +1909,9 @@ def sitemap(
     for lang in LANGS:
         for c in comparisons[lang]:
             entries.append(entry(c.path, c.alternates(), c.verified))
+    for lang in LANGS:
+        for u in use_cases[lang]:
+            entries.append(entry(u.path, u.alternates()))
     for page in guide:  # en anglais seulement : la page est sa propre alternative
         entries.append(entry(page.path, {"en": page.path, "x-default": page.path}))
     return (
@@ -1715,6 +1946,15 @@ def llms_compare_block(comparisons: dict[str, list[Comparison]]) -> str:
     return "\n".join(lines)
 
 
+def llms_use_cases_block(use_cases: dict[str, list[UseCase]]) -> str:
+    lines = [LLMS_USE_CASES_START, "## Use cases", ""]
+    for lang in LANGS:
+        for u in use_cases[lang]:
+            lines.append(f"- [{u.title}]({u.url}) ({lang}): {u.description}")
+    lines.append(LLMS_USE_CASES_END)
+    return "\n".join(lines)
+
+
 def _replace_block(text: str, start: str, end: str, block: str) -> str:
     if start in text:
         return re.sub(re.escape(start) + r".*?" + re.escape(end), lambda _: block, text, flags=re.S)
@@ -1725,12 +1965,16 @@ def llms(
     all_articles: dict[str, list[Article]],
     comparisons: dict[str, list[Comparison]],
     guide: list[GuidePage],
+    use_cases: dict[str, list[UseCase]],
 ) -> str:
     text = (DOCS / "llms.txt").read_text(encoding="utf-8")
     text = _replace_block(text, LLMS_START, LLMS_END, llms_block(all_articles))
     text = _replace_block(text, LLMS_DOCS_START, LLMS_DOCS_END, llms_docs_block(guide))
-    return _replace_block(
+    text = _replace_block(
         text, LLMS_COMPARE_START, LLMS_COMPARE_END, llms_compare_block(comparisons)
+    )
+    return _replace_block(
+        text, LLMS_USE_CASES_START, LLMS_USE_CASES_END, llms_use_cases_block(use_cases)
     )
 
 
@@ -1752,13 +1996,17 @@ def outputs() -> dict[Path, str]:
     for page in guide:
         files[DOCS / page.path / "index.html"] = guide_page(page, guide)
         files[DOCS / page.path / "search.json"] = guide_search(page)
-    files[DOCS / "sitemap.xml"] = sitemap(articles, comparisons, guide)
-    files[DOCS / "llms.txt"] = llms(articles, comparisons, guide)
+    use_cases = load_use_cases()
+    for lang in LANGS:
+        for u in use_cases[lang]:
+            files[DOCS / u.path / "index.html"] = use_case_page(u, use_cases)
+    files[DOCS / "sitemap.xml"] = sitemap(articles, comparisons, guide, use_cases)
+    files[DOCS / "llms.txt"] = llms(articles, comparisons, guide, use_cases)
     return files
 
 
 def stale_pages(files: dict[Path, str]) -> list[Path]:
-    """Les pages d'article, de comparatif ou de guide que plus aucun source ne produit (une page retirée)."""
+    """Les pages d'article, de comparatif, de cas d'usage ou de guide que plus aucun source ne produit (une page retirée)."""
     kept = set(files)
     found: list[Path] = []
     for lang in LANGS:
@@ -1766,6 +2014,9 @@ def stale_pages(files: dict[Path, str]) -> list[Path]:
         if folder.is_dir():
             found += [p for p in folder.glob("*/index.html") if p not in kept]
         folder = DOCS / _prefix(lang) / "compare"
+        if folder.is_dir():
+            found += [p for p in folder.glob("*/index.html") if p not in kept]
+        folder = DOCS / _prefix(lang) / "use-cases"
         if folder.is_dir():
             found += [p for p in folder.glob("*/index.html") if p not in kept]
     guide = DOCS / "docs"
