@@ -684,7 +684,8 @@ tags; `date` is the « Updated » date the page shows. Their addresses are fixed
 `LEGAL_PAGES` (`scripts/build_blog.py`), which every footer of the site links —
 the hand-written ones of `docs/index.html`, `docs/fr/index.html` and `docs/404.html`
 included, and a test holds them together. These texts commit Hermez: a change to
-them is read by the agency before it is merged.
+them is read by the agency before it is merged, and where each fact comes from
+is kept in `notes/pages-legales-sources-2026-12.md`.
 
 ### An article's illustration
 
