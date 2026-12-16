@@ -29,6 +29,22 @@ every `interval_seconds` (30 minutes by default) whatever happens, as a safety n
   `ponos daemon`. `ponos doctor`, `ponos status` and the console's runner strip say the same
   thing — and `doctor` warns, rather than ticking, when no daemon is running.
 
+### On Windows, through WSL
+
+There is no Windows version of Ponos: it runs in WSL, the Linux that Windows 10 and 11 carry,
+installed with the same line as anywhere else.
+
+1. In PowerShell, as administrator, `wsl --install` — WSL and Ubuntu; restart Windows when it
+   asks.
+2. Open *Ubuntu* from the Start menu, and choose a user name and a password the first time.
+3. In that terminal, [the install line](../README.md#install-it).
+
+WSL is the *neither* case above: without a systemd user session, the installer starts the
+console and `ponos daemon` in the background, and they last until WSL restarts —
+`ponos service run` and `ponos daemon`, in Ubuntu, start them again. The console listens on
+`http://127.0.0.1:8787` inside WSL; open that address, as the installer prints it, in the
+Windows browser, which WSL 2 lets reach it.
+
 **The sessions are not the daemon's children.** Each Claude session is held by a small
 process of its own (it writes the session's log and how it ended), written down in
 `ponos.db` with its ticket. Restart the daemon — `ponos service on`, an update, a crash — and
