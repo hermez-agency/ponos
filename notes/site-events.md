@@ -3,7 +3,7 @@
 The site (`docs/`, at the-ponos.app) counts its visits with Umami
 (`umami.cardona.digital/nx.js`, website `a3af4ed4-…`, only on the `the-ponos.app`
 domain) and, on top of them, the events below — on the landing page, its French
-twin, every page of the blog, every comparison (`/compare/`) and every use case (`/use-cases/`), in both languages. They are sent by
+twin, every page of the blog, every comparison (`/compare/`), every use case (`/use-cases/`) and the safety page (`/safety/`), in both languages. They are sent by
 `docs/events.js`, but for `see-in-action`, written on its link.
 
 A name is never renamed: a renamed event is a series that stops in Umami and a

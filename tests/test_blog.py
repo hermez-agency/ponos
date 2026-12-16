@@ -327,6 +327,7 @@ def every_page_of_the_site_sends_a_french_browser_to_its_french_page_once() -> N
         *sorted((ROOT / "docs").glob("**/blog/**/index.html")),
         *sorted((ROOT / "docs").glob("**/compare/**/index.html")),
         *sorted((ROOT / "docs").glob("**/use-cases/**/index.html")),
+        *sorted((ROOT / "docs").glob("**/safety/index.html")),
         *sorted((ROOT / "docs/docs").glob("**/index.html")),
     ]
     for page in pages:
@@ -390,3 +391,49 @@ def the_landing_pages_link_each_kind_of_task_to_its_use_case() -> None:
         text = (ROOT / page).read_text(encoding="utf-8")
         for slug in ("code", "writing", "external-action", "publication"):
             assert f'<a class="more" href="use-cases/{slug}/">' in text, f"{page}: {slug}"
+
+
+@case
+def the_safety_page_shows_what_it_claims_and_the_landing_pages_lead_there() -> None:
+    """`/safety/`, in both languages: the argument the site leads with has a page of its own.
+
+    Its pictures are the console's (`scripts/shoot-safety.mjs`, and the use cases'
+    where the screen is the same), one per language and theme; it carries the
+    breadcrumb and the FAQ a search engine reads, its twin, the install command,
+    and sits in the sitemap and llms.txt. The hero, the step where you decide and
+    the footer of each landing page lead there, and so does every built page's footer.
+    """
+    pages = build_blog.load_safety()
+    sitemap = (ROOT / "docs/sitemap.xml").read_text(encoding="utf-8")
+    llms = (ROOT / "docs/llms.txt").read_text(encoding="utf-8")
+    for lang, safety in pages.items():
+        page = (ROOT / "docs" / safety.path / "index.html").read_text(encoding="utf-8")
+        assert f'<html lang="{lang}">' in page
+        assert f'<link rel="canonical" href="{safety.url}">' in page
+        for code in ("en", "fr", "x-default"):
+            assert f'hreflang="{code}"' in page, f"{safety.path} has no hreflang {code}"
+        blocks = re.findall(r'<script type="application/ld\+json">\n(.*?)\n</script>', page, re.S)
+        assert {"WebPage", "BreadcrumbList", "FAQPage"} <= {
+            json.loads(block)["@type"] for block in blocks
+        }
+        assert "{{" not in page
+        shots = build_blog.SHOT.findall(safety.body)
+        assert {(folder, name) for folder, name, _, _ in shots} >= {
+            ("safety", "guards"), ("safety", "vault"),
+        }  # fmt: skip
+        for folder, name, _, _ in shots:
+            for theme in ("light", "dark"):
+                assert f'src="{safety.shot(folder, name, theme)}"' in page
+        assert page.count(build_blog.INSTALL_COMMAND) == 1
+        last = page.rsplit('<section class="wrap', 1)[1]
+        assert 'id="install"' in last, f"{safety.path} does not end on the install command"
+        assert f"<loc>{safety.url}</loc>" in sitemap and safety.url in llms
+    for landing in ("docs/index.html", "docs/fr/index.html"):
+        text = (ROOT / landing).read_text(encoding="utf-8")
+        hero = text.split('<section class="hero"', 1)[1].split("</section>", 1)[0]
+        decide = text.split('<li class="step key">', 1)[1].split("</li>", 1)[0]
+        footer = text.rsplit("<footer>", 1)[1]
+        for part, said in ((hero, "hero"), (decide, "the step you decide in"), (footer, "footer")):
+            assert 'href="safety/"' in part, f"{landing}: the {said} does not lead to /safety/"
+    article = next((ROOT / "docs/blog").glob("*/index.html")).read_text(encoding="utf-8")
+    assert 'href="/safety/"' in article.rsplit("<footer>", 1)[1]

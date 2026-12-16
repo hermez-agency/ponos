@@ -792,6 +792,25 @@ mission as the page), opens each ticket's window in headless Chrome, and writes
 or one of its two pictures does not build. The landing page's four cards link the four
 pages.
 
+### The safety page
+
+`/safety/` and `/fr/safety/` — what protects your code, and your accounts — are built by the
+same script, from `safety/content/<lang>.md`: a frontmatter (`name`, the breadcrumb and the
+footer link; `title`; `description`), the sections, and `## FAQ` last. Every claim on it is
+one the code keeps, and links the guide that says so: a behaviour that changes changes this
+page too. Its pictures are lines of their own:
+
+```markdown
+{{shot safety/guards | The alt text. | The line under it.}}
+```
+
+`safety/guards` is `docs/safety/media/guards-<lang>-<theme>.webp`, shot by
+`node scripts/shoot-safety.mjs` on a throwaway board (a `[guards]` table, the refusals written
+into the journal, the vault's entries sealed with made-up values); `use-cases/code` is the
+use case's own picture, when the screen is the same. A picture missing in one language or
+theme stops the build. The hero, the step where you decide and the footer of the landing
+pages link the page, and so does the footer of every page the script builds.
+
 ### The documentation on the site
 
 `/docs/` is the guide itself: one page per file of `guide/` — in the order and under the
