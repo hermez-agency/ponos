@@ -143,10 +143,10 @@ ce que l'agent vise, que la seconde lecture contrôle et que tu vérifies.
 
 ## Essaie sur ton propre backlog
 
-Le [guide d'installation](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md)
+Le [guide d'installation](https://the-ponos.app/docs/installation/)
 prend quelques minutes sous Linux ou macOS. Écris un petit ticket avec une liste
 *Critère de fin*, passe-le en *Ready*, et relis ce qui revient avec la routine
-ci-dessus. Le [guide des tickets](https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md)
+ci-dessus. Le [guide des tickets](https://the-ponos.app/docs/tickets/)
 décrit chaque statut et chaque geste utilisés ici.
 
 *Un produit Hermez.*

@@ -116,7 +116,7 @@
     <nav class="nav-links" aria-label="Site">
       <a class="btn btn-ghost btn-sm" href="/fr/blog/" aria-current="page">Blog</a>
       <a class="btn btn-ghost btn-sm" href="/fr/compare/">Comparatifs</a>
-      <a class="btn btn-outline btn-sm" href="https://github.com/hermez-agency/ponos#readme">Docs</a>
+      <a class="btn btn-outline btn-sm" href="/docs/" hreflang="en">Docs</a>
       <a class="btn btn-ghost btn-sm lang-switch" href="/blog/a-waiting-column-edit-tickets-from-mcp-a-limit-that-reads-real-usage/" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
       <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Basculer entre clair et sombre"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
     </nav>
@@ -130,7 +130,7 @@
   <p class="product"><img src="/mascot/favicon.svg?v=tete" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Nouveautés</span></p>
   <h1>Une colonne En attente, des tickets modifiables depuis Claude, une limite de 95 % qui lit ta vraie consommation : les nouveautés de Ponos</h1>
   <p class="lead">Ce qui a été fusionné sur le main de Ponos depuis la semaine dernière — un statut En attente pour les tickets programmés ou qui en suivent d&#x27;autres, modifier et supprimer un ticket depuis le MCP, une limite de crédit qui lit l&#x27;abonnement lui-même, des cartes plus calmes et les projets archivés.</p>
-  <p class="byline"><span class="by">Hermez</span><span aria-hidden="true">·</span><time datetime="2026-11-30">30 novembre 2026</time><span aria-hidden="true">·</span><span>7 min de lecture</span></p>
+  <p class="byline"><span class="by">Hermez</span><span aria-hidden="true">·</span><time datetime="2026-11-30">30 novembre 2026</time><span aria-hidden="true">·</span><span>6 min de lecture</span></p>
 </header>
 <figure class="wide"><div class="ill"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Un rail dont le milieu est en pointillés, une fiche en tirets qui attend au-dessus, menant à un grand anneau orange" data-brand="ponos" stroke-linecap="round" stroke-linejoin="round">
 <style>
@@ -178,9 +178,9 @@ svg[data-brand="ponos"]{--ill-bg:#f5f2ef;--ill-surface:#e9e4df;--ill-line:#cdc6b
 <p>Les cartes du board disaient tout au même niveau : titre, pastille de priorité, sous-type, modèle, objectif, alerte, boutons, pied de carte. Une colonne de 900 pixels en montrait trois. Elles se lisent maintenant en trois niveaux : le <strong>titre</strong> ; <strong>l&#x27;état et la seule action attendue</strong> — « Ponos travaille… », la cause d&#x27;un blocage, un seul bouton plein ; puis une <strong>ligne discrète</strong> avec le sous-type, le projet, la priorité, l&#x27;âge et le coût. Les autres gestes sont derrière <em>…</em>. La priorité s&#x27;écrit sur cette ligne (« Priorité 80 ») et seulement quand ce n&#x27;est pas la valeur par défaut, 50 : une carte qui ne dit rien est une carte qui attend son tour. Tu vois cinq cartes par colonne en 1440 × 900.</p>
 <p>Deux petites choses, pour ceux qui ont beaucoup de projets. <strong>Archive</strong> un projet depuis son menu « … » : il quitte la liste et les sélecteurs, ne reçoit plus d&#x27;idées, laisse passer ses récurrences (chaque occurrence sautée est notée), et le filtre <em>Archivés</em> ne montre que les projets archivés quand tu veux les retrouver. Et le formulaire « Nouvelle entrée » du coffre corrige désormais un nom au lieu de le refuser (<code>umami login</code> devient <code>UMAMI_LOGIN</code>) et te dit ce qui ne va pas pendant que tu tapes.</p>
 <h2 id="quand-tu-l-as">Quand tu l&#x27;as</h2>
-<p>Tout cela figure sous <em>Unreleased</em> dans le changelog et arrive dans ton installation avec la prochaine version. Le guide décrit chaque partie : <a href="https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md#a-ticket-that-comes-after-another" rel="noopener">les tickets qui viennent après un autre</a>, <a href="https://github.com/hermez-agency/ponos/blob/main/guide/credits.md#stopping-before-the-wall" rel="noopener">la limite de crédit</a>, <a href="https://github.com/hermez-agency/ponos/blob/main/guide/board.md#archiving-a-project" rel="noopener">archiver un projet</a> et <a href="https://github.com/hermez-agency/ponos/blob/main/guide/usage.md" rel="noopener">la ligne de commande</a>.</p>
+<p>Tout cela figure sous <em>Unreleased</em> dans le changelog et arrive dans ton installation avec la prochaine version. Le guide décrit chaque partie : <a href="https://the-ponos.app/docs/tickets/#a-ticket-that-comes-after-another">les tickets qui viennent après un autre</a>, <a href="https://the-ponos.app/docs/credits/#stopping-before-the-wall">la limite de crédit</a>, <a href="https://the-ponos.app/docs/board/#archiving-a-project">archiver un projet</a> et <a href="https://the-ponos.app/docs/usage/">la ligne de commande</a>.</p>
 <h2 id="essaie">Essaie</h2>
-<p>Le <a href="https://github.com/hermez-agency/ponos/blob/main/guide/installation.md" rel="noopener">guide d&#x27;installation</a> prend quelques minutes sous Linux ou macOS. Écris deux tickets, fais venir le second après le premier, et passe-les tous deux en <em>Ready</em> : regarde le second attendre, puis démarrer tout seul.</p>
+<p>Le <a href="https://the-ponos.app/docs/installation/">guide d&#x27;installation</a> prend quelques minutes sous Linux ou macOS. Écris deux tickets, fais venir le second après le premier, et passe-les tous deux en <em>Ready</em> : regarde le second attendre, puis démarrer tout seul.</p>
 <p><em>Un produit Hermez.</em></p>
 <footer class="article-foot"><span>Ponos</span><span>Claude Code</span><span>MCP</span><span>backlog</span><span>planification</span><span>crédits</span><span class="signature">Un produit Hermez</span></footer>
 </article>
@@ -214,7 +214,7 @@ svg[data-brand="ponos"]{--ill-bg:#f5f2ef;--ill-surface:#e9e4df;--ill-line:#cdc6b
     <nav aria-label="Elsewhere">
       <a href="/fr/blog/">Blog</a>
       <a href="/fr/compare/">Comparatifs</a>
-      <a href="https://github.com/hermez-agency/ponos#readme">Documentation</a>
+      <a href="/docs/" hreflang="en">Documentation (en anglais)</a>
       <a href="https://github.com/hermez-agency/ponos">Dépôt</a>
       <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
       <a href="/fr/blog/feed.xml">Flux Atom</a>

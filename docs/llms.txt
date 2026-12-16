@@ -37,12 +37,12 @@ command and the Python package are called ponos.
 
 - [Landing page](https://the-ponos.app/): what it is, the loop — the console filmed doing it —, the four kinds of task, ideas, goals, the vault and recurring tickets, the console and its pages (board, ticket, statistics, ideas, goals, schedules), the integrations, installation, installing on a server with Dokploy in three steps, a FAQ (what the Dokploy template sets up, the console from your phone over Tailscale)
 - [Page d'accueil en français](https://the-ponos.app/fr/): the same landing page, in French
-- [Install with Dokploy](https://github.com/hermez-agency/ponos/blob/main/guide/server.md#install-with-dokploy): in Dokploy's template catalogue (Templates › Ponos › Create; https://templates.dokploy.com/?q=ponos), an import of its Base64 otherwise — three steps: create it, give it a Claude subscription token (`claude setup-token`) or an Anthropic key, deploy and open the generated domain over HTTPS. The image pinned to the release, four named volumes, the non-root `ponos` user, a healthcheck on `/healthz`, a 4 GB memory ceiling, a generated sign-in; optional OpenRouter, GitHub (token or GitHub App), Telegram, Slack, language and timezone
-- [Connect Ponos to Claude](https://github.com/hermez-agency/ponos/blob/main/guide/console.md#connect-ponos-to-claude): the MCP connector — paste `https://<your console>/mcp` in claude.ai, or `claude mcp add --transport http ponos http://127.0.0.1:8787/mcp`; OAuth, no token to copy
-- [Ideas](https://github.com/hermez-agency/ponos/blob/main/guide/console.md#ideas): what Ponos proposes to do next — a batch of ten on a small model, a category and a relevance score each, kept, thrown away (never proposed again) or turned into a draft ticket
-- [Goals](https://github.com/hermez-agency/ponos/blob/main/guide/console.md#goals): what the tickets are for — a card per goal, its due date, Late when past, and "n of m tickets done" counted by the console on any board
-- [The vault](https://github.com/hermez-agency/ponos/blob/main/guide/configuration.md#keys-a-ticket-may-use-the-vault): `[vault]` — where keys are read (env, keyring, pass, bitwarden) and which ones each project's sessions get, as environment variables, masked in everything the runner writes
-- [Recurring tickets](https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md#what-comes-back-on-its-own): schedules that write a ticket and move it to Ready on their own — one occurrence on waking, never the missed ones — and their calendar in the console
+- [Install with Dokploy](https://the-ponos.app/docs/server/#install-with-dokploy): in Dokploy's template catalogue (Templates › Ponos › Create; https://templates.dokploy.com/?q=ponos), an import of its Base64 otherwise — three steps: create it, give it a Claude subscription token (`claude setup-token`) or an Anthropic key, deploy and open the generated domain over HTTPS. The image pinned to the release, four named volumes, the non-root `ponos` user, a healthcheck on `/healthz`, a 4 GB memory ceiling, a generated sign-in; optional OpenRouter, GitHub (token or GitHub App), Telegram, Slack, language and timezone
+- [Connect Ponos to Claude](https://the-ponos.app/docs/console/#connect-ponos-to-claude): the MCP connector — paste `https://<your console>/mcp` in claude.ai, or `claude mcp add --transport http ponos http://127.0.0.1:8787/mcp`; OAuth, no token to copy
+- [Ideas](https://the-ponos.app/docs/console/#ideas): what Ponos proposes to do next — a batch of ten on a small model, a category and a relevance score each, kept, thrown away (never proposed again) or turned into a draft ticket
+- [Goals](https://the-ponos.app/docs/console/#goals): what the tickets are for — a card per goal, its due date, Late when past, and "n of m tickets done" counted by the console on any board
+- [The vault](https://the-ponos.app/docs/configuration/#keys-a-ticket-may-use-the-vault): `[vault]` — where keys are read (env, keyring, pass, bitwarden) and which ones each project's sessions get, as environment variables, masked in everything the runner writes
+- [Recurring tickets](https://the-ponos.app/docs/tickets/#what-comes-back-on-its-own): schedules that write a ticket and move it to Ready on their own — one occurrence on waking, never the missed ones — and their calendar in the console
 - [Documentation](https://github.com/hermez-agency/ponos#readme): installation, the board and its columns, the types of ticket, the Validated column, recurring tickets, Telegram and Slack, the web console, the local board, OpenRouter, several GitHub accounts, usage limits, configuration, safety, troubleshooting, Ponos the mascot
 - [Changelog](https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md): what changed, release by release
 
@@ -83,3 +83,21 @@ command and the Python package are called ponos.
 - [Ponos ou KittyClaw](https://the-ponos.app/fr/compare/kittyclaw/) (fr, verified 2026-12-16): KittyClaw est un kanban local où des agents de plusieurs fournisseurs font avancer des tickets dans des chaînes que tu configures, colonne par colonne. Ponos fait tourner Claude Code sur quatre sortes de tâches, avec une route fixée pour chacune, et te demande avant que quoi que ce soit n'entre ou ne sorte.
 - [Ponos ou Claude Code seul (et son Remote Control)](https://the-ponos.app/fr/compare/claude-code/) (fr, verified 2026-12-16): Ponos n'est pas un rival de Claude Code : chaque session Ponos est du Claude Code. Ce qu'il ajoute, c'est un tableau, une file qui avance pendant ton absence, quatre sortes de tâches et une relecture avant que quoi que ce soit n'entre. Voici quand Claude Code seul — Remote Control, sessions cloud, Projects — suffit.
 <!-- compare:end -->
+
+<!-- docs:start — écrit par scripts/build_blog.py -->
+## Documentation pages
+
+- [The Ponos guide](https://the-ponos.app/docs/): How to install, configure and use Ponos, the open source kanban that runs Claude Code on your tickets, on your machine: one page per subject.
+- [Installing Ponos](https://the-ponos.app/docs/installation/): Installing, updating and uninstalling.
+- [Configuring Ponos](https://the-ponos.app/docs/configuration/): The configuration file, who answers the sessions, GitHub and the vault.
+- [The board](https://the-ponos.app/docs/board/): Where the tickets live, and what a ticket carries.
+- [A ticket's life](https://the-ponos.app/docs/tickets/): From the discussion on a ticket to Done: the statuses, the review, Validated, and the tickets that come back on their own.
+- [Telegram and Slack](https://the-ponos.app/docs/channels/): Being told, and answering from your phone.
+- [The console](https://the-ponos.app/docs/console/): The web console, and Ponos as a connector in Claude.
+- [Every command](https://the-ponos.app/docs/usage/): The ponos command, from a terminal.
+- [Safety](https://the-ponos.app/docs/safety/): What keeps a session away from what it should not touch.
+- [Credits and limits](https://the-ponos.app/docs/credits/): What happens when the subscription's window is spent, and how to stop before it.
+- [Servers and containers](https://the-ponos.app/docs/server/): Ponos on a server, in Docker, or on Dokploy.
+- [Troubleshooting](https://the-ponos.app/docs/troubleshooting/): When it does not work has the rest, once Ponos runs.
+- [Contributing to Ponos](https://the-ponos.app/docs/contributing/): This page is for working on Ponos itself: how it is put together, the console's code, the tests, the mascot and the releases. Using it is in the guide.
+<!-- docs:end -->

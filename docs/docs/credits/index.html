@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credits and limits — Ponos docs</title>
+<meta name="description" content="What happens when the subscription&#x27;s window is spent, and how to stop before it.">
+<link rel="canonical" href="https://the-ponos.app/docs/credits/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/docs/credits/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/docs/credits/">
+<link rel="alternate" type="application/atom+xml" title="Atom feed" href="https://the-ponos.app/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=tete">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="Credits and limits — Ponos docs">
+<meta property="og:description" content="What happens when the subscription&#x27;s window is spent, and how to stop before it.">
+<meta property="og:url" content="https://the-ponos.app/docs/credits/">
+<meta property="og:locale" content="en">
+<meta property="og:image" content="https://the-ponos.app/mascot/og.png?v=tete">
+<meta property="og:image:alt" content="Ponos">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Credits and limits — Ponos docs">
+<meta name="twitter:description" content="What happens when the subscription&#x27;s window is spent, and how to stop before it.">
+<meta name="twitter:image" content="https://the-ponos.app/mascot/og.png?v=tete">
+<meta name="twitter:image:alt" content="Ponos">
+<script src="/docs/search.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Docs",
+      "item": "https://the-ponos.app/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Credits and limits",
+      "item": "https://the-ponos.app/docs/credits/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Credits and limits",
+  "description": "What happens when the subscription's window is spent, and how to stop before it.",
+  "url": "https://the-ponos.app/docs/credits/",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Ponos",
+    "url": "https://the-ponos.app/"
+  }
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5/index.css" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="/events.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="Ponos, home">
+      <img src="/mascot/favicon.svg?v=tete" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <a class="btn btn-ghost btn-sm" href="/blog/">Blog</a>
+      <a class="btn btn-ghost btn-sm" href="/compare/">Compare</a>
+      <a class="btn btn-outline btn-sm" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/fr/" hreflang="fr" lang="fr" aria-label="Lire cette page en français">FR</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<nav class="crumbs wrap" aria-label="Breadcrumb"><a href="/">Ponos</a> <span aria-hidden="true">›</span> <a href="/docs/">Docs</a> <span aria-hidden="true">›</span> <span aria-current="page">Credits and limits</span></nav>
+<div class="wrap docs-layout">
+<aside class="docs-side">
+  <div class="docs-search" role="search">
+    <input type="search" id="docs-search" placeholder="Search the docs" aria-label="Search the documentation" autocomplete="off">
+    <ol id="docs-results" class="docs-results" hidden></ol>
+  </div>
+  <nav aria-label="Documentation"><ul class="docs-pages"><li><a href="/docs/">Overview</a></li><li><a href="/docs/installation/">Installing Ponos</a></li><li><a href="/docs/configuration/">Configuring Ponos</a></li><li><a href="/docs/board/">The board</a></li><li><a href="/docs/tickets/">A ticket&#x27;s life</a></li><li><a href="/docs/channels/">Telegram and Slack</a></li><li><a href="/docs/console/">The console</a></li><li><a href="/docs/usage/">Every command</a></li><li><a href="/docs/safety/">Safety</a></li><li><a href="/docs/credits/" aria-current="page">Credits and limits</a><ul class="docs-toc" aria-label="On this page"><li class="toc-2"><a href="#when-the-credits-run-out">When the credits run out</a></li><li class="toc-3"><a href="#when-the-network-is-cut">When the network is cut</a></li><li class="toc-3"><a href="#what-a-session-may-do-alone">What a session may do alone</a></li><li class="toc-3"><a href="#stopping-before-the-wall">Stopping before the wall</a></li><li class="toc-3"><a href="#spending-limits">Spending limits</a></li><li class="toc-3"><a href="#before-a-ticket-starts-the-estimate">Before a ticket starts: the estimate</a></li></ul></li><li><a href="/docs/server/">Servers and containers</a></li><li><a href="/docs/troubleshooting/">Troubleshooting</a></li><li><a href="/docs/contributing/">Contributing</a></li></ul></nav>
+</aside>
+<article class="guide">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=tete" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Docs</span></p>
+  <h1>Credits and limits</h1>
+  
+  <p class="byline"><a class="docs-edit" href="https://github.com/hermez-agency/ponos/edit/main/guide/credits.md">Edit on GitHub</a><span aria-hidden="true">·</span><span lang="fr">Cette documentation n'existe qu'en anglais.</span></p>
+</header>
+<p>What happens when the subscription&#x27;s window is spent, and how to stop before it.</p>
+<h2 id="when-the-credits-run-out">When the credits run out<a class="h-anchor" href="#when-the-credits-run-out" aria-label="Link to this section">#</a></h2>
+<p>A Claude subscription is metered in windows: a few hours of work, then the CLI answers <em>usage limit reached</em> to everything until the window rolls over. A runner nobody is watching reads that as every other broken session — and one spent window costs a whole board, because each ticket it touches comes back as a failure with a log to read, and by the time the credits return there is nobody left to put any of them back.</p>
+<p>So it waits instead. When a session dies on the quota:</p>
+<ul><li><strong>the ticket goes back to <em>ready</em>, ticked as waiting for credit</strong> — and not to <em>blocked</em>, which is the column that means <em>you</em> are needed; a column that also means &quot;come back at six&quot; has stopped saying anything. A comment says why and asks nothing of you. Its branch, its worktree and whatever it had already committed are left exactly as they are, and so is its session: once the credit is back, the daemon picks that very conversation back up rather than starting the ticket over;</li><li><strong>nothing else is started</strong>. The wait is written to <code>~/.local/state/ponos/ponos.db</code>, and the daemon reads it at every free place and starts nothing at all meanwhile: no session, no claim, no answer in a thread. What was queued behind it is ticked the same way, rather than sitting in <em>ready</em> looking like a runner gone quiet;</li><li><strong>the daemon carries on once it is over</strong>, and it takes the ticked tickets <em>first</em> — before anything else in <em>ready</em>. They are the ones already half done, and a board that spends the returning credit on starting things rather than on finishing them is a board that never finishes anything. Claiming one unticks it.</li></ul>
+<p>How long it waits is what Claude Code said. <code>Claude AI usage limit reached|1758031200</code> is the CLI naming the moment; when it names none, the wait is a quarter of an hour and a session that finds the limit still standing simply writes a new one. Guessing a full window would be the expensive mistake — what was hit is the <em>end</em> of one, and it may be a minute away.</p>
+<p><code>ponos status</code> says how much of it is left, and the console says the same thing at the top of <em>Live</em>, because a daemon that runs above a board that does not move has only one honest reading otherwise: it is broken.</p>
+<p>The <code>Waiting for credit</code> checkbox is a tick and not a status for a reason: what waits is still <em>ready</em>, and the tick is the note saying why nobody has got to it yet.</p>
+<p>A sign-in that expired is waited out the same way. When a session dies on <em>Failed to authenticate: OAuth session expired and could not be refreshed</em>, the ticket goes back to <em>ready</em> without being blocked, nothing else is started, and one notification asks you to sign Claude in again (<code>claude auth login</code>). No clock ends that wait: the daemon asks <code>claude auth status</code> at every free place, and the first answer that finds Claude signed in again carries on by itself, with the ticket it put back.</p>
+<p>The daemon does not wait for a session to die to find it out. Every five minutes, beside the places — the queue empty, out of credit or under the reserve alike — it asks <code>claude auth status</code>, which starts no session and spends nothing. Claude counts as signed out when it says so, or when the date its sign-in ends (<code>loginExpiresAt</code>: a <code>claude auth login</code> has a fixed end that using it does not push back) is past; a <code>CLAUDE_CODE_OAUTH_TOKEN</code> counts as signed in. Then, on Telegram and Slack:</p>
+<ul><li><strong>one alert</strong> when it is found: « Ponos est déconnecté de Claude — reconnecte (<code>claude auth login</code>), le travail reprend tout seul », with since when and how many tickets wait (<em>ready</em>, and waiting for credit);</li><li><strong>a reminder</strong> an hour in, then every four hours, for as long as it lasts — when the last one went is kept in <code>ponos.db</code>, so a restarted daemon does not send it again;</li><li><strong>one alert on the way back</strong>, « Ponos est reconnecté à Claude — le travail reprend », with how long it lasted;</li><li>and, signed in, <strong>once a day in the last three days</strong> of a sign-in: « la connexion de Claude se termine le JJ/MM à HH:MM — relance <code>claude auth login</code> avant ».</li></ul>
+<p>While it lasts, a usage that cannot be read is not reported as <em>unknown</em> on top of it: the sign-in is the one thing you are told about.</p>
+<p>Set <code>runner.wait_for_credits = false</code> to have the old behaviour back — an exhausted quota reported as the session failure it looks like. There is one case for it: an <code>ANTHROPIC_API_KEY</code> runner, which is billed per token and hits nothing to wait for.</p>
+<h3 id="when-the-network-is-cut">When the network is cut<a class="h-anchor" href="#when-the-network-is-cut" aria-label="Link to this section">#</a></h3>
+<p>A session that ends on <code>EAI_AGAIN</code>, <code>ECONNRESET</code>, <code>ENOTFOUND</code>, an overloaded API or a 5xx is not a question and not a failure of the ticket. It is not blocked: a comment says <code>↩️ network cut, new try at HH:MM</code>, and the ticket goes back in line — <em>Ready</em>, or <em>Validated</em> for a publication, which then resumes the publication already validated instead of proposing its texts again — dated 5, then 15, then 45 minutes later, its conversation carried on. Before each new try Ponos checks that the API answers; a session is never paid for nothing. After <code>runner.network_retries</code> tries (3; <code>0</code> turns this off) the ticket stops on the real cause, <em>Network or API cut</em> (<code>session.network</code>). The history has a <code>network-retry</code> entry for each, and what the sessions cost counts in the day&#x27;s total.</p>
+<h3 id="what-a-session-may-do-alone">What a session may do alone<a class="h-anchor" href="#what-a-session-may-do-alone" aria-label="Link to this section">#</a></h3>
+<p><code>[permissions]</code> is a policy every session reads — it is put in the prompt of every ticket that works, a document ticket and a publication included — so that it stops asking the same question twice. It has two lists of sentences, written in your own words and edited on the <em>Execution</em> page of the Settings, where the defaults are shown and can be changed:</p>
+<ul><li><code>allowed</code> — what a session does without asking. By default: tag and publish a release of the project&#x27;s repository after the merge into <code>main</code>; clone a missing repository of the project&#x27;s GitHub owner, or of an owner <code>[github]</code> names, and create its Ponos project; re-run a CI; merge a validated pull request.</li><li><code>ask</code> — what always waits for your word, the ticket ending blocked with the question. By default: publishing on a public registry, opening a pull request or an issue on somebody else&#x27;s repository, anything that sends a message to someone but you, deleting production data, changing a DNS, spending money.</li></ul>
+<p>A list the file does not carry is the default; a list written <code>[]</code> is an answer — nothing allowed, or nothing held back. Two things hold whatever the lists say. A session that needs a <code>sudo</code> password, an <code>npm login</code> or a code received by e-mail cannot be given one, so it does not ask yes or no: it prepares the exact commands, ends blocked with the code <code>access.sudo</code> or <code>access.credentials</code> (<code>CODE:</code> and one <code>COMMAND:</code> line each, next to the other lines of the question) and the ticket starts again by itself when you answer « fait ». And a ticket aimed at another repository than its project&#x27;s — one of the project&#x27;s GitHub owner, or of an owner <code>[github]</code> names — is not a question when <code>allowed</code> lets the session clone it: it creates the project and attaches the ticket there. An installation that already wrote its own lists keeps them: nothing rewrites <code>config.toml</code>.</p>
+<h3 id="stopping-before-the-wall">Stopping before the wall<a class="h-anchor" href="#stopping-before-the-wall" aria-label="Link to this section">#</a></h3>
+<p>Waiting for a spent window is the cure; not spending it all is the treatment. <code>runner.credit_reserve_percent</code> is the share of each window the runner refuses to touch — 5 by default, so it starts nothing past 95 % and there is still a subscription left for the terminal <em>you</em> open. Settings › Credits says it the way you think it — « Stop at 95 % », from 50 to 100, saved as <code>100</code> minus that — and shows both windows, with their reset hour and the hour of the reading, beside it. A change counts at the next free place, without restarting the runner.</p>
+<p>It reads the same two figures Claude Code&#x27;s own <code>/usage</code> shows — the session window and the week — by asking the endpoint <code>/usage</code> asks, with the sign-in the CLI already keeps (<code>~/.claude/.credentials.json</code>, or <code>CLAUDE_CONFIG_DIR</code>; read, never written), at most every three minutes. When that fails it falls back on Claude Code&#x27;s own cache, but only while it is under fifteen minutes old — an interactive session refreshes it, the runner&#x27;s headless ones never do. It takes the more constraining of them: 20 % of the week and 97 % of the session is 97 % spent. Past the line:</p>
+<ul><li><strong>nothing new is started</strong>: not a ticket, not a publication, not an answer in a thread;</li><li><strong>what is running is not killed</strong> — it finishes. Stopping a session halfway to save credit would spend what it has already cost and get nothing for it;</li><li><strong>everything that costs no credit carries on</strong>: a pull request you validated this morning is still merged this afternoon, merged ones are still closed, the board is still swept. That is the whole difference between this line and a spent window, which stops every new session outright;</li><li><strong>the tickets it did not start are ticked as waiting for credit</strong> where they stand, and come back first when the window rolls over;</li><li><strong>you are told once</strong>, at the line and again on the way back — not at every look. Four hours at a ten-second cadence is fourteen hundred looks, and a phone that rings on each of them is a phone that stops being read.</li></ul>
+<p>The reading is taken again at every free place: the sessions in flight are what fills the window. <code>0</code> spends the lot, which is what the runner did before this setting existed; <code>50</code> is the most it will accept. If there is no reading under fifteen minutes old — the endpoint does not answer, the sign-in expired, a payload whose shape changed — the usage is <em>unknown</em>, never 0 %: <code>ponos status</code> and <code>ponos doctor</code> say « usage unknown — last read 19/11 15:44 », you are told once, and the runner carries on as it does at <code>0</code>, because a runner that stopped working over a failed lookup would be a far worse failure than the one this guards against. The line applies again at the first fresh reading.</p>
+<h3 id="spending-limits">Spending limits<a class="h-anchor" href="#spending-limits" aria-label="Link to this section">#</a></h3>
+<p><code>[budget]</code> draws three lines in dollars; empty is no limit, and both count what the CLI reports a session cost — which a subscription does not, so they are for an API key or OpenRouter.</p>
+<ul><li><p><strong><code>budget.daily_usd</code></strong> is read where a session is about to <em>start</em>, against what the sessions started since local midnight cost — every one of them, those that name, classify or repair a ticket included, each written down the moment it ends. A cost the database refuses is not lost: the error goes to <code>ponos.log</code>, the line waits in <code>spending.owed</code> beside <code>ponos.db</code>, counted all the same, and the next session written down takes it along. Past it nothing new begins — not a ticket, not a publication, not an answer in a thread — and what is running finishes. The ready tickets are ticked as waiting, Telegram and Slack are told once, and the console shows a banner; merges and everything else that costs nothing carry on. It lifts at midnight.</p></li><li><p><strong><code>budget.per_ticket_usd</code></strong> is handed to each session as <code>--max-budget-usd</code>: the CLI stops at the limit, between two steps, and the ticket goes to <em>blocked</em> with the reason. Answering it starts a new session, with a new allowance.</p></li><li><p><strong><code>budget.on_usd</code></strong> (one dollar when the line is absent; empty or <code>0</code> for none) is the same ceiling for one execution of a ticket&#x27;s <a href="/docs/tickets/#a-prompt-on-every-change-of-status"><code>On</code> prompt</a>.</p></li></ul>
+<p>The cost of a session that ended <em>blocked</em> or <em>failed</em> is written in the ticket&#x27;s <strong>Cost</strong> like any other — it was paid for all the same, and the daily limit counts it.</p>
+<h3 id="before-a-ticket-starts-the-estimate">Before a ticket starts: the estimate<a class="h-anchor" href="#before-a-ticket-starts-the-estimate" aria-label="Link to this section">#</a></h3>
+<p>The limits stop a session once it has spent; the estimate says beforehand what a ticket is likely to cost. The « New ticket » form, a card in <em>Ready</em> and the page of a ticket in <em>Ready</em> or in the drafts read « ≈ $0.80 · 5 min, up to $2.40 »: the median cost and duration of the tickets like it that ran, and their 80th centile — what one ticket in five went past. The tooltip says how many tickets it stands on; <code>GET /api/tickets/&lt;id&gt;</code> answers it as <code>estimate</code>, and <code>GET /api/estimate?project=&lt;id&gt;&amp;type=code&amp;subtype=bug&amp;model=</code> for a ticket being written.</p>
+<p>It is read off the run journal in <code>ponos.db</code>, not asked of a model. A ticket&#x27;s runs are added up — one stopped on a question and taken again is one bill — and the tickets compared with are, in this order, those of the same project, type, sub-type and model (the model only when the ticket names one), then of the same project and type, then of the same type: the first of the three with at least five tickets. Fewer than five everywhere, or no cost reported (a subscription), and nothing is shown — not a zero. The sub-type is written into the journal from this version on: the runs before it are compared on their project and type.</p>
+<nav class="docs-neighbours" aria-label="Previous and next pages"><a class="docs-prev" href="/docs/safety/"><span>Previous</span>Safety</a><a class="docs-next" href="/docs/server/"><span>Next</span>Servers and containers</a></nav>
+<footer class="article-foot"><a class="docs-edit" href="https://github.com/hermez-agency/ponos/edit/main/guide/credits.md">Edit this page on GitHub</a><span class="signature">A Hermez product</span></footer>
+</article>
+</div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>Ponos — MIT licence · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">A Hermez product</a></div>
+    <nav aria-label="Elsewhere">
+      <a href="/blog/">Blog</a>
+      <a href="/compare/">Compare</a>
+      <a href="/docs/">Documentation</a>
+      <a href="https://github.com/hermez-agency/ponos">Repository</a>
+      <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="/blog/feed.xml">Atom feed</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/fr/" hreflang="fr" lang="fr">Français</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+</script>
+</body>

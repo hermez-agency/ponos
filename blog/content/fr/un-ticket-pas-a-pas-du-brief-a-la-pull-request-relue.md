@@ -133,10 +133,10 @@ Trois habitudes ont fait marcher ce ticket, et aucune n'est propre à Ponos :
 
 ## Essaie sur ton propre backlog
 
-Le [guide d'installation](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md)
+Le [guide d'installation](https://the-ponos.app/docs/installation/)
 prend quelques minutes sous Linux ou macOS. Écris ensuite un petit ticket sur
 ce modèle, passe-le en *Ready* et regarde tourner la première session. Le
-[guide des tickets](https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md)
+[guide des tickets](https://the-ponos.app/docs/tickets/)
 décrit chaque statut et chaque geste utilisés ici.
 
 *Un produit Hermez.*

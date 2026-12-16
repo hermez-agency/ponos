@@ -51,3 +51,13 @@ repos:
         language: system
         files: ^src/ponos/web/static/
         pass_filenames: false
+
+      # The site's blog, comparisons and /docs/ are built from these sources and
+      # committed (scripts/build_blog.py): a guide edited without its pages fails
+      # the tests. Rewritten in place; the pages left behind are the ones to stage.
+      - id: site-built-from-sources
+        name: the site's pages are built from guide/, blog/ and compare/
+        entry: python3 scripts/build_blog.py
+        language: system
+        files: ^(guide/|blog/|compare/|CONTRIBUTING\.md$|docs/llms\.txt$|scripts/build_blog\.py$)
+        pass_filenames: false

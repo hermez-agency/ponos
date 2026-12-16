@@ -113,9 +113,9 @@ with `https://<your console>/mcp`, then **Connect** — and ask *"what is waitin
 for me?"*. Then ask for a goal and a recurrence, and open the console to review
 what Claude drafted. Nothing it creates is switched on without you.
 
-The [installation guide](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md)
+The [installation guide](https://the-ponos.app/docs/installation/)
 takes a few minutes on Linux or macOS, and the
-[MCP section of the console guide](https://github.com/hermez-agency/ponos/blob/main/guide/console.md#connect-ponos-to-claude)
+[MCP section of the console guide](https://the-ponos.app/docs/console/#connect-ponos-to-claude)
 lists every tool and what it is allowed to do.
 
 *A Hermez product.*

@@ -15,10 +15,13 @@ fait référence — ne la duplique pas ici et ne la résume pas :
 
 Un comportement qui change se documente dans la page du guide qui en parle.
 Une section déplacée d'une page à l'autre emporte ses liens : le site
-(`docs/index.html`), `docs/llms.txt` et le template Dokploy pointent sur
+(`docs/index.html`, le blog, les comparatifs) et `docs/llms.txt` pointent sur
+`the-ponos.app/docs/<page>/#<ancre>` — la page que `scripts/build_blog.py` construit
+depuis `guide/<page>.md` —, le template Dokploy sur
 `github.com/hermez-agency/ponos/blob/main/<page>#<ancre>`, et deux tests de
 `tests/test_release.py` vérifient que chaque lien, entrant ou interne, tombe
-sur une page et un titre qui existent.
+sur une page et un titre qui existent. Un guide modifié se reconstruit :
+`python3 scripts/build_blog.py`, et ses pages se commitent avec lui.
 
 ## Le projet, en deux phrases
 
@@ -274,7 +277,7 @@ test refuse une valeur à lui.
   lié ou non. Audits, notes et plans vont dans `notes/` ; un
   test de `tests/test_release.py` refuse un `.md` sous `docs/` et toute entrée
   de sa racine qui n'est pas dans la liste du site.
-- **`docs/blog/`, `docs/fr/blog/`, `docs/compare/`, `docs/fr/compare/`, `docs/sitemap.xml` et les blocs Blog et Compare de `docs/llms.txt` sont générés** par `scripts/build_blog.py` depuis `blog/content/` et `compare/content/` ; un article ou un comparatif s'ajoute là, pas dans `docs/` — CONTRIBUTING.md, « The site's blog ».
+- **`docs/blog/`, `docs/fr/blog/`, `docs/compare/`, `docs/fr/compare/`, `docs/docs/` (sauf `search.js`), `docs/sitemap.xml` et les blocs Blog, Docs et Compare de `docs/llms.txt` sont générés** par `scripts/build_blog.py` depuis `blog/content/`, `compare/content/`, `guide/` et `CONTRIBUTING.md` ; un article ou un comparatif s'ajoute là, pas dans `docs/`, et un guide modifié se reconstruit avant le commit — CONTRIBUTING.md, « The site's blog » et « The documentation on the site ».
 - **`frontend/src/theme.css` ne s'édite jamais directement** : c'est le thème de
   Brand Assets, réécrit par son registry (voir « Le thème Brand Assets »). Une
   couleur qui manque se construit dans `tokens.css` à partir de ses tokens.

@@ -134,14 +134,14 @@ que tu tapes.
 
 Tout cela figure sous *Unreleased* dans le changelog et arrive dans ton
 installation avec la prochaine version. Le guide décrit chaque partie :
-[les tickets qui viennent après un autre](https://github.com/hermez-agency/ponos/blob/main/guide/tickets.md#a-ticket-that-comes-after-another),
-[la limite de crédit](https://github.com/hermez-agency/ponos/blob/main/guide/credits.md#stopping-before-the-wall),
-[archiver un projet](https://github.com/hermez-agency/ponos/blob/main/guide/board.md#archiving-a-project)
-et [la ligne de commande](https://github.com/hermez-agency/ponos/blob/main/guide/usage.md).
+[les tickets qui viennent après un autre](https://the-ponos.app/docs/tickets/#a-ticket-that-comes-after-another),
+[la limite de crédit](https://the-ponos.app/docs/credits/#stopping-before-the-wall),
+[archiver un projet](https://the-ponos.app/docs/board/#archiving-a-project)
+et [la ligne de commande](https://the-ponos.app/docs/usage/).
 
 ## Essaie
 
-Le [guide d'installation](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md)
+Le [guide d'installation](https://the-ponos.app/docs/installation/)
 prend quelques minutes sous Linux ou macOS. Écris deux tickets, fais venir le
 second après le premier, et passe-les tous deux en *Ready* : regarde le second
 attendre, puis démarrer tout seul.

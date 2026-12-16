@@ -117,9 +117,9 @@ et demandez *« qu'est-ce qui m'attend ? »*. Demandez ensuite un objectif et un
 récurrence, puis ouvrez la console pour relire ce que Claude a préparé. Rien de ce
 qu'il crée n'est activé sans vous.
 
-Le [guide d'installation](https://github.com/hermez-agency/ponos/blob/main/guide/installation.md)
+Le [guide d'installation](https://the-ponos.app/docs/installation/)
 prend quelques minutes sous Linux ou macOS, et la
-[section MCP du guide de la console](https://github.com/hermez-agency/ponos/blob/main/guide/console.md#connect-ponos-to-claude)
+[section MCP du guide de la console](https://the-ponos.app/docs/console/#connect-ponos-to-claude)
 liste chaque outil et ce qu'il a le droit de faire.
 
 *Un produit Hermez.*

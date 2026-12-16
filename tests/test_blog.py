@@ -201,3 +201,68 @@ def the_landing_pages_and_the_blog_link_the_comparisons() -> None:
 @case
 def a_table_cell_may_hold_an_escaped_pipe() -> None:
     assert build_blog._cells("| a | `x \\| y` | b |") == ["a", "`x | y`", "b"]
+
+
+@case
+def every_guide_has_its_page_in_the_sitemap_with_what_a_search_engine_reads() -> None:
+    """`guide/*.md` is served under /docs/: one page each, and the guide stays the source.
+
+    The landing page used to send its reader to GitHub for every detail — away from the
+    site, and to pages that counted for nothing in a search. Each guide now has its page,
+    built from the file (never copied by hand), in the sitemap, with its canonical, its
+    `hreflang` (English only, said so), its breadcrumb and a way back to the file to edit.
+    """
+    sitemap = (ROOT / "docs/sitemap.xml").read_text(encoding="utf-8")
+    llms = (ROOT / "docs/llms.txt").read_text(encoding="utf-8")
+    pages = build_blog.load_guide()
+    sources = {page.repo_path for page in pages}
+    for guide in (ROOT / "guide").glob("*.md"):
+        assert guide.relative_to(ROOT).as_posix() in sources, f"{guide.name} has no page"
+    for page in pages:
+        text = (ROOT / "docs" / page.path / "index.html").read_text(encoding="utf-8")
+        assert f"<loc>{page.url}</loc>" in sitemap and page.url in llms
+        assert f'<link rel="canonical" href="{page.url}">' in text
+        assert f'<link rel="alternate" hreflang="en" href="{page.url}">' in text
+        assert f'hreflang="x-default" href="{page.url}"' in text
+        assert f'href="https://github.com/hermez-agency/ponos/edit/main/{page.repo_path}"' in text
+        assert "n'existe qu'en anglais" in text
+        blocks = re.findall(r'<script type="application/ld\+json">\n(.*?)\n</script>', text, re.S)
+        data = {json.loads(block)["@type"]: json.loads(block) for block in blocks}
+        assert {"BreadcrumbList", "TechArticle"} <= set(data), page.path
+        trail = data["BreadcrumbList"]["itemListElement"]
+        assert trail[-1]["item"] == page.url and trail[1]["item"] == "https://the-ponos.app/docs/"
+        index = json.loads((ROOT / "docs" / page.path / "search.json").read_text(encoding="utf-8"))
+        assert index["url"] == f"/{page.path}" and index["sections"], page.path
+
+
+@case
+def a_guide_page_keeps_github_s_anchors_and_sends_links_to_the_site() -> None:
+    page = next(p for p in build_blog.load_guide() if p.slug == "safety")
+    assert 'id="what-protects-your-code"' in page.body
+    renderer = build_blog.GuideMarkdown(
+        lambda target: build_blog._site_href(
+            target, ROOT / "guide/safety.md", {"guide/tickets.md": "/docs/tickets/"}
+        )
+    )
+    body = renderer.render(
+        "# T\n\n## Twice\n\n## Twice\n\n"
+        "- [*one*](tickets.md#the-statuses), `a|b`\n  - nested\n\n"
+        "  ```sh\n  ponos doctor\n  ```\n- ![x](../docs/media/a.webp) [r](../install.sh)\n"
+    )
+    assert 'id="twice"' in body and 'id="twice-1"' in body
+    assert '<a href="/docs/tickets/#the-statuses"><em>one</em></a>' in body
+    assert "<ul><li>nested</li></ul>" in body
+    assert '<pre><code class="language-sh">ponos doctor\n</code></pre>' in body
+    assert 'src="/media/a.webp"' in body
+    assert 'href="https://github.com/hermez-agency/ponos/blob/main/install.sh"' in body
+
+
+@case
+def the_landing_pages_send_the_documentation_to_the_site() -> None:
+    """« Docs », and every link into the guide, stay on the-ponos.app."""
+    for path in ("docs/index.html", "docs/fr/index.html"):
+        text = (ROOT / path).read_text(encoding="utf-8")
+        assert "ponos#readme" not in text, f"{path}: Docs still opens GitHub"
+        assert "blob/main/guide/" not in text and "blob/main/CONTRIBUTING" not in text, path
+    french = (ROOT / "docs/fr/index.html").read_text(encoding="utf-8")
+    assert 'href="../docs/" hreflang="en">Documentation (en anglais)</a>' in french

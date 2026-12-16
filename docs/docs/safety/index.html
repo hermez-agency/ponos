@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safety — Ponos docs</title>
+<meta name="description" content="What keeps a session away from what it should not touch.">
+<link rel="canonical" href="https://the-ponos.app/docs/safety/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/docs/safety/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/docs/safety/">
+<link rel="alternate" type="application/atom+xml" title="Atom feed" href="https://the-ponos.app/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=tete">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="Safety — Ponos docs">
+<meta property="og:description" content="What keeps a session away from what it should not touch.">
+<meta property="og:url" content="https://the-ponos.app/docs/safety/">
+<meta property="og:locale" content="en">
+<meta property="og:image" content="https://the-ponos.app/mascot/og.png?v=tete">
+<meta property="og:image:alt" content="Ponos">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Safety — Ponos docs">
+<meta name="twitter:description" content="What keeps a session away from what it should not touch.">
+<meta name="twitter:image" content="https://the-ponos.app/mascot/og.png?v=tete">
+<meta name="twitter:image:alt" content="Ponos">
+<script src="/docs/search.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Docs",
+      "item": "https://the-ponos.app/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Safety",
+      "item": "https://the-ponos.app/docs/safety/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Safety",
+  "description": "What keeps a session away from what it should not touch.",
+  "url": "https://the-ponos.app/docs/safety/",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Ponos",
+    "url": "https://the-ponos.app/"
+  }
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5/index.css" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="/events.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="Ponos, home">
+      <img src="/mascot/favicon.svg?v=tete" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <a class="btn btn-ghost btn-sm" href="/blog/">Blog</a>
+      <a class="btn btn-ghost btn-sm" href="/compare/">Compare</a>
+      <a class="btn btn-outline btn-sm" href="/docs/" aria-current="page">Docs</a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/fr/" hreflang="fr" lang="fr" aria-label="Lire cette page en français">FR</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<nav class="crumbs wrap" aria-label="Breadcrumb"><a href="/">Ponos</a> <span aria-hidden="true">›</span> <a href="/docs/">Docs</a> <span aria-hidden="true">›</span> <span aria-current="page">Safety</span></nav>
+<div class="wrap docs-layout">
+<aside class="docs-side">
+  <div class="docs-search" role="search">
+    <input type="search" id="docs-search" placeholder="Search the docs" aria-label="Search the documentation" autocomplete="off">
+    <ol id="docs-results" class="docs-results" hidden></ol>
+  </div>
+  <nav aria-label="Documentation"><ul class="docs-pages"><li><a href="/docs/">Overview</a></li><li><a href="/docs/installation/">Installing Ponos</a></li><li><a href="/docs/configuration/">Configuring Ponos</a></li><li><a href="/docs/board/">The board</a></li><li><a href="/docs/tickets/">A ticket&#x27;s life</a></li><li><a href="/docs/channels/">Telegram and Slack</a></li><li><a href="/docs/console/">The console</a></li><li><a href="/docs/usage/">Every command</a></li><li><a href="/docs/safety/" aria-current="page">Safety</a><ul class="docs-toc" aria-label="On this page"><li class="toc-2"><a href="#what-protects-your-code">What protects your code</a></li></ul></li><li><a href="/docs/credits/">Credits and limits</a></li><li><a href="/docs/server/">Servers and containers</a></li><li><a href="/docs/troubleshooting/">Troubleshooting</a></li><li><a href="/docs/contributing/">Contributing</a></li></ul></nav>
+</aside>
+<article class="guide">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=tete" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Docs</span></p>
+  <h1>Safety</h1>
+  
+  <p class="byline"><a class="docs-edit" href="https://github.com/hermez-agency/ponos/edit/main/guide/safety.md">Edit on GitHub</a><span aria-hidden="true">·</span><span lang="fr">Cette documentation n'existe qu'en anglais.</span></p>
+</header>
+<p>What keeps a session away from what it should not touch.</p>
+<h2 id="what-protects-your-code">What protects your code<a class="h-anchor" href="#what-protects-your-code" aria-label="Link to this section">#</a></h2>
+<p>An agent working with nobody there to stop it needs a frame. Eight guardrails, all of them on the program&#x27;s normal path:</p>
+<ul><li><strong>The main repository is never touched.</strong> Every ticket gets a disposable <code>git worktree</code> on its own branch. Your working copy, your uncommitted files and your current branch stay exactly as you left them — and two tickets on the same project can move at once.</li><li><strong>The agent commits, the runner publishes.</strong> Pushing a branch and opening a PR are outward-facing gestures: they happen afterwards, once it is established that there are commits at all. A session that declares itself done without committing anything is blocked — unless the worktree is clean and its report says the work happened outside the repository (a Dokploy setting, a redeployment, a DNS record, tickets created elsewhere): that ticket is <em>Done</em>, its report written into the page, since there was nothing to commit. Uncommitted changes, or a report saying it changed the code, still block it.</li><li><strong>A session that stops without its report is asked for it, once.</strong> No <code>ANSWER.md</code> on a ticket that needs one, or — on a code ticket — no commit, no change and no <code>RESULT</code> line: the runner picks the same conversation back up (<code>claude --resume</code>) and asks it for the account of what it did, and for nothing else. Only if that fails too is the ticket blocked, and a ticket is never picked up this way twice (<code>ponos.db</code> remembers it). A session that answered a question you asked in a comment — <em>what is X?</em> — and has nothing left to do ends <code>RESULT: ok</code>; one that still says <code>blocked</code> without asking anything, with its deliverable there, goes to <em>In review</em> rather than back to <em>Blocked</em>.</li><li><strong>An ambiguous ticket is not guessed.</strong> The prompt explicitly asks the agent to answer <code>RESULT: blocked</code> and stop rather than decide in your place. The ticket goes to the <code>blocked</code> status with the question in a comment — laid out by the runner, one line per idea: what is done (with its link), why it stops, then the question in one of three kinds the session chooses. <strong>Yes-no</strong> ends on <code>→ yes / no</code>; <strong>choice</strong> numbers two to four options on one line, so that <code>2</code>, <em>la 2</em> or the option&#x27;s own words answer it; <strong>free</strong> is the question alone, saying what to give. The session hands these over as <code>DONE:</code>, <code>WHY:</code>, <code>QUESTION:</code>, <code>MODE:</code> and <code>OPTION:</code> lines before its <code>RESULT</code>; the checks go under « What was done » on the page, and the steps stay in the run journal. However it arrives — from Telegram or Slack, from the console, from the MCP — the answer reaches the next run with the question and the option it chose. A prompt file of your own that does not ask for these lines blocks as before, with its <code>RESULT</code> line as a free question.</li><li><strong>A failing ticket takes only itself down.</strong> The others in the same run carry on. Its worktree is kept for the post-mortem, and the session ID reopens the conversation exactly where it stopped: <code>claude --resume &lt;id&gt;</code>. The next attempt picks that same branch up — rebased onto the base branch first — rather than starting from nothing or refusing the ticket because the branch is there.</li><li><strong>Answering a comment cannot change anything.</strong> A conversation runs in the repository itself, but under <code>reply_permission_mode</code> — <code>plan</code> by default, which Claude Code cannot write from. Asking it a question in a comment can cost you a minute of its time and nothing else.</li><li><strong>Rules the agent cannot ignore: the guards.</strong> What a prompt asks, a session can forget; what a <code>PreToolUse</code> hook of Claude Code refuses, it cannot. Before each tool, Ponos checks the call against the <code>[guards]</code> of <code>config.toml</code> and of the project&#x27;s own <code>.ponos.toml</code> (read on the base branch, not the ticket&#x27;s): <code>read_only</code> paths (read, never written), <code>forbidden</code> paths (neither), <code>commands</code> (regular expressions looked for in each Bash command), and three git actions — a push to <code>main</code>, <code>master</code> or the base branch, a force push, a branch deletion — refused unless <code>allow_git</code> names them. A project&#x27;s lists add to the file&#x27;s, and its own <code>allow_git</code> replaces it; one project&#x27;s rules never reach another. The agent is told the reason and changes its way; the refusal is a <code>Guard</code> line in the ticket&#x27;s journal, and the project&#x27;s settings page lists the rules and the latest refusals.
+<pre><code class="language-toml"># .ponos.toml, at the root of the repository
+[guards]
+read_only = [&quot;LICENSE&quot;, &quot;**/package.json&quot;]
+forbidden = [&quot;.env&quot;, &quot;secrets/**&quot;]
+commands = [&quot;terraform\\s+destroy&quot;]
+</code></pre>
+It is a net, not a prison: a Bash command can write a file in a hundred ways, and the hook spots the usual ones (redirections, <code>sed -i</code>, <code>rm</code>, <code>mv</code>, <code>cp</code>, <code>tee</code>…). A hook that cannot read its rules lets the session go on rather than stopping the ticket.</li><li><strong>A ticket that is not code pushes nothing.</strong> A <em>Writing</em>, <em>External action</em>, <em>Publication</em> or <em>Diagnostic</em> ticket has no branch: what it produces — a report, a journal of what was done — goes into the ticket&#x27;s result, and its session is told to change no repository. A guard holds it to that, wherever the session is: every <code>git push</code> and every <code>gh pr create</code> is refused, and so are those of a publishing session and of an <code>On</code> prompt. A session that commits anyway keeps its commits on a local branch of the project&#x27;s repository; the ticket names the files and the branch, and says that its type opens no pull request. A ticket born from a schedule has the schedule told too, in a comment on its page — <em>its session writes into the repository</em> — for its mission to be corrected: a journal kept in a file whose commits are never merged is a journal the next pass never reads. The way out, for a ticket that really delivers files — an article written into a repository, a migration carried out with its pull request — is a line of its own in its mission (or its schedule&#x27;s, or the <code>On</code> prompt):
+<pre><code>deliver: pull_request
+</code></pre>
+A <em>Code</em> ticket is not concerned: its session commits, and the runner pushes its branch and opens its pull request, as ever.</li><li><strong>One scheduler, never two.</strong> The daemon holds a file lock for as long as it lives: a <code>ponos run</code> that finds it held asks the daemon to look rather than starting tickets beside it, so no ticket is claimed twice and no place counted twice.</li><li><strong>A restart never kills a session.</strong> The sessions are not the daemon&#x27;s children, and each is written down in <code>ponos.db</code> with its ticket: a daemon that restarts — an update, a crash, <code>ponos service on</code> — takes them back and finishes their tickets.</li><li><strong>A ticket is never stuck for good.</strong> A ticket still marked <em>in progress</em> under this host&#x27;s name, with no session written down for it and none being followed, was abandoned — by a reboot or a crash between two sessions. It goes back in the queue with a comment saying so, instead of sitting claimed forever, its <em>Progress</em> line emptied. Tickets claimed by another machine are left alone — which machine claimed one is the <em>Runner</em> column, and a board without it is taken to be run by a single machine: there, every ticket in progress no run is holding goes back. <code>ponos doctor</code> says which columns are missing and what each one switches off. One exception, and it is the point of the next guardrail: a ticket abandoned <em>mid publication</em> is never silently redone — it goes to <em>Blocked</em> asking whether the thing went out. Its run in the journal is closed too, <em>failed</em> on <code>worktree.interrupted</code> at the time of its last step, so the console and <code>ponos logs</code> never count it as still going; a run whose session is still alive is left as it is.</li><li><strong>Nothing reaches the outside world without your column.</strong> A merge, a post, an email: the runner does none of them until a human has moved that ticket to <em>Validated</em>. A session cannot put itself there, and no configuration key merges a pull request the way <code>open_pull_request</code> opens one.</li><li><p><strong>A red job is never merged.</strong> Before every merge the runner reads the pull request&#x27;s checks: one that failed blocks the ticket (<code>merge.checks-failed</code>, the jobs named), one still running leaves it <em>Validated</em> until they are done. That is the runner&#x27;s own rule; the repository&#x27;s is the <strong>branch protection</strong> on its base, which also stops a merge made by hand. On GitHub: <em>Settings → Branches → Add branch ruleset</em> (or classic protection) on <code>main</code>, <em>Require status checks to pass</em>, and pick the jobs of your CI — or from a terminal, with the names <code>gh pr checks</code> prints:</p>
+<pre><code class="language-sh">gh api -X PUT repos/&lt;owner&gt;/&lt;repo&gt;/branches/main/protection --input - &lt;&lt;&#x27;EOF&#x27;
+{&quot;required_status_checks&quot;:{&quot;strict&quot;:false,&quot;contexts&quot;:[&quot;core (3.11)&quot;,&quot;quality&quot;]},
+ &quot;enforce_admins&quot;:false,&quot;required_pull_request_reviews&quot;:null,&quot;restrictions&quot;:null}
+EOF
+</code></pre>
+<p>This repository requires <code>core (3.11)</code>, <code>core (3.13)</code>, <code>quality</code>, <code>frontend</code> and <code>image</code>.</p></li></ul>
+<p>One thing to know: by default the runner starts the session with <code>permission_mode = &quot;bypassPermissions&quot;</code>, because a session with nobody to ask cannot ask, and would stall on the first test it needs to run. The isolation comes from the worktree, not from the permission model. If you would rather have it the other way round, <code>&quot;acceptEdits&quot;</code> forbids unapproved shell commands — at the cost of sessions that stop often.</p>
+<p>And one thing to weigh, if you use <em>Validated</em>. A publishing session runs under that same permission mode, and its work is by definition <strong>outward-facing</strong>: it uses the credentials that machine holds — an MCP server, a CLI already logged in, a key in the environment — to post, send or deploy. The worktree protects your code; nothing protects an account the machine can already write to. Which is why that session is started by one gesture and one only, why it is told to publish what the page holds rather than to decide anything, and why it is asked to stop rather than improvise when the tool it needs is missing. Read the ticket before you validate it: validating is the trust boundary of this whole tool. If the board is shared with people you would not hand those credentials to, leave the column out — without it nothing in the runner reaches outside your repositories.</p>
+<nav class="docs-neighbours" aria-label="Previous and next pages"><a class="docs-prev" href="/docs/usage/"><span>Previous</span>Every command</a><a class="docs-next" href="/docs/credits/"><span>Next</span>Credits and limits</a></nav>
+<footer class="article-foot"><a class="docs-edit" href="https://github.com/hermez-agency/ponos/edit/main/guide/safety.md">Edit this page on GitHub</a><span class="signature">A Hermez product</span></footer>
+</article>
+</div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>Ponos — MIT licence · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">A Hermez product</a></div>
+    <nav aria-label="Elsewhere">
+      <a href="/blog/">Blog</a>
+      <a href="/compare/">Compare</a>
+      <a href="/docs/">Documentation</a>
+      <a href="https://github.com/hermez-agency/ponos">Repository</a>
+      <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="/blog/feed.xml">Atom feed</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/fr/" hreflang="fr" lang="fr">Français</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+</script>
+</body>
