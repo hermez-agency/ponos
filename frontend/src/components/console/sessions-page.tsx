@@ -58,12 +58,10 @@ const bare = (record: string) => record.split("/").pop() ?? record
  * its tiles at `min(100dvh - 13rem, 44rem)`, so a tall screen shows a band of
  * nothing under them; until the package fills the height itself, the height is
  * what is left of the window below the tiles' top (and above the bottom bar on
- * a phone). Measured again when the window or the page above them moves. */
+ * a phone). Measured again twice a second and when the window is resized. */
 function useTilesToTheBottom() {
   React.useEffect(() => {
-    let frame = 0
     const fit = () => {
-      frame = 0
       const tiles = document.querySelector<HTMLElement>("[data-slot=tiles]")
       if (!tiles) return
       const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bottom-nav")) || 0
@@ -71,17 +69,15 @@ function useTilesToTheBottom() {
       const height = `${Math.max(room, 420)}px`
       if (tiles.style.height !== height) tiles.style.height = height
     }
-    const later = () => {
-      if (!frame) frame = window.requestAnimationFrame(fit)
-    }
-    const watcher = new MutationObserver(later)
-    watcher.observe(document.body, { childList: true, subtree: true })
-    window.addEventListener("resize", later)
-    later()
+    // The tiles come and go with the list (an empty list has none) and what is
+    // above them changes height: one lookup twice a second, written only on a
+    // change, rather than a watch on every mutation of the page.
+    const timer = window.setInterval(fit, 500)
+    window.addEventListener("resize", fit)
+    fit()
     return () => {
-      watcher.disconnect()
-      window.removeEventListener("resize", later)
-      window.cancelAnimationFrame(frame)
+      window.clearInterval(timer)
+      window.removeEventListener("resize", fit)
     }
   }, [])
 }
