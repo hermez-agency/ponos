@@ -274,7 +274,7 @@ test refuse une valeur à lui.
   lié ou non. Audits, notes et plans vont dans `notes/` ; un
   test de `tests/test_release.py` refuse un `.md` sous `docs/` et toute entrée
   de sa racine qui n'est pas dans la liste du site.
-- **`docs/blog/`, `docs/fr/blog/`, `docs/sitemap.xml` et le bloc Blog de `docs/llms.txt` sont générés** par `scripts/build_blog.py` depuis `blog/content/` ; un article s'ajoute là, pas dans `docs/` — CONTRIBUTING.md, « The site's blog ».
+- **`docs/blog/`, `docs/fr/blog/`, `docs/compare/`, `docs/fr/compare/`, `docs/sitemap.xml` et les blocs Blog et Compare de `docs/llms.txt` sont générés** par `scripts/build_blog.py` depuis `blog/content/` et `compare/content/` ; un article ou un comparatif s'ajoute là, pas dans `docs/` — CONTRIBUTING.md, « The site's blog ».
 - **`frontend/src/theme.css` ne s'édite jamais directement** : c'est le thème de
   Brand Assets, réécrit par son registry (voir « Le thème Brand Assets »). Une
   couleur qui manque se construit dans `tokens.css` à partir de ses tokens.

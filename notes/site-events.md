@@ -3,7 +3,7 @@
 The site (`docs/`, at the-ponos.app) counts its visits with Umami
 (`umami.cardona.digital/nx.js`, website `a3af4ed4-…`, only on the `the-ponos.app`
 domain) and, on top of them, the events below — on the landing page, its French
-twin and every page of the blog, in both languages. They are sent by
+twin, every page of the blog and every comparison (`/compare/`), in both languages. They are sent by
 `docs/events.js`, but for `see-in-action`, written on its link.
 
 A name is never renamed: a renamed event is a series that stops in Umami and a
@@ -15,7 +15,7 @@ site's own words — a section, a question's id, the address of a link.
 
 | Event | When | Properties |
 | --- | --- | --- |
-| `copy-install` | *Copy* beside the install command, or the hero's *Copy the install command* | `place`: `hero` or `install` |
+| `copy-install` | *Copy* beside the install command, or the hero's *Copy the install command* — on a comparison, the block it ends on | `place`: `hero` or `install` |
 | `copy-mcp` | *Copy* on the `claude mcp add` command | `place`: `integrations` |
 | `copy-code` | *Copy* on any other code block | `place`: the section, or `faq` |
 | `film-play` | the console's film played by hand (the play button, or the toggle while paused) | `at`: the second it was at |
@@ -23,7 +23,7 @@ site's own words — a section, a question's id, the address of a link.
 | `see-in-action` | *See it in action* / *Le voir en action* | `place`: `hero` |
 | `language-switch` | a link to the page in the other language | `to`: `en` or `fr`; `place`: `header`, `footer` |
 | `theme-switch` | the light/dark button | `to`: `dark` or `light`; `place`: `header` |
-| `faq-open` | a question of the FAQ opened | `question`: its id (`stuck`, `dokploy`, `remote-access`) |
+| `faq-open` | a question of the FAQ opened — the landing page's, or a comparison's | `question`: its id (`stuck`, `dokploy`, `remote-access`; on a comparison, the question's slug) |
 | `outbound` | any link off the site | `destination`; `url`; `place`: `hero`, a section's id, `faq`, `header`, `footer`, `article`, `crumbs` |
 | `blog-end-link` | a link in the last section of an article (its « Try it ») | `destination` (`site` for a page of the site); `url` |
 | `blog-read-also` | one of the *Read also* cards under an article | `url`: the article it opens |

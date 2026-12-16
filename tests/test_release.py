@@ -944,7 +944,7 @@ def docs_holds_the_site_and_nothing_written_for_the_team() -> None:
     assert not markdown, f"docs/ is the public site, and these are not pages of it: {markdown}"
     site = {
         ".nojekyll", "404.html", "CNAME", "apple-touch-icon.png", "architecture.png",
-        "architecture.webp", "blog", "console", "events.js", "favicon.ico", "fr", "index.html", "install",
+        "architecture.webp", "blog", "compare", "console", "events.js", "favicon.ico", "fr", "index.html", "install",
         "llms.txt", "mascot", "media", "robots.txt", "sitemap.xml", "tokens.css",
     }  # fmt: skip
     unknown = sorted({path.parts[1] for path in files if len(path.parts) > 1} - site)
@@ -963,6 +963,7 @@ def every_page_of_the_site_counts_the_events_its_list_names() -> None:
         LANDING,
         ROOT / "docs/fr/index.html",
         *sorted((ROOT / "docs").glob("**/blog/**/index.html")),
+        *sorted((ROOT / "docs").glob("**/compare/**/index.html")),
     ]
     for page in pages:
         html = page.read_text(encoding="utf-8")
@@ -1384,7 +1385,8 @@ def the_site_links_documentation_anchors_that_exist() -> None:
     """A link into the documentation is a promise the documentation keeps.
 
     The site sends everything it no longer explains to a heading of the README
-    or of the guide, and so do llms.txt and the Dokploy template: a heading
+    or of the guide, and so do llms.txt, the Dokploy template and the comparisons
+    (`compare/content/`, whose every row cites the guide as its source): a heading
     renamed or moved to another page without its links is a reader landing at
     the top of a very long page — or on GitHub's 404.
     """
@@ -1401,7 +1403,10 @@ def the_site_links_documentation_anchors_that_exist() -> None:
     repository = r"https://github\.com/hermez-agency/ponos(?:/blob/main/([^#\s\")]+))?#([\w-]+)"
     linked = re.findall(repository, page)
     assert linked, "the site no longer points at the documentation"
-    for source in ("docs/index.html", "docs/llms.txt", "docker/dokploy/meta.json"):
+    comparisons = [
+        str(path.relative_to(ROOT)) for path in sorted(ROOT.glob("compare/content/*/*.md"))
+    ]
+    for source in ("docs/index.html", "docs/llms.txt", "docker/dokploy/meta.json", *comparisons):
         for target, anchor in re.findall(repository, (ROOT / source).read_text(encoding="utf-8")):
             assert _resolves(target or "README.md", anchor), (
                 f"{source} links {target or 'README.md'}#{anchor}, which has no such heading"

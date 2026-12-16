@@ -167,4 +167,34 @@ footer.site, body > footer { margin-top: 6rem; border-top: 1px solid var(--borde
 .more h2 { font-size: 1.5rem; }
 .more .cards { margin-top: 1.5rem; }
 
+/* -- les comparatifs (/compare/) : même colonne que l'article, une FAQ en <details>,
+ *    la commande d'installation pour finir -- */
+.crumbs [aria-current] { color: var(--foreground); }
+.crumbs > span[aria-hidden] { margin-inline: .375rem; color: var(--muted-foreground); }
+.compare > table td:last-child, .compare > table th:last-child { padding-right: 0; font-size: .8125rem; color: var(--muted-foreground); }
+.compare > table td:first-child { font-weight: 500; }
+@media (max-width: 640px) { .compare > table { display: block; overflow-x: auto; } }
+.compare > .faq { margin-top: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); }
+.faq details + details { border-top: 1px solid var(--border); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary h3 { font-size: 1rem; line-height: 1.5; }
+.faq summary svg { flex: none; width: 1rem; height: 1rem; color: var(--muted-foreground); transition: transform .15s; }
+.faq details[open] summary svg { transform: rotate(180deg); }
+.faq-body { padding: 0 1.25rem 1rem; color: var(--muted-foreground); font-size: 1rem; line-height: 1.75rem; }
+.faq-body p { margin: 0; }
+.faq-body p + p { margin-top: .75rem; }
+.compare-card .card-body > p:not([class]) { margin: 0; font-size: .9375rem; line-height: 1.5; color: var(--muted-foreground); }
+.compare-more ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.compare-more a { display: inline-flex; padding: .375rem .75rem; border: 1px solid var(--border); border-radius: var(--radius-md); text-decoration: none; font-size: .9375rem; }
+.compare-more a:hover { border-color: color-mix(in srgb, var(--foreground) 20%, transparent); color: var(--primary); }
+.get-ponos { margin-top: 4rem; padding: 2rem; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); }
+.get-ponos h2 { font-size: 1.5rem; }
+.get-ponos > p { margin: .75rem 0 0; color: var(--muted-foreground); max-width: 44rem; }
+.install { display: flex; align-items: center; gap: .75rem; margin-top: 1.25rem; padding: .625rem .625rem .625rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); overflow-x: auto; }
+.install .p { color: var(--muted-foreground); font-family: var(--typeface-mono); }
+.install code { flex: 1; white-space: nowrap; font-size: .9375rem; }
+.get-ponos .install-source { font-size: .875rem; }
+.get-ponos .install-source a { color: var(--primary); }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
