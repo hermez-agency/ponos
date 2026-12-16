@@ -61,15 +61,24 @@ address leads to the board: a ticket's session is followed on its ticket.
 
 **Conversations** is the entry for your exchanges with the workspace, the ones the bubble
 opens — a *session*, everywhere else in the console, is Claude at work on a ticket, and only
-that. Each is kept in `ponos.db`, so they survive a restart: the page lists them
-from the latest to the oldest, with a title made of the first message (renamable, as is the
-project it is about), the date of the last message and the model it ran on. A row reopens the
-conversation with its whole transcript and carries on where it stopped — it is the same Claude
-Code session, resumed. A long one opens on its last 60 messages, so that typing in it stays
+that. Each is kept in `ponos.db`, so they survive a restart: the page lists them down its
+side from the latest to the oldest, with a title made of the first message (renamable, as is the
+project it is about, from the row's ⋯ menu), the date of the last message and the model it ran on.
+Beside the list, **several conversations open side by side**, each in a panel: pick a grid (1×1,
+1×2, 2×2…) or *Add a panel*, then drag a row onto a panel to open it there, or onto a panel's edge
+to split that panel; a click on a row opens it in the first empty panel (or the one already
+showing it), and the row's corner button does the same from the keyboard. Panels are resized by
+the handles between them, moved by their header and closed by their ×. Each panel is the whole
+conversation — transcript, model, message bar, files, streaming — and a message typed in one is
+said in that one alone, so two can answer at once. A conversation is never in two panels: dropped
+on a second one, it says where it already is. The layout is kept in the browser, so the panels are
+where you left them after a reload; on a phone, one panel at a time, behind tabs. A panel
+reopens the conversation with its whole transcript and carries on where it stopped — it is the
+same Claude Code session, resumed. A long one opens on its last 60 messages, so that typing in it stays
 instant: *Show earlier messages*, above them, adds 60 more without moving what you were reading,
 and Ctrl+F finds what is shown. The search looks in the titles and, failing that, in what was said;
-*New conversation* starts another; deleting asks for a box to be ticked, as deleting a project does,
-and takes the transcript and the files sent in it. The model is chosen from the conversation
+*New conversation* starts another and opens it in a panel; deleting asks for a box to be ticked, as deleting a project does,
+and takes the transcript and the files sent in it, closing its panel. The model is chosen from the conversation
 itself, in the bar over it, and kept per conversation: the Claude models (`opus`, `sonnet`, `haiku`,
 `fable`) and, once `OPENROUTER_API_KEY` is set, any model OpenRouter lists — searched by name, the
 ones you used last first. A conversation on an OpenRouter model talks to OpenRouter whatever

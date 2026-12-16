@@ -1,12 +1,18 @@
 import * as React from "react"
-import { MessageSquare, MoreHorizontal, Pencil, Plus, Search, SearchX, Trash2, X } from "lucide-react"
-import { useCurrentViewResourceContext } from "react-resource-view"
+import { MessageSquare, MoreHorizontal, Pencil, Plus, SearchX, Trash2, X } from "lucide-react"
+import { ActionList } from "react-data-form"
+import {
+  useCurrentViewResourceContext,
+  useListViewContext,
+  type OpenFrameProps,
+  type RowComponentPropsInterface,
+  type TileComponentProps,
+} from "react-resource-view"
 import { toast } from "sonner"
 
 import { ConfirmDialog } from "@/components/console/confirm-dialog"
+import { ConsolePane } from "@/components/console/console-pane"
 import { EmptyState } from "@/components/console/empty-state"
-import { PageHead } from "@/components/console/frame"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -19,211 +25,257 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useConsole } from "@/hooks/use-console"
+import { ConversationScope } from "@/hooks/use-conversation"
+import { hearChats } from "@/hooks/use-transcript"
 import { api, why } from "@/lib/api"
-import { setOpenChat, useOpenChat } from "@/lib/open-chat"
-import { counted, currentLanguage, useT } from "@/lib/i18n"
+import { openChatId } from "@/lib/open-chat"
+import { counted, currentLanguage, t as translate, useT } from "@/lib/i18n"
 import type { ChatSession } from "@/lib/types"
-import { cn } from "@/lib/utils"
-
-import { openTalk } from "@/lib/talk"
+import { keepStarted, sessions, sessionItem, type SessionItem } from "@/resources/sessions"
 
 import { SessionFlag } from "./session-flag"
 
-/* Every conversation the console has kept, the latest first.
+/* Every conversation the console has kept, the latest first, and beside them
+ * the ones being had — the page `resources/sessions.tsx` declares.
  *
- * The drawer is where a conversation happens; this is where one is found again.
- * A row opens its session in the drawer — the whole transcript, and Claude Code
- * resumes where it stopped — and the search looks in the titles and, failing
- * that, in what was said, telling the two apart so that a row without the
- * words in its title does not read as a mistake.
+ * The drawer is where a conversation happens beside the board; this is where
+ * one is found again, and where several are had at once. A row opens its
+ * session in a panel — the whole transcript, and Claude Code resumes where it
+ * stopped — and the search looks in the titles and, failing that, in what was
+ * said, telling the two apart so that a row without the words in its title
+ * does not read as a mistake.
  *
  * Deleting asks for the box to be ticked, as deleting a project does: the
  * session, its transcript and the files dropped in it go, and nothing brings
  * them back. Claude Code's own record of the session stays on the machine. */
 
-export function SessionsPage() {
-  const t = useT()
-  const { activity } = useConsole()
-  const openId = useOpenChat()
-  const Icon = useCurrentViewResourceContext().resource?.icon
-  const [query, setQuery] = React.useState("")
-  const [sessions, setSessions] = React.useState<ChatSession[] | null>(null)
-  const [problem, setProblem] = React.useState("")
-  const [renaming, setRenaming] = React.useState<ChatSession | null>(null)
-  const [deleting, setDeleting] = React.useState<ChatSession | null>(null)
+/** The session a panel or a row is about, from the IRI the package hands round. */
+const bare = (record: string) => record.split("/").pop() ?? record
 
-  const read = React.useCallback(
-    async (words: string) => {
-      try {
-        const payload = await api.sessions(words)
-        setSessions(payload.sessions)
-        setProblem("")
-      } catch (error) {
-        setProblem(why(error))
-      }
-    },
-    []
-  )
+/* -- the list ------------------------------------------------------------- */
 
-  // Read again when any conversation moves — a first message gave it a title,
-  // an answer moved its date, a turn began or ended — and, after a pause, as
-  // the words are typed.
+/* Read again when any conversation moves — a first message gave it a title,
+ * an answer moved its date, a turn began or ended — here, in another tab or
+ * on a phone. Drawn over the list, and nothing of it shows. */
+export function SessionsLive() {
+  const { fetchData } = useCurrentViewResourceContext()
+  const again = React.useRef(fetchData)
+  React.useLayoutEffect(() => {
+    again.current = fetchData
+  })
   React.useEffect(() => {
-    const timer = window.setTimeout(() => void read(query), query ? 250 : 0)
-    return () => window.clearTimeout(timer)
-  }, [query, read, activity, openId])
-
-  // Which conversation a tab follows is its own: opening one moves this tab only.
-  const open = (session: ChatSession) => {
-    setOpenChat(session.id)
-    openTalk()
-  }
-
-  const start = async () => {
-    try {
-      setOpenChat((await api.newChat(openId)).id ?? "")
-      openTalk()
-    } catch (error) {
-      toast.error(t("The conversation could not be opened"), { description: why(error) })
+    let timer: number | undefined
+    const stop = hearChats((heard) => {
+      // A step moves ten times a second and changes nothing a row shows.
+      if (!("chat" in heard) || heard.chat.stage === "step") return
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => void again.current?.(), 250)
+    })
+    return () => {
+      window.clearTimeout(timer)
+      stop()
     }
-  }
+  }, [])
+  return null
+}
 
-  const newSession = (
-    <Button variant="secondary" size="lg" className="w-full min-w-0 shrink md:w-auto" onClick={() => void start()} data-new-session>
-      <Plus />
-      {t("New conversation")}
-    </Button>
-  )
+/* One row of the list: what the session is, and its menu. The package lays a
+ * button over the whole row, which opens the session in a panel, and its own
+ * "Open in a panel…" in the top corner; the menu sits in the bottom one, over
+ * the button. */
+export function SessionRow({ row }: RowComponentPropsInterface) {
+  const t = useT()
+  const session = row?.data as SessionItem
+  const { fetchData } = useCurrentViewResourceContext()
+  const [renaming, setRenaming] = React.useState(false)
+  const [deleting, setDeleting] = React.useState(false)
+  const name = session.title || t("Untitled conversation")
 
   return (
-    <div data-sessions className="flex flex-col gap-2">
-      <PageHead
-        icon={Icon}
-        title={t("Conversations")}
-        blurb={t("Every conversation with your workspace. Open one to carry on where it stopped.")}
-        action={newSession}
-        className="mb-0"
-      />
-
-      <div className="relative my-2 max-w-md">
-        <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-        <Input
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t("Search the titles and what was said")}
-          className="pl-9"
-        />
+    <div data-session={session.id} className="flex items-start gap-3 py-3 pr-10 pl-3">
+      <MessageSquare className="text-muted-foreground mt-0.5 size-4 shrink-0" />
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-2">
+          <span className="truncate text-sm font-medium">{name}</span>
+          <SessionFlag session={session} />
+        </span>
+        <span className="text-muted-foreground mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
+          <span>{when(session.updated)}</span>
+          <span className="font-mono">{session.model || t("Default model")}</span>
+          {session.project ? <span>{session.project}</span> : null}
+          <span>{counted(session.turns, "{{count}} exchange", "{{count}} exchanges")}</span>
+          {session.matched === "content" ? <span className="italic">{t("found in the conversation")}</span> : null}
+        </span>
+      </span>
+      <div className="absolute right-1 bottom-1 z-20">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="text-muted-foreground"
+              aria-label={t("More actions on “{{name}}”", { name })}
+              data-session-menu
+            >
+              <MoreHorizontal />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={() => setRenaming(true)}>
+              <Pencil />
+              {t("Rename")}
+            </DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
+              <Trash2 />
+              {t("Delete")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
-
-      {problem ? (
-        <p role="alert" className="text-destructive text-sm">
-          {problem}
-        </p>
-      ) : sessions === null ? (
-        <p className="text-muted-foreground text-sm">{t("Reading the conversations…")}</p>
-      ) : sessions.length === 0 ? (
-        query ? (
-          <EmptyState
-            icon={SearchX}
-            title={t("No conversation matches.")}
-            action={
-              <Button variant="outline" size="sm" onClick={() => setQuery("")}>
-                <X />
-                {t("Clear the search")}
-              </Button>
-            }
-          >
-            {t("Other words, and they will be back.")}
-          </EmptyState>
-        ) : (
-          <EmptyState
-            robot="sleep"
-            title={t("No conversation yet.")}
-            action={
-              <Button variant="outline" size="sm" onClick={() => void start()}>
-                <Plus />
-                {t("New conversation")}
-              </Button>
-            }
-          >
-            {t("Every conversation with your workspace is kept here, to be carried on later.")}
-          </EmptyState>
-        )
-      ) : (
-        <ul className="divide-y rounded-lg border" data-session-list>
-          {sessions.map((session) => (
-            <li key={session.id} className="group flex items-center gap-1 pr-2" data-session={session.id}>
-              <button
-                type="button"
-                onClick={() => open(session)}
-                className={cn(
-                  "hover:bg-accent focus-visible:ring-ring/30 flex min-w-0 flex-1 items-start gap-3 rounded-lg px-4 py-3 text-left outline-hidden focus-visible:ring-2",
-                  session.id === openId && "bg-accent/40"
-                )}
-              >
-                <MessageSquare className="text-muted-foreground mt-0.5 size-4 shrink-0" />
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2">
-                    <span className="truncate text-sm font-medium">
-                      {session.title || t("Untitled conversation")}
-                    </span>
-                    {session.id === openId ? <Badge variant="secondary">{t("open")}</Badge> : null}
-                    <SessionFlag session={session} />
-                  </span>
-                  <span className="text-muted-foreground mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
-                    <span>{when(session.updated)}</span>
-                    <span className="font-mono">{session.model || t("Default model")}</span>
-                    {session.project ? <span>{session.project}</span> : null}
-                    <span>
-                      {counted(session.turns, "{{count}} exchange", "{{count}} exchanges")}
-                    </span>
-                    {session.matched === "content" ? (
-                      <span className="italic">{t("found in the conversation")}</span>
-                    ) : null}
-                  </span>
-                </span>
-              </button>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className="text-muted-foreground"
-                    aria-label={t("More actions on “{{name}}”", { name: session.title || t("Untitled conversation") })}
-                    data-session-menu
-                  >
-                    <MoreHorizontal />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onSelect={() => setRenaming(session)}>
-                    <Pencil />
-                    {t("Rename")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(session)}>
-                    <Trash2 />
-                    {t("Delete")}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </li>
-          ))}
-        </ul>
-      )}
-
       <RenameDialog
-        session={renaming}
-        onClose={() => setRenaming(null)}
-        onDone={() => void read(query)}
+        session={renaming ? session : null}
+        onClose={() => setRenaming(false)}
+        onDone={() => void fetchData?.()}
       />
       <DeleteDialog
-        session={deleting}
-        onClose={() => setDeleting(null)}
-        onDone={() => void read(query)}
+        session={deleting ? session : null}
+        onClose={() => setDeleting(false)}
+        onDone={() => void fetchData?.()}
       />
     </div>
   )
+}
+
+/* No session yet, or none the search finds. */
+export function NoSession() {
+  const t = useT()
+  const { filterContext } = useListViewContext()
+  if (String(filterContext.filter?.q ?? "").trim())
+    return (
+      <EmptyState
+        icon={SearchX}
+        title={t("No conversation matches.")}
+        action={
+          <Button variant="outline" size="sm" onClick={() => filterContext.resetFilter({})}>
+            <X />
+            {t("Clear the search")}
+          </Button>
+        }
+      >
+        {t("Other words, and they will be back.")}
+      </EmptyState>
+    )
+  return (
+    <EmptyState
+      robot="sleep"
+      title={t("No conversation yet.")}
+      action={
+        <Button variant="outline" size="sm" onClick={() => void startSession()} data-new-session>
+          <Plus />
+          {t("New conversation")}
+        </Button>
+      }
+    >
+      {t("Every conversation with your workspace is kept here, to be carried on later.")}
+    </EmptyState>
+  )
+}
+
+/* -- a panel -------------------------------------------------------------- */
+
+/* Which panel shows which session, across the page: a session dropped on a
+ * second panel — the drag goes where it is dropped, unlike the click, which
+ * goes to the panel already showing it — closes that one, and says where it is. */
+const shown = new Map<string, string>()
+
+/** A panel: the console's conversation, following this session alone. */
+export function SessionTile({ id, tileId, close }: TileComponentProps<SessionItem>) {
+  const chat = bare(id)
+  const t = useT()
+  const [twice, setTwice] = React.useState(false)
+  React.useLayoutEffect(() => {
+    const holder = shown.get(chat)
+    if (holder && holder !== tileId) {
+      setTwice(true)
+      return
+    }
+    shown.set(chat, tileId)
+    return () => {
+      if (shown.get(chat) === tileId) shown.delete(chat)
+    }
+  }, [chat, tileId])
+  React.useEffect(() => {
+    if (!twice) return
+    toast.info(t("This conversation is already open in another panel"))
+    close()
+  }, [twice, close, t])
+
+  if (twice) return null
+  return (
+    <div data-session-tile={chat} className="flex min-h-0 flex-1 flex-col">
+      <ConversationScope id={chat} onDeleted={close}>
+        <ConsolePane />
+      </ConversationScope>
+    </div>
+  )
+}
+
+/* -- a new session -------------------------------------------------------- */
+
+/* A new session, on the model of the one the drawer follows, opened in a panel.
+ *
+ * The package opens a record in a panel from its row — a click, which picks the
+ * panel already showing it, else the first empty one, else the one in use — and
+ * offers no other way in. So the session is listed (`keepStarted`: the server
+ * lists it from its first message), the list read again, and the new row
+ * clicked once it is there; on a phone, from the list's tab. */
+export async function startSession() {
+  try {
+    const fresh = await api.newChat(openChatId())
+    const id = fresh.id ?? ""
+    const item = sessionItem({
+      id,
+      title: fresh.title ?? "",
+      model: fresh.model ?? "",
+      project: "",
+      turns: 0,
+      updated: new Date().toISOString(),
+      busy: false,
+      waiting: false,
+      unread: false,
+    })
+    if (id) keepStarted(item)
+    sessions.onChange.publish({ data: item, action: ActionList.create })
+    if (id) openInPanel(id)
+  } catch (error) {
+    toast.error(translate("The conversation could not be opened"), { description: why(error) })
+  }
+}
+
+function openInPanel(id: string) {
+  const ends = Date.now() + 5000
+  const look = () => {
+    const row = document.querySelector<HTMLElement>(`[data-tiles-row$="${CSS.escape(id)}"]`)
+    const button = row?.querySelector<HTMLButtonElement>(":scope > button")
+    if (button) return button.click()
+    // On a phone the rows are behind the first tab, the list's.
+    if (!row) document.querySelector<HTMLElement>("[data-slot=tiles] [role=tab]")?.click()
+    if (Date.now() < ends) window.setTimeout(look, 50)
+  }
+  look()
+}
+
+/* The header's "New conversation": a frame with nothing in it, which starts the
+ * session and closes. Started once, whatever React mounts twice. */
+export function StartSession({ close }: OpenFrameProps) {
+  const started = React.useRef(false)
+  React.useEffect(() => {
+    if (started.current) return
+    started.current = true
+    close()
+    void startSession()
+  }, [close])
+  return null
 }
 
 /** The date of a session's last message, in the language of the page. */

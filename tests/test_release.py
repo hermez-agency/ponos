@@ -634,7 +634,8 @@ def _shipped() -> list[Path]:
 
 def _built(extension: str) -> Path:
     """The console's own file of that kind, whatever hash the build gave it."""
-    found = sorted((STATIC / "assets").glob(f"console-*.{extension}"))
+    # The hash is eight characters: `console-pane-…` is a chunk of its own, not the bundle.
+    found = sorted((STATIC / "assets").glob(f"console-????????.{extension}"))
     assert len(found) == 1, f"one console.{extension} expected, the build left {found}"
     return found[0]
 
@@ -754,7 +755,14 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     # than the 2.2 the console was on (its palette is off here, the console has
     # its own); the page itself — words, filters, live reading — is behind a
     # `lazy()` and adds the layout's icons and a few lines of French, and the
-    # ceiling went to 522 kB, by ticket.
+    # ceiling went to 522 kB, by ticket. The Conversations page's panels
+    # (PON-752) came with react-resource-view 2.5.0, whose `tiles` layout is in
+    # `views` whether a page uses it or not — 23.5 kB with react-resizable-panels:
+    # the package's index imports its `useIsMobile` from the file that holds
+    # `ListTiles`, so the lazy layout is in the first load of every application.
+    # The page itself is behind a `lazy()`, and adds its declaration and the
+    # panels' French; the first load came to 546.6 kB and the ceiling went to
+    # 548 kB, by ticket, until the package keeps `tiles` out of its index.
     # For a reader of French, that is with the dictionary the page then asks
     # for: the heavier of the two first loads is the one held to the budget.
     page = (STATIC / "index.html").read_text(encoding="utf-8")
@@ -765,7 +773,7 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     assert len(french) == 1, f"one French dictionary expected, the build left {french}"
     assert french[0] not in first, "the French dictionary is fetched by readers of English too"
     weight = sum(len(gzip.compress(path.read_bytes(), compresslevel=9)) for path in first + french)
-    assert weight < 522_000, f"the first load in French is {weight // 1000} kB compressed"
+    assert weight < 548_000, f"the first load in French is {weight // 1000} kB compressed"
 
 
 @case

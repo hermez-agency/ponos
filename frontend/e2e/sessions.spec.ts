@@ -24,28 +24,101 @@ async function ask(page: Page, text: string) {
   await field.press("Enter")
 }
 
-test("a conversation is listed under Conversations, titled by its first message, and reopened", async ({ page }) => {
+/* The page lays the conversations out side by side, and keeps the layout in
+ * the browser: each test starts from the default one, two empty panels. */
+async function openSessions(page: Page) {
+  await page.evaluate(() => {
+    for (const key of Object.keys(localStorage))
+      if (key.startsWith("react-resource-view:tiles:")) localStorage.removeItem(key)
+  })
+  await page.getByRole("link", { name: "Conversations" }).first().click()
+  await expect(page.locator("[data-slot=tiles]")).toBeVisible()
+}
+
+const panel = (page: Page, index: number) => page.locator("[data-tile]").nth(index)
+const rowOf = (page: Page, words: string) => page.locator("[data-tiles-row]").filter({ hasText: words })
+
+test("a conversation is listed under Conversations, titled by its first message, and reopened in a panel", async ({ page }) => {
   await openConsole(page)
   await ask(page, "what is on the board?")
   await expect(page.getByText("Done. The board has 13 tickets.")).toBeVisible()
   await page.keyboard.press("Escape")
 
-  await page.getByRole("link", { name: "Conversations" }).first().click()
-  const row = page.locator("[data-session]").filter({ hasText: "what is on the board?" })
+  await openSessions(page)
+  const row = rowOf(page, "what is on the board?")
   await expect(row).toBeVisible()
   await expect(row).toContainText("Default model")
 
-  // Another conversation, so the first is no longer the open one.
-  await page.getByRole("button", { name: "New conversation" }).click()
-  await expect(page.getByRole("textbox", { name: FIELD })).toBeVisible()
-  await expect(page.getByText("Done. The board has 13 tickets.")).toHaveCount(0)
-  await page.keyboard.press("Escape")
+  // A click opens it in the first empty panel, where it goes on.
+  await row.getByRole("button", { name: "Open what is on the board?", exact: true }).click()
+  const first = panel(page, 0)
+  await expect(first.getByText("Done. The board has 13 tickets.")).toBeVisible()
+  const field = first.getByRole("textbox", { name: FIELD })
+  await field.fill("just the count, then")
+  await field.press("Enter")
+  await expect(first.getByText("Resumed, and done. The board has 13 tickets.")).toBeVisible()
+})
 
-  await row.getByRole("button", { name: /^More actions/ }).waitFor()
-  await row.locator("button").first().click()
-  await expect(page.getByText("Done. The board has 13 tickets.")).toBeVisible()
-  await ask(page, "just the count, then")
-  await expect(page.getByText("Resumed, and done. The board has 13 tickets.")).toBeVisible()
+test("two conversations side by side: each says what is typed in it, and the layout is kept", async ({ page }) => {
+  await openConsole(page)
+  await page.keyboard.press("Escape")
+  await openSessions(page)
+
+  // Each new conversation opens in a panel of its own.
+  await page.getByRole("link", { name: "New conversation" }).click()
+  await expect(page.locator("[data-session-tile]")).toHaveCount(1)
+  await page.getByRole("link", { name: "New conversation" }).click()
+  await expect(page.locator("[data-session-tile]")).toHaveCount(2)
+
+  const left = panel(page, 0)
+  const right = panel(page, 1)
+  const field = left.getByRole("textbox", { name: FIELD })
+  await field.fill("left panel only")
+  await field.press("Enter")
+  await expect(left.getByText("Done. The board has 13 tickets.")).toBeVisible()
+  await expect(right.getByText("left panel only")).toHaveCount(0)
+  await expect(right.getByText("Done. The board has 13 tickets.")).toHaveCount(0)
+  await expect(right.getByRole("textbox", { name: FIELD })).toBeEnabled()
+
+  // Dropped on a second panel, a conversation already open is not opened twice.
+  const row = rowOf(page, "left panel only")
+  await page.getByRole("button", { name: "Add a panel" }).click()
+  await expect(page.locator("[data-tile]")).toHaveCount(3)
+  await row.dragTo(panel(page, 2))
+  await expect(page.getByText("This conversation is already open in another panel")).toBeVisible()
+  await expect(page.locator("[data-session-tile]")).toHaveCount(2)
+
+  // Dropped on the edge of a panel, another conversation splits it.
+  const before = await page.locator("[data-tile]").count()
+  // The first test's, which no panel shows.
+  const other = rowOf(page, "what is on the board?")
+  const box = (await right.boundingBox())!
+  await other.dragTo(right, { targetPosition: { x: box.width - 8, y: box.height / 2 } })
+  await expect(page.locator("[data-tile]")).toHaveCount(before + 1)
+  await expect(page.locator("[data-session-tile]")).toHaveCount(3)
+
+  await page.reload()
+  await expect(page.locator("[data-tile]")).toHaveCount(before + 1)
+  await expect(panel(page, 0).getByText("left panel only")).toBeVisible()
+})
+
+test("on a phone, one panel at a time behind tabs, and Chat in the bottom bar", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  // The drawer's bubble is not drawn on a phone: the cookie, and the board.
+  await page.context().addCookies([{ name: "ponos_token", value: "e2e", url: test.info().project.use.baseURL }])
+  await page.goto("/")
+  await page.evaluate(() => {
+    for (const key of Object.keys(localStorage))
+      if (key.startsWith("react-resource-view:tiles:")) localStorage.removeItem(key)
+  })
+  await page.getByRole("button", { name: "Chat", exact: true }).click()
+  const tabs = page.locator("[data-slot=tiles] [role=tab]")
+  await expect(tabs).toHaveText(["List", "Panel 1", "Panel 2"])
+
+  await page.locator("[data-tiles-row]").first().getByRole("button", { name: /^Open / }).first().click()
+  await expect(page.locator("[data-session-tile]")).toHaveCount(1)
+  await expect(page.getByRole("textbox", { name: FIELD })).toBeVisible()
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true")
 })
 
 test("the model is chosen from the conversation, and only Claude's are offered without OpenRouter", async ({ page }) => {
@@ -60,12 +133,12 @@ test("the model is chosen from the conversation, and only Claude's are offered w
   expect((await (await page.request.get("/api/chat")).json()).model).toBe("haiku")
 })
 
-test("search looks in the titles and in what was said; delete asks for the box", async ({ page }) => {
+test("search looks in the titles and in what was said; delete asks for the box, and closes its panel", async ({ page }) => {
   await openConsole(page)
   await page.keyboard.press("Escape")
-  await page.getByRole("link", { name: "Conversations" }).first().click()
+  await openSessions(page)
 
-  const search = page.getByRole("searchbox")
+  const search = page.getByPlaceholder("Search the titles and what was said")
   await search.fill("zzz-nothing")
   await expect(page.getByText("No conversation matches.")).toBeVisible()
   await search.fill("13 tickets")
@@ -80,6 +153,8 @@ test("search looks in the titles and in what was said; delete asks for the box",
   const renamed = page.locator("[data-session]").filter({ hasText: "The board count" })
   await expect(renamed).toBeVisible()
 
+  await rowOf(page, "The board count").getByRole("button", { name: "Open The board count", exact: true }).click()
+  await expect(page.locator("[data-session-tile]")).toHaveCount(1)
   await renamed.getByRole("button", { name: /^More actions/ }).click()
   await page.getByRole("menuitem", { name: "Delete" }).click()
   const confirm = page.getByRole("button", { name: "Delete the conversation" })
@@ -87,13 +162,15 @@ test("search looks in the titles and in what was said; delete asks for the box",
   await page.locator("[data-confirm-delete]").click()
   await confirm.click()
   await expect(renamed).toHaveCount(0)
+  await expect(page.locator("[data-session-tile]")).toHaveCount(0)
 })
 
 test("a new conversation starts from the drawer, on the same model, and the old one is in the history", async ({ page }) => {
   await openConsole(page)
   await page.locator("[data-new-chat]").click()
   await page.locator("[data-model-picker]").click()
-  await page.locator("[data-model-list]").getByText("Haiku", { exact: true }).click()
+  // Under Claude: the earlier tests' conversations may have put it under « Recently used » too.
+  await page.locator("[data-model-list]").getByRole("group", { name: "Claude" }).getByText("Haiku", { exact: true }).click()
   await ask(page, "first of two")
   await expect(page.getByText("Done. The board has 13 tickets.", { exact: true })).toBeVisible()
 

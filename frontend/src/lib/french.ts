@@ -105,6 +105,36 @@ export const FRENCH: Record<string, string> = {
   "The item has been removed": "L'élément a été supprimé",
   "The item could not be removed": "L'élément n'a pas pu être supprimé",
   "Deletion is not possible": "La suppression est impossible",
+  // The Conversations page's panels: react-resource-view's `tiles` layout.
+  "{{title}} opened in panel {{number}}": "{{title}} ouvert dans le panneau {{number}}",
+  "Panel split: {{title}} opened in panel {{number}}":
+    "Panneau divisé : {{title}} ouvert dans le panneau {{number}}",
+  "Panel {{number}} closed": "Panneau {{number}} fermé",
+  "Panel moved": "Panneau déplacé",
+  Grid: "Grille",
+  "Grid {{grid}}": "Grille {{grid}}",
+  "Panel {{number}} added": "Panneau {{number}} ajouté",
+  "Add a panel": "Ajouter un panneau",
+  Panels: "Panneaux",
+  "Panel {{number}}": "Panneau {{number}}",
+  "Drag it onto a panel to open it there, onto the edge of a panel to split it. Its menu does the same from the keyboard.":
+    "Glissez-le sur un panneau pour l'y ouvrir, sur le bord d'un panneau pour le diviser. Son menu fait de même au clavier.",
+  "Dragging {{title}}. Drop it on a panel to open it, on its edge to split it.":
+    "{{title}} en cours de glissement. Déposez-le sur un panneau pour l'ouvrir, sur son bord pour le diviser.",
+  "Open {{title}}": "Ouvrir {{title}}",
+  "Open {{title}} in a panel…": "Ouvrir {{title}} dans un panneau…",
+  "Open in a panel…": "Ouvrir dans un panneau…",
+  empty: "vide",
+  "A new panel": "Un nouveau panneau",
+  "Panel {{number}}: {{title}}": "Panneau {{number}} : {{title}}",
+  "Moving panel {{number}}. Drop it on another panel to swap them, on its edge to place it there.":
+    "Panneau {{number}} en cours de déplacement. Déposez-le sur un autre panneau pour les échanger, sur son bord pour l'y placer.",
+  "Empty panel": "Panneau vide",
+  "Close panel {{number}}": "Fermer le panneau {{number}}",
+  "Drop an item here": "Déposez une conversation ici",
+  "Or pick one in the list: its menu opens it in a panel.":
+    "Ou choisissez-en une dans la liste : un clic l'ouvre dans un panneau.",
+  "This conversation is already open in another panel": "Cette conversation est déjà ouverte dans un autre panneau",
   // A value the package prints as it holds it, in the one layout that shows a
   // checkbox without a form around it: the calendar's preview of a schedule.
   true: "oui",
