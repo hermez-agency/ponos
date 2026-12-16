@@ -64,8 +64,11 @@ function useTilesToTheBottom() {
     const fit = () => {
       const tiles = document.querySelector<HTMLElement>("[data-slot=tiles]")
       if (!tiles) return
-      const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bottom-nav")) || 0
-      const room = Math.floor(window.innerHeight - tiles.getBoundingClientRect().top - bar)
+      // The floor: the top of the bar along the bottom of a phone, where there is one
+      // (its height is `--bottom-nav`, in rem, plus the safe area), the window's otherwise.
+      const nav = document.querySelector("[data-slot=admin-mobile-nav]")?.getBoundingClientRect()
+      const floor = nav && nav.height > 0 ? nav.top : window.innerHeight
+      const room = Math.floor(floor - tiles.getBoundingClientRect().top)
       const height = `${Math.max(room, 420)}px`
       if (tiles.style.height !== height) tiles.style.height = height
     }

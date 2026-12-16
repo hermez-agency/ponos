@@ -187,8 +187,11 @@ test("a new conversation starts from the drawer, on the same model, and the old 
 })
 
 /* The panels go down to the bottom of the page, whatever its height: react-resource-view
- * caps its tiles at 44rem, and a tall screen showed a band of nothing under them. */
-test("the panels reach the bottom of the window, laptop or tall screen, field included", async ({ page }) => {
+ * caps its tiles at 44rem, and a tall screen showed a band of nothing under them. The
+ * floor is the window's, or the top of the bar along the bottom on a phone; the list on
+ * the side goes as far down as the panels, and the message field sits at the foot. Each
+ * size is looked at in both themes, and leaves a screenshot in the test's output. */
+test("the panels reach the bottom of the window, laptop, tall screen or phone, list and field included", async ({ page }) => {
   await openConsole(page)
   // A conversation of its own: the drawer reopens the last one, whose answer is already
   // there, and an Escape pressed while the turn runs stops it instead of closing the drawer.
@@ -202,15 +205,32 @@ test("the panels reach the bottom of the window, laptop or tall screen, field in
   await expect(page.locator("[data-session-tile]")).toHaveCount(1)
 
   const bottom = (selector: string) => page.locator(selector).first().evaluate((node) => node.getBoundingClientRect().bottom)
-  for (const size of [
-    { width: 1366, height: 768 },
-    { width: 1920, height: 1400 },
-  ]) {
+  const floor = () =>
+    page.evaluate(() => {
+      const nav = document.querySelector("[data-slot=admin-mobile-nav]")?.getBoundingClientRect()
+      return nav && nav.height > 0 ? nav.top : window.innerHeight
+    })
+  for (const [name, size] of [
+    ["laptop", { width: 1366, height: 768 }],
+    ["tall", { width: 1920, height: 1400 }],
+    ["phone", { width: 390, height: 844 }],
+  ] as const) {
     await page.setViewportSize(size)
-    await expect.poll(() => bottom("[data-slot=tiles]")).toBeGreaterThan(size.height - 24)
-    expect(await bottom("[data-slot=tiles]")).toBeLessThanOrEqual(size.height + 1)
+    const phone = size.width < 768
+    // On a phone, one panel at a time: the conversation's tab.
+    if (phone) await page.locator("[data-slot=tiles] [role=tab]").filter({ hasText: "reach the bottom" }).click()
+    // Between the floor and a few pixels above it: neither a band of nothing, nor under the bar.
+    const gap = async () => (await floor()) - (await bottom("[data-slot=tiles]"))
+    await expect.poll(async () => { const left = await gap(); return left >= -1 && left < 24 }).toBe(true)
+    // The list on the side ends where the panels end.
+    if (!phone)
+      expect(Math.abs((await bottom("[data-slot=tiles] aside")) - (await bottom("[data-tile]")))).toBeLessThanOrEqual(1)
     // The message field stays at the foot of the panel.
     await expect(panel(page, 0).getByRole("textbox", { name: FIELD })).toBeInViewport()
-    expect(await bottom("[data-session-tile] textarea")).toBeGreaterThan(size.height - 80)
+    expect(await bottom("[data-session-tile] textarea")).toBeGreaterThan((await floor()) - 80)
+    for (const theme of ["light", "dark"] as const) {
+      await page.evaluate((dark) => document.documentElement.classList.toggle("dark", dark), theme === "dark")
+      await page.screenshot({ path: test.info().outputPath(`conversations-${name}-${theme}.png`), animations: "disabled" })
+    }
   }
 })
