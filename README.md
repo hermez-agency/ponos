@@ -11,6 +11,24 @@
 </p>
 
 <p align="center">
+  <a href="https://the-ponos.app/#loop">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/media/console-loop-dark.gif">
+      <img src="docs/media/console-loop-light.gif" width="720" alt="The console doing the loop: a ticket written in New ticket, taken to In progress while Ponos works, back in review with its cost, then validated and delivered.">
+    </picture>
+  </a>
+  <br><sub>Write the ticket · Ponos works · you say yes · it is delivered.</sub>
+</p>
+
+```sh
+curl -LsSf https://raw.githubusercontent.com/hermez-agency/ponos/main/install.sh | sh
+```
+
+<p align="center">
+  <b><a href="https://the-ponos.app/#handmade">663 of the 716 pull requests in this repository were opened by Ponos</a></b>, from tickets on its own board.
+</p>
+
+<p align="center">
   <a href="https://github.com/hermez-agency/ponos/actions/workflows/ci.yml"><img src="https://github.com/hermez-agency/ponos/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/hermez-agency/ponos" alt="Licence: MIT"></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/github/v/release/hermez-agency/ponos?include_prereleases&sort=semver&label=version" alt="Version"></a>
@@ -55,16 +73,6 @@ Two of them are yours, and each takes a few seconds. The two in between are Pono
    console, or on your phone. *oui* is a whole answer.
 4. **He delivers.** Move it to *Validated*: the pull request is merged, the post is
    published — and only then is it *Done*.
-
-<p align="center">
-  <a href="https://the-ponos.app/#loop">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/media/console-loop-dark-poster.webp">
-      <img src="docs/media/console-loop-light-poster.webp" width="720" alt="The console, filmed doing the loop: a ticket written in New ticket, taken to In progress, back in review with its cost, then validated. The film plays on the site.">
-    </picture>
-  </a>
-  <br><sub>The console, filmed doing the four gestures — <a href="https://the-ponos.app/#loop">the film plays on the site</a>.</sub>
-</p>
 
 ## Three things it does that a to-do list does not
 

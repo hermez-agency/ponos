@@ -4,8 +4,9 @@
  *
  *   node scripts/film-console.mjs [--theme light|dark] [--keep] [--look]
  *
- * Writes docs/media/console-loop-{light,dark}.mp4, 1280 × 800, and a poster
- * for each (-poster.webp): one ticket written in "New ticket", taken by Ponos,
+ * Writes docs/media/console-loop-{light,dark}.mp4, 1280 × 800, a poster for
+ * each (-poster.webp) and a GIF (.gif, 720 wide) — GitHub plays no video kept
+ * in the repository, and the README opens on that GIF: one ticket written in "New ticket", taken by Ponos,
  * back in review with what it cost, and validated — about eighteen seconds,
  * the last picture fading into the first so that the loop has no seam. Then it
  * writes into docs/index.html the second at which each of the four gestures
@@ -493,6 +494,18 @@ function poster(theme, shot, at) {
   return file;
 }
 
+// The README's film: GitHub shows a GIF from the repository where it would only
+// link a video. Ten pictures a second and 128 colours keep it near a megabyte.
+function gif(theme, video) {
+  const file = join(out, `console-loop-${theme}.gif`);
+  execFileSync('ffmpeg', [
+    '-y', '-loglevel', 'error', '-i', video,
+    '-vf', 'fps=10,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle',
+    file,
+  ]);
+  return file;
+}
+
 const size = (file) => `${(statSync(file).size / 1024).toFixed(0)} kB`;
 const said = {};
 for (const theme of themes) {
@@ -514,8 +527,9 @@ for (const theme of themes) {
   const video = encode(theme, shot);
   // The poster is Ponos at work: the picture a visitor who asked for no motion sees.
   const still = poster(theme, shot, shot.cues[2] - 0.4);
+  const moving = gif(theme, video);
   said[theme] = shot.cues;
-  console.log(`${theme}: ${video} (${size(video)}), ${still} (${size(still)}), gestures at ${shot.cues.map((c) => c.toFixed(1)).join(' ')} s`);
+  console.log(`${theme}: ${video} (${size(video)}), ${still} (${size(still)}), ${moving} (${size(moving)}), gestures at ${shot.cues.map((c) => c.toFixed(1)).join(' ')} s`);
 }
 // Ponos, under the film, takes each gesture's state as the film reaches it:
 // the times go into the page, film by film — the board is read again a second
