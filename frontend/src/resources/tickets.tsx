@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ChevronLeft, ChevronRight, LayoutGrid } from "lucide-react"
+import { ChevronLeft, ChevronRight, LayoutGrid, ScrollText } from "lucide-react"
 import {
   ActionList,
   useFormContext,
@@ -61,6 +61,7 @@ import { ProjectThumb } from "@/components/console/project-picture"
 import { ModelInputController } from "@/components/console/model-input-lazy"
 import { PriorityBadge, PriorityInputController } from "@/components/console/priority"
 import { Robot, TicketRobot } from "@/components/console/robot"
+import { activityHref } from "./activity"
 import { RunnerStrip } from "@/components/console/runner-strip"
 import { HealthBand } from "@/components/console/health-band"
 import { StatisticsBand } from "@/components/console/statistics"
@@ -902,11 +903,31 @@ const DashboardBands = React.memo(function DashboardBands() {
     <>
       {phone ? <ToHandle /> : null}
       <HealthBand />
-      <RunnerStrip action={<IdeasButton inline />} />
+      <RunnerStrip
+        action={
+          <>
+            <JournalLink />
+            <IdeasButton inline />
+          </>
+        }
+      />
       <StatisticsBand />
     </>
   )
 })
+
+/* The journal is no longer in the menu: a quiet link in the runner's strip,
+ * beside the ideas button, leads to it. */
+function JournalLink() {
+  return (
+    <Button asChild variant="ghost" size="sm" className="text-muted-foreground h-8 gap-1.5">
+      <Link to={activityHref()} data-slot="journal-link">
+        <ScrollText className="size-4" aria-hidden />
+        {t("Journal")}
+      </Link>
+    </Button>
+  )
+}
 
 /* The board's own empty line.
  *

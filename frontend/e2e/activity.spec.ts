@@ -21,7 +21,7 @@ const event = (page: Page, sentence: RegExp | string) =>
 
 test.use({ viewport: { width: 1440, height: 900 } })
 
-test("the journal is a page of the menu, events gathered by day with the ticket's id", async ({ page }) => {
+test("the journal is reached from the board, events gathered by day with the ticket's id", async ({ page }) => {
   await open(page, "/")
   await page.getByRole("link", { name: "Journal" }).first().click()
   await expect(page).toHaveURL(/view=console\/journal\/list/)
