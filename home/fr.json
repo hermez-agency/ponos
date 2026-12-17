@@ -237,5 +237,18 @@
   "Copy the code block": "Copier le bloc de code",
   "Pull requests opened by Ponos in its own repository, out of {total}": "Pull requests ouvertes par Ponos dans son propre dépôt, sur {total}",
   "(mail) To run in a terminal, on my computer:": "À lancer dans un terminal, sur mon ordinateur :",
-  "Language": "Langue"
+  "Language": "Langue",
+  "The Ponos blog, Atom feed": "Le blog de Ponos, flux Atom",
+  "Ponos's community, on GitHub Discussions": "La communauté de Ponos, sur GitHub Discussions",
+  "Community": "Communauté",
+  "(menu) Community": "Communauté, sur GitHub Discussions",
+  "Not ready to install? Stay in the loop": "Pas encore prêt à installer ? Reste au courant",
+  "One short email when Ponos changes in a way worth knowing — a few a year, nothing else. You confirm it by email, and every letter has its unsubscribe link.": "Un court e-mail quand Ponos change d'une façon qui compte — quelques-uns par an, rien d'autre. Tu le confirmes par e-mail, et chaque lettre a son lien de désinscription.",
+  "Sending…": "Envoi…",
+  "Almost there: open the email we just sent you and confirm.": "Presque fini : ouvre l'e-mail qu'on vient de t'envoyer et confirme.",
+  "That did not go through. Try again in a moment, or write to contact@hermez.dev.": "L'inscription n'est pas passée. Réessaie dans un instant, ou écris à contact@hermez.dev.",
+  "Your email address": "Ton adresse e-mail",
+  "you@example.com": "toi@exemple.fr",
+  "Subscribe": "S'inscrire",
+  "Or follow the blog's <a href=\"blog/feed.xml\">Atom feed</a>, and talk with us on <a href=\"https://github.com/hermez-agency/ponos/discussions\" data-umami-event=\"community\" data-umami-event-place=\"newsletter\">GitHub Discussions</a>. <a href=\"privacy/#newsletter\">What we do with your address</a>.": "Ou suis le <a href=\"blog/feed.xml\">flux Atom</a> du blog, et parle avec nous sur <a href=\"https://github.com/hermez-agency/ponos/discussions\" data-umami-event=\"community\" data-umami-event-place=\"newsletter\">GitHub Discussions</a>. <a href=\"privacy/#newsletter\">Ce qu'on fait de ton adresse</a>."
 }

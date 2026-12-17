@@ -60,6 +60,7 @@
 <meta property="article:tag" content="performance">
 <meta property="article:tag" content="react-resource-view">
 <meta property="article:tag" content="react-data-form">
+<script src="/newsletter.js" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -144,6 +145,7 @@
       <a class="btn btn-ghost btn-sm" href="/blog/" aria-current="page">Blog</a>
       <a class="btn btn-ghost btn-sm" href="/compare/">Compare</a>
       <a class="btn btn-outline btn-sm" href="/docs/">Docs</a>
+      <a class="btn btn-ghost btn-sm nav-community" href="https://github.com/hermez-agency/ponos/discussions" aria-label="Ponos&#x27;s community, on GitHub Discussions" data-umami-event="community" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Community</span></a>
       <a class="btn btn-ghost btn-sm nav-star" href="https://github.com/hermez-agency/ponos" aria-label="Star Ponos on GitHub" data-umami-event="star" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21.02 7 14.14l-5-4.87 6.91-1.01L12 2Z"/></svg><span>Star</span></a>
       <a class="btn btn-ghost btn-sm lang-switch" href="/fr/blog/une-console-plus-rapide/" hreflang="fr" lang="fr" aria-label="Lire cette page en français">FR</a>
       <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
@@ -232,6 +234,23 @@ svg[data-brand="ponos"]{--ill-bg:#f5f2ef;--ill-surface:#e9e4df;--ill-line:#cdc6b
     }
   });
 </script>
+<section class="wrap newsletter" id="newsletter" aria-labelledby="newsletter-title">
+  <div class="newsletter-text">
+    <h2 id="newsletter-title">Not ready to install? Stay in the loop</h2>
+    <p>One short email when Ponos changes in a way worth knowing — a few a year, nothing else. You confirm it by email, and every letter has its unsubscribe link.</p>
+  </div>
+  <div class="newsletter-act">
+    <form class="newsletter-form" method="post" action="https://2a8b806b.sibforms.com/serve/MUIFAJPu72QmOtSStPcIHD-pwGRX2mhFVa5Mfil1LtZb3q2F-UfPJfOATeX8_P1i6nYgvCO8RqWW0bk6MCKNr4_CaAF8M683qpzn5XVDO_QS8d84RtuD95TB9yvx9VGBFaX8MeQJkfg-YFIVl_Q3pxo5-VCBiMJ75hTtl_9gVoYbF7Dii7s-Bt1OomNElEhlIhefJ6u2qKlyMOqqTQ==" data-place="article" data-sending="Sending…" data-ok="Almost there: open the email we just sent you and confirm." data-error="That did not go through. Try again in a moment, or write to contact@hermez.dev.">
+      <label class="sr-only" for="newsletter-email">Your email address</label>
+      <input id="newsletter-email" type="email" name="EMAIL" required autocomplete="email" placeholder="you@example.com">
+      <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+      <input type="hidden" name="locale" value="en">
+      <button class="btn btn-primary" type="submit">Subscribe</button>
+    </form>
+    <p class="newsletter-status" role="status" aria-live="polite"></p>
+    <p class="newsletter-more">Or follow the blog&#x27;s <a href="/blog/feed.xml">Atom feed</a>, and talk with us on <a href="https://github.com/hermez-agency/ponos/discussions" data-umami-event="community" data-umami-event-place="newsletter">GitHub Discussions</a>. <a href="/privacy/#newsletter">What we do with your address</a>.</p>
+  </div>
+</section>
 <section class="wrap more" aria-labelledby="more"><h2 id="more">Keep reading</h2><div class="cards"><a class="card" href="/blog/review-pull-requests-written-by-claude-code/">
   <picture class="ill-light"><source type="image/avif" srcset="/blog/illustrations/review-an-agents-pull-request-480.avif 480w, /blog/illustrations/review-an-agents-pull-request-960.avif 960w" sizes="(min-width: 64rem) 20rem, 90vw"><source type="image/webp" srcset="/blog/illustrations/review-an-agents-pull-request-480.webp 480w, /blog/illustrations/review-an-agents-pull-request-960.webp 960w" sizes="(min-width: 64rem) 20rem, 90vw"><img src="/blog/illustrations/review-an-agents-pull-request-960.webp" alt="" loading="lazy" width="960" height="540"></picture><picture class="ill-dark"><source type="image/avif" srcset="/blog/illustrations/review-an-agents-pull-request-dark-480.avif 480w, /blog/illustrations/review-an-agents-pull-request-dark-960.avif 960w" sizes="(min-width: 64rem) 20rem, 90vw"><source type="image/webp" srcset="/blog/illustrations/review-an-agents-pull-request-dark-480.webp 480w, /blog/illustrations/review-an-agents-pull-request-dark-960.webp 960w" sizes="(min-width: 64rem) 20rem, 90vw"><img src="/blog/illustrations/review-an-agents-pull-request-dark-960.webp" alt="" loading="lazy" width="960" height="540"></picture>
   <div class="card-body">
@@ -264,6 +283,7 @@ svg[data-brand="ponos"]{--ill-bg:#f5f2ef;--ill-surface:#e9e4df;--ill-line:#cdc6b
       <a href="/compare/">Compare</a>
       <a href="/safety/">Safety</a>
       <a href="/help/" data-umami-event="help-open" data-umami-event-place="footer">Help Ponos</a>
+      <a href="https://github.com/hermez-agency/ponos/discussions" data-umami-event="community" data-umami-event-place="footer">Community</a>
       <a href="/docs/">Documentation</a>
       <a href="https://github.com/hermez-agency/ponos">Repository</a>
       <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>

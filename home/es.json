@@ -237,5 +237,18 @@
   "Copy the code block": "Copiar el bloque de código",
   "Pull requests opened by Ponos in its own repository, out of {total}": "Pull requests abiertos por Ponos en su propio repositorio, de {total}",
   "(mail) To run in a terminal, on my computer:": "Para ejecutar en una terminal, en mi ordenador:",
-  "Language": "Idioma"
+  "Language": "Idioma",
+  "The Ponos blog, Atom feed": "El blog de Ponos, feed Atom (en inglés)",
+  "Ponos's community, on GitHub Discussions": "La comunidad de Ponos, en GitHub Discussions",
+  "Community": "Comunidad",
+  "(menu) Community": "Comunidad, en GitHub Discussions",
+  "Not ready to install? Stay in the loop": "¿Aún no vas a instalarlo? Mantente al día",
+  "One short email when Ponos changes in a way worth knowing — a few a year, nothing else. You confirm it by email, and every letter has its unsubscribe link.": "Un correo breve en inglés cuando Ponos cambia en algo que vale la pena saber — unos pocos al año, nada más. Lo confirmas por correo, y cada envío lleva su enlace para darte de baja.",
+  "Sending…": "Enviando…",
+  "Almost there: open the email we just sent you and confirm.": "Casi listo: abre el correo que acabamos de enviarte y confirma.",
+  "That did not go through. Try again in a moment, or write to contact@hermez.dev.": "No se pudo completar. Inténtalo de nuevo en un momento o escribe a contact@hermez.dev.",
+  "Your email address": "Tu dirección de correo",
+  "you@example.com": "tu@ejemplo.com",
+  "Subscribe": "Suscribirme",
+  "Or follow the blog's <a href=\"blog/feed.xml\">Atom feed</a>, and talk with us on <a href=\"https://github.com/hermez-agency/ponos/discussions\" data-umami-event=\"community\" data-umami-event-place=\"newsletter\">GitHub Discussions</a>. <a href=\"privacy/#newsletter\">What we do with your address</a>.": "O sigue el <a href=\"blog/feed.xml\">feed Atom</a> del blog y habla con nosotros en <a href=\"https://github.com/hermez-agency/ponos/discussions\" data-umami-event=\"community\" data-umami-event-place=\"newsletter\">GitHub Discussions</a>. <a href=\"privacy/#newsletter\">Qué hacemos con tu dirección</a>."
 }
