@@ -96,9 +96,9 @@
   ],
   "interactionStatistic": {
     "@type": "InteractionCounter",
-    "description": "Pull requests abertos pelo Ponos no próprio repositório, de 786",
+    "description": "Pull requests abertos pelo Ponos no próprio repositório, de 787",
     "interactionType": "https://schema.org/CreateAction",
-    "userInteractionCount": 727,
+    "userInteractionCount": 728,
     "endTime": "2026-12-17"
   },
   "author": {
@@ -145,6 +145,14 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Quanto custa o Ponos?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "O Ponos é gratuito e de código aberto, sob a licença MIT: sem plano pago, sem conta, sem revenda de uso. O que você paga é o Claude, diretamente: sua assinatura do Claude Code (Pro ou Max) ou sua chave de API da Anthropic. O Ponos lê o seu consumo real e não inicia nada além do limite que você define, 95 % da janela por padrão, e o console mostra quanto custou cada ticket. No próprio quadro do Ponos, um ticket custou US$ 1,48 na mediana, e 8 em cada 10 entre US$ 0,33 e US$ 8,23: 2.095 tickets de 5 de outubro a 16 de dezembro de 2026, a preços de API, como o Claude Code os informa."
+      }
+    },
     {
       "@type": "Question",
       "name": "E no Windows?",
@@ -567,6 +575,8 @@
   .shot img { display: block; width: 100%; height: auto; }
   .dark .shot .light, html:not(.dark) .shot .dark { display: none; }
   .shots figcaption { color: var(--muted-foreground); font-size: .875rem; margin-top: .875rem; }
+  .cost { padding-top: 4.5rem; }
+  .cost-shot { margin-top: 2.5rem; }
 
   /* -- 7. install -- */
   .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 3rem; margin-top: 1.75rem; }
@@ -783,7 +793,7 @@
       <p class="command"><span class="p" aria-hidden="true">$</span> <code id="install-cmd">curl -LsSf https://the-ponos.app/install | sh</code></p>
       <p class="sent sr-only" id="install-said" role="status"></p>
       <p class="platforms">Linux · macOS · Windows (<a href="#windows">WSL</a>)</p>
-      <p class="proof-line"><a href="#handmade"><data value="727" data-pr="ponos">727</data> de <data value="786" data-pr="total">786</data> pull requests abertos pelo Ponos</a> · MIT · roda na sua máquina · <a href="../safety/" hreflang="en">O que protege o seu código</a></p>
+      <p class="proof-line"><a href="#handmade"><data value="728" data-pr="ponos">728</data> de <data value="787" data-pr="total">787</data> pull requests abertos pelo Ponos</a> · MIT · roda na sua máquina · <a href="../safety/" hreflang="en">O que protege o seu código</a></p>
     </div>
     <figure class="hero-film" id="hero-figure" data-state="success">
       <div class="window console-film" id="loop-film" data-step="1">
@@ -860,13 +870,13 @@
 <section id="handmade" class="band">
   <div class="wrap proof">
     <div class="proof-figure">
-      <b><data value="727" data-pr="ponos">727</data></b>
-      <span>dos <data value="786" data-pr="total">786</data> pull requests do repositório</span>
+      <b><data value="728" data-pr="ponos">728</data></b>
+      <span>dos <data value="787" data-pr="total">787</data> pull requests do repositório</span>
     </div>
     <div>
       <span class="label">A prova</span>
       <h2>Feito pelo próprio Ponos.</h2>
-      <p>Dos <data value="786" data-pr="total">786</data> pull requests do repositório do Ponos, <b><data value="727" data-pr="ponos">727</data> foram abertos pelo Ponos</b>, a partir de tickets do próprio quadro — esta página incluída. Um desenvolvedor escreve os tickets e diz sim; as versões saem do mesmo jeito.</p>
+      <p>Dos <data value="787" data-pr="total">787</data> pull requests do repositório do Ponos, <b><data value="728" data-pr="ponos">728</data> foram abertos pelo Ponos</b>, a partir de tickets do próprio quadro — esta página incluída. Um desenvolvedor escreve os tickets e diz sim; as versões saem do mesmo jeito.</p>
       <p class="foot-note">Contados em <time datetime="2026-12-17" data-pr="counted">17 de dezembro de 2026</time>. <a href="https://github.com/hermez-agency/ponos/pulls?q=is%3Apr">Os pull requests, no GitHub →</a> · Um produto Hermez, <a href="https://hermez.dev" target="_blank" rel="noopener">hermez.dev</a></p>
     </div>
   </div>
@@ -988,6 +998,41 @@
       </div>
       <figcaption>O console atual (aqui em inglês), em um quadro de demonstração. <code>ponos service run</code> — o instalador já o inicia. <a href="../docs/console/#the-web-console" hreflang="en">Tudo o que ele faz →</a></figcaption>
     </figure>
+
+    <div class="cost" id="cost">
+    <div class="sec-head split">
+      <span class="label">Quanto custa</span>
+      <h2>O Ponos é gratuito. O Claude é a sua conta, e você a vê.</h2>
+      <p>O Ponos não vende nada: sem plano pago, sem revenda de uso. As sessões rodam na sua própria conta do Claude, e o console diz quanto custou cada ticket.</p>
+    </div>
+    <ul class="list">
+      <li>
+        <h3>Ponos: gratuito <span class="badge">MIT</span></h3>
+        <p>Código aberto sob a <a href="https://github.com/hermez-agency/ponos/blob/main/LICENSE">licença MIT</a>, na sua máquina. <b>Sem plano pago, sem conta conosco, sem revenda de uso</b>: o Ponos nunca fica entre você e a Anthropic, e não fica com nada do que você gasta.</p>
+      </li>
+      <li>
+        <h3>Claude Code: sua assinatura ou sua chave</h3>
+        <p>As sessões rodam no Claude Code em que você está conectado — uma <b>assinatura Pro ou Max</b> — ou numa chave de API da Anthropic, ou no OpenRouter. A Anthropic ou o OpenRouter cobra você diretamente, pelos preços deles; o Ponos não acrescenta nada.</p>
+      </li>
+      <li>
+        <h3>Um limite que você define</h3>
+        <p>O Ponos lê o seu consumo real — as duas janelas que o próprio <code>/usage</code> do Claude Code mostra — e não inicia nada além da linha que você define: <b>95 % por padrão</b>, para que sobre algo para o terminal que você abre. Com uma chave, um limite por dia e por ticket, em dólares.</p>
+        <a class="more" href="../docs/credits/#stopping-before-the-wall" hreflang="en">Créditos e limites →</a>
+      </li>
+      <li>
+        <h3>Quanto um ticket nos custa</h3>
+        <p><b>US$ 1,48</b> na mediana, e 8 tickets em cada 10 entre US$ 0,33 e US$ 8,23 — os 2.095 tickets do próprio quadro do Ponos de 5 de outubro a 16 de dezembro de 2026, a maioria de código. É o custo que cada sessão informou, a preços de API: numa assinatura, o que as mesmas sessões teriam custado com uma chave, não o que foi cobrado.</p>
+        <a class="more" href="https://github.com/hermez-agency/ponos/blob/main/scripts/ticket_costs.py">O mesmo número a partir do seu ponos.db →</a>
+      </li>
+    </ul>
+    <figure class="shots cost-shot">
+      <div class="shot">
+        <img class="light" src="../console/costs-light.webp" width="1440" height="1100" loading="lazy" alt="O console no tema claro, num quadro de demonstração: o que foi gasto desde o início e na semana, o gasto por dia no gráfico, e a lista de tickets em revisão ou concluídos, cada um com seu custo e quanto tempo levou.">
+        <img class="dark" src="../console/costs-dark.webp" width="1440" height="1100" loading="lazy" alt="O console no tema escuro, num quadro de demonstração: o que foi gasto desde o início e na semana, o gasto por dia no gráfico, e a lista de tickets em revisão ou concluídos, cada um com seu custo e quanto tempo levou.">
+      </div>
+      <figcaption>O console, num quadro de demonstração: o que foi gasto, e o custo e a duração de cada ticket. Antes de um ticket começar, ele mostra uma estimativa a partir dos tickets parecidos. <a href="../docs/credits/#before-a-ticket-starts-the-estimate" hreflang="en">A estimativa →</a></figcaption>
+    </figure>
+    </div>
   </div>
 </section>
 
@@ -1100,6 +1145,15 @@
                 <li><b>O console não abre.</b> Vá você mesmo em <code>http://127.0.0.1:8787</code>; se nada responder, <code>ponos service run</code> o inicia e diz por que não consegue.</li>
                 <li><b>O ticket de demonstração falha.</b> O console mostra o que a execução disse; <em>Run the full diagnosis</em> no resumo — ou <code>ponos doctor</code> em um terminal — verifica tudo, e é o texto para colar quando for pedir ajuda.</li>
               </ul>
+            </div>
+          </details>
+          <details id="pricing">
+            <summary>
+              <h4>Quanto custa o Ponos?</h4>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-body">
+              <p>Nada: o Ponos é gratuito e sob licença MIT, sem plano pago nem revenda de uso. O que você paga é o Claude, diretamente — sua assinatura do Claude Code ou sua chave de API. O Ponos lê o seu consumo real e não inicia nada além do limite que você define, 95 % por padrão, e o console mostra quanto custou cada ticket. No nosso próprio quadro, <b>US$ 1,48</b> por ticket na mediana, 8 em cada 10 entre US$ 0,33 e US$ 8,23. <a href="#cost">Como é contado →</a></p>
             </div>
           </details>
           <details id="on-windows">
