@@ -765,6 +765,13 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     # The page itself is behind a `lazy()`, and adds its declaration and the
     # panels' French; the first load came to 546.6 kB and the ceiling went to
     # 548 kB, by ticket, until the package keeps `tiles` out of its index.
+    # The menu that folds into a column of icons under the robot's head
+    # (PON-783) came with react-resource-view 2.6.0, whose admin layout now
+    # draws that column — a tooltip per entry, groups in a floating menu, the
+    # thin scrollbars' classes —: 5.1 kB more in `views`, the frame of every
+    # page and so not one a `lazy()` can hold back; the robot's head alone and
+    # the CSS add 0.17 kB. The first load came to 553.1 kB and the ceiling went
+    # to 554 kB, by ticket.
     # For a reader of French, that is with the dictionary the page then asks
     # for: the heavier of the two first loads is the one held to the budget.
     page = (STATIC / "index.html").read_text(encoding="utf-8")
@@ -775,7 +782,7 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     assert len(french) == 1, f"one French dictionary expected, the build left {french}"
     assert french[0] not in first, "the French dictionary is fetched by readers of English too"
     weight = sum(len(gzip.compress(path.read_bytes(), compresslevel=9)) for path in first + french)
-    assert weight < 548_000, f"the first load in French is {weight // 1000} kB compressed"
+    assert weight < 554_000, f"the first load in French is {weight // 1000} kB compressed"
 
 
 @case
