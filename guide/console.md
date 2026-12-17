@@ -1057,7 +1057,7 @@ by hand), `POST /api/ideas/<id>` (reworded), `POST /api/ideas/generate`, `POST
 
 ### The Journal page: what happened, newest first
 
-*Journal*, in the menu (behind **More** on a phone), is the feed of what happened in Ponos, newest
+*Journal*, a small link in the strip at the top of the board (no longer in the menu), is the feed of what happened in Ponos, newest
 first, gathered by day — Today, Yesterday, then the date. Each event has an icon for its kind, a
 short sentence, the ticket's public id (`PON-123`) and title, its project and the time since. A
 click anywhere on an event opens its ticket; the vault's and the ideas' events lead to the Vault and
