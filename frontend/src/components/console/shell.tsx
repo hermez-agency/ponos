@@ -57,6 +57,23 @@ export function Mark() {
   )
 }
 
+/* The mark in the sidebar's folded column: the robot's head alone, the one
+ * the app's icon wears. The word beside it has no room there. */
+export function MarkCollapsed() {
+  const mood = useRunnerMood()
+  const t = useT()
+  return (
+    <Link
+      to="/"
+      aria-label={t("Home")}
+      title="Ponos"
+      className="focus-visible:ring-ring/30 flex size-8 items-center justify-center rounded-xl outline-hidden focus-visible:ring-2"
+    >
+      <Robot state={mood.state} size={28} />
+    </Link>
+  )
+}
+
 /* -- the menu ------------------------------------------------------------- */
 
 /* What waits for you, beside the board's name in the menu: the tickets blocked
