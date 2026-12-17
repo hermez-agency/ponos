@@ -54,10 +54,42 @@ const bare = (record: string) => record.split("/").pop() ?? record
 
 /* -- the list ------------------------------------------------------------- */
 
+/* The panels go down to the bottom of the page. react-resource-view 2.5 sizes
+ * its tiles at `min(100dvh - 13rem, 44rem)`, so a tall screen shows a band of
+ * nothing under them; until the package fills the height itself, the height is
+ * what is left of the window below the tiles' top (and above the bottom bar on
+ * a phone). Measured again twice a second and when the window is resized. */
+function useTilesToTheBottom() {
+  React.useEffect(() => {
+    const fit = () => {
+      const tiles = document.querySelector<HTMLElement>("[data-slot=tiles]")
+      if (!tiles) return
+      // The floor: the top of the bar along the bottom of a phone, where there is one
+      // (its height is `--bottom-nav`, in rem, plus the safe area), the window's otherwise.
+      const nav = document.querySelector("[data-slot=admin-mobile-nav]")?.getBoundingClientRect()
+      const floor = nav && nav.height > 0 ? nav.top : window.innerHeight
+      const room = Math.floor(floor - tiles.getBoundingClientRect().top)
+      const height = `${Math.max(room, 420)}px`
+      if (tiles.style.height !== height) tiles.style.height = height
+    }
+    // The tiles come and go with the list (an empty list has none) and what is
+    // above them changes height: one lookup twice a second, written only on a
+    // change, rather than a watch on every mutation of the page.
+    const timer = window.setInterval(fit, 500)
+    window.addEventListener("resize", fit)
+    fit()
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener("resize", fit)
+    }
+  }, [])
+}
+
 /* Read again when any conversation moves — a first message gave it a title,
  * an answer moved its date, a turn began or ended — here, in another tab or
  * on a phone. Drawn over the list, and nothing of it shows. */
 export function SessionsLive() {
+  useTilesToTheBottom()
   const { fetchData } = useCurrentViewResourceContext()
   const again = React.useRef(fetchData)
   React.useLayoutEffect(() => {
