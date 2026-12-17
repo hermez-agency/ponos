@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="70 115 1060 400" width="1060" height="400" role="img" aria-labelledby="scene-title">
+<title id="scene-title">Ponos takes a ticket and hands back a pull request: its diff, and three checks turning green</title>
+<style>
+  svg:not(.head) { --card: #ffffff; --line: #e7e5e4; --ink: #1c1917; --bar: #e7e5e4; --orange: #e8611a; --orange-ink: #bf4a02; --wash: #fff6ee; --ok: #4a7049; --ok-ink: #ffffff; }
+  .card { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+  .bar { fill: var(--bar); } .wash { fill: var(--wash); } .orange { fill: var(--orange); } .ok { fill: var(--ok); }
+  .pending { fill: none; stroke: var(--orange); stroke-width: 2.5; stroke-dasharray: 5 4.2; }
+  .tick { fill: none; stroke: var(--ok-ink); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .rule { stroke: var(--line); stroke-width: 1.5; }
+  .trail { fill: none; stroke: var(--orange); stroke-width: 2.5; stroke-dasharray: 2 10; stroke-linecap: round; }
+  text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px; fill: var(--ink); }
+  .number { font-weight: 700; } .add { fill: var(--ok); } .del { fill: var(--orange-ink); }
+  .in { animation: in 8s cubic-bezier(.2, 0, 0, 1) infinite; }
+  .out { animation: out 8s cubic-bezier(.2, 0, 0, 1) infinite; }
+  .trail { animation: flow 1.2s linear infinite; }
+  .done { animation: done 8s steps(1) infinite; }
+  .c1 .done { animation-name: done1; } .c2 .done { animation-name: done2; }
+  @keyframes in { 0% { opacity: 0; transform: translateX(-24px) } 8%, 90% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes out { 0%, 14% { opacity: 0; transform: translateX(-24px) } 24%, 90% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes flow { to { stroke-dashoffset: -12 } }
+  @keyframes done { 0%, 32% { opacity: 0 } 33%, 100% { opacity: 1 } }
+  @keyframes done1 { 0%, 42% { opacity: 0 } 43%, 100% { opacity: 1 } }
+  @keyframes done2 { 0%, 52% { opacity: 0 } 53%, 100% { opacity: 1 } }
+  @media (prefers-reduced-motion: reduce) { svg, svg * { animation: none !important; } }
+</style>
+<g class="in"><g transform="translate(100 250)">
+  <rect class="card" width="270" height="130" rx="16"/>
+  <circle class="orange" cx="28" cy="30" r="7"/>
+  <rect class="bar" x="46" y="23" width="170" height="14" rx="7"/>
+  <rect class="bar" x="28" y="58" width="214" height="10" rx="5"/>
+  <rect class="bar" x="28" y="78" width="160" height="10" rx="5"/>
+  <rect class="wash" x="28" y="100" width="70" height="16" rx="8"/>
+</g></g>
+<path class="trail" d="M382 315H448"/>
+<circle class="wash" cx="560" cy="315" r="128"/>
+<svg class="head" x="460" y="215" width="200" height="200" viewBox="0 0 120 120" data-state="success" data-theme="light" role="img">
+<style>
+svg.head { --robot-body: #E8611A; --robot-body-shade: #BF4A02; --robot-screen: #1c1917; --robot-eye: #FFE1CC; --robot-flame: #E8611A; --robot-ash: #a8a29e; --robot-ash-core: #e7e5e4; }
+svg.head[data-theme="dark"] { --robot-body: #E8611A; --robot-body-shade: #BF4A02; --robot-screen: #1c1917; --robot-eye: #FFE1CC; --robot-flame: #E8611A; --robot-ash: #a8a29e; --robot-ash-core: #e7e5e4; }
+@media (prefers-color-scheme: dark) { svg.head:not([data-theme="light"]) { --robot-body: #E8611A; --robot-body-shade: #BF4A02; --robot-screen: #1c1917; --robot-eye: #FFE1CC; --robot-flame: #E8611A; --robot-ash: #a8a29e; --robot-ash-core: #e7e5e4; } }
+svg.head { display: block; width: 100%; height: auto; overflow: visible; }
+[data-layer] { transform-box: view-box; }
+[data-layer="rig"] { transform-origin: 60px 115px; }
+[data-layer="flame"] { transform-origin: 60px 30px; }
+[data-layer="spark"] { transform-origin: 104px 14px; }
+[data-layer="z1"] { transform-origin: 88px 19px; }
+[data-layer="z2"] { transform-origin: 100px 7px; }
+[data-layer="dot1"] { transform-origin: 44px 69px; }
+[data-layer="dot2"] { transform-origin: 60px 69px; }
+[data-layer="dot3"] { transform-origin: 76px 69px; }
+.shell { fill: var(--robot-body); }
+.ear { fill: var(--robot-body-shade); }
+.screen { fill: var(--robot-screen); }
+.flame, .spark { fill: var(--robot-flame); }
+.core, .ink { fill: var(--robot-eye); }
+.line { fill: none; stroke: var(--robot-eye); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.z { fill: none; stroke: var(--robot-flame); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.face, .tiny, .fx, .simple { display: none; }
+.eyes { transform-box: fill-box; transform-origin: center; transition: transform .07s ease-in; }
+svg.head.blinking[data-state] .eyes { transform: scaleY(.1); }
+svg.head[data-state="idle"] [data-face="idle"] { display: inline; }
+svg.head[data-state="thinking"] [data-face="thinking"] { display: inline; }
+svg.head[data-state="working"] [data-face="working"] { display: inline; }
+svg.head[data-state="success"] [data-face="success"] { display: inline; }
+svg.head[data-state="error"] [data-face="error"] { display: inline; }
+svg.head[data-state="error"] .flame { fill: var(--robot-ash); }
+svg.head[data-state="error"] .core { fill: var(--robot-ash-core); }
+svg.head[data-state="sleep"] [data-face="sleep"] { display: inline; }
+svg.head[data-state="sleep"] [data-layer="flame"] { transform: scale(.58); }
+svg.head[data-state="waiting"] [data-face="waiting"] { display: inline; }svg.head.small .full, svg.head.small [data-layer="fx"] { display: none; }svg.head.small .simple { display: inline; }svg.head.small .line { stroke-width: 9; }
+@media (max-width: 24px) { svg.head .full, svg.head [data-layer="fx"] { display: none; }svg.head .simple { display: inline; }svg.head .line { stroke-width: 9; }
+}
+@container (max-width: 24px) { svg.head .full, svg.head [data-layer="fx"] { display: none; }svg.head .simple { display: inline; }svg.head .line { stroke-width: 9; }
+}</style>
+  <g data-layer="rig">
+    <g data-layer="head">
+      <g class="full">
+        <rect class="ear" x="3" y="60" width="9" height="24" rx="4.5"/>
+        <rect class="ear" x="108" y="60" width="9" height="24" rx="4.5"/>
+      </g>
+      <g data-layer="flame">
+        <g class="full">
+          <path class="flame" d="M60 4C70 14 72 22 68.5 28C66.5 31.5 53.5 31.5 51.5 28C48 22 50 14 60 4Z"/>
+          <path class="core" d="M60 14C64 18 65 21.5 63.2 24.2C62 26 58 26 56.8 24.2C55 21.5 56 18 60 14Z"/>
+        </g>
+        <path class="flame simple" d="M60 3C70 13 72 21 68.5 27C66.5 30.5 53.5 30.5 51.5 27C48 21 50 13 60 3Z"/>
+      </g>
+      <g class="full">
+        <rect class="shell" x="8" y="30" width="104" height="84" rx="32"/>
+        <rect class="screen" x="19" y="41" width="82" height="56" rx="20"/>
+        <g class="face" data-face="idle"><g class="eyes"><ellipse class="ink" cx="46" cy="66" rx="7.5" ry="9"/><ellipse class="ink" cx="74" cy="66" rx="7.5" ry="9"/></g>
+      <path class="line" d="M53 82Q60 87 67 82"/></g><g class="face" data-face="thinking"><g class="eyes"><ellipse class="ink" cx="50" cy="62" rx="7.5" ry="9"/><ellipse class="ink" cx="78" cy="62" rx="7.5" ry="9"/></g>
+      <path class="line" d="M56 83H64"/></g><g class="face" data-face="working"><g class="eyes"><rect class="ink" x="37" y="63" width="18" height="7" rx="3.5"/><rect class="ink" x="65" y="63" width="18" height="7" rx="3.5"/></g>
+      <path class="line" d="M54 83H66"/></g><g class="face" data-face="success"><path class="line" d="M38 70Q46 59 54 70M66 70Q74 59 82 70"/>
+      <path class="line" d="M51 79Q60 89 69 79"/></g><g class="face" data-face="error"><g class="eyes"><circle class="ink" cx="46" cy="68" r="6.5"/><circle class="ink" cx="74" cy="68" r="6.5"/></g>
+      <path class="line" d="M53 86Q60 79 67 86"/></g><g class="face" data-face="sleep"><path class="line" d="M38 66Q46 72 54 66M66 66Q74 72 82 66"/>
+      <circle class="ink" cx="60" cy="82" r="3"/></g><g class="face" data-face="waiting"><circle data-layer="dot1" class="ink" cx="44" cy="69" r="5"/>
+      <circle data-layer="dot2" class="ink" cx="60" cy="69" r="5"/>
+      <circle data-layer="dot3" class="ink" cx="76" cy="69" r="5"/></g>
+      </g>
+      <g class="simple">
+        <rect class="shell" x="6" y="30" width="108" height="86" rx="32"/>
+        <rect class="screen" x="18" y="42" width="84" height="60" rx="20"/>
+        <g class="tiny" data-face="idle"><g class="eyes"><circle class="ink" cx="44" cy="72" r="11"/><circle class="ink" cx="76" cy="72" r="11"/></g></g><g class="tiny" data-face="thinking"><g class="eyes"><circle class="ink" cx="50" cy="66" r="10"/><circle class="ink" cx="81" cy="66" r="10"/></g></g><g class="tiny" data-face="working"><g class="eyes"><rect class="ink" x="28" y="65" width="30" height="13" rx="6.5"/><rect class="ink" x="62" y="65" width="30" height="13" rx="6.5"/></g></g><g class="tiny" data-face="success"><path class="line" d="M31 79Q44 59 57 79M63 79Q76 59 89 79"/></g><g class="tiny" data-face="error"><g class="eyes"><circle class="ink" cx="44" cy="66" r="8"/><circle class="ink" cx="76" cy="66" r="8"/></g><path class="line" d="M48 93Q60 83 72 93"/></g><g class="tiny" data-face="sleep"><path class="line" d="M31 70Q44 82 57 70M63 70Q76 82 89 70"/></g><g class="tiny" data-face="waiting"><circle data-layer="dot1" class="ink" cx="35" cy="72" r="9"/>
+      <circle data-layer="dot2" class="ink" cx="60" cy="72" r="9"/>
+      <circle data-layer="dot3" class="ink" cx="85" cy="72" r="9"/></g>
+      </g>
+    </g>
+  </g>
+  <g data-layer="fx"><g class="fx" data-face="success"><path data-layer="spark" class="spark" d="M104 5Q105.4 12.6 113 14Q105.4 15.4 104 23Q102.6 15.4 95 14Q102.6 12.6 104 5Z"/></g><g class="fx" data-face="sleep"><path data-layer="z1" class="z" d="M84 15h8l-8 9h8"/>
+      <path data-layer="z2" class="z" d="M97 4h6l-6 7h6"/></g></g>
+</svg>
+<path class="trail" d="M672 315H698"/>
+<g class="out"><g transform="translate(700 145)">
+  <rect class="card" width="400" height="340" rx="18"/>
+  <g transform="translate(28 30)"><circle class="ok" cx="14" cy="14" r="14"/>
+    <path fill="none" stroke="var(--ok-ink)" stroke-width="2.4" stroke-linecap="round" d="M9 8v12M19 8v6M19 14c0 4-4 4-6 4"/><circle fill="var(--ok-ink)" cx="9" cy="8" r="2.4"/><circle fill="var(--ok-ink)" cx="19" cy="8" r="2.4"/><circle fill="var(--ok-ink)" cx="9" cy="20" r="2.4"/></g>
+  <text class="number" x="72" y="51">#788</text>
+  <rect class="bar" x="140" y="38" width="220" height="14" rx="7"/>
+  <line class="rule" x1="0" y1="90" x2="400" y2="90"/>
+  <text class="add" x="28" y="132">+</text><rect class="bar" x="52" y="121" width="230" height="12" rx="6"/>
+    <text class="add" x="28" y="160">+</text><rect class="bar" x="52" y="149" width="300" height="12" rx="6"/>
+    <text class="del" x="28" y="188">−</text><rect class="bar" x="52" y="177" width="180" height="12" rx="6"/>
+    <text class="add" x="28" y="216">+</text><rect class="bar" x="52" y="205" width="260" height="12" rx="6"/>
+  <line class="rule" x1="0" y1="252" x2="400" y2="252"/>
+  <g class="c0" transform="translate(28 278)">
+    <circle class="pending" cx="14" cy="14" r="12"/>
+    <g class="done"><circle class="ok" cx="14" cy="14" r="14"/><path class="tick" d="M7.5 14.5l4.5 4.5 9-9.5"/></g>
+    <rect class="bar" x="36" y="9" width="58" height="10" rx="5"/></g>
+  <g class="c1" transform="translate(148 278)">
+    <circle class="pending" cx="14" cy="14" r="12"/>
+    <g class="done"><circle class="ok" cx="14" cy="14" r="14"/><path class="tick" d="M7.5 14.5l4.5 4.5 9-9.5"/></g>
+    <rect class="bar" x="36" y="9" width="58" height="10" rx="5"/></g>
+  <g class="c2" transform="translate(268 278)">
+    <circle class="pending" cx="14" cy="14" r="12"/>
+    <g class="done"><circle class="ok" cx="14" cy="14" r="14"/><path class="tick" d="M7.5 14.5l4.5 4.5 9-9.5"/></g>
+    <rect class="bar" x="36" y="9" width="58" height="10" rx="5"/></g>
+</g></g>
+</svg>

@@ -6,7 +6,12 @@
  *   docs/mascot/robot.svg     the robot, its head alone, layers and variables kept
  *   docs/mascot/logo.svg      the logo, the head alone (the simple one at 24 px and under)
  *   docs/mascot/favicon.svg   the simple head, the tab's
- *   docs/mascot/og.png        the Open Graph card, 1200 × 630
+ *   docs/mascot/scene.svg     the scene: a ticket goes in, the head hands back a pull
+ *   docs/mascot/scene-dark.svg  request — the site's and the README's, light and dark
+ *   docs/mascot/og.png        the Open Graph card, 1200 × 630, in English
+ *   docs/mascot/og-fr.png     the same, in French
+ *   docs/mascot/social-preview.png  the repository's, 1280 × 640 (GitHub, Settings ›
+ *                             Social preview — uploaded by hand, there is no API)
  *   docs/mascot/states.png    every state, light and dark, and the sizes
  *   frontend/public/pwa/*     the app icons: the head on a square of stone
  *   docs/apple-touch-icon.png the iOS one, at the root where an iPhone looks for it
@@ -42,28 +47,123 @@ writeFileSync(join(out, 'logo.svg'), logo());
 writeFileSync(join(out, 'favicon.svg'), logo({ small: true }));
 writeFileSync(join(root, 'docker', 'dokploy', 'ponos.svg'), logo());
 
+/* The scene (PON-782): a ticket goes in on the left, the head — happy, the
+   `success` face — sits in the middle, and the pull request it hands back
+   comes out on the right, its diff and three checks turning green one after
+   the other. The head is `standalone()` nested as it is: the scene places it,
+   it never redraws it. Its stylesheet is scoped to `svg.head` first, or its
+   `svg { width: 100% }` would size the whole scene.
+
+   No words but a pull request number, so one drawing serves every language;
+   no ground, so it sits on the page, the README or a card as it is. One file
+   per theme rather than prefers-color-scheme inside: the site follows its own
+   toggle, not the system's. It moves for eight seconds and starts again; under
+   prefers-reduced-motion nothing moves and it holds the last pose — the one
+   the PNGs show. The colours are those of docs/tokens.css, which an SVG used
+   as an image cannot read, hence written here. */
+const SCENE_COLOURS = {
+  light: { card: '#ffffff', line: '#e7e5e4', ink: '#1c1917', bar: '#e7e5e4', orange: '#e8611a', 'orange-ink': '#bf4a02', wash: '#fff6ee', ok: '#4a7049', 'ok-ink': '#ffffff' },
+  dark: { card: '#1c1917', line: '#44403c', ink: '#fafaf9', bar: '#3a3532', orange: '#e8611a', 'orange-ink': '#f2803f', wash: '#2b1c12', ok: '#7fa876', 'ok-ink': '#141414' },
+};
+const SCENE_STYLE = `
+  .card { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+  .bar { fill: var(--bar); } .wash { fill: var(--wash); } .orange { fill: var(--orange); } .ok { fill: var(--ok); }
+  .pending { fill: none; stroke: var(--orange); stroke-width: 2.5; stroke-dasharray: 5 4.2; }
+  .tick { fill: none; stroke: var(--ok-ink); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .rule { stroke: var(--line); stroke-width: 1.5; }
+  .trail { fill: none; stroke: var(--orange); stroke-width: 2.5; stroke-dasharray: 2 10; stroke-linecap: round; }
+  text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px; fill: var(--ink); }
+  .number { font-weight: 700; } .add { fill: var(--ok); } .del { fill: var(--orange-ink); }
+  .in { animation: in 8s cubic-bezier(.2, 0, 0, 1) infinite; }
+  .out { animation: out 8s cubic-bezier(.2, 0, 0, 1) infinite; }
+  .trail { animation: flow 1.2s linear infinite; }
+  .done { animation: done 8s steps(1) infinite; }
+  .c1 .done { animation-name: done1; } .c2 .done { animation-name: done2; }
+  @keyframes in { 0% { opacity: 0; transform: translateX(-24px) } 8%, 90% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes out { 0%, 14% { opacity: 0; transform: translateX(-24px) } 24%, 90% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  @keyframes flow { to { stroke-dashoffset: -12 } }
+  @keyframes done { 0%, 32% { opacity: 0 } 33%, 100% { opacity: 1 } }
+  @keyframes done1 { 0%, 42% { opacity: 0 } 43%, 100% { opacity: 1 } }
+  @keyframes done2 { 0%, 52% { opacity: 0 } 53%, 100% { opacity: 1 } }
+  @media (prefers-reduced-motion: reduce) { svg, svg * { animation: none !important; } }`;
+
+function scene(theme, { title = 'Ponos takes a ticket and hands back a pull request: its diff, and three checks turning green' } = {}) {
+  const head = standalone({ state: 'success', theme, title: 'Ponos' })
+    .replace(/(^|[\s,}(>])svg(?=[\s.[:{,])/g, '$1svg.head')
+    .replace('<svg xmlns="http://www.w3.org/2000/svg"', '<svg class="head" x="460" y="215" width="200" height="200"')
+    .replace(/<title>.*?<\/title>\n?/, '')
+    .trim();
+  const colours = Object.entries(SCENE_COLOURS[theme]).map(([k, v]) => `--${k}: ${v};`).join(' ');
+  const check = (n) => `<g class="c${n}" transform="translate(${28 + n * 120} 278)">
+    <circle class="pending" cx="14" cy="14" r="12"/>
+    <g class="done"><circle class="ok" cx="14" cy="14" r="14"/><path class="tick" d="M7.5 14.5l4.5 4.5 9-9.5"/></g>
+    <rect class="bar" x="36" y="9" width="58" height="10" rx="5"/></g>`;
+  const diff = [['add', 230], ['add', 300], ['del', 180], ['add', 260]].map(([kind, w], n) =>
+    `<text class="${kind}" x="28" y="${132 + n * 28}">${kind === 'add' ? '+' : '−'}</text><rect class="bar" x="52" y="${121 + n * 28}" width="${w}" height="12" rx="6"/>`).join('\n    ');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="70 115 1060 400" width="1060" height="400" role="img" aria-labelledby="scene-title">
+<title id="scene-title">${title}</title>
+<style>
+  svg:not(.head) { ${colours} }${SCENE_STYLE}
+</style>
+<g class="in"><g transform="translate(100 250)">
+  <rect class="card" width="270" height="130" rx="16"/>
+  <circle class="orange" cx="28" cy="30" r="7"/>
+  <rect class="bar" x="46" y="23" width="170" height="14" rx="7"/>
+  <rect class="bar" x="28" y="58" width="214" height="10" rx="5"/>
+  <rect class="bar" x="28" y="78" width="160" height="10" rx="5"/>
+  <rect class="wash" x="28" y="100" width="70" height="16" rx="8"/>
+</g></g>
+<path class="trail" d="M382 315H448"/>
+<circle class="wash" cx="560" cy="315" r="128"/>
+${head}
+<path class="trail" d="M672 315H698"/>
+<g class="out"><g transform="translate(700 145)">
+  <rect class="card" width="400" height="340" rx="18"/>
+  <g transform="translate(28 30)"><circle class="ok" cx="14" cy="14" r="14"/>
+    <path fill="none" stroke="var(--ok-ink)" stroke-width="2.4" stroke-linecap="round" d="M9 8v12M19 8v6M19 14c0 4-4 4-6 4"/><circle fill="var(--ok-ink)" cx="9" cy="8" r="2.4"/><circle fill="var(--ok-ink)" cx="19" cy="8" r="2.4"/><circle fill="var(--ok-ink)" cx="9" cy="20" r="2.4"/></g>
+  <text class="number" x="72" y="51">#788</text>
+  <rect class="bar" x="140" y="38" width="220" height="14" rx="7"/>
+  <line class="rule" x1="0" y1="90" x2="400" y2="90"/>
+  ${diff}
+  <line class="rule" x1="0" y1="252" x2="400" y2="252"/>
+  ${[0, 1, 2].map(check).join('\n  ')}
+</g></g>
+</svg>
+`;
+}
+
+for (const theme of ['light', 'dark']) {
+  writeFileSync(join(out, theme === 'light' ? 'scene.svg' : 'scene-dark.svg'), scene(theme));
+}
+
 /* The cards are drawn in the product's own tokens — the file the console and
    the landing page share — rather than in colours written here a third time. */
 const tokens = `<style>${readFileSync(join(root, 'docs', 'tokens.css'), 'utf8')}</style>`;
 const fonts = `<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">${tokens}`;
 
-const og = `<!doctype html><html class="dark"><meta charset="utf-8">${fonts}
+/* The share cards: the promise above the scene, the name and the address
+   below — dark, as the console opens. One per language the site shares in,
+   and the repository's own at the size GitHub asks for. The scene is inlined
+   and held still: a screenshot can only show its last pose. */
+const card = (width, height, { promise, done, says }) => `<!doctype html><html class="dark"><meta charset="utf-8">${fonts}
 <style>
-  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
-  body { background: radial-gradient(700px 420px at 28% 30%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 70%), var(--background);
-         color: var(--foreground); font-family: var(--typeface-body); display: flex; align-items: center; gap: 40px; padding: 0 80px; box-sizing: border-box; }
-  .bot { width: 380px; flex: none; }
-  .mark { font: 700 60px/1 var(--typeface-body); letter-spacing: -.035em; margin: 0 0 26px; }
-  h1 { font: 700 76px/1.02 var(--typeface-body); margin: 0; letter-spacing: -.035em; }
+  html, body { margin: 0; width: ${width}px; height: ${height}px; overflow: hidden; }
+  body { box-sizing: border-box; padding: 50px 72px 42px; display: flex; flex-direction: column; gap: 14px;
+         background: radial-gradient(560px 300px at 50% 60%, color-mix(in srgb, var(--primary) 11%, transparent), transparent 72%), var(--background);
+         color: var(--foreground); font-family: var(--typeface-body); }
+  h1 { font: 700 56px/1.05 var(--typeface-body); letter-spacing: -.035em; margin: 0; text-align: center; }
   h1 span { color: var(--primary); }
-  p { font-size: 28px; line-height: 1.4; color: var(--muted-foreground); margin: 26px 0 0; }
-  p b { color: var(--foreground); font-weight: 600; }
-  code { font: 20px var(--typeface-mono); color: var(--primary); display: block; margin-top: 30px; }
+  .art { flex: 1; min-height: 0; } .art > svg { display: block; width: 100%; height: 100%; }
+  .art *, .art { animation: none !important; }
+  footer { display: flex; align-items: baseline; gap: 18px; font-size: 24px; color: var(--muted-foreground); }
+  footer b { font-size: 34px; letter-spacing: -.03em; color: var(--foreground); }
+  footer code { margin-left: auto; font: 22px var(--typeface-mono); color: var(--primary); }
 </style>
-<div class="bot">${standalone({ state: 'success', theme: 'dark' })}</div>
-<div><div class="mark">Ponos</div><h1>Write the ticket.<br><span>It comes back done.</span></h1>
-<p>The robot does the work <b>on your machine</b> — a pull request, a text, an action.</p>
-<code>the-ponos.app</code></div>`;
+<h1>${promise} <span>${done}</span></h1>
+<div class="art">${scene('dark')}</div>
+<footer><b>Ponos</b><span>${says}</span><code>the-ponos.app</code></footer>`;
+const english = { promise: 'Write the ticket.', done: 'It comes back done.', says: 'Claude Code on your tickets, on your machine' };
+const french = { promise: 'Écris le ticket.', done: 'Il revient fait.', says: 'Claude Code sur tes tickets, sur ta machine' };
 
 const cells = (theme) => Object.entries(STATES).map(([name, s]) => `
   <figure><div class="bot">${standalone({ state: name, theme })}</div><figcaption><b>${name}</b>${s.means}</figcaption></figure>`).join('');
@@ -148,7 +248,9 @@ const icon = (px, fill, { ground, small = false } = {}) => `<!doctype html><meta
    full size, the simple one at 16 px. */
 const desktop = join(root, 'src', 'ponos', 'icons');
 try {
-  shoot(og, join(out, 'og.png'), 1200, 630);
+  shoot(card(1200, 630, english), join(out, 'og.png'), 1200, 630);
+  shoot(card(1200, 630, french), join(out, 'og-fr.png'), 1200, 630);
+  shoot(card(1280, 640, english), join(out, 'social-preview.png'), 1280, 640);
   shoot(sheet, join(out, 'states.png'), 1200, 700);
   shoot(icon(512, 78, { ground: 'tile' }), join(pwa, 'icon-512.png'), 512, 512, { clear: true });
   shoot(icon(192, 78, { ground: 'tile' }), join(pwa, 'icon-192.png'), 192, 192, { clear: true });
@@ -167,4 +269,4 @@ try {
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
-console.log('docs/mascot: robot.svg, logo.svg, favicon.svg, og.png, states.png; frontend/public/pwa: the app icons; docs: favicon.ico, apple-touch-icon.png; src/ponos/icons: the desktop icons; docker/dokploy: ponos.svg');
+console.log('docs/mascot: robot.svg, logo.svg, favicon.svg, scene.svg, scene-dark.svg, og.png, og-fr.png, social-preview.png, states.png; frontend/public/pwa: the app icons; docs: favicon.ico, apple-touch-icon.png; src/ponos/icons: the desktop icons; docker/dokploy: ponos.svg');

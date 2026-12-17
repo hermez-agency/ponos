@@ -217,6 +217,31 @@ def the_blog_index_shares_the_mascot_the_landing_page_shares() -> None:
 
 
 @case
+def each_landing_page_shares_the_scene_in_its_own_language() -> None:
+    """The share card has its promise drawn in: the French page shares the French one.
+
+    Every card a page names exists, and the scene the landing page and the README
+    show holds still under reduced motion, in both themes, around the head as
+    `standalone()` draws it.
+    """
+    for code, home in build_blog.HOME_LANGS.items():
+        page = (ROOT / "docs" / home.folder / "index.html").read_text(encoding="utf-8")
+        card = build_blog.share_card(code)
+        assert f'<meta property="og:image" content="{card}">' in page, code
+        assert f'<meta name="twitter:image" content="{card}">' in page, code
+        assert 'src="' in page and "mascot/scene.svg" in page, f"{code}: no scene"
+        path = card.removeprefix(f"{build_blog.SITE}/").split("?", 1)[0]
+        assert (ROOT / "docs" / path).is_file(), path
+    assert build_blog.share_card("fr") != build_blog.share_card("en")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for name in ("scene.svg", "scene-dark.svg"):
+        scene = (ROOT / "docs" / "mascot" / name).read_text(encoding="utf-8")
+        assert "prefers-reduced-motion: reduce" in scene, name
+        assert 'data-state="success"' in scene, f"{name}: the head is not the robot's"
+        assert f"docs/mascot/{name}" in readme, f"the README shows no {name}"
+
+
+@case
 def every_comparison_is_dated_sourced_and_ends_on_the_install_command() -> None:
     """A page that compares Ponos with another tool says what it read, where, and when.
 

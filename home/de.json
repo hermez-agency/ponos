@@ -1,7 +1,7 @@
 {
   "Ponos — Kanban board that runs Claude Code on your tickets": "Ponos — Kanban-Board: Claude Code erledigt deine Tickets",
   "Write the ticket. It comes back done. Ponos runs Claude Code on your kanban tickets, on your machine. Open source: nothing ships until you say yes.": "Schreib das Ticket. Es kommt erledigt zurück. Ponos lässt Claude Code dein Kanban abarbeiten, auf deinem Rechner. Open Source: Nichts geht ohne dein Ja raus.",
-  "Ponos, the robot's smiling head, beside its name and the words: Write the ticket. It comes back done.": "Ponos, der lächelnde Kopf des Roboters, neben seinem Namen und den Worten: Write the ticket. It comes back done.",
+  "Write the ticket. It comes back done. Ponos, the robot's smiling head, takes a ticket and hands back a pull request whose checks are green.": "Schreib das Ticket. Es kommt erledigt zurück. Ponos, der lächelnde Kopf des Roboters, nimmt ein Ticket und gibt einen Pull Request mit grünen Checks zurück.",
   "Write the ticket. It comes back done. Ponos is a harness around Claude Code that runs your tasks on your machine — code, writing, external actions, publications — on a board of its own, and merges or publishes only once you say yes.": "Schreib das Ticket. Es kommt erledigt zurück. Ponos ist ein Harness um Claude Code, das deine Aufgaben auf deinem Rechner erledigt — Code, Texte, externe Aktionen, Veröffentlichungen — auf einem eigenen Board, und erst merged oder veröffentlicht, wenn du Ja gesagt hast.",
   "Four kinds of task: code, writing, external actions, publications": "Vier Arten von Aufgaben: Code, Texte, externe Aktionen, Veröffentlichungen",
   "One agent session per ticket, on a disposable git worktree": "Eine Agent-Session pro Ticket, auf einem eigenen Wegwerf-Worktree",
@@ -58,6 +58,7 @@
   "Only Claude Code is required; everything else is optional.": "Nur Claude Code ist erforderlich; alles andere ist optional.",
   "The whole loop, in four gestures.": "Der ganze Ablauf, in vier Schritten.",
   "Two of them are yours, and each takes a few seconds. The two in between are Ponos’s.": "Zwei davon sind deine, und jeder dauert ein paar Sekunden. Die zwei dazwischen übernimmt Ponos.",
+  "Ponos, the robot's head, between a ticket and the pull request it hands back: its diff, and three checks turning green.": "Ponos, der Kopf des Roboters, zwischen einem Ticket und dem Pull Request, den er zurückgibt: sein Diff und drei Checks, die grün werden.",
   "01 · you": "01 · du",
   "You write the ticket": "Du schreibst das Ticket",
   "What you would tell a colleague, on your board — then you move it to <em>Ready</em>. A ticket nobody typed is classified first, and a doubt sends it back to you.": "Was du einer Kollegin sagen würdest, auf deinem Board — dann ziehst du es nach <em>Ready</em>. Ein Ticket ohne Typ wird zuerst eingeordnet, und bei einem Zweifel kommt es zu dir zurück.",

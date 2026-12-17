@@ -53,14 +53,14 @@
 <meta property="og:locale:alternate" content="de_DE">
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="pt_BR">
-<meta property="og:image" content="https://the-ponos.app/mascot/og.png?v=tete">
-<meta property="og:image:alt" content="Ponos, la tête du robot qui sourit, à côté de son nom et des mots : Write the ticket. It comes back done.">
+<meta property="og:image" content="https://the-ponos.app/mascot/og-fr.png?v=scene">
+<meta property="og:image:alt" content="Écris le ticket. Il revient fait. Ponos, la tête du robot qui sourit, prend un ticket et rend une pull request aux checks verts.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Ponos — le kanban qui lance Claude Code sur tes tickets">
 <meta name="twitter:description" content="Écris le ticket. Il revient fait. Ponos lance Claude Code sur les tickets de ton kanban, sur ta machine. Open source : rien ne part sans ton oui.">
-<meta name="twitter:image" content="https://the-ponos.app/mascot/og.png?v=tete">
+<meta name="twitter:image" content="https://the-ponos.app/mascot/og-fr.png?v=scene">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -96,9 +96,9 @@
   ],
   "interactionStatistic": {
     "@type": "InteractionCounter",
-    "description": "Pull requests ouvertes par Ponos dans son propre dépôt, sur 787",
+    "description": "Pull requests ouvertes par Ponos dans son propre dépôt, sur 788",
     "interactionType": "https://schema.org/CreateAction",
-    "userInteractionCount": 728,
+    "userInteractionCount": 729,
     "endTime": "2026-12-17"
   },
   "author": {
@@ -504,7 +504,16 @@
   @media (prefers-reduced-motion: reduce) { .works-with a { transition: none; } }
 
   /* -- 2. the loop: the four gestures the film above shows, in a row. The
-     third, your decision, is drawn apart: it is the promise. -- */
+     third, your decision, is drawn apart: it is the promise. Beside the
+     title, the scene of docs/mascot/scene.svg tells it without a word: a
+     ticket in, the head, a pull request out (scripts/mascot.mjs draws it;
+     inside, it stops moving under reduced motion). -- */
+  .loop-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3rem; align-items: center; margin-bottom: 2rem; }
+  .loop-head .sec-head { margin-bottom: 0; }
+  .loop-scene { margin: 0; }
+  .loop-scene img { display: block; width: 100%; height: auto; }
+  .dark .loop-scene .light, html:not(.dark) .loop-scene .dark { display: none; }
+  @media (max-width: 900px) { .loop-head { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; } .loop-scene { max-width: 560px; } }
   .gestures { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; align-items: start; }
   @media (max-width: 900px) { .gestures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 560px) { .gestures { grid-template-columns: minmax(0, 1fr); gap: .5rem; } }
@@ -793,7 +802,7 @@
       <p class="command"><span class="p" aria-hidden="true">$</span> <code id="install-cmd">curl -LsSf https://the-ponos.app/install | sh</code></p>
       <p class="sent sr-only" id="install-said" role="status"></p>
       <p class="platforms">Linux · macOS · Windows (<a href="#windows">WSL</a>)</p>
-      <p class="proof-line"><a href="#handmade"><data value="728" data-pr="ponos">728</data> PR sur <data value="787" data-pr="total">787</data> ouvertes par Ponos</a> · MIT · tourne sur ta machine · <a href="safety/">Ce qui protège ton code</a></p>
+      <p class="proof-line"><a href="#handmade"><data value="729" data-pr="ponos">729</data> PR sur <data value="788" data-pr="total">788</data> ouvertes par Ponos</a> · MIT · tourne sur ta machine · <a href="safety/">Ce qui protège ton code</a></p>
     </div>
     <figure class="hero-film" id="hero-figure" data-state="success">
       <div class="window console-film" id="loop-film" data-step="1">
@@ -837,10 +846,16 @@
 
 <section id="loop">
   <div class="wrap">
-    <div class="sec-head">
-      <span class="label">Comment ça marche</span>
-      <h2>Toute la boucle, en quatre gestes.</h2>
-      <p>Deux sont les tiens, de quelques secondes chacun. Les deux du milieu sont ceux de Ponos.</p>
+    <div class="loop-head">
+      <div class="sec-head">
+        <span class="label">Comment ça marche</span>
+        <h2>Toute la boucle, en quatre gestes.</h2>
+        <p>Deux sont les tiens, de quelques secondes chacun. Les deux du milieu sont ceux de Ponos.</p>
+      </div>
+      <figure class="loop-scene">
+        <img class="light" src="../mascot/scene.svg?v=scene" width="1060" height="400" loading="lazy" alt="Ponos, la tête du robot, entre un ticket et la pull request qu’il rend : son diff, et trois checks qui passent au vert.">
+        <img class="dark" src="../mascot/scene-dark.svg?v=scene" width="1060" height="400" loading="lazy" alt="">
+      </figure>
     </div>
     <ol class="gestures">
       <li class="step">
@@ -870,13 +885,13 @@
 <section id="handmade" class="band">
   <div class="wrap proof">
     <div class="proof-figure">
-      <b><data value="728" data-pr="ponos">728</data></b>
-      <span>des <data value="787" data-pr="total">787</data> pull requests du dépôt</span>
+      <b><data value="729" data-pr="ponos">729</data></b>
+      <span>des <data value="788" data-pr="total">788</data> pull requests du dépôt</span>
     </div>
     <div>
       <span class="label">La preuve</span>
       <h2>Fait par Ponos lui-même.</h2>
-      <p>Sur les <data value="787" data-pr="total">787</data> pull requests du dépôt de Ponos, <b><data value="728" data-pr="ponos">728</data> ont été ouvertes par Ponos</b>, à partir de tickets de son propre tableau — cette page comprise. Un développeur écrit les tickets et dit oui ; les versions sont publiées de la même façon.</p>
+      <p>Sur les <data value="788" data-pr="total">788</data> pull requests du dépôt de Ponos, <b><data value="729" data-pr="ponos">729</data> ont été ouvertes par Ponos</b>, à partir de tickets de son propre tableau — cette page comprise. Un développeur écrit les tickets et dit oui ; les versions sont publiées de la même façon.</p>
       <p class="foot-note">Compté le <time datetime="2026-12-17" data-pr="counted">17 décembre 2026</time>. <a href="https://github.com/hermez-agency/ponos/pulls?q=is%3Apr">Les pull requests, sur GitHub →</a> · Un produit Hermez, <a href="https://hermez.dev" target="_blank" rel="noopener">hermez.dev</a></p>
     </div>
   </div>
