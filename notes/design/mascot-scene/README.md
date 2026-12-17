@@ -50,18 +50,25 @@ coché ; un de plus tombe sur la pile toutes les six secondes. À gauche
 - Contre : le chiffre se périme (à tenir à jour par le build, ou à retirer) ;
   moins explicite sur *ce que* fait Ponos.
 
+## Choix
+
+**B**, choisie le 17/12/2026. Elle vit désormais dans `scripts/mascot.mjs`, affinée
+(un ticket plus étoffé, des checks qui passent d'un cercle orange en attente au vert),
+et `directions.mjs` ne garde que les trois esquisses de la planche ci-dessus.
+
 ## Recommandation
 
 **B**, pour l'image de partage et la bannière : elle raconte le produit sans
 texte et met la tête au centre. A ou C restent de bons appoints pour le site
 si B y fait doublon avec le hero.
 
-## Ensuite
+## Ce qui en est sorti
 
-La direction choisie passe dans `scripts/mascot.mjs`, qui écrit déjà
-`docs/mascot/og.png` : l'illustration d'appoint du site, `og.png` 1200 × 630 en
-anglais et en français, la bannière du README et l'image d'aperçu social du
-dépôt (à téléverser à la main dans *Settings › Social preview* de GitHub).
+`scripts/mascot.mjs` écrit, depuis la direction B : `docs/mascot/scene.svg` et
+`scene-dark.svg` (l'illustration d'appoint, à côté du titre de *How it works* sur
+l'accueil, et la bannière du README), `og.png` et `og-fr.png` (1200 × 630) et
+`social-preview.png` (1280 × 640, à téléverser à la main dans *Settings › Social
+preview* de GitHub) — CONTRIBUTING.md, « The scene ».
 
 ```sh
 node notes/design/mascot-scene/directions.mjs   # réécrit les trois SVG et directions.png

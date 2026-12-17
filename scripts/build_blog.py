@@ -66,7 +66,18 @@ OG_LOCALES = {"en": "en_US", "fr": "fr_FR", "de": "de_DE", "es": "es_ES", "pt-BR
 # Change avec celle de home/index.html à chaque nouveau dessin de la mascotte : un réseau garde
 # une image par son URL, le favicon et la carte de partage de l'index changent donc d'URL avec lui.
 MASCOT_VERSION = "tete"
-DEFAULT_COVER = f"mascot/og.png?v={MASCOT_VERSION}"
+# La carte de partage a sa propre version : elle change quand la scène change, pas la tête.
+SHARE_VERSION = "scene"
+# Une carte par langue que le site partage — le texte est dessiné dedans ; l'allemand, l'espagnol
+# et le portugais prennent l'anglaise. `node scripts/mascot.mjs` les écrit.
+SHARE_CARDS = {"fr": "mascot/og-fr.png"}
+
+
+def share_card(lang: str) -> str:
+    """L'image de partage d'une page dans sa langue, en URL absolue, versionnée."""
+    return f"{SITE}/{SHARE_CARDS.get(lang, 'mascot/og.png')}?v={SHARE_VERSION}"
+
+
 ILLUSTRATIONS = ROOT / "blog" / "illustrations"
 ILLUSTRATIONS_OUT = DOCS / "blog" / "illustrations"
 ILLUSTRATION_DECLARED = ILLUSTRATIONS / "illustrations.json"
@@ -979,7 +990,7 @@ def index_page(
             {"@type": "ListItem", "position": 2, "name": w["blog"], "item": f"{SITE}/{path}"},
         ],
     }
-    image = f"{SITE}/{DEFAULT_COVER}"
+    image = share_card(lang)
     head = _head(
         lang=lang, title=w["index_title"], description=w["index_description"], path=path,
         alternates={"en": "blog/", "fr": "fr/blog/", "x-default": "blog/"}, og_type="website",
@@ -1012,7 +1023,7 @@ def legal_page(p: Article, legal: dict[str, list[Article]]) -> str:
     }
     head = _head(
         lang=p.lang, title=f"{p.title} — Ponos", description=p.description, path=p.path,
-        alternates=alternates, og_type="website", image=f"{SITE}/{DEFAULT_COVER}",
+        alternates=alternates, og_type="website", image=share_card(p.lang),
         image_alt="Ponos", json_ld=[page],
     )  # fmt: skip
     body = f"""<article class="prose">
@@ -1315,7 +1326,7 @@ def comparison_page(c: Comparison, all_comparisons: dict[str, list[Comparison]])
     head = _head(
         lang=c.lang, title=f"{c.title} — Ponos", description=c.description, path=c.path,
         alternates=alternates, og_type="article" if c.slug != "index" else "website",
-        image=f"{SITE}/{DEFAULT_COVER}", image_alt="Ponos", json_ld=json_ld,
+        image=share_card(c.lang), image_alt="Ponos", json_ld=json_ld,
     )  # fmt: skip
     verified = f'<span>{w["verified"]} <time datetime="{c.verified}">{format_date(c.verified, c.lang)}</time></span>'
     if c.slug == "index":
@@ -1526,7 +1537,7 @@ def use_case_page(u: UseCase, all_cases: dict[str, list[UseCase]]) -> str:
                 ],
             }
         )
-        image = f"{SITE}/{DEFAULT_COVER}"
+        image = share_card(u.lang)
     else:
         image = f"{SITE}{u.capture('light')}"
     alternates = u.alternates()
@@ -1902,7 +1913,7 @@ def help_page(page: Help) -> str:
     head = _head(
         lang=page.lang, title=f"{page.title} — Ponos", description=page.description,
         path=page.path, alternates=alternates, og_type="website",
-        image=f"{SITE}/{DEFAULT_COVER}", image_alt="Ponos", json_ld=json_ld,
+        image=share_card(page.lang), image_alt="Ponos", json_ld=json_ld,
     )  # fmt: skip
     body = f"""{crumbs}
 <article class="prose help">
@@ -2447,7 +2458,7 @@ def guide_page(page: GuidePage, pages: list[GuidePage]) -> str:
     head = _head(
         lang="en", title=title, description=page.description, path=page.path,
         alternates={"en": page.path, "x-default": page.path}, og_type="article",
-        image=f"{SITE}/{DEFAULT_COVER}", image_alt="Ponos", json_ld=[crumbs_data, article],
+        image=share_card("en"), image_alt="Ponos", json_ld=[crumbs_data, article],
         extra='<script src="/docs/search.js" defer></script>',
     )  # fmt: skip
     position = pages.index(page)
@@ -2764,6 +2775,7 @@ def _home_values(code: str) -> dict[str, str]:
         "alternates": "\n".join(alternates),
         "language_script": LANGUAGE_SCRIPT,
         "og_locale": "\n".join(locales),
+        "og_image": share_card(code),
         "language_menu": _language_menu(code),
         "language_items": _language_links(
             code, item="          <li>{}</li>", current=False

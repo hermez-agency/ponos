@@ -17,14 +17,14 @@
 <meta property="og:description" content="{{Write the ticket. It comes back done. Ponos runs Claude Code on your kanban tickets, on your machine. Open source: nothing ships until you say yes.}}">
 <meta property="og:url" content="{{=url}}">
 {{=og_locale}}
-<meta property="og:image" content="https://the-ponos.app/mascot/og.png?v=tete">
-<meta property="og:image:alt" content="{{Ponos, the robot's smiling head, beside its name and the words: Write the ticket. It comes back done.}}">
+<meta property="og:image" content="{{=og_image}}">
+<meta property="og:image:alt" content="{{Write the ticket. It comes back done. Ponos, the robot's smiling head, takes a ticket and hands back a pull request whose checks are green.}}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{Ponos — Kanban board that runs Claude Code on your tickets}}">
 <meta name="twitter:description" content="{{Write the ticket. It comes back done. Ponos runs Claude Code on your kanban tickets, on your machine. Open source: nothing ships until you say yes.}}">
-<meta name="twitter:image" content="https://the-ponos.app/mascot/og.png?v=tete">
+<meta name="twitter:image" content="{{=og_image}}">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -463,7 +463,16 @@
   @media (prefers-reduced-motion: reduce) { .works-with a { transition: none; } }
 
   /* -- 2. the loop: the four gestures the film above shows, in a row. The
-     third, your decision, is drawn apart: it is the promise. -- */
+     third, your decision, is drawn apart: it is the promise. Beside the
+     title, the scene of docs/mascot/scene.svg tells it without a word: a
+     ticket in, the head, a pull request out (scripts/mascot.mjs draws it;
+     inside, it stops moving under reduced motion). -- */
+  .loop-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3rem; align-items: center; margin-bottom: 2rem; }
+  .loop-head .sec-head { margin-bottom: 0; }
+  .loop-scene { margin: 0; }
+  .loop-scene img { display: block; width: 100%; height: auto; }
+  .dark .loop-scene .light, html:not(.dark) .loop-scene .dark { display: none; }
+  @media (max-width: 900px) { .loop-head { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; } .loop-scene { max-width: 560px; } }
   .gestures { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; align-items: start; }
   @media (max-width: 900px) { .gestures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 560px) { .gestures { grid-template-columns: minmax(0, 1fr); gap: .5rem; } }
@@ -784,10 +793,16 @@
 
 <section id="loop">
   <div class="wrap">
-    <div class="sec-head">
-      <span class="label">{{How it works}}</span>
-      <h2>{{The whole loop, in four gestures.}}</h2>
-      <p>{{Two of them are yours, and each takes a few seconds. The two in between are Ponos’s.}}</p>
+    <div class="loop-head">
+      <div class="sec-head">
+        <span class="label">{{How it works}}</span>
+        <h2>{{The whole loop, in four gestures.}}</h2>
+        <p>{{Two of them are yours, and each takes a few seconds. The two in between are Ponos’s.}}</p>
+      </div>
+      <figure class="loop-scene">
+        <img class="light" src="mascot/scene.svg?v=scene" width="1060" height="400" loading="lazy" alt="{{Ponos, the robot's head, between a ticket and the pull request it hands back: its diff, and three checks turning green.}}">
+        <img class="dark" src="mascot/scene-dark.svg?v=scene" width="1060" height="400" loading="lazy" alt="">
+      </figure>
     </div>
     <ol class="gestures">
       <li class="step">

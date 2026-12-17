@@ -463,11 +463,12 @@ boing: '0%, 100% { transform: scaleY(1) } 40% { transform: scaleY(1.25) }',
 
 ### Regenerating the files
 
-The standalone SVGs, the favicons, the Open Graph card, the sheet above and every icon are
+The standalone SVGs, the favicons, the scene, the share cards, the sheet above and every icon are
 written from the two modules — none of them is drawn by hand:
 
 ```bash
-node scripts/mascot.mjs   # robot.svg, logo.svg, favicon.svg, og.png, states.png in docs/mascot/;
+node scripts/mascot.mjs   # robot.svg, logo.svg, favicon.svg, scene.svg, scene-dark.svg, og.png, og-fr.png,
+                          # social-preview.png, states.png in docs/mascot/;
                           # the app icons in frontend/public/pwa/; favicon.ico and apple-touch-icon.png in docs/;
                           # the desktop icons in src/ponos/icons/; docker/dokploy/ponos.svg
 ```
@@ -475,6 +476,26 @@ node scripts/mascot.mjs   # robot.svg, logo.svg, favicon.svg, og.png, states.png
 The PNGs are screenshots from headless Chrome (`$CHROME`, or `google-chrome` on the
 `PATH`), only for the places that will not take an SVG; on the page, the robot is always
 vector. Run it again after any change to either module, and commit what it writes.
+
+### The scene
+
+The head is never alone on a share card: it sits in a scene, drawn in `scripts/mascot.mjs` —
+a ticket goes in on the left, the head hands back a pull request on the right, whose three
+checks turn green (PON-782; the two directions left aside are in `notes/design/mascot-scene/`).
+The scene places `standalone()` as it is and never redraws the head, carries no words but a
+pull request number, and has no ground, so one drawing serves every language and every
+background:
+
+- `scene.svg` and `scene-dark.svg` — beside the title of the landing page's *How it works*,
+  and at the top of the README. One file per theme, because the site follows its own
+  toggle; the drawing moves for eight seconds, then starts again, and holds still under
+  `prefers-reduced-motion`.
+- `og.png` and `og-fr.png` — the share cards, 1200 × 630: the promise above the scene, in
+  English and in French. `share_card()` in `scripts/build_blog.py` gives each page the one of
+  its language (German, Spanish and Portuguese take the English one); a redrawn card bumps
+  `SHARE_VERSION`, since a network caches a card by its URL.
+- `social-preview.png` — the repository's, 1280 × 640. GitHub has no API for it: upload it
+  by hand in *Settings › General › Social preview*.
 
 ---
 
