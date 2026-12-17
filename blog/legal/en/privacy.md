@@ -1,17 +1,18 @@
 ---
 title: Privacy policy
 description: What the-ponos.app measures of your visit, what it does not, and what Ponos, installed on your machine, sends to nobody.
-date: 2026-12-16
+date: 2026-12-17
 lang: en
 translation: confidentialite
 ---
 
 ## In short
 
-The site has no form, no account and no cookie. It counts its visits with
-Umami, an audience measurement tool hosted by the agency, which keeps nothing
-that could identify you. Ponos, the software, runs on your machine and sends
-nothing to Hermez.
+The site has no account and no cookie. It counts its visits with Umami, an
+audience measurement tool hosted by the agency, which keeps nothing that could
+identify you. Its only form is the newsletter's: your email address goes to
+Brevo, and only if you fill it in and then confirm it. Ponos, the software, runs
+on your machine and sends nothing to Hermez.
 
 ## Data controller
 
@@ -24,7 +25,8 @@ For each page viewed, Umami's script sends the agency's measurement server:
 the page's address, the page you came from, its title, your screen size and
 your browser's language. It also counts a few gestures: copying the install
 command, playing the console's film, switching language or theme, opening a
-question of the FAQ, clicking a link that leaves the site. What goes with these
+question of the FAQ, clicking a link that leaves the site, subscribing to the
+newsletter (whether it went through, never the address). What goes with these
 gestures is only ever the site's own words: a section, a question's id, the
 address of a link.
 
@@ -63,6 +65,32 @@ it:
 A link to another site (GitHub, Dokploy, hermez.dev…) takes you there only if
 you click it; that site's own policy then applies.
 
+## Newsletter
+
+The “Stay in the loop” field, at the bottom of the home page and under every
+article, subscribes you to Ponos's newsletter: a short email when Ponos changes
+in a way worth knowing, a few a year. Nothing else is sent to the address, and
+it is never shared or sold.
+
+- **What is collected**: your email address, the date you subscribed and the
+  date you confirmed, which are the proof of your consent. Brevo also records,
+  for each letter, whether it was opened and which link was clicked.
+- **Why, and on what basis**: to send you the newsletter, because you asked for
+  it — your consent, which you can withdraw at any time.
+- **Double opt-in**: after the form, you receive an email with a link. Until you
+  click it, your address is not added to the list and receives no letter.
+- **Unsubscribing**: every letter ends with an unsubscribe link; one click is
+  enough. Your address then stays on Brevo's list of addresses never to write
+  to again, so that it does not get a letter by mistake; write to us if you
+  would rather it were erased entirely.
+- **Who holds it**: [Brevo](https://www.brevo.com/legal/privacypolicy/)
+  (Sendinblue SAS, Paris, France), the agency's emailing service, which hosts
+  the list in the European Union and acts on the agency's behalf.
+- **For how long**: as long as you are subscribed.
+
+The blog's [Atom feed](/blog/feed.xml) gives the same news without an address:
+your feed reader fetches it, and the site learns nothing about you.
+
 ## Ponos, on your machine
 
 Ponos is installed and runs on your machine or your server. It sends nothing to
@@ -79,9 +107,10 @@ for reading aloud. Each of these services has its own policy.
 
 You can ask to access, correct or erase your data, object to its processing or
 ask for it to be restricted, by writing to
-[contact@hermez.dev](mailto:contact@hermez.dev). Since the site keeps nothing
-that identifies you, your visit usually cannot be found in it; you will get an
-answer within a month.
+[contact@hermez.dev](mailto:contact@hermez.dev). Your email address, if you
+subscribed to the newsletter, can be found and erased; your visit, since the
+site keeps nothing that identifies you, usually cannot. You will get an answer
+within a month.
 
 If you believe your rights are not respected, you can lodge a complaint with
 the CNIL, the French data protection authority

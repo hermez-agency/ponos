@@ -237,5 +237,18 @@
   "Copy the code block": "Codeblock kopieren",
   "Pull requests opened by Ponos in its own repository, out of {total}": "Pull Requests, die Ponos in seinem eigenen Repository geöffnet hat, von {total}",
   "(mail) To run in a terminal, on my computer:": "In einem Terminal auf meinem Computer ausführen:",
-  "Language": "Sprache"
+  "Language": "Sprache",
+  "The Ponos blog, Atom feed": "Der Ponos-Blog, Atom-Feed (Englisch)",
+  "Ponos's community, on GitHub Discussions": "Die Ponos-Community auf GitHub Discussions",
+  "Community": "Community",
+  "(menu) Community": "Community auf GitHub Discussions",
+  "Not ready to install? Stay in the loop": "Noch nicht bereit zu installieren? Bleib auf dem Laufenden",
+  "One short email when Ponos changes in a way worth knowing — a few a year, nothing else. You confirm it by email, and every letter has its unsubscribe link.": "Eine kurze E-Mail auf Englisch, wenn sich an Ponos etwas Wichtiges ändert — ein paar im Jahr, sonst nichts. Du bestätigst per E-Mail, und jede Ausgabe hat ihren Abmeldelink.",
+  "Sending…": "Wird gesendet…",
+  "Almost there: open the email we just sent you and confirm.": "Fast geschafft: Öffne die E-Mail, die wir dir gerade geschickt haben, und bestätige.",
+  "That did not go through. Try again in a moment, or write to contact@hermez.dev.": "Das hat nicht geklappt. Versuch es gleich noch einmal oder schreib an contact@hermez.dev.",
+  "Your email address": "Deine E-Mail-Adresse",
+  "you@example.com": "du@beispiel.de",
+  "Subscribe": "Abonnieren",
+  "Or follow the blog's <a href=\"blog/feed.xml\">Atom feed</a>, and talk with us on <a href=\"https://github.com/hermez-agency/ponos/discussions\" data-umami-event=\"community\" data-umami-event-place=\"newsletter\">GitHub Discussions</a>. <a href=\"privacy/#newsletter\">What we do with your address</a>.": "Oder folge dem <a href=\"blog/feed.xml\">Atom-Feed</a> des Blogs und sprich mit uns auf <a href=\"https://github.com/hermez-agency/ponos/discussions\" data-umami-event=\"community\" data-umami-event-place=\"newsletter\">GitHub Discussions</a>. <a href=\"privacy/#newsletter\">Was wir mit deiner Adresse machen</a>."
 }

@@ -4,7 +4,7 @@ The site (`docs/`, at the-ponos.app) counts its visits with Umami
 (`umami.cardona.digital/nx.js`, website `a3af4ed4-…`, only on the `the-ponos.app`
 domain) and, on top of them, the events below — on the landing page, its French
 twin, every page of the blog, every comparison (`/compare/`), every use case (`/use-cases/`), the safety page (`/safety/`) and the help page (`/help/`), in both languages. They are sent by
-`docs/events.js`, but for `see-in-action`, `star`, `help-open` and `help-gesture`, written on their link or button.
+`docs/events.js`, but for `see-in-action`, `star`, `help-open`, `help-gesture` and `community`, written on their link or button, and `newsletter-signup`, sent by `docs/newsletter.js`, which sends the form.
 
 A name is never renamed: a renamed event is a series that stops in Umami and a
 new one that starts at zero. A new event is added here and in `docs/events.js`
@@ -30,6 +30,8 @@ site's own words — a section, a question's id, the address of a link.
 | `star` | *Star*, beside *Docs* in the header of every page (it leads to the repository; no `outbound` for it) | `place`: `header`, or `menu` in the menu of a home page on a phone |
 | `help-open` | a link to the help page (`/help/`, `/fr/help/`): the footer's *Help Ponos*, or the line under an article's install block | `place`: `footer` or `install` |
 | `help-gesture` | the button of a gesture on the help page — the click is the gesture, and ticks it in the browser (`ponos-help` in localStorage, never sent) | `gesture`: `star`, `linkedin`, `x`, `share`, `issue` or `pull-request` |
+| `community` | a link to GitHub Discussions, the community's space: *Community* in the header of every page (beside *Star*), in the menu of a home page on a phone, in the footer, and in the newsletter's block (it leads off the site; no `outbound` for it) | `place`: `header`, `menu`, `footer` or `newsletter` |
+| `newsletter-signup` | the newsletter's form sent — at the bottom of a home page, or under an article — once Brevo has answered; never the address | `place`: `home` or `article`; `result`: `ok` (Brevo took it, the confirmation email is on its way) or `error` |
 
 `destination` groups the links: `github-repo` (the repository),
 `github-docs` (the README, the guide, CONTRIBUTING), `github-pr` (the pull

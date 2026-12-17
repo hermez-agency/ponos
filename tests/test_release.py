@@ -947,7 +947,7 @@ def docs_holds_the_site_and_nothing_written_for_the_team() -> None:
     site = {
         ".nojekyll", "404.html", "CNAME", "apple-touch-icon.png", "architecture.png",
         "architecture.webp", "blog", "compare", "console", "de", "docs", "es", "events.js", "favicon.ico", "fr", "help",
-        "index.html", "install", "legal", "llms.txt", "mascot", "media", "privacy", "pt-br", "robots.txt", "safety",
+        "index.html", "install", "legal", "llms.txt", "mascot", "media", "newsletter.js", "privacy", "pt-br", "robots.txt", "safety",
         "sitemap.xml", "tokens.css", "use-cases",
     }  # fmt: skip
     unknown = sorted({path.parts[1] for path in files if len(path.parts) > 1} - site)
@@ -976,7 +976,10 @@ def every_page_of_the_site_counts_the_events_its_list_names() -> None:
         assert re.search(r'<script src="(\.\./|/)?events\.js" defer></script>', html), (
             f"{page.relative_to(ROOT)} does not load events.js"
         )
-    script = (ROOT / "docs/events.js").read_text(encoding="utf-8")
+    script = "".join(
+        (ROOT / "docs" / name).read_text(encoding="utf-8")
+        for name in ("events.js", "newsletter.js")
+    )
     sent = set(re.findall(r"\b(?:track|mark)\([^'()]*'([a-z-]+)'", script))
     for page in pages:
         sent |= set(re.findall(r'data-umami-event="([a-z-]+)"', page.read_text(encoding="utf-8")))
@@ -989,7 +992,7 @@ def every_page_of_the_site_counts_the_events_its_list_names() -> None:
         f"sent but not listed: {sorted(sent - listed)}; listed but not sent: {sorted(listed - sent)}"
     )
     assert {"copy-install", "copy-mcp", "film-play", "film-pause", "outbound", "faq-open"} <= sent
-    assert {"star", "help-open", "help-gesture"} <= sent
+    assert {"star", "help-open", "help-gesture", "community", "newsletter-signup"} <= sent
 
 
 @case

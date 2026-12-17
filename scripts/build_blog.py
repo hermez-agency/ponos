@@ -76,6 +76,19 @@ ILLUSTRATION_RASTERS = (
 )  # fmt: skip
 DOCS_URL = "/docs/"
 REPOSITORY = "https://github.com/hermez-agency/ponos"
+# L'espace communautaire : GitHub Discussions, sur le dépôt même — rien à animer ailleurs.
+COMMUNITY = f"{REPOSITORY}/discussions"
+# La lettre des nouveautés : un formulaire Brevo par langue (Contacts › Formulaires,
+# « Ponos — News (EN) » et « Ponos — Nouveautés (FR) »), chacun dans sa liste, en double
+# confirmation. Le site poste au formulaire « HTML simple » de Brevo : `EMAIL`, le piège à
+# robots `email_address_check`, laissé vide, et `locale`. `docs/newsletter.js` l'envoie
+# sans quitter la page (`?isAjax=1`, que Brevo permet depuis the-ponos.app) ; sans script,
+# le navigateur le poste lui-même et Brevo répond par sa page. Les accueils en d'autres
+# langues prennent la lettre anglaise : il n'y en a que deux.
+NEWSLETTER = {
+    "en": "https://2a8b806b.sibforms.com/serve/MUIFAJPu72QmOtSStPcIHD-pwGRX2mhFVa5Mfil1LtZb3q2F-UfPJfOATeX8_P1i6nYgvCO8RqWW0bk6MCKNr4_CaAF8M683qpzn5XVDO_QS8d84RtuD95TB9yvx9VGBFaX8MeQJkfg-YFIVl_Q3pxo5-VCBiMJ75hTtl_9gVoYbF7Dii7s-Bt1OomNElEhlIhefJ6u2qKlyMOqqTQ==",
+    "fr": "https://2a8b806b.sibforms.com/serve/MUIFAK2-B4IfcAhKSVzqnu9Eg3VrHg6ZTffECvT1QLjacZsdePfgCwmtaLeWFF2NbQujKnW6pZDQwM_h8g8Ft_HR9E1QQoqRbEbpUdfYhk5N4kfsv8bQTgtqzECYP7K5g8EofJKWj4JbmUTeqg_HECZs4PhE8ENLjngEhAEzUgIGIkUuBRrHecC12Db7VI7dhaTO8fUwArOj4uBKzw==",
+}
 LLMS_START = "<!-- blog:start — écrit par scripts/build_blog.py -->"
 LLMS_END = "<!-- blog:end -->"
 LLMS_COMPARE_START = "<!-- compare:start — écrit par scripts/build_blog.py -->"
@@ -161,6 +174,17 @@ WORDS: dict[str, dict[str, str]] = {
         "help_ask_link": "Help it in a minute",
         "star": "Star",
         "star_label": "Star Ponos on GitHub",
+        "community": "Community",
+        "community_label": "Ponos's community, on GitHub Discussions",
+        "news_title": "Not ready to install? Stay in the loop",
+        "news_text": "One short email when Ponos changes in a way worth knowing — a few a year, nothing else. You confirm it by email, and every letter has its unsubscribe link.",
+        "news_label": "Your email address",
+        "news_placeholder": "you@example.com",
+        "news_button": "Subscribe",
+        "news_sending": "Sending…",
+        "news_ok": "Almost there: open the email we just sent you and confirm.",
+        "news_error": "That did not go through. Try again in a moment, or write to contact@hermez.dev.",
+        "news_more": "Or follow the blog's [Atom feed]({feed}), and talk with us on [GitHub Discussions]({community}). [What we do with your address]({privacy}).",
     },
     "fr": {
         "blog": "Blog",
@@ -213,6 +237,17 @@ WORDS: dict[str, dict[str, str]] = {
         "help_ask_link": "L'aider en une minute",
         "star": "Star",
         "star_label": "Star : une étoile pour Ponos sur GitHub",
+        "community": "Communauté",
+        "community_label": "La communauté de Ponos, sur GitHub Discussions",
+        "news_title": "Pas encore prêt à installer ? Reste au courant",
+        "news_text": "Un court e-mail quand Ponos change d'une façon qui compte — quelques-uns par an, rien d'autre. Tu le confirmes par e-mail, et chaque lettre a son lien de désinscription.",
+        "news_label": "Ton adresse e-mail",
+        "news_placeholder": "toi@exemple.fr",
+        "news_button": "S'inscrire",
+        "news_sending": "Envoi…",
+        "news_ok": "Presque fini : ouvre l'e-mail qu'on vient de t'envoyer et confirme.",
+        "news_error": "L'inscription n'est pas passée. Réessaie dans un instant, ou écris à contact@hermez.dev.",
+        "news_more": "Ou suis le [flux Atom]({feed}) du blog, et parle avec nous sur [GitHub Discussions]({community}). [Ce qu'on fait de ton adresse]({privacy}).",
     },
 }
 
@@ -709,6 +744,13 @@ STAR_ICON = (
 )
 
 
+# La bulle du lien « Community », vers GitHub Discussions — la même que celle des accueils.
+COMMUNITY_ICON = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+    'stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>'
+)
+
+
 def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") -> str:
     w = WORDS[lang]
     current = {
@@ -737,6 +779,7 @@ def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") ->
       <a class="btn btn-ghost btn-sm" href="{home}blog/"{current["blog"]}>{w["blog"]}</a>
       <a class="btn btn-ghost btn-sm" href="{home}compare/"{current["compare"]}>{w["compare"]}</a>
       <a class="btn btn-outline btn-sm" href="{DOCS_URL}"{docs_lang}{current["docs"]}>{w["docs"]}</a>
+      <a class="btn btn-ghost btn-sm nav-community" href="{COMMUNITY}" aria-label="{_e(w["community_label"])}" data-umami-event="community" data-umami-event-place="header">{COMMUNITY_ICON}<span>{w["community"]}</span></a>
       <a class="btn btn-ghost btn-sm nav-star" href="{REPOSITORY}" aria-label="{_e(w["star_label"])}" data-umami-event="star" data-umami-event-place="header">{STAR_ICON}<span>{w["star"]}</span></a>
       <a class="btn btn-ghost btn-sm lang-switch" href="{switch_href}" hreflang="{"fr" if lang == "en" else "en"}" lang="{"fr" if lang == "en" else "en"}" aria-label="{_e(w["switch_label"])}">{w["switch"]}</a>
       <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="{_e(w["toggle"])}">{toggle}</button>
@@ -756,6 +799,7 @@ def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") ->
       <a href="{home}compare/">{w["compare"]}</a>
       <a href="{home}safety/">{w["safety"]}</a>
       <a href="{home}help/" data-umami-event="help-open" data-umami-event-place="footer">{w["help"]}</a>
+      <a href="{COMMUNITY}" data-umami-event="community" data-umami-event-place="footer">{w["community"]}</a>
       <a href="{DOCS_URL}"{docs_lang}>{doc}</a>
       <a href="https://github.com/hermez-agency/ponos">{repo}</a>
       <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">{changelog}</a>
@@ -863,6 +907,7 @@ def article_page(
     if a.updated:
         extra += f'<meta property="article:modified_time" content="{a.updated}">\n'
     extra += "\n".join(f'<meta property="article:tag" content="{_e(t)}">' for t in a.tags)
+    extra += '\n<script src="/newsletter.js" defer></script>'
     head = _head(
         lang=a.lang, title=f"{a.title} — Ponos", description=a.description, path=a.path,
         alternates=alternates, og_type="article", image=image, image_alt=image_alt,
@@ -897,6 +942,7 @@ def article_page(
 <footer class="article-foot">{tags}<span class="signature">{w["signature"]}</span></footer>
 </article>
 {_install_block(a.lang, links=True)}
+{_newsletter(a.lang)}
 {cards}"""
     switch = f"/{twin.path}" if twin else f"/{_prefix(other_lang)}blog/"
     return f'<!doctype html>\n<html lang="{a.lang}">\n<head>\n{head}\n</head>\n{_chrome(a.lang, switch, body)}\n'
@@ -1173,6 +1219,42 @@ def _install_block(lang: str, *, links: bool = False) -> str:
     }}
   }});
 </script>"""
+
+
+def _newsletter(lang: str) -> str:
+    """La fin d'un article, sous le bloc d'installation : pour qui n'installe pas encore,
+    la lettre des nouveautés (Brevo, `NEWSLETTER`), le flux Atom et GitHub Discussions.
+
+    Le même bloc que celui écrit en bas des accueils (`home/index.html`, `#newsletter`),
+    et le même script, `docs/newsletter.js`, qui l'envoie et compte `newsletter-signup`.
+    """
+    w = WORDS[lang]
+    more = w["news_more"].format(
+        feed=f"/{_prefix(lang)}blog/feed.xml",
+        community=COMMUNITY,
+        privacy=f"{legal_href(lang, 'privacy')}#newsletter",
+    )
+    community = inline(more).replace(
+        f'href="{COMMUNITY}" rel="noopener"',
+        f'href="{COMMUNITY}" data-umami-event="community" data-umami-event-place="newsletter"',
+    )
+    return f"""<section class="wrap newsletter" id="newsletter" aria-labelledby="newsletter-title">
+  <div class="newsletter-text">
+    <h2 id="newsletter-title">{_e(w["news_title"])}</h2>
+    <p>{_e(w["news_text"])}</p>
+  </div>
+  <div class="newsletter-act">
+    <form class="newsletter-form" method="post" action="{NEWSLETTER[lang]}" data-place="article" data-sending="{_e(w["news_sending"])}" data-ok="{_e(w["news_ok"])}" data-error="{_e(w["news_error"])}">
+      <label class="sr-only" for="newsletter-email">{_e(w["news_label"])}</label>
+      <input id="newsletter-email" type="email" name="EMAIL" required autocomplete="email" placeholder="{_e(w["news_placeholder"])}">
+      <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+      <input type="hidden" name="locale" value="{lang}">
+      <button class="btn btn-primary" type="submit">{_e(w["news_button"])}</button>
+    </form>
+    <p class="newsletter-status" role="status" aria-live="polite"></p>
+    <p class="newsletter-more">{community}</p>
+  </div>
+</section>"""
 
 
 def _crumbs(c: Comparison, index: Comparison) -> tuple[str, dict[str, object]]:
@@ -2675,6 +2757,7 @@ def _home_values(code: str) -> dict[str, str]:
     body = f"{intro}\n\n{INSTALL_COMMAND}\n\n{url}"
     subject = home_say("Install Ponos on my computer", code)
     quote = urllib.parse.quote
+    letter = code if code in LANGS else "en"
     return {
         "lang": code,
         "url": url,
@@ -2687,6 +2770,10 @@ def _home_values(code: str) -> dict[str, str]:
         ).replace("<li>", '<li class="apart">', 1),
         "language_links": _language_links(code, item="      {}", current=False),
         "mailto": f"mailto:?subject={quote(subject, safe='')}&amp;body={quote(body, safe='')}",
+        # Le blog et la lettre n'existent qu'en anglais et en français.
+        "feed": f"{SITE}/{_prefix(letter)}blog/feed.xml",
+        "newsletter": NEWSLETTER[letter],
+        "newsletter_locale": letter,
     }
 
 

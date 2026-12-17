@@ -40,6 +40,7 @@
     }
   })();
 </script>
+<link rel="alternate" type="application/atom+xml" title="Der Ponos-Blog, Atom-Feed (Englisch)" href="https://the-ponos.app/blog/feed.xml">
 <link rel="icon" type="image/svg+xml" href="../mascot/favicon.svg?v=tete">
 <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -95,10 +96,10 @@
   ],
   "interactionStatistic": {
     "@type": "InteractionCounter",
-    "description": "Pull Requests, die Ponos in seinem eigenen Repository geöffnet hat, von 785",
+    "description": "Pull Requests, die Ponos in seinem eigenen Repository geöffnet hat, von 786",
     "interactionType": "https://schema.org/CreateAction",
-    "userInteractionCount": 726,
-    "endTime": "2026-12-16"
+    "userInteractionCount": 727,
+    "endTime": "2026-12-17"
   },
   "author": {
     "@type": "Organization",
@@ -624,6 +625,26 @@
   .faq-note { margin: 0; padding: .875rem 1rem; border: 1px solid var(--border); border-left: 3px solid var(--destructive); border-radius: var(--radius); background: var(--muted); }
   .faq-note b { color: var(--foreground); }
 
+  /* -- the newsletter, at the bottom: for whoever is not ready to install yet.
+     One field and a button, the feed and the community in a line under it. -- */
+  .newsletter {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 28rem); gap: 1.5rem 3rem; align-items: center;
+    margin-top: 4.5rem; padding: 2rem; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card);
+  }
+  .newsletter h2 { font-size: 1.5rem; line-height: 1.25; margin: 0; }
+  .newsletter-text p { margin: .5rem 0 0; color: var(--muted-foreground); }
+  .newsletter-form { display: flex; gap: .5rem; }
+  .newsletter-form input {
+    flex: 1; min-width: 0; height: 2.5rem; padding: 0 .75rem; border: 1px solid var(--input); border-radius: calc(var(--radius) * 0.667);
+    background: var(--background); color: var(--foreground); font: inherit; font-size: .9375rem;
+  }
+  .newsletter-form input:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 30%, transparent); }
+  .newsletter-form button:disabled { opacity: .6; cursor: progress; }
+  .newsletter-status { margin: .5rem 0 0; font-size: .875rem; font-weight: 500; }
+  .newsletter-status:empty { display: none; }
+  .newsletter-more { margin: .75rem 0 0; font-size: .875rem; color: var(--muted-foreground); }
+  @media (max-width: 860px) { .newsletter { grid-template-columns: 1fr; padding: 1.5rem; } }
+
   footer { margin-top: 5rem; border-top: 1px solid var(--border); padding: 2rem 0 3rem; background: var(--card); }
   .foot { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; font-size: .875rem; color: var(--muted-foreground); }
   .foot nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
@@ -643,6 +664,8 @@
      measures it all at 375 px. A link inside a sentence is the sentence's. -- */
   @media (max-width: 640px) {
     .btn, .btn-sm, .btn-lg { height: 2.75rem; }
+    .newsletter-form { flex-direction: column; }
+    .newsletter-form input { flex: none; height: 2.75rem; font-size: 1rem; }
     .btn-icon { width: 2.75rem; }
     .brand { min-height: 2.75rem; }
     .label, .badge, .step .num, .proof-line, .works-with .note, .task .ask, .task .ask small, pre, .install { font-size: .875rem; }
@@ -670,6 +693,7 @@
 <script type="module" src="../mascot/ponos-robot.js?v=tete"></script>
 <script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
 <script src="../events.js" defer></script>
+<script src="../newsletter.js" defer></script>
 </head>
 <body>
 
@@ -690,6 +714,7 @@
       <a class="btn btn-ghost btn-sm" href="../blog/" hreflang="en">Blog</a>
       <a class="btn btn-ghost btn-sm" href="../compare/" hreflang="en">Vergleiche</a>
       <a class="btn btn-outline btn-sm" href="../docs/" hreflang="en">Docs</a>
+      <a class="btn btn-ghost btn-sm nav-community" href="https://github.com/hermez-agency/ponos/discussions" aria-label="Die Ponos-Community auf GitHub Discussions" data-umami-event="community" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Community</span></a>
       <a class="btn btn-ghost btn-sm nav-star" href="https://github.com/hermez-agency/ponos" aria-label="Star: ein Stern für Ponos auf GitHub" data-umami-event="star" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21.02 7 14.14l-5-4.87 6.91-1.01L12 2Z"/></svg><span>Star</span></a>
       <details class="lang-menu" id="lang-menu">
         <summary class="btn btn-ghost btn-sm lang-switch" aria-label="Sprache: Deutsch">DE<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -720,6 +745,7 @@
           <li><a href="../compare/" hreflang="en">Vergleiche</a></li>
           <li><a href="../docs/" hreflang="en">Docs (auf Englisch)</a></li>
           <li><a href="https://github.com/hermez-agency/ponos" data-umami-event="star" data-umami-event-place="menu">Ein Stern auf GitHub</a></li>
+          <li><a href="https://github.com/hermez-agency/ponos/discussions" data-umami-event="community" data-umami-event-place="menu">Community auf GitHub Discussions</a></li>
           <li class="apart"><a href="../" hreflang="en" lang="en">English</a></li>
           <li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li>
           <li><a href="../es/" hreflang="es" lang="es">Español</a></li>
@@ -757,7 +783,7 @@
       <p class="command"><span class="p" aria-hidden="true">$</span> <code id="install-cmd">curl -LsSf https://the-ponos.app/install | sh</code></p>
       <p class="sent sr-only" id="install-said" role="status"></p>
       <p class="platforms">Linux · macOS · Windows (<a href="#windows">WSL</a>)</p>
-      <p class="proof-line"><a href="#handmade"><data value="726" data-pr="ponos">726</data> von <data value="785" data-pr="total">785</data> Pull Requests von Ponos geöffnet</a> · MIT · läuft auf deinem Rechner · <a href="../safety/" hreflang="en">Was deinen Code schützt</a></p>
+      <p class="proof-line"><a href="#handmade"><data value="727" data-pr="ponos">727</data> von <data value="786" data-pr="total">786</data> Pull Requests von Ponos geöffnet</a> · MIT · läuft auf deinem Rechner · <a href="../safety/" hreflang="en">Was deinen Code schützt</a></p>
     </div>
     <figure class="hero-film" id="hero-figure" data-state="success">
       <div class="window console-film" id="loop-film" data-step="1">
@@ -834,14 +860,14 @@
 <section id="handmade" class="band">
   <div class="wrap proof">
     <div class="proof-figure">
-      <b><data value="726" data-pr="ponos">726</data></b>
-      <span>der <data value="785" data-pr="total">785</data> Pull Requests des Repositorys</span>
+      <b><data value="727" data-pr="ponos">727</data></b>
+      <span>der <data value="786" data-pr="total">786</data> Pull Requests des Repositorys</span>
     </div>
     <div>
       <span class="label">Der Beweis</span>
       <h2>Von Ponos selbst gemacht.</h2>
-      <p>Von den <data value="785" data-pr="total">785</data> Pull Requests im Repository von Ponos <b>hat Ponos <data value="726" data-pr="ponos">726</data> selbst geöffnet</b>, aus Tickets seines eigenen Boards — diese Seite eingeschlossen. Ein Entwickler schreibt die Tickets und sagt Ja; die Releases entstehen genauso.</p>
-      <p class="foot-note">Gezählt am <time datetime="2026-12-16" data-pr="counted">16. Dezember 2026</time>. <a href="https://github.com/hermez-agency/ponos/pulls?q=is%3Apr">Die Pull Requests auf GitHub →</a> · Ein Hermez-Produkt, <a href="https://hermez.dev" target="_blank" rel="noopener">hermez.dev</a></p>
+      <p>Von den <data value="786" data-pr="total">786</data> Pull Requests im Repository von Ponos <b>hat Ponos <data value="727" data-pr="ponos">727</data> selbst geöffnet</b>, aus Tickets seines eigenen Boards — diese Seite eingeschlossen. Ein Entwickler schreibt die Tickets und sagt Ja; die Releases entstehen genauso.</p>
+      <p class="foot-note">Gezählt am <time datetime="2026-12-17" data-pr="counted">17. Dezember 2026</time>. <a href="https://github.com/hermez-agency/ponos/pulls?q=is%3Apr">Die Pull Requests auf GitHub →</a> · Ein Hermez-Produkt, <a href="https://hermez.dev" target="_blank" rel="noopener">hermez.dev</a></p>
     </div>
   </div>
 </section>
@@ -1162,6 +1188,23 @@ url = "https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net"</pre>
         </ul>
       </div>
     </div>
+    <div class="newsletter" id="newsletter">
+      <div class="newsletter-text">
+        <h2 id="newsletter-title">Noch nicht bereit zu installieren? Bleib auf dem Laufenden</h2>
+        <p>Eine kurze E-Mail auf Englisch, wenn sich an Ponos etwas Wichtiges ändert — ein paar im Jahr, sonst nichts. Du bestätigst per E-Mail, und jede Ausgabe hat ihren Abmeldelink.</p>
+      </div>
+      <div class="newsletter-act">
+        <form class="newsletter-form" method="post" action="https://2a8b806b.sibforms.com/serve/MUIFAJPu72QmOtSStPcIHD-pwGRX2mhFVa5Mfil1LtZb3q2F-UfPJfOATeX8_P1i6nYgvCO8RqWW0bk6MCKNr4_CaAF8M683qpzn5XVDO_QS8d84RtuD95TB9yvx9VGBFaX8MeQJkfg-YFIVl_Q3pxo5-VCBiMJ75hTtl_9gVoYbF7Dii7s-Bt1OomNElEhlIhefJ6u2qKlyMOqqTQ==" aria-labelledby="newsletter-title" data-place="home" data-sending="Wird gesendet…" data-ok="Fast geschafft: Öffne die E-Mail, die wir dir gerade geschickt haben, und bestätige." data-error="Das hat nicht geklappt. Versuch es gleich noch einmal oder schreib an contact@hermez.dev.">
+          <label class="sr-only" for="newsletter-email">Deine E-Mail-Adresse</label>
+          <input id="newsletter-email" type="email" name="EMAIL" required autocomplete="email" placeholder="du@beispiel.de">
+          <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+          <input type="hidden" name="locale" value="en">
+          <button class="btn btn-primary btn-lg" type="submit">Abonnieren</button>
+        </form>
+        <p class="newsletter-status" role="status" aria-live="polite"></p>
+        <p class="newsletter-more">Oder folge dem <a href="../blog/feed.xml" hreflang="en">Atom-Feed</a> des Blogs und sprich mit uns auf <a href="https://github.com/hermez-agency/ponos/discussions" data-umami-event="community" data-umami-event-place="newsletter">GitHub Discussions</a>. <a href="../privacy/#newsletter" hreflang="en">Was wir mit deiner Adresse machen</a>.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1176,6 +1219,7 @@ url = "https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net"</pre>
       <a href="../compare/" hreflang="en">Vergleiche</a>
       <a href="../safety/" hreflang="en">Sicherheit</a>
       <a href="../help/" hreflang="en" data-umami-event="help-open" data-umami-event-place="footer">Ponos unterstützen</a>
+      <a href="https://github.com/hermez-agency/ponos/discussions" data-umami-event="community" data-umami-event-place="footer">Community</a>
       <a href="https://github.com/hermez-agency/ponos">Repository</a>
       <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
       <a href="#server">Mit Dokploy installieren</a>
