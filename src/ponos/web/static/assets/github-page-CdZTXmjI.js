@@ -1,0 +1,1 @@
+export{n as GithubPage}from"./github-page-C01RYhxt.js";

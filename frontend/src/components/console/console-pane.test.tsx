@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 import { ConsolePane } from "./console-pane"
@@ -27,6 +27,8 @@ const world = vi.hoisted(() => ({
   messages: [] as Message[],
   listeners: new Set<() => void>(),
   drawn: {} as Record<string, number>,
+  filled: [] as [string, [number, number] | undefined][],
+  sent: [] as string[],
 }))
 
 function change(state: Record<string, unknown>, messages = world.messages) {
@@ -62,7 +64,19 @@ vi.mock("@/components/chat/chat-message", () => ({
   },
 }))
 
-vi.mock("./composer", () => ({ Composer: () => null }))
+vi.mock("./composer", async () => {
+  const { useImperativeHandle } = await import("react")
+  return {
+    Composer: ({ ref }: { ref: import("react").Ref<unknown> }) => {
+      useImperativeHandle(ref, () => ({
+        add: () => {},
+        focus: () => {},
+        fill: (words: string, selection?: [number, number]) => world.filled.push([words, selection]),
+      }))
+      return null
+    },
+  }
+})
 vi.mock("./model-picker", () => ({ ModelPicker: () => null }))
 vi.mock("./talk-history", () => ({ TalkHistory: () => null }))
 
@@ -74,6 +88,8 @@ const text = (id: string, role: Message["role"], content: string): Message => ({
 
 beforeEach(() => {
   world.drawn = {}
+  world.filled = []
+  world.sent = []
   world.listeners.clear()
   world.messages = [text("u1", "user", "Hello"), text("a1", "assistant", "Hi there")]
   world.state = {
@@ -89,7 +105,10 @@ beforeEach(() => {
     runner: null,
     newChat: () => Promise.resolve(),
     reloadState: () => {},
-    submit: () => Promise.resolve(true),
+    submit: (text: string) => {
+      world.sent.push(text)
+      return Promise.resolve(true)
+    },
     stopChat: () => Promise.resolve(),
     say: () => {},
   }
@@ -124,5 +143,39 @@ describe("the conversation", () => {
     const log = screen.getByRole("log")
     expect(log.getAttribute("aria-live")).toBe("polite")
     expect(log.getAttribute("aria-relevant")).toBe("additions")
+  })
+})
+
+describe("an empty conversation", () => {
+  beforeEach(() => {
+    world.messages = []
+  })
+
+  const suggestion = (name: RegExp) => screen.getByRole("button", { name })
+
+  test("offers its six ways in under the welcome", () => {
+    render(<ConsolePane />)
+    expect(screen.getByRole("list", { name: "Suggestions" }).querySelectorAll("button")).toHaveLength(6)
+  })
+
+  test("a sentence is written into the bar, its first blank selected, and not sent", () => {
+    render(<ConsolePane />)
+    fireEvent.click(suggestion(/Create a recurring task/))
+    const line = "Create a recurring task in the project …, every …: …"
+    expect(world.filled).toEqual([[line, [line.indexOf("…"), line.indexOf("…") + 1]]])
+    expect(world.sent).toEqual([])
+  })
+
+  test("a command runs at once", () => {
+    render(<ConsolePane />)
+    fireEvent.click(suggestion(/See the board's status/))
+    expect(world.sent).toEqual([">status"])
+    expect(world.filled).toEqual([])
+  })
+
+  test("they are gone once something is said", () => {
+    render(<ConsolePane />)
+    change({}, [text("u1", "user", "Hello")])
+    expect(screen.queryByRole("list", { name: "Suggestions" })).toBeNull()
   })
 })

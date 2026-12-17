@@ -1,1 +1,0 @@
-export{B as ItemTable}from"./views-BMfoXgtC.js";

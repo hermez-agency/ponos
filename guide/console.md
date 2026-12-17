@@ -420,6 +420,13 @@ The line under the drawer's title says how many turns it has had and copies that
 when clicked. *New conversation* — the pen at the top of the drawer — starts a fresh one
 beside it: the old one stays resumable by its identifier, and goes on answering if it was.
 
+**An empty conversation** offers six ways in under its welcome, until something is said
+in it: *Create a project*, *Create a task* and *Create a recurring task* write a sentence
+into the bar — *Create a task in the project …: …* — with its first blank selected, for
+you to finish and send yourself; *See the board's status*, *List the ready tickets* and
+*Run a diagnostic* run `>status`, `>list` and `>doctor` at once. The list is fixed, in
+`frontend/src/lib/suggestions.ts`.
+
 **While it answers**, the conversation shows Ponos thinking — the flame swaying, the eyes
 searching — and one line about what the session is on, said in words rather than in tool
 names (*I read the project's code*, *I check that everything works*), with the time spent.

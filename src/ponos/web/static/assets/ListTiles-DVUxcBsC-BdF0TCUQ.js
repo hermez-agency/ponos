@@ -1,1 +1,0 @@
-export{G as default}from"./views-BMfoXgtC.js";

@@ -30,6 +30,7 @@ import { ModelPicker } from "./model-picker"
 import { ListenButton, VoiceModeButton, VoicePanel } from "./voice-mode"
 import { Waiting } from "./queued"
 import { Robot } from "./robot"
+import { Suggestions } from "./suggestions"
 import { TalkHistory } from "./talk-history"
 import { Flow } from "./text"
 import { Turn } from "./turn"
@@ -302,7 +303,15 @@ function Talk({
   return (
     <>
       <ChatConversation
-        empty={<Turn role="workspace" text={t(WELCOME)} />}
+        empty={
+          <>
+            <Turn role="workspace" text={t(WELCOME)} />
+            <Suggestions
+              onFill={(words, selection) => composer.current?.fill(words, selection)}
+              onRun={(line) => void send(line)}
+            />
+          </>
+        }
       >
         {earlier ? (
           <Button variant="ghost" size="sm" className="text-muted-foreground self-center" onClick={showEarlier} data-show-earlier>

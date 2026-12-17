@@ -1,0 +1,1 @@
+export{G as default}from"./views-BtJNZQ0x.js";

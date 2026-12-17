@@ -1,1 +1,0 @@
-export{y as ListTable}from"./views-BMfoXgtC.js";

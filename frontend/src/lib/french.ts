@@ -759,6 +759,17 @@ export const FRENCH: Record<string, string> = {
   "Ask the workspace, or type >status": "Demandez à l'espace de travail, ou tapez >status",
   "Ask me anything about your workspace — I can read your repositories, look at the board and create tickets. Type > followed by a command (>status, >list, >doctor) to use the CLI directly.":
     "Demandez-moi ce que vous voulez sur votre espace de travail — je peux lire vos dépôts, regarder le tableau et créer des tickets. Tapez > suivi d'une commande (>status, >list, >doctor) pour passer directement par le CLI.",
+  Suggestions: "Suggestions",
+  "Create a project": "Créer un projet",
+  "Create a project named … for the repository …": "Crée-moi un projet nommé … pour le dépôt …",
+  "Create a task": "Créer une tâche",
+  "Create a task in the project …: …": "Crée-moi une tâche dans le projet … : …",
+  "Create a recurring task": "Créer une tâche récurrente",
+  "Create a recurring task in the project …, every …: …":
+    "Crée-moi une tâche récurrente dans le projet …, tous les … : …",
+  "See the board's status": "Voir l'état du tableau",
+  "List the ready tickets": "Lister les tickets prêts",
+  "Run a diagnostic": "Lancer un diagnostic",
   Send: "Envoyer",
   "Start a new conversation": "Démarrer une nouvelle conversation",
   "exit {{code}}": "sortie {{code}}",

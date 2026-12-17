@@ -1,0 +1,1 @@
+export{R as DefaultViewComponent}from"./views-BtJNZQ0x.js";

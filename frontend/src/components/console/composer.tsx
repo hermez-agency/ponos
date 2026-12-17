@@ -40,6 +40,8 @@ export interface ComposerHandle {
   add: (files: File[]) => void
   /** Back to the field — after a stop, say. */
   focus: () => void
+  /** Words written into the field, not sent, with `selection` selected (the caret at the end without one). */
+  fill: (words: string, selection?: [number, number]) => void
 }
 
 export interface ComposerProps {
@@ -120,7 +122,30 @@ export function Composer({
 
   useStopOnEscape(field, { onStop, text, pending, busy })
 
-  React.useImperativeHandle(ref, () => ({ add: files.add, focus: () => field.current?.focus() }), [files.add])
+  /* A filled field is focused with its selection once its words are in it: set
+   * before, the selection would be on the words it held. Counted, so the same
+   * words filled twice still put the caret back. */
+  const selection = React.useRef<[number, number] | null>(null)
+  const [filled, setFilled] = React.useState(0)
+  React.useLayoutEffect(() => {
+    const range = selection.current
+    const element = field.current
+    if (!range || !element) return
+    selection.current = null
+    element.focus()
+    element.setSelectionRange(...range)
+  }, [filled])
+  const fill = React.useCallback((words: string, range?: [number, number]) => {
+    selection.current = range ?? [words.length, words.length]
+    setText(words)
+    setFilled((count) => count + 1)
+  }, [])
+
+  React.useImperativeHandle(
+    ref,
+    () => ({ add: files.add, focus: () => field.current?.focus(), fill }),
+    [files.add, fill]
+  )
 
   // The field grows with what is written, up to a point.
   useGrowing(field, text, recording)

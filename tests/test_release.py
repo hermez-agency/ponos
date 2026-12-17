@@ -771,7 +771,9 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     # thin scrollbars' classes —: 5.1 kB more in `views`, the frame of every
     # page and so not one a `lazy()` can hold back; the robot's head alone and
     # the CSS add 0.17 kB. The first load came to 553.1 kB and the ceiling went
-    # to 554 kB, by ticket.
+    # to 554 kB, by ticket. Six suggestions in an empty conversation (PON-786) —
+    # their buttons, icons and French, drawn with the welcome and so not behind
+    # a `lazy()` — added 0.3 kB, to 553.4 kB, under that ceiling.
     # For a reader of French, that is with the dictionary the page then asks
     # for: the heavier of the two first loads is the one held to the budget.
     page = (STATIC / "index.html").read_text(encoding="utf-8")
