@@ -1,1 +1,0 @@
-export{L as default}from"./views-GIrigiy0.js";

@@ -7,7 +7,7 @@ import {
   type ScopeInterface,
 } from "react-resource-view"
 
-import { BoardCount, Mark, PauseSlot, SidebarFooter, TopBarEnd } from "@/components/console/shell"
+import { BoardCount, Mark, MarkCollapsed, PauseSlot, SidebarFooter, TopBarEnd } from "@/components/console/shell"
 import { t } from "@/lib/i18n"
 import { SCOPE } from "@/lib/resource-view"
 import { canAct, isAdmin } from "@/lib/role"
@@ -104,6 +104,9 @@ const FOOTER_MENU: MenuItemInterface[] = [
 
 const AdminLayout = createAdminLayout({
   logo: <Mark />,
+  // The menu button folds the sidebar into a column of icons (the library's default since 2.6), under the robot's head alone.
+  sidebarCollapse: "icon",
+  logoCollapsed: <MarkCollapsed />,
   topBarEnd: <TopBarEnd />,
   sidebarFooter: <SidebarFooter />,
   footerMenu: FOOTER_MENU,
