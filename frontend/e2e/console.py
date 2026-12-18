@@ -34,6 +34,10 @@ another kind of stop, and two in review — the columns the series of
 fresh installation serves, its first connection. Given `accounts`, a board of
 its own for `accounts.spec.ts` — two tickets in review and a draft — in a
 directory named after the port, so the test can read the comment a member left.
+Given `active`, a board of its own for `project-active.spec.ts`: three projects —
+one with a ticket in progress, one blocked and three hundred done, one with only
+its history, and one with no ticket at all — what a project's tickets put first,
+on projects no other test counts.
 
 The harness around the board — the stand-in `claude`, `gh` and `systemctl`, the state in a temporary
 directory — is `scripts/workbench.py`, shared with `scripts/demo.py`, whose data are its own.
@@ -359,6 +363,44 @@ def series_board(seed: workbench.Seed) -> None:
         seed.say(id, report)
 
 
+# The board of `project-active.spec.ts`: a project at work among its history, a
+# quiet one, an empty one. The ids are the spec's.
+ACTIVE_PROJECTS = {
+    "0000000000000000000000000ac71e01": "Workshop",
+    "0000000000000000000000000ac71e02": "Archive",
+    "0000000000000000000000000ac71e03": "Blank",
+}
+ACTIVE_TICKETS = {
+    "0000000000000000000000000ac70001": ("Wire the new pump", "progress", ""),
+    "0000000000000000000000000ac70002": ("Fix the failing build", "blocked", "merge.checks-failed"),
+    "0000000000000000000000000ac70003": ("Sketch the next step", "draft", ""),
+}
+HISTORY = 300
+
+
+def active_board(seed: workbench.Seed) -> None:
+    """The board of `project-active.spec.ts`: nothing but its three projects and their tickets."""
+    for id, name in ACTIVE_PROJECTS.items():
+        page = {"id": id, "title": name, "Repository": f"example/{name.lower()}"}
+        seed.write("projects", page, f"The brief of {name}.")
+    workshop, archive, _ = ACTIVE_PROJECTS
+    for id, (title, status, code) in ACTIVE_TICKETS.items():
+        page = {"id": id, "title": title, "statut": status, "Project": [workshop]}
+        if code:
+            page["Blocage"] = code
+        seed.write("tickets", page, "A short brief.")
+    for project, prefix in ((workshop, "d0"), (archive, "a0")):
+        for number in range(1, HISTORY + 1):
+            page = {
+                "id": f"{prefix}{number:030d}",
+                "title": f"Old work {number}",
+                "statut": "done",
+                "Project": [project],
+                "created": "2026-09-01T10:00:00+00:00",
+            }
+            seed.write("tickets", page, "A short brief.")
+
+
 # The board of `accounts.spec.ts`: what a reader looks at, and what a member validates.
 ACCOUNTS = {
     "000000000000000000000000acc0de01": ("A ticket a member validates", "review"),
@@ -562,6 +604,8 @@ def main() -> None:
             accounts_board(seed)
         elif mode == "series":
             series_board(seed)
+        elif mode == "active":
+            active_board(seed)
         else:
             board(seed, doomed=mode == "doomed")
         from ponos import db
