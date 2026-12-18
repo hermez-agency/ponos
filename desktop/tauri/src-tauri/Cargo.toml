@@ -1,0 +1,30 @@
+[package]
+name = "ponos-desktop"
+version = "0.1.0"
+description = "Ponos on the desktop: the console in a window of its own, and its state by the clock"
+authors = ["Hermez"]
+license = "MIT"
+edition = "2021"
+rust-version = "1.77"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-autostart = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+ureq = { version = "2", features = ["json"] }
+
+# Small rather than fast: the app waits on a webview and on a request every
+# few seconds, never on its own code.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

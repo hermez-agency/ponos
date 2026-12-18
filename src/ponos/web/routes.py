@@ -477,6 +477,11 @@ def state(request: Request) -> Response:
     return answer(_api(request).state(local=not request.state.asking.outside()))
 
 
+@router.get("/api/desktop", response_model=answers.Desktop)
+def desktop(request: Request) -> Response:
+    return answer(_api(request).desktop())
+
+
 @router.get("/api/runner", response_model=answers.Halt)
 def runner_pause(request: Request) -> Response:
     return answer(_api(request).runner_pause())

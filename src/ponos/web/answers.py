@@ -1506,6 +1506,28 @@ class RunnerPause(Shape):
     """The tickets the pause stopped in flight, put back in Ready by the resume."""
 
 
+class DesktopBlocked(Shape):
+    """A blocked ticket, as the desktop app's menu lists it."""
+
+    id: str
+    public_id: str
+    title: str
+    why: Words
+    """The block's label — empty words when the runner wrote no cause."""
+
+
+class Desktop(Shape):
+    """What the desktop app's icon says — see `web/desktop.py`."""
+
+    state: Literal["stopped", "blocked", "working", "idle"]
+    """The most pressing first: the daemon not running, a ticket blocked, one in progress."""
+    daemon: str
+    """`running`, or why it is not — `RunnerState.daemon`'s word."""
+    running: int
+    """How many tickets are in progress."""
+    blocked: list[DesktopBlocked]
+
+
 class Halt(Shape):
     """Whether Ponos is paused, and how many ready tickets wait for it."""
 

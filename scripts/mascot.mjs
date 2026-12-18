@@ -18,6 +18,9 @@
  *   docs/favicon.ico          the logo at 16 (the simple head), 32 and 48 px, for whoever asks /favicon.ico
  *   src/ponos/icons/*         the desktop's icons: the logo cut out, for the dock
  *                             and the notifications
+ *   desktop/tauri/src-tauri/icons/*  the desktop app's: its icon, the PWA's tile, and
+ *                             in tray/ the head in the face of each state, for the
+ *                             system tray
  *   docker/dokploy/ponos.svg  the logo, for the Dokploy template
  *
  *   node scripts/mascot.mjs
@@ -247,6 +250,17 @@ const icon = (px, fill, { ground, small = false } = {}) => `<!doctype html><meta
    or a notification draws on its own colour. The tab's icon is the head at
    full size, the simple one at 16 px. */
 const desktop = join(root, 'src', 'ponos', 'icons');
+/* The desktop app's tray (desktop/tauri): the head alone, cut out, in the
+   face of the state the icon says — the app's four, said by four of the
+   robot's. At 24 px a panel draws, and 48 for a HiDPI one: the simple head
+   both times, as the robot draws itself at 24 px and under, and the dark
+   theme, a panel's. Still, the frame a screenshot catches being the pose. */
+const tauri = join(root, 'desktop', 'tauri', 'src-tauri', 'icons');
+const TRAY = { idle: 'idle', working: 'working', blocked: 'error', stopped: 'sleep' };
+const tray = (px, state) => `<!doctype html><meta charset="utf-8"><style>
+  html, body { margin: 0; width: ${px}px; height: ${px}px; overflow: hidden; background: transparent; }
+  svg { display: block; width: 100%; height: auto; } *, ::before, ::after { animation: none !important; }
+</style>${standalone({ state, theme: 'dark', small: true })}`;
 try {
   shoot(card(1200, 630, english), join(out, 'og.png'), 1200, 630);
   shoot(card(1200, 630, french), join(out, 'og-fr.png'), 1200, 630);
@@ -266,7 +280,15 @@ try {
     return [px, readFileSync(target)];
   });
   writeFileSync(join(root, 'docs', 'favicon.ico'), ico(tabs));
+  shoot(icon(512, 78, { ground: 'tile' }), join(tauri, 'icon.png'), 512, 512, { clear: true });
+  for (const [px, name] of [[32, '32x32'], [128, '128x128'], [256, '128x128@2x']]) {
+    shoot(icon(px, 78, { ground: 'tile' }), join(tauri, `${name}.png`), px, px, { clear: true });
+  }
+  for (const [name, state] of Object.entries(TRAY)) {
+    shoot(tray(24, state), join(tauri, 'tray', `${name}.png`), 24, 24, { clear: true });
+    shoot(tray(48, state), join(tauri, 'tray', `${name}@2x.png`), 48, 48, { clear: true });
+  }
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
-console.log('docs/mascot: robot.svg, logo.svg, favicon.svg, scene.svg, scene-dark.svg, og.png, og-fr.png, social-preview.png, states.png; frontend/public/pwa: the app icons; docs: favicon.ico, apple-touch-icon.png; src/ponos/icons: the desktop icons; docker/dokploy: ponos.svg');
+console.log('docs/mascot: robot.svg, logo.svg, favicon.svg, scene.svg, scene-dark.svg, og.png, og-fr.png, social-preview.png, states.png; frontend/public/pwa: the app icons; docs: favicon.ico, apple-touch-icon.png; src/ponos/icons: the desktop icons; desktop/tauri/src-tauri/icons: the desktop app\'s; docker/dokploy: ponos.svg');

@@ -75,6 +75,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/desktop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Desktop */
+        get: operations["desktop_api_desktop_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/runner": {
         parameters: {
             query?: never;
@@ -3750,6 +3767,27 @@ export interface components {
             /** @description What mends `cause`, as it is typed in a terminal; empty when nothing does. */
             command: string;
         };
+        /** @description What the desktop app's icon says — see `web/desktop.py`. */
+        Desktop: {
+            /**
+             * @description The most pressing first: the daemon not running, a ticket blocked, one in progress.
+             * @enum {string}
+             */
+            state: "stopped" | "blocked" | "working" | "idle";
+            /** @description `running`, or why it is not — `RunnerState.daemon`'s word. */
+            daemon: string;
+            /** @description How many tickets are in progress. */
+            running: number;
+            blocked: components["schemas"]["DesktopBlocked"][];
+        };
+        /** @description A blocked ticket, as the desktop app's menu lists it. */
+        DesktopBlocked: {
+            id: string;
+            public_id: string;
+            title: string;
+            /** @description The block's label — empty words when the runner wrote no cause. */
+            why: components["schemas"]["Words"];
+        };
         Detached: {
             /** @description The file taken off the message, by its identifier. */
             removed: string;
@@ -6719,6 +6757,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunnerState"];
+                };
+            };
+        };
+    };
+    desktop_api_desktop_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Desktop"];
                 };
             };
         };
