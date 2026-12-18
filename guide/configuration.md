@@ -879,6 +879,32 @@ The same four keys are in Settings → Execution → Computer use. Install the s
   nothing is published, sent or paid without an explicit agreement: a session prepares the
   draft and stops before the button.
 
+#### Orca, the GNOME screen reader
+
+Reading applications through AT-SPI can leave GNOME's screen reader (Orca) switched on —
+`screen-reader-enabled` at `true` and `orca.service` started with the graphical session —
+and Orca then speaks and moves the focus by itself, at every login. Ponos never turns it on
+by itself, and **gives it back as it found it**:
+
+- A session that is given the desktop notes whether Orca was on, and the last one to end —
+  whether it succeeded, failed, was paused or abandoned — turns it off again if it was off
+  before. With sessions in parallel it is restored once, by the last. The lease is kept on
+  disk (`orca.json` in Ponos's state directory): after a daemon that died, the upkeep lets go
+  of what it left once the daemon *and* the session's own process are gone — a detached
+  session that still runs keeps its lease — and Orca is given back.
+- **Your choice wins.** Orca on before the session stays on; and if you switch it yourself
+  during a session (the switch below, or `ponos computer orca on|off`), it is not touched at
+  the end.
+- **On demand**: Settings → Execution has a *Screen reader (Orca)* switch with the real
+  state (setting, service, start-up), and `ponos computer orca on|off|status` does the same
+  from a terminal. Off sets `screen-reader-enabled` to `false`, stops `orca.service`, takes it out of the
+  graphical session's start-up (`systemctl --user disable`) and reads all three back — so it
+  does not come back at the next login.
+- `ponos doctor` warns when Orca is on and no session is driving the desktop, and says the
+  command that turns it off — it never switches it off itself.
+- Without GNOME, `gsettings` or Orca (a container, a server), nothing happens: the switch is
+  not drawn and the command says it is unavailable.
+
 The tool names are Cua Driver's own and are not the same on every platform: a tool whose name
 says a key, a click, a scroll, a drag or a screenshot is read as pixels, every other as
 accessibility. An application is found by the name a call gives it, or by the name of the process its `pid`

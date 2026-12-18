@@ -2814,6 +2814,19 @@ class PushSent(Shape):
     """What the push service answered: 201 when it took the message, 0 when it did not answer."""
 
 
+class Orca(Shape):
+    """The GNOME screen reader as it really is — see `orca.py`."""
+
+    state: Literal["on", "off", "unavailable"]
+    """`unavailable` without GNOME, `gsettings` or `orca`: the page hides its switch."""
+    service: str
+    """`systemctl --user is-active orca.service`; "" where unavailable."""
+    startup: str
+    """`systemctl --user is-enabled orca.service`; "" where unavailable."""
+    leased: bool
+    """Whether a session that drives the desktop is running: Orca is given back when it ends."""
+
+
 # -- signing in, and the first connection --------------------------------------
 
 

@@ -34,6 +34,7 @@ from . import (
     journal,
     log,
     notify,
+    orca,
     projectless,
     provider,
     resources,
@@ -463,12 +464,15 @@ class Base(Chapters):
         # `record` is the ticket's job, for its own session; "" for the others.
         record = str(options.pop("record", "") or "")
         started: list[str] = []
+        # Orca is given back once the session is over — see orca.py.
+        desktop = orca.lease(options.get("guard"))
         adopted = options.get("adopted")
         if isinstance(adopted, session.Handle):
             started.append(adopted.session_id)
 
         def track(handle: session.Handle) -> None:
             started.append(handle.session_id)
+            desktop.follow(handle.pid)
             if not self.dry_run:
                 state.track_session(handle.session_id, ticket, handle.to_json(), record)
 
@@ -481,7 +485,10 @@ class Base(Chapters):
         if record:
             following.add(ticket)
         try:
-            outcome = session.run(prompt, **options)
+            with desktop:
+                if isinstance(adopted, session.Handle):
+                    desktop.follow(adopted.pid)
+                outcome = session.run(prompt, **options)
         finally:
             over.set()
             following.discard(ticket)

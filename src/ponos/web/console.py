@@ -54,6 +54,7 @@ from .. import (
     disk,
     guards,
     openrouter,
+    orca,
     progress,
     provider,
     session,
@@ -1037,25 +1038,26 @@ class Chat:
         self._place_skills(cwd)
         guard, servers = self._desktop(log)
         try:
-            outcome = session.run(
-                prompt,
-                cwd=cwd,
-                log=log,
-                # A slug is OpenRouter's to name; Fable is Opus where it is not allowed.
-                model=chosen
-                if provider.on_openrouter(chosen)
-                else self.config.runner.allowed(chosen),
-                permission_mode=self.config.runner.permission_mode,
-                timeout_minutes=self.config.web.chat_timeout_minutes,
-                session_id=self.session_id,
-                resume=not first,
-                environment=provider.environment(self.config, chosen),
-                on_event=lambda event: self._on_event(event, turn),
-                stop=stop,
-                attribution=self.config.claude.attribution,
-                mcp_config=servers,
-                guard=guard,
-            )
+            with orca.lease(guard):
+                outcome = session.run(
+                    prompt,
+                    cwd=cwd,
+                    log=log,
+                    # A slug is OpenRouter's to name; Fable is Opus where it is not allowed.
+                    model=chosen
+                    if provider.on_openrouter(chosen)
+                    else self.config.runner.allowed(chosen),
+                    permission_mode=self.config.runner.permission_mode,
+                    timeout_minutes=self.config.web.chat_timeout_minutes,
+                    session_id=self.session_id,
+                    resume=not first,
+                    environment=provider.environment(self.config, chosen),
+                    on_event=lambda event: self._on_event(event, turn),
+                    stop=stop,
+                    attribution=self.config.claude.attribution,
+                    mcp_config=servers,
+                    guard=guard,
+                )
         except Exception as error:
             self._journal_desktop(guard)
             logger.exception("console: the turn failed", extra=log_module.FILE_ONLY)

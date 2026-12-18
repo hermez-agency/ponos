@@ -714,6 +714,9 @@ export const api = {
   /** One fix a check offered — the page has asked first, and says so. */
   fixHealth: (action: string, target: string) =>
     answer(client.POST("/api/health/fix", { body: { action, target, confirmed: true } })),
+  /** The GNOME screen reader as it really is — and what the switch of Computer use does to it. */
+  orca: () => answer(client.GET("/api/orca")),
+  switchOrca: (on: boolean) => answer(client.POST("/api/orca", { body: { on } })),
   /** The console's key for Web Push, and the browsers the bell is pushed to. */
   push: () => answer(client.GET("/api/push")),
   /** This browser's subscription kept: the bell is pushed to it from now on. */

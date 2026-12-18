@@ -176,6 +176,12 @@ export const SETTINGS_FRENCH: Record<string, string> = {
   "Reading the vault…": "Lecture du coffre…",
   // The card of the bell pushed to a phone (components/console/push-card.tsx).
   "Notifications on this device": "Notifications sur cet appareil",
+  "Screen reader (Orca)": "Lecteur d'écran (Orca)",
+  "GNOME's screen reader reads aloud and follows the focus. Ponos never turns it on by itself, and gives it back as it was after a session that drives the desktop; your own choice here wins.": "Le lecteur d'écran de GNOME lit à voix haute et suit le focus. Ponos ne l'allume jamais de lui-même, et le remet comme il était après une session qui pilote le bureau ; votre choix ici l'emporte.",
+  "Now: {state} · service {service} · start-up {startup}": "Maintenant : {state} · service {service} · démarrage {startup}",
+  "switched on": "allumé",
+  "switched off": "éteint",
+  "a session is driving the desktop": "une session pilote le bureau",
   "The bell, pushed to this phone even when the console is closed: a question, a pull request to review, a red CI, a failure or a block — once per ticket. Touching it opens the ticket's decision.":
     "La cloche, poussée sur ce téléphone même console fermée : une question, une pull request à relire, une CI rouge, un échec ou un blocage — une fois par ticket. La toucher ouvre la décision du ticket.",
   "Notify this device": "Prévenir cet appareil",

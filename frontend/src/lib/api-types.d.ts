@@ -2559,6 +2559,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/orca": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Orca State */
+        get: operations["orca_state_api_orca_get"];
+        put?: never;
+        /**
+         * Orca Switch
+         * @description The user's own switch for the screen reader: it wins over what a session gives back.
+         */
+        post: operations["orca_switch_api_orca_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/push/subscribe": {
         parameters: {
             query?: never;
@@ -4737,6 +4758,25 @@ export interface components {
             configured: boolean;
             models: components["schemas"]["OpenRouterModel"][];
             error: string;
+        };
+        /** @description The GNOME screen reader as it really is — see `orca.py`. */
+        Orca: {
+            /**
+             * @description `unavailable` without GNOME, `gsettings` or `orca`: the page hides its switch.
+             * @enum {string}
+             */
+            state: "on" | "off" | "unavailable";
+            /** @description `systemctl --user is-active orca.service`; "" where unavailable. */
+            service: string;
+            /** @description `systemctl --user is-enabled orca.service`; "" where unavailable. */
+            startup: string;
+            /** @description Whether a session that drives the desktop is running: Orca is given back when it ends. */
+            leased: boolean;
+        };
+        OrcaSwitch: {
+            on: boolean;
+        } & {
+            [key: string]: unknown;
         };
         Organisation: {
             /** @default  */
@@ -11861,6 +11901,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Push"];
+                };
+            };
+        };
+    };
+    orca_state_api_orca_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Orca"];
+                };
+            };
+        };
+    };
+    orca_switch_api_orca_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrcaSwitch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Orca"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -52,7 +52,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-from . import adoption, board, credits, launches, profiles, reports, state, store
+from . import adoption, board, credits, launches, orca, profiles, reports, state, store
 from . import pause as pause_module
 from . import update as update_module
 from . import voice as voice_module
@@ -526,6 +526,7 @@ class Scheduler(adoption.Adoption):
             self.close_merged()
             self.tidy()
             self._rotate_logs()
+            orca.settle()
         # Recorded by `born` itself, as it happens: not again with the rest.
         # Born while paused too: the ticket waits in Ready for the resume.
         self.born()

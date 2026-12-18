@@ -23,6 +23,7 @@ from .. import (
     leftovers,
     local_ci,
     machine,
+    orca,
     resources,
     rotation,
     state,
@@ -39,6 +40,7 @@ def _machine(config: config_module.Config) -> list[Check]:
         *_browser(config),
         *_profiles(config),
         *_computer(config),
+        *_orca(),
         *_desktop(config),
         *_disk(config),
         *_private_state(),
@@ -244,6 +246,27 @@ def _computer(config: config_module.Config) -> list[Check]:
                 "background": str(len(computer_config.background)),
                 "foreground": str(len(computer_config.foreground)),
             },
+        )
+    ]
+
+
+def _orca() -> list[Check]:
+    """The GNOME screen reader left on while no session drives the desktop.
+
+    Said whether or not computer use is on: a first test of Cua Driver left it
+    on for good, and what it does — speaks, follows the focus — is easily taken
+    for a bug. Never switched off from here; the command is given.
+    """
+    if orca.state() != orca.ON or orca.leased():
+        return []
+    return [
+        _check(
+            "machine.orca",
+            WARN,
+            "Screen reader (Orca)",
+            "Orca is on, and no session is driving the desktop.",
+            cause="It reads aloud and follows the focus; something may have turned it on and left it.",
+            steps=["If you do not use it, run `ponos computer orca off`."],
         )
     ]
 

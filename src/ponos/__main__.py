@@ -2480,6 +2480,8 @@ def command_computer(args: argparse.Namespace) -> int:
     """Computer use: write the user unit of `cua-driver serve`, and start it — see computer.py."""
     from . import computer
 
+    if args.action == "orca":
+        return _command_orca(args.setting)
     config = load_config()
     if args.action == "status":
         print(f"cua-driver: {computer.active()}")
@@ -2489,6 +2491,25 @@ def command_computer(args: argparse.Namespace) -> int:
         bad(failed)
         return 1
     ok(f"{computer.SERVICE} enabled and started")
+    return 0
+
+
+def _command_orca(setting: str) -> int:
+    """`ponos computer orca on|off|status`: the screen reader, as it really is — see orca.py."""
+    from . import orca
+
+    if setting in ("on", "off"):
+        if failed := orca.choose(setting == "on"):
+            bad(failed)
+            return 1
+    found = orca.details()
+    if found["state"] == orca.UNAVAILABLE:
+        print("orca: unavailable (needs GNOME, gsettings and orca)")
+        return 0 if setting == "status" else 1
+    print(
+        f"orca: {found['state']} (service {found['service']}, start-up {found['startup']})"
+        + (" — a session is driving the desktop" if orca.leased() else "")
+    )
     return 0
 
 
@@ -3359,10 +3380,18 @@ def _add_console_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     )
     using.add_argument(
         "action",
-        choices=("install", "status"),
+        choices=("install", "status", "orca"),
         nargs="?",
         default="status",
-        help="`install` writes and starts the user service of Cua Driver; `status` says if it runs",
+        help="`install` writes and starts the user service of Cua Driver; `status` says if it "
+        "runs; `orca on|off|status` turns the GNOME screen reader on or off, and says if it is on",
+    )
+    using.add_argument(
+        "setting",
+        choices=("on", "off", "status"),
+        nargs="?",
+        default="status",
+        help="with `orca`: what to do",
     )
     using.set_defaults(function=command_computer)
 
