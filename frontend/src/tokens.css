@@ -35,7 +35,7 @@
 
   /* The sub-types of a code ticket (subtypes.py), on the dot of their badge
      and in the bars of the statistics — the colour alone tells them apart.
-     `none` is a ticket of no sub-type: the darkest of the stones, never
+     `none` is a ticket of no sub-type: the darkest of the neutrals, never
      mistaken for Chore's. */
   --subtype-bug: var(--destructive);
   --subtype-feature: var(--success);

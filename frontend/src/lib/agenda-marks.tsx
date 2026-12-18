@@ -14,10 +14,10 @@ import type { RowInterface } from "react-resource-view"
  * declared with the resource, on the first load, and this is all it needs. */
 
 /** The colour of a recurrence's moments: apart from the tickets', which are the
- * console's own. A value of Brand Assets' (`--chart-3`, its gold, in the light
+ * console's own. A value of Brand Assets' (`--chart-5`, its gold, in the light
  * theme) written out rather than a `var()`: the calendar appends an alpha to it
  * (`color + "30"`), which only a hex survives, and this gold reads on both themes. */
-export const RECURRENCE_COLOR = "#b08a2e"
+export const RECURRENCE_COLOR = "#c9a227"
 
 /** A moment a schedule will write a ticket at: not a ticket yet. */
 export interface Recurrence {
