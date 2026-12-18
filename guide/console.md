@@ -115,6 +115,17 @@ conversation — *Read the conversation `<id>` (ponos chat `<id>`)*. The assista
 conversation with `ponos chat <id>` (`--tools` adds the tool calls) and lists the latest with
 `ponos chats`.
 
+**What an answer touched** is drawn as a card under it: one for each ticket, recurrence, project
+or goal the assistant created, changed or deleted during that turn — the project's icon, the
+reference, the title, the status and *created*, *modified* or *deleted*. A click opens the item;
+a deleted one is greyed, struck through and not a link. Nothing is read off the words of the
+answer: the console sees the writes. Those made through the MCP server belong to the turn that
+called the tool; a script the assistant writes itself, against the HTTP API, names its
+conversation with the header `X-Ponos-Chat: <id>` (the first message of a conversation says
+so to the assistant). A write you make by hand while a turn runs is never its card, nor is one
+from another MCP client. The cards are saved with the exchange, so they are there when the
+conversation is reopened. Writes made through the `ponos` command in a terminal are not seen.
+
 **The Board page** opens on the period's [statistics](#statistics-on-the-dashboard), then
 the board. **On a phone** it opens on **To handle** instead: the blocked tickets and the
 ones in review, one card each — a blocked one first, then the pull requests to decide, then

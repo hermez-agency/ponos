@@ -34,6 +34,7 @@ from ponos.__main__ import subcommands
 from ponos.web import attachments as web_attachments
 from ponos.web import chats as web_chats
 from ponos.web import console as web_console
+from ponos.web import touches
 
 # -- the web console ---------------------------------------------------------
 
@@ -1541,3 +1542,78 @@ def the_chat_commands_list_and_print_conversations_and_the_brief_names_them() ->
                 cli.command_chat(argparse.Namespace(conversation="ffffffffffff", tools=False)) == 1
             )
     assert "ponos chat <id>" in Path(discussion.__file__).read_text(), "the assistant is told"
+
+
+# -- what a turn touched on the board ----------------------------------------
+
+
+def _made(identifier: str, action: str = "created") -> dict[str, Any]:
+    return {
+        "kind": "ticket",
+        "id": identifier,
+        "action": action,
+        "ref": "PON-1",
+        "title": "A ticket",
+        "project": "",
+        "icon": {"kind": ""},
+        "status": "draft",
+    }
+
+
+def _writing(chat: _Chat, origin: touches.Origin, called: str = "") -> None:
+    """A session that writes on the board while it runs, as the MCP door or the API would."""
+
+    def run(prompt: str, **given: Any) -> session.Outcome:
+        if called:
+            given["on_event"](
+                {
+                    "type": "assistant",
+                    "message": {
+                        "content": [{"type": "tool_use", "id": "t1", "name": called, "input": {}}]
+                    },
+                }
+            )
+        chat.chats.touch(_made("a" * 32), origin)
+        chat.chats.touch(_made("a" * 32, "modified"), origin)
+        return session.Outcome(True, False, "sid", "", Path("/dev/null"), answer="done")
+
+    session.run = run
+
+
+@case
+def what_a_turn_wrote_is_kept_with_the_exchange_as_cards() -> None:
+    with _chat() as chat:
+        _writing(chat, touches.Origin(tool="create_task"), called="mcp__ponos__create_task")
+        chat.send("make a ticket")
+        _settled(chat)
+        said = chat.messages[-1]
+        # One card per item, and a ticket made then edited is still made.
+        assert [(card["id"], card["action"]) for card in said.touches] == [("a" * 32, "created")]
+        # Said to the page with the message, and read back with the conversation.
+        assert said.as_ui("x")["metadata"]["ponos"]["touches"] == said.touches
+        again = web_console.Chats(chat.config, lambda *a, **k: None).get(chat.id)
+        assert again.messages[-1].touches == said.touches
+
+
+@case
+def a_write_nobody_in_the_conversation_made_is_not_its_card() -> None:
+    """Another MCP client writes the same way: only the turn that called the tool owns it."""
+    with _chat() as chat:
+        _writing(chat, touches.Origin(tool="create_task"), called="Read")
+        chat.send("make nothing")
+        _settled(chat)
+        assert chat.messages[-1].touches == []
+
+
+@case
+def a_write_that_names_its_conversation_goes_to_that_one_alone() -> None:
+    with _chat() as chat:
+        _writing(chat, touches.Origin(chat=chat.id))
+        chat.send("make a ticket")
+        _settled(chat)
+        assert len(chat.messages[-1].touches) == 1
+    with _chat() as chat:
+        _writing(chat, touches.Origin(chat="0" * 12))
+        chat.send("make a ticket")
+        _settled(chat)
+        assert chat.messages[-1].touches == []

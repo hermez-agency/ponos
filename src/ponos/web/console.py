@@ -63,7 +63,7 @@ from .. import (
 )
 from .. import log as log_module
 from ..config import Config, state_dir
-from . import agui, chats, titling
+from . import agui, chats, titling, touches
 from . import attachments as files
 
 logger = logging.getLogger(__name__)
@@ -152,6 +152,9 @@ class Message:
     parts: list[dict[str, Any]] = field(default_factory=list)
     seconds: float | None = None
     cost: float | None = None
+    # What the turn created, changed or deleted on the board, one card each —
+    # kept with the exchange so that the conversation reopened still shows them.
+    touches: list[dict[str, Any]] = field(default_factory=list)
 
     def as_dict(self) -> dict[str, Any]:
         said: dict[str, Any] = {"role": self.role, "text": self.text, "at": self.at}
@@ -165,6 +168,8 @@ class Message:
             said["seconds"] = self.seconds
         if self.cost is not None:
             said["cost"] = self.cost
+        if self.touches:
+            said["touches"] = self.touches
         return said
 
     def as_ui(self, fallback: str) -> dict[str, Any]:
@@ -182,6 +187,8 @@ class Message:
             ponos["seconds"] = self.seconds
         if self.cost is not None:
             ponos["cost"] = self.cost
+        if self.touches:
+            ponos["touches"] = self.touches
         if self.role == "you":
             parts: list[dict[str, Any]] = (
                 [{"type": "text", "content": self.text}] if self.text else []
@@ -221,6 +228,7 @@ def _messages(row: dict[str, Any]) -> list[Message]:
             parts=[part for part in item.get("parts") or [] if isinstance(part, dict)],
             seconds=item.get("seconds"),
             cost=item.get("cost"),
+            touches=[entry for entry in item.get("touches") or [] if isinstance(entry, dict)],
         )
         for item in row.get("messages", [])
         # A turn you stopped before it said anything is still a turn: the
@@ -230,6 +238,7 @@ def _messages(row: dict[str, Any]) -> list[Message]:
             item.get("text")
             or item.get("attachments")
             or item.get("parts")
+            or item.get("touches")
             or item.get("role") == "stopped"
         )
     ]
@@ -395,6 +404,23 @@ class Chats:
                 chat.advance()
 
     # -- state ---------------------------------------------------------------
+
+    def touch(self, card: dict[str, Any], origin: touches.Origin) -> None:
+        """A write the board took, given to the turn it belongs to.
+
+        Which turn is said by the write when it can say (`X-Ponos-Chat`), and
+        otherwise by the turn that called the tool that made it: an MCP client
+        that is not one of our conversations — a connector on somebody's
+        phone — writes the same way, and is nobody's turn.
+        """
+        with self.lock:
+            running = [chat for chat in self._held.values() if chat.turn is not None]
+            if origin.chat:
+                owners = [chat for chat in running if chat.id == origin.chat]
+            else:
+                owners = [chat for chat in running if origin.tool and chat.called(origin.tool)]
+            for chat in owners:
+                touches.merged(chat.touched, card)
 
     def defaults(self) -> dict[str, Any]:
         """What holds for every conversation: what a message may carry, the voice, the places."""
@@ -564,6 +590,9 @@ class Chat:
         # The turn in flight, as AG-UI says it (see agui.py): what a page that
         # opens mid-turn is drawn, and what the events of the session go through.
         self.turn: agui.Turn | None = None
+        # What the turn in flight has touched on the board, told by the console
+        # as it happened (see touches.py) — kept on the message when it ends.
+        self.touched: list[dict[str, Any]] = []
         # An answer nobody has read yet: set when a turn ends, cleared by `read`.
         # In memory — it is a hint for the list, not part of the conversation.
         self.unread = False
@@ -697,7 +726,12 @@ class Chat:
                     "id": turn.message_id,
                     "role": "assistant",
                     "parts": list(turn.parts),
-                    "metadata": {"ponos": {"role": "workspace"}},
+                    "metadata": {
+                        "ponos": {
+                            "role": "workspace",
+                            **({"touches": list(self.touched)} if self.touched else {}),
+                        }
+                    },
                 }
             )
         return said
@@ -870,6 +904,7 @@ class Chat:
         self._snapshot()
         turn = agui.Turn(self.id, run_id)
         self.turn = turn
+        self.touched = []
         self._emit(turn.started())
         thread = threading.Thread(
             target=self._turn,
@@ -990,7 +1025,13 @@ class Chat:
         brief = self.brief()
         if computer.wanted(self.config, ticket=False):
             brief = f"{brief}\n\n{computer.prompt(self.config)}"
-        prompt = f"{brief}\n\n{message}" if first else message
+        # Said once, with the frame: the session remembers it after that.
+        frame = (
+            f"{brief}\n\n[This conversation's id is {self.id}. When you call the "
+            f"console's HTTP API yourself, send the header `{touches.HEADER}: {self.id}`: "
+            "what you create, change or delete then shows as a card under your answer.]"
+        )
+        prompt = f"{frame}\n\n{message}" if first else message
         chosen = self.effective_model()
         cwd = self._cwd()
         self._place_skills(cwd)
@@ -1021,7 +1062,13 @@ class Chat:
             with self._lock:
                 self._stop = None
                 self.messages.append(
-                    Message("error", str(error), id=turn.message_id, parts=turn.parts)
+                    Message(
+                        "error",
+                        str(error),
+                        id=turn.message_id,
+                        parts=turn.parts,
+                        touches=list(self.touched),
+                    )
                 )
                 # Written before the turn is said to be over: whoever waits for
                 # `busy` to drop (a test, a restart) finds the transcript saved.
@@ -1058,6 +1105,7 @@ class Chat:
                     parts=turn.parts,
                     seconds=seconds,
                     cost=round(outcome.cost_usd, 4),
+                    touches=list(self.touched),
                 )
             )
             self.save()
@@ -1192,6 +1240,7 @@ class Chat:
                     id=turn.message_id,
                     parts=turn.parts,
                     seconds=seconds,
+                    touches=list(self.touched),
                 )
             )
             self.save()
@@ -1211,6 +1260,14 @@ class Chat:
         if self.held:
             self._announce_queue()
         self.chats.advance()
+
+    def called(self, tool: str) -> bool:
+        """Whether the turn in flight has called an MCP tool of this name — `mcp__<server>__<tool>`."""
+        turn = self.turn
+        return turn is not None and any(
+            part.get("type") == "tool-call" and str(part.get("name", "")).endswith(f"__{tool}")
+            for part in list(turn.parts)
+        )
 
     def _on_event(self, event: dict[str, Any], turn: agui.Turn | None = None) -> None:
         if turn is not None:

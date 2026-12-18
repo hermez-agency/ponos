@@ -81,6 +81,7 @@ from . import (
     server,
     sessions,
     setup,
+    touches,
 )
 from .api import Api
 from .routes import MAX_BODY, answer, fail
@@ -672,6 +673,16 @@ class Guard:
                 # 501 for "{}GET" once.
                 refused.headers["Connection"] = "close"
             await refused(scope, receive, dressed)
+            return
+        # A request that says which conversation it is for: what it writes is that
+        # turn's to show (see touches.py). The page never sends it.
+        chat = Request(scope).headers.get(touches.HEADER, "").strip()
+        if chat and scope["method"] in ("POST", "PUT", "PATCH", "DELETE"):
+            token = touches.ORIGIN.set(touches.Origin(chat=chat))
+            try:
+                await self.app(scope, receive, dressed)
+            finally:
+                touches.ORIGIN.reset(token)
             return
         await self.app(scope, receive, dressed)
 

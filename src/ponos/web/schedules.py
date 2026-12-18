@@ -20,7 +20,7 @@ from .. import kinds as kinds_module
 from .. import priority as priority_module
 from .. import schedules as schedules_module
 from ..config import VALIDATED
-from . import lineage
+from . import lineage, touches
 from .base import Base
 from .statistics import day_of
 
@@ -39,6 +39,7 @@ Held = tuple[float, list[schedules_module.Schedule], bool, dict[str, list[dict[s
 
 
 class Schedules(Base):
+    @touches.touching("schedule", "modified")
     def save_schedule(self, page_id: str, values: dict[str, Any]) -> dict[str, Any]:
         """Change one row of the Schedules database from the console.
 
@@ -146,6 +147,7 @@ class Schedules(Base):
         if upcoming:
             written[self.config.board.prop("next_run")] = upcoming.isoformat()
 
+    @touches.touching("schedule", "created")
     def create_schedule(self, name: str, values: dict[str, Any]) -> dict[str, Any]:
         """A new row in the Schedules database, left unticked.
 
@@ -165,6 +167,7 @@ class Schedules(Base):
         self.save_schedule(page_id, {**values, "active": False})
         return {"id": page_id.replace("-", ""), "name": name}
 
+    @touches.touching("schedule", "deleted")
     def delete_schedule(self, page_id: str) -> dict[str, Any]:
         """Take a schedule off the board: into its trash, where it can be brought back.
 

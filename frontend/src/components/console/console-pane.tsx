@@ -32,6 +32,7 @@ import { ListenButton, VoiceModeButton, VoicePanel } from "./voice-mode"
 import { Waiting } from "./queued"
 import { Robot } from "./robot"
 import { Suggestions } from "./suggestions"
+import { TouchedCards } from "./touched-cards"
 import { TalkHistory } from "./talk-history"
 import { Flow } from "./text"
 import { Turn } from "./turn"
@@ -487,6 +488,7 @@ const Said = React.memo(function Said({
         Ponos
       </div>
       {words ? <ChatMessage message={drawn} streaming={streaming} /> : null}
+      {!streaming && ponos.touches?.length ? <TouchedCards touches={ponos.touches} /> : null}
       {words && !streaming && onListen ? (
         <ListenButton active={listening} onClick={() => onListen(message)} />
       ) : null}

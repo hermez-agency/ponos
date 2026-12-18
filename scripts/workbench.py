@@ -120,6 +120,21 @@ use("Read", "toolu_read", file_path="/home/me/app/src/api.py")
 answered("toolu_read", "def api():\\n    return board()")
 use("Bash", "toolu_check", command="python3 -m app.check")
 answered("toolu_check", "Exit code 1\\nTraceback (most recent call last): boom", failed=True)
+if "make-a-ticket" in prompt:
+    # The assistant writing through the console's HTTP API, as a script of its
+    # own would — naming its conversation, so that the ticket is its card.
+    import re, urllib.request
+    chat = re.search(r"conversation's id is (\\w+)", prompt).group(1)
+    request = urllib.request.Request(
+        os.environ["PONOS_E2E_URL"] + "/api/tickets",
+        data=json.dumps({{"title": "Written by the assistant", "ready": False}}).encode(),
+        headers={{"Authorization": "Bearer " + os.environ["PONOS_E2E_TOKEN"], "X-Ponos": "1",
+                 "X-Ponos-Chat": chat, "Content-Type": "application/json"}},
+    )
+    use("Bash", "toolu_post", command="curl -X POST /api/tickets")
+    answered("toolu_post", urllib.request.urlopen(request).read().decode())
+    say({{"type": "result", "result": "Done. I created the ticket.", "session_id": session, "total_cost_usd": 0.01, "num_turns": 2}})
+    sys.exit(0)
 if "slowly" in prompt:
     use("Bash", "toolu_sleep", command="sleep 600", description="Waits ten minutes")
     time.sleep(600)
@@ -244,6 +259,7 @@ def stage(
         PYTHONPATH=str(ROOT / "src"),
     )
     if token is not None:
+        os.environ["PONOS_E2E_TOKEN"] = token
         # In the vault of this state, where a secret lives — config.toml holds none.
         subprocess.run(
             [
@@ -258,6 +274,8 @@ def stage(
 
 
 def serve(port: str) -> None:
+    # What the stand-in `claude` reaches the console by, when a conversation has it write.
+    os.environ["PONOS_E2E_URL"] = f"http://127.0.0.1:{port}"
     os.execvp(sys.executable, [sys.executable, "-m", "ponos", "service", "run", "--port", port])
 
 

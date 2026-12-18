@@ -16,6 +16,7 @@ from typing import Any
 
 from .. import project_settings, projectless, store
 from .. import projects as projects_module
+from . import touches
 from .base import Base
 from .creation import COLUMNS, is_site
 
@@ -174,6 +175,7 @@ class Projects(Base):
             "losses": client.losses(page_id),
         }
 
+    @touches.touching("project", "modified")
     def save_project(self, page_id: str, values: dict[str, Any]) -> dict[str, Any]:
         """Change one project page from the console.
 

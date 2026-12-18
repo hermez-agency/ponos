@@ -30,7 +30,7 @@ from typing import Any
 
 from .. import ideas, projectless, state, store
 from ..ticket import short_id
-from . import live
+from . import live, touches
 from .base import Base
 
 
@@ -47,6 +47,7 @@ class Removal(Base):
             if wanted in [str(one).replace("-", "") for one in store.read(page, relation) or []]
         ]
 
+    @touches.touching("project", "deleted")
     def delete_project(self, page_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         """Delete one project. Refuses, with its reason, before anything is changed."""
         bare = page_id.replace("-", "")

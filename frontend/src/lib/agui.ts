@@ -3,6 +3,7 @@ import type { SubscribeConnectionAdapter, UIMessage } from "@tanstack/ai-react"
 
 import { api } from "./api"
 import { newMessages } from "./agui-run"
+import type { Picture } from "./types"
 
 /* The conversation's connection, as TanStack AI's `useChat` wants one.
  *
@@ -106,6 +107,20 @@ export interface Ponos {
   seconds?: number
   cost?: number
   error?: string
+  /** What the turn created, changed or deleted on the board (`web/touches.py`). */
+  touches?: Touch[]
+}
+
+/** One item a turn touched, as the server saw it at the time. */
+export interface Touch {
+  kind: "ticket" | "schedule" | "project" | "goal"
+  id: string
+  action: "created" | "modified" | "deleted"
+  ref: string
+  title: string
+  project: string
+  icon: Picture
+  status: string
 }
 
 export const ponosOf = (message: UIMessage): Ponos =>
