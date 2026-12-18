@@ -243,12 +243,16 @@ jamais édité à la main. Quand Brand Assets change, depuis `frontend/` :
 
 ```sh
 npx shadcn@latest add https://hermez.dev/brand-assets/r/hermez.json --yes --overwrite
+npx shadcn@latest add https://hermez.dev/brand-assets/r/hermez-sky.json --yes --overwrite
 npm run build   # réécrit aussi docs/tokens.css, la copie du site
 ```
 
 `hermez.json` tire `hermez-theme.json` (les tokens) et `cn.json`
 (`src/components/ui/cn.ts`, que `src/lib/utils.ts` réexporte) ; relancée sans
-changement, la commande ne réécrit rien. Commite `theme.css`, `package.json`,
+changement, la commande ne réécrit rien. `hermez-sky.json`, le ciel « Orbite »
+(en sombre, des halos que le défilement déplace en parallaxe), écrit
+`src/styles/hermez-sky.css`, que `src/index.css` importe juste après
+`theme.css` — lui non plus ne s'édite pas. Commite `theme.css`, `styles/`, `package.json`,
 `package-lock.json`, `docs/tokens.css` et `src/ponos/web/static`, puis reporte
 les valeurs changées dans `_STYLE` de `web/server.py` (la page de connexion,
 qui ne charge pas le bundle). `frontend/src/tokens.css` ne garde que ce que

@@ -4,8 +4,11 @@
 /* The palette, the faces, the radii and the shadows are Brand Assets', as its
    registry writes them (`theme.css`, never edited by hand); what Ponos builds
    from them is `tokens.css`. Both are shared with the landing page: see their
-   headers. */
+   headers. Right after the style, Brand Assets' « Orbite » sky (`hermez-sky`,
+   written by the same registry into `styles/`, never edited by hand): in dark
+   only, four faint halos the scroll moves in parallax, and a clearer glass. */
 @import "./theme.css";
+@import "./styles/hermez-sky.css";
 @import "./tokens.css";
 
 /* Milkdown's Crepe, the Markdown editor (see `markdown-editor.tsx`), sheet by

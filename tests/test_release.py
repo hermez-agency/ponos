@@ -778,7 +778,10 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     # bar and, in dark, the night background and the glass of cards and
     # popovers, rules its registry now writes into `theme.css` — added 0.52 kB
     # of CSS, and react-resource-view 2.7.0 0.04 kB to `views`: the first load
-    # came to 554.2 kB and the ceiling went to 555 kB, by ticket.
+    # came to 554.2 kB and the ceiling went to 555 kB, by ticket. Brand Assets'
+    # « Orbite » sky (PON-803) — in dark, four halos the scroll moves in
+    # parallax, and a clearer glass — added 0.3 kB of CSS, to 554.5 kB, under
+    # that ceiling.
     # For a reader of French, that is with the dictionary the page then asks
     # for: the heavier of the two first loads is the one held to the budget.
     page = (STATIC / "index.html").read_text(encoding="utf-8")

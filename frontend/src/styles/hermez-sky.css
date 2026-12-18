@@ -1,0 +1,90 @@
+/*
+ * Le ciel du thème « Orbite », à la demande : l'item `hermez-sky` du registry,
+ * à importer après le style Hermez. Pour une vitrine, une doc ou un bac à
+ * sable ; une application de travail s'en tient au fond de nuit du style.
+ *
+ * En sombre, un dégradé et rien d'autre : au fond de nuit et à sa bande
+ * froide, fixes, s'ajoutent quatre halos ronds très légers, comme une galaxie
+ * lointaine (plus bas). Ni étoiles ni mouvement spontané. En clair, pas de
+ * ciel : un fond net.
+ */
+.dark body {
+  background-image:
+    linear-gradient(118deg, transparent 30%, #4c63b61f 52%, transparent 72%),
+    linear-gradient(180deg, #04060b 0%, #070a16 100%);
+  background-attachment: fixed;
+}
+
+/*
+ * Les halos : des cercles, mesurés sur le grand côté de la fenêtre (`vmax`)
+ * pour rester ronds à toutes les tailles, sur deux plans fixes derrière le
+ * contenu. Au loin, un rose en bas à droite et un bleu sarcelle en bas à
+ * gauche ; plus près, un violet en haut à droite et une braise orange au
+ * creux de la bande.
+ */
+.dark body::before,
+.dark body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.dark body::before {
+  height: calc(100% + 70px);
+  background-image:
+    radial-gradient(circle 30vmax at 84% 88%, #e0508f1c, transparent 70%),
+    radial-gradient(circle 40vmax at 10% 84%, #2f9fc424, transparent 70%);
+}
+
+.dark body::after {
+  height: calc(100% + 220px);
+  background-image:
+    radial-gradient(circle 44vmax at 84% 10%, #7a4fe02b, transparent 70%),
+    radial-gradient(circle 26vmax at 62% 60%, #f2803f1a, transparent 70%);
+}
+
+/*
+ * La parallaxe : rien ne bouge tout seul, c'est le défilement de la page qui
+ * déplace les halos (`animation-timeline`, sans script), moins vite que le
+ * contenu, et le plan lointain moins que le proche. Du haut au bas de la
+ * page, le plan lointain monte de 70 px, le proche de 220 px. Un navigateur
+ * qui ne sait pas le faire garde des halos immobiles, comme celui à qui l'on
+ * a demandé moins de mouvement.
+ */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .dark body::before {
+      animation: orbite-parallax-far linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    .dark body::after {
+      animation: orbite-parallax-near linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@keyframes orbite-parallax-far {
+  to {
+    translate: 0 -70px;
+  }
+}
+
+@keyframes orbite-parallax-near {
+  to {
+    translate: 0 -220px;
+  }
+}
+
+/*
+ * Devant le ciel, le verre du style se fait plus transparent : il y a quelque
+ * chose à laisser voir.
+ */
+.dark :is(.bg-card, .bg-popover) {
+  background-color: color-mix(in oklab, var(--card) 58%, transparent);
+}
