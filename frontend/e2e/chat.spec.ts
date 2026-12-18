@@ -8,7 +8,11 @@ import { expect, test, type Page } from "@playwright/test"
  * that would run for ten minutes. One conversation for the whole server, so the
  * tests here take their turns one after another — on a server of their own
  * (the "chat" project of `playwright.config.ts`), so that no other test opens a
- * console with one of these turns still running in it.
+ * console with one of these turns still running in it. Last, what an answer
+ * touched on the board: on « make-a-ticket » that `claude` writes through the
+ * console's HTTP API, naming its conversation in `X-Ponos-Chat` — the server saw
+ * the write, nothing is read off the words — and the ticket is a card under the
+ * answer, kept with the exchange, which opens it.
  */
 
 test.describe.configure({ mode: "serial" })
@@ -278,4 +282,29 @@ test("a command runs while a turn answers", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Stop" })).toBeVisible()
   await page.getByRole("button", { name: "Stop" }).click()
   await expect(page.getByRole("button", { name: "Stop" })).toHaveCount(0)
+})
+
+test("a ticket the assistant created is a card under its answer, which opens it", async ({ page }) => {
+  await openConsole(page)
+  await startOver(page)
+  await ask(page, "make-a-ticket for me")
+  await expect(page.getByText("Done. I created the ticket.")).toBeVisible({ timeout: 20_000 })
+
+  const answer = page.locator("[data-slot=said][data-role=workspace]").last()
+  const card = answer.locator("[data-slot=touched-card]")
+  await expect(card).toHaveCount(1)
+  await expect(card).toContainText("Written by the assistant")
+  await expect(card).toContainText(/[A-Z]+-\d+/)
+  await expect(card.locator("[data-slot=touched-action]")).toHaveText("created")
+
+  // Kept with the exchange: the conversation read again from the server shows it.
+  await page.reload()
+  await page.getByRole("button", { name: "Open the console" }).click()
+  const kept = page.locator("[data-slot=said][data-role=workspace]").last().locator("[data-slot=touched-card]")
+  await expect(kept).toHaveCount(1)
+
+  // It opens the ticket it names.
+  await kept.click()
+  await expect(page).toHaveURL(/tickets/)
+  await expect(page.getByText("Written by the assistant").first()).toBeVisible()
 })

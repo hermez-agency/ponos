@@ -95,12 +95,12 @@ export default defineConfig({
   projects: [
     {
       name: "console",
-      testIgnore: ["chat.spec.ts", "chat-cards.spec.ts", "ideas.spec.ts", "ideas-page.spec.ts", "ideas-schedule.spec.ts", "sessions.spec.ts", "setup.spec.ts", "setup-fresh.spec.ts", "project-delete.spec.ts", "project-archive.spec.ts", "project-new.spec.ts", "goals.spec.ts", "series.spec.ts", "accounts.spec.ts"],
+      testIgnore: ["chat.spec.ts", "ideas.spec.ts", "ideas-page.spec.ts", "ideas-schedule.spec.ts", "sessions.spec.ts", "setup.spec.ts", "setup-fresh.spec.ts", "project-delete.spec.ts", "project-archive.spec.ts", "project-new.spec.ts", "goals.spec.ts", "series.spec.ts", "accounts.spec.ts"],
       use: { baseURL: `http://127.0.0.1:${PORT}` },
     },
     {
       name: "chat",
-      testMatch: ["chat.spec.ts", "chat-cards.spec.ts", "ideas.spec.ts"],
+      testMatch: ["chat.spec.ts", "ideas.spec.ts"],
       use: { baseURL: `http://127.0.0.1:${CHAT_PORT}` },
     },
     {
