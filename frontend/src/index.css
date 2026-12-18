@@ -577,3 +577,14 @@
     display: none;
   }
 }
+
+/* Brand Assets' glass, in the standard property. Its `theme.css` writes
+   `backdrop-filter` then `-webkit-backdrop-filter`, and Lightning CSS — which
+   both Tailwind and Vite run on the build — keeps only the prefixed one when
+   they come in that order: Chrome and Firefox drew the cards and popovers
+   72 % opaque and unblurred. Written here, apart, the rule outlives the
+   merge; it goes the day the registry writes the prefixed line first. */
+:is([data-slot="admin-top-bar"], [data-slot="sidebar-inset"] > header),
+.dark :is(.bg-card, .bg-popover) {
+  backdrop-filter: blur(20px) saturate(140%);
+}
