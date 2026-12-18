@@ -747,6 +747,23 @@ class Browsers:
     profiles: dict[str, BrowserProfile] = field(default_factory=dict)
 
 
+@dataclass
+class Computer:
+    """`[computer]`: the desktop's applications the sessions may drive with Cua Driver.
+
+    Off unless `enabled`: the one switch above the lists. `tickets` false keeps
+    it to the console's conversations; true gives it to the runner's tickets
+    too. `background` applications are read through their accessibility tree
+    alone, `foreground` ones also by pixels and keyboard. See computer.py.
+    """
+
+    enabled: bool = False
+    tickets: bool = False
+    command: str = "cua-driver"
+    background: tuple[str, ...] = ()
+    foreground: tuple[str, ...] = ()
+
+
 def profiles_root() -> Path:
     """Where a profile with no `folder` of its own is kept: `PONOS_PROFILES`, or the state's."""
     given = os.environ.get("PONOS_PROFILES", "").strip()
@@ -940,6 +957,7 @@ class Config:
     browser: Browser = field(default_factory=Browser)
     browsers: Browsers = field(default_factory=Browsers)
     machine: Machine = field(default_factory=Machine)
+    computer: Computer = field(default_factory=Computer)
     claude: Claude = field(default_factory=Claude)
     budget: Budget = field(default_factory=Budget)
     review: Review = field(default_factory=Review)
@@ -1585,6 +1603,7 @@ def load(path: Path | None = None, *, secrets: dict[str, str] | None = None) -> 
             second_factor=secret(stored, "machine", "second_factor"),
             unblock_minutes=file.machine.unblock_minutes,
         ),
+        computer=Computer(**file.computer.model_dump()),
         claude=Claude(
             provider=file.claude.provider,
             api_key=secret(stored, "claude", "api_key"),

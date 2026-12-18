@@ -46,6 +46,7 @@ from . import (
     agent_files,
     blocks,
     browser,
+    computer,
     db,
     diagnostic,
     forks,
@@ -341,6 +342,7 @@ class Execution(Base):
             )
             + (self._planned(job) if subtype else "")
             + self._browser_prompt(job)
+            + self._computer_prompt(job)
             + self._diagnostic_prompt(job)
             + self._result_prompt(job)
         )
@@ -406,6 +408,12 @@ class Execution(Base):
         job.browser = browser.PONOS
         return "\n\n" + prompt_module.held_browser(self._logins(job))
 
+    def _computer_prompt(self, job: Job) -> str:
+        """What a session given the desktop (Cua Driver) is told — nothing where it is off. See computer.py."""
+        if self.dry_run or not computer.wanted(self.config, ticket=True):
+            return ""
+        return "\n\n" + computer.prompt(self.config)
+
     def _logins(self, job: Job) -> dict[str, str]:
         try:
             return vault_store.logins(job.project.name)
@@ -414,6 +422,18 @@ class Execution(Base):
             return {}
 
     def _browsing(self, job: Job, log: Path) -> dict[str, Any]:
+        """What `session.run` is given for the browser and the desktop: their servers, in one file."""
+        given = self._browser(job, log)
+        if self.dry_run or not computer.wanted(self.config, ticket=True):
+            return given
+        return {
+            **given,
+            "mcp_config": computer.mcp_config(
+                log.with_suffix(".mcp.json"), self.config, given.get("mcp_config")
+            ),
+        }
+
+    def _browser(self, job: Job, log: Path) -> dict[str, Any]:
         """What `session.run` is given for the browser: Claude in Chrome, `ponos-browser`, or profiles."""
         if job.profiles:
             return {
@@ -656,7 +676,8 @@ class Execution(Base):
         without a repository of its own: what it must not do is push or open a
         pull request anywhere.
         """
-        if not job.project.path and job.delivers:
+        driving = not self.dry_run and computer.wanted(self.config, ticket=True)
+        if not job.project.path and job.delivers and not driving:
             return None
         try:
             rules = (
@@ -665,6 +686,13 @@ class Execution(Base):
                 else guards.Rules()
             )
             rules = replace(rules, deliver=job.delivers)
+            if driving:
+                rules = replace(
+                    rules,
+                    computer=True,
+                    background=self.config.computer.background,
+                    foreground=self.config.computer.foreground,
+                )
             return guards.write(log.with_suffix(".guards.json"), rules) if rules.active else None
         except OSError as error:
             self.say(f"    ! the guards of this ticket could not be written: {error}")
@@ -674,6 +702,9 @@ class Execution(Base):
         """What the guards refused, in the ticket's journal — read once the session is over."""
         if guard is None:
             return
+        for action in computer.journal(guard):
+            self.say(f"    🖥 computer: {computer.describe(action)}")
+            run.note(progress.Step("Computer", computer.describe(action)))
         for one in guards.blocks(guard):
             self.say(f"    ⛔ guard: {one['tool']} {one['detail']} — {one['reason']}")
             run.note(

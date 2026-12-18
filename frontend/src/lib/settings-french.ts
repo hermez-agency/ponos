@@ -459,6 +459,24 @@ export const SETTINGS_FRENCH: Record<string, string> = {
   "Logs: ceiling": "Journaux : plafond",
   "The most the logs folder may hold. Past it, the oldest session logs are removed, down to 90 % of it — never those of a ticket in use.":
     "Ce que le dossier des journaux peut contenir au plus. Au-delà, les plus anciens journaux de session sont supprimés, jusqu'à 90 % du plafond — jamais ceux d'un ticket en cours d'usage.",
+  "Computer use":
+    "Computer use (bureau)",
+  "Let a session read and drive the desktop's applications with Cua Driver, when no API, CLI or Claude in Chrome does the job. Off by default; a password manager, a terminal and this console are always refused.":
+    "Laisser une session lire et piloter les applications du bureau avec Cua Driver, quand aucune API, CLI ni Claude in Chrome ne fait le travail. Désactivé par défaut ; un gestionnaire de mots de passe, un terminal et cette console sont toujours refusés.",
+  "The one switch: off, no session is given the desktop, whatever the lists say. Every action is written in the ticket's journal — what is typed is not, only its length. Needs the `cua-driver` service: `ponos computer install`.":
+    "L'interrupteur de tout : désactivé, aucune session n'a le bureau, quoi que disent les listes. Chaque action s'écrit dans le journal du ticket — ce qui est tapé non, seulement sa longueur. Demande le service `cua-driver` : `ponos computer install`.",
+  "Also for tickets run in the background":
+    "Aussi pour les tickets lancés en arrière-plan",
+  "Off: only the console's conversations, where you see what the agent does and can stop it. On: the tickets `ponos run` picks up may drive the desktop too.":
+    "Désactivé : seulement les conversations de la console, où vous voyez ce que fait l'agent et pouvez l'arrêter. Activé : les tickets pris par `ponos run` peuvent aussi piloter le bureau.",
+  "Applications in the background":
+    "Applications en arrière-plan",
+  "One name per line. Read through their accessibility tree alone: nothing is typed, nothing is clicked by coordinates, and your mouse stays yours.":
+    "Un nom par ligne. Lues par leur arbre d'accessibilité seul : rien n'est tapé, rien n'est cliqué par coordonnées, et votre souris reste à vous.",
+  "Applications in the foreground":
+    "Applications au premier plan",
+  "One name per line. Pixels and keyboard too: it can touch whatever is in front, so name only what you accept to see driven.":
+    "Un nom par ligne. Pixels et clavier aussi : cela peut toucher ce qui est devant, ne nommez donc que ce que vous acceptez de voir piloté.",
   "Self-review before pull request": "Relecture automatique avant pull request",
   "A short session reads the branch's diff against the ticket before the push, and the ticket's session is picked up once on what it finds blocking.":
     "Une courte session relit le diff de la branche contre le ticket avant le push, et la session du ticket est reprise une fois sur ce qu'elle trouve bloquant.",

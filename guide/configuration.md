@@ -835,3 +835,51 @@ answer « done ».
 
 `ponos doctor` checks that Playwright MCP is there and that each profile has its folder — one
 that has none yet opens signed in nowhere.
+
+### Computer use: the desktop's applications, with Cua Driver
+
+When no API, CLI or dedicated MCP server does the job, and Claude in Chrome refuses the site
+(Reddit, for instance) or the thing is a desktop application, a session can read and drive
+the applications of this computer with [Cua Driver](https://github.com/trycua/cua) (MIT),
+which Ponos does not reimplement. It reads an application through its **accessibility tree
+first** (AT-SPI: press, focus, set a value, select — without moving the mouse), **pixels
+last** (screenshot, click, type, key, scroll), and works **in the background with a cursor of
+its own**: your mouse and keyboard stay yours.
+
+It is **off by default**:
+
+```toml
+[computer]
+enabled = false          # the one switch: false, no session is given the desktop
+tickets = false          # true: the tickets `ponos run` picks up get it too, not only the console's conversations
+command = "cua-driver"   # how Cua Driver is started, if it is not on the PATH
+background = ["Thunderbird"]   # accessibility tree alone: no keyboard, no click by coordinates
+foreground = ["Firefox"]       # pixels and keyboard too
+```
+
+The same four keys are in Settings → Execution → Computer use. Install the service once —
+`ponos computer install` writes `ponos-cua-driver.service` (a `systemd --user` unit running
+`cua-driver serve`), enables it and starts it; `ponos computer status` says if it runs, and
+`ponos doctor` checks the binary, the service and the lists.
+
+- **Only the sessions that have it on get the `cua-driver` MCP server** — the console's
+  conversations, and the runner's tickets only with `tickets = true`.
+- **A list of allowed applications, and a mode for each.** An action on an application that is
+  in neither list is refused, and so is a pixel or keyboard action on one that is only in
+  `background`. A password manager, a terminal and Ponos's own console are **always
+  refused**, whatever the lists say. The refusal is made before the tool runs, by the same
+  hook as the [guards](configuration.md#the-rest-of-the-file), not by the prompt.
+- **A journal of every action**: in the ticket's page (a *Computer* line each) and in
+  `ponos logs --service` for a conversation. What an action types is never written — only its
+  length.
+- **The most direct tool first**: the prompt of a session that has it on says to take an API, a
+  CLI or a dedicated MCP server when there is one, Claude in Chrome for the web when the site
+  is allowed and the action goes through, and Cua Driver last. The rules of the browsers hold
+  — the right Chrome, checked by what it shows, the right account, no cross-posting — and
+  nothing is published, sent or paid without an explicit agreement: a session prepares the
+  draft and stops before the button.
+
+The tool names are Cua Driver's own and are not the same on every platform: a tool whose name
+says a key, a click, a scroll, a drag or a screenshot is read as pixels, every other as
+accessibility. An application is found by the name a call gives it; a call by process number
+alone names none, and a pixel one is then allowed only if some application is in the foreground.

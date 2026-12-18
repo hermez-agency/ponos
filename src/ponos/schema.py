@@ -386,6 +386,27 @@ class MachineTable(Table):
     unblock_minutes: AtLeast1 = 15
 
 
+def _applications(value: object) -> tuple[str, ...]:
+    """The applications a list names, once each; a string reads as a one-item list."""
+    items = (
+        [value] if isinstance(value, str) else (value if isinstance(value, (list, tuple)) else [])
+    )
+    return tuple(dict.fromkeys(name for item in items if (name := str(item).strip())))
+
+
+Applications = Annotated[tuple[str, ...], BeforeValidator(_applications)]
+
+
+class ComputerTable(Table):
+    """`[computer]`: the desktop's applications a session may drive. See computer.py."""
+
+    enabled: bool = False
+    tickets: bool = False
+    command: Text = "cua-driver"
+    background: Applications = ()
+    foreground: Applications = ()
+
+
 class BrowserProfileTable(Table):
     """`[browsers.<name>]`: a profile's folder, and the identity it is signed in as."""
 
@@ -425,6 +446,7 @@ class File(Table):
     install: InstallTable = Field(default_factory=InstallTable)
     browsers: dict[ProfileName, BrowserProfileTable] = Field(default_factory=dict)
     machine: MachineTable = Field(default_factory=MachineTable)
+    computer: ComputerTable = Field(default_factory=ComputerTable)
     github: Annotated[dict[str, str], AfterValidator(_owners)] = Field(default_factory=dict)
     github_access: GithubAccessTable = Field(default_factory=GithubAccessTable)
 

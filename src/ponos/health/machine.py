@@ -17,6 +17,7 @@ from datetime import datetime
 from .. import (
     browser,
     cleanup,
+    computer,
     disk,
     git,
     leftovers,
@@ -37,6 +38,7 @@ def _machine(config: config_module.Config) -> list[Check]:
         *_docker(config),
         *_browser(config),
         *_profiles(config),
+        *_computer(config),
         *_desktop(config),
         *_disk(config),
         *_private_state(),
@@ -180,6 +182,68 @@ def _profiles(config: config_module.Config) -> list[Check]:
             title,
             "{{names}}: one session at a time each, as `browser-<name>`.",
             params={"names": ", ".join(declared)},
+        )
+    ]
+
+
+def _computer(config: config_module.Config) -> list[Check]:
+    """Computer use: Cua Driver found, its service running, and what the lists allow.
+
+    Nothing while `[computer] enabled` is off — a machine that never turned it
+    on has nothing to check. Switched on without the binary or the service, the
+    session meets no desktop: a warning, with the command that fixes it.
+    """
+    computer_config = config.computer
+    if not computer_config.enabled:
+        return []
+    title = "Computer use"
+    command = computer.words(config)[0]
+    if not computer.available(config):
+        return [
+            _check(
+                "machine.computer",
+                WARN,
+                title,
+                "Cua Driver is not found: `{{command}}`.",
+                cause="Computer use is on, and no session is given the desktop until it is installed.",
+                steps=["Install Cua Driver (trycua/cua), or set `[computer] command`."],
+                params={"command": command},
+            )
+        ]
+    if not (computer_config.background or computer_config.foreground):
+        return [
+            _check(
+                "machine.computer",
+                WARN,
+                title,
+                "Computer use is on, and no application is allowed.",
+                cause="Both lists of `[computer]` are empty: every action is refused.",
+                steps=["Name an application in `background` or `foreground`."],
+            )
+        ]
+    state_of_service = computer.active()
+    if state_of_service != "active":
+        return [
+            _check(
+                "machine.computer",
+                WARN,
+                title,
+                "The `cua-driver` service is {{state}}.",
+                cause="`cua-driver serve` is what holds the desktop between two sessions.",
+                steps=["Run `ponos computer install`, which writes its user unit and starts it."],
+                params={"state": state_of_service},
+            )
+        ]
+    return [
+        _check(
+            "machine.computer",
+            OK,
+            title,
+            "Cua Driver answers: {{background}} in the background, {{foreground}} in the foreground.",
+            params={
+                "background": str(len(computer_config.background)),
+                "foreground": str(len(computer_config.foreground)),
+            },
         )
     ]
 

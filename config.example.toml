@@ -171,6 +171,21 @@ extras = []
 # folder = "/data/profiles/hermez"
 # identity = "Rémy Martinez, CEO of Hermez, on LinkedIn: his posts, comments and invitations"
 
+# Computer use: sessions drive the desktop's applications with Cua Driver
+# (trycua/cua) when no API, CLI or Claude in Chrome does the job — see
+# guide/configuration.md, "Computer use". Off by default; `enabled` is the one
+# switch above the lists. `tickets` also gives it to the tickets `ponos run`
+# picks up (false: the console's conversations only). `background` applications
+# are read through their accessibility tree alone; `foreground` ones also by
+# pixels and keyboard. A password manager, a terminal and Ponos's console are
+# always refused. `ponos computer install` writes and starts the user service.
+[computer]
+enabled = false
+tickets = false
+command = "cua-driver"
+background = []
+foreground = []
+
 # The console's Machine page: the desktop and a terminal of the machine Ponos
 # runs on, an admin's, opened from this machine or the tailnet only (loopback,
 # 100.64.0.0/10, fd7a:115c:a1e0::/48) — see guide/console.md, "The Machine page".

@@ -266,6 +266,10 @@ def every_setting_the_file_holds_is_one_the_console_can_reach() -> None:
     expected |= {f"permissions.{name}" for name in schema.PermissionsTable.model_fields}
     expected |= {f"github_access.{name}" for name in schema.GithubAccessTable.model_fields}
     expected |= {"github_access.token"}
+    # `command` is the machine's: where Cua Driver is, not a choice the page offers.
+    expected |= {f"computer.{name}" for name in schema.ComputerTable.model_fields} - {
+        "computer.command"
+    }
     # Named in the file and not drawn: the two lists of people a channel listens to,
     # which are edited where they are read (see `notify.telegram`).
     missing = expected - set(web_settings.FIELDS)
