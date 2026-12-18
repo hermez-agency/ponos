@@ -21,6 +21,7 @@ from .. import goals as goals_module
 from .. import priority as priority_module
 from .. import store
 from ..ticket import short_id
+from . import touches
 from .base import Base
 from .projects import PROJECT_TTL, _first, _relation
 from .tickets import _columns
@@ -298,6 +299,7 @@ class Goals(Base):
         self.reader.read(self.runner.client, self.runner.database, self.config.board.prop("status"))
         return True
 
+    @touches.touching("goal", "created")
     def create_goal(self, name: str, values: dict[str, Any]) -> dict[str, Any]:
         """A new row in the Goals database, written with the rest of its form."""
         name = str(name).strip()
@@ -317,6 +319,7 @@ class Goals(Base):
             raise
         return {**saved, "name": name}
 
+    @touches.touching("goal", "modified")
     def save_goal(self, page_id: str, values: dict[str, Any]) -> dict[str, Any]:
         """Change one row of the Goals database, and the tickets it serves.
 
@@ -439,6 +442,7 @@ class Goals(Base):
             raise LookupError(f"no goal with id {goal_id}")
         return column
 
+    @touches.touching("ticket", "modified")
     def set_ticket_goal(self, ticket_id: str, goal_id: str) -> dict[str, Any]:
         """Point a ticket at a goal, or at none when `goal_id` is empty."""
         column = self._goal_relation(goal_id)
@@ -449,6 +453,7 @@ class Goals(Base):
         self.hub.publish("goals", saved=goal_id.replace("-", ""))
         return {"id": ticket_id.replace("-", ""), "goal_id": goal_id.replace("-", "")}
 
+    @touches.touching("goal", "deleted")
     def delete_goal(self, page_id: str) -> dict[str, Any]:
         """Take a goal off the board: into the trash, where it can be brought back.
 

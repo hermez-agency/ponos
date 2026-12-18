@@ -31,6 +31,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from .. import git, store
+from . import touches
 from .base import Base
 
 # GitHub's own rules, near enough: an owner is letters, digits and inner
@@ -162,6 +163,7 @@ class Creation(Base):
                 raise Refused("name", self._say("project-name-taken", name=row["name"]))
         return name
 
+    @touches.touching("project", "created")
     def create_project(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Create one project page, and hand it back as the list draws it."""
         database = self.runner.workspace.projects

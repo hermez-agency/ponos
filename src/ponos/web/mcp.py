@@ -70,7 +70,7 @@ from .. import kinds as kinds_module
 from .. import priority as priority_module
 from .. import schedules as schedules_module
 from .. import tickets as tickets_module
-from . import accounts, halting, live
+from . import accounts, halting, live, touches
 from .creation import github_url, is_site
 from .oauth import READ, WRITE, Grant
 from .tickets import COLUMNS
@@ -1188,7 +1188,13 @@ def handle(api: Api, grant: Grant, message: Any, address: str = "") -> Any:
         tool = next((tool for tool in TOOLS if tool["name"] == name), None)
         if tool is None:
             return _error(identifier, -32602, f"unknown tool: {name}")
-        return _result(identifier, call(api, grant, tool, arguments, address))
+        # Every write from here is an agent's: the conversation that called the
+        # tool is found by the tool's name (see touches.py).
+        token = touches.ORIGIN.set(touches.Origin(tool=name))
+        try:
+            return _result(identifier, call(api, grant, tool, arguments, address))
+        finally:
+            touches.ORIGIN.reset(token)
     return _error(identifier, -32601, f"method not found: {method}")
 
 

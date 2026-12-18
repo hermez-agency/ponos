@@ -31,6 +31,7 @@ from .. import (
 )
 from .. import goals as goals_module
 from . import board as board_module
+from . import touches
 from .base import Base
 from .tickets import _columns, _status
 
@@ -72,6 +73,7 @@ class Discussion(Base):
             ),
         }
 
+    @touches.touching("ticket", "modified")
     def tell(self, page_id: str, text: str, who: str = "", mode: str = "") -> dict[str, Any]:
         """Say something to a ticket, as a comment on it.
 

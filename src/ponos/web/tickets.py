@@ -60,7 +60,7 @@ from ..config import VALIDATED, BoardNames, state_dir
 from ..schedules import scheduled_for
 from ..ticket import short_id
 from . import board as board_module
-from . import live
+from . import live, touches
 from .base import Base
 
 # And the board's own shape on the same cadence, for the same reason: the board
@@ -692,6 +692,7 @@ class Tickets(Base):
             return ""
         return git.ticket_branch(path, self.config.runner.branch_prefix, card["short"])
 
+    @touches.touching("ticket", "created")
     def create_ticket(
         self,
         title: str,
@@ -1003,6 +1004,7 @@ class Tickets(Base):
     # and the date are the console's to change at any moment, and stay so.
     HELD_WHILE_RUNNING = ("title", "body", "kind", "subtype", "project")
 
+    @touches.touching("ticket", "modified")
     def update_ticket(
         self, page_id: str, fields: dict[str, Any], by_hand: bool = False
     ) -> dict[str, Any]:
@@ -1119,6 +1121,7 @@ class Tickets(Base):
             changed.append("after")
         return {"id": page_id.replace("-", ""), "title": record.title, "changed": changed}
 
+    @touches.touching("ticket", "deleted")
     def delete_ticket(self, page_id: str) -> dict[str, Any]:
         """Delete a ticket, its throwaway worktrees with it; refused while a session runs.
 
@@ -1195,6 +1198,7 @@ class Tickets(Base):
         setup.play(ids.bare(page_id))
         return {"status": "started", "message": "no daemon — run by a process of its own"}
 
+    @touches.touching("ticket", "modified")
     def set_status(self, page_id: str, key: str, seen: str | None = None) -> dict[str, Any]:
         """Move a ticket: queued now, on the board as soon as it takes it.
 
