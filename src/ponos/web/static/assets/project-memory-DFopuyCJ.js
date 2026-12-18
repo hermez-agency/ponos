@@ -1,0 +1,1 @@
+import{r as e}from"./react-CFebUx29.js";import{ra as t,wo as n}from"./console-D0a5zkTD.js";import{n as r,t as i}from"./memory-list-Bye1hM8O.js";var a=e();function o({project:e}){return(0,a.jsxs)(n,{words:t,children:[(0,a.jsx)(r,{scope:e.id}),(0,a.jsx)(i,{projectName:e.name})]})}export{o as ProjectMemory};
