@@ -596,3 +596,32 @@ def the_ready_tickets_whose_moment_has_not_come_are_moved_to_waiting() -> None:
         "first": "progress",
         "second": "validated",
     }, found
+
+
+@case
+def closing_waits_for_a_transaction_another_thread_is_in(state_home: Path) -> None:
+    import threading
+
+    inside, release, closed = threading.Event(), threading.Event(), threading.Event()
+
+    def reader() -> None:
+        with db.transaction(immediate=False) as connection:
+            inside.set()
+            release.wait(5)
+            connection.execute("SELECT 1").fetchall()
+
+    thread = threading.Thread(target=reader)
+    thread.start()
+    assert inside.wait(5)
+
+    def close() -> None:
+        db.close()
+        closed.set()
+
+    closer = threading.Thread(target=close)
+    closer.start()
+    assert not closed.wait(0.3), "closed under the other thread's transaction"
+    release.set()
+    thread.join(5)
+    closer.join(5)
+    assert closed.is_set(), "closed once the transaction is over"

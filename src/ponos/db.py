@@ -1873,12 +1873,21 @@ def transaction(
 
 
 def close() -> None:
-    """Close every connection this process holds — for tests, and a clean exit."""
+    """Close every connection this process holds — for tests, and a clean exit.
+
+    Each under its own lock: the connection is shared between threads, and one
+    closed under a transaction still running in another thread — a watch waking
+    up — crashes the whole process in SQLite, not with an exception. The locks
+    are taken once `_opening` is let go, since a thread in a transaction may
+    itself be waiting for it in `connect`.
+    """
     with _opening:
-        for connection in _connections.values():
-            connection.close()
+        held = [(connection, _locks[location]) for location, connection in _connections.items()]
         _connections.clear()
         _locks.clear()
+    for connection, lock in held:
+        with lock:
+            connection.close()
 
 
 def compact(location: Path | None = None) -> int:
