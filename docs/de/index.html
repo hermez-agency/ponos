@@ -53,14 +53,14 @@
 <meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:locale:alternate" content="pt_BR">
-<meta property="og:image" content="https://the-ponos.app/mascot/og.png?v=scene">
+<meta property="og:image" content="https://the-ponos.app/mascot/og.png?v=orbite">
 <meta property="og:image:alt" content="Schreib das Ticket. Es kommt erledigt zurück. Ponos, der lächelnde Kopf des Roboters, nimmt ein Ticket und gibt einen Pull Request mit grünen Checks zurück.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Ponos — Kanban-Board: Claude Code erledigt deine Tickets">
 <meta name="twitter:description" content="Schreib das Ticket. Es kommt erledigt zurück. Ponos lässt Claude Code dein Kanban abarbeiten, auf deinem Rechner. Open Source: Nichts geht ohne dein Ja raus.">
-<meta name="twitter:image" content="https://the-ponos.app/mascot/og.png?v=scene">
+<meta name="twitter:image" content="https://the-ponos.app/mascot/og.png?v=orbite">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -96,10 +96,10 @@
   ],
   "interactionStatistic": {
     "@type": "InteractionCounter",
-    "description": "Pull Requests, die Ponos in seinem eigenen Repository geöffnet hat, von 788",
+    "description": "Pull Requests, die Ponos in seinem eigenen Repository geöffnet hat, von 801",
     "interactionType": "https://schema.org/CreateAction",
-    "userInteractionCount": 729,
-    "endTime": "2026-12-17"
+    "userInteractionCount": 742,
+    "endTime": "2026-12-18"
   },
   "author": {
     "@type": "Organization",
@@ -462,10 +462,10 @@
        box: the zone's corner, x / 1280 and y / 800. */
     .console-film .frame video {
       position: absolute; left: 0; top: 0; width: 320%; height: auto; aspect-ratio: 8 / 5;
-      transform: translate(-46.9%, -54%); transition: transform .8s cubic-bezier(.4, 0, .2, 1);
+      transform: translate(-32.8%, -47.5%); transition: transform .8s cubic-bezier(.4, 0, .2, 1);
     }
     .console-film[data-step="0"] .frame video { transform: translate(-11%, -3.75%); }
-    .console-film[data-step="2"] .frame video { transform: translate(-46.9%, -60.5%); }
+    .console-film[data-step="2"] .frame video { transform: translate(-33.6%, -55%); }
     .console-film[data-step="3"] .frame video { transform: translate(-11%, -50%); }
   }
   @media (prefers-reduced-motion: reduce) { .console-film .frame video { transition: none; } }
@@ -802,7 +802,7 @@
       <p class="command"><span class="p" aria-hidden="true">$</span> <code id="install-cmd">curl -LsSf https://the-ponos.app/install | sh</code></p>
       <p class="sent sr-only" id="install-said" role="status"></p>
       <p class="platforms">Linux · macOS · Windows (<a href="#windows">WSL</a>)</p>
-      <p class="proof-line"><a href="#handmade"><data value="729" data-pr="ponos">729</data> von <data value="788" data-pr="total">788</data> Pull Requests von Ponos geöffnet</a> · MIT · läuft auf deinem Rechner · <a href="../safety/" hreflang="en">Was deinen Code schützt</a></p>
+      <p class="proof-line"><a href="#handmade"><data value="742" data-pr="ponos">742</data> von <data value="801" data-pr="total">801</data> Pull Requests von Ponos geöffnet</a> · MIT · läuft auf deinem Rechner · <a href="../safety/" hreflang="en">Was deinen Code schützt</a></p>
     </div>
     <figure class="hero-film" id="hero-figure" data-state="success">
       <div class="window console-film" id="loop-film" data-step="1">
@@ -811,7 +811,7 @@
           <video muted loop playsinline preload="none" width="1280" height="800"
                  data-light="../media/console-loop-light.mp4" data-dark="../media/console-loop-dark.mp4"
                  data-poster-light="../media/console-loop-light-poster.webp" data-poster-dark="../media/console-loop-dark-poster.webp"
-                 data-cues-light="0.0 6.8 11.0 13.5" data-cues-dark="0.0 6.8 11.0 13.5"
+                 data-cues-light="0.0 6.8 12.6 15.3" data-cues-dark="0.0 7.1 12.8 16.6"
                  aria-label="Die Konsole, gefilmt: Ein Ticket wird in New ticket geschrieben und landet in Ready; Ponos nimmt es nach In progress, seine Karte zeigt jeden Schritt live — Read, Edit, Write, Bash npm test; es kommt mit seinen Kosten, 0,84 $, nach In review zurück; validate wird geklickt und bestätigt, und es wandert nach Validated.">
             <source src="../media/console-loop-light.mp4" type="video/mp4">
           </video>
@@ -853,8 +853,8 @@
         <p>Zwei davon sind deine, und jeder dauert ein paar Sekunden. Die zwei dazwischen übernimmt Ponos.</p>
       </div>
       <figure class="loop-scene">
-        <img class="light" src="../mascot/scene.svg?v=scene" width="1060" height="400" loading="lazy" alt="Ponos, der Kopf des Roboters, zwischen einem Ticket und dem Pull Request, den er zurückgibt: sein Diff und drei Checks, die grün werden.">
-        <img class="dark" src="../mascot/scene-dark.svg?v=scene" width="1060" height="400" loading="lazy" alt="">
+        <img class="light" src="../mascot/scene.svg?v=orbite" width="1060" height="400" loading="lazy" alt="Ponos, der Kopf des Roboters, zwischen einem Ticket und dem Pull Request, den er zurückgibt: sein Diff und drei Checks, die grün werden.">
+        <img class="dark" src="../mascot/scene-dark.svg?v=orbite" width="1060" height="400" loading="lazy" alt="">
       </figure>
     </div>
     <ol class="gestures">
@@ -885,14 +885,14 @@
 <section id="handmade" class="band">
   <div class="wrap proof">
     <div class="proof-figure">
-      <b><data value="729" data-pr="ponos">729</data></b>
-      <span>der <data value="788" data-pr="total">788</data> Pull Requests des Repositorys</span>
+      <b><data value="742" data-pr="ponos">742</data></b>
+      <span>der <data value="801" data-pr="total">801</data> Pull Requests des Repositorys</span>
     </div>
     <div>
       <span class="label">Der Beweis</span>
       <h2>Von Ponos selbst gemacht.</h2>
-      <p>Von den <data value="788" data-pr="total">788</data> Pull Requests im Repository von Ponos <b>hat Ponos <data value="729" data-pr="ponos">729</data> selbst geöffnet</b>, aus Tickets seines eigenen Boards — diese Seite eingeschlossen. Ein Entwickler schreibt die Tickets und sagt Ja; die Releases entstehen genauso.</p>
-      <p class="foot-note">Gezählt am <time datetime="2026-12-17" data-pr="counted">17. Dezember 2026</time>. <a href="https://github.com/hermez-agency/ponos/pulls?q=is%3Apr">Die Pull Requests auf GitHub →</a> · Ein Hermez-Produkt, <a href="https://hermez.dev" target="_blank" rel="noopener">hermez.dev</a></p>
+      <p>Von den <data value="801" data-pr="total">801</data> Pull Requests im Repository von Ponos <b>hat Ponos <data value="742" data-pr="ponos">742</data> selbst geöffnet</b>, aus Tickets seines eigenen Boards — diese Seite eingeschlossen. Ein Entwickler schreibt die Tickets und sagt Ja; die Releases entstehen genauso.</p>
+      <p class="foot-note">Gezählt am <time datetime="2026-12-18" data-pr="counted">18. Dezember 2026</time>. <a href="https://github.com/hermez-agency/ponos/pulls?q=is%3Apr">Die Pull Requests auf GitHub →</a> · Ein Hermez-Produkt, <a href="https://hermez.dev" target="_blank" rel="noopener">hermez.dev</a></p>
     </div>
   </div>
 </section>
@@ -937,8 +937,14 @@
     </div>
     <ul class="list">
       <li>
-        <h4>Ein Chat mit deinem Rechner</h4>
-        <p><q>Leg ein Ticket für die SQLite-Migration an und setz es auf Ready</q> — der Chat der Konsole ist eine Claude-Code-Session in deinem Workspace, und sie erledigt das.</p>
+        <h4>Gespräche mit deinem Rechner</h4>
+        <p><q>Leg ein Ticket für die SQLite-Migration an und setz es auf Ready</q> — der Chat der Konsole ist eine Claude-Code-Session in deinem Workspace, und sie erledigt das. Mehrere nebeneinander, jedes in seinem Panel; ein neues öffnet sich mit <b>Vorschlägen</b>, und was eine Antwort angelegt, geändert oder gelöscht hat, erscheint als Karte darunter.</p>
+        <a class="more" href="../docs/console/#the-web-console" hreflang="en">Die Gespräche →</a>
+      </li>
+      <li>
+        <h4>Auch die Anwendungen deines Desktops</h4>
+        <p>Wenn keine API, keine CLI und kein Browser weiterhilft, kann eine Session die Anwendungen deines Rechners mit <a href="https://github.com/trycua/cua" target="_blank" rel="noopener">Cua Driver</a> steuern — zuerst über den Accessibility-Baum, im Hintergrund, mit einem eigenen Cursor. <b>Standardmäßig aus</b>, nur die Anwendungen, die du freigibst, jede Aktion protokolliert; ein Passwortmanager oder ein Terminal wird immer abgelehnt.</p>
+        <a class="more" href="../docs/configuration/#computer-use-the-desktops-applications-with-cua-driver" hreflang="en">Computer Use →</a>
       </li>
       <li>
         <h4>Projekte, ohne Umstände</h4>
@@ -979,6 +985,7 @@
       <div class="shots-bar">
         <div class="tabs-list" role="tablist" aria-label="Seiten der Konsole">
           <button class="tabs-trigger" role="tab" type="button" id="tab-board" aria-controls="shot-board" aria-selected="true">Board</button>
+          <button class="tabs-trigger" role="tab" type="button" id="tab-conversations" aria-controls="shot-conversations" aria-selected="false" tabindex="-1">Gespräche</button>
           <button class="tabs-trigger" role="tab" type="button" id="tab-ticket" aria-controls="shot-ticket" aria-selected="false" tabindex="-1">Ein Ticket</button>
           <button class="tabs-trigger" role="tab" type="button" id="tab-statistics" aria-controls="shot-statistics" aria-selected="false" tabindex="-1">Statistiken</button>
           <button class="tabs-trigger" role="tab" type="button" id="tab-ideas" aria-controls="shot-ideas" aria-selected="false" tabindex="-1">Ideen</button>
@@ -988,8 +995,12 @@
         <span class="badge">auf Englisch oder Französisch · hell oder dunkel</span>
       </div>
       <div class="shot" role="tabpanel" id="shot-board" aria-labelledby="tab-board">
-        <img class="light" src="../console/board-light.webp" width="1440" height="900" loading="lazy" alt="Das Board der Konsole, hell: die Spalten Draft, Ready, In progress und Blocked, eine Karte pro Ticket mit seinem nächsten Schritt, seinem Typ und seinem Projekt, und Ponos, der sagt, was er an den laufenden Tickets gerade bearbeitet.">
-        <img class="dark" src="../console/board-dark.webp" width="1440" height="900" loading="lazy" alt="Das Board der Konsole, dunkel: die Spalten Draft, Ready, In progress und Blocked, eine Karte pro Ticket mit seinem nächsten Schritt, seinem Typ und seinem Projekt, und Ponos, der sagt, was er an den laufenden Tickets gerade bearbeitet.">
+        <img class="light" src="../console/board-light.webp" width="1440" height="900" loading="lazy" alt="Das Board der Konsole, hell: die Spalten Ready, In progress und Blocked, eine Karte pro Ticket mit seinem nächsten Schritt, seinem Typ und seinem Projekt, und Ponos, der sagt, was er an den laufenden Tickets gerade bearbeitet.">
+        <img class="dark" src="../console/board-dark.webp" width="1440" height="900" loading="lazy" alt="Das Board der Konsole, dunkel: die Spalten Ready, In progress und Blocked, eine Karte pro Ticket mit seinem nächsten Schritt, seinem Typ und seinem Projekt, und Ponos, der sagt, was er an den laufenden Tickets gerade bearbeitet.">
+      </div>
+      <div class="shot" role="tabpanel" id="shot-conversations" aria-labelledby="tab-conversations" hidden>
+        <img class="light" src="../console/conversations-light.webp" width="1440" height="900" loading="lazy" alt="Die Gespräche der Konsole, hell: zwei nebeneinander, eines öffnet sich mit seinen Vorschlägen, das andere hat ein Ticket geschrieben, als Karte unter der Antwort.">
+        <img class="dark" src="../console/conversations-dark.webp" width="1440" height="900" loading="lazy" alt="Die Gespräche der Konsole, dunkel: zwei nebeneinander, eines öffnet sich mit seinen Vorschlägen, das andere hat ein Ticket geschrieben, als Karte unter der Antwort.">
       </div>
       <div class="shot" role="tabpanel" id="shot-ticket" aria-labelledby="tab-ticket" hidden>
         <img class="light" src="../console/ticket-light.webp" width="1440" height="900" loading="lazy" alt="Ein Ticket in der Konsole, hell: in Review, sein Projekt, Typ und Priorität, sein Pull Request mit Kosten und Dauer, die Checks auf GitHub und sein Briefing.">
@@ -1142,7 +1153,8 @@
         <li><b>Claude erreichen:</b> in <em>Environment</em> <code>CLAUDE_CODE_OAUTH_TOKEN</code> aus <code>claude setup-token</code>, oder <code>ANTHROPIC_API_KEY</code>.</li>
         <li><b>Deployen</b>, die Domain öffnen, mit <code>PONOS_WEB_EMAIL</code> und <code>PONOS_WEB_PASSWORD</code> anmelden.</li>
       </ol>
-      <p class="server-foot"><a href="https://templates.dokploy.com/?q=ponos" target="_blank" rel="noopener">Ponos im Dokploy-Katalog →</a><span class="sep"> · </span><a href="../docs/server/#install-with-dokploy" hreflang="en">Alle Variablen, und der Import ohne Katalog →</a></p>
+      <p class="server-note">Oder nur mit Docker: <code>docker compose up -d</code> startet ganz Ponos — seinen Desktop, ein Docker für die Tests deiner Projekte, Tailscale — und <code>compose.local.yaml</code> stellt es auf einem eigenen Port bereit, ohne Tailnet.</p>
+      <p class="server-foot"><a href="https://templates.dokploy.com/?q=ponos" target="_blank" rel="noopener">Ponos im Dokploy-Katalog →</a><span class="sep"> · </span><a href="../docs/server/#install-with-dokploy" hreflang="en">Alle Variablen, und der Import ohne Katalog →</a><span class="sep"> · </span><a href="../docs/server/#docker" hreflang="en">Docker Compose →</a></p>
     </div>
 
     <div class="closing">

@@ -124,7 +124,7 @@ ticket n'est *pas fusionné* : il retourne en *In review* avec un commentaire qu
 nomme les deux commits, et c'est le nouveau qu'il faut lire. Une CI rouge ou
 encore en cours bloque aussi la fusion.
 
-![Le board de démonstration : brouillons, tickets prêts et tickets en cours, chaque carte avec sa priorité, son modèle et son projet.](console/board-light.webp "Le board : un ticket que tu n'as pas lu reste en relecture, quoi que fasse l'agent ensuite.")
+![Le board de démonstration : tickets prêts, en cours et bloqués, chaque carte avec sa prochaine action, son projet et sa priorité.](console/board-light.webp "Le board : un ticket que tu n'as pas lu reste en relecture, quoi que fasse l'agent ensuite.")
 
 Rien n'est jamais fusionné dans ton dos. La décision est la tienne ; seule sa
 conséquence est automatique.

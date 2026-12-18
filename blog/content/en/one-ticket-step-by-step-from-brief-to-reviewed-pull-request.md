@@ -51,7 +51,7 @@ On the board, the card of a running ticket shows what the agent is editing
 right now, its cost so far and two buttons, *Pause* and *Abandon*. In the
 ticket's view, the *Live* tab streams the session step by step.
 
-![The board: drafts, ready tickets and running tickets, each card showing its priority, its model and its project.](console/board-light.webp "The demo board. Dropping a card in another column tells the runner.")
+![The board: ready, running and blocked tickets, each card showing its next action, its project and its priority.](console/board-light.webp "The demo board. Dropping a card in another column tells the runner.")
 
 You do not have to watch, but you can steer. A message sent to a ticket whose
 session is running is handed to the agent after its current tool call: *no,

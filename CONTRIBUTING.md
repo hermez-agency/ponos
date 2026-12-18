@@ -631,6 +631,20 @@ gestures begins, for the legend beside the film to follow it, and rebuilds the l
 On a phone the page does not shrink the whole film: it shows a 400 × 225 zone of it, a
 different one at each gesture (the `data-step` rules of the hero's style, in
 `home/index.html`). A film whose board is laid out differently needs those four corners checked again.
+The screenshots of the console the landing page, the README, the blog and the guide show
+are taken the same way:
+
+```sh
+node scripts/shoot-console.mjs [--theme light|dark] [--only <shot>] [--look]
+```
+
+builds the board of `scripts/demo.py`, serves it from this checkout and writes
+`docs/console/<shot>-{light,dark}.webp` — the board, a ticket, the statistics, the ideas, the
+goals, the schedules, two conversations side by side, what was spent — and the guide's
+`docs/media/first-connection/5-first-ticket-played.webp`. The conversation that writes a
+ticket is played by a stand-in `claude`, which calls the console's API as a session would, so
+the ticket's card is the console's own. `--look` leaves the pictures in the temporary
+directory instead.
 `tests/test_site.py` opens every landing page at 375 × 812 in Playwright's Chromium — the
 `browser` extra, which the quality job installs — and fails on a link or a button under
 44 × 44 px, two of them closer than 8 px, anything wider than the screen, or text read

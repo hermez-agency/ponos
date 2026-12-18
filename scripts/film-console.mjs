@@ -7,7 +7,7 @@
  * Writes docs/media/console-loop-{light,dark}.mp4, 1280 × 800, a poster for
  * each (-poster.webp) and a GIF (.gif, 720 wide) — GitHub plays no video kept
  * in the repository, and the README opens on that GIF: one ticket written in "New ticket", taken by Ponos,
- * back in review with what it cost, and validated — about eighteen seconds,
+ * back in review with what it cost, and validated — about twenty-five seconds,
  * the last picture fading into the first so that the loop has no seam. Then it
  * writes into home/index.html — the landing page's template, every language's —
  * the second at which each of the four gestures begins (data-cues-light,
@@ -20,8 +20,10 @@
  * by `ponos service run` on a throwaway board in a `ponos.db` — the demonstration
  * board of docs/console/*.webp, three projects and a few tickets — and driven
  * by headless Chrome ($CHROME, or google-chrome) over the DevTools protocol, as
- * scripts/measure-console.mjs does. Nothing of yours is read or written: the
- * configuration, the state directory, HOME and the board all live in a
+ * scripts/measure-console.mjs does. The menu is folded to its icons, the
+ * robot's head on top, and the board scrolls sideways after the card. Nothing
+ * of yours is read or written: the configuration, the state directory, HOME
+ * and the board all live in a
  * temporary directory, removed at the end (`--keep` leaves it, and prints
  * where). ffmpeg turns the frames into the videos.
  *
@@ -343,9 +345,20 @@ const named = (selector, name, scope = 'document') =>
   `[...${scope}.querySelectorAll(${JSON.stringify(selector)})].find((e) => e.innerText.trim() === ${JSON.stringify(name)})`;
 const card = (title) =>
   `[...document.querySelectorAll('[draggable="true"]')].find((c) => c.innerText.includes(${JSON.stringify(title)}))`;
-// Which column a card stands in, told by what it offers: set aside in Ready,
-// decide in review. A validated card offers nothing; its window says it.
-const offers = (title, name) => `!!${named('button', name, card(title))}`;
+// Which column a card stands in: the board draws each in a `data-board-column`.
+const inColumn = (title, column) => `${card(title)}?.closest('[data-board-column]')?.dataset.boardColumn === ${JSON.stringify(column)}`;
+// The columns share the width, none narrower than 21rem, and past what the
+// screen holds the board scrolls sideways — and a column out of sight draws
+// no card. Once the card has left the column in sight, the board is scrolled
+// to the one it went to, as a person following it would, and the card is
+// waited for there.
+async function follow(title, from, to, what) {
+  await until(() => evaluate(`!(${inColumn(title, from)})`), `the card leaving ${from}`);
+  await until(() => evaluate(`!!document.querySelector('[data-board-column=${JSON.stringify(to)}]')`), `the ${to} column`);
+  await sleep(300);
+  await evaluate(`document.querySelector('[data-board-column=${JSON.stringify(to)}]').scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })`);
+  await until(() => evaluate(inColumn(title, to)), what);
+}
 
 async function type(text) {
   for (const character of text) {
@@ -371,11 +384,13 @@ listeners.set('Page.screencastFrame', ({ data, metadata, sessionId }) => {
 async function film(theme) {
   const { base, play, close } = await stage(theme);
   await send('Network.setCookie', { name: 'ponos_token', value: TOKEN, url: base });
+  // The menu folded to its icons, the robot's head on top: room for one more column.
+  await send('Network.setCookie', { name: 'sidebar_state', value: 'false', url: base });
   const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', {
     source: `localStorage.setItem("ponos-theme", ${JSON.stringify(theme)}); localStorage.setItem("ponos-language", "en"); localStorage.setItem("ponos-dashboard-statistics", "folded");`,
   });
   await send('Page.navigate', { url: `${base}/` });
-  await until(() => evaluate(`!!(${card('Fix rounding on VAT totals')})`), 'the board');
+  await until(() => evaluate(`!!(${card('Add a dark mode to the pricing page')})`), 'the board');
   // The board under the figures: the page is scrolled to it, as a person at work would.
   await evaluate(`${named('h1, h2, h3', 'Board')}.scrollIntoView({ block: 'start' })`);
   await evaluate(POINTER);
@@ -395,7 +410,7 @@ async function film(theme) {
   // 01 — you write the ticket.
   cue();
   await sleep(400);
-  await click(await where(named('a', 'New ticket'), 'New ticket'));
+  await click(await where(named('a, button', 'New ticket'), 'New ticket'));
   await sleep(400);
   await click(await where(`document.querySelector('[role="dialog"] [role="combobox"]')`, 'the project field'));
   await click(await where(`[...document.querySelectorAll('[role="option"]')].find((o) => o.innerText.includes("Landing page"))`, 'the project'));
@@ -415,7 +430,7 @@ async function film(theme) {
   // 02 — Ponos does it.
   cue();
   await play(`claim ${TITLE}`);
-  await until(() => evaluate(`!${offers(TITLE, 'set aside')}`), 'In progress');
+  await follow(TITLE, 'ready', 'running', 'In progress');
   for (const [name, given] of [
     ['Read', { file_path: 'src/pages/pricing.tsx' }],
     ['Edit', { file_path: 'src/pages/pricing.tsx' }],
@@ -430,7 +445,7 @@ async function film(theme) {
   // 03 — you read what came back: In review, with what it cost.
   cue();
   await play('deliver 0.84');
-  await until(() => evaluate(offers(TITLE, 'Decide')), 'In review');
+  await follow(TITLE, 'running', 'review', 'In review');
   await sleep(1800);
 
   // 04 — you say yes, and he delivers: Validated.
@@ -442,6 +457,7 @@ async function film(theme) {
   // The decision said, the window closed: the card stands in Validated.
   await sleep(1600);
   await click(await where(`document.querySelector('[data-ticket-window] button[aria-label="Close"], [role="dialog"] button[aria-label="Close"]')`, 'the close button'));
+  await follow(TITLE, 'review', 'validated', 'Validated on the board');
   await pointAt(REST);
   await sleep(1200);
 
@@ -496,7 +512,7 @@ function poster(theme, shot, at) {
 }
 
 // The README's film: GitHub shows a GIF from the repository where it would only
-// link a video. Ten pictures a second and 128 colours keep it near a megabyte.
+// link a video. Ten pictures a second and 128 colours keep it under two and a half megabytes.
 function gif(theme, video) {
   const file = join(out, `console-loop-${theme}.gif`);
   execFileSync('ffmpeg', [

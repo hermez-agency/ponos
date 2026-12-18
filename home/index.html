@@ -421,10 +421,10 @@
        box: the zone's corner, x / 1280 and y / 800. */
     .console-film .frame video {
       position: absolute; left: 0; top: 0; width: 320%; height: auto; aspect-ratio: 8 / 5;
-      transform: translate(-46.9%, -54%); transition: transform .8s cubic-bezier(.4, 0, .2, 1);
+      transform: translate(-32.8%, -47.5%); transition: transform .8s cubic-bezier(.4, 0, .2, 1);
     }
     .console-film[data-step="0"] .frame video { transform: translate(-11%, -3.75%); }
-    .console-film[data-step="2"] .frame video { transform: translate(-46.9%, -60.5%); }
+    .console-film[data-step="2"] .frame video { transform: translate(-33.6%, -55%); }
     .console-film[data-step="3"] .frame video { transform: translate(-11%, -50%); }
   }
   @media (prefers-reduced-motion: reduce) { .console-film .frame video { transition: none; } }
@@ -758,7 +758,7 @@
           <video muted loop playsinline preload="none" width="1280" height="800"
                  data-light="media/console-loop-light.mp4" data-dark="media/console-loop-dark.mp4"
                  data-poster-light="media/console-loop-light-poster.webp" data-poster-dark="media/console-loop-dark-poster.webp"
-                 data-cues-light="0.0 6.8 11.0 13.5" data-cues-dark="0.0 6.8 11.0 13.5"
+                 data-cues-light="0.0 6.8 12.6 15.3" data-cues-dark="0.0 7.1 12.8 16.6"
                  aria-label="{{The console, filmed: a ticket is written in New ticket and lands in Ready; Ponos takes it to In progress, its card saying each step live — Read, Edit, Write, Bash npm test; it comes back to In review with its cost, $0.84; validate is clicked, and confirmed, and it moves to Validated.}}">
             <source src="media/console-loop-light.mp4" type="video/mp4">
           </video>
@@ -800,8 +800,8 @@
         <p>{{Two of them are yours, and each takes a few seconds. The two in between are Ponos’s.}}</p>
       </div>
       <figure class="loop-scene">
-        <img class="light" src="mascot/scene.svg?v=scene" width="1060" height="400" loading="lazy" alt="{{Ponos, the robot's head, between a ticket and the pull request it hands back: its diff, and three checks turning green.}}">
-        <img class="dark" src="mascot/scene-dark.svg?v=scene" width="1060" height="400" loading="lazy" alt="">
+        <img class="light" src="mascot/scene.svg?v=orbite" width="1060" height="400" loading="lazy" alt="{{Ponos, the robot's head, between a ticket and the pull request it hands back: its diff, and three checks turning green.}}">
+        <img class="dark" src="mascot/scene-dark.svg?v=orbite" width="1060" height="400" loading="lazy" alt="">
       </figure>
     </div>
     <ol class="gestures">
@@ -884,8 +884,14 @@
     </div>
     <ul class="list">
       <li>
-        <h4>{{A chat with your machine}}</h4>
-        <p>{{<q>Create a ticket for the SQLite migration and make it ready</q> — the console’s chat is a Claude Code session in your workspace, and it does it.}}</p>
+        <h4>{{Conversations with your machine}}</h4>
+        <p>{{<q>Create a ticket for the SQLite migration and make it ready</q> — the console’s chat is a Claude Code session in your workspace, and it does it. Several side by side, each in its panel; a new one opens on <b>suggestions</b>, and what an answer created, changed or deleted comes back as a card under it.}}</p>
+        <a class="more" href="docs/console/#the-web-console">{{The conversations →}}</a>
+      </li>
+      <li>
+        <h4>{{Your desktop’s applications, too}}</h4>
+        <p>{{When no API, CLI or browser will do, a session can drive the applications of your computer with <a href="https://github.com/trycua/cua" target="_blank" rel="noopener">Cua Driver</a> — the accessibility tree first, in the background, with a cursor of its own. <b>Off by default</b>, only the applications you list, every action logged; a password manager or a terminal is always refused.}}</p>
+        <a class="more" href="docs/configuration/#computer-use-the-desktops-applications-with-cua-driver">{{Computer use →}}</a>
       </li>
       <li>
         <h4>{{Projects, without ceremony}}</h4>
@@ -926,6 +932,7 @@
       <div class="shots-bar">
         <div class="tabs-list" role="tablist" aria-label="{{Pages of the console}}">
           <button class="tabs-trigger" role="tab" type="button" id="tab-board" aria-controls="shot-board" aria-selected="true">{{Board}}</button>
+          <button class="tabs-trigger" role="tab" type="button" id="tab-conversations" aria-controls="shot-conversations" aria-selected="false" tabindex="-1">{{(tab) Conversations}}</button>
           <button class="tabs-trigger" role="tab" type="button" id="tab-ticket" aria-controls="shot-ticket" aria-selected="false" tabindex="-1">{{A ticket}}</button>
           <button class="tabs-trigger" role="tab" type="button" id="tab-statistics" aria-controls="shot-statistics" aria-selected="false" tabindex="-1">{{Statistics}}</button>
           <button class="tabs-trigger" role="tab" type="button" id="tab-ideas" aria-controls="shot-ideas" aria-selected="false" tabindex="-1">{{(tab) Ideas}}</button>
@@ -935,8 +942,12 @@
         <span class="badge">{{in English or French · light or dark}}</span>
       </div>
       <div class="shot" role="tabpanel" id="shot-board" aria-labelledby="tab-board">
-        <img class="light" src="console/board-light.webp" width="1440" height="900" loading="lazy" alt="{{The console's board in light: columns Draft, Ready, In progress and Blocked, a card per ticket with its next action, its type and its project, and Ponos saying what he is editing on the tickets in progress.}}">
-        <img class="dark" src="console/board-dark.webp" width="1440" height="900" loading="lazy" alt="{{The console's board in dark: columns Draft, Ready, In progress and Blocked, a card per ticket with its next action, its type and its project, and Ponos saying what he is editing on the tickets in progress.}}">
+        <img class="light" src="console/board-light.webp" width="1440" height="900" loading="lazy" alt="{{The console's board in light: columns Ready, In progress and Blocked, a card per ticket with its next action, its type and its project, and Ponos saying what he is editing on the tickets in progress.}}">
+        <img class="dark" src="console/board-dark.webp" width="1440" height="900" loading="lazy" alt="{{The console's board in dark: columns Ready, In progress and Blocked, a card per ticket with its next action, its type and its project, and Ponos saying what he is editing on the tickets in progress.}}">
+      </div>
+      <div class="shot" role="tabpanel" id="shot-conversations" aria-labelledby="tab-conversations" hidden>
+        <img class="light" src="console/conversations-light.webp" width="1440" height="900" loading="lazy" alt="{{The console's conversations in light: two side by side, one opening on its suggestions, the other having written a ticket, shown as a card under the answer.}}">
+        <img class="dark" src="console/conversations-dark.webp" width="1440" height="900" loading="lazy" alt="{{The console's conversations in dark: two side by side, one opening on its suggestions, the other having written a ticket, shown as a card under the answer.}}">
       </div>
       <div class="shot" role="tabpanel" id="shot-ticket" aria-labelledby="tab-ticket" hidden>
         <img class="light" src="console/ticket-light.webp" width="1440" height="900" loading="lazy" alt="{{A ticket in the console, in light: in review, its project, type and priority, its pull request with what it cost and how long it took, the checks on GitHub, and its brief.}}">
@@ -1089,7 +1100,8 @@
         <li>{{<b>Reach Claude:</b> in <em>Environment</em>, <code>CLAUDE_CODE_OAUTH_TOKEN</code> from <code>claude setup-token</code>, or <code>ANTHROPIC_API_KEY</code>.}}</li>
         <li>{{<b>Deploy</b>, open the domain, sign in with <code>PONOS_WEB_EMAIL</code> and <code>PONOS_WEB_PASSWORD</code>.}}</li>
       </ol>
-      <p class="server-foot"><a href="https://templates.dokploy.com/?q=ponos" target="_blank" rel="noopener">{{Ponos in the Dokploy catalogue →}}</a><span class="sep"> · </span><a href="docs/server/#install-with-dokploy">{{Every variable, and the import without the catalogue →}}</a></p>
+      <p class="server-note">{{Or with Docker alone: <code>docker compose up -d</code> runs the whole of Ponos — its desktop, a Docker for your projects’ tests, Tailscale — and <code>compose.local.yaml</code> runs it on a port of your own, without a tailnet.}}</p>
+      <p class="server-foot"><a href="https://templates.dokploy.com/?q=ponos" target="_blank" rel="noopener">{{Ponos in the Dokploy catalogue →}}</a><span class="sep"> · </span><a href="docs/server/#install-with-dokploy">{{Every variable, and the import without the catalogue →}}</a><span class="sep"> · </span><a href="docs/server/#docker">{{Docker compose →}}</a></p>
     </div>
 
     <div class="closing">

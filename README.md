@@ -30,7 +30,7 @@ curl -LsSf https://raw.githubusercontent.com/hermez-agency/ponos/main/install.sh
 ```
 
 <p align="center">
-  <b><a href="https://the-ponos.app/#handmade"><span data-pr="ponos">729</span> of the <span data-pr="total">788</span> pull requests in this repository were opened by Ponos</a></b>, from tickets on its own board.
+  <b><a href="https://the-ponos.app/#handmade"><span data-pr="ponos">742</span> of the <span data-pr="total">801</span> pull requests in this repository were opened by Ponos</a></b>, from tickets on its own board.
 </p>
 
 <p align="center">
@@ -105,7 +105,10 @@ a small model read the ticket and choose.
 | **Diagnostic** | *The emails do not go out* | The cause, with its proof — files and lines, logs, commands —, found read-only; then the fix tickets, written and linked for you. |
 
 Tickets also [come back on their own](guide/tickets.md#what-comes-back-on-its-own) on a schedule, and the
-console's chat is a Claude Code session in your workspace — and several conversations can answer at once, each in its own tab.
+console's chat is a Claude Code session in your workspace — several conversations side by side, each in its panel and
+answering at once, a new one opening on suggestions, and what an answer created, changed or deleted shown as a card under it.
+When no API, CLI or browser will do, a session can also drive the desktop's applications with Cua Driver — off by default:
+[computer use](guide/configuration.md#computer-use-the-desktops-applications-with-cua-driver).
 
 ## A board of its own
 
@@ -116,7 +119,7 @@ in `ponos.db`, on your machine — the [board](guide/board.md#where-the-tickets-
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/console/board-dark.webp">
-    <img src="docs/console/board-light.webp" width="49%" alt="The console's board: columns Ready, In progress, In review and Validated, a card per ticket, and Ponos in the top bar saying what he is doing.">
+    <img src="docs/console/board-light.webp" width="49%" alt="The console's board: columns Ready, In progress and Blocked, a card per ticket with its next action, and Ponos saying what he is editing on the tickets in progress.">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/console/ticket-dark.webp">

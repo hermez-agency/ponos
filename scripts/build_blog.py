@@ -67,7 +67,7 @@ OG_LOCALES = {"en": "en_US", "fr": "fr_FR", "de": "de_DE", "es": "es_ES", "pt-BR
 # une image par son URL, le favicon et la carte de partage de l'index changent donc d'URL avec lui.
 MASCOT_VERSION = "tete"
 # La carte de partage a sa propre version : elle change quand la scène change, pas la tête.
-SHARE_VERSION = "scene"
+SHARE_VERSION = "orbite"
 # Une carte par langue que le site partage — le texte est dessiné dedans ; l'allemand, l'espagnol
 # et le portugais prennent l'anglaise. `node scripts/mascot.mjs` les écrit.
 SHARE_CARDS = {"fr": "mascot/og-fr.png"}
