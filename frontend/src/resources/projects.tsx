@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Archive, Check, Clock, Columns2, Copy, FileText, Folder, FolderGit2, LayoutGrid, Plus, SearchX, Stethoscope, X } from "lucide-react"
+import { Archive, Check, Clock, Columns2, Copy, FileText, Folder, FolderGit2, LayoutGrid, Plus, SearchX, X } from "lucide-react"
 import {
   ActionList,
   useFormContext,
@@ -704,15 +704,18 @@ export function RowMenu({ project, onDeleted, className }: { project: ProjectIte
 
 /** “+ Ticket”, beside the link of a card or a row and not inside it: the dialog is the dashboard's
  * “New ticket”, with the project already in its field — and none to point at for a line of `config.toml`.
- * `xs`, floating in a card's corner; `sm`, the height of a project's own header actions. */
+ * `xs`, floating in a card's corner; `primary`, the one filled button of a project's own header,
+ * which says “New ticket” whole. */
 export function NewTicket({
   project,
   className,
   size = "xs",
+  primary = false,
 }: {
   project: ProjectItem
   className?: string
   size?: "xs" | "sm"
+  primary?: boolean
 }) {
   const link = useViewLink({ resource: tickets, action: "create" })
   if (!isAPage(project.id)) return null
@@ -722,33 +725,31 @@ export function NewTicket({
         to={carrying(link.to, { project: project.id })}
         onClick={link.onOpen}
         data-project-new-ticket
-        className={cn(buttonVariants({ variant: "outline", size }), "bg-card whitespace-nowrap")}
+        className={cn(
+          buttonVariants({ variant: primary ? "default" : "outline", size }),
+          !primary && "bg-card",
+          "whitespace-nowrap"
+        )}
       >
         <Plus />
-        <span aria-hidden>{t("Ticket")}</span>
-        <span className="sr-only">{t("New ticket for {{name}}", { name: project.name })}</span>
+        {primary ? (
+          t("New ticket")
+        ) : (
+          <>
+            <span aria-hidden>{t("Ticket")}</span>
+            <span className="sr-only">{t("New ticket for {{name}}", { name: project.name })}</span>
+          </>
+        )}
       </Link>
     </div>
   )
 }
 
-/** “Diagnose”: the same dialog, already a Diagnostic of this project — the title is the
+/** Where “Diagnose” leads: the same dialog, already a Diagnostic of this project — the title is the
  * symptom as you would say it, and the session finds the cause and writes the fixes. */
-export function DiagnoseButton({ project }: { project: ProjectItem }) {
+export function useDiagnoseLink(project: ProjectItem) {
   const link = useViewLink({ resource: tickets, action: "create" })
-  if (!isAPage(project.id)) return null
-  return (
-    <Link
-      to={carrying(link.to, { project: project.id, type: "diagnostic" })}
-      onClick={link.onOpen}
-      data-project-diagnose
-      title={t("Something does not work: a session finds why, then writes the tickets that fix it")}
-      className={cn(buttonVariants({ variant: "outline", size: "sm" }), "bg-card whitespace-nowrap")}
-    >
-      <Stethoscope />
-      {t("Diagnose")}
-    </Link>
-  )
+  return { to: carrying(link.to, { project: project.id, type: "diagnostic" }), onOpen: link.onOpen }
 }
 
 function ProjectCard({ project, onDeleted }: { project: ProjectItem; onDeleted: () => void }) {

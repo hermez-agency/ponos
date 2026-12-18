@@ -156,7 +156,9 @@ export function DeleteProjectDialog({
 }
 
 /** The “…” menu of a project: archiving it — put away, nothing lost, undone
- * from the same menu — and the entry that opens the dialog above. */
+ * from the same menu — and the entry that opens the dialog above. On the
+ * project's own page, what is done to it now and then comes first
+ * (`children`): editing it, its image, a diagnostic. */
 export function ProjectMenu({
   project,
   tickets,
@@ -164,6 +166,7 @@ export function ProjectMenu({
   onShelve,
   deletable = true,
   className,
+  children,
 }: {
   project: Deletable
   tickets: number | null
@@ -173,10 +176,12 @@ export function ProjectMenu({
   /** Whether it offers to delete it: an admin's. */
   deletable?: boolean
   className?: string
+  /** The entries above archiving and deleting. */
+  children?: React.ReactNode
 }) {
   const t = useT()
   const [asking, setAsking] = React.useState(false)
-  if (!onShelve && !deletable) return null
+  if (!onShelve && !deletable && !children) return null
   const shelve = async (shelved: boolean) => {
     if (!onShelve) return
     try {
@@ -211,6 +216,8 @@ export function ProjectMenu({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          {children}
+          {children && (onShelve || deletable) ? <DropdownMenuSeparator /> : null}
           {onShelve ? (
             <DropdownMenuItem data-project-shelve onSelect={() => void shelve(!project.shelved)}>
               {project.shelved ? <ArchiveRestore /> : <Archive />}

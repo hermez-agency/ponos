@@ -39,9 +39,11 @@ test.describe("at 1440px", () => {
     await expect(item(page, "Website")).toHaveAttribute("aria-pressed", "true")
     await expect(panel(page).getByRole("heading", { name: "Website" })).toBeVisible()
     await expect(panel(page)).toContainText("example/website")
-    // One "New ticket", the board's, not a second one in the header.
+    // One "New ticket", the header's, not a second one over the board.
     await expect(panel(page).getByText("New ticket", { exact: true })).toHaveCount(1)
-    await expect(panel(page).getByRole("link", { name: "Edit" })).toBeVisible()
+    await panel(page).getByRole("button", { name: "More actions on “Website”" }).click()
+    await expect(page.getByRole("menuitem", { name: "Edit" })).toBeVisible()
+    await page.keyboard.press("Escape")
     // The context made way for the project: a link back, not a second header.
     await expect(page.locator('[data-slot="context-block"]')).toHaveCount(0)
     await expect(panel(page).getByRole("link", { name: /global context/ })).toBeVisible()
@@ -54,8 +56,11 @@ test.describe("at 1440px", () => {
   test("the panel is the page of the project: its tabs, its figures, its tickets", async ({ page }) => {
     await open(page)
     await item(page, "Website").click()
-    for (const name of ["Tickets", "Ideas", "Context", "Settings"]) await expect(tab(panel(page), name)).toBeVisible()
+    for (const name of ["Tickets", "Report", "Ideas", "Context", "Settings"]) await expect(tab(panel(page), name)).toBeVisible()
     await expect(tab(panel(page), "Tickets")).toHaveAttribute("aria-selected", "true")
+    // The figures are the report's, not a block over the tickets.
+    await expect(panel(page).locator('[data-slot="statistics-band"]')).toHaveCount(0)
+    await tab(panel(page), "Report").click()
     await expect(panel(page).locator('[data-slot="statistics-band"]')).toBeVisible()
     // No way back to a list that is right there.
     await expect(panel(page).getByRole("link", { name: "Projects", exact: true })).toHaveCount(0)
@@ -135,5 +140,31 @@ test.describe("on a phone", () => {
     await expect(page).toHaveURL(/view=console\/projects\/read/)
     await expect(page.getByRole("heading", { name: "Website" })).toBeVisible()
     await expect(panel(page)).toHaveCount(0)
+  })
+})
+
+test.describe("at 1440 × 960", () => {
+  test.use({ viewport: { width: 1440, height: 960 } })
+
+  test("the panel shows a ticket's title and “New ticket” without scrolling", async ({ page }) => {
+    await open(page)
+    await item(page, "Journal").click()
+    const create = panel(page).getByRole("link", { name: "New ticket", exact: true })
+    await expect(create).toBeInViewport()
+    await create.click()
+    const dialog = page.getByRole("dialog")
+    await expect(dialog.getByRole("group").filter({ hasText: "Project" }).getByRole("combobox")).toContainText("Journal")
+    await dialog.getByLabel("Title").fill("In the panel's first screen")
+    await dialog.getByRole("button", { name: "Launch the ticket" }).click()
+    await expect(dialog).toBeHidden()
+
+    // Journal rather than Website: the statistics of Website are tested on a
+    // project with no ticket in the period.
+    await page.reload()
+    await item(page, "Journal").click()
+    const title = panel(page).getByText("In the panel's first screen").filter({ visible: true }).first()
+    await expect(title).toBeInViewport()
+    await expect(create).toBeInViewport()
+    await expect(panel(page).locator('[data-slot="statistics-band"]')).toHaveCount(0)
   })
 })

@@ -562,8 +562,8 @@ the documents; both are kept in the address, so a shared link or a reload opens 
 It is drawn in **three layouts**, and the tab you are on is in the address. *Columns*, the one
 it opens on, puts the list on the left, one compact line per project (icon, name, type, tickets,
 last activity), and on the right the project picked in the list (the global context is no longer here: it has [its own page](#the-context-page)): its
-page, the very one its address opens — the same header (*+ Ticket*, *Edit*, the “…” menu), the
-same figures and the same *Tickets*, *Ideas*, *Schedules*, *Context* and *Settings* tabs — without the way back
+page, the very one its address opens — the same header (*New ticket*, the “…” menu), the
+same *Tickets*, *Report*, *Ideas*, *Schedules*, *Context* and *Settings* tabs — without the way back
 to a list that is right there, and with *Open the project's page ↗* to see it alone, on the tab
 the panel is on (`&tab=ideas`). The tab picked is kept from one project to the next, and a
 project is read once for the panel and the page alone. On a screen too narrow for two columns,
@@ -572,21 +572,37 @@ workspace you half remember: a project is recognised by its name and its shape r
 read. *Table* is for comparing them — which of these eleven has no repository, which has
 no path on this machine — because that is a question a grid of cards will not answer.
 
-**And a project is a page you can change.** Open one and it says what it declares and, under
-that, its *brief* — the audience, the voice, the conventions, the things never to do, which
-every ticket of that project is told before it is told the ticket. *Edit* opens the same
+**A project's page opens on its tickets.** Its header is one line: the project's icon and
+name, under the name where its tickets stand (*3 tickets · 1 ready · 1 running*) and a quiet
+link to its repository; on the right, *New ticket* — the dashboard's dialog, the project
+already chosen, offered to whoever may write — and a “…” menu with *Edit*, *Change the
+image*, *Diagnose*, *Archive* and *Delete*. A problem the health checks already know about
+on this project is said beside *New ticket* (see [A
+diagnostic](board.md#a-diagnostic-the-cause-then-the-tickets-that-fix-it)). Under the tabs come the list's search and filters,
+then the tickets — on a laptop's screen, the first ones without scrolling. The goals and
+the statistics are the *Report* tab's (`&tab=report`), and the project's id and its path on
+this machine, each with a button that copies it, are the first card of its *Settings* tab,
+*Project information*. A project the configuration alone names, which has no settings tab,
+says its repository and its path over its tickets.
+
+**And a project is a page you can change.** Its *Context* tab holds its *brief* — the
+audience, the voice, the conventions, the things never to do, which every ticket of that
+project is told before it is told the ticket. *Edit*, in the “…” menu, opens the same
 four fields the page holds: the name, the repository, the path, and the brief itself. What
 is written goes to the column your page already carries — `Repository`, `github` or `repo`,
 whichever you named it — rather than to a second one beside it.
 
 **What else a project's page gathers.** Its *Schedules* tab (`&tab=schedules`) is the list of
 the schedules whose tickets are for it, in a table or a calendar, with *New schedule* already
-set on the project. Under the figures of its *Tickets* tab, a *Goals* box lists the active goals
+set on the project. Its *Report* tab (`&tab=report`) holds a *Goals* box, which lists the active goals
 that name it, each with *n of m tickets done* and its bar, and *See every goal of the project*
-opens the Goals page kept to it.
+opens the Goals page kept to it, and under it the project's statistics — the same band as the
+Board page's, its periods and its *Export (CSV)*, asked for that project alone. They are read
+when the tab is opened: on the *Tickets* tab nothing arrives late above the tickets to push
+them down.
 
-**A project can be deleted** — from its card or row (the “…” menu) and from its page, next to
-*Edit*. A dialog names it, counts the tickets that point at it and asks for its name before
+**A project can be deleted** — from its card or row (the “…” menu) and from its page, in the
+same menu as *Edit*. A dialog names it, counts the tickets that point at it and asks for its name before
 the button turns on; the server asks for the name as well. A project that is only hidden would
 still be synchronised, and the runner would still take its ready tickets, so deleting is done
 where the runner looks: the project's page is put in the board's trash (flagged in `ponos.db`,
@@ -685,11 +701,11 @@ old —, so changing the period or the project redraws the figures without readi
 **blocks, by cause and week**: one bar a week, stacked by family, and beside it every
 cause of the period with its count — see [Why a ticket stopped](tickets.md#why-a-ticket-stopped) —, and the
 **code tickets done, by sub-type and week**, with the average cost and duration of each sub-type —
-see [The sub-type of a code ticket](board.md#the-sub-type-of-a-code-ticket). Both are folded behind a *Show more* button, on the Board page and on a project's page alike, and stays as you left it in this browser. The page they used to have is gone, and its old address,
+see [The sub-type of a code ticket](board.md#the-sub-type-of-a-code-ticket). Both are folded behind a *Show more* button, on the Board page and on a project's *Report* tab alike, and stays as you left it in this browser. The page they used to have is gone, and its old address,
 `/?view=console/statistics/list`, leads to the Board page.
 
 **Exporting the cost, to re-bill a project.** *Export (CSV)*, beside the period, downloads one row per
-session ended in that period — on the Board page, every project's; on a project's page, that project's. The
+session ended in that period — on the Board page, every project's; on a project's *Report* tab, that project's. The
 columns are `date`, `ticket`, `lien`, `type`, `sous-type`, `modèle`, `statut final`, `durée (s)`,
 `coût (USD)` and `PR`, and the `coût (USD)` column adds up to the cost the card shows for the same
 period. The same file is `GET /api/spending.csv?project=<id or name>&month=2026-10` (`from=` and `to=`
