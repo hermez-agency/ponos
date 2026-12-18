@@ -773,7 +773,12 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     # the CSS add 0.17 kB. The first load came to 553.1 kB and the ceiling went
     # to 554 kB, by ticket. Six suggestions in an empty conversation (PON-786) —
     # their buttons, icons and French, drawn with the welcome and so not behind
-    # a `lazy()` — added 0.3 kB, to 553.4 kB, under that ceiling.
+    # a `lazy()` — added 0.3 kB, to 553.4 kB, under that ceiling. Brand Assets'
+    # admin frame (PON-793) — the menu's active and hovered entries, the top
+    # bar and, in dark, the night background and the glass of cards and
+    # popovers, rules its registry now writes into `theme.css` — added 0.52 kB
+    # of CSS, and react-resource-view 2.7.0 0.04 kB to `views`: the first load
+    # came to 554.2 kB and the ceiling went to 555 kB, by ticket.
     # For a reader of French, that is with the dictionary the page then asks
     # for: the heavier of the two first loads is the one held to the budget.
     page = (STATIC / "index.html").read_text(encoding="utf-8")
@@ -784,7 +789,7 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     assert len(french) == 1, f"one French dictionary expected, the build left {french}"
     assert french[0] not in first, "the French dictionary is fetched by readers of English too"
     weight = sum(len(gzip.compress(path.read_bytes(), compresslevel=9)) for path in first + french)
-    assert weight < 554_000, f"the first load in French is {weight // 1000} kB compressed"
+    assert weight < 555_000, f"the first load in French is {weight // 1000} kB compressed"
 
 
 @case
