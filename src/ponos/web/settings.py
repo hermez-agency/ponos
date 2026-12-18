@@ -825,6 +825,49 @@ SECTIONS: tuple[Section, ...] = (
             ),
         ),
     ),
+    Section(
+        key="computer",
+        group="execution",
+        title="Computer use",
+        blurb="Let a session read and drive the desktop's applications with Cua Driver, when "
+        "no API, CLI or Claude in Chrome does the job. Off by default; a password manager, a "
+        "terminal and this console are always refused.",
+        fields=(
+            Field(
+                "computer",
+                "enabled",
+                "bool",
+                "Computer use",
+                "The one switch: off, no session is given the desktop, whatever the lists say. "
+                "Every action is written in the ticket's journal — what is typed is not, only "
+                "its length. Needs the `cua-driver` service: `ponos computer install`.",
+            ),
+            Field(
+                "computer",
+                "tickets",
+                "bool",
+                "Also for tickets run in the background",
+                "Off: only the console's conversations, where you see what the agent does and "
+                "can stop it. On: the tickets `ponos run` picks up may drive the desktop too.",
+            ),
+            Field(
+                "computer",
+                "background",
+                "lines",
+                "Applications in the background",
+                "One name per line. Read through their accessibility tree alone: nothing is "
+                "typed, nothing is clicked by coordinates, and your mouse stays yours.",
+            ),
+            Field(
+                "computer",
+                "foreground",
+                "lines",
+                "Applications in the foreground",
+                "One name per line. Pixels and keyboard too: it can touch whatever is in "
+                "front, so name only what you accept to see driven.",
+            ),
+        ),
+    ),
     # -- communication -------------------------------------------------------
     Section(
         key="notify",
@@ -1002,6 +1045,7 @@ def _fallback(config: Config, entry: Field) -> object:
         "openrouter": config.openrouter,
         "speech": config.speech,
         "browser": config.browser,
+        "computer": config.computer,
         "claude": config.claude,
         "permissions": config.permissions,
         "github_access": config.github_access,

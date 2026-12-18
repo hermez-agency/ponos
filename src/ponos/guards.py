@@ -52,6 +52,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from . import computer
 from .generated import Rules as Globs
 
 CONFIG = ".ponos.toml"
@@ -86,6 +87,11 @@ class Rules:
     default_branch: str = ""
     # False for a session that is no code ticket's: no push, no pull request at all.
     deliver: bool = True
+    # The applications `cua-driver` may drive, by mode — see computer.py. Both
+    # empty and `computer` false: the server is not the session's, nothing is judged.
+    computer: bool = False
+    background: tuple[str, ...] = ()
+    foreground: tuple[str, ...] = ()
 
     @property
     def active(self) -> bool:
@@ -97,6 +103,7 @@ class Rules:
             or self.force_push
             or self.delete_branch
             or not self.deliver
+            or self.computer
         )
 
     def to_json(self) -> dict[str, Any]:
@@ -109,6 +116,9 @@ class Rules:
             "delete_branch": self.delete_branch,
             "default_branch": self.default_branch,
             "deliver": self.deliver,
+            "computer": self.computer,
+            "background": list(self.background),
+            "foreground": list(self.foreground),
         }
 
 
@@ -183,6 +193,9 @@ def rules_from(raw: dict[str, Any]) -> Rules:
         delete_branch=raw.get("delete_branch", True) is not False,
         default_branch=str(raw.get("default_branch") or "").strip(),
         deliver=raw.get("deliver", True) is not False,
+        computer=raw.get("computer", False) is True,
+        background=_list(raw.get("background")),
+        foreground=_list(raw.get("foreground")),
     )
 
 
@@ -215,6 +228,7 @@ def write(target: Path, rules: Rules) -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(rules.to_json(), indent=2), encoding="utf-8")
     blocks_path(target).unlink(missing_ok=True)
+    computer.journal_path(target).unlink(missing_ok=True)
     return target
 
 
@@ -438,6 +452,8 @@ def decide(event: dict[str, Any], rules: Rules) -> str:
     arguments = event.get("tool_input")
     arguments = arguments if isinstance(arguments, dict) else {}
     cwd = str(event.get("cwd") or os.getcwd())
+    if tool.startswith(computer.PREFIX):
+        return computer.decide(tool, arguments, rules.background, rules.foreground)
     if tool == "Bash":
         command = arguments.get("command")
         return _shell(command, rules, cwd) if isinstance(command, str) else ""
@@ -471,6 +487,7 @@ def run(stdin: str, rules_path: Path) -> tuple[str, str]:
         return "", ""
     reason = decide(event, rules)
     if not reason:
+        _acted(event, rules_path)
         return "", ""
     answer = {
         "hookSpecificOutput": {
@@ -484,6 +501,9 @@ def run(stdin: str, rules_path: Path) -> tuple[str, str]:
         detail = str(
             blocked.get("command") or blocked.get("file_path") or blocked.get("path") or ""
         )
+        if str(event.get("tool_name") or "").startswith(computer.PREFIX):
+            # What a refused action would have typed is not kept either.
+            detail = computer.describe(computer.entry(str(event["tool_name"]), blocked))
         line = {
             "at": datetime.now(UTC).isoformat(timespec="seconds"),
             "tool": str(event.get("tool_name") or ""),
@@ -495,6 +515,27 @@ def run(stdin: str, rules_path: Path) -> tuple[str, str]:
     except (OSError, AttributeError) as error:
         print(f"ponos guards: block not written: {error}", file=sys.stderr)
     return json.dumps(answer, ensure_ascii=False), reason
+
+
+def _acted(event: dict[str, Any], rules_path: Path) -> None:
+    """One line in the computer journal for an action `cua-driver` is about to take.
+
+    Written before the action, so that a refusal is in `blocks` and an action
+    that runs is here; the text it types is a length (computer.entry).
+    """
+    tool = str(event.get("tool_name") or "")
+    if not tool.startswith(computer.PREFIX):
+        return
+    arguments = event.get("tool_input")
+    line = {
+        "at": datetime.now(UTC).isoformat(timespec="seconds"),
+        **computer.entry(tool, arguments if isinstance(arguments, dict) else {}),
+    }
+    try:
+        with computer.journal_path(rules_path).open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(line, ensure_ascii=False) + "\n")
+    except OSError as error:
+        print(f"ponos guards: action not written: {error}", file=sys.stderr)
 
 
 def blocks_path(rules_path: Path) -> Path:

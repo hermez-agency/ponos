@@ -48,7 +48,19 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from .. import db, disk, openrouter, progress, provider, session, skills, speech, voice
+from .. import (
+    computer,
+    db,
+    disk,
+    guards,
+    openrouter,
+    progress,
+    provider,
+    session,
+    skills,
+    speech,
+    voice,
+)
 from .. import log as log_module
 from ..config import Config, state_dir
 from . import agui, chats, titling
@@ -975,10 +987,14 @@ class Chat:
         message = "\n\n".join(part for part in (text, files.brief(carried or [])) if part)
         if self.project:
             message = f"[This conversation is about the project “{self.project}”.]\n\n{message}"
-        prompt = f"{self.brief()}\n\n{message}" if first else message
+        brief = self.brief()
+        if computer.wanted(self.config, ticket=False):
+            brief = f"{brief}\n\n{computer.prompt(self.config)}"
+        prompt = f"{brief}\n\n{message}" if first else message
         chosen = self.effective_model()
         cwd = self._cwd()
         self._place_skills(cwd)
+        guard, servers = self._desktop(log)
         try:
             outcome = session.run(
                 prompt,
@@ -996,8 +1012,11 @@ class Chat:
                 on_event=lambda event: self._on_event(event, turn),
                 stop=stop,
                 attribution=self.config.claude.attribution,
+                mcp_config=servers,
+                guard=guard,
             )
         except Exception as error:
+            self._journal_desktop(guard)
             logger.exception("console: the turn failed", extra=log_module.FILE_ONLY)
             with self._lock:
                 self._stop = None
@@ -1020,6 +1039,7 @@ class Chat:
             self.chats.advance()
             return
 
+        self._journal_desktop(guard)
         if outcome.stopped:
             self._stopped(outcome, first, started, turn)
             return
@@ -1090,6 +1110,43 @@ class Chat:
             logger.exception(
                 "console: the title could not be summarised", extra=log_module.FILE_ONLY
             )
+
+    def _desktop(self, log: Path) -> tuple[Path | None, Path | None]:
+        """The rules and the servers file that give this turn the desktop — `(None, None)` where it is off.
+
+        The conversation is somebody's: it is the one place the desktop is
+        always given when `[computer] enabled`, whatever `tickets` says.
+        """
+        if not computer.wanted(self.config, ticket=False):
+            return None, None
+        try:
+            rules = guards.write(
+                log.with_suffix(".guards.json"),
+                guards.Rules(
+                    computer=True,
+                    background=self.config.computer.background,
+                    foreground=self.config.computer.foreground,
+                    # A conversation is no ticket: it pushes nothing of its own, and the
+                    # git rules of a ticket are not its to answer.
+                    push_default=False,
+                    force_push=False,
+                    delete_branch=False,
+                ),
+            )
+            return rules, computer.mcp_config(log.with_suffix(".mcp.json"), self.config)
+        except OSError:
+            logger.exception("console: the desktop could not be given", extra=log_module.FILE_ONLY)
+            return None, None
+
+    @staticmethod
+    def _journal_desktop(guard: Path | None) -> None:
+        """What the turn did on the desktop, one line each in ponos.log — see computer.py."""
+        if guard is None:
+            return
+        for action in computer.journal(guard):
+            logger.info("computer: %s", computer.describe(action))
+        for one in guards.blocks(guard):
+            logger.info("computer: refused %s — %s", one["detail"], one["reason"])
 
     def _ask_title(self, asked: str) -> str:
         """What the light model answers to `asked` — "" when it could not."""

@@ -2476,6 +2476,22 @@ def _vault_projects(projects: list[str]) -> str:
     return "every project" if vault_store.EVERY in projects else ", ".join(projects)
 
 
+def command_computer(args: argparse.Namespace) -> int:
+    """Computer use: write the user unit of `cua-driver serve`, and start it — see computer.py."""
+    from . import computer
+
+    config = load_config()
+    if args.action == "status":
+        print(f"cua-driver: {computer.active()}")
+        return 0
+    failed = computer.install(config)
+    if failed:
+        bad(failed)
+        return 1
+    ok(f"{computer.SERVICE} enabled and started")
+    return 0
+
+
 def command_machine(args: argparse.Namespace) -> int:
     """The Machine page's second factor: a TOTP secret drawn, kept in the vault, shown once.
 
@@ -3337,6 +3353,18 @@ def _add_console_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     drawing_code.add_argument("--label", help="the name the authenticator app shows")
     drawing_code.add_argument("--off", action="store_true", help="remove it: no second factor")
     computer.set_defaults(function=command_machine, action="totp")
+
+    using = subparsers.add_parser(
+        "computer", help="computer use: the user service of Cua Driver (`install`, `status`)"
+    )
+    using.add_argument(
+        "action",
+        choices=("install", "status"),
+        nargs="?",
+        default="status",
+        help="`install` writes and starts the user service of Cua Driver; `status` says if it runs",
+    )
+    using.set_defaults(function=command_computer)
 
     tailnet = subparsers.add_parser(
         "tailscale", help="the console on your tailnet, the MCP connector through Funnel"

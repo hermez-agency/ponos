@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import time
 from collections.abc import Callable, Sequence
@@ -20,6 +21,7 @@ from ponos import (
     db,
     execution,
     guards,
+    journal,
     kinds,
     profiles,
     projects,
@@ -355,6 +357,35 @@ def a_document_session_is_asked_for_its_report_once_and_never_twice(state_home: 
     state.wrote_up(job.ticket.id)
     assert not runner._report_missing(job, _outcome())
     assert "    · stopped without its report, and was already asked for one once" in said
+
+
+@case
+def the_session_asked_for_its_report_answers_to_the_same_guards(state_home: Path) -> None:
+    """The desktop handed to the write-up goes with its rules: lists, refusals, journal."""
+    runner, _, said = _runner()
+    runner.config.computer = C.Computer(
+        enabled=True, tickets=True, command=sys.executable, background=("Firefox",)
+    )
+    job = _job()
+    job.workdir.mkdir(parents=True)
+    log = job.workdir.parent / "logs" / "x.jsonl"
+    given: dict[str, Any] = {}
+
+    def paid(ticket: str, prompt: str, **options: Any) -> session.Outcome:
+        given.update(options)
+        guards.run(
+            json.dumps({"tool_name": "mcp__cua-driver__press", "tool_input": {"app": "Firefox"}}),
+            options["guard"],
+        )
+        return _outcome(session_id="s-2")
+
+    runner._paid = paid  # type: ignore[method-assign]  # a double: what the session is given is kept
+    runner._write_up(job, _outcome(), log, "sonnet", None, journal.Run(None))
+    assert "mcp_config" in given, "the desktop is handed to the write-up"
+    rules = json.loads(Path(given["guard"]).read_text(encoding="utf-8"))
+    assert rules["computer"] is True and rules["background"] == ["Firefox"], rules
+    assert Path(given["guard"]).name == "x-report.guards.json", "its own, beside its own log"
+    assert any("computer:" in line and "Firefox" in line for line in said), said
 
 
 @case
