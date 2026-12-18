@@ -30,7 +30,7 @@ curl -LsSf https://raw.githubusercontent.com/hermez-agency/ponos/main/install.sh
 ```
 
 <p align="center">
-  <b><a href="https://the-ponos.app/#handmade"><span data-pr="ponos">729</span> of the <span data-pr="total">788</span> pull requests in this repository were opened by Ponos</a></b>, from tickets on its own board.
+  <b><a href="https://the-ponos.app/#handmade"><span data-pr="ponos">740</span> of the <span data-pr="total">799</span> pull requests in this repository were opened by Ponos</a></b>, from tickets on its own board.
 </p>
 
 <p align="center">
@@ -171,7 +171,7 @@ installer arms, how Ponos updates itself and every variable it reads are in
 [Installation](guide/installation.md#installation); where it stops, and what to do, in
 [Troubleshooting](guide/troubleshooting.md#while-installing).
 
-Or in a container, on your machine or behind a domain: `docker compose up -d`, then the
+Or in a container, on your machine or behind a domain: `docker compose -f compose.local.yaml up -d` (alone, one port) or `docker compose up -d` (with Tailscale), then the
 console's first connection — see [Docker](guide/server.md#docker). On Dokploy, a template does it in one
 click: [Install with Dokploy](guide/server.md#install-with-dokploy).
 On a server of your own, reached by your tailnet only, with Docker for the projects and the

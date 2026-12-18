@@ -1,0 +1,54 @@
+# Ponos in one container, on your own machine or any host with Docker: no
+# tailnet, no Docker-in-Docker, one published port. The same image as
+# compose.yaml, which is the server's setup (Tailscale, dind, the exit node).
+#
+#   docker compose -f compose.local.yaml up -d
+#   docker compose -f compose.local.yaml logs ponos    # "code  XXXX-XXXX"
+#
+# The console listens on 0.0.0.0 in the container and is published on
+# PONOS_PORT (8787), on 127.0.0.1 only unless PONOS_BIND says otherwise.
+# It is never open: a connection from outside the container's loopback asks for
+# the installation code, then the account, and the API for the token. Behind a
+# reverse proxy or on the Internet, set PONOS_WEB_EMAIL and PONOS_WEB_PASSWORD.
+# What a container cannot do (Chrome on a desktop, notifications, Tailscale) is
+# left off: see guide/server.md, "What a container answers instead of the machine".
+# Without dind, a project whose tests start a Docker stack has no Docker.
+
+services:
+  ponos:
+    image: ghcr.io/hermez-agency/ponos:latest
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${PONOS_BIND:-127.0.0.1}:${PONOS_PORT:-8787}:8787"
+    shm_size: 1gb
+    stop_grace_period: 30s
+    environment:
+      PONOS_WEB_EMAIL: ${PONOS_WEB_EMAIL:-}
+      PONOS_WEB_PASSWORD: ${PONOS_WEB_PASSWORD:-}
+      PONOS_WEB_TOKEN: ${PONOS_WEB_TOKEN:-}
+      PONOS_VAULT_KEY: ${PONOS_VAULT_KEY:-}
+      GH_TOKEN: ${GH_TOKEN:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
+      PONOS_TELEGRAM_TOKEN: ${PONOS_TELEGRAM_TOKEN:-}
+      PONOS_SLACK_TOKEN: ${PONOS_SLACK_TOKEN:-}
+      PONOS_LANGUAGE: ${PONOS_LANGUAGE:-}
+      TZ: ${TZ:-UTC}
+      PONOS_BROWSER_PROFILES: ${PONOS_BROWSER_PROFILES:-default}
+    volumes:
+      - ponos-data:/data
+      - ponos-workspace:/workspace
+      - ponos-claude:/home/ponos/.claude
+      - ponos-profiles:/data/profiles
+      - ponos-ssh:/home/ponos/.ssh
+      - ponos-cache:/home/ponos/.cache
+
+volumes:
+  ponos-data:
+  ponos-workspace:
+  ponos-claude:
+  ponos-profiles:
+  ponos-ssh:
+  ponos-cache:

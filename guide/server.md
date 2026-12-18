@@ -120,6 +120,17 @@ add `ports: ["127.0.0.1:8787:8787"]` to the `docker` service, whose network `pon
 then open `http://127.0.0.1:8787` — the request comes from Docker's network rather than
 from loopback, so the first connection asks for the code from the logs.
 
+**Without a tailnet**, `compose.local.yaml` runs the same image alone — no `docker` service,
+no Tailscale — and publishes the console on `PONOS_PORT` (8787), on `127.0.0.1` unless
+`PONOS_BIND=0.0.0.0` opens it to the network. It listens on `0.0.0.0` inside the container, and
+stays behind the installation code, the account and the token. The volumes and variables below
+are the same; a project whose tests start a Docker stack has no Docker there.
+
+```sh
+docker compose -f compose.local.yaml up -d
+docker compose -f compose.local.yaml logs ponos   # "code  XXXX-XXXX"
+```
+
 **One service, supervised.** supervisord, as the `ponos` user, runs six programs and starts
 each one again alone when it stops: the daemon — `ponos daemon`, the one process that holds
 the places and starts the next ready ticket the moment one frees — and the console, whose
