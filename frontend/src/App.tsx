@@ -15,7 +15,6 @@ import { UpdateNotice } from "@/components/console/install-app"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { ConsoleProvider, useConsole } from "@/hooks/use-console"
-import { RunnerMoodProvider } from "@/hooks/use-mood"
 import { useBoardWith } from "@/lib/board-store"
 import { useLanguage } from "@/lib/i18n"
 import { ticketNamed } from "@/lib/ticket-reference"
@@ -178,11 +177,9 @@ export default function App() {
   return (
     <TooltipProvider>
       <ConsoleProvider>
-        <RunnerMoodProvider>
-          <RouterProvider router={router} />
-          <Toaster />
-          <UpdateNotice />
-        </RunnerMoodProvider>
+        <RouterProvider router={router} />
+        <Toaster />
+        <UpdateNotice />
       </ConsoleProvider>
     </TooltipProvider>
   )

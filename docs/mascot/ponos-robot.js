@@ -47,7 +47,8 @@
  * `size` (pixels; without it the robot takes the width of its container),
  * `still` (hold the pose, never move nor blink — what a list of a hundred
  * robots asks for, where only the ones that are doing something should look
- * like it).
+ * like it), `detail` (the full drawing whatever the size — for a mark, which
+ * is the logo and has to look like it even at 28 pixels).
  *
  * The web console bundles this very file rather than a copy of it: a hundred
  * robots on one board is a hundred shadow roots, so they share one stylesheet
@@ -395,6 +396,8 @@ const SHADOW_STYLE = `
   svg { height: 100%; }
   ${stateStyle(true)}
   ${smallStyle([[`@container (max-width: ${SMALL}px)`, 'svg']])}
+  :host([detail]) svg .full { display: inline; }
+  :host([detail]) svg .simple { display: none; }
 `;
 
 if (typeof customElements !== 'undefined' && !customElements.get('ponos-robot')) {

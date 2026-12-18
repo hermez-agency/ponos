@@ -9,7 +9,6 @@ import { useConsole, useStatus, useSync } from "@/hooks/use-console"
 import { useBoardWith } from "@/lib/board-store"
 import type { Board } from "@/lib/types"
 import { hotkeyLabel } from "@/hooks/use-hotkeys"
-import { useRunnerMood } from "@/hooks/use-mood"
 import { useTheme } from "@/hooks/use-theme"
 import { counted, useT } from "@/lib/i18n"
 import { openPalette } from "@/lib/palette"
@@ -35,7 +34,6 @@ import { VersionBadge } from "./version-badge"
 
 /** The mark and the name, in the sidebar's corner — and in the bar, on a phone. */
 export function Mark() {
-  const mood = useRunnerMood()
   const t = useT()
   return (
     <Link
@@ -46,11 +44,13 @@ export function Mark() {
         "hover:bg-accent focus-visible:ring-ring/30 focus-visible:ring-2"
       )}
     >
-      {/* Ponos, the console's mark and the runner's face, wears the runner's
-          mood — the only face that does, now the bar's end no longer carries
-          one. Hovered, it says whose face it is. */}
+      {/* The mark is the logo and nothing else: the appliance in full, its
+          clear screen, its smile. It used to wear the runner's mood, and a
+          logo that pouts for three minutes — or for good, where Claude Code is
+          missing — is a brand that looks broken; what the runner is doing is
+          said by the bar, the cards and the health band. It still blinks. */}
       <span className="flex shrink-0" title="Ponos">
-        <Robot state={mood.state} size={28} />
+        <Robot state="idle" logo size={32} />
       </span>
       <span className="truncate text-base leading-none font-semibold tracking-tight">Ponos</span>
     </Link>
@@ -60,7 +60,6 @@ export function Mark() {
 /* The mark in the sidebar's folded column: the robot's head alone, the one
  * the app's icon wears. The word beside it has no room there. */
 export function MarkCollapsed() {
-  const mood = useRunnerMood()
   const t = useT()
   return (
     <Link
@@ -69,7 +68,7 @@ export function MarkCollapsed() {
       title="Ponos"
       className="focus-visible:ring-ring/30 flex size-8 items-center justify-center rounded-xl outline-hidden focus-visible:ring-2"
     >
-      <Robot state={mood.state} size={28} />
+      <Robot state="idle" logo size={32} />
     </Link>
   )
 }

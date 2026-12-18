@@ -28,6 +28,7 @@ declare module "react" {
         theme?: string
         size?: number
         still?: string
+        detail?: string
       }
     }
   }
@@ -37,6 +38,7 @@ export function Robot({
   state,
   size,
   still = false,
+  logo = false,
   className,
 }: {
   state: RobotState
@@ -44,9 +46,12 @@ export function Robot({
   size?: number
   /** The pose, and no movement: for a robot among many that is not doing anything. */
   still?: boolean
+  /** The logo, as an object: the full drawing at any size, and its clear screen on a dark page too. */
+  logo?: boolean
   className?: string
 }) {
-  const theme = useShownTheme()
+  const shown = useShownTheme()
+  const theme = logo ? "light" : shown
   return (
     <ponos-robot
       aria-hidden="true"
@@ -54,6 +59,7 @@ export function Robot({
       theme={theme}
       size={size}
       still={still ? "" : undefined}
+      detail={logo ? "" : undefined}
       className={className}
     />
   )

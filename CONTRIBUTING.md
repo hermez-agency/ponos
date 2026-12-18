@@ -352,6 +352,7 @@ build step and has to load it from a `<script>` tag:
 | `theme` | `auto` (default, follows `prefers-color-scheme`), `light`, `dark` |
 | `size` | a width in pixels; without it the robot takes the width of its container (the element is a square, and so is the head) |
 | `still` | present, and the robot holds the pose of its state: no animation, no blinking — for a list of many |
+| `detail` | present, and the full drawing is kept at 32 px and under — for a mark, which is the logo |
 
 | State | On the board | The face |
 |---|---|---|
@@ -398,13 +399,12 @@ Assets' `--hermez-orange` (`theme.css`): headings, icons and the logo, never run
 
 The web console bundles the same file — `frontend/` imports it through the `@mascot` alias,
 and its favicon is `docs/mascot/favicon.svg` — so the robot is never drawn twice. It is the
-mark at the top of the menu — in the bar, on a phone — in the runner's mood right now
-(asleep on an empty queue, thinking while a ticket is claimed, working while a session runs,
-happy for a few seconds when a ticket comes back, put out when one has just been blocked or
-the stream is lost, waiting when the credits are out), with its name beside it; one per card
+mark at the top of the menu — in the bar, on a phone — as the logo itself: the full drawing
+(`detail`), its clear screen on a dark page too, always smiling, with its name beside it — a mark
+does not pout, what the runner is doing is said by the bar and the cards; one per card
 and per row of the board, in the mood of its column; and the face of every empty list,
 loading page, error and toast. Only a ticket in progress moves on the board — the others are
-`still` — and every robot follows the console's own light or dark theme and is hidden from
+`still` — and every other robot follows the console's own light or dark theme and is hidden from
 screen readers, the words beside it carrying the state. The right end of the bar keeps words
 only — the stream, the version, the sync with the board — and no face.
 
