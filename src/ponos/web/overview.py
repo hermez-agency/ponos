@@ -15,7 +15,7 @@ from typing import Any
 from .. import config as config_module
 from .. import credits, journal, session, spending, state, systemd
 from .. import update as update_module
-from . import halting, live, statistics
+from . import desktop, halting, live, statistics
 from .base import Base
 
 
@@ -47,14 +47,7 @@ class Overview(Base):
         budget_spent = state.spent_today() if budget_limit > 0 else 0.0
         version = update_module.running()
         return {
-            # The daemon: running while a scheduler holds the places — in a
-            # container or without systemd that is all there is to read; under
-            # systemd, why it is not otherwise.
-            "daemon": "running"
-            if holder
-            else "stopped"
-            if config_module.in_container() or not shutil.which("systemctl")
-            else systemd.read().label,
+            "daemon": _daemon(holder),
             "running": bool(places.get("busy")) or bool(state.sessions()),
             "places": _places(places, configuration),
             # The sessions in flight, read from their logs: what a page that has
@@ -85,6 +78,14 @@ class Overview(Base):
             "commands": sorted(self.commands.allowed),
             "busy": self.commands.busy,
         }
+
+    def desktop(self) -> dict[str, Any]:
+        """What the desktop app's icon says — see `desktop.py`.
+
+        The board the console holds, as `/api/board` answers it, so that an
+        icon asking every few seconds never reads the board itself.
+        """
+        return desktop.summary(self.served_board()["tickets"], _daemon(state.scheduler()))
 
     def statistics(
         self, start: str = "", end: str = "", project: str | None = None
@@ -149,6 +150,17 @@ class Overview(Base):
                 models=journal.models(),
             )
         )
+
+
+def _daemon(holder: dict[str, Any]) -> str:
+    """The daemon: running while a scheduler holds the places — in a container
+    or without systemd that is all there is to read; under systemd, why it is
+    not otherwise."""
+    if holder:
+        return "running"
+    if config_module.in_container() or not shutil.which("systemctl"):
+        return "stopped"
+    return systemd.read().label
 
 
 def _places(written: dict[str, Any], configuration: config_module.Config) -> dict[str, Any]:

@@ -1,0 +1,46 @@
+<!doctype html>
+<!--
+  What the window shows until the console answers: the app starts with the
+  session, often before `ponos service run` does. The app points the window at
+  the console the moment it answers, and until then says here what the icon
+  says, in its language, through `window.waiting`.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ponos</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; background: #1c1917; color: #f5f5f4;
+         font: 15px/1.5 system-ui, sans-serif; }
+  main { display: grid; justify-items: center; gap: 14px; max-width: 30rem; padding: 2rem; text-align: center; }
+  svg { width: 96px; height: 96px; }
+  h1 { margin: 0; font-size: 20px; font-weight: 600; }
+  p { margin: 0; color: #a8a29e; }
+  code { color: #f5f5f4; }
+</style>
+<main>
+  <svg viewBox="0 0 120 120" aria-hidden="true">
+    <path d="M60 3C70 13 72 21 68.5 27C66.5 30.5 53.5 30.5 51.5 27C48 21 50 13 60 3Z" fill="#E8611A"/>
+    <rect x="6" y="30" width="108" height="86" rx="32" fill="#E8611A"/>
+    <rect x="18" y="42" width="84" height="60" rx="20" fill="#1c1917"/>
+    <circle cx="44" cy="72" r="11" fill="#FFE1CC"/>
+    <circle cx="76" cy="72" r="11" fill="#FFE1CC"/>
+  </svg>
+  <h1 id="title">Looking for the console…</h1>
+  <p id="why"></p>
+  <p id="how">It is served by <code>ponos service run</code> (<code>ponos-web.service</code>).</p>
+</main>
+<script>
+  // The app says which language, the one its icon speaks: the session's.
+  window.waiting = (said, french) => {
+    if (french && document.documentElement.lang !== 'fr') {
+      document.documentElement.lang = 'fr';
+      document.getElementById('title').textContent = 'Je cherche la console…';
+      document.getElementById('how').innerHTML =
+        'Elle est servie par <code>ponos service run</code> (<code>ponos-web.service</code>).';
+    }
+    document.getElementById('why').textContent = said;
+  };
+</script>
+</html>

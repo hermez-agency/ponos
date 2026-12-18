@@ -52,6 +52,7 @@ if TYPE_CHECKING:
 
         # tickets.py
         def board(self, max_age: float = 0.0) -> dict[str, Any]: ...
+        def served_board(self, every: bool = False) -> dict[str, Any]: ...
         def create_ticket(
             self,
             title: str,

@@ -162,6 +162,9 @@ real thing before the next. The language; the password that opens the console; w
 the sessions; GitHub in one click; a first project; and a demonstration ticket, played there
 and then, which is the proof that every step holds. The board needs no step: the tickets are
 in `ponos.db`.
+The console also has a [desktop app](guide/console.md#the-desktop-app-a-window-and-an-icon-by-the-clock)
+of its own: a window apart from the browser, and Ponos's head by the clock, which says
+when he is working, when he is blocked and waits for you, and when his daemon is down.
 
 It needs Linux, macOS or Windows through WSL ([three steps](guide/installation.md#on-windows-through-wsl); without systemd, the daemon then runs in the background until WSL restarts), `python3` ≥ 3.11 — what it imports, httpx and pydantic for the
 runner, cryptography for the pushes to your phone and FastAPI and uvicorn for the console, goes into an environment of its own, made by the installer —,

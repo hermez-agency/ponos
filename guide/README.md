@@ -69,6 +69,7 @@ How to install Ponos, configure it and use it, one page per subject. Working on 
   - [Ideas](console.md#ideas)
   - [Pausing Ponos](console.md#pausing-ponos)
   - [Keeping it running](console.md#keeping-it-running)
+  - [The desktop app: a window, and an icon by the clock](console.md#the-desktop-app-a-window-and-an-icon-by-the-clock)
   - [What is behind that port](console.md#what-is-behind-that-port)
   - [The first connection](console.md#the-first-connection)
   - [Signing in instead of pasting a token](console.md#signing-in-instead-of-pasting-a-token)

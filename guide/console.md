@@ -1172,6 +1172,54 @@ What it opens is loopback, which is why it can be a default: the port is reachab
 this machine and from nowhere else. Widening it is still a decision, and the next section
 is why. `TR_NO_WEB=1 sh install.sh` installs the unit and leaves it stopped.
 
+### The desktop app: a window, and an icon by the clock
+
+The console also opens in an application of its own, in [`desktop/tauri/`](../desktop/tauri/):
+a window apart from the browser — and from its tabs and profiles —, a launcher entry, and
+Ponos's head in the system tray, by the clock, saying how Ponos is doing even with the
+window closed. It is a shell around the console, not a second one: the window shows the
+page `ponos service run` serves, and the icon asks that same console how things stand every
+five seconds. It is built with Tauri, on the system's own webview (WebKitGTK on Linux), so
+it weighs a few megabytes rather than a browser's hundred.
+
+Install the `.deb` (or run the AppImage) that the build leaves in
+`desktop/tauri/src-tauri/target/release/bundle/` — how to build it is in its
+[README](../desktop/tauri/README.md):
+
+```sh
+sudo apt install ./desktop/tauri/src-tauri/target/release/bundle/deb/Ponos_0.1.0_amd64.deb
+```
+
+On GNOME the tray needs the *AppIndicator* extension, which Ubuntu ships turned on
+(`ubuntu-appindicators@ubuntu.com`); elsewhere, any panel that shows indicators.
+
+The icon is the robot's head, in the face of one of four states — the most pressing wins:
+
+| Icon | State | What it means |
+|---|---|---|
+| eyes closed, flame down to an ember | **out of reach** | the daemon is not running (`ponos.service` stopped or failed: nothing moves), or the console does not answer at all — the menu says which |
+| a pout, the flame grey | **blocked** | at least one ticket is in the *Blocked* column — a question asked, a session failed, an access missing: somebody has the next move. The number of them is written beside the icon, and a notification goes out for each newly blocked ticket |
+| eyes narrowed to bars | **working** | tickets are in progress |
+| round eyes | **all is well** | nothing in progress, nothing blocked |
+
+A ticket in review waits for a person too, but on purpose: it does not turn the icon. A
+Linux panel shows no tooltip, so the sentence a tooltip would say — *I am blocked: 2 tickets
+are waiting for you* — is the first line of the menu; on Windows and macOS it is the tooltip
+as well. Then the menu says how the daemon stands, and offers **Open Ponos**, each blocked
+ticket (a click opens it in the window), **Restart the daemon** (`systemctl --user restart
+ponos.service`), **Start with the session** and **Quit**.
+
+Closing the window hides it; the icon stays, and only **Quit** ends the app. Launching it
+again brings the window back instead of starting a second one. The first launch turns on
+starting with the session (`~/.config/autostart/`), the window hidden — the checkbox in the
+menu turns it off for good.
+
+The app finds the console as Ponos does: `PONOS_URL` and `PONOS_TOKEN` when they are set,
+else `[web]` in `config.toml` (`host`, `port`, `token`), else `http://127.0.0.1:8787` and the
+token the console keeps in `~/.local/state/ponos/web/token`. It reads them again before every
+question, so a console that starts after the app — or moves to another port — is found
+without restarting it. The window's sign-in is its own cookie, apart from your browsers'.
+
 ### What is behind that port
 
 **The console is arbitrary code execution on the machine that runs it.** The chat starts
