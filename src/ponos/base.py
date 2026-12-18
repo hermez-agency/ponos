@@ -34,6 +34,7 @@ from . import (
     journal,
     log,
     notify,
+    orca,
     projectless,
     provider,
     resources,
@@ -481,7 +482,8 @@ class Base(Chapters):
         if record:
             following.add(ticket)
         try:
-            outcome = session.run(prompt, **options)
+            with orca.lease(options.get("guard")):
+                outcome = session.run(prompt, **options)
         finally:
             over.set()
             following.discard(ticket)

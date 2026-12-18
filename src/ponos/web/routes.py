@@ -51,6 +51,7 @@ from .. import (
     environment,
     journal,
     notifications,
+    orca,
     page_files,
     preview,
     projectless,
@@ -420,6 +421,10 @@ class Named(Payload):
 class PushKeys(Payload):
     p256dh: str = ""
     auth: str = ""
+
+
+class OrcaSwitch(Payload):
+    on: bool
 
 
 class Endpoint(Payload):
@@ -2090,6 +2095,31 @@ def push_state() -> Response:
     return answer(
         {"available": able, "key": push.public_key() if able else "", "devices": push.devices()}
     )
+
+
+def _orca_state() -> Response:
+    found = orca.details()
+    return answer(
+        {
+            "state": found["state"],
+            "service": found.get("service", ""),
+            "startup": found.get("startup", ""),
+            "leased": orca.leased() if found["state"] != orca.UNAVAILABLE else False,
+        }
+    )
+
+
+@router.get("/api/orca", response_model=answers.Orca)
+def orca_state() -> Response:
+    return _orca_state()
+
+
+@router.post("/api/orca", response_model=answers.Orca)
+def orca_switch(payload: OrcaSwitch) -> Response:
+    """The user's own switch for the screen reader: it wins over what a session gives back."""
+    if failed := orca.choose(payload.on):
+        raise HTTPException(409, failed)
+    return _orca_state()
 
 
 @router.post("/api/push/subscribe", response_model=answers.Push)

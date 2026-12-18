@@ -73,6 +73,7 @@ ponos open <uri>   # what a ponos://session/<id>?cwd=<path> link runs on the des
 ponos tailscale [status|apply|enable|disable|watch]  # the console on your tailnet, MCP through Funnel (--interval: seconds, for watch)
 ponos machine totp          # the Machine page's second factor: a TOTP secret kept in the vault, shown once (--label for the app, --off to remove it)
 ponos computer [install|status]  # computer use: the user service of Cua Driver, written and started, or how it stands
+ponos computer orca [on|off|status]  # GNOME's screen reader: turn it on or off, or say if it is on
 ponos notify [message]       # send yourself a test message on Telegram or Slack
 ponos notify --pair          # find your Telegram chat id and save it
 ponos notify --digest        # send the digest of the period under way, now
