@@ -827,14 +827,18 @@ class Execution(Base):
         """
         state.wrote_up(job.ticket.id)
         self.say(f"    ↻ stopped without its report — asking session {outcome.session_id} for it")
+        # Its own log, so the first half's transcript is not truncated.
+        report = log.with_name(f"{log.stem}-report{log.suffix}")
+        # The same net as the first half: whatever servers `_browsing` hands it —
+        # the desktop's included — answer to the same rules, and are journalled.
+        guard = self._guard(job, report)
         asked = self._paid(
             job.ticket.id,
             prompt_module.write_up(
                 "" if job.project.is_code else job.workdir, self.voice.instruction()
             ),
             cwd=job.workdir,
-            # Its own log, so the first half's transcript is not truncated.
-            log=log.with_name(f"{log.stem}-report{log.suffix}"),
+            log=report,
             model=model,
             permission_mode=self.config.runner.permission_mode,
             timeout_minutes=self.config.runner.timeout_minutes,
@@ -843,8 +847,10 @@ class Execution(Base):
             environment={**job.secrets, **self.environment_for(model), **self._github(job)},
             on_event=_both(run.event, live.event if live else None),
             max_budget_usd=self.config.budget.per_ticket_usd,
+            guard=guard,
             **self._browsing(job, log),
         )
+        self._blocked(guard, run)
         if session.lost(asked):
             return outcome
         return replace(
