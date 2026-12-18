@@ -3,9 +3,10 @@
  * Writes every file of the mascot and of the logo from their two sources,
  * docs/mascot/ponos-robot.js (the robot) and docs/mascot/ponos-logo.js (the icon):
  *
- *   docs/mascot/robot.svg     the robot, its head alone, layers and variables kept
- *   docs/mascot/logo.svg      the logo, the head alone (the simple one at 24 px and under)
+ *   docs/mascot/robot.svg     the robot, the appliance alone, its variables kept
+ *   docs/mascot/logo.svg      the logo, flat (the simple head at 32 px and under)
  *   docs/mascot/favicon.svg   the simple head, the tab's
+ *   docs/mascot/icon.svg      the app's icon: the appliance in matter
  *   docs/mascot/scene.svg     the scene: a ticket goes in, the head hands back a pull
  *   docs/mascot/scene-dark.svg  request — the site's and the README's, light and dark
  *   docs/mascot/og.png        the Open Graph card, 1200 × 630, in English
@@ -13,13 +14,13 @@
  *   docs/mascot/social-preview.png  the repository's, 1280 × 640 (GitHub, Settings ›
  *                             Social preview — uploaded by hand, there is no API)
  *   docs/mascot/states.png    every state, light and dark, and the sizes
- *   frontend/public/pwa/*     the app icons: the head on a square of stone
+ *   frontend/public/pwa/*     the app icons: the appliance in matter, cut out or on stone
  *   docs/apple-touch-icon.png the iOS one, at the root where an iPhone looks for it
- *   docs/favicon.ico          the logo at 16 (the simple head), 32 and 48 px, for whoever asks /favicon.ico
- *   src/ponos/icons/*         the desktop's icons: the logo cut out, for the dock
+ *   docs/favicon.ico          the logo at 16 and 32 (the simple head) and 48 px, for whoever asks /favicon.ico
+ *   src/ponos/icons/*         the desktop's icons: the app's icon cut out, for the dock
  *                             and the notifications
- *   desktop/tauri/src-tauri/icons/*  the desktop app's: its icon, the PWA's tile, and
- *                             in tray/ the head in the face of each state, for the
+ *   desktop/tauri/src-tauri/icons/*  the desktop app's: its icon, the PWA's, and
+ *                             in tray/ the simple head in the face of each state, for the
  *                             system tray
  *   docker/dokploy/ponos.svg  the logo, for the Dokploy template
  *
@@ -43,11 +44,12 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'docs', 'mascot');
 const load = (name) => import(`data:text/javascript;base64,${readFileSync(join(out, name)).toString('base64')}`);
 const { STATES, standalone } = await load('ponos-robot.js');
-const { logo } = await load('ponos-logo.js');
+const { logo, icon: appIcon } = await load('ponos-logo.js');
 
 writeFileSync(join(out, 'robot.svg'), standalone({ title: 'Ponos' }));
 writeFileSync(join(out, 'logo.svg'), logo());
 writeFileSync(join(out, 'favicon.svg'), logo({ small: true }));
+writeFileSync(join(out, 'icon.svg'), appIcon());
 writeFileSync(join(root, 'docker', 'dokploy', 'ponos.svg'), logo());
 
 /* The scene (PON-782): a ticket goes in on the left, the head — happy, the
@@ -227,30 +229,29 @@ function ico(pngs) {
   return Buffer.concat([header, ...pngs.map(([, data]) => data)]);
 }
 
-/* An app icon is a square: the head on a ground of stone, the console's
-   darkest, at about 73 % of the side and centred — no orange frame. Each
-   platform rounds it its own way. The "any" ones (the install dialog, the
-   launcher, the taskbar) are drawn as they are, so the square is cut out with
-   rounded corners and a thin margin; the two that the platform crops or
-   fills keep the ground to the edge: the maskable one (a round or squircle
-   mask, so the head stays inside the safe zone, the circle of 80 % of the
-   side) and iOS's (which rounds it itself). The manifest's background_color
-   and theme_color say the same stone. */
+/* An app icon is the appliance in matter (`icon()` of ponos-logo.js), which is
+   its own square: no tile under it. Each platform rounds an icon its own way.
+   The "any" ones (the install dialog, the launcher, the taskbar) are drawn as
+   they are, so the appliance is cut out, with the room its shadow takes around
+   it; the two that the platform crops or fills stand on a ground of stone, the
+   console's darkest, to the edge: the maskable one (a round or squircle mask,
+   so the appliance stays inside the safe zone, the circle of 80 % of the side)
+   and iOS's (which rounds it itself). The manifest's background_color and
+   theme_color say the same stone. */
 const pwa = join(root, 'frontend', 'public', 'pwa');
 const GROUND = '#1c1917';
-/* `ground`: none (the head cut out), 'tile' (a rounded square with a margin,
-   cut out around it) or 'full' (the stone to every edge). */
-const icon = (px, fill, { ground, small = false } = {}) => `<!doctype html><meta charset="utf-8"><style>
+/* `ground`: whether the stone goes to every edge; `fill`: the appliance's
+   share of the side; `flat`: the logo instead, for a tab. At 64 px and under
+   the icon is its simple one, like the logo under SMALL. */
+const icon = (px, fill, { ground = false, flat = false } = {}) => `<!doctype html><meta charset="utf-8"><style>
   html, body { margin: 0; width: ${px}px; height: ${px}px; overflow: hidden; display: grid; place-items: center;
-               background: ${ground === 'full' ? GROUND : 'transparent'}; }
-  div { width: ${ground === 'tile' ? 94 : 100}%; height: ${ground === 'tile' ? 94 : 100}%; display: grid; place-items: center;
-        ${ground === 'tile' ? `background: ${GROUND}; border-radius: 22%;` : ''} }
+               background: ${ground ? GROUND : 'transparent'}; }
   svg { display: block; width: ${fill}%; height: auto; }
-</style><div>${logo({ small })}</div>`;
+</style>${flat ? logo({ small: px <= 32 }) : appIcon({ small: px * fill <= 6400 })}`;
 
-/* A desktop icon has no ground: the head, on a transparent square that a dock
-   or a notification draws on its own colour. The tab's icon is the head at
-   full size, the simple one at 16 px. */
+/* A desktop icon has no ground: the appliance, on a transparent square that a
+   dock or a notification draws on its own colour. The tab's icon is the flat
+   logo, the simple head at 16 and 32 px. */
 const desktop = join(root, 'src', 'ponos', 'icons');
 /* The desktop app's tray (desktop/tauri): the head alone, cut out, in the
    face of the state the icon says — the app's four, said by four of the
@@ -268,23 +269,23 @@ try {
   shoot(card(1200, 630, french), join(out, 'og-fr.png'), 1200, 630);
   shoot(card(1280, 640, english), join(out, 'social-preview.png'), 1280, 640);
   shoot(sheet, join(out, 'states.png'), 1200, 700);
-  shoot(icon(512, 78, { ground: 'tile' }), join(pwa, 'icon-512.png'), 512, 512, { clear: true });
-  shoot(icon(192, 78, { ground: 'tile' }), join(pwa, 'icon-192.png'), 192, 192, { clear: true });
-  shoot(icon(180, 73, { ground: 'full' }), join(pwa, 'apple-touch-icon.png'), 180, 180);
-  shoot(icon(512, 70, { ground: 'full' }), join(pwa, 'icon-maskable-512.png'), 512, 512);
+  shoot(icon(512, 100), join(pwa, 'icon-512.png'), 512, 512, { clear: true });
+  shoot(icon(192, 100), join(pwa, 'icon-192.png'), 192, 192, { clear: true });
+  shoot(icon(180, 78, { ground: true }), join(pwa, 'apple-touch-icon.png'), 180, 180);
+  shoot(icon(512, 68, { ground: true }), join(pwa, 'icon-maskable-512.png'), 512, 512);
   copyFileSync(join(pwa, 'apple-touch-icon.png'), join(root, 'docs', 'apple-touch-icon.png'));
   for (const px of [48, 64, 128, 256]) {
-    shoot(icon(px, 92), join(desktop, `ponos-${px}.png`), px, px, { clear: true });
+    shoot(icon(px, 100), join(desktop, `ponos-${px}.png`), px, px, { clear: true });
   }
   const tabs = [16, 32, 48].map((px) => {
     const target = join(scratch, `favicon-${px}.png`);
-    shoot(icon(px, 100, { small: px <= 24 }), target, px, px, { clear: true });
+    shoot(icon(px, 100, { flat: true }), target, px, px, { clear: true });
     return [px, readFileSync(target)];
   });
   writeFileSync(join(root, 'docs', 'favicon.ico'), ico(tabs));
-  shoot(icon(512, 78, { ground: 'tile' }), join(tauri, 'icon.png'), 512, 512, { clear: true });
+  shoot(icon(512, 100), join(tauri, 'icon.png'), 512, 512, { clear: true });
   for (const [px, name] of [[32, '32x32'], [128, '128x128'], [256, '128x128@2x']]) {
-    shoot(icon(px, 78, { ground: 'tile' }), join(tauri, `${name}.png`), px, px, { clear: true });
+    shoot(icon(px, 100), join(tauri, `${name}.png`), px, px, { clear: true });
   }
   for (const [name, state] of Object.entries(TRAY)) {
     shoot(tray(24, state), join(tauri, 'tray', `${name}.png`), 24, 24, { clear: true });
@@ -293,4 +294,4 @@ try {
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
-console.log('docs/mascot: robot.svg, logo.svg, favicon.svg, scene.svg, scene-dark.svg, og.png, og-fr.png, social-preview.png, states.png; frontend/public/pwa: the app icons; docs: favicon.ico, apple-touch-icon.png; src/ponos/icons: the desktop icons; desktop/tauri/src-tauri/icons: the desktop app\'s; docker/dokploy: ponos.svg');
+console.log('docs/mascot: robot.svg, logo.svg, favicon.svg, icon.svg, scene.svg, scene-dark.svg, og.png, og-fr.png, social-preview.png, states.png; frontend/public/pwa: the app icons; docs: favicon.ico, apple-touch-icon.png; src/ponos/icons: the desktop icons; desktop/tauri/src-tauri/icons: the desktop app\'s; docker/dokploy: ponos.svg');

@@ -65,9 +65,9 @@ LANGS = ("en", "fr")
 OG_LOCALES = {"en": "en_US", "fr": "fr_FR", "de": "de_DE", "es": "es_ES", "pt-BR": "pt_BR"}
 # Change avec celle de home/index.html à chaque nouveau dessin de la mascotte : un réseau garde
 # une image par son URL, le favicon et la carte de partage de l'index changent donc d'URL avec lui.
-MASCOT_VERSION = "tete"
+MASCOT_VERSION = "lcd"
 # La carte de partage a sa propre version : elle change quand la scène change, pas la tête.
-SHARE_VERSION = "orbite"
+SHARE_VERSION = "lcd"
 # Une carte par langue que le site partage — le texte est dessiné dedans ; l'allemand, l'espagnol
 # et le portugais prennent l'anglaise. `node scripts/mascot.mjs` les écrit.
 SHARE_CARDS = {"fr": "mascot/og-fr.png"}
