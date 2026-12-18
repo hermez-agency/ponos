@@ -174,7 +174,7 @@ single conversation, and a turn left running there would be in every other test'
 `PONOS_E2E_PORT` to pin them (the chat takes the next port).
 
 **One theme for the console and the site: Brand Assets'.** The colours of both themes,
-the faces (Schibsted Grotesk for headings, the system's own for the rest), the radii and the
+the faces (Space Grotesk for headings, the system's own for the rest), the radii and the
 shadows are Hermez's design system, hermez-agency/brand-assets, and come from its shadcn
 registry into `frontend/src/theme.css` — a file nobody edits by hand (AGENTS.md, « Le thème
 Brand Assets », says how to update it). `frontend/src/tokens.css` holds only what Ponos

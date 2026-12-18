@@ -285,9 +285,9 @@ function ScheduleColumns() {
  * launches or more of the same schedule is one event, "24 launches", and its
  * hours are in the window it opens.
  */
-/* Brand Assets' stone (`--muted-foreground` of its dark theme), written out:
+/* Brand Assets' `--muted-foreground` of its dark theme, written out:
    the calendar appends an alpha to the colour, which only a hex survives. */
-const PAST_COLOR = "#a8a29e"
+const PAST_COLOR = "#8b93b0"
 
 export interface Launch {
   id: string

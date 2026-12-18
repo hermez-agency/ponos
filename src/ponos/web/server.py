@@ -321,29 +321,29 @@ def claimable(config: Config, entry: SignIn | None) -> bool:
 # the console: the same line of `localStorage` its `index.html` reads before the
 # first paint, so the door and the room behind it are the same colour.
 _STYLE = """<style>
- :root{--background:#fafaf9;--foreground:#1c1917;--card:#fff;--muted:#f5f5f4;--border:#e7e5e4;--input:#d6d3d1;
-       --muted-foreground:#57534e;--primary:#bf4a02;--primary-foreground:#fff;--ring:#e46212;
-       --destructive:#dc2626;--shadow:0 1px 2px 0 rgb(28 25 23/.064);color-scheme:light}
- .dark{--background:#0c0a09;--foreground:#fafaf9;--card:#1c1917;--muted:#292524;--border:#fafaf91c;--input:#44403c;
-       --muted-foreground:#a8a29e;--primary:#f2803f;--primary-foreground:#141414;--ring:#f2803f;
-       --destructive:#f87171;--shadow:0 1px 2px 0 rgb(0 0 0/.32);color-scheme:dark}
+ :root{--background:#f5f7fb;--foreground:#0b1020;--card:#fff;--muted:#eceff6;--border:#dde2ee;--input:#c9d0e0;
+       --muted-foreground:#4a5370;--primary:#c2410c;--primary-foreground:#fff;--ring:#ea6a1f;
+       --destructive:#d42a3a;--shadow:0 1px 2px 0 rgb(11 16 32/.064);color-scheme:light}
+ .dark{--background:#05070d;--foreground:#e8ecf8;--card:#0b1020;--muted:#141b30;--border:#c8d7ff1f;--input:#252e4b;
+       --muted-foreground:#8b93b0;--primary:#f2803f;--primary-foreground:#0b0703;--ring:#f2803f;
+       --destructive:#ff6b6b;--shadow:0 1px 2px 0 rgb(0 0 0/.4);color-scheme:dark}
  body{background:var(--background);color:var(--foreground);margin:0;display:grid;place-items:center;min-height:100vh;
       font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
       -webkit-font-smoothing:antialiased}
  form{box-sizing:border-box;width:min(26rem,92vw);background:var(--card);border:1px solid var(--border);
-      border-radius:1.05rem;padding:1.5rem;box-shadow:var(--shadow)}
- h1{font:600 1.25rem/1.2 "Schibsted Grotesk Variable","Schibsted Grotesk",ui-sans-serif,system-ui,sans-serif;
-    letter-spacing:-.02em;margin:0 0 .375rem}
+      border-radius:.525rem;padding:1.5rem;box-shadow:var(--shadow)}
+ h1{font:600 1.25rem/1.2 "Space Grotesk Variable","Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+    letter-spacing:-.03em;margin:0 0 .375rem}
  p{color:var(--muted-foreground);margin:0 0 1.25rem;font-size:.875rem}
  label{display:block;font-size:.875rem;font-weight:500;margin:1rem 0 .375rem}
  input{width:100%;box-sizing:border-box;height:2.25rem;background:transparent;border:1px solid var(--input);
-       color:inherit;border-radius:.6rem;padding:.25rem .75rem;font:inherit;outline:none}
- input:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px rgb(228 98 18/.5)}
- button:focus-visible,a:focus-visible{outline:none;box-shadow:0 0 0 3px rgb(228 98 18/.5)}
+       color:inherit;border-radius:.3rem;padding:.25rem .75rem;font:inherit;outline:none}
+ input:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px rgb(234 106 31/.5)}
+ button:focus-visible,a:focus-visible{outline:none;box-shadow:0 0 0 3px rgb(234 106 31/.5)}
  button{margin-top:1.25rem;width:100%;height:2.25rem;background:var(--primary);color:var(--primary-foreground);
-        border:0;border-radius:.6rem;padding:0 1rem;font:inherit;font-weight:500;cursor:pointer}
+        border:0;border-radius:.3rem;padding:0 1rem;font:inherit;font-weight:500;cursor:pointer}
  button:hover{opacity:.9}
- code{background:var(--muted);padding:.1rem .35rem;border-radius:.45rem;color:var(--foreground);
+ code{background:var(--muted);padding:.1rem .35rem;border-radius:.225rem;color:var(--foreground);
       font:.8125rem ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
  .said{color:var(--destructive);margin:.9rem 0 0;min-height:1.2em}
 </style>

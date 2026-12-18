@@ -1060,10 +1060,9 @@ def the_console_and_the_landing_page_share_one_set_of_tokens() -> None:
         assert not re.search(rf"(?<!\w){re.escape(gone)}(?!\w)", page), (
             f"{gone} is the old identity"
         )
-    assert "@fontsource-variable/schibsted-grotesk" in page, (
-        "the site does not load the headings' face"
-    )
+    assert "@fontsource-variable/space-grotesk" in page, "the site does not load the headings' face"
     assert "Bricolage" not in page, "Bricolage Grotesque is the old headings' face"
+    assert "schibsted" not in page.lower(), "Schibsted Grotesk is the old headings' face"
     for gone in ("DM+Sans", "JetBrains+Mono"):
         assert gone not in page, f"{gone} is the old identity"
     assert "ponos-theme" in page and "prefers-color-scheme" in page, (
