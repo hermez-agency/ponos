@@ -448,8 +448,8 @@ you to finish and send yourself; *See the board's status*, *List the ready ticke
 *Run a diagnostic* run `>status`, `>list` and `>doctor` at once. The list is fixed, in
 `frontend/src/lib/suggestions.ts`.
 
-**While it answers**, the conversation shows Ponos thinking — the flame swaying, the eyes
-searching — and one line about what the session is on, said in words rather than in tool
+**While it answers**, the conversation shows Ponos thinking — the eyes on his screen
+searching left and right — and one line about what the session is on, said in words rather than in tool
 names (*I read the project's code*, *I check that everything works*), with the time spent.
 Under `prefers-reduced-motion` Ponos holds still and the line says it all. The steps
 appear under it one by one, as a vertical timeline of cards, and stay after the turn: each
@@ -1197,8 +1197,8 @@ The icon is the robot's head, in the face of one of four states — the most pre
 
 | Icon | State | What it means |
 |---|---|---|
-| eyes closed, flame down to an ember | **out of reach** | the daemon is not running (`ponos.service` stopped or failed: nothing moves), or the console does not answer at all — the menu says which |
-| a pout, the flame grey | **blocked** | at least one ticket is in the *Blocked* column — a question asked, a session failed, an access missing: somebody has the next move. The number of them is written beside the icon, and a notification goes out for each newly blocked ticket |
+| eyes closed | **out of reach** | the daemon is not running (`ponos.service` stopped or failed: nothing moves), or the console does not answer at all — the menu says which |
+| eyes in crosses, a pout | **blocked** | at least one ticket is in the *Blocked* column — a question asked, a session failed, an access missing: somebody has the next move. The number of them is written beside the icon, and a notification goes out for each newly blocked ticket |
 | eyes narrowed to bars | **working** | tickets are in progress |
 | round eyes | **all is well** | nothing in progress, nothing blocked |
 

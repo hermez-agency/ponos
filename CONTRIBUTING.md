@@ -329,9 +329,12 @@ the way to dark.
 ![Ponos in every state, light and dark, and the same SVG from 18 to 160 px](docs/mascot/states.png)
 
 The product is called **Ponos**, and so is its face: a small robot named after the Greek god
-of toil, whose mood follows a ticket. He is a head and nothing else — the logo's very
-head, flat, in two oranges: two ears, a flame with its heart, a shell whose screen is his
-face — and every state is said by the face alone. What a machine runs or addresses keeps the first
+of toil, whose mood follows a ticket. He is a small appliance and nothing else — the logo's very
+one: an orange shell, a screen in a dark frame, a lamp — and his screen is a **liquid crystal
+display**. Every agent has a black visor with eyes that glow; an LCD is the opposite, dark pixels
+on a grey-green ground, the screen of the machines that work while nobody looks at them. A face is
+a grid of 15 × 9 pixels, and every state is said by the face alone, with the lamp for the three
+that matter from afar. What a machine runs or addresses keeps the first
 name — the command, the package, the repository, the paths and the element's tag all stay
 `ponos`. He lives in one file,
 [`docs/mascot/ponos-robot.js`](docs/mascot/ponos-robot.js) — a Web
@@ -352,38 +355,44 @@ build step and has to load it from a `<script>` tag:
 
 | State | On the board | The face |
 |---|---|---|
-| `idle` | waiting for a ticket | oval eyes, a small smile; breathes, the flame wavers, blinks at random |
-| `thinking` | a ticket is in progress | eyes up to the right, a flat mouth; the flame wavers faster |
-| `working` | Claude Code is at it | eyes narrowed to bars, a flat mouth; breathes quicker, the flame flickers |
-| `success` | the pull request is open | eyes in arcs, a wide smile, an orange spark that twinkles |
-| `error` | the ticket is blocked | round eyes, a pout, the flame grey and still, its heart paler — a fire gone out |
-| `sleep` | the queue is empty | eyes closed, a small round mouth, the flame down to an ember, two *z*s drifting |
-| `waiting` | a person has the next move — a review, the credits | three dots that tick |
+| `idle` | waiting for a ticket | square eyes, a small smile; blinks at random |
+| `thinking` | a ticket is in progress | eyes up, looking right then left, a mouth that grows a pixel at a time |
+| `working` | Claude Code is at it | eyes narrowed to bars, sweeping the screen; the lamp pulses |
+| `success` | the pull request is open | eyes in arcs, a wide smile, two small jumps; the lamp green |
+| `error` | the ticket is blocked | eyes in crosses, a pout, one shake; the lamp red |
+| `sleep` | the queue is empty | eyes closed, a *z* rising; the lamp out |
+| `waiting` | a person has the next move — a review, the credits | three dots that come on one after the other |
 
-The animations stay small — a breath, a blink, the flame in a draught. With
-`prefers-reduced-motion`, every one of them stops and the robot holds the pose of its
-state, which the face says on its own.
+A state moves the way an LCD does: it is a short film of grids, played one frame at a time
+— nothing slides, nothing eases. With `prefers-reduced-motion`, every film stops and the
+robot holds the first frame of its state, which the face says on its own.
 
-At 24 pixels and under — a card, a toast — ears, the flame's heart and a thin mouth are a
-smudge, so the robot is the logo's simple head, with each state's `tiny` face: bigger eyes,
-thicker strokes, the mouth left out where the eyes say enough. The state still reads. It is
+At 32 pixels and under — a card, a toast, the bar — a pixel of the 15 × 9 grid is less than one
+of the screen's, so the robot is the logo's simple head: the shell, the screen, and each state's
+`tiny` face on a 7 × 4 grid, two eyes that still say the state. It is
 a container query on the element (and a media query in the standalone SVG, or
 `standalone({ small: true })` to force it), so nothing has to ask for it.
 
 ### The logo
 
-The app's icon is the **logo**: the robot's head in its `idle` face — ears, flame,
-orange shell, dark screen, eyes and mouth — with no frame, on a transparent ground. It is the same on a light page and a dark one, so it has one version.
-At 24 px and under it is drawn simpler, larger and without ears, flame heart or mouth, with
-bigger eyes — the robot's own SMALL rule, at the same size. It lives in
+The **logo** is the appliance in its `idle` face, flat, on a transparent ground: two oranges
+and a few plain details — the shell's edge, the lip of the frame, the shadow of the pixels, the
+glare on the glass. Its screen is always the clear one, on a light page and a dark one, so it has
+one version. At 32 px and under it is the simple head — shell, screen, two eyes — the robot's own
+SMALL rule, at the same size. It lives in
 [`docs/mascot/ponos-logo.js`](docs/mascot/ponos-logo.js), and is written out as
-`docs/mascot/logo.svg` (both drawings, a media query picking the simple one at 24 px and
+`docs/mascot/logo.svg` (both drawings, a media query picking the simple one at 32 px and
 under) and `favicon.svg` (the simple one). It is the favicon of the site and of the console,
-the icon a dock and a notification show, and the Dokploy template's. An app icon is square:
-the head on a `#1c1917` stone ground at about 73 % of the side — a rounded square for the
-installed app, the stone to the edge for iOS and for the maskable icon, the head inside its
-safe zone. Its orange is Brand Assets' `--hermez-orange` (`theme.css`): headings, icons and
-the logo, never running text.
+and the Dokploy template's.
+
+The **app's icon** is the same appliance *in matter* — `icon()` of the same module,
+`docs/mascot/icon.svg`: a moulded shell, the screen set in, a glass over it, a lamp that glows,
+the name stamped in the chin. An icon sits among other objects in a dock, and there the flat one
+looks unfinished; everywhere a page draws Ponos, he stays flat. It is its own square: cut out,
+with its shadow, for the installed app, the dock, a notification and the desktop app; on a
+`#1c1917` stone ground to the edge for iOS and for the maskable icon, the appliance inside its
+safe zone. At 64 px and under it carries the simple face and no name. Its orange is Brand
+Assets' `--hermez-orange` (`theme.css`): headings, icons and the logo, never running text.
 
 ### In the console
 
@@ -401,64 +410,67 @@ only — the stream, the version, the sync with the board — and no face.
 
 ### Layers
 
-The drawing sits on the logo's 120 × 120 grid, flat colours only, and its groups carry a
-`data-layer`:
+The drawing sits on the logo's 120 × 120 grid, flat colours only, and is drawn twice — one
+of the two is shown, by SMALL:
 
 ```
-rig                            everything that breathes
-└── head
-    ├── the ears                .full
-    ├── flame                   its heart (.full), or the simple flame (.simple)
-    ├── the shell, its screen   .full, with a face per state — [data-face="idle"]…, only the state's own is shown
-    └── the simple head         .simple, with a tiny face per state — shown at 24 px and under
-fx                             what a state draws around the head: the spark, the z's
+.full                          the appliance
+├── the shell, its edge        .shell, .edge
+├── the frame, the screen      .bezel, .screen, and .ghost — the unlit pixels, which still show
+├── a face per state           .face[data-face="idle"]… — only the state's own is shown
+│   └── its frames             .f, each a path of pixels (.ink) and the shadow it casts (.cast)
+├── the glass                  .dim, .glare
+└── the grille, the lamp       .led, .glint
+.simple                        the simple head: .shell, .screen, a .tiny face per state
 ```
 
-Each layer that turns or scales has its pivot in `PIVOTS`, in the grid's own units, so a
-state scales the flame without knowing how big the robot is drawn.
+A frame is one path, not a rectangle per pixel: a board draws a hundred robots.
 
 ### Colours
 
 Colours are CSS variables, never literal fills in the drawing; `PALETTES` holds a
-`light` and a `dark` set — the same values, since the orange head reads on both grounds.
+`light` and a `dark` set. The shell is the same on both; the screen is what turns — clear
+on a light page, lit from behind on a dark one, so that it does not shine out of the page.
 A page can override any of them on the element itself:
 
-| Variable | Used for | Value |
-|---|---|---|
-| `--robot-body` | the head | `#E8611A` |
-| `--robot-body-shade` | the ears | `#BF4A02` |
-| `--robot-screen` | the screen | `#1c1917` |
-| `--robot-eye` | eyes, mouth and the flame's heart | `#FFE1CC` |
-| `--robot-flame` | the flame, the spark, the *z*s | `#E8611A` |
-| `--robot-ash` | `error`: the flame gone out | `#a8a29e` |
-| `--robot-ash-core` | `error`: its heart | `#e7e5e4` |
+| Variable | Used for | Light | Dark |
+|---|---|---|---|
+| `--robot-body` | the shell | `#E8611A` | the same |
+| `--robot-body-shade` | its edge, the lip of the frame, the grille | `#BF4A02` | the same |
+| `--robot-bezel` | the frame around the screen | `#14181F` | `#04060B` |
+| `--robot-screen` | the screen | `#C8D1B4` | `#0B1222` |
+| `--robot-pixel` | a lit pixel | `#1E281C` | `#C8D1B4` |
+| `--robot-led` | the lamp | `#FFE1CC` | the same |
+| `--robot-led-ok`, `-bad`, `-off` | the lamp of `success`, `error`, `sleep` | `#4ADE80`, `#F0412B`, `#7A3206` | the same |
+| `--robot-ghost`, `-cast`, `-glare`, `-dim` | opacities: the unlit pixels, the pixels' shadow, the glare, the shade under the frame | `.07`, `.16`, `.13`, `.2` | `.05`, `0`, `.045`, `.5` |
 
 ```css
-ponos-robot.holiday { --robot-body: #4ade80; --robot-flame: #fde047; }
+ponos-robot.holiday { --robot-body: #4ade80; --robot-led: #fde047; }
 ```
 
 ### Adding a state
 
 A state is one entry in `STATES`, never a copy of the drawing: a label, what it means,
-its `face` — SVG on the screen, inked with the classes `ink` (a fill) and `line` (a
-stroke) — its `tiny` face, the same on the simple head, an optional `fx` around the head, and a map of layer → CSS declarations. The
-plain declarations are the pose; `animation` names a keyframe from `KEYFRAMES` (without
-its `robot-` prefix); `blink: true` lets the component close the eyes — the group of class
-`eyes` — at random moments.
+its `frames` — the film on the screen, each frame nine rows of fifteen cells, `#` for a lit
+one; the first is the pose — its `tiny` frames, the same on the simple head's 7 × 4 grid,
+`step` (the seconds a frame holds), an optional `wink` (a frame the component flashes at
+random moments, with its `tinyWink`), and a map of selector → CSS declarations for what the
+state changes off the screen. `animation` there names a keyframe from `KEYFRAMES` (without
+its `robot-` prefix).
 
 ```js
 // in STATES
 surprised: {
   label: 'Surprised',
   means: 'a comment just arrived',
-  blink: true,
-  face: `<g class="eyes"><circle class="ink" cx="46" cy="66" r="8"/><circle class="ink" cx="74" cy="66" r="8"/></g>
-    <circle class="ink" cx="60" cy="84" r="4"/>`,
-  tiny: '<g class="eyes"><circle class="ink" cx="44" cy="72" r="12"/><circle class="ink" cx="76" cy="72" r="12"/></g>',
-  layers: { flame: { animation: 'boing .5s ease-out infinite' } },
+  step: 0.42,
+  frames: [
+    ['', '...##.....##...', '...##.....##...', '...##.....##...', '', '', '......###......', '......###......', ''],
+    ['', '...##.....##...', '...##.....##...', '...##.....##...', '', '', '.......#.......', '', ''],
+  ],
+  tiny: [['.##.##.', '.##.##.', '', '...#...']],
+  layers: { '.led': { animation: 'pulse .84s steps(1) infinite' } },
 },
-// in KEYFRAMES
-boing: '0%, 100% { transform: scaleY(1) } 40% { transform: scaleY(1.25) }',
 ```
 
 ### Regenerating the files
@@ -467,7 +479,7 @@ The standalone SVGs, the favicons, the scene, the share cards, the sheet above a
 written from the two modules — none of them is drawn by hand:
 
 ```bash
-node scripts/mascot.mjs   # robot.svg, logo.svg, favicon.svg, scene.svg, scene-dark.svg, og.png, og-fr.png,
+node scripts/mascot.mjs   # robot.svg, logo.svg, favicon.svg, icon.svg, scene.svg, scene-dark.svg, og.png, og-fr.png,
                           # social-preview.png, states.png in docs/mascot/;
                           # the app icons in frontend/public/pwa/; favicon.ico and apple-touch-icon.png in docs/;
                           # the desktop icons in src/ponos/icons/; docker/dokploy/ponos.svg

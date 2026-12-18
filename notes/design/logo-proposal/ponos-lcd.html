@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ponos — identité LCD : logo, interface, site</title>
+<style>
+  :root { --paper:#f5f7fb; --card:#fff; --ink:#0b1020; --muted:#5b6478; --line:#dfe4ee; --or:#E8611A; --lcd:#C8D1B4; --px:#1E281C; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .topnav { position:sticky; top:0; z-index:5; background:rgba(245,247,251,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  .topnav div { max-width:1180px; margin:0 auto; padding:10px 28px; display:flex; gap:22px; align-items:center; font-size:13.5px; }
+  .topnav a { color:var(--muted); text-decoration:none; } .topnav a:hover { color:var(--ink); }
+  .topnav .me { display:flex; gap:9px; align-items:center; color:var(--ink); font-weight:600; margin-right:10px; }
+  main { max-width:1180px; margin:0 auto; padding:44px 28px 110px; }
+  h1 { font-size:36px; line-height:1.12; margin:0 0 12px; letter-spacing:-.02em; }
+  h2 { font-size:24px; margin:84px 0 6px; letter-spacing:-.015em; scroll-margin-top:60px; }
+  h2 small { font:12px ui-monospace,monospace; color:var(--or); display:block; margin-bottom:4px; letter-spacing:.06em; }
+  h3 { font-size:15px; margin:34px 0 10px; }
+  p { margin:0 0 16px; max-width:72ch; color:var(--muted); } p.lead { font-size:17px; color:var(--ink); }
+  b { color:var(--ink); font-weight:600; }
+  .grid { display:grid; gap:16px; } .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)} .g7{grid-template-columns:repeat(7,1fr)}
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:30px 24px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; min-height:190px; position:relative; }
+  .panel.dark { background:radial-gradient(120% 120% at 50% 0%,#121a30 0%,#05070d 70%); border-color:#1a2136; color:#e8ecf8; }
+  .panel.orange { background:var(--or); border-color:var(--or); color:#fff; }
+  .panel.wall { background:linear-gradient(160deg,#e9dcc9,#c9d3e6); border-color:#d5d3d6; }
+  .panel.slim { min-height:0; padding:22px 8px 14px; gap:10px; }
+  .panel.pick { outline:2px solid var(--or); outline-offset:-2px; }
+  .tag { position:absolute; top:13px; left:16px; font-size:12px; color:var(--muted); }
+  .pickt { position:absolute; top:11px; right:12px; font-size:11px; background:var(--or); color:#fff; padding:2px 8px; border-radius:99px; font-weight:600; }
+  .dark .tag,.dark .cap,.dark .sz { color:#8792ad; } .orange .tag { color:#ffe1cc; }
+  .cap { font-size:13px; color:var(--muted); text-align:center; max-width:34ch; margin:0; }
+  .row { display:flex; align-items:flex-end; gap:22px; } .row.mid { align-items:center; }
+  .sz { display:flex; flex-direction:column; align-items:center; gap:8px; font-size:11px; color:var(--muted); }
+  .lock { display:flex; align-items:center; gap:16px; } .lock.stack { flex-direction:column; gap:14px; }
+  .sans { font-weight:650; letter-spacing:-.02em; line-height:1; }
+  ul { margin:0 0 16px; padding-left:20px; color:var(--muted); max-width:72ch; } li { margin-bottom:6px; }
+  .sw { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; } .sw div { text-align:center; font:11px ui-monospace,monospace; color:var(--muted); }
+  .sw i { display:block; width:64px; height:64px; border-radius:14px; border:1px solid rgba(11,16,32,.12); margin-bottom:6px; }
+
+  /* console */
+  .app { --bg:#05070d; --bg2:#0f1830; --side:#141b2d; --cardb:#0b1020; --cardl:#1a2238; --tx:#e8ecf8; --mu:#8792ad; --mu2:#6f7a96; --bar:#04060b; --acc:#F2803F; --acct:#1a0d04;
+    background:radial-gradient(90% 70% at 30% 0%,var(--bg2) 0%,var(--bg) 70%); border-radius:14px; overflow:hidden; color:var(--tx); font-size:12.5px; border:1px solid var(--cardl); position:relative; box-shadow:0 20px 50px -24px rgba(11,16,32,.6); }
+  .app.light { --bg:#f5f7fb; --bg2:#ffffff; --side:#e3e8f1; --cardb:#ffffff; --cardl:#dfe4ee; --tx:#0b1020; --mu:#5b6478; --mu2:#7a8499; --bar:#e9edf5; --acc:#c2410c; --acct:#fff; }
+  .bar { height:26px; display:flex; align-items:center; gap:7px; padding:0 10px; background:var(--bar); font-size:12px; }
+  .body { display:grid; grid-template-columns:186px 1fr; min-height:430px; }
+  .side { border-right:1px solid var(--side); padding:14px 8px; display:flex; flex-direction:column; gap:3px; }
+  .brand { display:flex; align-items:center; gap:10px; padding:2px 8px 16px; font-weight:600; font-size:14px; }
+  .nav { padding:7px 10px; border-radius:8px; color:var(--mu); display:flex; gap:9px; align-items:center; border:1px solid transparent; }
+  .nav i { width:13px; height:13px; border:1.5px solid currentColor; border-radius:3px; opacity:.8; }
+  .nav.on { background:color-mix(in oklab,var(--acc) 14%,transparent); color:var(--acc); border-color:color-mix(in oklab,var(--acc) 35%,transparent); }
+  .mainc { padding:12px 18px 18px; }
+  .top { display:flex; align-items:center; gap:10px; color:var(--mu); padding-bottom:12px; } .top b { color:var(--tx); font-weight:500; } .sp { flex:1; }
+  .live { color:#2fae68; font:11px ui-monospace,monospace; }
+  .strip { display:flex; align-items:center; gap:10px; border:1px solid var(--cardl); background:var(--cardb); border-radius:10px; padding:8px 12px; margin-bottom:12px; color:var(--mu); }
+  .strip b { color:var(--tx); font-weight:500; }
+  .cols { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .col { border:1px solid var(--cardl); border-radius:10px; padding:9px; background:color-mix(in oklab,var(--cardb) 55%,transparent); }
+  .col h4 { margin:2px 4px 9px; font-size:12px; font-weight:500; display:flex; justify-content:space-between; } .col h4 span { color:var(--mu); font-weight:400; }
+  .kc { border:1px solid var(--cardl); background:var(--cardb); border-radius:8px; padding:9px 10px; margin-bottom:8px; }
+  .kc .t { font-weight:500; line-height:1.35; margin-bottom:7px; } .kc .w { display:flex; align-items:center; gap:6px; color:var(--mu); font-size:11.5px; margin-bottom:8px; } .kc .m { color:var(--mu2); font-size:11px; }
+  .btn { display:inline-block; background:var(--acc); color:var(--acct); font-weight:600; font-size:11.5px; padding:4px 10px; border-radius:6px; }
+  .empty { border:1px dashed var(--cardl); border-radius:8px; padding:18px 8px; display:flex; flex-direction:column; align-items:center; gap:8px; color:var(--mu2); font-size:11.5px; }
+  .fab { position:absolute; right:14px; bottom:14px; width:38px; height:38px; border-radius:50%; background:var(--acc); display:grid; place-items:center; }
+  .toast { position:absolute; right:62px; bottom:14px; display:flex; gap:10px; align-items:center; background:var(--cardb); border:1px solid var(--cardl); border-radius:10px; padding:8px 12px; box-shadow:0 10px 30px -12px rgba(0,0,0,.5); }
+  .toast small { display:block; color:var(--mu); }
+  .lamp { font:700 10px ui-monospace,monospace; padding:4px 8px; border-radius:5px; letter-spacing:.04em; display:flex; gap:8px; }
+  .lamp s { text-decoration:none; opacity:.18; }
+  .lamp.pos { background:#C8D1B4; color:#1E281C; box-shadow:inset 0 1px 2px rgba(0,0,0,.35); } .lamp.neg { background:#0a1020; color:#C8D1B4; border:1px solid #1c2540; }
+  .chat { display:flex; gap:10px; align-items:flex-start; max-width:420px; } .chat p { margin:0; background:var(--cardb); border:1px solid var(--cardl); border-radius:10px; padding:8px 12px; color:var(--tx); font-size:12.5px; }
+  .tray { display:flex; align-items:center; gap:16px; background:#11141b; border-radius:10px; padding:8px 16px; color:#c9d1e6; font-size:12px; }
+  .tray .it { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:10.5px; color:#8792ad; }
+  .tabm { display:flex; align-items:center; gap:8px; background:#e9edf5; border-radius:10px 10px 0 0; padding:8px 14px; font-size:12px; min-width:200px; }
+  .dark .tabm { background:#161c2e; color:#e8ecf8; }
+
+  /* site */
+  .site { background:radial-gradient(80% 40% at 70% 6%,#111b36 0%,#05070d 62%); color:#e8ecf8; border-radius:16px; border:1px solid #1a2136; overflow:hidden; box-shadow:0 24px 60px -28px rgba(11,16,32,.7); }
+  .snav { display:flex; align-items:center; gap:24px; padding:15px 40px; border-bottom:1px solid #121a2c; font-size:13.5px; color:#b9c2d8; }
+  .snav .logo { display:flex; align-items:center; gap:10px; color:#fff; font-weight:600; font-size:15px; }
+  .hero { display:grid; grid-template-columns:1fr .9fr; gap:36px; padding:48px 40px 28px; align-items:center; }
+  .hero h4 { font-size:48px; line-height:1.04; margin:0 0 18px; letter-spacing:-.03em; font-weight:650; } .hero h4 span { color:#F2803F; }
+  .hero .l1 { font-size:17.5px; color:#fff; margin:0 0 12px; } .hero .l2 { color:#9aa5bf; margin:0 0 22px; max-width:46ch; }
+  .cta { display:flex; gap:10px; margin-bottom:14px; } .cta a { padding:10px 16px; border-radius:8px; font-weight:600; font-size:13.5px; } .cta .p { background:#F2803F; color:#1a0d04; } .cta .s { border:1px solid #222b44; }
+  code { font:12.5px ui-monospace,monospace; color:#c9d1e6; } code i { color:#F2803F; font-style:normal; }
+  .stage { display:flex; flex-direction:column; align-items:center; gap:16px; }
+  .pills { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .pill { border:1px solid #222b44; color:#b9c2d8; padding:5px 12px; border-radius:999px; font-size:12.5px; cursor:pointer; background:none; font-family:inherit; } .pill.on { border-color:#F2803F; color:#ffb98c; background:rgba(242,128,63,.1); }
+  .shot { margin:8px 40px 44px; border:1px solid #1c2540; border-radius:12px; overflow:hidden; }
+  .shot .wb { display:flex; gap:6px; align-items:center; padding:9px 12px; background:#0a0f1c; font:11.5px ui-monospace,monospace; color:#8792ad; } .shot .wb i { width:9px; height:9px; border-radius:50%; background:#2a3350; }
+  .shot .app { border:0; border-radius:0; box-shadow:none; } .shot .body { min-height:300px; }
+  .how { padding:44px 40px 52px; border-top:1px solid #121a2c; display:grid; grid-template-columns:1fr 1.1fr; gap:40px; align-items:center; }
+  .how small { font:12px ui-monospace,monospace; color:#8792ad; } .how h5 { font-size:32px; line-height:1.1; margin:10px 0 12px; letter-spacing:-.02em; } .how p { color:#9aa5bf; margin:0; max-width:44ch; }
+  .flow { display:flex; align-items:center; justify-content:center; }
+  .tk { background:#0b1020; border:1px solid #1c2540; border-radius:10px; padding:14px; width:140px; } .tk b { display:block; height:7px; border-radius:4px; background:#232c47; margin-bottom:8px; }
+  .dots { width:30px; border-top:2px dotted #F2803F; opacity:.25; transition:opacity .3s; } .dots.on { opacity:1; }
+  .tk { transition:border-color .3s, opacity .3s, box-shadow .3s; } .tk.on { border-color:#F2803F; box-shadow:0 0 0 3px rgba(242,128,63,.18); } .tk.ok { border-color:#2fae68; box-shadow:0 0 0 3px rgba(47,174,104,.18); } .tk.off { opacity:.25; }
+  .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:26px; } .steps div { border-left:2px solid #1c2540; padding:4px 0 4px 10px; font-size:12.5px; color:#8792ad; transition:all .3s; }
+  .steps i { display:block; font:11px ui-monospace,monospace; font-style:normal; color:#5d6884; margin-bottom:2px; } .steps .on { border-color:#F2803F; color:#fff; } .steps .on i { color:#F2803F; }
+  .og { width:560px; height:294px; border-radius:10px; background:radial-gradient(70% 90% at 50% 50%,#16203c,#05070d); color:#e8ecf8; position:relative; overflow:hidden; border:1px solid #1a2136; }
+  .og h6 { margin:0; position:absolute; top:26px; left:0; right:0; text-align:center; font-size:27px; letter-spacing:-.02em; font-weight:650; } .og h6 span { color:#F2803F; }
+  .og .mid { position:absolute; inset:74px 0 46px; display:flex; align-items:center; justify-content:center; }
+  .og .ft { position:absolute; left:28px; right:28px; bottom:18px; display:flex; align-items:center; gap:10px; font-size:12px; color:#9aa5bf; } .og .ft b { color:#fff; font-size:15px; }
+  @media (max-width:860px) { .g2,.g3,.g4,.g7,.hero,.how { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<nav class="topnav"><div><span class="me"><span id="me"></span>Ponos · identité LCD</span><a href="#logo">Logo</a><a href="#type">Logotype</a><a href="#icone">Icône</a><a href="#etats">États</a><a href="#interface">Interface</a><a href="#site">Site</a><a href="#palette">Palette</a></div></nav>
+<main>
+  <h1>Ponos, un petit appareil à écran LCD</h1>
+  <p class="lead">Toute la piste réunie sur une page : le logo, l'icône d'application, la console et le site. Les cadres orange marquent ce que je recommande.</p>
+  <p>Le principe tient en une règle : <b>un seul appareil, un écran qui s'inverse</b>. Écran clair sur fond clair et sur l'objet en matière ; écran nuit, pixels allumés, dans tout ce qui est sombre.</p>
+
+  <h2 id="logo"><small>01</small>Le logo</h2>
+  <p>Une coque, un écran, un visage en pixels, un voyant. Sous 32 px la grille passe à 7 × 4 : il ne reste que les yeux.</p>
+  <div class="grid g2">
+    <div class="panel"><span class="tag">Écran clair — thème clair, impression</span><div data-f data-s="150"></div>
+      <div class="row"><div class="sz"><div data-f data-s="64"></div>64</div><div class="sz"><div data-f data-s="40"></div>40</div><div class="sz"><div data-f data-small data-s="24"></div>24</div><div class="sz"><div data-f data-small data-s="16"></div>16</div></div></div>
+    <div class="panel dark"><span class="tag">Écran inversé — thème sombre</span><div data-f data-neg data-s="150"></div>
+      <div class="row"><div class="sz"><div data-f data-neg data-s="64"></div>64</div><div class="sz"><div data-f data-neg data-s="40"></div>40</div><div class="sz"><div data-f data-neg data-small data-s="24"></div>24</div><div class="sz"><div data-f data-neg data-small data-s="16"></div>16</div></div></div>
+  </div>
+  <h3>Le niveau de détail</h3>
+  <p>Le logo simple gagne quelques détails sans devenir un objet en matière : une tranche sous la coque, une lèvre autour de l'écran, l'ombre des pixels, un reflet sur la vitre, une grille de haut-parleur et un voyant serti. Toujours des aplats — pas de dégradé ni de flou —, donc il reste net en SVG et imprimable. Sous 40 px il redevient simple.</p>
+  <div class="grid g3">
+    <div class="panel"><span class="tag">Simple — avant</span><div id="lv0"></div><div class="row"><span id="lv0a"></span><span id="lv0b"></span></div></div>
+    <div class="panel pick"><span class="tag">Détaillé — le logo</span><span class="pickt">nouveau</span><div data-f data-s="150"></div><div class="row"><span data-f data-s="64"></span><span data-f data-s="40"></span></div></div>
+    <div class="panel wall"><span class="tag">En matière — l'icône</span><div data-k data-s="150"></div><div class="row"><span data-k data-s="64"></span><span data-k data-small data-s="40"></span></div></div>
+  </div>
+  <h3>Une couleur</h3>
+  <div class="grid g3">
+    <div class="panel"><div data-f data-mono="#0b1020,#ffffff" data-s="72"></div></div>
+    <div class="panel dark"><div data-f data-mono="#e8ecf8,#0a0e1a" data-s="72"></div></div>
+    <div class="panel orange"><div data-f data-mono="#ffffff,#E8611A" data-s="72"></div></div>
+  </div>
+
+  <h2 id="type"><small>02</small>Le logotype — trois propositions</h2>
+  <p>C'est la décision la plus ouverte. Le nom en pixels prolonge l'écran ; le nom en caractères classiques laisse l'écran être la seule chose en pixels.</p>
+  <div class="grid g3" id="types"></div>
+  <p style="margin-top:16px">Ma recommandation : <b>C partout où on lit</b> (console, navigation du site, documents) — c'est déjà ce que fait l'interface, et le signe seul porte l'idée LCD. <b>B pour les moments de marque</b> : image de partage, écran de démarrage, marquage sur l'objet.</p>
+  <div class="grid g2">
+    <div class="panel"><span class="tag">Empilé</span><div class="lock stack"><div data-f data-s="92"></div><div class="sans" style="font-size:34px">Ponos</div></div></div>
+    <div class="panel dark"><span class="tag">Dans l'écran — pour un bandeau, un pied de page</span><div id="strip"></div></div>
+  </div>
+
+  <h2 id="icone"><small>03</small>L'icône d'application</h2>
+  <p>Ici, et seulement ici, l'appareil est fabriqué en matière : plastique moulé, écran en creux, vitre, ombre des pixels. Le logo reste à plat partout ailleurs.</p>
+  <div class="grid g2">
+    <div class="panel wall pick" style="min-height:340px"><span class="pickt">recommandé</span><div class="row"><div class="sz"><div data-k data-s="200"></div>512 → 200</div><div class="sz"><div data-k data-s="96"></div>96</div><div class="sz"><div data-k data-s="64"></div>64</div><div class="sz"><div data-k data-small data-s="40"></div>40</div><div class="sz"><div data-k data-small data-s="24"></div>24</div></div></div>
+    <div class="panel dark" style="min-height:340px"><div class="row"><div class="sz"><div data-k data-s="200"></div>dock sombre</div><div class="sz"><div data-k data-s="96"></div>96</div><div class="sz"><div data-k data-s="64"></div>64</div><div class="sz"><div data-k data-small data-s="40"></div>40</div><div class="sz"><div data-k data-small data-s="24"></div>24</div></div></div>
+  </div>
+  <h3>Barre système et onglet</h3>
+  <div class="grid g2">
+    <div class="panel"><div class="tray"><span>12:04</span><span id="tray"></span></div><p class="cap">Les quatre états de la barre système, à 22 px : au repos, au travail, bloqué, arrêté</p></div>
+    <div class="panel"><div class="row mid"><div class="tabm"><span data-f data-small data-s="16"></span>Ponos — Tableau</div></div><p class="cap">Le favicon : la version à 16 px, deux yeux dans un écran</p></div>
+  </div>
+
+  <h2 id="etats"><small>04</small>Les sept états</h2>
+  <p><b>Chaque état est animé image par image</b>, comme sur un vrai LCD : il cligne, cherche du regard, balaie l'écran, sursaute, tremble, ronfle, compte ses points. Un état est une grille de 15 × 9 cases. Dans l'icône en matière, le voyant suit : ambre, vert quand la PR est ouverte, rouge quand le ticket est bloqué, éteint quand la file est vide.</p>
+  <div class="grid g7" id="states"></div>
+  <div class="grid g7" id="states2" style="margin-top:16px"></div>
+  <div class="grid g7" id="states3" style="margin-top:16px"></div>
+  <p style="margin-top:16px"><button id="pause" style="font:inherit;font-size:13px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer">⏸ Mettre en pause</button></p>
+
+  <h2 id="interface"><small>05</small>Dans la console</h2>
+  <p>Le logo y vit en très petit : barre de titre (14 px), barre latérale (26 px), ligne « Ponos travaille… » des cartes (16 px), colonne vide, toast, conversation. En haut à droite, le <b>témoin LCD</b> — une proposition en plus : les colonnes du tableau gravées comme sur un afficheur.</p>
+  <h3>Thème sombre — écran inversé</h3>
+  <div id="appd"></div>
+  <h3>Thème clair — écran clair</h3>
+  <div id="appl"></div>
+  <h3>Dans une conversation</h3>
+  <div class="grid g2">
+    <div class="panel dark" style="align-items:flex-start"><div class="chat app" style="background:none;border:0;box-shadow:none;overflow:visible"><span data-f data-neg data-face="success" data-s="36"></span><p>La PR #805 est ouverte : 4 fichiers, la CI est verte. Tu valides ?</p></div></div>
+    <div class="panel" style="align-items:flex-start"><div class="chat app light" style="background:none;border:0;box-shadow:none;overflow:visible"><span data-f data-face="error" data-s="36"></span><p>Je suis bloqué : mypy signale 2 erreurs que je ne sais pas trancher seul.</p></div></div>
+  </div>
+
+  <h2 id="site"><small>06</small>Sur the-ponos.app</h2>
+  <p>Sur le site, l'appareil en matière devient l'image du produit, au-dessus de la capture de la console — l'un vend la marque, l'autre le produit réel. Les pastilles sont cliquables.</p>
+  <div class="site">
+    <div class="snav"><span class="logo"><span data-f data-neg data-small data-s="26"></span>Ponos</span><span>Comment ça marche</span><span>Ce qu'il fait</span><span>Console</span><span>Intégrations</span><span>Installer</span><span>FAQ</span><span class="sp"></span><span>Docs</span><span>☆ Star</span><span>FR</span></div>
+    <div class="hero">
+      <div><h4>Écris le ticket.<br><span>Il revient fait.</span></h4>
+        <p class="l1">Ton backlog avance pendant que tu fais autre chose. Rien ne part sans ton oui.</p>
+        <p class="l2">Ponos fait tourner Claude Code sur ta machine, ticket par ticket, depuis son propre tableau.</p>
+        <div class="cta"><a class="p">Copier la commande d'installation</a><a class="s">▶ Le voir en action</a></div>
+        <code><i>$</i> curl -LsSf https://the-ponos.app/install | sh</code></div>
+      <div class="stage"><div id="device"></div>
+        <div class="pills"><button class="pill on" data-p="idle">Prêt</button><button class="pill" data-p="working">Au travail</button><button class="pill" data-p="waiting">De retour pour ton oui</button><button class="pill" data-p="success">Fusionné</button></div></div>
+    </div>
+    <div class="shot"><div class="wb"><i></i><i></i><i></i>&nbsp; 127.0.0.1:8787 — la console</div><div id="apps"></div></div>
+    <div class="how">
+      <div><small>Comment ça marche</small><h5>Toute la boucle, en quatre gestes.</h5><p>Deux sont les tiens, de quelques secondes chacun. Les deux du milieu sont ceux de Ponos.</p></div>
+      <div><div class="flow"><div class="tk" id="fl-t"><b style="width:60%;background:#F2803F"></b><b></b><b style="width:70%"></b></div><div class="dots" id="fl-d1"></div><span id="fl-dev" data-a="idle" data-k data-s="140"></span><div class="dots" id="fl-d2"></div><div class="tk" id="fl-p"><span id="fl-n" style="color:#5fd38d;font:11px ui-monospace,monospace">#788</span><b style="margin-top:10px;background:#2b6b4a"></b><b style="width:80%;background:#2b6b4a"></b><b style="width:55%;background:#6b2b2b"></b></div></div>
+      <div class="steps" id="fl-s"><div><i>01 · toi</i>Tu écris le ticket</div><div><i>02 · Ponos</i>Ponos le fait</div><div><i>03 · toi</i>Tu décides</div><div><i>04 · Ponos</i>Il livre</div></div></div>
+    </div>
+  </div>
+  <h3>Image de partage</h3>
+  <div class="grid g2">
+    <div class="panel"><div class="og"><h6>Écris le ticket. <span>Il revient fait.</span></h6><div class="mid"><div class="tk" style="width:120px"><b style="width:60%;background:#F2803F"></b><b></b><b style="width:70%"></b></div><div class="dots"></div><div data-k data-face="success" data-s="120"></div><div class="dots"></div><div class="tk" style="width:120px"><span style="color:#5fd38d;font:11px ui-monospace,monospace">#788 ✓</span><b style="margin-top:10px;background:#2b6b4a"></b><b style="width:80%;background:#2b6b4a"></b></div></div><div class="ft"><span id="ogw"></span><span>Claude Code sur tes tickets, sur ta machine</span><span class="sp"></span><code><i>the-ponos.app</i></code></div></div><p class="cap">La carte 1200 × 630, avec le logotype B en pixels gras</p></div>
+    <div class="panel dark"><div class="lock"><div data-k data-s="110"></div><div id="bigw"></div></div><p class="cap">Aperçu social du dépôt GitHub</p></div>
+  </div>
+
+  <h2 id="palette"><small>07</small>Palette</h2>
+  <div class="panel"><div class="sw">
+    <div><i style="background:#E8611A"></i>#E8611A<br>coque</div><div><i style="background:#BF4A02"></i>#BF4A02<br>coque, ombre</div>
+    <div><i style="background:#C8D1B4"></i>#C8D1B4<br>LCD clair</div><div><i style="background:#1E281C"></i>#1E281C<br>pixel sombre</div>
+    <div><i style="background:#0b1222"></i>#0B1222<br>LCD inversé</div><div><i style="background:#14181F"></i>#14181F<br>cadre</div><div><i style="background:#FFE1CC"></i>#FFE1CC<br>voyant</div>
+  </div></div>
+  <h3>Ce qui reste à trancher</h3>
+  <ul>
+    <li><b>Le logotype</b> : A, B ou C — je propose C pour lire, B pour marquer.</li>
+    <li><b>Le témoin LCD</b> dans la console : dans ce chantier, ou plus tard.</li>
+    <li><b>L'accueil du site</b> : l'appareil au-dessus de la capture (ici), ou à sa place.</li>
+    <li><b>La limite connue</b> : à 14–16 px le signe est un carré orange avec deux points, moins reconnaissable que la tête à flamme actuelle.</li>
+  </ul>
+</main>
+<script>
+const FACES = {
+  idle:     ["","","...##.....##...","...##.....##...","...##.....##...","",".....#...#.....","......###......",""],
+  blink:    ["","","","","...##.....##...","",".....#...#.....","......###......",""],
+  thinking: ["","....##.....##..","....##.....##..","....##.....##..","","","","......###......",""],
+  working:  ["","","","..###.....###..","..###.....###..","","","......###......",""],
+  success:  ["","","....#.....#....","...#.#...#.#...","","","....#.....#....",".....#####.....",""],
+  error:    ["","","..#.#.....#.#..","...#.......#...","..#.#.....#.#..","","......###......",".....#...#.....",""],
+  sleep:    ["...........###.","............#..","...........###.","","..###.....###..","","",".......#.......",""],
+  waiting:  ["","","","","...##..##..##..","...##..##..##..","","",""],
+};
+const TINY = ["",".##.##.",".##.##.",""];
+const BOLD = { P: ["111110","110011","110011","111110","110000","110000","110000"], O: ["011110","110011","110011","110011","110011","110011","011110"], N: ["110011","111011","111011","110111","110111","110011","110011"], S: ["011111","110000","110000","011110","000011","000011","111110"] };
+const SHELLS = {
+  orange:   { hi: "#FF9A52", mid: "#E8611A", lo: "#AE4008", lip1: "#7A2C00", lip2: "#FFB583", ink: "#8A3303", emb: "#FFC49A" },
+  bone:     { hi: "#FBF7EC", mid: "#E6DFCE", lo: "#B9B09A", lip1: "#8E866F", lip2: "#FFFFFF", ink: "#A39A82", emb: "#FFFFFF" },
+  graphite: { hi: "#4A5262", mid: "#2A2F3A", lo: "#15181F", lip1: "#07080B", lip2: "#5C6577", ink: "#0E1015", emb: "#586072" },
+};
+const LEDS = { idle: ["#FFE7B0", "#FFB02E"], blink: ["#FFE7B0", "#FFB02E"], thinking: ["#FFE7B0", "#FFB02E"], working: ["#FFE7B0", "#FFB02E"], waiting: ["#FFE7B0", "#FFB02E"], success: ["#CFFFD6", "#2FD15A"], error: ["#FFC9C0", "#F0412B"], sleep: ["#5b4a3a", "#3a2c20"] };
+let uid = 0;
+
+function cells(rows, cols, x, y, u, fill, pick, extra = "") {
+  let out = ""; const g = u * 0.13;
+  rows.forEach((r, j) => { for (let i = 0; i < cols; i++) {
+    const lit = r[i] === "#" || r[i] === "1";
+    if (lit !== pick) continue;
+    out += `<rect x="${(x + i * u + g / 2).toFixed(1)}" y="${(y + j * u + g / 2).toFixed(1)}" width="${(u - g).toFixed(1)}" height="${(u - g).toFixed(1)}" rx="${(u * 0.07).toFixed(1)}"/>`;
+  } });
+  return `<g fill="${fill}"${extra}>${out}</g>`;
+}
+
+function skeuo(o = {}) {
+  const id = "k" + (++uid), c = SHELLS[o.shell || "orange"], face = o.face || "idle", led = LEDS[face];
+  const rows = o.small ? TINY : FACES[face], cols = o.small ? 7 : 15, u = o.small ? 42 : 20;
+  const gx = o.small ? 109 : 106, gy = o.small ? 124 : 118;
+  const name = Array.from({ length: 7 }, (_, j) => "PONOS".split("").map((ch) => BOLD[ch][j]).join("0"));
+  const grain = o.s >= 100;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -16 560 568" width="${Math.round(o.s * 560 / 512)}" height="${Math.round(o.s * 568 / 512)}" style="display:block;margin:${-o.s * 16 / 512}px ${-o.s * 24 / 512}px ${-o.s * 40 / 512}px">
+  <defs>
+    <linearGradient id="sh${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.hi}"/><stop offset=".38" stop-color="${c.mid}"/><stop offset="1" stop-color="${c.lo}"/></linearGradient>
+    <radialGradient id="gl${id}" cx="28%" cy="6%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ed${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+    <linearGradient id="lip${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.lip1}"/><stop offset="1" stop-color="${c.lip2}"/></linearGradient>
+    <linearGradient id="bz${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08090d"/><stop offset="1" stop-color="#262b36"/></linearGradient>
+    <linearGradient id="lcd${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CBD4B6"/><stop offset="1" stop-color="#B7C2A0"/></linearGradient>
+    <linearGradient id="in${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2416" stop-opacity=".5"/><stop offset=".16" stop-color="#1c2416" stop-opacity="0"/></linearGradient>
+    <linearGradient id="inl${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1c2416" stop-opacity=".32"/><stop offset=".07" stop-color="#1c2416" stop-opacity="0"/><stop offset=".95" stop-color="#1c2416" stop-opacity="0"/><stop offset="1" stop-color="#1c2416" stop-opacity=".18"/></linearGradient>
+    <linearGradient id="gla${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/></linearGradient>
+    <radialGradient id="led${id}" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="${led[0]}"/><stop offset="1" stop-color="${led[1]}"/></radialGradient>
+    <clipPath id="cs${id}"><rect width="512" height="512" rx="116"/></clipPath>
+    <clipPath id="cl${id}"><rect x="88" y="90" width="336" height="236" rx="20"/></clipPath>
+    <clipPath id="cb${id}"><rect x="66" y="68" width="380" height="280" rx="46"/></clipPath>
+    <filter id="ds${id}" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#0b1020" flood-opacity=".38"/></filter>
+    <filter id="b3${id}"><feGaussianBlur stdDeviation="2.2"/></filter>
+    <filter id="b12${id}" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="11"/></filter>
+    <filter id="gr${id}"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 -.18"/></filter>
+  </defs>
+  <g filter="url(#ds${id})"><rect width="512" height="512" rx="116" fill="url(#sh${id})"/></g>
+  <g clip-path="url(#cs${id})">
+    <rect width="512" height="512" fill="url(#gl${id})"/>
+    ${grain ? `<rect width="512" height="512" filter="url(#gr${id})" opacity=".5"/>` : ""}
+    <rect x="3" y="3" width="506" height="506" rx="113" fill="none" stroke="url(#ed${id})" stroke-width="6"/>
+  </g>
+  <!-- l'écran, en creux dans la coque -->
+  <rect x="54" y="56" width="404" height="304" rx="58" fill="url(#lip${id})"/>
+  <rect x="62" y="64" width="388" height="288" rx="50" fill="url(#bz${id})"/>
+  <rect x="88" y="90" width="336" height="236" rx="20" fill="url(#lcd${id})"/>
+  <g clip-path="url(#cl${id})">
+    ${cells(rows, cols, gx, gy, u, "#1E281C", false, ` opacity=".055"`)}
+    ${cells(rows, cols, gx + 4, gy + 5, u, "#1E281C", true, ` opacity=".22" filter="url(#b3${id})"`)}
+    ${cells(rows, cols, gx, gy, u, "#1B2419", true, ` opacity=".93"`)}
+    <rect x="88" y="90" width="336" height="236" fill="url(#in${id})"/><rect x="88" y="90" width="336" height="236" fill="url(#inl${id})"/>
+  </g>
+  <rect x="88" y="90" width="336" height="236" rx="20" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="2"/>
+  <!-- la vitre -->
+  <g clip-path="url(#cb${id})">
+    <path d="M66 68H330L150 348H66Z" fill="url(#gla${id})"/>
+    <path d="M350 68H392L212 348H170Z" fill="#fff" opacity=".045"/>
+  </g>
+  <rect x="63" y="65" width="386" height="286" rx="49" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="2"/>
+  <!-- le menton : marquage en creux et voyant -->
+  ${o.small ? "" : cells(name, 34, 70, 409.6, 5.4, c.emb, true, ` opacity=".55"`) + cells(name, 34, 70, 408, 5.4, c.ink, true, ` opacity=".8"`)}
+  <circle cx="420" cy="428" r="${o.small ? 30 : 22}" fill="url(#lip${id})"/>
+  <circle cx="420" cy="428" r="${o.small ? 24 : 17}" fill="#0c0d10"/>
+  ${face === "sleep" ? "" : `<circle cx="420" cy="428" r="24" fill="${led[1]}" opacity=".7" filter="url(#b12${id})"/>`}
+  <circle cx="420" cy="428" r="${o.small ? 20 : 14}" fill="url(#led${id})"/>
+  <ellipse cx="415" cy="422" rx="${o.small ? 8 : 5.5}" ry="${o.small ? 5 : 3.5}" fill="#fff" opacity="${face === "sleep" ? 0.25 : 0.8}"/>
+  </svg>`;
+}
+
+
+const OR = "#E8611A";
+const TINYS = { idle: ["", ".##.##.", ".##.##.", ""], working: ["", "", "###.###", ""], blocked: ["...#...", "...#...", "", "...#..."], stopped: ["", "", "", ""] };
+const THIN = { P: ["11110","10001","10001","11110","10000","10000","10000"], O: ["01110","10001","10001","10001","10001","10001","01110"], N: ["10001","11001","10101","10011","10001","10001","10001"], S: ["01111","10000","10000","01110","00001","00001","11110"] };
+
+function flat(o = {}) {
+  let shell = o.shell || OR, bezel = o.neg ? "#04060b" : "#14181F", scr = o.neg ? "#0b1222" : "#C8D1B4", px = o.neg ? "#C8D1B4" : "#1E281C", led = "#FFE1CC", ghost = o.neg ? 0.05 : 0.07;
+  if (o.mono) { const [ink, paper] = o.mono.split(","); shell = bezel = px = ink; scr = led = paper; ghost = 0; }
+  let inner = "";
+  if (o.small) {
+    const rows = TINYS[o.tiny || "idle"];
+    inner = `<rect x="14" y="20" width="92" height="72" rx="12" fill="${scr}"/>`;
+    rows.forEach((r, j) => { for (let i = 0; i < 7; i++) if (r[i] === "#") inner += `<rect x="${18 + i * 12 + .8}" y="${32 + j * 12 + .8}" width="10.4" height="10.4" rx="1" fill="${px}"/>`; });
+  } else {
+    const rich = !o.mono && !o.plain && o.s >= 40, SH = "#BF4A02", grid = o.rows || FACES[o.face || "idle"];
+    inner = (rich ? `<rect x="10.500" y="12.500" width="99" height="75" rx="15.500" fill="${SH}"/>` : "") + `<rect x="13" y="15" width="94" height="70" rx="13" fill="${bezel}"/><rect x="18" y="20" width="84" height="60" rx="8" fill="${scr}"/>`;
+    if (rich && !o.neg) grid.forEach((r, j) => { for (let i = 0; i < 15; i++) if (r[i] === "#") inner += `<rect x="${22.5 + i * 5 + 1.3}" y="${25.5 + j * 5 + 1.6}" width="4.3" height="4.3" rx=".4" fill="${px}" opacity=".16"/>`; });
+    (o.rows || FACES[o.face || "idle"]).forEach((r, j) => { for (let i = 0; i < 15; i++) { const lit = r[i] === "#"; if (!lit && !ghost) continue; inner += `<rect x="${22.5 + i * 5 + .35}" y="${25.5 + j * 5 + .35}" width="4.3" height="4.3" rx=".4" fill="${px}"${lit ? "" : ` opacity="${ghost}"`}/>`; } });
+    if (rich) inner += `<path d="M18 28a8 8 0 0 1 8-8h68a8 8 0 0 1 8 8c0-2.800-3.600-4.200-8-4.200H26c-4.400 0-8 1.400-8 4.200z" fill="#000" opacity="${o.neg ? 0.5 : 0.2}"/><path d="M18 28a8 8 0 0 1 8-8h32L36 80H26a8 8 0 0 1-8-8z" fill="#fff" opacity="${o.neg ? 0.045 : 0.13}"/><path d="M62 20h9L49 80h-9z" fill="#fff" opacity="${o.neg ? 0.025 : 0.07}"/>`
+      + [0, 1, 2, 3, 4].map((i) => [0, 1].map((j) => `<circle cx="${21 + i * 5.2}" cy="${97.4 + j * 5.2}" r="1.35" fill="${SH}"/>`).join("")).join("")
+      + `<circle cx="98" cy="100" r="5.600" fill="${SH}"/>`;
+    inner += `<circle cx="98" cy="100" r="3.6" fill="${led}"/>` + (rich ? `<circle cx="96.800" cy="98.800" r="1.100" fill="#fff"/>` : "");
+  }
+  const rich = !o.small && !o.mono && !o.plain && o.s >= 40;
+  const body = rich ? `<rect x="4" y="9" width="112" height="107" rx="26" fill="#BF4A02"/><rect x="4" y="4" width="112" height="107" rx="26" fill="${shell}"/><path d="M30 8.500H74" stroke="#fff" stroke-width="2.200" stroke-linecap="round" opacity=".38"/>` : `<rect x="4" y="4" width="112" height="112" rx="26" fill="${shell}"/>`;
+  return `<svg viewBox="0 0 120 120" width="${o.s}" height="${o.s}" style="display:block;flex:none">${body}${inner}</svg>`;
+}
+function word(u, font) {
+  const w = font === THIN ? 5 : 6, cols = w * 5 + 4; let out = "";
+  for (let j = 0; j < 7; j++) { const r = "PONOS".split("").map((c) => font[c][j]).join("0"); for (let i = 0; i < cols; i++) if (r[i] === "1") out += `<rect x="${i + .07}" y="${j + .07}" width=".86" height=".86" rx=".08"/>`; }
+  return `<svg viewBox="0 0 ${cols} 7" width="${cols * u}" height="${7 * u}" style="display:block" fill="currentColor" role="img" aria-label="Ponos">${out}</svg>`;
+}
+function strip(u) {
+  const name = Array.from({ length: 7 }, (_, j) => "PONOS".split("").map((c) => BOLD[c][j]).join("0"));
+  const eyes = ["00000", "00000", "11011", "11011", "11011", "00000", "00000"];
+  const rows = ["", ...name.map((r, j) => "00" + eyes[j] + "000" + r + "00"), ""], cols = 46, w = cols * u, h = 9 * u, p = u * 1.6, b = u * 1.1;
+  let px = ""; rows.forEach((r, j) => { for (let i = 0; i < cols; i++) { const lit = r[i] === "1"; px += `<rect x="${i * u + u * .07}" y="${j * u + u * .07}" width="${u * .86}" height="${u * .86}" rx="${u * .08}" fill="#C8D1B4"${lit ? "" : ` opacity=".05"`}/>`; } });
+  return `<svg viewBox="${-p - b} ${-p - b} ${w + 2 * (p + b)} ${h + 2 * (p + b)}" width="${w + 2 * (p + b)}" height="${h + 2 * (p + b)}" style="display:block"><rect x="${-p - b}" y="${-p - b}" width="${w + 2 * (p + b)}" height="${h + 2 * (p + b)}" rx="${u * 3.4}" fill="${OR}"/><rect x="${-p}" y="${-p}" width="${w + 2 * p}" height="${h + 2 * p}" rx="${u * 2.4}" fill="#0b1222"/>${px}</svg>`;
+}
+
+function app(light, short) {
+  const neg = !light, m = (s, extra = {}) => flat({ s, neg, small: s < 32, ...extra });
+  const card = (t, w, meta, btn, face) => `<div class="kc"><div class="t">${t}</div>${w ? `<div class="w">${m(16, { tiny: face })}Ponos travaille… <span style="opacity:.7">· ${w}</span></div>` : ""}${btn ? `<span class="btn">${btn}</span>` : ""}<div class="m" style="margin-top:${btn ? 8 : 0}px">${meta}</div></div>`;
+  const lamp = `<span class="lamp ${light ? "pos" : "neg"}"><s>READY</s><span>RUN 4/15</span><s>REVIEW</s><s>DONE</s></span>`;
+  return `<div class="app${light ? " light" : ""}">
+    <div class="bar">${m(14)}Ponos</div>
+    <div class="body"><div class="side"><div class="brand">${m(26)}Ponos</div>
+      <div class="nav on"><i></i>Tableau</div><div class="nav"><i></i>Conversations</div><div class="nav"><i></i>Projets</div><div class="nav"><i></i>Récurrences</div><div class="nav"><i></i>Idées</div><div class="nav"><i></i>Objectifs</div><div class="nav"><i></i>Contexte</div></div>
+      <div class="mainc"><div class="top">Ponos › <b>Tableau</b><span class="sp"></span>${lamp}<span class="live">● en direct</span></div>
+        ${short ? "" : `<div class="strip"><span data-a="working" data-s="30"${neg ? " data-neg" : ""}></span><span><b>4 sessions</b> en cours · 0 en attente de toi</span><span class="sp"></span><span>8,40 $ aujourd'hui</span></div>`}
+        <div class="cols">
+          <div class="col"><h4>En attente <span>3</span></h4>${card("Fiche projet sur mobile — voir le ticket actif sans défiler", "", "Improvement · Ponos · il y a 6 h")}${short ? "" : card("Liste des projets — retrouver le dernier projet", "", "Improvement · Ponos · il y a 6 h")}</div>
+          <div class="col"><h4>En cours <span>4/15</span></h4>${card("Fiche projet — mettre les tickets au premier écran", "mypy signale 2 erreurs", "Improvement · Ponos · 1 h 07 · 8,40 $", "Pause", "working")}${short ? "" : card("Prendre le ciel « Orbite » de Brand Assets", "attend la CI de la PR", "Chore · Leadz Ninja · 3 min · 0,40 $", "Pause", "working")}</div>
+          <div class="col"><h4>En pause <span>0</span></h4><div class="empty"><span data-a="sleep" data-s="44"${neg ? " data-neg" : ""}></span>rien</div></div>
+        </div></div></div>
+    ${short ? "" : `<div class="toast"><span data-a="success" data-s="30"${neg ? " data-neg" : ""}></span><span>PR #805 ouverte<small>Fiche projet — premier écran</small></span></div>`}
+    <div class="fab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="${light ? "#fff" : "#1a0d04"}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.800 7L4 20l1.200-4.600A8 8 0 1 1 21 12z"/></svg></div></div>`;
+}
+
+const has = (d, k) => k in d;
+document.getElementById("lv0").innerHTML = flat({ s: 150, plain: true }); document.getElementById("lv0a").innerHTML = flat({ s: 64, plain: true }); document.getElementById("lv0b").innerHTML = flat({ s: 40, plain: true });
+document.getElementById("me").innerHTML = flat({ s: 22, small: true });
+document.getElementById("appd").innerHTML = app(false);
+document.getElementById("appl").innerHTML = app(true);
+document.getElementById("apps").innerHTML = app(false, true);
+document.querySelectorAll("[data-f]").forEach((el) => { const d = el.dataset; el.innerHTML = flat({ s: +d.s, neg: has(d, "neg"), small: has(d, "small"), mono: d.mono, face: d.face }); });
+document.querySelectorAll("[data-k]").forEach((el) => { const d = el.dataset; el.innerHTML = skeuo({ s: +d.s, small: has(d, "small"), face: d.face }); });
+const sans = (px) => `<div class="sans" style="font-size:${px}px">Ponos</div>`;
+document.getElementById("types").innerHTML = [["A — pixels maigres", word(4.4, THIN), ""], ["B — pixels gras", word(4, BOLD), ""], ["C — caractères classiques", sans(38), "pick"]].map(([t, w, c]) =>
+  `<div class="grid"><div class="panel ${c}"><span class="tag">${t}</span>${c ? `<span class="pickt">pour lire</span>` : ""}<div class="lock">${flat({ s: 64 })}${w}</div></div><div class="panel dark"><div class="lock">${flat({ s: 64, neg: true })}${w}</div></div></div>`).join("");
+document.getElementById("strip").innerHTML = strip(5);
+document.getElementById("ogw").innerHTML = word(2.6, BOLD); document.getElementById("ogw").style.color = "#fff";
+document.getElementById("bigw").innerHTML = word(6.5, BOLD);
+document.getElementById("tray").innerHTML = `<span style="display:flex;gap:18px">` + [["idle", "repos", OR], ["working", "travail", OR], ["blocked", "bloqué", "#F0412B"], ["stopped", "arrêté", "#5b6478"]].map(([k, t, c]) => `<span class="it">${flat({ s: 22, small: true, neg: true, tiny: k, shell: c })}${t}</span>`).join("") + `</span>`;
+const ST = ["idle", "thinking", "working", "success", "error", "sleep", "waiting"];
+document.getElementById("states").innerHTML = ST.map((f) => `<div class="panel slim"><span data-a="${f}" data-s="84"></span><p class="cap">${f}</p></div>`).join("");
+document.getElementById("states2").innerHTML = ST.map((f) => `<div class="panel slim dark"><span data-a="${f}" data-neg data-s="84"></span><p class="cap">${f}</p></div>`).join("");
+document.getElementById("states3").innerHTML = ST.map((f) => `<div class="panel slim wall"><span data-a="${f}" data-k data-s="92"></span><p class="cap">${f}</p></div>`).join("");
+const dev = document.getElementById("device"); dev.dataset.a = "idle"; dev.dataset.k = ""; dev.dataset.s = "240";
+document.querySelectorAll(".pill").forEach((b) => b.addEventListener("click", () => { document.querySelectorAll(".pill").forEach((x) => x.classList.toggle("on", x === b)); dev.dataset.a = b.dataset.p; paint(); }));
+
+/* L'animation : chaque état est une suite de grilles, jouées à 2,4 images par seconde. */
+const row = (rows, j, r) => rows.map((x, i) => (i === j ? r : x));
+const move = (rows, dx, dy) => Array.from({ length: 9 }, (_, j) => { const r = (rows[j - dy] || "").padEnd(15, "."); return dx > 0 ? ".".repeat(dx) + r.slice(0, 15 - dx) : r.slice(-dx) + ".".repeat(-dx); });
+const I = FACES.idle, T = FACES.thinking, W = FACES.working, S = FACES.success, E = FACES.error, Z = FACES.sleep;
+const TL = ["", "..##.....##....", "..##.....##....", "..##.....##....", "", "", "", "", ""];
+const eyes = (r) => ["", "", "", r, r, "", "", "......###......", ""];
+const Z0 = [ "", "", "", "", Z[4], "", "", "", ""];
+const dots = (r) => ["", "", "", "", r, r, "", "", ""];
+const FRAMES = {
+  idle: [I, I, I, I, I, I, I, FACES.blink],
+  thinking: [row(T, 7, ".......#......."), row(T, 7, "......##......."), T, row(TL, 7, ".......#......."), row(TL, 7, "......##......."), row(TL, 7, "......###......")],
+  working: [W, eyes(".###.....###..."), W, eyes("...###.....###."), W, row(W, 7, ".....#####.....")],
+  success: [S, move(S, 0, -1), S, move(S, 0, -1), S, S, S, S],
+  error: [E, move(E, 1, 0), move(E, -1, 0), E, E, E, E, E],
+  sleep: [Z0, row(Z0, 3, "..........#...."), row(row(row(Z0, 1, "..........##..."), 2, "...........##.."), 7, ".......#......."), Z, row(row(row(Z0, 0, ".............#."), 1, "............###"), 7, ".......#......."), row(Z0, 7, ".......#.......")],
+  waiting: [dots("...##.........."), dots("...##..##......"), dots("...##..##..##.."), dots("...##..##..##.."), dots("")],
+};
+let tick = 0, running = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+function paint() {
+  document.querySelectorAll("[data-a]").forEach((el) => {
+    const d = el.dataset, fr = FRAMES[d.a], rows = fr[tick % fr.length];
+    if ("k" in d) { FACES.__a = rows; LEDS.__a = LEDS[d.a]; el.innerHTML = skeuo({ s: +d.s, face: "__a" }); }
+    else el.innerHTML = flat({ s: +d.s, neg: "neg" in d, rows });
+  });
+}
+/* La boucle du site : un geste toutes les 1,7 s. */
+const $ = (id) => document.getElementById(id);
+function loop() {
+  const ph = Math.floor(tick / 4) % 4;
+  $("fl-dev").dataset.a = ["idle", "working", "waiting", "success"][ph];
+  $("fl-t").className = "tk" + (ph === 0 ? " on" : "");
+  $("fl-d1").className = "dots" + (ph === 1 ? " on" : ""); $("fl-d2").className = "dots" + (ph >= 2 ? " on" : "");
+  $("fl-p").className = "tk" + (ph < 2 ? " off" : ph === 2 ? " on" : " ok"); $("fl-n").textContent = ph === 3 ? "#788 ✓" : "#788";
+  [...$("fl-s").children].forEach((c, i) => c.classList.toggle("on", i === ph));
+}
+loop(); paint();
+setInterval(() => { if (!running) return; tick++; loop(); paint(); }, 420);
+$("pause").addEventListener("click", (e) => { running = !running; e.target.textContent = running ? "⏸ Mettre en pause" : "▶ Reprendre"; });
+</script>
+</body>
+</html>

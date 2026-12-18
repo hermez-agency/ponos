@@ -882,36 +882,45 @@ def the_console_and_the_landing_page_draw_one_robot() -> None:
 
 @case
 def the_icon_is_the_logo_and_the_robot_is_flat() -> None:
-    """The app's icon is the logo, and the robot is that very head, flat, with no body.
+    """The logo and the robot are one appliance with an LCD, flat; only the app's icon is in matter.
 
     The favicon used to be the robot's face, then a white tile with the robot's
-    screen in an orange frame, beside a perforated ticket (`docs/icon.svg`) —
-    three symbols, none of which held at 16 px. The logo is the head, drawn in
-    `ponos-logo.js` and written out by `scripts/mascot.mjs`: one version for
-    both themes, a simpler one at 24 px and under (the favicon), and the
-    Dokploy template's icon. The robot lost its body too (23 November 2026):
-    it is the logo's head on the logo's grid, simple under the same 24 px,
-    and keeps nothing of its old dress.
+    screen in an orange frame, beside a perforated ticket (`docs/icon.svg`),
+    then a head with a flame — a dark visor and two eyes that glow, the drawing
+    every agent has. Since 18 December 2026 Ponos is a small machine whose
+    screen is a liquid crystal display: the logo is drawn in `ponos-logo.js`
+    and written out by `scripts/mascot.mjs`, one version for both themes, a
+    simpler one at 32 px and under (the favicon), and the Dokploy template's
+    icon. The robot is that very appliance on the logo's grid, simple under
+    the same 32 px, its faces grids of pixels — and it stays flat: gradients
+    and blur belong to `icon()`, the app's icon, and to nothing a page draws.
     """
     mascot = ROOT / "docs/mascot"
     assert (mascot / "ponos-logo.js").is_file(), "the logo has no source of its own"
     assert not (ROOT / "docs/icon.svg").exists(), "the ticket icon is back beside the logo"
-    assert not (mascot / "logo-dark.svg").exists(), "the head is the same on both grounds"
+    assert not (mascot / "logo-dark.svg").exists(), "the logo is the same on both grounds"
+    simple = 'x="14" y="20" width="92" height="72" rx="12"'
     favicon = (mascot / "favicon.svg").read_text(encoding="utf-8")
-    assert 'viewBox="0 0 120 120"' in favicon and 'r="11"' in favicon, (
+    assert 'viewBox="0 0 120 120"' in favicon and simple in favicon, (
         "the favicon is not the simple head"
     )
-    assert "ellipse" not in favicon and "#BF4A02" not in favicon, "the favicon has ears or a mouth"
+    assert "circle" not in favicon and "#BF4A02" not in favicon, "the favicon has a lamp or an edge"
     logo = (mascot / "logo.svg").read_text(encoding="utf-8")
-    assert "max-width: 24px" in logo and "#BF4A02" in logo and 'r="11"' in logo, (
-        "the logo does not hold the full head and the simple one under 24 px"
+    assert "max-width: 32px" in logo and "#BF4A02" in logo and simple in logo, (
+        "the logo does not hold the full appliance and the simple one under 32 px"
     )
     assert "prefers-color-scheme" not in logo, "the logo has a theme of its own again"
+    assert "Gradient" not in logo and "filter" not in logo, "the logo is not flat"
     assert (ROOT / "docker/dokploy/ponos.svg").read_text(encoding="utf-8") == logo, (
         "the Dokploy template does not show the logo"
     )
+    icon = (mascot / "icon.svg").read_text(encoding="utf-8")
+    assert "linearGradient" in icon and 'viewBox="-32 -20 576 576"' in icon, (
+        "the app's icon is not the appliance in matter"
+    )
     script = (ROOT / "scripts/mascot.mjs").read_text(encoding="utf-8")
     assert "'ponos-logo.js'" in script and "'dokploy', 'ponos.svg'" in script
+    assert "appIcon(" in script, "the app icons are not written from icon()"
     source = (mascot / "ponos-robot.js").read_text(encoding="utf-8")
     assert 'viewBox="0 0 120 120"' in source and "120 140" not in source, (
         "the robot is not drawn on the logo's square grid"
@@ -919,20 +928,23 @@ def the_icon_is_the_logo_and_the_robot_is_flat() -> None:
     assert 'data-layer="body"' not in source and "limb" not in source, "the robot has a body again"
     head = (mascot / "ponos-logo.js").read_text(encoding="utf-8")
     for shape in (
-        'x="3" y="60" width="9" height="24" rx="4.5"',
-        'd="M60 4C70 14 72 22 68.5 28C66.5 31.5 53.5 31.5 51.5 28C48 22 50 14 60 4Z"',
-        'd="M60 14C64 18 65 21.5 63.2 24.2C62 26 58 26 56.8 24.2C55 21.5 56 18 60 14Z"',
-        'x="8" y="30" width="104" height="84" rx="32"',
-        'x="19" y="41" width="82" height="56" rx="20"',
-        'x="6" y="30" width="108" height="86" rx="32"',
-        'x="18" y="42" width="84" height="60" rx="20"',
+        'x="4" y="9" width="112" height="107" rx="26"',
+        'x="4" y="4" width="112" height="107" rx="26"',
+        'x="10.5" y="12.5" width="99" height="75" rx="15.5"',
+        'x="13" y="15" width="94" height="70" rx="13"',
+        'x="18" y="20" width="84" height="60" rx="8"',
+        'x="4" y="4" width="112" height="112" rx="26"',
+        simple,
+        "'...##.....##...', '...##.....##...', '...##.....##...', '', '.....#...#.....'",
     ):
-        assert shape in head and shape in source, f"the robot's head is not the logo's: {shape}"
-    assert "const SMALL = 24;" in source and "export const SMALL = 24;" in head, (
+        assert shape in head and shape in source, f"the robot is not the logo's appliance: {shape}"
+    assert "const SMALL = 32;" in source and "export const SMALL = 32;" in head, (
         "the robot and the logo do not turn simple at the same size"
     )
     for gone in (
         "Gradient",
+        "feGaussianBlur",
+        "flame",
         "--robot-gold",
         "--robot-tunic",
         "--robot-sash",

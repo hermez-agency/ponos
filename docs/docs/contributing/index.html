@@ -37,7 +37,7 @@
   })();
 </script>
 <link rel="alternate" type="application/atom+xml" title="Atom feed" href="https://the-ponos.app/blog/feed.xml">
-<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=tete">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=lcd">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="article">
@@ -46,12 +46,12 @@
 <meta property="og:description" content="This page is for working on Ponos itself: how it is put together, the console&#x27;s code, the tests, the mascot and the releases. Using it is in the guide.">
 <meta property="og:url" content="https://the-ponos.app/docs/contributing/">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://the-ponos.app/mascot/og.png?v=orbite">
+<meta property="og:image" content="https://the-ponos.app/mascot/og.png?v=lcd">
 <meta property="og:image:alt" content="Ponos">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Contributing to Ponos — Ponos docs">
 <meta name="twitter:description" content="This page is for working on Ponos itself: how it is put together, the console&#x27;s code, the tests, the mascot and the releases. Using it is in the guide.">
-<meta name="twitter:image" content="https://the-ponos.app/mascot/og.png?v=orbite">
+<meta name="twitter:image" content="https://the-ponos.app/mascot/og.png?v=lcd">
 <meta name="twitter:image:alt" content="Ponos">
 <script src="/docs/search.js" defer></script>
 <script type="application/ld+json">
@@ -122,7 +122,7 @@
 <header class="nav">
   <div class="wrap nav-in">
     <a class="brand" href="/" aria-label="Ponos, home">
-      <img src="/mascot/favicon.svg?v=tete" alt="" width="28" height="28">
+      <img src="/mascot/favicon.svg?v=lcd" alt="" width="28" height="28">
       Ponos
     </a>
     <nav class="nav-links" aria-label="Site">
@@ -149,7 +149,7 @@
 </aside>
 <article class="guide">
 <header>
-  <p class="product"><img src="/mascot/favicon.svg?v=tete" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Docs</span></p>
+  <p class="product"><img src="/mascot/favicon.svg?v=lcd" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Docs</span></p>
   <h1>Contributing to Ponos</h1>
   
   <p class="byline"><a class="docs-edit" href="https://github.com/hermez-agency/ponos/edit/main/CONTRIBUTING.md">Edit on GitHub</a><span aria-hidden="true">·</span><span lang="fr">Cette documentation n'existe qu'en anglais.</span></p>
@@ -235,52 +235,54 @@ npx shadcn@latest add dialog dropdown-menu
 <a id="mascot"></a>
 <h2 id="ponos-the-mascot">Ponos, the mascot<a class="h-anchor" href="#ponos-the-mascot" aria-label="Link to this section">#</a></h2>
 <p><img src="/mascot/states.png" alt="Ponos in every state, light and dark, and the same SVG from 18 to 160 px" loading="lazy"></p>
-<p>The product is called <strong>Ponos</strong>, and so is its face: a small robot named after the Greek god of toil, whose mood follows a ticket. He is a head and nothing else — the logo&#x27;s very head, flat, in two oranges: two ears, a flame with its heart, a shell whose screen is his face — and every state is said by the face alone. What a machine runs or addresses keeps the first name — the command, the package, the repository, the paths and the element&#x27;s tag all stay <code>ponos</code>. He lives in one file, <a href="/mascot/ponos-robot.js"><code>docs/mascot/ponos-robot.js</code></a> — a Web Component in vanilla JavaScript, because the landing page is a single static file with no build step and has to load it from a <code>&lt;script&gt;</code> tag:</p>
+<p>The product is called <strong>Ponos</strong>, and so is its face: a small robot named after the Greek god of toil, whose mood follows a ticket. He is a small appliance and nothing else — the logo&#x27;s very one: an orange shell, a screen in a dark frame, a lamp — and his screen is a <strong>liquid crystal display</strong>. Every agent has a black visor with eyes that glow; an LCD is the opposite, dark pixels on a grey-green ground, the screen of the machines that work while nobody looks at them. A face is a grid of 15 × 9 pixels, and every state is said by the face alone, with the lamp for the three that matter from afar. What a machine runs or addresses keeps the first name — the command, the package, the repository, the paths and the element&#x27;s tag all stay <code>ponos</code>. He lives in one file, <a href="/mascot/ponos-robot.js"><code>docs/mascot/ponos-robot.js</code></a> — a Web Component in vanilla JavaScript, because the landing page is a single static file with no build step and has to load it from a <code>&lt;script&gt;</code> tag:</p>
 <pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;mascot/ponos-robot.js&quot;&gt;&lt;/script&gt;
 &lt;ponos-robot state=&quot;working&quot; theme=&quot;dark&quot; size=&quot;96&quot;&gt;&lt;/ponos-robot&gt;
 </code></pre>
 <div class="table"><table><thead><tr><th>Attribute</th><th>Values</th></tr></thead><tbody><tr><td><code>state</code></td><td><code>idle</code> (default), <code>thinking</code>, <code>working</code>, <code>success</code>, <code>error</code>, <code>sleep</code>, <code>waiting</code> — any key of <code>STATES</code></td></tr><tr><td><code>theme</code></td><td><code>auto</code> (default, follows <code>prefers-color-scheme</code>), <code>light</code>, <code>dark</code></td></tr><tr><td><code>size</code></td><td>a width in pixels; without it the robot takes the width of its container (the element is a square, and so is the head)</td></tr><tr><td><code>still</code></td><td>present, and the robot holds the pose of its state: no animation, no blinking — for a list of many</td></tr></tbody></table></div>
-<div class="table"><table><thead><tr><th>State</th><th>On the board</th><th>The face</th></tr></thead><tbody><tr><td><code>idle</code></td><td>waiting for a ticket</td><td>oval eyes, a small smile; breathes, the flame wavers, blinks at random</td></tr><tr><td><code>thinking</code></td><td>a ticket is in progress</td><td>eyes up to the right, a flat mouth; the flame wavers faster</td></tr><tr><td><code>working</code></td><td>Claude Code is at it</td><td>eyes narrowed to bars, a flat mouth; breathes quicker, the flame flickers</td></tr><tr><td><code>success</code></td><td>the pull request is open</td><td>eyes in arcs, a wide smile, an orange spark that twinkles</td></tr><tr><td><code>error</code></td><td>the ticket is blocked</td><td>round eyes, a pout, the flame grey and still, its heart paler — a fire gone out</td></tr><tr><td><code>sleep</code></td><td>the queue is empty</td><td>eyes closed, a small round mouth, the flame down to an ember, two *z*s drifting</td></tr><tr><td><code>waiting</code></td><td>a person has the next move — a review, the credits</td><td>three dots that tick</td></tr></tbody></table></div>
-<p>The animations stay small — a breath, a blink, the flame in a draught. With <code>prefers-reduced-motion</code>, every one of them stops and the robot holds the pose of its state, which the face says on its own.</p>
-<p>At 24 pixels and under — a card, a toast — ears, the flame&#x27;s heart and a thin mouth are a smudge, so the robot is the logo&#x27;s simple head, with each state&#x27;s <code>tiny</code> face: bigger eyes, thicker strokes, the mouth left out where the eyes say enough. The state still reads. It is a container query on the element (and a media query in the standalone SVG, or <code>standalone({ small: true })</code> to force it), so nothing has to ask for it.</p>
+<div class="table"><table><thead><tr><th>State</th><th>On the board</th><th>The face</th></tr></thead><tbody><tr><td><code>idle</code></td><td>waiting for a ticket</td><td>square eyes, a small smile; blinks at random</td></tr><tr><td><code>thinking</code></td><td>a ticket is in progress</td><td>eyes up, looking right then left, a mouth that grows a pixel at a time</td></tr><tr><td><code>working</code></td><td>Claude Code is at it</td><td>eyes narrowed to bars, sweeping the screen; the lamp pulses</td></tr><tr><td><code>success</code></td><td>the pull request is open</td><td>eyes in arcs, a wide smile, two small jumps; the lamp green</td></tr><tr><td><code>error</code></td><td>the ticket is blocked</td><td>eyes in crosses, a pout, one shake; the lamp red</td></tr><tr><td><code>sleep</code></td><td>the queue is empty</td><td>eyes closed, a <em>z</em> rising; the lamp out</td></tr><tr><td><code>waiting</code></td><td>a person has the next move — a review, the credits</td><td>three dots that come on one after the other</td></tr></tbody></table></div>
+<p>A state moves the way an LCD does: it is a short film of grids, played one frame at a time — nothing slides, nothing eases. With <code>prefers-reduced-motion</code>, every film stops and the robot holds the first frame of its state, which the face says on its own.</p>
+<p>At 32 pixels and under — a card, a toast, the bar — a pixel of the 15 × 9 grid is less than one of the screen&#x27;s, so the robot is the logo&#x27;s simple head: the shell, the screen, and each state&#x27;s <code>tiny</code> face on a 7 × 4 grid, two eyes that still say the state. It is a container query on the element (and a media query in the standalone SVG, or <code>standalone({ small: true })</code> to force it), so nothing has to ask for it.</p>
 <h3 id="the-logo">The logo<a class="h-anchor" href="#the-logo" aria-label="Link to this section">#</a></h3>
-<p>The app&#x27;s icon is the <strong>logo</strong>: the robot&#x27;s head in its <code>idle</code> face — ears, flame, orange shell, dark screen, eyes and mouth — with no frame, on a transparent ground. It is the same on a light page and a dark one, so it has one version. At 24 px and under it is drawn simpler, larger and without ears, flame heart or mouth, with bigger eyes — the robot&#x27;s own SMALL rule, at the same size. It lives in <a href="/mascot/ponos-logo.js"><code>docs/mascot/ponos-logo.js</code></a>, and is written out as <code>docs/mascot/logo.svg</code> (both drawings, a media query picking the simple one at 24 px and under) and <code>favicon.svg</code> (the simple one). It is the favicon of the site and of the console, the icon a dock and a notification show, and the Dokploy template&#x27;s. An app icon is square: the head on a <code>#1c1917</code> stone ground at about 73 % of the side — a rounded square for the installed app, the stone to the edge for iOS and for the maskable icon, the head inside its safe zone. Its orange is Brand Assets&#x27; <code>--hermez-orange</code> (<code>theme.css</code>): headings, icons and the logo, never running text.</p>
+<p>The <strong>logo</strong> is the appliance in its <code>idle</code> face, flat, on a transparent ground: two oranges and a few plain details — the shell&#x27;s edge, the lip of the frame, the shadow of the pixels, the glare on the glass. Its screen is always the clear one, on a light page and a dark one, so it has one version. At 32 px and under it is the simple head — shell, screen, two eyes — the robot&#x27;s own SMALL rule, at the same size. It lives in <a href="/mascot/ponos-logo.js"><code>docs/mascot/ponos-logo.js</code></a>, and is written out as <code>docs/mascot/logo.svg</code> (both drawings, a media query picking the simple one at 32 px and under) and <code>favicon.svg</code> (the simple one). It is the favicon of the site and of the console, and the Dokploy template&#x27;s.</p>
+<p>The <strong>app&#x27;s icon</strong> is the same appliance <em>in matter</em> — <code>icon()</code> of the same module, <code>docs/mascot/icon.svg</code>: a moulded shell, the screen set in, a glass over it, a lamp that glows, the name stamped in the chin. An icon sits among other objects in a dock, and there the flat one looks unfinished; everywhere a page draws Ponos, he stays flat. It is its own square: cut out, with its shadow, for the installed app, the dock, a notification and the desktop app; on a <code>#1c1917</code> stone ground to the edge for iOS and for the maskable icon, the appliance inside its safe zone. At 64 px and under it carries the simple face and no name. Its orange is Brand Assets&#x27; <code>--hermez-orange</code> (<code>theme.css</code>): headings, icons and the logo, never running text.</p>
 <h3 id="in-the-console">In the console<a class="h-anchor" href="#in-the-console" aria-label="Link to this section">#</a></h3>
 <p>The web console bundles the same file — <code>frontend/</code> imports it through the <code>@mascot</code> alias, and its favicon is <code>docs/mascot/favicon.svg</code> — so the robot is never drawn twice. It is the mark at the top of the menu — in the bar, on a phone — in the runner&#x27;s mood right now (asleep on an empty queue, thinking while a ticket is claimed, working while a session runs, happy for a few seconds when a ticket comes back, put out when one has just been blocked or the stream is lost, waiting when the credits are out), with its name beside it; one per card and per row of the board, in the mood of its column; and the face of every empty list, loading page, error and toast. Only a ticket in progress moves on the board — the others are <code>still</code> — and every robot follows the console&#x27;s own light or dark theme and is hidden from screen readers, the words beside it carrying the state. The right end of the bar keeps words only — the stream, the version, the sync with the board — and no face.</p>
 <h3 id="layers">Layers<a class="h-anchor" href="#layers" aria-label="Link to this section">#</a></h3>
-<p>The drawing sits on the logo&#x27;s 120 × 120 grid, flat colours only, and its groups carry a <code>data-layer</code>:</p>
-<pre><code>rig                            everything that breathes
-└── head
-    ├── the ears                .full
-    ├── flame                   its heart (.full), or the simple flame (.simple)
-    ├── the shell, its screen   .full, with a face per state — [data-face=&quot;idle&quot;]…, only the state&#x27;s own is shown
-    └── the simple head         .simple, with a tiny face per state — shown at 24 px and under
-fx                             what a state draws around the head: the spark, the z&#x27;s
+<p>The drawing sits on the logo&#x27;s 120 × 120 grid, flat colours only, and is drawn twice — one of the two is shown, by SMALL:</p>
+<pre><code>.full                          the appliance
+├── the shell, its edge        .shell, .edge
+├── the frame, the screen      .bezel, .screen, and .ghost — the unlit pixels, which still show
+├── a face per state           .face[data-face=&quot;idle&quot;]… — only the state&#x27;s own is shown
+│   └── its frames             .f, each a path of pixels (.ink) and the shadow it casts (.cast)
+├── the glass                  .dim, .glare
+└── the grille, the lamp       .led, .glint
+.simple                        the simple head: .shell, .screen, a .tiny face per state
 </code></pre>
-<p>Each layer that turns or scales has its pivot in <code>PIVOTS</code>, in the grid&#x27;s own units, so a state scales the flame without knowing how big the robot is drawn.</p>
+<p>A frame is one path, not a rectangle per pixel: a board draws a hundred robots.</p>
 <h3 id="colours">Colours<a class="h-anchor" href="#colours" aria-label="Link to this section">#</a></h3>
-<p>Colours are CSS variables, never literal fills in the drawing; <code>PALETTES</code> holds a <code>light</code> and a <code>dark</code> set — the same values, since the orange head reads on both grounds. A page can override any of them on the element itself:</p>
-<div class="table"><table><thead><tr><th>Variable</th><th>Used for</th><th>Value</th></tr></thead><tbody><tr><td><code>--robot-body</code></td><td>the head</td><td><code>#E8611A</code></td></tr><tr><td><code>--robot-body-shade</code></td><td>the ears</td><td><code>#BF4A02</code></td></tr><tr><td><code>--robot-screen</code></td><td>the screen</td><td><code>#1c1917</code></td></tr><tr><td><code>--robot-eye</code></td><td>eyes, mouth and the flame&#x27;s heart</td><td><code>#FFE1CC</code></td></tr><tr><td><code>--robot-flame</code></td><td>the flame, the spark, the *z*s</td><td><code>#E8611A</code></td></tr><tr><td><code>--robot-ash</code></td><td><code>error</code>: the flame gone out</td><td><code>#a8a29e</code></td></tr><tr><td><code>--robot-ash-core</code></td><td><code>error</code>: its heart</td><td><code>#e7e5e4</code></td></tr></tbody></table></div>
-<pre><code class="language-css">ponos-robot.holiday { --robot-body: #4ade80; --robot-flame: #fde047; }
+<p>Colours are CSS variables, never literal fills in the drawing; <code>PALETTES</code> holds a <code>light</code> and a <code>dark</code> set. The shell is the same on both; the screen is what turns — clear on a light page, lit from behind on a dark one, so that it does not shine out of the page. A page can override any of them on the element itself:</p>
+<div class="table"><table><thead><tr><th>Variable</th><th>Used for</th><th>Light</th><th>Dark</th></tr></thead><tbody><tr><td><code>--robot-body</code></td><td>the shell</td><td><code>#E8611A</code></td><td>the same</td></tr><tr><td><code>--robot-body-shade</code></td><td>its edge, the lip of the frame, the grille</td><td><code>#BF4A02</code></td><td>the same</td></tr><tr><td><code>--robot-bezel</code></td><td>the frame around the screen</td><td><code>#14181F</code></td><td><code>#04060B</code></td></tr><tr><td><code>--robot-screen</code></td><td>the screen</td><td><code>#C8D1B4</code></td><td><code>#0B1222</code></td></tr><tr><td><code>--robot-pixel</code></td><td>a lit pixel</td><td><code>#1E281C</code></td><td><code>#C8D1B4</code></td></tr><tr><td><code>--robot-led</code></td><td>the lamp</td><td><code>#FFE1CC</code></td><td>the same</td></tr><tr><td><code>--robot-led-ok</code>, <code>-bad</code>, <code>-off</code></td><td>the lamp of <code>success</code>, <code>error</code>, <code>sleep</code></td><td><code>#4ADE80</code>, <code>#F0412B</code>, <code>#7A3206</code></td><td>the same</td></tr><tr><td><code>--robot-ghost</code>, <code>-cast</code>, <code>-glare</code>, <code>-dim</code></td><td>opacities: the unlit pixels, the pixels&#x27; shadow, the glare, the shade under the frame</td><td><code>.07</code>, <code>.16</code>, <code>.13</code>, <code>.2</code></td><td><code>.05</code>, <code>0</code>, <code>.045</code>, <code>.5</code></td></tr></tbody></table></div>
+<pre><code class="language-css">ponos-robot.holiday { --robot-body: #4ade80; --robot-led: #fde047; }
 </code></pre>
 <h3 id="adding-a-state">Adding a state<a class="h-anchor" href="#adding-a-state" aria-label="Link to this section">#</a></h3>
-<p>A state is one entry in <code>STATES</code>, never a copy of the drawing: a label, what it means, its <code>face</code> — SVG on the screen, inked with the classes <code>ink</code> (a fill) and <code>line</code> (a stroke) — its <code>tiny</code> face, the same on the simple head, an optional <code>fx</code> around the head, and a map of layer → CSS declarations. The plain declarations are the pose; <code>animation</code> names a keyframe from <code>KEYFRAMES</code> (without its <code>robot-</code> prefix); <code>blink: true</code> lets the component close the eyes — the group of class <code>eyes</code> — at random moments.</p>
+<p>A state is one entry in <code>STATES</code>, never a copy of the drawing: a label, what it means, its <code>frames</code> — the film on the screen, each frame nine rows of fifteen cells, <code>#</code> for a lit one; the first is the pose — its <code>tiny</code> frames, the same on the simple head&#x27;s 7 × 4 grid, <code>step</code> (the seconds a frame holds), an optional <code>wink</code> (a frame the component flashes at random moments, with its <code>tinyWink</code>), and a map of selector → CSS declarations for what the state changes off the screen. <code>animation</code> there names a keyframe from <code>KEYFRAMES</code> (without its <code>robot-</code> prefix).</p>
 <pre><code class="language-js">// in STATES
 surprised: {
   label: &#x27;Surprised&#x27;,
   means: &#x27;a comment just arrived&#x27;,
-  blink: true,
-  face: `&lt;g class=&quot;eyes&quot;&gt;&lt;circle class=&quot;ink&quot; cx=&quot;46&quot; cy=&quot;66&quot; r=&quot;8&quot;/&gt;&lt;circle class=&quot;ink&quot; cx=&quot;74&quot; cy=&quot;66&quot; r=&quot;8&quot;/&gt;&lt;/g&gt;
-    &lt;circle class=&quot;ink&quot; cx=&quot;60&quot; cy=&quot;84&quot; r=&quot;4&quot;/&gt;`,
-  tiny: &#x27;&lt;g class=&quot;eyes&quot;&gt;&lt;circle class=&quot;ink&quot; cx=&quot;44&quot; cy=&quot;72&quot; r=&quot;12&quot;/&gt;&lt;circle class=&quot;ink&quot; cx=&quot;76&quot; cy=&quot;72&quot; r=&quot;12&quot;/&gt;&lt;/g&gt;&#x27;,
-  layers: { flame: { animation: &#x27;boing .5s ease-out infinite&#x27; } },
+  step: 0.42,
+  frames: [
+    [&#x27;&#x27;, &#x27;...##.....##...&#x27;, &#x27;...##.....##...&#x27;, &#x27;...##.....##...&#x27;, &#x27;&#x27;, &#x27;&#x27;, &#x27;......###......&#x27;, &#x27;......###......&#x27;, &#x27;&#x27;],
+    [&#x27;&#x27;, &#x27;...##.....##...&#x27;, &#x27;...##.....##...&#x27;, &#x27;...##.....##...&#x27;, &#x27;&#x27;, &#x27;&#x27;, &#x27;.......#.......&#x27;, &#x27;&#x27;, &#x27;&#x27;],
+  ],
+  tiny: [[&#x27;.##.##.&#x27;, &#x27;.##.##.&#x27;, &#x27;&#x27;, &#x27;...#...&#x27;]],
+  layers: { &#x27;.led&#x27;: { animation: &#x27;pulse .84s steps(1) infinite&#x27; } },
 },
-// in KEYFRAMES
-boing: &#x27;0%, 100% { transform: scaleY(1) } 40% { transform: scaleY(1.25) }&#x27;,
 </code></pre>
 <h3 id="regenerating-the-files">Regenerating the files<a class="h-anchor" href="#regenerating-the-files" aria-label="Link to this section">#</a></h3>
 <p>The standalone SVGs, the favicons, the scene, the share cards, the sheet above and every icon are written from the two modules — none of them is drawn by hand:</p>
-<pre><code class="language-bash">node scripts/mascot.mjs   # robot.svg, logo.svg, favicon.svg, scene.svg, scene-dark.svg, og.png, og-fr.png,
+<pre><code class="language-bash">node scripts/mascot.mjs   # robot.svg, logo.svg, favicon.svg, icon.svg, scene.svg, scene-dark.svg, og.png, og-fr.png,
                           # social-preview.png, states.png in docs/mascot/;
                           # the app icons in frontend/public/pwa/; favicon.ico and apple-touch-icon.png in docs/;
                           # the desktop icons in src/ponos/icons/; docker/dokploy/ponos.svg

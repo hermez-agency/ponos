@@ -48,7 +48,7 @@ Claude Code reports them (https://the-ponos.app/#cost; `scripts/ticket_costs.py 
 2026-12-17` gives the same figures from a `ponos.db`).
 
 <!-- proof:start — écrit par scripts/build_blog.py -->
-Made by Ponos itself: 742 of the 801 pull requests in its repository were opened by Ponos, from tickets on its own board — counted on 18 December 2026; a pull request is Ponos's when its branch starts with `ticket/`, the branch the runner opens for a ticket.
+Made by Ponos itself: 746 of the 805 pull requests in its repository were opened by Ponos, from tickets on its own board — counted on 18 December 2026; a pull request is Ponos's when its branch starts with `ticket/`, the branch the runner opens for a ticket.
 <!-- proof:end -->
 
 ## Docs
