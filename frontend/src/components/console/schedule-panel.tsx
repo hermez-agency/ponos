@@ -1,6 +1,7 @@
 import * as React from "react"
 import { useLocation, useRouter } from "@tanstack/react-router"
 import {
+  ArrowLeft,
   CalendarClock,
   ChevronDown,
   ChevronUp,
@@ -47,6 +48,7 @@ import {
   ruleSaid,
   scheduleHref,
   schedules,
+  schedulesHref,
   type ScheduleItem,
   useSchedules,
 } from "@/resources/schedules"
@@ -55,7 +57,6 @@ import { ticketHref, tickets } from "@/resources/tickets"
 import { ActivityChart } from "./activity-chart"
 import { EmptyState } from "./empty-state"
 import { Eyebrow, Panel } from "./frame"
-import { Markdown } from "./markdown"
 import { ProjectThumb } from "./project-picture"
 import { useOpensOverTheList } from "./record-window"
 import { Robot } from "./robot"
@@ -79,8 +80,8 @@ import { SEED, ago, columnTitle, lasted, reachable } from "./ticket-bits"
  * closing it, from its buttons or the arrows of the keyboard.
  *
  * What a schedule made is asked of the server when it is opened, and again when
- * its `Last` moves — a launch, a pass: see `web/lineage.py`. The mission is read
- * with the schedule (`GET /api/schedules/<id>`), the list carrying none.
+ * its `Last` moves — a launch, a pass: see `web/lineage.py`. Its mission and
+ * settings are the form of its `update` view, written in place both ways.
  */
 
 const PEEKED = "schedule"
@@ -310,7 +311,7 @@ export function ScheduleSheet() {
 
 /* -- the full page --------------------------------------------------------------- */
 
-/** A schedule's own page: the same content as the panel, and its mission written on the spot. */
+/** A schedule's own page: the same content as the panel, the same form. */
 export function SchedulePage() {
   const t = useT()
   const context = useCurrentViewResourceContext()
@@ -332,6 +333,29 @@ export function SchedulePage() {
     <div data-schedule-page className="mx-auto w-full max-w-3xl">
       <ScheduleDetail schedule={schedule} full />
     </div>
+  )
+}
+
+/** The page's header: the way back and the name, where the package's own drew an Edit button and a Remove one beside it — the form is already editable, and deleting is said once, in the body. */
+export function ScheduleTitle() {
+  const t = useT()
+  const context = useCurrentViewResourceContext()
+  const { drawn } = useSchedules()
+  const id = String(context.id ?? "")
+  const schedule = drawn?.schedules.find((one) => one.id === id) ?? (context.data as ScheduleItem | undefined)
+  return (
+    <header data-slot="admin-header" className="mb-4 w-full">
+      <div className="border-border border-b pb-4">
+        <Link
+          to={schedulesHref()}
+          className="text-muted-foreground hover:text-foreground mb-1.5 inline-flex items-center gap-1 text-sm transition-colors"
+        >
+          <ArrowLeft className="size-4" />
+          {t("Schedules")}
+        </Link>
+        <h2 className="min-w-0 text-2xl font-semibold tracking-tight break-words">{schedule?.name ?? t("Schedule")}</h2>
+      </div>
+    </header>
   )
 }
 
@@ -436,7 +460,7 @@ export function ScheduleDetail({ schedule, full = false }: { schedule: Schedule;
         </Alert>
       ) : null}
       <Facts schedule={schedule} />
-      <Mission schedule={schedule} full={full} />
+      <Mission schedule={schedule} />
       {read?.problem ? (
         <p className="text-warning border-warning/30 bg-warning/10 rounded-xl border px-4 py-2.5 text-sm">
           {read.problem}
@@ -451,8 +475,8 @@ export function ScheduleDetail({ schedule, full = false }: { schedule: Schedule;
 
 /* Its mark, its name whole, and under it the project it works for and the goal
  * it serves. Under them what can be done to it: the switch, run it now, delete.
- * On the full page the layout's header already says the name and deletes: the
- * name is not said twice, nor the trash can drawn twice. */
+ * On the full page the layout's header (`ScheduleTitle`) already says the name:
+ * it is not said twice. The delete button is the same on both. */
 function ScheduleHead({ schedule, full }: { schedule: Schedule; full: boolean }) {
   const t = useT()
   return (
@@ -511,7 +535,7 @@ function ScheduleHead({ schedule, full }: { schedule: Schedule; full: boolean })
         </label>
         <ActivateButton schedule={schedule} />
         <LaunchButton id={schedule.id} labelled />
-        {full ? null : <DeleteButton id={schedule.id} name={schedule.name} labelled />}
+        <DeleteButton id={schedule.id} name={schedule.name} labelled />
       </div>
     </header>
   )
@@ -576,53 +600,15 @@ function Facts({ schedule }: { schedule: Schedule }) {
 
 /* -- the mission ---------------------------------------------------------------- */
 
-/** Its body, as it is written: read once opened. */
-function useBody(id: string): { body?: string; problem?: string } | null {
-  const [read, setRead] = React.useState<{ id: string; body?: string; problem?: string } | null>(null)
-  React.useEffect(() => {
-    if (!id) return
-    let current = true
-    api
-      .schedule(id)
-      .then((detail) => current && setRead({ id, body: (detail as { body?: string }).body ?? "" }))
-      .catch((error) => current && setRead({ id, problem: why(error) }))
-    return () => {
-      current = false
-    }
-  }, [id])
-  return read && read.id === id ? read : null
-}
-
-/* In the panel, read: a mission is often long, and it is written on the full
- * page, where it has the room. There, the whole form — the mission and every
- * setting with it, saved together, the same save as the window's. */
-function Mission({ schedule, full }: { schedule: Schedule; full: boolean }) {
+/* The whole form — the mission and every setting with it, saved together, the
+ * same save as the window's — in the panel as on the full page: one view of a
+ * schedule, written wherever it is opened. */
+function Mission({ schedule }: { schedule: Schedule }) {
   const t = useT()
-  const read = useBody(full ? "" : schedule.id)
-  if (full)
-    return (
-      <div data-schedule-settings className="flex flex-col gap-2">
-        <h3 className="text-sm font-semibold">{t("Mission and settings")}</h3>
-        <ViewResourceContextProvider resource={schedules} resourceAction={ActionList.update} id={schedule.id} />
-      </div>
-    )
   return (
-    <div data-schedule-mission className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="text-sm font-semibold">{t("Mission")}</h3>
-        <Link to={scheduleHref(schedule.id)} className="text-muted-foreground hover:text-foreground text-xs underline-offset-2 hover:underline">
-          {t("Edit in full page")}
-        </Link>
-      </div>
-      {!read ? (
-        <Skeleton className="h-16 w-full" />
-      ) : read.problem ? (
-        <p className="text-muted-foreground text-sm">{read.problem}</p>
-      ) : read.body?.trim() ? (
-        <Markdown text={read.body} className="text-sm" />
-      ) : (
-        <p className="text-muted-foreground text-sm">{t("No mission written yet.")}</p>
-      )}
+    <div data-schedule-settings className="flex flex-col gap-2">
+      <h3 className="text-sm font-semibold">{t("Mission and settings")}</h3>
+      <ViewResourceContextProvider resource={schedules} resourceAction={ActionList.update} id={schedule.id} />
     </div>
   )
 }

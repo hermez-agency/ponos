@@ -2109,8 +2109,6 @@ export const FRENCH: Record<string, string> = {
   "This month": "Ce mois-ci",
   "Cost this month": "Coût ce mois-ci",
   "Mission and settings": "Mission et réglages",
-  "Edit in full page": "Modifier en pleine page",
-  "No mission written yet.": "Aucune mission écrite pour l'instant.",
   Active: "Active",
   Paused: "En pause",
   "To review": "À relire",

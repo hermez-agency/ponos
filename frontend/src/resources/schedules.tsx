@@ -777,7 +777,7 @@ const ScheduleGroups = later(() => lists().then((module) => module.ScheduleGroup
 /* A schedule opened from the list or the calendar lands in a panel over its
  * right edge, written in the address (`&schedule=<id>`) — see
  * `schedule-panel.tsx`, a chunk of its own since it imports this file. Its own
- * page is the `read` view, the same content with its mission written on the spot.
+ * page is the `read` view, the same content and the same form.
  *
  * The layout in columns it replaces was called `split`: an address, a bookmark
  * or a layout remembered from it opens the list, with the schedule it had
@@ -785,6 +785,7 @@ const ScheduleGroups = later(() => lists().then((module) => module.ScheduleGroup
 const panel = () => import("@/components/console/schedule-panel")
 export const ScheduleSheet = later(() => panel().then((module) => module.ScheduleSheet))
 const SchedulePage = later(() => panel().then((module) => module.SchedulePage))
+const ScheduleTitle = later(() => panel().then((module) => module.ScheduleTitle))
 
 const SPLIT = "split"
 
@@ -1172,7 +1173,7 @@ const options: ResourceDefinition<ScheduleItem, ScheduleWrite> = {
     },
     read: {
       title: "Schedule",
-      components: { view: SchedulePage },
+      components: { view: SchedulePage, navigation: ScheduleTitle },
     },
     update: {
       title: "Edit the schedule",

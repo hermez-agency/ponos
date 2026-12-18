@@ -617,7 +617,7 @@ schedule of the list as it is drawn without closing it; Escape, its cross or a c
 close it, and the focus goes back to the line. On a phone it takes the whole screen. It says, in
 this order: the schedule's icon and name, its project and goal, its switch, *Run now* and
 *Delete*; then its cadence and next run, how its last ticket ended with a link to it, its
-review, its model and what it cost this month; then its mission, read; then three tabs —
+review, its model and what it cost this month; then its mission and every setting, written in place; then three tabs —
 *Tickets*, every ticket it made, newest first, each opening in its window; *Runs*, every
 time it came due, with the ticket it made or why it made none (skipped because the last one
 was still open, or refused by the board); *Statistics*, its figures and a chart by week. The
@@ -626,11 +626,10 @@ found by its history and by their dated title (`web/lineage.py`), and the times 
 before it are not known.
 
 *Open in full page* leads to the schedule's own page, `/?view=console/schedules/read/<id>`:
-the same content in the same order, with the mission and every setting written on the spot
-instead of read — a mission is often long, and the panel does not edit it. Back from it comes
-back to the panel.
+the same content in the same order and the same form: the panel and the page edit the mission
+and the settings alike, with one *Delete* button each. Back from it comes back to the panel.
 
-*New schedule* — and *Edit* on a schedule's page — open the window that writes the six columns a schedule
+*New schedule* opens the window that writes the six columns a schedule
 is written in — the cadence, the hour, the day, the tick, and the project, model and priority
 the ticket inherits — as buttons rather than selects: the day only appears for a weekly or a
 monthly one, the hour is a time field, and a line under them says when the next ticket is born.

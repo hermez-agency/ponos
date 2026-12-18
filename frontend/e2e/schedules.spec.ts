@@ -78,7 +78,7 @@ test("a schedule's name opens it in the panel, the whole screen on a phone", asy
   await open(page)
   await row(page, "Test email").getByRole("button", { name: "Test email" }).click()
   await expect(sheet(page).getByRole("heading", { name: "Test email" })).toBeVisible()
-  await expect(sheet(page).getByText("Mission", { exact: true })).toBeVisible()
+  await expect(sheet(page).locator("[data-schedule-settings]")).toBeVisible()
   await expect
     .poll(async () => {
       const box = await sheet(page).boundingBox()
