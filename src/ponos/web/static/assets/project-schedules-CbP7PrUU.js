@@ -1,1 +1,5 @@
+<<<<<<<< HEAD:src/ponos/web/static/assets/project-schedules-CbP7PrUU.js
 import{r as e}from"./react-CFebUx29.js";import{lt as t,qt as n}from"./views-BtJNZQ0x.js";import{_ as r}from"./console-64vLxawR.js";var i=e();function a({project:e}){return(0,i.jsx)(t,{resource:r,resourceAction:n.list,filter:{project:e.id},defaultData:{project_id:e.id}},e.id)}export{a as ProjectSchedules};
+========
+import{r as e}from"./react-CFebUx29.js";import{lt as t,qt as n}from"./views-BtJNZQ0x.js";import{_ as r}from"./console-3GZ7T_zW.js";var i=e();function a({project:e}){return(0,i.jsx)(t,{resource:r,resourceAction:n.list,filter:{project:e.id},defaultData:{project_id:e.id}},e.id)}export{a as ProjectSchedules};
+>>>>>>>> 96d0eeb88 (feat: les conversations de la console reçoivent un titre résumé par un modèle léger après deux échanges puis tous les dix (jamais si renommées à la main), et leur identifiant se copie depuis le panneau et la liste Sessions ; `ponos chats` et `ponos chat <id>` les lisent (PON-787)):src/ponos/web/static/assets/project-schedules-Bzg3epKo.js

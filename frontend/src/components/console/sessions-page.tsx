@@ -33,6 +33,7 @@ import { counted, currentLanguage, t as translate, useT } from "@/lib/i18n"
 import type { ChatSession } from "@/lib/types"
 import { keepStarted, sessions, sessionItem, type SessionItem } from "@/resources/sessions"
 
+import { ChatId } from "./chat-id"
 import { SessionFlag } from "./session-flag"
 
 /* Every conversation the console has kept, the latest first, and beside them
@@ -139,7 +140,8 @@ export function SessionRow({ row }: RowComponentPropsInterface) {
           {session.matched === "content" ? <span className="italic">{t("found in the conversation")}</span> : null}
         </span>
       </span>
-      <div className="absolute right-1 bottom-1 z-20">
+      <div className="absolute right-1 bottom-1 z-20 flex items-center">
+        <ChatId id={session.id} />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button

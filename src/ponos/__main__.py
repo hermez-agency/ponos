@@ -605,6 +605,38 @@ def command_history(args: argparse.Namespace) -> int:
     return 0
 
 
+def command_chats(args: argparse.Namespace) -> int:
+    """The latest conversations of the console: the id to hand to `ponos chat`."""
+    from .web import chats
+
+    found = chats.listing(args.search or "")[: max(args.number, 1)]
+    if not found:
+        print("No conversation yet." if not args.search else "No conversation matches.")
+        return 0
+    for item in found:
+        project = f" {DIM}[{item['project']}]{RESET}" if item["project"] else ""
+        print(
+            f"  {BOLD}{item['id']}{RESET}  {DIM}{str(item['updated'])[:16].replace('T', ' ')}{RESET}  "
+            f"{item['title'] or 'Untitled conversation'}{project}"
+        )
+    return 0
+
+
+def command_chat(args: argparse.Namespace) -> int:
+    """One conversation, as text: what the user and the assistant said, in order."""
+    from .web import chats
+
+    found, several = chats.resolve(args.conversation)
+    if found is None:
+        if several:
+            bad(f"{args.conversation} names several conversations: {', '.join(several)}")
+        else:
+            bad(f"no conversation {args.conversation} — `ponos chats` lists them")
+        return 1
+    print(chats.transcript(found, tools=args.tools))
+    return 0
+
+
 def command_status(args: argparse.Namespace) -> int:
     try:
         configuration = config_module.load()
@@ -3091,6 +3123,24 @@ def _add_setup_commands(subparsers: argparse._SubParsersAction[argparse.Argument
     extras.add_argument("action", choices=("list", "add", "remove"), help="what to do")
     extras.add_argument("extra", nargs="?", default="", help="voice, browser…")
     extras.set_defaults(function=command_extras)
+
+    listing = subparsers.add_parser(
+        "chats", help="the latest conversations of the console: id, date, title, project"
+    )
+    listing.add_argument(
+        "-n", "--number", type=int, default=20, help="how many conversations (default: 20)"
+    )
+    listing.add_argument("--search", help="only those whose title or content mention this")
+    listing.set_defaults(function=command_chats)
+
+    reading = subparsers.add_parser(
+        "chat", help="a conversation of the console as text (--tools: with the tool calls)"
+    )
+    reading.add_argument("conversation", help="its id, as `ponos chats` or the console shows it")
+    reading.add_argument(
+        "--tools", action="store_true", help="also the tool calls and what they answered"
+    )
+    reading.set_defaults(function=command_chat)
 
     exporting = subparsers.add_parser(
         "export", help="write this Ponos to one archive — never the vault, never a secret"

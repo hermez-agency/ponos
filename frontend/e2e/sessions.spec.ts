@@ -57,6 +57,34 @@ test("a conversation is listed under Conversations, titled by its first message,
   await field.fill("just the count, then")
   await field.press("Enter")
   await expect(first.getByText("Resumed, and done. The board has 13 tickets.")).toBeVisible()
+
+  // After two exchanges the light model summarises the conversation: the new title
+  // reaches the open panel's header and the list without a reload.
+  await expect(rowOf(page, "Counting the tickets on the board")).toHaveCount(1)
+})
+
+test("the identifier of a conversation is copied from its row and from its panel", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await openConsole(page)
+  await page.keyboard.press("Escape")
+  await openSessions(page)
+  const row = page.locator("[data-session]").filter({ hasText: "Counting the tickets on the board" })
+  const id = await row.getAttribute("data-session")
+  expect(id).toMatch(/^[0-9a-f]{12}$/)
+
+  await row.getByRole("button", { name: "Copy the identifier of this conversation" }).click()
+  await page.getByRole("menuitem", { name: "Copy the identifier", exact: true }).click()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(id)
+
+  await rowOf(page, "Counting the tickets on the board")
+    .getByRole("button", { name: "Open Counting the tickets on the board", exact: true })
+    .click()
+  const tile = page.locator("[data-session-tile]")
+  await tile.getByRole("button", { name: "Copy the identifier of this conversation" }).click()
+  await page.getByRole("menuitem", { name: "Copy a sentence to read it" }).click()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    `Read the conversation ${id} (ponos chat ${id})`
+  )
 })
 
 test("two conversations side by side: each says what is typed in it, and the layout is kept", async ({ page }) => {
@@ -91,7 +119,7 @@ test("two conversations side by side: each says what is typed in it, and the lay
   // Dropped on the edge of a panel, another conversation splits it.
   const before = await page.locator("[data-tile]").count()
   // The first test's, which no panel shows.
-  const other = rowOf(page, "what is on the board?")
+  const other = rowOf(page, "Counting the tickets on the board")
   const box = (await right.boundingBox())!
   await other.dragTo(right, { targetPosition: { x: box.width - 8, y: box.height / 2 } })
   await expect(page.locator("[data-tile]")).toHaveCount(before + 1)
@@ -142,7 +170,7 @@ test("search looks in the titles and in what was said; delete asks for the box, 
   await search.fill("zzz-nothing")
   await expect(page.getByText("No conversation matches.")).toBeVisible()
   await search.fill("13 tickets")
-  const row = page.locator("[data-session]").filter({ hasText: "what is on the board?" })
+  const row = page.locator("[data-session]").filter({ hasText: "Counting the tickets on the board" })
   await expect(row).toContainText("found in the conversation")
 
   await row.getByRole("button", { name: /^More actions/ }).click()

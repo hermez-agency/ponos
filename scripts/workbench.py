@@ -71,6 +71,11 @@ def say(event):
     print(json.dumps(event), flush=True)
     time.sleep(0.6)
 
+if prompt.startswith("Give a title to the conversation"):
+    # The light model's summary of a conversation (web/titling.py): a title, whatever it was about.
+    say({{"type": "result", "result": "Counting the tickets on the board", "session_id": session, "total_cost_usd": 0.001, "num_turns": 1}})
+    sys.exit(0)
+
 if "proposing ideas" in prompt:
     # A batch of ten for the ideas deck: other words every time it is asked,
     # so that none is dropped as one already proposed.

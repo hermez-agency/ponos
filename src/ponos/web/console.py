@@ -37,6 +37,7 @@ import queue
 import re
 import secrets
 import shlex
+import shutil
 import subprocess
 import sys
 import threading
@@ -50,7 +51,7 @@ from typing import Any
 from .. import db, disk, openrouter, progress, provider, session, skills, speech, voice
 from .. import log as log_module
 from ..config import Config, state_dir
-from . import agui, chats
+from . import agui, chats, titling
 from . import attachments as files
 
 logger = logging.getLogger(__name__)
@@ -64,6 +65,8 @@ logger = logging.getLogger(__name__)
 # listed is what fits both — it reads, it reconciles, it says something, and it
 # is done in seconds.
 OFFERED = (
+    "chat",
+    "chats",
     "diagnose",
     "doctor",
     "history",
@@ -428,6 +431,7 @@ class Chats:
         chat = self.get(identifier)
         with self.lock:
             chat.title = title[:200]
+            chat.renamed = True
             chat.save()
         self.publish("chat", stage="renamed", id=identifier)
         return chat.state()
@@ -558,6 +562,8 @@ class Chat:
         self._listeners: set[queue.Queue[dict[str, Any]]] = set()
         self.id = identifier
         self.title = ""
+        # A person wrote the title: the summary of titling.py leaves it alone.
+        self.renamed = False
         # Empty: the default of the settings, whatever it is when the turn runs.
         self.model = ""
         self.project = ""
@@ -597,6 +603,7 @@ class Chat:
 
     def _adopt(self, row: dict[str, Any]) -> None:
         self.title = str(row.get("title") or "")
+        self.renamed = bool(row.get("renamed"))
         self.model = str(row.get("model") or "")
         self.project = str(row.get("project") or "")
         self.created = str(row.get("created") or chats.now())
@@ -614,6 +621,7 @@ class Chat:
             {
                 "id": self.id,
                 "title": self.title,
+                "renamed": self.renamed,
                 "model": self.model,
                 "project": self.project,
                 "claude": self.session_id,
@@ -1047,8 +1055,61 @@ class Chat:
             seconds=seconds,
             session_id=self.session_id,
         )
+        self._retitle_soon()
         # Its own queue first, then whatever waits for a place in other conversations.
         self.chats.advance()
+
+    def _retitle_soon(self) -> None:
+        """Summarise the title on a thread of its own, when this exchange is one it is due after."""
+        if self.renamed or not titling.due(self.turns):
+            return
+        threading.Thread(target=self._retitle, name="tr-chat-title", daemon=True).start()
+
+    def _retitle(self) -> None:
+        """Ask a light model what the conversation is about; keep the old title if it cannot say.
+
+        Never raises and never blocks a turn: it runs after the answer is out,
+        and a failure is a line in the log, not something the page shows.
+        """
+        try:
+            with self._lock:
+                if self.renamed or self.discarded:
+                    return
+                asked = titling.prompt([message.as_dict() for message in self.messages])
+            found = titling.clean(self._ask_title(asked))
+            if not found:
+                return
+            with self._lock:
+                # Renamed by hand while the model thought: the person wins.
+                if self.renamed or self.discarded or found == self.title:
+                    return
+                self.title = found
+                self.save()
+            self.publish("chat", stage="renamed")
+        except Exception:
+            logger.exception(
+                "console: the title could not be summarised", extra=log_module.FILE_ONLY
+            )
+
+    def _ask_title(self, asked: str) -> str:
+        """What the light model answers to `asked` — "" when it could not."""
+        workdir = state_dir() / "scratch" / f"title-{self.id}"
+        workdir.mkdir(parents=True, exist_ok=True)
+        light = self.config.runner.classify_model
+        try:
+            outcome = session.run(
+                asked,
+                cwd=workdir,
+                log=web_dir() / f"chat-title-{time.strftime('%Y%m%d-%H%M%S')}.jsonl",
+                model=self.config.runner.allowed(light),
+                permission_mode=self.config.runner.reply_permission_mode,
+                timeout_minutes=2,
+                environment=provider.environment(self.config, light),
+                chrome=False,
+            )
+        finally:
+            shutil.rmtree(workdir, ignore_errors=True)
+        return outcome.answer if outcome.ok else ""
 
     def _stopped(
         self, outcome: session.Outcome, first: bool, started: float, turn: agui.Turn

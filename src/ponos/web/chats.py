@@ -61,11 +61,12 @@ def save(chat: dict[str, Any]) -> None:
     try:
         with db.transaction() as connection:
             connection.execute(
-                "INSERT INTO chats (id, title, model, project, claude, turns, folder, created, updated, messages) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+                "INSERT INTO chats (id, title, model, project, claude, turns, folder, created, updated, messages, renamed) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
                 "ON CONFLICT (id) DO UPDATE SET title = excluded.title, model = excluded.model, "
                 "project = excluded.project, claude = excluded.claude, turns = excluded.turns, "
-                "folder = excluded.folder, updated = excluded.updated, messages = excluded.messages",
+                "folder = excluded.folder, updated = excluded.updated, messages = excluded.messages, "
+                "renamed = excluded.renamed",
                 (
                     chat["id"],
                     chat.get("title", ""),
@@ -77,6 +78,7 @@ def save(chat: dict[str, Any]) -> None:
                     chat.get("created") or now(),
                     chat.get("updated") or now(),
                     json.dumps(chat.get("messages", []), ensure_ascii=False),
+                    int(bool(chat.get("renamed", False))),
                 ),
             )
     except db.ERRORS:
@@ -87,7 +89,7 @@ def load(identifier: str) -> dict[str, Any] | None:
     try:
         with db.transaction(immediate=False) as connection:
             row = connection.execute(
-                "SELECT id, title, model, project, claude, turns, folder, created, updated, messages "
+                "SELECT id, title, model, project, claude, turns, folder, created, updated, messages, renamed "
                 "FROM chats WHERE id = ?",
                 (identifier,),
             ).fetchone()
@@ -101,7 +103,7 @@ def latest() -> dict[str, Any] | None:
     try:
         with db.transaction(immediate=False) as connection:
             row = connection.execute(
-                "SELECT id, title, model, project, claude, turns, folder, created, updated, messages "
+                "SELECT id, title, model, project, claude, turns, folder, created, updated, messages, renamed "
                 "FROM chats ORDER BY updated DESC, rowid DESC LIMIT 1"
             ).fetchone()
     except db.ERRORS:
@@ -110,7 +112,19 @@ def latest() -> dict[str, Any] | None:
 
 
 def _chat(row: tuple[Any, ...]) -> dict[str, Any]:
-    identifier, title, model, project, claude, turns, folder, created, updated, messages = row
+    (
+        identifier,
+        title,
+        model,
+        project,
+        claude,
+        turns,
+        folder,
+        created,
+        updated,
+        messages,
+        renamed,
+    ) = row
     try:
         said = json.loads(messages or "[]")
     except ValueError:
@@ -123,6 +137,7 @@ def _chat(row: tuple[Any, ...]) -> dict[str, Any]:
         "claude": claude,
         "turns": turns,
         "folder": folder,
+        "renamed": bool(renamed),
         "created": created,
         "updated": updated,
         "messages": said if isinstance(said, list) else [],
@@ -186,3 +201,68 @@ def recent_models(limit: int = 8) -> list[str]:
     except db.ERRORS:
         return []
     return [row[0] for row in rows]
+
+
+# What a prefix of an identifier must hold to name a conversation: shorter and
+# it would name whichever was listed first.
+PREFIX = 4
+
+
+def resolve(given: str) -> tuple[dict[str, Any] | None, list[str]]:
+    """The conversation an identifier names — whole, or by its first digits.
+
+    The second value is the identifiers a prefix matches when it matches more
+    than one, so that the command can say which, rather than pick.
+    """
+    given = given.strip().lower()
+    found = load(given)
+    if found is not None or len(given) < PREFIX:
+        return found, []
+    like = given.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+    try:
+        with db.transaction(immediate=False) as connection:
+            rows = connection.execute(
+                "SELECT id FROM chats WHERE id LIKE ? ESCAPE '\\' ORDER BY updated DESC", (like,)
+            ).fetchall()
+    except db.ERRORS:
+        return None, []
+    if len(rows) == 1:
+        return load(rows[0][0]), []
+    return None, [row[0] for row in rows]
+
+
+def transcript(chat: dict[str, Any], tools: bool = False) -> str:
+    """A conversation as text to be read: who said what, without the noise of the tools.
+
+    With `tools`, each call and what it answered is told between the messages —
+    the calls are what made the conversation do something, and a reader who
+    wants to know how an answer was reached needs them.
+    """
+    names = {
+        "you": "User",
+        "workspace": "Assistant",
+        "error": "Error",
+        "stopped": "Assistant (stopped)",
+    }
+    lines = [
+        f"# {chat.get('title') or 'Untitled conversation'}",
+        f"id: {chat['id']} · project: {chat.get('project') or '-'} · "
+        f"model: {chat.get('model') or 'default'} · updated: {chat.get('updated') or ''}",
+    ]
+    for message in chat.get("messages", []):
+        if not isinstance(message, dict):
+            continue
+        text = str(message.get("text") or "").strip()
+        attached = [str(item.get("name", "")) for item in message.get("attachments") or []]
+        if attached:
+            text += ("\n" if text else "") + "[files: " + ", ".join(attached) + "]"
+        if tools:
+            for part in message.get("parts") or []:
+                if part.get("type") == "tool-call":
+                    lines += ["", f"  → {part.get('name', 'tool')} {part.get('arguments', '')}"]
+                elif part.get("type") == "tool-result":
+                    lines += ["", f"  ← {str(part.get('content', '')).strip()}"]
+        if text:
+            who = names.get(str(message.get("role")), str(message.get("role")))
+            lines += ["", f"## {who} · {message.get('at', '')}", "", text]
+    return "\n".join(lines)
