@@ -38,9 +38,12 @@ def _desktop(*, orca_on: bool, gnome: bool = True, binary: bool = True) -> Itera
         bin_dir / "systemctl",
         f'echo "$@" >> "{root}/calls"\n'
         'case "$*" in *stop*) echo stopped > ' + f'"{root}/unit";;esac\n'
+        'case "$*" in *disable*) echo disabled > ' + f'"{root}/startup";;esac\n'
+        'case "$*" in *is-enabled*) cat "' + f'{root}/startup";; esac\n'
         'case "$*" in *is-active*) cat "' + f'{root}/unit" 2>/dev/null || echo inactive;; esac',
     )
     (root / "unit").write_text("active" if orca_on else "inactive")
+    (root / "startup").write_text("enabled" if orca_on else "disabled")
     before = os.environ["PATH"]
     home = os.environ.get("XDG_STATE_HOME")
     # Only the stand-ins: this machine's own gsettings and orca must not answer.
@@ -211,3 +214,49 @@ def the_doctor_names_orca_left_on_and_the_command_that_turns_it_off() -> None:
         assert machine._orca() == []
     with _desktop(orca_on=True, gnome=False):
         assert machine._orca() == []
+
+
+@case
+def turning_it_off_takes_the_unit_out_of_the_graphical_session() -> None:
+    with _desktop(orca_on=True) as root:
+        assert orca.details()["startup"] == "enabled"
+        assert orca.switch(False) == ""
+        assert "--user disable orca.service" in (root / "calls").read_text()
+        assert orca.details() == {"state": "off", "service": "stopped", "startup": "disabled"}
+
+
+@case
+def a_session_that_wired_orca_into_the_login_leaves_it_unwired() -> None:
+    with _desktop(orca_on=False) as root:
+        with orca.lease(_guard(root, "a")):
+            (root / "value").write_text("true")
+            (root / "startup").write_text("enabled")
+            (root / "unit").write_text("active")
+        assert _set(root) == "false"
+        assert (root / "startup").read_text().strip() == "disabled"
+
+
+@case
+def a_live_detached_session_keeps_its_lease_when_its_daemon_is_gone() -> None:
+    import subprocess
+    import sys
+
+    with _desktop(orca_on=False) as root:
+        orca.acquire("detached")
+        (root / "value").write_text("true")
+        running = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+        try:
+            orca.follow("detached", running.pid)
+            path = config_module.state_dir() / "orca.json"
+            held = json.loads(path.read_text())
+            held["leases"]["detached"].update({"pid": 2**22 + 12345, "at": 1.0})
+            path.write_text(json.dumps(held))
+            orca.settle()
+            assert orca.leased() and _set(root) == "true", "the session still drives the desktop"
+            running.kill()
+            running.wait()
+            orca.settle()
+            assert not orca.leased() and _set(root) == "false"
+        finally:
+            running.kill()
+            running.wait()

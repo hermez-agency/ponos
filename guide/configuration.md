@@ -890,14 +890,16 @@ by itself, and **gives it back as it found it**:
   whether it succeeded, failed, was paused or abandoned — turns it off again if it was off
   before. With sessions in parallel it is restored once, by the last. The lease is kept on
   disk (`orca.json` in Ponos's state directory): after a daemon that died, the upkeep lets go
-  of what it left, and Orca is given back.
+  of what it left once the daemon *and* the session's own process are gone — a detached
+  session that still runs keeps its lease — and Orca is given back.
 - **Your choice wins.** Orca on before the session stays on; and if you switch it yourself
   during a session (the switch below, or `ponos computer orca on|off`), it is not touched at
   the end.
 - **On demand**: Settings → Execution has a *Screen reader (Orca)* switch with the real
   state (setting, service, start-up), and `ponos computer orca on|off|status` does the same
-  from a terminal. Off sets `screen-reader-enabled` to `false`, stops `orca.service` and reads
-  both back.
+  from a terminal. Off sets `screen-reader-enabled` to `false`, stops `orca.service`, takes it out of the
+  graphical session's start-up (`systemctl --user disable`) and reads all three back — so it
+  does not come back at the next login.
 - `ponos doctor` warns when Orca is on and no session is driving the desktop, and says the
   command that turns it off — it never switches it off itself.
 - Without GNOME, `gsettings` or Orca (a container, a server), nothing happens: the switch is

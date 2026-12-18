@@ -98,9 +98,11 @@ def switch(on: bool) -> str:
     """Turn Orca on or off, then check it; '' when it is as asked, else why it is not.
 
     Off is the setting, then the unit stopped (the setting alone makes
-    GNOME's a11y daemon stop it, but a second is not waited on), then the
-    start-up read back: a unit still wanted by the graphical session would
-    bring Orca back at the next login.
+    GNOME's a11y daemon stop it, but a second is not waited on) and taken out
+    of the graphical session's start-up (`disable`), then both read back
+    (`is-active`, `is-enabled`): a unit still wanted by the session would bring
+    Orca back at the next login. On leaves the start-up to GNOME, which wires
+    the unit itself when the setting is true.
     """
     if state() == UNAVAILABLE:
         return "Orca is not available on this machine"
@@ -109,12 +111,17 @@ def switch(on: bool) -> str:
         return ((done.stderr if done else "") or "gsettings failed").strip()
     if not on:
         _unit_state("stop")
+        # Wanted by the graphical session, it would come back at the next login.
+        if _unit_state("is-enabled") == "enabled":
+            _unit_state("disable")
         for _ in range(10):
             if _unit_state("is-active") != "active":
                 break
             time.sleep(0.3)
         if _unit_state("is-active") == "active":
             return f"{UNIT} is still running"
+        if _unit_state("is-enabled") == "enabled":
+            return f"{UNIT} is still wanted by the graphical session"
     if state() != (ON if on else OFF):
         return "the setting did not change"
     return ""
@@ -172,7 +179,20 @@ def acquire(key: str) -> None:
         if not held["leases"]:
             held["before"] = state() == ON
             held["chosen"] = False
-        held["leases"][key] = {"pid": os.getpid(), "at": time.time()}
+        # The session's own process, if a daemon before this one already told it.
+        kept = held["leases"].get(key, {}).get("session")
+        held["leases"][key] = {"pid": os.getpid(), "at": time.time(), "session": kept}
+
+
+def follow(key: str, session_pid: int) -> None:
+    """Note the process of the detached session a lease is for.
+
+    A daemon that dies leaves its session running (tether.py): the lease is
+    not let go of while that process lives, whatever became of the daemon.
+    """
+    with _locked() as held:
+        if key in held["leases"]:
+            held["leases"][key]["session"] = session_pid
 
 
 def release(key: str) -> None:
@@ -195,7 +215,11 @@ def settle() -> None:
             return
         now = time.time()
         for key, lease in list(held["leases"].items()):
-            if not _alive(lease.get("pid")) and now - float(lease.get("at") or 0) > GRACE_SECONDS:
+            if (
+                not _alive(lease.get("pid"))
+                and not _alive(lease.get("session"))
+                and now - float(lease.get("at") or 0) > GRACE_SECONDS
+            ):
                 del held["leases"][key]
         if not held["leases"]:
             _restore(held)
@@ -227,24 +251,37 @@ def is_driving(guard: Path | None) -> bool:
         return False
 
 
-@contextlib.contextmanager
-def lease(guard: Path | None) -> Iterator[None]:
+class Lease:
     """Around a session: Orca is given back as it was if the session had the desktop.
 
     Whatever goes wrong with the lease itself is swallowed — an accessibility
     setting never stops a ticket.
     """
-    key = str(guard)
-    taken = False
-    if is_driving(guard):
-        try:
-            acquire(key)
-            taken = True
-        except OSError:
-            pass
-    try:
-        yield
-    finally:
-        if taken:
+
+    def __init__(self, guard: Path | None) -> None:
+        self.key = str(guard)
+        self.driving = is_driving(guard)
+        self.taken = False
+
+    def __enter__(self) -> Lease:
+        if self.driving:
+            try:
+                acquire(self.key)
+                self.taken = True
+            except OSError:
+                pass
+        return self
+
+    def follow(self, session_pid: int) -> None:
+        if self.taken:
             with contextlib.suppress(OSError):
-                release(key)
+                follow(self.key, session_pid)
+
+    def __exit__(self, *_: object) -> None:
+        if self.taken:
+            with contextlib.suppress(OSError):
+                release(self.key)
+
+
+def lease(guard: Path | None) -> Lease:
+    return Lease(guard)
