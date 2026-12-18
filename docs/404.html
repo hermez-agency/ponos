@@ -19,6 +19,8 @@
   } catch (error) { /* storage switched off: the light page, which is the default */ }
 </script>
 <link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5/index.css" rel="stylesheet">
 <style>
   :root { color-scheme: light; }
   .dark { color-scheme: dark; }
@@ -28,7 +30,7 @@
   }
   main { padding: 2rem 20px; max-width: 32rem; }
   ponos-robot { display: block; width: 160px; aspect-ratio: 1; margin: 0 auto 1.5rem; }
-  h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 .75rem; }
+  h1 { font: var(--heading-weight) 2rem/1.15 var(--typeface-heading); letter-spacing: var(--heading-tracking); margin: 0 0 .75rem; }
   p { color: var(--muted-foreground); margin: 0 0 1.75rem; }
   a.btn {
     display: inline-flex; align-items: center; height: 2.5rem; padding: 0 1.25rem; border-radius: var(--radius);

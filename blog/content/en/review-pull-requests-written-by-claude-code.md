@@ -121,7 +121,7 @@ ticket is *not merged*: it goes back to *In review* with a comment naming both
 commits, and the new one is the one to read. A red or still-running CI blocks the
 merge too.
 
-![The demo board: drafts, ready tickets and running tickets, each card showing its priority, its model and its project.](console/board-light.webp "The board: a ticket you have not read stays in review, whatever the agent does after.")
+![The demo board: ready, running and blocked tickets, each card showing its next action, its project and its priority.](console/board-light.webp "The board: a ticket you have not read stays in review, whatever the agent does after.")
 
 Nothing is ever merged behind your back. The decision is yours; only its
 consequence is automatic.

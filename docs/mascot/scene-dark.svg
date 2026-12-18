@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="70 115 1060 400" width="1060" height="400" role="img" aria-labelledby="scene-title">
 <title id="scene-title">Ponos takes a ticket and hands back a pull request: its diff, and three checks turning green</title>
 <style>
-  svg:not(.head) { --card: #1c1917; --line: #44403c; --ink: #fafaf9; --bar: #3a3532; --orange: #e8611a; --orange-ink: #f2803f; --wash: #2b1c12; --ok: #7fa876; --ok-ink: #141414; }
+  svg:not(.head) { --card: #0b1020; --line: #252e4b; --ink: #e8ecf8; --bar: #252e4b; --orange: #e8611a; --orange-ink: #f2803f; --wash: #1a1626; --ok: #5fc79c; --ok-ink: #05070d; }
   .card { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
   .bar { fill: var(--bar); } .wash { fill: var(--wash); } .orange { fill: var(--orange); } .ok { fill: var(--ok); }
   .pending { fill: none; stroke: var(--orange); stroke-width: 2.5; stroke-dasharray: 5 4.2; }

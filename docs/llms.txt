@@ -13,8 +13,10 @@ What a ticket can be — its type decides the road, and an untyped ticket is cla
 code (a pull request), writing (a text written into the ticket), an external action (carried
 out in a browser or a service's settings, every change logged, stopped at the first doubt),
 a publication (a post, a site put online, a message sent — prepared, then published once you
-validate). Around them: recurring tickets from schedules, a chat with the machine in the
-console, and projects that are only a name and a brief — a GitHub link is cloned the first
+validate). Around them: recurring tickets from schedules, conversations with the machine in
+the console — several side by side, each in its panel, a new one opening on suggestions, and
+a card under an answer for each ticket, project or schedule it created, changed or deleted —,
+and projects that are only a name and a brief — a GitHub link is cloned the first
 time a ticket needs it, no repository at all means the tickets come back as text.
 
 Around the tickets: ideas — Ponos proposes ten at a time, for the workspace or a project, each
@@ -23,7 +25,10 @@ a click; goals — a criterion and a due date, counted in the tickets tied to th
 ("3 of 7 tickets done"); a vault (`[vault]`) — tokens read from the environment, the keyring,
 `pass` or Bitwarden, handed to each project's sessions only, by name, and masked wherever the
 runner writes; and the schedules' calendar — the recurring tickets to come, laid out by day,
-week or month in the console.
+week or month in the console. When no API, CLI or browser will do, a session can drive the
+desktop's applications with Cua Driver — accessibility tree first, in the background, with a
+cursor of its own; off by default, only the applications listed, every action logged
+(https://the-ponos.app/docs/configuration/#computer-use-the-desktops-applications-with-cua-driver).
 
 The board is the console, its tickets kept in `ponos.db` — the source of truth. The installer checks the machine,
 starts the console and opens it (Linux, macOS, or Windows through WSL — `wsl --install`, then the same command in Ubuntu; without systemd, `ponos daemon` runs in the background, and the console opens in the Windows browser on http://127.0.0.1:8787: https://the-ponos.app/docs/installation/#on-windows-through-wsl): the rest — who answers the sessions, GitHub, a first project, a demonstration
@@ -43,12 +48,12 @@ Claude Code reports them (https://the-ponos.app/#cost; `scripts/ticket_costs.py 
 2026-12-17` gives the same figures from a `ponos.db`).
 
 <!-- proof:start — écrit par scripts/build_blog.py -->
-Made by Ponos itself: 729 of the 788 pull requests in its repository were opened by Ponos, from tickets on its own board — counted on 17 December 2026; a pull request is Ponos's when its branch starts with `ticket/`, the branch the runner opens for a ticket.
+Made by Ponos itself: 742 of the 801 pull requests in its repository were opened by Ponos, from tickets on its own board — counted on 18 December 2026; a pull request is Ponos's when its branch starts with `ticket/`, the branch the runner opens for a ticket.
 <!-- proof:end -->
 
 ## Docs
 
-- [Landing page](https://the-ponos.app/): what it is, the loop — the console filmed doing it —, the four kinds of task, ideas, goals, the vault and recurring tickets, the console and its pages (board, ticket, statistics, ideas, goals, schedules), the integrations, installation, installing on a server with Dokploy in three steps, a FAQ (what the Dokploy template sets up, the console from your phone over Tailscale)
+- [Landing page](https://the-ponos.app/): what it is, the loop — the console filmed doing it —, the four kinds of task, ideas, goals, the vault and recurring tickets, the console and its pages (board, conversations, ticket, statistics, ideas, goals, schedules), the integrations, installation, installing on a server with Dokploy in three steps or with docker compose, a FAQ (what the Dokploy template sets up, the console from your phone over Tailscale)
 - [Page d'accueil en français](https://the-ponos.app/fr/): the same landing page, in French
 - [Startseite auf Deutsch](https://the-ponos.app/de/): the same landing page, in German
 - [Página de inicio en español](https://the-ponos.app/es/): the same landing page, in Spanish

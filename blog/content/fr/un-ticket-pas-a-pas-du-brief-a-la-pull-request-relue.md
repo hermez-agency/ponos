@@ -52,7 +52,7 @@ Sur le board, la carte d'un ticket en cours montre ce que l'agent est en train
 d'éditer, son coût jusque-là et deux boutons, *Pause* et *Abandon*. Dans la
 vue du ticket, l'onglet *Live* diffuse la session pas à pas.
 
-![Le board : brouillons, tickets prêts et tickets en cours, chaque carte avec sa priorité, son modèle et son projet.](console/board-light.webp "Le board de démonstration. Déposer une carte dans une autre colonne prévient le runner.")
+![Le board : tickets prêts, en cours et bloqués, chaque carte avec sa prochaine action, son projet et sa priorité.](console/board-light.webp "Le board de démonstration. Déposer une carte dans une autre colonne prévient le runner.")
 
 Tu n'as pas à regarder, mais tu peux corriger. Un message envoyé à un ticket
 dont la session tourne est remis à l'agent après l'appel d'outil en cours :

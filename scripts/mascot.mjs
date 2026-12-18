@@ -65,8 +65,8 @@ writeFileSync(join(root, 'docker', 'dokploy', 'ponos.svg'), logo());
    the PNGs show. The colours are those of docs/tokens.css, which an SVG used
    as an image cannot read, hence written here. */
 const SCENE_COLOURS = {
-  light: { card: '#ffffff', line: '#e7e5e4', ink: '#1c1917', bar: '#e7e5e4', orange: '#e8611a', 'orange-ink': '#bf4a02', wash: '#fff6ee', ok: '#4a7049', 'ok-ink': '#ffffff' },
-  dark: { card: '#1c1917', line: '#44403c', ink: '#fafaf9', bar: '#3a3532', orange: '#e8611a', 'orange-ink': '#f2803f', wash: '#2b1c12', ok: '#7fa876', 'ok-ink': '#141414' },
+  light: { card: '#ffffff', line: '#dde2ee', ink: '#0b1020', bar: '#dde2ee', orange: '#e8611a', 'orange-ink': '#c2410c', wash: '#fff1e8', ok: '#2f7a5b', 'ok-ink': '#ffffff' },
+  dark: { card: '#0b1020', line: '#252e4b', ink: '#e8ecf8', bar: '#252e4b', orange: '#e8611a', 'orange-ink': '#f2803f', wash: '#1a1626', ok: '#5fc79c', 'ok-ink': '#05070d' },
 };
 const SCENE_STYLE = `
   .card { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
@@ -142,7 +142,8 @@ for (const theme of ['light', 'dark']) {
 /* The cards are drawn in the product's own tokens — the file the console and
    the landing page share — rather than in colours written here a third time. */
 const tokens = `<style>${readFileSync(join(root, 'docs', 'tokens.css'), 'utf8')}</style>`;
-const fonts = `<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">${tokens}`;
+// The heading's face is the theme's (Space Grotesk), from the copy the site loads.
+const fonts = `<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5/index.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">${tokens}`;
 
 /* The share cards: the promise above the scene, the name and the address
    below — dark, as the console opens. One per language the site shares in,
@@ -151,15 +152,16 @@ const fonts = `<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght
 const card = (width, height, { promise, done, says }) => `<!doctype html><html class="dark"><meta charset="utf-8">${fonts}
 <style>
   html, body { margin: 0; width: ${width}px; height: ${height}px; overflow: hidden; }
-  body { box-sizing: border-box; padding: 50px 72px 42px; display: flex; flex-direction: column; gap: 14px;
-         background: radial-gradient(560px 300px at 50% 60%, color-mix(in srgb, var(--primary) 11%, transparent), transparent 72%), var(--background);
+  .dark body { box-sizing: border-box; padding: 50px 72px 42px; display: flex; flex-direction: column; gap: 14px;
+         background: radial-gradient(560px 300px at 50% 60%, color-mix(in srgb, var(--primary) 11%, transparent), transparent 72%),
+           linear-gradient(118deg, transparent 30%, color-mix(in srgb, var(--info) 12%, transparent) 52%, transparent 72%), var(--background);
          color: var(--foreground); font-family: var(--typeface-body); }
-  h1 { font: 700 56px/1.05 var(--typeface-body); letter-spacing: -.035em; margin: 0; text-align: center; }
+  h1 { font: var(--heading-weight) 58px/1.05 var(--typeface-heading); letter-spacing: var(--heading-tracking); margin: 0; text-align: center; }
   h1 span { color: var(--primary); }
   .art { flex: 1; min-height: 0; } .art > svg { display: block; width: 100%; height: 100%; }
   .art *, .art { animation: none !important; }
   footer { display: flex; align-items: baseline; gap: 18px; font-size: 24px; color: var(--muted-foreground); }
-  footer b { font-size: 34px; letter-spacing: -.03em; color: var(--foreground); }
+  footer b { font: var(--heading-weight) 34px var(--typeface-heading); letter-spacing: var(--heading-tracking); color: var(--foreground); }
   footer code { margin-left: auto; font: 22px var(--typeface-mono); color: var(--primary); }
 </style>
 <h1>${promise} <span>${done}</span></h1>
