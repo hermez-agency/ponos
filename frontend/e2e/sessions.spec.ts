@@ -223,7 +223,12 @@ test("the panels reach the bottom of the window, laptop, tall screen or phone, l
   await openConsole(page)
   // A conversation of its own: the drawer reopens the last one, whose answer is already
   // there, and an Escape pressed while the turn runs stops it instead of closing the drawer.
+  // The button does not wait for the server: the field is drawn again once the new
+  // conversation is there, and what was typed before went with the old one.
+  const started = page.waitForResponse((response) => response.url().endsWith("/api/chat/new"))
   await page.locator("[data-new-chat]").click()
+  await started
+  await expect(page.getByText("Done. The board has 13 tickets.", { exact: true })).toHaveCount(0)
   await ask(page, "reach the bottom")
   await expect(page.getByText("Done. The board has 13 tickets.", { exact: true })).toBeVisible()
   await expect(page.getByText(/^answered in /)).toBeVisible()
