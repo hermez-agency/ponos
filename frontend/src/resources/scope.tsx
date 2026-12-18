@@ -74,14 +74,14 @@ const entry = (
  * cut. */
 const MENU: MenuItemInterface[] = [
   entry(tickets.icon, "Board", boardHref, BoardCount),
+  // The conversations are with Claude on this machine: a reader has none to read or start.
+  entry(sessions.icon, "Conversations", sessionsHref, undefined, () => !canAct(), "Chat"),
   entry(projects.icon, "Projects", projectsHref),
   // No count, here as under Projects: the only way to know is to ask the
   // board, and this menu is redrawn every time the board moves.
   entry(schedules.icon, "Schedules", schedulesHref, undefined, phone),
   entry(ideas.icon, "Ideas", ideasHref),
   entry(goals.icon, "Goals", goalsHref, undefined, phone),
-  // The conversations are with Claude on this machine: a reader has none to read or start.
-  entry(sessions.icon, "Conversations", sessionsHref, undefined, () => !canAct(), "Chat"),
   entry(context.icon, "Context", () => contextHref(), undefined, phone),
 ]
 

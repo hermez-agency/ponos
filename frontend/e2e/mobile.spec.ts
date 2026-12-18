@@ -66,7 +66,7 @@ test("each label of the bottom bar is read whole, at 360 and at 390", async ({ p
     await page.setViewportSize({ width, height: PHONE.height })
     await open(page)
     const labels = await bar(page).getByRole("button").locator("span").allTextContents()
-    expect(labels, `the bar's labels at ${width}px`).toEqual(["Board", "Projects", "Ideas", "Chat", "More"])
+    expect(labels, `the bar's labels at ${width}px`).toEqual(["Board", "Chat", "Projects", "Ideas", "More"])
     for (const label of await bar(page).getByRole("button").locator("span").all()) {
       const [scroll, client] = await label.evaluate((element) => [element.scrollWidth, element.clientWidth])
       expect(scroll, `${await label.textContent()} is cut at ${width}px`).toBeLessThanOrEqual(client)
@@ -81,8 +81,8 @@ test("at 375px no label of the two bars is cut, in English or in French", async 
   await page.setViewportSize({ width: 375, height: 812 })
   await page.context().addCookies([{ name: "ponos_token", value: "e2e", url: test.info().project.use.baseURL }])
   for (const [language, first, second] of [
-    ["en", "Board", "Projects"],
-    ["fr", "Tableau", "Projets"],
+    ["en", "Board", "Chat"],
+    ["fr", "Tableau", "Chat"],
   ]) {
     await page.addInitScript((code) => localStorage.setItem("ponos-language", code), language)
     for (const path of [
