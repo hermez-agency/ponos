@@ -109,7 +109,7 @@ test.describe("at 1440px", () => {
     // What it is for first, the figures in their own tab.
     await expect(panel(page).getByRole("heading", { name: "Weekly digest" })).toBeVisible()
     await expect(panel(page).locator("[data-schedule-facts]")).toBeVisible()
-    await expect(panel(page).locator("[data-schedule-mission]")).toBeVisible()
+    await expect(panel(page).locator("[data-schedule-settings]")).toBeVisible()
     await expect(panel(page).locator("[data-schedule-figures]")).toHaveCount(0)
     const rows = panel(page).locator("[data-schedule-ticket]")
     await expect(rows).toHaveCount(2)
@@ -194,6 +194,18 @@ test.describe("at 1440px", () => {
     expect(sent[0]).toMatchObject({ name: "Weekly digest", cadence: "Hourly", project: "" })
     await page.goBack()
     await expect(panel(page).getByRole("heading", { name: "Weekly digest" })).toBeVisible()
+  })
+
+  test("the panel is the editable form too, and the page keeps one way to delete", async ({ page }) => {
+    await open(page)
+    await opener(page, "Weekly digest").click()
+    const settings = panel(page).locator("[data-schedule-settings]")
+    await expect(settings.getByRole("button", { name: "Save" })).toBeVisible()
+    await expect(panel(page).getByRole("link", { name: "Edit in full page" })).toHaveCount(0)
+    await sheet(page).getByRole("link", { name: "Open in full page" }).click()
+    const full = page.locator("[data-schedule-page]")
+    await expect(full.getByRole("button", { name: "Delete the schedule" })).toHaveCount(1)
+    await expect(page.getByRole("button", { name: /^(Edit|Update|Remove|Delete)$/ })).toHaveCount(0)
   })
 
   test("a schedule's old address opens its full page, and the columns' address the list", async ({ page }) => {
