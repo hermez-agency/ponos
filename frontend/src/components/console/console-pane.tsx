@@ -25,6 +25,7 @@ import { clock } from "@/lib/worktime"
 import { settingsHref } from "@/resources/settings"
 
 import { AttachedGallery } from "./attachments"
+import { ChatId } from "./chat-id"
 import { Composer, type ComposerHandle } from "./composer"
 import { ModelPicker } from "./model-picker"
 import { ListenButton, VoiceModeButton, VoicePanel } from "./voice-mode"
@@ -117,6 +118,7 @@ export function ConsolePane() {
         >
           {inPanel ? null : chat?.title || "Ponos"}
         </span>
+        {chat?.session_id ? <ChatId id={chat.id ?? ""} label /> : null}
         <ModelPicker
           chat={chat?.id ?? ""}
           model={chat?.model_in_use ?? ""}

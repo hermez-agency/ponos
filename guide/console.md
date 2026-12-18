@@ -105,6 +105,16 @@ conversations are doing, one command at a time. The API names the conversation:
 with none starts. The event stream says which conversation each `chat` and `agui` event is
 about.
 
+**A conversation's title** is the first line of its first message at the start; after two
+exchanges, then every ten, Haiku (`runner.classify_model`) reads the beginning and gives it a
+short title in the conversation's language, on a thread of its own: it never delays an
+answer, and when it fails the title stays. A title you wrote with *Rename* is never replaced.
+**The identifier** (twelve hex digits) is beside the title in a panel's header and on each row
+of the Sessions list: a click copies it alone, or a sentence to paste into another
+conversation — *Read the conversation `<id>` (ponos chat `<id>`)*. The assistant reads a
+conversation with `ponos chat <id>` (`--tools` adds the tool calls) and lists the latest with
+`ponos chats`.
+
 **The Board page** opens on the period's [statistics](#statistics-on-the-dashboard), then
 the board. **On a phone** it opens on **To handle** instead: the blocked tickets and the
 ones in review, one card each — a blocked one first, then the pull requests to decide, then

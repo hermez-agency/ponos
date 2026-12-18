@@ -156,6 +156,15 @@ class _Chat(web_console.Chat):
 
     prompts: list[str]
     events: list[tuple[str, dict[str, Any]]]
+    # What the title model is asked, and what it answers (None: it fails).
+    titles: list[str]
+    summary: list[str | None]
+
+    def _ask_title(self, asked: str) -> str:
+        self.titles.append(asked)
+        if self.summary[0] is None:
+            raise RuntimeError("the title model is unreachable")
+        return self.summary[0]
 
 
 class _Chats(web_console.Chats):
@@ -163,11 +172,15 @@ class _Chats(web_console.Chats):
 
     prompts: list[str]
     events: list[tuple[str, dict[str, Any]]]
+    titles: list[str]
+    summary: list[str | None]
 
     def _make(self, identifier: str, row: dict[str, Any] | None = None) -> web_console.Chat:
         chat = _Chat(self, identifier, row)
         chat.prompts = self.prompts
         chat.events = self.events
+        chat.titles = self.titles
+        chat.summary = self.summary
         return chat
 
 
@@ -191,6 +204,8 @@ def _chat(body: str = "", **constants: Any) -> Iterator[_Chat]:
     with _state_home():
         prompts: list[str] = []
         events: list[tuple[str, dict[str, Any]]] = []
+        titles: list[str] = []
+        summary: list[str | None] = [None]
         original_run, original_available = session.run, session.available
 
         def run(prompt: str, **_: Any) -> session.Outcome:
@@ -205,6 +220,8 @@ def _chat(body: str = "", **constants: Any) -> Iterator[_Chat]:
             )
             chats.prompts = prompts
             chats.events = events
+            chats.titles = titles
+            chats.summary = summary
             chat = chats.create()
             assert isinstance(chat, _Chat)
             yield chat
@@ -1395,3 +1412,132 @@ def a_body_far_too_large_is_refused_in_words_a_person_can_act_on() -> None:
     status, raw = _posting(33 * 1024 * 1024)
     assert status == 413, status
     assert "attachments" in json.loads(raw)["error"], raw
+
+
+def _titled(chat: _Chat, before: str = "") -> str:
+    """The title, once the summary thread has had its say (or failed to)."""
+    for _ in range(300):
+        if not chat.busy and chat.title != before:
+            break
+        time.sleep(0.01)
+    time.sleep(0.05)
+    return chat.title
+
+
+@case
+def a_conversation_is_titled_by_a_summary_after_two_exchanges() -> None:
+    with _chat() as chat:
+        chat.summary[0] = "Article React Resource View 2.5 : panneaux côte à côte."
+        chat.send("https://hermez.dev/react-resource-view/playground/?view=admin&x=1")
+        _said_to(chat)
+        assert chat.title.startswith("https://hermez.dev"), "the first message names it at first"
+        assert chat.titles == [], "no summary after one exchange"
+        chat.send("et les panneaux ?")
+        _said_to(chat)
+        title = _titled(chat, chat.title)
+        assert title == "Article React Resource View 2.5 : panneaux côte à côte", title
+        assert "react-resource-view/playground" in chat.titles[0], "it reads the beginning"
+        assert chat.history()[-1]["text"] == "seen", "the summary is not a message"
+        assert any(
+            kind == "chat" and said.get("stage") == "renamed" for kind, said in chat.events
+        ), "the page is told, to draw the new title"
+        assert web_chats.load(chat.id)["title"] == title  # type: ignore[index]
+
+
+@case
+def a_title_written_by_hand_is_never_summarised_over() -> None:
+    with _chat() as chat:
+        chat.summary[0] = "A title from the model"
+        chat.send("first")
+        _said_to(chat)
+        chat.chats.rename(chat.id, "Mine")
+        chat.send("second")
+        _said_to(chat)
+        time.sleep(0.2)
+        assert chat.title == "Mine" and chat.titles == [], (chat.title, chat.titles)
+        assert web_chats.load(chat.id)["renamed"] is True  # type: ignore[index]
+
+
+@case
+def a_summary_that_fails_keeps_the_title_and_says_nothing() -> None:
+    with _chat() as chat:
+        chat.send("What is a worktree?")
+        _said_to(chat)
+        chat.send("and a branch?")
+        _said_to(chat)
+        time.sleep(0.2)
+        assert chat.titles, "it was asked"
+        assert chat.title == "What is a worktree?", chat.title
+        assert not any(
+            kind == "chat" and said.get("stage") == "failed" for kind, said in chat.events
+        )
+        chat.summary[0] = "   "
+        chat.turns = 9
+        chat.send("again")
+        _said_to(chat)
+        time.sleep(0.2)
+        assert chat.title == "What is a worktree?", "an empty answer is not a title"
+
+
+@case
+def the_summary_is_asked_after_two_exchanges_then_every_ten() -> None:
+    from ponos.web import titling
+
+    assert [turns for turns in range(0, 31) if titling.due(turns)] == [2, 10, 20, 30]
+    assert (
+        titling.clean("Titre : « Les panneaux côte à côte ». \nautre") == "Les panneaux côte à côte"
+    )
+    assert titling.clean("x" * 300) == "" and titling.clean("") == ""
+    asked = titling.prompt(
+        [
+            {"role": "you", "text": "salut"},
+            {"role": "workspace", "text": "bonjour", "parts": [{"type": "tool-call"}]},
+            {"role": "error", "text": "boom"},
+        ]
+    )
+    assert asked.endswith("User: salut\nAssistant: bonjour"), asked
+
+
+@case
+def a_conversation_is_read_from_its_id_by_the_command_line() -> None:
+    with _chat() as chat:
+        chat.send("How do I rotate the token?")
+        _said_to(chat)
+        found, several = web_chats.resolve(chat.id[:6])
+        assert found is not None and found["id"] == chat.id and several == []
+        assert web_chats.resolve("zz")[0] is None, "too short a prefix names nothing"
+        text = web_chats.transcript(found)
+        assert f"id: {chat.id}" in text and "## User" in text and "How do I rotate" in text
+        assert "## Assistant" in text and "seen" in text
+        found["messages"][1]["parts"] = [
+            {"type": "tool-call", "name": "Bash", "arguments": "{}"},
+            {"type": "tool-result", "content": "ok"},
+        ]
+        assert "→ Bash" not in web_chats.transcript(found), "no noise of the tools by default"
+        assert "→ Bash" in web_chats.transcript(found, tools=True)
+
+
+@case
+def the_chat_commands_list_and_print_conversations_and_the_brief_names_them() -> None:
+    import argparse
+    import contextlib
+
+    from ponos import __main__ as cli
+    from ponos.web import discussion
+
+    with _chat() as chat:
+        chat.send("Résume la PR 12")
+        _said_to(chat)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = cli.command_chats(argparse.Namespace(number=5, search=""))
+        assert code == 0 and chat.id in out.getvalue() and "Résume la PR 12" in out.getvalue()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = cli.command_chat(argparse.Namespace(conversation=chat.id, tools=False))
+        assert code == 0 and "## User" in out.getvalue() and "Résume la PR 12" in out.getvalue()
+        with contextlib.redirect_stderr(io.StringIO()):
+            assert (
+                cli.command_chat(argparse.Namespace(conversation="ffffffffffff", tools=False)) == 1
+            )
+    assert "ponos chat <id>" in Path(discussion.__file__).read_text(), "the assistant is told"

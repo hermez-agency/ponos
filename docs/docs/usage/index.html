@@ -185,6 +185,8 @@ ponos status       # daemon, console, the pause, places taken and free per proje
 ponos history      # what has been handled, with the pull requests (-n, --number: how many)
 ponos history --csv --project &lt;name&gt; --month 2026-10   # every session of a project and what it cost, as CSV (--since, --to: another period)
 ponos projects     # project → local repository mapping
+ponos chats        # the latest console conversations: id, date, title, project (-n, --number; --search: words in the title or the content)
+ponos chat &lt;id&gt;    # one conversation as text, user and assistant only (--tools: with the tool calls); the id may be shortened to its first four digits
 ponos diagnose &quot;&lt;what does not work&gt;&quot; --project &lt;name&gt;  # a Diagnostic ticket, ready: the cause found, then its fix tickets (--draft: leave it in the drafts)
 ponos subtypes     # the code tickets by sub-type
 ponos subtypes --backfill    # fill the empty ones from their prefix (--dry-run: write nothing, --all: done and cancelled ones too)

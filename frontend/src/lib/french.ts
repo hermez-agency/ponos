@@ -1872,6 +1872,11 @@ export const FRENCH: Record<string, string> = {
   "Every conversation with your workspace is kept here, to be carried on later.":
     "Chaque conversation avec votre espace de travail est gardée ici, pour être reprise plus tard.",
   "Untitled conversation": "Conversation sans titre",
+  "Copy the identifier of this conversation": "Copier l’identifiant de cette conversation",
+  "Copy the identifier": "Copier l’identifiant",
+  "Copy a sentence to read it": "Copier une phrase pour la lire",
+  "the sentence": "la phrase",
+  "Read the conversation {{id}} (ponos chat {{id}})": "Lis la conversation {{id}} (ponos chat {{id}})",
   open: "ouverte",
   "{{count}} exchange": "{{count}} échange",
   "{{count}} exchanges": "{{count}} échanges",

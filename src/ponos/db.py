@@ -1449,6 +1449,12 @@ def _tickets_wait(connection: sqlite3.Connection) -> None:
 Migration = Callable[[sqlite3.Connection], None]
 
 
+def _chats_can_be_renamed_by_hand(connection: sqlite3.Connection) -> None:
+    # A conversation whose title a person wrote is never retitled by the
+    # console's own summary — see web/titling.py.
+    connection.execute("ALTER TABLE chats ADD COLUMN renamed INTEGER NOT NULL DEFAULT 0")
+
+
 def _ticket_moves(connection: sqlite3.Connection) -> None:
     # Le journal des activités de la console (activity.py) : un changement de
     # statut n'était écrit nulle part — la ligne du ticket ne garde que le
@@ -1537,6 +1543,7 @@ MIGRATIONS: tuple[Migration, ...] = (
     _browser_holds,
     _machine_openings,
     _ticket_moves,
+    _chats_can_be_renamed_by_hand,
 )
 
 # Any way a read or a write of the database can fail. A note the runner keeps
