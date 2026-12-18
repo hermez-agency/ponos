@@ -368,7 +368,7 @@ A state moves the way an LCD does: it is a short film of grids, played one frame
 robot holds the first frame of its state, which the face says on its own.
 
 At 32 pixels and under — a card, a toast, the bar — a pixel of the 15 × 9 grid is less than one
-of the screen's, so the robot is the logo's simple head: the shell, the screen, and each state's
+of the screen's, so the robot is the logo's simple head: the shell, the screen above its chin, the lamp, and each state's
 `tiny` face on a 7 × 4 grid, two eyes that still say the state. It is
 a container query on the element (and a media query in the standalone SVG, or
 `standalone({ small: true })` to force it), so nothing has to ask for it.
@@ -378,7 +378,7 @@ a container query on the element (and a media query in the standalone SVG, or
 The **logo** is the appliance in its `idle` face, flat, on a transparent ground: two oranges
 and a few plain details — the shell's edge, the lip of the frame, the shadow of the pixels, the
 glare on the glass. Its screen is always the clear one, on a light page and a dark one, so it has
-one version. At 32 px and under it is the simple head — shell, screen, two eyes — the robot's own
+one version. At 32 px and under it is the simple head — shell, screen, lamp, two eyes — the robot's own
 SMALL rule, at the same size. It lives in
 [`docs/mascot/ponos-logo.js`](docs/mascot/ponos-logo.js), and is written out as
 `docs/mascot/logo.svg` (both drawings, a media query picking the simple one at 32 px and

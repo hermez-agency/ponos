@@ -55,8 +55,9 @@
  *
  * Most of those robots are drawn at 16 to 32 pixels — a card, a toast, the
  * bar. At SMALL pixels wide and under, a pixel of the 15 × 9 grid is less
- * than one of the screen's: the robot is the logo's simple head, a 7 × 4
- * grid where two eyes still say the state. It is a CSS query, not an
+ * than one of the screen's: the robot is the logo's simple head — the shell,
+ * the screen above a chin, the lamp, and a 7 × 4 grid where two eyes still
+ * say the state. It is a CSS query, not an
  * attribute, so nobody has to remember to ask for it.
  */
 
@@ -100,7 +101,7 @@ const SMALL = 32;
 /* The two grids, in the drawing's units: where the first cell sits, the pitch
    of a cell, and the side of the square lit inside it. */
 const FULL = { cols: 15, rows: 9, x: 22.5, y: 25.5, pitch: 5, lit: 4.3 };
-const TINY = { cols: 7, rows: 4, x: 18, y: 32, pitch: 12, lit: 10.4 };
+const TINY = { cols: 7, rows: 4, x: 21.5, y: 26, pitch: 11, lit: 9.6 };
 
 /* A frame is its rows, top to bottom, `#` for a lit cell; a short or missing
    row is an empty one. One path for the whole frame: a board draws a hundred
@@ -190,7 +191,8 @@ export const STATES = {
     means: 'the ticket is blocked',
     step: 0.42,
     frames: [CROSS, shift(CROSS, 1, 0), shift(CROSS, -1, 0), CROSS, CROSS, CROSS, CROSS, CROSS],
-    tiny: [['#.#.#.#', '.#...#.', '#.#.#.#', '']],
+    // Two crosses do not fit seven cells: narrowed eyes and a pout do.
+    tiny: [['##...##', '', '..###..', '.#...#.']],
     layers: { '.led': { fill: 'var(--robot-led-bad)' } },
   },
   sleep: {
@@ -265,8 +267,9 @@ const DRAWING = `
   </g>
   <g class="simple">
     <rect class="shell" x="4" y="4" width="112" height="112" rx="26"/>
-    <rect class="screen" x="14" y="20" width="92" height="72" rx="12"/>
+    <rect class="screen" x="14" y="16" width="92" height="64" rx="10"/>
     ${faces('tiny')}
+    <circle class="led" cx="95" cy="98" r="7"/>
   </g>`;
 
 const BASE_STYLE = `
@@ -291,7 +294,7 @@ const BASE_STYLE = `
 `;
 
 /*
- * The logo's simple head — a shell, a screen, a 7 × 4 face. `at` is where it
+ * The logo's simple head — a shell, a screen, a lamp, a 7 × 4 face. `at` is where it
  * applies: a class, a container query, a media query — the rules are the same.
  */
 const SMALL_RULES = `

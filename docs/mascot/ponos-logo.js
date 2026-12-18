@@ -16,7 +16,7 @@
  *               frame's lip, the shadow of the pixels, the glare on the glass;
  *   SMALL_HEAD  at SMALL pixels and under (a tab's favicon), where a pixel of
  *               the 15 × 9 grid is less than one of the screen's: the shell,
- *               the screen, and two eyes on a 7 × 4 grid — the robot's own
+ *               the screen, the lamp, and two eyes on a 7 × 4 grid — the robot's own
  *               SMALL rule. `small: 'auto'` holds both and lets a media query
  *               pick, so an <img> of `logo.svg` is right at any size;
  *   icon()      the app's icon, the one a dock, a launcher and a home screen
@@ -68,8 +68,9 @@ ${GRILLE}
 <circle cx="96.800" cy="98.800" r="1.100" fill="#fff"/>`;
 
 export const SMALL_HEAD = `<rect x="4" y="4" width="112" height="112" rx="26" fill="#E8611A"/>
-<rect x="14" y="20" width="92" height="72" rx="12" fill="#C8D1B4"/>
-<path d="${cells(TINY, 7, 4, 18, 32, 12, 10.4)}" fill="#1E281C"/>`;
+<rect x="14" y="16" width="92" height="64" rx="10" fill="#C8D1B4"/>
+<path d="${cells(TINY, 7, 4, 21.5, 26, 11, 9.6)}" fill="#1E281C"/>
+<circle cx="95" cy="98" r="7" fill="#FFE1CC"/>`;
 
 /** The logo as an SVG file, on its 120 × 120 grid, on a transparent ground. */
 export function logo({ small = 'auto', title = 'Ponos' } = {}) {

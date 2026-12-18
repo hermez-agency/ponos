@@ -899,12 +899,14 @@ def the_icon_is_the_logo_and_the_robot_is_flat() -> None:
     assert (mascot / "ponos-logo.js").is_file(), "the logo has no source of its own"
     assert not (ROOT / "docs/icon.svg").exists(), "the ticket icon is back beside the logo"
     assert not (mascot / "logo-dark.svg").exists(), "the logo is the same on both grounds"
-    simple = 'x="14" y="20" width="92" height="72" rx="12"'
+    simple = 'x="14" y="16" width="92" height="64" rx="10"'
     favicon = (mascot / "favicon.svg").read_text(encoding="utf-8")
     assert 'viewBox="0 0 120 120"' in favicon and simple in favicon, (
         "the favicon is not the simple head"
     )
-    assert "circle" not in favicon and "#BF4A02" not in favicon, "the favicon has a lamp or an edge"
+    assert favicon.count("<circle") == 1 and "#BF4A02" not in favicon, (
+        "the favicon is more than a shell, a screen and a lamp"
+    )
     logo = (mascot / "logo.svg").read_text(encoding="utf-8")
     assert "max-width: 32px" in logo and "#BF4A02" in logo and simple in logo, (
         "the logo does not hold the full appliance and the simple one under 32 px"
