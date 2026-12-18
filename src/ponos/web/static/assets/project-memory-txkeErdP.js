@@ -1,5 +1,0 @@
-<<<<<<<< HEAD:src/ponos/web/static/assets/project-memory-txkeErdP.js
-import{r as e}from"./react-CFebUx29.js";import{ra as t,wo as n}from"./console-64vLxawR.js";import{n as r,t as i}from"./memory-list-BeVboqj0.js";var a=e();function o({project:e}){return(0,a.jsxs)(n,{words:t,children:[(0,a.jsx)(r,{scope:e.id}),(0,a.jsx)(i,{projectName:e.name})]})}export{o as ProjectMemory};
-========
-import{r as e}from"./react-CFebUx29.js";import{ra as t,wo as n}from"./console-3GZ7T_zW.js";import{n as r,t as i}from"./memory-list-EYQH9cOM.js";var a=e();function o({project:e}){return(0,a.jsxs)(n,{words:t,children:[(0,a.jsx)(r,{scope:e.id}),(0,a.jsx)(i,{projectName:e.name})]})}export{o as ProjectMemory};
->>>>>>>> 96d0eeb88 (feat: les conversations de la console reçoivent un titre résumé par un modèle léger après deux échanges puis tous les dix (jamais si renommées à la main), et leur identifiant se copie depuis le panneau et la liste Sessions ; `ponos chats` et `ponos chat <id>` les lisent (PON-787)):src/ponos/web/static/assets/project-memory-DgGkdEvE.js
