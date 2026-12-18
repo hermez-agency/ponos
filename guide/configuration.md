@@ -881,5 +881,6 @@ The same four keys are in Settings → Execution → Computer use. Install the s
 
 The tool names are Cua Driver's own and are not the same on every platform: a tool whose name
 says a key, a click, a scroll, a drag or a screenshot is read as pixels, every other as
-accessibility. An application is found by the name a call gives it; a call by process number
-alone names none, and a pixel one is then allowed only if some application is in the foreground.
+accessibility. An application is found by the name a call gives it, or by the name of the process its `pid`
+designates. A call that none of this attributes to an allowed application is refused — only the
+tools that list what is there (`list_apps`…) pass without one.

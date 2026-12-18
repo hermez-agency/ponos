@@ -29,8 +29,10 @@ length. The tool names are Cua Driver's, which are not the same on every
 platform: a tool whose name says a key, a click, a scroll, a drag or a
 screenshot is a *pixel* one, every other is read as accessibility. An
 application is found in the arguments a call gives it by name (`app`,
-`app_name`…); a call by process number alone names none, and is held to the
-strictest of the two modes.
+`app_name`…), or through the name of the process its `pid` designates
+(`/proc`). A call that none of this attributes to an application — a `window_id`
+alone, a pid already gone — is refused, except the tools that only list what is
+there: what no list can be matched to is never let through.
 
 **Standard library only**: guards.py imports this module on every tool call.
 """
@@ -94,6 +96,7 @@ REFUSED = (
 # The arguments that name the application or the window a call is about.
 _APPS = ("app", "app_name", "application", "bundle_id", "process", "process_name")
 _WINDOWS = ("window", "window_title")
+_PIDS = ("pid", "process_id")
 # The arguments that carry what an action types: kept as a length, never as text.
 _TYPED = ("text", "value", "string", "content")
 # A tool whose name holds one of these acts on pixels or on the keyboard.
@@ -143,7 +146,9 @@ def decide(
         return ""
     action = tool.removeprefix(PREFIX)
     applications = named(arguments, _APPS)
-    for name in (*applications, *named(arguments, _WINDOWS)):
+    # A call by process number names its application only through the system.
+    resolved = [name for pid in _pids(arguments) for name in process_names(pid)]
+    for name in (*applications, *resolved, *named(arguments, _WINDOWS)):
         if refused(name):
             return (
                 f"« {name} » est une application que le computer use ne pilote jamais "
@@ -154,16 +159,53 @@ def decide(
     pixels = is_pixel(action)
     # What a pixel action may touch is the foreground list alone.
     allowed = foreground if pixels else (*background, *foreground)
-    for name in applications:
+    attributed = [*applications, *resolved]
+    for name in attributed:
+        # A pid resolves to several names of one process: one of them listed is enough.
+        if name in resolved and any(_matches(allowed, one) for one in resolved):
+            continue
         if not _matches(allowed, name):
             return (
                 f"« {name} » n'est pas autorisée en mode "
                 f"{FOREGROUND if pixels else 'arrière-plan ou premier plan'} "
                 f"pour `{action}` (`[computer]`)"
             )
-    if pixels and not applications and not foreground:
-        return f"`{action}` agit sur les pixels ou le clavier : aucune application n'est en premier plan"
+    if not attributed and not _discovery(action):
+        # Held to the strictest of the two modes: what no list can be matched to is refused.
+        return (
+            f"`{action}` ne nomme aucune application autorisée (ni `app`, ni un `pid` "
+            "qui en désigne une) : indique l'application visée"
+        )
     return ""
+
+
+def _discovery(action: str) -> bool:
+    """A tool that only lists what is there — applications, windows — and touches none."""
+    return action.lower().startswith(("list_", "get_screen", "get_cursor", "check_", "version"))
+
+
+def _pids(arguments: Mapping[str, Any]) -> list[int]:
+    found: list[int] = []
+    for key in _PIDS:
+        value = arguments.get(key)
+        if isinstance(value, int) and not isinstance(value, bool) and value > 0:
+            found.append(value)
+        elif isinstance(value, str) and value.strip().isdigit():
+            found.append(int(value))
+    return found
+
+
+def process_names(pid: int) -> list[str]:
+    """What the system calls a process: its name and its program — empty if it is gone."""
+    names: list[str] = []
+    try:
+        names.append(Path(f"/proc/{pid}/comm").read_text(encoding="utf-8").strip())
+        first = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")[0].decode(errors="replace")
+        if first:
+            names.append(Path(first).name)
+    except OSError:
+        pass
+    return [name for name in dict.fromkeys(names) if name]
 
 
 def entry(tool: str, arguments: Mapping[str, Any]) -> dict[str, Any]:
@@ -175,6 +217,8 @@ def entry(tool: str, arguments: Mapping[str, Any]) -> dict[str, Any]:
     line: dict[str, Any] = {"tool": tool.removeprefix(PREFIX)}
     if applications := named(arguments, _APPS):
         line["app"] = applications[0]
+    elif names := [name for pid in _pids(arguments) for name in process_names(pid)]:
+        line["app"] = names[0]
     typed = [value for key in _TYPED if isinstance(value := arguments.get(key), str)]
     if typed:
         line["chars"] = sum(len(value) for value in typed)
