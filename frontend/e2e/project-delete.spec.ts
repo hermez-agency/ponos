@@ -66,13 +66,13 @@ test.describe("at 1440px", () => {
     expect(projects.projects.map((project: { name: string }) => project.name)).not.toContain("Old shop")
   })
 
-  test("the page of a project has the same action, beside Edit", async ({ page }) => {
+  test("the page of a project has the same action, under Edit", async ({ page }) => {
     await open(page)
     await card(page, "Old blog").click()
     await expect(page.getByRole("heading", { name: "Old blog" })).toBeVisible()
-    await expect(page.getByRole("link", { name: "Edit" })).toBeVisible()
 
     await menu(page, "Old blog").click()
+    await expect(page.getByRole("menuitem", { name: "Edit" })).toBeVisible()
     await page.getByRole("menuitem", { name: "Delete" }).click()
     await dialog(page).getByRole("checkbox", { name: /Also delete its/ }).check()
     await dialog(page).getByRole("checkbox", { name: "Yes, I am sure I want to delete this project" }).check()

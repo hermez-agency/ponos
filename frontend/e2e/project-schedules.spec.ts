@@ -92,6 +92,9 @@ test("the active goals of the project are on its page, with their progress", asy
   })
   await signIn(page)
   await page.goto(PAGE)
+  // The goals are the report's, beside the statistics, not a block over the tickets.
+  await expect(page.locator('[data-slot="project-goals"]')).toHaveCount(0)
+  await page.getByRole("tab", { name: "Report", exact: true }).click()
   const goals = page.locator('[data-slot="project-goals"]')
   await expect(goals.getByRole("link", { name: "Ship the site" })).toBeVisible()
   await expect(goals.getByRole("progressbar", { name: "1 of 3 tickets done" })).toBeVisible()

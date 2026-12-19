@@ -14,8 +14,10 @@ import { newProjectHref, type ProjectItem } from "@/resources/projects"
  * dashboard was last worked in, and remembers the one picked here for it.
  *
  * A ticket made here is made *for* the project: the page's id is the default
- * of the form's project field, so the "New ticket" button the list draws is
- * the dashboard's, prefilled.
+ * of the form's project field. The list draws no "New ticket" of its own: the
+ * project's header has it, the dashboard's dialog prefilled the same way
+ * (`NewTicket`), and two of them on one screen were one too many — so the
+ * list's toolbar, its search and its filters, sit right under the tabs.
  *
  * A project the configuration alone names has no "New ticket" at all, and says
  * why over the list rather than leaving a button missing: a ticket points at a
@@ -24,11 +26,11 @@ import { newProjectHref, type ProjectItem } from "@/resources/projects"
  * page's path.
  */
 
+/** A quota already reached: what hides the list's own "New ticket". */
+const ONE_BUTTON = { get: () => ({ current: 1, max: 1 }) }
+
 export function ProjectTickets({ project }: { project: ProjectItem }) {
   const t = useT()
-  // The id of a project the configuration alone names is a name, not a page: a
-  // ticket cannot point at it, so the list has nothing to create.
-  const canCreate = Boolean(project.id) && project.source !== "config"
   return (
     <>
       {project.source === "config" ? (
@@ -50,7 +52,8 @@ export function ProjectTickets({ project }: { project: ProjectItem }) {
         filter={{ project: project.name }}
         defaultData={{ project: project.id }}
         viewVariantId={layoutOf(TICKETS)}
-        quota={canCreate ? undefined : { get: () => ({ current: 1, max: 1 }) }}
+        // The header's "New ticket" is the one: the list's button is hidden.
+        quota={ONE_BUTTON}
       />
     </>
   )

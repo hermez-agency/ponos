@@ -1,40 +1,42 @@
 import * as React from "react"
 import { useLocation, useRouter } from "@tanstack/react-router"
-import { ArrowLeft, ArrowUpRight, CopyIcon, Pencil } from "lucide-react"
+import { ArrowLeft, ArrowUpRight, ImagePlus, Pencil, Stethoscope } from "lucide-react"
 import { ActionList } from "react-data-form"
-import { Link, ResourceViewButton, useCurrentViewResourceContext, useNavigate } from "react-resource-view"
+import { Link, useCurrentViewResourceContext, useNavigate, useViewLink } from "react-resource-view"
 
-import { Button, buttonVariants } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Badge } from "@/components/ui/badge"
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { api, why } from "@/lib/api"
-import { copy } from "@/lib/copy"
-import { counted, useT } from "@/lib/i18n"
+import { useT } from "@/lib/i18n"
 import { useRoute } from "@/lib/router"
 import { cn } from "@/lib/utils"
 import { canAct, isAdmin } from "@/lib/role"
 import {
   ArchivedBadge,
-  DiagnoseButton,
+  NewTicket,
   Repository,
+  TicketTally,
   Where,
   isAPage,
   pick,
   projectHref,
   projectsHref,
   shelveProject,
+  useDiagnoseLink,
   useTicketCount,
   type ProjectItem,
 } from "@/resources/projects"
 import { contextHref } from "@/resources/context"
 import { settingsHref } from "@/resources/settings"
 
-import { Eyebrow, Fact, Facts } from "./frame"
+import { Fact, Facts } from "./frame"
 import { IdeasButton } from "./ideas-deck"
 import { ProjectBrief } from "./project-brief"
 import { ProjectMenu } from "./project-delete"
-import { ProjectCover } from "./project-picture"
+import { PictureDialog, PictureNote, ProjectBanner, ProjectThumb, useProjectPictures } from "./project-picture"
+import { ProjectProblems } from "./project-problems"
 import { ProjectTickets } from "./project-tickets"
 import { Robot } from "./robot"
 import { ScopedIdeas } from "./scoped-ideas"
@@ -93,9 +95,9 @@ function useShown(): Shown & { resource: ReturnType<typeof useCurrentViewResourc
 
 /** The page of a project, beside the list: its header, then the page itself.
  *
- * On the page, not in a card: what it holds — the cover, the facts, the
- * goals, the statistics — is drawn in cards already, and a card around
- * cards was one grey slab more between the list and what was picked in it. */
+ * On the page, not in a card: what it holds — the tickets, the goals, the
+ * statistics — is drawn in cards already, and a card around cards was one
+ * grey slab more between the list and what was picked in it. */
 export function ProjectInPanel({
   project,
   tab,
@@ -108,7 +110,7 @@ export function ProjectInPanel({
   const shown = React.useMemo(() => ({ project, panel: { tab, onTab } }), [project, tab, onTab])
   return (
     <ShownProject.Provider value={shown}>
-      <section data-project-panel className="flex min-w-0 flex-col gap-5">
+      <section data-project-panel className="flex min-w-0 flex-col gap-4">
         <ProjectHead />
         <ProjectPage />
       </section>
@@ -118,13 +120,13 @@ export function ProjectInPanel({
 
 /* One project, as a page.
  *
- * The `read` view of the projects resource: the page's cover and icon, what
- * the card said, and then the thing a card has no room for — the brief. Which is the reason to open a
- * project at all: it is not a description of the project, it is what every
- * ticket of that project is told before it is told the ticket.
+ * The `read` view of the projects resource: its tickets first, then the
+ * thing a card has no room for — the brief, in the Context tab. Which is
+ * what every ticket of that project is told before it is told the ticket.
  *
- * What sits above it — the way back, the name, the edit button — is the
- * layout's header, written for a project: see `ProjectHead` below.
+ * What sits above it — the way back, the mark and the name, "New ticket" and
+ * the menu — is the layout's header, written for a project: see `ProjectHead`
+ * below.
  */
 
 export function ProjectPage() {
@@ -177,26 +179,30 @@ export function ProjectPage() {
   )
 }
 
-/* The tabs of a project: its tickets, its ideas, its schedules, its context (the brief and the memory) and its settings.
+/* The tabs of a project: its tickets, its report, its ideas, its schedules, its context (the brief and the memory) and its settings.
  *
  * The tickets come first, because a project is opened more often to see what is
- * being done on it than to reread what every ticket is told; the ideas next, as
- * what could be done on it — every one of them, thrown away included; then the
- * schedules, what comes back on it by itself. The
- * settings last: what this project decides for itself against the runner's
- * settings, opened the day it should not be treated like the others. A project
- * the configuration alone names has no page for an idea to point at, and no
- * ideas tab; nor a page for a schedule's tickets to be for, and no schedules
- * tab; nor a page for its settings to be kept under, and no settings tab
- * either — no ticket points at it to be validated anyway. The one picked is written in the address (`&tab=context`), so a
- * reload or a pasted link comes back to it; the tickets are the tab of an
- * address that says nothing, and of one that says something else. Beside the
- * list, the panel holds the tab instead (see `ProjectInPanel`), and a project
- * with no such tab is shown on its tickets without forgetting the one picked.
- * The facts and the statistics open the tickets tab, under the tabs: the tabs
- * sit right under the header, where the settings are one click away.
+ * being done on it than to reread what every ticket is told — and right under
+ * the tabs, their search and the tickets themselves: on a laptop's screen the
+ * first ticket is read without scrolling. The report next: the goals the
+ * project serves and its statistics, with their periods and the CSV of what it
+ * cost. They were above the tickets, and arrived after them: the board jumped
+ * down when the figures answered. In a tab of their own they are read when
+ * asked for, and move nothing. The ideas next, as what could be done on it —
+ * every one of them, thrown away included; then the schedules, what comes back
+ * on it by itself. The settings last: what this project decides for itself
+ * against the runner's settings, and what it is — its id, its path on this
+ * machine. A project the configuration alone names has no page for an idea to
+ * point at, and no ideas tab; nor a page for a schedule's tickets to be for,
+ * and no schedules tab; nor a page for its settings to be kept under, and no
+ * settings tab either — so its path is said over its tickets instead. The one
+ * picked is written in the address (`&tab=context`), so a reload or a pasted
+ * link comes back to it; the tickets are the tab of an address that says
+ * nothing, and of one that says something else. Beside the list, the panel
+ * holds the tab instead (see `ProjectInPanel`), and a project with no such tab
+ * is shown on its tickets without forgetting the one picked.
  */
-const TABS = ["tickets", "ideas", "schedules", "context", "settings"] as const
+const TABS = ["tickets", "report", "ideas", "schedules", "context", "settings"] as const
 /** The address the context tab had when it was the brief: it still opens it. */
 const RENAMED: Record<string, Tab> = { brief: "context" }
 /** The tabs only a project with a page has. */
@@ -249,105 +255,103 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
     router.history.replace(`${pathname}?${[...rest, `tab=${value}`].join("&")}`)
   }
   return (
-    <>
-      {/* Over the tabs, not in the first of them: the cover is the project's,
-          whichever tab is read, and under the tabs it came and went with
-          "Tickets". A project with a page has its pictures; one the
-          configuration alone names has neither page nor pictures to show. */}
-      {ideas ? (
-        <div className={panel ? undefined : "mt-6"}>
-          <ProjectCover project={project} editable={canAct()} compact={Boolean(panel)} />
-        </div>
-      ) : null}
-      <Tabs value={tab} onValueChange={pick} className={cn("gap-4", panel || ideas ? "mt-0" : "mt-6")}>
-        {/* Five tabs on a phone's 358 px: the triggers keep the narrower padding there,
-            Brand Assets' `px-3` would push the page sideways. Every child of the list is a
-            trigger, each with a `data-slot` of its own, so they are picked as children. */}
-        <TabsList className="w-full max-sm:*:px-2 sm:w-fit">
-          <TabsTrigger value="tickets" data-slot="project-tickets-tab">
-            {t("Tickets")}
-          </TabsTrigger>
-          {ideas ? (
-            <TabsTrigger value="ideas" data-slot="project-ideas-tab">
-              {t("Ideas")}
-            </TabsTrigger>
-          ) : null}
-          {ideas ? (
-            <TabsTrigger value="schedules" data-slot="project-schedules-tab">
-              {t("Schedules")}
-            </TabsTrigger>
-          ) : null}
-          <TabsTrigger value="context" data-slot="project-context-tab">
-            {t("Context")}
-            {waiting ? (
-              <Badge variant="secondary" data-slot="project-context-waiting" aria-label={t("{{count}} proposal(s) waiting", { count: String(waiting) })}>
-                {waiting}
-              </Badge>
-            ) : null}
-          </TabsTrigger>
-          {/* A project's own settings — its forced validation among them — are an admin's. */}
-          {ideas && isAdmin() ? (
-            <TabsTrigger value="settings" data-slot="project-settings-tab">
-              {t("Settings")}
-            </TabsTrigger>
-          ) : null}
-        </TabsList>
-        <TabsContent value="tickets" className="flex flex-col gap-4">
-          {project.source === "config" || project.configured ? (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {project.source === "config" ? <Chip>{t("from the configuration")}</Chip> : null}
-              {project.configured && project.source === "board" ? <Chip>{t("path set in the configuration")}</Chip> : null}
-            </div>
-          ) : null}
-          <Facts>
-            <Fact label={t("repository")}>
-              <Repository declared={project.repository} />
-            </Fact>
-            <Fact label={t("on this machine")}>
-              <Where path={project.where} kind={project.kind} />
-            </Fact>
-          </Facts>
-          {/* The goals it serves: a goal points at a page, never at a line of the configuration. */}
-          {ideas ? (
-            <React.Suspense fallback={null}>
-              <ProjectGoals project={project.name} />
-            </React.Suspense>
-          ) : null}
-          <StatisticsBand project={project.name} />
-          <ProjectTickets project={project} />
-        </TabsContent>
+    <Tabs value={tab} onValueChange={pick} className={cn("gap-4", panel ? "mt-0" : "mt-4")}>
+      {/* Six tabs on a phone's 358 px: the triggers keep the narrower padding there,
+          Brand Assets' `px-3` would push the page sideways, and the list scrolls
+          sideways rather than the page. Every child of the list is a trigger, each
+          with a `data-slot` of its own, so they are picked as children. */}
+      <TabsList className="w-full justify-start overflow-x-auto max-sm:*:px-2 sm:w-fit">
+        <TabsTrigger value="tickets" data-slot="project-tickets-tab">
+          {t("Tickets")}
+        </TabsTrigger>
+        <TabsTrigger value="report" data-slot="project-report-tab">
+          {t("Report")}
+        </TabsTrigger>
         {ideas ? (
-          <TabsContent value="ideas">
-            <ScopedIdeas project={project.id.replace(/-/g, "")} name={project.name} find />
-          </TabsContent>
+          <TabsTrigger value="ideas" data-slot="project-ideas-tab">
+            {t("Ideas")}
+          </TabsTrigger>
         ) : null}
         {ideas ? (
-          <TabsContent value="schedules">
-            <React.Suspense fallback={null}>
-              <ProjectSchedules project={project} />
-            </React.Suspense>
-          </TabsContent>
+          <TabsTrigger value="schedules" data-slot="project-schedules-tab">
+            {t("Schedules")}
+          </TabsTrigger>
         ) : null}
-        <TabsContent value="context" className="flex flex-col gap-8">
-          {children}
-          {ideas ? (
-            <section data-slot="project-memory" className="flex flex-col gap-4">
-              <h2 className="text-lg font-semibold">{t("Memory")}</h2>
-              <React.Suspense fallback={null}>
-                <ProjectMemory project={project} />
-              </React.Suspense>
-            </section>
+        <TabsTrigger value="context" data-slot="project-context-tab">
+          {t("Context")}
+          {waiting ? (
+            <Badge variant="secondary" data-slot="project-context-waiting" aria-label={t("{{count}} proposal(s) waiting", { count: String(waiting) })}>
+              {waiting}
+            </Badge>
           ) : null}
-        </TabsContent>
+        </TabsTrigger>
+        {/* A project's own settings — its forced validation among them — are an admin's. */}
         {ideas && isAdmin() ? (
-          <TabsContent value="settings">
-            <React.Suspense fallback={null}>
-              <ProjectSettingsTab project={project.id} />
-            </React.Suspense>
-          </TabsContent>
+          <TabsTrigger value="settings" data-slot="project-settings-tab">
+            {t("Settings")}
+          </TabsTrigger>
         ) : null}
-      </Tabs>
-    </>
+      </TabsList>
+      <TabsContent value="tickets" className="flex flex-col gap-4">
+        {/* A line of `config.toml` has no settings tab to say where it is: it is said here. */}
+        {ideas ? null : (
+          <>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Chip>{t("from the configuration")}</Chip>
+            </div>
+            <Facts>
+              <Fact label={t("repository")}>
+                <Repository declared={project.repository} />
+              </Fact>
+              <Fact label={t("on this machine")}>
+                <Where path={project.where} kind={project.kind} />
+              </Fact>
+            </Facts>
+          </>
+        )}
+        <ProjectTickets project={project} />
+      </TabsContent>
+      {/* Mounted only while it is the tab picked: the figures are asked for when they are read. */}
+      <TabsContent value="report" className="flex flex-col gap-6" data-slot="project-report">
+        {/* The goals it serves: a goal points at a page, never at a line of the configuration. */}
+        {ideas ? (
+          <React.Suspense fallback={null}>
+            <ProjectGoals project={project.name} />
+          </React.Suspense>
+        ) : null}
+        <StatisticsBand project={project.name} />
+      </TabsContent>
+      {ideas ? (
+        <TabsContent value="ideas">
+          <ScopedIdeas project={project.id.replace(/-/g, "")} name={project.name} find />
+        </TabsContent>
+      ) : null}
+      {ideas ? (
+        <TabsContent value="schedules">
+          <React.Suspense fallback={null}>
+            <ProjectSchedules project={project} />
+          </React.Suspense>
+        </TabsContent>
+      ) : null}
+      <TabsContent value="context" className="flex flex-col gap-8">
+        {children}
+        {ideas ? (
+          <section data-slot="project-memory" className="flex flex-col gap-4">
+            <h2 className="text-lg font-semibold">{t("Memory")}</h2>
+            <React.Suspense fallback={null}>
+              <ProjectMemory project={project} />
+            </React.Suspense>
+          </section>
+        ) : null}
+      </TabsContent>
+      {ideas && isAdmin() ? (
+        <TabsContent value="settings">
+          <React.Suspense fallback={null}>
+            <ProjectSettingsTab project={project.id} info={project} />
+          </React.Suspense>
+        </TabsContent>
+      ) : null}
+    </Tabs>
   )
 }
 
@@ -355,100 +359,120 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
  * it and the actions, in the shapes react-resource-view draws them in on
  * every page of the console. The page drew its own on top of it — two ways
  * back, two titles, two edit buttons — so what only a project has is said in
- * that header instead: the kind of work above the name, and on the right the
- * how many tickets point at it, and the edit button.
+ * that header instead.
  *
- * Written here rather than told to the package's, as the ticket's is (see
- * `TicketHead`): the package says the whole page id under the title —
- * `#0000000000000000000000000000cafe` — and a view replaces that line only
- * with the whole header. So this is the whole header: the short id, as the
- * ticket's, with a button that copies the long one.
+ * And said short, so that the tickets are on the first screen. The project's
+ * mark and its name; under the name, where its tickets stand — how many, and
+ * how many wait, run and wait for a review — and a quiet link to its
+ * repository. On the right, the one filled button of the page, "New ticket",
+ * with the project already in the dialog's field; the rest is done now and
+ * then, and waits in the "…" menu: editing it, changing its image, a
+ * diagnostic, archiving, deleting. What the health checks already know is
+ * wrong with it is the exception: it is said beside the button, with its
+ * diagnosis behind it (`ProjectProblems`). Its id and its path on this machine
+ * are in its settings, under "Project information".
+ *
+ * The cover a project was given is kept, as a slim band over all this; a
+ * project with none has no band, rather than a wash of colour standing in for
+ * a picture.
  */
 export function ProjectHead() {
   const { project, panel } = useShown()
   const t = useT()
-  const page = project && isAPage(project.id) ? project.id.replace(/-/g, "") : ""
-  const copyIt = () => {
-    if (!page) return
-    void copy(page, page)
-  }
+  if (!project)
+    return (
+      <header data-slot="admin-header" className="w-full">
+        <div className={cn("border-border border-b", panel ? "pb-3" : "pb-4")}>
+          <h2 className={cn("truncate font-semibold tracking-tight", panel ? "text-xl" : "text-2xl")}>{t("Project")}</h2>
+        </div>
+      </header>
+    )
+  return <ProjectHeader project={project} />
+}
+
+function ProjectHeader({ project }: { project: ProjectItem }) {
+  const { panel } = useShown()
+  const t = useT()
+  const page = isAPage(project.id)
+  const editable = page && canAct()
+  const [pictures, setPictures] = useProjectPictures(project)
+  const [picturing, setPicturing] = React.useState(false)
   return (
     <header data-slot="admin-header" className="w-full">
-      <div
-        className={cn(
-          "border-border flex flex-wrap items-end gap-x-6 border-b",
-          panel ? "gap-y-3 pb-4" : "gap-y-4 pb-5"
-        )}
-      >
-        <div className="min-w-0 flex-1">
-          {/* Beside the list, the way back is the list itself: the panel
-              offers the page alone instead, on the tab it is on. */}
-          {panel ? null : (
-            <Link
-              to={projectsHref()}
-              className="text-muted-foreground hover:text-foreground mb-1.5 inline-flex items-center gap-1 text-sm transition-colors"
-            >
-              <ArrowLeft className="size-4" />
-              {t("Projects")}
-            </Link>
-          )}
-          <ProjectTitle />
-          {page ? (
-            <p data-slot="project-id" className="text-muted-foreground mt-1 flex items-center gap-1 text-sm">
-              {t("Project")} · <span className="font-mono">#{page.slice(-8)}</span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                onClick={copyIt}
-                title={t("Copy the full id")}
-                aria-label={t("Copy the full id")}
-              >
-                <CopyIcon />
-              </Button>
-            </p>
-          ) : null}
-          {panel && project ? (
-            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <Link
-                to={projectHref(project.id, panel.tab)}
-                data-project-open
-                className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs underline-offset-2 hover:underline"
-              >
-                {t("Open the project's page")}
-                <ArrowUpRight className="size-3.5" />
-              </Link>
-              {/* The panel's one header: the global context is a link back to
-                  it, not a second one drawn over this. */}
-              <Link
-                to={contextHref()}
-                onClick={() => pick("")}
-                data-slot="context-link"
-                className="text-muted-foreground hover:text-foreground text-xs underline-offset-2 hover:underline"
-              >
-                {t("Inherits the global context ↑")}
-              </Link>
-            </div>
-          ) : null}
+      {/* Beside the list, the way back is the list itself: the panel
+          offers the page alone instead, on the tab it is on. */}
+      {panel ? null : (
+        <Link
+          to={projectsHref()}
+          className="text-muted-foreground hover:text-foreground mb-1.5 inline-flex items-center gap-1 text-sm transition-colors"
+        >
+          <ArrowLeft className="size-4" />
+          {t("Projects")}
+        </Link>
+      )}
+      {page ? <ProjectBanner cover={pictures.cover} compact={Boolean(panel)} /> : null}
+      <div className={cn("border-border flex flex-wrap items-center gap-x-6 gap-y-3 border-b", panel ? "pb-3" : "pb-4")}>
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <ProjectThumb project={{ name: project.name, ...pictures }} className={panel ? "size-10" : "size-12"} />
+          <div className="min-w-0 flex-1">
+            <h2 className={cn("truncate font-semibold tracking-tight", panel ? "text-xl" : "text-2xl")} title={project.name}>
+              {project.name}
+            </h2>
+            <ProjectSummary project={project} />
+          </div>
         </div>
-        <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">
-          <ProjectActions />
+        <div className="flex flex-wrap items-center gap-2" data-slot="project-actions">
+          <ProjectActions project={project} onPictures={editable ? () => setPicturing(true) : undefined} />
         </div>
       </div>
+      {panel ? (
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <Link
+            to={projectHref(project.id, panel.tab)}
+            data-project-open
+            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs underline-offset-2 hover:underline"
+          >
+            {t("Open the project's page")}
+            <ArrowUpRight className="size-3.5" />
+          </Link>
+          {/* The panel's one header: the global context is a link back to
+              it, not a second one drawn over this. */}
+          <Link
+            to={contextHref()}
+            onClick={() => pick("")}
+            data-slot="context-link"
+            className="text-muted-foreground hover:text-foreground text-xs underline-offset-2 hover:underline"
+          >
+            {t("Inherits the global context ↑")}
+          </Link>
+        </div>
+      ) : null}
+      <PictureNote pictures={pictures} />
+      {editable ? (
+        <PictureDialog
+          open={picturing}
+          onOpenChange={setPicturing}
+          project={project}
+          pictures={pictures}
+          onChange={setPictures}
+        />
+      ) : null}
     </header>
   )
 }
 
-/** The name, under the kind of work it is. */
-export function ProjectTitle() {
-  const { project, panel } = useShown()
-  const t = useT()
+/** Under the name: where its tickets stand, whether it is archived, and its repository — the small print. */
+function ProjectSummary({ project }: { project: ProjectItem }) {
+  const repository = project.repository ? (
+    <span data-slot="project-repository" className="text-muted-foreground inline-flex min-w-0 items-center gap-1">
+      <Repository declared={project.repository} />
+    </span>
+  ) : null
   return (
-    <div className="min-w-0">
-      {project ? <Eyebrow>{project.work}</Eyebrow> : null}
-      <h2 className={cn("truncate font-semibold tracking-tight", panel ? "text-xl" : "text-2xl")} title={project?.name}>
-        {project ? project.name : t("Project")}
-      </h2>
+    <div data-slot="project-summary" className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+      <TicketTally project={project} />
+      <ArchivedBadge project={project} />
+      {repository}
     </div>
   )
 }
@@ -456,57 +480,60 @@ export function ProjectTitle() {
 /**
  * What the header offers besides the way back.
  *
- * The edit button is the package's own, as the header would have drawn it:
- * the same form, the same drawer and the same toast as everywhere else. A
- * project the configuration alone names has no page to write to, so it gets
- * none — the page says where it is changed instead.
+ * "New ticket" is the dashboard's dialog, the project already in its field —
+ * offered to whoever may write, as everywhere. The edit entry opens the
+ * package's own form, as the header would have: the same drawer and the same
+ * toast as everywhere else. A project the configuration alone names has no
+ * page to write to, nor to point a ticket at, so it gets none of them — its
+ * tickets tab says where it is changed instead.
  */
-export function ProjectActions() {
+function ProjectActions({ project, onPictures }: { project: ProjectItem; onPictures?: () => void }) {
   const context = useShown()
-  const project = context.project
   const t = useT()
-  const count = useTicketCount(project?.name ?? "")
+  const count = useTicketCount(project.name)
   const navigate = useNavigate()
-  if (!project) return null
+  const edit = useViewLink({ resource: context.resource, action: ActionList.update, id: project.id })
+  const diagnose = useDiagnoseLink(project)
+  if (!isAPage(project.id) || !canAct()) return null
   return (
     <>
-      {/* What the project is, before what can be done to it: a count (not beside the list, which says it on the row) —
-       * read-only, the small print. */}
-      {context.panel ? null : count === null ? (
-        <Skeleton className="h-5 w-16 rounded-full" />
-      ) : count ? (
-        <Chip>{counted(count, "{{count}} ticket", "{{count}} tickets")}</Chip>
-      ) : null}
-      {/* Then the actions, one height so the row reads as one group. */}
-      {/* Archived: put away, said first — and offered no ideas, which are not searched for it. */}
-      <ArchivedBadge project={project} />
-      {isAPage(project.id) && canAct() && !project.shelved ? (
-        <IdeasButton project={project.id} name={project.name} inline />
-      ) : null}
-      {isAPage(project.id) && canAct() ? <DiagnoseButton project={project} /> : null}
-      {isAPage(project.id) && canAct() ? (
-        // One piece, so that on a phone the "…" wraps with the edit button
-        // rather than alone on a line under it.
-        <span className="flex items-center gap-2">
-          <ResourceViewButton action={ActionList.update} resource={context.resource} id={project.id} data={project}>
-            <span className={cn(buttonVariants({ variant: "outline", size: "sm" }), "bg-card")}>
-              <Pencil />
-              {t("Edit")}
-            </span>
-          </ResourceViewButton>
-          {/* Archiving it is anybody's who acts; deleting it an admin's — and neither is ever « Unknown »'s. */}
-          {!project.builtin ? (
-            <ProjectMenu
-              project={project}
-              tickets={count}
-              // Beside the list, the list is already there: the panel empties.
-              onDeleted={() => (context.panel ? pick("") : void navigate({ to: projectsHref() }))}
-              onShelve={(shelved) => shelveProject(project.id, shelved)}
-              deletable={isAdmin()}
-            />
-          ) : null}
-        </span>
-      ) : null}
+      <ProjectProblems name={project.name} />
+      {/* Archived: offered no ideas, which are not searched for it. */}
+      {!project.shelved ? <IdeasButton project={project.id} name={project.name} inline /> : null}
+      <NewTicket project={project} size="sm" primary />
+      {/* Archiving it is anybody's who acts; deleting it an admin's — and neither is ever « Unknown »'s. */}
+      <ProjectMenu
+        project={project}
+        tickets={count}
+        // Beside the list, the list is already there: the panel empties.
+        onDeleted={() => (context.panel ? pick("") : void navigate({ to: projectsHref() }))}
+        onShelve={project.builtin ? undefined : (shelved) => shelveProject(project.id, shelved)}
+        deletable={!project.builtin && isAdmin()}
+      >
+        <DropdownMenuItem asChild>
+          <Link to={edit.to} onClick={edit.onOpen} data-project-edit>
+            <Pencil />
+            {t("Edit")}
+          </Link>
+        </DropdownMenuItem>
+        {onPictures ? (
+          <DropdownMenuItem data-project-picture onSelect={onPictures}>
+            <ImagePlus />
+            {t("Change the image")}
+          </DropdownMenuItem>
+        ) : null}
+        <DropdownMenuItem asChild>
+          <Link
+            to={diagnose.to}
+            onClick={diagnose.onOpen}
+            data-project-diagnose
+            title={t("Something does not work: a session finds why, then writes the tickets that fix it")}
+          >
+            <Stethoscope />
+            {t("Diagnose")}
+          </Link>
+        </DropdownMenuItem>
+      </ProjectMenu>
     </>
   )
 }

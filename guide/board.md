@@ -33,10 +33,11 @@ to copy, download, retouch or send back with an instruction, every version kept;
 « What was done », the journal Ponos rewrites when a session ends. See [A ticket's
 page](tickets.md#a-tickets-page-the-mission-the-result-and-the-journal).
 
-**A project has a picture.** A cover — the banner across its page — and an icon — an emoji
-or a small image in front of its title — are the thumbnail in the list of projects and the
-banner of the project's page; a project with neither gets its initial on a colour of its own.
-*Change the image* uploads a file (shrunk to 1500 px, WebP, before it leaves the browser),
+**A project has a picture.** A cover — a slim band over the header of its page — and an
+icon — an emoji or a small image in front of its title — are the thumbnail in the list of
+projects and the mark of the project's page; a project with neither gets its initial on a
+colour of its own, and no band at all: the cover is drawn only once one is chosen.
+*Change the image*, in the “…” menu of the project's header, uploads a file (shrunk to 1500 px, WebP, before it leaves the browser),
 takes a pasted address, or an emoji for the icon. A file is kept beside `ponos.db`; an
 address is somebody else's image, shown through a copy the console keeps under
 `~/.local/state/ponos/images/`.
@@ -307,8 +308,12 @@ by hand — and Ponos creates them on the board.
 **It starts from a sentence.** The title is the symptom as you would say it, the project is
 optional. Four ways to write one:
 
-- the console: **Diagnose** in a project's header, or *Diagnose a problem* in the command
-  palette (Ctrl/⌘ K) — the *New ticket* dialog, its type already *Diagnostic*;
+- the console: **Diagnose** in the “…” menu of a project's header, or *Diagnose a problem*
+  in the command palette (Ctrl/⌘ K) — the *New ticket* dialog, its type already
+  *Diagnostic*. When the health checks already know what is wrong with that project — a
+  path that is no repository, a remote that does not answer — the header says it beside
+  *New ticket*, *1 known problem*, and a click opens that diagnosis: its cause, its steps
+  and the fix Ponos can make, the lines of the runner's warnings pill;
 - the console's chat: `> diagnose "the emails do not go out" --project Leadz`;
 - the CLI: `ponos diagnose "the emails do not go out" --project Leadz` — *Ready* at once,
   `--draft` to leave it in the drafts;

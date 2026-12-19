@@ -15,10 +15,12 @@ import { useFrench, useT } from "@/lib/i18n"
 import { splitHelp } from "@/lib/settings-search"
 import { settingsFrench } from "@/lib/settings-store"
 import type { ProjectSettings, TicketKind, ValidationField } from "@/lib/types"
+import type { ProjectItem } from "@/resources/projects"
 import { settingsHref } from "@/resources/settings"
 
 import { BrowserCard } from "./project-browser"
 import { DiagnosticCard, type DiagnosticSaved } from "./project-diagnostic"
+import { ProjectInfoCard } from "./project-info"
 import { NotesCard } from "./project-notes"
 import { MoreHelp } from "./settings-bits"
 import { Rich } from "./text"
@@ -26,8 +28,9 @@ import { Rich } from "./text"
 /* What a project decides for itself, against the settings of the whole runner.
  *
  * A tab of cards, the way the settings page is a column of them, so that the
- * next setting a project may hold is one more card here. The first is its
- * automatic validation: off, the project follows the global switches, shown as
+ * next setting a project may hold is one more card here. The first says what
+ * the project is — its id, its path on this machine (`project-info.tsx`). The
+ * next is its automatic validation: off, the project follows the global switches, shown as
  * they stand and greyed, with the way to where they are changed; on, it has
  * four switches of its own, worded as the global card words them — the server
  * sends the same fields — and started from what the global ones said.
@@ -37,7 +40,7 @@ import { Rich } from "./text"
  * switches would be one more thing to forget.
  */
 
-export function ProjectSettingsTab({ project }: { project: string }) {
+export function ProjectSettingsTab({ project, info }: { project: string; info?: ProjectItem }) {
   const t = useT()
   const [settings, setSettings] = React.useState<ProjectSettings | null>(null)
   const [problem, setProblem] = React.useState("")
@@ -224,6 +227,8 @@ export function ProjectSettingsTab({ project }: { project: string }) {
           <AlertDescription>{problem}</AlertDescription>
         </Alert>
       ) : null}
+      {/* What the project is, before what it decides: its id and its path. */}
+      {info ? <ProjectInfoCard project={info} /> : null}
       <Card data-card="project-validation" className="gap-0 py-0">
         <CardHeader className="gap-1 px-5 pt-5 pb-2 sm:px-6">
           <CardTitle className="text-base">{t("Review")}</CardTitle>

@@ -1149,6 +1149,10 @@ export const FRENCH: Record<string, string> = {
   "{{count}} in review": "{{count}} en revue",
   "from the configuration": "depuis la configuration",
   "path set in the configuration": "chemin fixé dans la configuration",
+  // A project's page: the report tab, and what the health checks know is wrong with it.
+  Report: "Bilan",
+  "{{count}} known problem": "{{count}} problème connu",
+  "{{count}} known problems": "{{count}} problèmes connus",
   "{{count}} of {{total}} projects have a repository": "{{count}} projets sur {{total}} ont un dépôt",
   "{{count}} of {{total}} projects has a repository": "{{count}} projet sur {{total}} a un dépôt",
   "~/workspace/that-repository": "~/workspace/ce-depot",

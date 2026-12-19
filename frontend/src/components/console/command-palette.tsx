@@ -162,7 +162,7 @@ export function CommandPalette() {
       defaultData: here ? { project: here.id } : undefined,
     })
 
-  // A Diagnostic: the same dialog, its type already chosen — see `DiagnoseButton`.
+  // A Diagnostic: the same dialog, its type already chosen — see `useDiagnoseLink`.
   const diagnoseHref = () =>
     generateLinkByResource({
       resource: tickets,

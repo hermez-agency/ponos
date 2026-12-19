@@ -234,14 +234,6 @@
     color: var(--primary);
   }
 
-  /* A project's cover before it has a picture: a wash of the project's own
-     hue, at the lightness of the theme around it (`--cover-l`, what the dark
-     theme takes off it) — the pastel of the light
-     theme is a lamp in the dark one. */
-  .dark {
-    --cover-l: -0.56;
-  }
-
   /* The two below are about proportion: a label sitting a whole line above
      its box reads as a heading over a table, and these forms are read as
      forms. The console draws forms it does not own — the new-ticket dialog is

@@ -1201,6 +1201,10 @@ export const SETTINGS_FRENCH: Record<string, string> = {
   "Templates take their values from the JSON received: {{title}}, {{url}}. {{either}} takes the first one that is filled in.": "Les gabarits puisent dans le JSON reçu : {{title}}, {{url}}. {{either}} prend le premier qui est rempli.",
   "Name": "Nom",
   "Tool": "Outil",
+  // The first card of a project's settings (project-info.tsx).
+  "Project information": "Informations du projet",
+  "Its id on the board, and where this machine keeps its repository.":
+    "Son identifiant sur le board, et l’endroit où cette machine garde son dépôt.",
   "Project": "Projet",
   "Arrives as": "Arrive en",
   "Draft": "Brouillon",

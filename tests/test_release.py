@@ -1908,7 +1908,8 @@ def a_project_is_a_resource_with_two_layouts_and_a_form() -> None:
     )
     assert "api.saveProject" in declared, "nothing writes the project back"
     page = (FRONTEND / "src/components/console/project-page.tsx").read_text(encoding="utf-8")
-    assert "ResourceViewButton" in page, "the page offers no way into the form"
+    # The edit entry of the header's "…" menu: a link to the package's own form.
+    assert "action: ActionList.update" in page, "the page offers no way into the form"
     assert (
         (FRONTEND / "src/lib/router.tsx")
         .read_text(encoding="utf-8")

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ImagePlus, Link2, Smile, Trash2, Upload } from "lucide-react"
+import { Link2, Smile, Trash2, Upload } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -25,13 +25,14 @@ import { forgetProject } from "@/resources/projects"
  * they are kept by the board, as files beside `ponos.db`.
  *
  * Three places draw them. Wherever a project is named — a card, a row, the
- * picker of a new ticket, the corner of its own page — as its mark: the icon,
+ * picker of a new ticket, the header of its own page — as its mark: the icon,
  * since that is what was chosen to stand for it; the cover cropped square where
  * there is no icon; and for a project that has neither, its initial on a
  * colour of its own, so that eleven projects are not eleven identical grey
- * squares. The page, as a banner with that mark set on it. And the dialog that
- * changes them, which shrinks an image before sending it: a photo straight off
- * a phone is ten megabytes, and a banner needs a fraction of that.
+ * squares. The page, as a slim band over its header, when a cover was chosen.
+ * And the dialog that changes them, which shrinks an image before sending it:
+ * a photo straight off a phone is ten megabytes, and a banner needs a fraction
+ * of that.
  */
 
 type Slot = "cover" | "icon"
@@ -103,8 +104,8 @@ export function ProjectThumb({
 
 /* -- the banner ----------------------------------------------------------- */
 
-/** What is said under the banner: a change waiting, or a conflict settled. Quietly. */
-function PictureNote({ pictures }: { pictures: Pick<Pictures, "cover" | "icon"> }) {
+/** What is said under the header: a change waiting, or a conflict settled. Quietly. */
+export function PictureNote({ pictures }: { pictures: Pick<Pictures, "cover" | "icon"> }) {
   const t = useT()
   const both = [pictures.cover, pictures.icon]
   const failed = both.find((picture) => picture.pending && picture.error)
@@ -126,87 +127,35 @@ function PictureNote({ pictures }: { pictures: Pick<Pictures, "cover" | "icon"> 
   )
 }
 
-/**
- * The top of a project's page: the cover across it, the icon set on its lower
- * edge, and the button that changes both. The page's header is the layout's —
- * the way back, the name, the edit button — and this is the first thing under
- * it, not a second header.
- */
-export function ProjectCover({
-  project,
-  editable,
-  compact = false,
-}: {
-  project: Project
-  editable: boolean
-  /** Lower, in the panel beside the list of projects. */
-  compact?: boolean
-}) {
-  const t = useT()
+/** A project's pictures as its page holds them: the server's, then what a change made of them. */
+export function useProjectPictures(project: Project) {
   const [pictures, setPictures] = React.useState<Pick<Pictures, "cover" | "icon">>({
     cover: project.cover ?? { kind: "" },
     icon: project.icon ?? { kind: "" },
   })
-  const [open, setOpen] = React.useState(false)
-  const [broken, setBroken] = React.useState("")
   React.useEffect(() => {
     setPictures({ cover: project.cover ?? { kind: "" }, icon: project.icon ?? { kind: "" } })
   }, [project])
+  return [pictures, setPictures] as const
+}
 
-  const cover = pictures.cover.kind === "image" && pictures.cover.src !== broken ? pictures.cover : null
-  const hue = hueOf(project.name)
-
+/**
+ * The cover somebody chose, as a slim band over the header — and nothing at
+ * all for a project that has none. It was a banner 176 pixels high, drawn as a
+ * wash of the project's hue when there was no picture: on a laptop's screen it
+ * pushed the tickets, which are what a project is opened for, below the fold.
+ * The mark in front of the name says which project this is; a cover only
+ * earns its band when it is one somebody picked.
+ */
+export function ProjectBanner({ cover, compact = false }: { cover: Picture; compact?: boolean }) {
+  const [broken, setBroken] = React.useState("")
+  if (cover.kind !== "image" || !cover.src || cover.src === broken) return null
   return (
-    <div className={compact ? "mb-3" : "mb-4"}>
-      <div
-        className={cn(
-          "group relative w-full overflow-visible rounded-xl border",
-          compact ? "h-24 sm:h-28" : "h-32 sm:h-44"
-        )}
-        style={
-          cover
-            ? undefined
-            : {
-                // `--cover-l`: what the dark theme takes off the lightness (index.css).
-                background: `linear-gradient(120deg, oklch(calc(0.9 + var(--cover-l, 0)) 0.05 ${hue}), oklch(calc(0.82 + var(--cover-l, 0)) 0.08 ${(hue + 40) % 360}))`,
-              }
-        }
-      >
-        {cover ? (
-          <Img
-            src={cover.src!}
-            className="size-full rounded-xl object-cover"
-            onMissing={() => setBroken(cover.src!)}
-          />
-        ) : null}
-        {editable ? (
-          <Button
-            size="sm"
-            variant="secondary"
-            className="absolute top-2 right-2 shadow-sm"
-            onClick={() => setOpen(true)}
-          >
-            <ImagePlus />
-            {t("Change the image")}
-          </Button>
-        ) : null}
-        <ProjectThumb
-          project={{ name: project.name, ...pictures }}
-          className="bg-background absolute -bottom-7 left-4 size-16 rounded-xl shadow-sm sm:size-20"
-        />
-      </div>
-      <div className="min-h-8 pt-1 pl-24 sm:pl-28">
-        <PictureNote pictures={pictures} />
-      </div>
-      {editable ? (
-        <PictureDialog
-          open={open}
-          onOpenChange={setOpen}
-          project={project}
-          pictures={pictures}
-          onChange={setPictures}
-        />
-      ) : null}
+    <div
+      data-slot="project-cover"
+      className={cn("mb-3 w-full overflow-hidden rounded-xl border", compact ? "h-14" : "h-16 sm:h-20")}
+    >
+      <Img src={cover.src} className="size-full object-cover" onMissing={() => setBroken(cover.src!)} />
     </div>
   )
 }
@@ -257,7 +206,8 @@ type Draft =
   | { kind: "url"; url: string }
   | { kind: "emoji"; emoji: string }
 
-function PictureDialog({
+/** The dialog that changes the cover and the icon, opened from the project's menu. */
+export function PictureDialog({
   open,
   onOpenChange,
   project,
