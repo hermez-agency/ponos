@@ -50,7 +50,9 @@ test("a project at work says what is in progress and what is blocked, over three
   // Its own head: the display of the tickets, named, with its three layouts — and only one row of them.
   await expect(display(page).getByRole("tab")).toHaveText(["Columns", "List", "Agenda"])
   await expect(list(page).locator('[data-slot="list-header"]')).toBeHidden()
-  await expect(list(page).getByRole("link", { name: "New ticket" })).toBeVisible()
+  // "New ticket" is the page's header's, once: not a second one over the tickets.
+  await expect(page.getByRole("link", { name: "New ticket", exact: true })).toHaveCount(1)
+  await expect(list(page).getByRole("link", { name: "New ticket", exact: true })).toHaveCount(0)
   // Status and Priority on the search's line, not behind Filters.
   const search = list(page).locator('[data-slot="ticket-search"]')
   await expect(search.getByRole("button", { name: "Status" })).toBeVisible()
@@ -146,7 +148,7 @@ test("a project with nothing at work shows no band and lights no column", async 
 test("an empty project keeps its head and the way to its first ticket", async ({ page }) => {
   await open(page, BLANK)
   await expect(display(page).getByRole("tab")).toHaveCount(3)
-  await expect(list(page).getByRole("link", { name: "New ticket" })).toBeVisible()
+  await expect(page.locator('[data-slot="project-actions"]').getByRole("link", { name: "New ticket", exact: true })).toBeVisible()
   await expect(list(page).getByText("No ticket points at this project yet.")).toBeVisible()
   await expect(band(page)).toHaveCount(0)
 })

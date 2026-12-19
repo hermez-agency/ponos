@@ -1,1 +1,0 @@
-export{t as default,n as fixWords}from"./ticket-fix-pfccS0cw.js";
