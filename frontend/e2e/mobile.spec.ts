@@ -185,6 +185,35 @@ test("at 375 × 812 the dashboard opens on what waits, a blocked ticket first, a
   await expect(page.getByRole("dialog")).toBeVisible()
 })
 
+/* On a phone the board's column tabs ran past the screen's edge, and the row's
+ * own scrollbar — thin, grey, under the pills — slid along as they were
+ * swiped, read as a thing on the board. The rows of tabs a thumb swipes
+ * draw no bar: the swipe still scrolls them. */
+test("the rows of tabs a phone swipes scroll without a bar under them", async ({ page }) => {
+  await open(page)
+  const tabs = page.locator('[data-slot="board-tabs"]')
+  await expect(tabs).toBeVisible()
+  const [style, bar, overflow, scrolled] = await tabs.evaluate((element: HTMLElement) => {
+    element.scrollLeft = 0
+    element.scrollLeft = 40
+    return [
+      getComputedStyle(element).scrollbarWidth,
+      element.offsetHeight - element.clientHeight,
+      element.scrollWidth - element.clientWidth,
+      element.scrollLeft,
+    ]
+  })
+  expect(overflow, "the tabs fit: nothing to swipe").toBeGreaterThan(0)
+  expect(style, "the tabs draw a scrollbar").toBe("none")
+  expect(bar, "the tabs keep room for a scrollbar").toBe(0)
+  expect(scrolled, "the tabs no longer scroll").toBeGreaterThan(0)
+
+  // A ticket's tabs, the same on a phone.
+  await page.goto(`/?view=console/tickets/read/${ASKING}&tab=live`)
+  const ticket = page.getByRole("tablist").filter({ has: page.getByRole("tab", { name: "Mission" }) })
+  await expect(ticket).toHaveCSS("scrollbar-width", "none")
+})
+
 test("every page is a tap or two away", async ({ page }) => {
   await open(page)
   for (const [name, address] of PAGES) {

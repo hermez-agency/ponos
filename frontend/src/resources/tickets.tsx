@@ -1199,7 +1199,7 @@ function PhoneTabs({
       role="tablist"
       aria-label={t("Columns of the board")}
       data-slot="board-tabs"
-      className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1"
+      className="scrollbar-none -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1"
     >
       {columns.map((column) => {
         const on = column.key === shown

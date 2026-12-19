@@ -198,7 +198,7 @@ export function MachineTerminal({
           <TooltipContent>{t("Close the terminal")}</TooltipContent>
         </Tooltip>
       </div>
-      <div className="pointer-fine:hidden flex gap-1 overflow-x-auto border-b px-2 py-1.5">
+      <div className="pointer-fine:hidden scrollbar-none flex gap-1 overflow-x-auto border-b px-2 py-1.5">
         {SEQUENCES.map(([label, sequence]) => (
           <Button
             key={label}

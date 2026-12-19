@@ -264,7 +264,7 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
           Brand Assets' `px-3` would push the page sideways, and the list scrolls
           sideways rather than the page. Every child of the list is a trigger, each
           with a `data-slot` of its own, so they are picked as children. */}
-      <TabsList className="w-full justify-start overflow-x-auto max-sm:*:px-2 sm:w-fit">
+      <TabsList className="w-full justify-start overflow-x-auto max-md:scrollbar-none max-sm:*:px-2 sm:w-fit">
         <TabsTrigger value="tickets" data-slot="project-tickets-tab">
           {t("Tickets")}
         </TabsTrigger>
