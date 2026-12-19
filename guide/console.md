@@ -601,6 +601,20 @@ Board page's, its periods and its *Export (CSV)*, asked for that project alone. 
 when the tab is opened: on the *Tickets* tab nothing arrives late above the tickets to push
 them down.
 
+**A project's tickets put the work going on first.** They are headed *Project tickets*, with
+their own *Ticket display* — *Columns*, *List*, *Agenda* — apart from the projects' layouts
+over the list; *New ticket* stays the header's. The search bar sits right over the results, *Status* and
+*Priority* beside its field at every width (there is no *Project* to pick there). Under it, an
+**Active work** band names the tickets *In progress* and *Blocked* — each behind a mark and its
+column's name, never a colour alone; a blocked one with its cause —, so a ticket at work is
+found at once even among hundreds of *Done*: a title opens the ticket in its window, a column's
+name keeps the list to that status (`&status=running`). The band follows the search, and is not
+drawn when the filters already choose the statuses, nor when nothing is in progress or blocked.
+In *Columns*, those two columns, when they hold tickets, are drawn on the cards' ground with a
+plain border and their mark, and the board opens scrolled to the first of them — the columns
+before it a button away on the left — until you move it yourself. Their order, their names and
+the moves of the cards are the board's.
+
 **A project can be deleted** — from its card or row (the “…” menu) and from its page, in the
 same menu as *Edit*. A dialog names it, counts the tickets that point at it and asks for its name before
 the button turns on; the server asks for the name as well. A project that is only hidden would

@@ -24,6 +24,9 @@ import { newProjectHref, type ProjectItem } from "@/resources/projects"
  * page. The way out is its page, made with the name and the path the
  * configuration already gives it — the line of `config.toml` then is that
  * page's path.
+ *
+ * Its head is its own, not the package's: the name of the list and its
+ * display, apart from the projects' (see `project-board.tsx`).
  */
 
 /** A quota already reached: what hides the list's own "New ticket". */
@@ -32,7 +35,7 @@ const ONE_BUTTON = { get: () => ({ current: 1, max: 1 }) }
 export function ProjectTickets({ project }: { project: ProjectItem }) {
   const t = useT()
   return (
-    <>
+    <section data-slot="project-ticket-list" aria-label={t("Project tickets")} className="flex min-w-0 flex-col gap-3">
       {project.source === "config" ? (
         <p data-slot="project-no-page" className="text-muted-foreground text-sm">
           {t("This project has no page: create it to attach tickets to it.")}{" "}
@@ -55,6 +58,6 @@ export function ProjectTickets({ project }: { project: ProjectItem }) {
         // The header's "New ticket" is the one: the list's button is hidden.
         quota={ONE_BUTTON}
       />
-    </>
+    </section>
   )
 }

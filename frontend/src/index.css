@@ -214,6 +214,13 @@
     display: none;
   }
 
+  /* A project's tickets draw their own head — their name, their display,
+     "New ticket" — from the `top` of the list (`ProjectTicketsHead`): the
+     package's, the same tabs with no name, is left out. */
+  [data-slot="project-ticket-list"] [data-slot="list-header"] {
+    display: none;
+  }
+
   /* And the table's own "Properties" menu, which hides the same columns a
      second time, on a line of its own inside the table: one menu is enough,
      and it is the one on the search bar's line. */
