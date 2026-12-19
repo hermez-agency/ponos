@@ -56,6 +56,7 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 ### Changed
 
+- **Fiche projet sur mobile : le ticket en cours se lit, et « Nouveau ticket » s'ouvre, sans faire défiler.** Trois onglets (*Tickets*, *Idées*, *Plus* — *Bilan*, *Récurrences*, *Contexte* et *Réglages* y sont, et par leur adresse), cibles de 44 px ; les tickets s'ouvrent en **liste** (titre sur toute la largeur, statut à côté, filtre *Statut* près de la recherche) tant que vous n'avez pas choisi les colonnes ou l'agenda — ce choix est ensuite gardé ; une notification non lue d'un autre projet tient en une ligne (projet, ticket, *Détails*), le message complet restant dans la cloche. (PON-801)
 - **Ponos has a new face: a small machine with an LCD.** The head with a flame is gone. The logo, the
   robot of the console and the one of the site are now one orange appliance whose screen is a
   liquid crystal display — a face in pixels, dark on a grey-green ground on a light page, lit from

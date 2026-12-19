@@ -1,16 +1,22 @@
 import * as React from "react"
 import { useLocation, useRouter } from "@tanstack/react-router"
-import { ArrowLeft, ArrowUpRight, ImagePlus, Pencil, Stethoscope } from "lucide-react"
+import { ArrowLeft, ArrowUpRight, Check, ChevronDown, ImagePlus, Pencil, Stethoscope } from "lucide-react"
 import { ActionList } from "react-data-form"
 import { Link, useCurrentViewResourceContext, useNavigate, useViewLink } from "react-resource-view"
 
 import { Badge } from "@/components/ui/badge"
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { api, why } from "@/lib/api"
 import { useT } from "@/lib/i18n"
 import { remember } from "@/lib/project-start"
+import { usePhone } from "@/lib/phone"
 import { useRoute } from "@/lib/router"
 import { cn } from "@/lib/utils"
 import { canAct, isAdmin } from "@/lib/role"
@@ -37,6 +43,7 @@ import { IdeasButton } from "./ideas-deck"
 import { ProjectBrief } from "./project-brief"
 import { ProjectMenu } from "./project-delete"
 import { PictureDialog, PictureNote, ProjectBanner, ProjectThumb, useProjectPictures } from "./project-picture"
+import { ProjectNotice } from "./project-notice"
 import { ProjectProblems } from "./project-problems"
 import { ProjectTickets } from "./project-tickets"
 import { Robot } from "./robot"
@@ -163,6 +170,7 @@ export function ProjectPage() {
         )
       ) : (
         <>
+          <ProjectNotice name={project.name} />
           <ProjectTabs project={project}>
             {page ? (
               <ProjectBrief project={project} />
@@ -249,6 +257,14 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
       live = false
     }
   }, [ideas, project.id, tab])
+  const phone = usePhone()
+  // What "More" holds on a phone, in the order of the wide bar.
+  const overflow: [Tab, string][] = [
+    ["report", t("Report")],
+    ...(ideas ? ([["schedules", t("Schedules")]] as [Tab, string][]) : []),
+    ["context", t("Context")],
+    ...(ideas && isAdmin() ? ([["settings", t("Settings")]] as [Tab, string][]) : []),
+  ]
   const pick = (value: string) => {
     if (panel) return panel.onTab(value)
     if (!mine) return
@@ -260,42 +276,85 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
   }
   return (
     <Tabs value={tab} onValueChange={pick} className={cn("gap-4", panel ? "mt-0" : "mt-4")}>
-      {/* Six tabs on a phone's 358 px: the triggers keep the narrower padding there,
-          Brand Assets' `px-3` would push the page sideways, and the list scrolls
-          sideways rather than the page. Every child of the list is a trigger, each
-          with a `data-slot` of its own, so they are picked as children. */}
-      <TabsList className="w-full justify-start overflow-x-auto max-md:scrollbar-none max-sm:*:px-2 sm:w-fit">
-        <TabsTrigger value="tickets" data-slot="project-tickets-tab">
-          {t("Tickets")}
-        </TabsTrigger>
-        <TabsTrigger value="report" data-slot="project-report-tab">
-          {t("Report")}
-        </TabsTrigger>
-        {ideas ? (
-          <TabsTrigger value="ideas" data-slot="project-ideas-tab">
-            {t("Ideas")}
+      {phone ? (
+        /* Three on a phone: what is read all day, and the rest behind "More" —
+           every tab is still there, and still has its address. Their targets are
+           44 px high, the size a thumb is sure of. */
+        <TabsList className="h-auto w-full p-1 *:h-11" data-slot="project-tabs-phone">
+          <TabsTrigger value="tickets" data-slot="project-tickets-tab">
+            {t("Tickets")}
           </TabsTrigger>
-        ) : null}
-        {ideas ? (
-          <TabsTrigger value="schedules" data-slot="project-schedules-tab">
-            {t("Schedules")}
-          </TabsTrigger>
-        ) : null}
-        <TabsTrigger value="context" data-slot="project-context-tab">
-          {t("Context")}
-          {waiting ? (
-            <Badge variant="secondary" data-slot="project-context-waiting" aria-label={t("{{count}} proposal(s) waiting", { count: String(waiting) })}>
-              {waiting}
-            </Badge>
+          {ideas ? (
+            <TabsTrigger value="ideas" data-slot="project-ideas-tab">
+              {t("Ideas")}
+            </TabsTrigger>
           ) : null}
-        </TabsTrigger>
-        {/* A project's own settings — its forced validation among them — are an admin's. */}
-        {ideas && isAdmin() ? (
-          <TabsTrigger value="settings" data-slot="project-settings-tab">
-            {t("Settings")}
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              data-slot="project-more-tab"
+              data-state={overflow.some(([value]) => value === tab) ? "active" : "inactive"}
+              className="text-foreground/60 hover:text-foreground focus-visible:ring-ring/50 data-[state=active]:bg-background data-[state=active]:text-foreground relative inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-4xl px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-[3px]"
+            >
+              {t("More")}
+              <ChevronDown className="size-4" aria-hidden />
+              {waiting && !overflow.some(([value]) => value === tab) ? (
+                <span className="bg-primary absolute top-2 right-3 size-2 rounded-full" aria-hidden />
+              ) : null}
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-48">
+              {overflow.map(([value, label]) => (
+                <DropdownMenuItem
+                  key={value}
+                  data-slot={`project-${value}-tab`}
+                  className="min-h-11"
+                  onSelect={() => pick(value)}
+                >
+                  {label}
+                  {value === "context" && waiting ? (
+                    <Badge variant="secondary" aria-label={t("{{count}} proposal(s) waiting", { count: String(waiting) })}>
+                      {waiting}
+                    </Badge>
+                  ) : null}
+                  {value === tab ? <Check className="ms-auto" aria-hidden /> : null}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </TabsList>
+      ) : (
+        <TabsList className="w-full justify-start overflow-x-auto sm:w-fit">
+          <TabsTrigger value="tickets" data-slot="project-tickets-tab">
+            {t("Tickets")}
           </TabsTrigger>
-        ) : null}
-      </TabsList>
+          <TabsTrigger value="report" data-slot="project-report-tab">
+            {t("Report")}
+          </TabsTrigger>
+          {ideas ? (
+            <TabsTrigger value="ideas" data-slot="project-ideas-tab">
+              {t("Ideas")}
+            </TabsTrigger>
+          ) : null}
+          {ideas ? (
+            <TabsTrigger value="schedules" data-slot="project-schedules-tab">
+              {t("Schedules")}
+            </TabsTrigger>
+          ) : null}
+          <TabsTrigger value="context" data-slot="project-context-tab">
+            {t("Context")}
+            {waiting ? (
+              <Badge variant="secondary" data-slot="project-context-waiting" aria-label={t("{{count}} proposal(s) waiting", { count: String(waiting) })}>
+                {waiting}
+              </Badge>
+            ) : null}
+          </TabsTrigger>
+          {/* A project's own settings — its forced validation among them — are an admin's. */}
+          {ideas && isAdmin() ? (
+            <TabsTrigger value="settings" data-slot="project-settings-tab">
+              {t("Settings")}
+            </TabsTrigger>
+          ) : null}
+        </TabsList>
+      )}
       <TabsContent value="tickets" className="flex flex-col gap-4">
         {/* A line of `config.toml` has no settings tab to say where it is: it is said here. */}
         {ideas ? null : (
@@ -416,7 +475,7 @@ function ProjectHeader({ project }: { project: ProjectItem }) {
       )}
       {page ? <ProjectBanner cover={pictures.cover} compact={Boolean(panel)} /> : null}
       <div className={cn("border-border flex flex-wrap items-center gap-x-6 gap-y-3 border-b", panel ? "pb-3" : "pb-4")}>
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3 max-sm:basis-full">
           <ProjectThumb project={{ name: project.name, ...pictures }} className={panel ? "size-10" : "size-12"} />
           <div className="min-w-0 flex-1">
             <h2 className={cn("truncate font-semibold tracking-tight", panel ? "text-xl" : "text-2xl")} title={project.name}>

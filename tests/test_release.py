@@ -788,7 +788,14 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     # 556 kB, by ticket. The projects list (PON-800) — its « Sort and filter »
     # panel, the chips of what is applied, the list's first choice and their
     # French, drawn with the Projects page and so not behind a `lazy()` —
-    # added 0.85 kB, to 555.95 kB, under that ceiling.
+    # added 0.85 kB, to 555.95 kB, under that ceiling — a margin the hashes
+    # of the chunks' names alone take back: the same sources built again came
+    # to 556.01 kB. A project's page on a phone (PON-801) keeps its tabs, its
+    # notice of another project and the layout somebody picked behind a
+    # `lazy()`; the rules that keep a phone's list to its title and status,
+    # the « +N more » of the notice in French and the names the first load now
+    # exports to those chunks are 0.07 kB, to 556.09 kB, and the ceiling went
+    # to 557 kB, by ticket.
     # For a reader of French, that is with the dictionary the page then asks
     # for: the heavier of the two first loads is the one held to the budget.
     page = (STATIC / "index.html").read_text(encoding="utf-8")
@@ -799,7 +806,7 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     assert len(french) == 1, f"one French dictionary expected, the build left {french}"
     assert french[0] not in first, "the French dictionary is fetched by readers of English too"
     weight = sum(len(gzip.compress(path.read_bytes(), compresslevel=9)) for path in first + french)
-    assert weight < 556_000, f"the first load in French is {weight // 1000} kB compressed"
+    assert weight < 557_000, f"the first load in French is {weight // 1000} kB compressed"
 
 
 @case

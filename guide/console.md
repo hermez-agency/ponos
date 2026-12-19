@@ -585,6 +585,14 @@ this machine, each with a button that copies it, are the first card of its *Sett
 *Project information*. A project the configuration alone names, which has no settings tab,
 says its repository and its path over its tickets.
 
+**On a phone**, the page keeps to what is read there. The tabs are three: *Tickets*, *Ideas* and
+*More*, whose menu holds *Report*, *Schedules*, *Context* and *Settings* — each still has its
+address (`&tab=report`), and a link to one opens it. The tickets open as a **list**, the title
+on the whole width with its status beside it and a *Status* filter next to the search, until you
+pick the columns or the agenda yourself: that choice is kept in this browser and wins from then
+on. A notification about *another* project, unread, is one line over the tabs — the project,
+the ticket, how many more, and *Details* — never the whole message: that one stays in the bell.
+
 **And a project is a page you can change.** Its *Context* tab holds its *brief* — the
 audience, the voice, the conventions, the things never to do, which every ticket of that
 project is told before it is told the ticket. *Edit*, in the “…” menu, opens the same
