@@ -26,6 +26,8 @@ A writing ticket runs in a **scratch directory**, with no repository to change: 
 
 ## What you validate
 
+{{shot product/ticket-result | The Result tab of a ticket in the Ponos console, with the written text and what is left to check | The text comes back in the ticket's *Result*, ready to read where you wrote the request.}}
+
 You read the text. It is right: copy it where it goes. Almost: edit it in place, or ask for a change in a comment and a new version is written — every version is kept, none is overwritten.
 
 Nothing leaves the ticket. Sending the newsletter is a different kind of task — a [publication](https://the-ponos.app/use-cases/publication/) —, which waits for your yes.

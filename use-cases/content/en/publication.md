@@ -26,6 +26,8 @@ The first session prepares everything — the text, the visuals, the target, the
 
 ## What you validate
 
+{{shot product/board-review | The Ponos board with tickets waiting in In review, each with Decide and Unblock on its card | Nothing leaves while the ticket waits in *In review*: the card says what it needs from you.}}
+
 You read the post. Change a word in place, or ask for another angle in a comment. When it is right, move the ticket to *Validated*: a second session publishes it **word for word**, as the page holds it, and the ticket goes to *Done* with where it went.
 
 From your phone, the same gesture: Telegram or Slack tell you the post is ready, and your answer lands on the ticket — [being told, and answering with one word](https://the-ponos.app/docs/channels/#being-told-and-answering-with-one-word).

@@ -352,6 +352,498 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/"/>
   </url>
   <url>
+    <loc>https://the-ponos.app/product/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/product/board/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/board/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/board/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/board/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/product/tickets/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/tickets/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/tickets/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/tickets/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/product/sessions/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/sessions/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/sessions/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/sessions/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/product/review/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/review/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/review/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/review/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/product/recurrences/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/recurrences/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/recurrences/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/recurrences/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/product/conversations/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/conversations/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/conversations/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/conversations/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/product/on-prompt/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/on-prompt/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/on-prompt/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/on-prompt/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/product/cli/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/cli/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/cli/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/cli/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/product/github/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/github/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/github/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/github/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/product/telegram/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/telegram/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/telegram/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/telegram/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/product/slack/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/slack/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/slack/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/slack/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/product/openrouter/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/openrouter/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/openrouter/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/openrouter/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/product/dokploy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/dokploy/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/dokploy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/dokploy/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/product/tailscale/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/tailscale/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/tailscale/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/tailscale/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/product/mcp/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/mcp/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/mcp/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/mcp/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/product/desktop/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/desktop/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/desktop/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/desktop/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/product/phone/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/phone/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/phone/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/phone/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/board/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/board/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/board/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/board/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/tickets/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/tickets/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/tickets/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/tickets/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/sessions/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/sessions/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/sessions/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/sessions/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/review/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/review/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/review/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/review/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/recurrences/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/recurrences/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/recurrences/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/recurrences/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/conversations/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/conversations/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/conversations/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/conversations/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/on-prompt/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/on-prompt/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/on-prompt/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/on-prompt/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/cli/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/cli/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/cli/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/cli/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/github/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/github/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/github/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/github/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/telegram/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/telegram/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/telegram/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/telegram/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/slack/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/slack/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/slack/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/slack/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/openrouter/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/openrouter/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/openrouter/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/openrouter/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/dokploy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/dokploy/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/dokploy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/dokploy/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/tailscale/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/tailscale/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/tailscale/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/tailscale/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/mcp/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/mcp/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/mcp/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/mcp/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/desktop/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/desktop/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/desktop/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/desktop/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/phone/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/phone/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/phone/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/phone/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/guides/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/guides/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/guides/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/guides/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/guides/first-ticket/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/guides/first-ticket/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/guides/first-ticket/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/guides/first-ticket/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/guides/write-a-good-ticket/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/guides/write-a-good-ticket/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/guides/write-a-good-ticket/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/guides/write-a-good-ticket/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/guides/configure-a-project/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/guides/configure-a-project/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/guides/configure-a-project/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/guides/configure-a-project/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/guides/recurrences/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/guides/recurrences/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/guides/recurrences/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/guides/recurrences/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/guides/from-your-phone/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/guides/from-your-phone/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/guides/from-your-phone/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/guides/from-your-phone/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/guides/several-machines/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/guides/several-machines/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/guides/several-machines/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/guides/several-machines/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/guides/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/guides/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/guides/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/guides/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/guides/first-ticket/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/guides/first-ticket/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/guides/first-ticket/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/guides/first-ticket/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/guides/write-a-good-ticket/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/guides/write-a-good-ticket/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/guides/write-a-good-ticket/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/guides/write-a-good-ticket/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/guides/configure-a-project/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/guides/configure-a-project/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/guides/configure-a-project/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/guides/configure-a-project/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/guides/recurrences/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/guides/recurrences/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/guides/recurrences/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/guides/recurrences/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/guides/from-your-phone/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/guides/from-your-phone/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/guides/from-your-phone/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/guides/from-your-phone/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/guides/several-machines/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/guides/several-machines/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/guides/several-machines/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/guides/several-machines/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/help/questions/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/questions/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/questions/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/questions/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/help/it-does-not-work/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/it-does-not-work/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/it-does-not-work/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/it-does-not-work/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/help/what-does-ponos-cost/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/what-does-ponos-cost/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/what-does-ponos-cost/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/what-does-ponos-cost/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/help/windows/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/windows/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/windows/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/windows/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/help/dokploy-template/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/dokploy-template/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/dokploy-template/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/dokploy-template/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/help/reach-ponos-from-your-phone/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/reach-ponos-from-your-phone/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/reach-ponos-from-your-phone/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/reach-ponos-from-your-phone/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/help/without-github/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/without-github/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/without-github/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/without-github/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/help/several-tickets-at-once/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/several-tickets-at-once/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/several-tickets-at-once/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/several-tickets-at-once/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/help/session-asks-a-question/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/session-asks-a-question/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/session-asks-a-question/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/session-asks-a-question/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/help/stop-or-pause/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/stop-or-pause/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/stop-or-pause/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/stop-or-pause/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/help/where-is-my-data/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/where-is-my-data/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/where-is-my-data/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/where-is-my-data/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/help/outside-a-repository/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/outside-a-repository/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/outside-a-repository/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/outside-a-repository/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/help/update-ponos/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/update-ponos/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/update-ponos/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/update-ponos/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/help/uninstall-ponos/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/uninstall-ponos/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/uninstall-ponos/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/uninstall-ponos/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/help/operating-systems/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/operating-systems/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/operating-systems/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/operating-systems/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/help/questions/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/questions/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/questions/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/questions/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/help/it-does-not-work/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/it-does-not-work/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/it-does-not-work/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/it-does-not-work/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/help/what-does-ponos-cost/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/what-does-ponos-cost/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/what-does-ponos-cost/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/what-does-ponos-cost/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/help/windows/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/windows/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/windows/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/windows/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/help/dokploy-template/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/dokploy-template/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/dokploy-template/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/dokploy-template/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/help/reach-ponos-from-your-phone/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/reach-ponos-from-your-phone/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/reach-ponos-from-your-phone/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/reach-ponos-from-your-phone/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/help/without-github/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/without-github/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/without-github/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/without-github/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/help/several-tickets-at-once/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/several-tickets-at-once/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/several-tickets-at-once/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/several-tickets-at-once/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/help/session-asks-a-question/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/session-asks-a-question/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/session-asks-a-question/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/session-asks-a-question/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/help/stop-or-pause/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/stop-or-pause/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/stop-or-pause/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/stop-or-pause/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/help/where-is-my-data/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/where-is-my-data/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/where-is-my-data/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/where-is-my-data/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/help/outside-a-repository/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/outside-a-repository/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/outside-a-repository/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/outside-a-repository/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/help/update-ponos/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/update-ponos/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/update-ponos/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/update-ponos/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/help/uninstall-ponos/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/uninstall-ponos/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/uninstall-ponos/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/uninstall-ponos/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/help/operating-systems/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/operating-systems/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/operating-systems/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/operating-systems/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/changelog/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/changelog/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/changelog/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/changelog/"/>
+  </url>
+  <url>
     <loc>https://the-ponos.app/docs/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/docs/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/docs/"/>

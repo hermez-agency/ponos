@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow and answer Claude Code tickets from your phone with Ponos — Ponos</title>
+<meta name="description" content="Reach the Ponos console from your phone through Tailscale or a server, get its notifications with the console closed, and answer a blocked ticket or validate a pull request in a tap — or a word on Telegram or Slack.">
+<link rel="canonical" href="https://the-ponos.app/guides/from-your-phone/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/guides/from-your-phone/">
+<link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/guides/from-your-phone/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/guides/from-your-phone/">
+<script>
+  /* Only from the default page (x-default), and with location.replace, so Back
+     does not land on a page that sends you on again. The switch — a link with
+     both hreflang and lang — keeps the visitor's choice, which then wins over
+     the browser's languages. */
+  (function () {
+    var key = "ponos-lang", page = document.documentElement.lang.toLowerCase(), pages = {};
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a[hreflang][lang]");
+      if (link) try { localStorage.setItem(key, link.getAttribute("hreflang")); } catch (error) {}
+    }, true);
+    var links = document.querySelectorAll('link[rel="alternate"][hreflang]');
+    for (var i = 0; i < links.length; i++) pages[links[i].hreflang.toLowerCase()] = links[i].href;
+    if (!pages["x-default"] || pages[page] !== pages["x-default"]) return;
+    var kept = null;
+    try { kept = localStorage.getItem(key); } catch (error) { /* storage off: the browser decides */ }
+    var asked = kept ? [kept] : navigator.languages || [navigator.language || ""];
+    /* pt-BR, then pt, then any pt-…: a Portuguese from Portugal still reads the
+       Brazilian page rather than the English one. */
+    for (var j = 0; j < asked.length; j++) {
+      var tag = String(asked[j]).toLowerCase(), code = tag.split("-")[0], to = pages[tag] || pages[code];
+      for (var name in pages) if (!to && name !== "x-default" && name.split("-")[0] === code) to = pages[name];
+      if (!to) continue;
+      if (to === pages[page]) return;
+      return location.replace(new URL(to).pathname + location.search + location.hash);
+    }
+  })();
+</script>
+<link rel="alternate" type="application/atom+xml" title="Atom feed" href="https://the-ponos.app/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=lcd">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="Follow and answer Claude Code tickets from your phone with Ponos — Ponos">
+<meta property="og:description" content="Reach the Ponos console from your phone through Tailscale or a server, get its notifications with the console closed, and answer a blocked ticket or validate a pull request in a tap — or a word on Telegram or Slack.">
+<meta property="og:url" content="https://the-ponos.app/guides/from-your-phone/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://the-ponos.app/product/media/phone-board-en-light.webp">
+<meta property="og:image:alt" content="The console on a phone: the board with its status chips In progress, Blocked, Paused, and the bottom bar Board, Chat, Projects, Ideas, More.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Follow and answer Claude Code tickets from your phone with Ponos — Ponos">
+<meta name="twitter:description" content="Reach the Ponos console from your phone through Tailscale or a server, get its notifications with the console closed, and answer a blocked ticket or validate a pull request in a tap — or a word on Telegram or Slack.">
+<meta name="twitter:image" content="https://the-ponos.app/product/media/phone-board-en-light.webp">
+<meta name="twitter:image:alt" content="The console on a phone: the board with its status chips In progress, Blocked, Paused, and the bottom bar Board, Chat, Projects, Ideas, More.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guides",
+      "item": "https://the-ponos.app/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "From your phone",
+      "item": "https://the-ponos.app/guides/from-your-phone/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "name": "Follow and answer Claude Code tickets from your phone with Ponos",
+  "headline": "Follow and answer Claude Code tickets from your phone with Ponos",
+  "description": "Reach the Ponos console from your phone through Tailscale or a server, get its notifications with the console closed, and answer a blocked ticket or validate a pull request in a tap — or a word on Telegram or Slack.",
+  "url": "https://the-ponos.app/guides/from-your-phone/",
+  "inLanguage": "en",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "name": "Ponos",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Linux, macOS",
+    "url": "https://the-ponos.app/"
+  }
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5/index.css" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="/events.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="Ponos, home">
+      <img src="/mascot/favicon.svg?v=lcd" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <details class="nav-drop"><summary class="btn btn-ghost btn-sm">Product<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/product/board/">The board</a></li><li><a href="/product/tickets/">The ticket</a></li><li><a href="/product/sessions/">Sessions</a></li><li><a href="/product/review/">Review and merge</a></li><li><a href="/product/recurrences/">Recurrences</a></li><li><a href="/product/conversations/">Conversations</a></li><li><a href="/product/on-prompt/">The On prompt</a></li><li><a href="/product/cli/">Command line</a></li><li><a href="/product/github/">GitHub</a></li><li><a href="/product/telegram/">Telegram</a></li><li><a href="/product/slack/">Slack</a></li><li><a href="/product/openrouter/">OpenRouter and models</a></li><li><a href="/product/dokploy/">Dokploy and servers</a></li><li><a href="/product/tailscale/">Tailscale</a></li><li><a href="/product/mcp/">MCP server</a></li><li><a href="/product/desktop/">Desktop app</a></li><li><a href="/product/phone/">On your phone</a></li><li class="apart"><a href="/product/">All features →</a></li></ul></details><details class="nav-drop"><summary class="btn btn-ghost btn-sm" aria-current="true">Guides<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/guides/first-ticket/">Your first ticket</a></li><li><a href="/guides/write-a-good-ticket/">Writing a good ticket</a></li><li><a href="/guides/configure-a-project/">Configuring a project</a></li><li><a href="/guides/recurrences/">Recurrences</a></li><li><a href="/guides/from-your-phone/">From your phone</a></li><li><a href="/guides/several-machines/">Several machines</a></li><li class="apart"><a href="/guides/">All guides →</a></li></ul></details><details class="nav-drop"><summary class="btn btn-ghost btn-sm">Resources<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/use-cases/">Use cases</a></li><li><a href="/compare/">Compare</a></li><li><a href="/blog/">Blog</a></li><li><a href="/docs/">Documentation</a></li><li><a href="/help/questions/">Help center</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/safety/">Safety</a></li><li class="apart"><a href="/">Ponos →</a></li></ul></details>
+      <a class="btn btn-outline btn-sm nav-docs" href="/docs/">Docs</a>
+      <a class="btn btn-ghost btn-sm nav-community" href="https://github.com/hermez-agency/ponos/discussions" aria-label="Ponos&#x27;s community, on GitHub Discussions" data-umami-event="community" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Community</span></a>
+      <a class="btn btn-ghost btn-sm nav-star" href="https://github.com/hermez-agency/ponos" aria-label="Star Ponos on GitHub" data-umami-event="star" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21.02 7 14.14l-5-4.87 6.91-1.01L12 2Z"/></svg><span>Star</span></a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/fr/guides/from-your-phone/" hreflang="fr" lang="fr" aria-label="Lire cette page en français">FR</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<nav class="crumbs wrap" aria-label="Breadcrumb"><a href="/">Ponos</a> <span aria-hidden="true">›</span> <a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">From your phone</span></nav>
+<article class="prose compare use-case site-guides">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=lcd" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Guides</span></p>
+  <h1>Follow and answer Claude Code tickets from your phone with Ponos</h1>
+  <p class="lead">Reach the Ponos console from your phone through Tailscale or a server, get its notifications with the console closed, and answer a blocked ticket or validate a pull request in a tap — or a word on Telegram or Slack.</p>
+</header>
+<p>The two moments a ticket needs you — a question asked, a pull request waiting — rarely come while you sit at your desk. This guide puts the console on your phone, its bell in your pocket, and lets you answer in a word.</p>
+<h2 id="1-choose-how-your-phone-reaches-the-console">1. Choose how your phone reaches the console</h2>
+<p>The console listens on <code>127.0.0.1:8787</code>, on its own machine only — on purpose, since it starts sessions that run code. Two ways to reach it from elsewhere:</p>
+<ul><li><strong>Ponos on your own machine: Tailscale.</strong> A private network between your own devices, free for personal use; no port opened on the Internet. Steps 2 to 4.</li><li><strong>Ponos on a server behind a domain</strong> (the Dokploy template): open its address on your phone and sign in. Skip to step 5.</li></ul>
+<h2 id="2-put-the-machine-and-the-phone-on-one-tailnet">2. Put the machine and the phone on one tailnet</h2>
+<p>On the machine that runs Ponos, create a Tailscale account, then on Linux:</p>
+<pre><code class="language-sh">curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up
+</code></pre>
+<p>On your phone, install the Tailscale app and sign in to the same account.</p>
+<h2 id="3-serve-the-console-on-your-tailnet">3. Serve the console on your tailnet</h2>
+<pre><code class="language-sh">sudo tailscale serve --bg 8787
+</code></pre>
+<p>Tailscale relays to the console over HTTPS and prints its address, <code>https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net</code>. The first time, it may ask you to enable HTTPS for your tailnet.</p>
+<p>Never <code>tailscale funnel</code> on the console: Funnel puts it on the public Internet, with a runner that runs code behind it.</p>
+<h2 id="4-give-ponos-that-name">4. Give Ponos that name</h2>
+<p>In <strong>Settings › Public address</strong>, or under <code>[web]</code> in the configuration (<code>ponos config</code>):</p>
+<pre><code class="language-toml">[web]
+url = &quot;https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net&quot;
+</code></pre>
+<p>The console answers that name, and that one only.</p>
+<h2 id="5-open-the-console-on-your-phone">5. Open the console on your phone</h2>
+<p>Open the address and sign in as on the machine: your email and password. The console is drawn for the phone — the Board page opens on <strong>To handle</strong>, the blocked tickets and those in review, one card each with its gesture, and a bar at the bottom leads to <em>Board</em>, <em>Chat</em>, <em>Projects</em>, <em>Ideas</em> and <em>More</em>.</p>
+<figure class="wide shot phone"><div><img class="shot-light" src="/product/media/phone-board-en-light.webp" alt="The console on a phone: the board with its status chips In progress, Blocked, Paused, and the bottom bar Board, Chat, Projects, Ideas, More." width="780" height="1688" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/phone-board-en-dark.webp" alt="The console on a phone: the board with its status chips In progress, Blocked, Paused, and the bottom bar Board, Chat, Projects, Ideas, More." width="780" height="1688" loading="lazy" decoding="async"></div><figcaption>The board on a phone: one column at a time, the bar at the bottom. <span>Demonstration board, made-up data.</span></figcaption></figure>
+<h2 id="6-turn-on-the-notifications">6. Turn on the notifications</h2>
+<p>In <strong>Settings › Communication › Notifications on this device</strong>, switch them on, then <strong>Send a test</strong>. The phone is then told when the bell rings — a session stopped on a question, a pull request ready to read, checks failing, a session failed — even with the console closed and the phone asleep. Touching one opens the ticket where its decision is taken.</p>
+<p>Three conditions, which the card names when one is missing: the console over HTTPS (Tailscale gives it one), notifications allowed for the site, and on an iPhone the console added to the home screen (<em>Share › Add to Home Screen</em>) and opened from there.</p>
+<h2 id="7-decide-from-the-phone">7. Decide from the phone</h2>
+<p><strong>Unblock</strong> opens a blocked ticket&#x27;s discussion on its question, with one-tap answers. <strong>Decide</strong> on a ticket in review shows what it delivered — the pull request, its checks one by one, the files it touched — then the choices: validate, send back with an instruction. Enough to merge a green pull request without opening GitHub.</p>
+<figure class="wide shot film phone"><div><video class="shot-light" muted loop playsinline preload="none" poster="/product/media/phone-en-light-poster.webp" width="390" height="844" aria-label="On a phone: the board scrolled to In review, a ticket opened, its decision taken."><source src="/product/media/phone-en-light.mp4" type="video/mp4"><img src="/product/media/phone-en-light.gif" alt="On a phone: the board scrolled to In review, a ticket opened, its decision taken." width="390" height="844" loading="lazy"></video><video class="shot-dark" muted loop playsinline preload="none" poster="/product/media/phone-en-dark-poster.webp" width="390" height="844" aria-label="On a phone: the board scrolled to In review, a ticket opened, its decision taken."><source src="/product/media/phone-en-dark.mp4" type="video/mp4"><img src="/product/media/phone-en-dark.gif" alt="On a phone: the board scrolled to In review, a ticket opened, its decision taken." width="390" height="844" loading="lazy"></video></div><figcaption>From the board to the decision, on a phone. <span>Filmed on the demonstration board.</span></figcaption></figure>
+<figure class="wide shot phone"><div><img class="shot-light" src="/product/media/phone-ticket-en-light.webp" alt="A ticket in review on a phone: In review, the Decide button, pull request 219 open waiting for review, its CI running, and View the diff." width="780" height="1688" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/phone-ticket-en-dark.webp" alt="A ticket in review on a phone: In review, the Decide button, pull request 219 open waiting for review, its CI running, and View the diff." width="780" height="1688" loading="lazy" decoding="async"></div><figcaption>A ticket in review, as the phone shows it. <span>Demonstration board, made-up data.</span></figcaption></figure>
+<h2 id="8-or-answer-in-a-word-on-telegram-or-slack">8. Or answer in a word, on Telegram or Slack</h2>
+<p>A bot on Telegram or Slack sends you the question, and your reply lands on the ticket as a comment — the same comment that wakes a blocked ticket. <em>yes</em>, <em>oui</em>, <em>ok</em>, 👍 count as a yes; <em>no</em>, <em>stop</em>, 👎 as a no; a number answers a numbered choice.</p>
+<p>For Telegram: create a bot with @BotFather, type its token in the console&#x27;s Settings, say anything to the bot, then run <code>ponos notify --pair</code>, which finds your chat. <code>ponos notify</code> sends a first message. A message that opens with <code>/ticket</code> even writes a ticket from your phone, once <code>allowed_users</code> names who may.</p>
+<p>The whole of it is in <a href="https://the-ponos.app/docs/channels/#being-told-and-answering-with-one-word">Telegram and Slack</a> and, for the tailnet, <a href="https://the-ponos.app/docs/console/#from-your-phone-and-from-claude-ponos-tailscale">From your phone, and from Claude</a>.</p>
+<script>
+  (function () {
+    var films = document.querySelectorAll('.film video');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || !('IntersectionObserver' in window)) {
+      Array.prototype.forEach.call(films, function (video) { video.controls = true; });
+      return;
+    }
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var video = entry.target;
+        if (entry.isIntersecting) video.play().catch(function () { video.controls = true; });
+        else video.pause();
+      });
+    }, { threshold: 0.3 });
+    Array.prototype.forEach.call(films, function (video) { seen.observe(video); });
+  })();
+</script>
+
+<footer class="article-foot"><span class="signature">A Hermez product</span></footer>
+</article>
+<section class="wrap more compare-more" aria-labelledby="more"><h2 id="more">The other guides</h2><ul><li><a href="/guides/first-ticket/">Your first ticket</a></li><li><a href="/guides/write-a-good-ticket/">Writing a good ticket</a></li><li><a href="/guides/configure-a-project/">Configuring a project</a></li><li><a href="/guides/recurrences/">Recurrences</a></li><li><a href="/guides/several-machines/">Several machines</a></li><li><a href="/guides/">All guides</a></li></ul></section>
+<section class="wrap get-ponos" id="install" aria-labelledby="install-title">
+  <h2 id="install-title">Try Ponos: one command</h2>
+  <p>It checks what your machine has, says what is missing, starts Ponos and opens its console in your browser. Linux or macOS — or WSL —, Python 3.11+, git and Claude Code.</p>
+  <div class="install">
+    <span class="p" aria-hidden="true">$</span>
+    <code>curl -LsSf https://the-ponos.app/install | sh</code>
+    <button class="btn btn-outline btn-sm" type="button" aria-label="Copy the install command" data-done="Copied">Copy</button>
+  </div>
+  <p class="install-source">The short address runs <a href="https://github.com/hermez-agency/ponos/blob/main/install.sh" rel="noopener">install.sh</a> from the repository — read it first if you like. MIT licence.</p>
+</section>
+<script>
+  /* Copier la commande, et le bouton le dit un instant. */
+  document.querySelector('.install button').addEventListener('click', function () {
+    var btn = this, label = btn.textContent;
+    var done = function (said) { btn.textContent = said; setTimeout(function () { btn.textContent = label; }, 2000); };
+    var text = document.querySelector('.install code').textContent.trim();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(btn.getAttribute('data-done')); }, function () { done('×'); });
+    }
+  });
+</script>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="/"><img src="/mascot/favicon.svg?v=lcd" alt="" width="28" height="28"> Ponos</a>
+      <p>Ponos — MIT licence · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">A Hermez product</a></p>
+    </div>
+    <nav aria-label="Product"><h2><a href="/product/">Product</a></h2><ul><li><a href="/product/board/">The board</a></li><li><a href="/product/tickets/">The ticket</a></li><li><a href="/product/sessions/">Sessions</a></li><li><a href="/product/review/">Review and merge</a></li><li><a href="/product/recurrences/">Recurrences</a></li><li><a href="/product/conversations/">Conversations</a></li><li><a href="/product/on-prompt/">The On prompt</a></li><li><a href="/product/cli/">Command line</a></li><li><a href="/product/github/">GitHub</a></li><li><a href="/product/telegram/">Telegram</a></li><li><a href="/product/slack/">Slack</a></li><li><a href="/product/openrouter/">OpenRouter and models</a></li><li><a href="/product/dokploy/">Dokploy and servers</a></li><li><a href="/product/tailscale/">Tailscale</a></li><li><a href="/product/mcp/">MCP server</a></li><li><a href="/product/desktop/">Desktop app</a></li><li><a href="/product/phone/">On your phone</a></li></ul></nav>
+    <nav aria-label="Guides"><h2><a href="/guides/">Guides</a></h2><ul><li><a href="/guides/first-ticket/">Your first ticket</a></li><li><a href="/guides/write-a-good-ticket/">Writing a good ticket</a></li><li><a href="/guides/configure-a-project/">Configuring a project</a></li><li><a href="/guides/recurrences/">Recurrences</a></li><li><a href="/guides/from-your-phone/">From your phone</a></li><li><a href="/guides/several-machines/">Several machines</a></li></ul></nav>
+    <nav aria-label="Resources"><h2>Resources</h2><ul><li><a href="/use-cases/">Use cases</a></li><li><a href="/compare/">Compare</a></li><li><a href="/blog/">Blog</a></li><li><a href="/docs/">Documentation</a></li><li><a href="/help/questions/">Help center</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/safety/">Safety</a></li></ul></nav>
+    <nav aria-label="Elsewhere"><h2>Ponos</h2><ul>
+      <li><a href="/help/" data-umami-event="help-open" data-umami-event-place="footer">Help Ponos</a></li>
+      <li><a href="https://github.com/hermez-agency/ponos/discussions" data-umami-event="community" data-umami-event-place="footer">Community</a></li>
+      <li><a href="https://github.com/hermez-agency/ponos">Repository</a></li><li><a href="https://github.com/hermez-agency/ponos/issues">Report a bug</a></li><li><a href="/blog/feed.xml">Atom feed</a></li><li><a href="/llms.txt">llms.txt</a></li>
+      <li><a href="/legal/">Legal notice</a></li>
+      <li><a href="/privacy/">Privacy</a></li>
+      <li><a href="/fr/" hreflang="fr" lang="fr">Français</a></li>
+    </ul></nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+  /* One menu open at a time, closed by a click elsewhere or by Escape. */
+  (function () {
+    var menus = document.querySelectorAll('.nav-drop');
+    function close(except) { Array.prototype.forEach.call(menus, function (m) { if (m !== except) m.open = false; }); }
+    Array.prototype.forEach.call(menus, function (m) { m.addEventListener('toggle', function () { if (m.open) close(m); }); });
+    document.addEventListener('click', function (event) { if (!event.target.closest('.nav-drop')) close(null); });
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') close(null); });
+  })();
+</script>
+</body>

@@ -96,10 +96,10 @@
   ],
   "interactionStatistic": {
     "@type": "InteractionCounter",
-    "description": "Pull requests abiertos por Ponos en su propio repositorio, de 805",
+    "description": "Pull requests abiertos por Ponos en su propio repositorio, de 810",
     "interactionType": "https://schema.org/CreateAction",
-    "userInteractionCount": 746,
-    "endTime": "2026-12-18"
+    "userInteractionCount": 750,
+    "endTime": "2026-12-19"
   },
   "author": {
     "@type": "Organization",
@@ -320,9 +320,9 @@
   /* Narrower, the sections go behind a menu — a <details>, so it opens
      without a script — and only the install stays in sight, as a button. The
      width is the longest language's row: French, German and Portuguese need
-     some 1,050 px. */
+     some 1,200 px since Product and Guides joined it. */
   .nav-install, .nav-menu { display: none; }
-  @media (max-width: 1100px) {
+  @media (max-width: 1260px) {
     .nav-links > a, .nav-links > .lang-menu { display: none; }
     .nav-install { display: inline-flex; }
     .nav-menu { display: block; }
@@ -730,6 +730,8 @@
       <a class="btn btn-ghost btn-sm section-link" href="#integrations">Integraciones</a>
       <a class="btn btn-ghost btn-sm section-link" href="#install">Instalar</a>
       <a class="btn btn-ghost btn-sm section-link" href="#faq">FAQ</a>
+      <a class="btn btn-ghost btn-sm" href="../product/" hreflang="en">Producto</a>
+      <a class="btn btn-ghost btn-sm" href="../guides/" hreflang="en">Guías</a>
       <a class="btn btn-ghost btn-sm" href="../blog/" hreflang="en">Blog</a>
       <a class="btn btn-ghost btn-sm" href="../compare/" hreflang="en">Comparativas</a>
       <a class="btn btn-outline btn-sm" href="../docs/" hreflang="en">Docs</a>
@@ -760,7 +762,10 @@
           <li><a href="#integrations">Integraciones</a></li>
           <li><a href="#install">Instalar</a></li>
           <li><a href="#faq">FAQ</a></li>
-          <li class="apart"><a href="../blog/" hreflang="en">Blog</a></li>
+          <li class="apart"><a href="../product/" hreflang="en">Producto</a></li>
+          <li><a href="../guides/" hreflang="en">Guías</a></li>
+          <li><a href="../help/questions/" hreflang="en">Centro de ayuda</a></li>
+          <li><a href="../blog/" hreflang="en">Blog</a></li>
           <li><a href="../compare/" hreflang="en">Comparativas</a></li>
           <li><a href="../docs/" hreflang="en">Docs (en inglés)</a></li>
           <li><a href="https://github.com/hermez-agency/ponos" data-umami-event="star" data-umami-event-place="menu">Una estrella en GitHub</a></li>
@@ -802,7 +807,7 @@
       <p class="command"><span class="p" aria-hidden="true">$</span> <code id="install-cmd">curl -LsSf https://the-ponos.app/install | sh</code></p>
       <p class="sent sr-only" id="install-said" role="status"></p>
       <p class="platforms">Linux · macOS · Windows (<a href="#windows">WSL</a>)</p>
-      <p class="proof-line"><a href="#handmade"><data value="746" data-pr="ponos">746</data> de <data value="805" data-pr="total">805</data> pull requests abiertos por Ponos</a> · MIT · corre en tu máquina · <a href="../safety/" hreflang="en">Qué protege tu código</a></p>
+      <p class="proof-line"><a href="#handmade"><data value="750" data-pr="ponos">750</data> de <data value="810" data-pr="total">810</data> pull requests abiertos por Ponos</a> · MIT · corre en tu máquina · <a href="../safety/" hreflang="en">Qué protege tu código</a></p>
     </div>
     <figure class="hero-film" id="hero-figure" data-state="success">
       <div class="window console-film" id="loop-film" data-step="1">
@@ -885,14 +890,14 @@
 <section id="handmade" class="band">
   <div class="wrap proof">
     <div class="proof-figure">
-      <b><data value="746" data-pr="ponos">746</data></b>
-      <span>de los <data value="805" data-pr="total">805</data> pull requests del repositorio</span>
+      <b><data value="750" data-pr="ponos">750</data></b>
+      <span>de los <data value="810" data-pr="total">810</data> pull requests del repositorio</span>
     </div>
     <div>
       <span class="label">La prueba</span>
       <h2>Hecho por el propio Ponos.</h2>
-      <p>De los <data value="805" data-pr="total">805</data> pull requests del repositorio de Ponos, <b><data value="746" data-pr="ponos">746</data> los abrió Ponos</b>, a partir de tickets de su propio tablero — esta página incluida. Un desarrollador escribe los tickets y dice que sí; las versiones se publican de la misma forma.</p>
-      <p class="foot-note">Contados el <time datetime="2026-12-18" data-pr="counted">18 de diciembre de 2026</time>. <a href="https://github.com/hermez-agency/ponos/pulls?q=is%3Apr">Los pull requests, en GitHub →</a> · Un producto de Hermez, <a href="https://hermez.dev" target="_blank" rel="noopener">hermez.dev</a></p>
+      <p>De los <data value="810" data-pr="total">810</data> pull requests del repositorio de Ponos, <b><data value="750" data-pr="ponos">750</data> los abrió Ponos</b>, a partir de tickets de su propio tablero — esta página incluida. Un desarrollador escribe los tickets y dice que sí; las versiones se publican de la misma forma.</p>
+      <p class="foot-note">Contados el <time datetime="2026-12-19" data-pr="counted">19 de diciembre de 2026</time>. <a href="https://github.com/hermez-agency/ponos/pulls?q=is%3Apr">Los pull requests, en GitHub →</a> · Un producto de Hermez, <a href="https://hermez.dev" target="_blank" rel="noopener">hermez.dev</a></p>
     </div>
   </div>
 </section>
@@ -1295,6 +1300,9 @@ url = "https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net"</pre>
   <div class="wrap foot">
     <div>Ponos — licencia MIT · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">Un producto de Hermez</a></div>
     <nav aria-label="En otros sitios">
+      <a href="../product/" hreflang="en">Producto</a>
+      <a href="../guides/" hreflang="en">Guías</a>
+      <a href="../help/questions/" hreflang="en">Centro de ayuda</a>
       <a href="../docs/" hreflang="en">Documentación (en inglés)</a>
       <a href="../blog/" hreflang="en">Blog</a>
       <a href="../compare/" hreflang="en">Comparativas</a>
@@ -1302,7 +1310,7 @@ url = "https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net"</pre>
       <a href="../help/" hreflang="en" data-umami-event="help-open" data-umami-event-place="footer">Ayudar a Ponos</a>
       <a href="https://github.com/hermez-agency/ponos/discussions" data-umami-event="community" data-umami-event-place="footer">Comunidad</a>
       <a href="https://github.com/hermez-agency/ponos">Repositorio</a>
-      <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="../changelog/" hreflang="en">Changelog</a>
       <a href="#server">Instalar con Dokploy</a>
       <a href="https://github.com/hermez-agency/ponos/issues">Informar de un error</a>
       <a href="../llms.txt">llms.txt</a>

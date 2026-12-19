@@ -23,6 +23,8 @@ Kanban Code et Ponos mettent tous deux Claude Code sur un kanban. Kanban Code es
 
 ## Rien n'entre sans ton oui
 
+{{shot product/board-review | Le tableau Ponos : des tickets en attente dans En revue, Décider et Débloquer sur leurs cartes | Dans Ponos, ce qu'une session a fait attend en *En revue* jusqu'à ton oui.}}
+
 Kanban Code suit une pull request jusqu'à sa fusion sur GitHub — la fusion t'appartient, et se fait là-bas. Ponos garde cette décision sur le tableau : un ticket revient en *En revue*, et le passer en *Validé* fusionne la pull request, ou publie le texte. Rien n'entre autrement, sauf si tu coupes toi-même la relecture pour un type de ticket.
 
 ## Quatre sortes de tâches, pas seulement du code
@@ -30,6 +32,8 @@ Kanban Code suit une pull request jusqu'à sa fusion sur GitHub — la fusion t'
 Kanban Code s'occupe de sessions de code. Un ticket Ponos a un type : le **code** revient en pull request, la **rédaction** en texte dans le ticket, une **action externe** est menée en journalisant chaque changement, une **publication** est préparée puis envoyée une fois validée.
 
 ## Des tickets qui avancent pendant ton absence
+
+{{shot product/schedules | La page des récurrences de la console Ponos : des tickets récurrents et leur prochain passage | Les tickets récurrents reviennent seuls et avancent pendant ton absence.}}
 
 Kanban Code donne le meilleur de lui-même quand tu es au clavier, à mener plusieurs sessions. Ponos est fait pour l'autre cas : son démon lance le ticket prêt suivant dès qu'une place se libère, sous Linux ou macOS, sur un serveur si tu veux ; quand un ticket a besoin de toi, Telegram ou Slack te le dit, et ta réponse retourne au ticket.
 

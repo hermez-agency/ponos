@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un prompt à chaque changement de statut : automatise ce qui suit quand un ticket bouge — Ponos</title>
+<meta name="description" content="Écris un prompt On sur un ticket et Ponos le lance à chaque changement de son statut : créer le ticket de déploiement une fois validé, commenter ailleurs, faire avancer le ticket suivant.">
+<link rel="canonical" href="https://the-ponos.app/fr/product/on-prompt/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/product/on-prompt/">
+<link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/on-prompt/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/on-prompt/">
+<script>
+  /* Only from the default page (x-default), and with location.replace, so Back
+     does not land on a page that sends you on again. The switch — a link with
+     both hreflang and lang — keeps the visitor's choice, which then wins over
+     the browser's languages. */
+  (function () {
+    var key = "ponos-lang", page = document.documentElement.lang.toLowerCase(), pages = {};
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a[hreflang][lang]");
+      if (link) try { localStorage.setItem(key, link.getAttribute("hreflang")); } catch (error) {}
+    }, true);
+    var links = document.querySelectorAll('link[rel="alternate"][hreflang]');
+    for (var i = 0; i < links.length; i++) pages[links[i].hreflang.toLowerCase()] = links[i].href;
+    if (!pages["x-default"] || pages[page] !== pages["x-default"]) return;
+    var kept = null;
+    try { kept = localStorage.getItem(key); } catch (error) { /* storage off: the browser decides */ }
+    var asked = kept ? [kept] : navigator.languages || [navigator.language || ""];
+    /* pt-BR, then pt, then any pt-…: a Portuguese from Portugal still reads the
+       Brazilian page rather than the English one. */
+    for (var j = 0; j < asked.length; j++) {
+      var tag = String(asked[j]).toLowerCase(), code = tag.split("-")[0], to = pages[tag] || pages[code];
+      for (var name in pages) if (!to && name !== "x-default" && name.split("-")[0] === code) to = pages[name];
+      if (!to) continue;
+      if (to === pages[page]) return;
+      return location.replace(new URL(to).pathname + location.search + location.hash);
+    }
+  })();
+</script>
+<link rel="alternate" type="application/atom+xml" title="Flux Atom" href="https://the-ponos.app/fr/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=lcd">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="Un prompt à chaque changement de statut : automatise ce qui suit quand un ticket bouge — Ponos">
+<meta property="og:description" content="Écris un prompt On sur un ticket et Ponos le lance à chaque changement de son statut : créer le ticket de déploiement une fois validé, commenter ailleurs, faire avancer le ticket suivant.">
+<meta property="og:url" content="https://the-ponos.app/fr/product/on-prompt/">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://the-ponos.app/product/media/ticket-mission-fr-light.webp">
+<meta property="og:image:alt" content="L&#x27;onglet Mission de « Rate limit the search endpoint », avec son bloc Automatisation qui porte le prompt On : quand il passe en validé, créer le ticket de déploiement.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Un prompt à chaque changement de statut : automatise ce qui suit quand un ticket bouge — Ponos">
+<meta name="twitter:description" content="Écris un prompt On sur un ticket et Ponos le lance à chaque changement de son statut : créer le ticket de déploiement une fois validé, commenter ailleurs, faire avancer le ticket suivant.">
+<meta name="twitter:image" content="https://the-ponos.app/product/media/ticket-mission-fr-light.webp">
+<meta name="twitter:image:alt" content="L&#x27;onglet Mission de « Rate limit the search endpoint », avec son bloc Automatisation qui porte le prompt On : quand il passe en validé, créer le ticket de déploiement.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/fr/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Produit",
+      "item": "https://the-ponos.app/fr/product/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Le prompt On",
+      "item": "https://the-ponos.app/fr/product/on-prompt/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Un prompt à chaque changement de statut : automatise ce qui suit quand un ticket bouge",
+  "headline": "Un prompt à chaque changement de statut : automatise ce qui suit quand un ticket bouge",
+  "description": "Écris un prompt On sur un ticket et Ponos le lance à chaque changement de son statut : créer le ticket de déploiement une fois validé, commenter ailleurs, faire avancer le ticket suivant.",
+  "url": "https://the-ponos.app/fr/product/on-prompt/",
+  "inLanguage": "fr",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "name": "Ponos",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Linux, macOS",
+    "url": "https://the-ponos.app/"
+  }
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5/index.css" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="/events.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/fr/" aria-label="Ponos, accueil">
+      <img src="/mascot/favicon.svg?v=lcd" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <details class="nav-drop"><summary class="btn btn-ghost btn-sm" aria-current="true">Produit<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/fr/product/board/">Le Tableau</a></li><li><a href="/fr/product/tickets/">Le ticket</a></li><li><a href="/fr/product/sessions/">Sessions</a></li><li><a href="/fr/product/review/">Revue et fusion</a></li><li><a href="/fr/product/recurrences/">Récurrences</a></li><li><a href="/fr/product/conversations/">Conversations</a></li><li><a href="/fr/product/on-prompt/">Le prompt On</a></li><li><a href="/fr/product/cli/">Ligne de commande</a></li><li><a href="/fr/product/github/">GitHub</a></li><li><a href="/fr/product/telegram/">Telegram</a></li><li><a href="/fr/product/slack/">Slack</a></li><li><a href="/fr/product/openrouter/">OpenRouter et modèles</a></li><li><a href="/fr/product/dokploy/">Dokploy et serveurs</a></li><li><a href="/fr/product/tailscale/">Tailscale</a></li><li><a href="/fr/product/mcp/">Serveur MCP</a></li><li><a href="/fr/product/desktop/">App de bureau</a></li><li><a href="/fr/product/phone/">Sur ton téléphone</a></li><li class="apart"><a href="/fr/product/">Toutes les fonctions →</a></li></ul></details><details class="nav-drop"><summary class="btn btn-ghost btn-sm">Guides<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/fr/guides/first-ticket/">Ton premier ticket</a></li><li><a href="/fr/guides/write-a-good-ticket/">Écrire un bon ticket</a></li><li><a href="/fr/guides/configure-a-project/">Régler un projet</a></li><li><a href="/fr/guides/recurrences/">Récurrences</a></li><li><a href="/fr/guides/from-your-phone/">Depuis ton téléphone</a></li><li><a href="/fr/guides/several-machines/">Plusieurs machines</a></li><li class="apart"><a href="/fr/guides/">Tous les guides →</a></li></ul></details><details class="nav-drop"><summary class="btn btn-ghost btn-sm">Ressources<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/fr/use-cases/">Cas d&#x27;usage</a></li><li><a href="/fr/compare/">Comparatifs</a></li><li><a href="/fr/blog/">Blog</a></li><li><a href="/docs/">Documentation (en anglais)</a></li><li><a href="/fr/help/questions/">Centre d&#x27;aide</a></li><li><a href="/fr/changelog/">Nouveautés</a></li><li><a href="/fr/safety/">Sécurité</a></li><li class="apart"><a href="/fr/">Ponos →</a></li></ul></details>
+      <a class="btn btn-outline btn-sm nav-docs" href="/docs/" hreflang="en">Docs</a>
+      <a class="btn btn-ghost btn-sm nav-community" href="https://github.com/hermez-agency/ponos/discussions" aria-label="La communauté de Ponos, sur GitHub Discussions" data-umami-event="community" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Communauté</span></a>
+      <a class="btn btn-ghost btn-sm nav-star" href="https://github.com/hermez-agency/ponos" aria-label="Star : une étoile pour Ponos sur GitHub" data-umami-event="star" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21.02 7 14.14l-5-4.87 6.91-1.01L12 2Z"/></svg><span>Star</span></a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/product/on-prompt/" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Basculer entre clair et sombre"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<nav class="crumbs wrap" aria-label="Fil d&#x27;Ariane"><a href="/fr/">Ponos</a> <span aria-hidden="true">›</span> <a href="/fr/product/">Produit</a> <span aria-hidden="true">›</span> <span aria-current="page">Le prompt On</span></nav>
+<article class="prose compare use-case site-product">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=lcd" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Produit</span></p>
+  <h1>Un prompt à chaque changement de statut : automatise ce qui suit quand un ticket bouge</h1>
+  <p class="lead">Écris un prompt On sur un ticket et Ponos le lance à chaque changement de son statut : créer le ticket de déploiement une fois validé, commenter ailleurs, faire avancer le ticket suivant.</p>
+</header>
+<p>Certains tickets ont une suite. Une fois le correctif validé, quelqu&#x27;un doit créer le ticket de déploiement ; une fois l&#x27;article terminé, quelqu&#x27;un doit le relayer. Le prompt <strong>On</strong>, c&#x27;est ce quelqu&#x27;un : un prompt écrit sur le ticket, que Ponos lance <strong>à chaque changement de statut du ticket</strong> — qui que ce soit qui le change : toi dans la console, un canal, le MCP, ou Ponos lui-même.</p>
+<h2 id="un-prompt-toutes-les-transitions">Un prompt, toutes les transitions</h2>
+<p>La session reçoit l&#x27;ancien statut, le nouveau, et le ticket : titre, page, discussion avec son dernier rapport, projet, pull request, coût. Un seul prompt répond à toutes les transitions, il dit donc lesquelles le concernent :</p>
+<blockquote><p>S&#x27;il passe en <strong>Validé</strong>, crée le ticket de déploiement dans le projet <em>Infra</em>. Tout autre changement : ne fais rien.</p></blockquote>
+<figure class="wide shot"><div><img class="shot-light" src="/product/media/ticket-mission-fr-light.webp" alt="L&#x27;onglet Mission de « Rate limit the search endpoint », avec son bloc Automatisation qui porte le prompt On : quand il passe en validé, créer le ticket de déploiement." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/ticket-mission-fr-dark.webp" alt="L&#x27;onglet Mission de « Rate limit the search endpoint », avec son bloc Automatisation qui porte le prompt On : quand il passe en validé, créer le ticket de déploiement." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption>La section <em>Automatisation</em>, sous la mission. <span>Tableau de démonstration, données fictives.</span></figcaption></figure>
+<h2 id="ou-l-ecrire">Où l&#x27;écrire</h2>
+<ul><li>Dans <em>Nouveau ticket</em>, la case <strong>Automatisation (On)</strong> parmi les options avancées, avec un exemple.</li><li>Plus tard, dans la section <strong>Automatisation</strong> de l&#x27;onglet <em>Mission</em> du ticket, avec la liste de ses exécutions : la transition à laquelle chacune a répondu, son état, ce qu&#x27;elle a coûté, combien de temps elle a pris et ce qu&#x27;elle a dit. Un ticket qui en a un porte un petit ⚡ sur cet onglet.</li><li>Depuis un terminal : <code>ponos on &lt;ticket&gt; &quot;prompt&quot;</code> ; un prompt vide l&#x27;efface.</li><li>Sur une <a href="/fr/product/recurrences/">récurrence</a> : chaque ticket qu&#x27;elle crée naît avec le prompt recopié tel quel. Un article hebdomadaire peut dire <em>quand il passe en Terminé, crée le ticket « Relayer l&#x27;article sur LinkedIn et X »</em>.</li></ul>
+<figure class="wide shot"><div><img class="shot-light" src="/product/media/new-ticket-fr-light.webp" alt="La fenêtre Nouveau ticket remplie, avec son titre, son brief, son projet, son type, sa priorité, sa programmation, Plan d&#x27;abord et le modèle." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/new-ticket-fr-dark.webp" alt="La fenêtre Nouveau ticket remplie, avec son titre, son brief, son projet, son type, sa priorité, sa programmation, Plan d&#x27;abord et le modèle." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption>La case <em>Automatisation (On)</em> est parmi les options avancées de <em>Nouveau ticket</em>. <span>Tableau de démonstration, données fictives.</span></figcaption></figure>
+<figure class="wide shot film"><div><video class="shot-light" muted loop playsinline preload="none" poster="/product/media/terminal-cli-light-poster.webp" width="1280" height="800" aria-label="Un terminal lance ponos status, ponos list, ponos show, ponos schedules, puis ponos on avec « When it is in review, post the summary to #product », et ponos mcp list."><source src="/product/media/terminal-cli-light.mp4" type="video/mp4"><img src="/product/media/terminal-cli-light.gif" alt="Un terminal lance ponos status, ponos list, ponos show, ponos schedules, puis ponos on avec « When it is in review, post the summary to #product », et ponos mcp list." width="1280" height="800" loading="lazy"></video><video class="shot-dark" muted loop playsinline preload="none" poster="/product/media/terminal-cli-dark-poster.webp" width="1280" height="800" aria-label="Un terminal lance ponos status, ponos list, ponos show, ponos schedules, puis ponos on avec « When it is in review, post the summary to #product », et ponos mcp list."><source src="/product/media/terminal-cli-dark.mp4" type="video/mp4"><img src="/product/media/terminal-cli-dark.gif" alt="Un terminal lance ponos status, ponos list, ponos show, ponos schedules, puis ponos on avec « When it is in review, post the summary to #product », et ponos mcp list." width="1280" height="800" loading="lazy"></video></div><figcaption><code>ponos on</code> écrit le prompt depuis un terminal. <span>Filmé sur le tableau de démonstration.</span></figcaption></figure>
+<h2 id="agir-sur-d-autres-tickets">Agir sur d&#x27;autres tickets</h2>
+<p>La session change d&#x27;autres tickets avec les commandes de Ponos, jamais avec l&#x27;API de la console ni en écrivant dans <code>ponos.db</code> :</p>
+<pre><code class="language-sh">ponos move &lt;ticket&gt; &lt;statut&gt; [--from &lt;statut&gt;] [--at &lt;quand&gt;]
+ponos comment &lt;ticket&gt; &quot;texte&quot;
+ponos edit &lt;ticket&gt; --after PON-36
+ponos schedule &lt;ticket&gt; &lt;quand&gt;
+</code></pre>
+<p><code>--from</code> refuse quand le ticket n&#x27;est plus dans ce statut : <em>« quand celui-ci est Terminé, passe le suivant de Brouillon à Prêt »</em> ne peut pas partir deux fois. <code>--at</code> le date : <code>ponos move &lt;id&gt; ready --at &quot;lundi 9h&quot;</code>. Pour simplement enchaîner deux tickets, une dépendance (<code>--after</code>) vaut mieux encore : le suivant attend en <em>En attente</em>, visible sur le Tableau, et part tout seul.</p>
+<h2 id="les-limites-sous-lesquelles-il-tourne">Les limites sous lesquelles il tourne</h2>
+<ul><li><strong>Vu, pas prévenu</strong> : le Tableau est lu toutes les 30 secondes, seulement les tickets qui ont un prompt ; l&#x27;activer ne rejoue pas ton Tableau.</li><li><strong>Une fois par transition</strong>, même à travers un redémarrage.</li><li><strong>Pas de boucle</strong> : un ticket créé par une exécution est une génération en dessous, et au-delà de trois générations rien ne tourne.</li><li><strong>Un plafond</strong> : 1 $ et dix minutes par exécution, dans un répertoire de travail à elle — jamais ton dépôt. Le travail sur le dépôt, c&#x27;est un ticket qu&#x27;elle crée.</li><li><strong>Les erreurs restent sur le ticket</strong>, en commentaire ; son statut ne change jamais à cause d&#x27;elles.</li></ul>
+<p>Chaque exécution est aussi une ligne de <code>ponos history</code>, et compte dans la dépense du jour.</p>
+<figure class="wide shot"><div><img class="shot-light" src="/product/media/journal-fr-light.webp" alt="La page Journal : ce qui s&#x27;est passé dans Ponos, le plus récent d&#x27;abord — tickets créés, passés d&#x27;un statut à un autre — avec des filtres par projet, événement et période." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/journal-fr-dark.webp" alt="La page Journal : ce qui s&#x27;est passé dans Ponos, le plus récent d&#x27;abord — tickets créés, passés d&#x27;un statut à un autre — avec des filtres par projet, événement et période." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption>Les changements de statut auxquels répond un prompt On, tels que le Journal les montre. <span>Tableau de démonstration, données fictives.</span></figcaption></figure>
+<p><em>Réglages › Prompt à chaque changement de statut</em> coupe tout. Le détail est dans <a href="https://the-ponos.app/docs/tickets/#a-prompt-on-every-change-of-status">un prompt à chaque changement de statut</a> et <a href="https://the-ponos.app/docs/tickets/#acting-on-other-tickets-from-an-on-prompt">agir sur d&#x27;autres tickets</a> (en anglais).</p>
+<script>
+  (function () {
+    var films = document.querySelectorAll('.film video');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || !('IntersectionObserver' in window)) {
+      Array.prototype.forEach.call(films, function (video) { video.controls = true; });
+      return;
+    }
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var video = entry.target;
+        if (entry.isIntersecting) video.play().catch(function () { video.controls = true; });
+        else video.pause();
+      });
+    }, { threshold: 0.3 });
+    Array.prototype.forEach.call(films, function (video) { seen.observe(video); });
+  })();
+</script>
+
+<footer class="article-foot"><span class="signature">Un produit Hermez</span></footer>
+</article>
+<section class="wrap more compare-more" aria-labelledby="more"><h2 id="more">Les autres fonctions</h2><ul><li><a href="/fr/product/board/">Le Tableau</a></li><li><a href="/fr/product/tickets/">Le ticket</a></li><li><a href="/fr/product/sessions/">Sessions</a></li><li><a href="/fr/product/review/">Revue et fusion</a></li><li><a href="/fr/product/recurrences/">Récurrences</a></li><li><a href="/fr/product/conversations/">Conversations</a></li><li><a href="/fr/product/cli/">Ligne de commande</a></li><li><a href="/fr/product/github/">GitHub</a></li><li><a href="/fr/product/telegram/">Telegram</a></li><li><a href="/fr/product/slack/">Slack</a></li><li><a href="/fr/product/openrouter/">OpenRouter et modèles</a></li><li><a href="/fr/product/dokploy/">Dokploy et serveurs</a></li><li><a href="/fr/product/tailscale/">Tailscale</a></li><li><a href="/fr/product/mcp/">Serveur MCP</a></li><li><a href="/fr/product/desktop/">App de bureau</a></li><li><a href="/fr/product/phone/">Sur ton téléphone</a></li><li><a href="/fr/product/">Toutes les fonctions</a></li></ul></section>
+<section class="wrap get-ponos" id="install" aria-labelledby="install-title">
+  <h2 id="install-title">Essayer Ponos : une commande</h2>
+  <p>Elle vérifie ce que ta machine a, dit ce qui manque, démarre Ponos et ouvre sa console dans ton navigateur. Linux ou macOS — ou WSL —, Python 3.11+, git et Claude Code.</p>
+  <div class="install">
+    <span class="p" aria-hidden="true">$</span>
+    <code>curl -LsSf https://the-ponos.app/install | sh</code>
+    <button class="btn btn-outline btn-sm" type="button" aria-label="Copier la commande d&#x27;installation" data-done="Copié">Copier</button>
+  </div>
+  <p class="install-source">L&#x27;adresse courte lance <a href="https://github.com/hermez-agency/ponos/blob/main/install.sh" rel="noopener">install.sh</a> depuis le dépôt — lis-le d&#x27;abord si tu veux. Licence MIT.</p>
+</section>
+<script>
+  /* Copier la commande, et le bouton le dit un instant. */
+  document.querySelector('.install button').addEventListener('click', function () {
+    var btn = this, label = btn.textContent;
+    var done = function (said) { btn.textContent = said; setTimeout(function () { btn.textContent = label; }, 2000); };
+    var text = document.querySelector('.install code').textContent.trim();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(btn.getAttribute('data-done')); }, function () { done('×'); });
+    }
+  });
+</script>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="/fr/"><img src="/mascot/favicon.svg?v=lcd" alt="" width="28" height="28"> Ponos</a>
+      <p>Ponos — licence MIT · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">Un produit Hermez</a></p>
+    </div>
+    <nav aria-label="Produit"><h2><a href="/fr/product/">Produit</a></h2><ul><li><a href="/fr/product/board/">Le Tableau</a></li><li><a href="/fr/product/tickets/">Le ticket</a></li><li><a href="/fr/product/sessions/">Sessions</a></li><li><a href="/fr/product/review/">Revue et fusion</a></li><li><a href="/fr/product/recurrences/">Récurrences</a></li><li><a href="/fr/product/conversations/">Conversations</a></li><li><a href="/fr/product/on-prompt/">Le prompt On</a></li><li><a href="/fr/product/cli/">Ligne de commande</a></li><li><a href="/fr/product/github/">GitHub</a></li><li><a href="/fr/product/telegram/">Telegram</a></li><li><a href="/fr/product/slack/">Slack</a></li><li><a href="/fr/product/openrouter/">OpenRouter et modèles</a></li><li><a href="/fr/product/dokploy/">Dokploy et serveurs</a></li><li><a href="/fr/product/tailscale/">Tailscale</a></li><li><a href="/fr/product/mcp/">Serveur MCP</a></li><li><a href="/fr/product/desktop/">App de bureau</a></li><li><a href="/fr/product/phone/">Sur ton téléphone</a></li></ul></nav>
+    <nav aria-label="Guides"><h2><a href="/fr/guides/">Guides</a></h2><ul><li><a href="/fr/guides/first-ticket/">Ton premier ticket</a></li><li><a href="/fr/guides/write-a-good-ticket/">Écrire un bon ticket</a></li><li><a href="/fr/guides/configure-a-project/">Régler un projet</a></li><li><a href="/fr/guides/recurrences/">Récurrences</a></li><li><a href="/fr/guides/from-your-phone/">Depuis ton téléphone</a></li><li><a href="/fr/guides/several-machines/">Plusieurs machines</a></li></ul></nav>
+    <nav aria-label="Ressources"><h2>Ressources</h2><ul><li><a href="/fr/use-cases/">Cas d&#x27;usage</a></li><li><a href="/fr/compare/">Comparatifs</a></li><li><a href="/fr/blog/">Blog</a></li><li><a href="/docs/">Documentation (en anglais)</a></li><li><a href="/fr/help/questions/">Centre d&#x27;aide</a></li><li><a href="/fr/changelog/">Nouveautés</a></li><li><a href="/fr/safety/">Sécurité</a></li></ul></nav>
+    <nav aria-label="Elsewhere"><h2>Ponos</h2><ul>
+      <li><a href="/fr/help/" data-umami-event="help-open" data-umami-event-place="footer">Aider Ponos</a></li>
+      <li><a href="https://github.com/hermez-agency/ponos/discussions" data-umami-event="community" data-umami-event-place="footer">Communauté</a></li>
+      <li><a href="https://github.com/hermez-agency/ponos">Dépôt</a></li><li><a href="https://github.com/hermez-agency/ponos/issues">Signaler un bug</a></li><li><a href="/fr/blog/feed.xml">Flux Atom</a></li><li><a href="/llms.txt">llms.txt</a></li>
+      <li><a href="/fr/mentions-legales/">Mentions légales</a></li>
+      <li><a href="/fr/confidentialite/">Confidentialité</a></li>
+      <li><a href="/" hreflang="en" lang="en">English</a></li>
+    </ul></nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+  /* One menu open at a time, closed by a click elsewhere or by Escape. */
+  (function () {
+    var menus = document.querySelectorAll('.nav-drop');
+    function close(except) { Array.prototype.forEach.call(menus, function (m) { if (m !== except) m.open = false; }); }
+    Array.prototype.forEach.call(menus, function (m) { m.addEventListener('toggle', function () { if (m.open) close(m); }); });
+    document.addEventListener('click', function (event) { if (!event.target.closest('.nav-drop')) close(null); });
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') close(null); });
+  })();
+</script>
+</body>

@@ -984,9 +984,9 @@ def docs_holds_the_site_and_nothing_written_for_the_team() -> None:
     assert not markdown, f"docs/ is the public site, and these are not pages of it: {markdown}"
     site = {
         ".nojekyll", "404.html", "CNAME", "apple-touch-icon.png", "architecture.png",
-        "architecture.webp", "blog", "compare", "console", "de", "docs", "es", "events.js", "favicon.ico", "fr", "help",
-        "index.html", "install", "legal", "llms.txt", "mascot", "media", "newsletter.js", "privacy", "pt-br", "robots.txt", "safety",
-        "sitemap.xml", "tokens.css", "use-cases",
+        "architecture.webp", "blog", "changelog", "compare", "console", "de", "docs", "es", "events.js", "favicon.ico", "fr",
+        "guides", "help", "index.html", "install", "legal", "llms.txt", "mascot", "media", "newsletter.js", "privacy", "product",
+        "pt-br", "robots.txt", "safety", "sitemap.xml", "tokens.css", "use-cases",
     }  # fmt: skip
     unknown = sorted({path.parts[1] for path in files if len(path.parts) > 1} - site)
     assert not unknown, f"docs/ is the public site — is this meant to be served? {unknown}"
@@ -1006,7 +1006,10 @@ def every_page_of_the_site_counts_the_events_its_list_names() -> None:
         *sorted((ROOT / "docs").glob("**/compare/**/index.html")),
         *sorted((ROOT / "docs").glob("**/use-cases/**/index.html")),
         *sorted((ROOT / "docs").glob("**/safety/index.html")),
-        *sorted((ROOT / "docs").glob("**/help/index.html")),
+        *sorted((ROOT / "docs").glob("**/help/**/index.html")),
+        *sorted((ROOT / "docs").glob("**/product/**/index.html")),
+        *sorted((ROOT / "docs").glob("**/guides/**/index.html")),
+        *sorted((ROOT / "docs").glob("**/changelog/index.html")),
         *sorted((ROOT / "docs/docs").glob("**/index.html")),
     ]
     for page in pages:

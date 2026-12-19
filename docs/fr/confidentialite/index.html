@@ -91,9 +91,8 @@
       Ponos
     </a>
     <nav class="nav-links" aria-label="Site">
-      <a class="btn btn-ghost btn-sm" href="/fr/blog/">Blog</a>
-      <a class="btn btn-ghost btn-sm" href="/fr/compare/">Comparatifs</a>
-      <a class="btn btn-outline btn-sm" href="/docs/" hreflang="en">Docs</a>
+      <details class="nav-drop"><summary class="btn btn-ghost btn-sm">Produit<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/fr/product/board/">Le Tableau</a></li><li><a href="/fr/product/tickets/">Le ticket</a></li><li><a href="/fr/product/sessions/">Sessions</a></li><li><a href="/fr/product/review/">Revue et fusion</a></li><li><a href="/fr/product/recurrences/">Récurrences</a></li><li><a href="/fr/product/conversations/">Conversations</a></li><li><a href="/fr/product/on-prompt/">Le prompt On</a></li><li><a href="/fr/product/cli/">Ligne de commande</a></li><li><a href="/fr/product/github/">GitHub</a></li><li><a href="/fr/product/telegram/">Telegram</a></li><li><a href="/fr/product/slack/">Slack</a></li><li><a href="/fr/product/openrouter/">OpenRouter et modèles</a></li><li><a href="/fr/product/dokploy/">Dokploy et serveurs</a></li><li><a href="/fr/product/tailscale/">Tailscale</a></li><li><a href="/fr/product/mcp/">Serveur MCP</a></li><li><a href="/fr/product/desktop/">App de bureau</a></li><li><a href="/fr/product/phone/">Sur ton téléphone</a></li><li class="apart"><a href="/fr/product/">Toutes les fonctions →</a></li></ul></details><details class="nav-drop"><summary class="btn btn-ghost btn-sm">Guides<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/fr/guides/first-ticket/">Ton premier ticket</a></li><li><a href="/fr/guides/write-a-good-ticket/">Écrire un bon ticket</a></li><li><a href="/fr/guides/configure-a-project/">Régler un projet</a></li><li><a href="/fr/guides/recurrences/">Récurrences</a></li><li><a href="/fr/guides/from-your-phone/">Depuis ton téléphone</a></li><li><a href="/fr/guides/several-machines/">Plusieurs machines</a></li><li class="apart"><a href="/fr/guides/">Tous les guides →</a></li></ul></details><details class="nav-drop"><summary class="btn btn-ghost btn-sm">Ressources<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/fr/use-cases/">Cas d&#x27;usage</a></li><li><a href="/fr/compare/">Comparatifs</a></li><li><a href="/fr/blog/">Blog</a></li><li><a href="/docs/">Documentation (en anglais)</a></li><li><a href="/fr/help/questions/">Centre d&#x27;aide</a></li><li><a href="/fr/changelog/">Nouveautés</a></li><li><a href="/fr/safety/">Sécurité</a></li><li class="apart"><a href="/fr/">Ponos →</a></li></ul></details>
+      <a class="btn btn-outline btn-sm nav-docs" href="/docs/" hreflang="en">Docs</a>
       <a class="btn btn-ghost btn-sm nav-community" href="https://github.com/hermez-agency/ponos/discussions" aria-label="La communauté de Ponos, sur GitHub Discussions" data-umami-event="community" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Communauté</span></a>
       <a class="btn btn-ghost btn-sm nav-star" href="https://github.com/hermez-agency/ponos" aria-label="Star : une étoile pour Ponos sur GitHub" data-umami-event="star" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21.02 7 14.14l-5-4.87 6.91-1.01L12 2Z"/></svg><span>Star</span></a>
       <a class="btn btn-ghost btn-sm lang-switch" href="/privacy/" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
@@ -139,23 +138,22 @@
 </main>
 
 <footer>
-  <div class="wrap foot">
-    <div>Ponos — licence MIT · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">Un produit Hermez</a></div>
-    <nav aria-label="Elsewhere">
-      <a href="/fr/blog/">Blog</a>
-      <a href="/fr/compare/">Comparatifs</a>
-      <a href="/fr/safety/">Sécurité</a>
-      <a href="/fr/help/" data-umami-event="help-open" data-umami-event-place="footer">Aider Ponos</a>
-      <a href="https://github.com/hermez-agency/ponos/discussions" data-umami-event="community" data-umami-event-place="footer">Communauté</a>
-      <a href="/docs/" hreflang="en">Documentation (en anglais)</a>
-      <a href="https://github.com/hermez-agency/ponos">Dépôt</a>
-      <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Changelog</a>
-      <a href="/fr/blog/feed.xml">Flux Atom</a>
-      <a href="/llms.txt">llms.txt</a>
-      <a href="/fr/mentions-legales/">Mentions légales</a>
-      <a href="/fr/confidentialite/">Confidentialité</a>
-      <a href="/" hreflang="en" lang="en">English</a>
-    </nav>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="/fr/"><img src="/mascot/favicon.svg?v=lcd" alt="" width="28" height="28"> Ponos</a>
+      <p>Ponos — licence MIT · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">Un produit Hermez</a></p>
+    </div>
+    <nav aria-label="Produit"><h2><a href="/fr/product/">Produit</a></h2><ul><li><a href="/fr/product/board/">Le Tableau</a></li><li><a href="/fr/product/tickets/">Le ticket</a></li><li><a href="/fr/product/sessions/">Sessions</a></li><li><a href="/fr/product/review/">Revue et fusion</a></li><li><a href="/fr/product/recurrences/">Récurrences</a></li><li><a href="/fr/product/conversations/">Conversations</a></li><li><a href="/fr/product/on-prompt/">Le prompt On</a></li><li><a href="/fr/product/cli/">Ligne de commande</a></li><li><a href="/fr/product/github/">GitHub</a></li><li><a href="/fr/product/telegram/">Telegram</a></li><li><a href="/fr/product/slack/">Slack</a></li><li><a href="/fr/product/openrouter/">OpenRouter et modèles</a></li><li><a href="/fr/product/dokploy/">Dokploy et serveurs</a></li><li><a href="/fr/product/tailscale/">Tailscale</a></li><li><a href="/fr/product/mcp/">Serveur MCP</a></li><li><a href="/fr/product/desktop/">App de bureau</a></li><li><a href="/fr/product/phone/">Sur ton téléphone</a></li></ul></nav>
+    <nav aria-label="Guides"><h2><a href="/fr/guides/">Guides</a></h2><ul><li><a href="/fr/guides/first-ticket/">Ton premier ticket</a></li><li><a href="/fr/guides/write-a-good-ticket/">Écrire un bon ticket</a></li><li><a href="/fr/guides/configure-a-project/">Régler un projet</a></li><li><a href="/fr/guides/recurrences/">Récurrences</a></li><li><a href="/fr/guides/from-your-phone/">Depuis ton téléphone</a></li><li><a href="/fr/guides/several-machines/">Plusieurs machines</a></li></ul></nav>
+    <nav aria-label="Ressources"><h2>Ressources</h2><ul><li><a href="/fr/use-cases/">Cas d&#x27;usage</a></li><li><a href="/fr/compare/">Comparatifs</a></li><li><a href="/fr/blog/">Blog</a></li><li><a href="/docs/">Documentation (en anglais)</a></li><li><a href="/fr/help/questions/">Centre d&#x27;aide</a></li><li><a href="/fr/changelog/">Nouveautés</a></li><li><a href="/fr/safety/">Sécurité</a></li></ul></nav>
+    <nav aria-label="Elsewhere"><h2>Ponos</h2><ul>
+      <li><a href="/fr/help/" data-umami-event="help-open" data-umami-event-place="footer">Aider Ponos</a></li>
+      <li><a href="https://github.com/hermez-agency/ponos/discussions" data-umami-event="community" data-umami-event-place="footer">Communauté</a></li>
+      <li><a href="https://github.com/hermez-agency/ponos">Dépôt</a></li><li><a href="https://github.com/hermez-agency/ponos/issues">Signaler un bug</a></li><li><a href="/fr/blog/feed.xml">Flux Atom</a></li><li><a href="/llms.txt">llms.txt</a></li>
+      <li><a href="/fr/mentions-legales/">Mentions légales</a></li>
+      <li><a href="/fr/confidentialite/">Confidentialité</a></li>
+      <li><a href="/" hreflang="en" lang="en">English</a></li>
+    </ul></nav>
   </div>
 </footer>
 
@@ -164,5 +162,13 @@
     var dark = document.documentElement.classList.toggle('dark');
     try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
   });
+  /* One menu open at a time, closed by a click elsewhere or by Escape. */
+  (function () {
+    var menus = document.querySelectorAll('.nav-drop');
+    function close(except) { Array.prototype.forEach.call(menus, function (m) { if (m !== except) m.open = false; }); }
+    Array.prototype.forEach.call(menus, function (m) { m.addEventListener('toggle', function () { if (m.open) close(m); }); });
+    document.addEventListener('click', function (event) { if (!event.target.closest('.nav-drop')) close(null); });
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') close(null); });
+  })();
 </script>
 </body>

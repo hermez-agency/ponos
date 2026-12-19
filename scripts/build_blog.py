@@ -762,16 +762,50 @@ COMMUNITY_ICON = (
 )
 
 
+CHEVRON = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+    'stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
+)
+# Les rubriques que le menu « Ressources » regroupe : une page de l'une d'elles l'allume.
+RESOURCES = ("use-cases", "compare", "blog", "docs", "help", "changelog", "safety")
+
+
+def _resources(lang: str) -> list[tuple[str, str, str]]:
+    """(rubrique, nom, adresse) du menu « Ressources » et de sa colonne du pied de page."""
+    w = WORDS[lang]
+    home = f"/{_prefix(lang)}"
+    return [
+        ("use-cases", w["use_cases"], f"{home}use-cases/"),
+        ("compare", w["compare"], f"{home}compare/"),
+        ("blog", w["blog"], f"{home}blog/"),
+        ("docs", OTHER_LINKS[lang][0], DOCS_URL),
+        ("help", _say(lang, "help_center"), f"{home}help/questions/"),
+        ("changelog", _say(lang, "changelog"), f"{home}changelog/"),
+        ("safety", w["safety"], f"{home}safety/"),
+    ]
+
+
+def _drop(label: str, items: list[tuple[str, str]], current: bool, every: tuple[str, str]) -> str:
+    """Un menu de la nav : un `<details>`, qui s'ouvre sans script et que le script ferme."""
+    links = "".join(f'<li><a href="{href}">{_e(name)}</a></li>' for name, href in items)
+    links += f'<li class="apart"><a href="{every[1]}">{_e(every[0])} →</a></li>'
+    mark = ' aria-current="true"' if current else ""
+    return (
+        f'<details class="nav-drop"><summary class="btn btn-ghost btn-sm"{mark}>{_e(label)}{CHEVRON}</summary>'
+        f'<ul class="nav-drop-panel">{links}</ul></details>'
+    )
+
+
 def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") -> str:
     w = WORDS[lang]
-    current = {
-        name: ' aria-current="page"' if name == section else ""
-        for name in ("blog", "compare", "docs")
-    }
     # Les guides n'existent qu'en anglais : vus d'une page française, le lien le dit.
     docs_lang = ' hreflang="en"' if lang != "en" else ""
     home = f"/{_prefix(lang)}"
-    doc, repo, changelog = OTHER_LINKS[lang]
+    doc, repo, _ = OTHER_LINKS[lang]
+    other = "fr" if lang == "en" else "en"
+    product = _menu_pages("product", lang)
+    guides = _menu_pages("guides", lang)
+    resources = _resources(lang)
     toggle = (
         '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
         'stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 '
@@ -779,6 +813,25 @@ def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") ->
         '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
         'stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
     )
+    menus = (
+        _drop(_say(lang, "product"), product, section == "product",
+              (_say(lang, "all_product"), f"{home}product/"))
+        + _drop(_say(lang, "guides"), guides, section == "guides",
+                (_say(lang, "all_guides"), f"{home}guides/"))
+        + _drop(_say(lang, "resources"), [(name, href) for _, name, href in resources],
+                section in RESOURCES, (w["home"], home))
+    )  # fmt: skip
+    docs_current = ' aria-current="page"' if section == "docs" else ""
+
+    def column(items: list[tuple[str, str]]) -> str:
+        return "".join(f'<li><a href="{href}">{_e(name)}</a></li>' for name, href in items)
+
+    elsewhere = [
+        (repo, REPOSITORY),
+        (_say(lang, "report_bug"), f"{REPOSITORY}/issues"),
+        (w["feed"], f"/{_prefix(lang)}blog/feed.xml"),
+        ("llms.txt", "/llms.txt"),
+    ]
     return f"""<body>
 <header class="nav">
   <div class="wrap nav-in">
@@ -787,12 +840,11 @@ def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") ->
       Ponos
     </a>
     <nav class="nav-links" aria-label="Site">
-      <a class="btn btn-ghost btn-sm" href="{home}blog/"{current["blog"]}>{w["blog"]}</a>
-      <a class="btn btn-ghost btn-sm" href="{home}compare/"{current["compare"]}>{w["compare"]}</a>
-      <a class="btn btn-outline btn-sm" href="{DOCS_URL}"{docs_lang}{current["docs"]}>{w["docs"]}</a>
+      {menus}
+      <a class="btn btn-outline btn-sm nav-docs" href="{DOCS_URL}"{docs_lang}{docs_current}>{w["docs"]}</a>
       <a class="btn btn-ghost btn-sm nav-community" href="{COMMUNITY}" aria-label="{_e(w["community_label"])}" data-umami-event="community" data-umami-event-place="header">{COMMUNITY_ICON}<span>{w["community"]}</span></a>
       <a class="btn btn-ghost btn-sm nav-star" href="{REPOSITORY}" aria-label="{_e(w["star_label"])}" data-umami-event="star" data-umami-event-place="header">{STAR_ICON}<span>{w["star"]}</span></a>
-      <a class="btn btn-ghost btn-sm lang-switch" href="{switch_href}" hreflang="{"fr" if lang == "en" else "en"}" lang="{"fr" if lang == "en" else "en"}" aria-label="{_e(w["switch_label"])}">{w["switch"]}</a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="{switch_href}" hreflang="{other}" lang="{other}" aria-label="{_e(w["switch_label"])}">{w["switch"]}</a>
       <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="{_e(w["toggle"])}">{toggle}</button>
     </nav>
   </div>
@@ -803,23 +855,22 @@ def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") ->
 </main>
 
 <footer>
-  <div class="wrap foot">
-    <div>{w["licence"]} · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">{w["signature"]}</a></div>
-    <nav aria-label="Elsewhere">
-      <a href="{home}blog/">{w["blog"]}</a>
-      <a href="{home}compare/">{w["compare"]}</a>
-      <a href="{home}safety/">{w["safety"]}</a>
-      <a href="{home}help/" data-umami-event="help-open" data-umami-event-place="footer">{w["help"]}</a>
-      <a href="{COMMUNITY}" data-umami-event="community" data-umami-event-place="footer">{w["community"]}</a>
-      <a href="{DOCS_URL}"{docs_lang}>{doc}</a>
-      <a href="https://github.com/hermez-agency/ponos">{repo}</a>
-      <a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">{changelog}</a>
-      <a href="/{_prefix(lang)}blog/feed.xml">{w["feed"]}</a>
-      <a href="/llms.txt">llms.txt</a>
-      <a href="{legal_href(lang, "legal")}">{w["legal"]}</a>
-      <a href="{legal_href(lang, "privacy")}">{w["privacy"]}</a>
-      <a href="{home_other(lang)}" hreflang="{"fr" if lang == "en" else "en"}" lang="{"fr" if lang == "en" else "en"}">{"Français" if lang == "en" else "English"}</a>
-    </nav>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="{home}"><img src="/mascot/favicon.svg?v={MASCOT_VERSION}" alt="" width="28" height="28"> Ponos</a>
+      <p>{w["licence"]} · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">{w["signature"]}</a></p>
+    </div>
+    <nav aria-label="{_e(_say(lang, "product"))}"><h2><a href="{home}product/">{_e(_say(lang, "product"))}</a></h2><ul>{column(product)}</ul></nav>
+    <nav aria-label="{_e(_say(lang, "guides"))}"><h2><a href="{home}guides/">{_e(_say(lang, "guides"))}</a></h2><ul>{column(guides)}</ul></nav>
+    <nav aria-label="{_e(_say(lang, "resources"))}"><h2>{_e(_say(lang, "resources"))}</h2><ul>{column([(name, href) for _, name, href in resources])}</ul></nav>
+    <nav aria-label="Elsewhere"><h2>{_e(_say(lang, "elsewhere"))}</h2><ul>
+      <li><a href="{home}help/" data-umami-event="help-open" data-umami-event-place="footer">{w["help"]}</a></li>
+      <li><a href="{COMMUNITY}" data-umami-event="community" data-umami-event-place="footer">{w["community"]}</a></li>
+      {column(elsewhere)}
+      <li><a href="{legal_href(lang, "legal")}">{w["legal"]}</a></li>
+      <li><a href="{legal_href(lang, "privacy")}">{w["privacy"]}</a></li>
+      <li><a href="{home_other(lang)}" hreflang="{other}" lang="{other}">{"Français" if lang == "en" else "English"}</a></li>
+    </ul></nav>
   </div>
 </footer>
 
@@ -828,6 +879,14 @@ def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") ->
     var dark = document.documentElement.classList.toggle('dark');
     try {{ localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); }} catch (error) {{}}
   }});
+  /* One menu open at a time, closed by a click elsewhere or by Escape. */
+  (function () {{
+    var menus = document.querySelectorAll('.nav-drop');
+    function close(except) {{ Array.prototype.forEach.call(menus, function (m) {{ if (m !== except) m.open = false; }}); }}
+    Array.prototype.forEach.call(menus, function (m) {{ m.addEventListener('toggle', function () {{ if (m.open) close(m); }}); }});
+    document.addEventListener('click', function (event) {{ if (!event.target.closest('.nav-drop')) close(null); }});
+    document.addEventListener('keydown', function (event) {{ if (event.key === 'Escape') close(null); }});
+  }})();
 </script>
 </body>"""
 
@@ -1367,7 +1426,7 @@ def comparison_page(c: Comparison, all_comparisons: dict[str, list[Comparison]])
   <p class="lead">{_e(c.description)}</p>
   {byline}
 </header>
-{between}{markdown(main)}
+{between}{illustrated(c.lang, c.source, main)}
 {faq}
 <footer class="article-foot"><span class="signature">{w["signature"]}</span></footer>
 </article>
@@ -1573,7 +1632,7 @@ def use_case_page(u: UseCase, all_cases: dict[str, list[UseCase]]) -> str:
   <h1>{_e(u.title)}</h1>
   <p class="lead">{_e(u.description)}</p>
 </header>
-{between}{markdown(main)}
+{between}{illustrated(u.lang, u.source, main)}
 {faq}
 <footer class="article-foot"><span class="signature">{w["signature"]}</span></footer>
 </article>
@@ -1969,6 +2028,681 @@ def help_page(page: Help) -> str:
         f'<!doctype html>\n<html lang="{page.lang}">\n<head>\n{head}\n</head>\n'
         f"{_chrome(page.lang, '/' + alternates[other], body, section='help')}\n"
     )
+
+
+# -- le site produit : /product/, /guides/, /help/<question>/, /changelog/ -------------
+#
+# Le site montre Ponos plutôt que de le décrire : une page par fonction (`/product/…`),
+# des guides pratiques (`/guides/…`), la FAQ éclatée en une question par page
+# (`/help/<question>/`, leur liste à `/help/questions/` — `/help/` reste la page « Aider
+# Ponos »), et le journal des nouveautés (`/changelog/`), tiré de CHANGELOG.md. Chaque
+# page est un Markdown par langue, au même slug dans les deux : `product/content/<lang>/`,
+# `guides/content/<lang>/`, `help/questions/<lang>/` (`index.md` pour la page de la
+# rubrique), écrit comme un cas d'usage.
+#
+# Ses images sont des lignes à elles seules, que le build remplace : `{{shot <dossier>/<nom>
+# | <alt> | <légende>}}`, une capture de la console (celle de `docs/<dossier>/media/<nom>-
+# <lang>-<thème>.webp`), et `{{film <nom> | <alt> | <légende>}}`, un geste filmé — la vidéo
+# en boucle, sans son, son GIF pour un navigateur qui ne la joue pas et son affiche pour
+# qui ne veut pas de mouvement (`docs/product/media/<nom>-<lang>-<thème>.mp4`, ou
+# `<nom>-<thème>.mp4` pour le terminal, qui ne parle qu'anglais). Toutes viennent de
+# `scripts/shoot-product.mjs`, sur le tableau de démonstration de `scripts/demo.py` ; une
+# image qui manque arrête le build, et une page produit en montre au moins trois et un
+# film, un guide au moins une : une page qui décrit sans montrer ne se construit pas.
+
+PRODUCT = ROOT / "product" / "content"
+GUIDES = ROOT / "guides" / "content"
+QUESTIONS = ROOT / "help" / "questions"
+CHANGELOG = ROOT / "CHANGELOG.md"
+CHANGELOG_HIGHLIGHTS = ROOT / "changelog" / "highlights.json"
+CHANGELOG_SOURCE = f"{REPOSITORY}/blob/main/CHANGELOG.md"
+FILM = re.compile(r"^\{\{film ([a-z0-9-]+) \| (.+?) \| (.+?)\}\}$", flags=re.M)
+# La rubrique, son dossier sous docs/ (et dans l'adresse), et où vit sa page d'index.
+SECTIONS = {
+    "product": (PRODUCT, "product/", "product/"),
+    "guides": (GUIDES, "guides/", "guides/"),
+    "help": (QUESTIONS, "help/", "help/questions/"),
+}
+# Ce qu'une page de la rubrique doit montrer au moins : (captures, films), ou des images
+# en tout pour les guides.
+SHOWN = {"product": (3, 1), "guides": (0, 0), "help": (0, 0)}
+
+SITE_WORDS: dict[str, dict[str, str]] = {
+    "en": {
+        "product": "Product",
+        "guides": "Guides",
+        "resources": "Resources",
+        "help_center": "Help center",
+        "changelog": "Changelog",
+        "product_title": "Ponos, feature by feature",
+        "product_lead": "Every part of Ponos shown on the real console: the board, the ticket, the sessions at work, the review, and the tools it plugs into.",
+        "other_product": "The other features",
+        "all_product": "All features",
+        "other_guides": "The other guides",
+        "all_guides": "All guides",
+        "other_help": "Other questions",
+        "all_help": "All questions",
+        "see": "See it",
+        "film_note": "Filmed on the demonstration board",
+        "changelog_title": "What's new in Ponos",
+        "changelog_lead": "Every release, from the changelog: what you can do today that you could not do the day before. Each entry is written in the language of whoever wrote it.",
+        "changelog_full": "The full notes, with every detail, are in CHANGELOG.md.",
+        "released": "Released on",
+        "menu": "Menu",
+        "elsewhere": "Ponos",
+        "report_bug": "Report a bug",
+    },
+    "fr": {
+        "product": "Produit",
+        "guides": "Guides",
+        "resources": "Ressources",
+        "help_center": "Centre d'aide",
+        "changelog": "Nouveautés",
+        "product_title": "Ponos, fonction par fonction",
+        "product_lead": "Chaque partie de Ponos montrée sur la vraie console : le tableau, le ticket, les sessions au travail, la revue, et les outils qu'il relie.",
+        "other_product": "Les autres fonctions",
+        "all_product": "Toutes les fonctions",
+        "other_guides": "Les autres guides",
+        "all_guides": "Tous les guides",
+        "other_help": "Les autres questions",
+        "all_help": "Toutes les questions",
+        "see": "Voir",
+        "film_note": "Filmé sur le tableau de démonstration",
+        "changelog_title": "Les nouveautés de Ponos",
+        "changelog_lead": "Chaque version, tirée du changelog : ce qu'on peut faire aujourd'hui qu'on ne pouvait pas faire la veille. Chaque entrée est écrite dans la langue de qui l'a écrite.",
+        "changelog_full": "Les notes complètes, avec chaque détail, sont dans CHANGELOG.md.",
+        "released": "Publiée le",
+        "menu": "Menu",
+        "elsewhere": "Ponos",
+        "report_bug": "Signaler un bug",
+    },
+}
+
+
+# Les sortes d'entrée du changelog (Keep a Changelog), dans la langue de la page.
+CHANGE_KINDS: dict[str, dict[str, str]] = {
+    "en": {},
+    "fr": {
+        "Added": "Ajouts", "Changed": "Changements", "Fixed": "Corrections",
+        "Security": "Sécurité", "Breaking": "Ruptures", "Removed": "Retraits",
+        "Deprecated": "Dépréciations",
+    },
+}  # fmt: skip
+
+
+def _say(lang: str, key: str) -> str:
+    return SITE_WORDS[lang][key]
+
+
+def webp_size(path: Path) -> tuple[int, int]:
+    """La largeur et la hauteur d'une WebP, lues dans son en-tête : le `<img>` les porte."""
+    head = path.read_bytes()[:30]
+    if head[:4] != b"RIFF" or head[8:12] != b"WEBP":
+        raise SystemExit(f"{path}: ce n'est pas une image WebP")
+    kind = head[12:16]
+    if kind == b"VP8X":
+        return 1 + int.from_bytes(head[24:27], "little"), 1 + int.from_bytes(head[27:30], "little")
+    if kind == b"VP8 ":
+        return int.from_bytes(head[26:28], "little") & 0x3FFF, int.from_bytes(
+            head[28:30], "little"
+        ) & 0x3FFF
+    bits = int.from_bytes(head[21:25], "little")
+    return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+
+
+def shot_file(folder: str, name: str, lang: str, theme: str) -> str:
+    return f"/{folder}/media/{name}-{lang}-{theme}.webp"
+
+
+def film_stem(name: str, lang: str, theme: str) -> str:
+    """Le film dans la langue de la page, sinon celui qui n'en a pas (le terminal)."""
+    own = f"/product/media/{name}-{lang}-{theme}"
+    if (DOCS / f"{own.lstrip('/')}.mp4").is_file():
+        return own
+    return f"/product/media/{name}-{theme}"
+
+
+def media_missing(source: Path, lang: str, text: str) -> list[str]:
+    """Ce que les lignes `{{shot …}}` et `{{film …}}` d'un texte nomment et qui n'est pas là."""
+    missing: list[str] = []
+    for folder, name, _, _ in SHOT.findall(text):
+        for theme in ("light", "dark"):
+            if not (DOCS / shot_file(folder, name, lang, theme).lstrip("/")).is_file():
+                missing.append(shot_file(folder, name, lang, theme))
+    for name, _, _ in FILM.findall(text):
+        for theme in ("light", "dark"):
+            stem = film_stem(name, lang, theme)
+            for suffix in (".mp4", ".gif", "-poster.webp"):
+                if not (DOCS / f"{stem.lstrip('/')}{suffix}").is_file():
+                    missing.append(f"{stem}{suffix}")
+    return missing
+
+
+def _figure_shot(lang: str, folder: str, name: str, alt: str, caption: str) -> str:
+    """Une capture : celle du thème de la page (`.dark`), l'autre jamais chargée."""
+    width, height = webp_size(DOCS / shot_file(folder, name, lang, "light").lstrip("/"))
+    phone = " phone" if height > width else ""
+    images = "".join(
+        f'<img class="shot-{theme}" src="{shot_file(folder, name, lang, theme)}" alt="{_e(alt)}" '
+        f'width="{width}" height="{height}" loading="lazy" decoding="async">'
+        for theme in ("light", "dark")
+    )
+    note = WORDS[lang]["demo_note"]
+    return (
+        f'<figure class="wide shot{phone}"><div>{images}</div>'
+        f"<figcaption>{inline(caption)} <span>{_e(note)}.</span></figcaption></figure>"
+    )
+
+
+def _figure_film(lang: str, name: str, alt: str, caption: str) -> str:
+    """Un geste filmé : une vidéo par thème, en boucle et sans son, jouée quand on la voit
+    (`FILM_SCRIPT`) ; son affiche d'abord, et son GIF où une vidéo ne se joue pas."""
+    width, height = webp_size(DOCS / f"{film_stem(name, lang, 'light').lstrip('/')}-poster.webp")
+    phone = " phone" if height > width else ""
+    videos = ""
+    for theme in ("light", "dark"):
+        stem = film_stem(name, lang, theme)
+        videos += (
+            f'<video class="shot-{theme}" muted loop playsinline preload="none" poster="{stem}-poster.webp" '
+            f'width="{width}" height="{height}" aria-label="{_e(alt)}">'
+            f'<source src="{stem}.mp4" type="video/mp4">'
+            f'<img src="{stem}.gif" alt="{_e(alt)}" width="{width}" height="{height}" loading="lazy"></video>'
+        )
+    note = SITE_WORDS[lang]["film_note"]
+    return (
+        f'<figure class="wide shot film{phone}"><div>{videos}</div>'
+        f"<figcaption>{inline(caption)} <span>{_e(note)}.</span></figcaption></figure>"
+    )
+
+
+# Les films se jouent quand on les voit, et seulement le thème affiché : une vidéo hors de
+# l'écran ou cachée (`display: none`) ne charge rien. Qui a demandé moins de mouvement
+# garde l'affiche, et les contrôles pour la lancer lui-même.
+FILM_SCRIPT = """<script>
+  (function () {
+    var films = document.querySelectorAll('.film video');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || !('IntersectionObserver' in window)) {
+      Array.prototype.forEach.call(films, function (video) { video.controls = true; });
+      return;
+    }
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var video = entry.target;
+        if (entry.isIntersecting) video.play().catch(function () { video.controls = true; });
+        else video.pause();
+      });
+    }, { threshold: 0.3 });
+    Array.prototype.forEach.call(films, function (video) { seen.observe(video); });
+  })();
+</script>"""
+
+
+def illustrated(lang: str, source: Path, text: str) -> str:
+    """Le Markdown d'une page, ses lignes `{{shot …}}` et `{{film …}}` devenues des figures."""
+    figures: list[str] = []
+
+    def hold(found: re.Match[str]) -> str:
+        # Mise de côté pendant la conversion : le Markdown en ferait un paragraphe.
+        if found.re is SHOT:
+            folder, name, alt, caption = found.groups()
+            figures.append(_figure_shot(lang, folder, name, alt, caption))
+        else:
+            name, alt, caption = found.groups()
+            figures.append(_figure_film(lang, name, alt, caption))
+        return f"PONOS-FIGURE-{len(figures) - 1}"
+
+    missing = media_missing(source, lang, text)
+    if missing:
+        raise SystemExit(
+            f"{source}: il manque {', '.join(missing[:4])}{' …' if len(missing) > 4 else ''}"
+            " — node scripts/shoot-product.mjs"
+        )
+    drawn = markdown(FILM.sub(hold, SHOT.sub(hold, text)))
+    for n, figure in enumerate(figures):
+        drawn = drawn.replace(f"<p>PONOS-FIGURE-{n}</p>", figure)
+    if "PONOS-FIGURE-" in drawn:
+        raise SystemExit(
+            f"{source}: une ligne {{{{shot …}}}} ou {{{{film …}}}} est un paragraphe à elle seule"
+        )
+    if figures and "<video" in drawn:
+        drawn += "\n" + FILM_SCRIPT
+    return drawn
+
+
+@dataclass
+class SitePage:
+    section: str
+    lang: str
+    slug: str
+    name: str
+    title: str
+    description: str
+    order: int
+    body: str
+    meta: dict[str, str] = field(default_factory=dict)
+    source: Path = field(repr=False, default=Path())
+
+    def path_in(self, lang: str) -> str:
+        _, folder, index = SECTIONS[self.section]
+        return f"{_prefix(lang)}{index if self.slug == 'index' else f'{folder}{self.slug}/'}"
+
+    @property
+    def path(self) -> str:
+        return self.path_in(self.lang)
+
+    @property
+    def url(self) -> str:
+        return f"{SITE}/{self.path}"
+
+    def alternates(self) -> dict[str, str]:
+        pages = {lang: self.path_in(lang) for lang in LANGS}
+        return {**pages, "x-default": pages["en"]}
+
+    def parts(self) -> tuple[str, list[tuple[str, str]]]:
+        main, sep, faq = self.body.partition("\n## FAQ\n")
+        questions: list[tuple[str, str]] = []
+        if sep:
+            for block in re.split(r"^### ", faq, flags=re.M)[1:]:
+                question, _, answer = block.partition("\n")
+                questions.append((question.strip(), answer.strip()))
+        return main.strip() + "\n", questions
+
+    def first_shot(self) -> tuple[str, str, str] | None:
+        """(dossier, nom, alt) de la première capture : la carte de partage et la vignette."""
+        found = SHOT.search(self.body)
+        return (found.group(1), found.group(2), found.group(3)) if found else None
+
+
+def _frontmatter(source: Path) -> tuple[dict[str, str], str]:
+    raw = source.read_text(encoding="utf-8")
+    match = re.match(r"---\n(.*?)\n---\n(.*)\Z", raw, flags=re.S)
+    if not match:
+        raise SystemExit(f"{source}: il manque le frontmatter (--- … ---) en tête")
+    meta: dict[str, str] = {}
+    for line in match.group(1).splitlines():
+        key, sep, value = line.partition(":")
+        if sep:
+            meta[key.strip()] = value.strip().strip("\"'")
+    return meta, match.group(2).strip() + "\n"
+
+
+def parse_site_page(section: str, source: Path, lang: str) -> SitePage:
+    meta, body = _frontmatter(source)
+    for key in ("name", "title", "description", "order"):
+        if not meta.get(key):
+            raise SystemExit(f"{source}: le frontmatter n'a pas de `{key}`")
+    page = SitePage(
+        section=section, lang=lang, slug=source.stem, name=meta["name"], title=meta["title"],
+        description=meta["description"], order=int(meta["order"]), body=body, meta=meta,
+        source=source,
+    )  # fmt: skip
+    if page.slug != "index":
+        shots, films = len(SHOT.findall(body)), len(FILM.findall(body))
+        least_shots, least_films = SHOWN[section]
+        if shots < least_shots or films < least_films:
+            raise SystemExit(
+                f"{source}: une page {section} montre ce qu'elle dit — au moins {least_shots} "
+                f"captures et {least_films} film ({shots} et {films} ici)"
+            )
+        if section == "guides" and not shots + films:
+            raise SystemExit(f"{source}: un guide montre au moins une image ({{{{shot …}}}})")
+    missing = media_missing(source, lang, body)
+    if missing:
+        raise SystemExit(f"{source}: il manque {missing[0]} — node scripts/shoot-product.mjs")
+    return page
+
+
+def load_section(section: str) -> dict[str, list[SitePage]]:
+    folder = SECTIONS[section][0]
+    found: dict[str, list[SitePage]] = {lang: [] for lang in LANGS}
+    for lang in LANGS:
+        for source in sorted((folder / lang).glob("*.md")):
+            found[lang].append(parse_site_page(section, source, lang))
+        found[lang].sort(key=lambda p: (p.order, p.slug))
+    slugs = {lang: [p.slug for p in found[lang]] for lang in LANGS}
+    if set(slugs["en"]) != set(slugs["fr"]):
+        raise SystemExit(
+            f"{folder.relative_to(ROOT)} : chaque page existe dans les deux langues "
+            f"({set(slugs['en']) ^ set(slugs['fr'])})"
+        )
+    if "index" not in slugs["en"]:
+        raise SystemExit(f"{folder.relative_to(ROOT)} : il manque index.md, la page de la rubrique")
+    return found
+
+
+def _thumb(page: SitePage) -> str:
+    """La vignette d'une carte : la première capture de la page, dans les deux thèmes."""
+    first = page.first_shot()
+    if not first:
+        return ""
+    folder, name, _ = first
+    width, height = webp_size(DOCS / shot_file(folder, name, page.lang, "light").lstrip("/"))
+    return (
+        '<div class="shot thumb">'
+        + "".join(
+            f'<img class="shot-{theme}" src="{shot_file(folder, name, page.lang, theme)}" alt="" '
+            f'width="{width}" height="{height}" loading="lazy" decoding="async">'
+            for theme in ("light", "dark")
+        )
+        + "</div>"
+    )
+
+
+def site_page(page: SitePage, pages: dict[str, list[SitePage]]) -> str:
+    w = WORDS[page.lang]
+    section = page.section
+    label = _say(page.lang, "help_center" if section == "help" else section)
+    siblings = pages[page.lang]
+    index = next(p for p in siblings if p.slug == "index")
+    others = [p for p in siblings if p.slug != "index"]
+    main, questions = page.parts()
+    crumbs, crumbs_data = _trail(
+        page.lang, label, index.url, None if page.slug == "index" else (page.name, page.url)
+    )
+    json_ld: list[dict[str, object]] = [crumbs_data]
+    faq = ""
+    if questions:
+        faq, faq_data = _faq(questions)
+        json_ld.append(faq_data)
+    drawn = illustrated(page.lang, page.source, main)
+    between = after = ""
+    if page.slug == "index":
+        cards = "".join(
+            f'<a class="card compare-card site-card" href="/{p.path}">{_thumb(p)}<div class="card-body">'
+            f'<p class="card-title">{_e(p.name)}</p><p>{_e(p.description)}</p></div></a>'
+            for p in others
+        )
+        between = f'<section class="wrap" aria-label="{_e(label)}"><div class="cards">{cards}</div></section>\n'
+        json_ld.append(
+            {
+                "@type": "ItemList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": n, "name": p.name, "url": p.url}
+                    for n, p in enumerate(others, start=1)
+                ],
+            }
+        )
+    else:
+        links = "".join(
+            f'<li><a href="/{p.path}">{_e(p.name)}</a></li>' for p in others if p.slug != page.slug
+        )
+        after = (
+            f'<section class="wrap more compare-more" aria-labelledby="more"><h2 id="more">'
+            f'{_say(page.lang, f"other_{section}")}</h2><ul>{links}<li><a href="/{index.path}">'
+            f"{_say(page.lang, f'all_{section}')}</a></li></ul></section>"
+        )
+        if section == "help":
+            # Une question par page : son `FAQPage`, la question et sa réponse entières.
+            answer = html.unescape(
+                re.sub(r"<[^>]+>", " ", markdown(SHOT.sub("", FILM.sub("", main))))
+            )
+            json_ld.append(
+                {
+                    "@type": "FAQPage",
+                    "mainEntity": [
+                        {
+                            "@type": "Question",
+                            "name": page.title,
+                            "acceptedAnswer": {"@type": "Answer", "text": " ".join(answer.split())},
+                        }
+                    ],
+                }
+            )
+        else:
+            json_ld.append(
+                {
+                    "@type": "TechArticle" if section == "guides" else "WebPage",
+                    "name": page.title,
+                    "headline": page.title,
+                    "description": page.description,
+                    "url": page.url,
+                    "inLanguage": page.lang,
+                    "publisher": ORG,
+                    "about": {
+                        "@type": "SoftwareApplication",
+                        "name": "Ponos",
+                        "applicationCategory": "DeveloperApplication",
+                        "operatingSystem": "Linux, macOS",
+                        "url": f"{SITE}/",
+                    },
+                }
+            )
+    first = page.first_shot()
+    image = (
+        f"{SITE}{shot_file(first[0], first[1], page.lang, 'light')}"
+        if first
+        else share_card(page.lang)
+    )
+    alternates = page.alternates()
+    head = _head(
+        lang=page.lang, title=f"{page.title} — Ponos", description=page.description,
+        path=page.path, alternates=alternates,
+        og_type="website" if page.slug == "index" else "article",
+        image=image, image_alt=first[2] if first else "Ponos", json_ld=json_ld,
+    )  # fmt: skip
+    body = f"""{crumbs}
+<article class="prose compare use-case site-{section}">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v={MASCOT_VERSION}" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>{_e(label)}</span></p>
+  <h1>{_e(page.title)}</h1>
+  <p class="lead">{_e(page.description)}</p>
+</header>
+{drawn}
+{faq}
+<footer class="article-foot"><span class="signature">{w["signature"]}</span></footer>
+</article>
+{between}{after}
+{_install_block(page.lang)}"""
+    other = "fr" if page.lang == "en" else "en"
+    return (
+        f'<!doctype html>\n<html lang="{page.lang}">\n<head>\n{head}\n</head>\n'
+        f"{_chrome(page.lang, '/' + alternates[other], body, section=section)}\n"
+    )
+
+
+# -- le journal des nouveautés ----------------------------------------------------------
+#
+# `/changelog/` et `/fr/changelog/` : chaque version publiée de CHANGELOG.md — jamais
+# `[Unreleased]`, qui change à chaque pull request et rendrait le site périmé à chacune ;
+# `scripts/release.py bump` la promeut, et le build suivant l'ajoute. D'une entrée, la page
+# garde sa phrase en gras (ce qu'on peut faire de nouveau), et renvoie au fichier pour le
+# détail ; les nouveautés marquantes ont leur image, nommée dans `changelog/highlights.json`
+# (la version, un morceau de la phrase, la ligne `{{shot …}}` ou `{{film …}}` à poser sous
+# elle). Une image annoncée pour une entrée qui n'existe pas arrête le build.
+
+CHANGELOG_HEADING = re.compile(r"^## \[(?P<version>[^\]]+)\](?:\s*[-—]\s*(?P<date>\S+))?\s*$")
+
+
+@dataclass
+class Release:
+    version: str
+    date: str
+    # (sorte d'entrée, [(phrase en gras, le reste)])
+    kinds: list[tuple[str, list[str]]]
+
+
+def load_changelog() -> list[Release]:
+    """Les versions publiées, dans l'ordre du fichier : chaque entrée, ses lignes jointes."""
+    releases: list[Release] = []
+    current: Release | None = None
+    open_entry = False
+    for line in CHANGELOG.read_text(encoding="utf-8").splitlines():
+        heading = CHANGELOG_HEADING.match(line)
+        if heading:
+            version = heading.group("version")
+            current = (
+                None
+                if version == "Unreleased"
+                else Release(version, heading.group("date") or "", [])
+            )
+            if current:
+                releases.append(current)
+            open_entry = False
+        elif current is None:
+            continue
+        elif line.startswith("### "):
+            current.kinds.append((line[4:].strip(), []))
+            open_entry = False
+        elif line.startswith("- ") and current.kinds:
+            current.kinds[-1][1].append(line[2:].strip())
+            open_entry = True
+        elif open_entry and line.startswith("  ") and not line.strip().startswith("- "):
+            entries = current.kinds[-1][1]
+            entries[-1] = f"{entries[-1]} {line.strip()}"
+        else:
+            open_entry = open_entry and bool(line.strip())
+    return releases
+
+
+def _lead(entry: str) -> str:
+    """La phrase en gras qui ouvre une entrée — ou sa première phrase, s'il n'y en a pas."""
+    found = re.match(r"\*\*(.+?)\*\*", entry)
+    if found:
+        return found.group(1).strip()
+    first = re.split(r"(?<=[.!?])\s", entry, maxsplit=1)[0]
+    if len(first) <= 240:
+        return first
+    # Une première phrase trop longue s'arrête au mot, sans laisser un `code` ou un gras ouvert.
+    cut = first[:240].rsplit(" ", 1)[0].rstrip(",;:—–- ")
+    if cut.count("`") % 2 or cut.count("**") % 2:
+        cut = cut.replace("`", "").replace("**", "")
+    return f"{cut} …"
+
+
+def load_highlights() -> list[dict[str, str]]:
+    data = json.loads(CHANGELOG_HIGHLIGHTS.read_text(encoding="utf-8"))
+    assert isinstance(data, list)
+    return [{str(k): str(v) for k, v in item.items()} for item in data]
+
+
+def changelog_page(lang: str, releases: list[Release], highlights: list[dict[str, str]]) -> str:
+    w = WORDS[lang]
+    words = SITE_WORDS[lang]
+    kinds = CHANGE_KINDS[lang]
+    path = f"{_prefix(lang)}changelog/"
+    url = f"{SITE}/{path}"
+    placed: set[int] = set()
+    sections: list[str] = []
+    for release in releases:
+        anchor = "v" + release.version.replace(".", "-")
+        released = (
+            f'<p class="release-date">{_e(words["released"])} <time datetime="{release.date}">'
+            f"{format_date(release.date, lang)}</time></p>"
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", release.date)
+            else ""
+        )
+        parts = [f'<h2 id="{anchor}">Ponos {_e(release.version)}</h2>\n{released}']
+        # Une version qui a reçu plusieurs vagues d'entrées répète ses sortes : une liste par sorte.
+        merged: dict[str, list[str]] = {}
+        for kind, entries in release.kinds:
+            merged.setdefault(kind, []).extend(entries)
+        for kind, entries in merged.items():
+            items: list[str] = []
+            for entry in entries:
+                lead = _lead(entry)
+                figure = ""
+                for n, item in enumerate(highlights):
+                    if (
+                        item["version"] == release.version
+                        and item["match"] in lead
+                        and n not in placed
+                    ):
+                        placed.add(n)
+                        line = item[f"media_{lang}"]
+                        figure = illustrated(lang, CHANGELOG_HIGHLIGHTS, line + "\n").strip()
+                items.append(f"<li><p>{inline(lead)}</p>{figure}</li>")
+            if items:
+                parts.append(
+                    f'<h3>{_e(kinds.get(kind, kind))}</h3>\n<ul class="changes">\n'
+                    + "\n".join(items)
+                    + "\n</ul>"
+                )
+        sections.append("\n".join(parts))
+    unplaced = [item for n, item in enumerate(highlights) if n not in placed]
+    if unplaced:
+        raise SystemExit(
+            f"{CHANGELOG_HIGHLIGHTS.relative_to(ROOT)} : aucune entrée de {unplaced[0]['version']} "
+            f"ne contient « {unplaced[0]['match']} »"
+        )
+    title = words["changelog_title"]
+    description = words["changelog_lead"]
+    crumbs, crumbs_data = _trail(lang, (words["changelog"]), url, None)
+    json_ld: list[dict[str, object]] = [
+        {
+            "@type": "WebPage",
+            "name": title,
+            "description": description,
+            "url": url,
+            "inLanguage": lang,
+            "publisher": ORG,
+        },
+        crumbs_data,
+    ]
+    alternates = {"en": "changelog/", "fr": "fr/changelog/", "x-default": "changelog/"}
+    head = _head(
+        lang=lang, title=f"{title} — Ponos", description=description, path=path,
+        alternates=alternates, og_type="website", image=share_card(lang), image_alt="Ponos",
+        json_ld=json_ld,
+    )  # fmt: skip
+    script = FILM_SCRIPT if any("<video" in s for s in sections) else ""
+    body = f"""{crumbs}
+<article class="prose compare changelog">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v={MASCOT_VERSION}" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>{_e(words["changelog"])}</span></p>
+  <h1>{_e(title)}</h1>
+  <p class="lead">{_e(description)}</p>
+  <p class="byline"><a href="{CHANGELOG_SOURCE}">{_e(words["changelog_full"])}</a></p>
+</header>
+{"".join(f"<section class='release'>{s}</section>" for s in sections)}
+<footer class="article-foot"><span class="signature">{w["signature"]}</span></footer>
+</article>
+{script}
+{_install_block(lang)}"""
+    other = "fr" if lang == "en" else "en"
+    return (
+        f'<!doctype html>\n<html lang="{lang}">\n<head>\n{head}\n</head>\n'
+        f"{_chrome(lang, '/' + alternates[other], body, section='changelog')}\n"
+    )
+
+
+def llms_product_block(sections: dict[str, dict[str, list[SitePage]]]) -> str:
+    lines = [LLMS_PRODUCT_START, "## Product, guides and help", ""]
+    for section in ("product", "guides", "help"):
+        for lang in LANGS:
+            for page in sections[section][lang]:
+                lines.append(f"- [{page.title}]({page.url}) ({lang}): {page.description}")
+    for lang in LANGS:
+        lines.append(
+            f"- [{SITE_WORDS[lang]['changelog_title']}]({SITE}/{_prefix(lang)}changelog/) ({lang}): "
+            f"{SITE_WORDS[lang]['changelog_lead']}"
+        )
+    lines.append(LLMS_PRODUCT_END)
+    return "\n".join(lines)
+
+
+LLMS_PRODUCT_START = "<!-- product:start — écrit par scripts/build_blog.py -->"
+LLMS_PRODUCT_END = "<!-- product:end -->"
+
+
+def _menu_pages(section: str, lang: str) -> list[tuple[str, str]]:
+    """(nom, adresse) des pages d'une rubrique, pour la nav et le pied de page — lues sans
+    vérifier leurs images : la nav d'une page ne dépend pas des captures d'une autre."""
+    folder = SECTIONS[section][0] / lang
+    found: list[tuple[int, str, str]] = []
+    for source in sorted(folder.glob("*.md")) if folder.is_dir() else []:
+        if source.stem == "index":
+            continue
+        meta, _ = _frontmatter(source)
+        _, prefix, _ = SECTIONS[section]
+        found.append(
+            (
+                int(meta.get("order", "0")),
+                meta.get("name", source.stem),
+                f"/{_prefix(lang)}{prefix}{source.stem}/",
+            )
+        )
+    return [(name, href) for _, name, href in sorted(found)]
 
 
 # -- la documentation -----------------------------------------------------------------
@@ -2512,6 +3246,7 @@ def sitemap(
     legal: dict[str, list[Article]],
     safety: dict[str, Safety],
     help_pages: dict[str, Help],
+    site: dict[str, dict[str, list[SitePage]]] | None = None,
 ) -> str:
     def entry(loc: str, alternates: dict[str, str], lastmod: str = "") -> str:
         links = "".join(
@@ -2555,6 +3290,13 @@ def sitemap(
         entries.append(entry(safety[lang].path, safety[lang].alternates()))
     for lang in LANGS:
         entries.append(entry(help_pages[lang].path, help_pages[lang].alternates()))
+    for section_pages in (site or {}).values():
+        for lang in LANGS:
+            for site_entry in section_pages[lang]:
+                entries.append(entry(site_entry.path, site_entry.alternates()))
+    if site is not None:
+        changelog = {"en": "changelog/", "fr": "fr/changelog/", "x-default": "changelog/"}
+        entries += [entry("changelog/", changelog), entry("fr/changelog/", changelog)]
     for page in guide:  # en anglais seulement : la page est sa propre alternative
         entries.append(entry(page.path, {"en": page.path, "x-default": page.path}))
     return (
@@ -2611,8 +3353,11 @@ def llms(
     use_cases: dict[str, list[UseCase]],
     safety: dict[str, Safety],
     proof: Proof,
+    site: dict[str, dict[str, list[SitePage]]] | None = None,
 ) -> str:
     text = (DOCS / "llms.txt").read_text(encoding="utf-8")
+    if site is not None:
+        text = _replace_block(text, LLMS_PRODUCT_START, LLMS_PRODUCT_END, llms_product_block(site))
     text = _replace_block(text, LLMS_PROOF_START, LLMS_PROOF_END, llms_proof_block(proof))
     text = _replace_block(text, LLMS_START, LLMS_END, llms_block(all_articles))
     text = _replace_block(text, LLMS_DOCS_START, LLMS_DOCS_END, llms_docs_block(guide))
@@ -2664,7 +3409,10 @@ HOME_LANGS = {
 }
 # Ce qui, sous la racine du site, est une page à lire plutôt qu'un fichier : vu d'une
 # langue qui ne l'a pas, le lien mène à l'anglais et le dit.
-SITE_SECTIONS = ("docs", "blog", "compare", "use-cases", "safety", "help", "legal", "privacy")
+SITE_SECTIONS = (
+    "docs", "blog", "compare", "use-cases", "safety", "help", "legal", "privacy",
+    "product", "guides", "changelog",
+)  # fmt: skip
 PROOF_DESCRIPTION = "Pull requests opened by Ponos in its own repository, out of {total}"
 MAIL_INTRO = "(mail) To run in a terminal, on my computer:"
 # Les clés que le build dit lui-même, hors du gabarit.
@@ -3002,10 +3750,20 @@ def outputs(proof: Proof | None = None) -> dict[Path, str]:
     help_pages = load_help()
     for lang in LANGS:
         files[DOCS / help_pages[lang].path / "index.html"] = help_page(help_pages[lang])
+    site = {section: load_section(section) for section in SECTIONS}
+    for section_pages in site.values():
+        for lang in LANGS:
+            for site_entry in section_pages[lang]:
+                files[DOCS / site_entry.path / "index.html"] = site_page(site_entry, section_pages)
+    releases, highlights = load_changelog(), load_highlights()
+    for lang in LANGS:
+        files[DOCS / _prefix(lang) / "changelog" / "index.html"] = changelog_page(
+            lang, releases, highlights
+        )
     files[DOCS / "sitemap.xml"] = sitemap(
-        articles, comparisons, guide, use_cases, legal, safety, help_pages
+        articles, comparisons, guide, use_cases, legal, safety, help_pages, site
     )
-    files[DOCS / "llms.txt"] = llms(articles, comparisons, guide, use_cases, safety, proof)
+    files[DOCS / "llms.txt"] = llms(articles, comparisons, guide, use_cases, safety, proof, site)
     files.update(proof_outputs(proof))
     return files
 
@@ -3024,6 +3782,10 @@ def stale_pages(files: dict[Path, str]) -> list[Path]:
         folder = DOCS / _prefix(lang) / "use-cases"
         if folder.is_dir():
             found += [p for p in folder.glob("*/index.html") if p not in kept]
+        for section in ("product", "guides", "help"):
+            folder = DOCS / _prefix(lang) / section
+            if folder.is_dir():
+                found += [p for p in folder.glob("*/index.html") if p not in kept]
     guide = DOCS / "docs"
     if guide.is_dir():
         found += [

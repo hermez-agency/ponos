@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first Ponos ticket, from the install command to a merged pull request — Ponos</title>
+<meta name="description" content="Install Ponos with one command, go through the console&#x27;s first connection, connect a project, then write a ticket, move it to Ready, follow its session and validate what comes back.">
+<link rel="canonical" href="https://the-ponos.app/guides/first-ticket/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/guides/first-ticket/">
+<link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/guides/first-ticket/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/guides/first-ticket/">
+<script>
+  /* Only from the default page (x-default), and with location.replace, so Back
+     does not land on a page that sends you on again. The switch — a link with
+     both hreflang and lang — keeps the visitor's choice, which then wins over
+     the browser's languages. */
+  (function () {
+    var key = "ponos-lang", page = document.documentElement.lang.toLowerCase(), pages = {};
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a[hreflang][lang]");
+      if (link) try { localStorage.setItem(key, link.getAttribute("hreflang")); } catch (error) {}
+    }, true);
+    var links = document.querySelectorAll('link[rel="alternate"][hreflang]');
+    for (var i = 0; i < links.length; i++) pages[links[i].hreflang.toLowerCase()] = links[i].href;
+    if (!pages["x-default"] || pages[page] !== pages["x-default"]) return;
+    var kept = null;
+    try { kept = localStorage.getItem(key); } catch (error) { /* storage off: the browser decides */ }
+    var asked = kept ? [kept] : navigator.languages || [navigator.language || ""];
+    /* pt-BR, then pt, then any pt-…: a Portuguese from Portugal still reads the
+       Brazilian page rather than the English one. */
+    for (var j = 0; j < asked.length; j++) {
+      var tag = String(asked[j]).toLowerCase(), code = tag.split("-")[0], to = pages[tag] || pages[code];
+      for (var name in pages) if (!to && name !== "x-default" && name.split("-")[0] === code) to = pages[name];
+      if (!to) continue;
+      if (to === pages[page]) return;
+      return location.replace(new URL(to).pathname + location.search + location.hash);
+    }
+  })();
+</script>
+<link rel="alternate" type="application/atom+xml" title="Atom feed" href="https://the-ponos.app/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=lcd">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="Your first Ponos ticket, from the install command to a merged pull request — Ponos">
+<meta property="og:description" content="Install Ponos with one command, go through the console&#x27;s first connection, connect a project, then write a ticket, move it to Ready, follow its session and validate what comes back.">
+<meta property="og:url" content="https://the-ponos.app/guides/first-ticket/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://the-ponos.app/mascot/og.png?v=lcd">
+<meta property="og:image:alt" content="Ponos">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Your first Ponos ticket, from the install command to a merged pull request — Ponos">
+<meta name="twitter:description" content="Install Ponos with one command, go through the console&#x27;s first connection, connect a project, then write a ticket, move it to Ready, follow its session and validate what comes back.">
+<meta name="twitter:image" content="https://the-ponos.app/mascot/og.png?v=lcd">
+<meta name="twitter:image:alt" content="Ponos">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guides",
+      "item": "https://the-ponos.app/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Your first ticket",
+      "item": "https://the-ponos.app/guides/first-ticket/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "name": "Your first Ponos ticket, from the install command to a merged pull request",
+  "headline": "Your first Ponos ticket, from the install command to a merged pull request",
+  "description": "Install Ponos with one command, go through the console's first connection, connect a project, then write a ticket, move it to Ready, follow its session and validate what comes back.",
+  "url": "https://the-ponos.app/guides/first-ticket/",
+  "inLanguage": "en",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "name": "Ponos",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Linux, macOS",
+    "url": "https://the-ponos.app/"
+  }
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5/index.css" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="/events.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="Ponos, home">
+      <img src="/mascot/favicon.svg?v=lcd" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <details class="nav-drop"><summary class="btn btn-ghost btn-sm">Product<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/product/board/">The board</a></li><li><a href="/product/tickets/">The ticket</a></li><li><a href="/product/sessions/">Sessions</a></li><li><a href="/product/review/">Review and merge</a></li><li><a href="/product/recurrences/">Recurrences</a></li><li><a href="/product/conversations/">Conversations</a></li><li><a href="/product/on-prompt/">The On prompt</a></li><li><a href="/product/cli/">Command line</a></li><li><a href="/product/github/">GitHub</a></li><li><a href="/product/telegram/">Telegram</a></li><li><a href="/product/slack/">Slack</a></li><li><a href="/product/openrouter/">OpenRouter and models</a></li><li><a href="/product/dokploy/">Dokploy and servers</a></li><li><a href="/product/tailscale/">Tailscale</a></li><li><a href="/product/mcp/">MCP server</a></li><li><a href="/product/desktop/">Desktop app</a></li><li><a href="/product/phone/">On your phone</a></li><li class="apart"><a href="/product/">All features →</a></li></ul></details><details class="nav-drop"><summary class="btn btn-ghost btn-sm" aria-current="true">Guides<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/guides/first-ticket/">Your first ticket</a></li><li><a href="/guides/write-a-good-ticket/">Writing a good ticket</a></li><li><a href="/guides/configure-a-project/">Configuring a project</a></li><li><a href="/guides/recurrences/">Recurrences</a></li><li><a href="/guides/from-your-phone/">From your phone</a></li><li><a href="/guides/several-machines/">Several machines</a></li><li class="apart"><a href="/guides/">All guides →</a></li></ul></details><details class="nav-drop"><summary class="btn btn-ghost btn-sm">Resources<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/use-cases/">Use cases</a></li><li><a href="/compare/">Compare</a></li><li><a href="/blog/">Blog</a></li><li><a href="/docs/">Documentation</a></li><li><a href="/help/questions/">Help center</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/safety/">Safety</a></li><li class="apart"><a href="/">Ponos →</a></li></ul></details>
+      <a class="btn btn-outline btn-sm nav-docs" href="/docs/">Docs</a>
+      <a class="btn btn-ghost btn-sm nav-community" href="https://github.com/hermez-agency/ponos/discussions" aria-label="Ponos&#x27;s community, on GitHub Discussions" data-umami-event="community" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Community</span></a>
+      <a class="btn btn-ghost btn-sm nav-star" href="https://github.com/hermez-agency/ponos" aria-label="Star Ponos on GitHub" data-umami-event="star" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21.02 7 14.14l-5-4.87 6.91-1.01L12 2Z"/></svg><span>Star</span></a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/fr/guides/first-ticket/" hreflang="fr" lang="fr" aria-label="Lire cette page en français">FR</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<nav class="crumbs wrap" aria-label="Breadcrumb"><a href="/">Ponos</a> <span aria-hidden="true">›</span> <a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">Your first ticket</span></nav>
+<article class="prose compare use-case site-guides">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=lcd" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Guides</span></p>
+  <h1>Your first Ponos ticket, from the install command to a merged pull request</h1>
+  <p class="lead">Install Ponos with one command, go through the console&#x27;s first connection, connect a project, then write a ticket, move it to Ready, follow its session and validate what comes back.</p>
+</header>
+<p>This guide takes you from nothing to a first ticket validated: about ten minutes, most of them spent reading what Ponos brings back. You need Linux, macOS or Windows through WSL, <code>python3</code> 3.11 or newer, <code>git</code> and Claude Code — the installer offers to install Claude Code when it is missing.</p>
+<h2 id="1-install-it">1. Install it</h2>
+<p>In a terminal:</p>
+<pre><code class="language-sh">curl -LsSf https://the-ponos.app/install | sh
+</code></pre>
+<p>The installer checks the machine first and names everything missing at once, each with the command that installs it. Run that, then the install line again. Once it passes, it installs the <code>ponos</code> command, starts the daemon that runs the tickets and the console, and opens the console in your browser.</p>
+<figure class="wide shot film"><div><video class="shot-light" muted loop playsinline preload="none" poster="/product/media/terminal-install-light-poster.webp" width="1280" height="800" aria-label="A terminal runs the install command: the machine checked, the repository cloned, the environment built, the command installed, then ponos --version prints the version."><source src="/product/media/terminal-install-light.mp4" type="video/mp4"><img src="/product/media/terminal-install-light.gif" alt="A terminal runs the install command: the machine checked, the repository cloned, the environment built, the command installed, then ponos --version prints the version." width="1280" height="800" loading="lazy"></video><video class="shot-dark" muted loop playsinline preload="none" poster="/product/media/terminal-install-dark-poster.webp" width="1280" height="800" aria-label="A terminal runs the install command: the machine checked, the repository cloned, the environment built, the command installed, then ponos --version prints the version."><source src="/product/media/terminal-install-dark.mp4" type="video/mp4"><img src="/product/media/terminal-install-dark.gif" alt="A terminal runs the install command: the machine checked, the repository cloned, the environment built, the command installed, then ponos --version prints the version." width="1280" height="800" loading="lazy"></video></div><figcaption>The install line and its real output, then <code>ponos --version</code>. <span>Filmed on the demonstration board.</span></figcaption></figure>
+<h2 id="2-open-the-console">2. Open the console</h2>
+<p>The console lives on <code>http://127.0.0.1:8787</code>, on your machine only. If the browser did not open, go to that address yourself; if nothing answers, <code>ponos service run</code> starts the console and says why it could not.</p>
+<h2 id="3-go-through-the-first-connection">3. Go through the first connection</h2>
+<p>A fresh console opens on its first connection, in steps, each checked for real before the next:</p>
+<ol><li><strong>Language</strong> — the console&#x27;s, and the one the reports are written in.</li><li><strong>Access</strong> — the email and password the console asks for from now on.</li><li><strong>Claude provider</strong> — who answers the sessions: the Claude Code CLI signed in as you, an Anthropic API key, or OpenRouter.</li><li><strong>GitHub</strong> — the GitHub App in one click, or <code>gh</code> if it is already signed in. Code tickets need it for their pull requests.</li><li><strong>First project</strong> — see step 4 below.</li><li><strong>Channels</strong> — Telegram or Slack, optional.</li><li><strong>First ticket</strong> — a short demonstration ticket, played at once, which proves everything holds.</li><li><strong>Summary</strong> — one line per thing that has to work, each <code>ok</code>, <code>missing</code> or <code>error</code>.</li></ol>
+<p>Every step but the account can be left for later: <code>/setup</code> is where they wait.</p>
+<h2 id="4-connect-a-project">4. Connect a project</h2>
+<p>On the <em>First project</em> step, the repositories found in your workspace folder are each one click from being a project. You can also give a GitHub repository — it is cloned at the first ticket that needs it — or create a project with no code at all. Later, <em>New project</em> on the Projects page does the same.</p>
+<p>A project with a repository gets code tickets: a worktree, a branch, a pull request. A project without one gets documents, written into the ticket.</p>
+<h2 id="5-write-a-ticket">5. Write a ticket</h2>
+<p>Click <strong>New ticket</strong> on the Board page. Give it a title, a project, and a brief written the way you would write it to a colleague: what must change, where, and how you will know it is done. Leave the type and the model empty: Ponos picks them and says why in a comment.</p>
+<h2 id="6-move-it-to-ready">6. Move it to Ready</h2>
+<p><strong>Launch the ticket</strong> puts it in <em>Ready</em> (<em>Save as draft</em> keeps it aside). A ready ticket starts as soon as one of the daemon&#x27;s places is free — two by default. <strong>Run now</strong> on its card takes a free place at once.</p>
+<h2 id="7-follow-it">7. Follow it</h2>
+<p>The card moves to <em>In progress</em> and says what the session is doing: <em>Ponos is working…</em> and the file it is editing. Open the ticket: its <em>Activity</em> tab shows the session&#x27;s steps as they are written. You do not have to watch — the bell, and your phone if you set it up, tell you when the ticket needs you.</p>
+<h2 id="8-read-what-comes-back">8. Read what comes back</h2>
+<p>A code ticket comes back <em>In review</em> with its pull request, its CI and what it cost. Its <em>Result</em> tab says what changed in plain words; its <em>Discussion</em> tab holds Ponos&#x27;s report and what is left for you to check. If the session hesitated, the ticket is <em>Blocked</em> with a question instead: answer it in the discussion, and the ticket runs again.</p>
+<h2 id="9-validate">9. Validate</h2>
+<p>Click <strong>Decide</strong>, then <strong>Validate</strong>. Ponos merges the pull request the way your repository does — <code>squash</code> by default — and the ticket goes to <em>Done</em>. Not quite right? Send it back with an instruction instead, and a new session takes it from there.</p>
+<figure class="wide shot film"><div><video class="shot-light" muted loop playsinline preload="none" poster="/product/media/flow-en-light-poster.webp" width="1280" height="800" aria-label="A ticket is written in New ticket, its card appears in Ready, moves to In progress with its live line, comes back In review with its cost, then Decide and Validate move it to Validated."><source src="/product/media/flow-en-light.mp4" type="video/mp4"><img src="/product/media/flow-en-light.gif" alt="A ticket is written in New ticket, its card appears in Ready, moves to In progress with its live line, comes back In review with its cost, then Decide and Validate move it to Validated." width="1280" height="800" loading="lazy"></video><video class="shot-dark" muted loop playsinline preload="none" poster="/product/media/flow-en-dark-poster.webp" width="1280" height="800" aria-label="A ticket is written in New ticket, its card appears in Ready, moves to In progress with its live line, comes back In review with its cost, then Decide and Validate move it to Validated."><source src="/product/media/flow-en-dark.mp4" type="video/mp4"><img src="/product/media/flow-en-dark.gif" alt="A ticket is written in New ticket, its card appears in Ready, moves to In progress with its live line, comes back In review with its cost, then Decide and Validate move it to Validated." width="1280" height="800" loading="lazy"></video></div><figcaption>The whole way, on the board: written, run, reviewed, validated. <span>Filmed on the demonstration board.</span></figcaption></figure>
+<p>The first connection, step by step, is in <a href="https://the-ponos.app/docs/console/#the-first-connection">the documentation</a>; when something does not start, <a href="https://the-ponos.app/docs/troubleshooting/#while-installing">Troubleshooting</a>. Next: <a href="/guides/write-a-good-ticket/">writing a good ticket</a>.</p>
+<script>
+  (function () {
+    var films = document.querySelectorAll('.film video');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || !('IntersectionObserver' in window)) {
+      Array.prototype.forEach.call(films, function (video) { video.controls = true; });
+      return;
+    }
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var video = entry.target;
+        if (entry.isIntersecting) video.play().catch(function () { video.controls = true; });
+        else video.pause();
+      });
+    }, { threshold: 0.3 });
+    Array.prototype.forEach.call(films, function (video) { seen.observe(video); });
+  })();
+</script>
+
+<footer class="article-foot"><span class="signature">A Hermez product</span></footer>
+</article>
+<section class="wrap more compare-more" aria-labelledby="more"><h2 id="more">The other guides</h2><ul><li><a href="/guides/write-a-good-ticket/">Writing a good ticket</a></li><li><a href="/guides/configure-a-project/">Configuring a project</a></li><li><a href="/guides/recurrences/">Recurrences</a></li><li><a href="/guides/from-your-phone/">From your phone</a></li><li><a href="/guides/several-machines/">Several machines</a></li><li><a href="/guides/">All guides</a></li></ul></section>
+<section class="wrap get-ponos" id="install" aria-labelledby="install-title">
+  <h2 id="install-title">Try Ponos: one command</h2>
+  <p>It checks what your machine has, says what is missing, starts Ponos and opens its console in your browser. Linux or macOS — or WSL —, Python 3.11+, git and Claude Code.</p>
+  <div class="install">
+    <span class="p" aria-hidden="true">$</span>
+    <code>curl -LsSf https://the-ponos.app/install | sh</code>
+    <button class="btn btn-outline btn-sm" type="button" aria-label="Copy the install command" data-done="Copied">Copy</button>
+  </div>
+  <p class="install-source">The short address runs <a href="https://github.com/hermez-agency/ponos/blob/main/install.sh" rel="noopener">install.sh</a> from the repository — read it first if you like. MIT licence.</p>
+</section>
+<script>
+  /* Copier la commande, et le bouton le dit un instant. */
+  document.querySelector('.install button').addEventListener('click', function () {
+    var btn = this, label = btn.textContent;
+    var done = function (said) { btn.textContent = said; setTimeout(function () { btn.textContent = label; }, 2000); };
+    var text = document.querySelector('.install code').textContent.trim();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(btn.getAttribute('data-done')); }, function () { done('×'); });
+    }
+  });
+</script>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="/"><img src="/mascot/favicon.svg?v=lcd" alt="" width="28" height="28"> Ponos</a>
+      <p>Ponos — MIT licence · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">A Hermez product</a></p>
+    </div>
+    <nav aria-label="Product"><h2><a href="/product/">Product</a></h2><ul><li><a href="/product/board/">The board</a></li><li><a href="/product/tickets/">The ticket</a></li><li><a href="/product/sessions/">Sessions</a></li><li><a href="/product/review/">Review and merge</a></li><li><a href="/product/recurrences/">Recurrences</a></li><li><a href="/product/conversations/">Conversations</a></li><li><a href="/product/on-prompt/">The On prompt</a></li><li><a href="/product/cli/">Command line</a></li><li><a href="/product/github/">GitHub</a></li><li><a href="/product/telegram/">Telegram</a></li><li><a href="/product/slack/">Slack</a></li><li><a href="/product/openrouter/">OpenRouter and models</a></li><li><a href="/product/dokploy/">Dokploy and servers</a></li><li><a href="/product/tailscale/">Tailscale</a></li><li><a href="/product/mcp/">MCP server</a></li><li><a href="/product/desktop/">Desktop app</a></li><li><a href="/product/phone/">On your phone</a></li></ul></nav>
+    <nav aria-label="Guides"><h2><a href="/guides/">Guides</a></h2><ul><li><a href="/guides/first-ticket/">Your first ticket</a></li><li><a href="/guides/write-a-good-ticket/">Writing a good ticket</a></li><li><a href="/guides/configure-a-project/">Configuring a project</a></li><li><a href="/guides/recurrences/">Recurrences</a></li><li><a href="/guides/from-your-phone/">From your phone</a></li><li><a href="/guides/several-machines/">Several machines</a></li></ul></nav>
+    <nav aria-label="Resources"><h2>Resources</h2><ul><li><a href="/use-cases/">Use cases</a></li><li><a href="/compare/">Compare</a></li><li><a href="/blog/">Blog</a></li><li><a href="/docs/">Documentation</a></li><li><a href="/help/questions/">Help center</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/safety/">Safety</a></li></ul></nav>
+    <nav aria-label="Elsewhere"><h2>Ponos</h2><ul>
+      <li><a href="/help/" data-umami-event="help-open" data-umami-event-place="footer">Help Ponos</a></li>
+      <li><a href="https://github.com/hermez-agency/ponos/discussions" data-umami-event="community" data-umami-event-place="footer">Community</a></li>
+      <li><a href="https://github.com/hermez-agency/ponos">Repository</a></li><li><a href="https://github.com/hermez-agency/ponos/issues">Report a bug</a></li><li><a href="/blog/feed.xml">Atom feed</a></li><li><a href="/llms.txt">llms.txt</a></li>
+      <li><a href="/legal/">Legal notice</a></li>
+      <li><a href="/privacy/">Privacy</a></li>
+      <li><a href="/fr/" hreflang="fr" lang="fr">Français</a></li>
+    </ul></nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+  /* One menu open at a time, closed by a click elsewhere or by Escape. */
+  (function () {
+    var menus = document.querySelectorAll('.nav-drop');
+    function close(except) { Array.prototype.forEach.call(menus, function (m) { if (m !== except) m.open = false; }); }
+    Array.prototype.forEach.call(menus, function (m) { m.addEventListener('toggle', function () { if (m.open) close(m); }); });
+    document.addEventListener('click', function (event) { if (!event.target.closest('.nav-drop')) close(null); });
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') close(null); });
+  })();
+</script>
+</body>

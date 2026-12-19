@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parle à ton espace de travail : des conversations qui écrivent tickets, récurrences et projets — Ponos</title>
+<meta name="description" content="Une conversation, c&#x27;est une session Claude Code dans ton espace de travail, avec tes dépôts et ponos sous la main. Demande-lui un ticket, une récurrence ou un projet, ou tape &gt;status pour le Tableau.">
+<link rel="canonical" href="https://the-ponos.app/fr/product/conversations/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/product/conversations/">
+<link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/conversations/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/conversations/">
+<script>
+  /* Only from the default page (x-default), and with location.replace, so Back
+     does not land on a page that sends you on again. The switch — a link with
+     both hreflang and lang — keeps the visitor's choice, which then wins over
+     the browser's languages. */
+  (function () {
+    var key = "ponos-lang", page = document.documentElement.lang.toLowerCase(), pages = {};
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a[hreflang][lang]");
+      if (link) try { localStorage.setItem(key, link.getAttribute("hreflang")); } catch (error) {}
+    }, true);
+    var links = document.querySelectorAll('link[rel="alternate"][hreflang]');
+    for (var i = 0; i < links.length; i++) pages[links[i].hreflang.toLowerCase()] = links[i].href;
+    if (!pages["x-default"] || pages[page] !== pages["x-default"]) return;
+    var kept = null;
+    try { kept = localStorage.getItem(key); } catch (error) { /* storage off: the browser decides */ }
+    var asked = kept ? [kept] : navigator.languages || [navigator.language || ""];
+    /* pt-BR, then pt, then any pt-…: a Portuguese from Portugal still reads the
+       Brazilian page rather than the English one. */
+    for (var j = 0; j < asked.length; j++) {
+      var tag = String(asked[j]).toLowerCase(), code = tag.split("-")[0], to = pages[tag] || pages[code];
+      for (var name in pages) if (!to && name !== "x-default" && name.split("-")[0] === code) to = pages[name];
+      if (!to) continue;
+      if (to === pages[page]) return;
+      return location.replace(new URL(to).pathname + location.search + location.hash);
+    }
+  })();
+</script>
+<link rel="alternate" type="application/atom+xml" title="Flux Atom" href="https://the-ponos.app/fr/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=lcd">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="Parle à ton espace de travail : des conversations qui écrivent tickets, récurrences et projets — Ponos">
+<meta property="og:description" content="Une conversation, c&#x27;est une session Claude Code dans ton espace de travail, avec tes dépôts et ponos sous la main. Demande-lui un ticket, une récurrence ou un projet, ou tape &gt;status pour le Tableau.">
+<meta property="og:url" content="https://the-ponos.app/fr/product/conversations/">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://the-ponos.app/product/media/conversations-fr-light.webp">
+<meta property="og:image:alt" content="La page Conversations avec deux panneaux : une nouvelle conversation qui propose Créer un projet, Créer une tâche, Créer une tâche récurrente, &gt;status, &gt;list et &gt;doctor, et une où un ticket de mode sombre a été écrit, avec ses étapes, la réponse et la carte du ticket créé (Prêt, Acme Website, créé).">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Parle à ton espace de travail : des conversations qui écrivent tickets, récurrences et projets — Ponos">
+<meta name="twitter:description" content="Une conversation, c&#x27;est une session Claude Code dans ton espace de travail, avec tes dépôts et ponos sous la main. Demande-lui un ticket, une récurrence ou un projet, ou tape &gt;status pour le Tableau.">
+<meta name="twitter:image" content="https://the-ponos.app/product/media/conversations-fr-light.webp">
+<meta name="twitter:image:alt" content="La page Conversations avec deux panneaux : une nouvelle conversation qui propose Créer un projet, Créer une tâche, Créer une tâche récurrente, &gt;status, &gt;list et &gt;doctor, et une où un ticket de mode sombre a été écrit, avec ses étapes, la réponse et la carte du ticket créé (Prêt, Acme Website, créé).">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/fr/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Produit",
+      "item": "https://the-ponos.app/fr/product/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Conversations",
+      "item": "https://the-ponos.app/fr/product/conversations/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Parle à ton espace de travail : des conversations qui écrivent tickets, récurrences et projets",
+  "headline": "Parle à ton espace de travail : des conversations qui écrivent tickets, récurrences et projets",
+  "description": "Une conversation, c'est une session Claude Code dans ton espace de travail, avec tes dépôts et ponos sous la main. Demande-lui un ticket, une récurrence ou un projet, ou tape >status pour le Tableau.",
+  "url": "https://the-ponos.app/fr/product/conversations/",
+  "inLanguage": "fr",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "name": "Ponos",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Linux, macOS",
+    "url": "https://the-ponos.app/"
+  }
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5/index.css" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="/events.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/fr/" aria-label="Ponos, accueil">
+      <img src="/mascot/favicon.svg?v=lcd" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <details class="nav-drop"><summary class="btn btn-ghost btn-sm" aria-current="true">Produit<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/fr/product/board/">Le Tableau</a></li><li><a href="/fr/product/tickets/">Le ticket</a></li><li><a href="/fr/product/sessions/">Sessions</a></li><li><a href="/fr/product/review/">Revue et fusion</a></li><li><a href="/fr/product/recurrences/">Récurrences</a></li><li><a href="/fr/product/conversations/">Conversations</a></li><li><a href="/fr/product/on-prompt/">Le prompt On</a></li><li><a href="/fr/product/cli/">Ligne de commande</a></li><li><a href="/fr/product/github/">GitHub</a></li><li><a href="/fr/product/telegram/">Telegram</a></li><li><a href="/fr/product/slack/">Slack</a></li><li><a href="/fr/product/openrouter/">OpenRouter et modèles</a></li><li><a href="/fr/product/dokploy/">Dokploy et serveurs</a></li><li><a href="/fr/product/tailscale/">Tailscale</a></li><li><a href="/fr/product/mcp/">Serveur MCP</a></li><li><a href="/fr/product/desktop/">App de bureau</a></li><li><a href="/fr/product/phone/">Sur ton téléphone</a></li><li class="apart"><a href="/fr/product/">Toutes les fonctions →</a></li></ul></details><details class="nav-drop"><summary class="btn btn-ghost btn-sm">Guides<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/fr/guides/first-ticket/">Ton premier ticket</a></li><li><a href="/fr/guides/write-a-good-ticket/">Écrire un bon ticket</a></li><li><a href="/fr/guides/configure-a-project/">Régler un projet</a></li><li><a href="/fr/guides/recurrences/">Récurrences</a></li><li><a href="/fr/guides/from-your-phone/">Depuis ton téléphone</a></li><li><a href="/fr/guides/several-machines/">Plusieurs machines</a></li><li class="apart"><a href="/fr/guides/">Tous les guides →</a></li></ul></details><details class="nav-drop"><summary class="btn btn-ghost btn-sm">Ressources<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/fr/use-cases/">Cas d&#x27;usage</a></li><li><a href="/fr/compare/">Comparatifs</a></li><li><a href="/fr/blog/">Blog</a></li><li><a href="/docs/">Documentation (en anglais)</a></li><li><a href="/fr/help/questions/">Centre d&#x27;aide</a></li><li><a href="/fr/changelog/">Nouveautés</a></li><li><a href="/fr/safety/">Sécurité</a></li><li class="apart"><a href="/fr/">Ponos →</a></li></ul></details>
+      <a class="btn btn-outline btn-sm nav-docs" href="/docs/" hreflang="en">Docs</a>
+      <a class="btn btn-ghost btn-sm nav-community" href="https://github.com/hermez-agency/ponos/discussions" aria-label="La communauté de Ponos, sur GitHub Discussions" data-umami-event="community" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Communauté</span></a>
+      <a class="btn btn-ghost btn-sm nav-star" href="https://github.com/hermez-agency/ponos" aria-label="Star : une étoile pour Ponos sur GitHub" data-umami-event="star" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21.02 7 14.14l-5-4.87 6.91-1.01L12 2Z"/></svg><span>Star</span></a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/product/conversations/" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Basculer entre clair et sombre"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<nav class="crumbs wrap" aria-label="Fil d&#x27;Ariane"><a href="/fr/">Ponos</a> <span aria-hidden="true">›</span> <a href="/fr/product/">Produit</a> <span aria-hidden="true">›</span> <span aria-current="page">Conversations</span></nav>
+<article class="prose compare use-case site-product">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=lcd" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Produit</span></p>
+  <h1>Parle à ton espace de travail : des conversations qui écrivent tickets, récurrences et projets</h1>
+  <p class="lead">Une conversation, c&#x27;est une session Claude Code dans ton espace de travail, avec tes dépôts et ponos sous la main. Demande-lui un ticket, une récurrence ou un projet, ou tape &gt;status pour le Tableau.</p>
+</header>
+<p>Certaines choses se disent plus vite qu&#x27;elles ne se remplissent. La bulle dans le coin en bas — ou <strong>Ctrl+J</strong>, depuis n&#x27;importe quelle page — ouvre une <strong>conversation</strong> avec ton espace de travail : une longue session Claude Code lancée dans <code>workspace_root</code>, tes dépôts sous ses pieds et <code>ponos</code> dans son PATH. « Crée un ticket pour la migration SQLite sur Trader IA et passe-le en prêt », c&#x27;est une chose qu&#x27;elle fait, pas une chose qu&#x27;elle t&#x27;explique.</p>
+<figure class="wide shot film"><div><video class="shot-light" muted loop playsinline preload="none" poster="/product/media/chat-fr-light-poster.webp" width="1280" height="800" aria-label="« Write a ticket for a dark mode on the pricing page » est tapé, la réponse s&#x27;écrit, et la carte du ticket créé apparaît dessous."><source src="/product/media/chat-fr-light.mp4" type="video/mp4"><img src="/product/media/chat-fr-light.gif" alt="« Write a ticket for a dark mode on the pricing page » est tapé, la réponse s&#x27;écrit, et la carte du ticket créé apparaît dessous." width="1280" height="800" loading="lazy"></video><video class="shot-dark" muted loop playsinline preload="none" poster="/product/media/chat-fr-dark-poster.webp" width="1280" height="800" aria-label="« Write a ticket for a dark mode on the pricing page » est tapé, la réponse s&#x27;écrit, et la carte du ticket créé apparaît dessous."><source src="/product/media/chat-fr-dark.mp4" type="video/mp4"><img src="/product/media/chat-fr-dark.gif" alt="« Write a ticket for a dark mode on the pricing page » est tapé, la réponse s&#x27;écrit, et la carte du ticket créé apparaît dessous." width="1280" height="800" loading="lazy"></video></div><figcaption>Une phrase, et un ticket sur le Tableau. <span>Filmé sur le tableau de démonstration.</span></figcaption></figure>
+<h2 id="la-carte-de-ce-qu-elle-a-touche">La carte de ce qu&#x27;elle a touché</h2>
+<p>Sous chaque réponse, une carte pour chaque ticket, récurrence, projet ou objectif que la conversation a créé, modifié ou supprimé pendant ce tour : l&#x27;icône du projet, la référence, le titre, le statut, et <em>créé</em>, <em>modifié</em> ou <em>supprimé</em>. Un clic l&#x27;ouvre. Rien n&#x27;est lu dans les mots de la réponse — la console voit les écritures elles-mêmes.</p>
+<h2 id="plusieurs-cote-a-cote">Plusieurs côte à côte</h2>
+<p>La page <strong>Conversations</strong> les liste, de la plus récente à la plus ancienne, avec un titre écrit pour toi après quelques échanges. À côté de la liste, ouvres-en plusieurs dans des panneaux — choisis une grille (1×1, 1×2, 2×2…) ou <em>Ajouter un panneau</em>, glisse une ligne sur l&#x27;un d&#x27;eux — et chacune répond de son côté : envoie un message dans l&#x27;une, passe à une autre, reviens. Trois répondent au plus en même temps ; au-delà, un message attend une place dans sa propre conversation. Chacune choisit son modèle — <code>opus</code>, <code>sonnet</code>, <code>haiku</code>, <code>fable</code>, ou n&#x27;importe quel modèle d&#x27;OpenRouter une fois sa clé posée.</p>
+<figure class="wide shot"><div><img class="shot-light" src="/product/media/conversations-fr-light.webp" alt="La page Conversations avec deux panneaux : une nouvelle conversation qui propose Créer un projet, Créer une tâche, Créer une tâche récurrente, &gt;status, &gt;list et &gt;doctor, et une où un ticket de mode sombre a été écrit, avec ses étapes, la réponse et la carte du ticket créé (Prêt, Acme Website, créé)." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/conversations-fr-dark.webp" alt="La page Conversations avec deux panneaux : une nouvelle conversation qui propose Créer un projet, Créer une tâche, Créer une tâche récurrente, &gt;status, &gt;list et &gt;doctor, et une où un ticket de mode sombre a été écrit, avec ses étapes, la réponse et la carte du ticket créé (Prêt, Acme Website, créé)." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption>Deux conversations côte à côte, chacune avec son propre tour. <span>Tableau de démonstration, données fictives.</span></figcaption></figure>
+<h2 id="six-entrees-et-les-commandes">Six entrées, et les commandes <code>&gt;</code></h2>
+<p>Une conversation vide propose <em>Créer un projet</em>, <em>Créer une tâche</em> et <em>Créer une tâche récurrente</em> — une phrase écrite dans la barre, à toi de la finir — et trois commandes lancées tout de suite : <code>&gt;status</code>, <code>&gt;list</code>, <code>&gt;doctor</code>. Une ligne qui commence par <code>&gt;</code> est une sous-commande de <code>ponos</code>, lancée sans shell, sa sortie affichée dans la page : <code>doctor</code>, <code>history</code>, <code>list</code>, <code>logs</code>, <code>notify</code>, <code>projects</code>, <code>schedules</code>, <code>status</code>, <code>sync</code>. Ce qui lance des sessions, met le code à jour ou supprime des worktrees reste dans un terminal.</p>
+<p>Pendant qu&#x27;elle répond, une ligne dit ce qu&#x27;elle fait, en mots plutôt qu&#x27;en noms d&#x27;outils, et ses étapes s&#x27;empilent en cartes que tu peux ouvrir. <strong>Stop</strong> termine le tour et tout ce qu&#x27;il a lancé ; le message suivant reprend la même session. Un message peut emporter photos, vidéos et documents, et le micro dicte.</p>
+<h2 id="idees-et-objectifs">Idées et objectifs</h2>
+<p>Deux pages nourrissent le même travail. <strong>Idées</strong> : une courte session en écrit dix d&#x27;un coup, pour l&#x27;espace de travail ou pour un projet, chacune notée ; <em>Garder</em>, <em>Jeter</em>, ou <em>Transformer en ticket</em>, qui l&#x27;écrit en brouillon. <strong>Objectifs</strong> : ce à quoi servent les tickets, chaque carte disant « n tickets terminés sur m » et <em>En retard</em> passé sa date. Les objectifs actifs sont donnés à la session qui écrit les idées.</p>
+<figure class="wide shot"><div><img class="shot-light" src="/product/media/ideas-fr-light.webp" alt="La page Idées : des cartes d&#x27;idées notées, comme 91 pour « A public status page for every product », avec Jeter, Garder, Transformer en ticket et Créer le projet, et « Ponos, trouve-moi des idées »." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/ideas-fr-dark.webp" alt="La page Idées : des cartes d&#x27;idées notées, comme 91 pour « A public status page for every product », avec Jeter, Garder, Transformer en ticket et Créer le projet, et « Ponos, trouve-moi des idées »." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption>Des idées notées, à un clic d&#x27;un brouillon. <span>Tableau de démonstration, données fictives.</span></figcaption></figure>
+<figure class="wide shot"><div><img class="shot-light" src="/product/media/goals-fr-light.webp" alt="La page Objectifs : des objectifs avec leurs tickets et leur avancement, dont un en retard." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/goals-fr-dark.webp" alt="La page Objectifs : des objectifs avec leurs tickets et leur avancement, dont un en retard." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption>Ce à quoi servent les tickets, et où ils en sont. <span>Tableau de démonstration, données fictives.</span></figcaption></figure>
+<p>Plus de détails dans <a href="https://the-ponos.app/docs/console/#the-web-console">la console web</a>, <a href="https://the-ponos.app/docs/console/#ideas">les idées</a> et <a href="https://the-ponos.app/docs/console/#goals">les objectifs</a> (en anglais). Le même espace de travail se rejoint depuis Claude lui-même par <a href="/fr/product/mcp/">le connecteur MCP</a>.</p>
+<script>
+  (function () {
+    var films = document.querySelectorAll('.film video');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || !('IntersectionObserver' in window)) {
+      Array.prototype.forEach.call(films, function (video) { video.controls = true; });
+      return;
+    }
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var video = entry.target;
+        if (entry.isIntersecting) video.play().catch(function () { video.controls = true; });
+        else video.pause();
+      });
+    }, { threshold: 0.3 });
+    Array.prototype.forEach.call(films, function (video) { seen.observe(video); });
+  })();
+</script>
+
+<footer class="article-foot"><span class="signature">Un produit Hermez</span></footer>
+</article>
+<section class="wrap more compare-more" aria-labelledby="more"><h2 id="more">Les autres fonctions</h2><ul><li><a href="/fr/product/board/">Le Tableau</a></li><li><a href="/fr/product/tickets/">Le ticket</a></li><li><a href="/fr/product/sessions/">Sessions</a></li><li><a href="/fr/product/review/">Revue et fusion</a></li><li><a href="/fr/product/recurrences/">Récurrences</a></li><li><a href="/fr/product/on-prompt/">Le prompt On</a></li><li><a href="/fr/product/cli/">Ligne de commande</a></li><li><a href="/fr/product/github/">GitHub</a></li><li><a href="/fr/product/telegram/">Telegram</a></li><li><a href="/fr/product/slack/">Slack</a></li><li><a href="/fr/product/openrouter/">OpenRouter et modèles</a></li><li><a href="/fr/product/dokploy/">Dokploy et serveurs</a></li><li><a href="/fr/product/tailscale/">Tailscale</a></li><li><a href="/fr/product/mcp/">Serveur MCP</a></li><li><a href="/fr/product/desktop/">App de bureau</a></li><li><a href="/fr/product/phone/">Sur ton téléphone</a></li><li><a href="/fr/product/">Toutes les fonctions</a></li></ul></section>
+<section class="wrap get-ponos" id="install" aria-labelledby="install-title">
+  <h2 id="install-title">Essayer Ponos : une commande</h2>
+  <p>Elle vérifie ce que ta machine a, dit ce qui manque, démarre Ponos et ouvre sa console dans ton navigateur. Linux ou macOS — ou WSL —, Python 3.11+, git et Claude Code.</p>
+  <div class="install">
+    <span class="p" aria-hidden="true">$</span>
+    <code>curl -LsSf https://the-ponos.app/install | sh</code>
+    <button class="btn btn-outline btn-sm" type="button" aria-label="Copier la commande d&#x27;installation" data-done="Copié">Copier</button>
+  </div>
+  <p class="install-source">L&#x27;adresse courte lance <a href="https://github.com/hermez-agency/ponos/blob/main/install.sh" rel="noopener">install.sh</a> depuis le dépôt — lis-le d&#x27;abord si tu veux. Licence MIT.</p>
+</section>
+<script>
+  /* Copier la commande, et le bouton le dit un instant. */
+  document.querySelector('.install button').addEventListener('click', function () {
+    var btn = this, label = btn.textContent;
+    var done = function (said) { btn.textContent = said; setTimeout(function () { btn.textContent = label; }, 2000); };
+    var text = document.querySelector('.install code').textContent.trim();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(btn.getAttribute('data-done')); }, function () { done('×'); });
+    }
+  });
+</script>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="/fr/"><img src="/mascot/favicon.svg?v=lcd" alt="" width="28" height="28"> Ponos</a>
+      <p>Ponos — licence MIT · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">Un produit Hermez</a></p>
+    </div>
+    <nav aria-label="Produit"><h2><a href="/fr/product/">Produit</a></h2><ul><li><a href="/fr/product/board/">Le Tableau</a></li><li><a href="/fr/product/tickets/">Le ticket</a></li><li><a href="/fr/product/sessions/">Sessions</a></li><li><a href="/fr/product/review/">Revue et fusion</a></li><li><a href="/fr/product/recurrences/">Récurrences</a></li><li><a href="/fr/product/conversations/">Conversations</a></li><li><a href="/fr/product/on-prompt/">Le prompt On</a></li><li><a href="/fr/product/cli/">Ligne de commande</a></li><li><a href="/fr/product/github/">GitHub</a></li><li><a href="/fr/product/telegram/">Telegram</a></li><li><a href="/fr/product/slack/">Slack</a></li><li><a href="/fr/product/openrouter/">OpenRouter et modèles</a></li><li><a href="/fr/product/dokploy/">Dokploy et serveurs</a></li><li><a href="/fr/product/tailscale/">Tailscale</a></li><li><a href="/fr/product/mcp/">Serveur MCP</a></li><li><a href="/fr/product/desktop/">App de bureau</a></li><li><a href="/fr/product/phone/">Sur ton téléphone</a></li></ul></nav>
+    <nav aria-label="Guides"><h2><a href="/fr/guides/">Guides</a></h2><ul><li><a href="/fr/guides/first-ticket/">Ton premier ticket</a></li><li><a href="/fr/guides/write-a-good-ticket/">Écrire un bon ticket</a></li><li><a href="/fr/guides/configure-a-project/">Régler un projet</a></li><li><a href="/fr/guides/recurrences/">Récurrences</a></li><li><a href="/fr/guides/from-your-phone/">Depuis ton téléphone</a></li><li><a href="/fr/guides/several-machines/">Plusieurs machines</a></li></ul></nav>
+    <nav aria-label="Ressources"><h2>Ressources</h2><ul><li><a href="/fr/use-cases/">Cas d&#x27;usage</a></li><li><a href="/fr/compare/">Comparatifs</a></li><li><a href="/fr/blog/">Blog</a></li><li><a href="/docs/">Documentation (en anglais)</a></li><li><a href="/fr/help/questions/">Centre d&#x27;aide</a></li><li><a href="/fr/changelog/">Nouveautés</a></li><li><a href="/fr/safety/">Sécurité</a></li></ul></nav>
+    <nav aria-label="Elsewhere"><h2>Ponos</h2><ul>
+      <li><a href="/fr/help/" data-umami-event="help-open" data-umami-event-place="footer">Aider Ponos</a></li>
+      <li><a href="https://github.com/hermez-agency/ponos/discussions" data-umami-event="community" data-umami-event-place="footer">Communauté</a></li>
+      <li><a href="https://github.com/hermez-agency/ponos">Dépôt</a></li><li><a href="https://github.com/hermez-agency/ponos/issues">Signaler un bug</a></li><li><a href="/fr/blog/feed.xml">Flux Atom</a></li><li><a href="/llms.txt">llms.txt</a></li>
+      <li><a href="/fr/mentions-legales/">Mentions légales</a></li>
+      <li><a href="/fr/confidentialite/">Confidentialité</a></li>
+      <li><a href="/" hreflang="en" lang="en">English</a></li>
+    </ul></nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+  /* One menu open at a time, closed by a click elsewhere or by Escape. */
+  (function () {
+    var menus = document.querySelectorAll('.nav-drop');
+    function close(except) { Array.prototype.forEach.call(menus, function (m) { if (m !== except) m.open = false; }); }
+    Array.prototype.forEach.call(menus, function (m) { m.addEventListener('toggle', function () { if (m.open) close(m); }); });
+    document.addEventListener('click', function (event) { if (!event.target.closest('.nav-drop')) close(null); });
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') close(null); });
+  })();
+</script>
+</body>

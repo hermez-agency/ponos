@@ -26,6 +26,8 @@ La session travaille dans un **`git worktree` jetable**, sur la branche du ticke
 
 ## Ce que tu valides
 
+{{shot product/ticket-decide | Un ticket en revue dans la console Ponos : sa pull request, ses checks de CI et le bouton Valider | La décision reste la tienne : la pull request, sa CI, et *Valider* une fois relue.}}
+
 Tu relis la pull request, comme celle d'un collègue. C'est bon ? Passe le ticket en *Validé* : Ponos la fusionne comme ton dépôt en a l'habitude (`squash` par défaut) et le ticket passe en *Terminé*. Pas tout à fait ? Dis ce qu'il faut changer en commentaire, ou renvoie-le en *Prêt* avec un mot dans la mission.
 
 Valider, c'est valider le commit que tu as lu : si la pull request a reçu un autre commit entre-temps, elle n'est pas fusionnée, et le ticket revient *En revue* en nommant les deux.

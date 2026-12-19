@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The ponos command line: drive the board, the sessions and the service from a terminal — Ponos</title>
+<meta name="description" content="What the console does, a ponos command does too: status, list, show, move, comment, logs, doctor, schedules, on, edit, export and import, service and update. On prompts and scripts use the same.">
+<link rel="canonical" href="https://the-ponos.app/product/cli/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/product/cli/">
+<link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/cli/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/cli/">
+<script>
+  /* Only from the default page (x-default), and with location.replace, so Back
+     does not land on a page that sends you on again. The switch — a link with
+     both hreflang and lang — keeps the visitor's choice, which then wins over
+     the browser's languages. */
+  (function () {
+    var key = "ponos-lang", page = document.documentElement.lang.toLowerCase(), pages = {};
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a[hreflang][lang]");
+      if (link) try { localStorage.setItem(key, link.getAttribute("hreflang")); } catch (error) {}
+    }, true);
+    var links = document.querySelectorAll('link[rel="alternate"][hreflang]');
+    for (var i = 0; i < links.length; i++) pages[links[i].hreflang.toLowerCase()] = links[i].href;
+    if (!pages["x-default"] || pages[page] !== pages["x-default"]) return;
+    var kept = null;
+    try { kept = localStorage.getItem(key); } catch (error) { /* storage off: the browser decides */ }
+    var asked = kept ? [kept] : navigator.languages || [navigator.language || ""];
+    /* pt-BR, then pt, then any pt-…: a Portuguese from Portugal still reads the
+       Brazilian page rather than the English one. */
+    for (var j = 0; j < asked.length; j++) {
+      var tag = String(asked[j]).toLowerCase(), code = tag.split("-")[0], to = pages[tag] || pages[code];
+      for (var name in pages) if (!to && name !== "x-default" && name.split("-")[0] === code) to = pages[name];
+      if (!to) continue;
+      if (to === pages[page]) return;
+      return location.replace(new URL(to).pathname + location.search + location.hash);
+    }
+  })();
+</script>
+<link rel="alternate" type="application/atom+xml" title="Atom feed" href="https://the-ponos.app/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=lcd">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="The ponos command line: drive the board, the sessions and the service from a terminal — Ponos">
+<meta property="og:description" content="What the console does, a ponos command does too: status, list, show, move, comment, logs, doctor, schedules, on, edit, export and import, service and update. On prompts and scripts use the same.">
+<meta property="og:url" content="https://the-ponos.app/product/cli/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://the-ponos.app/product/media/dashboard-en-light.webp">
+<meta property="og:image:alt" content="The top of the Board page: the strip with sessions, places, Pause, tickets handled and dollars spent, and the period&#x27;s statistics.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The ponos command line: drive the board, the sessions and the service from a terminal — Ponos">
+<meta name="twitter:description" content="What the console does, a ponos command does too: status, list, show, move, comment, logs, doctor, schedules, on, edit, export and import, service and update. On prompts and scripts use the same.">
+<meta name="twitter:image" content="https://the-ponos.app/product/media/dashboard-en-light.webp">
+<meta name="twitter:image:alt" content="The top of the Board page: the strip with sessions, places, Pause, tickets handled and dollars spent, and the period&#x27;s statistics.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Product",
+      "item": "https://the-ponos.app/product/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Command line",
+      "item": "https://the-ponos.app/product/cli/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "The ponos command line: drive the board, the sessions and the service from a terminal",
+  "headline": "The ponos command line: drive the board, the sessions and the service from a terminal",
+  "description": "What the console does, a ponos command does too: status, list, show, move, comment, logs, doctor, schedules, on, edit, export and import, service and update. On prompts and scripts use the same.",
+  "url": "https://the-ponos.app/product/cli/",
+  "inLanguage": "en",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "name": "Ponos",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Linux, macOS",
+    "url": "https://the-ponos.app/"
+  }
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5/index.css" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="/events.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="Ponos, home">
+      <img src="/mascot/favicon.svg?v=lcd" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <details class="nav-drop"><summary class="btn btn-ghost btn-sm" aria-current="true">Product<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/product/board/">The board</a></li><li><a href="/product/tickets/">The ticket</a></li><li><a href="/product/sessions/">Sessions</a></li><li><a href="/product/review/">Review and merge</a></li><li><a href="/product/recurrences/">Recurrences</a></li><li><a href="/product/conversations/">Conversations</a></li><li><a href="/product/on-prompt/">The On prompt</a></li><li><a href="/product/cli/">Command line</a></li><li><a href="/product/github/">GitHub</a></li><li><a href="/product/telegram/">Telegram</a></li><li><a href="/product/slack/">Slack</a></li><li><a href="/product/openrouter/">OpenRouter and models</a></li><li><a href="/product/dokploy/">Dokploy and servers</a></li><li><a href="/product/tailscale/">Tailscale</a></li><li><a href="/product/mcp/">MCP server</a></li><li><a href="/product/desktop/">Desktop app</a></li><li><a href="/product/phone/">On your phone</a></li><li class="apart"><a href="/product/">All features →</a></li></ul></details><details class="nav-drop"><summary class="btn btn-ghost btn-sm">Guides<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/guides/first-ticket/">Your first ticket</a></li><li><a href="/guides/write-a-good-ticket/">Writing a good ticket</a></li><li><a href="/guides/configure-a-project/">Configuring a project</a></li><li><a href="/guides/recurrences/">Recurrences</a></li><li><a href="/guides/from-your-phone/">From your phone</a></li><li><a href="/guides/several-machines/">Several machines</a></li><li class="apart"><a href="/guides/">All guides →</a></li></ul></details><details class="nav-drop"><summary class="btn btn-ghost btn-sm">Resources<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/use-cases/">Use cases</a></li><li><a href="/compare/">Compare</a></li><li><a href="/blog/">Blog</a></li><li><a href="/docs/">Documentation</a></li><li><a href="/help/questions/">Help center</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/safety/">Safety</a></li><li class="apart"><a href="/">Ponos →</a></li></ul></details>
+      <a class="btn btn-outline btn-sm nav-docs" href="/docs/">Docs</a>
+      <a class="btn btn-ghost btn-sm nav-community" href="https://github.com/hermez-agency/ponos/discussions" aria-label="Ponos&#x27;s community, on GitHub Discussions" data-umami-event="community" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Community</span></a>
+      <a class="btn btn-ghost btn-sm nav-star" href="https://github.com/hermez-agency/ponos" aria-label="Star Ponos on GitHub" data-umami-event="star" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21.02 7 14.14l-5-4.87 6.91-1.01L12 2Z"/></svg><span>Star</span></a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/fr/product/cli/" hreflang="fr" lang="fr" aria-label="Lire cette page en français">FR</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<nav class="crumbs wrap" aria-label="Breadcrumb"><a href="/">Ponos</a> <span aria-hidden="true">›</span> <a href="/product/">Product</a> <span aria-hidden="true">›</span> <span aria-current="page">Command line</span></nav>
+<article class="prose compare use-case site-product">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=lcd" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Product</span></p>
+  <h1>The ponos command line: drive the board, the sessions and the service from a terminal</h1>
+  <p class="lead">What the console does, a ponos command does too: status, list, show, move, comment, logs, doctor, schedules, on, edit, export and import, service and update. On prompts and scripts use the same.</p>
+</header>
+<p>The console is one window on the board; the <code>ponos</code> command is the other. The installer puts it on your PATH, and it reads and writes the same <code>ponos.db</code> — a ticket moved from the terminal moves on the board, with the same checks and the same journal.</p>
+<figure class="wide shot film"><div><video class="shot-light" muted loop playsinline preload="none" poster="/product/media/terminal-install-light-poster.webp" width="1280" height="800" aria-label="A terminal runs the install command, which checks what the machine has, clones Ponos, builds its environment, installs the command and writes the configuration, ending on &quot;Ponos is installed. Start the console…&quot;, then ponos --version."><source src="/product/media/terminal-install-light.mp4" type="video/mp4"><img src="/product/media/terminal-install-light.gif" alt="A terminal runs the install command, which checks what the machine has, clones Ponos, builds its environment, installs the command and writes the configuration, ending on &quot;Ponos is installed. Start the console…&quot;, then ponos --version." width="1280" height="800" loading="lazy"></video><video class="shot-dark" muted loop playsinline preload="none" poster="/product/media/terminal-install-dark-poster.webp" width="1280" height="800" aria-label="A terminal runs the install command, which checks what the machine has, clones Ponos, builds its environment, installs the command and writes the configuration, ending on &quot;Ponos is installed. Start the console…&quot;, then ponos --version."><source src="/product/media/terminal-install-dark.mp4" type="video/mp4"><img src="/product/media/terminal-install-dark.gif" alt="A terminal runs the install command, which checks what the machine has, clones Ponos, builds its environment, installs the command and writes the configuration, ending on &quot;Ponos is installed. Start the console…&quot;, then ponos --version." width="1280" height="800" loading="lazy"></video></div><figcaption>One line installs it; <code>ponos --version</code> says which one you have. <span>Filmed on the demonstration board.</span></figcaption></figure>
+<h2 id="see-where-things-stand">See where things stand</h2>
+<p><code>ponos status</code> is the console&#x27;s strip in text: the daemon, the console, the places taken and free per project, the queue and why each ticket waits, the recent tickets. <code>ponos list</code> gives the ready tickets, <code>ponos show &lt;ticket&gt;</code> a ticket&#x27;s mission, result and journal — <code>--result</code> the result alone, to pipe into a file —, and <code>ponos logs -f</code> follows the running session step by step.</p>
+<figure class="wide shot"><div><img class="shot-light" src="/product/media/dashboard-en-light.webp" alt="The top of the Board page: the strip with sessions, places, Pause, tickets handled and dollars spent, and the period&#x27;s statistics." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/dashboard-en-dark.webp" alt="The top of the Board page: the strip with sessions, places, Pause, tickets handled and dollars spent, and the period&#x27;s statistics." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption>The strip <code>ponos status</code> prints in a terminal. <span>Demonstration board, made-up data.</span></figcaption></figure>
+<figure class="wide shot film"><div><video class="shot-light" muted loop playsinline preload="none" poster="/product/media/terminal-cli-light-poster.webp" width="1280" height="800" aria-label="A terminal runs ponos status, ponos list, ponos show, ponos schedules, ponos on with a prompt for the review, and ponos mcp list."><source src="/product/media/terminal-cli-light.mp4" type="video/mp4"><img src="/product/media/terminal-cli-light.gif" alt="A terminal runs ponos status, ponos list, ponos show, ponos schedules, ponos on with a prompt for the review, and ponos mcp list." width="1280" height="800" loading="lazy"></video><video class="shot-dark" muted loop playsinline preload="none" poster="/product/media/terminal-cli-dark-poster.webp" width="1280" height="800" aria-label="A terminal runs ponos status, ponos list, ponos show, ponos schedules, ponos on with a prompt for the review, and ponos mcp list."><source src="/product/media/terminal-cli-dark.mp4" type="video/mp4"><img src="/product/media/terminal-cli-dark.gif" alt="A terminal runs ponos status, ponos list, ponos show, ponos schedules, ponos on with a prompt for the review, and ponos mcp list." width="1280" height="800" loading="lazy"></video></div><figcaption>The board, read and steered from a terminal. <span>Filmed on the demonstration board.</span></figcaption></figure>
+<h2 id="the-commands-you-will-use">The commands you will use</h2>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>ponos status</code></td><td>daemon, console, places and queue, recent tickets</td></tr><tr><td><code>ponos list</code></td><td>the ready tickets, and their project</td></tr><tr><td><code>ponos show &lt;ticket&gt;</code></td><td>its mission, result and journal (<code>--result</code>: the result alone)</td></tr><tr><td><code>ponos move &lt;ticket&gt; &lt;status&gt;</code></td><td>change its status as the console does (<code>--from</code>, <code>--at</code>)</td></tr><tr><td><code>ponos comment &lt;ticket&gt; &quot;text&quot;</code></td><td>comment on it, as a reply from the console does</td></tr><tr><td><code>ponos edit &lt;ticket&gt; --title …</code></td><td>change its fields: body, priority, model, project, type, <code>--after</code>…</td></tr><tr><td><code>ponos on &lt;ticket&gt; &quot;prompt&quot;</code></td><td>write its On prompt; empty clears it</td></tr><tr><td><code>ponos stop &lt;ticket&gt;</code> / <code>ponos resume &lt;ticket&gt;</code></td><td>pause a session in progress, put it back in Ready</td></tr><tr><td><code>ponos logs &lt;ticket&gt;</code></td><td>a session&#x27;s log (<code>-f</code>: follow the running one)</td></tr><tr><td><code>ponos schedules</code></td><td>the recurrences, and when each next runs (<code>--run &lt;name&gt;</code>: now)</td></tr><tr><td><code>ponos history</code></td><td>what has been handled (<code>--csv --project … --month …</code>: the costs)</td></tr><tr><td><code>ponos doctor</code></td><td>full diagnostics</td></tr><tr><td><code>ponos pause</code> / <code>ponos resume</code></td><td>pause Ponos as a whole, and resume it</td></tr><tr><td><code>ponos service on</code> / <code>off</code> / <code>status</code></td><td>the daemon and the console</td></tr><tr><td><code>ponos update</code></td><td>move to the newest version (<code>--check</code>: only look)</td></tr><tr><td><code>ponos export</code> / <code>import</code> / <code>migrate</code></td><td>this Ponos in one archive, merged back in, or moved whole to another machine</td></tr></tbody></table>
+<p>A ticket is named by its public id (<code>PON-142</code>, in any case), its full id, its last eight characters or its URL. The whole list is <code>ponos --help</code>.</p>
+<figure class="wide shot"><div><img class="shot-light" src="/product/media/ticket-journal-en-light.webp" alt="The Activity tab of a done ticket: its past session of 13 steps at $3.92, its merged pull request #441 and View the diff." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/ticket-journal-en-dark.webp" alt="The Activity tab of a done ticket: its past session of 13 steps at $3.92, its merged pull request #441 and View the diff." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption>What <code>ponos show</code> and <code>ponos logs</code> print, as the console draws it. <span>Demonstration board, made-up data.</span></figcaption></figure>
+<h2 id="from-the-console-too">From the console, too</h2>
+<p>A line typed with <code>&gt;</code> in a <a href="/product/conversations/">conversation</a> runs a short list of these commands — <code>&gt;status</code>, <code>&gt;list</code>, <code>&gt;doctor</code>, <code>&gt;logs</code>, <code>&gt;schedules</code> and a few more — with its output streamed into the page. What starts sessions, replaces the code or deletes worktrees stays in a terminal.</p>
+<figure class="wide shot"><div><img class="shot-light" src="/product/media/schedules-en-light.webp" alt="The Schedules page: four recurrences with their next run, last result, cost this month and switch." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/schedules-en-dark.webp" alt="The Schedules page: four recurrences with their next run, last result, cost this month and switch." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption>The same recurrences <code>ponos schedules</code> lists. <span>Demonstration board, made-up data.</span></figcaption></figure>
+<p>Every command and every option is in <a href="https://the-ponos.app/docs/usage/#usage">every command</a>; moving an installation is in <a href="https://the-ponos.app/docs/installation/#export-and-import">export and import</a>.</p>
+<script>
+  (function () {
+    var films = document.querySelectorAll('.film video');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || !('IntersectionObserver' in window)) {
+      Array.prototype.forEach.call(films, function (video) { video.controls = true; });
+      return;
+    }
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var video = entry.target;
+        if (entry.isIntersecting) video.play().catch(function () { video.controls = true; });
+        else video.pause();
+      });
+    }, { threshold: 0.3 });
+    Array.prototype.forEach.call(films, function (video) { seen.observe(video); });
+  })();
+</script>
+
+<footer class="article-foot"><span class="signature">A Hermez product</span></footer>
+</article>
+<section class="wrap more compare-more" aria-labelledby="more"><h2 id="more">The other features</h2><ul><li><a href="/product/board/">The board</a></li><li><a href="/product/tickets/">The ticket</a></li><li><a href="/product/sessions/">Sessions</a></li><li><a href="/product/review/">Review and merge</a></li><li><a href="/product/recurrences/">Recurrences</a></li><li><a href="/product/conversations/">Conversations</a></li><li><a href="/product/on-prompt/">The On prompt</a></li><li><a href="/product/github/">GitHub</a></li><li><a href="/product/telegram/">Telegram</a></li><li><a href="/product/slack/">Slack</a></li><li><a href="/product/openrouter/">OpenRouter and models</a></li><li><a href="/product/dokploy/">Dokploy and servers</a></li><li><a href="/product/tailscale/">Tailscale</a></li><li><a href="/product/mcp/">MCP server</a></li><li><a href="/product/desktop/">Desktop app</a></li><li><a href="/product/phone/">On your phone</a></li><li><a href="/product/">All features</a></li></ul></section>
+<section class="wrap get-ponos" id="install" aria-labelledby="install-title">
+  <h2 id="install-title">Try Ponos: one command</h2>
+  <p>It checks what your machine has, says what is missing, starts Ponos and opens its console in your browser. Linux or macOS — or WSL —, Python 3.11+, git and Claude Code.</p>
+  <div class="install">
+    <span class="p" aria-hidden="true">$</span>
+    <code>curl -LsSf https://the-ponos.app/install | sh</code>
+    <button class="btn btn-outline btn-sm" type="button" aria-label="Copy the install command" data-done="Copied">Copy</button>
+  </div>
+  <p class="install-source">The short address runs <a href="https://github.com/hermez-agency/ponos/blob/main/install.sh" rel="noopener">install.sh</a> from the repository — read it first if you like. MIT licence.</p>
+</section>
+<script>
+  /* Copier la commande, et le bouton le dit un instant. */
+  document.querySelector('.install button').addEventListener('click', function () {
+    var btn = this, label = btn.textContent;
+    var done = function (said) { btn.textContent = said; setTimeout(function () { btn.textContent = label; }, 2000); };
+    var text = document.querySelector('.install code').textContent.trim();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(btn.getAttribute('data-done')); }, function () { done('×'); });
+    }
+  });
+</script>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="/"><img src="/mascot/favicon.svg?v=lcd" alt="" width="28" height="28"> Ponos</a>
+      <p>Ponos — MIT licence · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">A Hermez product</a></p>
+    </div>
+    <nav aria-label="Product"><h2><a href="/product/">Product</a></h2><ul><li><a href="/product/board/">The board</a></li><li><a href="/product/tickets/">The ticket</a></li><li><a href="/product/sessions/">Sessions</a></li><li><a href="/product/review/">Review and merge</a></li><li><a href="/product/recurrences/">Recurrences</a></li><li><a href="/product/conversations/">Conversations</a></li><li><a href="/product/on-prompt/">The On prompt</a></li><li><a href="/product/cli/">Command line</a></li><li><a href="/product/github/">GitHub</a></li><li><a href="/product/telegram/">Telegram</a></li><li><a href="/product/slack/">Slack</a></li><li><a href="/product/openrouter/">OpenRouter and models</a></li><li><a href="/product/dokploy/">Dokploy and servers</a></li><li><a href="/product/tailscale/">Tailscale</a></li><li><a href="/product/mcp/">MCP server</a></li><li><a href="/product/desktop/">Desktop app</a></li><li><a href="/product/phone/">On your phone</a></li></ul></nav>
+    <nav aria-label="Guides"><h2><a href="/guides/">Guides</a></h2><ul><li><a href="/guides/first-ticket/">Your first ticket</a></li><li><a href="/guides/write-a-good-ticket/">Writing a good ticket</a></li><li><a href="/guides/configure-a-project/">Configuring a project</a></li><li><a href="/guides/recurrences/">Recurrences</a></li><li><a href="/guides/from-your-phone/">From your phone</a></li><li><a href="/guides/several-machines/">Several machines</a></li></ul></nav>
+    <nav aria-label="Resources"><h2>Resources</h2><ul><li><a href="/use-cases/">Use cases</a></li><li><a href="/compare/">Compare</a></li><li><a href="/blog/">Blog</a></li><li><a href="/docs/">Documentation</a></li><li><a href="/help/questions/">Help center</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/safety/">Safety</a></li></ul></nav>
+    <nav aria-label="Elsewhere"><h2>Ponos</h2><ul>
+      <li><a href="/help/" data-umami-event="help-open" data-umami-event-place="footer">Help Ponos</a></li>
+      <li><a href="https://github.com/hermez-agency/ponos/discussions" data-umami-event="community" data-umami-event-place="footer">Community</a></li>
+      <li><a href="https://github.com/hermez-agency/ponos">Repository</a></li><li><a href="https://github.com/hermez-agency/ponos/issues">Report a bug</a></li><li><a href="/blog/feed.xml">Atom feed</a></li><li><a href="/llms.txt">llms.txt</a></li>
+      <li><a href="/legal/">Legal notice</a></li>
+      <li><a href="/privacy/">Privacy</a></li>
+      <li><a href="/fr/" hreflang="fr" lang="fr">Français</a></li>
+    </ul></nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+  /* One menu open at a time, closed by a click elsewhere or by Escape. */
+  (function () {
+    var menus = document.querySelectorAll('.nav-drop');
+    function close(except) { Array.prototype.forEach.call(menus, function (m) { if (m !== except) m.open = false; }); }
+    Array.prototype.forEach.call(menus, function (m) { m.addEventListener('toggle', function () { if (m.open) close(m); }); });
+    document.addEventListener('click', function (event) { if (!event.target.closest('.nav-drop')) close(null); });
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') close(null); });
+  })();
+</script>
+</body>

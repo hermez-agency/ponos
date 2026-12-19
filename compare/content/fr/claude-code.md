@@ -24,6 +24,8 @@ Chaque ticket que Ponos fait tourner est une session **Claude Code**. La questio
 
 ## Rien n'entre sans ton oui
 
+{{shot product/board-review | Le tableau Ponos : des tickets en attente dans En revue, Décider et Débloquer sur leurs cartes | Dans Ponos, ce qu'une session a fait attend en *En revue* jusqu'à ton oui.}}
+
 Claude Code demande la permission pour ce qu'il fait dans une session, et tu décides de ce que tu fusionnes. Ponos ajoute une étape pour le travail fait pendant ton absence : chaque ticket revient en *En revue* — une pull request, un brouillon de publication, une page rédigée — et seul son passage en *Validé* le fusionne ou l'envoie. La décision tient en un geste, sur le tableau ou depuis ton téléphone, et le tableau se met à jour tout seul.
 
 ## Quatre sortes de tâches, une route pour chacune
@@ -31,6 +33,8 @@ Claude Code demande la permission pour ce qu'il fait dans une session, et tu dé
 Dans une conversation, une tâche est ce que tu demandes. Un ticket Ponos a un type qui fixe sa façon d'être mené : le **code** dans son worktree, jusqu'à une pull request ; la **rédaction** dans un dossier de travail, sans dépôt à modifier ; une **action externe** qui journalise chaque changement et s'arrête au premier doute ; une **publication** préparée d'abord et envoyée seulement une fois validée.
 
 ## Un backlog qui avance pendant ton absence
+
+{{shot product/schedules | La page des récurrences de la console Ponos : des tickets récurrents et leur prochain passage | Les tickets récurrents reviennent seuls et avancent pendant ton absence.}}
 
 Remote Control et les Projects te gardent en contact avec les sessions que tu as lancées. Ponos les lance pour toi : le démon prend le ticket prêt suivant dès qu'une place se libère, attend quand les crédits sont épuisés et reprend la même session quand ils reviennent, et t'écrit sur Telegram ou Slack quand un ticket a besoin de toi — ta réponse arrive sur le ticket.
 
