@@ -658,3 +658,174 @@ def every_translation_of_the_home_keeps_the_tags_and_links_of_its_sentence() -> 
             if key in script:
                 assert "'" not in said, f"{code}: {said!r} closes its script string"
             assert ("{total}" in key) == ("{total}" in said), f"{code}: {key!r}"
+
+
+PRODUCT_PAGES = {
+    "index", "board", "tickets", "sessions", "review", "recurrences", "conversations",
+    "on-prompt", "cli", "github", "telegram", "slack", "openrouter", "dokploy", "tailscale",
+    "mcp", "desktop", "phone",
+}  # fmt: skip
+GUIDE_PAGES = {
+    "index", "first-ticket", "write-a-good-ticket", "configure-a-project", "recurrences",
+    "from-your-phone", "several-machines",
+}  # fmt: skip
+
+
+@case
+def every_page_of_the_product_site_shows_the_console_and_sits_in_the_sitemap() -> None:
+    """`/product/`, `/guides/` and `/help/<question>/`, in both languages, from their Markdown.
+
+    A product page shows what it says — three screens and a film at least, every one
+    the console's own on the demo board (`scripts/shoot-product.mjs`), in both themes —
+    and ends on the install command; a guide shows at least one picture; a question of
+    the help center is a page of its own, `FAQPage` for a search engine. Each page has
+    its twin in the other language, its canonical, its `hreflang`, its place in the
+    sitemap (with its alternates) and in llms.txt.
+    """
+    sitemap = (ROOT / "docs/sitemap.xml").read_text(encoding="utf-8")
+    llms = (ROOT / "docs/llms.txt").read_text(encoding="utf-8")
+    sections = {section: build_blog.load_section(section) for section in build_blog.SECTIONS}
+    assert {p.slug for p in sections["product"]["en"]} == PRODUCT_PAGES
+    assert {p.slug for p in sections["guides"]["en"]} == GUIDE_PAGES
+    assert len(sections["help"]["en"]) >= 10, "the help center is one question per page"
+    for section, pages in sections.items():
+        slugs = {lang: {p.slug for p in items} for lang, items in pages.items()}
+        assert slugs["en"] == slugs["fr"], f"/{section}/: a page without its twin"
+        for lang, items in pages.items():
+            for p in items:
+                page = (ROOT / "docs" / p.path / "index.html").read_text(encoding="utf-8")
+                assert f'<html lang="{lang}">' in page
+                assert f'<link rel="canonical" href="{p.url}">' in page
+                assert 'property="og:image"' in page, f"{p.path} has no og:image"
+                for code in ("en", "fr", "x-default"):
+                    assert f'hreflang="{code}"' in page, f"{p.path} has no hreflang {code}"
+                assert "{{" not in page and "PONOS-FIGURE" not in page, p.path
+                assert f"<loc>{p.url}</loc>" in sitemap and p.url in llms, p.path
+                blocks = re.findall(
+                    r'<script type="application/ld\+json">\n(.*?)\n</script>', page, re.S
+                )
+                kinds = {json.loads(block)["@type"] for block in blocks}
+                assert "BreadcrumbList" in kinds, p.path
+                if section == "help" and p.slug != "index":
+                    assert "FAQPage" in kinds, f"{p.path}: a question a search engine reads"
+                if p.slug == "index":
+                    continue
+                shots = build_blog.SHOT.findall(p.body)
+                films = build_blog.FILM.findall(p.body)
+                if section == "product":
+                    assert len(shots) >= 3 and films, f"{p.path}: three screens and a film"
+                    assert page.count(build_blog.INSTALL_COMMAND) == 1
+                    last = page.rsplit('<section class="wrap', 1)[1]
+                    assert 'id="install"' in last, f"{p.path} does not end on the install"
+                if section == "guides":
+                    assert shots or films, f"{p.path}: a guide shows at least one picture"
+                for folder, name, _, _ in shots:
+                    for theme in ("light", "dark"):
+                        src = build_blog.shot_file(folder, name, lang, theme)
+                        assert f'src="{src}"' in page and (ROOT / "docs" / src[1:]).is_file()
+                for name, _, _ in films:
+                    for theme in ("light", "dark"):
+                        stem = build_blog.film_stem(name, lang, theme)
+                        assert f'src="{stem}.mp4"' in page, f"{p.path}: {name}"
+                        assert (
+                            f'src="{stem}.gif"' in page and f'poster="{stem}-poster.webp"' in page
+                        )
+    assert 'hreflang="fr" href="https://the-ponos.app/fr/product/board/"' in sitemap
+
+
+@case
+def every_picture_of_the_product_site_is_light_and_has_its_size() -> None:
+    """The pictures are WebP, a film MP4 with a GIF behind it: a page loads none until seen.
+
+    Each `<img>` and `<video>` of a product page says its width and height (no jump
+    while it loads), is lazy, and has its alt text; no file of `docs/product/media/`
+    weighs more than a page should carry.
+    """
+    for page in sorted((ROOT / "docs").glob("**/product/**/index.html")):
+        text = page.read_text(encoding="utf-8")
+        for img in re.findall(r"<img [^>]*>", text):
+            if "/product/media/" not in img:
+                continue
+            for attribute in ("width=", "height=", 'loading="lazy"', 'alt="'):
+                assert attribute in img, f"{page.relative_to(ROOT)}: {img} has no {attribute}"
+        for video in re.findall(r"<video [^>]*>", text):
+            assert "muted" in video and 'preload="none"' in video and "poster=" in video
+            assert "width=" in video and "height=" in video
+    for media in (ROOT / "docs/product/media").iterdir():
+        limit = {".webp": 200_000, ".mp4": 2_500_000, ".gif": 4_000_000}[media.suffix]
+        assert media.stat().st_size < limit, f"{media.name} weighs {media.stat().st_size} bytes"
+
+
+@case
+def the_changelog_page_is_the_changelog_with_a_picture_for_what_matters() -> None:
+    """`/changelog/` is `CHANGELOG.md`'s released versions, `Unreleased` left out.
+
+    Every version is there, newest first, with its date and its entries; the entries
+    `changelog/highlights.json` names carry their picture, in both languages.
+    """
+    releases = build_blog.load_changelog()
+    assert releases and all(r.version != "Unreleased" for r in releases)
+    highlights = build_blog.load_highlights()
+    sitemap = (ROOT / "docs/sitemap.xml").read_text(encoding="utf-8")
+    for lang, path in (("en", "changelog/"), ("fr", "fr/changelog/")):
+        page = (ROOT / "docs" / path / "index.html").read_text(encoding="utf-8")
+        assert f'<html lang="{lang}">' in page
+        assert f"<loc>{build_blog.SITE}/{path}</loc>" in sitemap
+        found = [page.find(f'id="v{r.version.replace(".", "-")}"') for r in releases]
+        assert -1 not in found and found == sorted(found), "every version, in the file's order"
+        media = {h[f"media_{lang}"] for h in highlights}
+        for line in media:
+            name = re.search(r"\{\{(?:shot product/|film )([a-z0-9-]+)", line)
+            assert name and name.group(1) in page, f"{path}: {line}"
+        assert "{{" not in page
+
+
+@case
+def every_built_page_has_the_product_menu_and_the_full_footer() -> None:
+    """The header's Product / Guides / Resources, and a footer that leads everywhere.
+
+    Every built page — article, comparison, use case, product, guide, question,
+    documentation — has the three menus and the footer's columns, signed « A Hermez
+    product »; the landing pages, in their five languages, link Product, Guides, the
+    help center and the changelog.
+    """
+    pages = [
+        *sorted((ROOT / "docs").glob("**/product/**/index.html")),
+        *sorted((ROOT / "docs").glob("**/guides/**/index.html")),
+        *sorted((ROOT / "docs").glob("**/changelog/index.html")),
+        next((ROOT / "docs/blog").glob("*/index.html")),
+        ROOT / "docs/compare/index.html",
+        ROOT / "docs/use-cases/code/index.html",
+        ROOT / "docs/fr/safety/index.html",
+    ]
+    for page in pages:
+        text = page.read_text(encoding="utf-8")
+        name = page.relative_to(ROOT)
+        french = "/fr/" in f"/{name}"
+        header = text.split("</header>", 1)[0]
+        for href in ("product/", "guides/"):
+            assert f'href="/{"fr/" if french else ""}{href}"' in header, f"{name}: {href}"
+        assert header.count('class="nav-drop"') == 3, f"{name}: Product, Guides, Resources"
+        footer = text.rsplit("<footer>", 1)[1]
+        assert ("Un produit Hermez" if french else "A Hermez product") in footer, name
+        for href in ("product/", "guides/", "help/questions/", "changelog/"):
+            assert f'{"fr/" if french else ""}{href}"' in footer, f"{name}: footer {href}"
+    for landing in sorted((ROOT / "docs").glob("*index.html")) + sorted(
+        (ROOT / "docs").glob("*/index.html")
+    ):
+        text = landing.read_text(encoding="utf-8")
+        if '<header class="nav">' not in text:
+            continue
+        footer = text.rsplit("<footer>", 1)[1]
+        for href in ("product/", "guides/", "help/questions/", "changelog/"):
+            assert f'href="{href}"' in footer or f'/{href}"' in footer, f"{landing}: {href}"
+
+
+@case
+def the_robots_file_opens_the_site_to_the_assistants_by_name() -> None:
+    """Ponos wants to be read and cited: the AI crawlers are named, none of them refused."""
+    robots = (ROOT / "docs/robots.txt").read_text(encoding="utf-8")
+    assert "Disallow" not in robots
+    for agent in ("GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Google-Extended"):
+        assert re.search(rf"^User-agent: {agent}\nAllow: /$", robots, re.M), agent
+    assert "Sitemap: https://the-ponos.app/sitemap.xml" in robots

@@ -23,6 +23,8 @@ KittyClaw and Ponos are the two closest on this list: both are a local board whe
 
 ## Nothing goes in without your yes
 
+{{shot product/board-review | The Ponos board: tickets waiting in In review, Decide and Unblock on their cards | In Ponos, what a session did waits in *In review* until you say yes.}}
+
 KittyClaw lets you place human checkpoints where you choose in a pipeline. In Ponos the checkpoint is not something to design: every ticket that changes something comes back to *In review*, and only moving it to *Validated* merges the pull request or publishes the post. You can waive it for a type of ticket you trust — the switch is off for all four by default.
 
 ## Four kinds of task, each with its road
@@ -30,6 +32,8 @@ KittyClaw lets you place human checkpoints where you choose in a pipeline. In Po
 Both handle more than code. In Ponos the type of a ticket decides how it is carried out, so that each one goes wrong safely: **code** in a worktree that ends in a pull request, **writing** in a scratch directory with no repository to change, an **external action** that logs every change and stops at its first doubt, a **publication** in two steps — prepared, then sent once you validate it.
 
 ## A board of your own, MIT, one command
+
+{{shot product/board | The Ponos board in the console, with its columns from Backlog to Done | The board is yours, on your machine: a column per step, from *Backlog* to *Done*.}}
 
 Both keep their board on your machine, in SQLite. Ponos installs with one line on Linux or macOS and runs as a service; its console answers from your phone over Tailscale, and Telegram or Slack bring your answers back to the ticket. All of it is MIT.
 

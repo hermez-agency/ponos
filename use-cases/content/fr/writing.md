@@ -26,6 +26,8 @@ Un ticket de rédaction tourne dans un **répertoire de travail jetable**, sans 
 
 ## Ce que tu valides
 
+{{shot product/ticket-result | L'onglet Résultat d'un ticket dans la console Ponos, avec le texte rédigé et ce qui reste à vérifier | Le texte revient dans le *Résultat* du ticket, à relire là où tu as écrit la demande.}}
+
 Tu lis le texte. Il est juste : copie-le là où il va. Presque : modifie-le sur place, ou demande un changement en commentaire et une nouvelle version s'écrit — chaque version est gardée, aucune n'est écrasée.
 
 Rien ne sort du ticket. Envoyer la newsletter est une autre sorte de tâche — une [publication](https://the-ponos.app/fr/use-cases/publication/) —, qui attend ton oui.

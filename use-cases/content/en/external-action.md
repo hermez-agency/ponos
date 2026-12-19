@@ -26,6 +26,8 @@ An external action runs with **the browser allowed** — Ponos's own, signed in 
 
 ## What you validate
 
+{{shot product/ticket-journal | The Journal tab of a ticket in the Ponos console, every step of the session dated | Each step of the session is written in the ticket's journal, dated, to read before you validate.}}
+
 The change is made when the ticket comes back: what you review is the log. Compare it with what you asked; the *before* column is what you would put back if something were wrong. A ticket that touches the outside world never runs on a guess — see below.
 
 When you would rather read the change before it is made, split it in two: a writing ticket that prepares the exact records, then the external action once you have read them.

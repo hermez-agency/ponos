@@ -24,6 +24,8 @@ Every ticket Ponos runs is a **Claude Code** session. So the question is not whi
 
 ## Nothing goes in without your yes
 
+{{shot product/board-review | The Ponos board: tickets waiting in In review, Decide and Unblock on their cards | In Ponos, what a session did waits in *In review* until you say yes.}}
+
 Claude Code asks permission for what it does in a session, and you decide what you merge. Ponos adds a step for work done while you were away: every ticket comes back to *In review* — a pull request, a draft post, a written page — and only moving it to *Validated* merges it or sends it. The decision is one gesture, on the board or from your phone, and the board catches up on its own.
 
 ## Four kinds of task, a road for each
@@ -31,6 +33,8 @@ Claude Code asks permission for what it does in a session, and you decide what y
 In a conversation, a task is whatever you ask. A Ponos ticket has a type that fixes how it is carried out: **code** in its worktree, ending in a pull request; **writing** in a scratch directory, with no repository to change; an **external action** that logs every change and stops at its first doubt; a **publication** prepared first and sent only once you validate it.
 
 ## A backlog that moves while you are away
+
+{{shot product/schedules | The schedules page of the Ponos console: recurring tickets with their next run | Recurring tickets come back on their own and run while you are away.}}
 
 Remote Control and Projects keep you in touch with sessions you started. Ponos starts them for you: the daemon takes the next ready ticket as soon as a place frees, waits when the credits run out and resumes the same session when they come back, and writes to you on Telegram or Slack when a ticket needs you — your answer lands on the ticket.
 

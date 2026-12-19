@@ -23,6 +23,8 @@ Timon et Ponos partent de la même idée : les agents travaillent sur ta machine
 
 ## Rien n'entre sans ton oui
 
+{{shot product/board-review | Le tableau Ponos : des tickets en attente dans En revue, Décider et Débloquer sur leurs cartes | Dans Ponos, ce qu'une session a fait attend en *En revue* jusqu'à ton oui.}}
+
 La chaîne de Timon finit par un agent intégrateur : le travail accepté par son relecteur entre de lui-même, et les agents te demandent avant de pousser, publier ou supprimer. Ponos prend l'autre parti. Un ticket de code revient en pull request dans *En revue*, une publication en brouillon ; rien n'est fusionné ni publié tant que tu n'as pas passé le ticket en *Validé*. Si un projet a gagné ta confiance, tu peux couper la relecture pour un type de ticket — elle est active pour les quatre par défaut.
 
 ## Quatre sortes de tâches, pas seulement du code
@@ -30,6 +32,8 @@ La chaîne de Timon finit par un agent intégrateur : le travail accepté par so
 Timon est construit autour des agents de code. Un ticket Ponos a un type qui décide de sa route : le **code** revient en pull request, la **rédaction** en texte dans le ticket, une **action externe** — un enregistrement DNS, les réglages d'un service — est menée en journalisant chaque changement et s'arrête au premier doute, et une **publication** est préparée, puis publiée une fois que tu l'as validée.
 
 ## Un tableau à toi, MIT, une commande
+
+{{shot product/board | Le tableau Ponos dans la console, avec ses colonnes de Backlog à Terminé | Le tableau est à toi, sur ta machine : une colonne par étape, de *Backlog* à *Terminé*.}}
 
 Les deux gardent tes données sur ta machine. Le tableau de Ponos, c'est sa console et `ponos.db`, sans compte ni offre payante : tout est MIT. Il s'installe en une ligne, et la première connexion de la console t'emmène de là jusqu'à un ticket de démonstration joué sur-le-champ.
 

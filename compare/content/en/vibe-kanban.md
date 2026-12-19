@@ -25,6 +25,8 @@ Vibe Kanban made the kanban of coding agents popular: a task, a git worktree, an
 
 ## Nothing goes in without your yes
 
+{{shot product/board-review | The Ponos board: tickets waiting in In review, Decide and Unblock on their cards | In Ponos, what a session did waits in *In review* until you say yes.}}
+
 Vibe Kanban keeps your main branch safe — an agent cannot push or merge without you — and leaves the next gesture to you, in its interface. Ponos makes that gesture part of the board: a ticket comes back in *In review*, you read it there or on GitHub, and moving it to *Validated* is what merges the pull request or publishes the post. The board then catches up on its own.
 
 ## Four kinds of task, not only code
@@ -32,6 +34,8 @@ Vibe Kanban keeps your main branch safe — an agent cannot push or merge withou
 Vibe Kanban is a kanban for coding tasks. A Ponos ticket can also be **writing** — a text written into the ticket —, an **external action** carried out in a browser or a service's settings, every change logged, or a **publication** prepared and sent only once you validate it. One board for the whole backlog, not only its code.
 
 ## A board of your own, and your phone
+
+{{shot product/phone-board | The Ponos console on a phone, the board's columns one under the other | The same console on your phone, through Tailscale.}}
 
 Ponos's board is its console and `ponos.db`, on your machine, with nothing to host beside it. When a ticket asks a question or comes back, Telegram or Slack tells you, and what you answer there lands on the ticket — *oui* is a whole answer.
 

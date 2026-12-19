@@ -23,6 +23,8 @@ KittyClaw et Ponos sont les deux plus proches de cette liste : un tableau local 
 
 ## Rien n'entre sans ton oui
 
+{{shot product/board-review | Le tableau Ponos : des tickets en attente dans En revue, Décider et Débloquer sur leurs cartes | Dans Ponos, ce qu'une session a fait attend en *En revue* jusqu'à ton oui.}}
+
 KittyClaw te laisse placer des points de contrôle humains où tu veux dans une chaîne. Dans Ponos, le point de contrôle n'est pas à concevoir : chaque ticket qui change quelque chose revient en *En revue*, et seul son passage en *Validé* fusionne la pull request ou publie le texte. Tu peux t'en dispenser pour un type de ticket qui a ta confiance — l'interrupteur est éteint pour les quatre par défaut.
 
 ## Quatre sortes de tâches, chacune sa route
@@ -30,6 +32,8 @@ KittyClaw te laisse placer des points de contrôle humains où tu veux dans une 
 Les deux font plus que du code. Dans Ponos, le type d'un ticket décide de la façon dont il est mené, pour que chacun échoue sans dégâts : le **code** dans un worktree qui finit en pull request, la **rédaction** dans un dossier de travail sans dépôt à modifier, une **action externe** qui journalise chaque changement et s'arrête au premier doute, une **publication** en deux temps — préparée, puis envoyée une fois validée.
 
 ## Un tableau à toi, MIT, une commande
+
+{{shot product/board | Le tableau Ponos dans la console, avec ses colonnes de Backlog à Terminé | Le tableau est à toi, sur ta machine : une colonne par étape, de *Backlog* à *Terminé*.}}
 
 Les deux gardent leur tableau sur ta machine, en SQLite. Ponos s'installe en une ligne sous Linux ou macOS et tourne en service ; sa console répond depuis ton téléphone via Tailscale, et Telegram ou Slack ramènent tes réponses au ticket. Le tout est sous MIT.
 

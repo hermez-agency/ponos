@@ -23,6 +23,8 @@ Timon and Ponos start from the same idea: the agents work on your machine, from 
 
 ## Nothing goes in without your yes
 
+{{shot product/board-review | The Ponos board: tickets waiting in In review, Decide and Unblock on their cards | In Ponos, what a session did waits in *In review* until you say yes.}}
+
 Timon's pipeline ends in a merger agent: the work that its reviewer accepted lands on its own, and the agents ask you before they push, publish or delete. Ponos takes the other side. A code ticket comes back as a pull request in *In review*, a post as a draft; nothing is merged or published until you move the ticket to *Validated*. If a project has earned your trust, you can switch the review off for one type of ticket — it is off for all four by default.
 
 ## Four kinds of task, not only code
@@ -30,6 +32,8 @@ Timon's pipeline ends in a merger agent: the work that its reviewer accepted lan
 Timon is built around coding agents. A Ponos ticket has a type that decides its road: **code** comes back as a pull request, **writing** as a text in the ticket, an **external action** — a DNS record, a service's settings — is carried out with every change logged and stops at its first doubt, and a **publication** is prepared, then published once you validate it.
 
 ## A board of your own, MIT, one command
+
+{{shot product/board | The Ponos board in the console, with its columns from Backlog to Done | The board is yours, on your machine: a column per step, from *Backlog* to *Done*.}}
 
 Both keep your data on your machine. Ponos's board is its console and `ponos.db`, with no account and no paid tier: everything is MIT. It installs with one line, and the console's first connection takes you from there to a demonstration ticket played on the spot.
 

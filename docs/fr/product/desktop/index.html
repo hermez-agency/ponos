@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L&#x27;application de bureau de Ponos — tes tickets Claude Code dans une fenêtre, et une tête dans la barre système — Ponos</title>
+<meta name="description" content="Une petite app Tauri qui ouvre la console Ponos dans sa propre fenêtre et pose la tête du robot près de l&#x27;horloge, son visage disant où en est Ponos : au travail, bloqué, tout va bien, ou injoignable.">
+<link rel="canonical" href="https://the-ponos.app/fr/product/desktop/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/product/desktop/">
+<link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/desktop/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/desktop/">
+<script>
+  /* Only from the default page (x-default), and with location.replace, so Back
+     does not land on a page that sends you on again. The switch — a link with
+     both hreflang and lang — keeps the visitor's choice, which then wins over
+     the browser's languages. */
+  (function () {
+    var key = "ponos-lang", page = document.documentElement.lang.toLowerCase(), pages = {};
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a[hreflang][lang]");
+      if (link) try { localStorage.setItem(key, link.getAttribute("hreflang")); } catch (error) {}
+    }, true);
+    var links = document.querySelectorAll('link[rel="alternate"][hreflang]');
+    for (var i = 0; i < links.length; i++) pages[links[i].hreflang.toLowerCase()] = links[i].href;
+    if (!pages["x-default"] || pages[page] !== pages["x-default"]) return;
+    var kept = null;
+    try { kept = localStorage.getItem(key); } catch (error) { /* storage off: the browser decides */ }
+    var asked = kept ? [kept] : navigator.languages || [navigator.language || ""];
+    /* pt-BR, then pt, then any pt-…: a Portuguese from Portugal still reads the
+       Brazilian page rather than the English one. */
+    for (var j = 0; j < asked.length; j++) {
+      var tag = String(asked[j]).toLowerCase(), code = tag.split("-")[0], to = pages[tag] || pages[code];
+      for (var name in pages) if (!to && name !== "x-default" && name.split("-")[0] === code) to = pages[name];
+      if (!to) continue;
+      if (to === pages[page]) return;
+      return location.replace(new URL(to).pathname + location.search + location.hash);
+    }
+  })();
+</script>
+<link rel="alternate" type="application/atom+xml" title="Flux Atom" href="https://the-ponos.app/fr/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=lcd">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="L&#x27;application de bureau de Ponos — tes tickets Claude Code dans une fenêtre, et une tête dans la barre système — Ponos">
+<meta property="og:description" content="Une petite app Tauri qui ouvre la console Ponos dans sa propre fenêtre et pose la tête du robot près de l&#x27;horloge, son visage disant où en est Ponos : au travail, bloqué, tout va bien, ou injoignable.">
+<meta property="og:url" content="https://the-ponos.app/fr/product/desktop/">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://the-ponos.app/product/media/board-fr-light.webp">
+<meta property="og:image:alt" content="La page Tableau de la console : les colonnes Prêt, En cours et Bloqué, des cartes avec Lancer maintenant, une carte en cours avec « Ponos is working… Editing src/… » et Pause.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="L&#x27;application de bureau de Ponos — tes tickets Claude Code dans une fenêtre, et une tête dans la barre système — Ponos">
+<meta name="twitter:description" content="Une petite app Tauri qui ouvre la console Ponos dans sa propre fenêtre et pose la tête du robot près de l&#x27;horloge, son visage disant où en est Ponos : au travail, bloqué, tout va bien, ou injoignable.">
+<meta name="twitter:image" content="https://the-ponos.app/product/media/board-fr-light.webp">
+<meta name="twitter:image:alt" content="La page Tableau de la console : les colonnes Prêt, En cours et Bloqué, des cartes avec Lancer maintenant, une carte en cours avec « Ponos is working… Editing src/… » et Pause.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/fr/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Produit",
+      "item": "https://the-ponos.app/fr/product/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "App de bureau",
+      "item": "https://the-ponos.app/fr/product/desktop/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "L'application de bureau de Ponos — tes tickets Claude Code dans une fenêtre, et une tête dans la barre système",
+  "headline": "L'application de bureau de Ponos — tes tickets Claude Code dans une fenêtre, et une tête dans la barre système",
+  "description": "Une petite app Tauri qui ouvre la console Ponos dans sa propre fenêtre et pose la tête du robot près de l'horloge, son visage disant où en est Ponos : au travail, bloqué, tout va bien, ou injoignable.",
+  "url": "https://the-ponos.app/fr/product/desktop/",
+  "inLanguage": "fr",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "name": "Ponos",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Linux, macOS",
+    "url": "https://the-ponos.app/"
+  }
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5/index.css" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="/events.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/fr/" aria-label="Ponos, accueil">
+      <img src="/mascot/favicon.svg?v=lcd" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <details class="nav-drop"><summary class="btn btn-ghost btn-sm" aria-current="true">Produit<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/fr/product/board/">Le Tableau</a></li><li><a href="/fr/product/tickets/">Le ticket</a></li><li><a href="/fr/product/sessions/">Sessions</a></li><li><a href="/fr/product/review/">Revue et fusion</a></li><li><a href="/fr/product/recurrences/">Récurrences</a></li><li><a href="/fr/product/conversations/">Conversations</a></li><li><a href="/fr/product/on-prompt/">Le prompt On</a></li><li><a href="/fr/product/cli/">Ligne de commande</a></li><li><a href="/fr/product/github/">GitHub</a></li><li><a href="/fr/product/telegram/">Telegram</a></li><li><a href="/fr/product/slack/">Slack</a></li><li><a href="/fr/product/openrouter/">OpenRouter et modèles</a></li><li><a href="/fr/product/dokploy/">Dokploy et serveurs</a></li><li><a href="/fr/product/tailscale/">Tailscale</a></li><li><a href="/fr/product/mcp/">Serveur MCP</a></li><li><a href="/fr/product/desktop/">App de bureau</a></li><li><a href="/fr/product/phone/">Sur ton téléphone</a></li><li class="apart"><a href="/fr/product/">Toutes les fonctions →</a></li></ul></details><details class="nav-drop"><summary class="btn btn-ghost btn-sm">Guides<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/fr/guides/first-ticket/">Ton premier ticket</a></li><li><a href="/fr/guides/write-a-good-ticket/">Écrire un bon ticket</a></li><li><a href="/fr/guides/configure-a-project/">Régler un projet</a></li><li><a href="/fr/guides/recurrences/">Récurrences</a></li><li><a href="/fr/guides/from-your-phone/">Depuis ton téléphone</a></li><li><a href="/fr/guides/several-machines/">Plusieurs machines</a></li><li class="apart"><a href="/fr/guides/">Tous les guides →</a></li></ul></details><details class="nav-drop"><summary class="btn btn-ghost btn-sm">Ressources<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/fr/use-cases/">Cas d&#x27;usage</a></li><li><a href="/fr/compare/">Comparatifs</a></li><li><a href="/fr/blog/">Blog</a></li><li><a href="/docs/">Documentation (en anglais)</a></li><li><a href="/fr/help/questions/">Centre d&#x27;aide</a></li><li><a href="/fr/changelog/">Nouveautés</a></li><li><a href="/fr/safety/">Sécurité</a></li><li class="apart"><a href="/fr/">Ponos →</a></li></ul></details>
+      <a class="btn btn-outline btn-sm nav-docs" href="/docs/" hreflang="en">Docs</a>
+      <a class="btn btn-ghost btn-sm nav-community" href="https://github.com/hermez-agency/ponos/discussions" aria-label="La communauté de Ponos, sur GitHub Discussions" data-umami-event="community" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Communauté</span></a>
+      <a class="btn btn-ghost btn-sm nav-star" href="https://github.com/hermez-agency/ponos" aria-label="Star : une étoile pour Ponos sur GitHub" data-umami-event="star" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21.02 7 14.14l-5-4.87 6.91-1.01L12 2Z"/></svg><span>Star</span></a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/product/desktop/" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Basculer entre clair et sombre"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<nav class="crumbs wrap" aria-label="Fil d&#x27;Ariane"><a href="/fr/">Ponos</a> <span aria-hidden="true">›</span> <a href="/fr/product/">Produit</a> <span aria-hidden="true">›</span> <span aria-current="page">App de bureau</span></nav>
+<article class="prose compare use-case site-product">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=lcd" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Produit</span></p>
+  <h1>L&#x27;application de bureau de Ponos — tes tickets Claude Code dans une fenêtre, et une tête dans la barre système</h1>
+  <p class="lead">Une petite app Tauri qui ouvre la console Ponos dans sa propre fenêtre et pose la tête du robot près de l&#x27;horloge, son visage disant où en est Ponos : au travail, bloqué, tout va bien, ou injoignable.</p>
+</header>
+<p>La console est une page web, et une page web vit parmi les onglets de ton navigateur. L&#x27;application de bureau lui donne <strong>sa propre fenêtre</strong> — à part de tes onglets et de tes profils de navigateur —, une entrée dans le lanceur, et la tête de Ponos dans la <strong>barre système</strong>, près de l&#x27;horloge, qui dit où en sont les choses même fenêtre fermée.</p>
+<p>C&#x27;est une coque autour de la console, pas une seconde console : la fenêtre montre la page que sert <code>ponos service run</code>, donc tout ce qui suit est la console que tu connais déjà, dans sa fenêtre. Les images de cette page sont cette console ; le cadre de la fenêtre et la barre système sont ceux de ton bureau.</p>
+<figure class="wide shot"><div><img class="shot-light" src="/product/media/board-fr-light.webp" alt="La page Tableau de la console : les colonnes Prêt, En cours et Bloqué, des cartes avec Lancer maintenant, une carte en cours avec « Ponos is working… Editing src/… » et Pause." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/board-fr-dark.webp" alt="La page Tableau de la console : les colonnes Prêt, En cours et Bloqué, des cartes avec Lancer maintenant, une carte en cours avec « Ponos is working… Editing src/… » et Pause." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption>Ce que la fenêtre ouvre : le Tableau de la console. <span>Tableau de démonstration, données fictives.</span></figcaption></figure>
+<h2 id="un-visage-pres-de-l-horloge">Un visage près de l&#x27;horloge</h2>
+<p>L&#x27;icône demande à la console où en sont les choses toutes les cinq secondes, et montre l&#x27;un de quatre visages — le plus pressant l&#x27;emporte :</p>
+<table><thead><tr><th>Icône</th><th>État</th><th>Ce que ça veut dire</th></tr></thead><tbody><tr><td>yeux fermés</td><td>injoignable</td><td>le démon ne tourne pas, ou la console ne répond pas — le menu dit lequel</td></tr><tr><td>yeux en croix, une moue</td><td>bloqué</td><td>au moins un ticket est <em>Bloqué</em> ; leur nombre est écrit à côté de l&#x27;icône, et une notification part pour chaque nouveau</td></tr><tr><td>yeux plissés en barres</td><td>au travail</td><td>des tickets sont en cours</td></tr><tr><td>yeux ronds</td><td>tout va bien</td><td>rien en cours, rien de bloqué</td></tr></tbody></table>
+<p>Un ticket en revue t&#x27;attend aussi, mais exprès : il ne change pas l&#x27;icône. La première ligne du menu dit l&#x27;état en une phrase — <em>Je suis bloqué : 2 tickets attendent une réponse</em> —, puis l&#x27;état du démon, chaque ticket bloqué (un clic l&#x27;ouvre dans la fenêtre), <strong>Relancer le daemon</strong>, <strong>Lancer à l&#x27;ouverture de session</strong> et <strong>Quitter</strong>.</p>
+<figure class="wide shot"><div><img class="shot-light" src="/product/media/bell-fr-light.webp" alt="La cloche des notifications de la console ouverte sur le Tableau : une session qui attend une réponse, une étude de cas prête, des checks en échec, des tickets terminés." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/bell-fr-dark.webp" alt="La cloche des notifications de la console ouverte sur le Tableau : une session qui attend une réponse, une étude de cas prête, des checks en échec, des tickets terminés." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption>Dans la fenêtre, la cloche détaille ce que le visage de la barre résume. <span>Tableau de démonstration, données fictives.</span></figcaption></figure>
+<h2 id="toujours-la-jamais-deux-fois">Toujours là, jamais deux fois</h2>
+<p>Fermer la fenêtre la cache ; l&#x27;icône reste, et seul <strong>Quitter</strong> arrête l&#x27;app. La relancer ramène la fenêtre plutôt qu&#x27;une deuxième. Le premier lancement l&#x27;ajoute au démarrage de la session, fenêtre cachée — la case du menu le désactive.</p>
+<p>L&#x27;app trouve la console comme Ponos : <code>PONOS_URL</code> et <code>PONOS_TOKEN</code> s&#x27;ils sont définis, sinon la table <code>[web]</code> de <code>config.toml</code>, sinon <code>http://127.0.0.1:8787</code> et le jeton que garde la console. Elle les relit avant chaque question : une console démarrée après l&#x27;app est trouvée sans la relancer. La connexion de la fenêtre est son propre cookie, à part de tes navigateurs.</p>
+<figure class="wide shot"><div><img class="shot-light" src="/product/media/dashboard-fr-light.webp" alt="Le haut de la page Tableau : sessions, places, Pause, tickets traités, dollars dépensés, et les statistiques." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/dashboard-fr-dark.webp" alt="Le haut de la page Tableau : sessions, places, Pause, tickets traités, dollars dépensés, et les statistiques." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption>Le tableau de bord, à un clic de la barre système. <span>Tableau de démonstration, données fictives.</span></figcaption></figure>
+<figure class="wide shot film"><div><video class="shot-light" muted loop playsinline preload="none" poster="/product/media/flow-fr-light-poster.webp" width="1280" height="800" aria-label="Un ticket écrit dans Nouveau ticket, pris, revenu en revue avec son coût, puis validé."><source src="/product/media/flow-fr-light.mp4" type="video/mp4"><img src="/product/media/flow-fr-light.gif" alt="Un ticket écrit dans Nouveau ticket, pris, revenu en revue avec son coût, puis validé." width="1280" height="800" loading="lazy"></video><video class="shot-dark" muted loop playsinline preload="none" poster="/product/media/flow-fr-dark-poster.webp" width="1280" height="800" aria-label="Un ticket écrit dans Nouveau ticket, pris, revenu en revue avec son coût, puis validé."><source src="/product/media/flow-fr-dark.mp4" type="video/mp4"><img src="/product/media/flow-fr-dark.gif" alt="Un ticket écrit dans Nouveau ticket, pris, revenu en revue avec son coût, puis validé." width="1280" height="800" loading="lazy"></video></div><figcaption>Tout le trajet de la console, tel que la fenêtre le montre. <span>Filmé sur le tableau de démonstration.</span></figcaption></figure>
+<h2 id="l-installer">L&#x27;installer</h2>
+<p>L&#x27;app vit dans <code>desktop/tauri/</code> du dépôt et s&#x27;y construit : <code>npm run build</code> laisse un <code>.deb</code> et une AppImage sous <code>desktop/tauri/src-tauri/target/release/bundle/</code>. Installe le <code>.deb</code> avec <code>sudo apt install ./…/Ponos_0.1.0_amd64.deb</code>, ou lance l&#x27;AppImage telle quelle ; un <code>Dockerfile</code> à côté construit les deux sans Rust sur ta machine. Elle est faite avec Tauri, sur la webview du système (WebKitGTK sous Linux), et pèse quelques mégaoctets plutôt que la centaine d&#x27;un navigateur. Elle est construite et essayée sous Linux ; sous GNOME, la barre système demande l&#x27;extension <em>AppIndicator</em>, qu&#x27;Ubuntu livre activée.</p>
+<figure class="wide shot"><div><img class="shot-light" src="/product/media/conversations-fr-light.webp" alt="La page Conversations : une nouvelle conversation avec ses suggestions, et une autre qui a créé la carte d&#x27;un ticket." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/conversations-fr-dark.webp" alt="La page Conversations : une nouvelle conversation avec ses suggestions, et une autre qui a créé la carte d&#x27;un ticket." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption>Les conversations, comme toutes les pages de la console, s&#x27;ouvrent dans la fenêtre. <span>Tableau de démonstration, données fictives.</span></figcaption></figure>
+<p>Le détail est dans <a href="https://the-ponos.app/docs/console/#the-desktop-app-a-window-and-an-icon-by-the-clock">The desktop app</a> (en anglais) ; le Tableau qu&#x27;elle ouvre est sur <a href="/fr/product/board/">la page du Tableau</a>.</p>
+<script>
+  (function () {
+    var films = document.querySelectorAll('.film video');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || !('IntersectionObserver' in window)) {
+      Array.prototype.forEach.call(films, function (video) { video.controls = true; });
+      return;
+    }
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var video = entry.target;
+        if (entry.isIntersecting) video.play().catch(function () { video.controls = true; });
+        else video.pause();
+      });
+    }, { threshold: 0.3 });
+    Array.prototype.forEach.call(films, function (video) { seen.observe(video); });
+  })();
+</script>
+
+<footer class="article-foot"><span class="signature">Un produit Hermez</span></footer>
+</article>
+<section class="wrap more compare-more" aria-labelledby="more"><h2 id="more">Les autres fonctions</h2><ul><li><a href="/fr/product/board/">Le Tableau</a></li><li><a href="/fr/product/tickets/">Le ticket</a></li><li><a href="/fr/product/sessions/">Sessions</a></li><li><a href="/fr/product/review/">Revue et fusion</a></li><li><a href="/fr/product/recurrences/">Récurrences</a></li><li><a href="/fr/product/conversations/">Conversations</a></li><li><a href="/fr/product/on-prompt/">Le prompt On</a></li><li><a href="/fr/product/cli/">Ligne de commande</a></li><li><a href="/fr/product/github/">GitHub</a></li><li><a href="/fr/product/telegram/">Telegram</a></li><li><a href="/fr/product/slack/">Slack</a></li><li><a href="/fr/product/openrouter/">OpenRouter et modèles</a></li><li><a href="/fr/product/dokploy/">Dokploy et serveurs</a></li><li><a href="/fr/product/tailscale/">Tailscale</a></li><li><a href="/fr/product/mcp/">Serveur MCP</a></li><li><a href="/fr/product/phone/">Sur ton téléphone</a></li><li><a href="/fr/product/">Toutes les fonctions</a></li></ul></section>
+<section class="wrap get-ponos" id="install" aria-labelledby="install-title">
+  <h2 id="install-title">Essayer Ponos : une commande</h2>
+  <p>Elle vérifie ce que ta machine a, dit ce qui manque, démarre Ponos et ouvre sa console dans ton navigateur. Linux ou macOS — ou WSL —, Python 3.11+, git et Claude Code.</p>
+  <div class="install">
+    <span class="p" aria-hidden="true">$</span>
+    <code>curl -LsSf https://the-ponos.app/install | sh</code>
+    <button class="btn btn-outline btn-sm" type="button" aria-label="Copier la commande d&#x27;installation" data-done="Copié">Copier</button>
+  </div>
+  <p class="install-source">L&#x27;adresse courte lance <a href="https://github.com/hermez-agency/ponos/blob/main/install.sh" rel="noopener">install.sh</a> depuis le dépôt — lis-le d&#x27;abord si tu veux. Licence MIT.</p>
+</section>
+<script>
+  /* Copier la commande, et le bouton le dit un instant. */
+  document.querySelector('.install button').addEventListener('click', function () {
+    var btn = this, label = btn.textContent;
+    var done = function (said) { btn.textContent = said; setTimeout(function () { btn.textContent = label; }, 2000); };
+    var text = document.querySelector('.install code').textContent.trim();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(btn.getAttribute('data-done')); }, function () { done('×'); });
+    }
+  });
+</script>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="/fr/"><img src="/mascot/favicon.svg?v=lcd" alt="" width="28" height="28"> Ponos</a>
+      <p>Ponos — licence MIT · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">Un produit Hermez</a></p>
+    </div>
+    <nav aria-label="Produit"><h2><a href="/fr/product/">Produit</a></h2><ul><li><a href="/fr/product/board/">Le Tableau</a></li><li><a href="/fr/product/tickets/">Le ticket</a></li><li><a href="/fr/product/sessions/">Sessions</a></li><li><a href="/fr/product/review/">Revue et fusion</a></li><li><a href="/fr/product/recurrences/">Récurrences</a></li><li><a href="/fr/product/conversations/">Conversations</a></li><li><a href="/fr/product/on-prompt/">Le prompt On</a></li><li><a href="/fr/product/cli/">Ligne de commande</a></li><li><a href="/fr/product/github/">GitHub</a></li><li><a href="/fr/product/telegram/">Telegram</a></li><li><a href="/fr/product/slack/">Slack</a></li><li><a href="/fr/product/openrouter/">OpenRouter et modèles</a></li><li><a href="/fr/product/dokploy/">Dokploy et serveurs</a></li><li><a href="/fr/product/tailscale/">Tailscale</a></li><li><a href="/fr/product/mcp/">Serveur MCP</a></li><li><a href="/fr/product/desktop/">App de bureau</a></li><li><a href="/fr/product/phone/">Sur ton téléphone</a></li></ul></nav>
+    <nav aria-label="Guides"><h2><a href="/fr/guides/">Guides</a></h2><ul><li><a href="/fr/guides/first-ticket/">Ton premier ticket</a></li><li><a href="/fr/guides/write-a-good-ticket/">Écrire un bon ticket</a></li><li><a href="/fr/guides/configure-a-project/">Régler un projet</a></li><li><a href="/fr/guides/recurrences/">Récurrences</a></li><li><a href="/fr/guides/from-your-phone/">Depuis ton téléphone</a></li><li><a href="/fr/guides/several-machines/">Plusieurs machines</a></li></ul></nav>
+    <nav aria-label="Ressources"><h2>Ressources</h2><ul><li><a href="/fr/use-cases/">Cas d&#x27;usage</a></li><li><a href="/fr/compare/">Comparatifs</a></li><li><a href="/fr/blog/">Blog</a></li><li><a href="/docs/">Documentation (en anglais)</a></li><li><a href="/fr/help/questions/">Centre d&#x27;aide</a></li><li><a href="/fr/changelog/">Nouveautés</a></li><li><a href="/fr/safety/">Sécurité</a></li></ul></nav>
+    <nav aria-label="Elsewhere"><h2>Ponos</h2><ul>
+      <li><a href="/fr/help/" data-umami-event="help-open" data-umami-event-place="footer">Aider Ponos</a></li>
+      <li><a href="https://github.com/hermez-agency/ponos/discussions" data-umami-event="community" data-umami-event-place="footer">Communauté</a></li>
+      <li><a href="https://github.com/hermez-agency/ponos">Dépôt</a></li><li><a href="https://github.com/hermez-agency/ponos/issues">Signaler un bug</a></li><li><a href="/fr/blog/feed.xml">Flux Atom</a></li><li><a href="/llms.txt">llms.txt</a></li>
+      <li><a href="/fr/mentions-legales/">Mentions légales</a></li>
+      <li><a href="/fr/confidentialite/">Confidentialité</a></li>
+      <li><a href="/" hreflang="en" lang="en">English</a></li>
+    </ul></nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+  /* One menu open at a time, closed by a click elsewhere or by Escape. */
+  (function () {
+    var menus = document.querySelectorAll('.nav-drop');
+    function close(except) { Array.prototype.forEach.call(menus, function (m) { if (m !== except) m.open = false; }); }
+    Array.prototype.forEach.call(menus, function (m) { m.addEventListener('toggle', function () { if (m.open) close(m); }); });
+    document.addEventListener('click', function (event) { if (!event.target.closest('.nav-drop')) close(null); });
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') close(null); });
+  })();
+</script>
+</body>

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code sur ton abonnement, une clé API Anthropic ou OpenRouter — qui répond à tes tickets — Ponos</title>
+<meta name="description" content="Chaque session de Ponos est Claude Code, payé de l&#x27;une de trois façons : ton abonnement connecté, une clé API Anthropic ou OpenRouter. Choisis le fournisseur et le modèle, un par ticket, et suis ce qu&#x27;il coûte.">
+<link rel="canonical" href="https://the-ponos.app/fr/product/openrouter/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/product/openrouter/">
+<link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/openrouter/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/openrouter/">
+<script>
+  /* Only from the default page (x-default), and with location.replace, so Back
+     does not land on a page that sends you on again. The switch — a link with
+     both hreflang and lang — keeps the visitor's choice, which then wins over
+     the browser's languages. */
+  (function () {
+    var key = "ponos-lang", page = document.documentElement.lang.toLowerCase(), pages = {};
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a[hreflang][lang]");
+      if (link) try { localStorage.setItem(key, link.getAttribute("hreflang")); } catch (error) {}
+    }, true);
+    var links = document.querySelectorAll('link[rel="alternate"][hreflang]');
+    for (var i = 0; i < links.length; i++) pages[links[i].hreflang.toLowerCase()] = links[i].href;
+    if (!pages["x-default"] || pages[page] !== pages["x-default"]) return;
+    var kept = null;
+    try { kept = localStorage.getItem(key); } catch (error) { /* storage off: the browser decides */ }
+    var asked = kept ? [kept] : navigator.languages || [navigator.language || ""];
+    /* pt-BR, then pt, then any pt-…: a Portuguese from Portugal still reads the
+       Brazilian page rather than the English one. */
+    for (var j = 0; j < asked.length; j++) {
+      var tag = String(asked[j]).toLowerCase(), code = tag.split("-")[0], to = pages[tag] || pages[code];
+      for (var name in pages) if (!to && name !== "x-default" && name.split("-")[0] === code) to = pages[name];
+      if (!to) continue;
+      if (to === pages[page]) return;
+      return location.replace(new URL(to).pathname + location.search + location.hash);
+    }
+  })();
+</script>
+<link rel="alternate" type="application/atom+xml" title="Flux Atom" href="https://the-ponos.app/fr/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=lcd">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="Claude Code sur ton abonnement, une clé API Anthropic ou OpenRouter — qui répond à tes tickets — Ponos">
+<meta property="og:description" content="Chaque session de Ponos est Claude Code, payé de l&#x27;une de trois façons : ton abonnement connecté, une clé API Anthropic ou OpenRouter. Choisis le fournisseur et le modèle, un par ticket, et suis ce qu&#x27;il coûte.">
+<meta property="og:url" content="https://the-ponos.app/fr/product/openrouter/">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://the-ponos.app/product/media/settings-models-fr-light.webp">
+<meta property="og:image:alt" content="Réglages › Modèles et coûts dans la console Ponos : le fournisseur — CLI Claude Code sur ton abonnement, une clé API Anthropic ou OpenRouter — et le modèle par défaut.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Claude Code sur ton abonnement, une clé API Anthropic ou OpenRouter — qui répond à tes tickets — Ponos">
+<meta name="twitter:description" content="Chaque session de Ponos est Claude Code, payé de l&#x27;une de trois façons : ton abonnement connecté, une clé API Anthropic ou OpenRouter. Choisis le fournisseur et le modèle, un par ticket, et suis ce qu&#x27;il coûte.">
+<meta name="twitter:image" content="https://the-ponos.app/product/media/settings-models-fr-light.webp">
+<meta name="twitter:image:alt" content="Réglages › Modèles et coûts dans la console Ponos : le fournisseur — CLI Claude Code sur ton abonnement, une clé API Anthropic ou OpenRouter — et le modèle par défaut.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/fr/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Produit",
+      "item": "https://the-ponos.app/fr/product/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "OpenRouter et modèles",
+      "item": "https://the-ponos.app/fr/product/openrouter/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Claude Code sur ton abonnement, une clé API Anthropic ou OpenRouter — qui répond à tes tickets",
+  "headline": "Claude Code sur ton abonnement, une clé API Anthropic ou OpenRouter — qui répond à tes tickets",
+  "description": "Chaque session de Ponos est Claude Code, payé de l'une de trois façons : ton abonnement connecté, une clé API Anthropic ou OpenRouter. Choisis le fournisseur et le modèle, un par ticket, et suis ce qu'il coûte.",
+  "url": "https://the-ponos.app/fr/product/openrouter/",
+  "inLanguage": "fr",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "name": "Ponos",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Linux, macOS",
+    "url": "https://the-ponos.app/"
+  }
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5/index.css" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="/events.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/fr/" aria-label="Ponos, accueil">
+      <img src="/mascot/favicon.svg?v=lcd" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <details class="nav-drop"><summary class="btn btn-ghost btn-sm" aria-current="true">Produit<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/fr/product/board/">Le Tableau</a></li><li><a href="/fr/product/tickets/">Le ticket</a></li><li><a href="/fr/product/sessions/">Sessions</a></li><li><a href="/fr/product/review/">Revue et fusion</a></li><li><a href="/fr/product/recurrences/">Récurrences</a></li><li><a href="/fr/product/conversations/">Conversations</a></li><li><a href="/fr/product/on-prompt/">Le prompt On</a></li><li><a href="/fr/product/cli/">Ligne de commande</a></li><li><a href="/fr/product/github/">GitHub</a></li><li><a href="/fr/product/telegram/">Telegram</a></li><li><a href="/fr/product/slack/">Slack</a></li><li><a href="/fr/product/openrouter/">OpenRouter et modèles</a></li><li><a href="/fr/product/dokploy/">Dokploy et serveurs</a></li><li><a href="/fr/product/tailscale/">Tailscale</a></li><li><a href="/fr/product/mcp/">Serveur MCP</a></li><li><a href="/fr/product/desktop/">App de bureau</a></li><li><a href="/fr/product/phone/">Sur ton téléphone</a></li><li class="apart"><a href="/fr/product/">Toutes les fonctions →</a></li></ul></details><details class="nav-drop"><summary class="btn btn-ghost btn-sm">Guides<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/fr/guides/first-ticket/">Ton premier ticket</a></li><li><a href="/fr/guides/write-a-good-ticket/">Écrire un bon ticket</a></li><li><a href="/fr/guides/configure-a-project/">Régler un projet</a></li><li><a href="/fr/guides/recurrences/">Récurrences</a></li><li><a href="/fr/guides/from-your-phone/">Depuis ton téléphone</a></li><li><a href="/fr/guides/several-machines/">Plusieurs machines</a></li><li class="apart"><a href="/fr/guides/">Tous les guides →</a></li></ul></details><details class="nav-drop"><summary class="btn btn-ghost btn-sm">Ressources<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/fr/use-cases/">Cas d&#x27;usage</a></li><li><a href="/fr/compare/">Comparatifs</a></li><li><a href="/fr/blog/">Blog</a></li><li><a href="/docs/">Documentation (en anglais)</a></li><li><a href="/fr/help/questions/">Centre d&#x27;aide</a></li><li><a href="/fr/changelog/">Nouveautés</a></li><li><a href="/fr/safety/">Sécurité</a></li><li class="apart"><a href="/fr/">Ponos →</a></li></ul></details>
+      <a class="btn btn-outline btn-sm nav-docs" href="/docs/" hreflang="en">Docs</a>
+      <a class="btn btn-ghost btn-sm nav-community" href="https://github.com/hermez-agency/ponos/discussions" aria-label="La communauté de Ponos, sur GitHub Discussions" data-umami-event="community" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Communauté</span></a>
+      <a class="btn btn-ghost btn-sm nav-star" href="https://github.com/hermez-agency/ponos" aria-label="Star : une étoile pour Ponos sur GitHub" data-umami-event="star" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21.02 7 14.14l-5-4.87 6.91-1.01L12 2Z"/></svg><span>Star</span></a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/product/openrouter/" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Basculer entre clair et sombre"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<nav class="crumbs wrap" aria-label="Fil d&#x27;Ariane"><a href="/fr/">Ponos</a> <span aria-hidden="true">›</span> <a href="/fr/product/">Produit</a> <span aria-hidden="true">›</span> <span aria-current="page">OpenRouter et modèles</span></nav>
+<article class="prose compare use-case site-product">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=lcd" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Produit</span></p>
+  <h1>Claude Code sur ton abonnement, une clé API Anthropic ou OpenRouter — qui répond à tes tickets</h1>
+  <p class="lead">Chaque session de Ponos est Claude Code, payé de l&#x27;une de trois façons : ton abonnement connecté, une clé API Anthropic ou OpenRouter. Choisis le fournisseur et le modèle, un par ticket, et suis ce qu&#x27;il coûte.</p>
+</header>
+<p>Chaque session que Ponos lance est Claude Code, et Claude Code, il faut bien que quelqu&#x27;un le paie. Sur un portable, la réponse est souvent déjà là — <code>claude</code> a été connecté une fois, sur ton abonnement. Sur un serveur, ou pour d&#x27;autres modèles, c&#x27;est un choix, qui se fait dans <strong>Réglages › Modèles et coûts</strong>.</p>
+<h2 id="trois-fournisseurs">Trois fournisseurs</h2>
+<table><thead><tr><th>Fournisseur</th><th>Ce que c&#x27;est</th><th>Ce qui va avec</th></tr></thead><tbody><tr><td>CLI Claude Code</td><td>Claude Code connecté à ton nom, <code>claude auth login</code> une fois sur la machine</td><td>Ton abonnement. Le seul qui garde Claude in Chrome, et dont les crédits viennent par fenêtres, que Ponos sait attendre.</td></tr><tr><td>Clé API Anthropic</td><td><code>ANTHROPIC_API_KEY</code>, dans le coffre de Ponos ou l&#x27;environnement</td><td>Facturé au token. Pas de navigateur, rien à attendre.</td></tr><tr><td>OpenRouter</td><td><code>OPENROUTER_API_KEY</code></td><td>Les sessions tournent là-bas, et un modèle est un slug OpenRouter. Pas de navigateur, rien à attendre.</td></tr></tbody></table>
+<figure class="wide shot"><div><img class="shot-light" src="/product/media/settings-models-fr-light.webp" alt="Réglages › Modèles et coûts dans la console Ponos : le fournisseur — CLI Claude Code sur ton abonnement, une clé API Anthropic ou OpenRouter — et le modèle par défaut." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/settings-models-fr-dark.webp" alt="Réglages › Modèles et coûts dans la console Ponos : le fournisseur — CLI Claude Code sur ton abonnement, une clé API Anthropic ou OpenRouter — et le modèle par défaut." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption>Le fournisseur et le modèle par défaut, dans une seule carte. <span>Tableau de démonstration, données fictives.</span></figcaption></figure>
+<p>Une clé tapée là est scellée dans le coffre de Ponos, jamais écrite dans <code>config.toml</code>, et ne revient jamais au navigateur : le champ dit qu&#x27;elle est réglée et finit par …abcd, <strong>Tester la connexion</strong> demande à Anthropic si elle marche, et <strong>Oublier</strong> la retire. Une clé Anthropic n&#x27;est donnée à une session que si elle est le fournisseur — donnée à une session CLI, elle remplacerait sans bruit ton abonnement.</p>
+<h2 id="openrouter-de-deux-facons">OpenRouter, de deux façons</h2>
+<p>Une clé OpenRouter, c&#x27;est un compte devant tous les fournisseurs de modèles. Règle-la, et elle est simplement <em>là</em>, dans l&#x27;environnement de chaque session, en <code>OPENROUTER_API_KEY</code> : un ticket peut faire écrire un texte ou transcrire un fichier audio par un autre modèle et le payer, sans que le runner ait à savoir ce que c&#x27;est. La clé sert aussi au micro de la console : la dictée est transcrite par <code>openai/whisper-1</code> par défaut.</p>
+<p>Choisis <strong>OpenRouter</strong> comme fournisseur, et ce sont les sessions elles-mêmes qui tournent là-bas : Claude Code parle à OpenRouter au lieu d&#x27;Anthropic, et un modèle devient un slug comme <code>openai/gpt-5</code> ou <code>anthropic/claude-sonnet-4.5</code>. Deux choses viennent avec : Claude in Chrome ne se charge pas, et la facture est celle d&#x27;OpenRouter — plus de fenêtre d&#x27;abonnement à attendre.</p>
+<figure class="wide shot film"><div><video class="shot-light" muted loop playsinline preload="none" poster="/product/media/settings-fr-light-poster.webp" width="1280" height="800" aria-label="Les réglages des intégrations l&#x27;un après l&#x27;autre : GitHub, Communication, Modèles et coûts, MCP."><source src="/product/media/settings-fr-light.mp4" type="video/mp4"><img src="/product/media/settings-fr-light.gif" alt="Les réglages des intégrations l&#x27;un après l&#x27;autre : GitHub, Communication, Modèles et coûts, MCP." width="1280" height="800" loading="lazy"></video><video class="shot-dark" muted loop playsinline preload="none" poster="/product/media/settings-fr-dark-poster.webp" width="1280" height="800" aria-label="Les réglages des intégrations l&#x27;un après l&#x27;autre : GitHub, Communication, Modèles et coûts, MCP."><source src="/product/media/settings-fr-dark.mp4" type="video/mp4"><img src="/product/media/settings-fr-dark.gif" alt="Les réglages des intégrations l&#x27;un après l&#x27;autre : GitHub, Communication, Modèles et coûts, MCP." width="1280" height="800" loading="lazy"></video></div><figcaption>Modèles et coûts, entre Communication et MCP. <span>Filmé sur le tableau de démonstration.</span></figcaption></figure>
+<h2 id="un-modele-par-ticket-un-cout-par-ticket">Un modèle par ticket, un coût par ticket</h2>
+<p>Le modèle par défaut est <code>runner.model</code> ; un ticket, un agent ou une conversation peut nommer le sien. Le panneau latéral du ticket dit sur quoi il a tourné et ce qu&#x27;il a coûté, à côté du temps passé.</p>
+<figure class="wide shot"><div><img class="shot-light" src="/product/media/ticket-mission-fr-light.webp" alt="Un ticket en revue, « Rate limit the search endpoint » : sa mission à gauche et, sur le côté, son statut, le type Code / Sécurité, le coût 3,96 $, le modèle opus et le temps passé." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/ticket-mission-fr-dark.webp" alt="Un ticket en revue, « Rate limit the search endpoint » : sa mission à gauche et, sur le côté, son statut, le type Code / Sécurité, le coût 3,96 $, le modèle opus et le temps passé." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption>Le modèle et le coût, sur le ticket lui-même. <span>Tableau de démonstration, données fictives.</span></figcaption></figure>
+<p>Avant de partir, un ticket en <em>Prêt</em> affiche une estimation — le coût et la durée médians des tickets semblables, et ce qu&#x27;un sur cinq a dépassé — dès qu&#x27;au moins cinq d&#x27;entre eux ont rapporté un coût. Le haut du <em>Tableau</em> fait le total.</p>
+<figure class="wide shot"><div><img class="shot-light" src="/product/media/dashboard-fr-light.webp" alt="Le haut de la page Tableau : sessions, places 0/2, Pause, tickets traités et dollars dépensés, puis les statistiques Ouverts, Fermés, Créés, Dépensé avec le graphique d&#x27;activité." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/dashboard-fr-dark.webp" alt="Le haut de la page Tableau : sessions, places 0/2, Pause, tickets traités et dollars dépensés, puis les statistiques Ouverts, Fermés, Créés, Dépensé avec le graphique d&#x27;activité." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption>Ce qui a été dépensé, à côté de ce qui a été fait. <span>Tableau de démonstration, données fictives.</span></figcaption></figure>
+<h2 id="des-limites-qui-tiennent">Des limites qui tiennent</h2>
+<p>Sur l&#x27;abonnement, Ponos garde une réserve de chaque fenêtre — 5 % par défaut — pour que ton propre terminal ne reste jamais sans rien, et une fenêtre épuisée remet les tickets en <em>Prêt</em>, en attente de crédit, au lieu de les faire échouer. Avec une clé API ou OpenRouter, <code>[budget]</code> trace des lignes en dollars : <code>daily_usd</code> ne laisse plus rien partir une fois le total du jour atteint, <code>per_ticket_usd</code> arrête une session à sa limite et bloque le ticket avec la raison.</p>
+<p>Le détail : <a href="https://the-ponos.app/docs/configuration/#who-answers-the-sessions">Who answers the sessions</a>, <a href="https://the-ponos.app/docs/configuration/#every-other-model">Every other model</a> et <a href="https://the-ponos.app/docs/credits/#spending-limits">Spending limits</a> (en anglais).</p>
+<script>
+  (function () {
+    var films = document.querySelectorAll('.film video');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || !('IntersectionObserver' in window)) {
+      Array.prototype.forEach.call(films, function (video) { video.controls = true; });
+      return;
+    }
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var video = entry.target;
+        if (entry.isIntersecting) video.play().catch(function () { video.controls = true; });
+        else video.pause();
+      });
+    }, { threshold: 0.3 });
+    Array.prototype.forEach.call(films, function (video) { seen.observe(video); });
+  })();
+</script>
+
+<footer class="article-foot"><span class="signature">Un produit Hermez</span></footer>
+</article>
+<section class="wrap more compare-more" aria-labelledby="more"><h2 id="more">Les autres fonctions</h2><ul><li><a href="/fr/product/board/">Le Tableau</a></li><li><a href="/fr/product/tickets/">Le ticket</a></li><li><a href="/fr/product/sessions/">Sessions</a></li><li><a href="/fr/product/review/">Revue et fusion</a></li><li><a href="/fr/product/recurrences/">Récurrences</a></li><li><a href="/fr/product/conversations/">Conversations</a></li><li><a href="/fr/product/on-prompt/">Le prompt On</a></li><li><a href="/fr/product/cli/">Ligne de commande</a></li><li><a href="/fr/product/github/">GitHub</a></li><li><a href="/fr/product/telegram/">Telegram</a></li><li><a href="/fr/product/slack/">Slack</a></li><li><a href="/fr/product/dokploy/">Dokploy et serveurs</a></li><li><a href="/fr/product/tailscale/">Tailscale</a></li><li><a href="/fr/product/mcp/">Serveur MCP</a></li><li><a href="/fr/product/desktop/">App de bureau</a></li><li><a href="/fr/product/phone/">Sur ton téléphone</a></li><li><a href="/fr/product/">Toutes les fonctions</a></li></ul></section>
+<section class="wrap get-ponos" id="install" aria-labelledby="install-title">
+  <h2 id="install-title">Essayer Ponos : une commande</h2>
+  <p>Elle vérifie ce que ta machine a, dit ce qui manque, démarre Ponos et ouvre sa console dans ton navigateur. Linux ou macOS — ou WSL —, Python 3.11+, git et Claude Code.</p>
+  <div class="install">
+    <span class="p" aria-hidden="true">$</span>
+    <code>curl -LsSf https://the-ponos.app/install | sh</code>
+    <button class="btn btn-outline btn-sm" type="button" aria-label="Copier la commande d&#x27;installation" data-done="Copié">Copier</button>
+  </div>
+  <p class="install-source">L&#x27;adresse courte lance <a href="https://github.com/hermez-agency/ponos/blob/main/install.sh" rel="noopener">install.sh</a> depuis le dépôt — lis-le d&#x27;abord si tu veux. Licence MIT.</p>
+</section>
+<script>
+  /* Copier la commande, et le bouton le dit un instant. */
+  document.querySelector('.install button').addEventListener('click', function () {
+    var btn = this, label = btn.textContent;
+    var done = function (said) { btn.textContent = said; setTimeout(function () { btn.textContent = label; }, 2000); };
+    var text = document.querySelector('.install code').textContent.trim();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(btn.getAttribute('data-done')); }, function () { done('×'); });
+    }
+  });
+</script>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="/fr/"><img src="/mascot/favicon.svg?v=lcd" alt="" width="28" height="28"> Ponos</a>
+      <p>Ponos — licence MIT · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">Un produit Hermez</a></p>
+    </div>
+    <nav aria-label="Produit"><h2><a href="/fr/product/">Produit</a></h2><ul><li><a href="/fr/product/board/">Le Tableau</a></li><li><a href="/fr/product/tickets/">Le ticket</a></li><li><a href="/fr/product/sessions/">Sessions</a></li><li><a href="/fr/product/review/">Revue et fusion</a></li><li><a href="/fr/product/recurrences/">Récurrences</a></li><li><a href="/fr/product/conversations/">Conversations</a></li><li><a href="/fr/product/on-prompt/">Le prompt On</a></li><li><a href="/fr/product/cli/">Ligne de commande</a></li><li><a href="/fr/product/github/">GitHub</a></li><li><a href="/fr/product/telegram/">Telegram</a></li><li><a href="/fr/product/slack/">Slack</a></li><li><a href="/fr/product/openrouter/">OpenRouter et modèles</a></li><li><a href="/fr/product/dokploy/">Dokploy et serveurs</a></li><li><a href="/fr/product/tailscale/">Tailscale</a></li><li><a href="/fr/product/mcp/">Serveur MCP</a></li><li><a href="/fr/product/desktop/">App de bureau</a></li><li><a href="/fr/product/phone/">Sur ton téléphone</a></li></ul></nav>
+    <nav aria-label="Guides"><h2><a href="/fr/guides/">Guides</a></h2><ul><li><a href="/fr/guides/first-ticket/">Ton premier ticket</a></li><li><a href="/fr/guides/write-a-good-ticket/">Écrire un bon ticket</a></li><li><a href="/fr/guides/configure-a-project/">Régler un projet</a></li><li><a href="/fr/guides/recurrences/">Récurrences</a></li><li><a href="/fr/guides/from-your-phone/">Depuis ton téléphone</a></li><li><a href="/fr/guides/several-machines/">Plusieurs machines</a></li></ul></nav>
+    <nav aria-label="Ressources"><h2>Ressources</h2><ul><li><a href="/fr/use-cases/">Cas d&#x27;usage</a></li><li><a href="/fr/compare/">Comparatifs</a></li><li><a href="/fr/blog/">Blog</a></li><li><a href="/docs/">Documentation (en anglais)</a></li><li><a href="/fr/help/questions/">Centre d&#x27;aide</a></li><li><a href="/fr/changelog/">Nouveautés</a></li><li><a href="/fr/safety/">Sécurité</a></li></ul></nav>
+    <nav aria-label="Elsewhere"><h2>Ponos</h2><ul>
+      <li><a href="/fr/help/" data-umami-event="help-open" data-umami-event-place="footer">Aider Ponos</a></li>
+      <li><a href="https://github.com/hermez-agency/ponos/discussions" data-umami-event="community" data-umami-event-place="footer">Communauté</a></li>
+      <li><a href="https://github.com/hermez-agency/ponos">Dépôt</a></li><li><a href="https://github.com/hermez-agency/ponos/issues">Signaler un bug</a></li><li><a href="/fr/blog/feed.xml">Flux Atom</a></li><li><a href="/llms.txt">llms.txt</a></li>
+      <li><a href="/fr/mentions-legales/">Mentions légales</a></li>
+      <li><a href="/fr/confidentialite/">Confidentialité</a></li>
+      <li><a href="/" hreflang="en" lang="en">English</a></li>
+    </ul></nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+  /* One menu open at a time, closed by a click elsewhere or by Escape. */
+  (function () {
+    var menus = document.querySelectorAll('.nav-drop');
+    function close(except) { Array.prototype.forEach.call(menus, function (m) { if (m !== except) m.open = false; }); }
+    Array.prototype.forEach.call(menus, function (m) { m.addEventListener('toggle', function () { if (m.open) close(m); }); });
+    document.addEventListener('click', function (event) { if (!event.target.closest('.nav-drop')) close(null); });
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') close(null); });
+  })();
+</script>
+</body>

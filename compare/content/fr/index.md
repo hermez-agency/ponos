@@ -9,6 +9,8 @@ Ponos fait tourner **Claude Code** sur ta machine, ticket par ticket, depuis un 
 
 ## Ce que Ponos défend
 
+{{shot product/board | Le tableau Ponos dans la console, avec ses colonnes de Backlog à Terminé | Le tableau d'où part chaque comparaison : le tien, sur ta machine, MIT.}}
+
 - **Rien ne part sans ton oui.** Une pull request n'est fusionnée, une publication envoyée, que quand tu passes le ticket en *Validé* — sauf si tu le désactives toi-même, type par type.
 - **Quatre sortes de tâches, pas seulement du code.** Du code, de la rédaction, des actions externes dans un navigateur ou les réglages d'un service, des publications.
 - **Un tableau à toi.** La console et sa base, `ponos.db`, sur ta machine. Pas de compte, pas de cloud au milieu.

@@ -9,6 +9,8 @@ Ponos runs **Claude Code** on your machine, ticket by ticket, from a board of it
 
 ## What Ponos stands for
 
+{{shot product/board | The Ponos board in the console, with its columns from Backlog to Done | The board every comparison starts from: yours, on your machine, MIT.}}
+
 - **Nothing ships without your yes.** A pull request is merged, a post published, only when you move the ticket to *Validated* — unless you switch that off yourself, type by type.
 - **Four kinds of task, not only code.** Code, writing, external actions in a browser or a service's settings, publications.
 - **A board of your own.** The console and its database, `ponos.db`, on your machine. No account, no cloud in the middle.

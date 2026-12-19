@@ -26,6 +26,8 @@ Une action externe tourne avec **le navigateur autorisé** — celui de Ponos, c
 
 ## Ce que tu valides
 
+{{shot product/ticket-journal | L'onglet Journal d'un ticket dans la console Ponos, chaque étape de la session datée | Chaque étape de la session s'écrit dans le journal du ticket, datée, à relire avant de valider.}}
+
 Le changement est fait quand le ticket revient : ce que tu relis, c'est le journal. Compare-le à ce que tu as demandé ; la colonne *avant* est ce que tu remettrais si quelque chose n'allait pas. Un ticket qui touche le monde extérieur ne tourne jamais sur une supposition — voir plus bas.
 
 Quand tu préfères lire le changement avant qu'il soit fait, coupe-le en deux : un ticket de rédaction qui prépare les enregistrements exacts, puis l'action externe une fois que tu les as lus.

@@ -26,6 +26,8 @@ The session works in a **disposable `git worktree`**, on the ticket's own branch
 
 ## What you validate
 
+{{shot product/ticket-decide | A ticket in review in the Ponos console: its pull request, CI checks and the Validate button | The decision stays yours: the pull request, its CI, and *Validate* when you have read it.}}
+
 You read the pull request, as you would a colleague's. Good? Move the ticket to *Validated*: Ponos merges it the way your repository does (`squash` by default) and the ticket goes to *Done*. Not quite? Say what to change in a comment, or send it back to *Ready* with a word in the mission.
 
 Validating is a validation of the commit you read: if the pull request received another commit since, it is not merged, and the ticket comes back to *In review* naming both.

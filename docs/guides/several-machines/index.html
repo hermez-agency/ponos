@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ponos on several machines: a laptop, a server, and moving between them — Ponos</title>
+<meta name="description" content="Run Ponos on a server and reach it from your laptop, move a whole installation with ponos migrate and back, copy part of it with export and import, and keep one runner per board.">
+<link rel="canonical" href="https://the-ponos.app/guides/several-machines/">
+<link rel="alternate" hreflang="en" href="https://the-ponos.app/guides/several-machines/">
+<link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/guides/several-machines/">
+<link rel="alternate" hreflang="x-default" href="https://the-ponos.app/guides/several-machines/">
+<script>
+  /* Only from the default page (x-default), and with location.replace, so Back
+     does not land on a page that sends you on again. The switch — a link with
+     both hreflang and lang — keeps the visitor's choice, which then wins over
+     the browser's languages. */
+  (function () {
+    var key = "ponos-lang", page = document.documentElement.lang.toLowerCase(), pages = {};
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a[hreflang][lang]");
+      if (link) try { localStorage.setItem(key, link.getAttribute("hreflang")); } catch (error) {}
+    }, true);
+    var links = document.querySelectorAll('link[rel="alternate"][hreflang]');
+    for (var i = 0; i < links.length; i++) pages[links[i].hreflang.toLowerCase()] = links[i].href;
+    if (!pages["x-default"] || pages[page] !== pages["x-default"]) return;
+    var kept = null;
+    try { kept = localStorage.getItem(key); } catch (error) { /* storage off: the browser decides */ }
+    var asked = kept ? [kept] : navigator.languages || [navigator.language || ""];
+    /* pt-BR, then pt, then any pt-…: a Portuguese from Portugal still reads the
+       Brazilian page rather than the English one. */
+    for (var j = 0; j < asked.length; j++) {
+      var tag = String(asked[j]).toLowerCase(), code = tag.split("-")[0], to = pages[tag] || pages[code];
+      for (var name in pages) if (!to && name !== "x-default" && name.split("-")[0] === code) to = pages[name];
+      if (!to) continue;
+      if (to === pages[page]) return;
+      return location.replace(new URL(to).pathname + location.search + location.hash);
+    }
+  })();
+</script>
+<link rel="alternate" type="application/atom+xml" title="Atom feed" href="https://the-ponos.app/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="/mascot/favicon.svg?v=lcd">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ponos">
+<meta property="og:title" content="Ponos on several machines: a laptop, a server, and moving between them — Ponos">
+<meta property="og:description" content="Run Ponos on a server and reach it from your laptop, move a whole installation with ponos migrate and back, copy part of it with export and import, and keep one runner per board.">
+<meta property="og:url" content="https://the-ponos.app/guides/several-machines/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://the-ponos.app/product/media/settings-execution-en-light.webp">
+<meta property="og:image:alt" content="Settings, Execution: how tickets are picked up on this machine, with the number of tickets in parallel, the time limit per ticket and the review switches.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ponos on several machines: a laptop, a server, and moving between them — Ponos">
+<meta name="twitter:description" content="Run Ponos on a server and reach it from your laptop, move a whole installation with ponos migrate and back, copy part of it with export and import, and keep one runner per board.">
+<meta name="twitter:image" content="https://the-ponos.app/product/media/settings-execution-en-light.webp">
+<meta name="twitter:image:alt" content="Settings, Execution: how tickets are picked up on this machine, with the number of tickets in parallel, the time limit per ticket and the review switches.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ponos",
+      "item": "https://the-ponos.app/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guides",
+      "item": "https://the-ponos.app/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Several machines",
+      "item": "https://the-ponos.app/guides/several-machines/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "name": "Ponos on several machines: a laptop, a server, and moving between them",
+  "headline": "Ponos on several machines: a laptop, a server, and moving between them",
+  "description": "Run Ponos on a server and reach it from your laptop, move a whole installation with ponos migrate and back, copy part of it with export and import, and keep one runner per board.",
+  "url": "https://the-ponos.app/guides/several-machines/",
+  "inLanguage": "en",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Hermez",
+    "url": "https://hermez.dev"
+  },
+  "about": {
+    "@type": "SoftwareApplication",
+    "name": "Ponos",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Linux, macOS",
+    "url": "https://the-ponos.app/"
+  }
+}
+</script>
+<script>
+  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */
+  try { var kept = localStorage.getItem("ponos-theme");
+    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", dark); } catch (error) {}
+</script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5/index.css" rel="stylesheet">
+<link rel="stylesheet" href="/blog/blog.css">
+<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>
+<script src="/events.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="Ponos, home">
+      <img src="/mascot/favicon.svg?v=lcd" alt="" width="28" height="28">
+      Ponos
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <details class="nav-drop"><summary class="btn btn-ghost btn-sm">Product<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/product/board/">The board</a></li><li><a href="/product/tickets/">The ticket</a></li><li><a href="/product/sessions/">Sessions</a></li><li><a href="/product/review/">Review and merge</a></li><li><a href="/product/recurrences/">Recurrences</a></li><li><a href="/product/conversations/">Conversations</a></li><li><a href="/product/on-prompt/">The On prompt</a></li><li><a href="/product/cli/">Command line</a></li><li><a href="/product/github/">GitHub</a></li><li><a href="/product/telegram/">Telegram</a></li><li><a href="/product/slack/">Slack</a></li><li><a href="/product/openrouter/">OpenRouter and models</a></li><li><a href="/product/dokploy/">Dokploy and servers</a></li><li><a href="/product/tailscale/">Tailscale</a></li><li><a href="/product/mcp/">MCP server</a></li><li><a href="/product/desktop/">Desktop app</a></li><li><a href="/product/phone/">On your phone</a></li><li class="apart"><a href="/product/">All features →</a></li></ul></details><details class="nav-drop"><summary class="btn btn-ghost btn-sm" aria-current="true">Guides<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/guides/first-ticket/">Your first ticket</a></li><li><a href="/guides/write-a-good-ticket/">Writing a good ticket</a></li><li><a href="/guides/configure-a-project/">Configuring a project</a></li><li><a href="/guides/recurrences/">Recurrences</a></li><li><a href="/guides/from-your-phone/">From your phone</a></li><li><a href="/guides/several-machines/">Several machines</a></li><li class="apart"><a href="/guides/">All guides →</a></li></ul></details><details class="nav-drop"><summary class="btn btn-ghost btn-sm">Resources<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul class="nav-drop-panel"><li><a href="/use-cases/">Use cases</a></li><li><a href="/compare/">Compare</a></li><li><a href="/blog/">Blog</a></li><li><a href="/docs/">Documentation</a></li><li><a href="/help/questions/">Help center</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/safety/">Safety</a></li><li class="apart"><a href="/">Ponos →</a></li></ul></details>
+      <a class="btn btn-outline btn-sm nav-docs" href="/docs/">Docs</a>
+      <a class="btn btn-ghost btn-sm nav-community" href="https://github.com/hermez-agency/ponos/discussions" aria-label="Ponos&#x27;s community, on GitHub Discussions" data-umami-event="community" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Community</span></a>
+      <a class="btn btn-ghost btn-sm nav-star" href="https://github.com/hermez-agency/ponos" aria-label="Star Ponos on GitHub" data-umami-event="star" data-umami-event-place="header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21.02 7 14.14l-5-4.87 6.91-1.01L12 2Z"/></svg><span>Star</span></a>
+      <a class="btn btn-ghost btn-sm lang-switch" href="/fr/guides/several-machines/" hreflang="fr" lang="fr" aria-label="Lire cette page en français">FR</a>
+      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<nav class="crumbs wrap" aria-label="Breadcrumb"><a href="/">Ponos</a> <span aria-hidden="true">›</span> <a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">Several machines</span></nav>
+<article class="prose compare use-case site-guides">
+<header>
+  <p class="product"><img src="/mascot/favicon.svg?v=lcd" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>Guides</span></p>
+  <h1>Ponos on several machines: a laptop, a server, and moving between them</h1>
+  <p class="lead">Run Ponos on a server and reach it from your laptop, move a whole installation with ponos migrate and back, copy part of it with export and import, and keep one runner per board.</p>
+</header>
+<p>Ponos runs where you install it: one daemon, one console, one <code>ponos.db</code>. Using more than one machine is a matter of deciding which one runs the tickets, reaching it from the others, and moving the installation when that changes.</p>
+<h2 id="1-keep-one-runner-per-board">1. Keep one runner per board</h2>
+<p><strong>Run one runner, not two.</strong> Claiming a ticket is a read then a write, so two runners watching the same board would now and then start the same ticket twice. If you keep a copy on your laptop next to a server, keep it stopped:</p>
+<pre><code class="language-sh">ponos service off      # the daemon, the console and the Tailscale doors stopped
+ponos service status   # says stopped — one instance at a time
+</code></pre>
+<h2 id="2-choose-where-it-runs">2. Choose where it runs</h2>
+<p>A laptop sleeps; a server does not. Nothing in Ponos assumes a desktop, but a few things change on a server:</p>
+<ul><li><strong>Claude Code needs its own sign-in there</strong> — once, or <code>CLAUDE_CODE_OAUTH_TOKEN</code> from <code>claude setup-token</code>, or an <code>ANTHROPIC_API_KEY</code>, billed per token;</li><li><strong>pull requests need GitHub without a keyring</strong> — a GitHub App connected from the console, or a scoped <code>GH_TOKEN</code>;</li><li><strong>desktop notifications have no screen</strong> — Telegram, Slack or the console&#x27;s push notifications become how you hear about anything;</li><li><strong>paths differ</strong> — a project&#x27;s <em>Repository path</em>, in its Settings tab, is kept in each machine&#x27;s <code>ponos.db</code>, so each machine sets its own.</li></ul>
+<p>The Dokploy template or <code>compose.yaml</code> puts the whole of it in a container.</p>
+<h2 id="3-size-the-machine-s-places">3. Size the machine&#x27;s places</h2>
+<p><strong>Settings › Execution</strong> says how this machine runs tickets: how often it checks the board, how many tickets run in parallel (two by default), how long one may take, and the review settings. A server with room can take more places than a laptop shared with your browser.</p>
+<figure class="wide shot"><div><img class="shot-light" src="/product/media/settings-execution-en-light.webp" alt="Settings, Execution: how tickets are picked up on this machine, with the number of tickets in parallel, the time limit per ticket and the review switches." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/settings-execution-en-dark.webp" alt="Settings, Execution: how tickets are picked up on this machine, with the number of tickets in parallel, the time limit per ticket and the review switches." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption><em>Settings › Execution</em>: this machine&#x27;s places and limits. <span>Demonstration board, made-up data.</span></figcaption></figure>
+<h2 id="4-see-which-machine-took-a-ticket">4. See which machine took a ticket</h2>
+<p>A ticket records the machine that claimed it — <strong>Taken by</strong>, among its facts. It matters in two cases: a ticket in progress under another machine&#x27;s name is left alone when a machine tidies tickets abandoned by a reboot, and a comment on a ticket another machine ran is that machine&#x27;s to pick up.</p>
+<figure class="wide shot"><div><img class="shot-light" src="/product/media/ticket-live-en-light.webp" alt="A ticket in progress, Migrate the blog to MDX, its Activity tab showing the session&#x27;s steps as they are written, and its side panel with Taken by ponos@devbox." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/ticket-live-en-dark.webp" alt="A ticket in progress, Migrate the blog to MDX, its Activity tab showing the session&#x27;s steps as they are written, and its side panel with Taken by ponos@devbox." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption><em>Taken by</em>: the machine whose session is writing these steps. <span>Demonstration board, made-up data.</span></figcaption></figure>
+<h2 id="5-reach-it-from-your-other-machines">5. Reach it from your other machines</h2>
+<p>The console listens on loopback. From your laptop, tunnel rather than widen:</p>
+<pre><code class="language-sh">ssh -L 8787:127.0.0.1:8787 &lt;the machine running it&gt;
+</code></pre>
+<p>then <code>http://127.0.0.1:8787</code>. Or put both machines on a Tailscale network and serve the console there — see <a href="/guides/from-your-phone/">From your phone</a>. For the session links, <code>session_host</code> under <code>[runner]</code> names the ssh destination, and a click opens the session over ssh.</p>
+<h2 id="6-move-the-whole-installation">6. Move the whole installation</h2>
+<p>To move the installation that runs your tickets — laptop to server, and back — use <code>ponos migrate</code>. It carries everything: <code>ponos.db</code>, the vault and its key, the files, <code>config.toml</code>.</p>
+<p>On the machine you leave:</p>
+<pre><code class="language-sh">ponos migrate check          # what stands in the way: sessions, the daemon, unpushed work
+ponos pause                  # nothing new starts; wait for the sessions to end
+ponos service off
+ponos migrate export -o ~/   # ponos-migration-&lt;date&gt;.tar.gz — it holds every secret
+</code></pre>
+<p>On the machine you arrive on, its daemon and console stopped:</p>
+<pre><code class="language-sh">ponos migrate import &lt;archive&gt; --dry-run   # what would arrive, writing nothing
+ponos migrate import &lt;archive&gt; --yes       # this Ponos replaced, left paused
+ponos resume                               # once you have looked
+</code></pre>
+<p>What was there is kept in <code>before-migration-&lt;date&gt;/</code>. The machine keeps its own keys — <code>workspace_root</code>, the console&#x27;s address, <code>[machine]</code>, <code>[browsers.*]</code> — and the clones are not carried: each project is cloned again from GitHub by its first ticket. Worktrees holding work nobody pushed do not travel either; <code>check</code> lists them. Delete the archive once imported.</p>
+<h2 id="7-or-copy-only-part-of-it">7. Or copy only part of it</h2>
+<p><code>ponos export</code> and <code>ponos import</code> — or <strong>Settings › Export &amp; import</strong> — carry what you choose, without any secret: settings, projects, context, memories, goals, recurrences, ideas, skills, tickets. The import merges by default and replaces nothing; nothing starts on its own — a ready ticket arrives as a draft, every recurrence arrives switched off.</p>
+<h2 id="8-check-the-machine-you-now-use">8. Check the machine you now use</h2>
+<p>The top of the Board page shows this machine&#x27;s runner: the sessions writing, the places taken, the pause, what was spent. Its <em>Summary</em> in Settings, or <code>ponos doctor</code>, says what is missing.</p>
+<figure class="wide shot"><div><img class="shot-light" src="/product/media/dashboard-en-light.webp" alt="The top of the Board page: the strip with the sessions, the places 0 of 2, Pause, tickets handled and dollars spent, then the statistics: open, closed, created, spent, an activity chart and tickets by type and project." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/dashboard-en-dark.webp" alt="The top of the Board page: the strip with the sessions, the places 0 of 2, Pause, tickets handled and dollars spent, then the statistics: open, closed, created, spent, an activity chart and tickets by type and project." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption>The strip over the board: this machine&#x27;s places and what it spent. <span>Demonstration board, made-up data.</span></figcaption></figure>
+<p>The full procedure, with its checklist, is in <a href="https://the-ponos.app/docs/installation/#moving-a-whole-installation">Moving a whole installation</a>; the server&#x27;s specifics in <a href="https://the-ponos.app/docs/server/#on-a-server">On a server</a>.</p>
+
+<footer class="article-foot"><span class="signature">A Hermez product</span></footer>
+</article>
+<section class="wrap more compare-more" aria-labelledby="more"><h2 id="more">The other guides</h2><ul><li><a href="/guides/first-ticket/">Your first ticket</a></li><li><a href="/guides/write-a-good-ticket/">Writing a good ticket</a></li><li><a href="/guides/configure-a-project/">Configuring a project</a></li><li><a href="/guides/recurrences/">Recurrences</a></li><li><a href="/guides/from-your-phone/">From your phone</a></li><li><a href="/guides/">All guides</a></li></ul></section>
+<section class="wrap get-ponos" id="install" aria-labelledby="install-title">
+  <h2 id="install-title">Try Ponos: one command</h2>
+  <p>It checks what your machine has, says what is missing, starts Ponos and opens its console in your browser. Linux or macOS — or WSL —, Python 3.11+, git and Claude Code.</p>
+  <div class="install">
+    <span class="p" aria-hidden="true">$</span>
+    <code>curl -LsSf https://the-ponos.app/install | sh</code>
+    <button class="btn btn-outline btn-sm" type="button" aria-label="Copy the install command" data-done="Copied">Copy</button>
+  </div>
+  <p class="install-source">The short address runs <a href="https://github.com/hermez-agency/ponos/blob/main/install.sh" rel="noopener">install.sh</a> from the repository — read it first if you like. MIT licence.</p>
+</section>
+<script>
+  /* Copier la commande, et le bouton le dit un instant. */
+  document.querySelector('.install button').addEventListener('click', function () {
+    var btn = this, label = btn.textContent;
+    var done = function (said) { btn.textContent = said; setTimeout(function () { btn.textContent = label; }, 2000); };
+    var text = document.querySelector('.install code').textContent.trim();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(btn.getAttribute('data-done')); }, function () { done('×'); });
+    }
+  });
+</script>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="/"><img src="/mascot/favicon.svg?v=lcd" alt="" width="28" height="28"> Ponos</a>
+      <p>Ponos — MIT licence · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">A Hermez product</a></p>
+    </div>
+    <nav aria-label="Product"><h2><a href="/product/">Product</a></h2><ul><li><a href="/product/board/">The board</a></li><li><a href="/product/tickets/">The ticket</a></li><li><a href="/product/sessions/">Sessions</a></li><li><a href="/product/review/">Review and merge</a></li><li><a href="/product/recurrences/">Recurrences</a></li><li><a href="/product/conversations/">Conversations</a></li><li><a href="/product/on-prompt/">The On prompt</a></li><li><a href="/product/cli/">Command line</a></li><li><a href="/product/github/">GitHub</a></li><li><a href="/product/telegram/">Telegram</a></li><li><a href="/product/slack/">Slack</a></li><li><a href="/product/openrouter/">OpenRouter and models</a></li><li><a href="/product/dokploy/">Dokploy and servers</a></li><li><a href="/product/tailscale/">Tailscale</a></li><li><a href="/product/mcp/">MCP server</a></li><li><a href="/product/desktop/">Desktop app</a></li><li><a href="/product/phone/">On your phone</a></li></ul></nav>
+    <nav aria-label="Guides"><h2><a href="/guides/">Guides</a></h2><ul><li><a href="/guides/first-ticket/">Your first ticket</a></li><li><a href="/guides/write-a-good-ticket/">Writing a good ticket</a></li><li><a href="/guides/configure-a-project/">Configuring a project</a></li><li><a href="/guides/recurrences/">Recurrences</a></li><li><a href="/guides/from-your-phone/">From your phone</a></li><li><a href="/guides/several-machines/">Several machines</a></li></ul></nav>
+    <nav aria-label="Resources"><h2>Resources</h2><ul><li><a href="/use-cases/">Use cases</a></li><li><a href="/compare/">Compare</a></li><li><a href="/blog/">Blog</a></li><li><a href="/docs/">Documentation</a></li><li><a href="/help/questions/">Help center</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/safety/">Safety</a></li></ul></nav>
+    <nav aria-label="Elsewhere"><h2>Ponos</h2><ul>
+      <li><a href="/help/" data-umami-event="help-open" data-umami-event-place="footer">Help Ponos</a></li>
+      <li><a href="https://github.com/hermez-agency/ponos/discussions" data-umami-event="community" data-umami-event-place="footer">Community</a></li>
+      <li><a href="https://github.com/hermez-agency/ponos">Repository</a></li><li><a href="https://github.com/hermez-agency/ponos/issues">Report a bug</a></li><li><a href="/blog/feed.xml">Atom feed</a></li><li><a href="/llms.txt">llms.txt</a></li>
+      <li><a href="/legal/">Legal notice</a></li>
+      <li><a href="/privacy/">Privacy</a></li>
+      <li><a href="/fr/" hreflang="fr" lang="fr">Français</a></li>
+    </ul></nav>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (error) {}
+  });
+  /* One menu open at a time, closed by a click elsewhere or by Escape. */
+  (function () {
+    var menus = document.querySelectorAll('.nav-drop');
+    function close(except) { Array.prototype.forEach.call(menus, function (m) { if (m !== except) m.open = false; }); }
+    Array.prototype.forEach.call(menus, function (m) { m.addEventListener('toggle', function () { if (m.open) close(m); }); });
+    document.addEventListener('click', function (event) { if (!event.target.closest('.nav-drop')) close(null); });
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') close(null); });
+  })();
+</script>
+</body>

@@ -1,0 +1,104 @@
+[
+  {
+    "version": "0.3.0",
+    "match": "Plusieurs conversations répondent",
+    "media_en": "{{film chat | A conversation in the Ponos console: a request typed, the answer, and the card of the ticket it created. | A conversation writes a ticket, and shows its card under the answer.}}",
+    "media_fr": "{{film chat | Une conversation dans la console de Ponos : une demande tapée, la réponse, et la carte du ticket qu'elle a créé. | Une conversation écrit un ticket, et montre sa carte sous la réponse.}}"
+  },
+  {
+    "version": "0.3.0",
+    "match": "sépare la **Mission**",
+    "media_en": "{{shot product/ticket-mission | A ticket in review, its Mission tab open: what to do, when it is done, and its automation. | The *Mission* tab: what is asked, apart from what came back.}}",
+    "media_fr": "{{shot product/ticket-mission | Un ticket en revue, son onglet Mission ouvert : ce qu'il faut faire, quand c'est fini, et son automatisation. | L'onglet *Mission* : ce qui est demandé, à part de ce qui est revenu.}}"
+  },
+  {
+    "version": "0.3.0",
+    "match": "Une page **Contexte**",
+    "media_en": "{{shot product/context | The Context page of the console: what every ticket is told, and its tabs Memory, Library, Skills and Vault. | The *Context* page, where everything a session receives besides its ticket lives.}}",
+    "media_fr": "{{shot product/context | La page Contexte de la console : ce que chaque ticket reçoit, et ses onglets Mémoire, Bibliothèque, Skills et Coffre-fort. | La page *Contexte*, où vit tout ce qu'une session reçoit en plus de son ticket.}}"
+  },
+  {
+    "version": "0.3.0",
+    "match": "Sur téléphone, le tableau de bord",
+    "media_en": "{{shot product/phone-board | The Ponos console on a phone: the board, its status chips and the bottom bar. | The board on a phone.}}",
+    "media_fr": "{{shot product/phone-board | La console de Ponos sur un téléphone : le tableau, ses puces de statut et la barre du bas. | Le tableau sur un téléphone.}}"
+  },
+  {
+    "version": "0.3.0",
+    "match": "Un outil peut ouvrir un ticket par une URL",
+    "media_en": "{{shot product/settings-triggers | Settings › Triggers in the Ponos console. | The triggers: a key per tool that turns its events into tickets.}}",
+    "media_fr": "{{shot product/settings-triggers | Réglages › Déclencheurs dans la console de Ponos. | Les déclencheurs : une clé par outil, qui fait de ses événements des tickets.}}"
+  },
+  {
+    "version": "0.3.0",
+    "match": "Un ticket de code peut demander un plan",
+    "media_en": "{{shot product/new-ticket | The New ticket dialog filled in, with its Plan first box among the options. | *Plan first*, in the *New ticket* dialog.}}",
+    "media_fr": "{{shot product/new-ticket | La fenêtre Nouveau ticket remplie, avec sa case Plan d'abord parmi les options. | *Plan d'abord*, dans la fenêtre *Nouveau ticket*.}}"
+  },
+  {
+    "version": "0.2.0",
+    "match": "Unblock and Decide, on the cards",
+    "media_en": "{{shot product/board-review | The board's Blocked and In review columns, their cards with Unblock and Decide. | *Unblock* and *Decide*, on the cards that wait on you.}}",
+    "media_fr": "{{shot product/board-review | Les colonnes Bloqué et En revue du tableau, leurs cartes avec Débloquer et Décider. | *Débloquer* et *Décider*, sur les cartes qui t'attendent.}}"
+  },
+  {
+    "version": "0.2.0",
+    "match": "A bell in the console's header",
+    "media_en": "{{shot product/bell | The notification bell opened over the board. | The bell: what asks for your attention.}}",
+    "media_fr": "{{shot product/bell | La cloche des notifications ouverte au-dessus du tableau. | La cloche : ce qui demande ton attention.}}"
+  },
+  {
+    "version": "0.2.0",
+    "match": "A ticket in review shows whether its CI passes",
+    "media_en": "{{shot product/ticket-decide | A ticket in review, its Decide tab: the pull request, its CI, the points to check and the choices. | The pull request and its CI, on the ticket.}}",
+    "media_fr": "{{shot product/ticket-decide | Un ticket en revue, son onglet Décider : la pull request, sa CI, les points à vérifier et les choix. | La pull request et sa CI, sur le ticket.}}"
+  },
+  {
+    "version": "0.2.0",
+    "match": "Connect GitHub in one click",
+    "media_en": "{{shot product/settings-github | Settings › GitHub: Connect GitHub, or a fine-grained token. | GitHub, connected from the console.}}",
+    "media_fr": "{{shot product/settings-github | Réglages › GitHub : Connecter GitHub, ou un jeton à granularité fine. | GitHub, connecté depuis la console.}}"
+  },
+  {
+    "version": "0.2.0",
+    "match": "One command, then the browser",
+    "media_en": "{{film terminal-install | A terminal: the install command and its output, then ponos --version. | One command installs Ponos.}}",
+    "media_fr": "{{film terminal-install | Un terminal : la commande d'installation et ce qu'elle répond, puis ponos --version. | Une commande installe Ponos.}}"
+  },
+  {
+    "version": "0.1.0",
+    "match": "Tickets that come back on their own",
+    "media_en": "{{film schedules | The Schedules page: the list of recurrences, then the month's calendar. | The recurrences, as a list and as a calendar.}}",
+    "media_fr": "{{film schedules | La page Récurrences : la liste, puis le calendrier du mois. | Les récurrences, en liste et en calendrier.}}"
+  },
+  {
+    "version": "0.1.0",
+    "match": "The console from your phone, over Tailscale",
+    "media_en": "{{film phone | The Ponos console on a phone: the board scrolled to In review, a ticket opened. | The console on a phone.}}",
+    "media_fr": "{{film phone | La console de Ponos sur un téléphone : le tableau jusqu'à En revue, un ticket ouvert. | La console sur un téléphone.}}"
+  },
+  {
+    "version": "0.1.0",
+    "match": "An *Ideas* page",
+    "media_en": "{{shot product/ideas | The Ideas page: scored idea cards to keep, throw away or turn into a ticket. | The *Ideas* page.}}",
+    "media_fr": "{{shot product/ideas | La page Idées : des cartes d'idées notées, à garder, jeter ou changer en ticket. | La page *Idées*.}}"
+  },
+  {
+    "version": "0.1.0",
+    "match": "A statistics page in the console",
+    "media_en": "{{shot product/dashboard | The top of the Board page: the strip and the statistics. | The statistics, above the board.}}",
+    "media_fr": "{{shot product/dashboard | Le haut de la page Tableau : la barre d'état et les statistiques. | Les statistiques, au-dessus du tableau.}}"
+  },
+  {
+    "version": "0.1.0",
+    "match": "A ticket moved to *Ready* becomes a Claude Code session",
+    "media_en": "{{film flow | On the board: a ticket written, taken, back in review with its cost, then validated. | A ticket, from written to validated.}}",
+    "media_fr": "{{film flow | Sur le tableau : un ticket écrit, pris, revenu en revue avec son coût, puis validé. | Un ticket, de l'écriture à la validation.}}"
+  },
+  {
+    "version": "0.1.0",
+    "match": "Progress written as the session runs",
+    "media_en": "{{film live | A ticket's Activity tab while the session works: the steps appear one after the other. | The session's steps, as they are written.}}",
+    "media_fr": "{{film live | L'onglet Activité d'un ticket pendant que la session travaille : les étapes s'ajoutent l'une après l'autre. | Les étapes de la session, à mesure qu'elles s'écrivent.}}"
+  }
+]

@@ -26,6 +26,8 @@ La première session prépare tout — le texte, les visuels, la cible, le momen
 
 ## Ce que tu valides
 
+{{shot product/board-review | Le tableau Ponos avec des tickets en attente dans En revue, chacun avec Décider et Débloquer sur sa carte | Rien ne part tant que le ticket attend en *En revue* : la carte dit ce qu'elle attend de toi.}}
+
 Tu lis le post. Change un mot sur place, ou demande un autre angle en commentaire. Quand il est juste, passe le ticket en *Validé* : une seconde session le publie **mot pour mot**, tel que la page le tient, et le ticket passe en *Terminé* avec l'endroit où il est parti.
 
 Depuis ton téléphone, le même geste : Telegram ou Slack te disent que le post est prêt, et ta réponse arrive sur le ticket — [être prévenu, et répondre d'un mot](https://the-ponos.app/docs/channels/#being-told-and-answering-with-one-word) (en anglais).

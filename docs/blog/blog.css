@@ -346,3 +346,60 @@ footer.site, body > footer { margin-top: 6rem; border-top: 1px solid var(--borde
 .guide .article-foot { margin-top: 2rem; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* -- le site produit : la nav en trois menus (Produit, Guides, Ressources), le pied de page
+ *    en colonnes, les films et les captures de téléphone, le journal des nouveautés -- */
+.nav-drop { position: relative; }
+.nav-drop > summary { list-style: none; gap: .25rem; color: var(--muted-foreground); }
+.nav-drop > summary::-webkit-details-marker { display: none; }
+.nav-drop > summary:hover, .nav-drop > summary[aria-current], .nav-drop[open] > summary { color: var(--foreground); }
+.nav-drop > summary svg { width: .875rem; height: .875rem; transition: transform .15s; }
+.nav-drop[open] > summary svg { transform: rotate(180deg); }
+.nav-drop-panel {
+  position: absolute; top: calc(100% + .375rem); left: 0; z-index: 60; min-width: 15rem; max-height: min(70vh, 32rem); overflow-y: auto;
+  margin: 0; padding: .375rem; list-style: none; border: 1px solid var(--border); border-radius: var(--radius-xl);
+  background: var(--popover, var(--card)); color: var(--popover-foreground, var(--foreground)); box-shadow: 0 12px 32px rgb(0 0 0 / .12);
+}
+.nav-drop-panel a { display: block; padding: .4375rem .625rem; border-radius: var(--radius-md); font-size: .875rem; line-height: 1.35; text-decoration: none; }
+.nav-drop-panel a:hover { background: var(--accent); color: var(--accent-foreground); }
+.nav-drop-panel .apart { margin-top: .25rem; padding-top: .25rem; border-top: 1px solid var(--border); }
+.nav-drop-panel .apart a { color: var(--primary); font-weight: 500; }
+@media (max-width: 860px) { .nav-docs { display: none; } }
+@media (max-width: 600px) {
+  .nav-drop > summary { padding: 0 .375rem; }
+  .nav-drop > summary svg { display: none; }
+  .nav-drop:nth-of-type(n + 2) .nav-drop-panel { left: auto; right: -4rem; }
+}
+@media (max-width: 420px) { .nav-star { display: none; } }
+
+.foot-grid { display: grid; gap: 2rem 2.5rem; grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr)); font-size: .875rem; color: var(--muted-foreground); }
+@media (max-width: 960px) { .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .foot-brand { grid-column: 1 / -1; } }
+.foot-grid h2 { margin-bottom: .75rem; font-size: .8125rem; font-weight: 600; color: var(--foreground); }
+.foot-grid h2 a { text-decoration: none; }
+.foot-grid ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .375rem; }
+.foot-grid a { text-decoration: none; }
+.foot-grid a:hover { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+.foot-brand .brand { margin: 0 0 .75rem; color: var(--foreground); }
+.foot-brand p { margin: 0; }
+.foot-brand p a { color: var(--foreground); }
+
+.prose figure video { display: block; width: 100%; height: auto; }
+.prose figure.phone > div { display: flex; justify-content: center; border: 0; background: none; overflow: visible; }
+.prose figure.phone > div > img, .prose figure.phone > div > video {
+  width: min(100%, 20rem); border: 6px solid color-mix(in srgb, var(--foreground) 14%, transparent); border-radius: 2rem; overflow: hidden;
+}
+.shot.phone .shot-dark, .dark .shot.phone .shot-light { display: none; }
+.site-card .thumb { overflow: hidden; border-bottom: 1px solid var(--border); aspect-ratio: 16 / 10; }
+.site-card .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; border: 0; border-radius: 0; }
+.site-card .thumb .shot-dark, .dark .site-card .thumb .shot-light { display: none; }
+.dark .site-card .thumb .shot-dark { display: block; }
+.site-card { overflow: hidden; }
+
+.changelog .release { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+.changelog .release h2 { font-size: 1.75rem; }
+.changelog .release-date { margin: .25rem 0 0; font-size: .9375rem; color: var(--muted-foreground); }
+.changelog .release h3 { margin-top: 1.5rem; font-size: 1.0625rem; }
+.changes { margin: .75rem 0 0; padding-left: 1.25rem; }
+.changes li { margin-top: .5rem; line-height: 1.6; }
+.changes li p { margin: 0; }
+.changes .shot { margin: 1rem 0 1.5rem; }

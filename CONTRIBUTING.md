@@ -931,6 +931,57 @@ kept in their browser (`ponos-help` in localStorage) and never sent. The page as
 and promises nothing in return. Every page's header has *Star* beside *Docs* (`star`), its
 footer *Help Ponos*, and an article leads there under its install block (`help-open`).
 
+### The product pages, the guides, the help center and the changelog
+
+Four more sections, built by the same script, in English and French:
+
+- `/product/` and `/product/<slug>/` — one page per feature (the board, a ticket, the live
+  sessions, review and merge, the recurrences, the conversations, the « On » prompt, each
+  integration, MCP, the CLI, the desktop app, the phone), from
+  `product/content/<lang>/<slug>.md`;
+- `/guides/` and `/guides/<slug>/` — step-by-step guides, from `guides/content/<lang>/<slug>.md`;
+- `/help/questions/` and `/help/<slug>/` — the help center, one question per page, from
+  `help/questions/<lang>/<slug>.md` (`/help/` itself stays the *Help Ponos* page);
+- `/changelog/` — the released versions of `CHANGELOG.md`, `Unreleased` left out.
+
+A page is a frontmatter — `name` (menus, cards, breadcrumb), `title`, `description`,
+`order` — then Markdown, `## FAQ` last if any; `index.md` is the section's index, whose cards
+the build adds. The same slug in both languages makes one page with its `hreflang`. Pictures
+are lines of their own:
+
+```markdown
+{{shot product/board | The alt text. | The line under it.}}
+{{film flow | The alt text of what moves. | The line under it.}}
+```
+
+A product page shows at least three screens and one film, a guide at least one picture —
+fewer and the build stops, as it does on a picture missing in one language or theme. The
+help pages carry `FAQPage` JSON-LD, the others `TechArticle`; all are in `sitemap.xml` with
+their `hreflang` and in the Product block of `llms.txt`. The changelog's pictures are named in
+`changelog/highlights.json`: an entry's version, a few words of its text (`match`), and the
+picture in each language — a match that finds nothing stops the build. Since `/changelog/`
+is built from `CHANGELOG.md`, a release rebuilds the site: run `python3 scripts/build_blog.py`
+after `scripts/release.py bump` and commit `docs/changelog/` with it. The use cases and the
+comparisons take the same `{{shot product/…}}` lines.
+
+Every picture is the console itself, on a demonstration board: `node scripts/shoot-product.mjs`
+starts a throwaway `ponos service run` (the board of `scripts/demo.py`, a stand-in `claude`
+that writes and works through the real API, `gh` and `systemctl` from `scripts/workbench.py`),
+opens each screen in headless Chrome over the DevTools protocol — one Chrome per language,
+the console's own French — and writes `docs/product/media/<shot>-<lang>-<theme>.webp`
+(1280×800, a phone 390×844). Its films are screencasts of the same console while the stand-in
+works — a ticket from *New ticket* to *Validated*, a session's steps, a conversation that
+writes a ticket, the recurrences, the settings, the phone — encoded by `ffmpeg` into
+`<film>-<lang>-<theme>.mp4` (H.264, played muted when in view), a `.gif` for where a video
+does not play, and a `-poster.webp`. The two terminal films replay the real output of
+`install.sh`, run from a local clone into a scratch `HOME`, and of the CLI on the demo board.
+Nothing on them is the machine's: the pages' text is checked for the user's name and home
+before each picture, and paths are written `~/…`. `--only board,flow`, `--lang fr`,
+`--theme dark`, `--no-films` and `--no-terminal` shoot part of it; `--look` writes into the
+throwaway directory instead of `docs/`, `--keep` leaves it; `SHOOT_DEBUG=<dir>` saves the screen after each
+click. It needs Node, Google Chrome and `ffmpeg`, and the console's build in
+`src/ponos/web/static`.
+
 ### The documentation on the site
 
 `/docs/` is the guide itself: one page per file of `guide/` — in the order and under the

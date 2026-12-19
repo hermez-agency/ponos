@@ -25,6 +25,8 @@ Vibe Kanban a popularisé le kanban des agents de code : une tâche, un git work
 
 ## Rien n'entre sans ton oui
 
+{{shot product/board-review | Le tableau Ponos : des tickets en attente dans En revue, Décider et Débloquer sur leurs cartes | Dans Ponos, ce qu'une session a fait attend en *En revue* jusqu'à ton oui.}}
+
 Vibe Kanban protège ta branche principale — un agent ne peut ni pousser ni fusionner sans toi — et te laisse le geste suivant, dans son interface. Ponos fait de ce geste une étape du tableau : un ticket revient en *En revue*, tu le lis là ou sur GitHub, et le passer en *Validé* fusionne la pull request ou publie le texte. Le tableau se met ensuite à jour tout seul.
 
 ## Quatre sortes de tâches, pas seulement du code
@@ -32,6 +34,8 @@ Vibe Kanban protège ta branche principale — un agent ne peut ni pousser ni fu
 Vibe Kanban est un kanban de tâches de code. Un ticket Ponos peut aussi être de la **rédaction** — un texte écrit dans le ticket —, une **action externe** menée dans un navigateur ou les réglages d'un service, chaque changement journalisé, ou une **publication** préparée puis envoyée seulement une fois validée. Un seul tableau pour tout le backlog, pas seulement son code.
 
 ## Un tableau à toi, et ton téléphone
+
+{{shot product/phone-board | La console Ponos sur un téléphone, les colonnes du tableau l'une sous l'autre | La même console sur ton téléphone, par Tailscale.}}
 
 Le tableau de Ponos, c'est sa console et `ponos.db`, sur ta machine, sans rien à héberger à côté. Quand un ticket pose une question ou revient, Telegram ou Slack te prévient, et ce que tu y réponds arrive sur le ticket — *oui* est une réponse entière.
 
