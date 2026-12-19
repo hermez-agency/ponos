@@ -46,6 +46,18 @@
    use yet; `stylesheet.test.ts` keeps the built sheet free of both shapes. */
 @source not inline("group-has-disabled/field:opacity-50 group-has-data-horizontal/field:text-balance group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:self-start has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px");
 
+/* A row a thumb swipes sideways — a phone's tabs, its pills — with no bar
+   under it. Every element draws a thin one (`theme.css`), right for a mouse;
+   under a row of pills, on a phone, it slid along with the swipe and read as
+   a thing on the page. The row still scrolls by touch, wheel and keyboard;
+   where the bar helps a mouse, the class goes behind `max-md:`. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* `react-remove-scroll-bar` sets this on `<body>` while a window holds the page
    still. Nothing reads it, and inherited — what an unregistered property is —
    every element under the body was restyled to carry it: 16 ms at 2,000 nodes,

@@ -2127,11 +2127,22 @@ def the_console_scrolls_in_its_own_colours() -> None:
     second time — a `::-webkit-scrollbar` of its own would not even be read,
     Chrome taking the standard properties over the pseudo-elements once they
     are set.
+
+    One class takes the bar away rather than drawing it: `scrollbar-none`, on
+    the rows of tabs a phone swipes sideways, where the thin bar slid along
+    under the pills like a thing on the page. It hides, and nothing more.
     """
     theme = (FRONTEND / "src/theme.css").read_text(encoding="utf-8")
     assert "scrollbar-width: thin;" in theme, "the bars are the browser's width again"
     assert "scrollbar-color: var(--border) transparent;" in theme, "the bars left the theme"
     own = (FRONTEND / "src/index.css").read_text(encoding="utf-8")
+    hidden = re.search(r"@utility scrollbar-none \{\n(.*?)\n\}\n", own, re.S)
+    assert hidden, "the rows a phone swipes show their bar again"
+    hides = " ".join(hidden[1].split())
+    assert hides == "scrollbar-width: none; &::-webkit-scrollbar { display: none; }", (
+        "scrollbar-none does more than hide"
+    )
+    own = own.replace(hidden[0], "")
     assert "scrollbar" not in own, "the console draws Brand Assets' bars a second time"
     built = _built("css").read_text(encoding="utf-8")
     assert "color-scheme" in built, "the browser is left to guess at the page's colours"

@@ -517,7 +517,7 @@ function TicketTabs({
       <div className="border-b">
       {/* Scrolled sideways only: the pixel by which its tabs sit on the line
           under them made it a thing the wheel scrolled, one pixel, instead of the page. */}
-      <TabsList className="-mb-px h-auto w-full justify-start gap-0.5 overflow-x-auto overflow-y-hidden rounded-none bg-transparent p-0 pb-px sm:gap-1">
+      <TabsList className="-mb-px h-auto w-full justify-start gap-0.5 overflow-x-auto overflow-y-hidden rounded-none max-md:scrollbar-none bg-transparent p-0 pb-px sm:gap-1">
         {/* What the ticket waits for, first. */}
         {deciding && action ? (
           <TabsTrigger
