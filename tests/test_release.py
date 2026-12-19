@@ -781,7 +781,11 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     # came to 554.2 kB and the ceiling went to 555 kB, by ticket. Brand Assets'
     # « Orbite » sky (PON-803) — in dark, four halos the scroll moves in
     # parallax, and a clearer glass — added 0.3 kB of CSS, to 554.5 kB, under
-    # that ceiling.
+    # that ceiling. A project's active work (PON-799) keeps its band, its head
+    # and its marks behind a `lazy()`, but the list's wiring in `tickets.tsx`,
+    # the rule that hides the package's head and six sentences of French are
+    # drawn with every board: 0.65 kB, to 555.1 kB, and the ceiling went to
+    # 556 kB, by ticket.
     # For a reader of French, that is with the dictionary the page then asks
     # for: the heavier of the two first loads is the one held to the budget.
     page = (STATIC / "index.html").read_text(encoding="utf-8")
@@ -792,7 +796,7 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     assert len(french) == 1, f"one French dictionary expected, the build left {french}"
     assert french[0] not in first, "the French dictionary is fetched by readers of English too"
     weight = sum(len(gzip.compress(path.read_bytes(), compresslevel=9)) for path in first + french)
-    assert weight < 555_000, f"the first load in French is {weight // 1000} kB compressed"
+    assert weight < 556_000, f"the first load in French is {weight // 1000} kB compressed"
 
 
 @case

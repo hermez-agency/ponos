@@ -514,6 +514,7 @@ export function TicketSearch({
   const on = active(query)
   const filtering = on > 0 || Boolean(query.text.trim())
   const shortcut = hotkeyLabel("search")
+  const direct = projects ? DIRECT : DIRECT.filter((facet) => facet !== "project")
 
   const facetFilter = (facet: Facet) => (
     <FacetFilter
@@ -574,7 +575,12 @@ export function TicketSearch({
           )}
         </div>
 
-        <div className="hidden items-center gap-1.5 @4xl:flex">{DIRECT.map(facetFilter)}</div>
+        {/* Under a project, where the panel is narrower than the board: Status
+            and Priority stay on the search's line, at the head of the results,
+            rather than behind "Filters" — there is no Project to offer. */}
+        <div className={cn("items-center gap-1.5", projects ? "hidden @4xl:flex" : "flex flex-wrap")}>
+          {direct.map(facetFilter)}
+        </div>
 
         <Button
           variant="outline"
@@ -607,7 +613,7 @@ export function TicketSearch({
           className={cn("basis-full flex-wrap items-center gap-1.5", unfolded ? "flex" : "hidden")}
         >
           {(Object.keys(facets) as Facet[]).map((facet) =>
-            DIRECT.includes(facet) ? (
+            !projects && DIRECT.includes(facet) ? null : DIRECT.includes(facet) ? (
               <div key={facet} className="contents @4xl:hidden">
                 {facetFilter(facet)}
               </div>

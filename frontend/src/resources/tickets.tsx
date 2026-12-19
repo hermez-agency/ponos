@@ -854,14 +854,20 @@ function BoardTop() {
   )
 }
 
-/** The same list drawn inside another page: reread when the stream moves, and none of the dashboard's figures. */
+/** The same list drawn inside another page: reread when the stream moves, and none of the dashboard's figures.
+ *
+ * Under a project, its own head instead of the package's (see `ProjectTicketsHead`). */
 function EmbeddedTop() {
-  const { fetchData } = useCurrentViewResourceContext()
+  const { fetchData, resource } = useCurrentViewResourceContext()
   useRememberedLayout(TICKETS)
   const latest = React.useRef(fetchData)
   latest.current = fetchData
   React.useEffect(() => subscribeBoard(() => latest.current()), [])
-  return null
+  return resource["@id"] === PROJECT_TICKETS ? (
+    <React.Suspense fallback={null}>
+      <LazyProjectTicketsHead />
+    </React.Suspense>
+  ) : null
 }
 
 function DashboardTop({
@@ -969,14 +975,16 @@ function heading(
   total?: number,
   series = false,
   places?: number,
-  select?: React.ReactNode
+  select?: React.ReactNode,
+  /** Drawn in place of the dot: a project's lit columns (see `project-board.tsx`). */
+  icon?: React.ReactNode
 ) {
   const filled = total ?? count
   const full = filled !== undefined && places !== undefined && key === "running"
   return (
     <span className="flex items-center gap-2">
       {select}
-      <span className={cn("size-1.5 shrink-0 rounded-full", SEED[key] ?? "bg-muted-foreground")} />
+      {icon ?? <span className={cn("size-1.5 shrink-0 rounded-full", SEED[key] ?? "bg-muted-foreground")} />}
       <span className="truncate">{capital(name)}</span>
       {count === undefined && !full ? null : (
         <span
@@ -1058,6 +1066,7 @@ function BoardColumn({
   total,
   series,
   places,
+  lit = false,
   dragging,
   onDragging,
 }: {
@@ -1079,6 +1088,8 @@ function BoardColumn({
   series: boolean
   /** How many tickets the runner takes at once — the board's, so only on the board. */
   places?: number
+  /** A project's In progress or Blocked, with tickets the search keeps: drawn first to the eye. */
+  lit?: boolean
   dragging: boolean
   onDragging: (dragging: boolean) => void
 }) {
@@ -1115,10 +1126,15 @@ function BoardColumn({
     <div
       onDrop={keepDropped}
       data-board-column={column}
+      data-active={lit || undefined}
       className={cn(
         "group/column flex flex-1 basis-0 snap-start flex-col gap-2 *:w-auto *:min-w-0 [&_header>p]:flex-1 [&_header>span]:hidden",
         // Alone on a phone's screen, it takes the width there is.
         "max-md:min-w-0",
+        // Lit: the card's ground rather than the column's wash, a border in the
+        // ink of the text — not the orange a card dragged over it takes.
+        lit &&
+          "[&>:first-child:not(.border-primary)]:bg-card [&>:first-child:not(.border-primary)]:border-foreground/40 [&_header>p]:font-semibold",
         COLUMN_MIN
       )}
     >
@@ -1126,7 +1142,7 @@ function BoardColumn({
         identifierKey="column"
         valueIdentifier={{
           value: column,
-          label: heading(column, label, mine.length, total, series, places, select),
+          label: heading(column, label, mine.length, total, series, places, select, lit ? activeIcon(column) : undefined),
         }}
         isDragging={dragging}
         handleDragging={onDragging}
@@ -1313,7 +1329,9 @@ function BoardColumns({ rows: all = [] }: ListComponentPropsInterface) {
   }
   const { kept: rows, filtering } = useTicketFilter(all)
   const everyTicket = React.useMemo(() => all.map((row) => row.data as Ticket), [all])
+  const keptTickets = React.useMemo(() => rows.map((row) => row.data as Ticket), [rows])
   const { resource } = useCurrentViewResourceContext()
+  const project = resource["@id"] === PROJECT_TICKETS
   const [dragging, setDragging] = React.useState(false)
   const [emptyShown, setEmptyShown] = useEmptyColumnsShown()
   const strip = React.useRef<HTMLDivElement>(null)
@@ -1378,15 +1396,45 @@ function BoardColumns({ rows: all = [] }: ListComponentPropsInterface) {
       return new Map(was).set(key, new Set(was.get(key)).add(id))
     })
 
+  // A project's board opens on its first lit column, In progress or Blocked,
+  // the columns before it a button away on the left: in a panel two columns
+  // wide they were out of sight. Held there while the columns settle their
+  // width, and let go of at the first touch — where the strip goes next is
+  // the person's.
+  const lit = (key: string) =>
+    project && isActive(key) && (grouped.get(key)?.length ?? 0) > 0
+  const firstLit = columns.find((column) => lit(column.key))?.key
+  /** The column aimed at: not yet chosen, chosen, or let go of (`null`). */
+  const aimed = React.useRef<string | null | undefined>(undefined)
+  const align = React.useCallback(() => {
+    const element = strip.current
+    const key = aimed.current
+    if (!element || !key) return
+    const target = element.querySelector<HTMLElement>(`[data-board-column="${key}"]`)
+    // At once: the strip scrolls smoothly, and a glide from Draft is a board moving on its own.
+    if (target) element.scrollTo({ left: target.offsetLeft - element.offsetLeft, behavior: "instant" })
+  }, [])
+  const letGo = () => {
+    aimed.current = null
+  }
+  React.useLayoutEffect(() => {
+    if (aimed.current !== undefined || !firstLit) return
+    aimed.current = firstLit
+    align()
+  }, [firstLit, align])
+
   React.useEffect(() => {
     const element = strip.current
     if (!element) return
     measure()
-    const observer = new ResizeObserver(measure)
+    const observer = new ResizeObserver(() => {
+      align()
+      measure()
+    })
     observer.observe(element)
     for (const child of Array.from(element.children)) observer.observe(child)
     return () => observer.disconnect()
-  }, [measure, board.columns.length, rows.length, hidden, dragging])
+  }, [measure, align, board.columns.length, rows.length, hidden, dragging])
 
   const scroll = (direction: 1 | -1) =>
     strip.current?.scrollBy({ left: direction * strip.current.clientWidth * 0.8, behavior: "smooth" })
@@ -1407,11 +1455,8 @@ function BoardColumns({ rows: all = [] }: ListComponentPropsInterface) {
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <TicketSearch
-        tickets={everyTicket}
-        shown={rows.length}
-        projects={resource["@id"] !== PROJECT_TICKETS}
-      />
+      <TicketSearch tickets={everyTicket} shown={rows.length} projects={!project} />
+      {project ? <ActiveWork shown={keptTickets} /> : null}
       {filtering && !rows.length ? <NoMatch /> : null}
       {empty.size ? (
         <p className="text-muted-foreground flex items-center justify-end gap-1 text-xs">
@@ -1434,7 +1479,12 @@ function BoardColumns({ rows: all = [] }: ListComponentPropsInterface) {
           onChoose={choose}
         />
       ) : null}
-      <div className={cn("relative", filtering && !rows.length && "hidden")}>
+      <div
+        className={cn("relative", filtering && !rows.length && "hidden")}
+        onPointerDownCapture={letGo}
+        onWheelCapture={letGo}
+        onKeyDownCapture={letGo}
+      >
         <div
           ref={strip}
           onScroll={measure}
@@ -1465,8 +1515,9 @@ function BoardColumns({ rows: all = [] }: ListComponentPropsInterface) {
                 onMore={() => openMore(column.key)}
                 onDropped={(id) => keepDropped(column.key, id)}
                 total={totals(column.key)}
-                series={resource["@id"] !== PROJECT_TICKETS}
-                places={resource["@id"] !== PROJECT_TICKETS ? board.places : undefined}
+                series={!project}
+                places={project ? undefined : board.places}
+                lit={lit(column.key)}
                 dragging={dragging}
                 onDragging={setDragging}
               />
@@ -1509,6 +1560,37 @@ function BoardColumns({ rows: all = [] }: ListComponentPropsInterface) {
   )
 }
 
+/* What a project's tickets put first — their head, the work in progress and
+ * blocked, the marks of those columns —, fetched with a project's page (see
+ * `project-board.tsx`). */
+export const ACTIVE = ["running", "blocked"] as const
+const isActive = (key: string): key is (typeof ACTIVE)[number] => (ACTIVE as readonly string[]).includes(key)
+
+const LazyProjectTicketsHead = React.lazy(() =>
+  import("@/components/console/project-board").then((module) => ({ default: module.ProjectTicketsHead }))
+)
+const LazyActiveWork = React.lazy(() =>
+  import("@/components/console/project-board").then((module) => ({ default: module.ActiveWork }))
+)
+const LazyActiveMark = React.lazy(() =>
+  import("@/components/console/project-board").then((module) => ({ default: module.ActiveMark }))
+)
+
+/** The band over a project's results, once its chunk is here. */
+const ActiveWork = ({ shown }: { shown: Ticket[] }) => (
+  <React.Suspense fallback={null}>
+    <LazyActiveWork shown={shown} />
+  </React.Suspense>
+)
+
+/** A lit column's mark, the column's dot until its chunk is here. */
+const activeIcon = (key: string) =>
+  isActive(key) ? (
+    <React.Suspense fallback={<span className={cn("size-1.5 shrink-0 rounded-full", SEED[key])} />}>
+      <LazyActiveMark column={key} />
+    </React.Suspense>
+  ) : undefined
+
 /* The bar that acts on the cards picked, fetched with the first one (see `bulk-bar.tsx`). */
 const LazyTicketWaits = React.lazy(() =>
   import("@/components/console/ticket-waits").then((module) => ({ default: module.TicketWaits }))
@@ -1529,19 +1611,22 @@ const LazyBulkBar = React.lazy(() =>
 function TicketTable({ rows: all = [] }: ListComponentPropsInterface) {
   const { kept, filtering } = useTicketFilter(all)
   const everyTicket = React.useMemo(() => all.map((row) => row.data as Ticket), [all])
+  const keptTickets = React.useMemo(() => kept.map((row) => row.data as Ticket), [kept])
   const { resource } = useCurrentViewResourceContext()
+  const project = resource["@id"] === PROJECT_TICKETS
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <TicketSearch
         tickets={everyTicket}
         shown={kept.length}
-        projects={resource["@id"] !== PROJECT_TICKETS}
+        projects={!project}
         trailing={
           <div data-slot="ticket-fields">
             <FieldsMenu />
           </div>
         }
       />
+      {project ? <ActiveWork shown={keptTickets} /> : null}
       {filtering && !kept.length ? <NoMatch /> : <ListTable rows={kept} />}
     </div>
   )
