@@ -20,6 +20,10 @@ async function open(page: Page) {
 }
 
 const item = (page: Page, name: string) => page.locator("[data-project-item]", { hasText: name })
+// The list opens on a project already: a click on that one would put it away.
+async function choose(page: Page, name: string) {
+  if ((await item(page, name).getAttribute("aria-pressed")) !== "true") await item(page, name).click()
+}
 const panel = (page: Page) => page.locator("[data-project-panel]")
 const tab = (scope: Page | ReturnType<typeof panel>, name: string) => scope.getByRole("tab", { name, exact: true })
 
@@ -31,11 +35,12 @@ test.describe("at 1440px", () => {
     const aside = (await page.locator("[data-projects-aside]").boundingBox())!
     const first = (await item(page, "Website").boundingBox())!
     expect(first.x + first.width).toBeLessThanOrEqual(aside.x)
-    await expect(panel(page)).toHaveCount(0)
+    // The list opens on a project, not on a hint.
+    await expect(panel(page)).toHaveCount(1)
     // The standing context is not here: it has a page of its own.
     await expect(page.locator('[data-slot="context-block"]')).toHaveCount(0)
 
-    await item(page, "Website").click()
+    await choose(page, "Website")
     await expect(item(page, "Website")).toHaveAttribute("aria-pressed", "true")
     await expect(panel(page).getByRole("heading", { name: "Website" })).toBeVisible()
     await expect(panel(page)).toContainText("example/website")
@@ -48,14 +53,14 @@ test.describe("at 1440px", () => {
     await expect(page.locator('[data-slot="context-block"]')).toHaveCount(0)
     await expect(panel(page).getByRole("link", { name: /global context/ })).toBeVisible()
 
-    await item(page, "Journal").click()
+    await choose(page, "Journal")
     await expect(panel(page).getByRole("heading", { name: "Journal" })).toBeVisible()
     await expect(panel(page)).not.toContainText("example/website")
   })
 
   test("the panel is the page of the project: its tabs, its figures, its tickets", async ({ page }) => {
     await open(page)
-    await item(page, "Website").click()
+    await choose(page, "Website")
     for (const name of ["Tickets", "Report", "Ideas", "Context", "Settings"]) await expect(tab(panel(page), name)).toBeVisible()
     await expect(tab(panel(page), "Tickets")).toHaveAttribute("aria-selected", "true")
     // The figures are the report's, not a block over the tickets.
@@ -78,7 +83,7 @@ test.describe("at 1440px", () => {
   test("a project picked low in the list keeps its header in view, and the settings are one click away", async ({ page }) => {
     await open(page)
     await item(page, "Journal").scrollIntoViewIfNeeded()
-    await item(page, "Journal").click()
+    await choose(page, "Journal")
     const head = panel(page).getByRole("heading", { name: "Journal" })
     await expect(head).toBeInViewport()
     const tabs = (await tab(panel(page), "Settings").boundingBox())!
@@ -90,16 +95,16 @@ test.describe("at 1440px", () => {
 
   test("the tab picked is kept from one project to the next", async ({ page }) => {
     await open(page)
-    await item(page, "Website").click()
+    await choose(page, "Website")
     await tab(panel(page), "Ideas").click()
-    await item(page, "Journal").click()
+    await choose(page, "Journal")
     await expect(panel(page).getByRole("heading", { name: "Journal" })).toBeVisible()
     await expect(tab(panel(page), "Ideas")).toHaveAttribute("aria-selected", "true")
   })
 
   test("the panel leads to the page of the project, on the same tab", async ({ page }) => {
     await open(page)
-    await item(page, "Website").click()
+    await choose(page, "Website")
     await tab(panel(page), "Context").click()
     await panel(page).getByRole("link", { name: "Open the project's page" }).click()
     await expect(page).toHaveURL(/view=console\/projects\/read/)
@@ -118,11 +123,11 @@ test.describe("at 1440px", () => {
       if (/\/api\/projects\/0000000000000000000000000000cafe$/.test(new URL(request.url()).pathname))
         reads.push(request.url())
     })
-    await item(page, "Website").click()
+    await choose(page, "Website")
     await expect(panel(page)).toContainText("example/website")
-    await item(page, "Journal").click()
+    await choose(page, "Journal")
     await expect(panel(page).getByRole("heading", { name: "Journal" })).toBeVisible()
-    await item(page, "Website").click()
+    await choose(page, "Website")
     await panel(page).getByRole("link", { name: "Open the project's page" }).click()
     await expect(page.getByRole("heading", { name: "Website" })).toBeVisible()
     await expect(tab(page, "Tickets")).toHaveAttribute("aria-selected", "true")
@@ -136,7 +141,7 @@ test.describe("on a phone", () => {
   test("a project picked opens its page", async ({ page }) => {
     await open(page)
     await expect(panel(page)).toHaveCount(0)
-    await item(page, "Website").click()
+    await choose(page, "Website")
     await expect(page).toHaveURL(/view=console\/projects\/read/)
     await expect(page.getByRole("heading", { name: "Website" })).toBeVisible()
     await expect(panel(page)).toHaveCount(0)
@@ -148,7 +153,7 @@ test.describe("at 1440 × 960", () => {
 
   test("the panel shows a ticket's title and “New ticket” without scrolling", async ({ page }) => {
     await open(page)
-    await item(page, "Journal").click()
+    await choose(page, "Journal")
     const create = panel(page).getByRole("link", { name: "New ticket", exact: true })
     await expect(create).toBeInViewport()
     await create.click()
@@ -161,7 +166,7 @@ test.describe("at 1440 × 960", () => {
     // Journal rather than Website: the statistics of Website are tested on a
     // project with no ticket in the period.
     await page.reload()
-    await item(page, "Journal").click()
+    await choose(page, "Journal")
     const title = panel(page).getByText("In the panel's first screen").filter({ visible: true }).first()
     await expect(title).toBeInViewport()
     await expect(create).toBeInViewport()

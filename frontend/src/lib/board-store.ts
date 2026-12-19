@@ -156,6 +156,8 @@ export interface Tally {
   ready: number
   running: number
   review: number
+  /** Its tickets stuck on something to decide or fix. */
+  blocked: number
   /** The latest `created` of its tickets, empty when none says. */
   created: string
   /** The latest `edited` of its tickets, empty when none says. */
@@ -169,9 +171,9 @@ function talliesOf(from: Board): Map<string, Tally> {
     const tallies = new Map<string, Tally>()
     for (const ticket of from.tickets) {
       if (!ticket.project) continue
-      const tally = tallies.get(ticket.project) ?? { count: 0, ready: 0, running: 0, review: 0, created: "", edited: "" }
+      const tally = tallies.get(ticket.project) ?? { count: 0, ready: 0, running: 0, review: 0, blocked: 0, created: "", edited: "" }
       tally.count += 1
-      if (ticket.column === "ready" || ticket.column === "running" || ticket.column === "review")
+      if (ticket.column === "ready" || ticket.column === "running" || ticket.column === "review" || ticket.column === "blocked")
         tally[ticket.column] += 1
       // Compared as instants: a board of files may write them with an offset.
       if (Date.parse(ticket.edited) > (Date.parse(tally.edited) || 0)) tally.edited = ticket.edited

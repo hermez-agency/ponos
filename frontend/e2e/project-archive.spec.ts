@@ -19,6 +19,8 @@ async function open(page: Page) {
 const card = (page: Page, name: string) => page.locator("[data-project-card]", { hasText: name })
 const menu = (page: Page, name: string) => page.getByRole("button", { name: `More actions on “${name}”` })
 const filter = (page: Page) => page.locator('[data-slot="projects-archived-filter"]')
+// The archives' filter is one of those behind « Sort and filter ».
+const opened = (page: Page) => page.getByRole("button", { name: "Sort and filter" }).click()
 
 async function shelved(page: Page, name: string) {
   const read = await (await page.request.get("/api/projects")).json()
@@ -41,6 +43,7 @@ test("a project is archived, shown again by the filter, and unarchived", async (
   expect(await shelved(page, "Old wiki")).toBe(true)
 
   // The filter counts it, and shows it with its badge.
+  await opened(page)
   await expect(filter(page)).toContainText("1")
   await expect(filter(page)).toHaveAttribute("aria-pressed", "false")
   await filter(page).click()
@@ -62,6 +65,7 @@ test("a project is archived, shown again by the filter, and unarchived", async (
   expect(await shelved(page, "Old wiki")).toBe(false)
 
   // The filter off again, the list rests as before.
+  await opened(page)
   await filter(page).click()
   await expect(filter(page)).toHaveCount(0)
   await expect(card(page, "Old wiki")).toBeVisible()
