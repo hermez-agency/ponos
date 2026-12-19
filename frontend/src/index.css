@@ -288,6 +288,21 @@
     min-width: 10rem;
   }
 
+  /* A project's tickets as a list on a phone: the title and the status, on the
+     width there is. The other columns — priority, type, cost, last change — are
+     one swipe each from the ticket being read, and the table that kept them
+     was a table to scroll sideways; they stay in the "Shown fields" menu's
+     table at every other width, and so does the menu. `project-tickets.tsx`
+     sets the attribute on a phone only (`usePhone`), so the rules need no
+     breakpoint of their own. */
+  [data-phone-list] [data-slot="table-row"] > :nth-child(n + 3),
+  [data-phone-list] [data-slot="ticket-fields"] {
+    display: none;
+  }
+  [data-phone-list] [data-slot="table-cell"]:first-child {
+    min-width: 0;
+  }
+
   /* The projects' split layout: the list on the left, the global context and the
      project picked on the right — its whole page, tabs and the board of its
      tickets included, so the list gives it the room: narrow on a middling

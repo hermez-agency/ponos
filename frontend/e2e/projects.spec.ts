@@ -232,6 +232,45 @@ test.describe("on a phone", () => {
     expect(width, "no sideways scroll").toBeLessThanOrEqual(390)
   })
 
+  test("three tabs, the list by default, and the rest behind More", async ({ page }) => {
+    // Journal has a ticket on the e2e board; Website must keep none, the report's empty state reads it.
+    await open(page)
+    await card(page, "Journal").click()
+    await onThePageOf(page, "Journal")
+    const bar = page.locator('[data-slot="project-tabs-phone"]')
+    await expect(bar.getByRole("tab")).toHaveText(["Tickets", "Ideas"])
+    await expect(bar.getByRole("button", { name: /^More/ })).toBeVisible()
+    for (const control of await bar.locator("> *").all()) {
+      const box = (await control.boundingBox())!
+      expect(box.height, "a target a thumb is sure of").toBeGreaterThanOrEqual(44)
+      expect(await control.evaluate((node) => node.scrollWidth <= node.clientWidth), "no label is cut").toBe(true)
+    }
+    // The list, not the board's columns, and the status within reach.
+    await expect(page.locator('[data-slot="table"]').getByRole("link", { name: "Write the journal entry" })).toBeInViewport()
+    await expect(page.getByRole("button", { name: /^Status/ })).toBeInViewport()
+    // The columns past the status are not on a phone's list, nor the menu that shows them.
+    await expect(page.locator('[data-slot="ticket-fields"]')).toBeHidden()
+    await expect(page.getByRole("link", { name: "New ticket", exact: true })).toBeInViewport()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), "no sideways scroll").toBeLessThanOrEqual(390)
+    // Every other tab is behind More, and still has its address.
+    await page.locator('[data-slot="project-more-tab"]').click()
+    await expect(page.getByRole("menuitem")).toContainText(["Report", "Schedules", "Context", "Settings"])
+    await page.getByRole("menuitem", { name: "Context", exact: true }).click()
+    await expect(page).toHaveURL(/tab=context/)
+    await page.goto(page.url().replace("tab=context", "tab=report"))
+    await expect(page.locator('[data-slot="statistics-band"]')).toBeVisible()
+  })
+
+  test("a layout picked on purpose is kept over the phone's default", async ({ page }) => {
+    await open(page)
+    await card(page, "Website").click()
+    await onThePageOf(page, "Website")
+    await page.getByRole("tab", { name: "Columns" }).click()
+    await expect(page.locator('[data-slot="table"]')).toHaveCount(0)
+    await page.reload()
+    await expect(page.getByRole("tab", { name: "Columns" })).toHaveAttribute("aria-selected", "true")
+  })
+
   test("the drawer takes the whole screen", async ({ page }) => {
     await open(page)
     await openWebsiteForm(page)
@@ -251,7 +290,8 @@ test.describe("the statistics of a project", () => {
     await open(page)
     await card(page, "Website").click()
     await onThePageOf(page, "Website")
-    await page.getByRole("tab", { name: "Report", exact: true }).click()
+    await page.locator('[data-slot="project-more-tab"]').click()
+    await page.getByRole("menuitem", { name: "Report", exact: true }).click()
     const band = page.locator('[data-slot="statistics-band"]')
     await expect(band.getByRole("tab", { name: "7 days" })).toHaveAttribute("aria-selected", "true")
 

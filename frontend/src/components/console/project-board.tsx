@@ -8,8 +8,9 @@ import { Marked, useSearchWords, useTicketQuery } from "@/components/console/tic
 import { useOpensOverTheList } from "@/components/console/record-window"
 import { useBoardWith } from "@/lib/board-store"
 import { useT } from "@/lib/i18n"
+import { useKeepPickedLayout } from "@/lib/picked-layout"
 import type { Board, Ticket } from "@/lib/types"
-import { ACTIVE, ticketHref, tickets } from "@/resources/tickets"
+import { ACTIVE, TICKETS, ticketHref, tickets } from "@/resources/tickets"
 
 /* What a project's tickets put first: the work going on, and the work stopped.
  *
@@ -56,6 +57,7 @@ const columnsOf = (board: Board) => board.columns
 export function ProjectTicketsHead() {
   const t = useT()
   const label = React.useId()
+  useKeepPickedLayout(TICKETS)
   return (
     <div data-slot="project-tickets-head" className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <h3 className="font-heading text-base font-semibold">{t("Project tickets")}</h3>

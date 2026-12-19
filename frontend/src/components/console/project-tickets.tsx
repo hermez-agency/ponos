@@ -2,6 +2,8 @@ import { ActionList } from "react-data-form"
 import { Link, ViewResourceContextProvider } from "react-resource-view"
 
 import { useT } from "@/lib/i18n"
+import { usePhone } from "@/lib/phone"
+import { pickedLayout } from "@/lib/picked-layout"
 import { carrying, layoutOf } from "@/lib/resource-view"
 import { TICKETS, projectTickets } from "@/resources/tickets"
 import { newProjectHref, type ProjectItem } from "@/resources/projects"
@@ -34,8 +36,19 @@ const ONE_BUTTON = { get: () => ({ current: 1, max: 1 }) }
 
 export function ProjectTickets({ project }: { project: ProjectItem }) {
   const t = useT()
+  const phone = usePhone()
+  // On a phone the list is what is read at a glance: the board's columns are a
+  // swipe from the title of the ticket running now. A layout somebody picked
+  // is kept over that default, here and at every width.
+  const layout = pickedLayout(TICKETS) ?? (phone ? "table" : layoutOf(TICKETS))
   return (
-    <section data-slot="project-ticket-list" aria-label={t("Project tickets")} className="flex min-w-0 flex-col gap-3">
+    <section
+      data-slot="project-ticket-list"
+      aria-label={t("Project tickets")}
+      className="flex min-w-0 flex-col gap-3"
+      // The rules that keep a phone's list to its title and status (`index.css`).
+      data-phone-list={phone ? "" : undefined}
+    >
       {project.source === "config" ? (
         <p data-slot="project-no-page" className="text-muted-foreground text-sm">
           {t("This project has no page: create it to attach tickets to it.")}{" "}
@@ -54,7 +67,7 @@ export function ProjectTickets({ project }: { project: ProjectItem }) {
         resourceAction={ActionList.list}
         filter={{ project: project.name }}
         defaultData={{ project: project.id }}
-        viewVariantId={layoutOf(TICKETS)}
+        viewVariantId={layout}
         // The header's "New ticket" is the one: the list's button is hidden.
         quota={ONE_BUTTON}
       />
