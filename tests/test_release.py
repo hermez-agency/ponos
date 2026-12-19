@@ -785,7 +785,10 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     # and its marks behind a `lazy()`, but the list's wiring in `tickets.tsx`,
     # the rule that hides the package's head and six sentences of French are
     # drawn with every board: 0.65 kB, to 555.1 kB, and the ceiling went to
-    # 556 kB, by ticket.
+    # 556 kB, by ticket. The projects list (PON-800) — its « Sort and filter »
+    # panel, the chips of what is applied, the list's first choice and their
+    # French, drawn with the Projects page and so not behind a `lazy()` —
+    # added 0.85 kB, to 555.95 kB, under that ceiling.
     # For a reader of French, that is with the dictionary the page then asks
     # for: the heavier of the two first loads is the one held to the budget.
     page = (STATIC / "index.html").read_text(encoding="utf-8")

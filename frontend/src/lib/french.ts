@@ -1939,6 +1939,10 @@ export const FRENCH: Record<string, string> = {
   "A git repository, with no origin remote.": "Un dépôt git, sans remote origin.",
   "Create a first ticket": "Créer un premier ticket",
   Split: "Colonnes",
+  "Project display": "Affichage des projets",
+  "Sort and filter": "Trier et filtrer",
+  "Remove the filter: {{filter}}": "Retirer le filtre : {{filter}}",
+  "{{count}} blocked": "{{count}} bloqué(s)",
   "local folder": "dossier local",
   /* -- the installation's health, over the dashboard (health.py) ----------- */
   "Installation status": "État de l'installation",

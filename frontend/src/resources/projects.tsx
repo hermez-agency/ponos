@@ -1,7 +1,9 @@
 import * as React from "react"
-import { Archive, Check, Clock, Columns2, Copy, FileText, Folder, FolderGit2, LayoutGrid, Plus, SearchX, X } from "lucide-react"
+import { Archive, Check, Clock, Columns2, Copy, FileText, Folder, FolderGit2, LayoutGrid, Plus, SearchX, SlidersHorizontal, X } from "lucide-react"
 import {
   ActionList,
+  InputControllerProvider,
+  getFormInputsFromForm,
   useFormContext,
   type FormInterface,
   type InputControllerComponentInterface,
@@ -23,7 +25,7 @@ import {
 } from "react-resource-view"
 
 import { EmptyState } from "@/components/console/empty-state"
-import { FilterSelect, FilterToggle, listFilters } from "@/components/console/filter-bar"
+import { FilterSelect, FilterToggle } from "@/components/console/filter-bar"
 import { MarkdownInputController } from "@/components/console/markdown-editor"
 import { ProjectThumb } from "@/components/console/project-picture"
 import {
@@ -40,12 +42,14 @@ import {
 import { Chip, LABEL, SEED, ago } from "@/components/console/ticket-bits"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api } from "@/lib/api"
 import { copy } from "@/lib/copy"
 import { boardOnce, currentTallies, useTicketTallies, type Tally } from "@/lib/board-store"
 import { counted, t, useT } from "@/lib/i18n"
 import { repositoryName, shortPath } from "@/lib/places"
+import { remember, remembered, startWith } from "@/lib/project-start"
 import { KINDS, filtering, keeps, showsArchived } from "@/lib/project-search"
 import { SORTS, directionOf, naturalDirection, ordered, sortOf } from "@/lib/project-sort"
 import { carrying, layoutOf, useLayoutInTheAddress } from "@/lib/resource-view"
@@ -196,7 +200,7 @@ function readAgain(): Promise<Projects> {
  * holds rather than asked of the server with the list. The list is drawn as
  * soon as it is read; until the first board arrives, the count is a skeleton
  * in its place. */
-const NONE: Tally = { count: 0, ready: 0, running: 0, review: 0, created: "", edited: "" }
+const NONE: Tally = { count: 0, ready: 0, running: 0, review: 0, blocked: 0, created: "", edited: "" }
 
 export function useTally(name: string): Tally | null {
   const tallies = useTicketTallies()
@@ -925,8 +929,14 @@ export function usePicked(): string {
   )
 }
 
+/* Whether the panel's project has been decided — by a click, or by the list
+ * opening on one — so that a panel emptied on purpose stays empty. */
+let settled = false
+
 export function pick(id: string) {
   picked = id
+  settled = true
+  remember(id)
   pickedListeners.forEach((listener) => listener())
 }
 
@@ -968,16 +978,56 @@ export function useWide(): boolean {
 /** The split layout's name in the address and in the switch. */
 export const SPLIT = "split"
 
-/** The list on the left: compact rows, each one a button that fills the panel. */
+/** What a row says after the name: what asks for attention, or else when the project last moved. */
+function ProjectState({ project }: { project: ProjectItem }) {
+  const tally = useTally(project.name)
+  if (!tally) return <Skeleton className="h-3 w-14" />
+  const state = tally.blocked
+    ? { seed: SEED.blocked, said: t("{{count}} blocked", { count: String(tally.blocked) }), title: t(LABEL.blocked) }
+    : tally.running
+      ? { seed: SEED.running, said: t(STATUS.running, { count: String(tally.running) }), title: t(LABEL.running) }
+      : null
+  if (state)
+    return (
+      <span
+        className="text-foreground/80 inline-flex items-center gap-1.5 text-xs whitespace-nowrap tabular-nums"
+        title={state.title}
+      >
+        <span className={cn("size-1.5 rounded-full", state.seed)} />
+        {state.said}
+      </span>
+    )
+  return <LastActivity project={project} />
+}
+
+/** The list on the left: one compact line per project, each one a button that fills the panel.
+ *
+ * Icon, name, then the one thing worth a glance — all read from the board the
+ * console already holds, so a row costs no request. */
 function ProjectMaster({ rows = [] }: ListComponentPropsInterface) {
   const chosen = usePicked()
   const fresh = useLastCreated()
   const tab = usePanelTab()
   const wide = useWide()
   const navigate = useNavigate()
+  // The panel opens on a project rather than on a hint — on a screen that has
+  // one, and only while nobody has picked: a click, a search that emptied it,
+  // or the page itself never gets overruled. Nothing navigates: on a phone the
+  // list is the page.
+  React.useEffect(() => {
+    if (!wide || settled || chosen || !rows.length) return
+    const tallies = currentTallies()
+    const shown = rows.flatMap((row) => {
+      const project = row.data as ProjectItem | undefined
+      const tally = project ? tallies?.get(project.name) : undefined
+      return project ? [{ id: project.id, edited: tally?.edited, created: tally?.created }] : []
+    })
+    const start = startWith(shown, remembered())
+    if (start) pick(start)
+  }, [wide, chosen, rows])
   return (
     <div className="w-full">
-      <ul className="flex flex-col gap-1.5">
+      <ul className="flex flex-col gap-1">
         {rows.map((row) => {
           const project = row.data as ProjectItem | undefined
           if (!project) return null
@@ -990,29 +1040,26 @@ function ProjectMaster({ rows = [] }: ListComponentPropsInterface) {
                 data-selected={on || undefined}
                 data-fresh={fresh === project.id || undefined}
                 aria-pressed={on}
+                aria-current={on || undefined}
                 onClick={() =>
                   wide ? pick(on ? "" : project.id) : void navigate({ to: projectHref(project.id, tab) })
                 }
                 className={cn(
-                  "bg-card flex w-full min-w-0 items-center gap-3 rounded-xl border px-3 py-2.5 text-left",
+                  "bg-card flex w-full min-w-0 items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-left",
                   "hover:border-primary/50 hover:bg-accent/40",
-                  on && "border-primary bg-accent/40 ring-primary/30 ring-[3px]",
+                  on && "border-primary bg-accent/60 ring-primary/30 ring-[3px]",
                   REACHABLE
                 )}
               >
-                <ProjectThumb project={project} className="size-9" />
-                <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="flex min-w-0 items-center gap-2">
-                    <span className="truncate text-sm font-semibold" title={project.name}>
-                      {project.name}
-                    </span>
-                    <KindBadge project={project} />
-                    <ArchivedBadge project={project} />
-                  </span>
-                  <span className="flex min-w-0 items-center justify-between gap-3">
-                    <TicketTally project={project} withStatuses={false} />
-                    <LastActivity project={project} />
-                  </span>
+                <ProjectThumb project={project} className="size-8" />
+                <span className="truncate text-sm font-semibold" title={project.name}>
+                  {project.name}
+                </span>
+                {/* « Code » is what most of them are: only the exception is said. */}
+                {project.kind === "code" ? null : <KindBadge project={project} />}
+                <ArchivedBadge project={project} />
+                <span className="ml-auto shrink-0 pl-2">
+                  <ProjectState project={project} />
                 </span>
               </button>
             </li>
@@ -1086,11 +1133,28 @@ function CopyPath({ path }: { path: string }) {
 
 /* -- what sits around the list -------------------------------------------- */
 
+/* The package draws the switch between the three views, and names it nothing: on
+ * a page that has the tickets' own switch a few clicks away, a screen reader
+ * hears two lists of "Cards" and "List". It is named once drawn, from the
+ * tab list that holds the split layout's tab; the package keeps no attribute
+ * of its own on it for the name to be lost to. */
+function useNamedLayoutSwitch() {
+  const t = useT()
+  const { view, viewVariant } = useCurrentViewResourceContext()
+  const name = t("Project display")
+  React.useEffect(() => {
+    const first = String(view?.layouts?.[0]?.label ?? "")
+    for (const list of document.querySelectorAll<HTMLElement>('[role="tablist"]'))
+      if (!list.closest("[data-projects-aside]") && list.textContent?.includes(t(first))) list.setAttribute("aria-label", name)
+  }, [view, viewVariant, name, t])
+}
+
 /* Beside the list, in the split layout, the panel holds the project picked: see
  * `ProjectAside`. The standing context is not here: it is a tab of the Context
  * page, since it is about no project in particular. */
 function ProjectsTop() {
   useLayoutInTheAddress(PROJECTS)
+  useNamedLayoutSwitch()
   const { viewVariant } = useCurrentViewResourceContext()
   if (viewVariant !== SPLIT) return null
   return (
@@ -1149,23 +1213,29 @@ function NoProject() {
         action={
           <Button variant="outline" size="sm" onClick={() => filterContext.resetFilter({})}>
             <X />
-            {t("Clear the search")}
+            {t("Clear the filters")}
           </Button>
         }
       >
-        {archived ? null : t("Other words, or another type, and they will be back.")}
+        {archived ? null : t("Other words, or fewer filters, and they will be back.")}
       </EmptyState>
     )
   return (
     <EmptyState
       robot="sleep"
       action={
-        // The folders are mapped in the settings: an admin's.
-        isAdmin() ? (
-          <Link to={settingsHref("projects")} className={buttonVariants({ variant: "outline", size: "sm" })}>
-            {t("Map a project to a folder")}
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Link to={newProjectHref()} className={buttonVariants({ size: "sm" })}>
+            <Plus />
+            {t("New project")}
           </Link>
-        ) : undefined
+          {/* The folders are mapped in the settings: an admin's. */}
+          {isAdmin() ? (
+            <Link to={settingsHref("projects")} className={buttonVariants({ variant: "outline", size: "sm" })}>
+              {t("Map a project to a folder")}
+            </Link>
+          ) : null}
+        </div>
       }
     >
       {t("No project yet — a ticket without one comes back as a document.")}
@@ -1181,6 +1251,9 @@ function NoProject() {
  * search bar does, and a row of two labels over two fields was the tallest
  * thing on the page. The type is one of the board's filter buttons (see
  * `filter-bar.tsx`), beside the box, under it on a phone. */
+const kindLabel = (say: (text: string) => string, kind: string) =>
+  kind === "code" ? say("code work") : say("document work")
+
 const TypeFilter: InputControllerComponentInterface = ({ formInput, onChange }) => {
   const t = useT()
   return (
@@ -1266,8 +1339,107 @@ const ArchivedFilter: InputControllerComponentInterface = ({ formInput, onChange
   )
 }
 
+/* The bar over the list: the search first, alone and wide, then one button for
+ * everything else — type, order, direction, archives — which opens a small
+ * panel. What is applied stays in sight as chips, each of which clears itself,
+ * so a list that looks short is never short for a reason that was forgotten. */
+function ProjectFilters() {
+  const t = useT()
+  const { form } = useFormContext()
+  const { filterContext } = useListViewContext()
+  const filter = filterContext.filter
+  const inputs = getFormInputsFromForm(form)
+  const field = (input: (typeof inputs)[number]) => (
+    <InputControllerProvider key={`${input.id}${input.name}${form.version}`} formInput={input} />
+  )
+  const applied: { key: string; label: string; clear: Record<string, string> }[] = []
+  const type = String(filter?.type ?? "").trim()
+  if (type)
+    applied.push({
+      key: "type",
+      label: kindLabel(t, type),
+      clear: { type: "" },
+    })
+  if (sortOf(filter ?? {}) !== "created")
+    applied.push({
+      key: "sort",
+      label: `${t("Sort by")} : ${t(SORT_LABEL[sortOf(filter ?? {})])}`,
+      clear: { sort: "", dir: "" },
+    })
+  if (directionOf(filter ?? {}) !== naturalDirection(sortOf(filter ?? {})))
+    applied.push({
+      key: "dir",
+      label: `${t("Direction")} : ${directionOf(filter ?? {}) === "asc" ? t("Ascending") : t("Descending")}`,
+      clear: { dir: "" },
+    })
+  if (showsArchived(filter ?? {})) applied.push({ key: "archived", label: t("Archived"), clear: { archived: "" } })
+  return (
+    <div data-list-filters className="w-full min-w-0 [&_[data-slot=field]]:my-0 [&_[data-slot=field-label]]:sr-only">
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1 @3xl:max-w-sm">{inputs.filter((input) => input.name === "q").map(field)}</div>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-slot="projects-filters-button"
+              className={cn("shrink-0 font-normal", applied.length > 0 && "border-primary/50")}
+            >
+              <SlidersHorizontal />
+              {t("Sort and filter")}
+              {applied.length ? (
+                <span className="bg-primary text-primary-foreground rounded-full px-1.5 text-xs tabular-nums">
+                  {applied.length}
+                </span>
+              ) : null}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent
+            align="end"
+            data-slot="list-filters"
+            className="flex w-auto min-w-64 flex-col items-start gap-2 [&_[data-slot=field]]:my-0 [&_[data-slot=field-label]]:sr-only"
+          >
+            {inputs.filter((input) => input.name !== "q").map(field)}
+          </PopoverContent>
+        </Popover>
+      </div>
+      {applied.length ? (
+        <div data-slot="projects-applied" className="mt-2 flex flex-wrap items-center gap-1.5">
+          {applied.map((one) => (
+            <button
+              key={one.key}
+              type="button"
+              data-applied={one.key}
+              aria-label={t("Remove the filter: {{filter}}", { filter: one.label })}
+              onClick={() => filterContext.updateFilter(one.clear)}
+              className={cn(
+                "bg-primary/10 text-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
+                "hover:bg-primary/20",
+                REACHABLE
+              )}
+            >
+              {one.label}
+              <X className="size-3" />
+            </button>
+          ))}
+          {applied.length > 1 ? (
+            <button
+              type="button"
+              onClick={() => filterContext.updateFilter({ type: "", sort: "", dir: "", archived: "" })}
+              className={cn("text-muted-foreground rounded text-xs underline underline-offset-2", REACHABLE)}
+            >
+              {t("Clear the filters")}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
 const formFilter: FormInterface = {
-  components: { formInputs: listFilters({ lead: "q", grow: true }) },
+  components: { formInputs: ProjectFilters },
   inputs: {
     q: {
       label: "Search",

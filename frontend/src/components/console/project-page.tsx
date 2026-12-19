@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { api, why } from "@/lib/api"
 import { useT } from "@/lib/i18n"
+import { remember } from "@/lib/project-start"
 import { useRoute } from "@/lib/router"
 import { cn } from "@/lib/utils"
 import { canAct, isAdmin } from "@/lib/role"
@@ -134,6 +135,9 @@ export function ProjectPage() {
   const project = context.project
   const t = useT()
   const page = project ? isAPage(project.id) : false
+  // The page opened is the project looked at last: the list comes back to it.
+  const opened = project && page ? project.id : ""
+  React.useEffect(() => remember(opened), [opened])
 
   return (
     <div className="min-w-0">
