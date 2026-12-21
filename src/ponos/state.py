@@ -1087,6 +1087,19 @@ def occurrences(schedule: str) -> list[dict[str, Any]]:
     ]
 
 
+def born_of(ticket: str) -> str:
+    """The schedule that made a ticket, by its page id, "" when no occurrence names it."""
+    try:
+        with db.transaction(immediate=False) as connection:
+            row = connection.execute(
+                "SELECT schedule FROM occurrences WHERE ticket = ? ORDER BY id DESC LIMIT 1",
+                (ticket.replace("-", ""),),
+            ).fetchone()
+    except db.ERRORS:
+        return ""
+    return str(row[0]) if row else ""
+
+
 def spend(cost_usd: float, ticket: str = "") -> None:
     """What one session cost, written down the moment it ends.
 

@@ -282,6 +282,15 @@ class Ticket(Shape):
     """The first lines of its result, in plain words — empty before one: see results.py."""
 
 
+class Origin(Shape):
+    """The schedule that made a ticket — see `lineage.origin`."""
+
+    id: str
+    name: str
+    exists: bool
+    """False once the schedule was deleted: its name is then all that is left."""
+
+
 class ModelInUse(Shape):
     label: str
     full: str
@@ -314,6 +323,8 @@ class TicketDetail(Ticket):
     """The branch its work was left on, found by the ticket's short id; left out for a ticket that never ran, or whose clone is not on this disk."""
     model_in_use: ModelInUse = omitted()
     """The model it runs on: the last session's own word, then the column, then the defaults."""
+    schedule: Origin = omitted()
+    """The schedule it was born of, left out for a ticket no schedule made."""
     on: str = omitted()
     """The prompt run at every change of the ticket's status, empty for none."""
     validation: str = omitted()

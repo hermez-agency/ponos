@@ -144,7 +144,7 @@ class _BugClient(_TalkClient):
 def _api(client: _TalkClient) -> web_api.Api:
     api = _bare_api(client)
     assert api._runner is not None
-    api._runner._workspace = type("W", (), {"goals": "", "projects": ""})()
+    api._runner._workspace = type("W", (), {"goals": "", "projects": "", "schedules": ""})()
     api._projects = {"p" * 32: {"id": "p" * 32, "name": "Ponos", "kind": "code"}}
     api._projects_at = time.time()
     return api

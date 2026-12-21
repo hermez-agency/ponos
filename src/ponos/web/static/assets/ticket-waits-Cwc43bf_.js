@@ -1,1 +1,0 @@
-export{r as TicketWaits}from"./ticket-waits-D3Jz35N4.js";
