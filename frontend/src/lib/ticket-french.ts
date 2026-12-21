@@ -28,6 +28,9 @@ export const TICKET_FRENCH: Record<string, string> = {
   "Stopped: it waits for you to run it again.": "Arrêté : il attend que vous le relanciez.",
   "Your decision is awaited.": "Votre décision est attendue.",
   "Waiting for a decision.": "En attente d'une décision.",
+  // The decision at the foot of a result in review (`ticket-decide-block.tsx`).
+  "To decide": "À décider",
+  Fold: "Replier",
   "Validated: the runner merges its pull request.": "Validé : le runner fusionne sa pull request.",
   "Validated: the runner publishes it at the next free place.":
     "Validé : le runner le publie à la prochaine place libre.",

@@ -513,10 +513,14 @@ const SHOTS = {
     ready: () => `!!${named('[role="tab"]', 'Mission')}`,
     then: () => tab('Mission'),
   },
+  // The decision is the foot of the result now, unfolded by `&tab=decide`: brought under the console's bar.
   'ticket-decide': {
-    url: (ids) => `/?view=console/tickets/read/${ids['Rate limit the search endpoint']}`,
-    ready: () => `!!${named('[role="tab"]', 'Decide')}`,
-    then: () => tab('Decide'),
+    url: (ids) => `/?view=console/tickets/read/${ids['Rate limit the search endpoint']}&tab=decide`,
+    ready: () => `!!document.querySelector('[data-slot="decision-choices"]')`,
+    then: async () => {
+      await under(`document.querySelector('[data-slot="ticket-decide-block"]')`);
+      await sleep(600);
+    },
   },
   'ticket-discussion': {
     url: (ids) => `/?view=console/tickets/read/${ids['Rate limit the search endpoint']}`,

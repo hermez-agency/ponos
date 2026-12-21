@@ -44,8 +44,8 @@ import type { Decision, Solution, Ticket } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { canAct } from "@/lib/role"
 
-/* The Decide tab of a ticket, and the panel the series draws for each of its
- * tickets: why it waits, and the choices — see `ticket-decision.tsx`, whose
+/* The decision under a ticket's result, and the panel the series draws for
+ * each of its tickets: why it waits, and the choices — see `ticket-decision.tsx`, whose
  * buttons on the board's cards lead here. Apart from them, and fetched with the
  * ticket's page or the series: the board is the first page, and its first load
  * has a budget. */
@@ -56,7 +56,7 @@ const Asked = React.lazy(() =>
   import("@/components/console/ticket-talk").then((module) => ({ default: module.Asked }))
 )
 
-/** The tab itself: why the ticket waits, and the choices. `onDone` is told which, once one is sent. */
+/** The panel itself: why the ticket waits, and the choices. `onDone` is told which, once one is sent. */
 export function TicketDecision({ ticket, onDone }: { ticket: Ticket; onDone: (solution: Solution) => void }) {
   return <Panel key={ticket.id} id={ticket.id} ticket={ticket} onDone={onDone} />
 }

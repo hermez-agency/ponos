@@ -332,11 +332,18 @@ apps only. There are no quiet hours of Ponos's own — the phone's *Do Not Distu
 
 **Unblock and Decide.** A *Blocked* card carries one button, **Unblock** — no *answer* or
 *make ready* beside it — and a card *In review* a **Decide** one. Unblock opens the ticket's
-window on its *Discussion*, marked with a question mark and scrolled to the end; Decide on a
-tab of that name, the first one, there only while the ticket is in
-review. The same button on the ticket itself — filled, beside its status — switches to it (on
-a phone the tab is drawn only once it is open, so the others fit the width), and on its page the tab is in the
-address (`&tab=discussion`, `&tab=decide` — an old `&tab=unblock` link opens the discussion).
+window on its *Discussion*, marked with a question mark and scrolled to the end; Decide on its
+*Result*, the decision unfolded at its foot. There is no Decide tab: a ticket in review has four
+tabs — *Result*, *Mission*, *Discussion*, *Activity* —, opens on its result, which wears the
+mark of a decision awaited, and holds at the bottom of the screen, while you read, one line —
+*To decide*, its checks, and **Decide** — that unfolds into the choices, under the result; on a
+phone, into a sheet along the bottom that leaves the tabs in sight above it. Once unfolded, the
+keys 1 to 9 pick the choice they number, except in a field. The same button on the ticket
+itself — filled, beside its status — unfolds it and scrolls to it, and on its page the tab is in
+the address (`&tab=discussion`, `&tab=result`; `&tab=decide`, which links kept from before and
+the notifications still say, opens the result with the decision unfolded, and an old
+`&tab=unblock` link opens the discussion). Once a choice is sent the line goes and the result
+stays — a ticket sent back to work shows its discussion, then its session once it starts.
 In the discussion, the report the session stopped on is drawn once, as Ponos speaking: what is
 done, why it stops, and the question in bold. Under it, quick replies, each a click that
 answers and runs the ticket again: *Yes* and *No* for a yes-no question, one per option —
@@ -351,7 +358,7 @@ and *See the session* and *Abandon the ticket* — confirmed first — close tha
 of the *Activity* tab, *Ponos is working…* — until it says something back, or the session fails,
 which is said in its place; the quick replies wait meanwhile. The run's lines in passing —
 *Model chosen automatically*, a session that committed nothing — are one small grey line
-across the discussion, not a bubble nor a red badge. Decide shows the session's sentence,
+across the discussion, not a bubble nor a red badge. The decision shows the session's sentence,
 the pull request, its checks as GitHub says them now — each job by name, green, red, skipped
 or still running, a link to its page — the files the pull request touches, each with its lines
 added and removed (the first twelve, then *and N more* towards GitHub; the diff itself stays
@@ -372,7 +379,7 @@ to pick from.
 `/?series=review` — to come back to or to share. They open one window, the whole screen, that
 goes through the column a ticket at a time: at the top *2 / 5*, a progress bar and the list of
 its tickets — short title, project, cause — any of which a click jumps to; in the middle the
-ticket's title, project and cause, then the same choices as its *Decide* tab — on a blocked
+ticket's title, project and cause, then the same choices as the decision under its result — on a blocked
 ticket, the question as its discussion says it and every way out the session's report offers,
 its own options numbered. Once one is sent the next comes, with *Ticket unblocked — Undo* over
 it, which puts the last one back in its column. *Previous*, *Skip* and *Open the ticket* (in a
@@ -1516,7 +1523,7 @@ keeps only its SHA-256, so it is shown once. A link not taken yet can be withdra
 same page; a wrong code is counted as a wrong password is.
 
 What the page offers follows the role: a reader is shown no button that would change
-something — no *New ticket*, no Decide tab, no message bar, no chat, no drag — and the API
+something — no *New ticket*, no decision under a result, no message bar, no chat, no drag — and the API
 refuses the same writes with a **403** whatever a page sends. A member does not see the
 Settings. A new role is the API's at once, and the page's at its next load; **deleting an account signs
 out every browser signed into it**, from its next request (its live stream ends within
@@ -1696,7 +1703,7 @@ back is a task, a project, an idea, an amount — never a page or a property.
 | `update_schedule` | Modifier une récurrence | write | the same fields of an existing schedule, **except the switch**: a client can neither turn a schedule on, nor launch, nor delete it |
 | `launch_task` | Lancer des tâches | write | one or more tasks put in *ready*, as the console's *Launch* puts them — in two calls: without `confirm` nothing changes and it answers a preview (the tasks kept, with project, model and estimate; those refused, and why; the estimated cost, as the *Launch N tickets?* window sums it), then `confirm: true`, once you said yes, launches them. A *draft*, a *paused* task or one set aside by hand in *blocked* is launched; one that waits on its question, runs, is in review or is closed is refused with its reason. Each launch is in the ticket's *From the console* history under the client's name, and the ticket says *Launched from the assistant*. Off with *Web console › The assistant may launch tickets* (`web.assistant_launches`) |
 | `answer_question` | Répondre à une tâche bloquée | write | an answer under a blocked task's question, as the console's discussion writes it; `ready: true` also moves it back to *ready* |
-| `list_solutions` | Solutions d'une tâche en attente | read | why a blocked task stopped (its kind, its reason, what is done) or what a task in review delivered (sentence, pull request, checks, points to check), and the choices the console offers on a blocked ticket's discussion and its Decide tab |
+| `list_solutions` | Solutions d'une tâche en attente | read | why a blocked task stopped (its kind, its reason, what is done) or what a task in review delivered (sentence, pull request, checks, points to check), and the choices the console offers on a blocked ticket's discussion and at the foot of a result in review |
 | `apply_solution` | Appliquer une solution | write | one of those choices: the decision and its instruction in the task's discussion, then the move — *ready*, *validated* or *done* |
 | `list_memories` | Mémoire | read | what Ponos remembers: facts with their type, scope, source and state (accepted, proposed, refused) |
 | `list_skills` | Skills | read | the skills Ponos gives its sessions (name, description, scope, state, clashes) and, read only, those the repositories hold |

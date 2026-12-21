@@ -79,7 +79,7 @@ test("a reader sees the board and the tickets, is offered nothing to change them
   // On a ticket in review: what it brought back, and no way to decide on it.
   await reader.goto(page_of(LOOKED_AT))
   await expect(reader.getByRole("heading", { name: "A ticket a reader looks at" })).toBeVisible()
-  await expect(reader.locator('[data-slot="ticket-decide-tab"]')).toHaveCount(0)
+  await expect(reader.locator('[data-slot="ticket-decide-block"]')).toHaveCount(0)
   await expect(reader.locator('[data-slot="ticket-status"]')).toContainText("Waiting for a decision.")
   await expect(reader.locator('[data-slot="ticket-status"] button')).toHaveCount(0)
   await reader.locator('[data-slot="ticket-talk-tab"]').click()
@@ -133,7 +133,7 @@ test("a member validates a ticket in review, and the comment on it says who", as
   expect((await member.request.post("/api/vault", { data: { name: "X_TOKEN" }, headers: { "X-Ponos": "1" } })).status()).toBe(403)
 
   await member.goto(page_of(VALIDATED))
-  await member.locator('[data-slot="ticket-decide-tab"]').click()
+  await member.locator('[data-slot="ticket-decide-open"]').click()
   await member
     .locator('[data-slot="ticket-decision"]')
     .getByRole("button", { name: "Validate", exact: true })
