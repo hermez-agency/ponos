@@ -32,6 +32,7 @@ force_validated = []
 local_ci = false                 # run the project's CI in Docker before the push
 self_review = true               # a second session reads the diff before the pull request
 unblock = false                  # try once to unblock a ticket that waits on its own
+reply_max_per_day = 30           # answers to comments per ticket over 24 h, then it stops until "@ponos resume"; 0 = no cap
 wait_for_credits = true          # no new session while the account is out of credit
 network_retries = 3              # tries after a network or API cut (5, 15, 45 min), 0 = fail at once
 credit_reserve_percent = 5       # share of the subscription left alone: nothing new starts past 100 minus this (0 to 50)

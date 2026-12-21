@@ -8,7 +8,8 @@ from typing import Any, cast
 
 from support import ME, _bare_runner, _config, _no_session, _said, case
 
-from ponos import channels, conversation, prompt, store, workspace
+from ponos import channels, conversation, db, prompt, store, workspace
+from ponos import config as config_module
 from ponos.runner import Runner
 
 # -- the « On » prompt -------------------------------------------------------
@@ -168,6 +169,11 @@ def _talking(
     runner._claimed = set(claimed)
     runner.threads = _Threads(pages)
     return runner
+
+
+def runner_default() -> int:
+    """The cap an installation that says nothing gets."""
+    return config_module.Runner().reply_max_per_day
 
 
 def _threads(runner: Runner) -> _Threads:
@@ -347,6 +353,108 @@ def a_conversation_whose_session_is_gone_starts_a_new_one(state_home: Path) -> N
     assert calls[2]["session_id"] != calls[1]["session_id"]
     assert "Supprimer l" in calls[2]["prompt"], "a fresh session is told everything again"
     assert len(client.posted) == 2 and "could not answer" not in client.posted[1][1]
+
+
+# `_TalkingClient` never adds what is posted to its page, so a question there stays the
+# last word at every pass: the loop of November, whatever causes the next one.
+def _capped(client: _TalkingClient, cap: int = 3) -> tuple[Runner, list[str]]:
+    """A runner of its own — a daemon just started — on that board, and what it notified."""
+    runner = _talking(client.pages)
+    runner.client = client  # type: ignore[assignment]  # a fake: a page and its thread
+    runner.threads = conversation.Threads()  # the real memory: what a restart keeps
+    runner.threads.recent = lambda: list(client.pages)  # type: ignore[method-assign]  # no board
+    runner.config.runner.reply_max_per_day = cap
+    runner.dry_run = False
+    runner._workspace = workspace.Workspace(tickets="db", projects="projects", agents="agents")
+    notified: list[str] = []
+    runner._tell = (  # type: ignore[method-assign]  # nothing leaves the machine
+        lambda event, ticket, verdict, body, **_: notified.append(body)
+    )
+    return runner, notified
+
+
+def _passes(runner: Runner, count: int) -> None:
+    for _ in range(count):
+        runner._comments.clear()
+        runner.converse()
+
+
+@case
+def a_thread_waiting_at_every_pass_stops_at_the_cap(state_home: Path) -> None:
+    client = _TalkingClient({"pone": [_said("@ponos tu peux relire ?", ident="1")]})
+    with _no_session() as calls:
+        runner, notified = _capped(client)
+        _passes(runner, 10)
+
+        assert len(calls) == 3, "no session past the cap"
+        assert len(client.posted) == 4, "three answers, and the stop said once"
+        _, stop, discussion = client.posted[-1]
+        assert "3 times" in stop and "@ponos resume" in stop
+        assert discussion == "", "the question is left waiting, not answered by the notice"
+        assert notified == [stop]
+
+        restarted, again = _capped(client)
+        _passes(restarted, 3)
+        assert len(calls) == 3 and len(client.posted) == 4 and again == [], "it survives a restart"
+
+
+@case
+def a_stopped_ticket_is_answered_again_once_somebody_asks(state_home: Path) -> None:
+    question = _said("@ponos tu peux relire ?", ident="1")
+    client = _TalkingClient({"pone": [question]})
+    with _no_session() as calls:
+        runner, _ = _capped(client, cap=1)
+        _passes(runner, 2)
+        notice = _said(client.posted[-1][1], by=ME, thread="d-notice", ident="7")
+        # The word said before the stop, or inside a sentence, or by the runner: nothing.
+        client.pages["pone"] = [
+            question,
+            _said("@ponos reprends", thread="d-old", ident="1"),
+            notice,
+            _said("on reprends demain ?", thread="d-talk", ident="8"),
+            _said("@ponos reprends", by=ME, thread="d-own", ident="9"),
+        ]
+        _passes(runner, 2)
+        assert len(calls) == 1 and len(client.posted) == 2
+
+        relayed = channels.answer(
+            channels.Reply(channel="telegram", text="@ponos reprends", ticket="pone", title="t")
+        )
+        client.pages["pone"] = [question, notice, _said(relayed, by=ME, thread="d-go", ident="10")]
+        _passes(runner, 1)
+        assert len(calls) == 1, "lifting it costs no session"
+        assert client.posted[-1][2] == "d-go" and "again" in client.posted[-1][1]
+
+        client.pages["pone"] = [question, notice]
+        _passes(runner, 1)
+        assert len(calls) == 2, "and the question that was waiting is answered"
+
+
+@case
+def an_exchange_under_the_cap_is_left_alone(state_home: Path) -> None:
+    client = _TalkingClient({"pone": REPLIED_TO})
+    with _no_session() as calls:
+        runner, notified = _capped(client, cap=runner_default())
+        for turn in range(5):
+            client.pages["pone"] = [*REPLIED_TO, _said(f"et {turn} ?", ident=str(turn + 1))]
+            _passes(runner, 1)
+    assert len(calls) == 5 and len(client.posted) == 5 and notified == []
+
+
+@case
+def the_cap_counts_a_sliding_day_and_zero_removes_it(state_home: Path) -> None:
+    client = _TalkingClient({"pone": [_said("@ponos ?", ident="1")]})
+    with db.transaction() as connection:
+        connection.execute(
+            "INSERT INTO reply_log (ticket, at) VALUES ('pone', '2020-01-01T00:00:00+00:00')"
+        )
+    with _no_session() as calls:
+        runner, notified = _capped(client, cap=1)
+        _passes(runner, 1)
+        assert len(calls) == 1 and notified == [], "yesterday's answers are not counted"
+        runner.config.runner.reply_max_per_day = 0
+        _passes(runner, 5)
+    assert len(calls) == 6 and notified == []
 
 
 @case

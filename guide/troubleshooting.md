@@ -22,6 +22,7 @@
 | --- | --- |
 | a comment gets no answer | the comment is not addressed to it — reply under one of its reports, or name it (`@claude`). `ponos doctor` says whether replies are on |
 | the agent knows nothing about you | the global context, on top of the Projects page, is empty. The run says so once |
+| the runner says it is not answering a ticket any more | it gave that ticket `reply_max_per_day` answers in 24 h. Write `@ponos resume` there — see [the cap on a ticket's answers](tickets.md#the-cap-on-a-tickets-answers) |
 | a comment on a ticket changes nothing | the ticket is *done*, or no run of this host ever reported on it — those two never wake |
 | a ticket ignores its agent | the `Rôle` column is missing or is not a relation — `doctor` names it |
 | “project not found on disk” | none of what the project declares leads to a repository — the comment lists each way that was tried and why it failed. Fix its `Path` or `Repository` property, or set its *Repository path* in the project's Settings tab |

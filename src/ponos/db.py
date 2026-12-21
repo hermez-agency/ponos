@@ -1475,6 +1475,20 @@ def _ticket_moves(connection: sqlite3.Connection) -> None:
     connection.execute("CREATE INDEX ticket_moves_by_at ON ticket_moves (at)")
 
 
+def _replies_are_capped(connection: sqlite3.Connection) -> None:
+    # What holds a conversation to `reply_max_per_day` — see replies.py. One row
+    # an answer, dropped once out of the window, and one a ticket stopped on it,
+    # kept until somebody lifts it: `after` is the last comment there was then,
+    # so that only what is written since can lift it. Counted here rather than
+    # read off the history, whose lines are about outcomes, not about a limit.
+    connection.execute("CREATE TABLE reply_log (ticket TEXT NOT NULL, at TEXT NOT NULL)")
+    connection.execute("CREATE INDEX reply_log_by_ticket ON reply_log (ticket, at)")
+    connection.execute(
+        "CREATE TABLE reply_stops (ticket TEXT PRIMARY KEY, at TEXT NOT NULL,"
+        " after INTEGER NOT NULL DEFAULT 0)"
+    )
+
+
 MIGRATIONS: tuple[Migration, ...] = (
     _runs_and_steps,
     _steps_name_their_tool,
@@ -1544,6 +1558,7 @@ MIGRATIONS: tuple[Migration, ...] = (
     _machine_openings,
     _ticket_moves,
     _chats_can_be_renamed_by_hand,
+    _replies_are_capped,
 )
 
 # Any way a read or a write of the database can fail. A note the runner keeps

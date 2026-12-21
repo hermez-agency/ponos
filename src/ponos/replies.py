@@ -23,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-from . import agents, conversation, models, session, state, store
+from . import agents, conversation, db, models, session, state, store
 from . import prompt as prompt_module
 from . import voice as voice_module
 from .base import Base
@@ -119,9 +119,15 @@ class Replies(Base):
                 continue
             try:
                 comments = self.comments(page_id)
-            except store.StoreError:
+                stopped = self.threads.stopped_after(page_id)
+                if stopped is not None:
+                    self._lift_if_asked(page_id, comments, me, stopped)
+                    continue
+            except (store.StoreError, *db.ERRORS):
                 # Unreadable comments, or a page that has since been deleted.
-                # Neither is this pass's business to report on.
+                # Neither is this pass's business to report on. Nor is a stop
+                # that cannot be read: that page waits, rather than being
+                # answered past its cap.
                 continue
             for thread in conversation.waiting(comments, me=me, spellings=spellings):
                 pending.append((page_id, thread))
@@ -130,13 +136,49 @@ class Replies(Base):
                 break
         return pending
 
+    def _lift_if_asked(
+        self, page_id: str, comments: list[store.Comment], me: str, stopped: int
+    ) -> None:
+        """Take the stop off a ticket somebody has asked to carry on with.
+
+        Acknowledged without a session, in the thread the word was written in,
+        and nothing else is answered until the next pass.
+        """
+        spellings = self.spellings()
+        for comment in comments:
+            if (
+                conversation.number(comment) > stopped
+                and not conversation.ours(comment, me)
+                and conversation.asks_to_resume(comment.text, spellings)
+            ):
+                ticket = Ticket(self.client.page(page_id))
+                self.threads.lift(page_id)
+                self.say(f"  ▶ {ticket.title} — answering again, as asked")
+                discussion = comment.discussion_id or comment.id
+                self._comment(ticket, self.voice.say("reply-resumed"), discussion)
+                return
+
+    def _stop_replies(self, ticket: Ticket, count: int) -> None:
+        """The cap is reached: written down first, then said once, on the page and to you.
+
+        The comment opens a thread of its own, so that the question left
+        unanswered is still waiting when the stop is lifted; and it opens on no
+        verdict mark, so that nothing reads it as a report.
+        """
+        seen = [conversation.number(comment) for comment in self.comments(ticket.page.id)]
+        self.threads.stop(ticket.page.id, max(seen, default=0))
+        said = self.voice.say("reply-cap", count=count)
+        self.say(f"    ✋ {count} answers in 24 h — no more on this ticket until it is lifted")
+        self._comment(ticket, said)
+        self._tell("blocked", ticket, "blocked", said)
+
     def _answer(self, me: str, page_id: str, thread: conversation.Thread) -> dict[str, Any] | None:
         """Answer one comment, in its thread. Never raises."""
         try:
             return self._answer_thread(me, page_id, thread)
         except store.StoreError as error:
             self.say(f"    ! comment not answered: {voice_module.line(error)}")
-        except (OSError, ValueError) as error:
+        except (OSError, ValueError, *db.ERRORS) as error:
             self.say(f"    ! comment not answered: {error}")
         return None
 
@@ -144,6 +186,12 @@ class Replies(Base):
         self, me: str, page_id: str, thread: conversation.Thread
     ) -> dict[str, Any] | None:
         ticket = Ticket(self.client.page(page_id))
+        cap = self.config.runner.reply_max_per_day
+        if cap:
+            count = self.threads.answered_lately(page_id)
+            if count >= cap:
+                self._stop_replies(ticket, count)
+                return None
         spellings = self.spellings()
         message = conversation.strip_mention(thread.last.text, spellings)
         self.say(f"  ✎ {ticket.title} — {' '.join(message.split())[:70]}")
@@ -211,6 +259,9 @@ class Replies(Base):
             self.say("    ⏸ out of credit — this one is answered later")
             return None
 
+        # Counted here, before anything is written: a comment the board refuses
+        # leaves the question waiting, and its session was paid all the same.
+        self.threads.count_answer(page_id)
         answer = conversation.trim(outcome.answer if outcome.ok else "")
         if not answer:
             said = self.voice

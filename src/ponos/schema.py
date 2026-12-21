@@ -216,6 +216,7 @@ class RunnerTable(Table):
     log_max_mb: AtLeast1 = Runner.log_max_mb
     wait_for_credits: bool = Runner.wait_for_credits
     network_retries: AtLeast0 = Runner.network_retries
+    reply_max_per_day: AtLeast0 = Runner.reply_max_per_day
     # What the runner keeps back, between nothing and `MOST_RESERVED`: the
     # console says it the other way round — "stop at 95 %" — see `web/settings`.
     credit_reserve_percent: Annotated[

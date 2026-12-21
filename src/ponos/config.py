@@ -357,6 +357,9 @@ class Runner:
     pr_review_comments: bool = True
     pr_review_mention: str = "@ponos"
     reply_timeout_minutes: int = 10
+    # The most answers one ticket gets over 24 sliding hours; past it, the
+    # runner stops answering there until somebody lifts it. Zero: no cap.
+    reply_max_per_day: int = 30
     # `plan` is the guardrail, not the prompt: a conversation that quietly
     # edited a repository is the one thing nobody would expect of it.
     reply_permission_mode: str = "plan"

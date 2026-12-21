@@ -140,8 +140,11 @@ def _discussions(config: config_module.Config, client: store.Store) -> list[Chec
                 "settings.reply",
                 OK,
                 "Replies",
-                "It answers when you write to it: {{names}}.",
-                params={"names": ", ".join(conversation.names("", client.my_name()))},
+                "It answers when you write to it: {{names}}. Per ticket in 24 h, at most: {{cap}}.",
+                params={
+                    "names": ", ".join(conversation.names("", client.my_name())),
+                    "cap": str(runner.reply_max_per_day or "∞"),
+                },
             )
         )
     else:

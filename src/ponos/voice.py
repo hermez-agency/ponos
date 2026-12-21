@@ -1338,6 +1338,16 @@ _SAID: dict[str, dict[str, str]] = {
         "en": "I could not answer this one: {error}.\nIts log is `{log}`.",
         "fr": "Je n'ai pas réussi à répondre à celle-ci : {error}.\nSon journal est `{log}`.",
     },
+    "reply-cap": {
+        "en": "I have answered {count} times on this ticket in 24 hours, which is the cap: "
+        "I am not answering here any more. Write `@ponos resume` to carry on.",
+        "fr": "J'ai répondu {count} fois sur ce ticket en 24 h, c'est le plafond : je ne "
+        "réponds plus ici. Écrivez `@ponos reprends` pour continuer.",
+    },
+    "reply-resumed": {
+        "en": "I am answering on this ticket again.",
+        "fr": "Je réponds de nouveau sur ce ticket.",
+    },
     "said-nothing": {
         "en": "the session ended without saying anything",
         "fr": "la session s'est terminée sans rien dire",
