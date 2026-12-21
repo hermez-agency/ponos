@@ -488,6 +488,22 @@ that ends at the very moment you press, changes nothing — the answer that had 
 kept. (A first turn stopped before Claude Code wrote anything leaves nothing to resume; the
 next message starts the session afresh.)
 
+**What a message offers.** Under each message a small row of buttons, shown when the
+pointer is over the message or a button has the focus — always there on a phone:
+
+- **Copy** puts the message on the clipboard — an answer as its Markdown, without its
+  steps — and turns into a tick.
+- **Edit and send again**, under your last message only, between two turns: its words go
+  back into the field (its files stay with it), and sending replaces the message *and the
+  answer that followed it*. The session forgets them too: Claude Code cuts a copy of it just
+  before the message (`--fork-session --resume-session-at`) and the new turn runs in that
+  copy. *Cancel*, over the bar, gives up the edit.
+- **Try again**, under a last turn that failed or that you stopped, sends the same message
+  again, its files included, in place of the exchange that went wrong.
+- **Make a ticket of this answer** opens *New ticket* filled in: the answer's first line as
+  the title, the answer as the brief with a link back to the conversation under it
+  (`/?chat=<id>` opens the drawer on it), and the conversation's project already chosen.
+
 **The message bar** is one rounded block with everything it can carry inside it: the files
 above the words, a **+** on its lower left, and on its right the microphone and a round
 arrow that sends — greyed while there is nothing to send, turning into *Stop* while the

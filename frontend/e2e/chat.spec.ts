@@ -308,3 +308,47 @@ test("a ticket the assistant created is a card under its answer, which opens it"
   await expect(page).toHaveURL(/tickets/)
   await expect(page.getByText("Written by the assistant").first()).toBeVisible()
 })
+
+test("a failed turn is tried again, its answer copied, then made a ticket", async ({ page }) => {
+  // What is written, not what a shared clipboard holds: other tests run in parallel.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (text: string) => void ((window as unknown as { copied: string }).copied = text) },
+    })
+  })
+  await openConsole(page)
+  await startOver(page)
+  await ask(page, "fail-once, then count")
+
+  // The turn that went wrong says why, and offers to send the same message again.
+  const failed = page.locator("[data-slot=said][data-role=error]").last()
+  await expect(failed.getByRole("alert")).toContainText("The model is overloaded.", { timeout: 20_000 })
+  await failed.getByRole("button", { name: "Try again" }).click()
+  await expect(page.getByText("Done. The board has 13 tickets.")).toBeVisible({ timeout: 20_000 })
+  // The failed exchange is replaced, not followed: one message of yours, one answer.
+  await expect(page.locator("[data-slot=said][data-role=error]")).toHaveCount(0)
+  await expect(page.locator("[data-slot=said][data-role=you]")).toHaveCount(1)
+  await expect(page.locator("[data-slot=said][data-role=workspace]")).toHaveCount(1)
+
+  // Copied as its Markdown, with a tick that says so.
+  const answer = page.locator("[data-slot=said][data-role=workspace]").last()
+  await answer.hover()
+  await answer.getByRole("button", { name: "Copy the message" }).click()
+  await expect(answer.getByRole("button", { name: "Copied" })).toBeVisible()
+  const copied = await page.evaluate(() => (window as unknown as { copied: string }).copied)
+  expect(copied).toContain("Done. The board has 13 tickets.")
+  expect(copied).not.toContain("python3 -m app.check")
+
+  // Made a ticket: the new ticket opens filled — its title, the answer and the way back to the conversation.
+  await answer.getByRole("button", { name: "Make a ticket of this answer" }).click()
+  await expect(page.getByRole("heading", { name: "New ticket" })).toBeVisible()
+  await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue("Let me look")
+  const back = page.getByRole("link", { name: "From the conversation “fail-once, then count”" })
+  await expect(back).toHaveAttribute("href", /\/\?chat=[0-9a-f]{12}$/)
+  await expect(page.getByText("Done. The board has 13 tickets.").last()).toBeVisible()
+
+  // The link opens the conversation it came from.
+  await page.goto((await back.getAttribute("href")) ?? "/")
+  await expect(page.locator("[data-slot=said][data-role=workspace]").last()).toContainText("Done. The board has 13 tickets.")
+  await expect(page).not.toHaveURL(/chat=/)
+})

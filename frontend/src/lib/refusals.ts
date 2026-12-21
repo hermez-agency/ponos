@@ -62,6 +62,8 @@ export const REFUSALS: readonly string[] = [
   "{{model}} runs on OpenRouter, which has no key: pick a Claude model, or add the key in the settings",
   "this run is for another conversation — reload the page",
   "no such waiting message",
+  "wait for the turn in flight to end before sending a message again",
+  "only your last message can be sent again",
   "unbalanced quotes: {{error}}",
   "no command",
   "unknown command “{{verb}}” — try one of: {{offered}}",

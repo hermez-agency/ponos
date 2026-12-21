@@ -1,6 +1,8 @@
 import * as React from "react"
 import { useChat, type UIMessage } from "@tanstack/ai-react"
-import { PaperclipIcon, SquarePenIcon } from "lucide-react"
+import { PaperclipIcon, PencilIcon, SquarePenIcon } from "lucide-react"
+import { ActionList } from "react-data-form"
+import { generateLinkByResource, useNavigate } from "react-resource-view"
 import { toast } from "sonner"
 
 import { ChatConversation } from "@/components/chat/chat-conversation"
@@ -16,14 +18,17 @@ import { useVoiceMode } from "@/hooks/use-voice-mode"
 import { connectionFor, ponosOf } from "@/lib/agui"
 import { api, why } from "@/lib/api"
 import { dayName, dayStarts, hourOf, momentOf } from "@/lib/days"
-import { currentLanguage, useT } from "@/lib/i18n"
+import { currentLanguage, useFrench, useT } from "@/lib/i18n"
 import { cents, money } from "@/lib/numbers"
 import { isAdmin } from "@/lib/role"
+import { askedBefore, attachedTo, conversationLink, endsOf, markdownOf, ticketFrom } from "@/lib/said-actions"
+import { closeTalk } from "@/lib/talk"
 import { wordsOf } from "@/lib/voice-mode"
 import type { Attached } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { clock } from "@/lib/worktime"
 import { settingsHref } from "@/resources/settings"
+import { tickets } from "@/resources/tickets"
 
 import { AttachedGallery } from "./attachments"
 import { ChatId } from "./chat-id"
@@ -32,6 +37,7 @@ import { ModelPicker } from "./model-picker"
 import { ListenButton, VoiceModeButton, VoicePanel } from "./voice-mode"
 import { Waiting } from "./queued"
 import { Robot } from "./robot"
+import { RetryButton, SAID_GROUP, SaidActions, saidWords } from "./said-actions"
 import { Suggestions } from "./suggestions"
 import { TouchedCards } from "./touched-cards"
 import { TalkHistory } from "./talk-history"
@@ -194,8 +200,11 @@ function Talk({
     stopChat,
     say,
   } = useConversation()
-  const { runner } = useConsole()
+  const { runner, projects } = useConsole()
   const t = useT()
+  // The editing line and the ticket's link back say words fetched with the conversation.
+  useFrench(saidWords)
+  const navigate = useNavigate()
   const connection = React.useMemo(() => connectionFor(threadId), [threadId])
   const upload = React.useCallback((file: File, name: string) => api.attach(threadId, file, name), [threadId])
   const discard = React.useCallback((id: string) => void api.detach(threadId, id).catch(() => {}), [threadId])
@@ -225,9 +234,18 @@ function Talk({
    * still answering, and files without words go the way they always went —
    * the server's queue is where a message waits, so every tab sees it wait. */
   const full = elsewhere.running >= (chat?.limit ?? runner?.chat?.limit ?? 3)
+  /* Your last message, back in the field to be said again: sent, it replaces
+   * itself and what answered it (`Chat._rewind`), the files it carried with it. */
+  const [editing, setEditing] = React.useState<{ id: string; attachments: string[] } | null>(null)
   const send = React.useCallback(
     async (text: string, attachments: Attached[] = []) => {
       const line = text.trim()
+      if (editing && line && !line.startsWith(">")) {
+        setEditing(null)
+        const carried = [...editing.attachments, ...attachments.map((item) => item.id)]
+        sendMessage(line, { body: { attachments: carried, replaces: editing.id } }).catch(() => {})
+        return true
+      }
       // Behind a turn, or with every place taken: the server's queue, which
       // every tab sees, rather than a message drawn here that would not start.
       if (!line || line.startsWith(">") || busy || queue.length || full) return submit(text, attachments)
@@ -238,7 +256,7 @@ function Talk({
       )
       return true
     },
-    [busy, queue.length, full, submit, sendMessage]
+    [busy, queue.length, full, submit, sendMessage, editing]
   )
 
   /* The voice. One speaker for both ways in: the voice mode, and the Listen
@@ -300,6 +318,52 @@ function Talk({
   }, [])
   const canListen = Boolean(chat?.speech?.ready) && voice.mode === "off"
 
+  /* What a message offers besides Copy, its own: one callback each for the
+   * conversation's whole life, like `listen`, reading what it needs when
+   * pressed — and handed only to the message it is about, so that the end of
+   * the conversation moving draws the two messages it moved past, not the rest. */
+  const acting = React.useRef({ messages, sendMessage, chat, projects, navigate, t })
+  React.useLayoutEffect(() => {
+    acting.current = { messages, sendMessage, chat, projects, navigate, t }
+  })
+  const edit = React.useCallback(
+    (message: UIMessage) => {
+      setEditing({ id: message.id, attachments: attachedTo(message) })
+      composer.current?.fill(markdownOf(message))
+    },
+    [composer]
+  )
+  const retry = React.useCallback((answer: UIMessage) => {
+    const { messages, sendMessage } = acting.current
+    const asked = askedBefore(messages, answer.id)
+    if (!asked) return
+    setEditing(null)
+    sendMessage(markdownOf(asked), { body: { attachments: attachedTo(asked), replaces: asked.id } }).catch(
+      () => {}
+    )
+  }, [])
+  const makeTicket = React.useCallback(
+    (answer: UIMessage) => {
+      const { chat, projects, navigate, t } = acting.current
+      const project = projects.find((one) => one.name === chat?.project)
+      const label = chat?.title
+        ? t("From the conversation “{{title}}”", { title: chat.title })
+        : t("Open the conversation")
+      const { title, body } = ticketFrom(markdownOf(answer), conversationLink(window.location.origin, threadId), label)
+      closeTalk()
+      void navigate({
+        to: generateLinkByResource({
+          resource: tickets,
+          resourceAction: ActionList.create,
+          defaultData: { title, body, ...(project?.id ? { project: project.id } : {}) },
+        }),
+      })
+    },
+    [threadId]
+  )
+  const ends = React.useMemo(() => endsOf(messages), [messages])
+  const settled = !busy && !queue.length
+
   const said = React.useMemo(() => interleaved(messages, transcript), [messages, transcript])
   const opensDay = React.useMemo(() => dayStarts(said.map((one) => one.at)), [said])
   const last = messages[messages.length - 1]
@@ -335,6 +399,9 @@ function Talk({
                 streaming={answering && item === last && item.role === "assistant"}
                 onListen={canListen ? listen : undefined}
                 listening={readAloud === item.id}
+                onEdit={settled && ends.editable === item.id ? edit : undefined}
+                onRetry={settled && ends.retryable === item.id ? retry : undefined}
+                onTicket={makeTicket}
               />
             ) : (
               <Local entry={item} />
@@ -346,6 +413,15 @@ function Talk({
       </ChatConversation>
 
       <div className="px-3 pt-1 pb-3">
+        {editing ? (
+          <div data-slot="editing" className="text-muted-foreground mb-1 flex items-center gap-2 px-1 text-xs">
+            <PencilIcon className="size-3.5 shrink-0" />
+            <span className="min-w-0 flex-1">{t("Editing your last message: its answer will be replaced.")}</span>
+            <Button type="button" variant="ghost" size="xs" onClick={() => setEditing(null)}>
+              {t("Cancel")}
+            </Button>
+          </div>
+        ) : null}
         {voice.mode !== "off" ? (
           <VoicePanel
             mode={voice.mode}
@@ -453,6 +529,9 @@ const Said = React.memo(function Said({
   streaming,
   onListen,
   listening = false,
+  onEdit,
+  onRetry,
+  onTicket,
 }: {
   message: UIMessage
   /** When it was said, in ms; 0 when nobody knows. */
@@ -461,18 +540,29 @@ const Said = React.memo(function Said({
   /** Given when the voice can read this answer; not while the voice mode holds the conversation. */
   onListen?: (message: UIMessage) => void
   listening?: boolean
+  /** Given to your last message, between two turns: back to the field, to be sent again. */
+  onEdit?: (message: UIMessage) => void
+  /** Given to a last turn that failed or was stopped: the message it answered, sent again. */
+  onRetry?: (message: UIMessage) => void
+  /** A ticket made of this answer. */
+  onTicket?: (message: UIMessage) => void
 }) {
   const t = useT()
   const ponos = ponosOf(message)
   if (message.role !== "user" && message.role !== "assistant") return null
   const drawn = message as unknown as ChatMessageData
   const words = message.parts.length > 0
+  const markdown = markdownOf(message)
 
   // What you said wears its hour under it, shown on the hover — the answer, which
   // follows within the minute, wears it for good.
   if (message.role === "user")
     return (
-      <div data-slot="said" data-role="you" className={cn("group/said flex flex-col items-end gap-1.5", DRAWN_WHEN_SEEN)}>
+      <div
+        data-slot="said"
+        data-role="you"
+        className={cn("flex flex-col items-end gap-1.5", SAID_GROUP, DRAWN_WHEN_SEEN)}
+      >
         {ponos.attachments?.length ? (
           <AttachedGallery items={ponos.attachments as Attached[]} align="end" />
         ) : null}
@@ -483,6 +573,7 @@ const Said = React.memo(function Said({
             className="-mt-1 opacity-0 group-focus-within/said:opacity-100 group-hover/said:opacity-100 motion-safe:transition-opacity"
           />
         ) : null}
+        <SaidActions text={markdown} align="end" onEdit={onEdit ? () => onEdit(message) : undefined} />
       </div>
     )
 
@@ -501,7 +592,11 @@ const Said = React.memo(function Said({
   ) : null
 
   return (
-    <div data-slot="said" data-role={ponos.role ?? "workspace"} className={cn("flex flex-col gap-2", DRAWN_WHEN_SEEN)}>
+    <div
+      data-slot="said"
+      data-role={ponos.role ?? "workspace"}
+      className={cn("flex flex-col gap-2", SAID_GROUP, DRAWN_WHEN_SEEN)}
+    >
       <div className="text-muted-foreground flex items-center gap-1.5 font-mono text-[0.65rem] font-semibold">
         <span className="bg-muted flex size-6 shrink-0 items-center justify-center rounded-full">
           <Robot state="idle" size={18} still />
@@ -517,6 +612,10 @@ const Said = React.memo(function Said({
         <p role="alert" className="border-destructive/40 bg-destructive/10 text-destructive rounded-xl border px-3 py-2 text-sm">
           {ponos.error}
         </p>
+      ) : null}
+      {onRetry ? <RetryButton onClick={() => onRetry(message)} /> : null}
+      {!streaming ? (
+        <SaidActions text={markdown} onTicket={onTicket && markdown ? () => onTicket(message) : undefined} />
       ) : null}
       {footer.length || cost || (at > 0 && !streaming) ? (
         <p data-slot="said-footer" className="text-muted-foreground font-mono text-xs">

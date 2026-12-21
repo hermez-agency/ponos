@@ -13,6 +13,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { hotkeyLabel, useHotkeys } from "@/hooks/use-hotkeys"
 import { useT } from "@/lib/i18n"
+import { setOpenChat } from "@/lib/open-chat"
 import { CLOSED, OPENED, TOGGLED } from "@/lib/talk"
 import { cn } from "@/lib/utils"
 
@@ -117,6 +118,20 @@ export function TalkDrawer() {
       window.removeEventListener(OPENED, opened)
       window.removeEventListener(TOGGLED, toggled)
     }
+  }, [change])
+
+  /* `?chat=<id>`: the link a ticket made from an answer carries back to its
+   * conversation (`said-actions.ts`). Followed once, then taken out of the
+   * address — a reload is not a second click on it. */
+  React.useEffect(() => {
+    const url = new URL(window.location.href)
+    const asked = url.searchParams.get("chat") ?? ""
+    if (!asked) return
+    url.searchParams.delete("chat")
+    window.history.replaceState(window.history.state, "", url)
+    if (!/^[0-9a-f]{12}$/.test(asked)) return
+    setOpenChat(asked)
+    change(true)
   }, [change])
 
   useHotkeys({ console: () => change((current) => !current) })

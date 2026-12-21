@@ -2236,6 +2236,9 @@ export const FRENCH: Record<string, string> = {
   "{{model}} runs on OpenRouter, which has no key: pick a Claude model, or add the key in the settings": "{{model}} passe par OpenRouter, qui n'a pas de clé : choisissez un modèle Claude, ou ajoutez la clé dans les réglages.",
   "this run is for another conversation — reload the page": "Cet envoi vise une autre conversation — rechargez la page.",
   "no such waiting message": "Ce message en attente n'existe plus.",
+  "wait for the turn in flight to end before sending a message again":
+    "Attendez la fin du tour en cours avant de renvoyer un message.",
+  "only your last message can be sent again": "Seul votre dernier message peut être renvoyé.",
   "unbalanced quotes: {{error}}": "Guillemets mal fermés : {{error}}",
   "no command": "Aucune commande.",
   "unknown command “{{verb}}” — try one of: {{offered}}": "Commande inconnue « {{verb}} » — essayez l'une de celles-ci : {{offered}}",
