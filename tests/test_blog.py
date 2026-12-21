@@ -862,6 +862,12 @@ def _in(repository: Path, *arguments: str) -> str:
     return done.stdout
 
 
+def _replayed(repository: Path) -> bool:
+    """The branch replayed on `main` as the runner does it, on a machine without an identity too."""
+    environment = git_module.identity(repository)
+    return git_module.git(["rebase", "main"], repository, environment=environment).ok
+
+
 def _site_build(repository: Path) -> None:
     subprocess.run(
         [sys.executable, "scripts/build_blog.py", "--offline"],
@@ -914,7 +920,7 @@ def a_replay_settles_the_site_pages_and_stops_on_a_file_written_by_hand() -> Non
         _entry(repository, "From the base.")
         _in(repository, "checkout", "-q", "ticket")
 
-        assert not git_module.git(["rebase", "main"], repository).ok
+        assert not _replayed(repository)
         stuck = git_module.conflicted(repository)
         assert "docs/changelog/index.html" in stuck, stuck
         assert generated.settle(repository, "main") == ""
@@ -938,7 +944,7 @@ def a_replay_settles_the_site_pages_and_stops_on_a_file_written_by_hand() -> Non
             (repository / "docs/blog/blog.css").write_text(rule + "\n", encoding="utf-8")
             _in(repository, "commit", "-q", "-a", "-m", rule)
         _in(repository, "checkout", "-q", "ticket")
-        assert not git_module.git(["rebase", "main"], repository).ok
+        assert not _replayed(repository)
         assert generated.settle(repository, "main") == ""
         assert git_module.rebasing(repository)
         assert git_module.conflicted(repository) == ["docs/blog/blog.css"]
