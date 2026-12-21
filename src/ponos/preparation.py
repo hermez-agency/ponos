@@ -25,6 +25,7 @@ import shutil
 from pathlib import Path
 
 from . import (
+    access,
     attempts,
     blocks,
     conversation,
@@ -75,6 +76,9 @@ class Preparation(Base):
         job = self._job(ticket, project, body, short, kind, reference, subtype)
         if note:
             job.notes.append(note)
+        # Before the plan and the model, which may cost a session of their own.
+        if not self._access(ticket, job):
+            return None
         self._planning(ticket, job)
         if not self._settle_model(ticket, job):
             return None
@@ -230,6 +234,46 @@ class Preparation(Base):
             subtype=subtype,
             delivers=kinds.delivers(kind, body),
         )
+
+    def _access(self, ticket: Ticket, job: Job) -> bool:
+        """The access the ticket asks for — False, blocked, when one is certainly missing.
+
+        Only a certain absence stops it: see access.py. A dry run asks nothing.
+        """
+        needs = [] if self.dry_run else access.needed(job.body)
+        if not needs:
+            return True
+        findings = access.check(
+            needs,
+            self.config,
+            project=job.project.name,
+            page_id=job.project.page_id,
+            repository=job.project.path or job.reference,
+        )
+        for finding in findings:
+            if finding.state == access.UNSURE:
+                named = f"{finding.need.kind} {finding.need.name}".strip()
+                self.say(f"    · access not checked, the ticket starts anyway: {named}")
+        missing = [finding for finding in findings if finding.state == access.ABSENT]
+        if not missing:
+            return True
+        said = [self.voice.say(finding.said, **finding.values) for finding in missing]
+        names = ", ".join(f"{one.need.kind} {one.need.name}".strip() for one in missing)
+        self._fail(
+            ticket,
+            self.voice.say("access-missing", names=names),
+            code="access.credentials",
+            blocked=True,
+            question=question_module.Question(
+                ask=self.voice.say("access-answer"),
+                why=self.voice.say("access-missing", names=names),
+                category="access",
+                code="access.credentials",
+                commands=list(dict.fromkeys(one.command for one in missing if one.command)),
+            ),
+            note="\n".join(f"- {line}" for line in said),
+        )
+        return False
 
     def _planning(self, ticket: Ticket, job: Job) -> None:
         """Whether the job only plans, carries out a plan approved, or neither.

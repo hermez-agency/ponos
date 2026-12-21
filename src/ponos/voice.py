@@ -450,6 +450,40 @@ _SAID: dict[str, dict[str, str]] = {
         "fr": "Dans quel dépôt ? Réponds par le nom d'un projet, ou choisis-le sur le ticket ; "
         "rien ne s'exécute d'ici là.",
     },
+    "access-missing": {
+        "en": "an access it asks for is missing: {names}",
+        "fr": "un accès qu'il demande manque : {names}",
+    },
+    "access-answer": {
+        "en": "Once fixed, answer “done” to check again — or take the “Required access” line off.",
+        "fr": "Une fois réglé, réponds « done » pour revérifier — ou retire la ligne « Accès requis ».",
+    },
+    "access-npm": {
+        "en": "npm: `npm whoami` finds nobody signed in, with no usable token.",
+        "fr": "npm : `npm whoami` ne trouve personne de connecté, et aucun jeton utilisable.",
+    },
+    "access-github": {
+        "en": "GitHub: `gh` has no account signed in on this machine.",
+        "fr": "GitHub : `gh` n'a aucun compte connecté sur cette machine.",
+    },
+    "access-vault-grant": {
+        "en": "Vault: `{name}` is not granted to the project {project} — grant it in Context › "
+        "Vault, or name it in the project's Settings.",
+        "fr": "Coffre : `{name}` n'est pas accordée au projet {project} — accorde-la dans "
+        "Contexte › Coffre-fort, ou nomme-la dans les Réglages du projet.",
+    },
+    "access-vault-empty": {
+        "en": "Vault: `{name}` is granted to {project}, but `{provider}` holds no such value.",
+        "fr": "Coffre : `{name}` est accordée à {project}, mais `{provider}` n'a pas cette valeur.",
+    },
+    "access-ponos-browser": {
+        "en": "Ponos's browser cannot start: {why} (`ponos doctor`).",
+        "fr": "Le navigateur de Ponos ne peut pas démarrer : {why} (`ponos doctor`).",
+    },
+    "access-profile": {
+        "en": "Browser profile {name}: `{command}` is not installed on this machine.",
+        "fr": "Profil de navigateur {name} : `{command}` n'est pas installé sur cette machine.",
+    },
     "openrouter-key-missing": {
         "en": "its model, {model}, runs on OpenRouter and the OpenRouter key is missing",
         "fr": "son modèle, {model}, tourne sur OpenRouter et la clé OpenRouter est absente",
