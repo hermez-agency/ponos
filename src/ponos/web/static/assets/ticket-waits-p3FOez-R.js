@@ -1,0 +1,1 @@
+export{r as TicketWaits}from"./ticket-waits-DFQF8_g4.js";

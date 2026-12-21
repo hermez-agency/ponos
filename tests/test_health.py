@@ -768,17 +768,41 @@ def health_says_how_to_put_back_the_copy_taken_before_a_migration(state_home: Pa
 
 
 @case
-def health_says_when_the_migrations_are_not_in_the_codes_order(state_home: Path) -> None:
-    from test_db import _migrated_by_a_branch
+def health_says_that_another_order_of_migrations_asks_for_nothing(state_home: Path) -> None:
+    from test_db import _migrated_with_occurrences_first
 
     from ponos import health
 
     try:
-        _migrated_by_a_branch(state_home / "ponos.db")
+        _migrated_with_occurrences_first(state_home / "ponos.db")
         found = health._database()
-        assert health.problems(found) == 0, "every table is there: a warning, not an error"
-        assert found[-1].state == "warn"
-        assert "another order" in found[-1].evidence and "stops_have_a_cause" in found[-1].evidence
+        assert health.problems(found) == 0
+        assert found[-1].state == "info" and "nothing to do" in found[-1].said
+        assert "occurrences as number 28" in found[-1].evidence
+    finally:
+        db.close()
+
+
+@case
+def health_gives_the_commands_that_make_a_missing_table(state_home: Path) -> None:
+    from test_db import _without_mends
+
+    from ponos import health
+
+    location = state_home / "ponos.db"
+    try:
+        _without_mends(location)
+        found = health._database()[-1]
+        assert found.state == "error" and found.evidence == "table mends is missing"
+        db.close()
+        for command in ("copy", "repair"):
+            assert any(f"{{{{{command}}}}}" in step for step in found.steps), found.steps
+            subprocess.run(found.params[command], shell=True, check=True)
+        copy = state_home / "ponos.db.before-repair.bak"
+        assert copy.stat().st_mode & 0o777 == 0o600
+        with contextlib.closing(sqlite3.connect(copy)) as kept:
+            assert db.drift(kept).said, "the file as it was"
+        assert _verdicts(health._database()) == [("machine.database", "ok")]
     finally:
         db.close()
 

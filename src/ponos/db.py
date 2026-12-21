@@ -36,7 +36,14 @@ applied again. A file from before the table has it filled in from its version,
 by rank, as the only thing it can be read from — `at` empty, since nobody wrote
 the moment down. `user_version` is still kept, as the number of names, for the
 runner from before them. `doctor` says when the names are not in the code's
-order: the schema is whole, but was once written by another branch's code.
+order: the file was once written by another branch's code.
+
+**A name is not the table it stands for.** The names filled in by rank said
+`mends` of a file whose 20th migration, a branch's, had made that same table
+as `repairs`. Every read of `mends` failed from then on, each caught as one
+unreadable table is, and no red pull request was sent a session for two months
+while `doctor` spoke only of the order. So `drift` compares the tables
+themselves with those the migrations make on an empty file.
 
 **A file newer than the code is refused, not read.** A downgrade — a rollback
 of the install, two machines sharing a state directory — would otherwise have
@@ -180,6 +187,7 @@ import time
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any, NamedTuple
 
 from .config import RealStateRefused, checkout, refuse_real_state, state_dir
 
@@ -1712,9 +1720,8 @@ def disorder(connection: sqlite3.Connection, migrations: Sequence[Migration] = M
 
     A file brought up to date has them all, but not always in this order: one
     migrated by a branch whose list was not yet rebased went through them in
-    that branch's, and was then given the missing ones. Nothing is missing, so
-    nothing is wrong to the runner; `doctor` still says it, since a schema is
-    only known to be the one the code expects once the migrations agree.
+    that branch's, and was then given the missing ones. The order alone is no
+    harm; whether the tables are the code's is `drift`'s to say.
     """
     names = [name(migration) for migration in migrations]
     done = applied(connection) or []
@@ -1731,6 +1738,72 @@ def disorder(connection: sqlite3.Connection, migrations: Sequence[Migration] = M
                 f"where this code has {expected}: migrated by another branch's code"
             )
     return ""
+
+
+class Drift(NamedTuple):
+    """What the file's schema lacks of the code's, and the statements that add it.
+
+    `repair` is empty when a column differs: only what is missing whole can be
+    made again without touching a row.
+    """
+
+    said: tuple[str, ...] = ()
+    repair: tuple[str, ...] = ()
+
+
+def _columns(connection: sqlite3.Connection, table: str) -> dict[str, tuple[Any, ...]]:
+    """Each column's type, NOT NULL, default and rank in the key — not its place in the table."""
+    rows = connection.execute("SELECT * FROM pragma_table_info(?)", (table,))
+    return {row[1]: tuple(row[2:]) for row in rows}
+
+
+def _made(connection: sqlite3.Connection, kind: str) -> dict[str, str]:
+    """The statement behind each table or index, on one line; SQLite's own have none."""
+    rows = connection.execute(
+        "SELECT name, sql FROM sqlite_master WHERE type = ? AND sql IS NOT NULL"
+        " AND name NOT LIKE 'sqlite_%' ORDER BY rowid",
+        (kind,),
+    )
+    return {row[0]: " ".join(row[1].split()) for row in rows}
+
+
+def drift(connection: sqlite3.Connection, migrations: Sequence[Migration] = MIGRATIONS) -> Drift:
+    """How the file's tables differ from those `migrations` make on an empty file.
+
+    A table or an index the code does not know is left out: nothing reads it.
+    """
+    said, repair, altered = [], [], False
+    expected = sqlite3.connect(":memory:", isolation_level=None)
+    try:
+        migrate(expected, migrations)
+        tables, held = _made(expected, "table"), _made(connection, "table")
+        for table, statement in tables.items():
+            if table not in held:
+                said.append(f"table {table} is missing")
+                repair.append(statement)
+                continue
+            wanted, found = _columns(expected, table), _columns(connection, table)
+            differing = [
+                f"column {table}.{column} is missing" for column in wanted if column not in found
+            ]
+            differing += [
+                f"column {table}.{column} is not this code's"
+                for column, declared in found.items()
+                if wanted.get(column) != declared
+            ]
+            altered = altered or bool(differing)
+            said += differing
+        indexes, present = _made(expected, "index"), _made(connection, "index")
+        for index, statement in indexes.items():
+            if index not in present:
+                said.append(f"index {index} is missing")
+                repair.append(statement)
+            elif present[index] != statement:
+                altered = True
+                said.append(f"index {index} is not this code's")
+    finally:
+        expected.close()
+    return Drift(tuple(said), () if altered else tuple(repair))
 
 
 def path_of(connection: sqlite3.Connection) -> str:
