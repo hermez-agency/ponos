@@ -1,6 +1,6 @@
 """The projects group: each project of the board, found on this machine and reachable.
 
-`base_without_ci` is asked by `__main__` too, outside the checks: a base whose
+`base_without_ci` is asked by `ponos projects` too, outside the checks: a base whose
 pushes run no CI is one where a red merge would go unseen.
 """
 

@@ -42,7 +42,7 @@ The checks are a package, one module per group of the dashboard — the board
 the projects, the machine (`machine`, and `installation` for Ponos's own
 upkeep), the settings — beside `check`, the shape they share, and `fixing`.
 Every name stays reachable here, as when they were one file — the modules
-the checks ask included (`health.shutil`): `health.X` is what `__main__`,
+the checks ask included (`health.shutil`): `health.X` is what the commands,
 the console and the tests ask for, and what a double replaces. `run` reads
 its checks from this namespace, so a test that swaps one here is heard.
 """

@@ -1630,7 +1630,7 @@ class MissingLibrary(ConfigError):
     """This Python has no pydantic, and the file is not read without it.
 
     The machine's own Python, running a version an older one installed before
-    it had an environment: see `readable` and `__main__.command_run`.
+    it had an environment: see `readable` and `commands.scheduling.command_run`.
     """
 
 

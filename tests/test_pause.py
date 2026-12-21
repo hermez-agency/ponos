@@ -18,6 +18,7 @@ from support import _board_runner, _BoardClient, _config, _ready, case
 from ponos import __main__ as cli
 from ponos import board, launches, pause, projects, scheduler, state, store, tickets
 from ponos import ticket as ticket_module
+from ponos.commands import actions
 from ponos.runner import Runner
 from ponos.web import board as web_board
 
@@ -287,12 +288,12 @@ def a_ready_card_waits_for_the_resume_rather_than_for_a_place(state_home: Path) 
 @contextlib.contextmanager
 def _installed() -> Iterator[None]:
     config = _config()
-    was = cli.load_config
-    cli.load_config = lambda: config
+    was = actions.load_config  # type: ignore[attr-defined]
+    actions.load_config = lambda: config  # type: ignore[attr-defined]
     try:
         yield
     finally:
-        cli.load_config = was
+        actions.load_config = was  # type: ignore[attr-defined]
 
 
 def _status(ticket: str) -> str:

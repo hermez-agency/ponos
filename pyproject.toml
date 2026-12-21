@@ -116,7 +116,7 @@ strict = true
 warn_unused_configs = true
 
 [tool.coverage.run]
-# What a test runs as `python3 -m ponos` — the commands of `__main__.py`, an
+# What a test runs as `python3 -m ponos` — the commands of `ponos.commands`, an
 # update starting the new code — is code under test too: counted, it is what
 # takes the total over the 80 % the CI asks for (`--cov-fail-under`).
 patch = ["subprocess"]

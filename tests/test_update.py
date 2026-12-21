@@ -374,9 +374,10 @@ def only_the_consoles_application_imports_a_package_from_outside() -> None:
     update that brings FastAPI would have been refused on every such machine,
     for good.
     """
-    outside = {"answers.py", "app.py", "routes.py"}
+    web = ROOT / "src" / "ponos" / "web"
+    outside = {"answers", "app.py", "routes.py"}
     for path in sorted((ROOT / "src" / "ponos").rglob("*.py")):
-        if path.parent.name == "web" and path.name in outside:
+        if path.is_relative_to(web) and path.relative_to(web).parts[0] in outside:
             continue
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Import):

@@ -12,18 +12,19 @@ from support import _config, case
 
 from ponos import __main__ as cli
 from ponos import tickets
+from ponos.commands import actions
 
 
 @contextlib.contextmanager
 def _installed() -> Iterator[None]:
     """The CLI reading a configuration of the case's own, on the case's ponos.db."""
     config = _config()
-    was = cli.load_config
-    cli.load_config = lambda: config
+    was = actions.load_config  # type: ignore[attr-defined]
+    actions.load_config = lambda: config  # type: ignore[attr-defined]
     try:
         yield
     finally:
-        cli.load_config = was
+        actions.load_config = was  # type: ignore[attr-defined]
 
 
 def _run(function: object, **values: object) -> tuple[int, str, str]:
