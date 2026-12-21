@@ -243,7 +243,7 @@ export function PauseButton() {
 }
 
 /* Who paused it: a person or an MCP client by their name; the console's own
- * token and `ponos pause` by where they were typed (`routes.py`, `__main__.py`). */
+ * token and `ponos pause` by where they were typed (`routes.py`, `commands/`). */
 function pausedBy(who: string): string {
   if (who === "console") return t("paused from the console")
   if (who === "terminal") return t("paused from a terminal")

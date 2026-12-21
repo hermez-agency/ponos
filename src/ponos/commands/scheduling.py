@@ -13,8 +13,6 @@ from .. import update as update_module
 from ..runner import Runner
 from .terminal import DIM, RED, RESET, YELLOW, _paused_line, bad, load_config, ok, warn
 
-# -- commands ----------------------------------------------------------------
-
 
 def command_run(args: argparse.Namespace) -> int:
     """Start now what can start: the daemon is asked to, or this process does it alone.

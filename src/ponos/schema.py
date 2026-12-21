@@ -16,7 +16,7 @@ code holds: they are imported everywhere, `web/server.py` included, and that
 module must import with a Python that has no pydantic (see its docstring). So
 this one is imported by `load`, when the file is read, and not before — a
 Python without pydantic can still start, say what it is missing, and make the
-environment that has it (`__main__.command_run`).
+environment that has it (`commands.scheduling.command_run`).
 
 The secrets are no key of these models. They are read from Ponos's vault and
 the environment by `config.secret`, with two precedences — the vault first,

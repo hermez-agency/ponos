@@ -13,7 +13,7 @@ def _undefaulted(schema: JsonDict) -> None:
 
 
 def omitted(**field: Any) -> Any:
-    """A key the answer may leave out: see the module's docstring."""
+    """A key the answer may leave out: see the package's docstring."""
     return Field(default=None, json_schema_extra=_undefaulted, **field)
 
 

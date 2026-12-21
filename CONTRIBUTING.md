@@ -109,7 +109,7 @@ machine's `python3`. `app.py` is the application: one middleware, the guard, in 
 every route — the token or the session cookie, the `Host`, the `X-Ponos` header on a write,
 the headers every answer carries — then the pages, the event stream (a `StreamingResponse`),
 the first connection, the update and the MCP server. `routes.py` is the API the page reads
-and writes, its bodies described by pydantic models; `answers.py` describes what it answers,
+and writes, its bodies described by pydantic models; `answers/` describes what it answers, one module per domain,
 the models its routes name — every route that answers JSON names one, and a test holds it;
 the three that answer bytes (a project's picture, a file of the board, a file of the
 conversation) say none. The schema of all of it is served at

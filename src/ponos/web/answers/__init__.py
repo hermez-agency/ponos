@@ -27,6 +27,10 @@ Three choices, each against the obvious one:
   reads as the comment over the property, as it read the one over each line
   of `types.ts`.
 
+The shapes are one module per domain; what a route names is imported from here
+(`answers.Board`), whichever module holds it. A new shape goes to the module of
+its domain, and its name into `__all__`.
+
 The literal types — the columns, the roles, the kinds of a field — have no
 name of their own in the schema: the page takes them from the field they
 type (`Ticket["column"]`).

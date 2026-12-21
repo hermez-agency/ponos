@@ -2,6 +2,9 @@
 
 `daemon` is what `ponos.service` runs; everything else exists so you can find
 out what it did without reading a systemd journal.
+
+This module keeps the parser and the entry point; the commands themselves are in
+`ponos.commands`, one module per domain.
 """
 
 from __future__ import annotations
@@ -116,11 +119,7 @@ __all__ = [
 # The command is `ponos`, the product Ponos: argparse and `--version` say the
 # first, sentences the second.
 PRODUCT = "ponos"
-
-
 NAME = "Ponos"
-
-
 TAGLINE = "Runs your tickets with Claude Code, on its own board."
 
 

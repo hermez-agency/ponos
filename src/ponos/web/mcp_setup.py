@@ -9,7 +9,7 @@ and whether it answers, rather than from `~/.claude.json`, which would have
 this module re-implement the scopes of a tool that moves faster than it does.
 
 **No secret goes through here.** The tab shows an address, a name, a scope: a
-key is drawn on the machine with `ponos mcp token` (see `__main__.command_mcp`,
+key is drawn on the machine with `ponos mcp token` (see `commands.connections.command_mcp`,
 which says why it is not a button), and a server's command line or URL, which
 may carry a key of its own, is cut down to what it is before it is sent.
 

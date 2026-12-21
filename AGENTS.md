@@ -160,7 +160,7 @@ le lundi — CONTRIBUTING.md, « Dependencies ».
   `channels/` (Telegram, Slack), `web/` (la console : `server.py` la porte —
   jeton, connexion, pages d'avant, `serve` —, `app.py` l'application FastAPI —
   la garde en middleware, le flux SSE, MCP et OAuth —, `routes.py` l'API,
-  `answers.py` les formes de ce qu'elle répond, d'où viennent les types de la page ;
+  `answers/` les formes de ce qu'elle répond, un module par domaine, d'où viennent les types de la page ;
   `web/attempts.py` compte les tentatives ratées par adresse, `web/sessions.py` date et
   révoque les connexions, `web/accounts.py` tient les comptes, leurs rôles (la garde de
   `web/app.py` les applique, `frontend/src/lib/role.ts` cache ce qu'un rôle ne peut pas faire)
@@ -168,6 +168,10 @@ le lundi — CONTRIBUTING.md, « Dependencies ».
   `web/console.py` tient les conversations avec l'espace de travail (`Chats` : le registre, la liste et la limite de tours simultanés, la constante `Web.chat_max_turns` ; `Chat` : une conversation et son propre tour, sa file, son Stop — le serveur n'en garde aucune « ouverte », chaque onglet suit la sienne, `frontend/src/lib/open-chat.ts`),
   `web/agui.py` la traduit en AG-UI pour le `useChat` de la page, et
   `web/attachments.py` les fichiers qu'un message y emporte).
+- `src/ponos/commands/` — les commandes de `ponos`, un module par domaine
+  (`actions.py`, `board.py`, `status.py`, `upkeep.py`…). `__main__.py` garde le
+  parseur et le point d'entrée : une commande nouvelle s'écrit dans le module de
+  son domaine et se déclare là.
 - `src/ponos/web/static/` — **généré**, pas du code source à modifier
   à la main (voir Pièges connus).
 - `frontend/` — sous-projet React/TypeScript/Vite de la console web. La
@@ -209,7 +213,7 @@ le lundi — CONTRIBUTING.md, « Dependencies ».
   au moment d'envoyer, et dans `vault_store.py`, au moment de sceller ou d'ouvrir une entrée ; pydantic seulement dans
   `schema.py`, que `config.load` importe en lisant le fichier, pour qu'une
   passe sur le `python3` de la machine fabrique encore le `.venv`. FastAPI (et ce qu'il tire) n'entre
-  que dans `web/app.py`, `web/routes.py` et `web/answers.py` — un test le vérifie. Un autre
+  que dans `web/app.py`, `web/routes.py` et `web/answers/` — un test le vérifie. Un autre
   paquet tiers n'entre que par le ticket qui le décide (voir l'audit), déclaré
   dans `pyproject.toml` et exporté dans `requirements.txt` — jamais au détour
   d'un autre changement.
@@ -267,7 +271,7 @@ test refuse une valeur à lui.
   répertoire doit rester dans le dépôt et à jour à chaque changement de la
   console.
 - **Les types de l'API ne s'écrivent pas dans le frontend.** Une clé que
-  l'API ajoute, renomme ou retire se dit dans `web/answers.py` (et la route
+  l'API ajoute, renomme ou retire se dit dans `web/answers/` (le module de son domaine, et la route
   la nomme par `response_model=`), puis `npm run types` réécrit
   `frontend/src/lib/api-types.d.ts`, généré et commité ; `types.ts` n'en
   garde que les noms. La CI régénère le fichier et refuse un écart.
