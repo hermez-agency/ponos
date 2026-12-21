@@ -819,13 +819,6 @@ export const FRENCH: Record<string, string> = {
   Interrupt: "Interrompre",
   Listen: "Écouter",
   "Stop listening": "Arrêter la lecture",
-  "Copy the message": "Copier le message",
-  "Edit and send again": "Modifier et renvoyer",
-  "Make a ticket of this answer": "En faire un ticket",
-  "From the conversation “{{title}}”": "Depuis la conversation « {{title}} »",
-  "Open the conversation": "Ouvrir la conversation",
-  "Editing your last message: its answer will be replaced.":
-    "Vous modifiez votre dernier message : sa réponse sera remplacée.",
   "The answer could not be read aloud": "La réponse n'a pas pu être lue à voix haute",
   "The voice could not speak": "La voix n'a pas pu parler",
   "The voice is not available": "La voix n'est pas disponible",

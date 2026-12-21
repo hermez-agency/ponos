@@ -795,7 +795,10 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     # `lazy()`; the rules that keep a phone's list to its title and status,
     # the « +N more » of the notice in French and the names the first load now
     # exports to those chunks are 0.07 kB, to 556.09 kB, and the ceiling went
-    # to 557 kB, by ticket.
+    # to 557 kB, by ticket. What a message of a conversation offers (PON-808)
+    # keeps its French in `said-french.ts`, fetched with the conversation; with
+    # the hour of each message and a turn's clock (#818) the first load came to
+    # 556.97 kB, under that ceiling.
     # For a reader of French, that is with the dictionary the page then asks
     # for: the heavier of the two first loads is the one held to the budget.
     page = (STATIC / "index.html").read_text(encoding="utf-8")

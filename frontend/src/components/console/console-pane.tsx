@@ -18,7 +18,7 @@ import { useVoiceMode } from "@/hooks/use-voice-mode"
 import { connectionFor, ponosOf } from "@/lib/agui"
 import { api, why } from "@/lib/api"
 import { dayName, dayStarts, hourOf, momentOf } from "@/lib/days"
-import { currentLanguage, useT } from "@/lib/i18n"
+import { currentLanguage, useFrench, useT } from "@/lib/i18n"
 import { cents, money } from "@/lib/numbers"
 import { isAdmin } from "@/lib/role"
 import { askedBefore, attachedTo, conversationLink, endsOf, markdownOf, ticketFrom } from "@/lib/said-actions"
@@ -37,7 +37,7 @@ import { ModelPicker } from "./model-picker"
 import { ListenButton, VoiceModeButton, VoicePanel } from "./voice-mode"
 import { Waiting } from "./queued"
 import { Robot } from "./robot"
-import { RetryButton, SAID_GROUP, SaidActions } from "./said-actions"
+import { RetryButton, SAID_GROUP, SaidActions, saidWords } from "./said-actions"
 import { Suggestions } from "./suggestions"
 import { TouchedCards } from "./touched-cards"
 import { TalkHistory } from "./talk-history"
@@ -202,6 +202,8 @@ function Talk({
   } = useConversation()
   const { runner, projects } = useConsole()
   const t = useT()
+  // The editing line and the ticket's link back say words fetched with the conversation.
+  useFrench(saidWords)
   const navigate = useNavigate()
   const connection = React.useMemo(() => connectionFor(threadId), [threadId])
   const upload = React.useCallback((file: File, name: string) => api.attach(threadId, file, name), [threadId])

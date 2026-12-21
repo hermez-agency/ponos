@@ -3,7 +3,7 @@ import { CheckIcon, CopyIcon, PencilIcon, RotateCcwIcon, TicketPlusIcon } from "
 
 import { Button } from "@/components/ui/button"
 import { copy } from "@/lib/copy"
-import { useT } from "@/lib/i18n"
+import { useFrench, useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 /* What can be done with one message of the conversation, under it.
@@ -18,6 +18,9 @@ import { cn } from "@/lib/utils"
 /** Under each message: `Said` is the group the row shows with. */
 export const SAID_GROUP = "group/said"
 
+/** Their French, and the editing line's, fetched with the conversation: see `said-french.ts`. */
+export const saidWords = () => import("@/lib/said-french").then((module) => module.SAID_FRENCH)
+
 export function SaidActions({
   text,
   align = "start",
@@ -31,13 +34,15 @@ export function SaidActions({
   onTicket?: () => void
 }) {
   const t = useT()
+  // Not drawn in English first: the row waits for its words, out of sight anyway.
+  const worded = useFrench(saidWords)
   const [copied, setCopied] = React.useState(false)
   React.useEffect(() => {
     if (!copied) return
     const timer = window.setTimeout(() => setCopied(false), 1500)
     return () => window.clearTimeout(timer)
   }, [copied])
-  if (!text) return null
+  if (!text || !worded) return null
   const copyLabel = copied ? t("Copied") : t("Copy the message")
   return (
     <div
