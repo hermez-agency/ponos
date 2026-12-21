@@ -1863,6 +1863,8 @@ export const FRENCH: Record<string, string> = {
   "Give it once it has finished what it is doing": "Le lui donner une fois qu'il a fini ce qu'il fait",
   "Same model ({{model}})": "Même modèle ({{model}})",
   "Ponos is working…": "Ponos travaille…",
+  Yesterday: "Hier",
+  "Copy the code": "Copier le code",
   Confirm: "Confirmer",
   "This machine": "Cette machine",
   "What an MCP is, how to plug Ponos into Claude, and the ones the sessions use.": "Ce qu'est un MCP, comment brancher Ponos à Claude, et ceux qu'utilisent les sessions.",

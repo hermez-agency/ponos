@@ -15,6 +15,7 @@ import { useSpeaker } from "@/hooks/use-speaker"
 import { useVoiceMode } from "@/hooks/use-voice-mode"
 import { connectionFor, ponosOf } from "@/lib/agui"
 import { api, why } from "@/lib/api"
+import { dayName, dayStarts, hourOf, momentOf } from "@/lib/days"
 import { currentLanguage, useT } from "@/lib/i18n"
 import { cents, money } from "@/lib/numbers"
 import { isAdmin } from "@/lib/role"
@@ -36,6 +37,7 @@ import { TouchedCards } from "./touched-cards"
 import { TalkHistory } from "./talk-history"
 import { Flow } from "./text"
 import { Turn } from "./turn"
+import { underWay, Working } from "./working"
 
 /* A sentence talks to your workspace; a line that starts with `>` runs a
  * ponos command. Both land in the same transcript, because both are
@@ -299,9 +301,11 @@ function Talk({
   const canListen = Boolean(chat?.speech?.ready) && voice.mode === "off"
 
   const said = React.useMemo(() => interleaved(messages, transcript), [messages, transcript])
+  const opensDay = React.useMemo(() => dayStarts(said.map((one) => one.at)), [said])
   const last = messages[messages.length - 1]
   const answering = busy
-  const { drawn, earlier, showEarlier } = useLatest(said)
+  const { drawn, earlier, showEarlier, start } = useLatest(said)
+  const { since, step } = React.useMemo(() => underWay(messages), [messages])
 
   return (
     <>
@@ -321,20 +325,23 @@ function Talk({
             {t("Show earlier messages")}
           </Button>
         ) : null}
-        {drawn.map((item) =>
-          "parts" in item ? (
-            <Said
-              key={item.id}
-              message={item}
-              streaming={answering && item === last && item.role === "assistant"}
-              onListen={canListen ? listen : undefined}
-              listening={readAloud === item.id}
-            />
-          ) : (
-            <Local key={`local-${item.id}`} entry={item} />
-          )
-        )}
-        {answering ? <Working stopping={stopping} /> : null}
+        {drawn.map(({ at, item }, index) => (
+          <React.Fragment key={"parts" in item ? item.id : `local-${item.id}`}>
+            {opensDay[start + index] ? <DayLine at={at} /> : null}
+            {"parts" in item ? (
+              <Said
+                message={item}
+                at={at}
+                streaming={answering && item === last && item.role === "assistant"}
+                onListen={canListen ? listen : undefined}
+                listening={readAloud === item.id}
+              />
+            ) : (
+              <Local entry={item} />
+            )}
+          </React.Fragment>
+        ))}
+        {answering ? <Working stopping={stopping} since={since} step={step} /> : null}
         {queue.length ? <Waiting chat={threadId} queue={queue} held={held} limited={limited} /> : null}
       </ChatConversation>
 
@@ -376,24 +383,27 @@ function Talk({
   )
 }
 
-/* The messages and this page's own entries, in the order they were said.
+/* The messages and this page's own entries, in the order they were said, each
+ * with that time — the one its hour and its line of day are drawn from.
  *
  * A message carries the time it was said (the server's, or the page's for one
  * just sent); an entry the time this page saw it. A message without one takes
  * the time of the one before it, so the conversation is never reordered. */
-function interleaved(messages: ReadonlyArray<UIMessage>, entries: Entry[]): (UIMessage | Entry)[] {
+type Timed = { at: number; item: UIMessage | Entry }
+
+function interleaved(messages: ReadonlyArray<UIMessage>, entries: Entry[]): Timed[] {
   let previous = 0
-  const timed = messages.map((message) => {
+  const timed = messages.map((message): Timed => {
     const at = message.createdAt ? new Date(message.createdAt).getTime() : NaN
     previous = Number.isFinite(at) ? Math.max(at, previous) : previous
-    return { at: previous, item: message as UIMessage | Entry }
+    return { at: previous, item: message }
   })
   const merged = [...timed]
   for (const entry of entries) {
     const index = merged.findIndex((other) => other.at > entry.at)
     merged.splice(index < 0 ? merged.length : index, 0, { at: entry.at, item: entry })
   }
-  return merged.map((one) => one.item)
+  return merged
 }
 
 /* The last messages of a conversation, and the earlier ones when asked for.
@@ -424,7 +434,7 @@ function useLatest<T>(said: T[]) {
     setCount((count) => count + PAGE)
   }, [])
   const start = Math.max(0, said.length - count)
-  return { drawn: start ? said.slice(start) : said, earlier: start > 0, showEarlier }
+  return { drawn: start ? said.slice(start) : said, earlier: start > 0, showEarlier, start }
 }
 
 /* A message out of sight is neither laid out nor painted: a long conversation
@@ -439,11 +449,14 @@ const DRAWN_WHEN_SEEN = "[content-visibility:auto] [contain-intrinsic-size:auto_
  * it was stopped, or what went wrong. */
 const Said = React.memo(function Said({
   message,
+  at,
   streaming,
   onListen,
   listening = false,
 }: {
   message: UIMessage
+  /** When it was said, in ms; 0 when nobody knows. */
+  at: number
   streaming: boolean
   /** Given when the voice can read this answer; not while the voice mode holds the conversation. */
   onListen?: (message: UIMessage) => void
@@ -455,13 +468,21 @@ const Said = React.memo(function Said({
   const drawn = message as unknown as ChatMessageData
   const words = message.parts.length > 0
 
+  // What you said wears its hour under it, shown on the hover — the answer, which
+  // follows within the minute, wears it for good.
   if (message.role === "user")
     return (
-      <div data-slot="said" data-role="you" className={cn("flex flex-col items-end gap-1.5", DRAWN_WHEN_SEEN)}>
+      <div data-slot="said" data-role="you" className={cn("group/said flex flex-col items-end gap-1.5", DRAWN_WHEN_SEEN)}>
         {ponos.attachments?.length ? (
           <AttachedGallery items={ponos.attachments as Attached[]} align="end" />
         ) : null}
         {words ? <ChatMessage message={drawn} /> : null}
+        {at > 0 ? (
+          <SaidAt
+            at={at}
+            className="-mt-1 opacity-0 group-focus-within/said:opacity-100 group-hover/said:opacity-100 motion-safe:transition-opacity"
+          />
+        ) : null}
       </div>
     )
 
@@ -497,24 +518,51 @@ const Said = React.memo(function Said({
           {ponos.error}
         </p>
       ) : null}
-      {footer.length || cost ? (
+      {footer.length || cost || (at > 0 && !streaming) ? (
         <p data-slot="said-footer" className="text-muted-foreground font-mono text-xs">
           {footer.join(" · ")}
           {footer.length && cost ? " · " : ""}
           {cost}
+          {at > 0 && !streaming ? (
+            <>
+              {footer.length || cost ? " · " : ""}
+              <SaidAt at={at} />
+            </>
+          ) : null}
         </p>
       ) : null}
     </div>
   )
 })
 
-/** Ponos at work, while a turn runs: what streams is above it. */
-function Working({ stopping }: { stopping: boolean }) {
-  const t = useT()
+/** The hour a message was said, the full date and hour a hover away. */
+function SaidAt({ at, className }: { at: number; className?: string }) {
+  useT() // drawn again when the language changes
+  const locale = currentLanguage() === "fr" ? "fr-FR" : "en-GB"
   return (
-    <div data-slot="working" role="status" className="text-muted-foreground flex items-center gap-2 text-sm">
-      <Robot state="thinking" size={36} className="shrink-0" />
-      {stopping ? t("stopping…") : t("Ponos is working…")}
+    <time
+      data-slot="said-at"
+      dateTime={new Date(at).toISOString()}
+      title={momentOf(at, locale)}
+      className={cn("text-muted-foreground font-mono text-xs tabular-nums", className)}
+    >
+      {hourOf(at, locale)}
+    </time>
+  )
+}
+
+/** Where a day of the conversation starts: « Today », « Yesterday » or the date. */
+function DayLine({ at }: { at: number }) {
+  const t = useT()
+  const locale = currentLanguage() === "fr" ? "fr-FR" : "en-GB"
+  const name = dayName(at, Date.now(), locale)
+  return (
+    <div data-slot="day-line" role="separator" className="text-muted-foreground flex items-center gap-3 text-xs font-medium">
+      <span className="bg-border h-px flex-1" aria-hidden />
+      <time dateTime={new Date(at).toISOString()} title={momentOf(at, locale)}>
+        {"key" in name ? t(name.key) : name.date}
+      </time>
+      <span className="bg-border h-px flex-1" aria-hidden />
     </div>
   )
 }
