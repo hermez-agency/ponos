@@ -623,6 +623,40 @@ Nothing is ever merged behind your back. The decision is yours; only its consequ
 not — and if you would rather not make the merge itself either, the next column takes it
 off your hands.
 
+## Access checked before a session starts
+
+A session that lacks an access finds it out after reading the whole ticket, and ends on a
+question. A ticket can say what it needs, on a line of its own in its body, and the runner
+looks **before** any session is started:
+
+```
+Accès requis : npm, github, coffre NPM_TOKEN, navigateur hermez
+```
+
+`Required access:` works too. In a schedule's body, the line goes with every occurrence.
+
+| Named | What is looked at | Blocks when |
+| --- | --- | --- |
+| `npm` | `npm whoami`, with the project's keys (`NPM_TOKEN`, `NODE_AUTH_TOKEN`) | it says nobody is signed in, or refuses the token |
+| `github` | `gh auth token`, with the session's GitHub token — no network | `gh` has no account at all |
+| `coffre NAME` / `vault NAME` | the key [the project is granted](configuration.md#keys-a-ticket-may-use-the-vault), and its provider | it is not granted, or the provider holds no value |
+| `navigateur ponos` | Playwright and its Chromium | one is missing |
+| `navigateur <profile>` | the Playwright MCP command of `[browsers]` | it is not installed |
+
+The ticket goes to *Blocked* (`access.credentials`) without a session, with what is missing
+and the command to run. Answer « done » and it is checked again; take the line off to start
+without checking.
+
+**Only a certain absence blocks.** A registry that does not answer, a locked keyring, a
+command this process does not find, a word the line does not know — the ticket starts as
+before, and the log says what was not checked.
+
+What a check does **not** see: whether npm will ask for a one-time code or lacks a trusted
+publisher (signed in is not allowed to publish), whether a `gh` token still works or has
+the rights, who is signed in inside a browser, and whether the Claude in Chrome extension
+is connected (`navigateur chrome` never blocks). Nothing is logged in or approved by the
+check, and every approval a session asks for is still asked.
+
 ## Plan first: a plan and a yes before any code
 
 A big ticket misread is found out late, and paid for in full. So a code ticket can ask to be
