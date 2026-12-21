@@ -270,6 +270,8 @@ def every_setting_the_file_holds_is_one_the_console_can_reach() -> None:
     expected |= {f"computer.{name}" for name in schema.ComputerTable.model_fields} - {
         "computer.command"
     }
+    # `on_usd`, the ceiling of one « On » prompt, is not drawn: the file only.
+    expected |= {"budget.daily_usd", "budget.per_ticket_usd"}
     # Named in the file and not drawn: the two lists of people a channel listens to,
     # which are edited where they are read (see `notify.telegram`).
     missing = expected - set(web_settings.FIELDS)
@@ -401,3 +403,19 @@ def a_reserve_the_file_writes_out_of_bounds_is_held_to_them_by_the_loader() -> N
     for written, held in ((70, 50), (-3, 0), (12, 12)):
         _, config = _saved(f"\n[runner]\ncredit_reserve_percent = {written}\n")
         assert config.runner.credit_reserve_percent == held, written
+
+
+@case
+def the_spending_limits_are_saved_as_amounts_and_a_typo_is_refused(state_home: Path) -> None:
+    path, _ = _saved()
+    web_settings.save(C.load(path), {"settings": {"budget.daily_usd": "25,5"}})
+    assert C.load(path).budget.daily_usd == 25.5
+    for typed in ("twenty", "-3", "nan"):
+        try:
+            web_settings.save(C.load(path), {"settings": {"budget.daily_usd": typed}})
+        except ValueError:
+            continue
+        raise AssertionError(f"{typed} must not be saved as no limit")
+    web_settings.save(C.load(path), {"settings": {"budget.daily_usd": ""}})
+    assert C.load(path).budget.daily_usd == 0.0
+    assert web_settings.describe(C.load(path))["budget"]["proposal"] is None

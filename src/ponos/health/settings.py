@@ -9,14 +9,26 @@ from __future__ import annotations
 import sqlite3
 from datetime import datetime
 
+from .. import (
+    budget,
+    db,
+    idea_schedule,
+    kinds,
+    library,
+    project_settings,
+    speech,
+    vault,
+    vault_store,
+    voice,
+)
 from .. import config as config_module
-from .. import idea_schedule, kinds, library, project_settings, speech, vault, vault_store, voice
 from ..web import attempts
 from .check import ERROR, INFO, OK, WARN, Check, _check, _fix
 
 
 def _settings(config: config_module.Config) -> list[Check]:
     return [
+        *_budget(config),
         *_secrets(config),
         *_languages(config.runner),
         *_validation(config.runner),
@@ -26,6 +38,59 @@ def _settings(config: config_module.Config) -> list[Check]:
         *_vault_store(),
         *_console(config),
         *_ideas(config.runner),
+    ]
+
+
+CLI_AMOUNTS = (
+    "These amounts are the ones the Claude CLI reports: on a subscription, they are not "
+    "necessarily what you pay."
+)
+
+
+def _budget(config: config_module.Config) -> list[Check]:
+    """The spending limits: said when there is none, with a figure to start from."""
+    title = "Spending limits"
+    daily, ticket = config.budget.daily_usd, config.budget.per_ticket_usd
+    params = {"daily": f"{daily:.2f}", "ticket": f"{ticket:.2f}"}
+    if daily > 0:
+        said = (
+            "Daily limit ${{daily}}, ${{ticket}} a session."
+            if ticket > 0
+            else "Daily limit ${{daily}}, none a session."
+        )
+        return [_check("settings.budget", OK, title, said, params=params, cause=CLI_AMOUNTS)]
+    said = (
+        "No daily spending limit is set, only ${{ticket}} a session: nothing stops a day that "
+        "runs away."
+        if ticket > 0
+        else "No spending limit is set: nothing stops a day or a session that runs away."
+    )
+    try:
+        proposed = budget.proposal()
+    except db.ERRORS:
+        proposed = None
+    if proposed is None:
+        steps = [
+            "Not enough history to propose an amount yet: {{least}} days with spending are needed."
+        ]
+        params["least"] = str(budget.MIN_DAYS)
+    else:
+        steps = [
+            "Proposed: budget.daily_usd = {{proposed}}, the highest ordinary day of the last 30 "
+            "(${{highest}}) plus 20 %, rounded up to the next $5.",
+            "Days with spending counted: {{days}}. Outliers set aside, above ${{fence}}: "
+            "{{discarded}}.",
+        ]
+        params |= {
+            "proposed": f"{proposed.daily_usd:.0f}",
+            "highest": f"{proposed.highest:.2f}",
+            "days": str(proposed.days),
+            "fence": f"{proposed.fence:.2f}",
+            "discarded": str(proposed.discarded),
+        }
+    steps.append("Set it in Settings, Models and costs, or under [budget] in config.toml.")
+    return [
+        _check("settings.budget", WARN, title, said, params=params, cause=CLI_AMOUNTS, steps=steps)
     ]
 
 

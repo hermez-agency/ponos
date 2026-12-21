@@ -1889,6 +1889,25 @@ class Usage(Shape):
     """When it was last read at all — 0 if never; what to say when `windows` is empty."""
 
 
+class BudgetProposal(Shape):
+    daily_usd: float
+    days: int
+    """The ordinary days counted."""
+    discarded: int
+    """The days set aside, above `fence`."""
+    highest: float
+    """The highest ordinary day."""
+    fence: float
+
+
+class Limits(Shape):
+    daily_usd: float
+    """0 is no limit."""
+    per_ticket_usd: float
+    proposal: BudgetProposal | None
+    """What the last 30 days propose for `daily_usd` — None without enough of them."""
+
+
 class Settings(Shape):
     path: str
     usable: bool
@@ -1901,6 +1920,8 @@ class Settings(Shape):
     """Whether Docker answers here, which the local CI needs."""
     own_validation: list[OwnValidation] = omitted()
     """The projects that decide their automatic validation for themselves."""
+    budget: Limits = omitted()
+    """The spending limits, and the one proposed."""
     usage: Usage = omitted()
     """The subscription's two windows, as last read — empty `windows` when nobody knows."""
 

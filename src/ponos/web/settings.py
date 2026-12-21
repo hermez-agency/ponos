@@ -27,13 +27,14 @@ the console cannot reach is a key that quietly stops existing.
 
 from __future__ import annotations
 
+import math
 import os
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from .. import budget, credits, db, local_ci, voice
 from .. import config as config_module
-from .. import credits, local_ci, voice
 from ..config import (
     DIGESTS,
     EVENTS,
@@ -528,6 +529,34 @@ SECTIONS: tuple[Section, ...] = (
                 "A session cut by the network is put back in line after 5, 15 then 45 minutes, "
                 "this many times at most, then the ticket stops on the real cause. 0: it stops at once.",
                 minimum=0,
+            ),
+        ),
+    ),
+    Section(
+        key="budget",
+        group="models",
+        title="Spending limits",
+        blurb=(
+            "Ceilings in dollars. The amounts are the ones the Claude CLI reports: on a "
+            "subscription, they are not necessarily what you pay."
+        ),
+        fields=(
+            Field(
+                "budget",
+                "daily_usd",
+                "text",
+                "Most a day may cost",
+                "In dollars. Past it, nothing new starts until midnight; you are told at 80 % "
+                "and when it is reached. Empty: no limit.",
+                placeholder="no limit",
+            ),
+            Field(
+                "budget",
+                "per_ticket_usd",
+                "text",
+                "Most a session may cost",
+                "In dollars. Handed to each session, which stops cleanly at it. Empty: no limit.",
+                placeholder="no limit",
             ),
         ),
     ),
@@ -1188,6 +1217,7 @@ def describe(config: Config) -> dict[str, Any]:
 
     reading = credits.read()
     return {
+        "budget": _budget(config),
         "usage": {
             "windows": [
                 {"name": w.name, "percent": w.percent, "resets_at": w.resets_at}
@@ -1211,6 +1241,19 @@ def describe(config: Config) -> dict[str, Any]:
             {"name": owner, "value": str(account)}
             for owner, account in sorted(_table(raw, "github").items())
         ],
+    }
+
+
+def _budget(config: Config) -> dict[str, Any]:
+    """The limits in force, and what the last thirty days would propose."""
+    try:
+        proposed = budget.proposal()
+    except db.ERRORS:
+        proposed = None
+    return {
+        "daily_usd": config.budget.daily_usd,
+        "per_ticket_usd": config.budget.per_ticket_usd,
+        "proposal": asdict(proposed) if proposed else None,
     }
 
 
@@ -1293,6 +1336,15 @@ def _value(entry: Field, offered: object) -> object:
         # written rather than removed, which would bring the defaults back.
         return [line for item in offered if (line := " ".join(str(item).split()))]
     text = str(offered).strip()
+    if entry.table == "budget" and text:
+        # The loader reads a typo as "no limit": refused here rather than saved.
+        try:
+            amount = float(text.replace(",", "."))
+        except ValueError:
+            raise ValueError(f"{entry.label}: “{offered}” is not an amount") from None
+        if not 0 <= amount < math.inf:
+            raise ValueError(f"{entry.label}: {entry.minimum} at the least")
+        return amount
     if entry.kind == "choice":
         if text and text not in entry.choices:
             raise ValueError(f"{entry.label}: one of {', '.join(entry.choices)}")

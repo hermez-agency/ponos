@@ -267,6 +267,8 @@ const extra = (section: SettingSection) =>
     <DockerState />
   ) : section.key === "credits" ? (
     <UsageNow />
+  ) : section.key === "budget" ? (
+    <BudgetNow />
   ) : null
 
 /* Above the credits' fields: where the subscription stands against the line,
@@ -308,6 +310,46 @@ function UsageNow() {
         </p>
       ))}
       <p className="text-muted-foreground text-xs">{t("Read {{when}}", { when: clock(usage.read_at) })}</p>
+    </div>
+  )
+}
+
+/* Above the two limits: that there is none, when there is none, and what the
+ * last thirty days propose, with the sum that leads to it. */
+function BudgetNow() {
+  const t = useT()
+  useSettingsRevision()
+  const budget = currentSettings()?.budget
+  if (!budget) return null
+  const { daily_usd: daily, per_ticket_usd: ticket, proposal } = budget
+  return (
+    <div className="pt-1 pb-2 text-[13px] leading-relaxed" data-slot="budget-now">
+      {daily > 0 ? null : (
+        <p className="text-warning font-semibold">
+          {ticket > 0
+            ? t("No daily limit: nothing stops a day that runs away.")
+            : t("No spending limit: nothing stops a day or a session that runs away.")}
+        </p>
+      )}
+      {proposal ? (
+        <>
+          <p>
+            {t(
+              "Proposed daily limit: ${{proposed}} — the highest ordinary day of the last 30 (${{highest}}) plus 20 %, rounded up to the next $5.",
+              { proposed: proposal.daily_usd.toFixed(0), highest: proposal.highest.toFixed(2) }
+            )}
+          </p>
+          <p className="text-muted-foreground text-xs">
+            {t("Days with spending counted: {{days}}. Outliers set aside, above ${{fence}}: {{discarded}}.", {
+              days: proposal.days,
+              fence: proposal.fence.toFixed(2),
+              discarded: proposal.discarded,
+            })}
+          </p>
+        </>
+      ) : (
+        <p className="text-muted-foreground text-xs">{t("Not enough history to propose a daily limit yet.")}</p>
+      )}
     </div>
   )
 }

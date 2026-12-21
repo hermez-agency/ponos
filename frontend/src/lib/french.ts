@@ -2213,6 +2213,7 @@ export const FRENCH: Record<string, string> = {
   "{{label}}: yes or no": "{{label}} : oui ou non",
   "{{label}}: a number": "{{label}} : un nombre",
   "{{label}}: “{{offered}}” is not a number": "{{label}} : « {{offered}} » n'est pas un nombre",
+  "{{label}}: “{{offered}}” is not an amount": "{{label}} : « {{offered}} » n'est pas un montant",
   "{{label}}: {{minimum}} at the least": "{{label}} : {{minimum}} au minimum",
   "{{label}}: {{maximum}} at the most": "{{label}} : {{maximum}} au maximum",
   "{{label}}: a list": "{{label}} : une liste",

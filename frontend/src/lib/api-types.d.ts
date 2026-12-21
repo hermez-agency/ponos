@@ -3351,6 +3351,16 @@ export interface components {
             /** @default  */
             project: string;
         };
+        BudgetProposal: {
+            daily_usd: number;
+            /** @description The ordinary days counted. */
+            days: number;
+            /** @description The days set aside, above `fence`. */
+            discarded: number;
+            /** @description The highest ordinary day. */
+            highest: number;
+            fence: number;
+        };
         /**
          * @description One switch for each type of ticket.
          *
@@ -4404,6 +4414,13 @@ export interface components {
             /** @description The most a file may weigh. */
             max_mb: number;
             kept: components["schemas"]["LibraryFile"];
+        };
+        Limits: {
+            /** @description 0 is no limit. */
+            daily_usd: number;
+            per_ticket_usd: number;
+            /** @description What the last 30 days propose for `daily_usd` — None without enough of them. */
+            proposal: components["schemas"]["BudgetProposal"] | null;
         };
         Line: {
             /** @default  */
@@ -5701,6 +5718,8 @@ export interface components {
             docker?: components["schemas"]["Docker"];
             /** @description The projects that decide their automatic validation for themselves. */
             own_validation?: components["schemas"]["OwnValidation"][];
+            /** @description The spending limits, and the one proposed. */
+            budget?: components["schemas"]["Limits"];
             /** @description The subscription's two windows, as last read — empty `windows` when nobody knows. */
             usage?: components["schemas"]["Usage"];
         };

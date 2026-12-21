@@ -165,7 +165,7 @@ key below is a field there; the file itself is `config.example.toml`, under 150 
 | `runner.auto_update` | `true` | the daemon keeps the installation on the latest version, and restarts on it — its sessions taken back |
 | `runner.update_channel` | `"release"` | what "latest" means: the newest `vX.Y.Z` tag, or `"main"` for every commit. No tag, no update; anything unknown reads as `"release"` |
 | `runner.ideas_*` | off | the ideas schedule, written by the *Planned* page's dialog rather than by hand: `ideas_schedule`, `ideas_at`, `ideas_day`, `ideas_every_hours`, `ideas_cron`, `ideas_scope`, `ideas_projects`, `ideas_workspace`, `ideas_per_batch`, `ideas_skip_above`, `ideas_budget_usd`, `ideas_notify`, `ideas_model` |
-| `budget.daily_usd`, `budget.per_ticket_usd` | no limit | the day's and one session's ceilings — see [Stopping before the wall](credits.md#stopping-before-the-wall) |
+| `budget.daily_usd`, `budget.per_ticket_usd` | no limit | the day's and one session's ceilings, also set in Settings — see [Spending limits](credits.md#spending-limits) |
 | `notify.desktop` | `true` | one desktop notification per finished ticket — `[notify]` carries it to your phone |
 | `notify.events` | all three | which moments are sent: `blocked`, `failed`, `done` |
 | `notify.digest` | `"off"` | `"daily"` or `"weekly"`: the summary of the period, sent on its own (Monday at 9 for the weekly one) |

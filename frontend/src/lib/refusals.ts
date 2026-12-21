@@ -74,6 +74,7 @@ export const REFUSALS: readonly string[] = [
   "{{label}}: a number",
   "{{label}}: “{{offered}}” is not a number",
   "{{label}}: {{minimum}} at the least",
+  "{{label}}: “{{offered}}” is not an amount",
   "{{label}}: {{maximum}} at the most",
   "{{label}}: a list",
   "{{label}}: no such moment “{{moment}}”",

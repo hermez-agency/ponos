@@ -1413,8 +1413,22 @@ _SAID: dict[str, dict[str, str]] = {
         "fr": "Ponos a atteint le plafond de dépense du jour",
     },
     "budget-reached-detail": {
-        "en": "{spent} spent today, limit {limit} — nothing new is started before {when}.",
-        "fr": "{spent} dépensés aujourd'hui, plafond {limit} — rien de nouveau ne démarre avant {when}.",
+        "en": "{spent} spent today, limit {limit} — nothing new is started before {when}. "
+        "Amounts as the CLI reports them: on a subscription, not necessarily what you pay.",
+        "fr": "{spent} dépensés aujourd'hui, plafond {limit} — rien de nouveau ne démarre avant "
+        "{when}. Montants affichés par le CLI : avec un abonnement, pas forcément ce que vous payez.",
+    },
+    "budget-near": {
+        "en": "Ponos is close to today's spending limit",
+        "fr": "Ponos approche du plafond de dépense du jour",
+    },
+    "budget-near-detail": {
+        "en": "{spent} spent today, {percent} % of the {limit} limit. Past it, nothing new is "
+        "started before midnight. Amounts as the CLI reports them: on a subscription, not "
+        "necessarily what you pay.",
+        "fr": "{spent} dépensés aujourd'hui, {percent} % du plafond de {limit}. Au-delà, rien de "
+        "nouveau ne démarre avant minuit. Montants affichés par le CLI : avec un abonnement, pas "
+        "forcément ce que vous payez.",
     },
     "budget-parked": {
         "en": "nothing was started for it: today's spending limit is reached, it resumes at {when}",
