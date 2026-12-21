@@ -23,6 +23,10 @@ who is being spoken to:
   what puts the ticket back in the queue: that loop was the point of `blocked`,
   and it keeps it. Naming the runner is how you ask for words instead.
 
+A ticket is answered `reply_max_per_day` times over `WINDOW` at most: whatever
+makes a thread look unanswered for good, it costs that many sessions and then
+stops, until somebody writes `@ponos resume` under it (see replies.py).
+
 And one rule about not talking to itself. Every comment the runner writes comes
 back to it on the next pass; recognising its own voice by the signature it
 happens to write would hold until the day it writes something else. So it asks
@@ -37,6 +41,7 @@ import re
 import shutil
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from . import db, store, voice
@@ -62,6 +67,13 @@ ANSWERS = 5
 # only the configured one: the answers given before `runner.language` changed
 # are still on the board, and still yours.
 RELAYED = voice.openings("relayed")
+
+# The sliding window `reply_max_per_day` counts the answers of a ticket over.
+WINDOW = timedelta(hours=24)
+
+# What lifts the stop that cap puts on a ticket, said to the runner: the whole
+# message, so that a sentence that merely holds the word lifts nothing.
+RESUME = ("reprends", "reprend", "resume")
 
 # A comment is a comment. Past this, the answer is a document, and a document
 # belongs in the page rather than under it.
@@ -203,6 +215,16 @@ def strip_mention(text: str, spellings: Iterable[str]) -> str:
     return text.strip()
 
 
+def asks_to_resume(text: str, spellings: Iterable[str]) -> bool:
+    """Is this comment the word that lifts a ticket's stop — from a console or a phone?"""
+    return strip_mention(said(text), spellings).strip(" .!").casefold() in RESUME
+
+
+def number(comment: store.Comment) -> int:
+    """A comment's place in the order the board wrote them in, 0 when it has none."""
+    return int(comment.id) if comment.id.isdigit() else 0
+
+
 def transcript(thread: Thread, me: str, limit: int = 12, budget: int = 2000) -> list[str]:
     """What has been said in this thread, ready for a prompt, newest last.
 
@@ -306,6 +328,48 @@ class Threads:
         except db.ERRORS:
             pass
 
+    # What follows holds the cap, and so raises `db.ERRORS` rather than passing
+    # over them: a limit that cannot be read or written must not read as room.
+
+    def answered_lately(self, ticket: str) -> int:
+        """How many answers this ticket was given over the last `WINDOW`."""
+        with db.transaction(immediate=False, location=self.database) as connection:
+            (count,) = connection.execute(
+                "SELECT COUNT(*) FROM reply_log WHERE ticket = ? AND at > ?",
+                (_key(ticket), _stamp(WINDOW)),
+            ).fetchone()
+        return int(count)
+
+    def count_answer(self, ticket: str) -> None:
+        """One more answer for that ticket — and the ones out of the window dropped."""
+        with db.transaction(location=self.database) as connection:
+            connection.execute("DELETE FROM reply_log WHERE at <= ?", (_stamp(WINDOW),))
+            connection.execute(
+                "INSERT INTO reply_log (ticket, at) VALUES (?, ?)", (_key(ticket), _stamp())
+            )
+
+    def stop(self, ticket: str, after: int) -> None:
+        """Answer that ticket no more, until a comment newer than `after` lifts it."""
+        with db.transaction(location=self.database) as connection:
+            connection.execute(
+                "INSERT OR REPLACE INTO reply_stops (ticket, at, after) VALUES (?, ?, ?)",
+                (_key(ticket), _stamp(), after),
+            )
+
+    def stopped_after(self, ticket: str) -> int | None:
+        """The last comment there was when that ticket was stopped; None if it was not."""
+        with db.transaction(immediate=False, location=self.database) as connection:
+            row = connection.execute(
+                "SELECT after FROM reply_stops WHERE ticket = ?", (_key(ticket),)
+            ).fetchone()
+        return int(row[0]) if row else None
+
+    def lift(self, ticket: str) -> None:
+        """The stop is over, and the count starts again from nothing."""
+        with db.transaction(location=self.database) as connection:
+            connection.execute("DELETE FROM reply_stops WHERE ticket = ?", (_key(ticket),))
+            connection.execute("DELETE FROM reply_log WHERE ticket = ?", (_key(ticket),))
+
     def talked_on(self) -> set[str]:
         """The tickets a session still answers on — their scratch directories are kept."""
         try:
@@ -320,6 +384,10 @@ class Threads:
 
 def _key(ticket: str) -> str:
     return ticket.replace("-", "")
+
+
+def _stamp(ago: timedelta = timedelta()) -> str:
+    return (datetime.now(UTC) - ago).isoformat(timespec="seconds")
 
 
 def trim(answer: str, limit: int = ANSWER_CHARS) -> str:

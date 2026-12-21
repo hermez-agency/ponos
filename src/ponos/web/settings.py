@@ -368,6 +368,15 @@ SECTIONS: tuple[Section, ...] = (
             ),
             Field(
                 "runner",
+                "reply_max_per_day",
+                "int",
+                "Replies per ticket in 24 hours",
+                "Past it, the runner stops answering that ticket's comments, says so once and "
+                "notifies you; write `@ponos resume` there to carry on. 0: no cap.",
+                minimum=0,
+            ),
+            Field(
+                "runner",
                 "log_max_mb",
                 "int",
                 "Logs: ceiling",

@@ -91,8 +91,9 @@ def every_key_the_example_documents_is_one_the_model_reads_and_back() -> None:
     # 61: the browser profiles' table (`[browsers]`) came after the cut; 63: the
     # Machine page's (`[machine]`), its desktop and the networks it opens to; 64:
     # how long a profile taken to unblock a ticket outlives its closed panel.
-    # 69: computer use's table (`[computer]`), five keys.
-    assert len(modelled) <= 69, f"the file was cut down to what is changed: {len(modelled)} keys"
+    # 69: computer use's table (`[computer]`), five keys; 70: the cap on a
+    # ticket's answers, `runner.reply_max_per_day`.
+    assert len(modelled) <= 70, f"the file was cut down to what is changed: {len(modelled)} keys"
 
 
 def _written(table: str, key: str) -> str:

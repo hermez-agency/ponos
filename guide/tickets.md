@@ -239,6 +239,23 @@ frees.
 Turn the whole thing off with `reply = false` under `[runner]`, and a comment goes back to
 being only what it was: the thing that wakes a blocked ticket.
 
+### The cap on a ticket's answers
+
+One ticket gets 30 answers over 24 sliding hours at most. A conversation does not get there;
+something that makes a thread look unanswered for good does, and the cap is what keeps it
+from costing a session every few seconds. The next comment past it starts no session: the
+runner says once on the ticket that it has stopped answering there, and notifies you (the
+`blocked` moment of `[notify]`).
+
+The stop is kept in `ponos.db`, so a restart does not lift it. You do, by writing
+`@ponos resume` (or `@ponos reprends`) as a comment on that ticket, alone — from the console
+or from Telegram or Slack. It costs no session, the count starts again from zero, and the
+question that was left waiting is answered at the next look. Only the answers stop: the
+ticket itself runs as before.
+
+`reply_max_per_day` under `[runner]` — or Settings → Pace — sets the number; `0` removes the
+cap.
+
 ## Correcting a ticket while it runs
 
 A message sent to a ticket **whose session is running** is not written under it for
