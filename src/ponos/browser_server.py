@@ -614,7 +614,7 @@ class Browser:
         with contextlib.suppress(Exception):
             self.downloads.mkdir(parents=True, exist_ok=True)
             target = self.downloads / "ponos-browser-sign-in.png"
-            target.write_bytes(self.screenshot())
+            disk.write_private_bytes(target, self.screenshot())
             shot = f" A screenshot is at {target}."
         self.keep()
         return vault_store.SECOND_FACTOR, (

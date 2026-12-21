@@ -60,10 +60,16 @@ def _feed(process: subprocess.Popen[str], prompt: str) -> None:
         pass
 
 
+def _private(path: str, flags: int) -> int:
+    """`disk.opener`, written again: this process imports nothing of Ponos."""
+    return os.open(path, flags, 0o600)
+
+
 def _write_code(path: Path, code: int) -> None:
     """Atomically: a reader that sees the file sees the whole number."""
     partial = path.with_name(path.name + ".part")
-    partial.write_text(str(code), encoding="utf-8")
+    with open(partial, "w", encoding="utf-8", opener=_private) as written:
+        written.write(str(code))
     os.replace(partial, path)
 
 
@@ -73,10 +79,9 @@ def main(spec: dict[str, Any]) -> int:
     log = Path(spec["log"])
     code_path = Path(spec["code"])
     forms = [str(form) for form in spec.get("forms") or []]
-    opener = lambda path, flags: os.open(path, flags, 0o600)  # noqa: E731
     with (
-        open(log, "w", encoding="utf-8", opener=opener) as journal,
-        open(spec["stderr"], "w", encoding="utf-8", opener=opener) as errors,
+        open(log, "w", encoding="utf-8", opener=_private) as journal,
+        open(spec["stderr"], "w", encoding="utf-8", opener=_private) as errors,
     ):
         try:
             process = subprocess.Popen(

@@ -60,8 +60,12 @@ def private_dir(path: Path) -> Path:
 
     `mkdir` gives its mode to what it creates and to nothing else: a directory
     already there, made with the umask, is tightened rather than left as it was.
+    Nor to the parents it makes on the way, which get the umask's: they are made
+    here one by one. A parent that was there is not touched — it may be a home.
     """
-    path.mkdir(mode=PRIVATE_DIR, parents=True, exist_ok=True)
+    missing = [parent for parent in path.parents if not parent.exists()]
+    for folder in (*reversed(missing), path):
+        folder.mkdir(mode=PRIVATE_DIR, exist_ok=True)
     tighten(path)
     return path
 
@@ -84,13 +88,15 @@ def tighten(path: Path) -> bool:
 def open_to_others(root: Path, skip: Collection[str] = ()) -> list[Path]:
     """What under `root` group or others may read or enter, `root` included.
 
-    `skip` names folders at the top of `root` that are not walked.
+    `skip` names folders at the top of `root` that are not walked: only the
+    folder itself is looked at, since closed it closes what it holds.
     """
     found: list[Path] = []
     for folder, folders, files in os.walk(root):
+        names = (*folders, *files)
         if folder == str(root):
             folders[:] = [name for name in folders if name not in skip]
-        for name in (*folders, *files):
+        for name in names:
             path = Path(folder, name)
             try:
                 mode = path.lstat().st_mode
@@ -115,6 +121,12 @@ def write_private(path: Path, text: str, mode: int = PRIVATE) -> None:
     """Write `text` in place, into a file nobody else could read at any point."""
     with open(path, "w", encoding="utf-8", opener=opener(mode)) as handle:
         handle.write(text)
+
+
+def write_private_bytes(path: Path, data: bytes) -> None:
+    """`write_private`, for what is not text."""
+    with open(path, "wb", opener=opener()) as handle:
+        handle.write(data)
 
 
 def write_atomic(path: Path, text: str, mode: int = PRIVATE) -> None:

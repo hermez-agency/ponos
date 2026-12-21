@@ -248,7 +248,7 @@ class Tickets(Base):
             if text == getattr(self, "_kept", None):
                 return
             path = _kept_path()
-            path.parent.mkdir(parents=True, exist_ok=True)
+            disk.private_dir(path.parent)
             disk.write_atomic(path, text)
             self._kept = text
         except (OSError, TypeError, ValueError) as error:

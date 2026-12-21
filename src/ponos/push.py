@@ -112,13 +112,13 @@ def _key() -> EllipticCurvePrivateKey:
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric import ec
 
-    from .disk import write_private
+    from .disk import private_dir, write_private
 
     found = _load()
     if found is not None:
         return found
     path = key_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
+    private_dir(path.parent)
     drawn = ec.generate_private_key(ec.SECP256R1())
     pem = drawn.private_bytes(
         serialization.Encoding.PEM,

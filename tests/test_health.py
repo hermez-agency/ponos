@@ -489,6 +489,7 @@ def health_reports_what_others_can_read_in_the_state_and_tightens_it(state_home:
     checkout.parent.mkdir(parents=True)
     checkout.write_text("the project's own file\n")
     checkout.chmod(0o644)
+    (state_home / "worktrees").chmod(0o700)
     found = health._private_state()
     assert _verdicts(found) == [("machine.private", "warn")], _lines(found)
     assert found[0].params["count"] == "2", "a clone's files are the project's: not walked"
@@ -507,6 +508,91 @@ def health_reports_what_others_can_read_in_the_state_and_tightens_it(state_home:
     for check in found:
         for sentence in (check.title, check.said, check.cause, *check.steps):
             assert f'"{sentence}"' in french, f"nothing translates “{sentence}”"
+
+
+@case
+def a_checkout_is_not_walked_but_the_folder_that_holds_it_must_be_closed(state_home: Path) -> None:
+    from ponos import health
+
+    for name in health.CHECKOUTS:
+        kept = state_home / name / "site" / "README.md"
+        kept.parent.mkdir(parents=True)
+        kept.write_text("the project's own file\n")
+        kept.chmod(0o644)
+        kept.parent.chmod(0o755)
+        (state_home / name).chmod(0o700)
+    state_home.chmod(0o700)
+    assert _verdicts(health._private_state()) == [("machine.private", "ok")]
+
+    (state_home / "orphans").chmod(0o755)
+    found = health._private_state()
+    assert _verdicts(found) == [("machine.private", "warn")], _lines(found)
+    assert found[0].params["shown"] == "orphans", found[0].params
+
+
+@case
+def doctor_tighten_changes_modes_and_nothing_else(state_home: Path) -> None:
+    """Scripts still run, links and what they point at are left alone, live checkouts too."""
+    from ponos import __main__ as cli
+    from ponos import disk
+
+    outside = Path(tempfile.mkdtemp())
+    (outside / "shared.txt").write_text("not Ponos's")
+    (outside / "shared.txt").chmod(0o644)
+    outside.chmod(0o755)
+    modes = {
+        "logs/one.jsonl.code": 0o664,
+        "orca.lock": 0o664,
+        "github/bin/gh": 0o755,
+        "orphans/site/run.sh": 0o775,
+        "orphans/site/object": 0o444,
+        "worktrees/site/run.sh": 0o775,
+        "scratch/site/run.sh": 0o775,
+    }
+    for name, mode in modes.items():
+        path = state_home / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"#!/bin/sh\necho {name}\n")
+        path.chmod(mode)
+    (state_home / "logs" / "file").symlink_to(outside / "shared.txt")
+    (state_home / "logs" / "folder").symlink_to(outside)
+    (state_home / "logs" / "nowhere").symlink_to(outside / "gone")
+    before = {path: path.read_bytes() for path in state_home.rglob("*") if path.is_file()}
+    there = set(state_home.rglob("*"))
+
+    # No configuration to read: a repair that needs one is refused when it is most wanted.
+    with _environment(PONOS_CONFIG=str(outside / "none.toml")):
+        code, said = _doctor_said(cli.main, ["doctor", "--tighten"])
+    assert code == 0, said
+    assert "entries tightened" in said and "could not be changed" not in said, said
+
+    after = {name: (state_home / name).stat().st_mode & 0o777 for name in modes}
+    assert after == {
+        "logs/one.jsonl.code": 0o600,
+        "orca.lock": 0o600,
+        "github/bin/gh": 0o700,
+        "orphans/site/run.sh": 0o700,
+        "orphans/site/object": 0o400,
+        "worktrees/site/run.sh": 0o775,
+        "scratch/site/run.sh": 0o775,
+    }, after
+    assert (state_home / "worktrees").stat().st_mode & 0o777 == 0o700
+    assert (outside / "shared.txt").stat().st_mode & 0o777 == 0o644
+    assert outside.stat().st_mode & 0o777 == 0o755
+    assert there <= set(state_home.rglob("*")), "something was removed"
+    assert {path: path.read_bytes() for path in before} == before
+    ran = subprocess.run([state_home / "github/bin/gh"], capture_output=True, text=True)
+    assert ran.stdout.strip() == "github/bin/gh", ran.stderr
+
+    # What another account owns is refused by the system: said, and not a failure.
+    (state_home / "orca.lock").chmod(0o664)
+    tighten = disk.tighten
+    disk.tighten = lambda path: False
+    try:
+        code, said = _doctor_said(cli.main, ["doctor", "--tighten"])
+    finally:
+        disk.tighten = tighten
+    assert code == 0 and "1 entries could not be changed" in said, said
 
 
 @case

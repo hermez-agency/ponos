@@ -84,7 +84,7 @@ def run(
 ) -> Run:
     """The preparation run once, its output into `log`; a timeout kills the whole process group."""
     started = time.monotonic()
-    log.parent.mkdir(parents=True, exist_ok=True)
+    disk.private_dir(log.parent)
     timed_out = False
     with disk.open_private(log) as output:
         output.write(f"$ {chosen.shown}\n")

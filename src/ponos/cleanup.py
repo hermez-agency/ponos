@@ -59,7 +59,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from . import db, git, leftovers, rotation, state, store
+from . import db, disk, git, leftovers, rotation, state, store
 from .base import Base
 from .config import cache_dir, state_dir
 from .ticket import short_id
@@ -321,8 +321,8 @@ class Cleanup(Base):
         """
         if not now and time.time() - tidied_at() < DAY:
             return None
-        stamp_path().parent.mkdir(parents=True, exist_ok=True)
-        stamp_path().touch()
+        disk.private_dir(stamp_path().parent)
+        stamp_path().touch(mode=disk.PRIVATE)
         days = self.config.runner.log_retention_days
         tidied = Tidied(logs=state.prune_logs(days))
         try:

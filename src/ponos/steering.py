@@ -44,6 +44,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from . import disk
+
 # A correction: handed over after the tool call under way. A follow-up: kept
 # for when the agent has finished what it was doing. The hook of a follow-up
 # takes both — a correction not yet read is not left behind the end.
@@ -72,9 +74,9 @@ def _sent(path: Path) -> Path:
 def prepare(session_id: str) -> Path:
     """Open a session's queue, empty: its presence is what says hooks listen to it."""
     path = queue(session_id)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("", encoding="utf-8")
-    _sent(path).write_text("", encoding="utf-8")
+    disk.private_dir(path.parent)
+    disk.write_private(path, "")
+    disk.write_private(_sent(path), "")
     return path
 
 
@@ -102,7 +104,7 @@ def hooks(path: Path) -> dict[str, Any]:
 @contextmanager
 def _locked(path: Path) -> Iterator[None]:
     """One writer at a time, the console's and the hook's alike."""
-    with path.with_suffix(".lock").open("a+") as lock:
+    with disk.open_private(path.with_suffix(".lock"), "a+") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         try:
             yield
@@ -142,7 +144,7 @@ def send(session_id: str, text: str, mode: str = STEER, comment: str = "") -> bo
         "at": time.time(),
     }
     try:
-        with _locked(path), path.open("a", encoding="utf-8") as handle:
+        with _locked(path), disk.open_private(path, "a") as handle:
             handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
     except OSError:
         return False
@@ -162,11 +164,10 @@ def claim(path: Path, modes: tuple[str, ...] = MODES) -> list[dict[str, Any]]:
             if not taken:
                 return []
             kept = [one for one in waiting if one not in taken]
-            path.write_text(
-                "".join(json.dumps(one, ensure_ascii=False) + "\n" for one in kept),
-                encoding="utf-8",
+            disk.write_private(
+                path, "".join(json.dumps(one, ensure_ascii=False) + "\n" for one in kept)
             )
-            with _sent(path).open("a", encoding="utf-8") as record:
+            with disk.open_private(_sent(path), "a") as record:
                 for one in taken:
                     record.write(json.dumps(one, ensure_ascii=False) + "\n")
             return taken

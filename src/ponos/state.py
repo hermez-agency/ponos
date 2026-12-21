@@ -35,13 +35,7 @@ def logs_dir() -> Path:
     A transcript is everything a session read and wrote: the brief, the code,
     whatever a command printed, a secret included if one was in the way.
     """
-    path = state_dir() / "logs"
-    path.mkdir(mode=0o700, parents=True, exist_ok=True)
-    try:
-        path.chmod(0o700)
-    except OSError:
-        pass
-    return path
+    return disk.private_dir(state_dir() / "logs")
 
 
 class Busy(Exception):
@@ -61,7 +55,7 @@ def _held_file(name: str, label: str) -> Iterator[None]:
     just erased the PID of the one that turned it away. It is emptied and
     written only once the lock is ours.
     """
-    state_dir().mkdir(parents=True, exist_ok=True)
+    disk.private_dir(state_dir())
     path = state_dir() / name
     handle = open(path, "a+", encoding="utf-8", opener=disk.opener())  # noqa: SIM115
     try:
@@ -1188,7 +1182,7 @@ def _owe(row: tuple[str, str, float]) -> None:
     """Add `row` to `spending.owed`, under the lock `settle_spending` takes."""
     path = _owed_path()
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
+        disk.private_dir(path.parent)
         with open(path, "a+", encoding="utf-8", opener=disk.opener()) as handle:
             fcntl.flock(handle, fcntl.LOCK_EX)
             handle.write(json.dumps(row) + "\n")

@@ -385,7 +385,7 @@ def screen(identifier: str) -> Path | None:
         return None
     watched = live_dir() / f"{identifier}.watch"
     with contextlib.suppress(OSError):
-        watched.touch()
+        watched.touch(mode=disk.PRIVATE)
     return target
 
 

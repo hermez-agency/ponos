@@ -28,6 +28,7 @@ from . import (
     attempts,
     blocks,
     conversation,
+    disk,
     forks,
     git,
     goals,
@@ -453,7 +454,7 @@ class Preparation(Base):
         title = ""
         workdir = state_dir() / "scratch" / f"name-{short}"
         try:
-            workdir.mkdir(parents=True, exist_ok=True)
+            disk.private_dir(workdir)
             outcome = self._paid(
                 ticket.id,
                 naming.prompt(body),
@@ -711,7 +712,7 @@ class Preparation(Base):
         short = short_id(ticket.id)
         workdir = state_dir() / "scratch" / f"subtype-{short}"
         try:
-            workdir.mkdir(parents=True, exist_ok=True)
+            disk.private_dir(workdir)
             outcome = self._paid(
                 ticket.id,
                 subtypes.prompt(ticket.title, body),
@@ -780,7 +781,7 @@ class Preparation(Base):
         short = short_id(ticket.id)
         workdir = state_dir() / "scratch" / f"kind-{short}"
         try:
-            workdir.mkdir(parents=True, exist_ok=True)
+            disk.private_dir(workdir)
             outcome = self._paid(
                 ticket.id,
                 kinds.prompt(

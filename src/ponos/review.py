@@ -37,7 +37,7 @@ import time
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from . import git, project_settings, session, state, vault
+from . import disk, git, project_settings, session, state, vault
 from . import prompt as prompt_module
 from .base import Base
 from .config import state_dir
@@ -175,6 +175,17 @@ def instructions(worktree: Path) -> str:
 def captures_dir(worktree: Path) -> Path:
     """Where a session is asked to leave its screenshots: beside the state, never in the branch."""
     return state_dir() / "captures" / worktree.name
+
+
+def open_captures(worktree: Path) -> Path:
+    """`captures_dir`, made before the session is told of it: by itself, it would use the umask."""
+    return disk.private_dir(captures_dir(worktree))
+
+
+def close_captures(worktree: Path) -> None:
+    """Take back what the umask gave to others on the captures a session has saved."""
+    for path in disk.open_to_others(captures_dir(worktree)):
+        disk.tighten(path)
 
 
 def captures(folder: Path) -> list[str]:

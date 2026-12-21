@@ -33,6 +33,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
+from .. import disk
 from ..config import state_dir
 
 # Thirty days from the last request, and renewed at most once a day — a
@@ -46,7 +47,7 @@ _cached: tuple[tuple[int, int], str] | None = None
 
 def key_path() -> Path:
     path = state_dir() / "web"
-    path.mkdir(parents=True, exist_ok=True)
+    disk.private_dir(path)
     return path / "sessions"
 
 

@@ -138,8 +138,8 @@ def _path() -> Path:
 def _locked() -> Iterator[dict[str, Any]]:
     """The state under an exclusive lock; what the block leaves in it is written back."""
     target = _path()
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with target.with_suffix(".lock").open("a") as lock:
+    disk.private_dir(target.parent)
+    with disk.open_private(target.with_suffix(".lock"), "a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         try:
             held = json.loads(target.read_text(encoding="utf-8"))

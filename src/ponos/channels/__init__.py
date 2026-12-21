@@ -217,7 +217,7 @@ def spelled(text: str, said: voice.Voice, asked: question.Question | None = None
 
 
 def memory_path() -> Path:
-    state_dir().mkdir(parents=True, exist_ok=True)
+    disk.private_dir(state_dir())
     return state_dir() / "channels.json"
 
 

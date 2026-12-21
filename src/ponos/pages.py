@@ -28,7 +28,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
-from . import db, ids, vault
+from . import db, disk, ids, vault
 from .store import SLOTS, Comment, Missing, Page, Picture, StoreError, matches, read, shape, written
 
 if TYPE_CHECKING:
@@ -278,8 +278,8 @@ class Pages:
                     )
                 target = folder / f"{row[0]}.{slot}{suffix}"
                 try:
-                    folder.mkdir(parents=True, exist_ok=True)
-                    target.write_bytes(picture.data)
+                    disk.private_dir(folder)
+                    disk.write_private_bytes(target, picture.data)
                 except OSError as error:
                     raise StoreError(f"{target}: {error}") from error
                 value = target.as_uri()

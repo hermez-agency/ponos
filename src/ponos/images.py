@@ -47,7 +47,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from . import db, http, ids, timestamps
+from . import db, disk, http, ids, timestamps
 from .store import SLOTS, Page, Picture, StoreError
 
 # What one picture may weigh, downloaded or uploaded: the console's own ceiling for
@@ -383,8 +383,8 @@ class Cache:
                     raise ValueError("that file is not a picture")
                 name = f"{_digest(key)}-{_digest(pending['at'])}{SUFFIXES[kind]}"
                 try:
-                    self._dir.mkdir(parents=True, exist_ok=True)
-                    (self._dir / name).write_bytes(picture.data)
+                    disk.private_dir(self._dir)
+                    disk.write_private_bytes(self._dir / name, picture.data)
                 except OSError as error:
                     raise StoreError(f"{self._dir}: {error}") from error
                 pending.update(
@@ -494,8 +494,8 @@ class Cache:
                 raise
             name = f"{_digest(key)}{SUFFIXES.get(kind_of, '')}"
             try:
-                self._dir.mkdir(parents=True, exist_ok=True)
-                (self._dir / name).write_bytes(data)
+                disk.private_dir(self._dir)
+                disk.write_private_bytes(self._dir / name, data)
             except OSError:
                 return data, kind_of  # served, just not kept
             if entry.get("file") and entry["file"] != name:

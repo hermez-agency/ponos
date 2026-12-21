@@ -620,7 +620,7 @@ def _tools() -> tuple[Path, Path]:
     helper, wrapper = place / "credential", place / "bin" / "gh"
     source = Path(__file__).resolve().parents[1]
     python = shlex.quote(sys.executable or "python3")
-    wrapper.parent.mkdir(parents=True, exist_ok=True)
+    disk.private_dir(wrapper.parent)
     # Replaced rather than rewritten: another session may be reading it now.
     disk.write_atomic(
         helper,

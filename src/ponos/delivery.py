@@ -63,6 +63,7 @@ from typing import Any
 
 from . import (
     ci,
+    disk,
     generated,
     git,
     github_checks,
@@ -1554,7 +1555,7 @@ class Delivery(Base):
         if self.dry_run:
             return None
         self._claim_publication(job)
-        job.workdir.mkdir(parents=True, exist_ok=True)
+        disk.private_dir(job.workdir)
         self._place_skills(job, repository=False)
         since = datetime.now(UTC)
         try:

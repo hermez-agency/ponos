@@ -44,6 +44,7 @@ ponos subtypes --backfill    # fill the empty ones from their prefix (--dry-run:
 ponos schedules    # what comes back on its own, and when it next does
 ponos schedules --run <name>  # make its ticket now, without waiting for the hour (refused if the last one is still open, or if one was already made today — or this hour, for an hourly schedule; --force: anyway)
 ponos doctor       # full diagnostics
+ponos doctor --tighten       # only close the state directory to other accounts: modes change, nothing is removed (configuration.md)
 ponos clean                  # empty worktree directories that are only root-owned residue (no .git) or orphaned worktrees (a .git pointing at nothing) with nothing uncommitted
 ponos clean --force          # remove worktrees, their branches, and scratch dirs
 ponos clean --force --days <n>  # and drop the session logs older than that many days (default 14)

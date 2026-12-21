@@ -386,7 +386,7 @@ export const HEALTH_FRENCH: Record<string, string> = {
   "Nothing in {{state}} can be read by other accounts.": "Rien dans {{state}} n'est lisible par d'autres comptes.",
   "{{count}} entries in {{state}} can be read by other accounts ({{shown}}).": "{{count}} entrées de {{state}} sont lisibles par d'autres comptes ({{shown}}).",
   "Written with the umask: chat attachments, screenshots, transcripts.": "Écrites avec l'umask : pièces jointes du chat, captures d'écran, transcriptions.",
-  "Run `chmod -R go-rwx {{state}}`.": "Lancez `chmod -R go-rwx {{state}}`.",
+  "Run `ponos doctor --tighten`.": "Lancez `ponos doctor --tighten`.",
   "Tighten": "Resserrer",
   "Make what is in {{state}} readable by this account only?": "Rendre ce que contient {{state}} lisible par ce seul compte ?",
   "GitHub issues": "Issues GitHub",

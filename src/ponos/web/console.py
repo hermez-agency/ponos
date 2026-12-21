@@ -1318,7 +1318,7 @@ class Chat:
     def _ask_title(self, asked: str) -> str:
         """What the light model answers to `asked` — "" when it could not."""
         workdir = state_dir() / "scratch" / f"title-{self.id}"
-        workdir.mkdir(parents=True, exist_ok=True)
+        disk.private_dir(workdir)
         light = self.config.runner.classify_model
         try:
             outcome = session.run(

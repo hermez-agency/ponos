@@ -16,8 +16,14 @@ attached in the console's chat and `ponos.db`: each is created with that mode ra
 tightened after the write, so there is no moment in which the umask decides who reads them.
 The state directory itself (`~/.local/state/ponos`, `/data/state/ponos` in the image) and
 the folders at its top are closed (`700`) at each launch; `ponos doctor` reports what is
-still readable by other accounts under it — outside the worktrees, clones of your
-repositories — and the console's health band offers to tighten it. What the runner keeps
+still readable by other accounts under it, and `ponos doctor --tighten`, or the button of the
+console's health band, closes it. That repair changes modes and nothing else: it takes away
+what the group and others may do, so a script keeps its owner's `x`; it removes nothing and
+does not follow links. The checkouts of your repositories are not reported file by file: what
+closes them is the folder that holds them. `worktrees/` and `scratch/` are not walked by the
+repair either, since a container may be working in them under another account; `orphans/` and
+`leftovers/`, set aside, are. What another account owns there — files a container wrote —
+cannot be changed by yours: the command says how many. What the runner keeps
 between two runs — the history, the claims, the reconciliation stamps, the conversations —
 is written in one SQLite transaction, and what is still a file (the channels' cursors) is
 written to a copy and renamed over the old one, so a run killed mid-write leaves the old

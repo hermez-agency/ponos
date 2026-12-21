@@ -1570,6 +1570,8 @@ GROUP_TITLES = {
 
 def command_doctor(args: argparse.Namespace) -> int:
     """The checks of `health.py`, every one of them, said on a terminal."""
+    if getattr(args, "tighten", False):
+        return _tighten()
     title("Configuration")
     try:
         configuration = config_module.load()
@@ -1589,6 +1591,19 @@ def command_doctor(args: argparse.Namespace) -> int:
         print(f"\n{RED}{problems} problem(s) to fix.{RESET}")
         return 1
     print(f"\n{GREEN}Everything is in place.{RESET}")
+    return 0
+
+
+def _tighten() -> int:
+    """`ponos doctor --tighten`: the state directory closed to other accounts, and only that."""
+    state_root = config_module.state_dir()
+    tightened, refused = health.tighten_state()
+    ok(f"{state_root}: {tightened} entries tightened — modes only, nothing removed")
+    if refused:
+        warn(
+            f"{refused} entries could not be changed: another account owns them (a container's"
+            " files, most often) — the folder they are in is closed"
+        )
     return 0
 
 
@@ -3140,6 +3155,11 @@ def _add_reading_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     logs.set_defaults(function=command_logs)
 
     doctor = subparsers.add_parser("doctor", help="full diagnostics")
+    doctor.add_argument(
+        "--tighten",
+        action="store_true",
+        help="only close the state directory to other accounts: modes change, nothing is removed",
+    )
     doctor.set_defaults(function=command_doctor)
 
 

@@ -50,7 +50,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import github_app, github_token, vault
+from . import disk, github_app, github_token, vault
 from .config import state_dir
 
 logger = logging.getLogger(__name__)
@@ -492,7 +492,7 @@ def _add_worktree(
 
     local = git(["rev-parse", "--verify", "--quiet", f"refs/heads/{branch}"], repo).ok
     remote = git(["rev-parse", "--verify", "--quiet", f"refs/remotes/origin/{branch}"], repo).ok
-    path.parent.mkdir(parents=True, exist_ok=True)
+    disk.private_dir(path.parent)
 
     if not local and not remote:
         cleared = _make_room(repo, path, base, branch)
@@ -871,7 +871,7 @@ def add_base_worktree(repo: Path, path: Path, base: str) -> str:
             else base
         )
         git(["worktree", "prune"], repo)
-        path.parent.mkdir(parents=True, exist_ok=True)
+        disk.private_dir(path.parent)
         result = git(["worktree", "add", "--detach", str(path), start], repo)
     return "" if result.ok else (result.err or result.out or "git worktree add failed")
 
@@ -1007,7 +1007,7 @@ def discard(path: Path) -> str:
     else:
         logger.warning("%s: no docker on this machine to empty it with", path)
     aside = state_dir() / LEFTOVERS
-    aside.mkdir(parents=True, exist_ok=True)
+    disk.private_dir(aside)
     target = aside / f"{path.name}-{time.strftime('%Y%m%d-%H%M%S')}"
     try:
         path.rename(target)
@@ -1347,7 +1347,7 @@ def replay_pushed(
         if not has_ref(repo, f"origin/{onto}"):
             return f"origin/{onto} is not here to replay onto"
         git(["worktree", "prune"], repo)
-        workdir.parent.mkdir(parents=True, exist_ok=True)
+        disk.private_dir(workdir.parent)
         added = git(["worktree", "add", "--detach", str(workdir), was], repo)
         if not added.ok:
             return f"git worktree add: {added.err or added.out}"
@@ -1483,7 +1483,7 @@ def begin_replay(
         diff = git(["diff", f"{fork}..{replay.was}"], repo).out
         replay.diff = diff if len(diff) <= DIFF_LIMIT else diff[:DIFF_LIMIT] + "\n[… cut]"
         git(["worktree", "prune"], repo)
-        workdir.parent.mkdir(parents=True, exist_ok=True)
+        disk.private_dir(workdir.parent)
         if workdir.exists():
             remove_worktree(repo, workdir)
         added = git(["worktree", "add", "--detach", str(workdir), replay.was], repo)

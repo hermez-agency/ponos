@@ -126,7 +126,7 @@ def installed_version() -> Path | None:
 
 
 def _stamp() -> Path:
-    state_dir().mkdir(parents=True, exist_ok=True)
+    disk.private_dir(state_dir())
     return state_dir() / "update.json"
 
 

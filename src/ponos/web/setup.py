@@ -53,6 +53,7 @@ from typing import Any
 from .. import (
     __version__,
     channels,
+    disk,
     github_app,
     github_token,
     log,
@@ -333,7 +334,7 @@ def demo(api: Api, payload: dict[str, Any]) -> dict[str, Any]:
 
 def play(ticket: str) -> None:
     log = config_module.state_dir() / "web" / f"demo-{ticket}.log"
-    log.parent.mkdir(parents=True, exist_ok=True)
+    disk.private_dir(log.parent)
     source = str(Path(__file__).resolve().parents[2])
     environment = {
         **os.environ,
@@ -342,7 +343,7 @@ def play(ticket: str) -> None:
         ),
         "NO_COLOR": "1",
     }
-    with log.open("w") as written:
+    with disk.open_private(log) as written:
         _PLAYED[ticket] = subprocess.Popen(
             [sys.executable, "-m", "ponos", "run", "--ticket", ticket],
             cwd=str(Path.home()),
@@ -591,8 +592,8 @@ def pending() -> bool:
 def finish() -> dict[str, Any]:
     """Remember that the steps were gone through: they are not offered again."""
     seen = _seen()
-    seen.parent.mkdir(parents=True, exist_ok=True)
-    seen.write_text(f"{__version__}\n", encoding="utf-8")
+    disk.private_dir(seen.parent)
+    disk.write_private(seen, f"{__version__}\n")
     return {"ok": True}
 
 
