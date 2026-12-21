@@ -2128,6 +2128,7 @@ export const FRENCH: Record<string, string> = {
   "This month": "Ce mois-ci",
   "Cost this month": "Coût ce mois-ci",
   "Mission and settings": "Mission et réglages",
+  Objective: "Objectif",
   Active: "Active",
   Paused: "En pause",
   "To review": "À relire",
