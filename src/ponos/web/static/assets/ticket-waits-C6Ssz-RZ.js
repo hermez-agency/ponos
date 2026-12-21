@@ -1,0 +1,1 @@
+export{r as TicketWaits}from"./ticket-waits-CVsRk_5f.js";
