@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import { ConsolePane } from "./console-pane"
@@ -245,7 +245,7 @@ describe("the time of the conversation", () => {
     change({ busy: true }, [...asked, { id: "a2", role: "assistant", parts: [call] }])
     const clock = container.querySelector("[data-slot=working-clock]")!
     expect(clock.textContent).toBe("0:00")
-    expect(screen.getByRole("status").textContent).toContain("Reads a file")
+    expect(within(container.querySelector<HTMLElement>("[data-slot=working]")!).getByRole("status").textContent).toContain("Reads a file")
     const before = { ...world.drawn }
 
     act(() => {
