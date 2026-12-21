@@ -36,8 +36,6 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
-
 from .base import ColumnKey, IdeaStatus, Shape, TicketKind, UpgradePhase, omitted
 from .board import (
     Awaited,
@@ -236,6 +234,22 @@ from .settings import (
     VaultLock,
     VaultMoment,
     Worktree,
+)
+from .statistics import (
+    BlockCount,
+    Blocks,
+    Dated,
+    Made,
+    MadeBucket,
+    MadeCell,
+    ProjectCount,
+    Statistics,
+    StatisticsDay,
+    StatusCount,
+    SubtypeCount,
+    Subtypes,
+    Totals,
+    Week,
 )
 
 __all__ = [
@@ -743,117 +757,6 @@ class ScheduleActivity(Shape):
     """When the runner began keeping this schedule's passes; "" when it has kept none."""
     matched: int
     """How many tickets were attached by their title alone."""
-
-
-# -- statistics ----------------------------------------------------------------
-
-
-class StatisticsDay(Shape):
-    """One day of the statistics page. `open` is what was still open that evening, `cost` what was
-    spent since the period began."""
-
-    day: str
-    created: int
-    closed: int
-    open: int
-    cost: float
-
-
-class Totals(Shape):
-    open: int
-    closed: int
-    created: int
-    cost: float
-
-
-class StatusCount(Shape):
-    key: ColumnKey
-    count: int
-
-
-class ProjectCount(Shape):
-    name: str
-    count: int
-
-
-class Dated(Shape):
-    history: int
-    edited: int
-
-
-class Week(Shape):
-    week: str
-    counts: dict[str, int]
-
-
-class BlockCount(Block):
-    count: int
-
-
-class Blocks(Shape):
-    total: int
-    weeks: list[Week]
-    causes: list[BlockCount]
-
-
-class SubtypeCount(Subtype):
-    count: int
-    cost: float | None
-    duration: float | None
-
-
-class Subtypes(Shape):
-    total: int
-    weeks: list[Week]
-    subtypes: list[SubtypeCount]
-
-
-class MadeCell(Shape):
-    """One count of tickets created: a type and a sub-type key, "" for none of them."""
-
-    kind: str
-    subtype: str
-    project: str
-    count: int
-
-
-class MadeBucket(MadeCell):
-    bucket: str
-
-
-class Made(Shape):
-    """The tickets created, as cells: by day or by week (named by its Monday), and for the period
-    before."""
-
-    unit: Literal["day", "week"]
-    buckets: list[str]
-    cells: list[MadeBucket]
-    before: list[MadeCell]
-
-
-class Statistics(Shape):
-    """The statistics of one period — `web/statistics.py`."""
-
-    start: str = Field(alias="from")
-    to: str
-    totals: Totals
-    days: list[StatisticsDay]
-    statuses: list[StatusCount]
-    """The tickets created in the period, by the column they are in now."""
-    projects: list[ProjectCount]
-    """The same tickets, by project; "" for a ticket with none."""
-    dated: Dated
-    """How many closings the runner's history dated, and how many the page's last edit had to."""
-    average: float | None
-    """What a ticket closed in the period cost in all; null when none was."""
-    blocks: Blocks = omitted()
-    """The stops of the period: by week (named by its Monday), and by cause, the commonest first."""
-    subtypes: Subtypes = omitted()
-    """The code tickets closed in the period: by week and by sub-type, with what one of each
-    took."""
-    made: Made = omitted()
-    """The tickets created in the period, by bucket, type, sub-type and project — see
-    `lib/made.ts`."""
 
 
 # -- goals ---------------------------------------------------------------------
