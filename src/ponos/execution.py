@@ -49,6 +49,7 @@ from . import (
     computer,
     db,
     diagnostic,
+    disk,
     forks,
     generated,
     git,
@@ -338,7 +339,7 @@ class Execution(Base):
                 )
                 + (f"- {job.prepared}\n" if job.prepared else "")
                 + (
-                    f"- If you take screenshots, save them in `{review.captures_dir(job.workdir)}` "
+                    f"- If you take screenshots, save them in `{review.open_captures(job.workdir)}` "
                     "(outside the repository): the review of your branch is given their list.\n"
                     if subtype and job.project.is_code and self._reviews(job)
                     else ""
@@ -671,6 +672,7 @@ class Execution(Base):
             record=adoption.record(job) if job.adoptable else "",
             **self._browsing(job, log),
         )
+        review.close_captures(job.workdir)
         self._blocked(guard, run)
         return outcome
 
@@ -857,6 +859,7 @@ class Execution(Base):
             guard=guard,
             **self._browsing(job, log),
         )
+        review.close_captures(job.workdir)
         self._blocked(guard, run)
         if session.lost(asked):
             return outcome
@@ -1838,7 +1841,7 @@ class Execution(Base):
     def _execute_document(self, job: Job) -> dict[str, Any] | None:
         """A ticket with no repository: the deliverable is the ticket's own page."""
         ticket = job.ticket
-        job.workdir.mkdir(parents=True, exist_ok=True)
+        disk.private_dir(job.workdir)
         # Every start, a resumed ticket included: the directory is kept between
         # attempts, and a skill enabled since is placed, one disabled is removed.
         self._place_skills(job, repository=False)

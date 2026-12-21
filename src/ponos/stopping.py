@@ -36,7 +36,7 @@ def _file(ticket_id: str, suffix: str) -> Path:
 
 def _write(ticket_id: str, suffix: str, text: str) -> None:
     path = _file(ticket_id, suffix)
-    path.parent.mkdir(parents=True, exist_ok=True)
+    disk.private_dir(path.parent)
     disk.write_atomic(path, text)
 
 

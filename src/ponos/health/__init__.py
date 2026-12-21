@@ -95,6 +95,7 @@ from .claude import _claude_version as _claude_version
 from .claude import _models as _models
 from .claude import _provider as _provider
 from .fixing import fix as fix
+from .fixing import tighten_state as tighten_state
 from .github import _WRITING as _WRITING
 from .github import _gh as _gh
 from .github import _github_access as _github_access

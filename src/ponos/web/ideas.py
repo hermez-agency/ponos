@@ -39,7 +39,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from .. import goals, ideas, ids, log, provider, session, state, store
+from .. import disk, goals, ideas, ids, log, provider, session, state, store
 from ..config import state_dir
 from .base import Base
 
@@ -219,7 +219,7 @@ class Ideas(Base):
         short = (project or "global")[:8]
         workdir = state_dir() / "scratch" / f"ideas-{short}-{uuid.uuid4().hex[:6]}"
         try:
-            workdir.mkdir(parents=True, exist_ok=True)
+            disk.private_dir(workdir)
             outcome = session.run(
                 asked,
                 cwd=workdir,
@@ -415,7 +415,7 @@ class Ideas(Base):
         short = (project or "global")[:8]
         workdir = state_dir() / "scratch" / f"scores-{short}-{uuid.uuid4().hex[:6]}"
         try:
-            workdir.mkdir(parents=True, exist_ok=True)
+            disk.private_dir(workdir)
             outcome = session.run(
                 asked,
                 cwd=workdir,

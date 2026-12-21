@@ -196,7 +196,7 @@ def shoot(
         return [], "no Chrome found"
     if _answers(setting.url):
         return [], f"{setting.url} already answers before the project is started"
-    destination.mkdir(parents=True, exist_ok=True)
+    disk.private_dir(destination)
     taken: list[Path] = []
     with disk.open_private(log) as output:
         output.write(f"$ {setting.command}\n")
@@ -224,6 +224,7 @@ def shoot(
             for number, page in enumerate(setting.pages):
                 target = destination / f"{side}-{number}.png"
                 if _screenshot(browser, setting.url + "/" + page.lstrip("/"), target):
+                    disk.tighten(target)  # written by Chrome, with the umask
                     taken.append(target)
             return taken, "" if taken else "Chrome took no capture"
         finally:
@@ -260,8 +261,8 @@ def _screenshot(browser: str, url: str, target: Path) -> bool:
 
 
 def write_pages(destination: Path, setting: Setting) -> None:
-    destination.mkdir(parents=True, exist_ok=True)
-    (destination / "pages.txt").write_text("\n".join(setting.pages), encoding="utf-8")
+    disk.private_dir(destination)
+    disk.write_private(destination / "pages.txt", "\n".join(setting.pages))
 
 
 def clear(destination: Path) -> None:

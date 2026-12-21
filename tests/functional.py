@@ -59,7 +59,9 @@ from ponos import (  # noqa: E402
     credits,
     db,
     diagnostic,
+    disk,
     github_checks,
+    health,
     journal,
     library,
     local_ci,
@@ -2315,6 +2317,27 @@ def a_review_with_nothing_blocking_adds_nothing_to_the_pull_request(machine: Ben
     assert len(machine.sessions()) == 2, "picked up although nothing was blocking"
     assert "Review" not in machine.pull_requests()[0]["body"], machine.pull_requests()[0]["body"]
     assert "Review: nothing blocking." in machine.board.said(ticket)[-1]
+
+
+@case
+@runner_settings(self_review=True)
+def a_whole_ticket_leaves_nothing_in_the_state_another_account_could_read(machine: Bench) -> None:
+    """From the worktree to the review, under the umask of a machine that shares by default."""
+    previous = os.umask(0o002)
+    try:
+        repository = machine.repository("site")
+        project = machine.project("Site", repository)
+        machine.ticket("Corriger l'entête", "Le titre est faux.", project)
+        machine.ticket("Écrire une note", "Une note sur le site.")
+        results = machine.run()
+    finally:
+        os.umask(previous)
+
+    assert [one["status"] for one in results] == ["done", "done"], results
+    root = C.state_dir()
+    loose = [str(path.relative_to(root)) for path in disk.open_to_others(root, health.CHECKOUTS)]
+    assert list((root / "logs").glob("*.code")), "no session left its code"
+    assert not loose, loose
 
 
 def _reviewed_with_ci(machine: Bench, command: str) -> tuple[list[str], Path]:

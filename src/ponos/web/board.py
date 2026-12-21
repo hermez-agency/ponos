@@ -428,7 +428,7 @@ class Outbox:
         if self._path is None:
             return
         try:
-            self._path.parent.mkdir(parents=True, exist_ok=True)
+            disk.private_dir(self._path.parent)
             disk.write_atomic(
                 self._path,
                 json.dumps([asdict(write) for write in self._writes.values()], ensure_ascii=False),

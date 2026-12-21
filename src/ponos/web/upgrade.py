@@ -75,7 +75,7 @@ UNIT = "ponos-web.service"
 
 def log_path() -> Path:
     path = state_dir() / "web"
-    path.mkdir(parents=True, exist_ok=True)
+    disk.private_dir(path)
     return path / "update.log"
 
 

@@ -52,7 +52,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from . import computer
+from . import computer, disk
 from .generated import Rules as Globs
 
 CONFIG = ".ponos.toml"
@@ -225,8 +225,8 @@ def for_job(guards: Any, worktree: Path | str, base: str) -> Rules:
 
 def write(target: Path, rules: Rules) -> Path:
     """The rules file the hook reads — written once, before the session starts."""
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(rules.to_json(), indent=2), encoding="utf-8")
+    disk.private_dir(target.parent)
+    disk.write_private(target, json.dumps(rules.to_json(), indent=2))
     blocks_path(target).unlink(missing_ok=True)
     computer.journal_path(target).unlink(missing_ok=True)
     return target
@@ -510,7 +510,7 @@ def run(stdin: str, rules_path: Path) -> tuple[str, str]:
             "detail": detail[:300],
             "reason": reason,
         }
-        with blocks_path(rules_path).open("a", encoding="utf-8") as handle:
+        with disk.open_private(blocks_path(rules_path), "a") as handle:
             handle.write(json.dumps(line, ensure_ascii=False) + "\n")
     except (OSError, AttributeError) as error:
         print(f"ponos guards: block not written: {error}", file=sys.stderr)
@@ -532,7 +532,7 @@ def _acted(event: dict[str, Any], rules_path: Path) -> None:
         **computer.entry(tool, arguments if isinstance(arguments, dict) else {}),
     }
     try:
-        with computer.journal_path(rules_path).open("a", encoding="utf-8") as handle:
+        with disk.open_private(computer.journal_path(rules_path), "a") as handle:
             handle.write(json.dumps(line, ensure_ascii=False) + "\n")
     except OSError as error:
         print(f"ponos guards: action not written: {error}", file=sys.stderr)

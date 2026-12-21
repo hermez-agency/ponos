@@ -232,7 +232,7 @@ def run(
 ) -> Run:
     """The CI run once, its output into `log`; a timeout kills the whole process group."""
     started = time.monotonic()
-    log.parent.mkdir(parents=True, exist_ok=True)
+    disk.private_dir(log.parent)
     timed_out = False
     with disk.open_private(log) as output:
         try:
@@ -325,11 +325,11 @@ def place(places: int, waiting: Callable[[], None] | None = None) -> Iterator[in
     the first time none is free.
     """
     folder = state_dir() / "local-ci"
-    folder.mkdir(parents=True, exist_ok=True)
+    disk.private_dir(folder)
     said = False
     while True:
         for index in range(max(1, places)):
-            handle = open(folder / f"place-{index}.lock", "a")  # noqa: SIM115 — held across the yield
+            handle = disk.open_private(folder / f"place-{index}.lock", "a")  # held across the yield
             try:
                 fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except OSError:

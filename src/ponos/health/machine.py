@@ -589,7 +589,10 @@ def _disk(config: config_module.Config) -> list[Check]:
 
 # Clones of somebody's repository, not what Ponos keeps: their files are the
 # project's, with the modes git gave them, and walking them is a node_modules.
-CHECKOUTS = ("worktrees", "scratch", git.LEFTOVERS)
+# Closed by the folder that holds them, which is the one looked at.
+LIVE_CHECKOUTS = ("worktrees", "scratch")
+SET_ASIDE = ("orphans", git.LEFTOVERS)
+CHECKOUTS = (*LIVE_CHECKOUTS, *SET_ASIDE)
 
 
 def _private_state() -> list[Check]:
@@ -622,7 +625,7 @@ def _private_state() -> list[Check]:
             "{{count}} entries in {{state}} can be read by other accounts ({{shown}}).",
             params={"count": str(len(loose)), "state": str(state), "shown": shown},
             cause="Written with the umask: chat attachments, screenshots, transcripts.",
-            steps=["Run `chmod -R go-rwx {{state}}`."],
+            steps=["Run `ponos doctor --tighten`."],
             fix=_fix(
                 "state_private",
                 "Tighten",

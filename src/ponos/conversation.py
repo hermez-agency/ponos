@@ -44,7 +44,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from . import db, store, voice
+from . import db, disk, store, voice
 from .config import state_dir
 
 # What to call it when you want its attention: a word you would type.
@@ -410,8 +410,7 @@ def talk_dir(short: str) -> Path:
     would make every follow-up a stranger.
     """
     path = state_dir() / "talks" / short
-    path.mkdir(parents=True, exist_ok=True)
-    return path
+    return disk.private_dir(path)
 
 
 def clean_talks(keep: Iterable[str]) -> int:

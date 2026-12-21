@@ -13,7 +13,22 @@ from .. import workspace as workspace_module
 from .board import _project_rows
 from .check import PROBE_TIMEOUT, _first_line
 from .installation import _spared
-from .machine import CHECKOUTS
+from .machine import LIVE_CHECKOUTS
+
+
+def tighten_state() -> tuple[int, int]:
+    """Close what is in the state directory to other accounts: how many entries, how many refused.
+
+    Only modes change, and only the bits of the group and of others: a script
+    keeps its owner's `x`, a link is left alone with what it points at, nothing
+    is removed. The checkouts of live tickets are closed by their folder and not
+    walked: a container running on one under another account would lose its
+    files. Those set aside are, as nothing runs there; what a container wrote in
+    them as another account is refused, and stays behind the folder's own mode.
+    """
+    loose = disk.open_to_others(config_module.state_dir(), LIVE_CHECKOUTS)
+    tightened = sum(disk.tighten(path) for path in loose)
+    return tightened, len(loose) - tightened
 
 
 def fix(
@@ -33,8 +48,7 @@ def fix(
     if not confirmed:
         raise PermissionError("a fix is made only once it is confirmed")
     if action == "state_private":
-        loose = disk.open_to_others(config_module.state_dir(), CHECKOUTS)
-        tightened = sum(disk.tighten(path) for path in loose)
+        tightened, _ = tighten_state()
         return f"{tightened} entries tightened"
     if action == "stray_processes":
         root = leftovers.worktrees()

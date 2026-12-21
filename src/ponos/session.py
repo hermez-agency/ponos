@@ -369,7 +369,7 @@ def launch(
         **(environment or {}),
     }
     leftovers.warn_pinned(cwd)
-    log.parent.mkdir(parents=True, exist_ok=True)
+    disk.private_dir(log.parent)
     stderr_path = log.with_suffix(".err")
     code_path = log.with_name(log.name + ".code")
     code_path.unlink(missing_ok=True)

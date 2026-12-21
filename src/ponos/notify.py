@@ -60,7 +60,7 @@ import sys
 import threading
 from pathlib import Path
 
-from . import config, log
+from . import config, disk, log
 
 # By name, not `__name__`: the child runs this file as `__main__`, a logger
 # outside the `ponos` tree that `log.setup` gives the journal to.
@@ -436,8 +436,8 @@ def _remember(key: str, identifier: str, previous: dict[str, str]) -> None:
         }
         known.pop(key, None)
         known[key] = {"id": identifier, "pid": str(os.getpid())}
-        _memory().parent.mkdir(parents=True, exist_ok=True)
-        _memory().write_text(json.dumps(known))
+        disk.private_dir(_memory().parent)
+        disk.write_private(_memory(), json.dumps(known))
     except (OSError, ValueError):
         pass
 

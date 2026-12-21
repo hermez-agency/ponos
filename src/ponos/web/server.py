@@ -58,7 +58,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlparse
 
 from .. import config as config_module
-from .. import github_app, passwords, voice
+from .. import disk, github_app, passwords, voice
 from ..config import Config, state_dir
 from . import oauth, sessions
 
@@ -178,7 +178,7 @@ def accepts_gzip(header: str) -> bool:
 
 def token_path() -> Path:
     path = state_dir() / "web"
-    path.mkdir(parents=True, exist_ok=True)
+    disk.private_dir(path)
     return path / "token"
 
 
@@ -199,9 +199,7 @@ def token(config: Config) -> str:
     except OSError:
         pass
     fresh = secrets.token_urlsafe(24)
-    from ..disk import write_private  # 0600 from its first byte, not after a chmod
-
-    write_private(path, fresh + "\n")
+    disk.write_private(path, fresh + "\n")
     return fresh
 
 

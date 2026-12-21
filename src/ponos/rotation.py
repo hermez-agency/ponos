@@ -132,7 +132,7 @@ def keep(found: Rotation) -> None:
     """Write down what a rotation found, for `doctor` — readable by this account only."""
     try:
         path = stamp_path()
-        path.parent.mkdir(parents=True, exist_ok=True)
+        disk.private_dir(path.parent)
         with open(path, "w", encoding="utf-8", opener=disk.opener()) as handle:
             json.dump(asdict(found), handle)
     except OSError:

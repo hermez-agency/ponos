@@ -109,7 +109,7 @@ def expired(now: datetime | None = None) -> Pause | None:
 
 def _keep(held: Pause) -> None:
     target = path()
-    target.parent.mkdir(parents=True, exist_ok=True)
+    disk.private_dir(target.parent)
     disk.write_atomic(target, json.dumps(held.as_dict(), ensure_ascii=False))
 
 

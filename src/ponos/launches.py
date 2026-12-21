@@ -37,7 +37,7 @@ def ask(ticket: str, *, force: bool = False) -> str:
     """Write the request; its identifier, for `wait`."""
     identifier = uuid.uuid4().hex
     path = _directory() / f"{identifier}.ask"
-    path.parent.mkdir(parents=True, exist_ok=True)
+    disk.private_dir(path.parent)
     disk.write_atomic(path, json.dumps({"ticket": ticket, "force": force, "at": time.time()}))
     return identifier
 
