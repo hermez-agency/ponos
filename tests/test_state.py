@@ -321,3 +321,11 @@ def the_runner_unit_runs_its_sessions_behind_the_desktop() -> None:
     for directive in ("Nice=10", "CPUWeight=20", "IOSchedulingClass=idle", "MemoryHigh=60%"):
         assert directive in service, directive
     assert all("@" not in line for line in service if not line.startswith("#")), service
+
+
+@case
+def a_ticket_is_traced_to_the_schedule_whose_occurrence_made_it(state_home: Path) -> None:
+    state.occurred("s-1", "born", ticket="t-1")
+    state.occurred("s-2", "skipped")
+    assert state.born_of("t-1") == "s1"
+    assert state.born_of("t-2") == "", "a ticket made by hand has no occurrence"

@@ -60,7 +60,7 @@ from ..config import VALIDATED, BoardNames, state_dir
 from ..schedules import scheduled_for
 from ..ticket import short_id
 from . import board as board_module
-from . import live, touches
+from . import lineage, live, touches
 from .base import Base
 
 # And the board's own shape on the same cadence, for the same reason: the board
@@ -644,8 +644,10 @@ class Tickets(Base):
         # Only on the page, not on every card of the board: a prompt can be long.
         parts = ticket_page.split(content)
         branch = self._branch_of(page, card)
+        born = self._born_of(card)
         return {
             **card,
+            **({"schedule": born} if born else {}),
             **({"branch": branch} if branch else {}),
             "content": content,
             "mission": parts.mission,
@@ -655,6 +657,20 @@ class Tickets(Base):
             **self._validation_of(page_id),
             "previews": preview.listing(page_id),
         }
+
+    def _born_of(self, card: dict[str, Any]) -> dict[str, Any] | None:
+        """The schedule behind a ticket, as `lineage` links them for a schedule's page."""
+        try:
+            rows = self.schedules()["schedules"]
+        except (store.StoreError, LookupError):
+            rows = []
+        key = card["id"].replace("-", "")
+        born = state.born_of(key)
+        # The runner's history is read only when the surer link does not answer
+        # on its own: it is the costly one (see `schedule_activity`).
+        known = any(row["id"] == born for row in rows)
+        history = [] if known or not (rows or born) else state.history(1_000_000)
+        return lineage.origin(card, rows, history, born)
 
     def _validation_of(self, page_id: str) -> dict[str, Any]:
         """The ticket's own Force validated, and what it would be without one.

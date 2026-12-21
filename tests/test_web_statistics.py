@@ -776,7 +776,7 @@ def a_ticket_read_on_its_own_is_the_card_and_the_page_under_it() -> None:
     """
     api = _bare_api(_PageClient("# Brief\nRetirer le bandeau du dashboard.\n\n- [x] fait"))
     assert api._runner is not None
-    api._runner._workspace = type("W", (), {"goals": "", "projects": ""})()
+    api._runner._workspace = type("W", (), {"goals": "", "projects": "", "schedules": ""})()
     payload = api.ticket("1a2b3c4d000000000000000000000000")
     assert payload["id"] == "1a2b3c4d000000000000000000000000", "the id is the one the board uses"
     assert payload["short"] == "00000000", "the short id is the tail, where the entropy is"
@@ -787,7 +787,7 @@ def a_ticket_read_on_its_own_is_the_card_and_the_page_under_it() -> None:
 
     elsewhere = _bare_api(_PageClient("", status="Parked"))
     assert elsewhere._runner is not None
-    elsewhere._runner._workspace = type("W", (), {"goals": "", "projects": ""})()
+    elsewhere._runner._workspace = type("W", (), {"goals": "", "projects": "", "schedules": ""})()
     assert elsewhere.ticket("1a2b3c4d000000000000000000000000")["column"] == "draft"
 
 
@@ -882,14 +882,14 @@ def a_card_put_back_in_ready_drops_the_last_pass_line_and_its_page_keeps_it_date
 
     validated = _bare_api(_NotedPageClient("", status="validated"))
     assert validated._runner is not None
-    validated._runner._workspace = type("W", (), {"goals": "", "projects": ""})()
+    validated._runner._workspace = type("W", (), {"goals": "", "projects": "", "schedules": ""})()
     payload = validated.ticket(ticket)
     assert payload["progress"] == _NotedPageClient.NOTE, "in validated the line is the card's"
     assert "earlier" not in payload, "nor is it said twice on its page"
 
     ready = _bare_api(_NotedPageClient("", status="ready"))
     assert ready._runner is not None
-    ready._runner._workspace = type("W", (), {"goals": "", "projects": ""})()
+    ready._runner._workspace = type("W", (), {"goals": "", "projects": "", "schedules": ""})()
     payload = ready.ticket(ticket)
     assert payload["progress"] == "", "back in ready, the card no longer draws the refusal"
     earlier = payload["earlier"]
@@ -909,7 +909,9 @@ def a_ticket_under_no_known_status_is_a_draft_and_no_column_is_added_for_it() ->
     """
     api = _bare_api(_ColumnsClient(["ready", "", "Parked"]))
     assert api._runner is not None
-    api._runner._workspace = type("W", (), {"goals": "", "projects": "", "tickets": "db"})()
+    api._runner._workspace = type(
+        "W", (), {"goals": "", "projects": "", "schedules": "", "tickets": "db"}
+    )()
     api._schema_at = time.time()
     board = api.board()
     keys = [column["key"] for column in board["columns"]]
@@ -943,7 +945,9 @@ def a_cancelled_ticket_has_its_column_where_the_board_offers_one() -> None:
 
     api = _bare_api(_CancelClient(["ready", "cancelled", "done"], offered=True))
     assert api._runner is not None
-    api._runner._workspace = type("W", (), {"goals": "", "projects": "", "tickets": "db"})()
+    api._runner._workspace = type(
+        "W", (), {"goals": "", "projects": "", "schedules": "", "tickets": "db"}
+    )()
     api._schema_at = time.time()
     api.watch = quiet
     board = api.board()
@@ -955,7 +959,9 @@ def a_cancelled_ticket_has_its_column_where_the_board_offers_one() -> None:
 
     bare = _bare_api(_CancelClient(["ready", "done"], offered=False))
     assert bare._runner is not None
-    bare._runner._workspace = type("W", (), {"goals": "", "projects": "", "tickets": "db"})()
+    bare._runner._workspace = type(
+        "W", (), {"goals": "", "projects": "", "schedules": "", "tickets": "db"}
+    )()
     bare._schema_at = time.time()
     bare.watch = quiet
     assert bare.board()["cancel"] is False
@@ -1048,7 +1054,9 @@ def a_new_ticket_planned_first_is_ticked_only_where_it_may_be_code() -> None:
     """« Plan d'abord » from New ticket: written on a code ticket, or one not typed yet."""
     api = _bare_api(_PlanClient(["ready"]))
     assert api._runner is not None
-    api._runner._workspace = type("W", (), {"goals": "", "projects": "", "tickets": "db"})()
+    api._runner._workspace = type(
+        "W", (), {"goals": "", "projects": "", "schedules": "", "tickets": "db"}
+    )()
     api.watch = type("W", (), {"nudge": lambda self: None})()
     api.create_ticket("Refondre l'entête", plan=True)
     api.create_ticket("Refondre le cache", kind="code", plan=True)
@@ -1072,7 +1080,9 @@ def a_ticket_with_no_status_is_a_draft_and_a_draft_is_written_draft() -> None:
     client = _DraftClient(["draft", "ready", ""])
     api = _bare_api(client)
     assert api._runner is not None
-    api._runner._workspace = type("W", (), {"goals": "", "projects": "", "tickets": "db"})()
+    api._runner._workspace = type(
+        "W", (), {"goals": "", "projects": "", "schedules": "", "tickets": "db"}
+    )()
     api._schema_at = time.time()
     api.watch = quiet
     board = api.board()
@@ -1113,7 +1123,9 @@ def a_ticket_without_a_title_is_named_by_the_console_in_its_language() -> None:
     """
     api = _bare_api(_UntitledClient(["ready"]))
     assert api._runner is not None
-    api._runner._workspace = type("W", (), {"goals": "", "projects": "", "tickets": "db"})()
+    api._runner._workspace = type(
+        "W", (), {"goals": "", "projects": "", "schedules": "", "tickets": "db"}
+    )()
     api._schema_at = time.time()
     assert [item["title"] for item in api.board()["tickets"]] == [""]
     store_ = (FRONTEND / "src/lib/board-store.ts").read_text(encoding="utf-8")

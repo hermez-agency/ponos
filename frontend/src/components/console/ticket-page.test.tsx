@@ -44,6 +44,11 @@ vi.mock("react-resource-view", async (original) => ({
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),
   useLocation: () => ({ pathname: "/", searchStr: world.searchStr }),
+  Link: ({ to, children, ...rest }: { to: string; children: React.ReactNode }) => (
+    <a href={to} {...rest}>
+      {children}
+    </a>
+  ),
   useRouter: () => ({ history: { replace: (to: string) => world.replace(to) } }),
 }))
 
@@ -115,6 +120,8 @@ vi.mock("./ticket-decision-panel", () => ({
   ),
 }))
 
+vi.mock("@/resources/schedules", () => ({ scheduleHref: (id: string) => `/?view=console/schedules/read/${id}` }))
+
 const ID = "000000000000000000000000000abcde"
 
 function ticket(change: Partial<TicketDetail> = {}): TicketDetail {
@@ -172,6 +179,27 @@ beforeEach(() => {
   world.searchStr = ""
   world.params = { resourceAction: "read", id: ID }
   world.replace = vi.fn()
+})
+
+describe("the recurrence a ticket was born of", () => {
+  const summary = () => document.querySelector<HTMLElement>('[data-slot="ticket-summary"]')!
+
+  test("is a line of the summary, its name a link to the recurrence's page", () => {
+    drawn(ticket({ schedule: { id: "s1", name: "Daily posts", exists: true } }))
+    const link = within(summary()).getByText("Daily posts").closest("a")!
+    expect(within(summary()).getByText("Recurrence")).toBeTruthy()
+    expect(link.getAttribute("href")).toContain("schedules/read/s1")
+  })
+
+  test("is its name alone once the recurrence is deleted", () => {
+    drawn(ticket({ schedule: { id: "s1", name: "Daily posts", exists: false } }))
+    expect(within(summary()).getByText("Daily posts").closest("a")).toBeNull()
+  })
+
+  test("is not drawn for a ticket no recurrence made", () => {
+    drawn(ticket())
+    expect(within(summary()).queryByText("Recurrence")).toBeNull()
+  })
 })
 
 describe("before the brief is read", () => {

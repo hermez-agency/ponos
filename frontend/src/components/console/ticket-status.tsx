@@ -15,6 +15,7 @@ import { TicketEstimate } from "./ticket-estimate"
 import { TicketProjectChoice } from "./ticket-project"
 import { AfterField, LaunchNow, ModelField, PriorityField, ProjectField, ScheduledField } from "./ticket-settings"
 import { AwaitedLink, TicketWaits } from "./ticket-waits"
+import { TicketOrigin } from "./ticket-origin"
 import { TicketTime } from "./ticket-time"
 import { TicketValidation } from "./ticket-validation"
 import {
@@ -301,6 +302,11 @@ export function TicketFacts({
           <Fact name={t("Type")}>
             <span>{choiceWord(ticket.type)}</span>
             {ticket.subtype ? <TicketSubtype subtype={ticket.subtype} /> : null}
+          </Fact>
+        ) : null}
+        {ticket.schedule ? (
+          <Fact name={t("Recurrence")}>
+            <TicketOrigin schedule={ticket.schedule} />
           </Fact>
         ) : null}
         {typeof ticket.priority === "number" || (unfolded && scored) ? (

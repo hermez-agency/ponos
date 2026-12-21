@@ -84,6 +84,39 @@ def linked(
     return found
 
 
+def origin(
+    ticket: dict[str, Any],
+    schedules: list[dict[str, Any]],
+    history: list[dict[str, Any]],
+    born: str = "",
+) -> dict[str, Any] | None:
+    """The schedule that made a ticket — `{id, name, exists}` — or None.
+
+    `born` is the schedule its occurrence line names (`state.born_of`), the
+    surest link, and it holds even when the schedule was deleted since: the name
+    is then read from the runner's history. Without it the ticket is asked of
+    each schedule by `linked`, so that there is one logic and not two.
+    """
+    key = ids.bare(ticket.get("id"))
+    if born:
+        row = next((item for item in schedules if item["id"] == born), None)
+        if row is not None:
+            return {"id": born, "name": row["name"], "exists": True}
+        name = next(
+            (
+                str(entry.get("from") or "")
+                for entry in reversed(history)
+                if entry.get("status") == "scheduled" and ids.bare(entry.get("id")) == key
+            ),
+            "",
+        )
+        return {"id": born, "name": name, "exists": False}
+    for row in schedules:
+        if key in linked(row, [ticket], history, []):
+            return {"id": row["id"], "name": row["name"], "exists": True}
+    return None
+
+
 def _monday(day: date) -> date:
     return day - timedelta(days=day.weekday())
 

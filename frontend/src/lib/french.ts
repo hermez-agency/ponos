@@ -1992,6 +1992,7 @@ export const FRENCH: Record<string, string> = {
   "Write one, then point the tickets that serve it at it.":
     "Écrivez-en un, puis rattachez-y les tickets qui le servent.",
   "The goal this ticket serves": "L'objectif que sert ce ticket",
+  "This recurrence was deleted": "Cette récurrence a été supprimée",
   "New goal": "Nouvel objectif",
   "Edit the goal": "Modifier l'objectif",
   "Edit the goal “{{name}}”": "Modifier l'objectif « {{name}} »",

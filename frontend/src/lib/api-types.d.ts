@@ -4784,6 +4784,13 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** @description The schedule that made a ticket — see `lineage.origin`. */
+        Origin: {
+            id: string;
+            name: string;
+            /** @description False once the schedule was deleted: its name is then all that is left. */
+            exists: boolean;
+        };
         OwnValidation: {
             id: string;
             name: string;
@@ -6283,6 +6290,8 @@ export interface components {
             branch?: string;
             /** @description The model it runs on: the last session's own word, then the column, then the defaults. */
             model_in_use?: components["schemas"]["ModelInUse"];
+            /** @description The schedule it was born of, left out for a ticket no schedule made. */
+            schedule?: components["schemas"]["Origin"];
             /** @description The prompt run at every change of the ticket's status, empty for none. */
             on?: string;
             /**

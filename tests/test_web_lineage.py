@@ -135,3 +135,43 @@ def a_schedule_that_made_nothing_says_so_rather_than_dividing_by_zero() -> None:
         "success": None,
     }
     assert found["since"] == "" and found["matched"] == 0
+
+
+@case
+def a_ticket_is_traced_back_to_the_schedule_that_made_it() -> None:
+    other = {"id": "s2", "name": "Autre", "ticket": ""}
+    schedules = [other, SCHEDULE]
+    made = _ticket("t1", "x", "2026-10-05T07:00:00Z", "done")
+    by_line = lineage.origin(made, schedules, [], "s1")
+    assert by_line == {"id": "s1", "name": SCHEDULE["name"], "exists": True}
+
+    # Before the occurrence lines: the runner's history, then the title.
+    said = [{"status": "scheduled", "id": "t1", "from": "Autre", "schedule": "s2"}]
+    assert lineage.origin(made, schedules, said, "") == {
+        "id": "s2",
+        "name": "Autre",
+        "exists": True,
+    }
+    titled = _ticket("t9", f"{SCHEDULE['name']} — 2026-10-05", "2026-10-05T07:00:00Z", "done")
+    assert lineage.origin(titled, schedules, [], "") == {
+        "id": "s1",
+        "name": SCHEDULE["name"],
+        "exists": True,
+    }
+
+
+@case
+def a_ticket_made_by_hand_has_no_schedule() -> None:
+    by_hand = _ticket("t7", "A ticket", "2026-10-05T07:00:00Z", "ready")
+    assert lineage.origin(by_hand, [SCHEDULE], [{"status": "done", "id": "t7"}], "") is None
+
+
+@case
+def a_deleted_schedule_leaves_its_name_without_a_page() -> None:
+    made = _ticket("t1", "x", "2026-10-05T07:00:00Z", "done")
+    history = [{"status": "scheduled", "id": "t1", "from": "Disparue", "schedule": "s7"}]
+    assert lineage.origin(made, [SCHEDULE], history, "s7") == {
+        "id": "s7",
+        "name": "Disparue",
+        "exists": False,
+    }
