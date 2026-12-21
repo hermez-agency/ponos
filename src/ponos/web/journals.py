@@ -75,7 +75,12 @@ class Journals(Base):
         """
         return {
             "runs": [
-                {**run, "model_label": models.label(run.get("reported") or run.get("model") or "")}
+                {
+                    **run,
+                    "model_label": models.version_label(
+                        run.get("reported") or run.get("model") or ""
+                    ),
+                }
                 for run in journal.runs(page_id)
             ]
         }

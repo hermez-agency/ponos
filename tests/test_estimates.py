@@ -174,3 +174,13 @@ def the_new_ticket_form_asks_for_the_estimate_of_what_it_holds(state_home: Path)
     # The type left to the runner: compared on the project's kind.
     assert api.estimate("p" * 32, "", "")["estimate"]["basis"] == "project"
     assert api.estimate("", "writing")["estimate"] is None
+
+
+@case
+def a_new_version_of_a_model_keeps_the_history_of_the_one_before(state_home: Path) -> None:
+    """Versions are told apart on screen, not here: 5.5 and 5.6 are one `opus`."""
+    for number in range(3):
+        _ran(f"{number:032d}", model="claude-opus-5-5")
+        _ran(f"{number + 3:032d}", model="claude-opus-5-6")
+    found = estimates.estimate("Ponos", "code", "bug", "opus")
+    assert found is not None and (found["basis"], found["tickets"]) == ("subtype", 6), found

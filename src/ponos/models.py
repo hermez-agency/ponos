@@ -226,10 +226,9 @@ FAMILIES = ("opus", "sonnet", "haiku", "fable")
 def label(model: str) -> str:
     """A model as the console says it, `provider/model`: claude/opus, deepseek/r1.
 
-    One function for every place a model is shown, so that the board, a ticket's
-    page and the list of its runs never spell the same model three ways. The
-    version stays out — it is in `describe`'s full identifier, for a tooltip —
-    and a spelling nobody here knows is kept as it was written: an honest
+    The model as a choice: what a column holds, and what estimates.py groups
+    by, so that a new version does not start its history over. The version
+    stays out — what a session did run on is `version_label` — and a spelling nobody here knows is kept as it was written: an honest
     `gpt-9` beats a provider guessed. An OpenRouter slug already has the
     `vendor/model` shape and is left alone.
     """
@@ -250,6 +249,31 @@ def label(model: str) -> str:
             return "deepseek/v3"
         return f"deepseek/{name}" if name else text
     return text
+
+
+def version_label(model: str) -> str:
+    """The model a session ran on, version included: « Opus 5.6 », « Haiku 3.5 ».
+
+    For what has happened — a run, a ticket's session, the statistics that
+    compare one version with the next — where `label` would merge them. Read off
+    the identifier the session announced, in either order Anthropic has written
+    it (`claude-opus-5-6`, `claude-3-5-haiku-20241022`); the date of a snapshot
+    is no version. What names no version is said as `label` says it: an alias
+    alone, an OpenRouter slug, another provider's model, nothing at all.
+    """
+    short = label(model)
+    family = short.removeprefix("claude/")
+    if family == short or family not in FAMILIES:
+        return short
+    number = r"(\d{1,2})(?!\d)"
+    found = re.search(
+        rf"{family}-{number}(?:[-.]{number})?|(?<!\d){number}(?:[-.]{number})?-{family}",
+        model.lower(),
+    )
+    if not found:
+        return short
+    version = ".".join(part for part in found.groups() if part)
+    return f"{family.capitalize()} {version}"
 
 
 def claude_default() -> str:
@@ -280,10 +304,11 @@ def describe(ticket: str, announced: str = "", configured: str = "") -> dict[str
     `init` line of the stream — what actually ran), the one the ticket names,
     the runner's, Claude Code's own. `default` is true when nobody chose it for
     this ticket; `label` is empty only when nothing can be said before a first
-    session has run. `full` is the identifier as it was given, for a tooltip.
+    session has run. `label` carries the version when the identifier names one;
+    `full` is that identifier as it was given, for a tooltip.
     """
     full = announced.strip() or ticket.strip() or configured.strip() or claude_default()
-    return {"label": label(full), "full": full, "default": not ticket.strip()}
+    return {"label": version_label(full), "full": full, "default": not ticket.strip()}
 
 
 def _fold(text: str) -> str:

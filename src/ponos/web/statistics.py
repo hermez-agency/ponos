@@ -36,6 +36,15 @@ the same length, are what its trend is measured against. A code ticket nobody
 gave a sub-type yet is a cell with none, drawn as unclassified rather than
 left out — leaving it out would make a board half sorted look all features.
 
+The model versions are the journal's (journal.py), the one place that knows
+what each session ran on: per version, its runs, what one costs and lasts —
+medians, a handful of long sessions would drag a mean — and how many of its
+tickets had to be taken up again or stopped. Only a run that came to a verdict
+counts: one cut by a restart, a quota or a Stop says nothing about its model.
+The journal's word for it is not enough: the sweep of the runs left open can
+close as interrupted one whose ticket is still being delivered, and the history
+then has the outcome the journal missed (`_judged`).
+
 The blocks are the history's too: every line that ended blocked or failed,
 counted by the cause it carries (blocks.py) and by the week it fell in.
 
@@ -51,10 +60,11 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from collections.abc import Callable
-from datetime import date, timedelta, tzinfo
+from datetime import date, datetime, timedelta, tzinfo
+from statistics import median
 from typing import Any
 
-from .. import blocks, subtypes, timestamps
+from .. import blocks, models, subtypes, timestamps
 
 # The runner's history lines that are a ticket reaching `done`. A plain "done"
 # status is not one: a session that opened a pull request reports "done" and
@@ -65,6 +75,11 @@ CLOSING_KINDS = ("document", "delivery")
 # the runner to merge. A cancelled ticket leaves the open ones too, but it is
 # not counted closed: see `figures`.
 CLOSED = ("done", "validated")
+
+# How a run that came to a verdict ends, and the failures that are the
+# machine's rather than the session's — see `_judged`.
+VERDICTS = ("done", "validated", "blocked", "failed")
+CUT = ("worktree.interrupted", "runner.crashed")
 
 # Up to this many days the tickets created are drawn day by day; past it, week by week.
 DAILY = 31
@@ -117,6 +132,7 @@ def figures(
     zone: tzinfo | None = None,
     project: str | None = None,
     kind_of: Callable[[str], str] = lambda option: "",
+    runs: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """The cards, the curves and the breakdowns of one period.
 
@@ -124,6 +140,7 @@ def figures(
     With a `project` (its name, "" for the tickets that have none) only its
     tickets are counted, and only what its sessions spent. `kind_of` says
     which of the four types a board's Type option is (`BoardNames.kind_of`).
+    `runs` are the journal's (`journal.ended`), what the versions are counted on.
     A ticket is open on a day if it was created by the end of it and not yet
     closed: that is every status but done and validated (`CLOSED`), failed and
     blocked included — they are still somebody's to deal with. A validated
@@ -137,6 +154,7 @@ def figures(
         tickets = [ticket for ticket in tickets if (ticket.get("project") or "") == project]
         mine = {str(ticket.get("id", "")) for ticket in tickets}
         history = [entry for entry in history if str(entry.get("id", "")).replace("-", "") in mine]
+        runs = [run for run in runs or () if run.get("ticket") in mine]
     dated = closings(history, zone)
     known: dict[str, tuple[dict[str, Any], date | None, date | None]] = {}
     # The day each cancelled ticket left the open ones — see above.
@@ -264,6 +282,7 @@ def figures(
         "average": average,
         "blocks": stops,
         "subtypes": kinds_of_work,
+        "versions": versioned(runs or [], history, first, last, zone),
         "made": made,
     }
 
@@ -374,6 +393,106 @@ def subtyped(
             if count[key]
         ],
     }
+
+
+def _moment(stamp: object) -> datetime | None:
+    return timestamps.parse(str(stamp or ""), naive="local")
+
+
+def _judged(
+    runs: list[dict[str, Any]], history: list[dict[str, Any]]
+) -> dict[str, list[dict[str, Any]]]:
+    """{ticket: its runs that came to a verdict, oldest first}, as each one ended.
+
+    A run the journal says was cut takes the outcome the history wrote for it,
+    when it did: a session's line — one that says how long it lasted — of the
+    same ticket, after the run's last step and before its next run.
+    """
+    outcomes: defaultdict[str, list[tuple[datetime, str]]] = defaultdict(list)
+    for entry in history:
+        at = _moment(entry.get("at"))
+        if at and entry.get("seconds") is not None:
+            key = str(entry.get("id", "")).replace("-", "")
+            outcomes[key].append((at, str(entry.get("status") or "")))
+    by_ticket: defaultdict[str, list[dict[str, Any]]] = defaultdict(list)
+    for run in runs:
+        by_ticket[str(run.get("ticket") or "")].append(run)
+    judged: dict[str, list[dict[str, Any]]] = {}
+    for ticket, passes in by_ticket.items():
+        kept = judged[ticket] = []
+        for index, run in enumerate(passes):
+            status = run.get("status")
+            if run.get("code") in CUT:
+                ended = _moment(run.get("ended_at"))
+                later = passes[index + 1] if index + 1 < len(passes) else {}
+                until = _moment(later.get("started_at"))
+                status = next(
+                    (
+                        outcome
+                        for at, outcome in outcomes[ticket]
+                        if ended and ended <= at and (until is None or at <= until)
+                    ),
+                    None,
+                )
+            if status in VERDICTS:
+                kept.append({**run, "status": status})
+    return judged
+
+
+def versioned(
+    runs: list[dict[str, Any]],
+    history: list[dict[str, Any]],
+    first: date,
+    last: date,
+    zone: tzinfo | None = None,
+) -> list[dict[str, Any]]:
+    """The runs ended in a period, by the model version they ran on, the most used first.
+
+    `runs` oldest first, all of them: a ticket is taken up again by a later run
+    even when that one ended after the period. `retaken` and `blocked` are the
+    tickets, among `tickets`, where a run of this version was followed by
+    another, or ended blocked or failed. A run whose model nobody recorded is a
+    row of its own, "".
+    """
+    count: Counter[str] = Counter()
+    costs: defaultdict[str, list[float]] = defaultdict(list)
+    minutes: defaultdict[str, list[float]] = defaultdict(list)
+    tickets: defaultdict[str, set[str]] = defaultdict(set)
+    retaken: defaultdict[str, set[str]] = defaultdict(set)
+    stopped: defaultdict[str, set[str]] = defaultdict(set)
+    for ticket, passes in _judged(runs, history).items():
+        for index, run in enumerate(passes):
+            day = day_of(str(run.get("ended_at") or ""), zone)
+            if not day or not first <= day <= last:
+                continue
+            version = models.version_label(str(run.get("model") or ""))
+            count[version] += 1
+            tickets[version].add(ticket)
+            if index < len(passes) - 1:
+                retaken[version].add(ticket)
+            if run["status"] in ("blocked", "failed"):
+                stopped[version].add(ticket)
+            if isinstance(run.get("cost_usd"), (int, float)):
+                costs[version].append(float(run["cost_usd"]))
+            began, ended = _moment(run.get("started_at")), _moment(run.get("ended_at"))
+            if began and ended:
+                minutes[version].append(max((ended - began).total_seconds(), 0) / 60)
+
+    def middle(values: list[float], digits: int) -> float | None:
+        return round(median(values), digits) if values else None
+
+    return [
+        {
+            "version": version,
+            "runs": number,
+            "cost": middle(costs[version], 2),
+            "duration": middle(minutes[version], 1),
+            "tickets": len(tickets[version]),
+            "retaken": len(retaken[version]),
+            "blocked": len(stopped[version]),
+        }
+        for version, number in sorted(count.items(), key=lambda item: (-item[1], item[0]))
+    ]
 
 
 def blocked(

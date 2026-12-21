@@ -106,6 +106,7 @@ class Overview(Base):
             last,
             project=project,
             kind_of=self.config.board.kind_of,
+            runs=journal.ended(),
         )
 
     def spending_csv(

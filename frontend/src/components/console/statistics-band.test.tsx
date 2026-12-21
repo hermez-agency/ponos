@@ -183,6 +183,31 @@ describe("folding", () => {
     await user.click(within(band).getByRole("button", { name: "Show less" }))
     expect(within(band).queryByText("Blocks, by cause and week")).toBeNull()
   })
+
+  test("the model versions are a table: medians, and the share of tickets taken up again or blocked", async () => {
+    const user = userEvent.setup()
+    const row = { cost: 1.2, duration: 12, tickets: 4, retaken: 1, blocked: 2 }
+    statistics.mockResolvedValue(
+      figures({
+        versions: [
+          { ...row, version: "Opus 5.6", runs: 5 },
+          { ...row, version: "", runs: 1, cost: null, duration: null },
+        ],
+      })
+    )
+    const band = await drawn()
+    await user.click(within(band).getByRole("button", { name: "Show more" }))
+    const table = await waitFor(() => {
+      const found = band.querySelector<HTMLElement>('[data-slot="versions-table"]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    const cells = (version: string) =>
+      [...table.querySelectorAll(`[data-version="${version}"] td`)].map((cell) => cell.textContent)
+    expect(cells("Opus 5.6")).toEqual(["5", "$1.20", "12 min", "25 %", "50 %"])
+    expect(cells("")).toEqual(["1", "—", "—", "25 %", "50 %"])
+    expect(within(table).getByText("Unknown model")).toBeTruthy()
+  })
 })
 
 describe("what was created", () => {

@@ -72,6 +72,21 @@ class Subtypes(Shape):
     subtypes: list[SubtypeCount]
 
 
+class VersionCount(Shape):
+    version: str
+    """« Opus 5.6 » — see `models.version_label`; "" when no model was recorded."""
+    runs: int
+    cost: float | None
+    """The median cost of one run; null when none reported one."""
+    duration: float | None
+    """The median duration of one run, in minutes."""
+    tickets: int
+    retaken: int
+    """Of those tickets, the ones where a run of this version was followed by another."""
+    blocked: int
+    """Of those tickets, the ones where a run of this version ended blocked or failed."""
+
+
 class MadeCell(Shape):
     """One count of tickets created: a type and a sub-type key, "" for none of them."""
 
@@ -115,6 +130,8 @@ class Statistics(Shape):
     subtypes: Subtypes = omitted()
     """The code tickets closed in the period: by week and by sub-type, with what one of each
     took."""
+    versions: list[VersionCount] = omitted()
+    """The runs ended in the period, by model version, the most used first."""
     made: Made = omitted()
     """The tickets created in the period, by bucket, type, sub-type and project — see
     `lib/made.ts`."""
