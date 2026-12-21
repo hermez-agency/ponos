@@ -306,6 +306,68 @@ def a_database_migrated_by_a_branch_in_another_order_is_finished_by_main() -> No
         again.close()
 
 
+def _migrated_with_occurrences_first(location: Path) -> None:
+    """The installation's file as it was found on 21/12/2026: a branch cut before
+    `_spending` had applied its `_occurrences` as the 28th."""
+    names = [db.name(migration) for migration in db.MIGRATIONS]
+    first = names.index("spending")
+    branch = (*db.MIGRATIONS[:first], db.MIGRATIONS[names.index("occurrences")])
+    db.open_at(location, branch).close()
+
+
+def _without_mends(location: Path) -> None:
+    """The other half of the same file: `mends` counted as applied, when the
+    branch that wrote it had called its table `repairs`."""
+    with contextlib.closing(db.open_at(location)) as connection:
+        connection.execute("ALTER TABLE mends RENAME TO repairs")
+
+
+@case
+def migrations_applied_in_another_order_leave_the_schema_the_code_expects() -> None:
+    location = Path(tempfile.mkdtemp()) / "ponos.db"
+    _migrated_with_occurrences_first(location)
+    with contextlib.closing(db.open_at(location)) as connection:
+        said = db.disorder(connection)
+        assert "occurrences as number 28, where this code has spending" in said, said
+        assert db.drift(connection) == db.Drift(), "another order, the same tables"
+
+
+@case
+def a_table_missing_under_a_migration_said_applied_is_seen_and_can_be_made() -> None:
+    location = Path(tempfile.mkdtemp()) / "ponos.db"
+    _without_mends(location)
+    with contextlib.closing(db.open_at(location)) as connection:
+        assert db.disorder(connection) == "", "the names alone say nothing of it"
+        found = db.drift(connection)
+        assert found.said == ("table mends is missing",), "`repairs`, in excess, is no harm"
+        for statement in found.repair:
+            connection.execute(statement)
+        assert db.drift(connection) == db.Drift()
+
+
+@case
+def a_column_that_differs_is_said_without_a_repair_to_run() -> None:
+    location = Path(tempfile.mkdtemp()) / "ponos.db"
+    with contextlib.closing(db.open_at(location)) as connection:
+        connection.execute("ALTER TABLE spending RENAME COLUMN cost_usd TO cost")
+        connection.execute("DROP INDEX occurrences_by_schedule")
+        found = db.drift(connection)
+        assert found.said == (
+            "column spending.cost_usd is missing",
+            "column spending.cost is not this code's",
+            "index occurrences_by_schedule is missing",
+        ), found.said
+        assert found.repair == (), "a table half known is not rewritten by a command"
+
+
+@case
+def every_table_and_index_can_be_made_again_from_what_drift_gives() -> None:
+    with contextlib.closing(sqlite3.connect(":memory:", isolation_level=None)) as empty:
+        for statement in db.drift(empty).repair:
+            empty.execute(statement)
+        assert db.drift(empty) == db.Drift()
+
+
 @case
 def a_database_from_before_the_names_is_given_them_by_its_version() -> None:
     location = Path(tempfile.mkdtemp()) / "ponos.db"

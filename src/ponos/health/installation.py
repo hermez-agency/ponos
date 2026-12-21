@@ -362,9 +362,10 @@ def _database() -> list[Check]:
 
     Opening it is what brings it up to date, so this is also what migrates it
     on purpose. A file newer than the code is the case worth an error: every
-    part of the runner that writes into it would stop on it. Migrations applied
-    in another order than the code's are a warning: the file has every table,
-    but was once written by another branch's code. The copy taken before the
+    part of the runner that writes into it would stop on it. So is a table that
+    is not there: what reads it fails without a word. Migrations applied in
+    another order than the code's, on the tables it expects, are only told: a
+    warning nobody can act on hides the next one. The copy taken before the
     last migration is said with how to put it back, since a version gone back
     to refuses the file the newer one migrated.
     """
@@ -431,17 +432,65 @@ def _database() -> list[Check]:
                 },
             )
         )
-    if disorder:
+    drift = db.drift(db.connect())
+    if drift.said:
+        checks.append(_drifted(title, location, drift))
+    elif disorder:
         checks.append(
             _check(
                 "machine.database",
-                WARN,
+                INFO,
                 title,
-                "Its migrations do not match this code's list.",
+                "Its migrations were applied in another order than this code's, and its "
+                "tables are the ones expected: nothing to do.",
                 evidence=disorder,
             )
         )
     return checks
+
+
+# Run by the machine's `python3`: nothing says it has a `sqlite3` command. The
+# copy is SQLite's own, which takes in what the `-wal` still holds; the repair is
+# one transaction.
+COPY = "import sqlite3, sys; sqlite3.connect(sys.argv[1]).backup(sqlite3.connect(sys.argv[2]))"
+REPAIR = (
+    "import sqlite3, sys; c = sqlite3.connect(sys.argv[1]); "
+    "[c.execute(s) for s in ['BEGIN', *sys.argv[2:], 'COMMIT']]"
+)
+
+
+def _drifted(title: str, location: Path, drift: db.Drift) -> Check:
+    """The tables are not the code's: what differs, and the commands that add what is missing.
+
+    Said rather than done: the file is the only copy of the board.
+    """
+    said = "Its tables are not the ones this code expects: what uses them fails silently."
+    evidence = "; ".join(drift.said)
+    if not drift.repair:
+        steps = [
+            "Do not change the file by hand: open an issue with the differences above, "
+            "and work on a copy of it.",
+        ]
+        return _check("machine.database", ERROR, title, said, steps=steps, evidence=evidence)
+    where = str(location)
+    copy = f"{where}.before-repair.bak"
+    return _check(
+        "machine.database",
+        ERROR,
+        title,
+        said,
+        steps=[
+            "Stop the runner and the console.",
+            "Copy the file: `{{copy}}`.",
+            "Add what is missing, without touching the rest: `{{repair}}`.",
+            "Start them again, then run `ponos doctor`: the error is gone.",
+        ],
+        params={
+            "copy": f"(umask 077 && {shlex.join(['python3', '-c', COPY, where, copy])})",
+            "repair": shlex.join(["python3", "-c", REPAIR, where, *drift.repair]),
+        },
+        evidence=evidence,
+    )
 
 
 def _restore(location: Path, copy: Path) -> str:

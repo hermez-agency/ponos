@@ -73,9 +73,18 @@ Each migration is remembered by its name, in the `migrations` table, and not onl
 one the file has not been through is applied wherever it sits in the list, and one it went
 through under another rank — a branch's code, not yet rebased, migrated it in its own order
 — is not applied twice. A file that names a migration this code does not know is refused
-the same way as a newer one, and `ponos doctor` warns when the names are not in the code's
-order. A file from before the table is given the names of its first migrations, by its
-version.
+the same way as a newer one. A file from before the table is given the names of its first
+migrations, by its version.
+
+`ponos doctor` also compares the tables themselves with the ones this version makes on an
+empty file:
+
+- **another order, the same tables** — it says so for information, and there is nothing to do;
+- **a table or an index is missing** — an error, since what uses it fails without a word.
+  `doctor` names it and gives the commands: stop the runner and the console, copy the file to
+  `ponos.db.before-repair.bak`, add what is missing. It never runs them itself;
+- **a column differs** — an error too, without a command: open an issue with what it names,
+  and work on a copy of the file.
 
 Before it applies the first migration a file is missing, Ponos copies the file as it was to
 `ponos.db.v<N>.bak` beside it — N its schema version then, a copy SQLite takes whole even
@@ -90,6 +99,8 @@ Launched from a repository rather than from its installation — `PYTHONPATH=src
 ponos …` in a checkout or a worktree — Ponos refuses to touch the real state until
 `XDG_STATE_HOME` is set: `XDG_STATE_HOME=$(mktemp -d)` for a state of its own, or
 `XDG_STATE_HOME=~/.local/state` to really work on the installation's. The tests set it.
+Even then a repository never migrates the installation's `ponos.db`: it opens the file when
+there is nothing to apply, and refuses it otherwise.
 
 It holds what used to be a dozen JSON files beside it — the history, the claims, the replay
 counts, the conversations, the credit waits, the Markdown mirror's stamps and journal, the
