@@ -487,7 +487,6 @@ resumes the same session, which remembers what it was doing. A second click, or 
 that ends at the very moment you press, changes nothing — the answer that had arrived is
 kept. (A first turn stopped before Claude Code wrote anything leaves nothing to resume; the
 next message starts the session afresh.)
-next message starts the session afresh.)
 
 **What a message offers.** Under each message a small row of buttons, shown when the
 pointer is over the message or a button has the focus — always there on a phone:
