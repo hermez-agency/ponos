@@ -18,10 +18,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useConsole, useSteps } from "@/hooks/use-console"
 import { ApiError, why } from "@/lib/api"
 import { copy } from "@/lib/copy"
-import { type DecisionTab, actionOf } from "@/lib/decision"
+import type { DecisionTab } from "@/lib/decision"
 import { useFrench, useT } from "@/lib/i18n"
 import { isFinished } from "@/lib/result"
-import type { TicketDetail } from "@/lib/types"
+import type { Solution, TicketDetail } from "@/lib/types"
 import { useRoute } from "@/lib/router"
 import { useMedia } from "@/lib/phone"
 import { cn } from "@/lib/utils"
@@ -39,7 +39,7 @@ import { Robot } from "./robot"
 import { Pulse } from "./session-log"
 import { TicketLive } from "./ticket-live"
 import { TicketTabContext, WINDOW_TAB } from "./ticket-decision"
-import { TicketDecision } from "./ticket-decision-panel"
+import { DecisionBlock } from "./ticket-decide-block"
 import { TicketAudit } from "./ticket-audit"
 import { TicketOn } from "./ticket-on"
 import { TicketGoal } from "./ticket-goal"
@@ -106,7 +106,8 @@ export function TicketPage() {
   // column and the progress line are read from it where it is the same ticket.
   const ticket = page ? (open && open.id === page.id ? { ...page, ...open } : page) : null
   const brief = useBrief(page, ticket ? isFinished(ticket.column) : false)
-  // Unblock or Decide, pressed on the ticket itself: a tab to switch to, under it.
+  // Unblock or Decide, pressed on the ticket itself: a tab to switch to, under it —
+  // Decide, the Result tab with its decision unfolded.
   const [asked, setAsked] = React.useState<{ tab: DecisionTab | "live"; at: number }>()
   const goTo = React.useCallback((tab: DecisionTab) => setAsked({ tab, at: Date.now() }), [])
   // The tab on show, for the button above them to know it is already there.
@@ -325,8 +326,7 @@ function useBrief(page: TicketDetail | undefined, finished: boolean) {
   }
 }
 
-/* The tabs of a ticket: its brief, its discussion, its session — and, on one
- * in review, what you decide (see `ticket-decision.tsx`).
+/* The tabs of a ticket: its result, its brief, its discussion, its session.
  *
  * Which one a ticket opens on says what it is waiting for. A running ticket
  * opens on its session, because that is what somebody opening it then has
@@ -343,15 +343,21 @@ function useBrief(page: TicketDetail | undefined, finished: boolean) {
  * The tab picked is written in the address (`&tab=live`), so a reload, the
  * way back, or a link pasted elsewhere comes back to it — on the ticket's own
  * page only: the window over the board has the board's address, and keeps its
- * tab to itself, opened on the discussion, or on Decide, by the card that
- * asked for it.
+ * tab to itself, opened on the discussion, or on the decision, by the card
+ * that asked for it.
  *
  * A blocked ticket has no tab of its own: its question is answered in the
  * discussion, which it opens on, scrolled to the question — and an address
- * written when it had one, `&tab=unblock`, opens there too. The Decide tab is
- * there only while the ticket is in review. Once a choice is sent it goes,
- * with nothing left to decide, and the ticket shows its discussion — its
- * session, when one starts: that is what comes next.
+ * written when it had one, `&tab=unblock`, opens there too. A ticket in review
+ * had one, Decide, beside the Result it always came with: one read the result,
+ * changed tabs to choose, and came back to check a line. Its choices are at the
+ * foot of the result now, a line held to the bottom of the screen that unfolds
+ * into them (`ticket-decide-block.tsx`), and the Result tab wears the mark of
+ * a decision awaited. Decide, beside the status or on a card, opens the result
+ * with them unfolded — and so does an address written when the tab was there,
+ * `&tab=decide`, which notifications still send. Once a choice is sent the
+ * block goes and the result stays; a ticket sent back to work shows its
+ * discussion instead — its session, when one starts: that is what comes next.
  *
  * The mission is always there; the result only once the work is over — in
  * review, validated or done —, first, and what such a ticket opens on: it is
@@ -376,22 +382,22 @@ function useBrief(page: TicketDetail | undefined, finished: boolean) {
 const TRIGGER =
   "data-[state=active]:border-b-primary dark:data-[state=active]:border-b-primary -mb-px h-10 flex-none rounded-none border-0 border-b-2 border-transparent bg-transparent px-2.5 data-[state=active]:bg-transparent dark:data-[state=active]:bg-transparent data-[state=active]:shadow-none sm:px-3"
 
-const TABS = ["result", "mission", "discussion", "live", "decide"] as const
+const TABS = ["result", "mission", "discussion", "live"] as const
 type Tab = (typeof TABS)[number]
 
 const isTab = (value: string | null | undefined): value is Tab => TABS.includes(value as Tab)
 
 /** A tab named in an address, as it is called now: Unblock was folded into the
- * discussion, the Brief became the mission, and the Journal is read under the
- * session, on Activity. */
-const tabNamed = (value: string | null): Tab | undefined =>
+ * discussion, the Brief became the mission, the Journal is read under the
+ * session, on Activity — and Decide is the Result tab, its decision unfolded. */
+const tabNamed = (value: string | null): Tab | "decide" | undefined =>
   value === "unblock"
     ? "discussion"
     : value === "brief"
       ? "mission"
       : value === "journal"
         ? "live"
-        : isTab(value)
+        : value === "decide" || isTab(value)
           ? value
           : undefined
 
@@ -406,7 +412,7 @@ function withTab(searchStr: string, tab: Tab, key: string): string {
 
 /** The tab named in the address, and how to name another — when the address is
  * this ticket's page, or the window it is opened in over a list. */
-function useAddressedTab(id: string): [Tab | undefined, (tab: Tab) => void] {
+function useAddressedTab(id: string): [Tab | "decide" | undefined, (tab: Tab) => void] {
   const { pathname, searchStr } = useLocation()
   const router = useRouter()
   const { params } = useRoute()
@@ -446,17 +452,22 @@ function TicketTabs({
   const session = sessions.find((candidate) => candidate.source === ticket.short)
   const running = ticket.column === "running" || Boolean(session)
   const waiting = ticket.column === "blocked" || (talking && talkWaiting)
-  // Sent: the tab goes at once, before the stream has said the ticket moved.
+  // Sent: the decision goes at once, before the stream has said the ticket moved.
   const [settled, setSettled] = React.useState(false)
   React.useEffect(() => setSettled(false), [ticket.column])
-  // A reader decides nothing: no tab offers it.
-  const deciding = settled || ticket.column !== "review" || !canAct() ? null : "decide"
-  const action = actionOf(ticket.column)
+  // A reader decides nothing: no block offers it.
+  const deciding = !settled && ticket.column === "review" && canAct()
   const finished = isFinished(ticket.column)
   const [addressed, address] = useAddressedTab(ticket.id)
-  const [tab, setTab] = React.useState<Tab>(
-    () => addressed ?? (running ? "live" : waiting ? "discussion" : finished ? "result" : "mission")
+  const [tab, setTab] = React.useState<Tab>(() =>
+    addressed === "decide"
+      ? "result"
+      : (addressed ?? (running ? "live" : waiting ? "discussion" : finished ? "result" : "mission"))
   )
+  // The decision under the result, unfolded — by Decide, here or on a card
+  // (`&tab=decide`) — and when it was last asked for, to be scrolled to.
+  const [unfolded, setUnfolded] = React.useState(addressed === "decide")
+  const [reach, setReach] = React.useState(() => (addressed === "decide" ? Date.now() : undefined))
   const picked = React.useRef(Boolean(addressed))
   // Left by itself when the decision was sent: still free to follow a session that starts.
   const left = React.useRef(false)
@@ -474,7 +485,10 @@ function TicketTabs({
   }, [waiting])
   // The way back, or forward, to the same ticket on another tab.
   React.useEffect(() => {
-    if (addressed) setTab(addressed)
+    if (addressed === "decide") {
+      setTab("result")
+      setUnfolded(true)
+    } else if (addressed) setTab(addressed)
   }, [addressed])
   // No result before the work is over — named in the address, or sent back
   // to work under the reader: the mission, and the address says so.
@@ -485,17 +499,25 @@ function TicketTabs({
     setTab("mission")
     address("mission")
   }, [early, address])
-  React.useEffect(() => onTab(current), [current, onTab])
-  // The Unblock or Decide button above the tabs, pressed.
+  // Said as Decide while the decision is open under the result: the button above has nothing more to open.
+  const open = deciding && unfolded
+  React.useEffect(() => onTab(current === "result" && open ? "decide" : current), [current, open, onTab])
+  // The Unblock or Decide button above the tabs, pressed: Decide unfolds the
+  // decision under the result, and brings it into sight.
   React.useEffect(() => {
-    if (asked) show(asked.tab, true)
+    if (!asked) return
+    if (asked.tab !== "decide") return show(asked.tab, true)
+    show("result", true)
+    setUnfolded(true)
+    setReach(asked.at)
   }, [asked, show])
-  // Nothing left to decide — sent from here, or moved elsewhere: the tab goes,
-  // and the ticket shows what comes next.
-  const gone = tab === "decide" && tab !== deciding
-  React.useEffect(() => {
-    if (gone) show(running ? "live" : "discussion", false)
-  }, [gone, running, show])
+  // A choice sent: nothing left to decide, the block goes and the result stays —
+  // unless the ticket goes back to work, and then it shows what comes next.
+  const decided = (solution: Solution) => {
+    setSettled(true)
+    setUnfolded(false)
+    if (!isFinished(solution.column)) show(running ? "live" : "discussion", false)
+  }
   React.useEffect(() => {
     if (running && left.current && tab === "discussion") show("live", false)
   }, [running, tab, show])
@@ -511,35 +533,28 @@ function TicketTabs({
       }}
       className="gap-4"
     >
-      {/* A line of its own, the whole width: five tabs at most, which a phone
+      {/* A line of its own, the whole width: four tabs at most, which a phone
           holds without one cut at its edge. The ticket's gestures are above,
           with its status. */}
       <div className="border-b">
       {/* Scrolled sideways only: the pixel by which its tabs sit on the line
           under them made it a thing the wheel scrolled, one pixel, instead of the page. */}
-      <TabsList className="-mb-px h-auto w-full justify-start gap-0.5 overflow-x-auto overflow-y-hidden rounded-none max-md:scrollbar-none bg-transparent p-0 pb-px sm:gap-1">
-        {/* What the ticket waits for, first. */}
-        {deciding && action ? (
-          <TabsTrigger
-          value={deciding} data-slot="ticket-decide-tab"
-          // On a phone the filled button above the tabs is the way in: the tab
-          // shows once it is the one open, and the four others fit the width.
-          className={cn(TRIGGER, "max-sm:data-[state=inactive]:hidden")}
-        >
-            {t(action)}
-            <CircleAlert
-              data-slot="ticket-decide-badge"
-              className="text-info size-4"
-              aria-label={t("your decision is awaited")}
-            />
-          </TabsTrigger>
-        ) : null}
+      {/* Its margin is the phone's header, for the decision's sheet to bring it in sight under it. */}
+      <TabsList className="-mb-px scroll-mt-20 h-auto w-full justify-start gap-0.5 overflow-x-auto overflow-y-hidden rounded-none max-md:scrollbar-none bg-transparent p-0 pb-px sm:gap-1">
         {finished ? (
           <TabsTrigger
             value="result" data-slot="ticket-result-tab"
             className={TRIGGER}
           >
             {t("Result")}
+            {/* What the ticket waits for: a decision, at the foot of the result. */}
+            {deciding ? (
+              <CircleAlert
+                data-slot="ticket-decide-badge"
+                className="text-info size-4"
+                aria-label={t("your decision is awaited")}
+              />
+            ) : null}
           </TabsTrigger>
         ) : null}
         <TabsTrigger
@@ -602,6 +617,16 @@ function TicketTabs({
               onSaved={brief.again}
             />
           )}
+          {deciding ? (
+            <DecisionBlock
+              ticket={ticket}
+              open={unfolded}
+              reach={reach}
+              onOpen={() => setUnfolded(true)}
+              onFold={() => setUnfolded(false)}
+              onDone={decided}
+            />
+          ) : null}
         </TabsContent>
       ) : null}
       <TabsContent value="mission">
@@ -643,11 +668,6 @@ function TicketTabs({
           </section>
         </div>
       </TabsContent>
-      {deciding ? (
-        <TabsContent value={deciding}>
-          <TicketDecision ticket={ticket} onDone={() => setSettled(true)} />
-        </TabsContent>
-      ) : null}
     </Tabs>
     </>
   )

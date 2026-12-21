@@ -1,4 +1,4 @@
-/* What the Decide tab and a blocked ticket's discussion decide, without a DOM to decide it in.
+/* What the decision under a result and a blocked ticket's discussion decide, without a DOM to decide it in.
  *
  * The server says what a card offers (`decisions.py`): a key, the column it
  * moves the ticket to, and what it needs before it can be done. What a button
@@ -162,7 +162,9 @@ export const actionOf = (column: string): string | null =>
  * named in the address like the others: a blocked ticket's discussion, where
  * its question is answered — there is no tab of its own for unblocking any
  * more, and `&tab=unblock`, from a link written before, reads as the
- * discussion — or the Decide tab of one in review. */
+ * discussion — or, on one in review, its result with the decision unfolded:
+ * `decide` names no tab any more, but an address and a notification still say
+ * it, and the ticket reads it so — see `ticket-page.tsx`. */
 export type DecisionTab = "discussion" | "decide"
 
 /** The tab a ticket waiting on you opens on, in the column it is in — none on any other. */
@@ -281,7 +283,7 @@ export const JOBS: Record<ReturnType<typeof jobState>, string> = {
   pending: "Running",
 }
 
-/** How many files the Decide tab lists before it says how many more there are: the choices come after them. */
+/** How many files the decision lists before it says how many more there are: the choices come after them. */
 export const FILES_SHOWN = 12
 
 /** The lines a pull request adds and removes, its files together. */

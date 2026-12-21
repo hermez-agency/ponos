@@ -10,7 +10,7 @@ import { TicketActions } from "./ticket-bits"
  * ticket waits for, and every other gesture behind "…" — the same dialogs and
  * the same moves as the buttons of the ticket's page. */
 
-const world = vi.hoisted(() => ({ moved: [] as [string, string][] }))
+const world = vi.hoisted(() => ({ moved: [] as [string, string][], opened: [] as string[] }))
 
 vi.mock(import("@/hooks/use-console"), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -37,7 +37,10 @@ vi.mock(import("@/lib/board-store"), async (importOriginal) => ({
 
 vi.mock(import("@/components/console/record-window"), async (importOriginal) => ({
   ...(await importOriginal()),
-  useOpensOverTheList: () => () => {},
+  // The address the window over the list is opened on, kept for the test to read.
+  useOpensOverTheList: (_resource: unknown, _action: string, id: string, query = "") => () => {
+    world.opened.push(`${id}?${query}`)
+  },
 }))
 
 const ticket = (column: string, more: Partial<Ticket> = {}) =>
@@ -47,6 +50,7 @@ const filled = (container: HTMLElement) => container.querySelectorAll('button[da
 
 beforeEach(() => {
   world.moved = []
+  world.opened = []
 })
 
 describe("a card of the board", () => {
@@ -59,6 +63,14 @@ describe("a card of the board", () => {
     const buttons = filled(container)
     expect(buttons).toHaveLength(1)
     expect(buttons[0].textContent).toContain(label)
+  })
+
+  test("in review, Decide opens the window on its result, the decision unfolded — no tab of its own", async () => {
+    const user = userEvent.setup()
+    render(<TicketActions ticket={ticket("review")} card />)
+    await user.click(screen.getByRole("button", { name: "Decide" }))
+    // `decide` names the result with its decision open: see `tabNamed` in `ticket-page.tsx`.
+    expect(world.opened).toEqual(["abc?ticket-tab=decide"])
   })
 
   test("blocked on a refused merge, it retries it from its menu, beside Unblock", async () => {

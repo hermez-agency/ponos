@@ -20,14 +20,18 @@ import { tickets } from "@/resources/tickets"
  * does, see `decisions.py` — and lays out the few choices that fit, each a click,
  * or a click and a sentence.
  *
- * In review, it is a tab of the ticket — Decide — beside its brief, its
- * discussion and its session. A blocked ticket had one too, Unblock, and it
- * said the question twice and offered two fields to answer it in, beside the
- * discussion that was already a conversation: its question is answered there
- * now, in the bubble Ponos asked it in and the quick replies under it — see
- * `ticket-talk.tsx`. The button on a card opens the window on the tab, or on
- * the discussion; the same button on the ticket itself, in its window or on
- * its page, stands beside its status, filled, and only switches to it.
+ * In review, it is the foot of the ticket's Result tab: a line held to the
+ * bottom of the screen while the result is read, unfolded into the choices —
+ * see `ticket-decide-block.tsx`. It was a tab of its own, Decide, and one
+ * changed tabs between reading the result and deciding on it. A blocked ticket
+ * had one too, Unblock, and it said the question twice and offered two fields
+ * to answer it in, beside the discussion that was already a conversation: its
+ * question is answered there now, in the bubble Ponos asked it in and the
+ * quick replies under it — see `ticket-talk.tsx`. The button on a card opens
+ * the window on the result with the choices unfolded (`ticket-tab=decide`), or
+ * on the discussion; the same button on the ticket itself, in its window or on
+ * its page, stands beside its status, filled, and only goes there — gone once
+ * the choices are open.
  *
  * The series that goes through a column's tickets one after another
  * (`ticket-series.tsx`) draws this panel for each, a blocked one too: its

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 
-/* A blocked ticket's discussion, and the Decide tab, from its card and on itself.
+/* A blocked ticket's discussion, and the decision under a result, from its card and on itself.
  *
  * `e2e/console.py` writes tickets blocked on a report that names its kind of
  * stop — missing access, with two options; one whose session proposes to close
@@ -8,7 +8,8 @@ import { expect, test, type Page } from "@playwright/test"
  * blocked card offers Unblock, which opens the ticket's window — one window,
  * nothing beside it — on its discussion: the question said once, in Ponos's
  * bubble, and under it the quick replies, each a click that answers and runs
- * it again. A card in review offers Decide, a tab of its own; a choice there
+ * it again. A card in review offers Decide, which opens its Result tab with the
+ * decision unfolded at its foot — there is no Decide tab any more; a choice there
  * that needs words opens its field, and sending it moves the ticket and leaves
  * the instruction on it, where the next session reads it.
  */
@@ -29,6 +30,8 @@ async function open(page: Page, path = "/") {
 
 const ticketWindow = (page: Page) => page.locator("[data-ticket-window]")
 const tab = (page: Page) => page.locator('[data-slot="ticket-decide-tab"]')
+const resultTab = (page: Page) => page.locator('[data-slot="ticket-result-tab"]')
+const block = (page: Page) => page.locator('[data-slot="ticket-decide-block"]')
 const talkTab = (page: Page) => page.locator('[data-slot="ticket-talk-tab"]')
 const panel = (page: Page) => page.locator('[data-slot="ticket-decision"]')
 const question = (page: Page) => page.locator('[data-talk="question"]')
@@ -191,8 +194,11 @@ test.describe("on a desktop", () => {
   test("a card in review says what it delivered, what to check, and how to decide", async ({ page }) => {
     await open(page)
     await unblock(page, REVIEW)
-    await expect(tab(page)).toHaveAttribute("aria-selected", "true")
-    await expect(tab(page)).toHaveText("Decide")
+    // No tab of its own: the result, and the decision unfolded at its foot.
+    await expect(tab(page)).toHaveCount(0)
+    await expect(resultTab(page)).toHaveAttribute("aria-selected", "true")
+    await expect(resultTab(page).locator('[data-slot="ticket-decide-badge"]')).toBeVisible()
+    await expect(block(page)).toHaveAttribute("data-state", "open")
     await expect(panel(page)).toContainText("Adds a share button under each article.")
     await expect(panel(page).getByRole("link", { name: /Pull request/ })).toHaveAttribute(
       "href",
@@ -209,19 +215,29 @@ test.describe("on a desktop", () => {
     await expect(panel(page).getByRole("textbox")).toHaveValue(/Take the screenshots that were asked for/)
   })
 
-  test("on the page of a ticket in review, Decide is the filled button beside its status, until its tab is open", async ({ page }) => {
+  test("on the page of a ticket in review, Decide is the filled button beside its status, until the decision is open", async ({ page }) => {
     await open(page, `/?view=console/tickets/read/${REVIEW}`)
     const status = page.locator('[data-slot="ticket-status"]')
     await expect(status.locator('[data-slot="ticket-status-word"]')).toHaveText("In review")
     await expect(status).toContainText("Your decision is awaited.")
-    // What the ticket waits for is the first tab.
-    await expect(page.getByRole("tablist").getByRole("tab").first()).toHaveText(/^Decide/)
+    // Four tabs, the result first and open, with the decision folded at its foot, in sight.
+    await expect(page.getByRole("tablist").getByRole("tab")).toHaveText([/^Result/, "Mission", /^Discussion/, "Activity"])
+    await expect(resultTab(page)).toHaveAttribute("aria-selected", "true")
+    await expect(block(page)).toHaveAttribute("data-state", "closed")
+    await expect(block(page)).toBeInViewport()
+    await expect(panel(page)).toHaveCount(0)
     const button = status.locator(`[data-decide="${REVIEW}"]`)
     await expect(button).toHaveAttribute("data-variant", "default")
     await button.click()
-    await expect(tab(page)).toHaveAttribute("aria-selected", "true")
-    // On its tab already: the button would only point at where you are.
+    await expect(block(page)).toHaveAttribute("data-state", "open")
+    await expect(panel(page)).toBeInViewport()
+    // Open already: the button would only point at where you are.
     await expect(button).toHaveCount(0)
+    // An address written when Decide was a tab opens the same.
+    await open(page, `/?view=console/tickets/read/${REVIEW}&tab=decide`)
+    await expect(resultTab(page)).toHaveAttribute("aria-selected", "true")
+    await expect(block(page)).toHaveAttribute("data-state", "open")
+    await page.screenshot({ path: "test-results/decide-desktop.png" })
   })
 })
 
@@ -233,12 +249,25 @@ test.describe("on a phone", () => {
     await open(page, `/?view=console/tickets/read/${REVIEW}`)
     const cue = page.locator(`[data-slot="ticket-status"] [data-decide="${REVIEW}"]`)
     await expect(cue).toBeInViewport({ ratio: 1 })
-    // The tab is not drawn on a phone until it is the one open: four tabs fit the width.
-    await expect(tab(page)).toBeHidden()
+    // The decision, folded, held to the bottom of the screen over the result — above the phone's bar.
+    await expect(tab(page)).toHaveCount(0)
+    await expect(page.locator('[data-slot="ticket-result"]')).toBeVisible()
+    await expect(block(page)).toHaveAttribute("data-state", "closed")
+    await expect(block(page)).toBeInViewport({ ratio: 1 })
+    const folded = await block(page).boundingBox()
+    const bar = await page.locator("[data-slot=admin-mobile-nav]").boundingBox()
+    expect(folded!.y + folded!.height).toBeLessThanOrEqual(bar!.y + 1)
+    await page.screenshot({ path: "test-results/decide-phone-folded.png" })
     await cue.tap()
-    await expect(tab(page)).toHaveAttribute("aria-selected", "true")
+    await expect(block(page)).toHaveAttribute("data-state", "open")
     await expect(panel(page)).toBeVisible()
     await expect(cue).toHaveCount(0)
+    // A sheet along the bottom: the tabs stay in sight above it.
+    await expect(resultTab(page)).toBeInViewport()
+    const tabBox = await resultTab(page).boundingBox()
+    const sheetBox = await block(page).boundingBox()
+    expect(tabBox!.y + tabBox!.height).toBeLessThanOrEqual(sheetBox!.y)
+    await page.screenshot({ path: "test-results/decide-phone-open.png" })
   })
 
   test("a pull request in review is decided on 375 px with its jobs and its files, without GitHub", async ({ page }) => {

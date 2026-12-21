@@ -113,8 +113,8 @@ test("the Result tab comes when the ticket goes into review, without a reload", 
   })
   expect(moved.ok()).toBeTruthy()
   await expect(tabs.getByRole("tab", { name: "Result" })).toBeVisible({ timeout: 15_000 })
-  // After Decide, which a ticket in review is waiting for.
-  await expect(tabs.getByRole("tab")).toHaveText([/^Decide/, "Result", "Mission", "Discussion", "Activity"])
+  // First, with the mark of the decision a ticket in review is waiting for — at the foot of the result.
+  await expect(tabs.getByRole("tab")).toHaveText([/^Result/, "Mission", "Discussion", "Activity"])
   // The reader stays on the tab they were reading.
   await expect(tabs.getByRole("tab", { name: "Mission" })).toHaveAttribute("aria-selected", "true")
 })

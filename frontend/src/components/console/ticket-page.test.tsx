@@ -76,7 +76,7 @@ vi.mock("@/resources/tickets", () => ({
 
 vi.mock("@/resources/projects", () => ({ projectHref: (id: string) => `/projects/${id}` }))
 
-// The ticket's gestures, as one button that asks for the Decide tab the way
+// The ticket's gestures, as one button that asks for the decision the way
 // `DecideButton` does: through the context the whole view is wrapped in.
 vi.mock("./ticket-bits", async (original) => {
   const { use } = await import("react")
@@ -112,11 +112,17 @@ vi.mock("./ticket-decision", async () => {
   }
 })
 
+// The choices, as two: one that sends the ticket back to work, one that validates it.
 vi.mock("./ticket-decision-panel", () => ({
-  TicketDecision: ({ onDone }: { onDone: () => void }) => (
-    <button type="button" onClick={onDone}>
-      the decision, sent
-    </button>
+  TicketDecision: ({ onDone }: { onDone: (solution: { column: string }) => void }) => (
+    <div data-slot="ticket-decision">
+      <button type="button" onClick={() => onDone({ column: "ready" })}>
+        the decision, sent
+      </button>
+      <button type="button" onClick={() => onDone({ column: "validated" })}>
+        validated
+      </button>
+    </div>
   ),
 }))
 
@@ -378,25 +384,82 @@ describe("the tabs", () => {
 
     world.open = ticket({ column: "review" })
     rerender(<TicketPage />)
-    expect(names()).toEqual(["Decide", "Result", "Mission", "Discussion", "Activity"])
+    expect(names()).toEqual(["Result", "Mission", "Discussion", "Activity"])
     expect(selected()).toBe("Activity")
     // Its page is read again: the result it just wrote is what the tab shows.
     expect(read).toHaveBeenCalledTimes(2)
   })
 
-  test("a ticket in review has a Decide tab, which goes once the decision is sent", async () => {
-    const user = userEvent.setup()
+  test("a ticket in review has four tabs, and its decision at the foot of the result, folded", () => {
     drawn(ticket({ column: "review" }))
-    expect(tabs()).toEqual(["Decide", "Result", "Mission", "Discussion", "Activity"])
-    expect(screen.getByLabelText("your decision is awaited")).toBeTruthy()
-
-    await user.click(screen.getByRole("tab", { name: /Decide/ }))
-    await user.click(screen.getByRole("button", { name: "the decision, sent" }))
-    await waitFor(() => expect(names()).toEqual(["Result", "Mission", "Discussion", "Activity"]))
-    expect(selected()).toBe("Discussion")
+    expect(names()).toEqual(["Result", "Mission", "Discussion", "Activity"])
+    expect(selected()).toMatch(/^Result/)
+    // The mark of a decision awaited is the Result tab's.
+    expect(within(screen.getByRole("tab", { name: /Result/ })).getByLabelText("your decision is awaited")).toBeTruthy()
+    const block = document.querySelector<HTMLElement>('[data-slot="ticket-decide-block"]')!
+    expect(screen.getByRole("tabpanel").contains(block)).toBe(true)
+    expect(block.dataset.state).toBe("closed")
+    expect(within(block).getByText("To decide")).toBeTruthy()
+    expect(document.querySelector('[data-slot="ticket-decision"]')).toBeNull()
   })
 
-  test("a ticket in review says first that it waits for a decision, and its gestures lead to the Decide tab", async () => {
+  test("the decision unfolds under the result, and goes once a choice is sent — the result stays", async () => {
+    const user = userEvent.setup()
+    drawn(ticket({ column: "review" }))
+    await user.click(screen.getByRole("button", { name: "Decide" }))
+    expect(document.querySelector('[data-slot="ticket-decide-block"]')!.getAttribute("data-state")).toBe("open")
+    await user.click(screen.getByRole("button", { name: "validated" }))
+    await waitFor(() => expect(document.querySelector('[data-slot="ticket-decide-block"]')).toBeNull())
+    expect(selected()).toBe("Result")
+    expect(screen.queryByLabelText("your decision is awaited")).toBeNull()
+  })
+
+  test("a choice that sends the ticket back to work shows its discussion", async () => {
+    const user = userEvent.setup()
+    drawn(ticket({ column: "review" }))
+    await user.click(screen.getByRole("button", { name: "Decide" }))
+    await user.click(screen.getByRole("button", { name: "the decision, sent" }))
+    await waitFor(() => expect(selected()).toBe("Discussion"))
+    expect(document.querySelector('[data-slot="ticket-decide-block"]')).toBeNull()
+  })
+
+  test("the keys 1 to 9 pick a choice while the decision is open, and not in a field", async () => {
+    const user = userEvent.setup()
+    drawn(ticket({ column: "review" }))
+    await user.click(screen.getByRole("button", { name: "Decide" }))
+    const picked = vi.fn()
+    const choice = screen.getByRole("button", { name: "validated" })
+    choice.setAttribute("data-key", "2")
+    choice.addEventListener("click", picked)
+    const field = document.createElement("textarea")
+    document.body.append(field)
+    field.focus()
+    await user.keyboard("2")
+    expect(picked).not.toHaveBeenCalled()
+    field.blur()
+    field.remove()
+    await user.keyboard("2")
+    expect(picked).toHaveBeenCalledOnce()
+  })
+
+  test("an address naming Decide opens the result with the decision unfolded", () => {
+    world.searchStr = "?tab=decide"
+    drawn(ticket({ column: "review" }))
+    expect(names()).toEqual(["Result", "Mission", "Discussion", "Activity"])
+    expect(selected()).toMatch(/^Result/)
+    expect(document.querySelector('[data-slot="ticket-decide-block"]')!.getAttribute("data-state")).toBe("open")
+    expect(document.querySelector('[data-slot="ticket-decision"]')).not.toBeNull()
+  })
+
+  test("the window a card's Decide opens is on the result, the decision unfolded", () => {
+    world.params = { childViewResource: { resourceAction: "read", id: ID } }
+    world.searchStr = "?view=console/tickets/read/x&ticket-tab=decide"
+    drawn(ticket({ column: "review" }))
+    expect(selected()).toMatch(/^Result/)
+    expect(document.querySelector('[data-slot="ticket-decide-block"]')!.getAttribute("data-state")).toBe("open")
+  })
+
+  test("a ticket in review says first that it waits for a decision, and its gestures unfold it under the result", async () => {
     const user = userEvent.setup()
     drawn(ticket({ column: "review" }))
     const status = document.querySelector<HTMLElement>('[data-slot="ticket-status"]')!
@@ -408,8 +471,9 @@ describe("the tabs", () => {
     expect(status.compareDocumentPosition(screen.getByRole("tablist")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 
     await user.click(within(status).getByRole("button", { name: "the gestures" }))
-    expect(selected()).toMatch(/^Decide/)
-    expect(world.replace).toHaveBeenLastCalledWith("/?tab=decide")
+    expect(selected()).toMatch(/^Result/)
+    expect(document.querySelector('[data-slot="ticket-decide-block"]')!.getAttribute("data-state")).toBe("open")
+    expect(world.replace).toHaveBeenLastCalledWith("/?tab=result")
     expect(within(status).queryByRole("button", { name: "the gestures" })).toBeNull()
   })
 

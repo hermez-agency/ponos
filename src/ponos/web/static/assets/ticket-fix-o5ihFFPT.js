@@ -1,0 +1,1 @@
+export{t as default,n as fixWords}from"./ticket-fix-DdV5y9L_.js";
