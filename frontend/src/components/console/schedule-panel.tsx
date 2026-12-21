@@ -460,7 +460,6 @@ export function ScheduleDetail({ schedule, full = false }: { schedule: Schedule;
         </Alert>
       ) : null}
       <Facts schedule={schedule} />
-      <Mission schedule={schedule} />
       {read?.problem ? (
         <p className="text-warning border-warning/30 bg-warning/10 rounded-xl border px-4 py-2.5 text-sm">
           {read.problem}
@@ -727,19 +726,22 @@ function Figures({ schedule, activity }: { schedule: Schedule; activity: Schedul
 
 /* -- the tabs ---------------------------------------------------------------- */
 
-/* Under the mission: the tickets it made first — what it is opened for — then
- * its passes, then its figures and their chart, which answer "how has it gone"
- * and come after what it is. The tab is kept in the address (`&pane=runs`). */
-const TABS = ["tickets", "runs", "statistics"] as const
+/* Under the facts: the objective (the mission and its settings) first, then the
+ * tickets it made — what it is opened for — then its passes, then its figures
+ * and their chart, which answer "how has it gone". The tab is kept in the address (`&pane=runs`). */
+const TABS = ["objective", "tickets", "runs", "statistics"] as const
 type Tab = (typeof TABS)[number]
 
 function ScheduleTabs({ schedule, activity }: { schedule: Schedule; activity?: ScheduleActivity }) {
   const t = useT()
   const [named, pick] = usePane()
-  const tab: Tab = TABS.includes(named as Tab) ? (named as Tab) : "tickets"
+  const tab: Tab = TABS.includes(named as Tab) ? (named as Tab) : "objective"
   return (
     <Tabs value={tab} onValueChange={pick} className="gap-4">
       <TabsList className="w-full sm:w-fit">
+        <TabsTrigger value="objective" data-slot="schedule-objective-tab">
+          {t("Objective")}
+        </TabsTrigger>
         <TabsTrigger value="tickets" data-slot="schedule-tickets-tab">
           {t("Tickets")}
         </TabsTrigger>
@@ -750,6 +752,9 @@ function ScheduleTabs({ schedule, activity }: { schedule: Schedule; activity?: S
           {t("Statistics")}
         </TabsTrigger>
       </TabsList>
+      <TabsContent value="objective">
+        <Mission schedule={schedule} />
+      </TabsContent>
       <TabsContent value="tickets">
         {activity ? <TicketList schedule={schedule} activity={activity} /> : <Waiting />}
       </TabsContent>

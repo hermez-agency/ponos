@@ -106,11 +106,13 @@ test.describe("at 1440px", () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(before)
     await expect(page).toHaveURL(new RegExp(`schedule=${DIGEST}`))
 
-    // What it is for first, the figures in their own tab.
+    // The objective first (the mission and its settings), the tickets and the figures in their own tabs.
     await expect(panel(page).getByRole("heading", { name: "Weekly digest" })).toBeVisible()
     await expect(panel(page).locator("[data-schedule-facts]")).toBeVisible()
     await expect(panel(page).locator("[data-schedule-settings]")).toBeVisible()
     await expect(panel(page).locator("[data-schedule-figures]")).toHaveCount(0)
+    await panel(page).getByRole("tab", { name: "Tickets" }).click()
+    await expect(page).toHaveURL(/pane=tickets/)
     const rows = panel(page).locator("[data-schedule-ticket]")
     await expect(rows).toHaveCount(2)
     await expect(rows.first().getByRole("link", { name: "Pull request" })).toHaveAttribute("href", /pull\/7/)
@@ -164,7 +166,7 @@ test.describe("at 1440px", () => {
   })
 
   test("a ticket opens in its window, the panel still open behind it", async ({ page }) => {
-    await open(page, `${LIST}&schedule=${DIGEST}`)
+    await open(page, `${LIST}&schedule=${DIGEST}&pane=tickets`)
     await panel(page).getByRole("link", { name: "Weekly digest — 2026-10-12" }).click()
     await expect(page.getByRole("dialog")).toContainText("A finished ticket")
     await expect(page).toHaveURL(new RegExp(`schedule=${DIGEST}`))
@@ -222,6 +224,7 @@ test.describe("at 1440px", () => {
     await open(page)
     await unfold(page)
     await opener(page, "Test email").click()
+    await panel(page).getByRole("tab", { name: "Tickets" }).click()
     await expect(panel(page).getByText("No ticket yet")).toBeVisible()
     await expect(panel(page).getByRole("button", { name: "Run now" })).toBeVisible()
     await expect(panel(page).getByRole("switch")).toBeVisible()
