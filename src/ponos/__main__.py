@@ -48,7 +48,6 @@ from . import (
     systemd,
     ticket_page,
     tickets,
-    timestamps,
     vault,
     vault_store,
     voice,
@@ -56,35 +55,99 @@ from . import (
 from . import config as config_module
 from . import schedules as schedules_module
 from . import update as update_module
+from .commands.terminal import (
+    BOLD,
+    DIM,
+    GREEN,
+    RED,
+    RESET,
+    YELLOW,
+    _colour,
+    _kept,
+    _moment,
+    _paused_line,
+    _public,
+    _since,
+    _span,
+    _tag,
+    bad,
+    load_config,
+    ok,
+    title,
+    warn,
+)
 from .runner import Runner
 from .ticket import Ticket, short_id
 
-BOLD, DIM, GREEN, RED, YELLOW, RESET = "", "", "", "", "", ""
-if sys.stdout.isatty():
-    BOLD, DIM = "\033[1m", "\033[2m"
-    GREEN, RED, YELLOW, RESET = "\033[32m", "\033[31m", "\033[33m", "\033[0m"
+__all__ = [
+    "_clear_residues",
+    "_names",
+    "_service_run",
+    "_status_budget",
+    "_status_pause",
+    "bad",
+    "banner",
+    "build_parser",
+    "command_chat",
+    "command_chats",
+    "command_clean",
+    "command_comment",
+    "command_computer",
+    "command_config",
+    "command_daemon",
+    "command_diagnose",
+    "command_doctor",
+    "command_edit",
+    "command_export",
+    "command_extras",
+    "command_fix",
+    "command_history",
+    "command_history_csv",
+    "command_hook",
+    "command_import",
+    "command_list",
+    "command_logs",
+    "command_machine",
+    "command_mcp",
+    "command_migrate",
+    "command_move",
+    "command_notify",
+    "command_on",
+    "command_open",
+    "command_pause",
+    "command_projects",
+    "command_resume",
+    "command_run",
+    "command_schedule",
+    "command_schedules",
+    "command_service",
+    "command_show",
+    "command_status",
+    "command_stop",
+    "command_subtypes",
+    "command_tailscale",
+    "command_update",
+    "command_vault",
+    "load_config",
+    "main",
+    "ok",
+    "secrets_out_of_config",
+    "subcommands",
+    "title",
+    "warn",
+    "welcome",
+]
+
 
 # The command is `ponos`, the product Ponos: argparse and `--version` say the
 # first, sentences the second.
 PRODUCT = "ponos"
+
+
 NAME = "Ponos"
+
+
 TAGLINE = "Runs your tickets with Claude Code, on its own board."
-
-
-def ok(message: str) -> None:
-    print(f"  {GREEN}✓{RESET} {message}")
-
-
-def bad(message: str) -> None:
-    print(f"  {RED}✗{RESET} {message}")
-
-
-def warn(message: str) -> None:
-    print(f"  {YELLOW}!{RESET} {message}")
-
-
-def title(message: str) -> None:
-    print(f"{BOLD}{message}{RESET}")
 
 
 def _names(reference: str, filename: str) -> bool:
@@ -97,19 +160,6 @@ def _names(reference: str, filename: str) -> bool:
     probe = reference.strip().rstrip("/").rsplit("/", 1)[-1].rsplit("-", 1)[-1].replace("-", "")
     forms = {probe, probe[-8:]} if len(probe) >= 8 else {probe}
     return any(form and form in filename for form in forms)
-
-
-def _colour(status: str) -> str:
-    """Blocked is not a failure: it is a ticket waiting for you."""
-    return {"done": GREEN, "failed": RED, "blocked": YELLOW}.get(status, DIM)
-
-
-def load_config() -> config_module.Config:
-    try:
-        return config_module.load()
-    except config_module.ConfigError as error:
-        print(f"{RED}error:{RESET} {error}", file=sys.stderr)
-        raise SystemExit(2) from error
 
 
 # -- commands ----------------------------------------------------------------
@@ -743,27 +793,6 @@ WAITS = {
 def _waits(waiting: dict[str, Any], places: dict[str, Any]) -> str:
     said = WAITS.get(str(waiting.get("why", "")), str(waiting.get("why", "")))
     return said.format(detail=waiting.get("detail", ""))
-
-
-def _since(started: str) -> str:
-    try:
-        moment = datetime.fromisoformat(started).timestamp()
-    except ValueError:
-        return ""
-    return f", since {_moment(moment)} ({_span(time.time() - moment)})"
-
-
-def _paused_line(held: pause.Pause) -> str:
-    """`paused since 14:32 by Léa, until Tue 01 Dec 09:00` — the pause, as `status` and `pause` say it."""
-    since = timestamps.parse(held.since)
-    end = held.ends()
-    return (
-        "Ponos is paused"
-        + (f" since {_moment(since.timestamp())}" if since else "")
-        + (f" by {held.by}" if held.by else "")
-        + (f", until {_moment(end.timestamp())}" if end else ", until `ponos resume`")
-        + (" — sessions in flight were paused too" if held.mode == pause.NOW else "")
-    )
 
 
 def _status_pause() -> None:
@@ -1444,18 +1473,6 @@ def _find_ticket(wanted: str) -> Any:
     return found
 
 
-def _tag(ticket: Any) -> str:
-    """` PON-142`, dimmed, for a ticket read from the board — nothing for a page that has none."""
-    public = str(ticket.page.raw.get("public_id") or "")
-    return f" {DIM}{public}{RESET}" if public else ""
-
-
-def _public(ticket: object) -> str:
-    """`PON-142` for a ticket's id, or the eight characters it used to be said with."""
-    found = tickets.get(str(ticket or "")) if ticket else None
-    return found.public_id if found and found.public_id else short_id(str(ticket or ""))
-
-
 def command_show(args: argparse.Namespace) -> int:
     """One ticket, its mission, its result and its journal — or, with --result, its result alone.
 
@@ -1516,11 +1533,6 @@ def _render(line: str) -> str:
     return ""
 
 
-def _kept(message: str) -> None:
-    """Already there, and left alone. Worth one dim line, not a green tick."""
-    print(f"  {DIM}·{RESET} {message}")
-
-
 def _daemon_line(service: systemd.Service) -> None:
     """One line for the daemon's unit: running, or why not."""
     if service.running:
@@ -1532,29 +1544,6 @@ def _daemon_line(service: systemd.Service) -> None:
     else:
         warn(f"ponos.service: {service.enabled}")
         print(f"    {DIM}ponos service on   to install and start it{RESET}")
-
-
-def _moment(at: float) -> str:
-    """A time on the local clock: the hour today, the day too otherwise."""
-    moment = datetime.fromtimestamp(at).astimezone()
-    if moment.date() == datetime.now().astimezone().date():
-        return moment.strftime("%H:%M")
-    return moment.strftime("%a %d %b %H:%M")
-
-
-def _span(seconds: float) -> str:
-    """A duration the way you would say it: `4 h 54 min`, `3 min`, `12 s`."""
-    seconds = max(0, round(seconds))
-    days, rest = divmod(seconds, 86400)
-    hours, rest = divmod(rest, 3600)
-    minutes, seconds = divmod(rest, 60)
-    if days:
-        return f"{days} d {hours} h"
-    if hours:
-        return f"{hours} h {minutes} min"
-    if minutes:
-        return f"{minutes} min"
-    return f"{seconds} s"
 
 
 # What a group of checks is called on a terminal.
