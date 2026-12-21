@@ -458,7 +458,10 @@ you to finish and send yourself; *See the board's status*, *List the ready ticke
 **While it answers**, the conversation shows Ponos thinking — the eyes on his screen
 searching left and right — and one line about what the session is on, said in words rather than in tool
 names (*I read the project's code*, *I check that everything works*), with the time spent.
-Under `prefers-reduced-motion` Ponos holds still and the line says it all. The steps
+At the bottom, *Ponos is working…* names the step it is on, in the words its card wears (*Reads a
+file*, *Searches the code*), beside a clock counting from your message — `0:42`, `4:32`.
+Under `prefers-reduced-motion` Ponos holds still, the line says it all and the clock says the
+minutes rather than each second. The steps
 appear under it one by one, as a vertical timeline of cards, and stay after the turn: each
 card is titled in plain language, in the console's language — never a shell command or a
 tool's name, whatever it is not sure of being *I work on the project* — with a mark for
@@ -466,6 +469,15 @@ going on, done or failed. Cards start closed; opening one shows the exact detail
 command as typed, what the tool answered when it failed), and *Expand all* / *Collapse
 all* does it for the lot. A line above the cards says how many steps, how long and what it
 cost, and a red dot counts the ones that failed, without opening anything.
+
+**When it was said.** Every answer ends with its hour, after its duration and cost; what you
+said shows its own on hover, and either one gives the full date on hover. A conversation that runs
+over several days is cut by a line where each day starts — *Today*, *Yesterday*, or the date.
+A block of code in an answer (or anywhere the console draws Markdown: a ticket's page, a
+comment) names its language over it, has a **Copy** button on its right, and is lightly coloured —
+keywords, strings, comments, numbers, the lines a patch adds and removes — for the common languages
+(TypeScript and JavaScript, Python, shell, SQL, JSON, YAML, TOML, CSS, Go, Rust, Java, C, diffs);
+any other stays plain text.
 
 **Stop.** While a turn runs, the arrow of the bar becomes a square: a click — or Escape,
 from an empty field — ends the session's whole process group, the command it was running

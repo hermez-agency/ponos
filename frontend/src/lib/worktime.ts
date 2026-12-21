@@ -52,6 +52,15 @@ export function brief(seconds: number): Said {
   return clock(minutes * 60)
 }
 
+/** A stopwatch, `0:07`, `4:32`, `1:02:09`: the same in every language, and wide by the same digits each second. */
+export function stopwatch(seconds: number): string {
+  const whole = Math.max(0, Math.floor(seconds))
+  const hours = Math.floor(whole / 3600)
+  const minutes = Math.floor((whole % 3600) / 60)
+  const rest = String(whole % 60).padStart(2, "0")
+  return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${rest}` : `${minutes}:${rest}`
+}
+
 /** The seconds of work at `now`, given the reading taken at `read` (both in ms). */
 export function worked(time: WorkTime, read: number, now: number): number {
   return time.work + (time.running ? Math.max(0, now - read) / 1000 : 0)

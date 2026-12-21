@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react"
-import { beforeEach, describe, expect, test, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import { ConsolePane } from "./console-pane"
 
@@ -19,7 +19,8 @@ import { ConsolePane } from "./console-pane"
 interface Message {
   id: string
   role: "user" | "assistant"
-  parts: { type: "text"; content: string }[]
+  parts: ({ type: "text"; content: string } | { type: "tool-call"; id: string; name: string; arguments: string; state: string })[]
+  createdAt?: Date
 }
 
 const world = vi.hoisted(() => ({
@@ -60,7 +61,7 @@ vi.mock("@/lib/agui", async (original) => ({
 vi.mock("@/components/chat/chat-message", () => ({
   ChatMessage: ({ message }: { message: Message }) => {
     world.drawn[message.id] = (world.drawn[message.id] ?? 0) + 1
-    return <p>{message.parts.map((part) => part.content).join("")}</p>
+    return <p>{message.parts.map((part) => ("content" in part ? part.content : "")).join("")}</p>
   },
 }))
 
@@ -177,5 +178,65 @@ describe("an empty conversation", () => {
     render(<ConsolePane />)
     change({}, [text("u1", "user", "Hello")])
     expect(screen.queryByRole("list", { name: "Suggestions" })).toBeNull()
+  })
+})
+
+/* When things were said: the hour under an answer, a line where a day starts
+ * once the conversation covers more than one, and while a turn runs, a clock
+ * that goes without drawing the conversation again. */
+describe("the time of the conversation", () => {
+  const on = (day: number, hour: number) => new Date(2026, 11, day, hour, 5)
+  const timed = (message: Message, at: Date): Message => ({ ...message, createdAt: at })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  test("an answer wears its hour; a conversation of one day has no line of day", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: on(21, 16) })
+    world.messages = [timed(text("u1", "user", "Hello"), on(21, 9)), timed(text("a1", "assistant", "Hi"), on(21, 9))]
+    const { container } = render(<ConsolePane />)
+    expect(container.querySelectorAll("[data-slot=day-line]")).toHaveLength(0)
+    const footer = container.querySelector("[data-slot=said][data-role=workspace] [data-slot=said-footer]")
+    expect(footer?.textContent).toBe("09:05")
+    // What you said has its hour too, shown on the hover.
+    expect(container.querySelector("[data-slot=said][data-role=you] [data-slot=said-at]")?.textContent).toBe("09:05")
+  })
+
+  test("over several days, a line opens each one: the date, yesterday, today", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: on(21, 16) })
+    world.messages = [
+      timed(text("u1", "user", "Hello"), on(18, 9)),
+      timed(text("a1", "assistant", "Hi"), on(18, 9)),
+      timed(text("u2", "user", "Again"), on(20, 9)),
+      timed(text("a2", "assistant", "Yes"), on(20, 9)),
+      timed(text("u3", "user", "Now"), on(21, 9)),
+    ]
+    render(<ConsolePane />)
+    const lines = screen.getAllByRole("separator").map((line) => line.textContent)
+    expect(lines).toHaveLength(3)
+    expect(lines[0]).toMatch(/^Friday,? 18 December$/)
+    expect(lines.slice(1)).toEqual(["Yesterday", "Today"])
+  })
+
+  test("while a turn runs, its clock goes and the step it is on is said, the messages not drawn again", () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"], now: on(21, 9) })
+    const asked = [...world.messages, timed(text("u2", "user", "Read it"), new Date())]
+    const call = { type: "tool-call" as const, id: "c1", name: "Read", arguments: "{}", state: "input-complete" }
+    const { container } = render(<ConsolePane />)
+    change({ busy: true }, [...asked, { id: "a2", role: "assistant", parts: [call] }])
+    const clock = container.querySelector("[data-slot=working-clock]")!
+    expect(clock.textContent).toBe("0:00")
+    expect(screen.getByRole("status").textContent).toContain("Reads a file")
+    const before = { ...world.drawn }
+
+    act(() => {
+      vi.advanceTimersByTime(3_000)
+    })
+    expect(clock.textContent).toBe("0:03")
+    expect(world.drawn).toEqual(before)
+
+    change({ busy: false }, [...asked, text("a2", "assistant", "Done")])
+    expect(container.querySelector("[data-slot=working]")).toBeNull()
   })
 })
