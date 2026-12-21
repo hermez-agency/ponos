@@ -6,8 +6,10 @@ import contextlib
 import io
 import json
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.error
 from collections.abc import Callable
 from datetime import date
@@ -17,6 +19,9 @@ from typing import Any
 
 import build_blog
 from support import ROOT, case
+
+from ponos import generated
+from ponos import git as git_module
 
 
 @case
@@ -829,3 +834,117 @@ def the_robots_file_opens_the_site_to_the_assistants_by_name() -> None:
     for agent in ("GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Google-Extended"):
         assert re.search(rf"^User-agent: {agent}\nAllow: /$", robots, re.M), agent
     assert "Sitemap: https://the-ponos.app/sitemap.xml" in robots
+
+
+@case
+def a_replay_takes_from_the_base_exactly_what_the_site_build_writes_whole() -> None:
+    """A page missing from `.ponos.toml` costs a session at each conflict; a file
+    written by hand listed there loses the branch's work without a word.
+    """
+    rules = generated.parse((ROOT / ".ponos.toml").read_text(encoding="utf-8"))
+    written = {path.relative_to(ROOT).as_posix() for path in build_blog.outputs()}
+    partly = {"README.md", "docs/llms.txt"}
+    assert set(rules.rewritten) == partly
+    assert not [name for name in written - partly if not rules.covers(name)]
+    site = (path.relative_to(ROOT).as_posix() for path in (ROOT / "docs").rglob("*"))
+    assert not [
+        name
+        for name in site
+        if (ROOT / name).is_file() and rules.covers(name) != (name in written - partly)
+    ]
+
+
+def _in(repository: Path, *arguments: str) -> str:
+    identity = ["-c", "user.name=t", "-c", "user.email=t@example.org", "-c", "commit.gpgsign=false"]
+    done = subprocess.run(
+        ["git", *identity, *arguments], cwd=repository, capture_output=True, text=True, check=True
+    )
+    return done.stdout
+
+
+def _replayed(repository: Path) -> bool:
+    """The branch replayed on `main` as the runner does it, on a machine without an identity too."""
+    environment = git_module.identity(repository)
+    return git_module.git(["rebase", "main"], repository, environment=environment).ok
+
+
+def _site_build(repository: Path) -> None:
+    subprocess.run(
+        [sys.executable, "scripts/build_blog.py", "--offline"],
+        cwd=repository,
+        capture_output=True,
+        check=True,
+    )
+
+
+def _entry(repository: Path, line: str) -> None:
+    """A changelog line in the latest release, the one /changelog/ shows, with the site built."""
+    changelog = repository / "CHANGELOG.md"
+    text = changelog.read_text(encoding="utf-8")
+    released = re.search(r"^## \[\d.*\n", text, flags=re.M)
+    assert released
+    end = released.end()
+    changelog.write_text(f"{text[:end]}\n### Added\n\n- {line}\n{text[end:]}", encoding="utf-8")
+    _site_build(repository)
+    _in(repository, "commit", "-q", "-a", "-m", line)
+
+
+def _site_copy(folder: Path) -> Path:
+    """The repository's own site, sources and pages, committed in a repository of its own."""
+    repository = folder / "site"
+    listed = subprocess.run(
+        ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout
+    for name in filter(None, listed.split("\0")):
+        if not name.startswith(("frontend/", "src/", "tests/")):
+            (repository / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, repository / name)
+    # The repository's rules, without the steps of the console's bundle: no npm here.
+    rules = repository / ".ponos.toml"
+    text = rules.read_text(encoding="utf-8")
+    build = f'build = "{sys.executable} scripts/build_blog.py --offline"'
+    rules.write_text(re.sub(r"^build = .*$", lambda _: build, text, flags=re.M), encoding="utf-8")
+    _in(repository, "init", "-q", "-b", "main")
+    _in(repository, "add", "-A")
+    _in(repository, "commit", "-q", "-m", "site")
+    return repository
+
+
+@case
+def a_replay_settles_the_site_pages_and_stops_on_a_file_written_by_hand() -> None:
+    with tempfile.TemporaryDirectory() as folder:
+        repository = _site_copy(Path(folder))
+        _in(repository, "checkout", "-q", "-b", "ticket")
+        _entry(repository, "From the ticket.")
+        _in(repository, "checkout", "-q", "main")
+        _entry(repository, "From the base.")
+        _in(repository, "checkout", "-q", "ticket")
+
+        assert not _replayed(repository)
+        stuck = git_module.conflicted(repository)
+        assert "docs/changelog/index.html" in stuck, stuck
+        assert generated.settle(repository, "main") == ""
+
+        assert not git_module.rebasing(repository), git_module.conflicted(repository)
+        page = (repository / "docs/changelog/index.html").read_text(encoding="utf-8")
+        assert "From the ticket." in page and "From the base." in page
+        assert not _in(repository, "status", "--porcelain")
+        check = subprocess.run(
+            [sys.executable, "scripts/build_blog.py", "--check"],
+            cwd=repository,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert check.returncode == 0, check.stderr
+
+        # A stylesheet of the site is written by hand: the replay stops on it.
+        for branch, rule in (("ticket", "a{}"), ("main", "b{}")):
+            _in(repository, "checkout", "-q", branch)
+            (repository / "docs/blog/blog.css").write_text(rule + "\n", encoding="utf-8")
+            _in(repository, "commit", "-q", "-a", "-m", rule)
+        _in(repository, "checkout", "-q", "ticket")
+        assert not _replayed(repository)
+        assert generated.settle(repository, "main") == ""
+        assert git_module.rebasing(repository)
+        assert git_module.conflicted(repository) == ["docs/blog/blog.css"]

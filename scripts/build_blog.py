@@ -2,6 +2,7 @@
 """Le blog du site, ses comparatifs, ses cas d'usage, sa page sécurité et sa documentation, des fichiers Markdown aux pages que GitHub Pages sert.
 
     python3 scripts/build_blog.py          écrit docs/blog/, docs/compare/, docs/use-cases/, docs/safety/, docs/help/ (et leurs /fr/), docs/docs/ (depuis guide/), les pages légales, sitemap.xml, les blocs Blog, Docs, Compare, Use cases et Safety de llms.txt, et le compte des pull requests de Ponos (accueil, README, llms.txt)
+    python3 scripts/build_blog.py --offline  le même build sans l'API GitHub : le compte commité est gardé (un rejeu, `.ponos.toml`)
     python3 scripts/build_blog.py --check  ne touche à rien, échoue si ce qui est commité n'est plus ce que les articles donnent
 
 Pourquoi un build commité plutôt qu'une étape du workflow : GitHub Pages sert
@@ -3563,7 +3564,8 @@ def home_page(code: str, proof: Proof, template: str | None = None) -> str:
 # dépôt, ouvertes, fermées ou fusionnées. Le build les recompte par l'API GitHub et
 # garde le compte dans PULL_REQUESTS : sans réseau, ou si l'API refuse (sa limite sans
 # jeton est de 60 requêtes par heure), il reprend le dernier compte connu plutôt que
-# d'échouer, et `--check` ne le demande jamais — il ne doit dépendre que du dépôt.
+# d'échouer. `--check` ne le demande jamais — il ne doit dépendre que du dépôt —,
+# `--offline` non plus : le rejeu d'une branche ne doit pas changer le compte.
 
 PULL_REQUESTS = ROOT / "blog" / "pull-requests.json"
 PONOS_BRANCH = "ticket/"
@@ -3805,9 +3807,14 @@ def main() -> int:
         action="store_true",
         help="ne rien écrire ; échouer si le build commité est périmé",
     )
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="ne pas recompter les pull requests sur GitHub : garder le compte commité",
+    )
     args = parser.parse_args()
     # --check ne lit que le dépôt : le compte recommité, jamais l'API.
-    files = outputs(None if args.check else refreshed_proof(stored_proof()))
+    files = outputs(None if args.check or args.offline else refreshed_proof(stored_proof()))
     stale = stale_pages(files)
     behind = [
         p for p, text in files.items() if not p.exists() or p.read_text(encoding="utf-8") != text

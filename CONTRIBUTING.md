@@ -793,6 +793,13 @@ anonymous otherwise), writes both numbers and the day of the count into
 never type a number there by hand. Without the network, or when the API refuses,
 it keeps the last count it knows and says so; an unchanged count keeps its date,
 and `--check` never asks the API.
+`--offline` does not ask it either: it is what a replayed branch is rebuilt with.
+
+`.ponos.toml` lists the files this build writes whole (`generated`: a conflict on one
+takes the base's version, then the site is built again) and the two it only writes
+blocks into (`rewritten`: `README.md`, `docs/llms.txt`). A new section of the site
+adds its pages there; `tests/test_blog.py` refuses a list that misses one, or that
+names a file written by hand.
 
 ### An article's illustration
 

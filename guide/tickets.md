@@ -908,8 +908,9 @@ before a pull request opens, when a merge is refused for being behind, and at st
   (read from the base, not from the branch):
 
   ```toml
-  generated = ["src/ponos/web/static/**", "frontend/src/lib/api-types.d.ts"]
-  build = "uv sync --frozen --no-dev && cd frontend && npm ci && npm run types && npm run build"
+  generated = ["src/ponos/web/static/**", "frontend/src/lib/api-types.d.ts", "docs/sitemap.xml"]
+  rewritten = ["README.md"]
+  build = "cd frontend && npm ci && npm run build && cd .. && python3 scripts/build_blog.py --offline"
   ```
 
   A conflict on one of those paths takes the base's version. When the replay reaches its
@@ -917,6 +918,9 @@ before a pull request opens, when a merge is refused for being behind, and at st
   (`Regenerate the generated files`), only if the branch changes a generated file at all.
   A build that fails stops the replay: bundles that do not match their sources are not
   pushed. Without a `build`, the base's version simply stays.
+- `generated` is for files a build writes whole. A file written by hand in which the
+  build only updates a block goes in `rewritten`: what the build changes there is
+  committed with the rest, and a conflict on it stays a conflict.
 
 A session is started only if a conflict is left in hand-written code — and it is then
 given the list without the files that were settled.

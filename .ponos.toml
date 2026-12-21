@@ -1,5 +1,47 @@
 # What `ponos` settles by itself when it replays a branch: see src/ponos/generated.py.
+# A path of `generated` takes the base's version on a conflict: only what a build writes
+# whole belongs there — never `docs/docs/search.js`, `docs/blog/blog.css`, `docs/tokens.css`,
+# the mascot or the captures. tests/test_blog.py compares this list with what
+# scripts/build_blog.py writes: a new section of the site is added to both.
+generated = [
+    "src/ponos/web/static/**",
+    "frontend/src/lib/api-types.d.ts",
+    "blog/pull-requests.json",
+    "docs/sitemap.xml",
+    "docs/index.html",
+    "docs/fr/index.html",
+    "docs/de/index.html",
+    "docs/es/index.html",
+    "docs/pt-br/index.html",
+    "docs/blog/**/index.html",
+    "docs/fr/blog/**/index.html",
+    "docs/blog/feed.xml",
+    "docs/fr/blog/feed.xml",
+    "docs/compare/**/index.html",
+    "docs/fr/compare/**/index.html",
+    "docs/use-cases/**/index.html",
+    "docs/fr/use-cases/**/index.html",
+    "docs/safety/index.html",
+    "docs/fr/safety/index.html",
+    "docs/help/**/index.html",
+    "docs/fr/help/**/index.html",
+    "docs/product/**/index.html",
+    "docs/fr/product/**/index.html",
+    "docs/guides/**/index.html",
+    "docs/fr/guides/**/index.html",
+    "docs/changelog/index.html",
+    "docs/fr/changelog/index.html",
+    "docs/docs/**/index.html",
+    "docs/docs/**/search.json",
+    "docs/legal/index.html",
+    "docs/privacy/index.html",
+    "docs/fr/mentions-legales/index.html",
+    "docs/fr/confidentialite/index.html",
+]
+# Written by hand, with blocks the site's build rewrites: a conflict there is still
+# somebody's to resolve, and what the build changes in them is committed with the rest.
+rewritten = ["README.md", "docs/llms.txt"]
 # `npm run types` reads the schema with FastAPI, which a fresh worktree has only once
-# `uv sync` has made its `.venv`.
-generated = ["src/ponos/web/static/**", "frontend/src/lib/api-types.d.ts"]
-build = "uv sync --frozen --no-dev && cd frontend && npm ci && npm run types && npm run build"
+# `uv sync` has made its `.venv`. `--offline`: a replay does not recount the pull
+# requests on GitHub, or every branch would disagree with the next about the count.
+build = "uv sync --frozen --no-dev && cd frontend && npm ci && npm run types && npm run build && cd .. && python3 scripts/build_blog.py --offline"

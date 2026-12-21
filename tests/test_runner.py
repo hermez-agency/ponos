@@ -203,6 +203,7 @@ def this_repository_regenerates_its_api_types_with_its_bundle_on_a_replay() -> N
     steps = [step.strip() for step in rules.build.split("&&")]
     assert "npm run types" in steps, rules.build
     assert steps.index("npm ci") < steps.index("npm run types") < steps.index("npm run build")
+    assert steps[-1] == "python3 scripts/build_blog.py --offline", rules.build
 
 
 @case

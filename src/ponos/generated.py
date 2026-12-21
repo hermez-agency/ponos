@@ -20,6 +20,11 @@ A conflict on one of those paths takes the base's version; once the replay has
 reached its end, the build runs and what it wrote is committed on top, in the
 replay. The changelog needs no declaration: both sides are kept, base first.
 
+A build may also write into a file somebody else writes by hand — a block of
+numbers in a README. Such a file is named apart, in `rewritten`: what the build
+changes there is committed with the rest, but a conflict on it is never taken
+from the base, which would silently drop what the branch wrote around the block.
+
 What is left unsettled is left to git and to whoever resolves it: a conflict in
 hand-written code stops the replay exactly where it stopped before, with the
 settled files already off the list. Nothing here fails a replay except a build
@@ -69,9 +74,18 @@ class Rules:
 
     paths: list[str] = field(default_factory=list)
     build: str = ""
+    rewritten: list[str] = field(default_factory=list)
 
     def covers(self, name: str) -> bool:
         return any(_pattern(glob).match(name) for glob in self.paths)
+
+    def commits(self, name: str) -> bool:
+        """Whether what the build wrote in `name` goes into the replay's commit."""
+        return self.covers(name) or any(_pattern(glob).match(name) for glob in self.rewritten)
+
+
+def _globs(value: object) -> list[str]:
+    return [str(one) for one in value if str(one).strip()] if isinstance(value, list) else []
 
 
 def parse(text: str) -> Rules:
@@ -86,10 +100,12 @@ def parse(text: str) -> Rules:
     except tomllib.TOMLDecodeError:
         return Rules()
     paths = raw.get("generated", [])
+    rewritten = raw.get("rewritten", [])
     build = raw.get("build", "")
     return Rules(
-        paths=[str(one) for one in paths if str(one).strip()] if isinstance(paths, list) else [],
+        paths=_globs(paths),
         build=build.strip() if isinstance(build, str) else "",
+        rewritten=_globs(rewritten),
     )
 
 
@@ -155,8 +171,13 @@ def rebuild(worktree: Path, onto: str, rules: Rules | None = None) -> str:
     if not built.ok:
         last = (built.err or built.out).strip().splitlines()
         return f"the build `{rules.build}` failed: {last[-1] if last else built.code}"
-    specs = [f":(glob){glob}" for glob in rules.paths]
-    git.git(["add", "-A", "--", *specs], worktree)
+    # File by file: `git add` handed a glob that matches nothing adds nothing at all.
+    wrote = git.git(
+        ["ls-files", "-z", "--modified", "--deleted", "--others", "--exclude-standard"], worktree
+    ).out
+    names = sorted({name for name in wrote.split("\0") if name and rules.commits(name)})
+    if names:
+        git.git(["add", "-A", "--", *(f":(literal){name}" for name in names)], worktree)
     if git.git(["diff", "--cached", "--quiet"], worktree).ok:
         return ""
     committed = git.git(
