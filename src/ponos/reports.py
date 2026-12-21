@@ -29,6 +29,7 @@ from typing import Any, TypeVar
 from . import (
     blocks,
     board_journal,
+    budget,
     channels,
     conversation,
     credits,
@@ -1252,16 +1253,17 @@ class Reports(Base):
         if limit <= 0:
             return 0.0
         spent = state.spent_today()
-        if spent < limit:
-            if credits.release(what="budget"):
-                self.say("  ▶ a new day — carrying on")
-            return 0.0
         tomorrow = datetime.now().astimezone().replace(
             hour=0, minute=0, second=0, microsecond=0
         ) + timedelta(days=1)
         until = tomorrow.timestamp()
-        if not credits.held(what="budget"):
-            credits.hold(until, what="budget")
+        if spent < limit:
+            if credits.release(what="budget"):
+                self.say("  ▶ a new day — carrying on")
+            if spent >= limit * budget.NEAR:
+                self._near_budget(spent, limit, until)
+            return 0.0
+        if credits.hold_once(until, what="budget"):
             when = credits.when(until)
             self.say(
                 f"  ⏸ {spent:.2f} $ spent today, limit {limit:.2f} $ — nothing new until {when}"
@@ -1276,6 +1278,21 @@ class Reports(Base):
                 ),
             )
         return until
+
+    def _near_budget(self, spent: float, limit: float, until: float) -> None:
+        """Say the day's limit is coming, once a day: the note lasts until midnight."""
+        if self.dry_run or not credits.hold_once(until, what="budget-near"):
+            return
+        self.say(f"  ! {spent:.2f} $ spent today, close to the limit of {limit:.2f} $")
+        self._announce(
+            self.voice.say("budget-near"),
+            self.voice.say(
+                "budget-near-detail",
+                spent=self.voice.money(spent),
+                limit=self.voice.money(limit),
+                percent=int(spent * 100 // limit),
+            ),
+        )
 
     def _reserve(self) -> float:
         """The moment the reserve lifts, or 0.0 while there is credit to spend.

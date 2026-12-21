@@ -153,8 +153,9 @@ The line applies again at the first fresh reading.
 
 ### Spending limits
 
-`[budget]` draws three lines in dollars; empty is no limit, and both count what the CLI reports
-a session cost — which a subscription does not, so they are for an API key or OpenRouter.
+`[budget]` draws three lines in dollars; empty is no limit, which is where an installation
+starts. They count what the Claude CLI reports a session cost: **on a subscription, that is not
+necessarily what you pay**.
 
 - **`budget.daily_usd`** is read where a session is about to *start*, against what the
   sessions started since local midnight cost — every one of them, those that name, classify
@@ -170,6 +171,21 @@ a session cost — which a subscription does not, so they are for an API key or 
 
 - **`budget.on_usd`** (one dollar when the line is absent; empty or `0` for none) is the same
   ceiling for one execution of a ticket's [`On` prompt](tickets.md#a-prompt-on-every-change-of-status).
+
+**Told before the limit.** At 80 % of `daily_usd`, then when it is reached, a desktop
+notification and a message on your channels — each once a day.
+
+**No limit is said, with a figure to start from.** `ponos doctor`, the dashboard and Settings →
+*Models and costs* → *Spending limits* say so while `daily_usd` is not set, and propose an
+amount from the 30 days before today:
+
+1. the cost of each day anything was spent (a day Ponos was off is not counted, nor is today);
+2. days far above the others are set aside — above the third quartile plus 1.5 times the
+   interquartile range, and never below twice the third quartile — so that the day a loop ran
+   away does not set the limit meant to stop it;
+3. the highest day left, plus 20 %, rounded up to the next $5.
+
+With fewer than five days of spending, nothing is proposed. Nothing is ever set for you.
 
 The cost of a session that ended *blocked* or *failed* is written in the ticket's **Cost** like
 any other — it was paid for all the same, and the daily limit counts it.
@@ -187,6 +203,6 @@ It is read off the run journal in `ponos.db`, not asked of a model. A ticket's r
 up — one stopped on a question and taken again is one bill — and the tickets compared with
 are, in this order, those of the same project, type, sub-type and model (the model only when
 the ticket names one), then of the same project and type, then of the same type: the first of
-the three with at least five tickets. Fewer than five everywhere, or no cost reported (a
-subscription), and nothing is shown — not a zero. The sub-type is written into the journal
+the three with at least five tickets. Fewer than five everywhere, or no cost reported,
+and nothing is shown — not a zero. The sub-type is written into the journal
 from this version on: the runs before it are compared on their project and type.

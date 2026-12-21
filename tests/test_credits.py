@@ -758,6 +758,26 @@ def the_daily_limit_holds_from_what_was_spent_until_midnight_and_lifts_after(
 
 
 @case
+def the_approach_and_the_limit_are_each_said_once_a_day(state_home: Path) -> None:
+    """At 80 % and then at the limit, however many places ask."""
+    runner = _reserving([])
+    said: list[str] = []
+    runner._announce = lambda title, body: said.append(title)  # type: ignore[method-assign]  # a double: what goes out is kept
+    runner.config.budget.daily_usd = 10.0
+    state.spend(7.9, "a")
+    runner.budget_reached()
+    assert said == [], "79 % is not close"
+    state.spend(0.1, "b")
+    assert runner.budget_reached() == 0.0, "close is not reached"
+    runner.budget_reached()
+    assert said == [runner.voice.say("budget-near")]
+    state.spend(2.0, "c")
+    assert runner.budget_reached() > 0.0
+    runner.budget_reached()
+    assert said == [runner.voice.say("budget-near"), runner.voice.say("budget-reached")]
+
+
+@case
 def a_reserve_of_ten_percent_stops_ten_percent_earlier() -> None:
     """The number is the setting's whole job, so it is the number that is read."""
     with _state_home(), _usage(_windows(92)):

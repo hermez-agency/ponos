@@ -515,6 +515,9 @@ class Scheduler(adoption.Adoption):
         self._comments.clear()
         self.answers()
         self.digest()
+        # Asked here too: an empty queue asks no place to start, and the day's
+        # limit must be said all the same.
+        self.budget_reached()
         # Read here rather than taken from the loop: this thread may have
         # slept a whole interval since the loop last looked.
         paused = pause_module.current() is not None

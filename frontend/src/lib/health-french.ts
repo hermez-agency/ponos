@@ -442,4 +442,24 @@ export const HEALTH_FRENCH: Record<string, string> = {
   "The desktop at {{address}} answers; the Machine page asks a TOTP code before it opens.": "Le bureau à {{address}} répond ; la page Machine demande un code TOTP avant de l'ouvrir.",
   "The desktop at {{address}} answers; the Machine page opens without a second factor.": "Le bureau à {{address}} répond ; la page Machine s'ouvre sans second facteur.",
   "Draw one with `ponos machine totp`, and keep it in the vault as PONOS_MACHINE_TOTP.": "Tirez-en un avec `ponos machine totp`, et gardez-le dans le coffre sous PONOS_MACHINE_TOTP.",
+  "Spending limits":
+    "Plafonds de dépense",
+  "Daily limit ${{daily}}, ${{ticket}} a session.":
+    "Plafond de {{daily}} $ par jour, {{ticket}} $ par session.",
+  "Daily limit ${{daily}}, none a session.":
+    "Plafond de {{daily}} $ par jour, aucun par session.",
+  "No daily spending limit is set, only ${{ticket}} a session: nothing stops a day that runs away.":
+    "Aucun plafond de dépense par jour, seulement {{ticket}} $ par session : rien n'arrête une journée qui s'emballe.",
+  "No spending limit is set: nothing stops a day or a session that runs away.":
+    "Aucun plafond de dépense n'est défini : rien n'arrête une journée ou une session qui s'emballe.",
+  "These amounts are the ones the Claude CLI reports: on a subscription, they are not necessarily what you pay.":
+    "Ces montants sont ceux que le CLI Claude affiche : avec un abonnement, ce n'est pas forcément ce que vous payez.",
+  "Not enough history to propose an amount yet: {{least}} days with spending are needed.":
+    "Pas encore assez d'historique pour proposer un montant : il faut {{least}} journées avec dépense.",
+  "Proposed: budget.daily_usd = {{proposed}}, the highest ordinary day of the last 30 (${{highest}}) plus 20 %, rounded up to the next $5.":
+    "Proposition : budget.daily_usd = {{proposed}}, soit la journée ordinaire la plus chère des 30 derniers jours ({{highest}} $) plus 20 %, arrondie aux 5 $ supérieurs.",
+  "Days with spending counted: {{days}}. Outliers set aside, above ${{fence}}: {{discarded}}.":
+    "Journées avec dépense comptées : {{days}}. Journées aberrantes écartées, au-dessus de {{fence}} $ : {{discarded}}.",
+  "Set it in Settings, Models and costs, or under [budget] in config.toml.":
+    "Définissez-le dans Réglages, Modèles et coûts, ou sous [budget] dans config.toml.",
 }

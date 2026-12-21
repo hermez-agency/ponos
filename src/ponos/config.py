@@ -865,8 +865,10 @@ class Budget:
     Two lines, and they stop different things. `daily_usd` is read before a
     session is *started*: past it nothing new begins until midnight, and what is
     in flight is left to finish. `per_ticket_usd` is handed to the session
-    itself, so that one ticket cannot eat the day on its own. Neither does
-    anything on a subscription, where the CLI reports no cost to count.
+    itself, so that one ticket cannot eat the day on its own. Both count what
+    the CLI reports, which on a subscription is not what is billed. You are
+    told when the day nears its limit and when it reaches it; with no limit,
+    `ponos doctor` and the settings page say so and propose one (budget.py).
     """
 
     daily_usd: float = 0.0

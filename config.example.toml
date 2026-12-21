@@ -59,9 +59,10 @@ update_channel = "release"       # "release" (tags) or "main" (every commit)
 provider = ""
 attribution = false     # sign commits and pull requests as Claude (Co-Authored-By, "Generated with Claude Code")
 
-# In dollars, empty or 0 is no limit. Only meaningful on an API key or OpenRouter:
-# a subscription reports no cost. daily_usd: since local midnight, past it
-# nothing new starts. per_ticket_usd: one session, which the CLI stops cleanly.
+# In dollars, empty or 0 is no limit. The amounts are the ones the CLI reports: on
+# a subscription, not necessarily what you pay. daily_usd: since local midnight,
+# past it nothing new starts (told at 80 %). per_ticket_usd: one session, which
+# the CLI stops cleanly. `ponos doctor` proposes a daily amount.
 [budget]
 daily_usd = ""
 per_ticket_usd = ""

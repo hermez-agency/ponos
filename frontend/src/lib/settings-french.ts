@@ -1397,4 +1397,28 @@ export const SETTINGS_FRENCH: Record<string, string> = {
   "Imported. Nothing was started: move the tickets and switch the recurrences back on yourself.":
     "Importé. Rien n'a été lancé : déplacez vous-même les tickets et réactivez les récurrences.",
   "The database as it was:": "La base telle qu'elle était :",
+  "Spending limits":
+    "Plafonds de dépense",
+  "Ceilings in dollars. The amounts are the ones the Claude CLI reports: on a subscription, they are not necessarily what you pay.":
+    "Des plafonds en dollars. Les montants sont ceux que le CLI Claude affiche : avec un abonnement, ce n'est pas forcément ce que vous payez.",
+  "Most a day may cost":
+    "Coût maximal d'une journée",
+  "In dollars. Past it, nothing new starts until midnight; you are told at 80 % and when it is reached. Empty: no limit.":
+    "En dollars. Au-delà, rien de nouveau ne démarre avant minuit ; vous êtes prévenu à 80 % puis quand il est atteint. Vide : sans plafond.",
+  "Most a session may cost":
+    "Coût maximal d'une session",
+  "In dollars. Handed to each session, which stops cleanly at it. Empty: no limit.":
+    "En dollars. Donné à chaque session, qui s'arrête proprement à ce montant. Vide : sans plafond.",
+  "no limit":
+    "sans plafond",
+  "No daily limit: nothing stops a day that runs away.":
+    "Aucun plafond par jour : rien n'arrête une journée qui s'emballe.",
+  "No spending limit: nothing stops a day or a session that runs away.":
+    "Aucun plafond de dépense : rien n'arrête une journée ou une session qui s'emballe.",
+  "Proposed daily limit: ${{proposed}} — the highest ordinary day of the last 30 (${{highest}}) plus 20 %, rounded up to the next $5.":
+    "Plafond par jour proposé : {{proposed}} $ — la journée ordinaire la plus chère des 30 derniers jours ({{highest}} $) plus 20 %, arrondie aux 5 $ supérieurs.",
+  "Days with spending counted: {{days}}. Outliers set aside, above ${{fence}}: {{discarded}}.":
+    "Journées avec dépense comptées : {{days}}. Journées aberrantes écartées, au-dessus de {{fence}} $ : {{discarded}}.",
+  "Not enough history to propose a daily limit yet.":
+    "Pas encore assez d'historique pour proposer un plafond par jour.",
 }

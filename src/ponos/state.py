@@ -1107,8 +1107,8 @@ def spend(cost_usd: float, ticket: str = "") -> None:
     whatever becomes of its ticket after: one that names or classifies it, one
     that repairs its CI, one whose report the board never took. The history keeps
     a line per ticket and could not say all of that; this is what the day's
-    limit adds up. Nothing to write when nothing was paid: a subscription
-    reports no cost.
+    limit adds up. Nothing to write when the CLI reports no cost. On a
+    subscription it reports one all the same, which is not what is billed.
 
     A write that fails is no longer passed over: swallowed, it left the limit
     adding up a cheaper day than the one paid for, and nobody the wiser. The
@@ -1223,6 +1223,16 @@ def spent_today() -> float:
         )
         return owed
     return float(total or 0.0) + owed
+
+
+def spending_between(since: datetime, until: datetime) -> list[tuple[datetime, float]]:
+    """`(when, cost)` of every session written down from `since` up to `until`."""
+    bounds = [moment.astimezone(UTC).isoformat(timespec="seconds") for moment in (since, until)]
+    with db.transaction(immediate=False) as connection:
+        rows = connection.execute(
+            "SELECT at, cost_usd FROM spending WHERE at >= ? AND at < ?", bounds
+        ).fetchall()
+    return [(datetime.fromisoformat(str(at)), float(cost)) for at, cost in rows]
 
 
 def spent_by_project(since: datetime) -> list[tuple[str, int, float]]:
