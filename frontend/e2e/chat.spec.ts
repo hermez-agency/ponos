@@ -33,6 +33,13 @@ async function startOver(page: Page) {
   await expect(page.locator("[data-slot=said]")).toHaveCount(0)
 }
 
+/** How many times the conversation already says it — once it is drawn: read any
+ * sooner, a slow machine counts none of what the tests before this one left. */
+async function alreadySaid(page: Page, text: string) {
+  await expect(page.locator("[data-slot=said]").first()).toBeVisible()
+  return page.getByText(text).count()
+}
+
 async function ask(page: Page, text: string) {
   const field = page.getByRole("textbox", { name: FIELD })
   await field.fill(text)
@@ -115,7 +122,7 @@ test("Stop ends the turn, says so, and the conversation carries on", async ({ pa
 
 test("Escape from the empty field stops the turn, and leaves the drawer open", async ({ page }) => {
   await openConsole(page)
-  const stopped = await page.getByText("stopped by you").count()
+  const stopped = await alreadySaid(page, "stopped by you")
   await ask(page, "slowly, please")
   await expect(
     page.locator("[data-slot=chat-tool-call][data-status=running]").filter({ hasText: "Waits ten minutes" })
@@ -130,7 +137,7 @@ test("Escape from the empty field stops the turn, and leaves the drawer open", a
 test("messages sent while Ponos answers wait, then are sent in order", async ({ page }) => {
   await openConsole(page)
   const field = page.getByRole("textbox", { name: FIELD })
-  const answered = await page.getByText("Resumed, and done. The board has 13 tickets.").count()
+  const answered = await alreadySaid(page, "Resumed, and done. The board has 13 tickets.")
   await ask(page, "hold-the-line")
   // Stop stays, and so does the arrow: the field is never locked.
   await expect(page.getByRole("button", { name: "Stop" })).toBeVisible()
@@ -156,9 +163,10 @@ test("messages sent while Ponos answers wait, then are sent in order", async ({ 
   await expect(waiting).toHaveCount(2)
   await expect(waiting.last()).toContainText("second addition, reworded")
 
-  // Both are sent once the turn is over, one after the other, and both answered.
+  // Both are sent once the turn is over, one after the other, and both answered —
+  // after the turn they waited for, which answers too.
   await expect(waiting).toHaveCount(0, { timeout: 30_000 })
-  await expect(page.getByText("Resumed, and done. The board has 13 tickets.")).toHaveCount(answered + 2, {
+  await expect(page.getByText("Resumed, and done. The board has 13 tickets.")).toHaveCount(answered + 3, {
     timeout: 30_000,
   })
   const mine = page.locator("[data-slot=said][data-role=you]")
@@ -177,7 +185,7 @@ test("Stop keeps the waiting messages: they are sent, or thrown away", async ({ 
   await ask(page, "kept after the stop")
   const waiting = page.locator("[data-slot=queued]")
   await expect(waiting).toHaveCount(1)
-  const stopped = await page.getByText("stopped by you").count()
+  const stopped = await alreadySaid(page, "stopped by you")
   await page.getByRole("button", { name: "Stop" }).click()
   await expect(page.getByText("stopped by you")).toHaveCount(stopped + 1)
 
