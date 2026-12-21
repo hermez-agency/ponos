@@ -71,13 +71,17 @@ exactly that. `runner.language` is what replaces that rule with a decision, and
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from . import memory as memory_module
 from . import notes as notes_module
 from . import profiles
 from .config import BrowserProfile
+
+if TYPE_CHECKING:
+    from .local_ci import Checked
 
 DEFAULT = """\
 You are working through a ticket for the {project} project, alone and with \
@@ -681,6 +685,14 @@ Change nothing, commit nothing, run nothing that writes.
 {diff}
 ```
 {cut}
+# The project's CI, run on this machine
+
+{ci}
+
+# The session's screenshots
+
+{captures}
+
 # What to look for
 
 Only what would make the person reviewing this pull request send it back:
@@ -692,7 +704,8 @@ Only what would make the person reviewing this pull request send it back:
 - a generated file, a translation, a lockfile or a second copy the project's \
 instructions say goes with this change, not updated;
 - a mistake that will plainly break: a wrong name, a missing import, a case \
-that cannot work.
+that cannot work;
+- a red CI above, unless its output plainly has nothing to do with this branch.
 
 Not style, not naming, not what you would have done otherwise, not what is \
 out of the ticket's scope. Read the files of the worktree when the diff alone \
@@ -1228,6 +1241,38 @@ def local_ci(command: str, output: str, attempt: int, attempts: int, language: s
     )
 
 
+# How much of the CI's output the reviewer is shown: the end, where the verdict
+# of each step is said. The session that fixes a red one is given more.
+REVIEW_CI_LINES = 60
+REVIEW_CI_CHARACTERS = 6_000
+
+
+def review_ci(checked: Checked | None) -> str:
+    """What the reviewer is told of the local CI: its command, verdict and end, or why none ran."""
+    ran = checked.ran if checked else None
+    if checked is None or ran is None:
+        why = (checked.skipped if checked else "") or "the runner did not run it"
+        return (
+            f"It was not run: {why}. The runner has tested nothing on this branch: do not "
+            "take any test or check as having passed."
+        )
+    if ran.ok:
+        verdict = "**green** (exit 0"
+    elif ran.timed_out:
+        verdict = "**red**: stopped before its end, out of time ("
+    else:
+        verdict = f"**red** (exit {ran.code}"
+    took = f"{ran.seconds:.0f}s)"
+    verdict += took if verdict.endswith("(") else f", {took}"
+    tail = "\n".join(ran.tail.strip().splitlines()[-REVIEW_CI_LINES:])[-REVIEW_CI_CHARACTERS:]
+    return (
+        f"Run on the branch of the diff above, with `{checked.plan.shown}`: {verdict}. "
+        f"The end of its output:\n\n```\n{tail or '(no output)'}\n```\n\n"
+        "A green run says the checks it holds pass, not that the ticket is met nor that "
+        "a test it asks for was written."
+    )
+
+
 def review(
     title: str,
     body: str,
@@ -1237,8 +1282,10 @@ def review(
     *,
     cut: bool = False,
     most: int = 8,
+    ci: Checked | None = None,
+    captures: Sequence[str] = (),
 ) -> str:
-    """The self-review's prompt: the ticket, the project's instructions, and the diff."""
+    """The self-review's prompt: the ticket, the project's instructions, the diff and what ran."""
     return REVIEW.format(
         title=title.strip(),
         body=body.strip() or "(no description)",
@@ -1249,6 +1296,13 @@ def review(
         if cut
         else "",
         most=most,
+        ci=review_ci(ci),
+        captures="\n".join(
+            ["Taken by the session; open one with Read if it helps and you are allowed to.", ""]
+            + [f"- {capture}" for capture in captures]
+        )
+        if captures
+        else "The session saved none.",
     )
 
 

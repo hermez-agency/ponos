@@ -2317,6 +2317,60 @@ def a_review_with_nothing_blocking_adds_nothing_to_the_pull_request(machine: Ben
     assert "Review: nothing blocking." in machine.board.said(ticket)[-1]
 
 
+def _reviewed_with_ci(machine: Bench, command: str) -> tuple[list[str], Path]:
+    """One ticket, reviewed, with `command` as its local CI: the prompts, and a line per CI run."""
+    runs = machine.root / "logs" / "ci-runs"
+    repository = machine.repository("site")
+    project = machine.project("Site", repository)
+    project_settings.set_local_ci(project, "Site", None, f"echo run >> '{runs}'; {command}")
+    machine.ticket("Corriger l'entête", "Le titre est faux.", project)
+
+    results = machine.run()
+
+    assert results[0]["status"] == "done", results
+    assert len(machine.pull_requests()) == 1
+    return [one["prompt"] for one in machine.sessions()], runs
+
+
+@case
+@runner_settings(local_ci=True, self_review=True)
+def a_green_local_ci_is_told_to_the_review_and_not_run_twice(machine: Bench) -> None:
+    with _docker(machine.root):
+        prompts, runs = _reviewed_with_ci(machine, "echo tout-passe")
+        assert len(prompts) == 2 and "/captures/" in prompts[0], prompts[0]
+        assert "**green** (exit 0" in prompts[1] and "tout-passe" in prompts[1], prompts[1]
+        assert "The session saved none." in prompts[1]
+        assert runs.read_text().splitlines() == ["run"], "the same commit was run twice"
+        db.close()
+
+
+@case
+@runner_settings(local_ci=True, self_review=True)
+def a_red_local_ci_is_read_by_the_review_before_the_session_fixes_it(machine: Bench) -> None:
+    with _docker(machine.root):
+        prompts, runs = _reviewed_with_ci(
+            machine, "test -f FIXED.md || { echo FIXED.md manque; exit 1; }"
+        )
+        assert len(prompts) == 3, [one[:60] for one in prompts]
+        assert "**red** (exit 1" in prompts[1] and "FIXED.md manque" in prompts[1], prompts[1]
+        assert "the project's CI was run on this machine" in prompts[2], prompts[2]
+        assert runs.read_text().splitlines() == ["run", "run"], "red once, green once"
+        db.close()
+
+
+@case
+@runner_settings(local_ci=True, self_review=True)
+def what_the_review_had_fixed_is_run_again_by_the_local_ci(machine: Bench) -> None:
+    os.environ["FAKE_CLAUDE_REVIEW"] = (
+        "REVIEW: blocking\n- REVIEWED.md: le critère de fin n'est pas tenu"
+    )
+    with _docker(machine.root):
+        prompts, runs = _reviewed_with_ci(machine, "true")
+        assert len(prompts) == 3, [one[:60] for one in prompts]
+        assert runs.read_text().splitlines() == ["run", "run"], "the fix was pushed unrun"
+        db.close()
+
+
 @case
 @runner_settings(self_review=True)
 def a_project_that_turned_the_review_off_is_pushed_unread(machine: Bench) -> None:

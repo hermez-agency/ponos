@@ -33,12 +33,14 @@ what it cost, the reading included.
 from __future__ import annotations
 
 import re
+import time
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from . import git, project_settings, session, state
+from . import git, project_settings, session, state, vault
 from . import prompt as prompt_module
 from .base import Base
+from .config import state_dir
 from .ticket import Job, short_id
 from .voice import Voice
 
@@ -49,6 +51,9 @@ MOST = 8
 # in its prompt. Past it, it is told so, and reads the rest in the worktree.
 DIFF_LIMIT = 80_000
 INSTRUCTIONS_LIMIT = 20_000
+# What counts as a screenshot in the session's folder, and how many are listed.
+CAPTURES = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".webm", ".mp4")
+MOST_CAPTURES = 30
 # Where a repository says how it is worked on, in the order they are read:
 # AGENTS.md first — in a repository that has both, it is the one that counts.
 INSTRUCTIONS = ("AGENTS.md", "CLAUDE.md")
@@ -167,6 +172,28 @@ def instructions(worktree: Path) -> str:
     return ""
 
 
+def captures_dir(worktree: Path) -> Path:
+    """Where a session is asked to leave its screenshots: beside the state, never in the branch."""
+    return state_dir() / "captures" / worktree.name
+
+
+def captures(folder: Path) -> list[str]:
+    """The screenshots in `folder`, each with its date — an earlier attempt's may still be there."""
+    try:
+        found = sorted(
+            path for path in folder.rglob("*") if path.suffix.lower() in CAPTURES and path.is_file()
+        )
+        listed = [
+            f"{path} ({time.strftime('%Y-%m-%d %H:%M', time.localtime(path.stat().st_mtime))})"
+            for path in found[:MOST_CAPTURES]
+        ]
+    except OSError:
+        return []
+    if len(found) > MOST_CAPTURES:
+        listed.append(f"and {len(found) - MOST_CAPTURES} more in {folder}")
+    return listed
+
+
 def _paid_for(outcome: session.Outcome, other: session.Outcome) -> session.Outcome:
     """The ticket's session, carrying what another session spent for it."""
     return replace(
@@ -177,7 +204,11 @@ def _paid_for(outcome: session.Outcome, other: session.Outcome) -> session.Outco
 
 
 class Review(Base):
-    """The branch read against its ticket before the push, and handed back once."""
+    """The branch read against its ticket before the push, and handed back once.
+
+    The local CI, when the project has one, has run on the branch by then: the
+    reader runs nothing, so what ran is what it is told (`Execution._ci_before_review`).
+    """
 
     def _reviews(self, job: Job) -> bool:
         """Whether this ticket's branch is read before its push: the project's word, else the file's."""
@@ -204,6 +235,9 @@ class Review(Base):
             or job.agent.model
             or self.config.runner.model
         )
+        checked = self._ci_before_review(job)
+        if checked.ran:
+            checked = replace(checked, ran=replace(checked.ran, tail=vault.mask(checked.ran.tail)))
         state.enter(job.ticket.id, "review", model)
         self.say(f"    · self-review on {model or 'the default model'}")
         read = self._paid(
@@ -216,6 +250,8 @@ class Review(Base):
                 instructions(job.workdir),
                 cut=len(diff) > DIFF_LIMIT,
                 most=MOST,
+                ci=checked,
+                captures=captures(captures_dir(job.workdir)),
             ),
             cwd=job.workdir,
             log=log.with_name(f"{log.stem}-review{log.suffix}"),

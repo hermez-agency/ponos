@@ -54,8 +54,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Container
     from pathlib import Path
 
+    from . import local_ci, rotation
     from . import question as question_module
-    from . import rotation
     from .board import InHand
     from .cleanup import Tidied
     from .projects import Project
@@ -182,6 +182,8 @@ if TYPE_CHECKING:
         ) -> dict[str, Any] | None: ...
 
         # review.py
+        def _ci_before_review(self, job: Job) -> local_ci.Checked: ...
+        def _reviews(self, job: Job) -> bool: ...
         def _self_review(self, job: Job, outcome: session.Outcome) -> session.Outcome: ...
 
         # reports.py

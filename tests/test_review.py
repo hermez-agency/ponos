@@ -11,7 +11,7 @@ from typing import Any
 from support import _board_runner, _reviewed, case
 
 from ponos import git as git_module
-from ponos import project_settings, projects, review, session
+from ponos import local_ci, project_settings, projects, prompt, review, session
 from ponos import ticket as ticket_module
 from ponos.runner import Runner
 from ponos.voice import Voice
@@ -87,6 +87,60 @@ def the_pull_request_section_says_what_was_raised_fixed_and_left() -> None:
     unfinished = review.section(Voice("en"), points[:1], [], [], "", finished=False)
     assert "1 blocking point" in unfinished and "did not finish" in unfinished, unfinished
     assert "Fixed:" not in unfinished
+
+
+# -- what the reviewer is told ran ---------------------------------------------
+
+
+def _asked(**values: Any) -> str:
+    return prompt.review("T", "Corps", "main", "+x", "", **values)
+
+
+def _ran(ok: bool, tail: str, code: int = 0, **values: Any) -> local_ci.Checked:
+    run = local_ci.Run(ok, code, tail, 41.6, Path("/logs/ci.log"), **values)
+    return local_ci.Checked(plan=local_ci.Plan(["sh"], "project", "make ci"), ran=run)
+
+
+@case
+def the_reviewer_is_told_a_green_ci_with_its_command_and_the_end_of_its_output() -> None:
+    output = "\n".join(f"ligne {n}" for n in range(200)) + "\n12 passed"
+    asked = _asked(ci=_ran(True, output))
+    assert "with `make ci`: **green** (exit 0, 42s)" in asked, asked
+    assert "12 passed" in asked and "ligne 0\n" not in asked, "only the end is shown"
+    assert "It was not run" not in asked
+
+
+@case
+def the_reviewer_is_told_a_red_ci_and_that_it_is_blocking() -> None:
+    asked = _asked(ci=_ran(False, "1 failed", code=3))
+    assert "**red** (exit 3, 42s)" in asked and "1 failed" in asked, asked
+    assert "a red CI above" in asked
+    late = _asked(ci=_ran(False, "", code=-9, timed_out=True))
+    assert "**red**: stopped before its end, out of time (42s)" in late, late
+
+
+@case
+def the_reviewer_is_told_the_ci_was_not_run_and_why() -> None:
+    asked = _asked(ci=local_ci.Checked(skipped="local CI is off for this project"))
+    assert "It was not run: local CI is off for this project." in asked, asked
+    assert "**green**" not in asked and "**red**" not in asked
+    assert "It was not run: the runner did not run it." in _asked()
+
+
+@case
+def the_reviewer_is_given_the_session_s_screenshots_when_there_are_some() -> None:
+    folder = Path(tempfile.mkdtemp())
+    assert review.captures(folder / "absent") == []
+    assert "The session saved none." in _asked(captures=review.captures(folder))
+    (folder / "mobile").mkdir()
+    (folder / "mobile" / "liste.PNG").write_bytes(b"x")
+    (folder / "notes.txt").write_text("non")
+    found = review.captures(folder)
+    assert len(found) == 1 and found[0].startswith(f"{folder / 'mobile' / 'liste.PNG'} (2"), found
+    assert f"- {found[0]}" in _asked(captures=found)
+    for n in range(review.MOST_CAPTURES + 2):
+        (folder / f"{n:02}.png").write_bytes(b"x")
+    assert review.captures(folder)[-1] == f"and 3 more in {folder}"
 
 
 # -- the pass ----------------------------------------------------------------------
