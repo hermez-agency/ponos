@@ -21,6 +21,7 @@ interface Message {
   role: "user" | "assistant"
   parts: ({ type: "text"; content: string } | { type: "tool-call"; id: string; name: string; arguments: string; state: string })[]
   createdAt?: Date
+  metadata?: unknown
 }
 
 const world = vi.hoisted(() => ({
@@ -30,6 +31,8 @@ const world = vi.hoisted(() => ({
   drawn: {} as Record<string, number>,
   filled: [] as [string, [number, number] | undefined][],
   sent: [] as string[],
+  said: [] as [string, unknown][],
+  onSend: null as null | ((text: string, attachments: unknown[]) => Promise<boolean>),
 }))
 
 function change(state: Record<string, unknown>, messages = world.messages) {
@@ -50,7 +53,13 @@ vi.mock("@/hooks/use-console", async () => {
 })
 
 vi.mock("@tanstack/ai-react", () => ({
-  useChat: () => ({ messages: world.messages, sendMessage: () => Promise.resolve() }),
+  useChat: () => ({
+    messages: world.messages,
+    sendMessage: (text: string, options: unknown) => {
+      world.said.push([text, options])
+      return Promise.resolve()
+    },
+  }),
 }))
 
 vi.mock("@/lib/agui", async (original) => ({
@@ -68,7 +77,14 @@ vi.mock("@/components/chat/chat-message", () => ({
 vi.mock("./composer", async () => {
   const { useImperativeHandle } = await import("react")
   return {
-    Composer: ({ ref }: { ref: import("react").Ref<unknown> }) => {
+    Composer: ({
+      ref,
+      onSend,
+    }: {
+      ref: import("react").Ref<unknown>
+      onSend: (text: string, attachments: unknown[]) => Promise<boolean>
+    }) => {
+      world.onSend = onSend
       useImperativeHandle(ref, () => ({
         add: () => {},
         focus: () => {},
@@ -91,6 +107,8 @@ beforeEach(() => {
   world.drawn = {}
   world.filled = []
   world.sent = []
+  world.said = []
+  world.onSend = null
   world.listeners.clear()
   world.messages = [text("u1", "user", "Hello"), text("a1", "assistant", "Hi there")]
   world.state = {
@@ -238,5 +256,65 @@ describe("the time of the conversation", () => {
 
     change({ busy: false }, [...asked, text("a2", "assistant", "Done")])
     expect(container.querySelector("[data-slot=working]")).toBeNull()
+  })
+})
+
+describe("what a message offers", () => {
+  const failed = (id: string): Message => ({
+    ...text(id, "assistant", "Halfway"),
+    metadata: { ponos: { role: "error", error: "The model is overloaded." } },
+  })
+
+  test("Copy puts the message's Markdown on the clipboard, and says so", async () => {
+    const written: string[] = []
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: (said: string) => Promise.resolve(void written.push(said)) },
+    })
+    render(<ConsolePane />)
+    const copies = screen.getAllByRole("button", { name: "Copy the message" })
+    expect(copies).toHaveLength(2)
+    await act(async () => fireEvent.click(copies[1]!))
+    expect(written).toEqual(["Hi there"])
+    expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy()
+    expect(screen.getAllByRole("status").map((status) => status.textContent)).toContain("Copied")
+    expect(world.drawn).toEqual({ u1: 1, a1: 1 })
+  })
+
+  test("your last message alone is edited, and sent it replaces itself", async () => {
+    world.messages = [...world.messages, text("u2", "user", "And the drafts?"), text("a2", "assistant", "Two.")]
+    render(<ConsolePane />)
+    const edits = screen.getAllByRole("button", { name: "Edit and send again" })
+    expect(edits).toHaveLength(1)
+    fireEvent.click(edits[0]!)
+    expect(world.filled).toEqual([["And the drafts?", undefined]])
+    expect(screen.getByText("Editing your last message: its answer will be replaced.")).toBeTruthy()
+    // Back in the field: no message is drawn again for it.
+    expect(world.drawn).toEqual({ u1: 1, a1: 1, u2: 1, a2: 1 })
+
+    await act(async () => void (await world.onSend!("And the ideas?", [])))
+    expect(world.said).toEqual([["And the ideas?", { body: { attachments: [], replaces: "u2" } }]])
+    expect(screen.queryByText("Editing your last message: its answer will be replaced.")).toBeNull()
+  })
+
+  test("nothing is edited nor tried again while a turn runs", () => {
+    world.messages = [text("u1", "user", "Hello"), failed("a1")]
+    render(<ConsolePane />)
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy()
+    change({ busy: true })
+    expect(screen.queryByRole("button", { name: "Edit and send again" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull()
+  })
+
+  test("a turn that failed is tried again with the message it answered", () => {
+    world.messages = [text("u1", "user", "Hello"), failed("a1")]
+    render(<ConsolePane />)
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }))
+    expect(world.said).toEqual([["Hello", { body: { attachments: [], replaces: "u1" } }]])
+  })
+
+  test("an answer offers to become a ticket, and your messages do not", () => {
+    render(<ConsolePane />)
+    expect(screen.getAllByRole("button", { name: "Make a ticket of this answer" })).toHaveLength(1)
   })
 })

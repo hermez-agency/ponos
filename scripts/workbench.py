@@ -115,6 +115,12 @@ def answered(call, content, failed=False):
     say({{"type": "user", "message": {{"content": [{{"type": "tool_result", "tool_use_id": call,
         "is_error": failed, "content": content}}]}}}})
 
+if "fail-once" in prompt and not (pathlib.Path.home() / "failed-once").exists():
+    # A turn that goes wrong the first time it is asked, and answers when tried again.
+    (pathlib.Path.home() / "failed-once").write_text("1")
+    say({{"type": "result", "is_error": True, "result": "The model is overloaded.", "session_id": session, "total_cost_usd": 0, "num_turns": 1}})
+    sys.exit(1)
+
 say({{"type": "assistant", "message": {{"content": [{{"type": "text", "text": "Let me look."}}]}}}})
 use("Read", "toolu_read", file_path="/home/me/app/src/api.py")
 answered("toolu_read", "def api():\\n    return board()")

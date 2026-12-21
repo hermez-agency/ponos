@@ -31,6 +31,7 @@ sent, like anything typed.
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import queue
@@ -215,6 +216,62 @@ class Message:
             "createdAt": self.at,
             "metadata": {"ponos": ponos},
         }
+
+
+def _prompt_text(content: Any) -> str | None:
+    """The words of a prompt in Claude Code's transcript; None for a tool's result."""
+    if isinstance(content, str):
+        return content
+    if not isinstance(content, list):
+        return None
+    blocks = [block for block in content if isinstance(block, dict)]
+    if any(block.get("type") == "tool_result" for block in blocks):
+        return None
+    return "\n".join(str(block.get("text", "")) for block in blocks if block.get("type") == "text")
+
+
+def _cut_before(session_id: str, text: str) -> str | None:
+    """Where to cut a session so that it ends before its last prompt, if that prompt says `text`.
+
+    The uuid of the message the prompt answered — the last of the turn before
+    it, which `--resume-session-at` keeps — or "" when the prompt opened the
+    session. None when the session's last prompt is not this one: the message
+    never reached it, and there is nothing to cut.
+    """
+    entries: dict[str, dict[str, Any]] = {}
+    last: dict[str, Any] | None = None
+    try:
+        for path in session.PROJECTS.glob(f"*/{session_id}.jsonl"):
+            with path.open(encoding="utf-8", errors="replace") as handle:
+                for line in handle:
+                    try:
+                        entry = json.loads(line)
+                    except ValueError:
+                        continue
+                    if not isinstance(entry, dict) or entry.get("isSidechain"):
+                        continue
+                    if entry.get("uuid"):
+                        entries[str(entry["uuid"])] = entry
+                    message = entry.get("message")
+                    if (
+                        entry.get("type") == "user"
+                        and not entry.get("isMeta")
+                        and isinstance(message, dict)
+                        and _prompt_text(message.get("content")) is not None
+                    ):
+                        last = entry
+    except OSError:
+        return None
+    if last is None:
+        return None
+    said = _prompt_text(last["message"].get("content")) or ""
+    if text.strip() and text.strip() not in said:
+        return None
+    parent = last.get("parentUuid")
+    # The prompt's parent may be the CLI's own bookkeeping: the cut is at a message.
+    while str(parent) in entries and entries[str(parent)].get("type") not in ("assistant", "user"):
+        parent = entries[str(parent)].get("parentUuid")
+    return str(parent or "")
 
 
 def _messages(row: dict[str, Any]) -> list[Message]:
@@ -588,6 +645,9 @@ class Chat:
         # A turn that ended before its time (Stop, or an error) leaves the queue
         # alone until somebody chooses between sending it and throwing it away.
         self.held = False
+        # Your last message taken back to be said again (`_rewind`): the session
+        # the next turn starts from, cut before it — (session, message uuid).
+        self._cut: tuple[str, str] | None = None
         # The turn in flight, as AG-UI says it (see agui.py): what a page that
         # opens mid-turn is drawn, and what the events of the session go through.
         self.turn: agui.Turn | None = None
@@ -821,12 +881,17 @@ class Chat:
         attached: list[str] | None = None,
         run_id: str = "",
         message_id: str = "",
+        replaces: str = "",
     ) -> dict[str, Any]:
         """Say something to the workspace — now, or behind the turn in flight.
 
         `run_id` and `message_id` are the names `useChat` gave the run and the
         message, when they came through AG-UI (see `run`): the turn is said
         under them, so the page that sent it recognises its own.
+
+        `replaces` names your last message, edited or tried again: it and what
+        answered it leave the conversation, and the turn starts where it stood
+        (see `_rewind`).
 
         It waits, in this conversation's queue, behind the turn in flight, and
         also when every place is taken by other conversations' turns.
@@ -846,6 +911,8 @@ class Chat:
             )
         with self._lock:
             self.chats.hold(self)
+            if replaces:
+                self._rewind(replaces)
             if self._busy or self.queue or not self.chats.room():
                 # Behind the turn in flight, and behind whatever already waits.
                 self.queue.append(Queued(text, carried, run_id=run_id, message_id=message_id))
@@ -871,12 +938,56 @@ class Chat:
         message = agui.last_user(list(given.get("messages") or []))
         forwarded = given.get("forwardedProps")
         attached = forwarded.get("attachments") if isinstance(forwarded, dict) else None
+        replaces = forwarded.get("replaces") if isinstance(forwarded, dict) else None
         return self.send(
             agui.user_text(message),
             [str(item) for item in attached or []],
             run_id=str(given.get("runId") or ""),
             message_id=str(message.get("id") or ""),
+            replaces=str(replaces or ""),
         )
+
+    def _rewind(self, replaces: str) -> None:
+        """Take your last message back, and what answered it. The lock is held.
+
+        Only the last one, and only between turns: an earlier message has
+        answers built on it, and a turn in flight is answering this one. The
+        session is not rewritten — Claude Code cuts a copy of it before the
+        message (`--fork-session --resume-session-at`, as forks.py does), so
+        the turn that replaces it does not remember what it replaces. A message
+        that never reached the session (a turn that failed before Claude Code
+        wrote it) needs no cut, and the first one needs a session of its own.
+        """
+        if self._busy or self.queue:
+            raise ValueError("wait for the turn in flight to end before sending a message again")
+        index = next(
+            (n for n in range(len(self.messages) - 1, -1, -1) if self.messages[n].role == "you"),
+            -1,
+        )
+        if index < 0 or (self.messages[index].id or f"{self.id}-{index}") != replaces:
+            raise ValueError("only your last message can be sent again")
+        taken = self.messages[index]
+        answered = len(self.messages) > index + 1
+        self.messages = self.messages[:index]
+        if answered:
+            self.turns = max(0, self.turns - 1)
+        if not self.messages:
+            # The first message: a new session, brief included, and a title of its own.
+            self.session_id = ""
+            self._cut = None
+            if not self.renamed:
+                self.title = ""
+            return
+        base = self._cut[0] if self._cut else self.session_id
+        if not base:
+            return
+        found = _cut_before(base, taken.text)
+        if found is None:
+            return
+        if found:
+            self._cut = (base, found)
+        else:
+            self.session_id, self._cut = "", None
 
     def _begin(
         self,
@@ -889,8 +1000,9 @@ class Chat:
         self._busy = True
         self.unread = False
         self._stop = threading.Event()
-        first = not self.session_id
-        if first:
+        fork, self._cut = self._cut, None
+        first = not self.session_id and fork is None
+        if first or fork is not None:
             self.session_id = session.new_id()
         said = [attachment.as_dict() for attachment in carried]
         self.messages.append(
@@ -909,7 +1021,7 @@ class Chat:
         self._emit(turn.started())
         thread = threading.Thread(
             target=self._turn,
-            args=(text, first, carried, self._stop, turn),
+            args=(text, first, carried, self._stop, turn, fork),
             name="tr-chat",
             daemon=True,
         )
@@ -1014,6 +1126,7 @@ class Chat:
         carried: list[files.Attachment] | None = None,
         stop: threading.Event | None = None,
         turn: agui.Turn | None = None,
+        fork: tuple[str, str] | None = None,
     ) -> None:
         started = time.monotonic()
         turn = turn or agui.Turn(self.id)
@@ -1057,12 +1170,14 @@ class Chat:
                     attribution=self.config.claude.attribution,
                     mcp_config=servers,
                     guard=guard,
+                    fork=fork,
                 )
         except Exception as error:
             self._journal_desktop(guard)
             logger.exception("console: the turn failed", extra=log_module.FILE_ONLY)
             with self._lock:
                 self._stop = None
+                self._unforked(fork)
                 self.messages.append(
                     Message(
                         "error",
@@ -1090,7 +1205,7 @@ class Chat:
 
         self._journal_desktop(guard)
         if outcome.stopped:
-            self._stopped(outcome, first, started, turn)
+            self._stopped(outcome, first, started, turn, fork)
             return
 
         answer = outcome.answer or outcome.error or "(no answer)"
@@ -1098,6 +1213,8 @@ class Chat:
         last = turn.concluded(outcome.answer) if outcome.ok else []
         with self._lock:
             self._stop = None
+            if not outcome.ok:
+                self._unforked(fork)
             self.turns += 1
             self.messages.append(
                 Message(
@@ -1218,8 +1335,18 @@ class Chat:
             shutil.rmtree(workdir, ignore_errors=True)
         return outcome.answer if outcome.ok else ""
 
+    def _unforked(self, fork: tuple[str, str] | None) -> None:
+        """A cut copy Claude Code never wrote: the session it was cut from, cut at the next turn."""
+        if fork is not None and not session.exists(self.session_id):
+            self.session_id, self._cut = fork[0], fork
+
     def _stopped(
-        self, outcome: session.Outcome, first: bool, started: float, turn: agui.Turn
+        self,
+        outcome: session.Outcome,
+        first: bool,
+        started: float,
+        turn: agui.Turn,
+        fork: tuple[str, str] | None = None,
     ) -> None:
         """A turn you ended: what it had said is kept, and so is the session.
 
@@ -1233,6 +1360,7 @@ class Chat:
             if first and not session.exists(self.session_id):
                 self.session_id = ""
             else:
+                self._unforked(fork)
                 self.turns += 1
             seconds = round(time.monotonic() - started, 1)
             self.messages.append(

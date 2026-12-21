@@ -819,6 +819,13 @@ export const FRENCH: Record<string, string> = {
   Interrupt: "Interrompre",
   Listen: "Écouter",
   "Stop listening": "Arrêter la lecture",
+  "Copy the message": "Copier le message",
+  "Edit and send again": "Modifier et renvoyer",
+  "Make a ticket of this answer": "En faire un ticket",
+  "From the conversation “{{title}}”": "Depuis la conversation « {{title}} »",
+  "Open the conversation": "Ouvrir la conversation",
+  "Editing your last message: its answer will be replaced.":
+    "Vous modifiez votre dernier message : sa réponse sera remplacée.",
   "The answer could not be read aloud": "La réponse n'a pas pu être lue à voix haute",
   "The voice could not speak": "La voix n'a pas pu parler",
   "The voice is not available": "La voix n'est pas disponible",
@@ -2236,6 +2243,9 @@ export const FRENCH: Record<string, string> = {
   "{{model}} runs on OpenRouter, which has no key: pick a Claude model, or add the key in the settings": "{{model}} passe par OpenRouter, qui n'a pas de clé : choisissez un modèle Claude, ou ajoutez la clé dans les réglages.",
   "this run is for another conversation — reload the page": "Cet envoi vise une autre conversation — rechargez la page.",
   "no such waiting message": "Ce message en attente n'existe plus.",
+  "wait for the turn in flight to end before sending a message again":
+    "Attendez la fin du tour en cours avant de renvoyer un message.",
+  "only your last message can be sent again": "Seul votre dernier message peut être renvoyé.",
   "unbalanced quotes: {{error}}": "Guillemets mal fermés : {{error}}",
   "no command": "Aucune commande.",
   "unknown command “{{verb}}” — try one of: {{offered}}": "Commande inconnue « {{verb}} » — essayez l'une de celles-ci : {{offered}}",

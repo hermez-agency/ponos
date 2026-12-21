@@ -1617,3 +1617,193 @@ def a_write_that_names_its_conversation_goes_to_that_one_alone() -> None:
         chat.send("make a ticket")
         _settled(chat)
         assert chat.messages[-1].touches == []
+
+
+# -- your last message, said again ---------------------------------------------
+
+
+def _recording(chat: _Chat, ok: bool = True) -> list[dict[str, Any]]:
+    """The `_chat` session, keeping what each turn was started with."""
+    calls: list[dict[str, Any]] = []
+
+    def run(prompt: str, **rest: Any) -> session.Outcome:
+        calls.append(rest)
+        chat.prompts.append(prompt)
+        return session.Outcome(
+            ok,
+            False,
+            rest["session_id"],
+            "",
+            Path("/dev/null"),
+            answer="seen",
+            error="" if ok else "overloaded",
+        )
+
+    session.run = run
+    return calls
+
+
+@contextmanager
+def _transcripts() -> Iterator[Path]:
+    """Claude Code's sessions, in a folder of the case's own."""
+    original = session.PROJECTS
+    with tempfile.TemporaryDirectory() as raw:
+        session.PROJECTS = Path(raw)
+        (session.PROJECTS / "-work").mkdir()
+        try:
+            yield session.PROJECTS / "-work"
+        finally:
+            session.PROJECTS = original
+
+
+def _filed(folder: Path, session_id: str, *prompts: str) -> None:
+    """A session's transcript: each prompt, a step of the CLI's own, and an answer."""
+    lines: list[dict[str, Any]] = []
+    parent: str | None = None
+    for n, prompt in enumerate(prompts):
+        asked = {"type": "user", "uuid": f"u{n}", "parentUuid": parent}
+        lines.append({**asked, "message": {"role": "user", "content": prompt}})
+        result = [{"type": "tool_result", "tool_use_id": "t", "content": "ok"}]
+        lines.append(
+            {"type": "user", "uuid": f"r{n}", "parentUuid": f"u{n}", "message": {"content": result}}
+        )
+        lines.append({"type": "assistant", "uuid": f"a{n}", "parentUuid": f"r{n}", "message": {}})
+        lines.append({"type": "system", "uuid": f"s{n}", "parentUuid": f"a{n}"})
+        parent = f"s{n}"
+    (folder / f"{session_id}.jsonl").write_text("\n".join(json.dumps(line) for line in lines))
+
+
+def _again_said(chat: _Chat, text: str, replaces: str) -> None:
+    chat.run(
+        {
+            "threadId": chat.id,
+            "messages": [{"id": "m-new", "role": "user", "content": text}],
+            "forwardedProps": {"replaces": replaces},
+        }
+    )
+    _settled(chat)
+
+
+@case
+def your_last_message_said_again_replaces_its_exchange_and_cuts_the_session() -> None:
+    """Edited, or tried again: the exchange it opened goes, and the session forgets it.
+
+    Claude Code cuts a copy of the session before the message — at the last
+    message of the turn before, past the CLI's own bookkeeping — and the turn
+    runs in the copy, not in the session that remembers the answer it replaces.
+    """
+    with _transcripts() as folder, _chat() as chat:
+        calls = _recording(chat)
+        chat.send("count the tickets")
+        _settled(chat)
+        chat.send("and the drafts?")
+        _settled(chat)
+        first = chat.session_id
+        _filed(folder, first, "frame\n\ncount the tickets", "and the drafts?")
+        replaced = chat.messages[-2].id
+        _again_said(chat, "and the ideas?", replaced)
+
+        assert [(m.role, m.text) for m in chat.messages] == [
+            ("you", "count the tickets"),
+            ("workspace", "seen"),
+            ("you", "and the ideas?"),
+            ("workspace", "seen"),
+        ]
+        assert chat.messages[-2].id == "m-new"
+        assert calls[-1]["fork"] == (first, "a0"), calls[-1]
+        assert calls[-1]["session_id"] != first and chat.session_id == calls[-1]["session_id"]
+        assert chat.prompts[-1] == "and the ideas?", "the frame is in the copy already"
+        assert chat.turns == 2
+        # The next turn carries on in the copy, with nothing more to cut.
+        chat.send("thanks")
+        _settled(chat)
+        assert calls[-1]["fork"] is None and calls[-1]["resume"] is True
+        assert calls[-1]["session_id"] == chat.session_id
+
+
+@case
+def only_your_last_message_between_two_turns_can_be_said_again() -> None:
+    with _transcripts(), _chat() as chat:
+        _recording(chat)
+        chat.send("one")
+        _settled(chat)
+        chat.send("two")
+        _settled(chat)
+        before = [m.as_dict() for m in chat.messages]
+        for replaced in (chat.messages[0].id, "someone-else", chat.messages[-1].id):
+            try:
+                _again_said(chat, "three", replaced)
+            except ValueError:
+                continue
+            raise AssertionError(f"{replaced} was replaced")
+        assert [m.as_dict() for m in chat.messages] == before
+        original = session.exists
+        try:
+            _halting(chat)
+            chat.send("slowly")
+            try:
+                chat.send("now", replaces=chat.messages[-1].id)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("replaced under a turn in flight")
+            chat.stop()
+            _settled(chat)
+        finally:
+            session.exists = original
+
+
+@case
+def a_first_message_said_again_starts_a_session_of_its_own() -> None:
+    with _transcripts(), _chat() as chat:
+        calls = _recording(chat, ok=False)
+        chat.send("hello")
+        _settled(chat)
+        assert chat.messages[-1].role == "error"
+        first = chat.session_id
+        _again_said(chat, "hello", chat.messages[0].id)
+        assert [m.role for m in chat.messages] == ["you", "error"]
+        assert calls[-1]["fork"] is None and calls[-1]["resume"] is False
+        assert chat.session_id != first
+        assert chat.prompts[-1] != "hello", "with the brief, as a first turn is"
+
+
+@case
+def a_message_that_never_reached_the_session_is_said_again_without_a_cut() -> None:
+    """A turn that failed before Claude Code wrote its prompt left nothing to forget."""
+    with _transcripts() as folder, _chat() as chat:
+        calls = _recording(chat)
+        chat.send("one")
+        _settled(chat)
+        _filed(folder, chat.session_id, "frame\n\none")
+        _recording(chat, ok=False)
+        chat.send("two")
+        _settled(chat)
+        calls = _recording(chat)
+        _again_said(chat, "two", chat.messages[-2].id)
+        assert calls[-1]["fork"] is None and calls[-1]["resume"] is True
+        assert [m.text for m in chat.messages] == ["one", "seen", "two", "seen"]
+
+
+@case
+def a_cut_copy_never_written_leaves_the_cut_for_the_next_turn() -> None:
+    original = session.exists
+    try:
+        with _transcripts() as folder, _chat() as chat:
+            _recording(chat)
+            chat.send("one")
+            _settled(chat)
+            chat.send("two")
+            _settled(chat)
+            first = chat.session_id
+            _filed(folder, first, "frame\n\none", "two")
+            calls = _recording(chat, ok=False)
+            session.exists = lambda session_id: session_id == first
+            _again_said(chat, "deux", chat.messages[-2].id)
+            assert calls[-1]["fork"] == (first, "a0")
+            assert chat.session_id == first, "not a session nothing answers to"
+            calls = _recording(chat)
+            _again_said(chat, "deux", chat.messages[-2].id)
+            assert calls[-1]["fork"] == (first, "a0"), "still cut before « two »"
+    finally:
+        session.exists = original
