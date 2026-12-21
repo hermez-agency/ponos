@@ -732,7 +732,8 @@ The review a pull request gets from you comes late, and finds what a reading aga
 ticket finds in a minute: a test the ticket asked for and nobody wrote, a generated file
 not regenerated, a translation forgotten, a done criterion met only in words. So once the
 session has committed, and before anything is pushed, a second session reads the branch —
-`runner.self_review`, on by default:
+`runner.self_review`, on by default. The branch is first replayed onto its base, and the
+[local CI](configuration.md#the-rest-of-the-file), when the project has one, is run on it:
 
 1. A short session of its own starts in the worktree, in **plan mode** (it reads, it
    cannot write), on `runner.review_model` (`sonnet` by default; empty, the ticket's
@@ -742,11 +743,17 @@ session has committed, and before anything is pushed, a second session reads the
    missing tests, a generated file or a translation left behind, a plain mistake. Not
    style. It answers `REVIEW: ok`, or `REVIEW: blocking` and at most eight points, each
    with its file and its reason.
+
+   It runs nothing, so it is told what did: the local CI's command, verdict (a red one is
+   blocking) and the last lines of its output — or that none ran, and why, so that no test
+   is taken for passed. It is also given the list of the screenshots the session saved in
+   the folder its prompt named (`captures/<worktree>/`, in Ponos's state directory).
 2. With points, the ticket's own session is picked up **once** (`--resume`) with them: it
    fixes and commits what it agrees with, and says, point by point, `FIXED:` or `LEFT:`
    and why. It is not asked again.
-3. Then the branch goes on its way as before — replayed onto its base, the local CI if
-   there is one, the push — and the pull request opens **whatever happened**. Its
+3. Then the local CI has its say: a red run goes back to the session to be fixed, and what
+   the review had fixed is run again — a commit already run is not run twice. After the
+   push, the pull request opens **whatever the review said**. Its
    description carries a **Review** section under the summary: the points raised, what
    was fixed and what was left. The ticket's report says it in one line (*Review: 2
    blocking points, the session picked up once — fixed: 1, left: 1.*).

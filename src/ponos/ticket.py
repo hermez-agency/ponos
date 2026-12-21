@@ -24,6 +24,7 @@ from .projects import Project
 
 if TYPE_CHECKING:
     from .forks import Fork
+    from .local_ci import Checked
 
 
 @dataclass
@@ -127,6 +128,9 @@ class Job:
     # What the self-review raised and what became of it, as the pull request
     # says it under the session's summary — see review.py. "" for nothing to say.
     review: str = ""
+    # The local CI of this run, once somebody asked about it: the self-review
+    # is told it, and `Execution._local_ci` does not run the same commit twice.
+    ci: Checked | None = None
     # Whether the worktree was an earlier attempt's branch, picked up — which
     # makes its push a forced one. Kept on the job so that a session adopted
     # after a restart pushes the way the one that started it would have.

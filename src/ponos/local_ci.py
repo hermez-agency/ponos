@@ -31,6 +31,11 @@ flight are four of them at once: `runner.local_ci_concurrent` places, held as
 locks on files so that the console and the timer count the same places, and a
 run with none waits for one.
 
+**The runner's own code is taken off `PYTHONPATH`.** The daemon is started
+with its installed `src` on it, and a CI that inherited it would import that
+version of `ponos` rather than the branch's — on this repository, the tests of
+a branch passing or failing on code that is not the branch.
+
 GitHub's CI is not replaced: it still runs on the pull request, and it is still
 the one the merge waits for.
 """
@@ -171,6 +176,17 @@ class Run:
     timed_out: bool = False
 
 
+@dataclass(frozen=True)
+class Checked:
+    """A ticket's local CI as its run knows it: what runs, what it said, or why nothing did."""
+
+    plan: Plan = field(default_factory=Plan)
+    ran: Run | None = None
+    # The commit `ran` was run on: a later one has to be run again.
+    head: str = ""
+    skipped: str = ""
+
+
 def _tail(log: Path) -> str:
     try:
         text = log.read_text(encoding="utf-8", errors="replace")
@@ -180,10 +196,22 @@ def _tail(log: Path) -> str:
     return text[-TAIL_CHARACTERS:]
 
 
+def _without_runner(pythonpath: str) -> str:
+    """`PYTHONPATH` less every entry that provides `ponos`: the runner's own, never the branch's."""
+    return os.pathsep.join(
+        entry
+        for entry in pythonpath.split(os.pathsep)
+        if entry and not (Path(entry) / "ponos" / "__init__.py").is_file()
+    )
+
+
 def environment(ci_name: str, secrets: dict[str, str] | None = None) -> dict[str, str]:
     """The command's environment: the runner's, the project's keys, and the ticket's names."""
+    own = dict(os.environ)
+    if kept := _without_runner(own.pop("PYTHONPATH", "")):
+        own["PYTHONPATH"] = kept
     return {
-        **os.environ,
+        **own,
         **(secrets or {}),
         # Read by most test runners as "nobody is watching": no watch mode, no
         # prompt, no colours waiting for a terminal.

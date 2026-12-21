@@ -64,6 +64,26 @@ def a_run_is_named_after_its_ticket_and_keeps_the_end_of_what_it_said() -> None:
 
 
 @case
+def the_runner_s_own_code_is_taken_off_the_ci_s_pythonpath() -> None:
+    installed, theirs = Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp())
+    (installed / "ponos").mkdir()
+    (installed / "ponos" / "__init__.py").write_text("")
+    previous = os.environ.get("PYTHONPATH")
+    try:
+        os.environ["PYTHONPATH"] = os.pathsep.join([str(installed), str(theirs)])
+        assert local_ci.environment("n")["PYTHONPATH"] == str(theirs)
+        os.environ["PYTHONPATH"] = str(installed)
+        assert "PYTHONPATH" not in local_ci.environment("n")
+        asked = local_ci.environment("n", {"PYTHONPATH": str(installed)})
+        assert asked["PYTHONPATH"] == str(installed), "what the project gives is left alone"
+    finally:
+        if previous is None:
+            os.environ.pop("PYTHONPATH", None)
+        else:
+            os.environ["PYTHONPATH"] = previous
+
+
+@case
 def a_local_ci_waits_for_a_place_when_the_machine_has_none_left(state_home: Path) -> None:
     order: list[str] = []
     waited = threading.Event()

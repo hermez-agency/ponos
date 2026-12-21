@@ -69,6 +69,7 @@ from . import (
     project_settings,
     resources,
     results,
+    review,
     session,
     skills,
     state,
@@ -335,7 +336,13 @@ class Execution(Base):
                     if job.backup
                     else ""
                 )
-                + (f"- {job.prepared}\n" if job.prepared else ""),
+                + (f"- {job.prepared}\n" if job.prepared else "")
+                + (
+                    f"- If you take screenshots, save them in `{review.captures_dir(job.workdir)}` "
+                    "(outside the repository): the review of your branch is given their list.\n"
+                    if subtype and job.project.is_code and self._reviews(job)
+                    else ""
+                ),
                 secrets=sorted(name for name in job.secrets if name not in job.addresses),
                 addresses=job.addresses,
                 workers=self.workers,
@@ -1001,16 +1008,16 @@ class Execution(Base):
         if commits == 0:
             return self._nothing_committed(job, outcome)
 
-        # Read against the ticket before anything else is done with it, so
-        # that what it has fixed is replayed and run by the local CI too.
-        outcome = self._self_review(job, outcome)
-        if stopped := self._halted(job, outcome):
-            return stopped
         pull_request = ""
         replayed = False
         if self.config.runner.push and self.config.runner.rebase:
             replayed = self._replay_branch(job)
-        # After the replay, so that what passes here is what is pushed.
+        # Read against the ticket once replayed, with what the local CI says of
+        # it; what the review has fixed is run again by that CI below.
+        outcome = self._self_review(job, outcome)
+        if stopped := self._halted(job, outcome):
+            return stopped
+        # After the replay and the review, so that what passes here is what is pushed.
         outcome, refused = self._local_ci(job, outcome)
         if refused:
             return refused
@@ -1221,6 +1228,43 @@ class Execution(Base):
 
     # -- the local CI, before the push ------------------------------------------
 
+    def _check_local_ci(self, job: Job) -> local_ci.Checked:
+        """What would run as this ticket's local CI, or why nothing does — said once, kept on the job."""
+        if job.ci is None:
+            job.ci = self._plan_local_ci(job)
+        return job.ci
+
+    def _plan_local_ci(self, job: Job) -> local_ci.Checked:
+        own = project_settings.local_ci(job.project.page_id)
+        enabled = own["enabled"] if own["enabled"] is not None else self.config.runner.local_ci
+        if not enabled:
+            return local_ci.Checked(skipped="local CI is off for this project")
+        if not local_ci.docker().available:
+            self.say("    · local CI skipped: Docker does not answer here")
+            return local_ci.Checked(skipped="Docker does not answer on this machine")
+        chosen = local_ci.plan(own["command"], job.workdir, job.ticket.id)
+        if not chosen:
+            self.say("    · local CI skipped: no command declared, and no act to run workflows")
+            job.notes.append(self.voice.say("local-ci-none"))
+            return local_ci.Checked(
+                skipped="the project declares no CI command, and there is no `act` for its workflows"
+            )
+        return local_ci.Checked(plan=chosen)
+
+    def _ci_before_review(self, job: Job) -> local_ci.Checked:
+        """The local CI run once on the branch the review is about to read, red or green.
+
+        A red one is not handed to the session here: the review reads it first,
+        and `_local_ci` takes the same run as its first attempt.
+        """
+        checked = self._check_local_ci(job)
+        if checked.plan:
+            log = job.log or state.log_file(short_id(job.ticket.id))
+            head = git.head(job.workdir)
+            ran = self._run_local_ci(job, checked.plan, log.with_name(f"{log.stem}-ci-0.log"))
+            job.ci = checked = replace(checked, ran=ran, head=head)
+        return checked
+
     def _local_ci(
         self, job: Job, outcome: session.Outcome
     ) -> tuple[session.Outcome, dict[str, Any] | None]:
@@ -1232,25 +1276,19 @@ class Execution(Base):
         goes on exactly as it did before: see local_ci.py.
         """
         project = job.project
-        own = project_settings.local_ci(project.page_id)
-        enabled = own["enabled"] if own["enabled"] is not None else self.config.runner.local_ci
-        if not enabled:
-            return outcome, None
-        docker = local_ci.docker()
-        if not docker.available:
-            self.say("    · local CI skipped: Docker does not answer here")
-            return outcome, None
-        chosen = local_ci.plan(own["command"], job.workdir, job.ticket.id)
-        said = self.voice
+        checked = self._check_local_ci(job)
+        chosen = checked.plan
         if not chosen:
-            self.say("    · local CI skipped: no command declared, and no act to run workflows")
-            job.notes.append(said.say("local-ci-none"))
             return outcome, None
+        said = self.voice
         attempts = self.config.runner.local_ci_attempts
         log = job.log or state.log_file(short_id(job.ticket.id))
-        ran: local_ci.Run | None = None
+        # The run the review was told of, when the branch has not moved since.
+        ran = checked.ran if checked.ran and checked.head == git.head(job.workdir) else None
         for attempt in range(1, attempts + 1):
-            ran = self._run_local_ci(job, chosen, log.with_name(f"{log.stem}-ci-{attempt}.log"))
+            if ran is None:
+                named = log.with_name(f"{log.stem}-ci-{attempt}.log")
+                ran = self._run_local_ci(job, chosen, named)
             if ran.ok:
                 job.notes.append(
                     said.say("local-ci-ok")
@@ -1263,6 +1301,7 @@ class Execution(Base):
             outcome = self._fix_local_ci(job, outcome, chosen, ran, attempt, attempts, log)
             if not outcome.ok:
                 return outcome, self._code_stopped(job, outcome)
+            ran = None
         assert ran is not None
         detail = (
             said.say(
