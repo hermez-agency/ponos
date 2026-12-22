@@ -11,7 +11,10 @@ side by side the likeliest killer is the OOM killer, and a ticket blocked on
 
 And one answer it gives every session it starts: how many workers its tests may
 take, its part of the cores (`share`), so that the sessions side by side do not
-each spread their suite over the whole machine.
+each spread their suite over the whole machine. Its part of those that are
+running, not of those that could: a session alone on twenty cores held to one
+worker because fifteen places exist waits a quarter of an hour on its tests, and
+is cut by its time limit with its code finished.
 
 Everything here answers "I do not know" rather than raising — an unreadable
 `/proc/meminfo`, a machine with no `journalctl`, a firewall that eats probes —
@@ -37,6 +40,12 @@ MEMINFO = "/proc/meminfo"
 # answering is a network; both silent is not one.
 ANTHROPIC = ("api.anthropic.com", 443)
 GITHUB = ("api.github.com", 443)
+
+# What bounds a session's workers, however free the machine looks at its launch:
+# the sessions that start after it take their part without taking back its own.
+WORKERS_AT_MOST = 8
+# A worker is a test process with, in a browser suite, a Chrome of its own.
+WORKER_MB = 1024
 
 
 def available_mb(path: str = MEMINFO) -> int | None:
@@ -114,18 +123,26 @@ def load() -> tuple[float, int] | None:
     return minute, cores()
 
 
-def share(workers: int, concurrent: int) -> int:
+def share(workers: int, running: int, concurrent: int) -> int:
     """How many test workers one session may start: `workers`, or its part of the cores.
 
-    Zero is the part: the cores divided among the `max_concurrent` sessions
-    that may run at once, one at the least. Every runner a session calls takes
-    a worker per core when nobody says otherwise — Vitest, Playwright,
-    `pytest -n auto` — and seven of them each believing they had twenty cores
-    is how the load reached 74.
+    Zero is the part: the cores divided among the `running` sessions, this one
+    included, and one more that may start next — while `max_concurrent` still
+    has a place for it. Never more than `WORKERS_AT_MOST`, nor than the free
+    memory holds; one at the least. Every runner a session calls takes a worker
+    per core when nobody says otherwise — Vitest, Playwright, `pytest -n auto` —
+    and seven of them each believing they had twenty cores is how the load
+    reached 74.
     """
     if workers > 0:
         return workers
-    return max(1, cores() // max(1, concurrent))
+    running = max(1, running)
+    sharing = max(running, min(running + 1, concurrent))
+    most = WORKERS_AT_MOST
+    free = available_mb()
+    if free is not None:
+        most = min(most, free // WORKER_MB)
+    return max(1, min(cores() // sharing, most))
 
 
 def overloaded(per_core: float) -> tuple[float, int] | None:

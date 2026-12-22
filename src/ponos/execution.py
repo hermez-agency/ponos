@@ -234,6 +234,7 @@ class Execution(Base):
         """
         state.enter(job.ticket.id, phase, detail)
         job.secrets = self._secrets(job)
+        job.workers = self.workers
         text = self._session_prompt(job, template, subtype)
         log = job.log or state.log_file(short_id(job.ticket.id))
         # The ticket first, then its agent, then the runner: the narrower the
@@ -346,7 +347,7 @@ class Execution(Base):
                 ),
                 secrets=sorted(name for name in job.secrets if name not in job.addresses),
                 addresses=job.addresses,
-                workers=self.workers,
+                workers=job.workers,
             )
             + (self._planned(job) if subtype else "")
             + self._browser_prompt(job)
@@ -666,6 +667,7 @@ class Execution(Base):
             resume=job.resume,
             fork=(fork.session, fork.anchor) if fork is not None else None,
             environment={**job.secrets, **self.environment_for(model), **self._github(job)},
+            workers=job.workers,
             on_event=_both(run.event, live.event if live else None),
             max_budget_usd=self.config.budget.per_ticket_usd,
             adopted=adopted,

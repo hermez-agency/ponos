@@ -19,6 +19,7 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 ### Changed
 
 - **L’accueil du site montre la console d’aujourd’hui, dans votre langue.** Le film du haut suit un seul ticket, de Prêt à En cours puis En revue, jusqu’à sa décision, cadré sur la carte pour se lire aussi sur un téléphone ; il est en français sur `/fr/`, en anglais ailleurs, en clair comme en sombre.
+- **Une session seule ne teste plus avec un seul worker.** La part des cœurs donnée à une session se calcule sur les sessions qui tournent à son lancement, plus une qui peut démarrer ensuite, et non plus sur `runner.max_concurrent` : avec 15 places sur 20 cœurs, une session seule passe de 1 worker à 8. Le plafond est de 8, et d'un par Go de mémoire libre.
 
 ### Fixed
 

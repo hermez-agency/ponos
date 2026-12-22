@@ -48,6 +48,8 @@ const TOTAL = Object.values(SPREAD).reduce((a, b) => a + b, DONE);
 const SERVER_PORT = 8790 + Math.floor(Math.random() * 100);
 const CHROME_PORT = 9290 + Math.floor(Math.random() * 100);
 const TOKEN = 'measure-board';
+// How long a press may take to draw the ticket's window before the run gives up.
+const WINDOW_TIMEOUT = 15_000;
 
 const scratch = mkdtempSync(join(tmpdir(), 'ponos-measure-'));
 const config = join(scratch, 'config.toml');
@@ -211,14 +213,16 @@ if (whole) {
   await sleep(3000);
 }
 
-// A spot on a card, by its index among the draft column's, clear of its
-// title, its buttons and its foot: a press on the card itself.
+// A spot on the title of a card, by its index among the draft column's: the
+// title is what opens the ticket, the rest of the card opens nothing. Its first
+// line box, not the box around both lines of a long one, whose middle may be
+// between two words.
 const spot = (index) =>
   evaluate(`(() => {
     const card = ${drafts}.querySelectorAll("[data-record-card]")[${index}];
     card.scrollIntoView({ block: "center" });
-    const box = card.getBoundingClientRect();
-    return { x: box.left + box.width - 12, y: box.top + 8 };
+    const box = card.querySelector('[data-slot="card-title"] a').getClientRects()[0];
+    return { x: box.left + Math.min(box.width / 2, 40), y: box.top + box.height / 2 };
   })()`);
 const since = (from, names) =>
   evaluate(
@@ -246,8 +250,13 @@ for (let run = 0; run < runs; run += 1) {
   await mouse('mousePressed', x, y);
   await mouse('mouseReleased', x, y);
   samples.drawn.push(
-    await evaluate(`new Promise((resolve) => {
-      const tick = () => document.querySelector('[role="dialog"]') ? resolve(performance.now() - ${from}) : setTimeout(tick, 2);
+    await evaluate(`new Promise((resolve, reject) => {
+      const tick = () => {
+        if (document.querySelector('[role="dialog"]')) resolve(performance.now() - ${from});
+        else if (performance.now() - ${from} > ${WINDOW_TIMEOUT})
+          reject(new Error("no ticket window ${WINDOW_TIMEOUT / 1000} s after pressing the title of the first draft card"));
+        else setTimeout(tick, 2);
+      };
       tick();
     })`),
   );

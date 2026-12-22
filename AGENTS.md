@@ -95,6 +95,12 @@ npm run dev     # serveur de dev avec hot reload, proxy /api vers un console dé
 npm run dev:demo  # le même, sur la console de démo (ci-dessous) : fausses données, sans réseau
 ```
 
+En session, lance les specs que le changement touche
+(`npx playwright test sessions.spec.ts`), pas toute la suite : la suite e2e
+complète revient à la CI, qui la passe sur la PR dès que `frontend/**` ou
+`src/ponos/web/**` change — une dizaine de minutes avec deux workers, davantage
+avec un seul.
+
 Travailler la console sans rien de réel, en trois lignes : `python3 scripts/demo.py`
 (un vrai `ponos service run` sur un board jetable, port 8791, jeton `demo`, état temporaire effacé à
 l'arrêt) ; `cd frontend && npm run dev:demo` ; ouvrir une fois

@@ -15,7 +15,15 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
-from support import FRONTEND, _board, _config, _environment, _git_answering, case
+from support import (
+    FRONTEND,
+    _board,
+    _config,
+    _environment,
+    _git_answering,
+    _patched,
+    case,
+)
 
 from ponos import config as C
 from ponos import db, store, update, workspace
@@ -56,19 +64,6 @@ def health_reports_a_project_whose_folder_is_gone_and_one_with_no_remote() -> No
     bare = health._project(config, {"id": "3", "name": "Bare", "repository": "", "path": str(repo)})
     assert [check.code for check in bare] == ["projects.path", "projects.remote"]
     assert bare[1].state == health.ERROR and bare[1].steps
-
-
-@contextmanager
-def _patched(target: object, **values: Any) -> Iterator[None]:
-    """Some attributes of a module replaced for the length of a block."""
-    original = {name: getattr(target, name) for name in values}
-    for name, value in values.items():
-        setattr(target, name, value)
-    try:
-        yield
-    finally:
-        for name, value in original.items():
-            setattr(target, name, value)
 
 
 def _doctor_said(function: Callable[..., int], *args: Any) -> tuple[int, str]:
@@ -634,12 +629,12 @@ def health_says_how_many_workers_a_session_is_given() -> None:
 
     for written, words in (
         (
-            {"max_concurrent": 7},
-            "take 2 workers at most: 20 cores shared by runner.max_concurrent (7)",
+            {"max_concurrent": 15},
+            "take 8 workers at most, fewer beside others: 20 cores shared by the sessions",
         ),
         ({"session_workers": 6}, "runner.session_workers = 6"),
     ):
-        with _patched(health.resources, cores=lambda: 20):
+        with _patched(health.resources, cores=lambda: 20, available_mb=lambda: 30_000):
             found = health._workers(_config(**cast(dict[str, Any], written)).runner)
         assert found.state == "info" and words in _lines([found]), _lines([found])
 

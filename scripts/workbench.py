@@ -199,6 +199,16 @@ def tool(name: str, payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+# What names an AI provider, its key or its address, in an environment.
+PROVIDER_VARIABLES = (
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+    "ANTHROPIC_BASE_URL",
+    "CLAUDE_CODE_OAUTH_TOKEN",
+    "OPENROUTER_API_KEY",
+)
+
+
 def stage(
     here: Path,
     *,
@@ -256,6 +266,10 @@ def stage(
     # Nor its desktop: with no session bus, even a configuration that turned
     # the notifications back on would have nowhere to post them.
     os.environ.pop("DBUS_SESSION_BUS_ADDRESS", None)
+    # Nor its AI providers: a key in the environment configures the provider, and
+    # the console then offers what an installation without one does not.
+    for name in PROVIDER_VARIABLES:
+        os.environ.pop(name, None)
     os.environ.update(
         PATH=f"{bin}{os.pathsep}{os.environ.get('PATH', '')}",
         HOME=str(here / "home"),
