@@ -1102,9 +1102,14 @@ live under `## [Unreleased]`, and nothing writes either of them by hand.
 python3 scripts/release.py bump minor    # promotes the notes and writes the version
 python3 tests/run.py
 python3 scripts/release.py check         # everything that must be true before a tag
-git commit -am "release: 0.2.0"
-git tag -a v0.2.0 -m "ponos 0.2.0" && git push origin v0.2.0
+git commit -am "release: 0.2.0"           # merged into main, and CI green on it
+python3 scripts/release.py tag           # on main: tags v0.2.0 and pushes it
 ```
+
+Nobody has to run that last line: the `release` job of `ci.yml` does, on every push to `main`,
+once every other job of the run has passed. `tag` asks GitHub what CI said of the commit and
+gives none to one that is not green, by hand as in CI — so never `git tag` a version yourself.
+If CI failed, fix it (or re-run its failed jobs) and the tag follows.
 
 The tag push is the whole request. `.github/workflows/release.yml` re-runs both suites at
 that commit and creates the GitHub release with the `## [0.2.0]` section as its body — so

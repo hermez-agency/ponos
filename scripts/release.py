@@ -24,6 +24,10 @@ The Dokploy template in `docker/dokploy/` pins the image of a version — never
 `latest` — and `bump` moves that pin with `__version__`, so the tagged tree
 points at the very image its tag publishes. `check` refuses a pin that lags.
 
+`tag` asks GitHub what ci.yml said of the very commit it is about to tag, and
+gives no tag to one that is not green: a tag is what installations update to,
+and one whose suite fails gets neither a release nor an image.
+
 `publish` is idempotent. It is run twice on purpose — once by the release
 workflow when the tag lands, and once by hand when Actions is not the one
 doing it — and the second run finds the release already there and says so.
@@ -33,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import json
 import os
 import re
 import subprocess
@@ -259,6 +264,40 @@ def tag_exists(tag: str) -> bool:
     return looked.returncode == 0
 
 
+def gh(*arguments: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["gh", *arguments], cwd=ROOT, capture_output=True, text=True, check=False, timeout=120
+    )
+
+
+def asked(*arguments: str) -> object:
+    looked = gh(*arguments)
+    if looked.returncode != 0:
+        raise Problem(f"GitHub could not be asked about CI: {looked.stderr.strip()}")
+    return json.loads(looked.stdout)
+
+
+def ci_problem(commit: str) -> str:
+    """Why CI has not passed `commit`, or "" when every job of it has.
+
+    Job by job rather than the run's own verdict: the `release` job of ci.yml
+    asks from inside the run, which has none yet.
+    """
+    runs = asked(
+        "run", "list", "--workflow", "ci.yml", "--event", "push",
+        "--commit", commit, "--limit", "1", "--json", "databaseId",
+    )  # fmt: skip
+    if not isinstance(runs, list) or not runs:
+        return f"ci.yml has not run on {commit[:8]}"
+    viewed = asked("run", "view", str(runs[0]["databaseId"]), "--json", "jobs")
+    assert isinstance(viewed, dict)
+    jobs = [job for job in viewed["jobs"] if job["name"] != "release"]
+    red = [job["name"] for job in jobs if job["conclusion"] != "success"]
+    if red or not jobs:
+        return f"CI is not green on {commit[:8]}: {', '.join(red) or 'no job'}"
+    return ""
+
+
 # -- the verbs ---------------------------------------------------------------
 
 
@@ -393,7 +432,8 @@ def command_tag(arguments: argparse.Namespace) -> int:
 
     This is what the `release` job of ci.yml runs on every push to main, so a
     version reaches its tag whoever merged it. It never moves a tag: a version
-    that has one is left alone, and one that does not pass `check` gets none.
+    that has one is left alone, and one that does not pass `check`, or whose
+    commit CI has not passed, gets none.
     """
     version = arguments.version or read_version()
     tag = f"v{version}"
@@ -401,6 +441,10 @@ def command_tag(arguments: argparse.Namespace) -> int:
         print(f"  · {tag} already exists — nothing to do")
         return 0
     if command_check(arguments) != 0:
+        return 1
+    problem = ci_problem(out("rev-parse", "HEAD"))
+    if problem:
+        print(f"  ✗ {problem}")
         return 1
     created = git("tag", "-a", tag, "-m", f"{NAME} {version}")
     if created.returncode != 0:

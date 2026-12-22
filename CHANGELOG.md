@@ -16,10 +16,47 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-22
+
+**Ponos passe en version 1.** Le board est le sien — la console et `ponos.db`, sans Notion ni autre service —, un démon lance les tickets en continu, et `config.toml` tient en une trentaine de clés. À partir d'ici, le numéro dit ce que l'en-tête de ce fichier promet : une mise à jour qui demande un geste sur votre machine change le premier chiffre, les autres s'installent sans vous.
+
+**La 1.0.0 n'a eu ni release GitHub ni image Docker.** Son tag `v1.0.0` a été posé alors que la suite échouait sur ce commit : deux pages du site, construites avant le nouveau menu, étaient périmées, et la publication s'est arrêtée là. Le tag reste où il est : une installation du canal release suit les tags, pas les releases, et une 0.2.0 a donc pu passer à la 1.0.0, à laquelle la 1.0.1 n'ajoute que ce que disent *Changed* et *Fixed* plus bas. Arrêtée sur son ancien `config.toml`, elle ne cherche plus de mise à jour : elle prend la 1.0.1 après `ponos config --convert` puis `ponos service on`, ou dès `ponos update`. Une installation en 1.0.0 qui tourne la prend toute seule. La 1.0.1 est la première version 1 publiée : prenez son image, `ghcr.io/hermez-agency/ponos:1.0.1`.
+
+**La 0.3.0 n'a jamais été publiée.** Elle a été écrite le 19 novembre, mais son tag n'a pas été posé : ni release, ni image, et le canal release en est resté à la 0.2.0. Si vous venez de la 0.2.0, vous recevez donc les deux d'un coup : ce qui suit, et tout ce que raconte la section [0.3.0](https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md#030---2026-11-19).
+
+Ce qui change le plus depuis la 0.2.0 :
+
+- **le board est à Ponos** : tickets, projets, objectifs, récurrences et contexte vivent dans `ponos.db`, avec un id court par ticket (`PON-142`), des dates, un agenda, un statut « En attente » ;
+- **un démon à la place des passes** : une place se libère, le ticket prêt suivant part, et une mise à jour laisse finir les sessions en cours ;
+- **on garde la main sur une session** : la corriger pendant qu'elle tourne, la mettre en pause, la relancer depuis une étape, lui interdire des chemins ou des commandes (`[guards]`) ;
+- **les secrets sont dans un coffre chiffré**, et une page *Contexte* réunit la mémoire, la bibliothèque et les skills donnés aux sessions ;
+- **plusieurs conversations à la fois**, côte à côte, et plusieurs personnes sur une console, avec leurs rôles ;
+- **ailleurs que dans un onglet** : une application de bureau pour Linux, et un serveur complet par `docker compose`, avec son navigateur et son bureau.
+
+Le détail complet est dans la section [1.0.0](https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md#100---2026-12-22).
+
+### Breaking
+
+Pour qui vient de la **0.2.0**. Une installation du canal release prend cette version toute seule, puis **s'arrête tant que le premier geste n'est pas fait** : `ponos status` et `ponos doctor` disent la ligne en cause.
+
+- **Convertir la configuration, une fois : `ponos config --convert`, puis `ponos service on`.** Un `config.toml` de la 0.2.0 porte des tables que Ponos ne lit plus, et le démon comme la console refusent de démarrer dessus. La commande garde l'ancien fichier (`config.toml.old.bak`). Un réglage retiré que vous aviez changé revient à la valeur par défaut — `push = false` ou `dry_run = true` ne retiennent plus rien — : relisez ce qu'elle liste avant de relancer le service. Dans Docker : `docker compose exec ponos ponos config --convert`, puis `docker compose restart ponos`. [Ce qu'elle déplace](https://the-ponos.app/docs/configuration/#a-file-from-an-older-version-ponos-config).
+- **Un board Notion ne suit pas tout seul : importez-le, de préférence avant la mise à jour.** Ponos ne parle plus à Notion et cette version n'a plus d'importateur ; il faut passer par un commit intermédiaire, qui en a un. Rien n'est perdu si la mise à jour est déjà passée : Notion n'est pas touché, et `ponos.db` a sa copie. [La marche à suivre](https://the-ponos.app/docs/board/#coming-from-notion). Un board en fichiers Markdown n'est plus lu non plus, et n'a pas d'importateur : ses fichiers restent où ils sont.
+- **Les sessions par OpenRouter se choisissent de nouveau.** `openrouter.route_sessions` n'existe plus : la clé passe dans le coffre, mais il faut choisir OpenRouter dans *Réglages → Modèles*, sinon les sessions tournent sur Claude.
+- **Des commandes ont disparu, sans alias.** `ponos enable`, `disable` et `serve` sont `ponos service on`, `off` et `run` ; `ponos run --every` est `ponos daemon` ; `ponos init` et `ponos sync` n'ont plus d'objet. Les unités systemd sont réécrites par la mise à jour ; vos propres scripts, non.
+- **L'ancien nom `ticket-runner` ne marche plus**, comme la 0.2.0 l'annonçait : ni la commande, ni les variables `TICKET_RUNNER_*`, ni les liens `ticket-runner://`, ni la reprise de ses dossiers. Une installation restée sous ce nom passe d'abord par la 0.2.0 (`TR_REF=v0.2.0`).
+- **L'API et le MCP ont changé de clés.** `GET /api/tickets/<id>` et `get_task` rendent `mission`, `result` et `journal` ; un script qui lisait `done` ou `description` est à reprendre.
+
+Rien d'autre à faire : `ponos.db` se migre au premier démarrage, après une copie, et les secrets de `config.toml` et de `secrets.env` passent dans le coffre. Qui suit déjà `main` n'a aucun de ces gestes à refaire.
+
 ### Changed
 
 - **Un ticket s'ouvre dans un panneau à droite, comme une récurrence.** Au clic sur une carte, une ligne ou un lien, la fenêtre centrée laisse la place à un panneau pleine hauteur : le tableau reste en vue à côté, l'écran entier sur téléphone. Le panneau d'une récurrence prend le même habillage — fond, contour, en-tête avec le bouton pleine page et la croix. Un ticket ouvert depuis une récurrence s'affiche par-dessus. Les formulaires et les confirmations restent centrés. (PON-826)
 - **La page Produit du site s'ouvre sur les fonctions, en quatre groupes** — Piloter, Automatiser, Connecter, Emporter —, chacune avec un détail lisible de la console ou le logo de l'outil. La vidéo et le texte passent dessous, et le menu *Produit* reprend les mêmes groupes, sur ordinateur comme sur téléphone.
+
+### Fixed
+
+- **Un tag de version ne part plus d'un commit dont la CI est rouge.** Le job `release` de la CI attend désormais tous les autres, et `python3 scripts/release.py tag` demande à GitHub ce que la CI a dit de ce commit avant de le marquer, à la main comme en CI. (PON-834)
+- **Les pages `/changelog/` du site sont de nouveau à jour avec le menu commun.** (PON-834)
 
 ## [1.0.0] - 2026-12-22
 
