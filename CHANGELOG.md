@@ -19,6 +19,7 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 ### Added
 
 - **Le guide dit comment mettre à jour une installation Dokploy.** Un service créé depuis le modèle ne se met pas à jour seul : on change le numéro de l’image dans son compose, puis **Deploy**, et les données restent. La carte Ponos du catalogue Dokploy est aussi préparée à chaque release, pour ne plus rester des versions en arrière.
+- **Le site présente Ponos Chat, avec une liste d’attente** (`/chat/`, `/fr/chat/`) : un service hébergé et fermé qui n’existe pas encore, à côté de Ponos qui reste open source et gratuit.
 
 ### Changed
 

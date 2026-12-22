@@ -1,7 +1,7 @@
 ---
 title: Privacy policy
 description: What the-ponos.app measures of your visit, what it does not, and what Ponos, installed on your machine, sends to nobody.
-date: 2026-12-17
+date: 2026-12-22
 lang: en
 translation: confidentialite
 ---
@@ -10,9 +10,9 @@ translation: confidentialite
 
 The site has no account and no cookie. It counts its visits with Umami, an
 audience measurement tool hosted by the agency, which keeps nothing that could
-identify you. Its only form is the newsletter's: your email address goes to
-Brevo, and only if you fill it in and then confirm it. Ponos, the software, runs
-on your machine and sends nothing to Hermez.
+identify you. It has two forms, the newsletter and the Ponos Chat waiting list:
+your email address goes to Brevo, and only if you fill one in and then confirm
+it. Ponos, the software, runs on your machine and sends nothing to Hermez.
 
 ## Data controller
 
@@ -26,7 +26,8 @@ the page's address, the page you came from, its title, your screen size and
 your browser's language. It also counts a few gestures: copying the install
 command, playing the console's film, switching language or theme, opening a
 question of the FAQ, clicking a link that leaves the site, subscribing to the
-newsletter (whether it went through, never the address). What goes with these
+newsletter or joining the Ponos Chat waiting list (whether it went through,
+never the address nor your answer). What goes with these
 gestures is only ever the site's own words: a section, a question's id, the
 address of a link.
 
@@ -91,6 +92,25 @@ it is never shared or sold.
 The blog's [Atom feed](/blog/feed.xml) gives the same news without an address:
 your feed reader fetches it, and the site learns nothing about you.
 
+## Ponos Chat waiting list
+
+The form on the [Ponos Chat page](/chat/) puts you on a list of people who want
+to be told if that service opens. It does not exist yet. This list is separate
+from the newsletter: joining one does not subscribe you to the other.
+
+- **What is collected**: your email address, the date you joined and the date
+  you confirmed, and, only if you answer it, whether you already use Ponos.
+  Brevo also records, for each email, whether it was opened and which link was
+  clicked.
+- **Why, and on what basis**: to tell you about Ponos Chat, and to judge whether
+  it is worth building — your consent, which you can withdraw at any time.
+- **Double opt-in**: after the form, you receive an email with a link. Until you
+  click it, your address is not added to the list.
+- **Who holds it**: Brevo, as for the newsletter above.
+- **For how long**: until you are told that Ponos Chat is open, or until we give
+  the project up, and at most 24 months after you joined. Write to us, or use
+  the unsubscribe link of an email, to leave earlier.
+
 ## Ponos, on your machine
 
 Ponos is installed and runs on your machine or your server. It sends nothing to
@@ -108,7 +128,8 @@ for reading aloud. Each of these services has its own policy.
 You can ask to access, correct or erase your data, object to its processing or
 ask for it to be restricted, by writing to
 [contact@hermez.dev](mailto:contact@hermez.dev). Your email address, if you
-subscribed to the newsletter, can be found and erased; your visit, since the
+subscribed to the newsletter or joined the waiting list, can be found and
+erased; your visit, since the
 site keeps nothing that identifies you, usually cannot. You will get an answer
 within a month.
 

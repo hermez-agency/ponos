@@ -920,6 +920,14 @@ mission as the page), opens each ticket's window in headless Chrome, and writes
 or one of its two pictures does not build. The landing page's four cards link the four
 pages.
 
+### The Ponos Chat page
+
+`/chat/` and `/fr/chat/` are built by the same script from `chat/content/<lang>/chat.md`
+(frontmatter `title`, `description`, `date`, then the text). Ponos Chat does not exist yet:
+the page says so, gives no price nor date, and ends on a waiting list — two Brevo forms and
+lists of their own (`CHAT_WAITLIST`), sent by `docs/newsletter.js`, with an optional
+question (the `PONOS_USER` contact attribute).
+
 ### The safety page
 
 `/safety/` and `/fr/safety/` — what protects your code, and your accounts — are built by the

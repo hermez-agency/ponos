@@ -1,8 +1,8 @@
 """La vitrine : l'accueil, le blog, les comparatifs, les cas d'usage, les pages produit,
-les guides, l'aide, la sécurité et les pages légales.
+les guides, l'aide, la sécurité, Ponos Chat et les pages légales.
 
 Ses sources (`home/`, `blog/`, `compare/`, `use-cases/`, `product/`, `guides/`, `help/`,
-`safety/`) sont celles du site, et ce module ne lit rien de Ponos : il part avec elles
+`safety/`, `chat/`) sont celles du site, et ce module ne lit rien de Ponos : il part avec elles
 vers `hermez-agency/ponos-website`. Ce que ses pages montrent de Ponos — la mascotte, les
 jetons de couleur, les captures — y est posé par `scripts/build_blog.py` d'après
 `site.toml`.
@@ -97,6 +97,7 @@ USE_CASES = ROOT / "use-cases" / "content"
 LEGAL = ROOT / "blog" / "legal"
 SAFETY = ROOT / "safety" / "content"
 HELP = ROOT / "help" / "content"
+CHAT = ROOT / "chat" / "content"
 
 
 ILLUSTRATIONS = ROOT / "blog" / "illustrations"
@@ -116,6 +117,14 @@ ILLUSTRATION_RASTERS = (
 NEWSLETTER = {
     "en": "https://2a8b806b.sibforms.com/serve/MUIFAJPu72QmOtSStPcIHD-pwGRX2mhFVa5Mfil1LtZb3q2F-UfPJfOATeX8_P1i6nYgvCO8RqWW0bk6MCKNr4_CaAF8M683qpzn5XVDO_QS8d84RtuD95TB9yvx9VGBFaX8MeQJkfg-YFIVl_Q3pxo5-VCBiMJ75hTtl_9gVoYbF7Dii7s-Bt1OomNElEhlIhefJ6u2qKlyMOqqTQ==",
     "fr": "https://2a8b806b.sibforms.com/serve/MUIFAK2-B4IfcAhKSVzqnu9Eg3VrHg6ZTffECvT1QLjacZsdePfgCwmtaLeWFF2NbQujKnW6pZDQwM_h8g8Ft_HR9E1QQoqRbEbpUdfYhk5N4kfsv8bQTgtqzECYP7K5g8EofJKWj4JbmUTeqg_HECZs4PhE8ENLjngEhAEzUgIGIkUuBRrHecC12Db7VI7dhaTO8fUwArOj4uBKzw==",
+}
+# La liste d'attente de Ponos Chat (`/chat/`) : deux formulaires Brevo à part (« Ponos Chat —
+# Waitlist (EN) » et « Ponos Chat — Liste d'attente (FR) »), chacun dans sa liste, en double
+# confirmation — attendre Ponos Chat n'est pas s'abonner à la lettre. Ils portent en plus une
+# question facultative, l'attribut de contact `PONOS_USER` (1 : oui, 2 : non).
+CHAT_WAITLIST = {
+    "en": "https://2a8b806b.sibforms.com/serve/MUIFAHO_Y1TAnAhoNE0qyJ0w3UStexdvMML6qn1PvDiXbKDzAs_VllLYRU63Fin_8mAyDFCH7f41kG_9VMECFnukawhUFKGtrf4iiemCTQ4Nedczjsze9e1hy-9mB6lc8WwEYhQiSX1oYp8HsfruJZkmD3_hGyV7zaY7JjHTwVkVJQXkns36On_-zZH-39_WaV8zLJ5lLnEoBi49lw==",
+    "fr": "https://2a8b806b.sibforms.com/serve/MUIFANpjjW_0jZMnSZ-9SMXTV8XIfvE-cbRXz89XZzeCdstsCm-BXLNSeldmmHHx6_mRm_bFtCSlQhN-fJb4rH9gjD0WIVQErrOT9goOnOZ-vBRJRruPpAWCs6nW6MUystTK7qSorKV3FSTz32WsMUYenTOkzkhbx4t1ZOpcf_ZZzQKJen7uBOnq7YlE8_kTVEnGtNAqYk0Frc0g7g==",
 }
 LLMS_START = "<!-- blog:start — écrit par scripts/build_blog.py -->"
 LLMS_END = "<!-- blog:end -->"
@@ -236,6 +245,19 @@ def load_legal() -> dict[str, list[Article]]:
         for p in pages:
             if _twin(p, found) is None:
                 raise SystemExit(f"{p.source}: une page légale sans sa traduction (`translation:`)")
+    return found
+
+
+def load_chat() -> dict[str, Article]:
+    """La page de Ponos Chat (`/chat/`), une par langue : `chat/content/<lang>/chat.md`."""
+    found: dict[str, Article] = {}
+    for lang in LANGS:
+        source = CHAT / lang / "chat.md"
+        if not source.is_file():
+            raise SystemExit(
+                f"chat/content : il manque {lang}/chat.md, la page /{_prefix(lang)}chat/"
+            )
+        found[lang] = parse(source, lang, folder="")
     return found
 
 
@@ -507,6 +529,71 @@ def legal_page(p: Article, legal: dict[str, list[Article]]) -> str:
 <footer class="article-foot"><span class="signature">{w["signature"]}</span></footer>
 </article>"""
     return f'<!doctype html>\n<html lang="{p.lang}">\n<head>\n{head}\n</head>\n{_chrome(p.lang, f"/{twin.path}", body, section="")}\n'
+
+
+# Le lien « confidentialité » de la liste d'attente : le titre de sa section dans
+# `blog/legal/<lang>/`, tel que `slugify` l'ancre.
+WAITLIST_ANCHOR = {"en": "ponos-chat-waiting-list", "fr": "liste-d-attente-de-ponos-chat"}
+
+
+def _waitlist(lang: str) -> str:
+    """Le formulaire de la liste d'attente : celui de la lettre (`_newsletter`), envoyé par
+    le même `docs/newsletter.js`, qui le reconnaît à `data-waitlist` et compte
+    `chat-waitlist-signup`. La question n'a pas de réponse cochée d'avance."""
+    w = WORDS[lang]
+    more = w["wait_more"].format(privacy=f"{legal_href(lang, 'privacy')}#{WAITLIST_ANCHOR[lang]}")
+    return f"""<section class="wrap newsletter waitlist" id="waitlist" aria-labelledby="waitlist-title">
+  <div class="newsletter-text">
+    <h2 id="waitlist-title">{_e(w["wait_title"])}</h2>
+    <p>{_e(w["wait_text"])}</p>
+  </div>
+  <div class="newsletter-act">
+    <form class="newsletter-form" method="post" action="{CHAT_WAITLIST[lang]}" data-waitlist data-sending="{_e(w["news_sending"])}" data-ok="{_e(w["news_ok"])}" data-error="{_e(w["news_error"])}">
+      <label class="sr-only" for="waitlist-email">{_e(w["news_label"])}</label>
+      <input id="waitlist-email" type="email" name="EMAIL" required autocomplete="email" placeholder="{_e(w["news_placeholder"])}">
+      <fieldset>
+        <legend>{_e(w["wait_question"])}</legend>
+        <label><input type="radio" name="PONOS_USER" value="1"> {_e(w["wait_yes"])}</label>
+        <label><input type="radio" name="PONOS_USER" value="2"> {_e(w["wait_no"])}</label>
+      </fieldset>
+      <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+      <input type="hidden" name="locale" value="{lang}">
+      <button class="btn btn-primary" type="submit">{_e(w["wait_button"])}</button>
+    </form>
+    <p class="newsletter-status" role="status" aria-live="polite"></p>
+    <p class="newsletter-more">{inline(more)}</p>
+  </div>
+</section>"""
+
+
+def chat_page(p: Article, pages: dict[str, Article]) -> str:
+    """`/chat/` : ce que serait Ponos Chat, qui n'existe pas encore, et sa liste d'attente."""
+    alternates = {lang: page.path for lang, page in pages.items()}
+    alternates["x-default"] = pages["en"].path
+    page: dict[str, object] = {
+        "@type": "WebPage",
+        "name": p.title,
+        "description": p.description,
+        "url": p.url,
+        "inLanguage": p.lang,
+        "dateModified": p.published,
+        "publisher": ORG,
+    }
+    head = _head(
+        lang=p.lang, title=f"{p.title} — Ponos", description=p.description, path=p.path,
+        alternates=alternates, og_type="website", image=share_card(p.lang),
+        image_alt="Ponos", json_ld=[page], extra='<script src="/newsletter.js" defer></script>',
+    )  # fmt: skip
+    body = f"""<article class="prose chat">
+<header>
+  <h1>{_e(p.title)}</h1>
+  <p class="lead">{_e(p.description)}</p>
+</header>
+{markdown(p.body)}
+</article>
+{_waitlist(p.lang)}"""
+    other = "fr" if p.lang == "en" else "en"
+    return f'<!doctype html>\n<html lang="{p.lang}">\n<head>\n{head}\n</head>\n{_chrome(p.lang, f"/{pages[other].path}", body, section="")}\n'
 
 
 def feed(lang: str, articles: list[Article]) -> str:
@@ -1773,7 +1860,7 @@ FILM_LANGS = ("en", "fr")
 # Ce qui, sous la racine du site, est une page à lire plutôt qu'un fichier : vu d'une
 # langue qui ne l'a pas, le lien mène à l'anglais et le dit.
 SITE_SECTIONS = (
-    "docs", "blog", "compare", "use-cases", "safety", "help", "legal", "privacy",
+    "docs", "blog", "chat", "compare", "use-cases", "safety", "help", "legal", "privacy",
     "product", "guides", "changelog",
 )  # fmt: skip
 PROOF_DESCRIPTION = "Pull requests opened by Ponos in its own repository, out of {total}"
@@ -2089,6 +2176,7 @@ class Showcase:
     use_cases: dict[str, list[UseCase]]
     safety: dict[str, Safety]
     help_pages: dict[str, Help]
+    chat: dict[str, Article]
     sections: dict[str, dict[str, list[SitePage]]]
 
     def pages(self, proof: Proof) -> dict[Path, str]:
@@ -2109,6 +2197,9 @@ class Showcase:
             files[DOCS / self.safety[lang].path / "index.html"] = safety_page(self.safety[lang])
             files[DOCS / self.help_pages[lang].path / "index.html"] = help_page(
                 self.help_pages[lang]
+            )
+            files[DOCS / self.chat[lang].path / "index.html"] = chat_page(
+                self.chat[lang], self.chat
             )
             for section_pages in self.sections.values():
                 for page in section_pages[lang]:
@@ -2151,6 +2242,10 @@ class Showcase:
         for single in (self.safety, self.help_pages):
             for lang in LANGS:
                 entries.append(sitemap_entry(single[lang].path, single[lang].alternates()))
+        waiting = {lang: self.chat[lang].path for lang in LANGS}
+        waiting["x-default"] = self.chat["en"].path
+        for lang in LANGS:
+            entries.append(sitemap_entry(waiting[lang], waiting, self.chat[lang].published))
         for section_pages in self.sections.values():
             for lang in LANGS:
                 for page in section_pages[lang]:
@@ -2176,5 +2271,6 @@ def load_showcase() -> Showcase:
         use_cases=load_use_cases(),
         safety=load_safety(),
         help_pages=load_help(),
+        chat=load_chat(),
         sections={section: load_section(section) for section in SECTIONS},
     )

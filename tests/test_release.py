@@ -1211,7 +1211,7 @@ def docs_holds_the_site_and_nothing_written_for_the_team() -> None:
     assert not markdown, f"docs/ is the public site, and these are not pages of it: {markdown}"
     site = {
         ".nojekyll", "404.html", "CNAME", "apple-touch-icon.png", "architecture.png",
-        "architecture.webp", "blog", "changelog", "compare", "console", "de", "docs", "es", "events.js", "favicon.ico", "fr",
+        "architecture.webp", "blog", "changelog", "chat", "compare", "console", "de", "docs", "es", "events.js", "favicon.ico", "fr",
         "guides", "help", "index.html", "install", "legal", "llms.txt", "mascot", "media", "nav.css", "nav.js", "newsletter.js", "privacy", "product",
         "pt-br", "robots.txt", "safety", "sitemap.xml", "tokens.css", "use-cases",
     }  # fmt: skip
@@ -1233,6 +1233,7 @@ def every_page_of_the_site_counts_the_events_its_list_names() -> None:
         *sorted((ROOT / "docs").glob("**/compare/**/index.html")),
         *sorted((ROOT / "docs").glob("**/use-cases/**/index.html")),
         *sorted((ROOT / "docs").glob("**/safety/index.html")),
+        *sorted((ROOT / "docs").glob("**/chat/index.html")),
         *sorted((ROOT / "docs").glob("**/help/**/index.html")),
         *sorted((ROOT / "docs").glob("**/product/**/index.html")),
         *sorted((ROOT / "docs").glob("**/guides/**/index.html")),

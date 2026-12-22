@@ -213,6 +213,17 @@ footer.site, body > footer { margin-top: 6rem; border-top: 1px solid var(--borde
 .newsletter-status:empty { display: none; }
 .newsletter-more { margin: .75rem 0 0; font-size: .875rem; color: var(--muted-foreground); }
 .newsletter-more a { color: var(--primary); }
+/* La liste d'attente de Ponos Chat (/chat/) : le même bloc, sa question entre le champ et le bouton. */
+.waitlist { margin-top: 3rem; scroll-margin-top: 5rem; }
+.waitlist .newsletter-form { flex-direction: column; align-items: flex-start; gap: .75rem; }
+.waitlist .newsletter-form input[type="email"] { flex: none; width: 100%; height: 2.75rem; font-size: 1rem; }
+.waitlist fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; margin: 0; padding: 0; border: 0; font-size: .875rem; }
+.waitlist legend { padding: 0; }
+.waitlist fieldset label { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; }
+.waitlist fieldset input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--primary); }
+.waitlist .newsletter-form .btn { height: 2.75rem; }
+.prose.chat > table th { text-align: left; }
+.prose.chat > table td:first-child { color: var(--muted-foreground); }
 @media (max-width: 760px) { .newsletter { grid-template-columns: 1fr; padding: 1.5rem; } }
 @media (max-width: 520px) { .newsletter-form { flex-direction: column; } .newsletter-form input, .newsletter-form .btn { flex: none; height: 2.75rem; } }
 

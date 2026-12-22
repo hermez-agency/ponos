@@ -25,6 +25,8 @@ generated = [
     "docs/fr/compare/**/index.html",
     "docs/use-cases/**/index.html",
     "docs/fr/use-cases/**/index.html",
+    "docs/chat/index.html",
+    "docs/fr/chat/index.html",
     "docs/safety/index.html",
     "docs/fr/safety/index.html",
     "docs/help/**/index.html",
