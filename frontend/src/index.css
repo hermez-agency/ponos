@@ -593,6 +593,18 @@
   }
 }
 
+/* What floats over a window's content — a bar held to its foot, a sticky
+   header —: the window's colour, opaque. Not `bg-popover`, which in the dark is
+   the window's glass: a glass inside a glass is not blurred, and the text under
+   it was read through it. Nor `bg-background`, the page's, a black band on the
+   window. In the dark, the colour the glass makes over the page. */
+@utility bg-window {
+  background-color: var(--popover);
+  &:where(.dark *) {
+    background-color: color-mix(in oklab, var(--card) 58%, var(--background));
+  }
+}
+
 /* Brand Assets' glass, in the standard property. Its `theme.css` writes
    `backdrop-filter` then `-webkit-backdrop-filter`, and Lightning CSS — which
    both Tailwind and Vite run on the build — keeps only the prefixed one when

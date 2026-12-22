@@ -308,7 +308,7 @@ export function IdeaFields() {
 
   return (
     <>
-      <header className="bg-background sticky top-0 z-10 flex items-center gap-1 px-5 pt-3 pb-1">
+      <header className="bg-window sticky top-0 z-10 flex items-center gap-1 px-5 pt-3 pb-1">
         <ProjectMenu />
         <span aria-hidden className="text-muted-foreground">
           /
@@ -363,7 +363,7 @@ export function IdeaFoot() {
   const id = "idea-another"
 
   return (
-    <div className="bg-background sticky bottom-0 z-10 flex flex-col gap-2 border-t px-5 py-3 sm:flex-row sm:items-center">
+    <div className="bg-window sticky bottom-0 z-10 flex flex-col gap-2 border-t px-5 py-3 sm:flex-row sm:items-center">
       {frame ? (
         <label htmlFor={id} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm sm:min-h-8">
           <Checkbox id={id} checked={frame.another} onCheckedChange={(checked) => frame.setAnother(checked === true)} />
