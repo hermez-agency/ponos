@@ -198,8 +198,9 @@ PROJECTS = {
     "0000000000000000000000000000beef": "Newsletter",
 }
 WRITING = ("0000000000000000000000000000f00d", "Journal", "📝")
-# A ticket on a project that has an icon: what its card's foot shows.
-FOOTED = ("00000000000000000000000000f007ed", "Write the journal entry")
+# A ticket on a project that has an icon, its title opening on the project's name
+# as they used to: what its card's header shows, and what its title leaves out.
+HEADED = ("00000000000000000000000000f007ed", "Journal — Write the journal entry")
 # Two projects only the deleting tests touch — one from the list, one from its
 # page — each with a ticket ready and one done, which a deletion must tell apart;
 # and a third that `project-archive.spec.ts` archives and brings back.
@@ -312,7 +313,14 @@ def board(seed: workbench.Seed, doomed: bool = False) -> None:
     page = {"id": id, "title": name, "icon": icon}
     seed.write("projects", page, f"The brief of {name}.")
     # A ticket on that project, for the card's foot: its icon, and its link.
-    page = {"id": FOOTED[0], "title": FOOTED[1], "statut": "ready", "Project": [WRITING[0]]}
+    page = {
+        "id": HEADED[0],
+        "title": HEADED[1],
+        "statut": "ready",
+        "Project": [WRITING[0]],
+        "Type": "Code",
+        "Sous-type": "Amélioration",
+    }
     seed.write("tickets", page, "A short brief.")
     # Two schedules whose `Next` is weeks behind: one turned off since, which
     # will not fire, and one on, which fires on the next pass. Neither may show

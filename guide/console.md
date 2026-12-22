@@ -149,11 +149,14 @@ Monday*) or a date and hour in your browser's timezone, and it waits for that mo
 run* is ticked by default, and the form says what that means: a session, as soon as a
 place is free. **Ctrl+Enter** (⌘+Enter) creates the ticket from any of its fields. What the console adds is the part a database cannot do — the running session's
 steps, live, read straight from the session log on disk rather than from the `Progress`
-column. **A card says three things, each quieter than the one before**: its title, alone,
-on two lines at most; where it stands and the one thing it waits for — a single filled
+column. **A card says three things, each quieter than the one before**: its title,
+on two lines at most, under a small line with its project (a link to its page) and its
+sub-type; where it stands and the one thing it waits for — a single filled
 button (*Make ready* on a draft, *Unblock*, *Decide*, *Pause*), every other gesture behind
-*…*; then one line of secondary text: the sub-type's dot, the project, the priority, the age
-and the cost. The priority is written there — *Priority 80* — only when it is not the middle
+*…*; then one line of secondary text: the priority, the age
+and the cost. A title does not repeat its project: created as *Hermez — Do X* in the project
+Hermez, a ticket is saved as *Do X* (the name, any case, then `—`, `–`, `-` or `:` and a space),
+and an older ticket, or a recurrence's, has that start hidden on its card only. The priority is written there — *Priority 80* — only when it is not the middle
 score, 50: a card that says nothing about it is one that waits its turn. The model and the goal
 are the title's tooltip, and the ticket's page. A card in progress says *Ponos is working…*
 and what it is on, in one line — what the agent last said, or else the last tool it ran; the

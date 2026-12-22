@@ -604,33 +604,18 @@ function stamp(at: string): string {
   return format.format(new Date(at))
 }
 
-/* The line along the bottom of a card: what kind of change it is, where the
- * work goes and how long ago the ticket was made, what it has cost. Said
- * quietly — secondary text in the console's own face, no rule over it — since
- * it is what a card is read for last. The project gives way (it truncates)
- * before the age, and both before the cost: a long project name must not push
- * the figure out. The sub-type is a dot and its name, without the border
- * a badge would give it. */
-export function TicketFoot({ ticket, className }: { ticket: Ticket; className?: string }) {
+/* The line above a card's title: the project — its picture and its name, a link
+ * to its page — then the kind of change, a dot and its name without the border a
+ * badge would give it. One line, always: a long project name truncates, so that
+ * the sub-type stays on the card. */
+export function CardHead({ ticket, className }: { ticket: Ticket; className?: string }) {
   const t = useT()
   const subtype = subtypeOf(ticket.subtype)
-  const hasCost = typeof ticket.cost === "number" && ticket.cost
   return (
     <div
-      data-slot="card-foot"
-      className={cn("text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs", className)}
+      data-slot="card-head"
+      className={cn("text-muted-foreground flex min-w-0 items-center gap-2 text-xs", className)}
     >
-      {subtype ? (
-        <span
-          data-slot="ticket-subtype"
-          data-subtype={subtype.key}
-          className="flex shrink-0 items-center gap-1 whitespace-nowrap"
-          title={`${subtype.commit}:${subtype.changelog ? ` · CHANGELOG ${subtype.changelog}` : ""}`}
-        >
-          <SubtypeDot subtype={subtype.key} />
-          {subtype.label}
-        </span>
-      ) : null}
       {ticket.project && ticket.project_id ? (
         <Link
           to={projectHref(ticket.project_id)}
@@ -649,6 +634,33 @@ export function TicketFoot({ ticket, className }: { ticket: Ticket; className?: 
       ) : (
         <span className="text-muted-foreground max-w-full min-w-0 truncate">{ticket.project || t("no project")}</span>
       )}
+      {subtype ? (
+        <span
+          data-slot="ticket-subtype"
+          data-subtype={subtype.key}
+          className="flex shrink-0 items-center gap-1 whitespace-nowrap"
+          title={`${subtype.commit}:${subtype.changelog ? ` · CHANGELOG ${subtype.changelog}` : ""}`}
+        >
+          <SubtypeDot subtype={subtype.key} />
+          {subtype.label}
+        </span>
+      ) : null}
+    </div>
+  )
+}
+
+/* The line along the bottom of a card: its priority, its checks, how long ago
+ * the ticket was made, what it has cost. Said quietly — secondary text in the
+ * console's own face, no rule over it — since it is what a card is read for
+ * last. */
+export function TicketFoot({ ticket, className }: { ticket: Ticket; className?: string }) {
+  const t = useT()
+  const hasCost = typeof ticket.cost === "number" && ticket.cost
+  return (
+    <div
+      data-slot="card-foot"
+      className={cn("text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs", className)}
+    >
       {/* Only a priority away from the middle is said: the cards that all say 50 say nothing. */}
       {typeof ticket.priority === "number" && ticket.priority !== DEFAULT_SCORE ? (
         <span data-slot="ticket-priority" className="whitespace-nowrap tabular-nums">

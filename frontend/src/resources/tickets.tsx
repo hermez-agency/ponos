@@ -36,6 +36,7 @@ import {
   TicketHeld,
   TicketSync,
   CardCause,
+  CardHead,
   ago,
   capital,
   lasted,
@@ -107,6 +108,7 @@ import {
   useSelecting,
   useSelection,
 } from "@/lib/selection-store"
+import { unprefixed } from "@/lib/ticket-title"
 import type { Board, ColumnKey, Ticket, TicketDetail } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { canAct, readOnly } from "@/lib/role"
@@ -571,10 +573,11 @@ const rowForm: FormInterface = {
  * window over the board (see `ticketWindow`).
  *
  * Read top to bottom, it says three things, each quieter than the one before:
- * what it is — the title, alone on its line, two lines at most; where it
- * stands and what it waits for — the robot's line on a running card, the
- * cause on a blocked one, and the one filled button (`TicketActions`, `card`);
- * then, on one line of secondary text, the kind of change, the project, its
+ * what it is — the title, two lines at most, under a quiet line with its project
+ * and the kind of change, the project's name taken off the title that repeats
+ * it (`ticket-title.ts`); where it stands and what it waits for — what the
+ * session does on a running card, the cause on a blocked one, and the one filled
+ * button (`TicketActions`, `card`); then, on one line of secondary text, its
  * age and what it has cost. A card used to say everything at the same level —
  * up to eight badges over six lines — and a column of 900 pixels held three.
  *
@@ -657,7 +660,7 @@ const TicketCardBody = React.memo(function TicketCardBody({
       onClickCapture={onClickCapture}
       {...press.handlers}
       className={cn(
-        "group/card relative -m-4 flex min-w-0 flex-col gap-2 rounded-2xl p-3 [contain-intrinsic-size:auto_7rem] [content-visibility:auto] [-webkit-touch-callout:none] pointer-coarse:select-none",
+        "group/card relative -m-4 flex min-w-0 flex-col gap-2 rounded-2xl p-3 [contain-intrinsic-size:auto_8rem] [content-visibility:auto] [-webkit-touch-callout:none] pointer-coarse:select-none",
         selected && "bg-primary/5 ring-primary ring-2 ring-inset"
       )}
     >
@@ -674,13 +677,12 @@ const TicketCardBody = React.memo(function TicketCardBody({
           )}
         />
       ) : null}
+      {/* Clear of the box in the corner, there or about to be: nothing moves on hover. */}
+      <CardHead ticket={ticket} className={canAct() ? "pe-6" : undefined} />
       {/* Given up on: still read, struck through, the way a list crosses out
           what it no longer means to do. The id runs on after the title, inside
           its two lines. */}
-      <p
-        data-slot="card-title"
-        className={cn("line-clamp-2 min-w-0 text-sm leading-snug break-words", selecting && "pe-6")}
-      >
+      <p data-slot="card-title" className="line-clamp-2 min-w-0 text-sm leading-snug break-words">
         <Link
           to={href}
           onClick={open}
@@ -692,7 +694,7 @@ const TicketCardBody = React.memo(function TicketCardBody({
             ticket.column === "cancelled" && "text-muted-foreground line-through"
           )}
         >
-          <Marked text={ticket.title} words={words} />
+          <Marked text={unprefixed(ticket.title, ticket.project)} words={words} />
         </Link>{" "}
         {/* Right after the title, and copied by a click. */}
         <TicketId id={ticket.public_id} />

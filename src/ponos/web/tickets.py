@@ -35,6 +35,7 @@ from .. import (
     journal,
     later,
     models,
+    naming,
     pause,
     preview,
     project_settings,
@@ -740,6 +741,8 @@ class Tickets(Base):
         tickets it waits for, by their public id (`PON-36`) or their own. A
         ready ticket that has either goes to the waiting column instead
         (`ledger._hold`), and comes back to ready by itself.
+
+        A title that opens on the name of its project loses it: see naming.py.
         """
         title = title.strip()
         if not title:
@@ -792,6 +795,7 @@ class Tickets(Base):
         # « Plan d'abord »: a code ticket's, like the sub-type — see planning.py.
         if plan and kind in ("", "code"):
             values[settings.prop("plan")] = True
+        title = naming.unprefixed(title, self._named_project(project))
         page_id = self.runner.client.create_row(self.runner.database, title, values)
         # « Tentatives »: a code ticket's too, and the ledger's alone — the
         # board has no column for it. See attempts.py.
@@ -806,6 +810,14 @@ class Tickets(Base):
         self.runner.client.append_markdown(page_id, ticket_page.template(self.runner.voice, body))
         self.watch.nudge()
         return {"id": page_id, "title": title}
+
+    def _named_project(self, given: str) -> str:
+        """The name of the project a ticket is given, by its id or its name — "" when none."""
+        if not given:
+            return ""
+        index = self.projects()
+        found = projectless.match(given, ((key, row["name"]) for key, row in index.items()))
+        return next((str(row["name"]) for key, row in index.items() if ids.bare(key) == found), "")
 
     @staticmethod
     def _validation_word(value: object) -> str:

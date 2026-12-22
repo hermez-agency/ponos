@@ -595,7 +595,8 @@ TOOLS: list[dict[str, Any]] = [
             {
                 "title": {
                     "type": "string",
-                    "description": "Le titre : ce qu'il faut faire, en une ligne.",
+                    "description": "Le titre : ce qu'il faut faire, en une ligne. Sans le nom du "
+                    "projet en tête (« Hermez — … ») : la carte l'affiche déjà, et Ponos le retire.",
                 },
                 "description": {
                     "type": "string",

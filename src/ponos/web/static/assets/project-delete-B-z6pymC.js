@@ -1,0 +1,1 @@
+export{n as ProjectMenu}from"./project-delete-DPE1D_4K.js";
