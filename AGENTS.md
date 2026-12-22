@@ -14,14 +14,12 @@ fait référence — ne la duplique pas ici et ne la résume pas :
   régénération, le code de la console, la mascotte, les tests, les releases.
 
 Un comportement qui change se documente dans la page du guide qui en parle.
-Une section déplacée d'une page à l'autre emporte ses liens : le site
-(`docs/index.html`, le blog, les comparatifs) et `docs/llms.txt` pointent sur
-`the-ponos.app/docs/<page>/#<ancre>` — la page que `scripts/build_blog.py` construit
-depuis `guide/<page>.md` —, le template Dokploy sur
-`github.com/hermez-agency/ponos/blob/main/<page>#<ancre>`, et deux tests de
-`tests/test_release.py` vérifient que chaque lien, entrant ou interne, tombe
-sur une page et un titre qui existent. Un guide modifié se reconstruit :
-`python3 scripts/build_blog.py`, et ses pages se commitent avec lui.
+Une section déplacée d'une page à l'autre emporte ses liens : le site en ligne
+construit `the-ponos.app/docs/<page>/#<ancre>` depuis `guide/<page>.md`, le template
+Dokploy pointe sur `github.com/hermez-agency/ponos/blob/main/<page>#<ancre>`, et deux
+tests de `tests/test_release.py` vérifient que ce que Ponos distribue, ou ce qu'un guide
+lie, tombe sur une page et un titre qui existent. Un guide modifié se commite seul : le
+site se reconstruit chez lui.
 
 ## Le projet, en deux phrases
 
@@ -210,9 +208,8 @@ le lundi — CONTRIBUTING.md, « Dependencies ».
   le démon et la console ; `ponos.timer.in` n'est plus qu'une cale, lue par une
   version d'avant le démon quand elle installe la mise à jour qui l'apporte.
 - `mascot/` — la mascotte et le logo : les deux sources (`ponos-robot.js`, `ponos-logo.js`)
-  et ce que `scripts/mascot.mjs` en dessine. `docs/mascot/` n'en est que la copie servie.
-- `site.toml`, `scripts/website/` et `scripts/build_blog.py` — ce que Ponos fournit au site,
-  et le générateur du site (« La frontière avec le site »).
+  et ce que `scripts/mascot.mjs` en dessine.
+- `site.toml` — ce que Ponos fournit au site (« La frontière avec le site »).
 - `desktop/` — gabarit du handler `ponos://` enregistré sur le bureau.
 - `diagrams/` — `ponos.architecture.json` est la source du diagramme ;
   `architecture.html` et `ponos.png` en sont générés, voir `CONTRIBUTING.md`
@@ -263,7 +260,7 @@ jamais édité à la main. Quand Brand Assets change, depuis `frontend/` :
 ```sh
 npx shadcn@latest add https://hermez.dev/brand-assets/r/hermez.json --yes --overwrite
 npx shadcn@latest add https://hermez.dev/brand-assets/r/hermez-sky.json --yes --overwrite
-npm run build   # réécrit aussi docs/tokens.css, la copie du site (comme build_blog.py)
+npm run build
 ```
 
 `hermez.json` tire `hermez-theme.json` (les tokens) et `cn.json`
@@ -272,7 +269,7 @@ changement, la commande ne réécrit rien. `hermez-sky.json`, le ciel « Orbite 
 (en sombre, des halos que le défilement déplace en parallaxe), écrit
 `src/styles/hermez-sky.css`, que `src/index.css` importe juste après
 `theme.css` — lui non plus ne s'édite pas. Commite `theme.css`, `styles/`, `package.json`,
-`package-lock.json`, `docs/tokens.css` et `src/ponos/web/static`, puis reporte
+`package-lock.json` et `src/ponos/web/static`, puis reporte
 les valeurs changées dans `_STYLE` de `web/server.py` (la page de connexion,
 qui ne charge pas le bundle). `frontend/src/tokens.css` ne garde que ce que
 Ponos construit par-dessus, chaque token un `var()` d'un token Brand Assets — un
@@ -280,27 +277,21 @@ test refuse une valeur à lui.
 
 ## La frontière avec le site
 
-Le site vitrine part vers `hermez-agency/ponos-website` ; le code et les sources de la
-documentation restent ici. L'inventaire et la liste des fichiers de chaque côté sont dans
-`notes/site-separe-2026-12.md`. D'ici là, les deux vivent dans ce dépôt, déjà coupés :
+`the-ponos.app` est construit et publié par `hermez-agency/ponos-website`, depuis un clone
+de ce dépôt : rien du site ne s'écrit, ne se construit ni ne se teste ici. Il se
+reconstruit à chaque push sur son `main` et chaque nuit. La bascule et son retour en
+arrière sont dans `notes/site-separe-2026-12.md`.
 
-- **Au site** : `home/`, `blog/`, `compare/`, `use-cases/`, `product/`, `guides/`, `help/`,
-  `safety/`, `docs/` et le générateur, `scripts/build_blog.py` et `scripts/website/` — le
-  commun (`common.py`), la vitrine (`showcase.py`), la documentation (`documentation.py`)
-  et le changelog (`changelog.py`), qui ne se lisent pas entre eux.
-- **À Ponos** : `guide/`, `CONTRIBUTING.md`, `README.md`, `CHANGELOG.md`, `changelog/`,
-  `mascot/` et les jetons (`frontend/src/theme.css`, `tokens.css`).
-- **Entre les deux, une seule porte : `site.toml`**, qui nomme chaque fichier que Ponos
-  fournit. `scripts/website/source.py` est seul à le lire, dans ce dépôt ou dans le clone
-  que nomme `PONOS_SOURCE`. Un fichier nommé là se déplace avec sa ligne ; le site qui a
-  besoin d'un fichier de plus l'y ajoute, et n'écrit jamais un chemin de Ponos ailleurs.
-- Le générateur n'importe pas `ponos`, ni rien hors de la bibliothèque standard, et
-  n'écrit pas dans un clone. `tests/test_site_source.py` rejoue la séparation : le site
-  d'un côté, les seuls fichiers de `site.toml` de l'autre, et les mêmes pages au bout.
-- Le code de Ponos (`src/`, `frontend/`) ne lit rien sous `docs/`. La console prend la
-  mascotte dans `mascot/` ; `docs/mascot/`, `docs/tokens.css`, `docs/favicon.ico` et
-  `docs/apple-touch-icon.png` sont des copies que `python3 scripts/build_blog.py` réécrit :
-  un dessin changé dans `docs/mascot/` est perdu au build suivant.
+- **Une seule porte : `site.toml`**, qui nomme chaque fichier que Ponos fournit (`guide/`,
+  `CONTRIBUTING.md`, le changelog, les jetons, la mascotte, les images du guide). Un
+  fichier nommé là se déplace avec sa ligne ; `tests/test_site_source.py` refuse une ligne
+  sans fichier et une image du guide sans ligne. Le site qui a besoin d'un fichier de plus
+  l'y ajoute.
+- **`docs/` ne tient plus que les images du guide et du README.** Elles sont servies par
+  le site, à la même adresse : rien d'autre ne s'y pose.
+- Les films et captures du site se font ici, sur la console, et s'écrivent dans un clone
+  du site que nomme `PONOS_SITE` (`scripts/film-console.mjs`, `shoot-product.mjs`,
+  `shoot-safety.mjs`, `shoot-use-cases.mjs`).
 
 ## Pièges connus
 
@@ -319,13 +310,6 @@ documentation restent ici. L'inventaire et la liste des fichiers de chaque côt�
   `python3` de la machine (`update.verify`) : y importer FastAPI bloquerait
   pour de bon la mise à jour qui l'apporte. Ce qui en a besoin va dans
   `web/app.py`, que `serve` importe au moment de servir.
-- **`docs/` est le site public, pas une documentation interne.** `docs/CNAME` en
-  fait la racine GitHub Pages de the-ponos.app : tout fichier posé là est servi,
-  lié ou non. Audits, notes et plans vont dans `notes/` ; un
-  test de `tests/test_release.py` refuse un `.md` sous `docs/` et toute entrée
-  de sa racine qui n'est pas dans la liste du site.
-- **L'accueil du site — `docs/index.html`, `docs/fr/`, `docs/de/`, `docs/es/` et `docs/pt-br/` — est généré** par `scripts/build_blog.py` depuis un gabarit, `home/index.html` (la page anglaise, chaque phrase entre `{{` et `}}`), et un fichier de chaînes par langue, `home/<code>.json`, où la phrase anglaise est la clé : une phrase changée dans le gabarit fait échouer le build tant qu'une langue ne la porte pas — CONTRIBUTING.md, « The site's landing page, in five languages ».
-- **`docs/blog/`, `docs/fr/blog/`, `docs/compare/`, `docs/fr/compare/`, `docs/use-cases/`, `docs/fr/use-cases/`, `docs/safety/` et `docs/fr/safety/` (sauf `media/`), `docs/help/` et `docs/fr/help/`, `docs/product/`, `docs/guides/` et `docs/changelog/` (et leurs pages `fr/`, sauf `docs/product/media/`), `docs/docs/` (sauf `search.js`), les pages légales (`docs/legal/`, `docs/privacy/`, `docs/fr/mentions-legales/`, `docs/fr/confidentialite/`), `docs/sitemap.xml` et les blocs Blog, Docs, Compare, Use cases, Safety et Product de `docs/llms.txt` sont générés** par `scripts/build_blog.py` depuis `blog/content/`, `compare/content/`, `use-cases/content/`, `safety/content/`, `help/content/`, `help/questions/`, `product/content/`, `guides/content/`, `CHANGELOG.md` (avec `changelog/highlights.json`), `blog/legal/`, `guide/` et `CONTRIBUTING.md` — les captures de `docs/use-cases/media/` par `scripts/shoot-use-cases.mjs`, celles de `docs/safety/media/` par `scripts/shoot-safety.mjs`, captures et films de `docs/product/media/` par `scripts/shoot-product.mjs` ; une release reconstruit le site (`/changelog/`) ; un article, un comparatif ou un cas d'usage s'ajoute là, pas dans `docs/`, et un guide modifié se reconstruit avant le commit — CONTRIBUTING.md, « The site's blog » et « The documentation on the site ».
 - **`frontend/src/theme.css` ne s'édite jamais directement** : c'est le thème de
   Brand Assets, réécrit par son registry (voir « Le thème Brand Assets »). Une
   couleur qui manque se construit dans `tokens.css` à partir de ses tokens.
@@ -395,9 +379,8 @@ documentation restent ici. L'inventaire et la liste des fichiers de chaque côt�
   sur sa ligne (une doublure posée sur un module, par exemple).
 - **Les « cardona » qui restent sont voulus.** Par décision Hermez,
   l'adresse `contact@cardona.digital` (`authors` de `pyproject.toml`) et les
-  sous-domaines d'infrastructure — dont `umami.cardona.digital`, d'où
-  `docs/index.html` et `docs/404.html` chargent leurs analytics — restent sur
-  cardona.digital ; seul un ticket dédié les passe sur un domaine Hermez. De
+  sous-domaines d'infrastructure — dont `umami.cardona.digital`, d'où le site
+  charge ses statistiques — restent sur cardona.digital ; seul un ticket dédié les passe sur un domaine Hermez. De
   même, les préfixes `TR_*` des identifiants techniques : un audit ne les
   remonte pas.
 - **Aucun fichier propre à un outil d'agent n'est commité.** Les instructions

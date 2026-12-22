@@ -1,8 +1,8 @@
 <p align="center">
   <a href="https://the-ponos.app/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/mascot/scene-dark.svg">
-      <img src="docs/mascot/scene.svg" width="640" alt="Ponos, the robot's head, between a ticket and the pull request it hands back: its diff, and three checks turning green">
+      <source media="(prefers-color-scheme: dark)" srcset="mascot/scene-dark.svg">
+      <img src="mascot/scene.svg" width="640" alt="Ponos, the robot's head, between a ticket and the pull request it hands back: its diff, and three checks turning green">
     </picture>
   </a>
 </p>
@@ -30,7 +30,7 @@ curl -LsSf https://raw.githubusercontent.com/hermez-agency/ponos/main/install.sh
 ```
 
 <p align="center">
-  <b><a href="https://the-ponos.app/#handmade"><span data-pr="ponos">777</span> of the <span data-pr="total">839</span> pull requests in this repository were opened by Ponos</a></b>, from tickets on its own board.
+  <b><a href="https://the-ponos.app/#handmade">Ponos builds Ponos: most pull requests in this repository were opened by it</a></b>, from tickets on its own board.
 </p>
 
 <p align="center">

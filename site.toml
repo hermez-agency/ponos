@@ -1,17 +1,15 @@
 # What Ponos provides to its site, the-ponos.app — the one door between the two.
 #
-# The site is on its way to a repository of its own, hermez-agency/ponos-website, and is
-# built from a clone of this one: everything it takes from Ponos is named here, and it
-# reads nothing else. Its generator finds the clone through PONOS_SOURCE
-# (scripts/website/source.py) and never imports src/ponos.
+# The site is built in hermez-agency/ponos-website from a clone of this repository:
+# everything it takes from Ponos is named here, and it reads nothing else. Its generator
+# finds the clone through PONOS_SOURCE and never imports src/ponos.
 #
 # So a file named here can move, as long as its line moves with it; a file that is not
 # named here can change without a thought for the site. Paths are from the root of the
-# repository. tests/test_site_source.py builds the site from these files alone.
+# repository. tests/test_site_source.py holds every line to a file that is there.
 
 # The pages of /docs/: guide/README.md is the summary, and says the order and the names;
-# CONTRIBUTING.md is /docs/contributing/. The README holds the count of pull requests,
-# which the site's build writes into it as long as the two share a repository.
+# CONTRIBUTING.md is /docs/contributing/.
 [documentation]
 guide = "guide"
 contributing = "CONTRIBUTING.md"
@@ -36,7 +34,7 @@ files = ["frontend/src/theme.css", "frontend/src/tokens.css"]
 "mascot" = "mascot"
 "frontend/public/pwa/apple-touch-icon.png" = "apple-touch-icon.png"
 # The pictures of the guide and of the README, which the site shows too. Still kept in
-# docs/, where the README and the guide link them.
+# docs/, which holds nothing else, where the README and the guide link them.
 "docs/architecture.webp" = "architecture.webp"
 "docs/console" = "console"
 "docs/media/console-loop-dark.gif" = "media/console-loop-dark.gif"

@@ -486,8 +486,9 @@ def command_bump(arguments: argparse.Namespace) -> int:
     print(f"  {PYPROJECT.relative_to(ROOT)}")
     print(f"  {CHANGELOG.relative_to(ROOT)}")
     print(f"  {BLUEPRINT.relative_to(ROOT)}/")
-    print("\nthe site's /changelog/ is built from it: python3 scripts/build_blog.py")
-    print(f"review the diff, commit it with docs/, then: {sys.argv[0]} check")
+    print("\nthe site's /changelog/ follows overnight, once this is on main; now:")
+    print("gh workflow run pages.yml -R hermez-agency/ponos-website")
+    print(f"review the diff, commit it, then: {sys.argv[0]} check")
     return 0
 
 

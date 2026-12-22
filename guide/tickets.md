@@ -949,9 +949,9 @@ before a pull request opens, when a merge is refused for being behind, and at st
   (read from the base, not from the branch):
 
   ```toml
-  generated = ["src/ponos/web/static/**", "frontend/src/lib/api-types.d.ts", "docs/sitemap.xml"]
+  generated = ["src/ponos/web/static/**", "frontend/src/lib/api-types.d.ts"]
   rewritten = ["README.md"]
-  build = "cd frontend && npm ci && npm run build && cd .. && python3 scripts/build_blog.py --offline"
+  build = "cd frontend && npm ci && npm run types && npm run build"
   ```
 
   A conflict on one of those paths takes the base's version. When the replay reaches its

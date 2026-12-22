@@ -4,7 +4,7 @@
  *
  *   node scripts/shoot-use-cases.mjs [--keep]
  *
- * Writes docs/use-cases/media/<kind>-<lang>-<theme>.webp — four kinds of task
+ * Writes public/use-cases/media/<kind>-<lang>-<theme>.webp — four kinds of task
  * (code, writing, external-action, publication), in English and in French, light
  * and dark: the ticket's window as it stands once Ponos has handed it back, on a
  * demonstration board whose every word is made up (Acme, acme.example).
@@ -29,10 +29,11 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { siteClone } from './site-clone.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const keep = process.argv.includes('--keep');
-const out = join(root, 'docs', 'use-cases', 'media');
+const out = join(siteClone(), 'public', 'use-cases', 'media');
 mkdirSync(out, { recursive: true });
 
 const WIDTH = 1280;
