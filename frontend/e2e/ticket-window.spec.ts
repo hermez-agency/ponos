@@ -1,12 +1,12 @@
 import { expect, test, type Page } from "@playwright/test"
 
-/* A click on a ticket opens it in a window over the board.
+/* A click on a ticket opens it in a panel over the board's right edge.
  *
  * It used to leave the board for the ticket's page, and the way back put you at
  * the top of it. What is tested is the way a user goes: a click on a card or a
- * row of the table, the window over the list, then either of its two buttons —
+ * row of the table, the panel over the list, then either of its two buttons —
  * the page, at the address it always had, or the cross and Escape, back to the
- * board where it was. The window is in the address, under the board: a reload
+ * board where it was. The panel is in the address, under the board: a reload
  * opens it again there, and Back closes it.
  */
 
@@ -54,9 +54,17 @@ test.describe("at 1440px", () => {
   test("the cross and Escape close the window, back on the board where it was", async ({ page }) => {
     await open(page)
     await openLong(page)
+    // Against the right edge, the whole height, the board in sight beside it.
+    await expect
+      .poll(async () => {
+        const box = await window_(page).boundingBox()
+        return box && [Math.round(box.x + box.width), Math.round(box.y), Math.round(box.height), Math.round(box.width)]
+      })
+      .toEqual([1440, 0, 900, 1024])
     await window_(page).getByRole("button", { name: "Close" }).click()
     await expect(window_(page)).not.toBeAttached()
     await expect(page).toHaveURL(/tickets\/list\/board/)
+    await expect(page.getByRole("link", { name: "A long ticket" })).toBeFocused()
 
     await openLong(page)
     await page.keyboard.press("Escape")
@@ -105,7 +113,7 @@ test.describe("at 1440px", () => {
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  test("the window takes the whole screen", async ({ page }) => {
+  test("the panel takes the whole screen", async ({ page }) => {
     await page.context().addCookies([{ name: "ponos_token", value: "e2e", url: test.info().project.use.baseURL }])
     await page.goto(BOARD)
     // A phone's board draws one column at a time, and opens on Blocked: the ticket is in Ready.

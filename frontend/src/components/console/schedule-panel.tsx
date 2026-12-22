@@ -7,16 +7,14 @@ import {
   ChevronUp,
   ExternalLink,
   GitPullRequest,
-  Maximize2,
   MessageCircleQuestion,
-  X,
 } from "lucide-react"
 import { ActionList } from "react-data-form"
 import { Link, ViewResourceContextProvider, useCurrentViewResourceContext } from "react-resource-view"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { api, why } from "@/lib/api"
@@ -56,9 +54,9 @@ import { ticketHref, tickets } from "@/resources/tickets"
 
 import { ActivityChart } from "./activity-chart"
 import { EmptyState } from "./empty-state"
-import { Eyebrow, Panel } from "./frame"
+import { Panel } from "./frame"
 import { ProjectThumb } from "./project-picture"
-import { useOpensOverTheList } from "./record-window"
+import { SidePanel, useOpensOverTheList } from "./record-window"
 import { Robot } from "./robot"
 import { Tile } from "./tile"
 import { SEED, ago, columnTitle, lasted, reachable } from "./ticket-bits"
@@ -71,7 +69,8 @@ import { SEED, ago, columnTitle, lasted, reachable } from "./ticket-bits"
  * tab of their own: they answer "how has it gone", which is not the first
  * question the page is opened with.
  *
- * The panel is written in the address (`&schedule=<id>`), pushed: a link to it
+ * The panel is the ticket's shell (`SidePanel`), without its veil: the list
+ * stays in use beside it. It is written in the address (`&schedule=<id>`), pushed: a link to it
  * is a link to that schedule over the list, and Back closes it — as Back from
  * the full page comes back to it. It sits over the list rather than beside it,
  * so the list keeps its width, its scroll and its row marked; a click beside it,
@@ -201,7 +200,7 @@ export function ScheduleSheet() {
   const order = useOrder()
   const previous = beside(order, id, -1)
   const next = beside(order, id, 1)
-  const sheet = React.useRef<HTMLElement>(null)
+  const body = React.useRef<HTMLDivElement>(null)
   const latest = React.useRef({ open, close, previous, next })
   React.useLayoutEffect(() => {
     latest.current = { open, close, previous, next }
@@ -214,18 +213,15 @@ export function ScheduleSheet() {
   const shown = Boolean(found)
   React.useEffect(() => {
     if (!id) return
-    sheet.current?.scrollTo({ top: 0 })
-    sheet.current?.focus({ preventScroll: true })
+    body.current?.scrollTo({ top: 0 })
+    body.current?.closest<HTMLElement>("[data-schedule-sheet]")?.focus({ preventScroll: true })
   }, [id, shown])
   React.useEffect(() => {
     if (!id) return
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || somethingOver()) return
-      const { open, close, previous, next } = latest.current
-      if (event.key === "Escape") {
-        event.preventDefault()
-        close()
-      } else if ((event.key === "ArrowUp" || event.key === "ArrowDown") && !typing(event.target)) {
+      const { open, previous, next } = latest.current
+      if ((event.key === "ArrowUp" || event.key === "ArrowDown") && !typing(event.target)) {
         const to = event.key === "ArrowUp" ? previous : next
         if (!to || event.altKey || event.ctrlKey || event.metaKey) return
         event.preventDefault()
@@ -246,66 +242,64 @@ export function ScheduleSheet() {
   }, [id])
   if (!id) return null
   return (
-    <aside
-      ref={sheet}
-      tabIndex={-1}
+    <SidePanel
+      modal={false}
+      // Not a window over the page: the list beside it is in use, and what
+      // asks whether a dialog is open (the palette, the search) must not count it.
+      role="complementary"
       data-schedule-sheet
-      aria-label={found ? found.name : t("Schedule")}
-      className={cn(
-        "bg-background fixed inset-y-0 right-0 z-40 flex w-full flex-col overflow-y-auto border-l shadow-2xl outline-none",
-        "sm:w-[min(44rem,calc(100vw-3rem))]"
-      )}
+      eyebrow={t("Schedule")}
+      title={found?.name ?? ""}
+      description={found && hasLinks(found) ? <ScheduleLinks schedule={found} /> : undefined}
+      fallbackTitle={t("Schedule")}
+      href={scheduleHref(id)}
+      // The full page is a step forward from the panel: Back comes back to it.
+      onFullPage={() => {
+        pushed = false
+      }}
+      onClose={close}
+      bodyRef={body}
+      // Escape is the panel's only when nothing is drawn over it; a click
+      // beside it is judged here above, where the list's rows are spared.
+      onEscapeKeyDown={(event) => somethingOver() && event.preventDefault()}
+      onInteractOutside={(event) => event.preventDefault()}
+      // The focus goes back to the row, by `close`.
+      onCloseAutoFocus={(event) => event.preventDefault()}
+      actions={
+        <>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={() => open(previous)}
+            disabled={!previous}
+            aria-label={t("Previous schedule")}
+            title={t("Previous schedule")}
+            data-schedule-previous
+          >
+            <ChevronUp />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={() => open(next)}
+            disabled={!next}
+            aria-label={t("Next schedule")}
+            title={t("Next schedule")}
+            data-schedule-next
+          >
+            <ChevronDown />
+          </Button>
+        </>
+      }
     >
-      <div className="bg-background/95 sticky top-0 z-10 flex items-center gap-1 border-b px-3 py-2 backdrop-blur">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={() => open(previous)}
-          disabled={!previous}
-          aria-label={t("Previous schedule")}
-          title={t("Previous schedule")}
-          data-schedule-previous
-        >
-          <ChevronUp />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={() => open(next)}
-          disabled={!next}
-          aria-label={t("Next schedule")}
-          title={t("Next schedule")}
-          data-schedule-next
-        >
-          <ChevronDown />
-        </Button>
-        <span className="flex-1" />
-        <Link
-          to={scheduleHref(id)}
-          onClick={() => {
-            // The full page is a step forward from the panel: Back comes back to it.
-            pushed = false
-          }}
-          data-schedule-full
-          className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
-        >
-          <Maximize2 />
-          {t("Open in full page")}
-        </Link>
-        <Button variant="ghost" size="icon-sm" onClick={close} aria-label={t("Close")} title={t("Close")} data-schedule-close>
-          <X />
-        </Button>
-      </div>
-      <div className="px-4 py-4 sm:px-6">
-        {found ? (
-          <ScheduleDetail key={id} schedule={found} />
-        ) : drawn ? (
-          <EmptyState robot="sleep" title={t("This schedule is no longer on the board.")}>{null}</EmptyState>
-        ) : (
-          <Waiting />
-        )}
-      </div>
-    </aside>
+      {found ? (
+        <ScheduleDetail key={id} schedule={found} />
+      ) : drawn ? (
+        <EmptyState robot="sleep" title={t("This schedule is no longer on the board.")}>{null}</EmptyState>
+      ) : (
+        <Waiting />
+      )}
+    </SidePanel>
   )
 }
 
@@ -472,59 +466,67 @@ export function ScheduleDetail({ schedule, full = false }: { schedule: Schedule;
 
 /* -- the header ------------------------------------------------------------- */
 
-/* Its mark, its name whole, and under it the project it works for and the goal
- * it serves. Under them what can be done to it: the switch, run it now, delete.
- * On the full page the layout's header (`ScheduleTitle`) already says the name:
- * it is not said twice. The delete button is the same on both. */
+const hasLinks = (schedule: Schedule) =>
+  Boolean(schedule.project_id || (schedule.goal_id && schedule.goal && !schedule.goal_lost) || reachable(schedule.url))
+
+/** The project it works for, the goal it serves, its page on the board. */
+function ScheduleLinks({ schedule }: { schedule: Schedule }) {
+  const t = useT()
+  return (
+    <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      {schedule.project_id ? (
+        <Link
+          to={projectHref(schedule.project_id)}
+          data-schedule-project
+          className="hover:text-foreground underline-offset-2 hover:underline"
+        >
+          <ProjectOf said={schedule.project} page={schedule.project_id} />
+        </Link>
+      ) : null}
+      {schedule.goal_id && schedule.goal && !schedule.goal_lost ? (
+        <Link
+          to={goalHref(schedule.goal_id)}
+          data-schedule-goal
+          className="hover:text-foreground underline-offset-2 hover:underline"
+        >
+          {schedule.goal}
+        </Link>
+      ) : null}
+      {reachable(schedule.url) ? (
+        <a
+          href={schedule.url}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="hover:text-foreground inline-flex items-center gap-1 text-xs underline-offset-2 hover:underline"
+        >
+          {t("Open the schedule's page on the board")}
+          <ExternalLink className="size-3" />
+        </a>
+      ) : null}
+    </span>
+  )
+}
+
+/* On the full page: its mark, whether its tickets leave without a review, the
+ * project it works for and the goal it serves — the layout's header
+ * (`ScheduleTitle`) already says the name. In the panel the shell's header says
+ * the name and the links. Under them, both ways, what can be done to it: the
+ * switch, run it now, delete. */
 function ScheduleHead({ schedule, full }: { schedule: Schedule; full: boolean }) {
   const t = useT()
   return (
     <header className="flex flex-col gap-3">
-      <ScheduleMark schedule={schedule} className="size-12" />
-      <div className="min-w-0">
-        {full ? (
-          <ReviewBadge schedule={schedule} />
-        ) : (
-          <>
-            <Eyebrow>{t("Schedule")}</Eyebrow>
-            <h2 className="flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight break-words">
-              {schedule.name}
-              <ReviewBadge schedule={schedule} />
-            </h2>
-          </>
-        )}
-        <p className="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          {schedule.project_id ? (
-            <Link
-              to={projectHref(schedule.project_id)}
-              data-schedule-project
-              className="hover:text-foreground underline-offset-2 hover:underline"
-            >
-              <ProjectOf said={schedule.project} page={schedule.project_id} />
-            </Link>
-          ) : null}
-          {schedule.goal_id && schedule.goal && !schedule.goal_lost ? (
-            <Link
-              to={goalHref(schedule.goal_id)}
-              data-schedule-goal
-              className="hover:text-foreground underline-offset-2 hover:underline"
-            >
-              {schedule.goal}
-            </Link>
-          ) : null}
-          {reachable(schedule.url) ? (
-            <a
-              href={schedule.url}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="hover:text-foreground inline-flex items-center gap-1 text-xs underline-offset-2 hover:underline"
-            >
-              {t("Open the schedule's page on the board")}
-              <ExternalLink className="size-3" />
-            </a>
-          ) : null}
-        </p>
-      </div>
+      {full ? (
+        <>
+          <ScheduleMark schedule={schedule} className="size-12" />
+          <div className="min-w-0">
+            <ReviewBadge schedule={schedule} />
+            <p className="text-muted-foreground mt-1 text-sm">
+              <ScheduleLinks schedule={schedule} />
+            </p>
+          </div>
+        </>
+      ) : null}
       <div className="flex flex-wrap items-center gap-2">
         <label className="mr-1 flex items-center gap-2 text-sm">
           <ActiveSwitch id={schedule.id} on={schedule.active} name={schedule.name} />
@@ -535,6 +537,7 @@ function ScheduleHead({ schedule, full }: { schedule: Schedule; full: boolean })
         <ActivateButton schedule={schedule} />
         <LaunchButton id={schedule.id} labelled />
         <DeleteButton id={schedule.id} name={schedule.name} labelled />
+        {full ? null : <ReviewBadge schedule={schedule} />}
       </div>
     </header>
   )

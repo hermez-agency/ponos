@@ -1848,7 +1848,8 @@ def the_discussion_opens_from_a_bubble_rather_than_from_a_column() -> None:
     # shadcn's own sheet, which is the drawer: nothing here draws a panel of its
     # own, and the one the sidebar already opens on a phone is this one.
     assert "SheetContent" in drawer, "the drawer is hand-rolled again"
-    assert 'side="right"' in drawer, "the drawer no longer comes in from the right"
+    sheet = (FRONTEND / "src/components/ui/sheet.tsx").read_text(encoding="utf-8")
+    assert "slide-in-from-right" in sheet, "the drawer no longer comes in from the right"
     assert "ConsolePane" in drawer, "the drawer no longer holds the console"
     # A ticket's discussion is a tab of its page: a bubble that changed role on
     # a ticket said so nowhere, and a question waiting on you sat behind it.

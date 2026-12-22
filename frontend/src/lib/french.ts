@@ -195,7 +195,6 @@ export const FRENCH: Record<string, string> = {
   "No card could be moved.": "Aucune carte n'a pu être déplacée.",
   "They are back in their column.": "Elles sont revenues dans leur colonne.",
   "{{failed}} of {{total}} cards could not be moved": "Déplacement impossible pour {{failed}} sur {{total}} cartes",
-  "Open in full page": "Ouvrir en pleine page",
   "No entries to show over this period.": "Rien à montrer sur cette période.",
   "An error occurred": "Une erreur est survenue",
   "The data could not be loaded": "Les données n'ont pas pu être chargées",

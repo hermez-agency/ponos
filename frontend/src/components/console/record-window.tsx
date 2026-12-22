@@ -20,22 +20,27 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { useT } from "@/lib/i18n"
 import { useMedia } from "@/lib/phone"
 import { cn } from "@/lib/utils"
 
-/* The window a record is opened in over its list: the ticket's over the board,
- * a schedule's over the schedules. One shell, so the two are the same size, on a
- * phone the same whole screen, and have the same two buttons in their header —
- * the record's own page, and the cross. What is inside is the view itself.
+/* What a record is opened in over its list: the panel against the right edge —
+ * a ticket's over the board, a schedule's over the schedules (`SidePanel`) —
+ * or the window in the middle, where the record is a form (`RecordWindow`). One
+ * header for both (`RecordHeader`), so a record is told the same way wherever
+ * it is opened: what it is, the record's own page and the cross. Both are the
+ * whole screen on a phone when they hold a page to read. What is inside is the
+ * view itself.
  *
- * It is a frame of react-resource-view's (`open.custom`), declared as the
- * `open` of the view it draws: the package writes the record into the address
- * under the list it was opened from (`…/tickets/list/tickets/read/<id>`), so
- * Back closes it, a reload opens it again over the same list, and the stream
- * drawing a card again in another column does not close it. The package's own
- * dialog is not this one: its title is the view's name and nothing else, and a
- * ticket is told by its short id and its whole title. */
+ * Each is a frame of react-resource-view's (`recordWindow`, `open.custom`),
+ * declared as the `open` of the view it draws: the package writes the record
+ * into the address under the list it was opened from
+ * (`…/tickets/list/tickets/read/<id>`), so Back closes it, a reload opens it
+ * again over the same list, and the stream drawing a card again in another
+ * column does not close it. The package's own dialog is not this one: its title
+ * is the view's name and nothing else, and a ticket is told by its short id and
+ * its whole title. */
 
 /** What the header says about the record on screen. */
 export interface RecordWindowHead {
@@ -55,13 +60,13 @@ const CloseWindow = React.createContext<(() => void) | null>(null)
 /** The window's way out, for what is drawn inside it; null on the record's own page. */
 export const useCloseWindow = () => React.use(CloseWindow)
 
-/** The window, as the `open` of a view: `useHead` is asked about the record the address names. */
+/** The window or the panel, as the `open` of a view: `useHead` is asked about the record the address names. */
 export function recordWindow({
   type,
   fallbackTitle,
   useHead,
   className,
-  roomy,
+  panel,
 }: {
   type: string
   /** What the title says while the record is not known (yet), as a key of the dictionary. */
@@ -69,26 +74,33 @@ export function recordWindow({
   useHead: (id: string) => RecordWindowHead
   /** The window's own size, where the record's form wants another. */
   className?: string
-  /** A wider window where the screen has room for one (`media`): a ticket's, for its rail. */
-  roomy?: { media: string; width: string }
+  /** A panel at the right edge rather than a window, wider where the screen has
+   * room for it (`media`): a ticket's, for its rail. */
+  panel?: { media: string; width: string }
 }): OpenFrame {
   function Frame({ close, expandHref, children }: OpenFrameProps) {
     const t = useT()
     const id = String(useChildViewRoute()?.child?.id ?? "")
     const head = useHead(id)
-    return (
-      <RecordWindow
-        onClose={close}
-        eyebrow={head.eyebrow}
-        title={head.title}
-        description={head.description}
-        fallbackTitle={t(fallbackTitle)}
-        className={className}
-        roomy={roomy}
-        href={expandHref}
-        actions={head.actions}
-      >
-        {children}
+    // Asked whatever the frame, so that the hooks are the same: a window never matches.
+    const wide = useMedia(panel?.media ?? "not all")
+    const shown = {
+      onClose: close,
+      eyebrow: head.eyebrow,
+      title: head.title,
+      description: head.description,
+      fallbackTitle: t(fallbackTitle),
+      href: expandHref,
+      actions: head.actions,
+    }
+    const inside = <CloseWindow value={close}>{children}</CloseWindow>
+    return panel ? (
+      <SidePanel data-ticket-window width={wide ? panel.width : undefined} {...shown}>
+        {inside}
+      </SidePanel>
+    ) : (
+      <RecordWindow className={className} {...shown}>
+        {inside}
       </RecordWindow>
     )
   }
@@ -126,90 +138,149 @@ export function useOpensOverTheList(
   }, [])
 }
 
-function RecordWindow({
+interface ShellProps extends RecordWindowHead {
+  onClose: () => void
+  fallbackTitle: string
+  /** The record's full page; no button without one. */
+  href?: string
+  /** Said when the page button is pressed, before the page is gone to. */
+  onFullPage?: () => void
+  children: React.ReactNode
+}
+
+/* The record's page a render after what it is opened in, not in the same one.
+ * Opening it is already a task's worth of work at 2,000 nodes — the page under
+ * it held still, restyled, the focus moved — and a ticket's page drawn in the
+ * same commit took the click past 50 ms. Deferred, React draws the page in a
+ * transition, a few milliseconds at a time, while the frame comes in. */
+const useDrawn = () => React.useDeferredValue(true, false)
+
+/* The frame itself takes the focus, not the first thing in it that can: that
+ * was the goal's choice, under the title, ringed as if it were what the frame
+ * is for. Tab goes on from the top all the same. */
+function focusItself(event: Event) {
+  event.preventDefault()
+  ;(event.currentTarget as HTMLElement | null)?.focus({ preventScroll: true })
+}
+
+function RecordHeader({
+  eyebrow,
+  title,
+  description,
+  fallbackTitle,
+  href,
+  onFullPage,
+  actions,
+}: Omit<ShellProps, "onClose" | "children">) {
+  const t = useT()
+  return (
+    <DialogHeader className="flex-row items-start gap-2 border-b px-5 py-3 text-left sm:text-left">
+      <div className="min-w-0 flex-1">
+        {eyebrow ? <p className="text-muted-foreground font-mono text-xs">{eyebrow}</p> : null}
+        <DialogTitle className="line-clamp-2 text-base leading-snug break-words" title={title}>
+          {title || fallbackTitle}
+        </DialogTitle>
+        {description ? (
+          <DialogDescription className="mt-0.5 text-sm">{description}</DialogDescription>
+        ) : null}
+      </div>
+      {actions}
+      {href ? (
+        <Link
+          to={href}
+          onClick={onFullPage}
+          className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+          title={t("Open the full page")}
+          aria-label={t("Open the full page")}
+        >
+          <Maximize2 />
+        </Link>
+      ) : null}
+      <DialogClose asChild>
+        <Button variant="ghost" size="icon-sm" title={t("Close")} aria-label={t("Close")}>
+          <XIcon />
+        </Button>
+      </DialogClose>
+    </DialogHeader>
+  )
+}
+
+function RecordWindow({ onClose, className, children, ...head }: ShellProps & { className?: string }) {
+  const drawn = useDrawn()
+  return (
+    <Dialog open onOpenChange={(next) => (next ? undefined : onClose())}>
+      <DialogContent
+        data-record-window
+        showCloseButton={false}
+        // Said out loud, though the page behind is already hidden from a screen
+        // reader while it is open: some read the attribute and nothing else.
+        aria-modal="true"
+        onOpenAutoFocus={focusItself}
+        // Described by its line under the title when it has one.
+        {...(head.description ? {} : { "aria-describedby": undefined })}
+        className={cn("gap-0 p-0 outline-none sm:max-w-3xl", className)}
+      >
+        <RecordHeader {...head} />
+        <div className="min-h-0 overflow-y-auto px-5 py-4">{drawn ? children : null}</div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/**
+ * The panel: a sheet at the right edge, the header, and a body that scrolls
+ * under it. Modal unless said otherwise; one that leaves its list in use
+ * (`modal={false}`) draws no veil over it, and is the caller's to close on a
+ * click beside it.
+ */
+export function SidePanel({
   onClose,
   eyebrow,
   title,
   description,
   fallbackTitle,
   href,
+  onFullPage,
   actions,
-  className,
-  roomy,
+  width,
+  modal = true,
+  bodyRef,
   children,
-}: RecordWindowHead & {
-  onClose: () => void
-  fallbackTitle: string
-  className?: string
-  roomy?: { media: string; width: string }
-  /** The record's full page; no button without one. */
-  href?: string
-  children: React.ReactNode
-}) {
-  const t = useT()
-  // The record's page a render after the window, not in the same one. Opening a
-  // window is already a task's worth of work at 2,000 nodes — the page under it
-  // held still, restyled, the focus moved — and a ticket's page drawn in the
-  // same commit took the click past 50 ms. Deferred, React draws the page in a
-  // transition, a few milliseconds at a time, while the window fades in.
-  const drawn = React.useDeferredValue(true, false)
-  // Asked whatever the window, so that the hooks are the same: a window without one never matches.
-  const wide = useMedia(roomy?.media ?? "not all")
+  ...content
+}: ShellProps &
+  Omit<React.ComponentProps<typeof SheetContent>, "title" | "children"> & {
+    /** How wide, where the screen has the room; 48rem without. */
+    width?: string
+    modal?: boolean
+    /** What scrolls, under the header. */
+    bodyRef?: React.Ref<HTMLDivElement>
+  }) {
+  const drawn = useDrawn()
   return (
-    <Dialog open onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogContent
-        data-ticket-window
+    <Sheet open modal={modal} onOpenChange={(next) => (next ? undefined : onClose())}>
+      <SheetContent
         showCloseButton={false}
-        // Said out loud, though the page behind is already hidden from a screen
-        // reader while it is open: some read the attribute and nothing else.
-        aria-modal="true"
-        // The window itself takes the focus, not the first thing in it that
-        // can: that was the goal's choice, under the title, ringed as if it
-        // were what the window is for. Tab goes on from the top all the same.
-        onOpenAutoFocus={(event) => {
-          event.preventDefault()
-          ;(event.currentTarget as HTMLElement | null)?.focus()
-        }}
-        // Described by its line under the title when it has one.
+        aria-modal={modal ? "true" : undefined}
+        onOpenAutoFocus={focusItself}
         {...(description ? {} : { "aria-describedby": undefined })}
-        className={cn("gap-0 p-0 outline-none sm:max-w-3xl", className)}
+        {...content}
+        className="w-full gap-0 text-sm outline-none sm:w-[min(48rem,calc(100vw-3rem))] sm:max-w-none"
         // An inline width rather than a breakpoint class: the first load's stylesheet is held to a budget.
-        style={wide && roomy ? { maxWidth: roomy.width } : undefined}
+        style={width ? { width: `min(${width}, calc(100vw - 3rem))` } : undefined}
       >
-        <DialogHeader className="flex-row items-start gap-2 border-b px-5 py-3 text-left sm:text-left">
-          <div className="min-w-0 flex-1">
-            {eyebrow ? <p className="text-muted-foreground font-mono text-xs">{eyebrow}</p> : null}
-            <DialogTitle
-              className="line-clamp-2 text-base leading-snug break-words"
-              title={title}
-            >
-              {title || fallbackTitle}
-            </DialogTitle>
-            {description ? (
-              <DialogDescription className="mt-0.5 text-sm">{description}</DialogDescription>
-            ) : null}
-          </div>
-          {actions}
-          {href ? (
-            <Link
-              to={href}
-              className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
-              title={t("Open the full page")}
-              aria-label={t("Open the full page")}
-            >
-              <Maximize2 />
-            </Link>
-          ) : null}
-          <DialogClose asChild>
-            <Button variant="ghost" size="icon-sm" title={t("Close")} aria-label={t("Close")}>
-              <XIcon />
-            </Button>
-          </DialogClose>
-        </DialogHeader>
-        <div className="min-h-0 overflow-y-auto px-5 py-4">
-          <CloseWindow value={onClose}>{drawn ? children : null}</CloseWindow>
+        <RecordHeader
+          eyebrow={eyebrow}
+          title={title}
+          description={description}
+          fallbackTitle={fallbackTitle}
+          href={href}
+          onFullPage={onFullPage}
+          actions={actions}
+        />
+        <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+          {drawn ? children : null}
         </div>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   )
 }

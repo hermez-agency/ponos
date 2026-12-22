@@ -200,7 +200,7 @@ kept by this browser (react-resource-view's menu, in `localStorage`; *Reset to d
 them all back). *Agenda* lays the tickets out on the day and hour they are
 [`Scheduled`](board.md#the-tickets-database) for — a ticket with no date is not on it —
 on react-resource-view's calendar: this week first, from Monday, every hour of the day, and
-*Day* and *Month* on its own switch. A click on a ticket opens it in the window a card opens
+*Day* and *Month* on its own switch. A click on a ticket opens it in the panel a card opens
 it in. The moments the active recurring tickets (*Schedules*) will write a ticket are drawn
 beside them, in violet with a ↻, walked forward from their *Next* by their rule — several a
 day of the same schedule folded into one, « 24 launches » — and a click on one opens the
@@ -246,13 +246,13 @@ narrow screen. Each filter on is a pill under the bar, with a cross to take it o
 already holds, so it is instant; the brief, which the board does not carry, is not searched.
 
 **A card is a way in.** Click one — or a ticket's title in the table — and the ticket opens
-in a window over the board, the whole screen on a phone; its header has its short id, its
+in a panel over the right edge of the board, the whole screen on a phone; its header has its short id, its
 title, a button to its full page and a cross (Escape closes it too), and the board is
 where you left it underneath. The full page has an address of its own, the one a shared
 link, the palette and a notification open. Either way it is the brief you wrote, the
 report a run appended, the notes in between — the page under the card, as the runner
-reads it. Where the screen has room — a page from 1280 px, the window from 1024 px, which then
-widens itself to 1024 px rather than give a third of its width away — it is drawn in two
+reads it. Where the screen has room — a page from 1280 px, the panel on a screen from 1024 px, where it then
+widens to 1024 px at most rather than give a third of its width away — it is drawn in two
 columns, like an issue: the tabs on the left, under the title and the goal, and on the right a
 **rail** that stays in sight while they scroll. The rail opens on **where the ticket stands**: its column, in
 the board's colour, one sentence on what it waits for — *Your decision is awaited*, the cause
@@ -268,7 +268,7 @@ each run of the *Activity* tab says its own; under a *Model* chosen for the next
 names no version, a line says what the last one ran on. An alias nothing has run yet, or an OpenRouter
 slug, is said as it is written. A ticket its date holds back says *Scheduled for …* under its
 status, with **Launch now** on a ready or validated one: the date removed, it takes its turn. Then its **pull request**, said once: where it stands, its checks
-one by one, the way to its diff. With less room — a phone, a narrower window — the same
+one by one, the way to its diff. With less room — a phone, a narrower screen — the same
 blocks are one column above the tabs, the facts on one line with a *Details* that unfolds the
 list and its settings. Then its tabs: **Result** — once the
 work is over (review, validated, done) —, **Mission** — the page you wrote —,
@@ -338,7 +338,7 @@ apps only. There are no quiet hours of Ponos's own — the phone's *Do Not Distu
 
 **Unblock and Decide.** A *Blocked* card carries one button, **Unblock** — no *answer* or
 *make ready* beside it — and a card *In review* a **Decide** one. Unblock opens the ticket's
-window on its *Discussion*, marked with a question mark and scrolled to the end; Decide on its
+panel on its *Discussion*, marked with a question mark and scrolled to the end; Decide on its
 *Result*, the decision unfolded at its foot. There is no Decide tab: a ticket in review has four
 tabs — *Result*, *Mission*, *Discussion*, *Activity* —, opens on its result, which wears the
 mark of a decision awaited, and holds at the bottom of the screen, while you read, one line —
@@ -680,7 +680,7 @@ over the list; *New ticket* stays the header's. The search bar sits right over t
 *Priority* beside its field at every width (there is no *Project* to pick there). Under it, an
 **Active work** band names the tickets *In progress* and *Blocked* — each behind a mark and its
 column's name, never a colour alone; a blocked one with its cause —, so a ticket at work is
-found at once even among hundreds of *Done*: a title opens the ticket in its window, a column's
+found at once even among hundreds of *Done*: a title opens the ticket in its panel, a column's
 name keeps the list to that status (`&status=running`). The band follows the search, and is not
 drawn when the filters already choose the statuses, nor when nothing is in progress or blocked.
 In *Columns*, those two columns, when they hold tickets, are drawn on the cards' ground with a
@@ -728,18 +728,19 @@ right edge of the list**, Notion's *side peek*: the list keeps its width, its sc
 line marked, and the panel is written in the address (`&schedule=<id>`), so a link opens on it
 and Back closes it. Its arrows, and ↑ ↓ on the keyboard, go to the previous and the next
 schedule of the list as it is drawn without closing it; Escape, its cross or a click beside it
-close it, and the focus goes back to the line. On a phone it takes the whole screen. It says, in
-this order: the schedule's icon and name, its project and goal, its switch, *Run now* and
-*Delete*; then its cadence and next run, how its last ticket ended with a link to it, its
+close it, and the focus goes back to the line. On a phone it takes the whole screen. It is the
+ticket's panel, without the veil, since the list beside it stays in use: the same header — the
+schedule's name, its project and goal under it, the arrows, the button to its page and the cross.
+Under it, in this order: its switch, *Run now* and *Delete*; then its cadence and next run, how its last ticket ended with a link to it, its
 review, its model and what it cost this month; then its mission and every setting, written in place; then three tabs —
-*Tickets*, every ticket it made, newest first, each opening in its window; *Runs*, every
+*Tickets*, every ticket it made, newest first, each opening in a panel over this one, which closing it comes back to; *Runs*, every
 time it came due, with the ticket it made or why it made none (skipped because the last one
 was still open, or refused by the board); *Statistics*, its figures and a chart by week. The
 runner keeps a line per occurrence in `ponos.db` for this; the tickets made before it did are
 found by its history and by their dated title (`web/lineage.py`), and the times it made none
 before it are not known.
 
-*Open in full page* leads to the schedule's own page, `/?view=console/schedules/read/<id>`:
+*Open the full page* leads to the schedule's own page, `/?view=console/schedules/read/<id>`:
 the same content in the same order and the same form: the panel and the page edit the mission
 and the settings alike, with one *Delete* button each. Back from it comes back to the panel.
 
@@ -1050,14 +1051,14 @@ So a goal with two tickets done, one cancelled and one ready says « 2 of 3 tick
 
 A card opens the goal's page in a drawer over the list: its description, *Done when*, priority
 and projects, the count, and its **tickets grouped by column** in the board's order, each with
-its short number and a link that opens its window over the page. **+ Ticket** opens *New ticket*
+its short number and a link that opens its panel over the page. **+ Ticket** opens *New ticket*
 with the goal already chosen.
 
 **Everything is written from there.** *New goal* opens the form the database is written in —
 name, description, *Done when*, due date, status, priority (a score from 0 to 100, as on a
 ticket; left empty, the column is not touched) and projects. *Edit*, on the card or the page,
 opens the same form on the goal, with one more field: its **tickets**, tied or untied in a
-multi-select. A ticket is also tied from its own side: its window shows its goal under the title,
+multi-select. A ticket is also tied from its own side: its panel shows its goal under the title,
 a link to the goal's page, and a select to change it or set *No goal*. That select, like the one
 of *New ticket*, offers only the goals still worked toward — those of the ticket's project first,
 then the others —, plus the one it already serves; it is not there at all on a board with no
@@ -1322,7 +1323,7 @@ A ticket in review waits for a person too, but on purpose: it does not turn the 
 Linux panel shows no tooltip, so the sentence a tooltip would say — *I am blocked: 2 tickets
 are waiting for you* — is the first line of the menu; on Windows and macOS it is the tooltip
 as well. Then the menu says how the daemon stands, and offers **Open Ponos**, each blocked
-ticket (a click opens it in the window), **Restart the daemon** (`systemctl --user restart
+ticket (a click opens it in its panel), **Restart the daemon** (`systemctl --user restart
 ponos.service`), **Start with the session** and **Quit**.
 
 Closing the window hides it; the icon stays, and only **Quit** ends the app. Launching it

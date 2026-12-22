@@ -314,7 +314,7 @@ export function RecurrenceFoot() {
   }
 
   return (
-    <div className="bg-background sticky -bottom-4 z-10 -mx-5 -mb-4 mt-5 flex flex-col gap-3 border-t px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="bg-popover sticky -bottom-4 z-10 -mx-5 -mb-4 mt-5 flex flex-col gap-3 border-t px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
       <label htmlFor={id} className="flex cursor-pointer items-center gap-2 text-sm">
         <Checkbox id={id} checked={active} onCheckedChange={(checked) => turn(checked === true)} />
         {editing ? t("Turned on") : t("Turn on right away")}

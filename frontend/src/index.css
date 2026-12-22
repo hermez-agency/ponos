@@ -133,7 +133,7 @@
       > [data-slot="dialog-overlay"],
       > [data-slot="dialog-content"],
       > [data-slot="sheet-overlay"],
-      > [data-slot="sheet-content"],
+      > [data-slot="sheet-content"]:not([role="complementary"]),
       > [data-slot="alert-dialog-overlay"],
       > [data-slot="alert-dialog-content"]
     ) {
@@ -420,8 +420,8 @@
     }
   }
 
-  /* A window no taller than the screen. The console's own — a ticket's, a
-     schedule's, the palette — are shadcn's dialog, which centres itself and
+  /* A window no taller than the screen. The console's own — a
+     schedule's form, the palette — are shadcn's dialog, which centres itself and
      grows with what it holds, so a long brief on a phone pushed its corners
      past both edges. Capped as a whole, the title keeps its row and what is
      under it takes what is left, scrolling in it. Only the dialogs drawn that
@@ -475,11 +475,12 @@
     }
   }
 
-  /* A ticket's window, the whole screen on a phone: a ticket is a page to
-     read, and a phone has no board beside it to keep in view. Said after the
-     rule above, which would otherwise keep a margin round it. */
+  /* A record's window — a schedule's form —, the whole screen on a phone,
+     which has no list beside it to keep in view. Said after the rule above,
+     which would otherwise keep a margin round it. A ticket's panel is that
+     wide by its own classes. */
   @media (width < 40rem) {
-    [data-slot="dialog-content"][data-ticket-window] {
+    [data-slot="dialog-content"][data-record-window] {
       inset: 0;
       translate: none;
       width: 100%;

@@ -93,7 +93,7 @@ test("a schedule's name opens it in the panel, the whole screen on a phone", asy
 test("the panel's button leads to the schedule's page", async ({ page }) => {
   await open(page)
   await row(page, "Test email").getByRole("button", { name: "Test email" }).click()
-  await sheet(page).getByRole("link", { name: "Ouvrir en pleine page" }).click()
+  await sheet(page).getByRole("link", { name: "Ouvrir en page complète" }).click()
   await expect(page).toHaveURL(/schedules\/read\/[0-9a-f]+/)
   await expect(page.locator("[data-schedule-page]").getByText("Ce que Ponos doit faire à chaque fois").first()).toBeVisible()
 })
