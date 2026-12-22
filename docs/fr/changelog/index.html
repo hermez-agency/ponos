@@ -129,7 +129,107 @@
   <p class="lead">Chaque version, tirée du changelog : ce qu&#x27;on peut faire aujourd&#x27;hui qu&#x27;on ne pouvait pas faire la veille. Chaque entrée est écrite dans la langue de qui l&#x27;a écrite.</p>
   <p class="byline"><a href="https://github.com/hermez-agency/ponos/blob/main/CHANGELOG.md">Les notes complètes, avec chaque détail, sont dans CHANGELOG.md.</a></p>
 </header>
-<section class='release'><h2 id="v0-3-0">Ponos 0.3.0</h2>
+<section class='release'><h2 id="v1-0-0">Ponos 1.0.0</h2>
+<p class="release-date">Publiée le <time datetime="2026-12-22">22 décembre 2026</time></p>
+<h3>Ruptures</h3>
+<ul class="changes">
+<li><p>Convertir la configuration, une fois : <code>ponos config --convert</code>, puis <code>ponos service on</code>.</p></li>
+<li><p>Un board Notion ne suit pas tout seul : importez-le, de préférence avant la mise à jour.</p></li>
+<li><p>Les sessions par OpenRouter se choisissent de nouveau.</p></li>
+<li><p>Des commandes ont disparu, sans alias.</p></li>
+<li><p>L&#x27;ancien nom <code>ticket-runner</code> ne marche plus</p></li>
+<li><p>L&#x27;API et le MCP ont changé de clés.</p></li>
+</ul>
+<h3>Ajouts</h3>
+<ul class="changes">
+<li><p>Les accès d&#x27;un ticket sont vérifiés avant de payer une session.</p></li>
+<li><p>La console dit quelle version d&#x27;un modèle a tourné, et les compare.</p></li>
+<li><p>La relecture avant la pull request sait ce que la CI locale a donné, et ce que la session a photographié.</p></li>
+<li><p>Les réponses aux commentaires ont un plafond par ticket, avec arrêt et alerte.</p></li>
+<li><p>Ponos dit quand aucun plafond de dépense n&#x27;est défini, propose un montant et prévient avant de l&#x27;atteindre.</p></li>
+<li><p>Les conversations se lisent mieux : blocs de code copiables et colorés, heure des messages, chrono pendant un tour.</p></li>
+<li><p>Chaque message d&#x27;une conversation a ses actions : copier, modifier et renvoyer, réessayer, en faire un ticket.</p></li>
+<li><p>Le site devient un vrai site produit : une page par fonctionnalité, des guides, un centre d&#x27;aide et le journal des versions, avec des captures et des films de la console.</p></li>
+<li><p>Orca, le lecteur d&#x27;écran de GNOME, est remis comme Ponos l&#x27;a trouvé après une session qui pilote le bureau — et s&#x27;allume ou s&#x27;éteint à la demande.</p></li>
+<li><p>Ponos a une application de bureau : la console dans sa propre fenêtre, et sa tête dans la barre système.</p></li>
+<li><p>Les sessions peuvent piloter les applications du bureau avec Cua Driver, quand ni une API ni Claude in Chrome ne suffisent.</p></li>
+<li><p>Une conversation montre ce que l&#x27;assistant a créé, modifié ou supprimé.</p></li>
+<li><p>Le menu de gauche se replie en une colonne d&#x27;icônes, sous la tête du robot.</p></li>
+<li><p>Le site dit ce que Ponos coûte : rien, et ce que coûte Claude, chiffre à l&#x27;appui.</p></li>
+<li><p>Le site garde le contact avec qui n&#x27;installe pas tout de suite : une lettre des nouveautés, le flux Atom et la communauté.</p></li>
+<li><p>Le compte des pull requests ouvertes par Ponos se refait à chaque build du site.</p></li>
+<li><p>Chaque article du blog finit sur la commande d&#x27;installation.</p></li>
+<li><p>Le site s&#x27;ouvre en français pour un navigateur en français, et retient le choix de langue.</p></li>
+<li><p>Une déconnexion de Claude se voit sans attendre qu&#x27;une session meure.</p></li>
+<li><p>Plusieurs conversations côte à côte, sur la page Conversations.</p><figure class="wide shot"><div><img class="shot-light" src="/product/media/conversations-fr-light.webp" alt="La page Conversations avec deux panneaux côte à côte : une conversation neuve, et une qui a écrit un ticket." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/conversations-fr-dark.webp" alt="La page Conversations avec deux panneaux côte à côte : une conversation neuve, et une qui a écrit un ticket." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption>Deux conversations côte à côte, chacune avec sa barre de message. <span>Tableau de démonstration, données fictives.</span></figcaption></figure></li>
+<li><p>Une page « Journal » dans la console : ce qui s&#x27;est passé dans Ponos, du plus récent au plus ancien.</p><figure class="wide shot"><div><img class="shot-light" src="/product/media/journal-fr-light.webp" alt="La page Journal : les tickets créés et passés d&#x27;un statut à l&#x27;autre, le plus récent d&#x27;abord." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/journal-fr-dark.webp" alt="La page Journal : les tickets créés et passés d&#x27;un statut à l&#x27;autre, le plus récent d&#x27;abord." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption>La page <em>Journal</em> : ce qui s&#x27;est passé, du plus récent au plus ancien. <span>Tableau de démonstration, données fictives.</span></figcaption></figure></li>
+<li><p><code>ponos migrate</code> : déménager Ponos tout entier, d&#x27;un portable au serveur et retour.</p></li>
+<li><p>« Débloquer sur la machine », depuis un ticket qu&#x27;une page a arrêté.</p></li>
+<li><p>Ponos sur un serveur, joignable par le tailnet seul : <code>compose.yaml</code> et <code>DEPLOY.md</code>.</p></li>
+<li><p>La page Machine : le bureau et un terminal du conteneur, dans la console.</p></li>
+<li><p>Les profils de navigateur, un utilisateur à la fois.</p></li>
+<li><p>L&#x27;image Docker porte un navigateur et un bureau.</p></li>
+<li><p>Validated ne fusionne que le commit qui a été relu.</p></li>
+<li><p>« Rebaser, résoudre et corriger » sur un ticket arrêté avant sa fusion.</p></li>
+<li><p>Coffre : « Tous les projets », cochée par défaut.</p></li>
+<li><p>Mettre Ponos en pause tout entier, depuis la console, la CLI ou le MCP.</p></li>
+<li><p><code>ponos stop</code> : mettre en pause ou abandonner une session depuis le terminal.</p></li>
+<li><p>Un statut « En attente » : les tickets programmés ou qui attendent d&#x27;autres tickets, à part de « Bloqué ».</p></li>
+<li><p>Archiver un projet, sans le supprimer.</p></li>
+<li><p>Modifier, déplacer, commenter et supprimer un ticket existant depuis le MCP, et le « On » depuis la CLI.</p></li>
+<li><p>Un id public court par ticket : <code>PON-142</code>.</p></li>
+<li><p>Une vue Agenda sur le board, et des colonnes à masquer dans la Liste.</p></li>
+<li><p>Exporter un Ponos, et l&#x27;importer ailleurs.</p></li>
+<li><p>Relancer un ticket depuis une étape de sa session.</p></li>
+<li><p>Programmer un ticket pour plus tard.</p><figure class="wide shot"><div><img class="shot-light" src="/product/media/new-ticket-fr-light.webp" alt="La fenêtre Nouveau ticket remplie, avec son champ Programmé pour et ses raccourcis." width="1280" height="800" loading="lazy" decoding="async"><img class="shot-dark" src="/product/media/new-ticket-fr-dark.webp" alt="La fenêtre Nouveau ticket remplie, avec son champ Programmé pour et ses raccourcis." width="1280" height="800" loading="lazy" decoding="async"></div><figcaption><em>Programmé pour</em>, dans la fenêtre <em>Nouveau ticket</em>. <span>Tableau de démonstration, données fictives.</span></figcaption></figure></li>
+<li><p>Corriger un ticket pendant qu&#x27;il tourne.</p></li>
+<li><p>Des garde-fous en code, avant l&#x27;outil.</p></li>
+</ul>
+<h3>Changements</h3>
+<ul class="changes">
+<li><p>La console et le site reprennent le dernier Brand Assets.</p></li>
+<li><p>Une carte du tableau dit d&#x27;abord son projet et son sous-type, au-dessus du titre.</p></li>
+<li><p>Un projet se modifie à un seul endroit : son onglet <em>Réglages</em>.</p></li>
+<li><p>Le bilan d&#x27;un projet rejoint ses tickets.</p></li>
+<li><p>Un ticket en revue se lit et se décide au même endroit : l&#x27;onglet « Décider » rejoint « Résultat ».</p></li>
+<li><p>Fiche projet sur mobile : le ticket en cours se lit, et « Nouveau ticket » s&#x27;ouvre, sans faire défiler.</p></li>
+<li><p>Ponos has a new face: a small machine with an LCD.</p></li>
+<li><p>Les tickets d&#x27;un projet montrent d&#x27;abord le travail en cours et ce qui bloque.</p></li>
+<li><p>La fiche d&#x27;un projet s&#x27;ouvre sur ses tickets.</p></li>
+<li><p>Le site montre la console d&#x27;aujourd&#x27;hui, au thème Orbite.</p></li>
+<li><p>Le site se lit et se touche sur téléphone.</p></li>
+<li><p>Le site se titre avec les mots qu&#x27;on cherche : Claude Code, kanban, tickets.</p></li>
+<li><p>Le site s&#x27;ouvre sur la console, et son bouton principal installe.</p></li>
+<li><p>Le sombre de Brand Assets : un fond plus profond, des bordures qui se voient, des barres de défilement fines.</p></li>
+<li><p>La console a le thème de Brand Assets, à l&#x27;identique.</p></li>
+<li><p>Page d&#x27;un ticket : le menu « … » de la discussion disparaît, ses actions passent dans la colonne de droite.</p></li>
+<li><p>Les avertissements du Tableau dans une pastille, le bandeau pour ce qui bloque.</p></li>
+<li><p>Un coffre moins tatillon.</p></li>
+<li><p>Le site, d&#x27;un tiers plus court, et la preuve en haut.</p></li>
+<li><p>Le logo est la tête du robot, seule.</p></li>
+<li><p>Les cartes du board en trois niveaux.</p></li>
+<li><p>La mascotte n&#x27;est plus qu&#x27;une tête.</p></li>
+<li><p>Un seul nom par écran, et « Force validated » dit en question.</p></li>
+<li><p>« Pause » et « Abandonner » ne sont plus deux boutons jumeaux.</p></li>
+<li><p>La barre de filtres du board, repliée en bureau.</p></li>
+<li><p>Le coffre se déverrouille une fois, puis ne redemande plus le mot de passe.</p></li>
+<li><p>La vue d&#x27;un ticket en deux colonnes</p></li>
+<li><p>La vue d&#x27;un ticket, refaite — en fenêtre comme en page.</p></li>
+</ul>
+<h3>Corrections</h3>
+<ul class="changes">
+<li><p>La bande en haut du tableau tient à toutes les largeurs.</p></li>
+<li><p>Dans l&#x27;application de bureau, une capture d&#x27;écran collée par Ctrl+V se joint au message.</p></li>
+<li><p><code>ponos doctor</code> compare les tables de <code>ponos.db</code> à celles que le code attend, et dit quoi faire.</p></li>
+<li><p><code>ponos clean</code>, le ménage quotidien et la console ne gardent plus un worktree orphelin en silence, et ne disent plus « removed » à tort.</p></li>
+<li><p>Un ticket ne reste plus bloqué sur « je n&#x27;ai pas pu créer le worktree » à cause d&#x27;un worktree orphelin.</p></li>
+<li><p>Un ticket qui n&#x27;est pas du code ne pousse plus rien et n&#x27;ouvre plus de PR.</p></li>
+</ul>
+<h3>Sécurité</h3>
+<ul class="changes">
+<li><p>Tout ce que Ponos écrit dans son dossier d&#x27;état naît privé, et <code>ponos doctor --tighten</code> referme ce qui était resté ouvert.</p></li>
+<li><p>La console refuse un <code>Host</code> ou une <code>Origin</code> qui ne sont pas les siens.</p></li>
+</ul></section><section class='release'><h2 id="v0-3-0">Ponos 0.3.0</h2>
 <p class="release-date">Publiée le <time datetime="2026-11-19">19 novembre 2026</time></p>
 <h3>Ajouts</h3>
 <ul class="changes">

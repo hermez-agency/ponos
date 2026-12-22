@@ -92,7 +92,7 @@ def a_version_main_carries_gets_the_tag_nobody_pushed() -> None:
             return done
 
         release.git = git
-        arguments = release.build_parser().parse_args(["tag", "--branch", "HEAD"])
+        arguments = release.build_parser().parse_args(["tag"])
 
         release.tag_exists = lambda tag: False
         release.command_check = lambda arguments: 0
@@ -120,7 +120,12 @@ def main_tags_its_version_and_starts_the_release_workflow_itself() -> None:
     """A tag pushed with the workflow token starts nothing: ci.yml has to dispatch the release."""
     workflows = ROOT / ".github" / "workflows"
     ci = (workflows / "ci.yml").read_text(encoding="utf-8")
-    assert "release.py tag" in ci and "gh workflow run release.yml" in ci
+    assert "gh workflow run release.yml" in ci
+    # The branch it names is the one actions/checkout puts a push on: with
+    # `--branch HEAD`, `check` refused every push and 0.3.0 never got its tag.
+    asked = re.findall(r"^\s*python3 scripts/release\.py (tag\b.*)$", ci, re.MULTILINE)
+    assert len(asked) == 1, asked
+    assert release.build_parser().parse_args(asked[0].split()).branch == "main", asked
     assert "workflow_dispatch" in (workflows / "release.yml").read_text(encoding="utf-8")
 
 

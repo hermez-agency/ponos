@@ -161,7 +161,25 @@
 <p><strong>A project has a picture.</strong> A cover — a slim band over the header of its page — and an icon — an emoji or a small image in front of its title — are the thumbnail in the list of projects and the mark of the project&#x27;s page; a project with neither gets its initial on a colour of its own, and no band at all: the cover is drawn only once one is chosen. <em>Change the image</em>, in the first card of the project&#x27;s <em>Settings</em> tab, uploads a file (shrunk to 1500 px, WebP, before it leaves the browser), takes a pasted address, or an emoji for the icon. A file is kept beside <code>ponos.db</code>; an address is somebody else&#x27;s image, shown through a copy the console keeps under <code>~/.local/state/ponos/images/</code>.</p>
 <p>The journal is the <code>sync_journal</code> table of <code>ponos.db</code>, kept for <code>log_retention_days</code>. The console and the runner write in it: <code>seen</code> when the console notices a status change (and the moment it saw it), a confirmation when a move from the console is written, <code>write-failed</code> when one is given up on, <code>drift</code> when the five-minute full read of the board finds something the incremental reads had wrong, and <code>conflict</code> when a status was not written over somebody else&#x27;s — by the console, or by a run that finds its ticket moved by hand during the session. The console shows it where it refuses a write.</p>
 <h2 id="coming-from-notion">Coming from Notion<a class="h-anchor" href="#coming-from-notion" aria-label="Link to this section">#</a></h2>
-<p>Ponos used to keep its board in Notion, then mirrored it there; it no longer talks to Notion at all. The tickets, the projects, the agents, the goals, the schedules, the context and the comments were brought into <code>ponos.db</code> by the release before this one, and the importer — the <code>import notion</code> command — is gone with the rest; it is still in the git history. Your Notion workspace is left exactly as it was: Ponos never changed it and never will.</p>
+<p>Ponos used to keep its board in Notion, then mirrored it there; it no longer talks to Notion at all. The last release that did is 0.2.0, and the importer that brings a board into <code>ponos.db</code> — tickets, projects, agents, goals, schedules, context, comments, files — was never in a release: it lived on <code>main</code> for a while, and 1.0.0 does not have it. Your Notion workspace is left exactly as it was: the import only reads it.</p>
+<p><strong>To bring a Notion board across</strong>, install the commit that has the importer, import, then come back to the newest release. A copy installed with <code>TR_SRC</code> does not update itself, so nothing moves in between:</p>
+<pre><code class="language-sh">git clone https://github.com/hermez-agency/ponos.git ponos-import &amp;&amp; cd ponos-import
+git checkout 752aa6c82
+TR_SRC=. sh install.sh          # over the installation: its configuration and ponos.db are kept
+ponos service off               # no ticket starts meanwhile
+ponos import notion             # reads Notion; run again, it only adds what is missing
+ponos import notion --check     # what Notion has that ponos.db lacks: nothing, normally
+curl -LsSf https://the-ponos.app/install | sh
+ponos config --convert &amp;&amp; ponos service on
+</code></pre>
+<p><strong>If 1.0.0 is already installed</strong>, put the files of 0.2.0 back first, before creating anything on the new board: what <code>ponos.db</code> received since goes with it. The migration kept a copy of the database, and <code>ponos config --convert</code> one of the configuration — skip its line if you have not run it yet. The Notion token went into Ponos&#x27;s vault, so the import is given it by hand:</p>
+<pre><code class="language-sh">ponos service off
+rm -f ~/.local/state/ponos/ponos.db-wal ~/.local/state/ponos/ponos.db-shm
+cp ~/.local/state/ponos/ponos.db.v26.bak ~/.local/state/ponos/ponos.db
+cp ~/.config/ponos/config.toml.old.bak ~/.config/ponos/config.toml
+export PONOS_NOTION_TOKEN=…     # then the commands above, in the same terminal
+</code></pre>
+<p>No published image has the importer either: a container builds its own from that commit.</p>
 <p>What an installation that had Notion still has to do, once:</p>
 <ul><li>take every <code>[notion]</code> table — <code>[notion]</code>, <code>[notion.pages]</code>, <code>[notion.properties]</code>, <code>[notion.status]</code> — out of <code>config.toml</code>: a file that still holds one is refused, and the runner and the console do not start until it is gone (<code>ponos doctor</code> names the line);</li><li>remove <code>PONOS_NOTION_TOKEN</code> from a compose file or a Dokploy template: nothing reads it any more (one a <code>secrets.env</code> still held is sealed in Ponos&#x27;s vault with the rest by the next launch, and read by nobody);</li><li>nothing in <code>ponos.db</code>: the first start migrates it, after a copy of the file beside it (<code>ponos.db.v&lt;N&gt;.bak</code>), and drops the tables only the mirror used.</li></ul>
 <p>The <code>init</code> command, which built the Notion databases, is gone too.</p>
