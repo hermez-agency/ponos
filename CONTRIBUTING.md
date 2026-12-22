@@ -1122,3 +1122,35 @@ procedure is a skill, `release`, that Ponos gives the sessions of this project
 (Contexte › Skills, scoped to Ponos — [guide/console.md](guide/console.md#skills)) rather
 than a file of the repository, and `/release minor` runs it. It stops before the tag and asks — publishing is visible to everyone who installs
 the runner, and that stays a decision somebody makes on purpose.
+
+### Dokploy's catalogue
+
+Ponos's card in Dokploy comes from [`Dokploy/templates`](https://github.com/Dokploy/templates),
+which only moves when somebody sends it a pull request. So a release has one more gesture,
+once the `image` job of `release.yml` is green:
+
+```sh
+python3 scripts/release.py dokploy 0.2.0  # a branch on hermez-agency/templates, and the link
+```
+
+It copies the tag's `docker/dokploy/` into `blueprints/ponos/`, on top of the catalogue's
+current `canary`, as `update-ponos-template-0.2.0` on the fork, and prints GitHub's compare
+page with the title and the body filled in. **Opening the pull request stays yours**: try the
+PR preview before ticking its box, since the catalogue closes what its author did not test.
+
+It prepares nothing while the image of that version is not published — a failed `image` job
+has to be re-run first — nor when the catalogue already carries that version or a later one.
+Run twice, it gives the same link; a branch that has been changed since is never
+overwritten.
+
+`python3 scripts/release.py catalogue` says whether the public catalogue is behind the last
+release. It warns and never fails: every push to `main` asks it in `ci.yml`, and
+`release.yml` once the image is out, so the warning sits on the run's summary until the pull
+request is merged.
+
+**It needs no new token**: it goes through `gh`, signed in as somebody who can write to the
+fork (scope `repo`; if GitHub refuses the branch over workflow files, `gh auth refresh -s
+workflow`). That is also why the release workflow does not do it by itself — its
+`GITHUB_TOKEN` stops at this repository. Automating it would take a fine-grained token on
+`hermez-agency`, limited to the `templates` repository, with *Contents* and *Workflows* on
+read and write; none has been created.

@@ -293,6 +293,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Un avertissement, jamais un échec : le catalogue attend les
+      # mainteneurs de Dokploy, pas ce push.
+      - name: Le catalogue Dokploy, en retard ou non sur la dernière release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/release.py catalogue
+
       - name: Le tag de la version de main, s'il manque
         env:
           GH_TOKEN: ${{ github.token }}

@@ -330,8 +330,8 @@ What the template decides for you, and why:
 - **the image is pinned** to a release, `ghcr.io/hermez-agency/ponos:<version>`, never
   `latest`, and `meta.json` says the same version: `scripts/release.py bump` moves both in the
   same commit as `__version__`, and `release.py check` and the tests refuse a tree where they
-  lag. A new version is a new pin: change the tag in the *General* tab's compose, then
-  **Deploy**;
+  lag. A new version is a new pin — see [Updating a Dokploy
+  installation](#updating-a-dokploy-installation);
 - **four volumes** of [Docker](#docker) — the configuration, the board, the journal and
   `gh`'s sign-in on `ponos-data`, the clones on `ponos-workspace`, and Claude Code's sign-in
   on `ponos-claude` (`ponos-gh` is mounted too, and stays empty) — so a restart, a redeploy
@@ -357,6 +357,26 @@ python3 -c 'import base64, json; print(base64.b64encode(json.dumps({"compose": o
 ```
 
 — which is what the catalogue's own *Copy Base64* button produces. Then steps 2 and 3 above.
+
+### Updating a Dokploy installation
+
+A service created from the template keeps the compose it was created with: it never updates
+itself, and a newer card in the catalogue only changes what the *next* service gets. To move
+one you already run to a new version:
+
+1. **Read what changed** — the [changelog](../CHANGELOG.md), or the
+   [releases](https://github.com/hermez-agency/ponos/releases). A new major number means
+   your installation needs a hand.
+2. In the service's *General* tab, in the compose file, change the number at the end of
+   `image: ghcr.io/hermez-agency/ponos:<version>`, and save. Keep a number, never `latest`.
+3. **Deploy.** The volumes stay, so the board, the configuration, the clones and Claude's
+   sign-in are still there.
+4. Check the version at the foot of the console's menu.
+
+A release can also add a variable or change the compose: compare with the current
+[`docker/dokploy/`](../docker/dokploy/), and add what is missing — the variables in the
+*Environment* tab, the rest in the compose — before deploying. The image of a release can be
+pulled before the catalogue lists it, so this does not wait for the card to change.
 
 ### From this repository instead
 
