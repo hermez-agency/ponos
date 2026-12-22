@@ -1,8 +1,8 @@
 import * as React from "react"
 import { useLocation, useRouter } from "@tanstack/react-router"
-import { ArrowLeft, ArrowUpRight, Check, ChevronDown, ImagePlus, Pencil, Stethoscope } from "lucide-react"
+import { ArrowLeft, ArrowUpRight, Check, ChevronDown } from "lucide-react"
 import { ActionList } from "react-data-form"
-import { Link, useCurrentViewResourceContext, useNavigate, useViewLink } from "react-resource-view"
+import { Link, useCurrentViewResourceContext, useNavigate } from "react-resource-view"
 
 import { Badge } from "@/components/ui/badge"
 import {
@@ -19,7 +19,7 @@ import { remember } from "@/lib/project-start"
 import { usePhone } from "@/lib/phone"
 import { useRoute } from "@/lib/router"
 import { cn } from "@/lib/utils"
-import { canAct, isAdmin } from "@/lib/role"
+import { canAct } from "@/lib/role"
 import {
   ArchivedBadge,
   NewTicket,
@@ -27,12 +27,10 @@ import {
   TicketTally,
   Where,
   isAPage,
-  pick,
+  pick as pickProject,
   projectHref,
   projectsHref,
-  shelveProject,
-  useDiagnoseLink,
-  useTicketCount,
+  useProject,
   type ProjectItem,
 } from "@/resources/projects"
 import { contextHref } from "@/resources/context"
@@ -41,14 +39,13 @@ import { settingsHref } from "@/resources/settings"
 import { Fact, Facts } from "./frame"
 import { IdeasButton } from "./ideas-deck"
 import { ProjectBrief } from "./project-brief"
-import { ProjectMenu } from "./project-delete"
-import { PictureDialog, PictureNote, ProjectBanner, ProjectThumb, useProjectPictures } from "./project-picture"
+import { PictureNote, ProjectBanner, ProjectThumb } from "./project-picture"
 import { ProjectNotice } from "./project-notice"
 import { ProjectProblems } from "./project-problems"
+import { ProjectReport } from "./project-report"
 import { ProjectTickets } from "./project-tickets"
 import { Robot } from "./robot"
 import { ScopedIdeas } from "./scoped-ideas"
-import { StatisticsBand } from "./statistics"
 import { Chip } from "./ticket-bits"
 
 /* A project's own switches, a tab opened now and then: kept out of the first
@@ -63,11 +60,6 @@ const ProjectSettingsTab = React.lazy(() =>
 /* Its schedules, a tab opened now and then too. */
 const ProjectSchedules = React.lazy(() =>
   import("./project-schedules").then((module) => ({ default: module.ProjectSchedules }))
-)
-
-/* The goals it serves, with the goals' cards: a chunk the Goals page already has. */
-const ProjectGoals = React.lazy(() =>
-  import("./goal-cards").then((module) => ({ default: module.ProjectGoals }))
 )
 
 /* Where the page of a project finds its project.
@@ -88,17 +80,17 @@ interface Shown {
 
 const ShownProject = React.createContext<Shown | null>(null)
 
-/** The project to draw, and whether it is drawn in the panel. */
-function useShown(): Shown & { resource: ReturnType<typeof useCurrentViewResourceContext>["resource"] } {
+/** The project to draw, and whether it is drawn in the panel.
+ *
+ * On its own address, as it was last read (`useProject`) rather than as the
+ * view read it when it opened: its settings write it, and its header follows. */
+function useShown(): Shown {
   const shown = React.useContext(ShownProject)
   const context = useCurrentViewResourceContext()
-  if (shown) return { ...shown, resource: context.resource }
-  return {
-    project: context.data as ProjectItem | undefined,
-    error: Boolean(context.error),
-    loadError: context.loadError,
-    resource: context.resource,
-  }
+  const opened = shown ? undefined : (context.data as ProjectItem | undefined)
+  const fresh = useProject(opened?.id ?? "")
+  if (shown) return shown
+  return { project: fresh ?? opened, error: Boolean(context.error), loadError: context.loadError }
 }
 
 /** The page of a project, beside the list: its header, then the page itself.
@@ -191,30 +183,35 @@ export function ProjectPage() {
   )
 }
 
-/* The tabs of a project: its tickets, its report, its ideas, its schedules, its context (the brief and the memory) and its settings.
+/* The tabs of a project: its tickets, its ideas, its schedules, its context (the brief and the memory) and its settings.
  *
  * The tickets come first, because a project is opened more often to see what is
  * being done on it than to reread what every ticket is told — and right under
- * the tabs, their search and the tickets themselves: on a laptop's screen the
- * first ticket is read without scrolling. The report next: the goals the
- * project serves and its statistics, with their periods and the CSV of what it
- * cost. They were above the tickets, and arrived after them: the board jumped
- * down when the figures answered. In a tab of their own they are read when
- * asked for, and move nothing. The ideas next, as what could be done on it —
- * every one of them, thrown away included; then the schedules, what comes back
- * on it by itself. The settings last: what this project decides for itself
- * against the runner's settings, and what it is — its id, its path on this
- * machine. A project the configuration alone names has no page for an idea to
- * point at, and no ideas tab; nor a page for a schedule's tickets to be for,
- * and no schedules tab; nor a page for its settings to be kept under, and no
- * settings tab either — so its path is said over its tickets instead. The one
- * picked is written in the address (`&tab=context`), so a reload or a pasted
- * link comes back to it; the tickets are the tab of an address that says
- * nothing, and of one that says something else. Beside the list, the panel
- * holds the tab instead (see `ProjectInPanel`), and a project with no such tab
- * is shown on its tickets without forgetting the one picked.
+ * the tabs, one line and their search, then the tickets themselves: on a
+ * laptop's screen the first ticket is read without scrolling. The line is the
+ * report: the goals the project serves and its statistics, folded into their
+ * key figures (`project-report.tsx`). They were drawn whole above the tickets,
+ * and arrived after them: the board jumped down when the figures answered.
+ * They then had a tab of their own; the line, as tall empty as it is full,
+ * keeps them with the work they are about and moves nothing. The ideas next, as
+ * what could be done on it — every one of them, thrown away included; then the
+ * schedules, what comes back on it by itself. The settings last: what the
+ * project is — its name, its repository, its folder —, what it decides for
+ * itself against the runner's settings, and what puts it away. A project the
+ * configuration alone names has no page for an idea to point at, and no ideas
+ * tab; nor a page for a schedule's tickets to be for, and no schedules tab; nor
+ * a page for its settings to be kept under, and no settings tab either — so its
+ * path is said over its tickets instead. The one picked is written in the
+ * address (`&tab=context`), so a reload or a pasted link comes back to it; the
+ * tickets are the tab of an address that says nothing, and of one that says
+ * something else — `&tab=report`, the address the report had as a tab, is the
+ * tickets with it unfolded. Beside the list, the panel holds the tab instead
+ * (see `ProjectInPanel`), and a project with no such tab is shown on its
+ * tickets without forgetting the one picked.
  */
-const TABS = ["tickets", "report", "ideas", "schedules", "context", "settings"] as const
+const TABS = ["tickets", "ideas", "schedules", "context", "settings"] as const
+/** The tickets, with the report unfolded: a tab's old name, and still an address. */
+const REPORT = "report"
 /** The address the context tab had when it was the brief: it still opens it. */
 const RENAMED: Record<string, Tab> = { brief: "context" }
 /** The tabs only a project with a page has. */
@@ -225,14 +222,17 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
   const t = useT()
   const { pathname, searchStr } = useLocation()
   const router = useRouter()
+  const navigate = useNavigate()
   const { params } = useRoute()
   const { panel } = useShown()
   const mine = params.resourceAction === ActionList.read && String(params.id ?? "") === project.id
   const asked = panel ? panel.tab : mine ? new URLSearchParams(searchStr).get("tab") : null
   const named = (asked && RENAMED[asked]) || asked
   const ideas = isAPage(project.id)
+  // Whoever may act: what the project is, a diagnostic and archiving it are theirs too.
+  const settings = ideas && canAct()
   const tab: Tab =
-    TABS.includes(named as Tab) && (!PAGED.includes(named ?? "") || ideas)
+    TABS.includes(named as Tab) && (!PAGED.includes(named ?? "") || ideas) && (named !== "settings" || settings)
       ? (named as Tab)
       : "tickets"
   // An old link says `tab=brief`: the address is rewritten to the tab's new name.
@@ -260,10 +260,9 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
   const phone = usePhone()
   // What "More" holds on a phone, in the order of the wide bar.
   const overflow: [Tab, string][] = [
-    ["report", t("Report")],
     ...(ideas ? ([["schedules", t("Schedules")]] as [Tab, string][]) : []),
     ["context", t("Context")],
-    ...(ideas && isAdmin() ? ([["settings", t("Settings")]] as [Tab, string][]) : []),
+    ...(settings ? ([["settings", t("Settings")]] as [Tab, string][]) : []),
   ]
   const pick = (value: string) => {
     if (panel) return panel.onTab(value)
@@ -326,9 +325,6 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
           <TabsTrigger value="tickets" data-slot="project-tickets-tab">
             {t("Tickets")}
           </TabsTrigger>
-          <TabsTrigger value="report" data-slot="project-report-tab">
-            {t("Report")}
-          </TabsTrigger>
           {ideas ? (
             <TabsTrigger value="ideas" data-slot="project-ideas-tab">
               {t("Ideas")}
@@ -347,8 +343,8 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
               </Badge>
             ) : null}
           </TabsTrigger>
-          {/* A project's own settings — its forced validation among them — are an admin's. */}
-          {ideas && isAdmin() ? (
+          {/* Its cards say what each role may change: see `project-settings.tsx`. */}
+          {settings ? (
             <TabsTrigger value="settings" data-slot="project-settings-tab">
               {t("Settings")}
             </TabsTrigger>
@@ -372,17 +368,12 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
             </Facts>
           </>
         )}
-        <ProjectTickets project={project} />
-      </TabsContent>
-      {/* Mounted only while it is the tab picked: the figures are asked for when they are read. */}
-      <TabsContent value="report" className="flex flex-col gap-6" data-slot="project-report">
-        {/* The goals it serves: a goal points at a page, never at a line of the configuration. */}
-        {ideas ? (
-          <React.Suspense fallback={null}>
-            <ProjectGoals project={project.name} />
-          </React.Suspense>
-        ) : null}
-        <StatisticsBand project={project.name} />
+        <ReportedTickets
+          key={project.id}
+          project={project}
+          open={named === REPORT}
+          onOpenChange={(open) => pick(open ? REPORT : "tickets")}
+        />
       </TabsContent>
       {ideas ? (
         <TabsContent value="ideas">
@@ -407,14 +398,49 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
           </section>
         ) : null}
       </TabsContent>
-      {ideas && isAdmin() ? (
+      {settings ? (
         <TabsContent value="settings">
           <React.Suspense fallback={null}>
-            <ProjectSettingsTab project={project.id} info={project} />
+            <ProjectSettingsTab
+              key={project.id}
+              project={project}
+              // Beside the list, the list is already there: the panel empties.
+              onDeleted={() => (panel ? pickProject("") : void navigate({ to: projectsHref() }))}
+            />
           </React.Suspense>
         </TabsContent>
       ) : null}
     </Tabs>
+  )
+}
+
+/** The tickets and the line of their report.
+ *
+ * Over them, but on a phone, where nothing stands between the tabs and the
+ * ticket running now: there the line is under the list — unless the address
+ * asked for the report, which is then what is read first. Decided as the tab
+ * opens, so that unfolding it never moves it. */
+function ReportedTickets({
+  project,
+  open,
+  onOpenChange,
+}: {
+  project: ProjectItem
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
+  const phone = usePhone()
+  const [askedFor] = React.useState(open)
+  const report = (
+    <ProjectReport project={project.name} goals={isAPage(project.id)} open={open} onOpenChange={onOpenChange} />
+  )
+  const under = phone && !askedFor
+  return (
+    <>
+      {under ? null : report}
+      <ProjectTickets project={project} />
+      {under ? report : null}
+    </>
   )
 }
 
@@ -428,12 +454,12 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
  * mark and its name; under the name, where its tickets stand — how many, and
  * how many wait, run and wait for a review — and a quiet link to its
  * repository. On the right, the one filled button of the page, "New ticket",
- * with the project already in the dialog's field; the rest is done now and
- * then, and waits in the "…" menu: editing it, changing its image, a
- * diagnostic, archiving, deleting. What the health checks already know is
- * wrong with it is the exception: it is said beside the button, with its
- * diagnosis behind it (`ProjectProblems`). Its id and its path on this machine
- * are in its settings, under "Project information".
+ * with the project already in the dialog's field, and the ideas beside it. What
+ * is done now and then — its name, its image, its repository, a diagnostic,
+ * archiving, deleting — had a "…" menu here and is in its settings, with the
+ * rest of what the project is. What the health checks already know is wrong
+ * with it is said beside the button, with its diagnosis behind it
+ * (`ProjectProblems`).
  *
  * The cover a project was given is kept, as a slim band over all this; a
  * project with none has no band, rather than a wash of colour standing in for
@@ -457,9 +483,7 @@ function ProjectHeader({ project }: { project: ProjectItem }) {
   const { panel } = useShown()
   const t = useT()
   const page = isAPage(project.id)
-  const editable = page && canAct()
-  const [pictures, setPictures] = useProjectPictures(project)
-  const [picturing, setPicturing] = React.useState(false)
+  const pictures = { cover: project.cover ?? { kind: "" as const }, icon: project.icon ?? { kind: "" as const } }
   return (
     <header data-slot="admin-header" className="w-full">
       {/* Beside the list, the way back is the list itself: the panel
@@ -485,7 +509,7 @@ function ProjectHeader({ project }: { project: ProjectItem }) {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2" data-slot="project-actions">
-          <ProjectActions project={project} onPictures={editable ? () => setPicturing(true) : undefined} />
+          <ProjectActions project={project} />
         </div>
       </div>
       {panel ? (
@@ -502,7 +526,7 @@ function ProjectHeader({ project }: { project: ProjectItem }) {
               it, not a second one drawn over this. */}
           <Link
             to={contextHref()}
-            onClick={() => pick("")}
+            onClick={() => pickProject("")}
             data-slot="context-link"
             className="text-muted-foreground hover:text-foreground text-xs underline-offset-2 hover:underline"
           >
@@ -511,15 +535,6 @@ function ProjectHeader({ project }: { project: ProjectItem }) {
         </div>
       ) : null}
       <PictureNote pictures={pictures} />
-      {editable ? (
-        <PictureDialog
-          open={picturing}
-          onOpenChange={setPicturing}
-          project={project}
-          pictures={pictures}
-          onChange={setPictures}
-        />
-      ) : null}
     </header>
   )
 }
@@ -544,19 +559,11 @@ function ProjectSummary({ project }: { project: ProjectItem }) {
  * What the header offers besides the way back.
  *
  * "New ticket" is the dashboard's dialog, the project already in its field —
- * offered to whoever may write, as everywhere. The edit entry opens the
- * package's own form, as the header would have: the same drawer and the same
- * toast as everywhere else. A project the configuration alone names has no
- * page to write to, nor to point a ticket at, so it gets none of them — its
- * tickets tab says where it is changed instead.
+ * offered to whoever may write, as everywhere. A project the configuration
+ * alone names has no page to point a ticket at, so it gets neither that nor
+ * the ideas — its tickets tab says where it is changed instead.
  */
-function ProjectActions({ project, onPictures }: { project: ProjectItem; onPictures?: () => void }) {
-  const context = useShown()
-  const t = useT()
-  const count = useTicketCount(project.name)
-  const navigate = useNavigate()
-  const edit = useViewLink({ resource: context.resource, action: ActionList.update, id: project.id })
-  const diagnose = useDiagnoseLink(project)
+function ProjectActions({ project }: { project: ProjectItem }) {
   if (!isAPage(project.id) || !canAct()) return null
   return (
     <>
@@ -564,39 +571,6 @@ function ProjectActions({ project, onPictures }: { project: ProjectItem; onPictu
       {/* Archived: offered no ideas, which are not searched for it. */}
       {!project.shelved ? <IdeasButton project={project.id} name={project.name} inline /> : null}
       <NewTicket project={project} size="sm" primary />
-      {/* Archiving it is anybody's who acts; deleting it an admin's — and neither is ever « Unknown »'s. */}
-      <ProjectMenu
-        project={project}
-        tickets={count}
-        // Beside the list, the list is already there: the panel empties.
-        onDeleted={() => (context.panel ? pick("") : void navigate({ to: projectsHref() }))}
-        onShelve={project.builtin ? undefined : (shelved) => shelveProject(project.id, shelved)}
-        deletable={!project.builtin && isAdmin()}
-      >
-        <DropdownMenuItem asChild>
-          <Link to={edit.to} onClick={edit.onOpen} data-project-edit>
-            <Pencil />
-            {t("Edit")}
-          </Link>
-        </DropdownMenuItem>
-        {onPictures ? (
-          <DropdownMenuItem data-project-picture onSelect={onPictures}>
-            <ImagePlus />
-            {t("Change the image")}
-          </DropdownMenuItem>
-        ) : null}
-        <DropdownMenuItem asChild>
-          <Link
-            to={diagnose.to}
-            onClick={diagnose.onOpen}
-            data-project-diagnose
-            title={t("Something does not work: a session finds why, then writes the tickets that fix it")}
-          >
-            <Stethoscope />
-            {t("Diagnose")}
-          </Link>
-        </DropdownMenuItem>
-      </ProjectMenu>
     </>
   )
 }

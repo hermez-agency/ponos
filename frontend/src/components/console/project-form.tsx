@@ -14,14 +14,14 @@ import { ChipsInputController, IdeaTitleInputController } from "@/components/con
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
-import { api } from "@/lib/api"
 import { isMac } from "@/lib/hotkeys"
 import { t, useT } from "@/lib/i18n"
 import { carrying } from "@/lib/resource-view"
-import type { ProjectCheck } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { idOf, lastCreated, projectHref, projectsOnce, useProjects } from "@/resources/projects"
 import { tickets } from "@/resources/tickets"
+
+import { Checked, useChecked, type Source } from "./project-checked"
 
 /* "New project", drawn as "New idea" is: a window as tall as what is in it —
  * a sheet coming up from the bottom on a phone — the name the largest thing in
@@ -38,9 +38,6 @@ import { tickets } from "@/resources/tickets"
  * "Create a first ticket" in the foot goes straight on to the ticket's form,
  * with the project already in it.
  */
-
-/** Where a repository is said to be: on GitHub, or in a folder of this machine. */
-type Source = "github" | "folder"
 
 /** What the window keeps across the form, which is drawn again whenever its data is replaced —
  * a folder's `origin` written into GitHub, for one. */
@@ -216,29 +213,6 @@ export const BoxInputController: InputControllerComponentInterface = ({ formInpu
 
 /* -- the body -------------------------------------------------------------- */
 
-/** What the server says of a repository and a folder, asked a moment after the last key. */
-function useChecked(repository: string, path: string, wanted: boolean): ProjectCheck | null {
-  const [checked, setChecked] = React.useState<ProjectCheck | null>(null)
-  React.useEffect(() => {
-    if (!wanted || (!repository.trim() && !path.trim())) {
-      setChecked(null)
-      return
-    }
-    let alive = true
-    const timer = window.setTimeout(() => {
-      api
-        .checkProject(repository, path)
-        .then((said) => alive && setChecked(said))
-        .catch(() => alive && setChecked(null))
-    }, 400)
-    return () => {
-      alive = false
-      window.clearTimeout(timer)
-    }
-  }, [repository, path, wanted])
-  return checked
-}
-
 export function ProjectFields() {
   const context = useFormContext()
   const { form } = context
@@ -360,75 +334,6 @@ export function ProjectFields() {
       </div>
     </>
   )
-}
-
-/* The form a project is edited in, in the drawer: its fields in the groups
- * the declaration names (`groupOption` in `resources/projects`), each under a
- * heading and the sentence that says what the group is for — as the "New
- * project" window has its rows, and the recurrence window its sections. The
- * package's own grouped form draws each group as a card, which in a drawer
- * was a card in a card. */
-export function ProjectEditFields() {
-  const { form } = useFormContext()
-  // A writing project has no code to say where it is: the group goes with the type.
-  const writing = form.data?.kind === "document"
-  // « Unknown », where the tickets without a project go, never has a
-  // repository: neither its type nor where its code is are offered.
-  const builtin = Boolean(form.data?.builtin)
-  const groups = [...(form.groupOption?.itemGroups ?? [])]
-    .filter((group) => !((writing || builtin) && group.group === "code"))
-    .sort((a, b) => a.order - b.order)
-  return (
-    <div
-      data-project-edit
-      className="flex flex-col divide-y pt-3 [&_[data-slot=field]]:my-0 [&>section]:py-5 [&>section:first-child]:pt-0"
-    >
-      {groups.map((group) => (
-        <section
-          key={group.group}
-          // A field named as its group — the brief — is not named twice.
-          className={cn(
-            "flex flex-col gap-4",
-            group.group === "brief" && "[&_[data-slot=field-label]]:sr-only"
-          )}
-        >
-          <header>
-            <h3 className="text-sm font-semibold">{t(group.title ?? "")}</h3>
-            {group.description ? <p className="text-muted-foreground mt-0.5 text-xs">{group.description}</p> : null}
-          </header>
-          {getFormInputsFromForm({ ...form, groups: [group.group] })
-            .filter((input) => !(builtin && input.name === "kind"))
-            .map((input) => (
-            <InputControllerProvider key={`${input.id}${input.name}${form.version}`} formInput={input} />
-          ))}
-        </section>
-      ))}
-    </div>
-  )
-}
-
-/** What the server said of what was typed, in a line: where the clone is, or why it will not do. */
-function Checked({ checked, source }: { checked: ProjectCheck | null; source: Source }) {
-  if (!checked) return null
-  if (source === "github") {
-    if (checked.repository_error) return <span className="text-destructive">{checked.repository_error}</span>
-    if (!checked.repository) return null
-    return (
-      <span className="flex flex-col gap-0.5">
-        <span className="font-mono">{checked.repository}</span>
-        <span>
-          {checked.cloned
-            ? t("Already cloned on this machine, at {{path}}.", { path: checked.cloned })
-            : t("Not cloned on this machine yet: it will be at the first ticket.")}
-        </span>
-      </span>
-    )
-  }
-  if (checked.path_error) return <span className="text-destructive">{checked.path_error}</span>
-  if (!checked.path) return null
-  return checked.origin
-    ? t("A git repository, whose origin is {{origin}}.", { origin: checked.origin })
-    : t("A git repository, with no origin remote.")
 }
 
 /* -- the foot -------------------------------------------------------------- */

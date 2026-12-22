@@ -15,38 +15,106 @@ import { useFrench, useT } from "@/lib/i18n"
 import { splitHelp } from "@/lib/settings-search"
 import { settingsFrench } from "@/lib/settings-store"
 import type { ProjectSettings, TicketKind, ValidationField } from "@/lib/types"
+import { isAdmin } from "@/lib/role"
 import type { ProjectItem } from "@/resources/projects"
 import { settingsHref } from "@/resources/settings"
 
 import { BrowserCard } from "./project-browser"
-import { DiagnosticCard, type DiagnosticSaved } from "./project-diagnostic"
-import { ProjectInfoCard } from "./project-info"
+import { DiagnosticAccess, DiagnosticCard, type DiagnosticSaved } from "./project-diagnostic"
+import { CodeCard, ProjectCard, PutAwayCard, kindOf, type ProjectKind } from "./project-identity"
 import { NotesCard } from "./project-notes"
 import { MoreHelp } from "./settings-bits"
 import { Rich } from "./text"
 
-/* What a project decides for itself, against the settings of the whole runner.
+/* What a project is, and what it decides for itself against the settings of the
+ * whole runner: the one place either is changed.
  *
- * A tab of cards, the way the settings page is a column of them, so that the
- * next setting a project may hold is one more card here. The first says what
- * the project is — its id, its path on this machine (`project-info.tsx`). The
- * next is its automatic validation: off, the project follows the global switches, shown as
- * they stand and greyed, with the way to where they are changed; on, it has
- * four switches of its own, worded as the global card words them — the server
+ * A tab of cards under a few titles, the way the settings page is a column of
+ * them, so that the next setting a project may hold is one more card here.
+ * First what the project is — its name, its pictures, its repository and its
+ * folder (`project-identity.tsx`) — and last what puts it away. Between them,
+ * its own switches: the automatic validation, off, follows the global ones,
+ * shown as they stand and greyed, with the way to where they are changed; on,
+ * it has four of its own, worded as the global card words them — the server
  * sends the same fields — and started from what the global ones said.
+ *
+ * The tab is opened to whoever may act, because what a project is, a
+ * diagnostic of it and archiving it are theirs too. The switches are an
+ * admin's: to a member they are not drawn, nor asked for.
  *
  * A switch saves as it is flipped, as the switches of a phone's settings do:
  * there is nothing to type here, and a bar saying "unsaved" under four
  * switches would be one more thing to forget.
  */
 
-export function ProjectSettingsTab({ project, info }: { project: string; info?: ProjectItem }) {
+export function ProjectSettingsTab({ project, onDeleted }: { project: ProjectItem; onDeleted: () => void }) {
+  // What the cards say is worded in `settings-french.ts`, out of the first load.
+  const worded = useFrench(settingsFrench)
+  // The type picked and not saved yet: Code asks for a repository, which the card under it holds.
+  const saved = kindOf(project)
+  const [picked, setPicked] = React.useState<ProjectKind | null>(null)
+  React.useEffect(() => setPicked(null), [saved])
+  if (!worded) return <Loading />
+  const kind = picked ?? saved
+  const code = kind === "code" && !project.builtin ? <CodeCard project={project} /> : null
+  return (
+    <div className="flex max-w-[720px] min-w-0 flex-col gap-8" data-slot="project-settings">
+      <Group name="project">
+        <ProjectCard project={project} kind={kind} onKind={setPicked} />
+      </Group>
+      {isAdmin() ? (
+        <OwnSettings project={project} code={code} />
+      ) : (
+        <>
+          {code ? <Group name="code">{code}</Group> : null}
+          <Group name="automations">
+            <DiagnosticCard project={project} />
+          </Group>
+        </>
+      )}
+      <Group name="danger">
+        <PutAwayCard project={project} onDeleted={onDeleted} />
+      </Group>
+    </div>
+  )
+}
+
+const Loading = () => (
+  <div className="flex max-w-[720px] flex-col gap-2">
+    <Skeleton className="h-6 w-1/3" />
+    <Skeleton className="h-24 w-full" />
+  </div>
+)
+
+const GROUPS = {
+  project: "Project",
+  code: "Code",
+  tickets: "Tickets",
+  automations: "Automations",
+  danger: "Danger zone",
+}
+
+/** The cards about one thing, under its name. */
+function Group({ name, children }: { name: keyof typeof GROUPS; children: React.ReactNode }) {
   const t = useT()
+  const id = React.useId()
+  return (
+    <section aria-labelledby={id} data-group={name} className="flex min-w-0 flex-col gap-4">
+      <h3 id={id} className="font-heading text-lg font-semibold">
+        {t(GROUPS[name])}
+      </h3>
+      {children}
+    </section>
+  )
+}
+
+/** What the project decides against the runner's settings: an admin's, from « Code » to « Automations ». */
+function OwnSettings({ project: item, code }: { project: ProjectItem; code: React.ReactNode }) {
+  const t = useT()
+  const project = item.id
   const [settings, setSettings] = React.useState<ProjectSettings | null>(null)
   const [problem, setProblem] = React.useState("")
   const [saving, setSaving] = React.useState(false)
-  // The switches are worded as the settings word them, in `settings-french.ts`.
-  const worded = useFrench(settingsFrench)
 
   const read = React.useCallback(() => {
     api.projectSettings(project).then(
@@ -149,18 +217,6 @@ export function ProjectSettingsTab({ project, info }: { project: string; info?: 
     }
   }
 
-  const savePath = async (value: string) => {
-    setSaving(true)
-    try {
-      setSettings(await api.saveProjectSettings(project, { path: { value } }))
-      setProblem("")
-    } catch (error) {
-      setProblem(why(error))
-    } finally {
-      setSaving(false)
-    }
-  }
-
   const saveVault = async (entries: Record<string, string>) => {
     setSaving(true)
     try {
@@ -209,153 +265,162 @@ export function ProjectSettingsTab({ project, info }: { project: string; info?: 
     }
   }
 
-  if (!settings || !worded)
-    return problem ? (
-      <p className="text-destructive text-sm">{problem}</p>
-    ) : (
-      <div className="flex max-w-[720px] flex-col gap-2">
-        <Skeleton className="h-6 w-1/3" />
-        <Skeleton className="h-24 w-full" />
-      </div>
+  if (!settings)
+    return (
+      <>
+        {problem ? <p className="text-destructive text-sm">{problem}</p> : null}
+        {/* The same place as below, so that what is being typed in it stays when the rest arrives. */}
+        <Group name="code">
+          {code}
+          {problem ? null : <Loading />}
+        </Group>
+      </>
     )
 
   const { validation, ideas, local_ci: localCi, self_review: selfReview } = settings
   return (
-    <div className="flex max-w-[720px] min-w-0 flex-col gap-5" data-slot="project-settings">
+    <>
       {problem ? (
         <Alert variant="destructive">
           <AlertDescription>{problem}</AlertDescription>
         </Alert>
       ) : null}
-      {/* What the project is, before what it decides: its id and its path. */}
-      {info ? <ProjectInfoCard project={info} /> : null}
-      <Card data-card="project-validation" className="gap-0 py-0">
-        <CardHeader className="gap-1 px-5 pt-5 pb-2 sm:px-6">
-          <CardTitle className="text-base">{t("Review")}</CardTitle>
-          <CardDescription className="text-[13px] leading-relaxed">
-            <Rich
-              text={t(
-                "Whether you review a ticket before it is validated. A type switched on never waits for you: once the session succeeds, the runner validates it itself and says so. A failed or blocked ticket is never validated."
+      <Group name="code">
+        {code}
+        <SetupCard key={settings.setup} setup={settings.setup} saving={saving} onSave={saveSetup} />
+        <PreviewCard
+          key={JSON.stringify(settings.preview)}
+          preview={settings.preview}
+          saving={saving}
+          onSave={savePreview}
+        />
+        <LocalCiCard key={localCi.command} localCi={localCi} saving={saving} onSave={saveLocalCi} />
+        <Card data-card="project-self-review" className="gap-0 py-0">
+          <CardHeader className="gap-1 px-5 pt-5 pb-2 sm:px-6">
+            <CardTitle className="text-base">{t("Self-review before pull request")}</CardTitle>
+            <CardDescription className="text-[13px] leading-relaxed">
+              {t(
+                "Before the push, a short session reads the diff against the ticket's done criterion; the ticket's session is picked up once on what it finds blocking, and the pull request says what was fixed."
               )}
-            />
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="px-5 pb-4 sm:px-6">
-          <div className="divide-y">
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="px-5 pb-4 sm:px-6">
             <Row
-              id="project-own-validation"
-              label={t("Its own review setting")}
+              id="project-self-review"
+              label={t("Review this project's branches before their pull request")}
               line={
-                validation.own
-                  ? t("This project's switches apply to its tickets, whatever the global settings say.")
-                  : t("Off: this project follows the global settings.")
-              }
-              checked={validation.own}
-              disabled={saving}
-              // Turned on, the project starts from what applied a moment ago.
-              onChange={(own) => void save(own, own ? validation.global : undefined)}
-            />
-            {!validation.own ? (
-              <p className="text-muted-foreground py-3 text-[13px]" data-slot="project-validation-global">
-                {t("The global settings that apply, read only.")}{" "}
-                <Link to={settingsHref("validation")} className="text-foreground underline underline-offset-2">
-                  {t("Change them in the global settings")}
-                </Link>
-              </p>
-            ) : null}
-            {validation.fields.map((field) => (
-              <KindRow
-                key={field.kind}
-                field={field}
-                checked={validation.values[field.kind]}
-                // Read only while the project follows the file: what is shown is the
-                // file's, and is changed there.
-                disabled={!validation.own || saving}
-                onChange={(on) => void save(true, { ...validation.values, [field.kind]: on })}
-              />
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-      <Card data-card="project-ideas" className="gap-0 py-0">
-        <CardHeader className="gap-1 px-5 pt-5 pb-2 sm:px-6">
-          <CardTitle className="text-base">{t("Ideas on a schedule")}</CardTitle>
-          <CardDescription className="text-[13px] leading-relaxed">
-            {t(
-              "Ponos can look for ideas for this project on its own, at the times set in the Ideas page's Settings. The button on this page works whatever is set here."
-            )}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="px-5 pb-4 sm:px-6">
-          <Row
-            id="project-ideas-scheduled"
-            label={t("Find ideas for this project on the schedule")}
-            line={
-              ideas.schedule === "off"
-                ? t("No schedule is set: only the button finds ideas.")
-                : ideas.own
+                selfReview.own
                   ? t("This project's own choice, whatever the general settings say.")
                   : t("Follows the general settings.")
-            }
-            checked={ideas.enabled}
-            disabled={saving}
-            onChange={(enabled) => void saveIdeas(enabled)}
-          />
-        </CardContent>
-      </Card>
-      <PrefixCard key={`prefix:${settings.prefix.value}`} prefix={settings.prefix} saving={saving} onSave={savePrefix} />
-      <PlanCard key={JSON.stringify(settings.plan)} plan={settings.plan} saving={saving} onSave={savePlan} />
-      <NotesCard project={project} />
-      {/* Prefixed: an empty path would otherwise share the key "" with an
-       * empty setup command, and React keep a stale copy of either card. */}
-      <GuardsCard guards={settings.guards} />
-      <PathCard key={`path:${settings.path.value}`} path={settings.path} saving={saving} onSave={savePath} />
-      <VaultCard
-        key={`vault:${JSON.stringify(settings.vault.entries)}`}
-        vault={settings.vault}
-        saving={saving}
-        onSave={saveVault}
-      />
-      <SetupCard key={settings.setup} setup={settings.setup} saving={saving} onSave={saveSetup} />
-      <PreviewCard
-        key={JSON.stringify(settings.preview)}
-        preview={settings.preview}
-        saving={saving}
-        onSave={savePreview}
-      />
-      <LocalCiCard key={localCi.command} localCi={localCi} saving={saving} onSave={saveLocalCi} />
-      <BrowserCard browser={settings.browser} saving={saving} onSave={saveBrowser} onChanged={read} />
-      <DiagnosticCard
-        key={JSON.stringify(settings.diagnostic)}
-        diagnostic={settings.diagnostic}
-        saving={saving}
-        onSave={saveDiagnostic}
-      />
-      <Card data-card="project-self-review" className="gap-0 py-0">
-        <CardHeader className="gap-1 px-5 pt-5 pb-2 sm:px-6">
-          <CardTitle className="text-base">{t("Self-review before pull request")}</CardTitle>
-          <CardDescription className="text-[13px] leading-relaxed">
-            {t(
-              "Before the push, a short session reads the diff against the ticket's done criterion; the ticket's session is picked up once on what it finds blocking, and the pull request says what was fixed."
-            )}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="px-5 pb-4 sm:px-6">
-          <Row
-            id="project-self-review"
-            label={t("Review this project's branches before their pull request")}
-            line={
-              selfReview.own
-                ? t("This project's own choice, whatever the general settings say.")
-                : t("Follows the general settings.")
-            }
-            checked={selfReview.enabled}
-            disabled={saving}
-            onChange={(enabled) => void saveSelfReview(enabled)}
-          />
-        </CardContent>
-      </Card>
-    </div>
+              }
+              checked={selfReview.enabled}
+              disabled={saving}
+              onChange={(enabled) => void saveSelfReview(enabled)}
+            />
+          </CardContent>
+        </Card>
+      </Group>
+      <Group name="tickets">
+        <PrefixCard key={`prefix:${settings.prefix.value}`} prefix={settings.prefix} saving={saving} onSave={savePrefix} />
+        <Card data-card="project-validation" className="gap-0 py-0">
+          <CardHeader className="gap-1 px-5 pt-5 pb-2 sm:px-6">
+            <CardTitle className="text-base">{t("Review")}</CardTitle>
+            <CardDescription className="text-[13px] leading-relaxed">
+              <Rich
+                text={t(
+                  "Whether you review a ticket before it is validated. A type switched on never waits for you: once the session succeeds, the runner validates it itself and says so. A failed or blocked ticket is never validated."
+                )}
+              />
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="px-5 pb-4 sm:px-6">
+            <div className="divide-y">
+              <Row
+                id="project-own-validation"
+                label={t("Its own review setting")}
+                line={
+                  validation.own
+                    ? t("This project's switches apply to its tickets, whatever the global settings say.")
+                    : t("Off: this project follows the global settings.")
+                }
+                checked={validation.own}
+                disabled={saving}
+                // Turned on, the project starts from what applied a moment ago.
+                onChange={(own) => void save(own, own ? validation.global : undefined)}
+              />
+              {!validation.own ? (
+                <p className="text-muted-foreground py-3 text-[13px]" data-slot="project-validation-global">
+                  {t("The global settings that apply, read only.")}{" "}
+                  <Link to={settingsHref("validation")} className="text-foreground underline underline-offset-2">
+                    {t("Change them in the global settings")}
+                  </Link>
+                </p>
+              ) : null}
+              {validation.fields.map((field) => (
+                <KindRow
+                  key={field.kind}
+                  field={field}
+                  checked={validation.values[field.kind]}
+                  // Read only while the project follows the file: what is shown is the
+                  // file's, and is changed there.
+                  disabled={!validation.own || saving}
+                  onChange={(on) => void save(true, { ...validation.values, [field.kind]: on })}
+                />
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+        <PlanCard key={JSON.stringify(settings.plan)} plan={settings.plan} saving={saving} onSave={savePlan} />
+        <NotesCard project={project} />
+        <VaultCard
+          key={`vault:${JSON.stringify(settings.vault.entries)}`}
+          vault={settings.vault}
+          saving={saving}
+          onSave={saveVault}
+        />
+        <BrowserCard browser={settings.browser} saving={saving} onSave={saveBrowser} onChanged={read} />
+        <GuardsCard guards={settings.guards} />
+      </Group>
+      <Group name="automations">
+        <Card data-card="project-ideas" className="gap-0 py-0">
+          <CardHeader className="gap-1 px-5 pt-5 pb-2 sm:px-6">
+            <CardTitle className="text-base">{t("Ideas on a schedule")}</CardTitle>
+            <CardDescription className="text-[13px] leading-relaxed">
+              {t(
+                "Ponos can look for ideas for this project on its own, at the times set in the Ideas page's Settings. The button on this page works whatever is set here."
+              )}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="px-5 pb-4 sm:px-6">
+            <Row
+              id="project-ideas-scheduled"
+              label={t("Find ideas for this project on the schedule")}
+              line={
+                ideas.schedule === "off"
+                  ? t("No schedule is set: only the button finds ideas.")
+                  : ideas.own
+                    ? t("This project's own choice, whatever the general settings say.")
+                    : t("Follows the general settings.")
+              }
+              checked={ideas.enabled}
+              disabled={saving}
+              onChange={(enabled) => void saveIdeas(enabled)}
+            />
+          </CardContent>
+        </Card>
+        <DiagnosticCard
+          project={item}
+          access={
+            <DiagnosticAccess
+              key={JSON.stringify(settings.diagnostic)}
+              diagnostic={settings.diagnostic}
+              saving={saving}
+              onSave={saveDiagnostic}
+            />
+          }
+        />
+      </Group>
+    </>
   )
 }
 
@@ -460,9 +525,6 @@ function PlanCard({
 /* The project's setup: the command run in each fresh worktree before its
  * session, typed and saved with its button. Empty, the repository's own
  * `.ponos/setup.sh` runs if it has one. */
-/* Where the repository is on this machine, and the keys the project's
- * sessions are given from the vault: both live in ponos.db now, typed and
- * saved with their button like the setup below. */
 /* What this project's sessions may not do, checked before each tool, and what
  * was refused lately. Read only: the rules are written in `config.toml`
  * (`[guards]`) and in the repository's `.ponos.toml`, which a ticket reviews
@@ -532,60 +594,6 @@ function GuardsCard({ guards }: { guards: ProjectSettings["guards"] }) {
             <div className="text-muted-foreground">{t("Nothing refused yet.")}</div>
           )}
         </div>
-      </CardContent>
-    </Card>
-  )
-}
-
-function PathCard({
-  path,
-  saving,
-  onSave,
-}: {
-  path: ProjectSettings["path"]
-  saving: boolean
-  onSave: (value: string) => Promise<void>
-}) {
-  const t = useT()
-  const [value, setValue] = React.useState(path.value)
-  const changed = value.trim() !== path.value
-  return (
-    <Card data-card="project-path" className="gap-0 py-0">
-      <CardHeader className="gap-1 px-5 pt-5 pb-2 sm:px-6">
-        <CardTitle className="text-base">{t("Repository path")}</CardTitle>
-        <CardDescription className="text-[13px] leading-relaxed">
-          {t(
-            "Where this project's repository is on this machine. Empty: the page's Path property, then the clone found under the workspace root by its GitHub address."
-          )}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="px-5 pb-4 sm:px-6">
-        <form
-          className="py-2"
-          data-field="project-path-value"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (changed) void onSave(value.trim())
-          }}
-        >
-          <Label htmlFor="project-path-value" className="leading-snug font-semibold">
-            {t("Path")}
-          </Label>
-          <div className="mt-2.5 flex gap-2">
-            <Input
-              id="project-path-value"
-              className="font-mono text-[13px]"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="~/workspace/my-project"
-              value={value}
-              onChange={(event) => setValue(event.target.value)}
-            />
-            <Button type="submit" variant="outline" disabled={!changed || saving}>
-              {t("Save")}
-            </Button>
-          </div>
-        </form>
       </CardContent>
     </Card>
   )

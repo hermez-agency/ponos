@@ -46,9 +46,7 @@ test.describe("at 1440px", () => {
     await expect(panel(page)).toContainText("example/website")
     // One "New ticket", the header's, not a second one over the board.
     await expect(panel(page).getByText("New ticket", { exact: true })).toHaveCount(1)
-    await panel(page).getByRole("button", { name: "More actions on “Website”" }).click()
-    await expect(page.getByRole("menuitem", { name: "Edit" })).toBeVisible()
-    await page.keyboard.press("Escape")
+    await expect(panel(page).locator("[data-project-menu]")).toHaveCount(0)
     // The context made way for the project: a link back, not a second header.
     await expect(page.locator('[data-slot="context-block"]')).toHaveCount(0)
     await expect(panel(page).getByRole("link", { name: /global context/ })).toBeVisible()
@@ -61,11 +59,11 @@ test.describe("at 1440px", () => {
   test("the panel is the page of the project: its tabs, its figures, its tickets", async ({ page }) => {
     await open(page)
     await choose(page, "Website")
-    for (const name of ["Tickets", "Report", "Ideas", "Context", "Settings"]) await expect(tab(panel(page), name)).toBeVisible()
+    for (const name of ["Tickets", "Ideas", "Context", "Settings"]) await expect(tab(panel(page), name)).toBeVisible()
     await expect(tab(panel(page), "Tickets")).toHaveAttribute("aria-selected", "true")
-    // The figures are the report's, not a block over the tickets.
+    // The figures are one line over the tickets, until it is unfolded.
     await expect(panel(page).locator('[data-slot="statistics-band"]')).toHaveCount(0)
-    await tab(panel(page), "Report").click()
+    await panel(page).locator('[data-slot="project-report-line"]').click()
     await expect(panel(page).locator('[data-slot="statistics-band"]')).toBeVisible()
     // No way back to a list that is right there.
     await expect(panel(page).getByRole("link", { name: "Projects", exact: true })).toHaveCount(0)
@@ -91,6 +89,8 @@ test.describe("at 1440px", () => {
     await tab(panel(page), "Settings").click()
     await expect(tab(panel(page), "Settings")).toHaveAttribute("aria-selected", "true")
     await expect(head).toBeInViewport()
+    await expect(panel(page).locator('[data-card="project-identity"]').getByLabel("Name", { exact: true })).toHaveValue("Journal")
+    await expect(panel(page).getByRole("button", { name: "Archive the project" })).toBeVisible()
   })
 
   test("the tab picked is kept from one project to the next", async ({ page }) => {

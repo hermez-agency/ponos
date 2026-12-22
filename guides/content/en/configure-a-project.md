@@ -29,16 +29,16 @@ A ticket can still name its own type: a *Writing* ticket on a code project may r
 
 ## 3. Write its brief
 
-The project's **Context** tab holds its brief: the audience, the voice, the conventions, the things never to do. Every ticket of the project is told it before it is told the ticket. *Edit*, in the "…" menu of the project's header, changes the name, the repository, the path and the brief together.
+The project's **Context** tab holds its brief: the audience, the voice, the conventions, the things never to do. Every ticket of the project is told it before it is told the ticket. *Edit* writes it in place. The name, the repository and the folder are in its **Settings** tab.
 
-{{shot product/project | The Acme Website project page: its tabs Tickets, Report, Ideas, Schedules, Context and Settings, what is in progress and blocked, and its own small board. | A project's page opens on its tickets; its brief is in *Context*, its own rules in *Settings*.}}
+{{shot product/project | The Acme Website project page: its tabs Tickets, Ideas, Schedules, Context and Settings, its report in one line, what is in progress and blocked, and its own small board. | A project's page opens on its tickets; its brief is in *Context*, its own rules in *Settings*.}}
 
 ## 4. Set what it decides for itself
 
-The project's **Settings** tab holds what this project decides apart from the others. Among its cards:
+The project's **Settings** tab holds what this project is, and what it decides apart from the others. Among its cards:
 
-- **Project information** — its id and its path on this machine, each with a copy button;
-- **Repository path** — where the clone sits on this machine, when it is not found on its own. It is kept in this machine's `ponos.db`, so each machine can set its own;
+- **The project** — its image, its name, what it does, its type, its site, and its id with a copy button;
+- **Where its code is** — its GitHub repository, and its *Local folder* on this machine, for a clone that is not found on its own. It is kept in this machine's `ponos.db`, so each machine can set its own;
 - **Its own review setting** — off, the project follows the global *Settings › Review*; on, it gets four switches of its own (Code, Writing, External action, Publication): merge unread on a project of yours, read every pull request on a client's;
 - **Plan first** — from a priority, or for some sub-types (every *Refactor*, say), its tickets plan before they code and wait for your yes;
 - **Vault keys** — which keys of Ponos's vault its sessions receive, by name;

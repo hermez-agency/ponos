@@ -17,10 +17,10 @@ import { api } from "@/lib/api"
 import { counted, useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
-/* Deleting a project, from the list and from its page — and, in the same
- * menu, archiving it, which is the gentle way of putting one away.
+/* Deleting a project, from the list and from its settings — and, beside it,
+ * archiving it, which is the gentle way of putting one away.
  *
- * One dialog for both, and no way around it: the menu only opens the dialog,
+ * One dialog for both, and no way around it: the menu or the button only opens the dialog,
  * and the button in it stays off until the box saying one is sure has been
  * ticked (a long name is a chore to retype) — the server still asks for the
  * name, which the dialog sends itself.
@@ -155,35 +155,12 @@ export function DeleteProjectDialog({
   )
 }
 
-/** The “…” menu of a project: archiving it — put away, nothing lost, undone
- * from the same menu — and the entry that opens the dialog above. On the
- * project's own page, what is done to it now and then comes first
- * (`children`): editing it, its image, a diagnostic. */
-export function ProjectMenu({
-  project,
-  tickets,
-  onDeleted,
-  onShelve,
-  deletable = true,
-  className,
-  children,
-}: {
-  project: Deletable
-  tickets: number | null
-  onDeleted: () => void
-  /** Archive (true) or unarchive (false) it; absent, the menu offers neither. */
-  onShelve?: (shelved: boolean) => Promise<unknown>
-  /** Whether it offers to delete it: an admin's. */
-  deletable?: boolean
-  className?: string
-  /** The entries above archiving and deleting. */
-  children?: React.ReactNode
-}) {
+/** Archive a project or bring it back, and say what came of it: the menu's and the settings' one gesture. */
+export function useShelve(project: Deletable, onShelve?: (shelved: boolean) => Promise<unknown>) {
   const t = useT()
-  const [asking, setAsking] = React.useState(false)
-  if (!onShelve && !deletable && !children) return null
-  const shelve = async (shelved: boolean) => {
+  return async () => {
     if (!onShelve) return
+    const shelved = !project.shelved
     try {
       await onShelve(shelved)
       toast.success(
@@ -200,6 +177,28 @@ export function ProjectMenu({
       })
     }
   }
+}
+
+/** The “…” menu of a project's card or row: archiving it — put away, nothing
+ * lost, undone from the same menu — and the entry that opens the dialog above.
+ * Its own page has no menu: both are the last card of its settings. */
+export function ProjectMenu({
+  project,
+  tickets,
+  onDeleted,
+  onShelve,
+  className,
+}: {
+  project: Deletable
+  tickets: number | null
+  onDeleted: () => void
+  /** Archive (true) or unarchive (false) it; absent, the menu offers neither. */
+  onShelve?: (shelved: boolean) => Promise<unknown>
+  className?: string
+}) {
+  const t = useT()
+  const [asking, setAsking] = React.useState(false)
+  const shelve = useShelve(project, onShelve)
   return (
     <>
       <DropdownMenu>
@@ -216,21 +215,19 @@ export function ProjectMenu({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {children}
-          {children && (onShelve || deletable) ? <DropdownMenuSeparator /> : null}
           {onShelve ? (
-            <DropdownMenuItem data-project-shelve onSelect={() => void shelve(!project.shelved)}>
-              {project.shelved ? <ArchiveRestore /> : <Archive />}
-              {project.shelved ? t("Unarchive") : t("Archive")}
-            </DropdownMenuItem>
+            <>
+              <DropdownMenuItem data-project-shelve onSelect={() => void shelve()}>
+                {project.shelved ? <ArchiveRestore /> : <Archive />}
+                {project.shelved ? t("Unarchive") : t("Archive")}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </>
           ) : null}
-          {onShelve && deletable ? <DropdownMenuSeparator /> : null}
-          {deletable ? (
-            <DropdownMenuItem variant="destructive" onSelect={() => setAsking(true)}>
-              <Trash2 />
-              {t("Delete")}
-            </DropdownMenuItem>
-          ) : null}
+          <DropdownMenuItem variant="destructive" onSelect={() => setAsking(true)}>
+            <Trash2 />
+            {t("Delete")}
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <DeleteProjectDialog

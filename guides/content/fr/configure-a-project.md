@@ -29,16 +29,16 @@ Un ticket peut toujours nommer son propre type : un ticket *Rédaction* sur un p
 
 ## 3. Écris son brief
 
-L'onglet **Contexte** du projet porte son brief : le public, le ton, les conventions, ce qu'il ne faut jamais faire. Chaque ticket du projet le reçoit avant de recevoir le ticket. *Modifier*, dans le menu « … » de l'en-tête du projet, change d'un coup le nom, le dépôt, le chemin et le brief.
+L'onglet **Contexte** du projet porte son brief : le public, le ton, les conventions, ce qu'il ne faut jamais faire. Chaque ticket du projet le reçoit avant de recevoir le ticket. *Modifier* l'écrit sur place. Le nom, le dépôt et le dossier sont dans son onglet **Réglages**.
 
-{{shot product/project | La page du projet Acme Website : ses onglets Tickets, Bilan, Idées, Récurrences, Contexte et Réglages, ce qui est en cours et bloqué, et son propre petit tableau. | La page d'un projet s'ouvre sur ses tickets ; son brief est dans *Contexte*, ses propres règles dans *Réglages*.}}
+{{shot product/project | La page du projet Acme Website : ses onglets Tickets, Idées, Récurrences, Contexte et Réglages, son bilan en une ligne, ce qui est en cours et bloqué, et son propre petit tableau. | La page d'un projet s'ouvre sur ses tickets ; son brief est dans *Contexte*, ses propres règles dans *Réglages*.}}
 
 ## 4. Règle ce qu'il décide pour lui-même
 
-L'onglet **Réglages** du projet porte ce que ce projet décide à part des autres. Parmi ses cartes :
+L'onglet **Réglages** du projet porte ce qu'est ce projet, et ce qu'il décide à part des autres. Parmi ses cartes :
 
-- **Informations du projet** — son identifiant et son chemin sur cette machine, chacun avec un bouton qui le copie ;
-- **Chemin du dépôt** — où se trouve le clone sur cette machine, quand il n'est pas trouvé tout seul. Il est gardé dans le `ponos.db` de cette machine : chaque machine peut avoir le sien ;
+- **Le projet** — son image, son nom, ce qu'il fait, son type, son site, et son identifiant avec un bouton qui le copie ;
+- **Où est son code** — son dépôt GitHub, et son *Dossier local* sur cette machine, pour un clone qui n'est pas trouvé tout seul. Il est gardé dans le `ponos.db` de cette machine : chaque machine peut avoir le sien ;
 - **Avoir son propre réglage de relecture** — éteint, le projet suit le réglage global de *Réglages › Relecture* ; allumé, il a ses quatre interrupteurs à lui (Code, Rédaction, Action externe, Publication) : fusionner sans relire sur un projet à toi, relire chaque pull request sur celui d'un client ;
 - **Plan d'abord** — à partir d'une priorité, ou pour certains sous-types (chaque *Refactor*, par exemple), ses tickets planifient avant de coder et attendent ton oui ;
 - **Clés du coffre** — quelles clés du coffre de Ponos ses sessions reçoivent, par leur nom ;

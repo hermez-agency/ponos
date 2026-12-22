@@ -165,6 +165,72 @@ test("a member validates a ticket in review, and the comment on it says who", as
   await member.context().close()
 })
 
+test("a member changes, diagnoses and archives a project from its settings; the rest is an admin's, and a reader has no such tab", async ({
+  page,
+  browser,
+}) => {
+  await asAdmin(page)
+  const name = `Shared ${Date.now()}`
+  const made = await page.request.post("/api/projects", {
+    data: { name, kind: "code", repository: "example/shared" },
+    headers: { "X-Ponos": "1" },
+  })
+  expect(made.ok()).toBe(true)
+  const { id } = (await made.json()) as { id: string }
+  const settings = `/?view=console/projects/read/${id}&tab=settings`
+  const project = async () => await (await page.request.get(`/api/projects/${id}`)).json()
+  const own = ["project-validation", "project-vault", "project-guards", "project-setup"]
+
+  // The admin has every card; a folder kept in the settings is theirs to write.
+  await page.goto(settings)
+  for (const card of ["project-identity", "project-code", ...own, "project-diagnostic", "project-put-away"])
+    await expect(page.locator(`[data-card="${card}"]`)).toBeVisible()
+  await expect(page.getByRole("button", { name: "Delete the project" })).toBeVisible()
+
+  const member = await join_(browser, await draw(page, "Member"), "Noa", unique("noa"))
+  const asked: string[] = []
+  member.on("response", (response) => {
+    if (response.status() === 403) asked.push(response.url())
+  })
+  await member.goto(settings)
+  const code = member.locator('[data-card="project-code"]')
+  await code.getByLabel("GitHub repository").fill("example/renamed")
+  await code.getByRole("button", { name: "Save" }).click()
+  await expect(member.locator('[data-slot="project-repository"]')).toHaveText("example/renamed")
+  await expect(member.getByRole("link", { name: "Diagnose", exact: true })).toBeVisible()
+  for (const card of own) await expect(member.locator(`[data-card="${card}"]`)).toHaveCount(0)
+  await expect(member.getByRole("button", { name: "Delete the project" })).toHaveCount(0)
+  await member.getByRole("button", { name: "Archive the project" }).click()
+  await expect(member.getByRole("button", { name: "Unarchive" })).toBeVisible()
+  expect((await project()).shelved).toBe(true)
+  await member.getByRole("button", { name: "Unarchive" }).click()
+  await expect(member.getByRole("button", { name: "Archive the project" })).toBeVisible()
+
+  // A folder an admin set in the settings: seen, and not a member's to change.
+  const set = await page.request.post(`/api/projects/${id}/settings`, {
+    data: { path: { value: "/srv/shared" } },
+    headers: { "X-Ponos": "1" },
+  })
+  expect(set.ok()).toBe(true)
+  await member.reload()
+  await expect(code.getByLabel("Local folder")).toHaveValue("/srv/shared")
+  await expect(code.getByLabel("Local folder")).not.toBeEditable()
+  await code.getByLabel("GitHub repository").fill("example/shared")
+  await code.getByRole("button", { name: "Save" }).click()
+  await expect(member.locator('[data-slot="project-repository"]')).toHaveText("example/shared")
+  expect(await project()).toMatchObject({ configured: "/srv/shared", repository: "example/shared" })
+  expect(asked, "a member is offered nothing the server refuses").toEqual([])
+  await member.context().close()
+
+  const reader = await join_(browser, await draw(page, "Reader"), "Ada", unique("ada"))
+  await reader.goto(settings)
+  await expect(reader.getByRole("tab", { name: "Tickets", exact: true })).toHaveAttribute("aria-selected", "true")
+  await expect(reader.getByRole("tab", { name: "Settings", exact: true })).toHaveCount(0)
+  await expect(reader.locator('[data-slot="project-settings"]')).toHaveCount(0)
+  await expect(reader.locator('[data-slot="project-report-line"]')).toBeVisible()
+  await reader.context().close()
+})
+
 test("an admin unlocks the vault once, then keeps two keys without typing the password again", async ({ page, browser }) => {
   await asAdmin(page)
   // An account of its own: its browser's vault is its own, locked until its own password.

@@ -31,7 +31,6 @@ import { ProjectThumb } from "@/components/console/project-picture"
 import {
   BoxInputController,
   KindInputController,
-  ProjectEditFields,
   LineInputController,
   ProjectFields,
   ProjectFoot,
@@ -53,7 +52,6 @@ import { remember, remembered, startWith } from "@/lib/project-start"
 import { KINDS, filtering, keeps, showsArchived } from "@/lib/project-search"
 import { SORTS, directionOf, naturalDirection, ordered, sortOf } from "@/lib/project-sort"
 import { carrying, layoutOf, useLayoutInTheAddress } from "@/lib/resource-view"
-import { useRoute } from "@/lib/router"
 import type { Project, Projects } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { canAct, isAdmin, readOnly } from "@/lib/role"
@@ -68,8 +66,9 @@ import { tickets } from "@/resources/tickets"
  * brief that gives an answer your voice rather than nobody's — so it is worth
  * opening, and worth changing without leaving the console.
  *
- * Which makes it a resource like the board: a list, a page per record, a form
- * that writes it back. It is drawn in two layouts, and the pair is the point —
+ * Which makes it a resource like the board: a list, a page per record — whose
+ * settings write it back (`project-identity.tsx`): there is no form apart to
+ * edit one, and the address it had opens those settings (`lib/router.tsx`). It is drawn in two layouts, and the pair is the point —
  * **cards** to look at a workspace you half remember, since a project is
  * recognised by its name and its shape rather than read; **a table** to compare
  * them, because "which of these eleven has no repository" is a question a grid
@@ -265,15 +264,34 @@ export function forgetProject(id: string) {
   heldListeners.forEach((listener) => listener())
 }
 
-/** Archive a project (put it away, nothing lost) or unarchive it, and redraw
- * whoever shows it: the list, the pickers that read it, its own page. */
-export async function shelveProject(id: string, shelved: boolean): Promise<ProjectItem> {
-  const written = projectItem(await api.saveProject(id, { shelved }))
+/** Write what a project is — only the columns named — and redraw whoever shows
+ * it: the list, the pickers that read it, its own page.
+ *
+ * `freeFolder` hands back the folder kept with the project's settings, an
+ * admin's to write and stronger than the page's own `path`: written here, the
+ * page's is then the only one left, and the one read. */
+export async function writeProject(
+  id: string,
+  values: ProjectWrite & { shelved?: boolean },
+  { freeFolder = false } = {}
+): Promise<ProjectItem> {
+  let answer = await api.saveProject(id, { ...values })
+  if (freeFolder) {
+    await api.saveProjectSettings(id, { path: { value: "" } })
+    answer = await api.project(id)
+  }
+  const written = projectItem(answer)
+  // The list is drawn from what was last read, and a rename that only showed
+  // on the page you renamed it on would be a rename made twice.
   await api.projects().then(publish)
   held.set(id, Promise.resolve(written))
   heldListeners.forEach((listener) => listener())
+  projects.onChange.publish({ data: written, action: ActionList.update })
   return written
 }
+
+/** Archive a project (put it away, nothing lost) or unarchive it. */
+export const shelveProject = (id: string, shelved: boolean) => writeProject(id, { shelved })
 
 /** One project, from wherever it is held: its page, or the line that names it. */
 export function readProject(id: string): Promise<ProjectItem> {
@@ -298,7 +316,7 @@ async function readOne(id: string): Promise<ProjectItem> {
   return projectItem(found)
 }
 
-/** One project as it was read, read where it has not been: `null` until it is. */
+/** One project as it was read, read where it has not been: `null` until it is — and for no id at all. */
 export function useProject(id: string): ProjectItem | null {
   const [version, setVersion] = React.useState(0)
   const [shown, setShown] = React.useState<{ id: string; project: ProjectItem } | null>(null)
@@ -310,6 +328,7 @@ export function useProject(id: string): ProjectItem | null {
     }
   }, [])
   React.useEffect(() => {
+    if (!id) return
     let current = true
     readProject(id)
       .then((project) => current && setShown({ id, project }))
@@ -322,126 +341,6 @@ export function useProject(id: string): ProjectItem | null {
 }
 
 /* -- the forms ------------------------------------------------------------ */
-
-/* What a project page holds, as a form.
- *
- * A label and the button are translated by the package as it draws them; the
- * sentence under a field and the greyed example in it are not — they are used
- * as they are given. Those are read from the dictionary as the field is drawn,
- * which is what the getters are for: the declaration is built once, and the
- * language can change after it.
- */
-/* In three groups, in the words the "New project" window uses for the same
- * fields — "Name", "GitHub", "Local folder" — where it said "Project" over the
- * name and "Where it is" over the folder: the project — its description, its
- * type and its site with it, which the window asks for too and a page is
- * corrected in as often — where its code is, and the brief. A repository and a
- * site are checked as they are typed, rather than by the server once the
- * drawer is sent. */
-const REPOSITORY = /^([\w.-]+\/[\w.-]+|https?:\/\/\S+|git@\S+:\S+|ssh:\/\/\S+)$/
-/** A public address, as the server takes it: http or https, a host, no space. */
-const SITE = /^https?:\/\/[^\s/?#]+\S*$/
-
-const editForm: FormInterface = {
-  label: { submit: "Save" },
-  components: { formInputs: ProjectEditFields },
-  groupOption: {
-    itemGroups: [
-      { group: "project", title: "The project", order: 1 },
-      {
-        group: "code",
-        title: "Where its code is",
-        get description() {
-          return t("One of the two is enough. A writing project has neither: its tickets come back as a document.")
-        },
-        order: 2,
-      },
-      { group: "brief", title: "The brief", order: 3 },
-    ],
-  },
-  inputs: {
-    name: {
-      label: "Name",
-      groups: ["project"],
-      get description() {
-        return t("What the board calls it. A ticket points at this page, not at this name.")
-      },
-      required: true,
-      validator: (value: unknown) => {
-        if (!String(value ?? "").trim()) throw new Error(t("A project needs a name."))
-        return value
-      },
-    },
-    description: {
-      label: "Description",
-      groups: ["project"],
-      get placeholder() {
-        return t("What the project does, in one sentence")
-      },
-    },
-    kind: {
-      label: "Type",
-      groups: ["project"],
-      controller: KindInputController,
-      get valueOptions() {
-        return [
-          { value: "code", label: t("Code") },
-          { value: "document", label: t("Writing") },
-        ]
-      },
-    },
-    site: {
-      label: "Site",
-      groups: ["project"],
-      placeholder: "https://",
-      validator: (value: unknown) => {
-        const said = String(value ?? "").trim()
-        if (said && !SITE.test(said)) throw new Error(t("Write the whole address, from https://."))
-        return value
-      },
-    },
-    repository: {
-      label: "GitHub",
-      groups: ["code"],
-      get description() {
-        return t("owner/repo, or the clone URL.")
-      },
-      placeholder: "owner/repo",
-      validator: (value: unknown) => {
-        const said = String(value ?? "").trim()
-        if (said && !REPOSITORY.test(said)) throw new Error(t("Write it as owner/repo, or paste the clone URL."))
-        return value
-      },
-    },
-    path: {
-      label: "Local folder",
-      groups: ["code"],
-      get description() {
-        return t(
-          "Only needed where the repository cannot be found on its own. Worktrees are made beside it, never in it."
-        )
-      },
-      get placeholder() {
-        return t("~/workspace/that-repository")
-      },
-    },
-    content: {
-      label: "The brief",
-      groups: ["brief"],
-      get description() {
-        return t(
-          "The audience, the voice, the conventions, the things never to do. Every ticket of this project is told it before it is told the ticket."
-        )
-      },
-      // Shown in the empty editor: a page of standing instructions, which is
-      // not the same thing as a message.
-      get placeholder() {
-        return t("Write it as you would brief somebody joining the project.")
-      },
-      controller: MarkdownInputController,
-    },
-  },
-}
 
 /* A new project: drawn as a new idea is (see `project-form.tsx`), with the
  * columns of the projects database in the order its page has them — name,
@@ -509,36 +408,6 @@ const createForm: FormInterface = {
   },
 }
 
-/* Over the form opened anywhere but on its page — at its own address, say — the
- * way to that page: the pictures and the brief as it reads
- * are there and nowhere else. Not over the form opened from that page, which
- * would be a link to where you are.
- *
- * The attribute is how the stylesheet knows the drawer holds a project's
- * form, to give it the whole screen on a phone: see `index.css`. */
-function ToThePage() {
-  const context = useCurrentViewResourceContext()
-  const { params } = useRoute()
-  const id = String(context.id ?? "")
-  const here = params.resourceAction === ActionList.read && String(params.id ?? "") === id
-  return (
-    <div data-project-form>
-      {id && !here ? (
-        // Clear of the drawer's close button, drawn over the top right corner.
-        <p className="text-muted-foreground mb-4 pr-10 text-xs">
-          <Link
-            to={generateLinkByResource({ resource: context.resource, resourceAction: ActionList.read, id })}
-            className="underline underline-offset-2"
-          >
-            {t("Open the project's page")}
-          </Link>{" "}
-          — {t("its pictures and the brief as it reads.")}
-        </p>
-      ) : null}
-    </div>
-  )
-}
-
 /* -- one card, one row --------------------------------------------------- */
 
 /* A project in the list is one link, to its page.
@@ -547,8 +416,8 @@ function ToThePage() {
  * name that opened the form in a drawer — and between the two, a card most of
  * which did nothing. The whole card is now an `<a>` to the project's page, so
  * a click anywhere goes there, a middle click or Ctrl+click opens it in a
- * tab, and Tab then Enter reaches it from the keyboard. The form is the page's
- * edit button away.
+ * tab, and Tab then Enter reaches it from the keyboard. What it is is changed
+ * in the page's settings.
  *
  * Which leaves no room for a link inside it: the repository is said, not
  * linked — the page links it. The cards are drawn here rather than in the
@@ -1510,30 +1379,6 @@ export const projects = createViewResource<ProjectItem, ProjectWrite>(PROJECTS, 
     // What the server says when it fails is the page's to say (`loadError`):
     // "no such route" and "no project with id …" are two different afternoons.
     getItem: async ({ id }) => ({ data: await readProject(String(id)) }),
-    updateItem: async (patch) => {
-      const id = String(patch.id ?? "")
-      if (!isAPage(id))
-        throw new Error(
-          t("This project is a line in config.toml; it is changed in the settings.")
-        )
-      const kind = patch.kind === "document" ? "document" : "code"
-      const written = await api.saveProject(id, {
-        name: patch.name ?? "",
-        description: patch.description ?? "",
-        kind,
-        // A writing project has neither, whatever the drawer still holds.
-        repository: kind === "code" ? (patch.repository ?? "") : "",
-        path: kind === "code" ? (patch.path ?? "") : "",
-        site: patch.site ?? "",
-        content: patch.content ?? "",
-      })
-      // The list is drawn from what was last read, and a rename that only showed
-      // on the page you renamed it on would be a rename made twice.
-      await api.projects().then(publish)
-      held.set(id, Promise.resolve(projectItem(written)))
-      heldListeners.forEach((listener) => listener())
-      return { data: projectItem(written) }
-    },
     createItem: async (fresh) => {
       const kind = fresh.kind === "document" ? "document" : "code"
       const written = await api.createProject({
@@ -1598,20 +1443,6 @@ export const projects = createViewResource<ProjectItem, ProjectWrite>(PROJECTS, 
       // The layout's header, in the same shapes but written for a project: its
       // short id, and what only a project has in it.
       components: { view: ProjectPage, navigation: ProjectHead },
-    },
-    update: {
-      title: "Edit the project",
-      // What the button that opens this form says. Left to the package it is
-      // the action's own name, which reads as a lower-case "update".
-      buttonLabel: "Edit",
-      form: editForm,
-      // Against the edge and at full height: the brief is the field that is
-      // actually written here, and it is a page of text.
-      open: "drawer",
-      // The page worth opening from here is the project's, not this form's
-      // own: `ToThePage` is the link to it.
-      expandable: false,
-      components: { top: ToThePage },
     },
   },
 })

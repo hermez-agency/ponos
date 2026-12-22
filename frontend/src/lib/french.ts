@@ -1155,7 +1155,6 @@ export const FRENCH: Record<string, string> = {
   "{{count}} running": "{{count}} en cours",
   "{{count}} in review": "{{count}} en revue",
   "from the configuration": "depuis la configuration",
-  "path set in the configuration": "chemin fixé dans la configuration",
   // A project's page: the report tab, and what the health checks know is wrong with it.
   Report: "Bilan",
   "{{count}} known problem": "{{count}} problème connu",
@@ -1178,7 +1177,6 @@ export const FRENCH: Record<string, string> = {
     "L'un des deux suffit. Un projet de rédaction n'a ni l'un ni l'autre : ses tickets reviennent sous forme de document.",
   "A project needs a name.": "Un projet a besoin d'un nom.",
   "Write it as owner/repo, or paste the clone URL.": "Écrivez-le sous la forme propriétaire/dépôt, ou collez l'URL du clone.",
-  "Edit the project": "Modifier le projet",
   "Repositories are looked for in {{path}}, and cloned there when they are nowhere.":
     "Les dépôts sont cherchés dans {{path}}, et clonés là quand ils n'existent nulle part.",
   "This project could not be read.": "Ce projet n'a pas pu être lu.",
@@ -1192,8 +1190,6 @@ export const FRENCH: Record<string, string> = {
   "Open full size": "Ouvrir en grand",
   "Image attached to the ticket": "Image jointe au ticket",
   "File attached to the ticket": "Fichier joint au ticket",
-  "its pictures and the brief as it reads.":
-    "ses images et le brief tel qu'il se lit.",
 
   /* -- a project's pictures ------------------------------------------------ */
   "Change the image": "Changer l'image",
@@ -1227,16 +1223,12 @@ export const FRENCH: Record<string, string> = {
     "Changée des deux côtés : celle du board était la plus récente, elle l'emporte.",
   "Changed on both sides: this one was newer, and it won on the board too.":
     "Changée des deux côtés : celle-ci était la plus récente, elle l'emporte aussi sur le board.",
-  "This project is a line in config.toml; it is changed in the settings.":
-    "Ce projet est une ligne de config.toml ; il se modifie dans les réglages.",
   "What the board calls it. A ticket points at this page, not at this name.":
     "Le nom que lui donne le tableau. Un ticket pointe vers cette page, pas vers ce nom.",
   "owner/repo, or the clone URL.": "propriétaire/dépôt, ou l'URL du clone.",
   "Write the whole address, from https://.": "Écrivez l'adresse entière, depuis https://.",
   "Only needed where the repository cannot be found on its own. Worktrees are made beside it, never in it.":
     "Utile seulement quand le dépôt ne se trouve pas tout seul. Les worktrees sont créés à côté, jamais dedans.",
-  "The audience, the voice, the conventions, the things never to do. Every ticket of this project is told it before it is told the ticket.":
-    "Le public, le ton, les conventions, ce qu'il ne faut jamais faire. Chaque ticket de ce projet le reçoit avant de recevoir le ticket.",
   "Write it as you would brief somebody joining the project.":
     "Écrivez-le comme à quelqu'un qui arrive sur le projet.",
 
@@ -1523,9 +1515,6 @@ export const FRENCH: Record<string, string> = {
   "Claude Code": "Claude Code",
   "Client": "Client",
   "Worktree setup": "Préparation du worktree",
-  "Repository path": "Chemin du dépôt",
-  "Where this project's repository is on this machine. Empty: the page's Path property, then the clone found under the workspace root by its GitHub address.":
-    "Où se trouve le dépôt de ce projet sur cette machine. Vide : la propriété Path de la page, puis le clone trouvé sous la racine de l'espace de travail par son adresse GitHub.",
   "Path": "Chemin",
   "Vault keys": "Clés du coffre",
   "The environment variables this project's sessions are given, and the vault item each is read from. Never the values: only where to read them.":

@@ -78,9 +78,17 @@ const MOVED: Record<string, string> = {
   context: "/?view=console/context/read/context",
 }
 
+/* The form a project was edited in, alone or in a drawer over the list or over
+ * its page. What it changed is changed in the project's settings, and a link
+ * to it leads there. */
+const PROJECT_FORM = /(?:^|\/)projects\/update\/([^/]+)$/
+
 /** Where an old address now leads, if it is one. */
 export function movedFrom(searchStr: string): string | undefined {
-  return MOVED[new URLSearchParams(searchStr).get("page") ?? ""]
+  const search = new URLSearchParams(searchStr)
+  const project = PROJECT_FORM.exec(search.get("view") ?? "")?.[1]
+  if (project) return `/?view=console/projects/read/${project}&tab=settings`
+  return MOVED[search.get("page") ?? ""]
 }
 
 /** The address bar, as the resource it names. */
