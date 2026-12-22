@@ -109,7 +109,7 @@ test("a ticket's page says its type, model and cost under its mission, and the o
   await expect(page.getByText("No journal is left for this ticket", { exact: false })).toBeVisible()
 })
 
-test("a ticket with sessions says the model the last one announced, as provider/model", async ({ page }) => {
+test("a ticket with sessions says the model the last one announced, with its version", async ({ page }) => {
   await page.context().addCookies([{ name: "ponos_token", value: "e2e", url: test.info().project.use.baseURL }])
   // A question waits on this one, so it opens on its discussion: the facts are the brief's.
   await page.goto("/?view=console/tickets/read/00000000000000000000000000000a5c&tab=brief")
@@ -117,7 +117,7 @@ test("a ticket with sessions says the model the last one announced, as provider/
   // The column is empty: the model is the last session's own word, said short
   // and still a default, with the full identifier a hover away.
   const model = page.getByTitle("claude-opus-4-1-20250805")
-  await expect(model).toHaveText("opus · default")
+  await expect(model).toHaveText("Opus 4.1 · default")
 })
 
 test("a ticket that waits on an answer shows the 15 minutes it worked and why the clock is stopped", async ({ page }) => {

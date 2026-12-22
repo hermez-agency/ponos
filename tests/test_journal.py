@@ -81,6 +81,30 @@ def a_model_is_said_as_provider_slash_model_wherever_it_is_shown() -> None:
 
 
 @case
+def the_version_a_session_ran_on_is_said_when_its_identifier_names_one() -> None:
+
+    said = {
+        "claude-opus-5-6": "Opus 5.6",
+        "claude-opus-5-5[1m]": "Opus 5.5",
+        "claude-sonnet-4-5-20250929": "Sonnet 4.5",
+        "claude-opus-4-20250514": "Opus 4",
+        "claude-3-5-haiku-20241022": "Haiku 3.5",
+        "claude-3-opus-20240229": "Opus 3",
+        "claude-fable-5": "Fable 5",
+        "us.anthropic.claude-opus-4-1-20250805-v1:0": "Opus 4.1",
+        # No version to say: as `label` says it.
+        "opus": "claude/opus",
+        "opus[1m]": "claude/opus",
+        "anthropic/claude-opus-4.1": "anthropic/claude-opus-4.1",
+        "deepseek-reasoner": "deepseek/r1",
+        "gpt-9": "gpt-9",
+        "": "",
+    }
+    for given, expected in said.items():
+        assert models.version_label(given) == expected, (given, models.version_label(given))
+
+
+@case
 def the_model_of_a_ticket_is_the_sessions_word_then_the_column_then_the_defaults() -> None:
 
     settings = Path(os.environ["CLAUDE_CONFIG_DIR"]) / "settings.json"
@@ -88,24 +112,31 @@ def the_model_of_a_ticket_is_the_sessions_word_then_the_column_then_the_defaults
     try:
         settings.unlink(missing_ok=True)
         # Nothing says: honest, not invented.
-        assert models.describe("") == {"label": "", "full": "", "default": True}
+        assert models.describe("") == {"label": "", "full": "", "default": True, "ran": False}
         # Claude Code's own setting, when it has one.
         settings.write_text('{"model": "opus"}', encoding="utf-8")
-        assert models.describe("") == {"label": "claude/opus", "full": "opus", "default": True}
+        assert models.describe("") == {
+            "label": "claude/opus",
+            "full": "opus",
+            "default": True,
+            "ran": False,
+        }
         # The runner's configuration comes first.
         assert models.describe("", configured="sonnet")["label"] == "claude/sonnet"
         # The session's own word beats the rest, and the default stays said.
         found = models.describe("", "claude-haiku-4-5-20251001", "sonnet")
         assert found == {
-            "label": "claude/haiku",
+            "label": "Haiku 4.5",
             "full": "claude-haiku-4-5-20251001",
             "default": True,
+            "ran": True,
         }
         # A column chosen is not a default.
         assert models.describe("haiku", configured="opus") == {
             "label": "claude/haiku",
             "full": "haiku",
             "default": False,
+            "ran": False,
         }
         # A settings file that is not JSON is nobody knowing.
         settings.write_text("not json", encoding="utf-8")

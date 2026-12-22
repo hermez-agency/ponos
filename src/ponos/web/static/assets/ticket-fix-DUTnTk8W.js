@@ -1,0 +1,1 @@
+export{t as default,n as fixWords}from"./ticket-fix-29s2wesh.js";

@@ -4666,6 +4666,8 @@ export interface components {
             label: string;
             full: string;
             default: boolean;
+            /** @description Whether a session has run on it; false while it is only the one a first session would take. */
+            ran: boolean;
         };
         Move: {
             /** @default  */
@@ -5287,7 +5289,10 @@ export interface components {
             /** @description What the run was asked to run on, and what its session said it ran on. */
             model?: string;
             reported?: string;
-            /** @description Whichever of the two is known, as `provider/model`. */
+            /**
+             * @description Whichever of the two is known, with its version — « Opus 5.6 » — or as
+             *     `provider/model` when it names none.
+             */
             model_label?: string;
             /** @description The run this one started again from, at its step `parent_position` — see `forks.py`. */
             parent?: number | null;
@@ -5940,6 +5945,8 @@ export interface components {
              *     took.
              */
             subtypes?: components["schemas"]["Subtypes"];
+            /** @description The runs ended in the period, by model version, the most used first. */
+            versions?: components["schemas"]["VersionCount"][];
             /**
              * @description The tickets created in the period, by bucket, type, sub-type and project — see
              *     `lib/made.ts`.
@@ -6690,6 +6697,20 @@ export interface components {
              * @default
              */
             password: string;
+        };
+        VersionCount: {
+            /** @description « Opus 5.6 » — see `models.version_label`; "" when no model was recorded. */
+            version: string;
+            runs: number;
+            /** @description The median cost of one run; null when none reported one. */
+            cost: number | null;
+            /** @description The median duration of one run, in minutes. */
+            duration: number | null;
+            tickets: number;
+            /** @description Of those tickets, the ones where a run of this version was followed by another. */
+            retaken: number;
+            /** @description Of those tickets, the ones where a run of this version ended blocked or failed. */
+            blocked: number;
         };
         /** @description A ticket of the queue, and why it waits. */
         Waiting: {

@@ -464,7 +464,7 @@ export function TicketFacts({
   )
 }
 
-/** The model, as `provider/model` without the provider when it is Claude's; the full identifier is the tooltip. */
+/** The model, with its version when the session named it, else as `provider/model` without the provider when it is Claude's; the full identifier is the tooltip. */
 function ModelSaid({ used }: { used: { label: string; full: string; default?: boolean } }) {
   const t = useT()
   return (

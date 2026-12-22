@@ -345,6 +345,7 @@ from .statistics import (
     SubtypeCount,
     Subtypes,
     Totals,
+    VersionCount,
     Week,
 )
 from .transfer import Imported, SecretName, SecretsToType, TransferCategory, VaultName
@@ -657,6 +658,7 @@ __all__ = [
     "VaultLock",
     "VaultMoment",
     "VaultName",
+    "VersionCount",
     "Waiting",
     "Week",
     "Words",

@@ -260,7 +260,10 @@ last session, estimate, creation, branch, session, machine —, and the settings
 changed in place: the **priority**, the **model** of its next session (one of the board's, or
 the runner's), the **project** of a ticket that has not run there yet (draft, ready, blocked),
 the **date** it is scheduled for (shortcuts or a date and hour, until it is done or cancelled)
-and its ***Review***. A ticket its date holds back says *Scheduled for …* under its
+and its ***Review***. Once a session has run, the model is said with its version — *Opus 5.6* —, as
+each run of the *Activity* tab says its own; under a *Model* chosen for the next session, which
+names no version, a line says what the last one ran on. An alias nothing has run yet, or an OpenRouter
+slug, is said as it is written. A ticket its date holds back says *Scheduled for …* under its
 status, with **Launch now** on a ready or validated one: the date removed, it takes its turn. Then its **pull request**, said once: where it stands, its checks
 one by one, the way to its diff. With less room — a phone, a narrower window — the same
 blocks are one column above the tabs, the facts on one line with a *Details* that unfolds the
@@ -760,6 +763,19 @@ cause of the period with its count — see [Why a ticket stopped](tickets.md#why
 **code tickets done, by sub-type and week**, with the average cost and duration of each sub-type —
 see [The sub-type of a code ticket](board.md#the-sub-type-of-a-code-ticket). Both are folded behind a *Show more* button, on the Board page and on a project's *Report* tab alike, and stays as you left it in this browser. The page they used to have is gone, and its old address,
 `/?view=console/statistics/list`, leads to the Board page.
+
+<a id="statistics-by-model-version"></a>**By model version**, behind the same *Show more*, sets one
+version against the next — `opus` leading to Opus 5.6 today does not erase what Opus 5.5 did.
+The version is the one each session announced; a session that announced none is listed under
+the alias it was asked for (`claude/opus`), an OpenRouter model under its slug, and the runs
+nobody recorded a model for under *Unknown model*. Per version, over the runs ended in the period:
+how many, the median cost and duration of one, and the share of the tickets it ran on that were
+**taken up again** (another run followed one of this version, whatever that one ran on) or
+**blocked** (a run of this version ended blocked or failed). Only a run that came to a verdict
+counts: one cut by a restart of the runner, a quota or *Stop* is left out of every figure — unless
+the runner's history shows the ticket came to an outcome all the same, which is then the one read.
+The estimates of a ticket not yet started do not tell versions apart, so a new one does not
+start their history over.
 
 **Exporting the cost, to re-bill a project.** *Export (CSV)*, beside the period, downloads one row per
 session ended in that period — on the Board page, every project's; on a project's *Report* tab, that project's. The

@@ -545,7 +545,10 @@ def models() -> dict[str, str]:
 
 
 def ended() -> list[dict[str, Any]]:
-    """Every run that ended, oldest first, cut down to what an estimate compares — see estimates.py.
+    """Every run that ended, oldest first, cut down to what runs are compared on.
+
+    By estimates.py, ticket by ticket, and by the statistics, model version by
+    model version (web/statistics.py).
 
     Empty when the journal cannot be read: a ticket without its estimate is
     still a ticket.
@@ -554,9 +557,21 @@ def ended() -> list[dict[str, Any]]:
         with db.transaction(immediate=False) as connection:
             rows = connection.execute(
                 "SELECT ticket, project, kind, subtype, COALESCE(NULLIF(reported, ''), model, ''),"
-                " started_at, ended_at, cost_usd FROM runs WHERE ended_at IS NOT NULL ORDER BY id"
+                " started_at, ended_at, cost_usd, status, code"
+                " FROM runs WHERE ended_at IS NOT NULL ORDER BY id"
             ).fetchall()
     except _FAILURES:
         return []
-    keys = ("ticket", "project", "kind", "subtype", "model", "started_at", "ended_at", "cost_usd")
+    keys = (
+        "ticket",
+        "project",
+        "kind",
+        "subtype",
+        "model",
+        "started_at",
+        "ended_at",
+        "cost_usd",
+        "status",
+        "code",
+    )
     return [dict(zip(keys, row, strict=True)) for row in rows]

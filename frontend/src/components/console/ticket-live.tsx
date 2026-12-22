@@ -307,6 +307,15 @@ function JournalLive({
             : t("an earlier session, read-only")}
         <span>·</span>
         {counted(read.count, "{{count}} step", "{{count}} steps")}
+        {/* One run has no list to say its model in. */}
+        {runs.length === 1 && run.model_label ? (
+          <>
+            <span>·</span>
+            <span data-slot="run-model" title={run.reported || run.model || undefined}>
+              {run.model_label}
+            </span>
+          </>
+        ) : null}
         {runs.length > 1 ? (
           <Select value={String(run.id)} onValueChange={(value) => setChosen(Number(value))}>
             <SelectTrigger size="sm" className="ml-auto h-7 font-sans text-xs" aria-label={t("Run")}>

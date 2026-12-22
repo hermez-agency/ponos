@@ -204,6 +204,8 @@ class ModelInUse(Shape):
     label: str
     full: str
     default: bool
+    ran: bool
+    """Whether a session has run on it; false while it is only the one a first session would take."""
 
 
 class Earlier(Shape):

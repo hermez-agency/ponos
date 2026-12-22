@@ -9,10 +9,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { api, why } from "@/lib/api"
 import { currentBoard } from "@/lib/board-store"
-import { currentLanguage, useT } from "@/lib/i18n"
+import { currentLanguage, useT, Worded } from "@/lib/i18n"
 import { byProject, bySubtype, regression, stacks, trend } from "@/lib/made"
 import { money, number } from "@/lib/numbers"
 import { isPhone } from "@/lib/phone"
+import { STATISTICS_FRENCH } from "@/lib/statistics-french"
 import type { BlockFamily, Made, Statistics, StatisticsDay } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -201,6 +202,9 @@ const short = (point: StatisticsDay) =>
 const long = (point: StatisticsDay) =>
   date(point.day).toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "long" })
 const dollars = (value: number) => money(value, value >= 100 ? 0 : 2)
+
+// In this chunk rather than one of its own, whose name the first load would carry.
+const words = () => Promise.resolve(STATISTICS_FRENCH)
 
 // The charts' height: a glance over the board, not a page of their own.
 const CHART = 120
@@ -434,7 +438,7 @@ function Figures({ figures, project }: { figures: Statistics; project?: string }
             <Bars rows={rows} most={widest} />
           </Panel>
 
-          {figures.blocks || figures.subtypes ? (
+          {figures.blocks || figures.subtypes || figures.versions ? (
             <div className="flex justify-center md:col-span-2 xl:col-span-3">
               <Button
                 variant="ghost"
@@ -467,6 +471,12 @@ function Figures({ figures, project }: { figures: Statistics; project?: string }
             >
               <SubtypesChart subtypes={figures.subtypes} />
             </Panel>
+          ) : null}
+
+          {figures.versions && shown ? (
+            <Worded words={words}>
+              <VersionsPanel versions={figures.versions} />
+            </Worded>
           ) : null}
         </div>
       )}
@@ -950,6 +960,71 @@ function SubtypesChart({ subtypes }: { subtypes: NonNullable<Statistics["subtype
               </td>
               <td className="py-1.5 text-right font-mono text-xs tabular-nums">
                 {one.duration === null ? "—" : lasted(one.duration)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/* The sessions ended in the period, one row per model version (`versions` in
+ * `web/statistics.py`): what a run costs and lasts, in medians, and the share of
+ * the tickets it ran on that had to be taken up again, or stopped. */
+function VersionsPanel({ versions }: { versions: NonNullable<Statistics["versions"]> }) {
+  const t = useT()
+  return (
+    <Panel eyebrow={t("By model version")} className="min-w-0 md:col-span-2 xl:col-span-3" bodyClassName="pb-3">
+      {versions.length ? (
+        <VersionsTable versions={versions} />
+      ) : (
+        <p className="text-muted-foreground text-sm">{t("No session ended in the period.")}</p>
+      )}
+    </Panel>
+  )
+}
+
+function VersionsTable({ versions }: { versions: NonNullable<Statistics["versions"]> }) {
+  const t = useT()
+  const heads = [
+    { label: "Runs" },
+    { label: "Median cost" },
+    { label: "Median duration" },
+    { label: "Tickets taken up again", title: t("Tickets where another run followed one of this version.") },
+    { label: "Tickets blocked", title: t("Tickets where a run of this version ended blocked or failed.") },
+  ]
+  const cell = "py-1.5 pl-3 text-right font-mono text-xs tabular-nums whitespace-nowrap"
+
+  return (
+    <div className="min-w-0 overflow-x-auto">
+      <table className="w-full text-sm" data-slot="versions-table">
+        <thead>
+          <tr className="text-muted-foreground text-xs">
+            <th scope="col" className="pb-1.5 text-left font-medium">
+              {t("Model")}
+            </th>
+            {heads.map((head) => (
+              <th key={head.label} scope="col" className="pb-1.5 pl-3 text-right font-medium" title={head.title}>
+                {t(head.label)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {versions.map((one) => (
+            <tr key={one.version} className="border-t" data-version={one.version}>
+              <th scope="row" className="py-1.5 text-left font-normal">
+                {one.version || t("Unknown model")}
+              </th>
+              <td className={cn(cell, "font-semibold")}>{number(one.runs)}</td>
+              <td className={cell}>{one.cost === null ? "—" : dollars(one.cost)}</td>
+              <td className={cell}>{one.duration === null ? "—" : lasted(one.duration)}</td>
+              <td className={cell} title={t("{{count}} of {{total}} tickets", { count: number(one.retaken), total: number(one.tickets) })}>
+                {percent(one.retaken / one.tickets)}
+              </td>
+              <td className={cell} title={t("{{count}} of {{total}} tickets", { count: number(one.blocked), total: number(one.tickets) })}>
+                {percent(one.blocked / one.tickets)}
               </td>
             </tr>
           ))}

@@ -331,6 +331,82 @@ def a_period_is_thirty_days_unless_it_says_otherwise() -> None:
         raise AssertionError(f"{start}..{end} should have been refused")
 
 
+def _pass(
+    ticket: str, model: str, day: int, minutes: int = 10, cost: float | None = 1, **more: Any
+) -> dict[str, Any]:
+    return {
+        "ticket": ticket,
+        "model": model,
+        "started_at": f"2026-09-{day:02d}T10:00:00+00:00",
+        "ended_at": f"2026-09-{day:02d}T10:{minutes:02d}:00+00:00",
+        "cost_usd": cost,
+        "status": "done",
+        "code": "",
+        **more,
+    }
+
+
+@case
+def the_runs_are_compared_version_by_version() -> None:
+    """Medians per run; taken up again and blocked are shares of each version's tickets."""
+    runs = [
+        _pass("a", "claude-opus-5-5", 1, 10, 1, status="blocked", code="session.question"),
+        # Cut by the runner: no verdict, and no retake of the run before.
+        _pass("b", "claude-opus-5-5", 2, 20, 2),
+        _pass("b", "claude-opus-5-5", 3, status="failed", code="worktree.interrupted"),
+        _pass("a", "claude-opus-5-6", 4, 30, 9),
+        _pass("c", "claude-opus-5-5", 4, 50, None),
+        _pass("d", "anthropic/claude-opus-4", 4),
+        _pass("e", "", 4),
+        _pass("f", "opus", 4, status="waiting"),
+        # Ended after the period: not counted, but it did take `c` up again.
+        _pass("c", "claude-opus-5-6", 20),
+    ]
+    rows = web_statistics.versioned(runs, [], date(2026, 9, 1), date(2026, 9, 10), UTC)
+    assert [row["version"] for row in rows] == [
+        "Opus 5.5",
+        "",
+        "Opus 5.6",
+        "anthropic/claude-opus-4",
+    ], rows
+    assert rows[0] == {
+        "version": "Opus 5.5",
+        "runs": 3,
+        "cost": 1.5,
+        "duration": 20,
+        "tickets": 3,
+        "retaken": 2,
+        "blocked": 1,
+    }, rows[0]
+    assert (rows[2]["retaken"], rows[2]["blocked"]) == (0, 0), rows[2]
+    # A project's page counts its tickets' runs alone.
+    cards = [
+        _card("a", "done", "2026-09-01T09:00:00.000Z", project="Ponos"),
+        _card("b", "done", "2026-09-01T09:00:00.000Z"),
+    ]
+    mine = web_statistics.figures(
+        cards, [], date(2026, 9, 1), date(2026, 9, 10), UTC, project="Ponos", runs=runs
+    )
+    assert {row["version"]: row["runs"] for row in mine["versions"]} == {
+        "Opus 5.5": 1,
+        "Opus 5.6": 1,
+    }, mine["versions"]
+
+
+@case
+def a_run_closed_as_cut_takes_the_outcome_the_history_wrote() -> None:
+    """The sweep can close a run still being delivered: its line of history says how it ended."""
+    cut: dict[str, Any] = {"status": "failed", "code": "worktree.interrupted"}
+    runs = [_pass("a", "claude-opus-5-6", 1, **cut), _pass("b", "claude-opus-5-6", 2, **cut)]
+    history: list[dict[str, Any]] = [
+        {"at": "2026-09-01T10:15:00+00:00", "id": "a", "status": "done", "seconds": 600},
+        # A merge is no session's outcome: `b` was cut for good.
+        {"at": "2026-09-02T11:00:00+00:00", "id": "b", "status": "done", "seconds": None},
+    ]
+    rows = web_statistics.versioned(runs, history, date(2026, 9, 1), date(2026, 9, 10), UTC)
+    assert [(row["runs"], row["tickets"], row["blocked"]) for row in rows] == [(1, 1, 0)], rows
+
+
 @case
 def changing_the_period_does_not_read_the_board_again(state_home: Path) -> None:
     """Two periods asked one after the other: one board read, the watcher's."""

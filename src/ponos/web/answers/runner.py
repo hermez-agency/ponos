@@ -225,7 +225,8 @@ class Run(Shape):
     """What the run was asked to run on, and what its session said it ran on."""
     reported: str = omitted()
     model_label: str = omitted()
-    """Whichever of the two is known, as `provider/model`."""
+    """Whichever of the two is known, with its version — « Opus 5.6 » — or as
+    `provider/model` when it names none."""
     parent: int | None = omitted()
     """The run this one started again from, at its step `parent_position` — see `forks.py`."""
     parent_position: int | None = omitted()
