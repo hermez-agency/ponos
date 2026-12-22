@@ -465,9 +465,10 @@ cd frontend &amp;&amp; npm ci &amp;&amp; npm run build
 <pre><code class="language-sh">python3 scripts/release.py bump minor    # promotes the notes and writes the version
 python3 tests/run.py
 python3 scripts/release.py check         # everything that must be true before a tag
-git commit -am &quot;release: 0.2.0&quot;
-git tag -a v0.2.0 -m &quot;ponos 0.2.0&quot; &amp;&amp; git push origin v0.2.0
+git commit -am &quot;release: 0.2.0&quot;           # merged into main, and CI green on it
+python3 scripts/release.py tag           # on main: tags v0.2.0 and pushes it
 </code></pre>
+<p>Nobody has to run that last line: the <code>release</code> job of <code>ci.yml</code> does, on every push to <code>main</code>, once every other job of the run has passed. <code>tag</code> asks GitHub what CI said of the commit and gives none to one that is not green, by hand as in CI — so never <code>git tag</code> a version yourself. If CI failed, fix it (or re-run its failed jobs) and the tag follows.</p>
 <p>The tag push is the whole request. <code>.github/workflows/release.yml</code> re-runs both suites at that commit and creates the GitHub release with the <code>## [0.2.0]</code> section as its body — so the release notes cannot say something the repository does not.</p>
 <p>And because this is a project whose whole point is that a session does the work: the procedure is a skill, <code>release</code>, that Ponos gives the sessions of this project (Contexte › Skills, scoped to Ponos — <a href="/docs/console/#skills">guide/console.md</a>) rather than a file of the repository, and <code>/release minor</code> runs it. It stops before the tag and asks — publishing is visible to everyone who installs the runner, and that stays a decision somebody makes on purpose.</p>
 <nav class="docs-neighbours" aria-label="Previous and next pages"><a class="docs-prev" href="/docs/troubleshooting/"><span>Previous</span>Troubleshooting</a></nav>

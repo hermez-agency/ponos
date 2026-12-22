@@ -84,7 +84,7 @@ def a_version_main_carries_gets_the_tag_nobody_pushed() -> None:
     """0.2.0 was merged and never tagged: `tag` is what ci.yml runs so that cannot recur."""
     calls: list[tuple[str, ...]] = []
     done = subprocess.CompletedProcess([], 0, "", "")
-    saved = release.tag_exists, release.command_check, release.git
+    saved = release.tag_exists, release.command_check, release.git, release.ci_problem
     try:
 
         def git(*arguments: str) -> subprocess.CompletedProcess[str]:
@@ -92,6 +92,7 @@ def a_version_main_carries_gets_the_tag_nobody_pushed() -> None:
             return done
 
         release.git = git
+        release.ci_problem = lambda commit: ""
         arguments = release.build_parser().parse_args(["tag"])
 
         release.tag_exists = lambda tag: False
@@ -99,6 +100,7 @@ def a_version_main_carries_gets_the_tag_nobody_pushed() -> None:
         assert release.command_tag(arguments) == 0
         version = release.read_version()
         assert calls == [
+            ("rev-parse", "HEAD"),
             ("tag", "-a", f"v{version}", "-m", f"ponos {version}"),
             ("push", "origin", f"v{version}"),
         ], calls
@@ -111,8 +113,52 @@ def a_version_main_carries_gets_the_tag_nobody_pushed() -> None:
         release.command_check = lambda arguments: 1
         assert release.command_tag(arguments) == 1
         assert calls == []
+
+        # Nor does a commit CI has not passed, though its tree is in order.
+        release.command_check = lambda arguments: 0
+        release.ci_problem = lambda commit: "core (3.11) failed"
+        assert release.command_tag(arguments) == 1
+        assert not [call for call in calls if call[0] in ("tag", "push")], calls
     finally:
-        release.tag_exists, release.command_check, release.git = saved
+        release.tag_exists, release.command_check, release.git, release.ci_problem = saved
+
+
+@case
+def a_tag_waits_for_every_ci_job_to_be_green() -> None:
+    """1.0.0 was tagged while core was red on its commit: no release, no image."""
+
+    def said(runs: str, jobs: list[tuple[str, str]]) -> str:
+        viewed = json.dumps({"jobs": [{"name": n, "conclusion": c} for n, c in jobs]})
+
+        def gh(*arguments: str) -> subprocess.CompletedProcess[str]:
+            answer = runs if arguments[:2] == ("run", "list") else viewed
+            return subprocess.CompletedProcess([], 0, answer, "")
+
+        release.gh = gh
+        return release.ci_problem("0123456789abcdef")
+
+    saved = release.gh
+    try:
+        run = '[{"databaseId": 7}]'
+        # The `release` job is the one asking: still running, it does not count.
+        assert said(run, [("core (3.11)", "success"), ("release", "")]) == ""
+        for conclusion in ("failure", "cancelled", "skipped", ""):
+            problem = said(run, [("quality", conclusion), ("image", "success")])
+            assert "quality" in problem and "image" not in problem, problem
+        assert said(run, [("release", "")])
+        assert said("[]", [])
+    finally:
+        release.gh = saved
+
+
+@case
+def the_tag_job_runs_after_every_other_job_of_ci() -> None:
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    jobs = ci.split("\njobs:\n", 1)[1]
+    others = set(re.findall(r"^  ([\w-]+):$", jobs, re.MULTILINE)) - {"release"}
+    needs = re.search(r"^  release:\n(?:    .*\n)*?    needs: \[([^\]]+)\]$", jobs, re.MULTILINE)
+    assert needs, "the release job of ci.yml needs no other job"
+    assert {name.strip() for name in needs.group(1).split(",")} == others
 
 
 @case

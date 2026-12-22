@@ -30,7 +30,7 @@ curl -LsSf https://raw.githubusercontent.com/hermez-agency/ponos/main/install.sh
 ```
 
 <p align="center">
-  <b><a href="https://the-ponos.app/#handmade"><span data-pr="ponos">772</span> of the <span data-pr="total">834</span> pull requests in this repository were opened by Ponos</a></b>, from tickets on its own board.
+  <b><a href="https://the-ponos.app/#handmade"><span data-pr="ponos">777</span> of the <span data-pr="total">839</span> pull requests in this repository were opened by Ponos</a></b>, from tickets on its own board.
 </p>
 
 <p align="center">

@@ -280,7 +280,11 @@ jobs:
   # c'est le tag qui publie la release et l'image (release.yml). Le jeton du
   # workflow ne déclenche pas d'autre workflow par un push de tag, d'où le
   # `gh workflow run` sur le tag — le déclenchement manuel, lui, est permis.
+  #
+  # `needs` nomme tous les autres jobs : un commit dont un seul est rouge n'a pas
+  # de tag (la 1.0.0 en a eu un, et n'a eu ni release ni image).
   release:
+    needs: [core, quality, frontend, image]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
