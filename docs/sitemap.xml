@@ -206,7 +206,7 @@
   </url>
   <url>
     <loc>https://the-ponos.app/privacy/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/privacy/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/confidentialite/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/privacy/"/>
@@ -255,7 +255,7 @@
   </url>
   <url>
     <loc>https://the-ponos.app/fr/confidentialite/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/confidentialite/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/privacy/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/privacy/"/>
@@ -350,6 +350,20 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/help/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/help/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/help/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/chat/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/chat/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/chat/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/chat/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/chat/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/chat/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/chat/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/chat/"/>
   </url>
   <url>
     <loc>https://the-ponos.app/product/</loc>

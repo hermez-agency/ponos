@@ -43,7 +43,7 @@ nouveauté mise en avant dans Ponos demande que sa capture soit déjà au site.
 ## Ce qui part vers `ponos-website`
 
 - les sources : `home/`, `blog/`, `compare/`, `use-cases/`, `product/`, `guides/`, `help/`,
-  `safety/` ;
+  `safety/`, `chat/` ;
 - `docs/`, le site publié, `CNAME` compris — moins les images du guide et du README, dont
   il ne garde que des copies ;
 - le générateur : `scripts/build_blog.py` et `scripts/website/`, rendu de la documentation

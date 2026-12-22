@@ -54,7 +54,7 @@ def the_site_builds_the_same_pages_from_what_site_toml_names_and_nothing_else() 
     copies = {f"docs/{target}" for target in source.provided().files.values()} | {"docs/tokens.css"}
     folders = (
         "docs/", "home/", "blog/", "compare/", "use-cases/", "product/", "guides/", "help/",
-        "safety/", "scripts/website/",
+        "safety/", "chat/", "scripts/website/",
     )  # fmt: skip
     own = {
         name

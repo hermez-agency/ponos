@@ -1,7 +1,7 @@
 ---
 title: Politique de confidentialité
 description: Ce que the-ponos.app mesure de votre visite, ce qu'il ne mesure pas, et ce que Ponos, installé chez vous, n'envoie à personne.
-date: 2026-12-17
+date: 2026-12-22
 lang: fr
 translation: privacy
 ---
@@ -10,9 +10,10 @@ translation: privacy
 
 Le site n'a ni compte, ni cookie. Il compte ses visites avec Umami, un outil
 de mesure d'audience hébergé par l'agence, qui ne conserve rien permettant de
-vous identifier. Son seul formulaire est celui de la newsletter : votre adresse
-e-mail part chez Brevo, et seulement si vous la saisissez puis la confirmez.
-Ponos, le logiciel, tourne sur votre machine et n'envoie rien à Hermez.
+vous identifier. Il a deux formulaires, la newsletter et la liste d'attente de
+Ponos Chat : votre adresse e-mail part chez Brevo, et seulement si vous la
+saisissez puis la confirmez. Ponos, le logiciel, tourne sur votre machine et
+n'envoie rien à Hermez.
 
 ## Responsable du traitement
 
@@ -26,8 +27,9 @@ l'adresse de la page, la page d'où vous venez, son titre, la taille de votre
 écran et la langue de votre navigateur. Il compte aussi quelques gestes : la
 copie de la commande d'installation, la lecture du film de la console, le
 changement de langue ou de thème, l'ouverture d'une question de la FAQ, le
-clic sur un lien qui quitte le site, l'inscription à la newsletter (si elle a
-abouti, jamais l'adresse). Ce qui accompagne ces gestes n'est jamais
+clic sur un lien qui quitte le site, l'inscription à la newsletter ou à la liste
+d'attente de Ponos Chat (si elle a abouti, jamais l'adresse ni votre réponse).
+Ce qui accompagne ces gestes n'est jamais
 que les mots du site : une section, l'identifiant d'une question, l'adresse
 d'un lien.
 
@@ -96,6 +98,28 @@ l'adresse, qui n'est jamais cédée ni vendue.
 Le [flux Atom](/fr/blog/feed.xml) du blog donne les mêmes nouvelles sans
 adresse : votre lecteur de flux le récupère, et le site n'apprend rien de vous.
 
+## Liste d'attente de Ponos Chat
+
+Le formulaire de la [page Ponos Chat](/fr/chat/) vous inscrit sur la liste des
+personnes à prévenir si ce service ouvre. Il n'existe pas encore. Cette liste
+est distincte de la newsletter : s'inscrire à l'une n'abonne pas à l'autre.
+
+- **Ce qui est collecté** : votre adresse e-mail, la date d'inscription et la
+  date de confirmation, et, seulement si vous y répondez, le fait que vous
+  utilisiez déjà Ponos ou non. Brevo enregistre aussi, pour chaque e-mail, s'il
+  a été ouvert et quel lien a été cliqué.
+- **Pourquoi, et sur quelle base** : vous informer sur Ponos Chat et juger s'il
+  vaut la peine d'être construit — votre consentement, que vous pouvez retirer à
+  tout moment.
+- **Double confirmation** : après le formulaire, vous recevez un e-mail avec un
+  lien. Tant que vous ne l'avez pas cliqué, votre adresse n'entre pas dans la
+  liste.
+- **Qui la détient** : Brevo, comme pour la newsletter ci-dessus.
+- **Combien de temps** : jusqu'à ce que vous soyez prévenu de l'ouverture de
+  Ponos Chat, ou que nous abandonnions le projet, et au plus 24 mois après
+  votre inscription. Écrivez-nous, ou utilisez le lien de désinscription d'un
+  e-mail, pour en sortir plus tôt.
+
 ## Ponos, sur votre machine
 
 Ponos s'installe et tourne sur votre machine ou votre serveur. Il n'envoie rien
@@ -114,7 +138,8 @@ voix haute. Chacun de ces services applique sa propre politique.
 Vous pouvez demander l'accès à vos données, leur correction ou leur
 effacement, vous opposer à leur traitement ou en demander la limitation, en
 écrivant à [contact@hermez.dev](mailto:contact@hermez.dev). Votre adresse
-e-mail, si vous êtes inscrit à la newsletter, peut être retrouvée et effacée ;
+e-mail, si vous êtes inscrit à la newsletter ou à la liste d'attente, peut être
+retrouvée et effacée ;
 votre visite, comme le site ne conserve rien qui vous identifie, le plus
 souvent pas. Une réponse vous est apportée sous un mois.
 

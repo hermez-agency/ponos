@@ -136,6 +136,13 @@ WORDS: dict[str, dict[str, str]] = {
         "news_ok": "Almost there: open the email we just sent you and confirm.",
         "news_error": "That did not go through. Try again in a moment, or write to contact@hermez.dev.",
         "news_more": "Or follow the blog's [Atom feed]({feed}), and talk with us on [GitHub Discussions]({community}). [What we do with your address]({privacy}).",
+        "wait_title": "Join the waiting list",
+        "wait_text": "We write to you if Ponos Chat opens. You confirm your address by email, and it does not subscribe you to the newsletter.",
+        "wait_question": "Do you already use Ponos? (optional)",
+        "wait_yes": "Yes",
+        "wait_no": "No",
+        "wait_button": "Join the list",
+        "wait_more": "[What we do with your address]({privacy}).",
     },
     "fr": {
         "blog": "Blog",
@@ -201,6 +208,13 @@ WORDS: dict[str, dict[str, str]] = {
         "news_ok": "Presque fini : ouvre l'e-mail qu'on vient de t'envoyer et confirme.",
         "news_error": "L'inscription n'est pas passée. Réessaie dans un instant, ou écris à contact@hermez.dev.",
         "news_more": "Ou suis le [flux Atom]({feed}) du blog, et parle avec nous sur [GitHub Discussions]({community}). [Ce qu'on fait de ton adresse]({privacy}).",
+        "wait_title": "Rejoindre la liste d'attente",
+        "wait_text": "On t'écrit si Ponos Chat ouvre. Tu confirmes ton adresse par e-mail, et cela ne t'abonne pas à la newsletter.",
+        "wait_question": "Utilises-tu déjà Ponos ? (facultatif)",
+        "wait_yes": "Oui",
+        "wait_no": "Non",
+        "wait_button": "Rejoindre la liste",
+        "wait_more": "[Ce qu'on fait de ton adresse]({privacy}).",
     },
 }
 
@@ -798,6 +812,7 @@ def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") ->
     <nav aria-label="{_e(_say(lang, "guides"))}"><h2><a href="{home}guides/">{_e(_say(lang, "guides"))}</a></h2><ul>{column(guides)}</ul></nav>
     <nav aria-label="{_e(_say(lang, "resources"))}"><h2>{_e(_say(lang, "resources"))}</h2><ul>{column([(name, href) for _, name, href in resources])}</ul></nav>
     <nav aria-label="Elsewhere"><h2>{_e(_say(lang, "elsewhere"))}</h2><ul>
+      <li><a href="{home}chat/">Ponos Chat</a></li>
       <li><a href="{home}help/" data-umami-event="help-open" data-umami-event-place="footer">{w["help"]}</a></li>
       <li><a href="{COMMUNITY}" data-umami-event="community" data-umami-event-place="footer">{w["community"]}</a></li>
       {column(elsewhere)}

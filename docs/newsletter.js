@@ -10,8 +10,12 @@
    answer — and the visitor stays where they were, told in a line what comes
    next. No cookie is sent: the request carries the form and nothing else.
 
-   `newsletter-signup` is counted in notes/site-events.md: where (`home` or
-   `article`) and whether Brevo took it (`ok` or `error`) — never the address. */
+   The waiting list of Ponos Chat (`/chat/`, `data-waitlist`) is sent the same
+   way, to a form and a list of its own: waiting for it subscribes to nothing.
+
+   `newsletter-signup` and `chat-waitlist-signup` are counted in notes/site-events.md: where (`home` or
+   `article`, for the newsletter) and whether Brevo took it (`ok` or `error`) —
+   never the address, nor the answer to the list's question. */
 (function () {
   'use strict';
 
@@ -27,7 +31,8 @@
 
     function done(said, result) {
       status.textContent = form.getAttribute(said);
-      track('newsletter-signup', { place: place, result: result });
+      if (form.hasAttribute('data-waitlist')) track('chat-waitlist-signup', { result: result });
+      else track('newsletter-signup', { place: place, result: result });
     }
 
     form.addEventListener('submit', function (event) {
