@@ -53,6 +53,8 @@ def command_update(args: argparse.Namespace) -> int:
     if error:
         bad(error)
         return 1
+    for line in update_module.left_alone():
+        warn(line)
     ok(f"updated to {status.tag or status.latest[:8]}")
     return 0
 

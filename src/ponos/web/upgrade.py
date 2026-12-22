@@ -328,6 +328,8 @@ class Upgrade:
         if error:
             self._fail(error)
             return False
+        for line in update_module.left_alone(self.app):
+            self._say(line)
         self._say(f"installed {self.target}")
         return True
 

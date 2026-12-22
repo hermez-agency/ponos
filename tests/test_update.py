@@ -241,6 +241,146 @@ def an_update_rewrites_the_console_unit_a_former_verb_started(
     assert ran.index("--user try-restart ponos-web.service") > ran.index("--user daemon-reload")
 
 
+def _launcher_of(app: Path, binary: Path) -> bytes:
+    """The launcher `install.sh` writes for `app`, put at `binary`: what it holds."""
+    text = (ROOT / "bin" / "ponos.in").read_text(encoding="utf-8")
+    binary.parent.mkdir(parents=True, exist_ok=True)
+    binary.write_text(
+        text.replace("@APP_DIR@", str(app)).replace("@PYTHON@", sys.executable), encoding="utf-8"
+    )
+    binary.chmod(0o755)
+    return binary.read_bytes()
+
+
+def _fake_systemctl(app: Path) -> Path:
+    """A `systemctl` on the installation's PATH that only writes down what it was asked."""
+    asked = app.parent / "systemctl.log"
+    fake = app.parent / "bin" / "systemctl"
+    fake.write_text(f'#!/bin/sh\necho "$@" >> {asked}\n')
+    fake.chmod(0o755)
+    (app.parent / "bin" / "sh").symlink_to(shutil.which("sh") or "/bin/sh")
+    return asked
+
+
+@case
+def an_update_leaves_the_launcher_of_another_installation_alone(
+    installation: tuple[Callable[..., str], Path, str],
+) -> None:
+    """On 22 December 2026 an update tried on a copy — a `HOME` of its own, the
+    `PATH` inherited — pointed the machine's `ponos` at that copy, deleted since:
+    neither the command nor `ponos.service` could start any more.
+    """
+    commit, app, _first = installation
+    other = app.parent / "elsewhere" / "bin" / "ponos"
+    before = _launcher_of(app.parent / "elsewhere" / "app", other)
+    os.environ["PATH"] = os.pathsep.join([str(other.parent), os.environ["PATH"]])
+    second = commit("two")
+    assert update.apply(update.check(app, "main"), 600, app) == ""
+    assert _head(app) == second, "the copy itself is updated all the same"
+    assert other.read_bytes() == before, "another installation's launcher was rewritten"
+    assert update.launcher(app) is None, "the daemon would restart as the other installation"
+    said = " ".join(update.left_alone(app))
+    assert str(other) in said and str(app.parent / "elsewhere" / "app") in said, said
+
+    # With a launcher of its own, further on the PATH or under its home, that is the one.
+    own = Path(os.environ["HOME"]) / ".local/bin/ponos"
+    _launcher_of(app, own)
+    own.write_text(own.read_text() + "# last month's\n")
+    commit("three")
+    assert update.install(update.check(app, "main"), 600, app) == ""
+    assert "last month's" not in own.read_text(), "its own launcher was not rewritten"
+    assert other.read_bytes() == before
+    assert update.launcher(app) == own and update.left_alone(app) == []
+
+
+@case
+def an_update_leaves_the_units_of_another_installation_alone(
+    installation: tuple[Callable[..., str], Path, str],
+) -> None:
+    """The same for systemd: an inherited `XDG_CONFIG_HOME` names the real units.
+
+    Nor is their console restarted, nor a unit added beside them.
+    """
+    commit, app, _first = installation
+    asked = _fake_systemctl(app)
+    other = app.parent / "elsewhere" / "bin" / "ponos"
+    _launcher_of(app.parent / "elsewhere" / "app", other)
+    _launcher_of(app, Path(os.environ["HOME"]) / ".local/bin/ponos")
+    os.environ["XDG_CONFIG_HOME"] = str(app.parent / "elsewhere" / "config")
+    units = update.units_dir()
+    units.mkdir(parents=True)
+    kept = {
+        "ponos.service": f"[Service]\nExecStart={other} daemon\n",
+        "ponos-web.service": f"[Service]\nExecStart={other} service run\n",
+    }
+    for name, text in kept.items():
+        (units / name).write_text(text)
+    commit("two")
+    assert update.apply(update.check(app, "main"), 600, app) == ""
+    assert {unit.name: unit.read_text() for unit in units.iterdir()} == kept
+    assert not asked.exists() or "try-restart" not in asked.read_text()
+    said = " ".join(update.left_alone(app))
+    assert str(units) in said and str(app.parent / "elsewhere" / "app") in said, said
+
+
+@case
+def an_update_rewrites_its_own_launcher_and_units_wherever_the_launcher_is(
+    installation: tuple[Callable[..., str], Path, str],
+) -> None:
+    commit, app, _first = installation
+    _fake_systemctl(app)
+    own = app.parent / "opt" / "ponos"
+    _launcher_of(app, own)
+    own.write_text(own.read_text() + "# last month's\n")
+    os.environ["PATH"] = os.pathsep.join([os.environ["PATH"], str(own.parent)])
+    units = update.units_dir()
+    units.mkdir(parents=True)
+    (units / "ponos.service").write_text(f"[Service]\nExecStart={own} run\n")
+    commit("two")
+    assert update.apply(update.check(app, "main"), 600, app) == ""
+    assert "last month's" not in own.read_text(), "its launcher was not rewritten"
+    assert not (Path(os.environ["HOME"]) / ".local/bin/ponos").exists(), "a second launcher"
+    for name in ("ponos.service", "ponos-web.service", "ponos-tailscale.service"):
+        assert f"ExecStart={own} " in (units / name).read_text(), name
+    assert f"ExecStart={own} daemon\n" in (units / "ponos.service").read_text()
+    assert update.left_alone(app) == []
+
+
+@case
+def a_daemon_without_a_launcher_of_its_own_restarts_on_its_own_code(
+    installation: tuple[Callable[..., str], Path, str],
+) -> None:
+    """Never through the launcher the PATH names: that one is another installation's daemon."""
+    from ponos import daemon, environment
+
+    commit, app, _first = installation
+    other = app.parent / "elsewhere" / "bin" / "ponos"
+    _launcher_of(app.parent / "elsewhere" / "app", other)
+    os.environ["PATH"] = os.pathsep.join([str(other.parent), os.environ["PATH"]])
+    commit("two")
+    assert update.install(update.check(app, "main"), 600, app) == ""
+    app_dir, update.app_dir = update.app_dir, lambda: app
+    execv, daemon.os.execv = daemon.os.execv, lambda *_: None  # type: ignore[attr-defined]
+    path = os.environ.get("PYTHONPATH")
+    try:
+        assert daemon.command()[:4] == [
+            environment.interpreter(app.resolve()),
+            "-m",
+            "ponos",
+            "daemon",
+        ]
+        daemon._restart()
+        first = os.environ["PYTHONPATH"].split(os.pathsep)[0]
+        assert Path(first).resolve() == app.resolve() / "src", "it comes back on the old version"
+    finally:
+        update.app_dir = app_dir
+        daemon.os.execv = execv  # type: ignore[attr-defined]
+        if path is None:
+            os.environ.pop("PYTHONPATH", None)
+        else:
+            os.environ["PYTHONPATH"] = path
+
+
 @case
 def a_version_that_does_not_start_is_taken_back_and_one_that_does_is_kept(
     installation: tuple[Callable[..., str], Path, str],

@@ -359,7 +359,10 @@ def command_tailscale(args: argparse.Namespace) -> int:
                     file=sys.stderr,
                 )
                 return 1
-            update_module.write_units(config_module.load().runner.interval_seconds)
+            if not update_module.write_units(config_module.load().runner.interval_seconds):
+                for line in update_module.left_alone():
+                    bad(line)
+                return 1
             subprocess.call(["systemctl", "--user", "daemon-reload"])
             code = subprocess.call(
                 ["systemctl", "--user", "enable", "--now", "ponos-tailscale.service"]

@@ -34,7 +34,7 @@ import time
 from types import FrameType
 from typing import TYPE_CHECKING
 
-from . import __version__, state, systemd
+from . import __version__, environment, state, systemd
 from . import config as config_module
 from . import update as update_module
 
@@ -188,11 +188,18 @@ def _watch_config(runner: object, signals: Signals) -> None:
 
 
 def command() -> list[str]:
-    """What the daemon `exec`s: the launcher when installed, this Python otherwise."""
-    if update_module.app_dir().is_symlink():
+    """What the daemon `exec`s: its launcher when installed, Python otherwise.
+
+    An installation with no launcher of its own runs the Python of the version
+    `app` names now: this process's belongs to the version it replaced.
+    """
+    app = update_module.app_dir()
+    if app.is_symlink():
         binary = update_module.launcher()
-        if binary.exists():
+        if binary and binary.exists():
             return [str(binary), "daemon", *sys.argv[2:]]
+        python = environment.interpreter(app.resolve())
+        return [python, "-m", "ponos", "daemon", *sys.argv[2:]]
     return [sys.executable, "-m", "ponos", "daemon", *sys.argv[2:]]
 
 
@@ -202,8 +209,9 @@ def _restart() -> None:
     print(f"↻ restarting: {' '.join(arguments)}", flush=True)
     sys.stdout.flush()
     sys.stderr.flush()
-    source = str(update_module.app_dir() / "src")
-    if not update_module.app_dir().is_symlink():
+    # Resolved, as the launcher does it: one version, even if the link moves.
+    source = str(update_module.app_dir().resolve() / "src")
+    if arguments[1] == "-m":
         os.environ["PYTHONPATH"] = os.pathsep.join(
             part for part in (source, os.environ.get("PYTHONPATH", "")) if part
         )
