@@ -174,12 +174,12 @@
 </script>
 <script>
   /* Before the first paint, or the page flashes the wrong way. The choice the
-     visitor made wins; without one, the system's preference — as the console. */
+     visitor made wins; without one, dark, whatever the system prefers — as every Hermez
+     site, and as the console. */
   try {
     var kept = localStorage.getItem("ponos-theme");
-    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.classList.toggle("dark", dark);
-  } catch (error) { /* storage switched off: the light page, which is the default */ }
+    document.documentElement.classList.toggle("dark", kept !== "light");
+  } catch (error) { document.documentElement.classList.add("dark"); /* storage switched off: dark, the default */ }
 </script>
 <!-- The colours, the faces and the radius are Brand Assets' theme and the
      console's tokens, written here by its build: frontend/src/theme.css and
@@ -217,10 +217,10 @@
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   /* -- button (Brand Assets: default, outline, ghost; sizes default, sm, lg,
-     icon — a radius per size, two thirds of the theme's, half on the small) -- */
+     icon — one radius for every size, the theme's) -- */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: .375rem; flex-shrink: 0;
-    height: 2.25rem; padding: 0 .75rem; border-radius: calc(var(--radius) * 0.667); border: 1px solid transparent;
+    height: 2.25rem; padding: 0 .75rem; border-radius: var(--radius); border: 1px solid transparent;
     background-clip: padding-box; font: 500 .875rem/1 var(--typeface-body); white-space: nowrap; text-decoration: none;
     cursor: pointer; user-select: none; background-color: transparent; color: var(--foreground);
     transition: background-color var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast), box-shadow var(--duration-fast), transform var(--duration-fast);
@@ -236,7 +236,7 @@
   .dark .btn-outline:hover { background-color: color-mix(in srgb, var(--input) 30%, transparent); }
   .dark .btn-ghost:hover { background-color: color-mix(in srgb, var(--muted) 50%, transparent); }
   .btn-lg { height: 2.5rem; padding: 0 1rem; }
-  .btn-sm { height: 2rem; padding: 0 .75rem; gap: .25rem; border-radius: calc(var(--radius) * 0.5); }
+  .btn-sm { height: 2rem; padding: 0 .75rem; gap: .25rem; }
   .btn-icon { width: 2.25rem; padding: 0; }
 
   /* -- badge -- */
@@ -260,12 +260,12 @@
 
   /* -- tabs -- */
   .tabs-list {
-    display: inline-flex; align-items: center; height: 2.25rem; padding: .25rem; border-radius: calc(var(--radius) * 2.2);
+    display: inline-flex; align-items: center; height: 2.25rem; padding: .25rem; border-radius: var(--radius);
     background: var(--muted); color: var(--muted-foreground);
   }
   .tabs-trigger {
     display: inline-flex; align-items: center; justify-content: center; gap: .5rem; flex: 1;
-    height: calc(100% - 1px); padding: .25rem .75rem; border-radius: calc(var(--radius) * 2.2); border: 1px solid transparent;
+    height: calc(100% - 1px); padding: .25rem .75rem; border-radius: var(--radius-md); border: 1px solid transparent;
     font: 500 .875rem/1 var(--typeface-body); white-space: nowrap; background: none; cursor: pointer;
     color: color-mix(in srgb, var(--foreground) 60%, transparent);
     transition: color var(--duration-fast), background-color var(--duration-fast), border-color var(--duration-fast);
@@ -312,7 +312,7 @@
     border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 16px 32px -16px rgb(0 0 0 / .35);
   }
   .lang-menu-panel a {
-    display: flex; align-items: center; min-height: 2.25rem; padding: 0 .75rem; border-radius: calc(var(--radius) * 0.667);
+    display: flex; align-items: center; min-height: 2.25rem; padding: 0 .75rem; border-radius: var(--radius-md);
     font-size: .875rem; font-weight: 500; text-decoration: none; color: inherit;
   }
   .lang-menu-panel a:hover { background: var(--muted); }
@@ -337,7 +337,7 @@
   }
   .nav-menu-panel ul { list-style: none; margin: 0 auto; padding: .5rem 0 1rem; width: min(100% - 40px, var(--wrap)); display: grid; gap: .5rem; }
   .nav-menu-panel a {
-    display: flex; align-items: center; min-height: 2.75rem; padding: 0 .75rem; border-radius: calc(var(--radius) * 0.667);
+    display: flex; align-items: center; min-height: 2.75rem; padding: 0 .75rem; border-radius: var(--radius-md);
     font-size: 1rem; font-weight: 500; text-decoration: none; color: var(--foreground);
   }
   .nav-menu-panel a:hover { background: var(--muted); }
@@ -654,7 +654,7 @@
   .newsletter-text p { margin: .5rem 0 0; color: var(--muted-foreground); }
   .newsletter-form { display: flex; gap: .5rem; }
   .newsletter-form input {
-    flex: 1; min-width: 0; height: 2.5rem; padding: 0 .75rem; border: 1px solid var(--input); border-radius: calc(var(--radius) * 0.667);
+    flex: 1; min-width: 0; height: 2.5rem; padding: 0 .75rem; border: 1px solid var(--input); border-radius: var(--radius);
     background: var(--background); color: var(--foreground); font: inherit; font-size: .9375rem;
   }
   .newsletter-form input:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 30%, transparent); }
@@ -1341,11 +1341,6 @@ url = "https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net"</pre>
     var dark = !root.classList.contains('dark');
     root.classList.toggle('dark', dark);
     try { localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); } catch (e) {}
-    paint();
-  });
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
-    try { if (localStorage.getItem('ponos-theme')) return; } catch (x) {}
-    root.classList.toggle('dark', e.matches);
     paint();
   });
 

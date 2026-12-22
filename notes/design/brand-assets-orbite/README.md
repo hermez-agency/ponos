@@ -28,3 +28,23 @@ page d'accueil du site (`docs/index.html`), 18/12/2026.
 En sombre, la carte se détache moins du fond qu'avant (`#0b1020` sur `#05070d`) : c'est
 le choix de Brand Assets, que la bordure (`#c8d7ff1f`) porte. Ponos ne le corrige pas, il
 le reprend.
+
+## Reprise du 22/12/2026 (PON-824)
+
+Brand Assets `accac9b` (hermez-agency/brand-assets#43 à #46), pris sur le registry publié :
+`--destructive` `#b81f2f` et `--warning` `#a34a08` en clair, entrée active du menu à 8 %,
+variantes `data-horizontal:` et `data-vertical:`, un seul rayon pour les contrôles, survols
+`destructive` et `warning` à 15 %. Les captures ci-dessus datent d'avant.
+
+Écarts gardés, parce que ce ne sont pas des contrôles ou que Ponos les a enrichis : badges,
+compteurs, pastilles de filtre et leur ×, petits boutons ronds posés sur une vignette,
+interrupteur, avatars, barres et points ; bulles de la discussion, barre de message,
+cartes, fenêtres et listes déroulantes (des conteneurs). Les onglets gardent
+`data-[orientation=…]` et une hauteur `h-9` qu'une page peut surcharger ; la case à cocher
+n'a pas le `group-has-disabled/field` que `stylesheet.test.ts` refuse.
+
+Ce que dessinent `react-resource-view` et `react-data-form` (leurs onglets, le choix de
+vue, certains filtres) garde la forme de ces paquets, pilules comprises : cela se corrige
+chez eux, pas en repeignant leurs classes d'ici. Leur
+`group-data-horizontal/tabs:h-9`, mort tant que les variantes manquaient, est exclu du
+build (`index.css`) : il tassait la rangée des Réglages sur téléphone.

@@ -536,7 +536,7 @@ function Controls({
       <Button
         variant="outline"
         size="icon"
-        className="size-14 rounded-full border-destructive/50 text-destructive hover:text-destructive"
+        className="size-14 rounded-lg border-destructive/50 text-destructive hover:text-destructive"
         data-slot="ideas-discard"
         aria-label={t("Throw away")}
         disabled={disabled}
@@ -557,7 +557,7 @@ function Controls({
       <Button
         variant="outline"
         size="icon"
-        className="size-14 rounded-full border-success/50 text-success hover:text-success"
+        className="size-14 rounded-lg border-success/50 text-success hover:text-success"
         data-slot="ideas-keep"
         aria-label={t("Keep")}
         disabled={disabled}

@@ -14,9 +14,8 @@
   /* The landing page's theme, read the same way before the first paint. */
   try {
     var kept = localStorage.getItem("ponos-theme");
-    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.classList.toggle("dark", dark);
-  } catch (error) { /* storage switched off: the light page, which is the default */ }
+    document.documentElement.classList.toggle("dark", kept !== "light");
+  } catch (error) { document.documentElement.classList.add("dark"); /* storage switched off: dark, the default */ }
 </script>
 <link rel="stylesheet" href="/tokens.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>

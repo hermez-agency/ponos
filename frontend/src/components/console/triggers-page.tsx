@@ -21,7 +21,7 @@ import type { Trigger, Triggers } from "@/lib/types"
  */
 
 const SELECT =
-  "border-input bg-background h-9 w-full rounded-md border px-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+  "border-input bg-background h-9 w-full rounded-lg border px-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
 type Draft = {
   name: string

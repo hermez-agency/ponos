@@ -19,11 +19,11 @@ export function RecordingButtons({
   const t = useT()
   return (
     <>
-      <Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={onCancel}>
+      <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
         <XIcon />
         {t("Cancel")}
       </Button>
-      <Button type="button" size="sm" className="rounded-full" disabled={!canStop} onClick={onFinish}>
+      <Button type="button" size="sm" disabled={!canStop} onClick={onFinish}>
         <SquareIcon className="fill-current" />
         {t("Stop")}
       </Button>
@@ -52,7 +52,7 @@ export function MicButton({
             type="button"
             variant="ghost"
             size="icon-sm"
-            className="text-muted-foreground rounded-full"
+            className="text-muted-foreground"
             aria-label={blocked || `${t("Dictate")} (Alt+Shift+M)`}
             disabled={Boolean(blocked) || transcribing}
             onClick={onListen}
@@ -83,7 +83,6 @@ export function StopButton({ stopping, onStop }: { stopping: boolean; onStop: ()
           variant="outline"
           data-slot="composer-stop"
           data-stopping={stopping || undefined}
-          className="rounded-full"
           aria-label={stopping ? t("Stopping…") : t("Stop")}
           aria-keyshortcuts="Escape"
           disabled={stopping}
@@ -117,7 +116,6 @@ export function SendButton({
       size="icon-sm"
       data-slot="composer-send"
       data-busy={busy || undefined}
-      className="rounded-full"
       aria-label={t("Send")}
       title={busy && !command ? t("Send — it waits for Ponos to finish") : t("Send")}
       disabled={!ready}

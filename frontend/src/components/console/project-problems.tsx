@@ -46,7 +46,7 @@ export function ProjectProblems({ name }: { name: string }) {
     <Popover>
       <PopoverTrigger
         className={cn(
-          "focus-visible:ring-ring/50 flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium tabular-nums outline-none focus-visible:ring-2",
+          "focus-visible:ring-ring/50 flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium tabular-nums outline-none focus-visible:ring-2",
           red
             ? "border-destructive/40 bg-destructive/10 text-destructive"
             : "border-warning/40 bg-warning/10 text-warning"

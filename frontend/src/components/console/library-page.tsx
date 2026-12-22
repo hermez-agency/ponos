@@ -39,7 +39,7 @@ import { when } from "./ticket-bits"
  * server: the list is what `GET /api/library` answers for them. */
 
 const SELECT =
-  "border-input bg-background h-9 rounded-md border px-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+  "border-input bg-background h-9 rounded-lg border px-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
 const VIEW = "ponos:library-view"
 

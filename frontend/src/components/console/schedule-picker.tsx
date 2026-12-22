@@ -58,7 +58,7 @@ export function SchedulePicker({
               data-shortcut={name}
               onClick={() => onChange(chosen ? "" : iso)}
               className={cn(
-                "bg-transparent dark:bg-input/30 text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 rounded-full border px-2.5 py-0.5 text-xs transition-colors outline-none focus-visible:ring-[3px] disabled:opacity-50",
+                "bg-transparent dark:bg-input/30 text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 rounded-lg border px-2.5 py-0.5 text-xs transition-colors outline-none focus-visible:ring-[3px] disabled:opacity-50",
                 chosen && "border-primary bg-primary/15 text-foreground"
               )}
             >
@@ -84,7 +84,7 @@ export function SchedulePicker({
             onClick={() => onChange("")}
             aria-label={t("Remove the date")}
             title={t("Remove the date")}
-            className="text-muted-foreground hover:text-foreground rounded-md p-1"
+            className="text-muted-foreground hover:text-foreground rounded-lg p-1"
           >
             <X className="size-4" />
           </button>

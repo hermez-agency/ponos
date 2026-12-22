@@ -30,7 +30,7 @@ import { when } from "./ticket-bits"
  * Files travel as base64 in JSON: they are small, and a skill is a handful. */
 
 const SELECT =
-  "border-input bg-background h-9 rounded-md border px-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+  "border-input bg-background h-9 rounded-lg border px-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
 /** A file's bytes as base64, without the `data:` prefix a FileReader puts on them. */
 function base64(file: Blob): Promise<string> {
@@ -344,7 +344,7 @@ function SkillsTab() {
         </div>
         {mayAct ? (
           <div className="flex flex-wrap gap-2">
-            <label className="border-input hover:bg-accent inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border px-3 text-sm">
+            <label className="border-input hover:bg-accent inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-sm">
               <FolderUp className="size-4" />
               {t("Import a folder")}
               <input
@@ -360,7 +360,7 @@ function SkillsTab() {
                 }}
               />
             </label>
-            <label className="border-input hover:bg-accent inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border px-3 text-sm">
+            <label className="border-input hover:bg-accent inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-sm">
               <FileUp className="size-4" />
               {t("Import a .zip")}
               <input

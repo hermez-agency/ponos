@@ -280,7 +280,7 @@ export const ChipsInputController: InputControllerComponentInterface = ({ formIn
             data-slot="idea-chip"
             onClick={() => onChange({ ...formInput, value: chosen ? "" : key, violations: [] })}
             className={cn(
-              "bg-transparent dark:bg-input/30 text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex min-h-11 items-center rounded-full border px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] sm:min-h-8",
+              "bg-transparent dark:bg-input/30 text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex min-h-11 items-center rounded-lg border px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] sm:min-h-8",
               chosen && "border-primary bg-primary/16 text-foreground"
             )}
           >

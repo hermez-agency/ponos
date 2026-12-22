@@ -32,7 +32,7 @@ import { ConfirmDialog } from "./confirm-dialog";
 
 const LOOK_EVERY = 1000;
 const SELECT =
-  "border-input bg-background h-9 rounded-md border px-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
+  "border-input bg-background h-9 rounded-lg border px-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
 export function BrowserCard({
   browser,

@@ -261,7 +261,7 @@ export function TicketTalk({ ticket }: { ticket: Ticket }) {
               data-reply={chosen.offer?.key ?? "plain"}
               disabled={working || answered || (chosen.offer ? !offered(chosen.offer) : false)}
               aria-expanded={chosen.offer?.key === "fix" && chosen.offer.needs === "note" ? fixing : undefined}
-              className="h-auto min-h-8 max-w-full justify-start rounded-2xl py-1.5 text-left whitespace-normal"
+              className="h-auto min-h-8 max-w-full justify-start rounded-lg py-1.5 text-left whitespace-normal"
               onClick={() => void reply(chosen)}
             >
               <span className="min-w-0 break-words">
@@ -397,7 +397,7 @@ export function TicketTalk({ ticket }: { ticket: Ticket }) {
               onChange={setModel}
               extra={models.map((one) => one.value)}
               label={t("The model it runs on next")}
-              className="max-w-48 rounded-full border-transparent shadow-none"
+              className="max-w-48 rounded-lg border-transparent shadow-none"
               empty={decision?.model ? t("Same model ({{model}})", { model: decision.model }) : t("Same model")}
             />
           ) : null

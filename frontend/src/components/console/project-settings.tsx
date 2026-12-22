@@ -497,7 +497,6 @@ function PlanCard({
                   type="button"
                   size="xs"
                   variant={chosen.includes(subtype.key) ? "default" : "outline"}
-                  className="rounded-full"
                   aria-pressed={chosen.includes(subtype.key)}
                   onClick={() => toggle(subtype.key)}
                 >

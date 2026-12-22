@@ -35,7 +35,7 @@ export function AttachButton({ disabled, onFiles }: { disabled: boolean; onFiles
             type="button"
             variant="ghost"
             size="icon-sm"
-            className="text-muted-foreground rounded-full"
+            className="text-muted-foreground"
             aria-label={t("Attach a file")}
             disabled={disabled}
             onClick={() => picker.current?.click()}

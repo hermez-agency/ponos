@@ -225,7 +225,6 @@ export function ProjectCard({
                     type="button"
                     size="sm"
                     variant={kind === one ? "default" : "outline"}
-                    className="rounded-full"
                     aria-pressed={kind === one}
                     disabled={saving || settled}
                     onClick={() => onKind(one)}

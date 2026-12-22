@@ -292,7 +292,7 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
             <DropdownMenuTrigger
               data-slot="project-more-tab"
               data-state={overflow.some(([value]) => value === tab) ? "active" : "inactive"}
-              className="text-foreground/60 hover:text-foreground focus-visible:ring-ring/50 data-[state=active]:bg-background data-[state=active]:text-foreground relative inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-4xl px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-[3px]"
+              className="text-foreground/60 hover:text-foreground focus-visible:ring-ring/50 data-[state=active]:bg-background data-[state=active]:text-foreground relative inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-[3px]"
             >
               {t("More")}
               <ChevronDown className="size-4" aria-hidden />
