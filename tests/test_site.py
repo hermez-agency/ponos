@@ -209,6 +209,58 @@ def the_brazilian_home_fits_a_thumb_on_a_phone() -> None:
     _assert_fits("pt-br/index.html")
 
 
+OVERFLOW = """
+() => {
+  const row = document.querySelector('header.nav .nav-in');
+  const out = [...row.querySelectorAll('a, button, summary')]
+    .filter((el) => el.checkVisibility() && el.getBoundingClientRect().right > row.getBoundingClientRect().right + 0.5)
+    .map((el) => el.textContent.trim() || el.getAttribute('aria-label'));
+  if (row.scrollWidth > row.clientWidth) out.push(`the row, ${row.scrollWidth} px in ${row.clientWidth}`);
+  return out;
+}
+"""
+
+
+@case
+def the_menu_never_reaches_past_the_screen() -> None:
+    """The header of every landing, and of an inner page, from the phone to the wide screen,
+    in both themes: it folds into its button before a row runs out of room."""
+    from ponos import browser
+
+    if why := browser.missing():
+        raise Skip(f"no browser to measure the site in: {why}")
+    from playwright.sync_api import sync_playwright
+
+    pages = ["", "fr/", "de/", "es/", "pt-br/", "compare/", "fr/compare/"]
+    found: list[str] = []
+    with _served() as origin, sync_playwright() as playwright:
+        chromium = playwright.chromium.launch()
+        try:
+            for theme in ("light", "dark"):
+                context = chromium.new_context()
+                context.route(
+                    "**/*",
+                    lambda route: (
+                        route.continue_() if route.request.url.startswith(origin) else route.abort()
+                    ),
+                )
+                context.add_init_script(
+                    f"try {{ localStorage.setItem('ponos-theme', '{theme}');"
+                    " localStorage.setItem('ponos-lang', 'en') } catch (e) {}"
+                )
+                page = context.new_page()
+                for path in pages:
+                    page.goto(f"{origin}/{path}", wait_until="load")
+                    for width in (320, 375, 1001, 1024, 1280, 1440, 1920):
+                        page.set_viewport_size({"width": width, "height": HEIGHT})
+                        if past := page.evaluate(OVERFLOW):
+                            found.append(f"/{path} at {width}, {theme}: {past}")
+                context.close()
+        finally:
+            chromium.close()
+    assert not found, "\n".join(found)
+
+
 def landing_for(languages: list[str], kept: str | None = None) -> str:
     """Where `/` leaves a browser that asks for `languages` — or whose visitor chose `kept`."""
     from ponos import browser

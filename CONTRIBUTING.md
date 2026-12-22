@@ -736,6 +736,14 @@ sentence. Edit the template or a strings file, never `docs/*/index.html`, then:
 python3 scripts/build_blog.py
 ```
 
+The header is not in the template: `site_header`, in the same script, writes it for the
+whole site — landing pages (`{{=header}}`) and every other page — so there is one menu, with
+pages in it and never an anchor of the home, but for *Install*. Its style and behaviour are
+`docs/nav.css` and `docs/nav.js`, written by hand and loaded everywhere. A product page or
+a guide added to the menu needs its name in `home/de.json`, `es.json` and `pt-BR.json`; `en`
+and `fr` take theirs from the script and the pages themselves. A test fails if the landing
+pages' menu and the inner pages' differ.
+
 A language is one more entry in `HOME_LANGS` (its folder, its name in itself), its
 `og:locale` in `OG_LOCALES`, its month names in `MONTHS` and its `home/<code>.json`; the
 sitemap, the `hreflang` of every landing page and the language menu follow. Visitors
