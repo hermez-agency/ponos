@@ -32,6 +32,14 @@ Ouvre le ticket : son onglet *Activité* montre la session dans ses grandes lign
 
 `runner.max_concurrent` est un nombre de **places**, deux par défaut. Une place qui se libère est remplie aussitôt, depuis le Tableau tel qu'il est à ce moment-là ; un projet avec un dépôt en tient deux au plus, pour que ses pull requests ne se marchent pas dessus. *Lancer maintenant* donne tout de suite une place libre à un ticket prêt, ou propose de le lancer au-delà de la limite, une fois.
 
+## Les applications de ton bureau, aussi
+
+Quand ni API, ni CLI, ni navigateur ne suffisent, une session peut piloter les applications de ton ordinateur avec [Cua Driver](https://github.com/trycua/cua) — l'arbre d'accessibilité d'abord, en arrière-plan, avec son propre curseur. C'est **désactivé par défaut**, limité aux applications que tu listes, chaque action est journalisée ; un gestionnaire de mots de passe ou un terminal est toujours refusé. Les réglages sont dans [computer use](https://the-ponos.app/docs/configuration/#computer-use-the-desktops-applications-with-cua-driver) (en anglais).
+
+## Des clés, jamais dans le ticket
+
+La table `[vault]` lit les jetons là où ils sont déjà — l'environnement, le trousseau, `pass`, Bitwarden — et ne donne à chaque projet **que les siens**, masqués partout où ils s'affichent. Voir [les clés qu'un ticket peut utiliser](https://the-ponos.app/docs/configuration/#keys-a-ticket-may-use-the-vault) (en anglais).
+
 ## La cloche quand il demande
 
 Une session qui ne veut pas deviner s'arrête sur une question. La cloche de l'en-tête compte les tickets qui t'attendent et sonne pour une question, une pull request prête à lire, des checks en échec, une session ratée — rien de routinier. Les mêmes moments peuvent arriver sur [ton téléphone](/fr/product/phone/).

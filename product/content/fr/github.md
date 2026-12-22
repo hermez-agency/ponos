@@ -4,7 +4,7 @@ title: GitHub et Claude Code — pull requests, checks de CI et fusions depuis t
 description: Connecte GitHub une fois, par une app que la console crée pour toi ou un jeton à granularité fine. Chaque ticket de code revient en pull request, sa CI se lit sur la carte, et la fusion attend ta validation.
 order: 10
 ---
-Ponos ne remplace pas GitHub : il passe par lui. Un ticket de code finit en pull request sur ton dépôt, ses checks se lisent sur le ticket, et la fusion a lieu au moment où tu passes le ticket en *Validé* — jamais avant.
+Ponos ne remplace pas GitHub : il passe par lui. Il est facultatif : la rédaction, les actions externes et les publications n'en ont pas besoin. Un ticket de code finit en pull request sur ton dépôt, ses checks se lisent sur le ticket, et la fusion a lieu au moment où tu passes le ticket en *Validé* — jamais avant.
 
 ## La connexion en un clic
 
