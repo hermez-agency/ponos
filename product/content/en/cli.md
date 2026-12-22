@@ -3,6 +3,8 @@ name: Command line
 title: The ponos command line: drive the board, the sessions and the service from a terminal
 description: What the console does, a ponos command does too: status, list, show, move, comment, logs, doctor, schedules, on, edit, export and import, service and update. On prompts and scripts use the same.
 order: 8
+group: automate
+card: The whole board from a terminal.
 ---
 The console is one window on the board; the `ponos` command is the other. The installer puts it on your PATH, and it reads and writes the same `ponos.db` — a ticket moved from the terminal moves on the board, with the same checks and the same journal.
 

@@ -19,6 +19,7 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 ### Changed
 
 - **Un ticket s'ouvre dans un panneau à droite, comme une récurrence.** Au clic sur une carte, une ligne ou un lien, la fenêtre centrée laisse la place à un panneau pleine hauteur : le tableau reste en vue à côté, l'écran entier sur téléphone. Le panneau d'une récurrence prend le même habillage — fond, contour, en-tête avec le bouton pleine page et la croix. Un ticket ouvert depuis une récurrence s'affiche par-dessus. Les formulaires et les confirmations restent centrés. (PON-826)
+- **La page Produit du site s'ouvre sur les fonctions, en quatre groupes** — Piloter, Automatiser, Connecter, Emporter —, chacune avec un détail lisible de la console ou le logo de l'outil. La vidéo et le texte passent dessous, et le menu *Produit* reprend les mêmes groupes, sur ordinateur comme sur téléphone.
 
 ## [1.0.0] - 2026-12-22
 

@@ -3,6 +3,9 @@ name: Slack
 title: Slack for Claude Code tickets — questions in a channel, answers in the thread
 description: Ponos posts a ticket's question, failure or pull request to a Slack channel, and the answer typed in its thread becomes a comment on the ticket. A Slack app, two scopes, one invitation.
 order: 12
+group: connect
+card: The question in a channel, the answer in its thread.
+logo: slack
 ---
 Slack is where a team already is. Ponos posts there the moments that need a person — a session that stopped on a question, a pull request waiting, a run that failed — and **an answer typed in the question's thread lands on the ticket**.
 

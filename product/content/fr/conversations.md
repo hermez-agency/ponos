@@ -3,6 +3,8 @@ name: Conversations
 title: Parle à ton espace de travail : des conversations qui écrivent tickets, récurrences et projets
 description: Une conversation, c'est une session Claude Code dans ton espace de travail, avec tes dépôts et ponos sous la main. Demande-lui un ticket, une récurrence ou un projet, ou tape >status pour le Tableau.
 order: 6
+group: steer
+card: Demande, et le ticket s'écrit.
 ---
 Certaines choses se disent plus vite qu'elles ne se remplissent. La bulle dans le coin en bas — ou **Ctrl+J**, depuis n'importe quelle page — ouvre une **conversation** avec ton espace de travail : une longue session Claude Code lancée dans `workspace_root`, tes dépôts sous ses pieds et `ponos` dans son PATH. « Crée un ticket pour la migration SQLite sur Trader IA et passe-le en prêt », c'est une chose qu'elle fait, pas une chose qu'elle t'explique.
 

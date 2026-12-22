@@ -2,7 +2,10 @@
 name: App de bureau
 title: L'application de bureau de Ponos — tes tickets Claude Code dans une fenêtre, et une tête dans la barre système
 description: Une petite app Tauri qui ouvre la console Ponos dans sa propre fenêtre et pose la tête du robot près de l'horloge, son visage disant où en est Ponos : au travail, bloqué, tout va bien, ou injoignable.
-order: 17
+order: 15
+group: anywhere
+card: Une fenêtre, et une tête près de l'horloge.
+logo: ponos
 ---
 La console est une page web, et une page web vit parmi les onglets de ton navigateur. L'application de bureau lui donne **sa propre fenêtre** — à part de tes onglets et de tes profils de navigateur —, une entrée dans le lanceur, et la tête de Ponos dans la **barre système**, près de l'horloge, qui dit où en sont les choses même fenêtre fermée.
 

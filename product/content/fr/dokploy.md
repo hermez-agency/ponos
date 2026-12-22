@@ -2,7 +2,10 @@
 name: Dokploy et serveurs
 title: Déployer Ponos sur un serveur avec Docker Compose ou Dokploy — des tickets Claude Code qui ne dorment jamais
 description: Fais tourner Ponos sur un serveur : un template Dokploy derrière ton domaine, ou compose.yaml avec son propre Docker et un Tailscale à côté, joignable par ton tailnet seul. Même runner, même console.
-order: 14
+order: 18
+group: anywhere
+card: Ponos sur un serveur qui ne dort jamais.
+logo: dokploy
 ---
 Ponos donne le meilleur de lui-même là où il ne dort jamais. L'image Docker est une autre façon de l'installer, pas un autre programme : le même runner et la même console, avec git, `gh`, Node, Claude Code, et un Chromium piloté par Playwright MCP sur un bureau à lui. Deux chemins mènent à un serveur.
 

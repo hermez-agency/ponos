@@ -3,6 +3,9 @@ name: Telegram
 title: Telegram pour tes tickets Claude Code — être prévenu, et répondre d'un mot
 description: Ponos t'écrit sur Telegram quand un ticket pose une question, échoue ou se termine, et ta réponse arrive sur le ticket en commentaire. Deux minutes à installer, sans URL publique ni webhook.
 order: 11
+group: connect
+card: Sois prévenu, réponds d'un mot.
+logo: telegram
 ---
 Les deux moments qui ont besoin de toi — une session a posé une question, une pull request attend — sont justement ceux où tu as le moins de chances d'être devant ton bureau. Avec Telegram, Ponos te prévient là où tu es déjà, et **ce que tu réponds arrive sur le ticket**.
 

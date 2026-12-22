@@ -3,6 +3,8 @@ name: Sessions
 title: Les sessions Claude Code en direct : chaque ticket travaille dans son propre git worktree
 description: Chaque ticket prêt devient une vraie session Claude Code sur un git worktree jetable. Suis ses étapes en direct, mets-la en pause ou arrête-la, choisis combien tournent à la fois et vois ce que chacune coûte.
 order: 3
+group: steer
+card: Chaque session suivie pas à pas.
 ---
 Un ticket passé en *Prêt* devient une **session** : Claude Code au travail sur ce ticket, et rien d'autre. Ce n'est pas un format maison — c'est une vraie session Claude Code, la même transcription que les tiennes, et `claude --resume <id>` la rouvre dans un terminal, même une fois le worktree parti.
 

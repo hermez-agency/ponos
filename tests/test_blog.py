@@ -788,6 +788,22 @@ def every_page_of_the_product_site_shows_the_console_and_sits_in_the_sitemap() -
 
 
 @case
+def the_product_features_come_first_in_their_groups_each_with_its_own_picture() -> None:
+    """`/product/` opens on the features, grouped as the « Product » menu groups them,
+    and no two cards show the same picture."""
+    pages = build_blog.load_section("product")
+    for lang, items in pages.items():
+        folder = "fr/" if lang == "fr" else ""
+        index = (ROOT / f"docs/{folder}product/index.html").read_text(encoding="utf-8")
+        titles = [build_blog.SITE_WORDS[lang][f"group_{g}"] for g in build_blog.PRODUCT_GROUPS]
+        assert re.findall(r'<h2 id="group-[a-z]+">(.*?)</h2>', index) == titles
+        assert re.findall(r'class="nav-col-title" aria-hidden="true">(.*?)<', index) == titles * 2
+        assert index.index('class="feature-grid"') < index.index("<video")
+        visuals = re.findall(r'<div class="feature-visual[^"]*">(.*?)</div>', index, re.S)
+        assert len(visuals) == len(items) - 1 == len(set(visuals))
+
+
+@case
 def every_picture_of_the_product_site_is_light_and_has_its_size() -> None:
     """The pictures are WebP, a film MP4 with a GIF behind it: a page loads none until seen.
 

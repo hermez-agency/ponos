@@ -3,6 +3,9 @@ name: Telegram
 title: Telegram for Claude Code tickets — be told, and answer with one word
 description: Ponos writes to you on Telegram when a ticket asks a question, fails or is done, and what you reply lands on the ticket as a comment. Set up in two minutes, no public URL, no webhook.
 order: 11
+group: connect
+card: Be told, and reply with one word.
+logo: telegram
 ---
 The two moments that need you — a session asked a question, a pull request is waiting — are exactly the ones you are least likely to be at your desk for. With Telegram, Ponos tells you where you already are, and **what you answer there lands on the ticket**.
 

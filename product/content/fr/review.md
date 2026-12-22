@@ -3,6 +3,8 @@ name: Revue et fusion
 title: Relire et fusionner les pull requests de Claude Code depuis un tableau kanban
 description: Un ticket revient En revue avec sa pull request, sa CI et ce qu'il faut vérifier. Décide en un clic : valide et Ponos la fusionne, ou renvoie-la avec une consigne. Rien n'est fusionné sans lecture.
 order: 4
+group: steer
+card: Lis la pull request, puis décide.
 ---
 Un ticket de code n'atterrit jamais tout seul sur ta branche principale. Il revient *En revue* : branche poussée, pull request ouverte, à toi de lire. La carte dit si les checks passent — en cours, réussis ou en échec — sans passer par GitHub, et porte un seul bouton : **Décider**.
 

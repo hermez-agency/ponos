@@ -3,6 +3,8 @@ name: Le prompt On
 title: Un prompt à chaque changement de statut : automatise ce qui suit quand un ticket bouge
 description: Écris un prompt On sur un ticket et Ponos le lance à chaque changement de son statut : créer le ticket de déploiement une fois validé, commenter ailleurs, faire avancer le ticket suivant.
 order: 7
+group: automate
+card: Un prompt à chaque changement de statut.
 ---
 Certains tickets ont une suite. Une fois le correctif validé, quelqu'un doit créer le ticket de déploiement ; une fois l'article terminé, quelqu'un doit le relayer. Le prompt **On**, c'est ce quelqu'un : un prompt écrit sur le ticket, que Ponos lance **à chaque changement de statut du ticket** — qui que ce soit qui le change : toi dans la console, un canal, le MCP, ou Ponos lui-même.
 

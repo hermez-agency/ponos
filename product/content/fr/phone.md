@@ -2,7 +2,9 @@
 name: Sur ton téléphone
 title: Ponos sur ton téléphone — décider de tes tickets Claude Code, répondre aux questions, être prévenu
 description: La console Ponos tient sur un téléphone : les tickets qui t'attendent d'abord, une pull request décidée en deux gestes, des notifications push console fermée, Telegram ou Slack, et Tailscale pour tout joindre.
-order: 18
+order: 16
+group: anywhere
+card: Décide d'un ticket depuis ta poche.
 ---
 Les deux moments qui ont besoin de toi — une session a posé une question, une pull request attend — arrivent rarement pendant que tu es assis devant la machine où tourne Ponos. La console est donc faite pour servir depuis un téléphone, et il y a trois façons d'être prévenu.
 

@@ -3,6 +3,8 @@ name: Sessions
 title: Claude Code sessions, live: each ticket works in its own git worktree
 description: Each ready ticket becomes a real Claude Code session on a disposable git worktree. Follow its steps live, pause or stop it, choose how many run at once, and see what each one costs.
 order: 3
+group: steer
+card: Follow each session step by step.
 ---
 A ticket moved to *Ready* becomes a **session**: Claude Code at work on that ticket, and nothing else. It is not a private format — it is a real Claude Code session, the same transcript your own produce, and `claude --resume <id>` reopens it in a terminal, even after the worktree is gone.
 

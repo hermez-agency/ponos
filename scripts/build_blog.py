@@ -832,7 +832,12 @@ NAV_KEYS = (
     "home_label", "product", "guides", "resources", "all_product", "all_guides",
     "use_cases", "compare", "blog", "documentation", "help_center", "changelog", "safety",
     "docs", "community", "community_label", "star", "star_label", "install", "menu",
+    "group_steer", "group_automate", "group_connect", "group_anywhere",
 )  # fmt: skip
+
+# Les groupes des pages produit, dans l'ordre : le `group` du frontmatter de chacune.
+# L'index, le menu Produit et celui du téléphone les montrent tels quels.
+PRODUCT_GROUPS = ("steer", "automate", "connect", "anywhere")
 
 
 def _nav_word(lang: str, key: str) -> str:
@@ -862,13 +867,32 @@ def _nav_pages(section: str, code: str) -> list[tuple[str, str]]:
     ]
 
 
+def _nav_groups(code: str) -> list[tuple[str, list[tuple[str, str]]]]:
+    """(nom du groupe, ses pages) du menu « Produit »."""
+    lang = code if code in LANGS else "en"
+    pages = dict(
+        zip([slug for slug, _ in _product_slugs(lang)], _nav_pages("product", code), strict=True)
+    )
+    return [
+        (
+            _nav_say(code, f"group_{group}"),
+            [pages[s] for s, g in _product_slugs(lang) if g == group],
+        )
+        for group in PRODUCT_GROUPS
+    ]
+
+
 def _drop(label: str, items: str, current: bool, kind: str) -> str:
-    """Un menu : un `<details>`, qui s'ouvre sans script et que `nav.js` ferme."""
+    """Un menu : un `<details>`, qui s'ouvre sans script et que `nav.js` ferme. Celui qui
+    a des colonnes (`.nav-col`) s'étale sous l'en-tête plutôt que sous son bouton."""
     mark = ' aria-current="true"' if current else ""
+    columns = ' class="nav-col"' in items
+    wide = " data-wide" if columns and kind == "nav-drop" else ""
     button = ' class="btn btn-ghost btn-sm"' if kind == "nav-drop" else ""
-    panel = ' class="nav-drop-panel"' if kind == "nav-drop" else ""
+    shape = " nav-columns" if columns else ""
+    panel = f' class="nav-drop-panel{shape}"' if kind == "nav-drop" else ""
     return (
-        f'<details class="{kind}"><summary{button}{mark}>{_e(label)}{CHEVRON}</summary>'
+        f'<details class="{kind}"{wide}><summary{button}{mark}>{_e(label)}{CHEVRON}</summary>'
         f"<ul{panel}>{items}</ul></details>"
     )
 
@@ -894,9 +918,13 @@ def site_header(
     def every(key: str, href: str) -> str:
         return f'<li class="apart"><a href="{href}">{say(key)} →</a></li>'
 
+    product = "".join(
+        f'<li class="nav-col"><span class="nav-col-title" aria-hidden="true">{_e(title)}</span>'
+        f'<ul aria-label="{_e(title)}">{items(links)}</ul></li>'
+        for title, links in _nav_groups(code)
+    )
     groups = (
-        ("product", items(_nav_pages("product", code)) + every("all_product", "product/"),
-         section == "product"),
+        ("product", product + every("all_product", "product/"), section == "product"),
         ("guides", items(_nav_pages("guides", code)) + every("all_guides", "guides/"),
          section == "guides"),
         ("resources", items([(_nav_say(code, key), path) for _, key, path in RESOURCE_LINKS]),
@@ -2211,6 +2239,10 @@ SHOWN = {"product": (3, 1), "guides": (0, 0), "help": (0, 0)}
 SITE_WORDS: dict[str, dict[str, str]] = {
     "en": {
         "product": "Product",
+        "group_steer": "Steer",
+        "group_automate": "Automate",
+        "group_connect": "Connect",
+        "group_anywhere": "Anywhere",
         "guides": "Guides",
         "resources": "Resources",
         "help_center": "Help center",
@@ -2235,6 +2267,10 @@ SITE_WORDS: dict[str, dict[str, str]] = {
     },
     "fr": {
         "product": "Produit",
+        "group_steer": "Piloter",
+        "group_automate": "Automatiser",
+        "group_connect": "Connecter",
+        "group_anywhere": "Emporter",
         "guides": "Guides",
         "resources": "Ressources",
         "help_center": "Centre d'aide",
@@ -2478,6 +2514,16 @@ def parse_site_page(section: str, source: Path, lang: str) -> SitePage:
         description=meta["description"], order=int(meta["order"]), body=body, meta=meta,
         source=source,
     )  # fmt: skip
+    if section == "product":
+        if page.slug == "index":
+            if not meta.get("lead"):
+                raise SystemExit(f"{source}: le frontmatter n'a pas de `lead`")
+        else:
+            if meta.get("group") not in PRODUCT_GROUPS:
+                raise SystemExit(f"{source}: `group` vaut l'un de {', '.join(PRODUCT_GROUPS)}")
+            if not meta.get("card"):
+                raise SystemExit(f"{source}: le frontmatter n'a pas de `card`")
+            _card_visual(page)
     if page.slug != "index":
         shots, films = len(SHOT.findall(body)), len(FILM.findall(body))
         least_shots, least_films = SHOWN[section]
@@ -2530,6 +2576,62 @@ def _thumb(page: SitePage) -> str:
     )
 
 
+def card_stem(slug: str, lang: str, theme: str) -> str:
+    """Le détail d'une fonction dans la langue de la page, sinon celui qui n'en a pas (le terminal)."""
+    own = f"/product/media/card-{slug}-{lang}-{theme}"
+    if (DOCS / f"{own.lstrip('/')}.webp").is_file():
+        return own
+    return f"/product/media/card-{slug}-{theme}"
+
+
+def _card_visual(page: SitePage) -> str:
+    """Le visuel d'une carte produit : le logo de l'outil (`logo`), ou un détail de la
+    console pris de près (`card-<slug>-<lang>-<thème>.webp`) — jamais une page entière,
+    illisible à cette taille."""
+    logo = page.meta.get("logo")
+    if logo == "ponos":
+        return (
+            f'<div class="feature-visual logo"><img src="/mascot/favicon.svg?v={MASCOT_VERSION}" '
+            'alt="" width="64" height="64" loading="lazy"></div>'
+        )
+    if logo:
+        drawing = PRODUCT.parent / "logos" / f"{logo}.svg"
+        if not drawing.is_file():
+            raise SystemExit(f"{page.source}: il manque {drawing.relative_to(ROOT)}")
+        return (
+            f'<div class="feature-visual logo">{drawing.read_text(encoding="utf-8").strip()}</div>'
+        )
+    images = ""
+    for theme in ("light", "dark"):
+        src = f"{card_stem(page.slug, page.lang, theme)}.webp"
+        if not (DOCS / src.lstrip("/")).is_file():
+            raise SystemExit(f"{page.source}: il manque {src} — node scripts/shoot-product.mjs")
+        width, height = webp_size(DOCS / src.lstrip("/"))
+        images += (
+            f'<img class="shot-{theme}" src="{src}" alt="" width="{width}" height="{height}" '
+            'loading="lazy" decoding="async">'
+        )
+    return f'<div class="feature-visual shot">{images}</div>'
+
+
+def _features(lang: str, pages: list[SitePage]) -> str:
+    """L'index des pages produit : les fonctions, un titre par groupe."""
+    groups = ""
+    for group in PRODUCT_GROUPS:
+        cards = "".join(
+            f'<a class="card feature-card" href="/{p.path}">{_card_visual(p)}<div class="card-body">'
+            f'<h3 class="card-title">{_e(p.name)}</h3><p>{_e(p.meta["card"])}</p></div></a>'
+            for p in pages
+            if p.meta["group"] == group
+        )
+        groups += (
+            f'<section class="feature-group" aria-labelledby="group-{group}">'
+            f'<h2 id="group-{group}">{_e(_say(lang, f"group_{group}"))}</h2>'
+            f'<div class="feature-grid">{cards}</div></section>'
+        )
+    return f'<div class="wrap features">{groups}</div>\n'
+
+
 def site_page(page: SitePage, pages: dict[str, list[SitePage]]) -> str:
     w = WORDS[page.lang]
     section = page.section
@@ -2549,12 +2651,13 @@ def site_page(page: SitePage, pages: dict[str, list[SitePage]]) -> str:
     drawn = illustrated(page.lang, page.source, main)
     between = after = ""
     if page.slug == "index":
-        cards = "".join(
-            f'<a class="card compare-card site-card" href="/{p.path}">{_thumb(p)}<div class="card-body">'
-            f'<p class="card-title">{_e(p.name)}</p><p>{_e(p.description)}</p></div></a>'
-            for p in others
-        )
-        between = f'<section class="wrap" aria-label="{_e(label)}"><div class="cards">{cards}</div></section>\n'
+        if section != "product":
+            cards = "".join(
+                f'<a class="card compare-card site-card" href="/{p.path}">{_thumb(p)}<div class="card-body">'
+                f'<p class="card-title">{_e(p.name)}</p><p>{_e(p.description)}</p></div></a>'
+                for p in others
+            )
+            between = f'<section class="wrap" aria-label="{_e(label)}"><div class="cards">{cards}</div></section>\n'
         json_ld.append(
             {
                 "@type": "ItemList",
@@ -2622,14 +2725,24 @@ def site_page(page: SitePage, pages: dict[str, list[SitePage]]) -> str:
         og_type="website" if page.slug == "index" else "article",
         image=image, image_alt=first[2] if first else "Ponos", json_ld=json_ld,
     )  # fmt: skip
-    body = f"""{crumbs}
-<article class="prose compare use-case site-{section}">
-<header>
+    # En français, le « : » d'un titre ne passe pas seul à la ligne.
+    heading = _e(page.title.replace(" : ", "\u00a0: ") if section == "product" else page.title)
+    masthead = f"""<header>
   <p class="product"><img src="/mascot/favicon.svg?v={MASCOT_VERSION}" alt="" width="20" height="20"><span>Ponos</span><span aria-hidden="true">·</span><span>{_e(label)}</span></p>
-  <h1>{_e(page.title)}</h1>
-  <p class="lead">{_e(page.description)}</p>
+  <h1>{heading}</h1>
+  <p class="lead">{_e(page.meta.get("lead") or page.description)}</p>
 </header>
-{drawn}
+"""
+    features = ""
+    if section == "product" and page.slug == "index":
+        # Les fonctions d'abord : le film et le texte passent dessous.
+        features = (
+            f'<div class="wrap features-head">{masthead}</div>\n{_features(page.lang, others)}'
+        )
+        masthead = ""
+    body = f"""{crumbs}
+{features}<article class="prose compare use-case site-{section}">
+{masthead}{drawn}
 {faq}
 <footer class="article-foot"><span class="signature">{w["signature"]}</span></footer>
 </article>
@@ -2824,6 +2937,24 @@ def llms_product_block(sections: dict[str, dict[str, list[SitePage]]]) -> str:
 
 LLMS_PRODUCT_START = "<!-- product:start — écrit par scripts/build_blog.py -->"
 LLMS_PRODUCT_END = "<!-- product:end -->"
+
+
+def _product_slugs(lang: str) -> list[tuple[str, str]]:
+    """(slug, groupe) des pages produit, dans l'ordre de `_menu_pages("product", lang)`."""
+    found: list[tuple[int, str, str, str]] = []
+    for source in (PRODUCT / lang).glob("*.md"):
+        if source.stem == "index":
+            continue
+        meta, _ = _frontmatter(source)
+        found.append(
+            (
+                int(meta.get("order", "0")),
+                meta.get("name", source.stem),
+                source.stem,
+                meta.get("group", ""),
+            )
+        )
+    return [(slug, group) for _, _, slug, group in sorted(found)]
 
 
 def _menu_pages(section: str, lang: str) -> list[tuple[str, str]]:
