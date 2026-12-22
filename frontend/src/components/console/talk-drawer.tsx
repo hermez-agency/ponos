@@ -171,11 +171,10 @@ export function TalkDrawer() {
 
       <SheetContent
         ref={content}
-        side="right"
         className={cn(
           "w-full gap-0",
           full
-            ? "sm:w-screen sm:max-w-none"
+            ? "sm:w-screen sm:max-w-none sm:rounded-none"
             : "sm:w-[var(--talk-width,clamp(32rem,50vw,900px))] sm:max-w-[calc(100vw-3rem)]"
         )}
         style={width ? ({ "--talk-width": `${width}px` } as React.CSSProperties) : undefined}
@@ -225,7 +224,7 @@ export function TalkDrawer() {
             aria-valuemin={NARROWEST}
             aria-valuenow={Math.round(width ?? content.current?.offsetWidth ?? 0)}
             tabIndex={0}
-            className="hover:bg-primary/40 focus-visible:bg-primary/60 active:bg-primary/60 absolute inset-y-0 -left-1 z-10 hidden w-2 cursor-col-resize touch-none transition-colors outline-none sm:block"
+            className="hover:bg-primary/40 focus-visible:bg-primary/60 active:bg-primary/60 absolute inset-y-6 -left-1 z-10 hidden w-2 cursor-col-resize touch-none transition-colors outline-none sm:block"
             onPointerDown={(event) => {
               if (event.button !== 0 || !content.current) return
               event.preventDefault()

@@ -16,6 +16,10 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 ## [Unreleased]
 
+### Changed
+
+- **Un ticket s'ouvre dans un panneau à droite, comme une récurrence.** Au clic sur une carte, une ligne ou un lien, la fenêtre centrée laisse la place à un panneau pleine hauteur : le tableau reste en vue à côté, l'écran entier sur téléphone. Le panneau d'une récurrence prend le même habillage — fond, contour, en-tête avec le bouton pleine page et la croix. Un ticket ouvert depuis une récurrence s'affiche par-dessus. Les formulaires et les confirmations restent centrés. (PON-826)
+
 ## [1.0.0] - 2026-12-22
 
 **Ponos passe en version 1.** Le board est le sien — la console et `ponos.db`, sans Notion ni autre service —, un démon lance les tickets en continu, et `config.toml` tient en une trentaine de clés. À partir d'ici, le numéro dit ce que l'en-tête de ce fichier promet : une mise à jour qui demande un geste sur votre machine change le premier chiffre, les autres s'installent sans vous.

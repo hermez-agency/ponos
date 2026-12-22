@@ -100,14 +100,19 @@ test.describe("at 1440px", () => {
     await expect(panel(page)).toBeVisible()
     await expect(item(page, "Weekly digest")).toHaveAttribute("data-selected", "true")
     // Over the list's right edge, the list still drawn under it.
-    const box = (await sheet(page).boundingBox())!
-    expect(Math.round(box.x + box.width)).toBe(1440)
-    expect(box.width).toBeLessThan(1440 / 2 + 100)
+    // Once it has slid in.
+    await expect
+      .poll(async () => {
+        const box = (await sheet(page).boundingBox())!
+        return Math.round(box.x + box.width)
+      })
+      .toBe(1440)
+    expect((await sheet(page).boundingBox())!.width).toBeLessThan(1440 / 2 + 100)
     expect(await page.evaluate(() => window.scrollY)).toBe(before)
     await expect(page).toHaveURL(new RegExp(`schedule=${DIGEST}`))
 
     // The objective first (the mission and its settings), the tickets and the figures in their own tabs.
-    await expect(panel(page).getByRole("heading", { name: "Weekly digest" })).toBeVisible()
+    await expect(sheet(page).getByRole("heading", { name: "Weekly digest" })).toBeVisible()
     await expect(panel(page).locator("[data-schedule-facts]")).toBeVisible()
     await expect(panel(page).locator("[data-schedule-settings]")).toBeVisible()
     await expect(panel(page).locator("[data-schedule-figures]")).toHaveCount(0)
@@ -125,7 +130,7 @@ test.describe("at 1440px", () => {
     await expect(figures.locator("[data-schedule-statuses]")).toContainText("Done 1")
 
     await page.reload()
-    await expect(panel(page).getByRole("heading", { name: "Weekly digest" })).toBeVisible()
+    await expect(sheet(page).getByRole("heading", { name: "Weekly digest" })).toBeVisible()
     await page.goBack()
     await expect(sheet(page)).toHaveCount(0)
     await expect(item(page, "Weekly digest")).toBeVisible()
@@ -156,30 +161,53 @@ test.describe("at 1440px", () => {
     await opener(page, "Weekly digest").click()
     await expect(sheet(page).getByRole("button", { name: "Previous schedule" })).toBeDisabled()
     await sheet(page).getByRole("button", { name: "Next schedule" }).click()
-    await expect(panel(page).getByRole("heading", { name: "Test email" })).toBeVisible()
+    await expect(sheet(page).getByRole("heading", { name: "Test email" })).toBeVisible()
     await expect(item(page, "Test email")).toHaveAttribute("data-selected", "true")
     await page.keyboard.press("ArrowUp")
-    await expect(panel(page).getByRole("heading", { name: "Weekly digest" })).toBeVisible()
+    await expect(sheet(page).getByRole("heading", { name: "Weekly digest" })).toBeVisible()
     // Walking is not a step to go back through: Back closes the panel.
     await page.goBack()
     await expect(sheet(page)).toHaveCount(0)
   })
 
-  test("a ticket opens in its window, the panel still open behind it", async ({ page }) => {
+  test("a ticket opens over the panel, which is still there once it is closed", async ({ page }) => {
     await open(page, `${LIST}&schedule=${DIGEST}&pane=tickets`)
     await panel(page).getByRole("link", { name: "Weekly digest — 2026-10-12" }).click()
     await expect(page.getByRole("dialog")).toContainText("A finished ticket")
     await expect(page).toHaveURL(new RegExp(`schedule=${DIGEST}`))
-    // Escape is the window's first.
+    // Escape is the ticket's first.
     await page.keyboard.press("Escape")
     await expect(page.getByRole("dialog")).not.toBeAttached()
-    await expect(panel(page).getByRole("heading", { name: "Weekly digest" })).toBeVisible()
+    await expect(sheet(page).getByRole("heading", { name: "Weekly digest" })).toBeVisible()
+
+    // A click on the veil is the ticket's too, not the panel's "beside".
+    await panel(page).getByRole("link", { name: "Weekly digest — 2026-10-12" }).click()
+    await expect(page.getByRole("dialog")).toContainText("A finished ticket")
+    // Once it has slid in: a press on the veil while it moves is not heard.
+    await expect
+      .poll(async () => {
+        const box = await page.getByRole("dialog").boundingBox()
+        return box && Math.round(box.x + box.width)
+      })
+      .toBe(1440)
+    await page.mouse.click(100, 450)
+    await expect(page.getByRole("dialog")).not.toBeAttached()
+    await expect(sheet(page)).toBeVisible()
+
+    // Read again from the address, both at once: the ticket is still on top.
+    await panel(page).getByRole("link", { name: "Weekly digest — 2026-10-12" }).click()
+    await expect(page.getByRole("dialog")).toContainText("A finished ticket")
+    await page.reload()
+    await expect(page.getByRole("dialog")).toContainText("A finished ticket")
+    await expect(sheet(page)).toBeAttached()
+    await page.keyboard.press("Escape")
+    await expect(page.getByRole("dialog")).not.toBeAttached()
   })
 
   test("the full page says the same, writes the mission, and Back comes back to the panel", async ({ page }) => {
     await open(page)
     await opener(page, "Weekly digest").click()
-    await sheet(page).getByRole("link", { name: "Open in full page" }).click()
+    await sheet(page).getByRole("link", { name: "Open the full page" }).click()
     await expect(page).toHaveURL(new RegExp(`schedules/read/${DIGEST}`))
     const full = page.locator("[data-schedule-page]")
     await expect(full.locator("[data-schedule-facts]")).toBeVisible()
@@ -195,7 +223,7 @@ test.describe("at 1440px", () => {
     await expect.poll(() => sent.length).toBe(1)
     expect(sent[0]).toMatchObject({ name: "Weekly digest", cadence: "Hourly", project: "" })
     await page.goBack()
-    await expect(panel(page).getByRole("heading", { name: "Weekly digest" })).toBeVisible()
+    await expect(sheet(page).getByRole("heading", { name: "Weekly digest" })).toBeVisible()
   })
 
   test("the panel is the editable form too, and the page keeps one way to delete", async ({ page }) => {
@@ -204,7 +232,7 @@ test.describe("at 1440px", () => {
     const settings = panel(page).locator("[data-schedule-settings]")
     await expect(settings.getByRole("button", { name: "Save" })).toBeVisible()
     await expect(panel(page).getByRole("link", { name: "Edit in full page" })).toHaveCount(0)
-    await sheet(page).getByRole("link", { name: "Open in full page" }).click()
+    await sheet(page).getByRole("link", { name: "Open the full page" }).click()
     const full = page.locator("[data-schedule-page]")
     await expect(full.getByRole("button", { name: "Delete the schedule" })).toHaveCount(1)
     await expect(page.getByRole("button", { name: /^(Edit|Update|Remove|Delete)$/ })).toHaveCount(0)
@@ -217,7 +245,7 @@ test.describe("at 1440px", () => {
     await expect(page.getByText("Access denied")).toHaveCount(0)
     await open(page, `${LIST}&variant=split&schedule=${DIGEST}`)
     await expect(page).not.toHaveURL(/variant=split/)
-    await expect(panel(page).getByRole("heading", { name: "Weekly digest" })).toBeVisible()
+    await expect(sheet(page).getByRole("heading", { name: "Weekly digest" })).toBeVisible()
   })
 
   test("a schedule that made nothing says so, from the server itself", async ({ page }) => {
@@ -245,9 +273,13 @@ test.describe("on a phone", () => {
   test("the panel is the whole screen, and back", async ({ page }) => {
     await open(page)
     await opener(page, "Weekly digest").click()
-    await expect(panel(page).getByRole("heading", { name: "Weekly digest" })).toBeVisible()
-    const box = (await sheet(page).boundingBox())!
-    expect([box.x, box.y, box.width]).toEqual([0, 0, 390])
+    await expect(sheet(page).getByRole("heading", { name: "Weekly digest" })).toBeVisible()
+    await expect
+      .poll(async () => {
+        const box = (await sheet(page).boundingBox())!
+        return [Math.round(box.x), Math.round(box.y), Math.round(box.width)]
+      })
+      .toEqual([0, 0, 390])
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(overflow, "the page scrolls sideways").toBeLessThanOrEqual(0)
     await sheet(page).getByRole("button", { name: "Close" }).click()
