@@ -399,8 +399,9 @@
   .console-film .frame { position: relative; overflow: hidden; aspect-ratio: 8 / 5; background: var(--muted) url(../media/console-loop-fr-light-poster.webp) center / cover no-repeat; }
   .dark .console-film .frame { background-image: url(../media/console-loop-fr-dark-poster.webp); }
   .console-film .frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
-  /* Under the card: in the middle, the button would hide the card it waits on. */
-  .console-film .play { top: 85%; }
+  /* In the card's empty corner, beside Decide: in the middle, the button would
+     hide the card it waits on. */
+  .console-film .play { left: 76%; top: 75%; }
   .console-film:not(.held) .play, .console-film:not(.ready) .window-bar .btn { display: none; }
   .console-film .play-icon, .console-film.playing .pause-icon { display: block; }
   .console-film .pause-icon, .console-film.playing .play-icon { display: none; }
@@ -720,7 +721,7 @@
           <video muted loop playsinline preload="none" width="960" height="600"
                  data-light="../media/console-loop-fr-light.mp4" data-dark="../media/console-loop-fr-dark.mp4"
                  data-poster-light="../media/console-loop-fr-light-poster.webp" data-poster-dark="../media/console-loop-fr-dark-poster.webp"
-                 data-cues-light="0.0 1.8 6.9" data-cues-dark="0.0 1.8 7.2"
+                 data-cues-light="0.0 1.8 7.0" data-cues-dark="0.0 1.8 7.5"
                  aria-label="La console, filmée : un ticket attend dans Prêt ; Ponos le passe En cours, sa carte disant chaque étape en direct — Read, Edit, Write, Bash npm test ; il revient En revue avec son coût, 0,84 $ ; Décider ouvre ce qu’il a livré et ton choix : valider, renvoyer ou refuser.">
             <source src="../media/console-loop-fr-light.mp4" type="video/mp4">
           </video>

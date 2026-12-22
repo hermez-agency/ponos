@@ -8,8 +8,8 @@ Un seul ticket, fictif, de Prêt à En cours puis En revue, jusqu'à sa décisio
 
 | | avant (anglais seul) | après, par langue |
 |---|---|---|
-| vidéo (celle que la page charge) | 441 à 456 Ko | 157 à 173 Ko |
-| image d'attente | 36 à 37 Ko | 15 à 16 Ko |
+| vidéo (celle que la page charge) | 441 à 456 Ko | 174 à 177 Ko |
+| image d'attente | 36 à 37 Ko | 20 à 23 Ko |
 | GIF du README | 1,4 à 2,2 Mo | 1,2 à 1,5 Mo |
 
 Une visite ne charge toujours qu'une vidéo et une image d'attente.

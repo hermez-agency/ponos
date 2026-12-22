@@ -94,7 +94,7 @@ const scratch = mkdtempSync(join(tmpdir(), 'ponos-film-'));
 const children = [];
 const stop = () => {
   for (const child of children) child.kill('SIGTERM');
-  if (!keep) rmSync(scratch, { recursive: true, force: true });
+  if (!keep) rmSync(scratch, { recursive: true, force: true, maxRetries: 10 });
 };
 process.on('exit', stop);
 process.on('SIGINT', () => process.exit(130));
@@ -128,7 +128,7 @@ board.replace_markdown(page, title)
 // and moves the ticket to In review, and lets the lock go.
 const RUN = `
 import json, sys, time, urllib.request
-from ponos import config, ledger, pages, state
+from ponos import config, ledger, pages, state, tickets
 from ponos.ticket import short_id
 
 settings = config.BoardNames()
@@ -165,9 +165,13 @@ for line in sys.stdin:
     elif command == "deliver":
         cost = float(rest)
         write({"type": "result", "result": "Done.", "total_cost_usd": cost, "duration_ms": 372000, "num_turns": 27})
-        board.update("tickets", page, {prop("status"): "review", prop("cost"): cost})
+        # The result and the pull request, kept on the ticket as a run keeps
+        # them: without them its window says nothing has come back yet.
+        pull_request = "https://github.com/acme/landing/pull/42"
+        tickets.set_result(page, report, source="session")
+        board.update("tickets", page, {prop("status"): "review", prop("cost"): cost, prop("pull_request"): pull_request})
         # The report a run leaves on the page, which the Decide tab reads back.
-        board.comment(page, "\u2705 %s \u2014 6 min, $%.2f\\n%s\\nhttps://github.com/acme/landing/pull/42" % (done, cost, report))
+        board.comment(page, "\u2705 %s \u2014 6 min, $%.2f\\n%s\\n%s" % (done, cost, report, pull_request))
         lock.__exit__(None, None, None)
         refresh()
     print("ok", flush=True)

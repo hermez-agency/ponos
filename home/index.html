@@ -358,8 +358,9 @@
   .console-film .frame { position: relative; overflow: hidden; aspect-ratio: 8 / 5; background: var(--muted) url(media/console-loop-{{=film}}-light-poster.webp) center / cover no-repeat; }
   .dark .console-film .frame { background-image: url(media/console-loop-{{=film}}-dark-poster.webp); }
   .console-film .frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
-  /* Under the card: in the middle, the button would hide the card it waits on. */
-  .console-film .play { top: 85%; }
+  /* In the card's empty corner, beside Decide: in the middle, the button would
+     hide the card it waits on. */
+  .console-film .play { left: 76%; top: 75%; }
   .console-film:not(.held) .play, .console-film:not(.ready) .window-bar .btn { display: none; }
   .console-film .play-icon, .console-film.playing .pause-icon { display: block; }
   .console-film .pause-icon, .console-film.playing .play-icon { display: none; }
