@@ -23,6 +23,7 @@ from ponos import (
     guards,
     journal,
     kinds,
+    local_ci,
     profiles,
     projects,
     resources,
@@ -827,6 +828,36 @@ def a_session_started_from_a_step_is_a_copy_cut_there_told_the_message(state_hom
     assert forks.pending(job.ticket.id) is None, "taken by the session it asked for"
     assert job.fork is None, "a relaunch after it carries on the session it made"
     assert any("branching session s-old at step 12" in line for line in said)
+
+
+@case
+def a_session_picked_up_again_keeps_the_workers_its_prompt_said(state_home: Path) -> None:
+    runner, page, _ = _runner()
+    job = _job(page=page)
+    job.workdir.mkdir(parents=True)
+    job.log = job.workdir.parent / "run.jsonl"
+    runner.config.runner.session_workers = 3
+    forgot = _outcome(session_id="s-9")
+    wrote = _outcome(session_id="s-9", summary="Écrit.")
+    asked = _sessions(runner, forgot, wrote, _outcome(), _outcome())
+    runner._run_session(job, "{title}")
+    # The machine is busier by now: the conversation was told 3 all the same.
+    runner.config.runner.session_workers = 1
+    plan = local_ci.Plan(shown="make test")
+    ran = local_ci.Run(ok=False, code=1, tail="red", seconds=1.0, log=job.log)
+    runner._fix_local_ci(job, forgot, plan, ran, 1, 1, job.log)
+    runner._fix_review(job, forgot, [], job.log)
+    assert [call["workers"] for call in asked] == [3, 3, 3, 3]
+
+    # Taken back after a restart: the number it was started with, not today's.
+    runner, page, _ = _runner()
+    again = _job(page=page)
+    again.workdir.mkdir(parents=True)
+    again.log = again.workdir.parent / "run.jsonl"
+    again.adopted, again.workers = object(), 5
+    asked = _sessions(runner, _outcome(summary="Écrit."))
+    runner._run_session(again, "{title}")
+    assert asked[0]["workers"] == 5
 
 
 @case

@@ -234,7 +234,9 @@ class Execution(Base):
         """
         state.enter(job.ticket.id, phase, detail)
         job.secrets = self._secrets(job)
-        job.workers = self.workers
+        # A session taken back after a restart was told its number already.
+        if job.adopted is None or not job.workers:
+            job.workers = self.workers
         text = self._session_prompt(job, template, subtype)
         log = job.log or state.log_file(short_id(job.ticket.id))
         # The ticket first, then its agent, then the runner: the narrower the
@@ -859,6 +861,7 @@ class Execution(Base):
             on_event=_both(run.event, live.event if live else None),
             max_budget_usd=self.config.budget.per_ticket_usd,
             guard=guard,
+            workers=job.workers,
             **self._browsing(job, log),
         )
         review.close_captures(job.workdir)
@@ -1397,6 +1400,7 @@ class Execution(Base):
             environment={**job.secrets, **self.environment_for(model), **self._github(job)},
             on_event=run.event if run else None,
             max_budget_usd=self.config.budget.per_ticket_usd,
+            workers=job.workers,
         )
         if job.session_home:
             session.relocate(outcome.session_id, job.session_home)
