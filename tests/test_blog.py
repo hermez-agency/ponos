@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.error
+import urllib.parse
 from collections.abc import Callable
 from datetime import date
 from email.message import Message
@@ -91,8 +92,56 @@ def the_sitemap_the_feeds_and_llms_txt_list_the_articles() -> None:
 def the_landing_pages_link_the_blog_in_header_and_footer() -> None:
     for page, href in (("docs/index.html", "blog/"), ("docs/fr/index.html", "blog/")):
         text = (ROOT / page).read_text(encoding="utf-8")
-        assert text.count(f'<a class="btn btn-ghost btn-sm" href="{href}">Blog</a>') == 1
-        assert f'<a href="{href}">Blog</a>' in text
+        header, rest = text.split("</header>", 1)
+        # Once in the Resources menu, once folded in the phone's.
+        assert header.count(f'<a href="{href}">Blog</a>') == 2
+        assert f'<a href="{href}">Blog</a>' in rest.rsplit("<footer>", 1)[1]
+
+
+def _menu(page: Path, address: str) -> tuple[list[tuple[str, str]], list[str]]:
+    """Le menu d'une page — (libellé, adresse résolue) de chaque lien, bureau puis téléphone,
+    ses langues et la marque exceptées — et les ancres que porte tout son en-tête."""
+    header = page.read_text(encoding="utf-8").split('<header class="nav">', 1)[1]
+    header = header.split("</header>", 1)[0]
+    anchors = re.findall(r'href="([^"]*#[^"]*)"', header)
+    links: list[tuple[str, str]] = []
+    for attributes, body in re.findall(r"<a\b([^>]*)>(.*?)</a>", header, re.S):
+        if " lang=" in attributes or 'class="brand"' in attributes or "nav-install" in attributes:
+            continue
+        found = re.search(r'href="([^"]*)"', attributes)
+        assert found, attributes
+        href = found.group(1)
+        words = re.sub(r"<[^>]+>", "", body).strip()
+        links.append((words, urllib.parse.urljoin(address, href)))
+    return links, anchors
+
+
+@case
+def the_landing_pages_and_the_inner_pages_share_one_menu() -> None:
+    """One header for the whole site: the same entries, and no anchor of the one-page home.
+
+    Each landing is compared with an inner page of its language — the English one for
+    the languages that only have a landing, whose labels differ and addresses do not.
+    « Install » is the one anchor, to the home of the page's language.
+    """
+    for code, home in build_blog.HOME_LANGS.items():
+        address = f"https://the-ponos.app/{home.folder}"
+        landing = ROOT / "docs" / home.folder / "index.html"
+        lang = code if code in build_blog.LANGS else "en"
+        inner_path = f"{build_blog._prefix(lang)}compare/"
+        inner = ROOT / "docs" / inner_path / "index.html"
+        menu, anchors = _menu(landing, address)
+        other, inner_anchors = _menu(inner, f"https://the-ponos.app/{inner_path}")
+        # The logo goes back to the top of its own page: it is no entry of the menu.
+        assert anchors == ["#top", "#install"], f"{code}: the menu links {anchors}"
+        assert inner_anchors == [f"/{build_blog._prefix(lang)}#install"], f"{inner_path}"
+        assert [url for _, url in menu] == [url for _, url in other], f"{code}: the menus differ"
+        if code == lang:
+            assert menu == other, f"{code}: the menus say different things"
+        for page in (landing, inner):
+            text = page.read_text(encoding="utf-8")
+            assert '<link rel="stylesheet" href="' in text and "nav.css" in text, page
+            assert "nav.js" in text, page
 
 
 @case
@@ -293,7 +342,7 @@ def every_comparison_is_dated_sourced_and_ends_on_the_install_command() -> None:
 def the_landing_pages_and_the_blog_link_the_comparisons() -> None:
     for page, label in (("docs/index.html", "Compare"), ("docs/fr/index.html", "Comparatifs")):
         text = (ROOT / page).read_text(encoding="utf-8")
-        assert f'<a class="btn btn-ghost btn-sm" href="compare/">{label}</a>' in text
+        assert f'<a href="compare/">{label}</a>' in text.split("</header>", 1)[0]
         assert f'<a href="compare/">{label}</a>' in text
     blog = (ROOT / "docs/blog/index.html").read_text(encoding="utf-8")
     assert 'href="/compare/">Compare</a>' in blog

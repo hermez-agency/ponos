@@ -188,6 +188,8 @@ WORDS: dict[str, dict[str, str]] = {
         "star_label": "Star Ponos on GitHub",
         "community": "Community",
         "community_label": "Ponos's community, on GitHub Discussions",
+        "install": "Install",
+        "home_label": "Ponos, home",
         "news_title": "Not ready to install? Stay in the loop",
         "news_text": "One short email when Ponos changes in a way worth knowing — a few a year, nothing else. You confirm it by email, and every letter has its unsubscribe link.",
         "news_label": "Your email address",
@@ -251,6 +253,8 @@ WORDS: dict[str, dict[str, str]] = {
         "star_label": "Star : une étoile pour Ponos sur GitHub",
         "community": "Communauté",
         "community_label": "La communauté de Ponos, sur GitHub Discussions",
+        "install": "Installer",
+        "home_label": "Ponos, accueil",
         "news_title": "Pas encore prêt à installer ? Reste au courant",
         "news_text": "Un court e-mail quand Ponos change d'une façon qui compte — quelques-uns par an, rien d'autre. Tu le confirmes par e-mail, et chaque lettre a son lien de désinscription.",
         "news_label": "Ton adresse e-mail",
@@ -738,6 +742,8 @@ def _head(
         '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>',
         '<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5/index.css" rel="stylesheet">',
         '<link rel="stylesheet" href="/blog/blog.css">',
+        '<link rel="stylesheet" href="/nav.css">',
+        '<script src="/nav.js" defer></script>',
         '<script src="https://umami.cardona.digital/nx.js" defer data-website-id="a3af4ed4-63b2-4732-93a2-a43d156910ec" data-domains="the-ponos.app"></script>',
         '<script src="/events.js" defer></script>',
     ]
@@ -767,62 +773,219 @@ CHEVRON = (
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
     'stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
 )
+THEME_ICONS = (
+    '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+    'stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 '
+    '1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg>'
+    '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+    'stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+)
+MENU_ICONS = (
+    '<svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+    'aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
+    '<svg class="close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+    'aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>'
+)
 # Les rubriques que le menu « Ressources » regroupe : une page de l'une d'elles l'allume.
 RESOURCES = ("use-cases", "compare", "blog", "docs", "help", "changelog", "safety")
 
 
+# Les entrées du menu « Ressources », dans l'ordre : la rubrique, la clé de son nom,
+# son adresse vue de la racine anglaise. La documentation n'a pas de clé à elle :
+# son nom est celui d'`OTHER_LINKS`, qui dit en français qu'elle est en anglais.
+RESOURCE_LINKS = (
+    ("use-cases", "use_cases", "use-cases/"),
+    ("compare", "compare", "compare/"),
+    ("blog", "blog", "blog/"),
+    ("docs", "documentation", "docs/"),
+    ("help", "help_center", "help/questions/"),
+    ("changelog", "changelog", "changelog/"),
+    ("safety", "safety", "safety/"),
+)
+
+
 def _resources(lang: str) -> list[tuple[str, str, str]]:
     """(rubrique, nom, adresse) du menu « Ressources » et de sa colonne du pied de page."""
-    w = WORDS[lang]
     home = f"/{_prefix(lang)}"
     return [
-        ("use-cases", w["use_cases"], f"{home}use-cases/"),
-        ("compare", w["compare"], f"{home}compare/"),
-        ("blog", w["blog"], f"{home}blog/"),
-        ("docs", OTHER_LINKS[lang][0], DOCS_URL),
-        ("help", _say(lang, "help_center"), f"{home}help/questions/"),
-        ("changelog", _say(lang, "changelog"), f"{home}changelog/"),
-        ("safety", w["safety"], f"{home}safety/"),
+        (
+            section,
+            _nav_say(lang, key),
+            DOCS_URL if section == "docs" else f"{home}{path}",
+        )
+        for section, key, path in RESOURCE_LINKS
     ]
 
 
-def _drop(label: str, items: list[tuple[str, str]], current: bool, every: tuple[str, str]) -> str:
-    """Un menu de la nav : un `<details>`, qui s'ouvre sans script et que le script ferme."""
-    links = "".join(f'<li><a href="{href}">{_e(name)}</a></li>' for name, href in items)
-    links += f'<li class="apart"><a href="{every[1]}">{_e(every[0])} →</a></li>'
+# -- l'en-tête -----------------------------------------------------------------------
+#
+# Un seul menu pour tout le site, accueils compris : `site_header` l'écrit, et personne
+# d'autre. Il ne porte aucune ancre d'une page — seulement des pages, et « Installer »,
+# vers la section `#install` de l'accueil. Ses liens sont écrits comme ceux du gabarit de
+# l'accueil (relatifs, vus de la racine anglaise) : chaque lecteur les place ensuite chez
+# lui, l'accueil par `_home_link`, les autres pages par `_inner_link`. Son style et son
+# comportement sont `docs/nav.css` et `docs/nav.js`, que toutes les pages chargent.
+
+# La clé du nom de chaque entrée, pour les langues qui n'ont que l'accueil : la phrase
+# anglaise y est la clé de `home/<code>.json`, comme pour le reste de cette page.
+NAV_KEYS = (
+    "home_label", "product", "guides", "resources", "all_product", "all_guides",
+    "use_cases", "compare", "blog", "documentation", "help_center", "changelog", "safety",
+    "docs", "community", "community_label", "star", "star_label", "install", "menu",
+)  # fmt: skip
+
+
+def _nav_word(lang: str, key: str) -> str:
+    if key == "documentation":
+        return OTHER_LINKS[lang][0]
+    return SITE_WORDS[lang][key] if key in SITE_WORDS[lang] else WORDS[lang][key]
+
+
+def _nav_say(code: str, key: str) -> str:
+    if code in LANGS:
+        return _nav_word(code, key)
+    return home_say(_nav_word("en", key), code)
+
+
+def nav_phrases() -> list[str]:
+    """Ce que le menu dit en anglais : une langue de l'accueil les traduit toutes."""
+    pages = [name for section in ("product", "guides") for name, _ in _menu_pages(section, "en")]
+    return [*(_nav_word("en", key) for key in NAV_KEYS), TOGGLE_LABEL, *pages]
+
+
+def _nav_pages(section: str, code: str) -> list[tuple[str, str]]:
+    """(nom, adresse relative) des pages d'une rubrique ; sans page dans la langue, l'anglaise."""
+    lang = code if code in LANGS else "en"
+    return [
+        (name if code in LANGS else home_say(name, code), href.removeprefix(f"/{_prefix(lang)}"))
+        for name, href in _menu_pages(section, lang)
+    ]
+
+
+def _drop(label: str, items: str, current: bool, kind: str) -> str:
+    """Un menu : un `<details>`, qui s'ouvre sans script et que `nav.js` ferme."""
     mark = ' aria-current="true"' if current else ""
+    button = ' class="btn btn-ghost btn-sm"' if kind == "nav-drop" else ""
+    panel = ' class="nav-drop-panel"' if kind == "nav-drop" else ""
     return (
-        f'<details class="nav-drop"><summary class="btn btn-ghost btn-sm"{mark}>{_e(label)}{CHEVRON}</summary>'
-        f'<ul class="nav-drop-panel">{links}</ul></details>'
+        f'<details class="{kind}"><summary{button}{mark}>{_e(label)}{CHEVRON}</summary>'
+        f"<ul{panel}>{items}</ul></details>"
     )
+
+
+def site_header(
+    code: str,
+    *,
+    brand: str,
+    install: str,
+    language: str,
+    language_items: str,
+    section: str = "",
+) -> str:
+    """L'en-tête d'une page : `language` est son sélecteur, `language_items` les mêmes
+    langues en lignes du menu du téléphone ; `brand`, l'image de sa mascotte et son lien."""
+
+    def say(key: str) -> str:
+        return _e(_nav_say(code, key))
+
+    def items(links: list[tuple[str, str]]) -> str:
+        return "".join(f'<li><a href="{href}">{_e(name)}</a></li>' for name, href in links)
+
+    def every(key: str, href: str) -> str:
+        return f'<li class="apart"><a href="{href}">{say(key)} →</a></li>'
+
+    groups = (
+        ("product", items(_nav_pages("product", code)) + every("all_product", "product/"),
+         section == "product"),
+        ("guides", items(_nav_pages("guides", code)) + every("all_guides", "guides/"),
+         section == "guides"),
+        ("resources", items([(_nav_say(code, key), path) for _, key, path in RESOURCE_LINKS]),
+         section in RESOURCES),
+    )  # fmt: skip
+    drops = "\n      ".join(
+        _drop(_nav_say(code, key), links, current, "nav-drop") for key, links, current in groups
+    )
+    folded = "\n          ".join(
+        f"<li>{_drop(_nav_say(code, key), links, current, 'nav-group')}</li>"
+        for key, links, current in groups
+    )
+    docs_current = ' aria-current="page"' if section == "docs" else ""
+
+    def community(place: str, classes: str, body: str) -> str:
+        label = f' aria-label="{say("community_label")}"' if place == "header" else ""
+        return f'<a{classes} href="{COMMUNITY}"{label} data-umami-event="community" data-umami-event-place="{place}">{body}</a>'
+
+    def star(place: str, classes: str, body: str) -> str:
+        label = f' aria-label="{say("star_label")}"' if place == "header" else ""
+        return f'<a{classes} href="{REPOSITORY}"{label} data-umami-event="star" data-umami-event-place="{place}">{body}</a>'
+
+    ghost = ' class="btn btn-ghost btn-sm nav-{}"'
+    return f"""<header class="nav">
+  <div class="wrap nav-in">
+    {brand}
+    <nav class="nav-links" aria-label="Site">
+      {drops}
+      <a class="btn btn-outline btn-sm nav-docs" href="docs/"{docs_current}>{say("docs")}</a>
+      {community("header", ghost.format("community"), f"{COMMUNITY_ICON}<span>{say('community')}</span>")}
+      {star("header", ghost.format("star"), f"{STAR_ICON}<span>{say('star')}</span>")}
+    </nav>
+{language}
+    <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="{_e(_toggle_label(code))}">{THEME_ICONS}</button>
+    <a class="btn btn-primary btn-sm nav-install" href="{install}">{say("install")}</a>
+    <details class="nav-menu" id="nav-menu">
+      <summary class="btn btn-ghost btn-icon" id="nav-menu-button" aria-label="{say("menu")}">{MENU_ICONS}</summary>
+      <nav class="nav-menu-panel" id="nav-menu-panel" aria-label="{say("menu")}">
+        <ul>
+          {folded}
+          <li class="apart"><a href="docs/"{docs_current}>{say("docs")}</a></li>
+          <li>{star("menu", "", say("star_label"))}</li>
+          <li>{community("menu", "", say("community_label"))}</li>
+{language_items}
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>"""
+
+
+TOGGLE_LABEL = "Switch between light and dark"
+
+
+def _toggle_label(code: str) -> str:
+    return WORDS[code]["toggle"] if code in LANGS else home_say(TOGGLE_LABEL, code)
+
+
+def _inner_link(lang: str, attribute: str, target: str) -> str:
+    """Un lien de l'en-tête vu d'une page intérieure : depuis la racine, dans sa langue."""
+    if target == "docs/":
+        said = "" if lang == "en" else ' hreflang="en"'
+        return f'{attribute}="{DOCS_URL}"{said}'
+    return f'{attribute}="/{_prefix(lang)}{target}"'
 
 
 def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") -> str:
     w = WORDS[lang]
-    # Les guides n'existent qu'en anglais : vus d'une page française, le lien le dit.
-    docs_lang = ' hreflang="en"' if lang != "en" else ""
     home = f"/{_prefix(lang)}"
     doc, repo, _ = OTHER_LINKS[lang]
     other = "fr" if lang == "en" else "en"
     product = _menu_pages("product", lang)
     guides = _menu_pages("guides", lang)
     resources = _resources(lang)
-    toggle = (
-        '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
-        'stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 '
-        '1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/></svg>'
-        '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
-        'stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+    brand = (
+        f'<a class="brand" href="{home}" aria-label="{_e(w["home_label"])}">\n'
+        f'      <img src="/mascot/favicon.svg?v={MASCOT_VERSION}" alt="" width="28" height="28">\n'
+        "      Ponos\n    </a>"
     )
-    menus = (
-        _drop(_say(lang, "product"), product, section == "product",
-              (_say(lang, "all_product"), f"{home}product/"))
-        + _drop(_say(lang, "guides"), guides, section == "guides",
-                (_say(lang, "all_guides"), f"{home}guides/"))
-        + _drop(_say(lang, "resources"), [(name, href) for _, name, href in resources],
-                section in RESOURCES, (w["home"], home))
-    )  # fmt: skip
-    docs_current = ' aria-current="page"' if section == "docs" else ""
+    switch = f'href="{switch_href}" hreflang="{other}" lang="{other}"'
+    header = site_header(
+        lang,
+        brand=brand,
+        install=f"{home}#install",
+        language=f'    <a class="btn btn-ghost btn-sm lang-switch" {switch} aria-label="{_e(w["switch_label"])}">{w["switch"]}</a>',
+        language_items=f'          <li class="apart"><a {switch}>{HOME_LANGS[other].name}</a></li>',
+        section=section,
+    )
+    header = _RELATIVE.sub(lambda m: _inner_link(lang, m.group(1), m.group(2)), header)
 
     def column(items: list[tuple[str, str]]) -> str:
         return "".join(f'<li><a href="{href}">{_e(name)}</a></li>' for name, href in items)
@@ -834,22 +997,7 @@ def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") ->
         ("llms.txt", "/llms.txt"),
     ]
     return f"""<body>
-<header class="nav">
-  <div class="wrap nav-in">
-    <a class="brand" href="{home}" aria-label="Ponos, {"home" if lang == "en" else "accueil"}">
-      <img src="/mascot/favicon.svg?v={MASCOT_VERSION}" alt="" width="28" height="28">
-      Ponos
-    </a>
-    <nav class="nav-links" aria-label="Site">
-      {menus}
-      <a class="btn btn-outline btn-sm nav-docs" href="{DOCS_URL}"{docs_lang}{docs_current}>{w["docs"]}</a>
-      <a class="btn btn-ghost btn-sm nav-community" href="{COMMUNITY}" aria-label="{_e(w["community_label"])}" data-umami-event="community" data-umami-event-place="header">{COMMUNITY_ICON}<span>{w["community"]}</span></a>
-      <a class="btn btn-ghost btn-sm nav-star" href="{REPOSITORY}" aria-label="{_e(w["star_label"])}" data-umami-event="star" data-umami-event-place="header">{STAR_ICON}<span>{w["star"]}</span></a>
-      <a class="btn btn-ghost btn-sm lang-switch" href="{switch_href}" hreflang="{other}" lang="{other}" aria-label="{_e(w["switch_label"])}">{w["switch"]}</a>
-      <button class="btn btn-ghost btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="{_e(w["toggle"])}">{toggle}</button>
-    </nav>
-  </div>
-</header>
+{header}
 
 <main>
 {content}
@@ -880,14 +1028,6 @@ def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") ->
     var dark = document.documentElement.classList.toggle('dark');
     try {{ localStorage.setItem('ponos-theme', dark ? 'dark' : 'light'); }} catch (error) {{}}
   }});
-  /* One menu open at a time, closed by a click elsewhere or by Escape. */
-  (function () {{
-    var menus = document.querySelectorAll('.nav-drop');
-    function close(except) {{ Array.prototype.forEach.call(menus, function (m) {{ if (m !== except) m.open = false; }}); }}
-    Array.prototype.forEach.call(menus, function (m) {{ m.addEventListener('toggle', function () {{ if (m.open) close(m); }}); }});
-    document.addEventListener('click', function (event) {{ if (!event.target.closest('.nav-drop')) close(null); }});
-    document.addEventListener('keydown', function (event) {{ if (event.key === 'Escape') close(null); }});
-  }})();
 </script>
 </body>"""
 
@@ -3434,10 +3574,13 @@ def home_template() -> str:
     return HOME_TEMPLATE.read_text(encoding="utf-8")
 
 
-def home_keys(template: str | None = None) -> list[str]:
-    """Chaque phrase de l'accueil, dans l'ordre de la page, puis celles du build."""
+def home_keys(template: str | None = None, code: str | None = None) -> list[str]:
+    """Chaque phrase de l'accueil, dans l'ordre de la page, puis celles du build — et, pour
+    une langue qui n'a que l'accueil, celles du menu : `fr` les prend où les autres pages
+    les prennent."""
     found = _UNIT.findall(home_template() if template is None else template)
-    return list(dict.fromkeys([*found, *HOME_CODE_KEYS]))
+    menu = [] if code in LANGS else nav_phrases()
+    return list(dict.fromkeys([*found, *HOME_CODE_KEYS, *menu]))
 
 
 def home_strings(code: str) -> dict[str, str]:
@@ -3452,7 +3595,7 @@ def home_gaps(code: str, template: str | None = None) -> tuple[list[str], list[s
     """(les clés qui manquent à cette langue, celles qu'elle porte et que plus rien ne dit)."""
     if code == "en":
         return [], []
-    keys, strings = home_keys(template), home_strings(code)
+    keys, strings = home_keys(template, code), home_strings(code)
     return [k for k in keys if k not in strings], [k for k in strings if k not in keys]
 
 
@@ -3538,6 +3681,23 @@ def _home_values(code: str) -> dict[str, str]:
     }
 
 
+def _home_header(code: str) -> str:
+    """L'en-tête de l'accueil, avec les cinq langues : ses liens sont ceux du gabarit,
+    que `home_page` place ensuite, et ses langues des valeurs qu'il remplit après eux."""
+    brand = (
+        f'<a class="brand" href="#top" aria-label="{_e(_nav_say(code, "home_label"))}">\n'
+        '      <ponos-robot id="brand-bot" state="idle" aria-hidden="true"></ponos-robot>\n'
+        "      Ponos\n    </a>"
+    )
+    return site_header(
+        code,
+        brand=brand,
+        install="#install",
+        language="{{=language_menu}}",
+        language_items="{{=language_items}}",
+    )
+
+
 def home_page(code: str, proof: Proof, template: str | None = None) -> str:
     """L'accueil dans une langue : ses phrases, ses liens vus de son dossier, ses valeurs, son compte."""
     template = home_template() if template is None else template
@@ -3547,6 +3707,7 @@ def home_page(code: str, proof: Proof, template: str | None = None) -> str:
         said += [f"home/{code}.json : clé qui ne sert plus : {k!r}" for k in unused]
         raise SystemExit("\n".join(said))
     text = _UNIT.sub(lambda m: home_say(m.group(1), code), template)
+    text = text.replace("{{=header}}", _home_header(code))
     text = _RELATIVE.sub(lambda m: _home_link(code, m.group(1), m.group(2)), text)
     if code != "en":
         text = text.replace("url(media/", "url(../media/")

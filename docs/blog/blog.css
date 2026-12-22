@@ -2,7 +2,8 @@
  * en classes à la main. Un changement de ce rendu se fait là-bas d'abord, puis ici :
  * les valeurs (colonne de 68 caractères, espacements, tailles) sont celles de ses
  * classes Tailwind, et les couleurs viennent de tokens.css — aucune n'est nommée ici.
- * Les éléments de base (nav, boutons, pied) reprennent ceux de la page d'accueil. */
+ * Les éléments de base (boutons, pied) reprennent ceux de la page d'accueil ; l'en-tête
+ * est dans /nav.css, commun aux deux. */
 
 :root { color-scheme: light; --wrap: 1120px; --radius-md: calc(var(--radius) * 0.8); --radius-xl: calc(var(--radius) * 1.4);
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / .05); }
@@ -34,30 +35,8 @@ h1, h2, h3 { font-family: var(--typeface-heading); font-weight: 600; letter-spac
 .btn-sm { height: 2rem; padding: 0 .75rem; }
 .btn-icon { width: 2.25rem; padding: 0; }
 .btn svg { width: 1rem; height: 1rem; }
-header.nav {
-  position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--background) 85%, transparent); backdrop-filter: blur(12px);
-}
-.nav-in { display: flex; align-items: center; gap: .5rem; height: 3.75rem; }
 .brand { display: flex; align-items: center; gap: .5rem; font-weight: 600; font-size: .9375rem; text-decoration: none; margin-right: auto; }
 .brand img { border-radius: 7px; }
-.nav-links { display: flex; align-items: center; gap: .25rem; }
-.nav-links .btn-ghost { color: var(--muted-foreground); }
-.nav-links .btn-ghost:hover, .nav-links [aria-current] { color: var(--foreground); }
-.nav-links .lang-switch { font-weight: 600; }
-/* « Star », vers le dépôt : sans compteur. Quand la place manque, l'étoile et la mascotte seules, et la nav resserrée. */
-@media (max-width: 520px) {
-  .nav-star span { display: none; }
-  .brand { font-size: 0; gap: 0; }
-  .nav-links { gap: 0; }
-  .nav-links .btn-sm { padding: 0 .5rem; }
-}
-/* « Community », vers GitHub Discussions : sous 680 px la nav n'a plus sa place, il reste
-   au pied de page et dans le bloc de la lettre, sous chaque article. */
-@media (max-width: 680px) { .nav-community { display: none; } }
-.theme-toggle .moon { display: none; }
-.dark .theme-toggle .moon { display: block; }
-.dark .theme-toggle .sun { display: none; }
 footer.site, body > footer { margin-top: 6rem; border-top: 1px solid var(--border); padding: 2rem 0 3rem; background: var(--card); }
 .foot { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; font-size: .875rem; color: var(--muted-foreground); }
 .foot nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
@@ -347,31 +326,8 @@ footer.site, body > footer { margin-top: 6rem; border-top: 1px solid var(--borde
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
-/* -- le site produit : la nav en trois menus (Produit, Guides, Ressources), le pied de page
+/* -- le site produit : le pied de page
  *    en colonnes, les films et les captures de téléphone, le journal des nouveautés -- */
-.nav-drop { position: relative; }
-.nav-drop > summary { list-style: none; gap: .25rem; color: var(--muted-foreground); }
-.nav-drop > summary::-webkit-details-marker { display: none; }
-.nav-drop > summary:hover, .nav-drop > summary[aria-current], .nav-drop[open] > summary { color: var(--foreground); }
-.nav-drop > summary svg { width: .875rem; height: .875rem; transition: transform .15s; }
-.nav-drop[open] > summary svg { transform: rotate(180deg); }
-.nav-drop-panel {
-  position: absolute; top: calc(100% + .375rem); left: 0; z-index: 60; min-width: 15rem; max-height: min(70vh, 32rem); overflow-y: auto;
-  margin: 0; padding: .375rem; list-style: none; border: 1px solid var(--border); border-radius: var(--radius-xl);
-  background: var(--popover, var(--card)); color: var(--popover-foreground, var(--foreground)); box-shadow: 0 12px 32px rgb(0 0 0 / .12);
-}
-.nav-drop-panel a { display: block; padding: .4375rem .625rem; border-radius: var(--radius-md); font-size: .875rem; line-height: 1.35; text-decoration: none; }
-.nav-drop-panel a:hover { background: var(--accent); color: var(--accent-foreground); }
-.nav-drop-panel .apart { margin-top: .25rem; padding-top: .25rem; border-top: 1px solid var(--border); }
-.nav-drop-panel .apart a { color: var(--primary); font-weight: 500; }
-@media (max-width: 860px) { .nav-docs { display: none; } }
-@media (max-width: 600px) {
-  .nav-drop > summary { padding: 0 .375rem; }
-  .nav-drop > summary svg { display: none; }
-  .nav-drop:nth-of-type(n + 2) .nav-drop-panel { left: auto; right: -4rem; }
-}
-@media (max-width: 420px) { .nav-star { display: none; } }
-
 .foot-grid { display: grid; gap: 2rem 2.5rem; grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr)); font-size: .875rem; color: var(--muted-foreground); }
 @media (max-width: 960px) { .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .foot-brand { grid-column: 1 / -1; } }
 .foot-grid h2 { margin-bottom: .75rem; font-size: .8125rem; font-weight: 600; color: var(--foreground); }

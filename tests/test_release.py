@@ -995,7 +995,7 @@ def docs_holds_the_site_and_nothing_written_for_the_team() -> None:
     site = {
         ".nojekyll", "404.html", "CNAME", "apple-touch-icon.png", "architecture.png",
         "architecture.webp", "blog", "changelog", "compare", "console", "de", "docs", "es", "events.js", "favicon.ico", "fr",
-        "guides", "help", "index.html", "install", "legal", "llms.txt", "mascot", "media", "newsletter.js", "privacy", "product",
+        "guides", "help", "index.html", "install", "legal", "llms.txt", "mascot", "media", "nav.css", "nav.js", "newsletter.js", "privacy", "product",
         "pt-br", "robots.txt", "safety", "sitemap.xml", "tokens.css", "use-cases",
     }  # fmt: skip
     unknown = sorted({path.parts[1] for path in files if len(path.parts) > 1} - site)
