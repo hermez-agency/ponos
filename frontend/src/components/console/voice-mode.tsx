@@ -38,7 +38,7 @@ export function VoiceModeButton({
             size="icon-sm"
             data-slot="voice-mode-button"
             data-on={on || undefined}
-            className={on ? "rounded-full" : "text-muted-foreground rounded-full"}
+            className={on ? undefined : "text-muted-foreground"}
             aria-label={blocked || label}
             aria-pressed={on}
             disabled={Boolean(blocked) && !on}
@@ -76,12 +76,12 @@ export function VoicePanel({
   return (
     <VoiceMeter mode={mode} levels={levels}>
       {mode === "speaking" ? (
-        <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={onInterrupt}>
+        <Button type="button" variant="outline" size="sm" onClick={onInterrupt}>
           <SquareIcon className="fill-current" />
           {t("Interrupt")}
         </Button>
       ) : null}
-      <Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={onLeave}>
+      <Button type="button" variant="ghost" size="sm" onClick={onLeave}>
         <XIcon />
         {t("Leave")}
       </Button>
@@ -99,7 +99,7 @@ export function ListenButton({ active, onClick }: { active: boolean; onClick: ()
       variant="ghost"
       size="xs"
       data-slot="listen"
-      className="text-muted-foreground -ml-2 w-fit rounded-full"
+      className="text-muted-foreground -ml-2 w-fit"
       aria-label={label}
       onClick={onClick}
     >

@@ -137,7 +137,7 @@ export const PillsInputController: InputControllerComponentInterface = ({ formIn
               aria-pressed={chosen}
               onClick={() => onChange({ ...formInput, value: chosen ? "" : key, violations: [] })}
               className={cn(
-                "bg-transparent dark:bg-input/30 text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 rounded-full border px-2.5 py-0.5 text-xs transition-colors outline-none focus-visible:ring-[3px]",
+                "bg-transparent dark:bg-input/30 text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 rounded-lg border px-2.5 py-0.5 text-xs transition-colors outline-none focus-visible:ring-[3px]",
                 chosen && "border-primary bg-primary/15 text-foreground"
               )}
             >
@@ -400,7 +400,6 @@ export function NewTicketFields() {
                 type="button"
                 variant="outline"
                 size="xs"
-                className="rounded-full"
                 onClick={() => add(template.block())}
               >
                 <Plus />

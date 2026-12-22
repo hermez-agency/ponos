@@ -23,7 +23,7 @@ h1, h2, h3 { font-family: var(--typeface-heading); font-weight: 600; letter-spac
 /* -- boutons et en-tête du site -- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem; white-space: nowrap;
-  height: 2.25rem; padding: 0 1rem; border: 1px solid transparent; border-radius: var(--radius-md);
+  height: 2.25rem; padding: 0 1rem; border: 1px solid transparent; border-radius: var(--radius);
   font: 500 .875rem/1 var(--typeface-body); text-decoration: none; color: var(--foreground); background: transparent; cursor: pointer;
 }
 .btn:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent); }
@@ -196,7 +196,7 @@ footer.site, body > footer { margin-top: 6rem; border-top: 1px solid var(--borde
 .faq-body p + p { margin-top: .75rem; }
 .compare-card .card-body > p:not([class]) { margin: 0; font-size: .9375rem; line-height: 1.5; color: var(--muted-foreground); }
 .compare-more ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
-.compare-more a { display: inline-flex; padding: .375rem .75rem; border: 1px solid var(--border); border-radius: var(--radius-md); text-decoration: none; font-size: .9375rem; }
+.compare-more a { display: inline-flex; padding: .375rem .75rem; border: 1px solid var(--border); border-radius: var(--radius); text-decoration: none; font-size: .9375rem; }
 .compare-more a:hover { border-color: color-mix(in srgb, var(--foreground) 20%, transparent); color: var(--primary); }
 .get-ponos { margin-top: 4rem; padding: 2rem; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); }
 .get-ponos h2 { font-size: 1.5rem; }
@@ -223,7 +223,7 @@ footer.site, body > footer { margin-top: 6rem; border-top: 1px solid var(--borde
 .newsletter-text p { margin: .5rem 0 0; color: var(--muted-foreground); }
 .newsletter-form { display: flex; gap: .5rem; }
 .newsletter-form input {
-  flex: 1; min-width: 0; height: 2.25rem; padding: 0 .75rem; border: 1px solid var(--input); border-radius: var(--radius-md);
+  flex: 1; min-width: 0; height: 2.25rem; padding: 0 .75rem; border: 1px solid var(--input); border-radius: var(--radius);
   background: var(--background); color: var(--foreground); font: inherit; font-size: .9375rem;
 }
 .newsletter-form input:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent); }
@@ -260,7 +260,7 @@ footer.site, body > footer { margin-top: 6rem; border-top: 1px solid var(--borde
   .docs-side { position: sticky; top: 4.75rem; align-self: start; max-height: calc(100vh - 6rem); overflow-y: auto; padding-right: .5rem; }
 }
 .docs-search input {
-  width: 100%; height: 2.25rem; padding: 0 .75rem; border: 1px solid var(--input); border-radius: var(--radius-md);
+  width: 100%; height: 2.25rem; padding: 0 .75rem; border: 1px solid var(--input); border-radius: var(--radius);
   background: var(--background); color: var(--foreground); font: inherit; box-shadow: var(--shadow-xs);
 }
 .docs-search input:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent); }

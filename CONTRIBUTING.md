@@ -186,7 +186,10 @@ it links `docs/tokens.css` — the two files in one, which `npm run build` write
 `tests/run.py` checks; `docs/index.html` names no colour of its own, and recopies the shapes
 of Brand Assets' button, badge, card and tabs as plain classes. The scroll bars are the
 theme's too — thin, in the colour of a border, on every element — and nothing in the console
-draws them again.
+draws them again. Every control — a button of any size, a field, a select, a toggle chip, the
+list of a set of tabs — takes one radius, `rounded-lg` (`--radius`), a checkbox `rounded-sm`
+and a trigger inside its list `rounded-md`: no pill. Badges, counters, dots, bars, switches
+and avatars are not controls and keep their own.
 
 The components Brand Assets also ships — button, badge, card, input, label, checkbox, tabs,
 popover, dialog, alert dialog, select, sonner — are its classes in
@@ -318,7 +321,8 @@ Two rules the console keeps, and they predate React:
 The page opens dark, because it sits beside a terminal and the thing it shows most of the
 time is a log. The switch at the end of the bar changes that, and the choice is one line in the
 browser's `localStorage` — read before the first paint, so the page never flashes white on
-the way to dark.
+the way to dark. The site opens dark too, whatever the system prefers, as every Hermez site:
+only a choice of light made with its switch is followed.
 
 ---
 

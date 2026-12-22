@@ -69,7 +69,7 @@ export function VersionBadge({ offerOnly = false }: { offerOnly?: boolean }) {
           <TooltipTrigger asChild>
             <span
               tabIndex={0}
-              className="text-muted-foreground flex items-center gap-1 rounded-md px-2 font-mono text-[0.7rem] outline-hidden focus-visible:ring-ring/30 focus-visible:ring-2"
+              className="text-muted-foreground flex items-center gap-1 rounded-lg px-2 font-mono text-[0.7rem] outline-hidden focus-visible:ring-ring/30 focus-visible:ring-2"
             >
               v{runner.version}
             </span>
@@ -88,7 +88,7 @@ export function VersionBadge({ offerOnly = false }: { offerOnly?: boolean }) {
               onClick={() => setOpen(true)}
               aria-label={label}
               className={cn(
-                "flex items-center gap-1 rounded-md px-2 py-1 text-[0.7rem] font-medium outline-hidden transition-colors",
+                "flex items-center gap-1 rounded-lg px-2 py-1 text-[0.7rem] font-medium outline-hidden transition-colors",
                 "hover:bg-accent focus-visible:ring-ring/30 focus-visible:ring-2",
                 mode === "failed" ? "text-destructive" : "text-warning"
               )}

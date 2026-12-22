@@ -1107,9 +1107,10 @@ def the_console_and_the_landing_page_share_one_set_of_tokens() -> None:
     assert "schibsted" not in page.lower(), "Schibsted Grotesk is the old headings' face"
     for gone in ("DM+Sans", "JetBrains+Mono"):
         assert gone not in page, f"{gone} is the old identity"
-    assert "ponos-theme" in page and "prefers-color-scheme" in page, (
-        "the site has no light and dark"
+    assert "ponos-theme" in page and 'kept !== "light"' in page, (
+        "the site has no light and dark, dark by default"
     )
+    assert "prefers-color-scheme" not in page, "the site follows the system again"
 
 
 @case

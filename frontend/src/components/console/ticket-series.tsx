@@ -540,7 +540,7 @@ function Entry({
       title={title}
       onClick={onClick}
       className={cn(
-        "hover:bg-muted focus-visible:ring-ring/50 flex h-8 max-w-56 items-center gap-1.5 rounded-full border px-2.5 text-xs outline-none focus-visible:ring-2",
+        "hover:bg-muted focus-visible:ring-ring/50 flex h-8 max-w-56 items-center gap-1.5 rounded-lg border px-2.5 text-xs outline-none focus-visible:ring-2",
         current && "border-primary bg-primary/5",
         done && "text-muted-foreground line-through",
         outcome === "skipped" && "border-dashed"

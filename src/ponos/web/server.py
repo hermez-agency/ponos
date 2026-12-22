@@ -321,7 +321,7 @@ def claimable(config: Config, entry: SignIn | None) -> bool:
 _STYLE = """<style>
  :root{--background:#f5f7fb;--foreground:#0b1020;--card:#fff;--muted:#eceff6;--border:#dde2ee;--input:#c9d0e0;
        --muted-foreground:#4a5370;--primary:#c2410c;--primary-foreground:#fff;--ring:#ea6a1f;
-       --destructive:#d42a3a;--shadow:0 1px 2px 0 rgb(11 16 32/.064);color-scheme:light}
+       --destructive:#b81f2f;--shadow:0 1px 2px 0 rgb(11 16 32/.064);color-scheme:light}
  .dark{--background:#05070d;--foreground:#e8ecf8;--card:#0b1020;--muted:#141b30;--border:#c8d7ff1f;--input:#252e4b;
        --muted-foreground:#8b93b0;--primary:#f2803f;--primary-foreground:#0b0703;--ring:#f2803f;
        --destructive:#ff6b6b;--shadow:0 1px 2px 0 rgb(0 0 0/.4);color-scheme:dark}
@@ -335,11 +335,11 @@ _STYLE = """<style>
  p{color:var(--muted-foreground);margin:0 0 1.25rem;font-size:.875rem}
  label{display:block;font-size:.875rem;font-weight:500;margin:1rem 0 .375rem}
  input{width:100%;box-sizing:border-box;height:2.25rem;background:transparent;border:1px solid var(--input);
-       color:inherit;border-radius:.3rem;padding:.25rem .75rem;font:inherit;outline:none}
+       color:inherit;border-radius:.375rem;padding:.25rem .75rem;font:inherit;outline:none}
  input:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px rgb(234 106 31/.5)}
  button:focus-visible,a:focus-visible{outline:none;box-shadow:0 0 0 3px rgb(234 106 31/.5)}
  button{margin-top:1.25rem;width:100%;height:2.25rem;background:var(--primary);color:var(--primary-foreground);
-        border:0;border-radius:.3rem;padding:0 1rem;font:inherit;font-weight:500;cursor:pointer}
+        border:0;border-radius:.375rem;padding:0 1rem;font:inherit;font-weight:500;cursor:pointer}
  button:hover{opacity:.9}
  code{background:var(--muted);padding:.1rem .35rem;border-radius:.225rem;color:var(--foreground);
       font:.8125rem ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}

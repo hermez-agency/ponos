@@ -97,7 +97,7 @@ export const DayInputController: InputControllerComponentInterface = ({ formInpu
             title={dayName(index, "long")}
             onClick={() => set(day)}
             className={cn(
-              "bg-transparent dark:bg-input/30 text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex size-11 items-center justify-center rounded-full border text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px]",
+              "bg-transparent dark:bg-input/30 text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex size-11 items-center justify-center rounded-lg border text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px]",
               index === chosen && "border-primary bg-primary text-primary-foreground hover:text-primary-foreground"
             )}
           >

@@ -77,7 +77,7 @@ export function Stepper({
               data-state={marks[step]}
               onClick={() => (here ? undefined : onStep(step))}
               className={cn(
-                "flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                "flex items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-medium transition-colors",
                 here
                   ? "bg-primary text-primary-foreground border-primary"
                   : index < at

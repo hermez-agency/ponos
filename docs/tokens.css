@@ -85,7 +85,7 @@
     --muted-foreground: #4a5370;
     --accent: #fff1e8;
     --accent-foreground: #0b1020;
-    --destructive: #d42a3a;
+    --destructive: #b81f2f;
     --destructive-foreground: #ffffff;
     --success: #2f7a5b;
     --success-foreground: #ffffff;
@@ -93,7 +93,7 @@
     --info-foreground: #ffffff;
     --glory: #5b4a9a;
     --glory-foreground: #ffffff;
-    --warning: #b45309;
+    --warning: #a34a08;
     --border: #dde2ee;
     --input: #c9d0e0;
     --ring: #ea6a1f;
@@ -185,7 +185,7 @@
     letter-spacing: 0;
 }
   [data-slot="sidebar-menu"] :is(a, button)[data-active] {
-    background-color: color-mix(in oklab, var(--primary) 12%, transparent);
+    background-color: color-mix(in oklab, var(--primary) 8%, transparent);
     color: var(--primary);
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 22%, transparent);
 }
@@ -252,6 +252,18 @@
     backdrop-filter: blur(20px) saturate(140%);
     -webkit-backdrop-filter: blur(20px) saturate(140%);
     box-shadow: inset 0 1px 0 rgb(232 236 248 / 0.09), 0 16px 40px -24px rgb(0 0 0 / 0.8);
+}
+
+@custom-variant data-horizontal {
+  &:where([data-orientation="horizontal"]) {
+    @slot;
+    }
+}
+
+@custom-variant data-vertical {
+  &:where([data-orientation="vertical"]) {
+    @slot;
+    }
 }
 /* What Ponos draws that Brand Assets has no name for — built from Brand
  * Assets' tokens, never from a value of its own.

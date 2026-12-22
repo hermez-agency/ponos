@@ -45,7 +45,6 @@ export function Suggestions({
             <Button
               variant="outline"
               size="sm"
-              className="rounded-full"
               data-suggestion={command ? "command" : "sentence"}
               onClick={() => {
                 if (command) return onRun(line)

@@ -296,7 +296,7 @@ export function SessionLog({
           <Button
             size="sm"
             variant="secondary"
-            className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full shadow-md"
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-lg shadow-md"
             onClick={() => {
               setFollowing(true)
               toEnd()

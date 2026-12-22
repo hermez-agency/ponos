@@ -160,7 +160,7 @@ export function TalkDrawer() {
               size="icon-lg"
               aria-label={t("Open {{pane}}", { pane: label })}
               aria-keyshortcuts={shortcut.aria}
-              className="fixed right-4 bottom-4 z-40 size-12 rounded-full shadow-lg data-[state=open]:hidden max-md:hidden [:root:has([data-session-tile])_&]:hidden"
+              className="fixed right-4 bottom-4 z-40 size-12 rounded-lg shadow-lg data-[state=open]:hidden max-md:hidden [:root:has([data-session-tile])_&]:hidden"
             >
               <MessageCircle className="size-5" />
             </Button>

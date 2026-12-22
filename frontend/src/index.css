@@ -46,6 +46,13 @@
    use yet; `stylesheet.test.ts` keeps the built sheet free of both shapes. */
 @source not inline("group-has-disabled/field:opacity-50 group-has-data-horizontal/field:text-balance group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:self-start has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px");
 
+/* The theme declares `data-horizontal:` and `data-vertical:` (`theme.css`), so
+   the package's own classes of that shape paint now: its separators, its tabs'
+   content under their list. One of them is left out: a fixed height on its tab
+   list, which cut the settings' row on a phone, taller than `h-9`, and left it
+   scrolling up and down. The console's tabs write their `h-9` plainly. */
+@source not inline("group-data-horizontal/tabs:h-9");
+
 /* A row a thumb swipes sideways — a phone's tabs, its pills — with no bar
    under it. Every element draws a thin one (`theme.css`), right for a mouse;
    under a row of pills, on a phone, it slid along with the swipe and read as

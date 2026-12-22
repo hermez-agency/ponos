@@ -1212,7 +1212,7 @@ function PhoneTabs({
             data-board-tab={column.key}
             onClick={() => onChoose(column.key)}
             className={cn(
-              "focus-visible:ring-ring/50 flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm whitespace-nowrap outline-none focus-visible:ring-2",
+              "focus-visible:ring-ring/50 flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-sm whitespace-nowrap outline-none focus-visible:ring-2",
               on ? "bg-foreground text-background border-transparent" : "text-muted-foreground bg-card"
             )}
           >
@@ -1529,7 +1529,7 @@ function BoardColumns({ rows: all = [] }: ListComponentPropsInterface) {
             <Button
               variant="outline"
               size="icon-sm"
-              className="pointer-events-auto rounded-full shadow-sm"
+              className="pointer-events-auto shadow-sm"
               aria-label={t("Earlier columns")}
               onClick={() => scroll(-1)}
             >
@@ -1542,7 +1542,7 @@ function BoardColumns({ rows: all = [] }: ListComponentPropsInterface) {
             <Button
               variant="outline"
               size="icon-sm"
-              className="pointer-events-auto rounded-full shadow-sm"
+              className="pointer-events-auto shadow-sm"
               aria-label={t("More columns")}
               onClick={() => scroll(1)}
             >

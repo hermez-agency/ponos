@@ -729,10 +729,10 @@ def _head(
         )
     tags += [
         "<script>",
-        "  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon le système. */",
+        "  /* Avant le premier rendu, comme la page d'accueil : le choix du visiteur, sinon sombre. */",
         '  try { var kept = localStorage.getItem("ponos-theme");',
-        '    var dark = kept ? kept === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;',
-        '    document.documentElement.classList.toggle("dark", dark); } catch (error) {}',
+        '    document.documentElement.classList.toggle("dark", kept !== "light");',
+        '  } catch (error) { document.documentElement.classList.add("dark"); }',
         "</script>",
         '<link rel="stylesheet" href="/tokens.css">',
         '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>',

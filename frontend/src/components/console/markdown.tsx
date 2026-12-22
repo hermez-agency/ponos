@@ -194,7 +194,7 @@ function CodeBlock({ code, language }: { code: string; language: string }) {
           aria-label={copied ? t("Copied") : t("Copy the code")}
           title={copied ? t("Copied") : t("Copy the code")}
           data-copy-code
-          className="hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 font-sans text-[0.7rem] outline-none focus-visible:ring-2"
+          className="hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 flex shrink-0 items-center gap-1 rounded-lg px-1.5 py-1 font-sans text-[0.7rem] outline-none focus-visible:ring-2"
         >
           {copied ? <CheckIcon className="size-3.5" aria-hidden /> : <CopyIcon className="size-3.5" aria-hidden />}
           <span>{copied ? t("Copied") : t("Copy")}</span>

@@ -159,7 +159,7 @@ function Pending({ chat, item }: { chat: string; item: Queued }) {
           <Button
             variant="ghost"
             size="icon-sm"
-            className="text-muted-foreground shrink-0 rounded-full"
+            className="text-muted-foreground shrink-0"
             aria-label={t("Edit the waiting message")}
             onClick={() => {
               setText(item.text)
@@ -171,7 +171,7 @@ function Pending({ chat, item }: { chat: string; item: Queued }) {
           <Button
             variant="ghost"
             size="icon-sm"
-            className="text-muted-foreground shrink-0 rounded-full"
+            className="text-muted-foreground shrink-0"
             aria-label={t("Remove the waiting message")}
             onClick={() => void attempt(() => api.unqueue(chat, item.id), t("The waiting message could not be removed"))}
           >
