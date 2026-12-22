@@ -91,14 +91,15 @@ export function PriorityField({ ticket, children }: { ticket: Ticket; children: 
 
 const RUNNER = "runner"
 
-/** The model of its next session: one of the board's, or the runner's own. Fable only this way, by hand. */
+/** The model of its next session: one of the board's, or the runner's own. Fable only this way, by hand.
+ * Under it, what the last session ran on, when the choice does not say it: `opus` names no version. */
 export function ModelField({
   ticket,
   used,
   children,
 }: {
   ticket: Ticket
-  used?: { label: string; full: string }
+  used?: { label: string; full: string; ran?: boolean }
   children: React.ReactNode
 }) {
   const t = useT()
@@ -121,7 +122,8 @@ export function ModelField({
   }
   // What the session runs on when the ticket names none: the runner's, said by its name when known.
   const runner = used && !value ? used.label.replace(/^claude\//, "") : ""
-  return (
+  const ran = value && used?.ran && used.label !== (ticket.model_label || value) ? used : undefined
+  const field = (
     <Select value={value || RUNNER} onValueChange={(next) => void choose(next === RUNNER ? "" : next)}>
       <SelectTrigger
         size="sm"
@@ -157,6 +159,15 @@ export function ModelField({
           ))}
       </SelectContent>
     </Select>
+  )
+  if (!ran) return field
+  return (
+    <>
+      {field}
+      <span data-slot="ticket-model-ran" className="text-muted-foreground w-full text-right text-xs" title={ran.full}>
+        {t("Last session")} · <span className="text-foreground">{ran.label.replace(/^claude\//, "")}</span>
+      </span>
+    </>
   )
 }
 

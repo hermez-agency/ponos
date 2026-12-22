@@ -305,10 +305,17 @@ def describe(ticket: str, announced: str = "", configured: str = "") -> dict[str
     the runner's, Claude Code's own. `default` is true when nobody chose it for
     this ticket; `label` is empty only when nothing can be said before a first
     session has run. `label` carries the version when the identifier names one;
-    `full` is that identifier as it was given, for a tooltip.
+    `full` is that identifier as it was given, for a tooltip. `ran` is whether it
+    is what a session ran on: the column says what the next one will, and the
+    page shows both when they differ.
     """
     full = announced.strip() or ticket.strip() or configured.strip() or claude_default()
-    return {"label": version_label(full), "full": full, "default": not ticket.strip()}
+    return {
+        "label": version_label(full),
+        "full": full,
+        "default": not ticket.strip(),
+        "ran": bool(announced.strip()),
+    }
 
 
 def _fold(text: str) -> str:

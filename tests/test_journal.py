@@ -112,10 +112,15 @@ def the_model_of_a_ticket_is_the_sessions_word_then_the_column_then_the_defaults
     try:
         settings.unlink(missing_ok=True)
         # Nothing says: honest, not invented.
-        assert models.describe("") == {"label": "", "full": "", "default": True}
+        assert models.describe("") == {"label": "", "full": "", "default": True, "ran": False}
         # Claude Code's own setting, when it has one.
         settings.write_text('{"model": "opus"}', encoding="utf-8")
-        assert models.describe("") == {"label": "claude/opus", "full": "opus", "default": True}
+        assert models.describe("") == {
+            "label": "claude/opus",
+            "full": "opus",
+            "default": True,
+            "ran": False,
+        }
         # The runner's configuration comes first.
         assert models.describe("", configured="sonnet")["label"] == "claude/sonnet"
         # The session's own word beats the rest, and the default stays said.
@@ -124,12 +129,14 @@ def the_model_of_a_ticket_is_the_sessions_word_then_the_column_then_the_defaults
             "label": "Haiku 4.5",
             "full": "claude-haiku-4-5-20251001",
             "default": True,
+            "ran": True,
         }
         # A column chosen is not a default.
         assert models.describe("haiku", configured="opus") == {
             "label": "claude/haiku",
             "full": "haiku",
             "default": False,
+            "ran": False,
         }
         # A settings file that is not JSON is nobody knowing.
         settings.write_text("not json", encoding="utf-8")

@@ -261,7 +261,8 @@ changed in place: the **priority**, the **model** of its next session (one of th
 the runner's), the **project** of a ticket that has not run there yet (draft, ready, blocked),
 the **date** it is scheduled for (shortcuts or a date and hour, until it is done or cancelled)
 and its ***Review***. Once a session has run, the model is said with its version — *Opus 5.6* —, as
-each run of the *Activity* tab says its own; an alias nothing has run yet, or an OpenRouter
+each run of the *Activity* tab says its own; under a *Model* chosen for the next session, which
+names no version, a line says what the last one ran on. An alias nothing has run yet, or an OpenRouter
 slug, is said as it is written. A ticket its date holds back says *Scheduled for …* under its
 status, with **Launch now** on a ready or validated one: the date removed, it takes its turn. Then its **pull request**, said once: where it stands, its checks
 one by one, the way to its diff. With less room — a phone, a narrower window — the same

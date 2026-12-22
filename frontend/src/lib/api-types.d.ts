@@ -4666,6 +4666,8 @@ export interface components {
             label: string;
             full: string;
             default: boolean;
+            /** @description Whether a session has run on it; false while it is only the one a first session would take. */
+            ran: boolean;
         };
         Move: {
             /** @default  */

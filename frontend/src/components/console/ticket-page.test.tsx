@@ -164,7 +164,10 @@ function ticket(change: Partial<TicketDetail> = {}): TicketDetail {
 }
 
 /** The page of `page`, with its brief read once `brief` resolves. */
-function drawn(page: TicketDetail | undefined, brief: Promise<{ content: string }> = new Promise(() => {})) {
+function drawn(
+  page: TicketDetail | undefined,
+  brief: Promise<{ content: string; model_in_use?: TicketDetail["model_in_use"] }> = new Promise(() => {})
+) {
   world.context = { data: page, fetchData: vi.fn() }
   const read = vi.fn(() => brief)
   world.read = read
@@ -657,6 +660,32 @@ describe("the rail", () => {
       expect(within(summary).getByText("$1.50").closest("div")?.querySelector("dt")?.className).not.toContain("sr-only")
       expect(within(summary).queryByRole("button", { name: "Details" })).toBeNull()
     } finally {
+      narrow()
+    }
+  })
+
+  test("a model chosen for the next session does not hide the version the last one ran on", async () => {
+    const narrow = wide()
+    publishBoard({ tickets: [], columns: [], choices: { model: [{ value: "opus", label: "claude/opus" }] } })
+    const read = (model_in_use: TicketDetail["model_in_use"]) =>
+      act(async () => {
+        const page = ticket({ column: "review", model: "opus", model_label: "claude/opus" })
+        drawn(page, Promise.resolve({ content: "", model_in_use }))
+      })
+    const said = () => document.querySelector<HTMLElement>('[data-slot="ticket-model-ran"]')
+    try {
+      await read({ label: "Opus 5.6", full: "claude-opus-5-6", default: false, ran: true })
+      expect(screen.getByRole("combobox", { name: "Change the model" }).textContent).toBe("opus")
+      expect(said()?.textContent).toBe("Last session · Opus 5.6")
+      // Nothing has run, or nothing more than the alias is known: the choice says it all.
+      for (const ran of [false, true]) {
+        cleanup()
+        await read({ label: "claude/opus", full: "opus", default: false, ran })
+        expect(screen.getByRole("combobox", { name: "Change the model" })).toBeTruthy()
+        expect(said()).toBeNull()
+      }
+    } finally {
+      publishBoard({ tickets: [], columns: [] })
       narrow()
     }
   })
