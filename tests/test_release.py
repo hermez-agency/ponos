@@ -1910,7 +1910,7 @@ def the_console_is_drawn_in_react_resource_view_s_admin_layout() -> None:
 
 
 @case
-def a_project_is_a_resource_with_two_layouts_and_a_form() -> None:
+def a_project_is_a_resource_with_two_layouts_changed_in_its_settings() -> None:
     """Clickable, editable, and drawn two ways — which is what the screen is for.
 
     Read from the React source rather than from the bundle: the bundle is
@@ -1927,9 +1927,12 @@ def a_project_is_a_resource_with_two_layouts_and_a_form() -> None:
         "a project is read-only again"
     )
     assert "api.saveProject" in declared, "nothing writes the project back"
-    page = (FRONTEND / "src/components/console/project-page.tsx").read_text(encoding="utf-8")
-    # The edit entry of the header's "…" menu: a link to the package's own form.
-    assert "action: ActionList.update" in page, "the page offers no way into the form"
+    # One place to change it: its settings, and no form apart.
+    assert "editForm" not in declared, "a project has a second place to be edited in"
+    settings = (FRONTEND / "src/components/console/project-identity.tsx").read_text(
+        encoding="utf-8"
+    )
+    assert "writeProject(" in settings, "the settings of a project no longer write it"
     assert (
         (FRONTEND / "src/lib/router.tsx")
         .read_text(encoding="utf-8")

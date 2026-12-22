@@ -1,5 +1,5 @@
 import * as React from "react"
-import { format, subDays } from "date-fns"
+import { format } from "date-fns"
 import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, ChevronRight, ChevronUp, Download } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -7,13 +7,13 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { api, why } from "@/lib/api"
 import { currentBoard } from "@/lib/board-store"
 import { currentLanguage, useT, Worded } from "@/lib/i18n"
 import { byProject, bySubtype, regression, stacks, trend } from "@/lib/made"
-import { money, number } from "@/lib/numbers"
+import { number } from "@/lib/numbers"
 import { isPhone } from "@/lib/phone"
 import { STATISTICS_FRENCH } from "@/lib/statistics-french"
+import { ISO, RANGES, dollars, totalsSaid, useStatistics, type Range } from "@/lib/statistics-period"
 import type { BlockFamily, Made, Statistics, StatisticsDay } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -48,8 +48,9 @@ import {
  * tickets, and the third panel — "by project" says nothing about one project —
  * is where its tickets stand, by column. It is the one split that is already
  * in the figures and that a project's page answers at a glance: how much of
- * the work is waiting, running, in review or done. Its own folded state and
- * its own period, so a project's page does not move the dashboard's.
+ * the work is waiting, running, in review or done. Its own period, so a
+ * project's page does not move the dashboard's — and nothing to fold: it is
+ * drawn inside the report of that page, which folds whole.
  *
  * "Open" on a card is the last point of its curve — the evening of the last
  * day — so a period that ends today says what the board says, not a sum over
@@ -60,52 +61,6 @@ import {
  * and by project on the spot — the cells came with the figures.
  */
 
-type Range = "24h" | "7d" | "30d" | "all" | "custom"
-
-const RANGES: { key: Range; label: string }[] = [
-  { key: "24h", label: "24 h" },
-  { key: "7d", label: "7 days" },
-  { key: "30d", label: "30 days" },
-  { key: "all", label: "All" },
-  { key: "custom", label: "Custom" },
-]
-
-const ISO = "yyyy-MM-dd"
-
-// What `web/statistics.py` still draws: a period of 731 days or more is refused.
-const LONGEST = 730
-
-/* The days before today a range reaches back. The server counts in days, not
- * hours, so the last 24 hours are yesterday and today: a ticket closed last
- * night is in them, which today alone would have left out. */
-const BACK: Record<Exclude<Range, "all" | "custom">, number> = { "24h": 1, "7d": 6, "30d": 29 }
-
-/** The day the oldest ticket on the board was created, as far back as the server goes. */
-function oldest(today: Date): Date {
-  const limit = subDays(today, LONGEST)
-  const created = (currentBoard()?.tickets ?? [])
-    .map((ticket) => new Date(ticket.created).getTime())
-    .filter((time) => !Number.isNaN(time))
-  const first = created.length ? new Date(Math.min(...created)) : limit
-  return first < limit ? limit : first
-}
-
-/** The first and last day of a range that ends today. */
-function span(range: Exclude<Range, "custom">, today: Date): { from: string; to: string } {
-  const first = range === "all" ? oldest(today) : subDays(today, BACK[range])
-  return { from: format(first, ISO), to: format(today, ISO) }
-}
-
-/* The period picked, outside the band: a trip to a ticket and back should not
- * put the dashboard back on its week. */
-const kept = new Map<string, { range: Range; from: string; to: string }>()
-
-/* The figures last read, by scope and period, for a minute: a project's band is
- * drawn in the panel beside the list and on the page alone, and going from one
- * to the other — or back to a project picked a moment ago — draws them at once
- * rather than asking the same question twice. */
-const FRESH = 60_000
-const answered = new Map<string, { at: number; figures: Statistics }>()
 /* The period's sessions as a CSV, to re-bill a project: the server builds it from the same
  * lines the cards sum, so the file adds up to the cost on the card. */
 function spendingLink(from: string, to: string, project?: string): string {
@@ -114,37 +69,31 @@ function spendingLink(from: string, to: string, project?: string): string {
   return `/api/spending.csv?${query}`
 }
 
-const question = (scope: string, from: string, to: string) => `${scope}|${from}|${to}`
-
-/* Whether the band is folded, as the last person at this browser left it. Open
- * by default: the figures are why the dashboard is more than the board — but
- * folded on a phone, until somebody opens it: there the dashboard opens on what
- * waits for you (`to-handle.tsx`), and two screens of figures stood between it
- * and the board. A project's page keeps them open: it has no such block. */
+/* Whether the dashboard's band is folded, as the last person at this browser
+ * left it. Open by default: the figures are why the dashboard is more than the
+ * board — but folded on a phone, until somebody opens it: there the dashboard
+ * opens on what waits for you (`to-handle.tsx`), and two screens of figures
+ * stood between it and the board. A project's page folds its own, with its
+ * goals, into one line over its tickets (`project-report.tsx`). */
 const FOLDED_KEY = "ponos-dashboard-statistics"
-const PROJECT_FOLDED_KEY = "ponos-project-statistics"
 
-function useFolded(key: string) {
+function useFolded() {
   const [folded, setFolded] = React.useState(() => {
-    const byDefault = key === FOLDED_KEY && isPhone()
     try {
-      const kept = localStorage.getItem(key)
-      return kept === null ? byDefault : kept === "folded"
+      const kept = localStorage.getItem(FOLDED_KEY)
+      return kept === null ? isPhone() : kept === "folded"
     } catch {
-      return byDefault
+      return isPhone()
     }
   })
-  const change = React.useCallback(
-    (next: boolean) => {
-      setFolded(next)
-      try {
-        localStorage.setItem(key, next ? "folded" : "open")
-      } catch {
-        // Storage off: the choice lasts as long as the tab, which is still one.
-      }
-    },
-    [key]
-  )
+  const change = React.useCallback((next: boolean) => {
+    setFolded(next)
+    try {
+      localStorage.setItem(FOLDED_KEY, next ? "folded" : "open")
+    } catch {
+      // Storage off: the choice lasts as long as the tab, which is still one.
+    }
+  }, [])
   return [folded, change] as const
 }
 
@@ -201,7 +150,6 @@ const short = (point: StatisticsDay) =>
   date(point.day).toLocaleDateString(locale(), { day: "2-digit", month: "2-digit" })
 const long = (point: StatisticsDay) =>
   date(point.day).toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "long" })
-const dollars = (value: number) => money(value, value >= 100 ? 0 : 2)
 
 // In this chunk rather than one of its own, whose name the first load would carry.
 const words = () => Promise.resolve(STATISTICS_FRENCH)
@@ -211,58 +159,19 @@ const CHART = 120
 
 /** `project`: the name of the project the figures are limited to; none for the whole board. */
 export function StatisticsBand({ project }: { project?: string }) {
+  return project === undefined ? <BoardBand /> : <ProjectBand project={project} />
+}
+
+/** The dashboard's: it folds away into one line. */
+function BoardBand() {
   const t = useT()
-  const scope = project === undefined ? "" : `project:${project}`
-  const [folded, setFolded] = useFolded(project === undefined ? FOLDED_KEY : PROJECT_FOLDED_KEY)
-  const [period, setPeriod] = React.useState(
-    () => kept.get(scope) ?? { range: "7d" as Range, ...span("7d", new Date()) }
-  )
-  const [figures, setFigures] = React.useState<Statistics | null>(
-    () => answered.get(question(scope, period.from, period.to))?.figures ?? null
-  )
-  const [problem, setProblem] = React.useState("")
-  const asked = React.useRef(0)
-
-  const valid = Boolean(period.from && period.to && period.from <= period.to)
-
-  React.useEffect(() => {
-    kept.set(scope, period)
-    if (!valid) return
-    // Only the answer to the last question asked is drawn: clicking through
-    // three ranges must not end on the first one's figures.
-    const mine = ++asked.current
-    const key = question(scope, period.from, period.to)
-    const known = answered.get(key)
-    if (known && Date.now() - known.at < FRESH) {
-      setFigures(known.figures)
-      setProblem("")
-      return
-    }
-    api
-      .statistics(period.from, period.to, project)
-      .then((fresh) => {
-        answered.set(key, { at: Date.now(), figures: fresh })
-        if (mine !== asked.current) return
-        setFigures(fresh)
-        setProblem("")
-      })
-      .catch((error) => {
-        if (mine === asked.current) setProblem(why(error))
-      })
-  }, [period, valid, scope, project])
-
-  const choose = (range: Range) =>
-    setPeriod((known) =>
-      range === "custom" ? { ...known, range } : { range, ...span(range, new Date()) }
-    )
-
-  const today = format(new Date(), ISO)
-
+  const read = useStatistics()
+  const [folded, setFolded] = useFolded()
   return (
     <Collapsible
       open={!folded}
       onOpenChange={(open) => setFolded(!open)}
-      className={cn("flex min-w-0 flex-col gap-3", project === undefined ? "mb-4" : "mt-6")}
+      className="mb-4 flex min-w-0 flex-col gap-3"
       aria-label={t("Statistics")}
       data-slot="statistics-band"
     >
@@ -273,80 +182,103 @@ export function StatisticsBand({ project }: { project?: string }) {
             aria-hidden
           />
           <Eyebrow className="text-inherit">{t("Statistics")}</Eyebrow>
-          {folded && figures ? (
-            <span className="truncate font-mono text-[0.7rem] tabular-nums">
-              ·{" "}
-              {t("{{open}} open · {{closed}} closed · {{created}} created · {{cost}} spent", {
-                open: number(figures.totals.open),
-                closed: number(figures.totals.closed),
-                created: number(figures.totals.created),
-                cost: dollars(figures.totals.cost),
-              })}
-            </span>
+          {folded && read.figures ? (
+            <span className="truncate font-mono text-[0.7rem] tabular-nums">· {totalsSaid(read.figures.totals)}</span>
           ) : null}
         </CollapsibleTrigger>
-        <div className="flex flex-wrap items-center gap-2">
-          {period.range === "custom" ? (
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-              <Input
-                type="date"
-                aria-label={t("From")}
-                className="h-8 w-auto"
-                value={period.from}
-                max={period.to || today}
-                onChange={(event) => setPeriod((known) => ({ ...known, from: event.target.value }))}
-              />
-              <span className="text-muted-foreground">→</span>
-              <Input
-                type="date"
-                aria-label={t("To")}
-                className="h-8 w-auto"
-                value={period.to}
-                min={period.from}
-                max={today}
-                onChange={(event) => setPeriod((known) => ({ ...known, to: event.target.value }))}
-              />
-            </div>
-          ) : null}
-          <Tabs value={period.range} onValueChange={(value) => choose(value as Range)}>
-            <TabsList className="h-8">
-              {RANGES.map((range) => (
-                <TabsTrigger key={range.key} value={range.key} className="text-xs">
-                  {t(range.label)}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-          {valid ? (
-            <Button variant="outline" size="sm" asChild>
-              <a href={spendingLink(period.from, period.to, project)} download>
-                <Download aria-hidden />
-                {t("Export (CSV)")}
-              </a>
-            </Button>
-          ) : null}
-        </div>
+        <PeriodPicker read={read} />
       </div>
-
       <CollapsibleContent className="flex min-w-0 flex-col gap-3">
-        {problem ? (
-          <p className="text-warning border-warning/30 bg-warning/10 rounded-xl border px-4 py-2.5 text-sm">
-            {problem}
-          </p>
-        ) : null}
-
-        {!figures ? (
-          problem ? null : (
-            <p className="text-muted-foreground flex items-center gap-3 text-sm">
-              <Robot state="thinking" size={32} />
-              {t("Counting the tickets…")}
-            </p>
-          )
-        ) : (
-          <Figures figures={figures} project={project} />
-        )}
+        <Answer read={read} />
       </CollapsibleContent>
     </Collapsible>
+  )
+}
+
+/** A project's: open, since what folds is the report it is in. */
+function ProjectBand({ project }: { project: string }) {
+  const t = useT()
+  const read = useStatistics(project)
+  return (
+    <section className="flex min-w-0 flex-col gap-3" aria-label={t("Statistics")} data-slot="statistics-band">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <Eyebrow>{t("Statistics")}</Eyebrow>
+        <PeriodPicker read={read} project={project} />
+      </div>
+      <Answer read={read} project={project} />
+    </section>
+  )
+}
+
+type Read = ReturnType<typeof useStatistics>
+
+/** The periods, the two dates of one's own, and the export. */
+function PeriodPicker({ read, project }: { read: Read; project?: string }) {
+  const t = useT()
+  const { period, setPeriod, choose, valid } = read
+  const today = format(new Date(), ISO)
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {period.range === "custom" ? (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <Input
+            type="date"
+            aria-label={t("From")}
+            className="h-8 w-auto"
+            value={period.from}
+            max={period.to || today}
+            onChange={(event) => setPeriod((known) => ({ ...known, from: event.target.value }))}
+          />
+          <span className="text-muted-foreground">→</span>
+          <Input
+            type="date"
+            aria-label={t("To")}
+            className="h-8 w-auto"
+            value={period.to}
+            min={period.from}
+            max={today}
+            onChange={(event) => setPeriod((known) => ({ ...known, to: event.target.value }))}
+          />
+        </div>
+      ) : null}
+      <Tabs value={period.range} onValueChange={(value) => choose(value as Range)}>
+        <TabsList className="h-8">
+          {RANGES.map((range) => (
+            <TabsTrigger key={range.key} value={range.key} className="text-xs">
+              {t(range.label)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+      {valid ? (
+        <Button variant="outline" size="sm" asChild>
+          <a href={spendingLink(period.from, period.to, project)} download>
+            <Download aria-hidden />
+            {t("Export (CSV)")}
+          </a>
+        </Button>
+      ) : null}
+    </div>
+  )
+}
+
+/** What was read, or why it was not, or that it is on its way. */
+function Answer({ read: { figures, problem }, project }: { read: Read; project?: string }) {
+  const t = useT()
+  return (
+    <>
+      {problem ? (
+        <p className="text-warning border-warning/30 bg-warning/10 rounded-xl border px-4 py-2.5 text-sm">{problem}</p>
+      ) : null}
+      {figures ? (
+        <Figures figures={figures} project={project} />
+      ) : problem ? null : (
+        <p className="text-muted-foreground flex items-center gap-3 text-sm">
+          <Robot state="thinking" size={32} />
+          {t("Counting the tickets…")}
+        </p>
+      )}
+    </>
   )
 }
 

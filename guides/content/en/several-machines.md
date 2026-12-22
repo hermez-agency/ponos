@@ -22,7 +22,7 @@ A laptop sleeps; a server does not. Nothing in Ponos assumes a desktop, but a fe
 - **Claude Code needs its own sign-in there** — once, or `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`, or an `ANTHROPIC_API_KEY`, billed per token;
 - **pull requests need GitHub without a keyring** — a GitHub App connected from the console, or a scoped `GH_TOKEN`;
 - **desktop notifications have no screen** — Telegram, Slack or the console's push notifications become how you hear about anything;
-- **paths differ** — a project's *Repository path*, in its Settings tab, is kept in each machine's `ponos.db`, so each machine sets its own.
+- **paths differ** — a project's *Local folder*, in its Settings tab, is kept in each machine's `ponos.db`, so each machine sets its own.
 
 The Dokploy template or `compose.yaml` puts the whole of it in a container.
 

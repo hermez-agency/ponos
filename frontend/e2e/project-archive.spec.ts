@@ -70,3 +70,20 @@ test("a project is archived, shown again by the filter, and unarchived", async (
   await expect(filter(page)).toHaveCount(0)
   await expect(card(page, "Old wiki")).toBeVisible()
 })
+
+test("an admin archives it from its settings, with a button in sight, and brings it back", async ({ page }) => {
+  await open(page)
+  await card(page, "Old wiki").click()
+  await page.getByRole("tab", { name: "Settings", exact: true }).click()
+  const away = page.locator('[data-card="project-put-away"]')
+  await expect(away.getByRole("button", { name: "Delete the project" })).toBeVisible()
+  await away.getByRole("button", { name: "Archive the project" }).click()
+  await expect(page.getByText("Project “Old wiki” archived")).toBeVisible()
+  // Its own header says so, without a reload.
+  await expect(page.locator('[data-slot="project-summary"] [data-slot="project-archived"]')).toBeVisible()
+  expect(await shelved(page, "Old wiki")).toBe(true)
+
+  await away.getByRole("button", { name: "Unarchive" }).click()
+  await expect(away.getByRole("button", { name: "Archive the project" })).toBeVisible()
+  expect(await shelved(page, "Old wiki")).toBe(false)
+})

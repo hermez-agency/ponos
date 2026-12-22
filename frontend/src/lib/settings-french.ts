@@ -1204,10 +1204,25 @@ export const SETTINGS_FRENCH: Record<string, string> = {
   "Templates take their values from the JSON received: {{title}}, {{url}}. {{either}} takes the first one that is filled in.": "Les gabarits puisent dans le JSON reçu : {{title}}, {{url}}. {{either}} prend le premier qui est rempli.",
   "Name": "Nom",
   "Tool": "Outil",
-  // The first card of a project's settings (project-info.tsx).
-  "Project information": "Informations du projet",
-  "Its id on the board, and where this machine keeps its repository.":
-    "Son identifiant sur le board, et l’endroit où cette machine garde son dépôt.",
+  // A project's settings: what it is (project-identity.tsx), and the titles of the tab.
+  "Automations": "Automatisations",
+  "Danger zone": "Zone sensible",
+  "Saved, its repository and its local folder are forgotten: its tickets come back as a document.":
+    "Une fois enregistré, son dépôt et son dossier local sont oubliés : ses tickets reviennent sous forme de document.",
+  "Say where its code is in the card below: the type is saved with it.":
+    "Indiquez où est son code dans la carte ci-dessous : le type s’enregistre avec.",
+  "GitHub repository": "Dépôt GitHub",
+  "Open the repository": "Ouvrir le dépôt",
+  "Set by an administrator, who alone can change it.":
+    "Fixé par un administrateur, qui seul peut le changer.",
+  "Archive or delete": "Archiver ou supprimer",
+  "Archive the project": "Archiver le projet",
+  "Back in the list and the pickers; its ideas and its schedules start again.":
+    "De retour dans la liste et les sélecteurs ; ses idées et ses récurrences reprennent.",
+  "It leaves the console for good. What becomes of its tickets is asked first.":
+    "Il quitte la console pour de bon. Le sort de ses tickets est demandé avant.",
+  "The tickets without a project go here: it can be neither archived nor deleted.":
+    "Les tickets sans projet arrivent ici : il ne peut être ni archivé ni supprimé.",
   "Project": "Projet",
   "Arrives as": "Arrive en",
   "Draft": "Brouillon",

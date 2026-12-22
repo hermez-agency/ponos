@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test"
  * It was a name to click on a card most of which did nothing, and a button
  * under it to open the page. What is tested is the way a user goes: a click
  * anywhere on the card, a middle click for a tab, Tab then Enter — and, from
- * the page, the form in a drawer, a field changed, Save.
+ * the page, its settings, a field changed, Save.
  */
 
 const LIST = "/?view=console/projects/list&variant=cards"
@@ -17,13 +17,10 @@ async function open(page: Page, path = LIST) {
 }
 
 const card = (page: Page, name: string) => page.locator("[data-project-card]", { hasText: name })
-const drawer = (page: Page) => page.locator('[data-slot="drawer-popup"]')
-
-/** The header's “…”, where the edit entry waits with the image and the diagnostic. */
-async function edit(page: Page, name = "Website") {
-  await page.getByRole("button", { name: `More actions on “${name}”` }).click()
-  await page.getByRole("menuitem", { name: "Edit" }).click()
-}
+const identity = (page: Page) => page.locator('[data-card="project-identity"]')
+const code = (page: Page) => page.locator('[data-card="project-code"]')
+const save = (card: ReturnType<typeof identity>) => card.getByRole("button", { name: "Save", exact: true })
+const reportLine = (page: Page) => page.locator('[data-slot="project-report-line"]')
 
 /** The page of a project: its address, and its name in the header. */
 async function onThePageOf(page: Page, name: string) {
@@ -31,12 +28,11 @@ async function onThePageOf(page: Page, name: string) {
   await expect(page.getByRole("heading", { name })).toBeVisible()
 }
 
-async function openWebsiteForm(page: Page) {
+async function openWebsiteSettings(page: Page) {
   await card(page, "Website").click()
   await onThePageOf(page, "Website")
-  await edit(page)
-  await expect(drawer(page)).toBeVisible()
-  await expect(drawer(page).getByRole("textbox", { name: /^Name/ })).toHaveValue("Website")
+  await page.getByRole("tab", { name: "Settings", exact: true }).click()
+  await expect(identity(page).getByLabel("Name", { exact: true })).toHaveValue("Website")
 }
 
 test.describe("at 1440px", () => {
@@ -135,31 +131,15 @@ test.describe("at 1440px", () => {
     await onThePageOf(page, "Website")
   })
 
-  test("the form opens in a drawer from the project's page", async ({ page }) => {
-    await open(page)
-    await openWebsiteForm(page)
-    // The brief is read too: the drawer asks for the project.
-    await expect(drawer(page).getByText("The brief of Website.")).toBeVisible()
-    // A link to the page it is opened from would be a link to where you are.
-    await expect(drawer(page).getByRole("link", { name: "Open the project's page" })).toHaveCount(0)
-    await expect.poll(async () => Math.round((await drawer(page).boundingBox())?.width ?? 0)).toBe(640)
-  })
-
-  test("Escape, the cross and a click beside it close the drawer", async ({ page }) => {
-    await open(page)
-    await openWebsiteForm(page)
-    await page.keyboard.press("Escape")
-    await expect(drawer(page)).toBeHidden()
-
-    await edit(page)
-    await expect(drawer(page)).toBeVisible()
-    await drawer(page).locator('[data-slot="drawer-close"]').click()
-    await expect(drawer(page)).toBeHidden()
-
-    await edit(page)
-    await expect(drawer(page)).toBeVisible()
-    await page.mouse.click(20, 450)
-    await expect(drawer(page)).toBeHidden()
+  test("the old address of the form, alone or over the list, opens the settings", async ({ page }) => {
+    const id = "0000000000000000000000000000cafe"
+    for (const view of [`console/projects/update/${id}`, `console/projects/list/projects/update/${id}`]) {
+      await open(page, `/?view=${view}`)
+      await expect(page).toHaveURL(new RegExp(`view=console/projects/read/${id}&tab=settings`))
+      await expect(page.getByRole("tab", { name: "Settings", exact: true })).toHaveAttribute("aria-selected", "true")
+      await expect(identity(page).getByLabel("Name", { exact: true })).toHaveValue("Website")
+      await expect(page.locator('[data-slot="drawer-popup"]')).toHaveCount(0)
+    }
   })
 
   test("the settings say the short id, and copy the whole one", async ({ page }) => {
@@ -167,53 +147,115 @@ test.describe("at 1440px", () => {
     await open(page)
     await card(page, "Website").click()
     await onThePageOf(page, "Website")
-    // Not in the header any more: in Settings, “Project information”.
+    // Not in the header any more: in Settings, “The project”.
     await expect(page.locator('[data-slot="project-id"]')).toHaveCount(0)
     await page.getByRole("tab", { name: "Settings", exact: true }).click()
-    const said = page.locator('[data-card="project-info"] [data-slot="project-id"]')
+    const said = identity(page).locator('[data-slot="project-id"]')
     await expect(said).toHaveText(/#0000cafe/)
     await expect(page.getByText("#0000000000000000000000000000cafe")).toHaveCount(0)
     await said.getByRole("button", { name: "Copy the full id" }).click()
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("0000000000000000000000000000cafe")
   })
 
-  test("the type, the description and the site are changed in the drawer", async ({ page }) => {
+  test("the type, the description and the site are changed in the settings", async ({ page }) => {
     await open(page)
-    await openWebsiteForm(page)
-    const form = drawer(page)
+    await openWebsiteSettings(page)
     // Writing: nothing left to say about where its code is.
-    await form.getByRole("button", { name: "Writing" }).click()
-    await expect(form.getByRole("textbox", { name: /^GitHub/ })).toHaveCount(0)
-    await form.getByRole("button", { name: "Code" }).click()
-    await expect(form.getByRole("textbox", { name: /^GitHub/ })).toHaveValue("example/website")
+    await identity(page).getByRole("button", { name: "Writing" }).click()
+    await expect(code(page)).toHaveCount(0)
+    await expect(identity(page).getByText("its repository and its local folder are forgotten", { exact: false })).toBeVisible()
+    await identity(page).getByRole("button", { name: "Code" }).click()
+    await expect(code(page).getByLabel("GitHub repository")).toHaveValue("example/website")
 
-    await form.getByRole("textbox", { name: /^Site/ }).fill("not an address")
-    await form.getByRole("button", { name: "Save" }).click()
-    await expect(form.getByText("Write the whole address, from https://.")).toBeVisible()
+    // The name is needed, and an address is a whole one.
+    await identity(page).getByLabel("Name", { exact: true }).fill(" ")
+    await identity(page).getByLabel("Site").fill("not an address")
+    await save(identity(page)).click()
+    await expect(identity(page).getByText("A project needs a name.")).toBeVisible()
+    await expect(identity(page).getByText("Write the whole address, from https://.")).toBeVisible()
 
-    await form.getByRole("textbox", { name: /^Description/ }).fill("What journalists download.")
-    await form.getByRole("textbox", { name: /^Site/ }).fill("https://example.com")
-    await form.getByRole("button", { name: "Save" }).click()
-    await expect(drawer(page)).toBeHidden()
+    await identity(page).getByLabel("Name", { exact: true }).fill("Website")
+    await identity(page).getByLabel("Description").fill("What journalists download.")
+    await identity(page).getByLabel("Site").fill("https://example.com")
+    await save(identity(page)).click()
+    await expect(save(identity(page))).toBeDisabled()
 
     await page.reload()
-    await edit(page)
-    await expect(form.getByRole("textbox", { name: /^Description/ })).toHaveValue("What journalists download.")
-    await expect(form.getByRole("textbox", { name: /^Site/ })).toHaveValue("https://example.com")
-    await expect(form.getByRole("button", { name: "Code" })).toHaveAttribute("aria-pressed", "true")
+    await expect(identity(page).getByLabel("Description")).toHaveValue("What journalists download.")
+    await expect(identity(page).getByLabel("Site")).toHaveValue("https://example.com")
+    await expect(identity(page).getByRole("button", { name: "Code" })).toHaveAttribute("aria-pressed", "true")
   })
 
-  test("a save closes the drawer, and the list says the new name", async ({ page }) => {
+  test("the GitHub repository is read, opened and changed in the settings", async ({ page }) => {
+    await open(page)
+    await openWebsiteSettings(page)
+    const field = code(page).getByLabel("GitHub repository")
+    const link = code(page).getByRole("link", { name: "Open the repository" })
+    await expect(field).toHaveValue("example/website")
+    await expect(link).toHaveAttribute("href", "https://github.com/example/website")
+
+    await field.fill("not a repository")
+    await expect(link).toHaveCount(0)
+    await save(code(page)).click()
+    await expect(code(page).getByText("Write it as owner/repo, or paste the clone URL.")).toBeVisible()
+
+    // What the "New project" window says of it as it is typed, and then the header.
+    await field.fill("example/other")
+    await expect(code(page).getByText("Not cloned on this machine yet: it will be at the first ticket.")).toBeVisible()
+    await save(code(page)).click()
+    await expect(save(code(page))).toBeDisabled()
+    const header = page.locator('[data-slot="project-repository"]')
+    await expect(header).toHaveText("example/other")
+    await page.reload()
+    await expect(field).toHaveValue("example/other")
+
+    // Neither a repository nor a folder is a writing project, which its type says: refused.
+    await field.fill("")
+    await save(code(page)).click()
+    await expect(code(page).getByRole("alert")).toBeVisible()
+
+    await field.fill("example/website")
+    await save(code(page)).click()
+    await expect(header).toHaveText("example/website")
+  })
+
+  test("a writing project has no code card until its type says so", async ({ page }) => {
+    await open(page)
+    await card(page, "Journal").click()
+    await onThePageOf(page, "Journal")
+    await page.getByRole("tab", { name: "Settings", exact: true }).click()
+    await expect(identity(page).getByRole("button", { name: "Writing" })).toHaveAttribute("aria-pressed", "true")
+    await expect(code(page)).toHaveCount(0)
+    await identity(page).getByRole("button", { name: "Code" }).click()
+    await expect(code(page).getByLabel("GitHub repository")).toHaveValue("")
+    // The type alone is not something to save: it goes with the repository.
+    await expect(save(identity(page))).toBeDisabled()
+    await expect(identity(page).getByText("Say where its code is in the card below", { exact: false })).toBeVisible()
+  })
+
+  test("the project of the tickets without one has no type, no code, and says it stays", async ({ page }) => {
+    await open(page)
+    await card(page, "Unknown").click()
+    await onThePageOf(page, "Unknown")
+    await page.getByRole("tab", { name: "Settings", exact: true }).click()
+    await expect(identity(page).getByRole("group", { name: "Type" })).toHaveCount(0)
+    await expect(code(page)).toHaveCount(0)
+    const away = page.locator('[data-card="project-put-away"]')
+    await expect(away).toContainText("it can be neither archived nor deleted")
+    await expect(away.getByRole("button")).toHaveCount(0)
+  })
+
+  test("a new name is said by the header at once, and by the list", async ({ page }) => {
     await open(page)
     await card(page, "Newsletter").click()
     await onThePageOf(page, "Newsletter")
-    await edit(page, "Newsletter")
-    const name = drawer(page).getByRole("textbox", { name: /^Name/ })
+    await page.getByRole("tab", { name: "Settings", exact: true }).click()
+    const name = identity(page).getByLabel("Name", { exact: true })
     await expect(name).toHaveValue("Newsletter")
     await name.fill("Weekly letter")
-    await drawer(page).getByRole("button", { name: "Save" }).click()
-    await expect(drawer(page)).toBeHidden()
-    await page.goBack()
+    await save(identity(page)).click()
+    await expect(page.getByRole("heading", { name: "Weekly letter" })).toBeVisible()
+    await page.getByRole("link", { name: "Projects", exact: true }).last().click()
     await expect(card(page, "Weekly letter")).toBeVisible()
   })
 })
@@ -221,15 +263,16 @@ test.describe("at 1440px", () => {
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  test("the “…” menu stays on the line of “New ticket”", async ({ page }) => {
+  test("the header has no menu, and the settings keep to the phone's width", async ({ page }) => {
     await open(page)
     await card(page, "Website").click()
     await onThePageOf(page, "Website")
-    const create = await page.getByRole("link", { name: "New ticket", exact: true }).boundingBox()
-    const more = await page.getByRole("button", { name: "More actions on “Website”" }).boundingBox()
-    expect(create && more && Math.round(more.y + more.height / 2)).toBe(create && Math.round(create.y + create.height / 2))
-    const width = await page.evaluate(() => document.documentElement.scrollWidth)
-    expect(width, "no sideways scroll").toBeLessThanOrEqual(390)
+    await expect(page.getByRole("link", { name: "New ticket", exact: true })).toBeVisible()
+    await expect(page.locator("[data-project-menu]")).toHaveCount(0)
+    await page.locator('[data-slot="project-more-tab"]').click()
+    await page.getByRole("menuitem", { name: "Settings", exact: true }).click()
+    await expect(page.locator('[data-card="project-self-review"]')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), "no sideways scroll").toBeLessThanOrEqual(390)
   })
 
   test("three tabs, the list by default, and the rest behind More", async ({ page }) => {
@@ -252,13 +295,17 @@ test.describe("on a phone", () => {
     await expect(page.locator('[data-slot="ticket-fields"]')).toBeHidden()
     await expect(page.getByRole("link", { name: "New ticket", exact: true })).toBeInViewport()
     expect(await page.evaluate(() => document.documentElement.scrollWidth), "no sideways scroll").toBeLessThanOrEqual(390)
+    // Nothing over the ticket at work: the report's line is under the list.
+    const row = (await page.locator('[data-slot="table"]').boundingBox())!
+    expect((await reportLine(page).boundingBox())!.y).toBeGreaterThan(row.y)
     // Every other tab is behind More, and still has its address.
     await page.locator('[data-slot="project-more-tab"]').click()
-    await expect(page.getByRole("menuitem")).toContainText(["Report", "Schedules", "Context", "Settings"])
+    await expect(page.getByRole("menuitem")).toHaveText(["Schedules", "Context", "Settings"])
     await page.getByRole("menuitem", { name: "Context", exact: true }).click()
     await expect(page).toHaveURL(/tab=context/)
     await page.goto(page.url().replace("tab=context", "tab=report"))
-    await expect(page.locator('[data-slot="statistics-band"]')).toBeVisible()
+    // Asked for by its address, the report is what is read first.
+    await expect(page.locator('[data-slot="statistics-band"]')).toBeInViewport()
   })
 
   test("a layout picked on purpose is kept over the phone's default", async ({ page }) => {
@@ -271,16 +318,6 @@ test.describe("on a phone", () => {
     await expect(page.getByRole("tab", { name: "Columns" })).toHaveAttribute("aria-selected", "true")
   })
 
-  test("the drawer takes the whole screen", async ({ page }) => {
-    await open(page)
-    await openWebsiteForm(page)
-    await expect
-      .poll(async () => {
-        const box = await drawer(page).boundingBox()
-        return box && [Math.round(box.x), Math.round(box.y), Math.round(box.width), Math.round(box.height)]
-      })
-      .toEqual([0, 0, 390, 844])
-  })
 })
 
 test.describe("the statistics of a project", () => {
@@ -290,8 +327,7 @@ test.describe("the statistics of a project", () => {
     await open(page)
     await card(page, "Website").click()
     await onThePageOf(page, "Website")
-    await page.locator('[data-slot="project-more-tab"]').click()
-    await page.getByRole("menuitem", { name: "Report", exact: true }).click()
+    await reportLine(page).click()
     const band = page.locator('[data-slot="statistics-band"]')
     await expect(band.getByRole("tab", { name: "7 days" })).toHaveAttribute("aria-selected", "true")
 
@@ -307,8 +343,10 @@ test.describe("the statistics of a project", () => {
     const width = await page.evaluate(() => document.documentElement.scrollWidth)
     expect(width, "no sideways scroll").toBeLessThanOrEqual(390)
 
-    await band.getByRole("button", { name: /Statistics/ }).click()
-    await expect(band.getByText("No ticket of this project over this period.")).toBeHidden()
+    // Folded again: one line, which says the period picked.
+    await reportLine(page).click()
+    await expect(band).toHaveCount(0)
+    await expect(reportLine(page)).toContainText("30 days")
   })
 })
 
@@ -326,7 +364,7 @@ test.describe("the blocks of a project", () => {
     await open(page)
     await card(page, "Website").click()
     await onThePageOf(page, "Website")
-    await page.getByRole("tab", { name: "Report", exact: true }).click()
+    await reportLine(page).click()
     const band = page.locator('[data-slot="statistics-band"]')
     const panel = band.getByText("Blocks, by cause and week", { exact: true })
     await expect(band.getByText("Activity", { exact: true })).toBeVisible()
@@ -475,7 +513,7 @@ test.describe("the page of a project", () => {
     await card(page, "Website").click()
     await onThePageOf(page, "Website")
     await tab(page, "Settings").click()
-    await expect(page.locator('[data-card="project-info"]').getByText("Not cloned on this machine yet")).toBeVisible()
+    await expect(code(page).getByText("Not cloned on this machine yet")).toBeVisible()
     await expect(page.getByText("wherever the clone is")).toHaveCount(0)
   })
 })
@@ -486,7 +524,7 @@ test.describe("the settings of a project", () => {
   // Website rather than Newsletter: another test renames Newsletter meanwhile.
   const WEBSITE = "/?view=console/projects/read/0000000000000000000000000000cafe"
   const own = (page: Page) => page.getByRole("switch", { name: "Its own review setting" })
-  const code = (page: Page) => page.getByRole("switch", { name: "Code tickets" })
+  const codeSwitch = (page: Page) => page.getByRole("switch", { name: "Code tickets" })
   // `open` waits for Website, which neither of these pages names.
   const go = async (page: Page, path: string) => {
     await page.context().addCookies([{ name: "ponos_token", value: "e2e", url: test.info().project.use.baseURL }])
@@ -503,7 +541,7 @@ test.describe("the settings of a project", () => {
     await expect(page.getByText("Off: this project follows the global settings.")).toBeVisible()
     for (const label of ["Code tickets", "Publication tickets", "Writing tickets", "External action tickets"])
       await expect(page.getByRole("switch", { name: label })).toBeDisabled()
-    await expect(code(page)).toHaveAttribute("aria-checked", "false")
+    await expect(codeSwitch(page)).toHaveAttribute("aria-checked", "false")
     await expect(page.getByRole("link", { name: "Change them in the global settings" })).toBeVisible()
     // The same « ? » as the global card, with the same sentence behind it.
     await page.getByRole("button", { name: "More about “Code tickets”" }).click()
@@ -513,14 +551,14 @@ test.describe("the settings of a project", () => {
     // On: started from the global values, then a switch of its own.
     await own(page).click()
     await expect(own(page)).toHaveAttribute("aria-checked", "true")
-    await expect(code(page)).toBeEnabled()
-    await expect(code(page)).toHaveAttribute("aria-checked", "false")
-    await code(page).click()
-    await expect(code(page)).toHaveAttribute("aria-checked", "true")
+    await expect(codeSwitch(page)).toBeEnabled()
+    await expect(codeSwitch(page)).toHaveAttribute("aria-checked", "false")
+    await codeSwitch(page).click()
+    await expect(codeSwitch(page)).toHaveAttribute("aria-checked", "true")
 
     await page.reload()
     await expect(own(page)).toHaveAttribute("aria-checked", "true")
-    await expect(code(page)).toHaveAttribute("aria-checked", "true")
+    await expect(codeSwitch(page)).toHaveAttribute("aria-checked", "true")
 
     // The global card names it, and leads back to it.
     await go(page, "/?view=console/settings/read/config/execution")
@@ -533,8 +571,8 @@ test.describe("the settings of a project", () => {
     // Off again: the global switch shows, and the project's is forgotten.
     await own(page).click()
     await expect(own(page)).toHaveAttribute("aria-checked", "false")
-    await expect(code(page)).toHaveAttribute("aria-checked", "false")
-    await expect(code(page)).toBeDisabled()
+    await expect(codeSwitch(page)).toHaveAttribute("aria-checked", "false")
+    await expect(codeSwitch(page)).toBeDisabled()
   })
 
   test("choose the browser of its external tickets, and see the sites its profile is signed in to", async ({ page }) => {
@@ -592,8 +630,8 @@ test.describe("the settings of a project", () => {
   test("set its repository path and its vault keys without touching the TOML", async ({ page }) => {
     await go(page, `${WEBSITE}&tab=settings`)
     await onThePageOf(page, "Website")
-    const path = () => page.locator('[data-card="project-path"]')
-    const pathInput = () => path().getByRole("textbox", { name: "Path", exact: true })
+    const path = () => code(page)
+    const pathInput = () => path().getByLabel("Local folder")
     const vault = () => page.locator('[data-card="project-vault"]')
     const vaultInput = () => vault().getByRole("textbox", { name: "Keys", exact: true })
 
@@ -603,6 +641,10 @@ test.describe("the settings of a project", () => {
     await expect(path().getByRole("button", { name: "Save" })).toBeDisabled()
     await page.reload()
     await expect(pathInput()).toHaveValue("~/workspace/website")
+    // One folder, on the project's page: nothing left in the settings an admin alone writes.
+    const id = "0000000000000000000000000000cafe"
+    expect((await (await page.request.get(`/api/projects/${id}/settings`)).json()).path.value).toBe("")
+    expect((await (await page.request.get(`/api/projects/${id}`)).json()).path).toBe("~/workspace/website")
 
     await expect(vaultInput()).toHaveValue("")
     await vaultInput().fill("NPM_TOKEN = hermez/npm")
@@ -627,19 +669,26 @@ test.describe("the settings of a project", () => {
 /* What a project is opened for, on a laptop's first screen: its tickets.
  *
  * The header is short — the mark and the name, where its tickets stand, a link
- * to the repository, "New ticket" and a "…" — and the tabs lead straight to the
- * list's search and the tickets. The goals and the statistics are the Report
- * tab's: asked for when that tab is opened, so the board does not jump when
- * they answer. */
+ * to the repository, "New ticket" — and the tabs lead straight to one line, the
+ * list's search and the tickets. The line is the report, folded: its height is
+ * kept before its figures answer, so the board does not jump, and the goals and
+ * the charts are fetched once it is unfolded. */
 test.describe("the first screen of a project", () => {
   test.use({ viewport: { width: 1440, height: 960 } })
 
   const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true })
 
-  test("shows a ticket's title and “New ticket”, and asks for no figure", async ({ page }) => {
-    const asked: string[] = []
+  test("shows a ticket's title and “New ticket”, and the figures move nothing", async ({ page }) => {
+    const goals: string[] = []
     page.on("request", (request) => {
-      if (new URL(request.url()).pathname.startsWith("/api/statistics")) asked.push(request.url())
+      if (/goal-cards|statistics-band/.test(new URL(request.url()).pathname)) goals.push(request.url())
+    })
+    // The figures answer late: the line is there before them, as tall.
+    let answer = () => {}
+    const late = new Promise<void>((resolve) => (answer = resolve))
+    await page.route("**/api/statistics*", async (route) => {
+      await late
+      await route.fallback()
     })
     await open(page)
     await card(page, "Journal").click()
@@ -654,6 +703,8 @@ test.describe("the first screen of a project", () => {
     await dialog.getByRole("button", { name: "Launch the ticket" }).click()
     await expect(dialog).toBeHidden()
 
+    // The dashboard's charts are not this page's: what is fetched from here on is.
+    goals.length = 0
     // As somebody opening it later finds it. Journal rather than Website: the
     // statistics of Website are tested on a project with no ticket in the period.
     await page.reload()
@@ -661,49 +712,52 @@ test.describe("the first screen of a project", () => {
     const title = page.getByText("On the first screen").filter({ visible: true }).first()
     await expect(title).toBeInViewport()
     await expect(create).toBeInViewport()
-    // Under the tabs, the list's search, then the tickets: no block of figures between.
+    // Under the tabs, one line, the list's search, then the tickets: no block of figures between.
     await expect(page.locator('[data-slot="statistics-band"]')).toHaveCount(0)
     await expect(page.locator('[data-slot="project-cover"]')).toHaveCount(0)
     const where = (await title.boundingBox())!.y
-    await page.waitForTimeout(1_000)
+    const figures = page.locator('[data-slot="project-report-figures"]')
+    await expect(figures).toHaveCount(0)
+    answer()
+    await expect(figures).toContainText("7 days")
+    await expect(figures).toContainText("created")
     expect((await title.boundingBox())!.y, "the tickets do not move").toBe(where)
-    expect(asked, "the figures are not asked for on the tickets").toEqual([])
+    expect(goals, "the goals and the charts wait for the line to be unfolded").toEqual([])
   })
 
   test("the report holds the figures, their periods and the export, and its address opens it", async ({ page }) => {
     await open(page)
     await card(page, "Website").click()
     await onThePageOf(page, "Website")
-    await tab(page, "Report").click()
+    await expect(tab(page, "Report")).toHaveCount(0)
+    await reportLine(page).click()
     await expect(page).toHaveURL(/tab=report/)
     const band = page.locator('[data-slot="statistics-band"]')
     await expect(band.getByRole("tab", { name: "30 days" })).toBeVisible()
     await expect(band.getByRole("link", { name: "Export (CSV)" })).toHaveAttribute("href", /\/api\/spending\.csv\?.*project=Website/)
     // A reload, or the address pasted elsewhere, comes back to it.
     await page.reload()
-    await expect(tab(page, "Report")).toHaveAttribute("aria-selected", "true")
+    await expect(tab(page, "Tickets")).toHaveAttribute("aria-selected", "true")
+    await expect(reportLine(page)).toHaveAttribute("aria-expanded", "true")
     await expect(band).toBeVisible()
-    await tab(page, "Tickets").click()
+    await reportLine(page).click()
     await expect(band).toHaveCount(0)
+    await expect(page).toHaveURL(/tab=tickets/)
   })
 
-  test("the “…” holds Edit, the image and the diagnostic", async ({ page }) => {
+  test("the settings hold the image and the diagnostic, and the header no menu", async ({ page }) => {
     await open(page)
-    await card(page, "Website").click()
-    await onThePageOf(page, "Website")
-    await page.getByRole("button", { name: "More actions on “Website”" }).click()
-    for (const name of ["Edit", "Change the image", "Diagnose", "Archive"])
-      await expect(page.getByRole("menuitem", { name })).toBeVisible()
+    await openWebsiteSettings(page)
+    await expect(page.locator("[data-project-menu]")).toHaveCount(0)
 
-    await page.getByRole("menuitem", { name: "Change the image" }).click()
+    await page.getByRole("button", { name: "Change the image" }).click()
     const pictures = page.getByRole("dialog", { name: "Change the image" })
     await expect(pictures.getByRole("tab", { name: "Cover" })).toBeVisible()
     await pictures.getByRole("button", { name: "Cancel" }).click()
     await expect(pictures).toBeHidden()
 
     // A diagnostic of this project: the dialog comes with both settled.
-    await page.getByRole("button", { name: "More actions on “Website”" }).click()
-    await page.getByRole("menuitem", { name: "Diagnose" }).click()
+    await page.getByRole("link", { name: "Diagnose", exact: true }).click()
     const dialog = page.getByRole("dialog")
     await expect(dialog.getByRole("group").filter({ hasText: "Project" }).getByRole("combobox")).toContainText("Website")
     await expect(page).toHaveURL(/diagnostic/)

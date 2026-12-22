@@ -37,7 +37,7 @@ page](tickets.md#a-tickets-page-the-mission-the-result-and-the-journal).
 icon — an emoji or a small image in front of its title — are the thumbnail in the list of
 projects and the mark of the project's page; a project with neither gets its initial on a
 colour of its own, and no band at all: the cover is drawn only once one is chosen.
-*Change the image*, in the “…” menu of the project's header, uploads a file (shrunk to 1500 px, WebP, before it leaves the browser),
+*Change the image*, in the first card of the project's *Settings* tab, uploads a file (shrunk to 1500 px, WebP, before it leaves the browser),
 takes a pasted address, or an emoji for the icon. A file is kept beside `ponos.db`; an
 address is somebody else's image, shown through a copy the console keeps under
 `~/.local/state/ponos/images/`.
@@ -308,7 +308,7 @@ by hand — and Ponos creates them on the board.
 **It starts from a sentence.** The title is the symptom as you would say it, the project is
 optional. Four ways to write one:
 
-- the console: **Diagnose** in the “…” menu of a project's header, or *Diagnose a problem*
+- the console: **Diagnose** in the *Diagnostic* card of a project's *Settings* tab, or *Diagnose a problem*
   in the command palette (Ctrl/⌘ K) — the *New ticket* dialog, its type already
   *Diagnostic*. When the health checks already know what is wrong with that project — a
   path that is no repository, a remote that does not answer — the header says it beside
@@ -730,8 +730,8 @@ and *Run it again*: the ticket is moved there and goes back to *Ready* in one ge
 #### Archiving a project
 
 A project you no longer look after can be **archived** rather than deleted: *Archive* in
-the project's “…” menu, on its card, its row or its page (*Unarchive* in the same place
-puts it back). It is a box on the project's page — the `Shelved` property, set to unticked
+the project's “…” menu, on its card or its row, or *Archive the project*, the last card of its
+page's *Settings* tab (*Unarchive* in the same place puts it back). It is a box on the project's page — the `Shelved` property, set to unticked
 on every project by a migration of `ponos.db` — and nothing like a project in the trash,
 which is a deleted one and is still refused by every ticket that names it.
 

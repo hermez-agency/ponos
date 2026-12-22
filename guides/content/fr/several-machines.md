@@ -22,7 +22,7 @@ Rien dans Ponos ne suppose un bureau, mais quelques choses changent sur un serve
 - **Claude Code a besoin de sa propre connexion là-bas** — une fois, ou `CLAUDE_CODE_OAUTH_TOKEN` tiré de `claude setup-token`, ou une `ANTHROPIC_API_KEY`, facturée au token ;
 - **les pull requests ont besoin de GitHub sans trousseau** — une GitHub App connectée depuis la console, ou un `GH_TOKEN` limité aux dépôts utiles ;
 - **les notifications de bureau n'ont pas d'écran** — Telegram, Slack ou les notifications push de la console deviennent ta seule façon d'être prévenu ;
-- **les chemins diffèrent** — le *Chemin du dépôt* d'un projet, dans son onglet Réglages, est gardé dans le `ponos.db` de chaque machine : chacune règle le sien.
+- **les chemins diffèrent** — le *Dossier local* d'un projet, dans son onglet Réglages, est gardé dans le `ponos.db` de chaque machine : chacune règle le sien.
 
 Le modèle Dokploy ou `compose.yaml` met le tout dans un conteneur.
 
