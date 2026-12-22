@@ -67,9 +67,20 @@ nouveauté mise en avant dans Ponos demande que sa capture soit déjà au site.
   importent `ponos` et cassent avec lui, pas avec le site ;
 - de `tests/test_release.py`, les cas des versions, de la console et des liens du guide.
 
-## Ce que le deuxième ticket doit trancher
+## Après le deuxième ticket (PON-844)
 
-1. Où vont les images du guide et du README, et leurs liens.
-2. Qui met à jour le compte des pull requests du README.
-3. Le texte de `CONTRIBUTING.md` sur la mascotte : il nomme encore `docs/mascot/` comme la
-   source. `/docs/contributing/` en est tirée, et ce ticket ne devait changer aucune page.
+`hermez-agency/ponos-website` existe, avec les sources importées depuis `2a1139ca6` et leur
+historique. Ses pages écrites à la main sont dans `public/`, le build écrit `dist/`, et rien
+de généré n'y est commité. `the-ponos.app` reste servi par le `docs/` de ce dépôt.
+
+Tranché :
+
+1. Les images du guide et du README restent sous `docs/` ; le site les prend d'un clone, par
+   `site.toml`. Les déplacer revient à PON-845, avec leurs liens et leurs lignes.
+2. Le build du nouveau dépôt n'écrit pas dans le README de Ponos : son compte de pull
+   requests ne bougera plus quand la vitrine partira d'ici. PON-845 le retire ou le confie à
+   quelqu'un.
+3. `CONTRIBUTING.md` n'a pas changé : `/docs/contributing/` en est tirée.
+
+À faire avant la bascule : **reporter dans `ponos-website` ce qui a changé sur le site ici
+depuis `2a1139ca6`** (PW-1) — à commencer par la page « Ponos Chat » (PR #847).
