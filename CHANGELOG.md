@@ -16,6 +16,10 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 ## [Unreleased]
 
+### Fixed
+
+- **La CI ne rougit plus au hasard sur « closed never came ».** Le faux Chromium du test d'annulation s'annonçait démarré avant de savoir se fermer ; rien ne change pour l'annulation elle-même, qui fermait bien le navigateur.
+
 ## [1.0.1] - 2026-12-22
 
 **Ponos passe en version 1.** Le board est le sien — la console et `ponos.db`, sans Notion ni autre service —, un démon lance les tickets en continu, et `config.toml` tient en une trentaine de clés. À partir d'ici, le numéro dit ce que l'en-tête de ce fichier promet : une mise à jour qui demande un geste sur votre machine change le premier chiffre, les autres s'installent sans vous.

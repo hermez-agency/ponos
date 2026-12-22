@@ -335,12 +335,15 @@ STOPPED = (
 
 # A Chromium that writes down how it was started, and stays open until it is
 # closed — a second one hands its address to the first and exits, as Chromium does.
+# `started` is written last: a case closes the window as soon as it reads it, and a
+# SIGTERM that came before the `trap` would end the shell without a word.
 CHROMIUM = """#!/bin/sh
 here="$(dirname "$0")"
-printf '%s\\n' "$@" > "$here/started"
-[ -e "$here/running" ] && exit 0
-touch "$here/running"
+say() { printf '%s\\n' "$@" > "$here/started"; }
+if [ -e "$here/running" ]; then say "$@"; exit 0; fi
 trap 'rm -f "$here/running"; echo closed > "$here/closed"; exit 0' TERM
+touch "$here/running"
+say "$@"
 while :; do sleep 0.1; done
 """
 
@@ -430,10 +433,16 @@ def cancelling_gives_the_profile_back_and_the_ticket_stays_blocked(state_home: P
 
     tmp = Path(tempfile.mkdtemp())
     with _unblockable(tmp) as (console, client, blocked):
+        # A busy machine, made on purpose: the fake's one program before its loop is slow.
+        slow = tmp / "bin" / "touch"
+        slow.write_text('#!/bin/sh\nsleep 0.5\nexec /usr/bin/touch "$@"\n')
+        slow.chmod(0o755)
         comments = len(console.api.runner.client.comments(blocked))
         assert client.post(f"/api/machine/unblock/{blocked}", json={}).status_code == 200
+        window = machine._windows["hermez"]
         _waited(tmp / "bin" / "started")
         assert client.post(f"/api/machine/unblock/{blocked}/cancel").json() == {"ok": True}
+        assert window.poll() is not None, "cancelled, the window is closed"
         assert _waited(tmp / "bin" / "closed").strip() == "closed"
         assert profiles.holds() == {}
         assert len(console.api.runner.client.comments(blocked)) == comments, "nothing said"
