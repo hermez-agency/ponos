@@ -57,6 +57,7 @@ Rien d'autre à faire : `ponos.db` se migre au premier démarrage, après une co
 
 - **Un tag de version ne part plus d'un commit dont la CI est rouge.** Le job `release` de la CI attend désormais tous les autres, et `python3 scripts/release.py tag` demande à GitHub ce que la CI a dit de ce commit avant de le marquer, à la main comme en CI. (PON-834)
 - **Les pages `/changelog/` du site sont de nouveau à jour avec le menu commun.** (PON-834)
+- **La CI ne rougit plus au hasard sur « closed never came ».** Le faux Chromium du test d'annulation s'annonçait démarré avant de savoir se fermer ; rien ne change pour l'annulation elle-même, qui fermait bien le navigateur.
 
 ## [1.0.0] - 2026-12-22
 
