@@ -2,30 +2,33 @@
 /*
  * The loop the landing page shows in its hero, filmed on the real console.
  *
- *   node scripts/film-console.mjs [--theme light|dark] [--keep] [--look]
+ *   node scripts/film-console.mjs [--theme light|dark] [--lang en|fr] [--keep] [--look]
  *
- * Writes docs/media/console-loop-{light,dark}.mp4, 1280 × 800, a poster for
- * each (-poster.webp) and a GIF (.gif, 720 wide) — GitHub plays no video kept
- * in the repository, and the README opens on that GIF: one ticket written in "New ticket", taken by Ponos,
- * back in review with what it cost, and validated — about twenty-five seconds,
- * the last picture fading into the first so that the loop has no seam. Then it
- * writes into home/index.html — the landing page's template, every language's —
- * the second at which each of the four gestures begins (data-cues-light,
- * data-cues-dark), for Ponos under the film to follow it, and rebuilds the
- * landing pages from it (scripts/build_blog.py). `--look` films without writing anything, and leaves a contact
- * sheet of the frames to look at instead (with `--keep`).
+ * Writes docs/media/console-loop-{en,fr}-{light,dark}.mp4, 960 × 600, and a
+ * poster for each (-poster.webp) — one film per language the console speaks, so
+ * that a page shows the console in its own, or in English — and, from the
+ * English ones, the GIFs the README opens on (console-loop-{light,dark}.gif,
+ * 720 wide: GitHub plays no video kept in the repository). One ticket, about
+ * fourteen seconds: Ready, taken by Ponos, back In review with what it cost,
+ * its decision opened — the yes is the visitor's — and the last picture fading
+ * into the first so that the loop has no seam. Then it writes into
+ * home/film.json the second at which each of the three states begins, for Ponos
+ * under the film to follow it, and rebuilds the landing pages
+ * (scripts/build_blog.py). `--look` films without writing anything, and leaves a
+ * contact sheet of the frames to look at instead (with `--keep`).
+ *
+ * The console is filmed at the width of a narrow window, its own layout there,
+ * and only the 400 × 250 around the card is kept: its text stays readable in
+ * the hero, on a laptop as on a phone, with no zooming left to the page.
  *
  * What is filmed is the console as this checkout builds it (`PYTHONPATH=src`,
  * `src/ponos/web/static` as the last `npm run build` left it), served
- * by `ponos service run` on a throwaway board in a `ponos.db` — the demonstration
- * board of docs/console/*.webp, three projects and a few tickets — and driven
- * by headless Chrome ($CHROME, or google-chrome) over the DevTools protocol, as
- * scripts/measure-console.mjs does. The menu is folded to its icons, the
- * robot's head on top, and the board scrolls sideways after the card. Nothing
- * of yours is read or written: the configuration, the state directory, HOME
- * and the board all live in a
- * temporary directory, removed at the end (`--keep` leaves it, and prints
- * where). ffmpeg turns the frames into the videos.
+ * by `ponos service run` on a throwaway board in a `ponos.db` holding one
+ * invented ticket, and driven by headless Chrome ($CHROME, or google-chrome)
+ * over the DevTools protocol, as scripts/measure-console.mjs does. Nothing of
+ * yours is read or written: the configuration, the state directory, HOME and
+ * the board all live in a temporary directory, removed at the end (`--keep`
+ * leaves it, and prints where). ffmpeg turns the frames into the videos.
  *
  * No Claude Code session runs, and nothing is paid for. The run is played by a
  * stand-in (RUN below) that does what a pass leaves behind it, with the
@@ -37,8 +40,8 @@
  * again (`/api/refresh`, the bar's "Resynchronise now") rather
  * than wait the fifteen seconds of its poll. What the visitor sees of the
  * console is the console, untouched. The one thing laid over it is a pointer,
- * since a headless browser draws none, and a click nobody sees made is a card
- * that moves on its own.
+ * since a headless browser draws none, and a click nobody sees made is a panel
+ * that opens on its own.
  */
 
 import { spawn, execFileSync } from 'node:child_process';
@@ -53,14 +56,37 @@ const argv = process.argv.slice(2);
 const keep = argv.includes('--keep');
 const look = argv.includes('--look');
 const themes = argv.includes('--theme') ? [argv[argv.indexOf('--theme') + 1]] : ['light', 'dark'];
+const languages = argv.includes('--lang') ? [argv[argv.indexOf('--lang') + 1]] : ['en', 'fr'];
 const out = join(root, 'docs', 'media');
 
-// A laptop's screen rather than a 1440 one: the board's text comes out a size
-// larger in the film, which the page shows a little narrower than that.
-const WIDTH = 1280;
-const HEIGHT = 800;
+// A narrow window — the narrowest where the console still lays its columns side
+// by side — and the part of it that is filmed: below its sticky bar, the size of
+// the frame on the page, taken around the column in sight.
+const WIDTH = 800;
+const HEIGHT = 720;
+const SCALE = 2.4;
+const FRAME = { top: 96, width: 400, height: 250 };
 const TOKEN = 'film-console';
-const TITLE = 'Add a FAQ to the pricing page';
+
+// The one ticket of the board, and what its run says, in each language.
+const WORDS = {
+  en: {
+    project: 'Landing page',
+    title: 'Add a FAQ to the pricing page',
+    report: 'Adds a FAQ under the pricing table: six questions, one accordion.',
+    done: 'Done',
+    showEmpty: 'Show them',
+    decide: 'Decide',
+  },
+  fr: {
+    project: 'Site vitrine',
+    title: 'Ajouter une FAQ à la page des tarifs',
+    report: 'Ajoute une FAQ sous le tableau des tarifs : six questions, en accordéon.',
+    done: 'Terminé',
+    showEmpty: 'Les afficher',
+    decide: 'Décider',
+  },
+};
 
 // What the console writes is kept to its owner, as the health band checks.
 process.umask(0o077);
@@ -68,47 +94,30 @@ const scratch = mkdtempSync(join(tmpdir(), 'ponos-film-'));
 const children = [];
 const stop = () => {
   for (const child of children) child.kill('SIGTERM');
-  if (!keep) rmSync(scratch, { recursive: true, force: true });
+  if (!keep) rmSync(scratch, { recursive: true, force: true, maxRetries: 10 });
 };
 process.on('exit', stop);
 process.on('SIGINT', () => process.exit(130));
 
 /* -- the board -------------------------------------------------------------- */
 
-// The demonstration board of the console's screenshots, written through
-// the board's own store. Nothing in progress: the board opens on Ready, In
-// review and Validated, and the one ticket that moves is the one filmed. Each
-// type of work is written once, or the health band opens on a warning.
+// One ticket, Ready, written through the board's own store — invented, as is
+// its project: nothing of a real board is in the picture.
 const SEED = `
-import datetime
-from ponos import config, db, ledger, pages
+import sys
+from ponos import config, ledger, pages
 
 settings = config.BoardNames()
 board = ledger.Ledger(pages.Pages(settings), settings)
 board.workspace(settings)
 prop = settings.prop
-projects = {name: board.create_row("projects", name, {"Repository": f"acme/{slug}"})
-            for name, slug in (("Landing page", "landing"), ("Billing API", "billing"), ("Newsletter", "newsletter"))}
-now = datetime.datetime.now(datetime.timezone.utc)
-for title, status, project, kind, priority, cost, days in (
-    ("Add a dark mode to the pricing page", "ready", "Landing page", "Code", 75, 0, 3),
-    ("Fix rounding on VAT totals", "review", "Billing API", "Code", 75, 1.64, 5),
-    ("Draft the October newsletter", "done", "Newsletter", "Rédaction", 50, 0.52, 12),
-    ("Write the release notes for 2.4", "done", "Newsletter", "Publication", 50, 0.73, 19),
-    ("Book the launch webinar", "validated", "Newsletter", "Action externe", 25, 0.31, 9),
-    ("Compress the hero images", "validated", "Landing page", "Code", 50, 1.12, 16),
-):
-    values = {prop("status"): status, prop("project"): [projects[project]], prop("type"): kind, prop("priority"): priority}
-    if kind == "Code":
-        values[prop("subtype")] = "Feature"
-    if cost:
-        values[prop("cost")] = cost
-    page = board.create_row("tickets", title, values)
-    board.replace_markdown(page, "A ticket of the demonstration board.")
-    moment = (now - datetime.timedelta(days=days)).isoformat(timespec="seconds")
-    with db.transaction() as connection:
-        connection.execute("UPDATE tickets SET created_at = ?, edited_at = ? WHERE id = ?", (moment, moment, page))
-print(projects["Landing page"])
+project, title = sys.argv[1], sys.argv[2]
+row = board.create_row("projects", project, {"Repository": "acme/landing"})
+page = board.create_row("tickets", title, {
+    prop("status"): "ready", prop("project"): [row], prop("type"): "Code",
+    prop("subtype"): "Feature", prop("priority"): 75,
+})
+board.replace_markdown(page, title)
 `;
 
 /* -- the run, played ---------------------------------------------------------- */
@@ -119,14 +128,14 @@ print(projects["Landing page"])
 // and moves the ticket to In review, and lets the lock go.
 const RUN = `
 import json, sys, time, urllib.request
-from ponos import config, ledger, pages, state
+from ponos import config, ledger, pages, state, tickets
 from ponos.ticket import short_id
 
 settings = config.BoardNames()
 board = ledger.Ledger(pages.Pages(settings), settings)
 board.workspace(settings)
 prop = settings.prop
-base, token = sys.argv[1], sys.argv[2]
+base, token, done, report = sys.argv[1:5]
 lock = None
 log = None
 page = ""
@@ -156,9 +165,13 @@ for line in sys.stdin:
     elif command == "deliver":
         cost = float(rest)
         write({"type": "result", "result": "Done.", "total_cost_usd": cost, "duration_ms": 372000, "num_turns": 27})
-        board.update("tickets", page, {prop("status"): "review", prop("cost"): cost})
+        # The result and the pull request, kept on the ticket as a run keeps
+        # them: without them its window says nothing has come back yet.
+        pull_request = "https://github.com/acme/landing/pull/42"
+        tickets.set_result(page, report, source="session")
+        board.update("tickets", page, {prop("status"): "review", prop("cost"): cost, prop("pull_request"): pull_request})
         # The report a run leaves on the page, which the Decide tab reads back.
-        board.comment(page, "\u2705 Done \u2014 6 min, $%.2f\\nAdds a FAQ under the pricing table: six questions, one accordion.\\nhttps://github.com/acme/landing/pull/42" % cost)
+        board.comment(page, "\u2705 %s \u2014 6 min, $%.2f\\n%s\\n%s" % (done, cost, report, pull_request))
         lock.__exit__(None, None, None)
         refresh()
     print("ok", flush=True)
@@ -199,8 +212,8 @@ async function until(check, what, timeout = 20_000) {
   }
 }
 
-async function stage(theme) {
-  const here = join(scratch, theme);
+async function stage(shot, words) {
+  const here = join(scratch, shot);
   const config = join(here, 'config.toml');
   const port = 8890 + Math.floor(Math.random() * 100);
   mkdirSync(here, { recursive: true });
@@ -211,7 +224,7 @@ async function stage(theme) {
   // The workspace folder the health band looks for, and a state nobody else may read.
   mkdirSync(join(env.HOME, 'workspace'));
   execFileSync('chmod', ['-R', 'go-rwx', join(env.XDG_STATE_HOME, 'ponos')]);
-  execFileSync(python, ['-c', SEED], { env });
+  execFileSync(python, ['-c', SEED, words.project, words.title], { env });
   const server = spawn(python, ['-m', 'ponos', 'service', 'run', '--port', String(port)], {
     cwd: root,
     env,
@@ -221,7 +234,7 @@ async function stage(theme) {
   const base = `http://127.0.0.1:${port}`;
   await until(() => fetch(`${base}/`).then((answer) => answer.status < 500), 'the console');
 
-  const run = spawn(python, ['-c', RUN, base, TOKEN], { env, stdio: ['pipe', 'pipe', 'inherit'] });
+  const run = spawn(python, ['-c', RUN, base, TOKEN, words.done, words.report], { env, stdio: ['pipe', 'pipe', 'inherit'] });
   children.push(run);
   let answered = () => {};
   run.stdout.on('data', () => answered());
@@ -247,6 +260,7 @@ const chrome = spawn(
     `--user-data-dir=${join(scratch, 'chrome')}`,
     `--window-size=${WIDTH},${HEIGHT}`,
     '--hide-scrollbars',
+    `--force-device-scale-factor=${SCALE}`,
     '--no-first-run',
     'about:blank',
   ],
@@ -294,22 +308,22 @@ const evaluate = async (expression) => {
 await send('Page.enable');
 await send('Runtime.enable');
 await send('Network.enable');
-await send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: false });
-await send('Emulation.setLocaleOverride', { locale: 'en-US' });
+await send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: SCALE, mobile: false });
 
 /* -- in the page ---------------------------------------------------------------- */
 
 // Where the pointer waits between two gestures.
-const REST = { x: Math.round(WIDTH * 0.8), y: Math.round(HEIGHT * 0.9) };
+// Set on the column once the board is in place.
+let REST = { x: WIDTH / 2, y: FRAME.top + FRAME.height - 36 };
 
 // The pointer: drawn over the page, moved where the next click lands, and
 // the click itself dispatched by the protocol as a real one.
-const POINTER = `
+const pointer = (at) => `
   (() => {
     const pointer = document.createElement("div");
     pointer.id = "__pointer";
     pointer.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 3l14 8-6.5 1.5L10 19z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>';
-    pointer.style.cssText = "position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;filter:drop-shadow(0 1px 2px rgb(0 0 0 / .35));transition:transform .5s cubic-bezier(.4,0,.2,1);transform:translate(${REST.x}px,${REST.y}px)";
+    pointer.style.cssText = "position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;filter:drop-shadow(0 1px 2px rgb(0 0 0 / .35));transition:transform .5s cubic-bezier(.4,0,.2,1);transform:translate(${at.x}px,${at.y}px)";
     document.body.appendChild(pointer);
   })()
 `;
@@ -343,28 +357,27 @@ async function where(expression, what) {
 
 const named = (selector, name, scope = 'document') =>
   `[...${scope}.querySelectorAll(${JSON.stringify(selector)})].find((e) => e.innerText.trim() === ${JSON.stringify(name)})`;
+// The card of the one ticket, and the column it stands in: the board draws each
+// in a `data-board-column`.
 const card = (title) =>
   `[...document.querySelectorAll('[draggable="true"]')].find((c) => c.innerText.includes(${JSON.stringify(title)}))`;
-// Which column a card stands in: the board draws each in a `data-board-column`.
 const inColumn = (title, column) => `${card(title)}?.closest('[data-board-column]')?.dataset.boardColumn === ${JSON.stringify(column)}`;
-// The columns share the width, none narrower than 21rem, and past what the
-// screen holds the board scrolls sideways — and a column out of sight draws
-// no card. Once the card has left the column in sight, the board is scrolled
-// to the one it went to, as a person following it would, and the card is
-// waited for there.
-async function follow(title, from, to, what) {
+const columnOf = (column) => `document.querySelector('[data-board-column=${JSON.stringify(column)}]')`;
+// The column brought into the frame: the board scrolls sideways to it, and the
+// page down to it, as a person following the card would.
+const frameOn = (column, behavior) =>
+  evaluate(`(() => {
+    const column = ${columnOf(column)};
+    column.style.scrollMarginTop = "${FRAME.top + 10}px";
+    column.scrollIntoView({ behavior: "${behavior}", block: "start", inline: "center" });
+  })()`);
+// A column out of sight draws no card: once it has left the one in sight, the
+// board is scrolled to the one it went to, and the card is waited for there.
+async function follow(title, from, to) {
   await until(() => evaluate(`!(${inColumn(title, from)})`), `the card leaving ${from}`);
-  await until(() => evaluate(`!!document.querySelector('[data-board-column=${JSON.stringify(to)}]')`), `the ${to} column`);
-  await sleep(300);
-  await evaluate(`document.querySelector('[data-board-column=${JSON.stringify(to)}]').scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })`);
-  await until(() => evaluate(inColumn(title, to)), what);
-}
-
-async function type(text) {
-  for (const character of text) {
-    await send('Input.insertText', { text: character });
-    await sleep(25 + Math.random() * 30);
-  }
+  await until(() => evaluate(`!!${columnOf(to)}`), `the ${to} column`);
+  await frameOn(to, 'smooth');
+  await until(() => evaluate(inColumn(title, to)), `the card in ${to}`);
 }
 
 /* -- the film ------------------------------------------------------------------- */
@@ -381,23 +394,46 @@ listeners.set('Page.screencastFrame', ({ data, metadata, sessionId }) => {
   frames.push({ file, at: metadata.timestamp });
 });
 
-async function film(theme) {
-  const { base, play, close } = await stage(theme);
+async function film(language, theme) {
+  const shot = `${language}-${theme}`;
+  const words = WORDS[language];
+  const { base, play, close } = await stage(shot, words);
+  await send('Emulation.setLocaleOverride', {});
+  await send('Emulation.setLocaleOverride', { locale: language === 'fr' ? 'fr-FR' : 'en-US' });
   await send('Network.setCookie', { name: 'ponos_token', value: TOKEN, url: base });
-  // The menu folded to its icons, the robot's head on top: room for one more column.
+  // The menu folded to its icons: room for the columns.
   await send('Network.setCookie', { name: 'sidebar_state', value: 'false', url: base });
   const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', {
-    source: `localStorage.setItem("ponos-theme", ${JSON.stringify(theme)}); localStorage.setItem("ponos-language", "en"); localStorage.setItem("ponos-dashboard-statistics", "folded");`,
+    source: `localStorage.setItem("ponos-theme", ${JSON.stringify(theme)}); localStorage.setItem("ponos-language", ${JSON.stringify(language)}); localStorage.setItem("ponos-dashboard-statistics", "folded");`,
   });
   await send('Page.navigate', { url: `${base}/` });
-  await until(() => evaluate(`!!(${card('Add a dark mode to the pricing page')})`), 'the board');
-  // The board under the figures: the page is scrolled to it, as a person at work would.
-  await evaluate(`${named('h1, h2, h3', 'Board')}.scrollIntoView({ block: 'start' })`);
-  await evaluate(POINTER);
+  await until(() => evaluate(`!!(${named('button', words.showEmpty)})`), 'the board');
+  // Room to scroll the board up into the frame, on a page one card short.
+  await evaluate(`document.body.style.paddingBottom = "${HEIGHT}px"`);
+  // Empty columns are folded away, and the two the card goes to are empty: they
+  // are asked for, or the board would reshape under the camera.
+  await evaluate(`${named('button', words.showEmpty)}.click()`);
+  await until(() => evaluate(`!!${columnOf('review')}`), 'the empty columns');
+  await frameOn('ready', 'instant');
+  await until(() => evaluate(inColumn(words.title, 'ready')), 'the card in Ready');
+  await sleep(600);
+  await frameOn('ready', 'instant');
+  await sleep(200);
+  // The frame's left edge, the column in its middle: every column the board is
+  // scrolled to stands there.
+  const left = await evaluate(`(() => {
+    const box = ${columnOf('ready')}.getBoundingClientRect();
+    return Math.round(box.x + box.width / 2 - ${FRAME.width / 2});
+  })()`);
+  REST = { ...REST, x: left + FRAME.width - 56 };
+  // The ticket's window opens as wide as the frame, over the column: at its own
+  // width its lines would run out of the picture.
+  await evaluate(`document.head.insertAdjacentHTML("beforeend", "<style>[data-ticket-window]{left:${left}px!important;right:auto!important;width:${FRAME.width}px!important;max-width:${FRAME.width}px!important}[data-ticket-window] [data-slot=ticket-decision]{padding-bottom:${HEIGHT}px}</style>")`);
+  await evaluate(pointer(REST));
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...REST });
-  await sleep(2000);
+  await sleep(1400);
 
-  recording = join(scratch, theme, 'frames');
+  recording = join(scratch, shot, 'frames');
   mkdirSync(recording);
   frames = [];
   await send('Page.startScreencast', { format: 'png', everyNthFrame: 1 });
@@ -407,30 +443,14 @@ async function film(theme) {
   const cues = [];
   const cue = () => cues.push(Date.now() / 1000);
 
-  // 01 — you write the ticket.
+  // Ready.
   cue();
-  await sleep(400);
-  await click(await where(named('a, button', 'New ticket'), 'New ticket'));
-  await sleep(400);
-  await click(await where(`document.querySelector('[role="dialog"] [role="combobox"]')`, 'the project field'));
-  await click(await where(`[...document.querySelectorAll('[role="option"]')].find((o) => o.innerText.includes("Landing page"))`, 'the project'));
-  await click(await where(`document.querySelector('[role="dialog"] input')`, 'the title'));
-  await type(TITLE);
-  await sleep(250);
-  // Ctrl+Enter, which creates the ticket from wherever the dialog is.
-  const enter = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, modifiers: 2 };
-  await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...enter });
-  await send('Input.dispatchKeyEvent', { type: 'keyUp', ...enter });
-  // Drawn at the foot of Ready first, then in its place once the board is
-  // read again: in sight, before Ponos takes it.
-  await until(() => evaluate(`${card(TITLE)}?.getBoundingClientRect().bottom < innerHeight`), 'the new card');
-  await pointAt(REST);
-  await sleep(300);
+  await sleep(1500);
 
-  // 02 — Ponos does it.
+  // At work.
   cue();
-  await play(`claim ${TITLE}`);
-  await follow(TITLE, 'ready', 'running', 'In progress');
+  await play(`claim ${words.title}`);
+  await follow(words.title, 'ready', 'running');
   for (const [name, given] of [
     ['Read', { file_path: 'src/pages/pricing.tsx' }],
     ['Edit', { file_path: 'src/pages/pricing.tsx' }],
@@ -442,24 +462,29 @@ async function film(theme) {
   }
   await sleep(1000);
 
-  // 03 — you read what came back: In review, with what it cost.
+  // Back for your yes: In review, with what it cost, and then its decision.
   cue();
   await play('deliver 0.84');
-  await follow(TITLE, 'running', 'review', 'In review');
-  await sleep(1800);
-
-  // 04 — you say yes, and he delivers: Validated.
-  cue();
-  await click(await where(named('button', 'Decide', card(TITLE)), 'Decide'));
+  await follow(words.title, 'running', 'review');
+  await sleep(2200);
+  const posterAt = Date.now() / 1000 - 0.2;
+  await click(await where(named('button', words.decide, card(words.title)), 'Decide'));
+  await until(() => evaluate(`!!document.querySelector('[data-solution]')`), 'the decision');
+  await sleep(300);
+  // Down to the three choices, the last of them at the foot of the frame.
+  await evaluate(`(() => {
+    const last = [...document.querySelectorAll('[data-solution]')].at(-1);
+    last.style.scrollMarginBottom = "${HEIGHT - FRAME.top - FRAME.height + 14}px";
+    last.scrollIntoView({ behavior: "instant", block: "end" });
+  })()`);
+  await sleep(900);
+  // The pointer comes to Validate and stays there: the yes is the visitor's.
+  const validate = await where(`document.querySelector('[data-solution]')`, 'Validate');
+  await pointAt({ x: left + FRAME.width - 90, y: validate.y });
+  // The camera hands over a picture when the page changes: one more change, so
+  // that the pointer's last one is not the one of it still on its way.
+  await evaluate(`document.getElementById("__pointer").style.opacity = "0.99"`);
   await sleep(1500);
-  await click(await where(`[...document.querySelectorAll('[data-solution]')].find((e) => e.innerText.includes("Validate"))`, 'Validate'));
-  await until(() => evaluate(`!!document.querySelector('[data-slot="ticket-status"][data-column="validated"]')`), 'Validated');
-  // The decision said, the window closed: the card stands in Validated.
-  await sleep(1600);
-  await click(await where(`document.querySelector('[data-ticket-window] button[aria-label="Close"], [role="dialog"] button[aria-label="Close"]')`, 'the close button'));
-  await follow(TITLE, 'review', 'validated', 'Validated on the board');
-  await pointAt(REST);
-  await sleep(1200);
 
   const end = Date.now() / 1000;
   await send('Page.stopScreencast');
@@ -467,16 +492,19 @@ async function film(theme) {
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   close();
   const first = frames[0].at;
-  // The film opens on the first gesture, whatever the frames before it.
-  return { frames: [...frames], cues: cues.map((at, i) => (i ? at - first : 0)), length: end - first };
+  // The film opens on the first state, whatever the frames before it.
+  return { frames: [...frames], cues: cues.map((at, i) => (i ? at - first : 0)), poster: posterAt - first, length: end - first, left };
 }
 
 /* -- the videos ------------------------------------------------------------------- */
 
 const FADE = 0.6;
 
-function encode(theme, shot) {
-  const here = join(scratch, theme);
+// The part of a picture that is kept.
+const crop = (shot) => `crop=${FRAME.width * SCALE}:${FRAME.height * SCALE}:${Math.round(shot.left * SCALE)}:${FRAME.top * SCALE}`;
+
+function encode(name, shot, into = out) {
+  const here = join(scratch, name);
   const first = shot.frames[0].at;
   const length = shot.length;
   // Each frame until the next one, the last until the camera stopped.
@@ -487,14 +515,14 @@ function encode(theme, shot) {
     })
     .join('\n');
   writeFileSync(join(here, 'frames.txt'), `ffconcat version 1.0\n${list}\nfile '${shot.frames.at(-1).file}'\n`);
-  const video = join(out, `console-loop-${theme}.mp4`);
+  const video = join(into, `console-loop-${name}.mp4`);
   // The last picture fades into the first, so that the loop has no seam.
   execFileSync('ffmpeg', [
     '-y', '-loglevel', 'error',
     '-f', 'concat', '-safe', '0', '-i', join(here, 'frames.txt'),
     '-loop', '1', '-t', String(FADE + 0.1), '-i', shot.frames[0].file,
     '-filter_complex',
-    `[0:v]fps=30,format=yuv420p,setpts=PTS-STARTPTS[a];[1:v]fps=30,format=yuv420p[b];[a][b]xfade=transition=fade:duration=${FADE}:offset=${(length - FADE).toFixed(3)},format=yuv420p[v]`,
+    `[0:v]fps=30,setpts=PTS-STARTPTS,${crop(shot)},format=yuv420p[a];[1:v]${crop(shot)},fps=30,format=yuv420p[b];[a][b]xfade=transition=fade:duration=${FADE}:offset=${(length - FADE).toFixed(3)},format=yuv420p[v]`,
     '-map', '[v]', '-an',
     '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '26', '-tune', 'animation', '-pix_fmt', 'yuv420p',
     '-movflags', '+faststart',
@@ -503,11 +531,11 @@ function encode(theme, shot) {
   return video;
 }
 
-function poster(theme, shot, at) {
+function poster(name, shot) {
   const first = shot.frames[0].at;
-  const frame = [...shot.frames].reverse().find((f) => f.at - first <= at) ?? shot.frames[0];
-  const file = join(out, `console-loop-${theme}-poster.webp`);
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', frame.file, '-c:v', 'libwebp', '-quality', '82', file]);
+  const frame = [...shot.frames].reverse().find((f) => f.at - first <= shot.poster) ?? shot.frames[0];
+  const file = join(out, `console-loop-${name}-poster.webp`);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', frame.file, '-vf', crop(shot), '-c:v', 'libwebp', '-quality', '82', file]);
   return file;
 }
 
@@ -525,43 +553,43 @@ function gif(theme, video) {
 
 const size = (file) => `${(statSync(file).size / 1024).toFixed(0)} kB`;
 const said = {};
-for (const theme of themes) {
-  const shot = await film(theme).catch(async (error) => {
-    // What the page looked like when the film stopped, to see why.
-    const { data } = await send('Page.captureScreenshot', { format: 'png' });
-    writeFileSync(join(scratch, 'failed.png'), Buffer.from(data, 'base64'));
-    console.error(`${error.message} — the page as it was: ${join(scratch, 'failed.png')}${keep ? '' : ' (with --keep)'}`);
-    process.exit(1);
-  });
-  if (look) {
-    const sheet = join(scratch, theme, 'sheet.png');
-    const picked = Array.from({ length: 16 }, (_, i) => shot.frames[Math.round((i * (shot.frames.length - 1)) / 15)].file);
-    writeFileSync(join(scratch, theme, 'sheet.txt'), picked.map((file) => `file '${file}'`).join('\n'));
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(scratch, theme, 'sheet.txt'), '-vf', 'scale=480:-1,tile=4x4', '-frames:v', '1', sheet]);
-    console.log(`${theme}: ${sheet}, ${shot.frames.length} frames in ${join(scratch, theme, 'frames')}, cues ${shot.cues.map((c) => c.toFixed(1)).join(' ')}`);
-    continue;
-  }
-  const video = encode(theme, shot);
-  // The poster is Ponos at work: the picture a visitor who asked for no motion sees.
-  const still = poster(theme, shot, shot.cues[2] - 0.4);
-  const moving = gif(theme, video);
-  said[theme] = shot.cues;
-  console.log(`${theme}: ${video} (${size(video)}), ${still} (${size(still)}), ${moving} (${size(moving)}), gestures at ${shot.cues.map((c) => c.toFixed(1)).join(' ')} s`);
-}
-// Ponos, under the film, takes each gesture's state as the film reaches it:
-// the times go into the page, film by film — the board is read again a second
-// or so after each move, and no two films wait the same.
-if (!look) {
-  const page = join(root, 'home', 'index.html');
-  let text = readFileSync(page, 'utf-8');
+for (const language of languages) {
   for (const theme of themes) {
-    const cues = said[theme].map((at) => at.toFixed(1)).join(' ');
-    const attribute = new RegExp(`data-cues-${theme}="[^"]*"`);
-    if (!attribute.test(text)) throw new Error(`home/index.html has no data-cues-${theme} to write`);
-    text = text.replace(attribute, `data-cues-${theme}="${cues}"`);
+    const name = `${language}-${theme}`;
+    const shot = await film(language, theme).catch(async (error) => {
+      // What the page looked like when the film stopped, to see why.
+      const { data } = await send('Page.captureScreenshot', { format: 'png' });
+      writeFileSync(join(scratch, 'failed.png'), Buffer.from(data, 'base64'));
+      console.error(`${error.message} — the page as it was: ${join(scratch, 'failed.png')}${keep ? '' : ' (with --keep)'}`);
+      process.exit(1);
+    });
+    if (look) {
+      const sheet = join(scratch, name, 'sheet.png');
+      // Sixteen moments of the film as it will be cut, evenly spread.
+      const video = encode(name, shot, join(scratch, name));
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', video, '-vf', `fps=16/${shot.length.toFixed(2)},scale=400:-1,tile=4x4:padding=6`, '-frames:v', '1', sheet]);
+      console.log(`${name}: ${sheet}, ${shot.frames.length} frames, ${shot.length.toFixed(1)} s, cues ${shot.cues.map((c) => c.toFixed(1)).join(' ')}`);
+      continue;
+    }
+    const video = encode(name, shot);
+    // The poster is the moment that tells the most: In review, Decide in sight —
+    // the picture a visitor who asked for no motion sees.
+    const still = poster(name, shot);
+    const made = [video, still];
+    if (language === 'en') made.push(gif(theme, video));
+    (said[language] ??= {})[theme] = shot.cues.map((c) => c.toFixed(1)).join(' ');
+    console.log(`${name}: ${made.map((file) => `${file} (${size(file)})`).join(', ')}, ${shot.length.toFixed(1)} s, states at ${said[language][theme]} s`);
   }
-  writeFileSync(page, text);
-  console.log('home/index.html: the cues written');
+}
+// Ponos, under the film, takes each state as the film reaches it: the times go
+// into home/film.json, film by film — the board is read again a second or so
+// after each move, and no two films wait the same.
+if (!look) {
+  const file = join(root, 'home', 'film.json');
+  const cues = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : {};
+  for (const [language, byTheme] of Object.entries(said)) cues[language] = { ...cues[language], ...byTheme };
+  writeFileSync(file, `${JSON.stringify(cues, null, 2)}\n`);
+  console.log('home/film.json: the cues written');
   execFileSync('python3', [join(root, 'scripts', 'build_blog.py')], { stdio: 'inherit' });
 }
 if (keep) console.log(`\nKept: ${scratch}`);

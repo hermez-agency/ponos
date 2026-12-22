@@ -635,18 +635,20 @@ regenerated the same way:
 node scripts/film-console.mjs
 ```
 
-writes the demonstration board of the screenshots, serves it from this checkout and films
-headless Chrome through one ticket — *New ticket*, *In progress* with its live line,
-*In review* with its cost, *Decide* then *Validate* — in light and in dark, into
-`docs/media/console-loop-{light,dark}.mp4`, their posters and their GIFs — the film the
-README opens on, since GitHub plays no video kept in the repository (ffmpeg makes them all). No
-Claude Code session runs: a stand-in holds the scheduler's place, writes the session log and moves
-the ticket with the runner's own pieces, so the console shows what it shows of a real run.
-The script also writes, into `home/index.html` — the template of every landing page —, the second at which each of the four
-gestures begins, for the legend beside the film to follow it, and rebuilds the landing pages from it.
-On a phone the page does not shrink the whole film: it shows a 400 × 225 zone of it, a
-different one at each gesture (the `data-step` rules of the hero's style, in
-`home/index.html`). A film whose board is laid out differently needs those four corners checked again.
+writes a throwaway board of one invented ticket, serves it from this checkout and films
+headless Chrome through it — *Ready*, *In progress* with its live line, *In review* with
+its cost, then *Decide* and the three choices, left unmade — once per language the console
+speaks (English and French) and per theme, into
+`docs/media/console-loop-{en,fr}-{light,dark}.mp4` and their posters; the English films
+also give the GIFs `console-loop-{light,dark}.gif` the README opens on, since GitHub plays
+no video kept in the repository (ffmpeg makes them all). No Claude Code session runs: a
+stand-in holds the scheduler's place, writes the session log and moves the ticket with the
+runner's own pieces, so the console shows what it shows of a real run.
+The console is filmed at 800 px wide, the narrowest where its columns stand side by side,
+and only the 400 × 250 around the card is kept, so that the hero shows it readable on a
+phone as on a laptop. The script also writes, into `home/film.json`, the second at which
+each of the three states begins, for Ponos under the film to follow it, and rebuilds the
+landing pages: `/fr/` shows the French film, the others the English one.
 The screenshots of the console the landing page, the README, the blog and the guide show
 are taken the same way:
 
