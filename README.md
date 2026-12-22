@@ -30,7 +30,7 @@ curl -LsSf https://raw.githubusercontent.com/hermez-agency/ponos/main/install.sh
 ```
 
 <p align="center">
-  <b><a href="https://the-ponos.app/#handmade"><span data-pr="ponos">750</span> of the <span data-pr="total">810</span> pull requests in this repository were opened by Ponos</a></b>, from tickets on its own board.
+  <b><a href="https://the-ponos.app/#handmade"><span data-pr="ponos">772</span> of the <span data-pr="total">834</span> pull requests in this repository were opened by Ponos</a></b>, from tickets on its own board.
 </p>
 
 <p align="center">
@@ -64,7 +64,8 @@ Slack and OpenRouter plug in when you want them; none of them is required.
 The name is a robot's, after the Greek god of toil: he does the tedious part of a ticket in
 your place, and you keep the decisions. The repository, the `ponos` command, the Python
 package and every path on your machine carry his name too. An installation from before the
-rename moves over on its own — see the [CHANGELOG](CHANGELOG.md) for what it does.
+rename goes through v0.2.0 first — the [CHANGELOG](CHANGELOG.md) says what 1.0.0 asks of an
+older one.
 
 ## The loop, in four gestures
 

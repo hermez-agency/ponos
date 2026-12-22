@@ -53,10 +53,41 @@ The console shows it where it refuses a write.
 ## Coming from Notion
 
 Ponos used to keep its board in Notion, then mirrored it there; it no longer talks to Notion
-at all. The tickets, the projects, the agents, the goals, the schedules, the context and the
-comments were brought into `ponos.db` by the release before this one, and the importer —
-the `import notion` command — is gone with the rest; it is still in the git history. Your Notion
-workspace is left exactly as it was: Ponos never changed it and never will.
+at all. The last release that did is 0.2.0, and the importer that brings a board into
+`ponos.db` — tickets, projects, agents, goals, schedules, context, comments, files — was
+never in a release: it lived on `main` for a while, and 1.0.0 does not have it. Your Notion
+workspace is left exactly as it was: the import only reads it.
+
+**To bring a Notion board across**, install the commit that has the importer, import, then
+come back to the newest release. A copy installed with `TR_SRC` does not update itself, so
+nothing moves in between:
+
+```sh
+git clone https://github.com/hermez-agency/ponos.git ponos-import && cd ponos-import
+git checkout 752aa6c82
+TR_SRC=. sh install.sh          # over the installation: its configuration and ponos.db are kept
+ponos service off               # no ticket starts meanwhile
+ponos import notion             # reads Notion; run again, it only adds what is missing
+ponos import notion --check     # what Notion has that ponos.db lacks: nothing, normally
+curl -LsSf https://the-ponos.app/install | sh
+ponos config --convert && ponos service on
+```
+
+**If 1.0.0 is already installed**, put the files of 0.2.0 back first, before creating
+anything on the new board: what `ponos.db` received since goes with it. The migration kept
+a copy of the database, and `ponos config --convert` one of the configuration — skip its
+line if you have not run it yet. The Notion token went into Ponos's vault, so the import is
+given it by hand:
+
+```sh
+ponos service off
+rm -f ~/.local/state/ponos/ponos.db-wal ~/.local/state/ponos/ponos.db-shm
+cp ~/.local/state/ponos/ponos.db.v26.bak ~/.local/state/ponos/ponos.db
+cp ~/.config/ponos/config.toml.old.bak ~/.config/ponos/config.toml
+export PONOS_NOTION_TOKEN=…     # then the commands above, in the same terminal
+```
+
+No published image has the importer either: a container builds its own from that commit.
 
 What an installation that had Notion still has to do, once:
 

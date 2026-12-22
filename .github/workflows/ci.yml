@@ -300,5 +300,7 @@ jobs:
             echo "v$version existe déjà"
             exit 0
           fi
-          python3 scripts/release.py tag --branch HEAD
+          # Sans --branch : sur un push, actions/checkout se place sur la branche
+          # `main`, pas sur un HEAD détaché, et `check` refuse tout autre nom.
+          python3 scripts/release.py tag
           gh workflow run release.yml --ref "v$version"

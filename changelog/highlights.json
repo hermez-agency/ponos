@@ -1,5 +1,23 @@
 [
   {
+    "version": "1.0.0",
+    "match": "Plusieurs conversations côte à côte",
+    "media_en": "{{shot product/conversations | The Conversations page with two panels side by side: a new conversation, and one that wrote a ticket. | Two conversations side by side, each with its own message bar.}}",
+    "media_fr": "{{shot product/conversations | La page Conversations avec deux panneaux côte à côte : une conversation neuve, et une qui a écrit un ticket. | Deux conversations côte à côte, chacune avec sa barre de message.}}"
+  },
+  {
+    "version": "1.0.0",
+    "match": "Une page « Journal » dans la console",
+    "media_en": "{{shot product/journal | The Journal page: tickets created and moved from one status to another, the newest first. | The *Journal* page: what happened, newest first.}}",
+    "media_fr": "{{shot product/journal | La page Journal : les tickets créés et passés d'un statut à l'autre, le plus récent d'abord. | La page *Journal* : ce qui s'est passé, du plus récent au plus ancien.}}"
+  },
+  {
+    "version": "1.0.0",
+    "match": "Programmer un ticket pour plus tard",
+    "media_en": "{{shot product/new-ticket | The New ticket dialog filled in, with its Scheduled for field and its shortcuts. | *Scheduled for*, in the *New ticket* dialog.}}",
+    "media_fr": "{{shot product/new-ticket | La fenêtre Nouveau ticket remplie, avec son champ Programmé pour et ses raccourcis. | *Programmé pour*, dans la fenêtre *Nouveau ticket*.}}"
+  },
+  {
     "version": "0.3.0",
     "match": "Plusieurs conversations répondent",
     "media_en": "{{film chat | A conversation in the Ponos console: a request typed, the answer, and the card of the ticket it created. | A conversation writes a ticket, and shows its card under the answer.}}",
