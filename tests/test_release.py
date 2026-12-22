@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import base64
 import contextlib
 import gzip
 import html
@@ -130,7 +131,7 @@ def a_tag_waits_for_every_ci_job_to_be_green() -> None:
     def said(runs: str, jobs: list[tuple[str, str]]) -> str:
         viewed = json.dumps({"jobs": [{"name": n, "conclusion": c} for n, c in jobs]})
 
-        def gh(*arguments: str) -> subprocess.CompletedProcess[str]:
+        def gh(*arguments: str, stdin: str | None = None) -> subprocess.CompletedProcess[str]:
             answer = runs if arguments[:2] == ("run", "list") else viewed
             return subprocess.CompletedProcess([], 0, answer, "")
 
@@ -296,6 +297,166 @@ def the_dokploy_template_deploys_a_console_that_answers_on_its_domain() -> None:
     assert service["image"] == f"ghcr.io/hermez-agency/ponos:{release.read_version()}"
     assert service["environment"]["TZ"] == "UTC"
     assert service["healthcheck"]["test"][-1].endswith("/healthz")
+
+
+class _Forge:
+    """GitHub as `release.gh` sees it: the release, its run, the catalogue and the fork."""
+
+    TEMPLATE = {"docker-compose.yml": "new-compose", "meta.json": "new-meta", "ponos.svg": "logo"}
+
+    def __init__(self, listed: str = "1.0.0", image: str = "success") -> None:
+        self.listed, self.image, self.latest = listed, image, "v1.1.0"
+        self.shelf = {"docker-compose.yml": "old", "meta.json": "old-meta", "ponos.svg": "logo"}
+        self.branches: dict[str, dict[str, str]] = {}
+        self.posted: list[tuple[str, dict[str, object]]] = []
+        self.down = False
+
+    def __call__(
+        self, *arguments: str, stdin: str | None = None
+    ) -> subprocess.CompletedProcess[str]:
+        def done(value: object) -> subprocess.CompletedProcess[str]:
+            return subprocess.CompletedProcess([], 0, json.dumps(value), "")
+
+        if self.down:
+            return subprocess.CompletedProcess([], 1, "", "no route to GitHub")
+        if arguments[:2] == ("release", "view"):
+            return done({"tagName": self.latest})
+        if arguments[:2] == ("run", "list"):
+            assert arguments[arguments.index("--branch") + 1] == "v1.1.0", arguments
+            return done([{"databaseId": 7}])
+        if arguments[:2] == ("run", "view"):
+            return done(
+                {
+                    "jobs": [
+                        {"name": "release", "conclusion": "success"},
+                        {"name": "image", "conclusion": self.image},
+                    ]
+                }
+            )
+        assert arguments[0] == "api", arguments
+        path = arguments[1]
+        if stdin is not None:
+            payload = json.loads(stdin)
+            self.posted.append((path, payload))
+            if path.endswith("/git/blobs"):
+                return done({"sha": payload["content"]})
+            if path.endswith("/git/refs"):
+                self.branches[payload["ref"].removeprefix("refs/heads/")] = dict(self.TEMPLATE)
+            return done({"sha": "made"})
+        if "/contents/" in path:
+            if "/meta.json" in path:
+                content = base64.b64encode(json.dumps({"version": self.listed}).encode())
+                return done({"content": content.decode()})
+            if path.startswith("repos/hermez-agency/ponos/"):
+                assert path.endswith("docker/dokploy?ref=v1.1.0"), path
+                files = self.TEMPLATE
+            elif path.startswith("repos/Dokploy/templates/"):
+                files = self.shelf
+            else:
+                files = self.branches[path.partition("?ref=")[2]]
+            return done([{"name": name, "sha": sha} for name, sha in files.items()])
+        if path == "repos/Dokploy/templates":
+            return done({"default_branch": "canary"})
+        if path == "repos/Dokploy/templates/git/ref/heads/canary":
+            return done({"object": {"sha": "head"}})
+        if path == "repos/Dokploy/templates/git/commits/head":
+            return done({"tree": {"sha": "root"}})
+        if "/git/blobs/" in path:
+            return done({"content": path.rpartition("/")[2], "encoding": "base64"})
+        if path.startswith("repos/hermez-agency/templates/git/ref/heads/"):
+            if path.rpartition("/")[2] in self.branches:
+                return done({"object": {"sha": "made"}})
+            return subprocess.CompletedProcess([], 1, "", "gh: Not Found (HTTP 404)")
+        raise AssertionError(f"not expected: {path}")
+
+
+def _released_to(forge: _Forge, *arguments: str) -> tuple[int, str]:
+    """`scripts/release.py ARGUMENTS`, with `forge` for GitHub: its status and what it said."""
+    saved = release.gh
+    said = io.StringIO()
+    try:
+        release.gh = forge
+        with contextlib.redirect_stdout(said), _environment(GITHUB_ACTIONS=None):
+            status = release.main(list(arguments))
+    finally:
+        release.gh = saved
+    return status, said.getvalue()
+
+
+@case
+def a_release_leaves_a_branch_on_the_catalogues_fork_and_a_link() -> None:
+    """The branch carries the tag's template where the catalogue keeps it; no pull request."""
+    forge = _Forge()
+    status, said = _released_to(forge, "dokploy", "1.1.0")
+    assert status == 0, said
+    assert all(path.startswith("repos/hermez-agency/templates/") for path, _ in forge.posted)
+    sent = {path.rpartition("/")[2]: payload for path, payload in forge.posted}
+    assert sent["trees"]["base_tree"] == "root"
+    entries = sent["trees"]["tree"]
+    assert isinstance(entries, list)
+    # The logo did not change: only what did is written.
+    assert {entry["path"]: entry["sha"] for entry in entries} == {
+        "blueprints/ponos/docker-compose.yml": "new-compose",
+        "blueprints/ponos/meta.json": "new-meta",
+    }
+    assert sent["commits"]["parents"] == ["head"]
+    assert sent["refs"]["ref"] == "refs/heads/update-ponos-template-1.1.0"
+    link = _searched(r"https://\S+", said).group(0)
+    assert link.startswith(
+        "https://github.com/Dokploy/templates/compare/"
+        "canary...hermez-agency:templates:update-ponos-template-1.1.0?expand=1&title="
+    ), link
+
+    # Run again, it writes nothing and gives the link again.
+    forge.posted.clear()
+    status, said = _released_to(forge, "dokploy", "1.1.0")
+    assert status == 0 and link in said and not forge.posted, said
+
+    # A branch somebody has since changed is not overwritten.
+    forge.branches["update-ponos-template-1.1.0"]["meta.json"] = "edited"
+    status, said = _released_to(forge, "dokploy", "1.1.0")
+    assert status == 1 and "delete it" in said and not forge.posted, said
+
+
+@case
+def a_release_whose_image_failed_prepares_nothing() -> None:
+    for conclusion in ("failure", "skipped", "cancelled", ""):
+        forge = _Forge(image=conclusion)
+        status, said = _released_to(forge, "dokploy", "1.1.0")
+        assert status == 1 and "no image" in said, said
+        assert not forge.posted and "https://" not in said, said
+
+    workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    assert re.search(r"^  catalogue:\n    needs: image$", workflow, re.MULTILINE), (
+        "the catalogue's reminder does not wait for the image"
+    )
+
+
+@case
+def nothing_is_prepared_that_the_catalogue_has_no_use_for() -> None:
+    for listed, expected in (("1.2.0", 1), ("1.1.0", 0)):
+        forge = _Forge(listed=listed)
+        forge.shelf = dict(forge.TEMPLATE)
+        status, said = _released_to(forge, "dokploy", "1.1.0")
+        assert status == expected and not forge.posted, said
+    status, said = _released_to(_Forge(), "dokploy", "1.1.0-rc.1")
+    assert status == 1 and "prerelease" in said, said
+
+
+@case
+def a_catalogue_behind_the_last_release_is_said_and_never_fails() -> None:
+    status, said = _released_to(_Forge(listed="0.2.0"), "catalogue")
+    assert status == 0, said
+    assert "is at 0.2.0, the last release is 1.1.0" in said, said
+    assert "release.py dokploy 1.1.0" in said, said
+
+    status, said = _released_to(_Forge(listed="1.1.0"), "catalogue")
+    assert status == 0 and "✓" in said, said
+
+    forge = _Forge()
+    forge.down = True
+    status, said = _released_to(forge, "catalogue")
+    assert status == 0 and "could not be compared" in said, said
 
 
 @case

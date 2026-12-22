@@ -16,6 +16,10 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 ## [Unreleased]
 
+### Added
+
+- **Le guide dit comment mettre à jour une installation Dokploy.** Un service créé depuis le modèle ne se met pas à jour seul : on change le numéro de l’image dans son compose, puis **Deploy**, et les données restent. La carte Ponos du catalogue Dokploy est aussi préparée à chaque release, pour ne plus rester des versions en arrière.
+
 ### Changed
 
 - **L’accueil du site montre la console d’aujourd’hui, dans votre langue.** Le film du haut suit un seul ticket, de Prêt à En cours puis En revue, jusqu’à sa décision, cadré sur la carte pour se lire aussi sur un téléphone ; il est en français sur `/fr/`, en anglais ailleurs, en clair comme en sombre.

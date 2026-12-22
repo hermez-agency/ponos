@@ -14,6 +14,11 @@
 # tags a version merged on main it starts this one itself, on the tag: a
 # `workflow_dispatch` run on a tag ref sees the same `GITHUB_REF_NAME` as a push.
 #
+# Once the image is out, the `catalogue` job says in a warning that Dokploy's
+# public catalogue is behind, and which command prepares the update: this
+# workflow's token cannot write to our fork of it (CONTRIBUTING.md, « Cutting
+# one »). An image that failed skips the job.
+#
 # The image goes out with it, to ghcr.io: `ghcr.io/<owner>/ponos:<version>` and
 # `:latest`, built from the same commit, once the suites have passed — a
 # container is updated by pulling it, so a tag is also what `docker compose
@@ -84,3 +89,16 @@ jobs:
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.version=${{ github.ref_name }}
+
+  catalogue:
+    needs: image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dokploy's catalogue, behind this release or not
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/release.py catalogue
