@@ -18,12 +18,13 @@ import { defineConfig, searchForWorkspaceRoot, type Plugin } from "vite"
  * Everything is served under `/static/`, which is the one route the server
  * hands files from, so that is the base every asset URL is written against.
  *
- * The robot is not the console's own: it is `docs/mascot/`, the file the
+ * The robot is not the console's own: it is `mascot/`, the file the
  * landing page loads from a <script> tag, bundled here as it is — `@mascot` is
  * that directory, and the favicon in `index.html` is read from it too. One
- * drawing for both, and no copy to fall behind.
+ * drawing for both: the copy the site serves, `docs/mascot/`, is written by
+ * `scripts/build_blog.py`, and a test refuses one that fell behind.
  */
-const MASCOT = path.resolve(import.meta.dirname, "../docs/mascot")
+const MASCOT = path.resolve(import.meta.dirname, "../mascot")
 
 /* The tokens go the other way: the console owns them, and the landing page
  * links a copy — `docs/` is published as it stands, with no build of its own
@@ -32,7 +33,8 @@ const MASCOT = path.resolve(import.meta.dirname, "../docs/mascot")
  * file. The theme's `@import`s of npm packages (its faces) are left out — the
  * site has no `node_modules` to fetch them from and loads its faces itself —
  * and what is Tailwind's (`@theme`, `@apply`) a browser drops on its own. A
- * copy that no longer matches fails `tests/run.py`, which writes it the same way.
+ * copy that no longer matches fails `tests/run.py`, which writes it the same way
+ * (`published_tokens`, scripts/website/source.py — the site's own build does too).
  */
 export function publishedTokens(theme: string, tokens: string): string {
   const kept = theme.split("\n").filter((line) => !/^@import "[^.]/.test(line))

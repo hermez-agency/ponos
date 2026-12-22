@@ -20,7 +20,6 @@ import threading
 from email.message import Message
 from pathlib import Path
 
-import build_blog
 import release
 from support import (
     FRONTEND,
@@ -34,6 +33,7 @@ from support import (
     _TalkClient,
     case,
 )
+from website import common
 
 from ponos import __version__, state, update
 from ponos import config as C
@@ -1088,25 +1088,30 @@ def the_console_is_installable_as_an_app() -> None:
 def the_console_and_the_landing_page_draw_one_robot() -> None:
     """The mascot is one file, and the console bundles it rather than a copy.
 
-    The landing page loads `docs/mascot/ponos-robot.js` from a <script>
-    tag; the console imports that very module through Vite, and takes its
-    favicon from the same directory. A second copy of the drawing would be a
-    robot that changes on one page and not on the other.
+    The drawing is `mascot/ponos-robot.js`: the console imports that very
+    module through Vite, and takes its favicon from the same directory. The
+    landing page loads `docs/mascot/ponos-robot.js` from a <script> tag, the one
+    copy, which the site's build writes. Another, or one that differs, would be
+    a robot that changes on one page and not on the other.
     """
-    mascot = ROOT / "docs/mascot/ponos-robot.js"
+    mascot = ROOT / "mascot/ponos-robot.js"
+    served = ROOT / "docs/mascot/ponos-robot.js"
     assert mascot.is_file(), "the mascot's one source is gone"
     copies = [
         path
         for path in ROOT.rglob("ponos-robot.js")
-        if "node_modules" not in path.parts and path != mascot
+        if "node_modules" not in path.parts and path not in (mascot, served)
     ]
     assert not copies, f"a copy of the mascot: {copies}"
+    assert served.read_bytes() == mascot.read_bytes(), (
+        "docs/mascot/ is a copy of mascot/ — run python3 scripts/build_blog.py"
+    )
     robot = (FRONTEND / "src/components/console/robot.tsx").read_text(encoding="utf-8")
     assert '"@mascot/ponos-robot.js"' in robot, "the console draws a robot of its own"
     vite = (FRONTEND / "vite.config.ts").read_text(encoding="utf-8")
-    assert '"../docs/mascot"' in vite, "@mascot no longer points at the landing page's file"
+    assert '"../mascot"' in vite, "@mascot no longer points at the one drawing"
     page = (FRONTEND / "index.html").read_text(encoding="utf-8")
-    assert "../docs/mascot/favicon.svg" in page, "the console's favicon is not the mascot's"
+    assert "../mascot/favicon.svg" in page, "the console's favicon is not the mascot's"
     source = mascot.read_text(encoding="utf-8")
     assert "waiting:" in source, "a ticket waiting on a person has no face of its own"
     assert "'still'" in source, "a board of robots cannot hold them still"
@@ -1127,7 +1132,7 @@ def the_icon_is_the_logo_and_the_robot_is_flat() -> None:
     the same 32 px, its faces grids of pixels — and it stays flat: gradients
     and blur belong to `icon()`, the app's icon, and to nothing a page draws.
     """
-    mascot = ROOT / "docs/mascot"
+    mascot = ROOT / "mascot"
     assert (mascot / "ponos-logo.js").is_file(), "the logo has no source of its own"
     assert not (ROOT / "docs/icon.svg").exists(), "the ticket icon is back beside the logo"
     assert not (mascot / "logo-dark.svg").exists(), "the logo is the same on both grounds"
@@ -1350,10 +1355,10 @@ def the_landing_page_opens_on_ponos_and_tells_the_loop_in_seven_sections() -> No
     assert "It comes back done." in (ROOT / "docs/llms.txt").read_text(encoding="utf-8")
 
 
-# Every landing page, from `build_blog.HOME_LANGS`: its file, and its address.
+# Every landing page, from `common.HOME_LANGS`: its file, and its address.
 LANDINGS = {
     f"docs/{home.folder}index.html": f"https://the-ponos.app/{home.folder}"
-    for home in build_blog.HOME_LANGS.values()
+    for home in common.HOME_LANGS.values()
 }
 
 SEARCHED_PAGES = {
@@ -1761,12 +1766,12 @@ def ponos_is_named_on_the_site_in_the_readme_and_in_the_console() -> None:
     shell = (FRONTEND / "src/components/console/shell.tsx").read_text(encoding="utf-8")
     mark = shell.split("export function Mark()", 1)[1].split("\n}\n", 1)[0]
     assert 'title="Ponos"' in mark and ">Ponos<" in mark, "the console's robot has no name"
-    mascot = (ROOT / "docs/mascot/ponos-robot.js").read_text(encoding="utf-8")
+    mascot = (ROOT / "mascot/ponos-robot.js").read_text(encoding="utf-8")
     assert "Ponos" in mascot.split("*/", 1)[0], "the component's documentation does not say Ponos"
     assert "customElements.define('ponos-robot'" in mascot, (
         "the tag changed name — pages that embed it would lose their robot"
     )
-    assert "<title>Ponos" in (ROOT / "docs/mascot/robot.svg").read_text(encoding="utf-8")
+    assert "<title>Ponos" in (ROOT / "mascot/robot.svg").read_text(encoding="utf-8")
 
 
 # The documentation: a short README, the guide one page per subject, and what
@@ -1876,17 +1881,17 @@ def every_landing_page_answers_the_four_others() -> None:
     """
     sitemap = (ROOT / "docs/sitemap.xml").read_text(encoding="utf-8")
     english_ids = set(re.findall(r'\bid="([^"]+)"', LANDING.read_text(encoding="utf-8")))
-    for code, home in build_blog.HOME_LANGS.items():
+    for code, home in common.HOME_LANGS.items():
         path = f"docs/{home.folder}index.html"
         page = (ROOT / path).read_text(encoding="utf-8")
         url = LANDINGS[path]
         assert f'<html lang="{code}">' in page, path
         assert page.count('<link rel="canonical"') == 1, path
         assert f'<link rel="canonical" href="{url}">' in page, path
-        assert f'<meta property="og:locale" content="{build_blog.OG_LOCALES[code]}">' in page, path
-        assert page.count('property="og:locale:alternate"') == len(build_blog.HOME_LANGS) - 1
+        assert f'<meta property="og:locale" content="{common.OG_LOCALES[code]}">' in page, path
+        assert page.count('property="og:locale:alternate"') == len(common.HOME_LANGS) - 1
         assert 'hreflang="x-default" href="https://the-ponos.app/"' in page, path
-        for other, there in build_blog.HOME_LANGS.items():
+        for other, there in common.HOME_LANGS.items():
             target = f"https://the-ponos.app/{there.folder}"
             assert f'<link rel="alternate" hreflang="{other}" href="{target}">' in page, (
                 f"{path} does not name its {other} twin"
@@ -1901,14 +1906,14 @@ def every_landing_page_answers_the_four_others() -> None:
             f"{path} no longer shares the English page's anchors"
         )
         assert "{{" not in page and "}}" not in page, f"{path}: a sentence left untranslated"
-        if code not in build_blog.LANGS:
+        if code not in common.LANGS:
             for section in ("docs", "blog", "compare", "safety", "use-cases"):
                 for found in re.findall(rf'href="\.\./{section}/[^"]*"([^>]*)>', page):
                     assert 'hreflang="en"' in found, f"{path}: ../{section}/ does not say English"
                 assert f'href="{section}/' not in page, f"{path} links a {section} it has not"
     entry = re.search(r"<url>\s*<loc>https://the-ponos.app/de/</loc>(.*?)</url>", sitemap, re.S)
     assert entry, "the German home is not in the sitemap"
-    for there in build_blog.HOME_LANGS.values():
+    for there in common.HOME_LANGS.values():
         assert f'href="https://the-ponos.app/{there.folder}"/>' in entry.group(1)
 
 

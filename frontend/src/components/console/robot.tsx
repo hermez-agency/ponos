@@ -7,7 +7,7 @@ import type { ColumnKey } from "@/lib/types"
 
 /* Ponos, the mascot, as the console draws it.
  *
- * The drawing is not here: it is `docs/mascot/ponos-robot.js`, a Web
+ * The drawing is not here: it is `mascot/ponos-robot.js`, a Web
  * Component in vanilla JavaScript because the landing page has no build step,
  * and bundled into the console as it stands. What this adds is what a page of
  * React needs around it — the theme the console is in rather than the one the
