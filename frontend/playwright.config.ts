@@ -27,6 +27,11 @@ delete projects get one of their own, with two projects to spare: the others cou
  * So do the accounts, whose people are kept by the server they were invited on, and a
  * project's active work, whose projects the others would count.
  *
+ * The CI cuts the suite in four (`--shard`, the `e2e` job of ci.yml), each part on
+ * a machine of its own with all these servers. A shard starts on fresh boards and
+ * holds only some of the tests, so none may count on a test of another file
+ * having run before it; a `serial` file stays whole.
+ *
  * The ports are free ones unless `PONOS_E2E_PORT` names the first (the
  * chat takes the next, the first connection the one after, deleting the one after that, then the ideas, the sessions, and the series, the first connection on a fresh installation, the accounts, a project's active work last): two worktrees running these tests at once must not both
  * ask for 8790. They are kept in the environment because Playwright reads this

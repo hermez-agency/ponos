@@ -13,7 +13,8 @@
 #   sur 3.13 — la version la plus récente —, avec la couverture et son seuil,
 #   et le navigateur de Ponos (l'extra `browser` et son Chromium) — ailleurs,
 #   ses cas fonctionnels sont sautés ;
-# - frontend : la console — ses types, son build commité, un vrai navigateur ;
+# - console : ses types, son lint, ses tests sans navigateur et son build commité ;
+# - e2e (1 à 4) : la console dans un vrai navigateur, un quart des tests chacun ;
 # - image : le parcours complet dans l'image du `Dockerfile`.
 #
 # Le job cœur tourne toujours : les deux suites n'ont pas de raison d'être
@@ -36,28 +37,45 @@
 # d'heure à l'inverse de Paris : à toute saison, l'un des deux est à l'heure
 # d'été. Elle reste ici plutôt que dans quality, qui fait le chemin critique.
 #
-# Le job frontend ne tourne, sur une pull request, que si `frontend/**` (ses
-# tests e2e compris) ou `src/ponos/web/**` a changé, pour ne pas payer npm sur
-# des tickets qui n'y touchent pas ; sur chaque push vers `main` il tourne
+# Les jobs console et e2e ne tournent, sur une pull request, que si `frontend/**`
+# (tests e2e compris) ou `src/ponos/web/**` a changé, pour ne pas payer npm sur
+# des tickets qui n'y touchent pas ; sur chaque push vers `main` ils tournent
 # toujours, pour qu'un e2e cassé sur main se voie avant les pull request qui
 # touchent la console, au lieu de n'y apparaître que par hasard. Le serveur de
-# la console fait partie de ce que les tests e2e ouvrent — le chat, par exemple, c'est d'abord son API —, et un main dont
-# seul le Python de la console a bougé restait vert sans avoir lancé ses e2e. Et il vérifie que `web/static/`, que le
-# runner sert tel qu'il est commité, est bien ce que le build produit : une
-# console modifiée sans son build commité serait une console que personne ne
-# reçoit. Le même build copie les jetons de la console dans `docs/tokens.css`,
-# que le site lit (`site.toml`) : la copie est vérifiée ici, et par `tests/run.py` à chaque
-# pull request, frontend touché ou non. Il ouvre enfin la console dans le Chrome
-# du runner GitHub (`npm run test:e2e`), servie par le vrai `ponos
-# serve` sur un board de fichiers : ce qu'un navigateur fait d'une page — la
-# faire défiler, par exemple — aucune des deux suites ne le voit. Ce `serve`
-# tourne sur le `python3` où `requirements.txt` vient d'être installé, FastAPI
-# compris.
+# la console fait partie de ce que les tests e2e ouvrent — le chat, par exemple,
+# c'est d'abord son API —, et un main dont seul le Python de la console a bougé
+# restait vert sans avoir lancé ses e2e. La question se pose une fois, dans le
+# job changes.
+#
+# Le job console tient ce qui se vérifie sans navigateur, en moins de deux
+# minutes, à côté des e2e et non avant eux : il échoue vite sans les retarder.
+# Il vérifie que `web/static/`, que le runner sert tel qu'il est commité, est
+# bien ce que le build produit : une console modifiée sans son build commité
+# serait une console que personne ne reçoit. Le même build copie les jetons de
+# la console dans `docs/tokens.css`, que le site lit (`site.toml`) : la copie est
+# vérifiée ici, et par `tests/run.py` à chaque pull request, frontend touché ou non.
 # Node 24, parce que `npm test` fait lire à `node --test` les tests de
 # la barre de message écrits en TypeScript, sans rien installer pour ça.
 # `npm run test:components` dessine ensuite les composants un par un sous
-# Vitest et jsdom, avant le build : une régression de rendu y échoue en
-# quelques secondes, sans attendre les e2e.
+# Vitest et jsdom : une régression de rendu y échoue sans attendre les e2e.
+#
+# Le job e2e ouvre la console dans le Chrome du runner GitHub
+# (`npm run test:e2e`), servie par le vrai `ponos serve` sur un board de
+# fichiers : ce qu'un navigateur fait d'une page — la faire défiler, par
+# exemple — aucune des deux suites ne le voit. Ce `serve` tourne sur le
+# `python3` où `requirements.txt` vient d'être installé, FastAPI compris, et
+# sert le `web/static/` commité, celui que le job console compare au build.
+# La suite est partagée entre quatre machines (`--shard`), chacune avec ses
+# serveurs et ses boards : les projets Playwright ne se mêlent pas plus qu'avant,
+# `delete` garde son unique worker et un fichier en mode `serial` reste entier.
+# Quatre, parce que le plus long des shards — le dernier, qui reçoit les petits
+# projets, les plus lents — reste alors du même ordre que quality et image : un
+# cinquième ne raccourcirait guère la CI.
+#
+# Le job frontend ne lance rien : il rend le verdict des trois précédents sous
+# le nom que la protection de `main` exige, quel que soit le nombre de shards.
+# Il tourne toujours (`always()`), car un job sauté compte comme réussi pour
+# GitHub : il échoue si l'un d'eux a échoué ou a été annulé.
 #
 # Le job qualité installe le projet entier : la console et l'outillage de
 # `pyproject.toml`, aux versions de `uv.lock` (`uv sync --locked` échoue si le
@@ -166,8 +184,10 @@ jobs:
       - name: Les deux suites, sous pytest
         run: uv run pytest --cov=src/ponos --cov-report=term:skip-covered --cov-fail-under=80
 
-  frontend:
+  changes:
     runs-on: ubuntu-latest
+    outputs:
+      frontend: ${{ steps.changes.outputs.frontend }}
     steps:
       - uses: actions/checkout@v4
 
@@ -179,32 +199,34 @@ jobs:
               - 'frontend/**'
               - 'src/ponos/web/**'
 
+  console:
+    needs: changes
+    if: github.event_name == 'push' || needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
-        if: github.event_name == 'push' || steps.changes.outputs.frontend == 'true'
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
       - uses: actions/setup-python@v5
-        if: github.event_name == 'push' || steps.changes.outputs.frontend == 'true'
         with:
           python-version: "3.13"
 
       # Le `ponos service run` que les e2e ouvrent importe ce que le cœur importe.
       - name: Ce que le runner importe
-        if: github.event_name == 'push' || steps.changes.outputs.frontend == 'true'
         run: python3 -m pip install --disable-pip-version-check --require-hashes -r requirements.txt
 
       - name: Installation
-        if: github.event_name == 'push' || steps.changes.outputs.frontend == 'true'
         run: npm ci
         working-directory: frontend
 
       # Le même principe que pour web/static : les types de la page sont ce que
       # le schéma OpenAPI de la console décrit, jamais une copie à la main.
       - name: Les types de l'API sont ceux du schéma
-        if: github.event_name == 'push' || steps.changes.outputs.frontend == 'true'
         run: |
           npm run types
           git diff --exit-code -- src/lib/api-types.d.ts || {
@@ -214,32 +236,26 @@ jobs:
         working-directory: frontend
 
       - name: Lint
-        if: github.event_name == 'push' || steps.changes.outputs.frontend == 'true'
         run: npm run lint
         working-directory: frontend
 
       - name: Les règles des hooks React
-        if: github.event_name == 'push' || steps.changes.outputs.frontend == 'true'
         run: npm run lint:hooks
         working-directory: frontend
 
       - name: Tests
-        if: github.event_name == 'push' || steps.changes.outputs.frontend == 'true'
         run: npm test
         working-directory: frontend
 
       - name: Tests de composant
-        if: github.event_name == 'push' || steps.changes.outputs.frontend == 'true'
         run: npm run test:components
         working-directory: frontend
 
       - name: Build
-        if: github.event_name == 'push' || steps.changes.outputs.frontend == 'true'
         run: npm run build
         working-directory: frontend
 
       - name: Le build commité est celui que le code produit
-        if: github.event_name == 'push' || steps.changes.outputs.frontend == 'true'
         run: |
           git diff --exit-code -- src/ponos/web/static docs/tokens.css
           untracked="$(git status --porcelain -- src/ponos/web/static docs/tokens.css)"
@@ -249,10 +265,47 @@ jobs:
             exit 1
           fi
 
-      - name: La console dans un navigateur
-        if: github.event_name == 'push' || steps.changes.outputs.frontend == 'true'
-        run: npm run test:e2e:ci
+  e2e:
+    needs: changes
+    if: github.event_name == 'push' || needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # Le `ponos service run` que les e2e ouvrent importe ce que le cœur importe.
+      - name: Ce que le runner importe
+        run: python3 -m pip install --disable-pip-version-check --require-hashes -r requirements.txt
+
+      - name: Installation
+        run: npm ci
         working-directory: frontend
+
+      - name: La console dans un navigateur
+        run: npm run test:e2e:ci -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        working-directory: frontend
+
+  frontend:
+    needs: [changes, console, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Les vérifications de la console ont passé, ou n'avaient pas à tourner
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
 
   image:
     runs-on: ubuntu-latest
@@ -284,7 +337,7 @@ jobs:
   # `needs` nomme tous les autres jobs : un commit dont un seul est rouge n'a pas
   # de tag (la 1.0.0 en a eu un, et n'a eu ni release ni image).
   release:
-    needs: [core, quality, frontend, image]
+    needs: [core, quality, changes, console, e2e, frontend, image]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
