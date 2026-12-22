@@ -1333,6 +1333,13 @@ token the console keeps in `~/.local/state/ponos/web/token`. It reads them again
 question, so a console that starts after the app — or moves to another port — is found
 without restarting it. The window's sign-in is its own cookie, apart from your browsers'.
 
+A screenshot pasted with Ctrl+V is attached there as in a browser. On Linux the webview keeps
+a pasted image from the page, so the app reads it itself: the image and never the text, when
+the page receives a paste that arrived empty, and for the console's address only.
+
+`ponos update` moves Ponos, not the app: a fix to the app itself is there once it is
+[built and installed again](../desktop/tauri/README.md#update).
+
 ### What is behind that port
 
 **The console is arbitrary code execution on the machine that runs it.** The chat starts
