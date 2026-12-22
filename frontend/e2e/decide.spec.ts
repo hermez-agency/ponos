@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test"
+import { expect, test, type Locator, type Page } from "@playwright/test"
 
 /* A blocked ticket's discussion, and the decision under a result, from its card and on itself.
  *
@@ -22,6 +22,8 @@ const PLAIN = "00000000000000000000000000b10c05"
 const TYPED = "00000000000000000000000000b10c06"
 const REVIEW = "00000000000000000000000000de1c01"
 const LONG = "000000000000000000000000000abcde"
+// Done, with a result written: the card the unfolded decision is dressed like.
+const WRITTEN = "0000000000000000000000000000b0a7"
 
 async function open(page: Page, path = "/") {
   await page.context().addCookies([{ name: "ponos_token", value: "e2e", url: test.info().project.use.baseURL }])
@@ -52,6 +54,18 @@ async function answer(page: Page, id: string) {
   await expect(talkTab(page)).toHaveAttribute("aria-selected", "true")
   await expect(question(page)).toBeVisible()
 }
+
+/** What an element is dressed in, as the browser drew it. */
+const dress = (target: Locator) =>
+  target.evaluate((element) => {
+    const style = getComputedStyle(element)
+    return {
+      background: style.backgroundColor,
+      radius: style.borderRadius,
+      border: [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth],
+      padding: [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft],
+    }
+  })
 
 test.describe("on a desktop", () => {
   test.use({ viewport: { width: 1440, height: 900 } })
@@ -239,6 +253,27 @@ test.describe("on a desktop", () => {
     await expect(block(page)).toHaveAttribute("data-state", "open")
     await page.screenshot({ path: "test-results/decide-desktop.png" })
   })
+  for (const theme of ["light", "dark"] as const) {
+    test(`the decision is dressed for its window, not for the page under it (${theme})`, async ({ page }) => {
+      await page.addInitScript((chosen) => localStorage.setItem("ponos-theme", chosen), theme)
+      await open(page, `/?view=console/tickets/read/${WRITTEN}`)
+      const card = await dress(page.locator('[data-slot="ticket-result-body"]'))
+      await open(page, `/?view=console/tickets/list/tickets/read/${REVIEW}`)
+      await expect(ticketWindow(page)).toBeVisible()
+      await expect(block(page)).toHaveAttribute("data-state", "closed")
+      // Folded, over the result: not the page's ground, nothing read through it, and room at its sides.
+      const folded = await dress(block(page))
+      expect(folded.background).not.toBe((await dress(page.locator("body"))).background)
+      // An alpha is written after a slash, or as a fourth number.
+      expect(folded.background).not.toMatch(/\/|rgba/)
+      expect(folded.padding[1]).not.toBe("0px")
+      expect(folded.padding[3]).not.toBe("0px")
+      // Unfolded, a card like the result's above it.
+      await block(page).locator('[data-slot="ticket-decide-open"]').click()
+      await expect(block(page)).toHaveAttribute("data-state", "open")
+      expect(await dress(block(page))).toEqual(card)
+    })
+  }
 })
 
 test.describe("on a phone", () => {

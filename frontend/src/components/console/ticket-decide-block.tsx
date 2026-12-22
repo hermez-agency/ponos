@@ -98,15 +98,16 @@ export function DecisionBlock({
       data-slot="ticket-decide-block"
       data-state={open ? "open" : "closed"}
       aria-label={t("Your decision")}
+      // The ground of the window it is in, never the page's: a black band on a
+      // ticket's glass. Unfolded on a large screen, a card like the result's.
       className={cn(
-        "bg-background border-t",
         phone
           ? open
-            ? "fixed inset-x-0 z-40 max-h-[70dvh] overflow-y-auto rounded-t-xl border px-4 pt-3 pb-4 shadow-lg"
-            : "fixed inset-x-0 z-30 px-4 py-2"
+            ? "bg-window fixed inset-x-0 z-40 max-h-[70dvh] overflow-y-auto rounded-t-xl border px-4 pt-3 pb-4 shadow-lg"
+            : "bg-window fixed inset-x-0 z-30 border-t px-4 py-2"
           : open
-            ? "mt-6 pt-4"
-            : "sticky bottom-0 z-10 mt-6 py-2",
+            ? "bg-card mt-6 rounded-xl border px-4 py-3"
+            : "bg-window sticky bottom-0 z-10 mt-6 border-t px-4 py-2",
         !open && "shadow-[0_-4px_12px_-2px_rgb(var(--shadow-color)/var(--shadow-strength))]",
         phone && (page ? "bottom-(--bottom-nav)" : "bottom-0")
       )}

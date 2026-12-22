@@ -19,6 +19,7 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 ### Fixed
 
 - **La CI ne rougit plus au hasard sur « closed never came ».** Le faux Chromium du test d'annulation s'annonçait démarré avant de savoir se fermer ; rien ne change pour l'annulation elle-même, qui fermait bien le navigateur.
+- **Le bloc « À décider » d'un ticket n'est plus un rectangle noir.** Déplié, c'est une carte comme celle du résultat, avec sa marge tout autour ; replié, et sur téléphone, il a la couleur de la fenêtre et reste lisible par-dessus le résultat. Les fenêtres « Nouvelle idée » et « Nouveau projet » perdent les mêmes bandes noires, en tête et en pied.
 
 ## [1.0.1] - 2026-12-22
 
