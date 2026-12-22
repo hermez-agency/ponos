@@ -326,8 +326,8 @@
   .more:hover { text-decoration-color: currentColor; }
 
   /* -- 1. hero: the promise on the left, the console filmed doing it on the
-     right — on a phone, one under the other, the film cropped so its cards
-     stay readable. The first screen holds the title, what it brings, the
+     right — on a phone, one under the other, the film framed tight enough to
+     be read at that width too. The first screen holds the title, what it brings, the
      install, the proof and the console: nothing of it below the fold. -- */
   .hero { padding-top: 3rem; }
   .hero-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.5rem; align-items: center; }
@@ -384,40 +384,26 @@
   }
 
   /* The hero's picture: the console itself, filmed by scripts/film-console.mjs,
-     the light film or the dark one as the page is. Its poster is the first
-     paint; the film is fetched once the page has loaded, and played while it
-     is on screen — never on its own when motion is unwelcome. Under it, Ponos
-     in small goes round the three states a ticket puts him in, from the film's
-     own clock (data-cues-*): waiting for one, at work on it, back for your yes.
-     On a phone the film is shown four times as large and framed on each
-     gesture in turn: whole, its text would be a few pixels high. */
+     in the page's language when the console speaks it, else in English, the light
+     film or the dark one as the page is. Its poster is the first paint; the
+     film is fetched once the page has loaded, and played while it is on screen
+     — never on its own when motion is unwelcome. Under it, Ponos in small goes
+     round the three states a ticket puts him in, from the film's own clock
+     (data-cues-*): waiting for one, at work on it, back for your yes. The film
+     is framed on the card and its column, so it is read as it is on a phone
+     too. */
   .hero-film { margin: 0; display: grid; gap: .75rem; min-width: 0; }
   /* The poster is the frame's background, the one of the page's theme only: a
      poster="" in the markup is the light one, fetched on a dark page too. The
      script gives it to the film as soon as it runs. */
-  .console-film .frame { position: relative; overflow: hidden; aspect-ratio: 8 / 5; background: var(--muted) url(../media/console-loop-light-poster.webp) center / cover no-repeat; }
-  .dark .console-film .frame { background-image: url(../media/console-loop-dark-poster.webp); }
+  .console-film .frame { position: relative; overflow: hidden; aspect-ratio: 8 / 5; background: var(--muted) url(../media/console-loop-en-light-poster.webp) center / cover no-repeat; }
+  .dark .console-film .frame { background-image: url(../media/console-loop-en-dark-poster.webp); }
   .console-film .frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .console-film .play { top: 50%; }
+  /* Under the card: in the middle, the button would hide the card it waits on. */
+  .console-film .play { top: 85%; }
   .console-film:not(.held) .play, .console-film:not(.ready) .window-bar .btn { display: none; }
   .console-film .play-icon, .console-film.playing .pause-icon { display: block; }
   .console-film .pause-icon, .console-film.playing .play-icon { display: none; }
-  @media (max-width: 640px) {
-    .console-film .frame { aspect-ratio: 16 / 9; }
-    /* 400 × 225 of the film's 1280 × 800, near the size it was filmed at, on
-       what each gesture is about: the title being typed in New ticket, the
-       card at work in In progress, the column In review with its cost, the
-       ticket's decision. A percentage of translate is one of the film's own
-       box: the zone's corner, x / 1280 and y / 800. */
-    .console-film .frame video {
-      position: absolute; left: 0; top: 0; width: 320%; height: auto; aspect-ratio: 8 / 5;
-      transform: translate(-32.8%, -47.5%); transition: transform .8s cubic-bezier(.4, 0, .2, 1);
-    }
-    .console-film[data-step="0"] .frame video { transform: translate(-11%, -3.75%); }
-    .console-film[data-step="2"] .frame video { transform: translate(-33.6%, -55%); }
-    .console-film[data-step="3"] .frame video { transform: translate(-11%, -50%); }
-  }
-  @media (prefers-reduced-motion: reduce) { .console-film .frame video { transition: none; } }
   .hero-states { display: flex; align-items: center; justify-content: center; gap: .5rem; }
   .hero-states ponos-robot { width: 2rem; flex: none; }
   .hero-states ol { display: flex; flex-wrap: wrap; gap: .375rem; list-style: none; margin: 0; padding: 0; }
@@ -452,7 +438,7 @@
   }
   @media (prefers-reduced-motion: reduce) { .works-with a { transition: none; } }
 
-  /* -- 2. the loop: the four gestures the film above shows, in a row. The
+  /* -- 2. the loop: its four gestures, in a row. The
      third, your decision, is drawn apart: it is the promise. Beside the
      title, the scene of docs/mascot/scene.svg tells it without a word: a
      ticket in, the head, a pull request out (scripts/mascot.mjs draws it;
@@ -728,15 +714,15 @@
       <p class="proof-line"><a href="#handmade"><data value="777" data-pr="ponos">777</data> de <data value="839" data-pr="total">839</data> pull requests abiertos por Ponos</a> · MIT · corre en tu máquina · <a href="../safety/" hreflang="en">Qué protege tu código</a></p>
     </div>
     <figure class="hero-film" id="hero-figure" data-state="success">
-      <div class="window console-film" id="loop-film" data-step="1">
+      <div class="window console-film" id="loop-film">
         <div class="window-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>127.0.0.1:8787 — la consola</span><button class="btn btn-ghost btn-icon" type="button" data-toggle aria-label="Pausar el vídeo"><svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg><svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
         <div class="frame">
-          <video muted loop playsinline preload="none" width="1280" height="800"
-                 data-light="../media/console-loop-light.mp4" data-dark="../media/console-loop-dark.mp4"
-                 data-poster-light="../media/console-loop-light-poster.webp" data-poster-dark="../media/console-loop-dark-poster.webp"
-                 data-cues-light="0.0 6.8 12.6 15.3" data-cues-dark="0.0 7.1 12.8 16.6"
-                 aria-label="La consola, filmada: un ticket se escribe en New ticket y llega a Ready; Ponos lo lleva a In progress, y su tarjeta cuenta cada paso en directo — Read, Edit, Write, Bash npm test; vuelve a In review con su coste, 0,84 $; se pulsa validate, se confirma, y pasa a Validated.">
-            <source src="../media/console-loop-light.mp4" type="video/mp4">
+          <video muted loop playsinline preload="none" width="960" height="600"
+                 data-light="../media/console-loop-en-light.mp4" data-dark="../media/console-loop-en-dark.mp4"
+                 data-poster-light="../media/console-loop-en-light-poster.webp" data-poster-dark="../media/console-loop-en-dark-poster.webp"
+                 data-cues-light="0.0 1.8 6.9" data-cues-dark="0.0 1.8 7.1"
+                 aria-label="La consola, filmada: un ticket espera en Ready; Ponos lo pasa a In progress y su tarjeta dice cada paso en directo — Read, Edit, Write, Bash npm test; vuelve a In review con su coste, $0.84; Decide abre lo que ha entregado y tu elección: validar, devolver o rechazar.">
+            <source src="../media/console-loop-en-light.mp4" type="video/mp4">
           </video>
           <button class="btn play" type="button" data-play aria-label="Reproducir el vídeo"><svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg></button>
         </div>
@@ -1197,7 +1183,7 @@
   var reelToggle = reel.querySelector('[data-toggle]');
   var heroFigure = document.getElementById('hero-figure');
   var heroBot = document.getElementById('hero-bot');
-  var states = ['idle', 'working', 'success', 'success'];
+  var states = ['idle', 'working', 'success'];
   function cues() { return shown.getAttribute('data-cues-' + shade()).split(' ').map(Number); }
   var reelNear = false, reelSeen = false, lit = -1;
   function shade() { return root.classList.contains('dark') ? 'dark' : 'light'; }
@@ -1220,7 +1206,6 @@
   function light(step) {
     if (step === lit) return;
     lit = step;
-    reel.setAttribute('data-step', String(step));
     heroFigure.setAttribute('data-state', states[step]);
     heroBot.setAttribute('state', states[step]);
   }

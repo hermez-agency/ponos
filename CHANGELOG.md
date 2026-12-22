@@ -16,6 +16,10 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 ## [Unreleased]
 
+### Changed
+
+- **L’accueil du site montre la console d’aujourd’hui, dans votre langue.** Le film du haut suit un seul ticket, de Prêt à En cours puis En revue, jusqu’à sa décision, cadré sur la carte pour se lire aussi sur un téléphone ; il est en français sur `/fr/`, en anglais ailleurs, en clair comme en sombre.
+
 ### Fixed
 
 - **La CI ne rougit plus au hasard sur « closed never came ».** Le faux Chromium du test d'annulation s'annonçait démarré avant de savoir se fermer ; rien ne change pour l'annulation elle-même, qui fermait bien le navigateur.

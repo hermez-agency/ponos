@@ -1326,8 +1326,8 @@ def the_heros_picture_is_the_console_filmed_with_ponos_going_round_under_it() ->
         states = re.findall(r'<li data-for="(\w+)">', hero)
         assert states == ["idle", "working", "success"], f"the hero's round: {states}"
         script = page.split("<script>\n(function", 1)[1]
-        assert "['idle', 'working', 'success', 'success']" in script, (
-            "the robot no longer follows the film's four gestures"
+        assert "['idle', 'working', 'success']" in script, (
+            "the robot no longer follows the film's three states"
         )
         loop = page.split('<section id="loop">', 1)[1].split("</section>", 1)[0]
         steps = re.findall(r'<li class="step( key)?">', loop)
@@ -1353,12 +1353,17 @@ def the_first_screen_shows_the_console_the_benefit_the_proof_and_the_install() -
     the install command — on a phone, where nobody installs, it sends the link
     instead; *See it in action* is the second one; the proof in one line under
     them, the same count as the band's, without GitHub's stars; and the
-    console, filmed by `scripts/film-console.mjs`, light and dark. The page
+    console, filmed by `scripts/film-console.mjs`, light and dark, in French on
+    the French page and in English elsewhere. The page
     paints its poster — the theme's only, from the stylesheet — and fetches the
     film once loaded, started by the script, never by an `autoplay` the
     browser would honour before the page could ask whether motion is welcome.
     """
-    for file, prefix in ((LANDING, ""), (ROOT / "docs/fr/index.html", "../")):
+    for file, prefix, film in (
+        (LANDING, "", "en"),
+        (ROOT / "docs/fr/index.html", "../", "fr"),
+        (ROOT / "docs/de/index.html", "../", "en"),
+    ):
         page = file.read_text(encoding="utf-8")
         order = re.findall(r'<section\b[^>]*\bid="([^"]+)"', page)
         assert order[:2] == ["top", "loop"], f"the loop no longer follows the hero: {order}"
@@ -1389,12 +1394,12 @@ def the_first_screen_shows_the_console_the_benefit_the_proof_and_the_install() -
         assert " poster=" not in video, "the light poster is fetched on a dark page too"
         style = page.split("<style>", 1)[1].split("</style>", 1)[0]
         for theme in ("light", "dark"):
-            assert f"url({prefix}media/console-loop-{theme}-poster.webp)" in style, (
+            assert f"url({prefix}media/console-loop-{film}-{theme}-poster.webp)" in style, (
                 f"{file.name}: the {theme} poster is not the frame's background"
             )
             for attribute, name in (
-                (f"data-{theme}", f"console-loop-{theme}.mp4"),
-                (f"data-poster-{theme}", f"console-loop-{theme}-poster.webp"),
+                (f"data-{theme}", f"console-loop-{film}-{theme}.mp4"),
+                (f"data-poster-{theme}", f"console-loop-{film}-{theme}-poster.webp"),
             ):
                 assert f'{attribute}="{prefix}media/{name}"' in video, (
                     f"the {theme} film lacks {attribute}"
@@ -1411,13 +1416,13 @@ def the_first_screen_shows_the_console_the_benefit_the_proof_and_the_install() -
                 float(at)
                 for at in _searched(rf'data-cues-{theme}="([^"]+)"', video).group(1).split()
             ]
-            assert len(cues) == 4 and cues[0] == 0 and cues == sorted(cues), (
-                f"one cue per gesture, in order: {cues}"
+            assert len(cues) == 3 and cues[0] == 0 and cues == sorted(cues), (
+                f"one cue per state, in order: {cues}"
             )
         loop = page.split('<section id="loop">', 1)[1].split("</section>", 1)[0]
         assert len(re.findall(r'<li class="step[ "]', loop)) == 4, "the four gestures are gone"
     script = (ROOT / "scripts/film-console.mjs").read_text(encoding="utf-8")
-    assert "data-cues" in script, "the film's script no longer writes the cues into the page"
+    assert "film.json" in script, "the film's script no longer writes the cues for the page"
     assert "node scripts/film-console.mjs" in (ROOT / "CONTRIBUTING.md").read_text(
         encoding="utf-8"
     ), "the command that films the console is not documented"

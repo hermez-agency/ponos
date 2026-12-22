@@ -19,10 +19,10 @@
   <a href="https://the-ponos.app/#loop">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/media/console-loop-dark.gif">
-      <img src="docs/media/console-loop-light.gif" width="720" alt="The console doing the loop: a ticket written in New ticket, taken to In progress while Ponos works, back in review with its cost, then validated and delivered.">
+      <img src="docs/media/console-loop-light.gif" width="720" alt="The console: a ticket goes from Ready to In progress while Ponos works, comes back In review with its cost, and its decision opens — validate, send back or reject.">
     </picture>
   </a>
-  <br><sub>Write the ticket · Ponos works · you say yes · it is delivered.</sub>
+  <br><sub>Ready · Ponos works · back for your yes.</sub>
 </p>
 
 ```sh

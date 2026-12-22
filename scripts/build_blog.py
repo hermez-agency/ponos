@@ -3663,6 +3663,11 @@ def llms(
 
 HOME = ROOT / "home"
 HOME_TEMPLATE = HOME / "index.html"
+# La seconde où chaque film du premier écran passe à l'état suivant, écrite par
+# scripts/film-console.mjs ; la console parle anglais et français, les autres
+# accueils montrent le film anglais.
+FILM_CUES = HOME / "film.json"
+FILM_LANGS = ("en", "fr")
 
 
 @dataclass(frozen=True)
@@ -3792,7 +3797,12 @@ def _home_values(code: str) -> dict[str, str]:
     subject = home_say("Install Ponos on my computer", code)
     quote = urllib.parse.quote
     letter = code if code in LANGS else "en"
+    film = code if code in FILM_LANGS else "en"
+    cues = json.loads(FILM_CUES.read_text(encoding="utf-8"))[film]
     return {
+        "film": film,
+        "cues_light": cues["light"],
+        "cues_dark": cues["dark"],
         "lang": code,
         "url": url,
         "alternates": "\n".join(alternates),
