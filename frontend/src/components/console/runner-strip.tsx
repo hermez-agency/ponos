@@ -29,8 +29,10 @@ import { Rich } from "./text"
  * the same way: its number first, then what it counts, then a note one shade
  * quieter, in one face and one size; a rule between two figures. The strip's
  * own width decides, not the screen's — the menu beside it takes a quarter of a
- * laptop — so it is a container: under 44rem one figure a line, and the button
- * says its words only where the three notes have room beside it.
+ * laptop — so it is a container. From 44rem, one line. Under it, the figures
+ * wrap as they need and the buttons take a row of their own, without rules: one
+ * would open a wrapped line. A note is shown whole or not at all, and gives way
+ * before any number or label: each comes back at the width that holds it.
  *
  * Above them, whatever is stopping the whole thing: a daemon that is on above a
  * board that stands still has only one other honest reading, and it is "this
@@ -160,31 +162,30 @@ function Figure({
   value,
   note,
   tone,
-  spare = false,
+  room,
+  ruled = false,
 }: {
   icon: typeof Activity
   label: string
   value: string
   note: string
   tone?: string
-  /** A note that may go where the line is short. */
-  spare?: boolean
+  /** From which width of the strip the note is shown. */
+  room: string
+  /** A rule before it, where the strip is one line. */
+  ruled?: boolean
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-2 @min-[44rem]:border-l @min-[44rem]:pl-3 @min-[44rem]:first:border-l-0 @min-[44rem]:first:pl-0">
+    <div
+      className={cn("flex min-w-0 items-center gap-2", ruled && "@min-[44rem]:border-l @min-[44rem]:pl-3")}
+      title={note}
+      data-slot="runner-figure"
+    >
       <Icon className="text-muted-foreground size-4 shrink-0" aria-hidden />
-      <span className="flex min-w-0 items-baseline gap-1.5">
-        <span className={cn("font-semibold whitespace-nowrap tabular-nums", tone)}>{value}</span>
-        <span className="text-muted-foreground shrink-0">{label}</span>
-        <span
-          className={cn(
-            "text-muted-foreground truncate",
-            spare && "@min-[44rem]:@max-[60rem]:hidden"
-          )}
-          title={note}
-        >
-          · {note}
-        </span>
+      <span className="flex min-w-0 items-baseline gap-1.5 whitespace-nowrap">
+        <span className={cn("font-semibold tabular-nums", tone)}>{value}</span>
+        <span className="text-muted-foreground">{label}</span>
+        <span className={cn("text-muted-foreground hidden truncate", room)}>· {note}</span>
       </span>
     </div>
   )
@@ -238,11 +239,8 @@ export function RunnerStrip({ action }: { action?: React.ReactNode }) {
         </Alert>
       ) : null}
 
-      <div
-        className="bg-card @container flex min-h-12 items-center gap-3 rounded-xl border py-2 pr-2 pl-3.5 text-sm"
-        data-slot="runner-strip"
-      >
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5 @min-[44rem]:flex-row @min-[44rem]:items-center @min-[44rem]:gap-3">
+      <div className="bg-card @container rounded-xl border text-sm" data-slot="runner-strip">
+        <div className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 py-2 pr-2 pl-3.5 @min-[44rem]:flex-nowrap">
           <Figure
             icon={Activity}
             label={t("sessions")}
@@ -253,6 +251,7 @@ export function RunnerStrip({ action }: { action?: React.ReactNode }) {
                 : t("nothing in progress")
             }
             tone={sessions.length ? "text-success" : undefined}
+            room="@min-[58rem]:inline"
           />
           <Popover>
             <PopoverTrigger
@@ -274,9 +273,9 @@ export function RunnerStrip({ action }: { action?: React.ReactNode }) {
                       : t("nothing waits")
                 }
                 tone={!on ? "text-warning" : paused ? "text-glory" : undefined}
-                // "nothing waits" says less than the other two notes: where the
-                // line is short, it is the one that gives way.
-                spare={on && !paused && !places?.queue.length}
+                // Why the daemon is off is a sentence: it asks for more room.
+                room={on ? "@min-[58rem]:inline" : "@min-[66rem]:inline"}
+                ruled
               />
             </PopoverTrigger>
             {places ? (
@@ -285,19 +284,25 @@ export function RunnerStrip({ action }: { action?: React.ReactNode }) {
               </PopoverContent>
             ) : null}
           </Popover>
-          <React.Suspense fallback={null}>
-            <PauseButton />
-          </React.Suspense>
+          {/* Under 44rem, what is after this break is the buttons' row. */}
+          <span className="order-1 basis-full @min-[44rem]:hidden" aria-hidden />
+          <div className="order-2 empty:hidden @min-[44rem]:order-none">
+            <React.Suspense fallback={null}>
+              <PauseButton />
+            </React.Suspense>
+          </div>
           <Figure
             icon={Gauge}
             label={t("handled")}
             value={number(runner?.handled ?? 0)}
             note={t("{{amount}} spent so far", { amount: money(runner?.spend ?? 0) })}
+            room={on ? "@min-[72rem]:inline" : "@min-[80rem]:inline"}
+            ruled
           />
-        </div>
-        <div className="ml-auto flex shrink-0 items-center gap-2">
-          <HealthPill />
-          {action}
+          <div className="order-2 ml-auto flex shrink-0 items-center gap-2 @min-[44rem]:order-none">
+            <HealthPill />
+            {action}
+          </div>
         </div>
       </div>
     </div>

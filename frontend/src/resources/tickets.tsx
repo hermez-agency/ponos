@@ -81,6 +81,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { ApiError, api } from "@/lib/api"
 import { optimistic } from "@/lib/optimistic"
 import {
@@ -924,16 +925,20 @@ const DashboardBands = React.memo(function DashboardBands() {
   )
 })
 
-/* The journal is no longer in the menu: a quiet link in the runner's strip,
- * beside the ideas button, leads to it. */
+/* The journal is no longer in the menu: a quiet icon in the runner's strip,
+ * beside the ideas button, leads to it, its name in a tooltip. */
 function JournalLink() {
   return (
-    <Button asChild variant="ghost" size="sm" className="text-muted-foreground h-8 gap-1.5">
-      <Link to={activityHref()} data-slot="journal-link">
-        <ScrollText className="size-4" aria-hidden />
-        {t("Journal")}
-      </Link>
-    </Button>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button asChild variant="ghost" size="icon-sm" className="text-muted-foreground">
+          <Link to={activityHref()} aria-label={t("Journal")} data-slot="journal-link">
+            <ScrollText className="size-4" aria-hidden />
+          </Link>
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{t("Journal")}</TooltipContent>
+    </Tooltip>
   )
 }
 
