@@ -1,28 +1,30 @@
 #!/usr/bin/env node
 /*
  * Writes every file of the mascot and of the logo from their two sources,
- * docs/mascot/ponos-robot.js (the robot) and docs/mascot/ponos-logo.js (the icon):
+ * mascot/ponos-robot.js (the robot) and mascot/ponos-logo.js (the icon):
  *
- *   docs/mascot/robot.svg     the robot, the appliance alone, its variables kept
- *   docs/mascot/logo.svg      the logo, flat (the simple head at 32 px and under)
- *   docs/mascot/favicon.svg   the simple head, the tab's
- *   docs/mascot/icon.svg      the app's icon: the appliance in matter
- *   docs/mascot/scene.svg     the scene: a ticket goes in, the head hands back a pull
- *   docs/mascot/scene-dark.svg  request — the site's and the README's, light and dark
- *   docs/mascot/og.png        the Open Graph card, 1200 × 630, in English
- *   docs/mascot/og-fr.png     the same, in French
- *   docs/mascot/social-preview.png  the repository's, 1280 × 640 (GitHub, Settings ›
+ *   mascot/robot.svg          the robot, the appliance alone, its variables kept
+ *   mascot/logo.svg           the logo, flat (the simple head at 32 px and under)
+ *   mascot/favicon.svg        the simple head, the tab's
+ *   mascot/icon.svg           the app's icon: the appliance in matter
+ *   mascot/scene.svg          the scene: a ticket goes in, the head hands back a pull
+ *   mascot/scene-dark.svg     request — the site's and the README's, light and dark
+ *   mascot/og.png             the Open Graph card, 1200 × 630, in English
+ *   mascot/og-fr.png          the same, in French
+ *   mascot/social-preview.png the repository's, 1280 × 640 (GitHub, Settings ›
  *                             Social preview — uploaded by hand, there is no API)
- *   docs/mascot/states.png    every state, light and dark, and the sizes
+ *   mascot/states.png         every state, light and dark, and the sizes
  *   frontend/public/pwa/*     the app icons: the appliance in matter, cut out or on stone
- *   docs/apple-touch-icon.png the iOS one, at the root where an iPhone looks for it
- *   docs/favicon.ico          the logo at 16 and 32 (the simple head) and 48 px, for whoever asks /favicon.ico
+ *   mascot/favicon.ico        the logo at 16 and 32 (the simple head) and 48 px, for whoever asks /favicon.ico
  *   src/ponos/icons/*         the desktop's icons: the app's icon cut out, for the dock
  *                             and the notifications
  *   desktop/tauri/src-tauri/icons/*  the desktop app's: its icon, the PWA's, and
  *                             in tray/ the simple head in the face of each state, for the
  *                             system tray
  *   docker/dokploy/ponos.svg  the logo, for the Dokploy template
+ *
+ * The site serves them from docs/, as copies: site.toml names them, and
+ * scripts/build_blog.py, run at the end, puts them there.
  *
  *   node scripts/mascot.mjs
  *
@@ -35,13 +37,13 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const out = join(root, 'docs', 'mascot');
+const out = join(root, 'mascot');
 const load = (name) => import(`data:text/javascript;base64,${readFileSync(join(out, name)).toString('base64')}`);
 const { STATES, standalone } = await load('ponos-robot.js');
 const { logo, icon: appIcon } = await load('ponos-logo.js');
@@ -141,9 +143,10 @@ for (const theme of ['light', 'dark']) {
   writeFileSync(join(out, theme === 'light' ? 'scene.svg' : 'scene-dark.svg'), scene(theme));
 }
 
-/* The cards are drawn in the product's own tokens — the file the console and
-   the landing page share — rather than in colours written here a third time. */
-const tokens = `<style>${readFileSync(join(root, 'docs', 'tokens.css'), 'utf8')}</style>`;
+/* The cards are drawn in the product's own tokens — the two files the console
+   reads, less their imports of npm packages — rather than in colours written here a third time. */
+const css = (name) => readFileSync(join(root, 'frontend', 'src', name), 'utf8').replace(/^@import "[^.].*$/gm, '');
+const tokens = `<style>${css('theme.css')}\n${css('tokens.css')}</style>`;
 // The heading's face is the theme's (Space Grotesk), from the copy the site loads.
 const fonts = `<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5/index.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">${tokens}`;
 
@@ -273,7 +276,6 @@ try {
   shoot(icon(192, 100), join(pwa, 'icon-192.png'), 192, 192, { clear: true });
   shoot(icon(180, 78, { ground: true }), join(pwa, 'apple-touch-icon.png'), 180, 180);
   shoot(icon(512, 68, { ground: true }), join(pwa, 'icon-maskable-512.png'), 512, 512);
-  copyFileSync(join(pwa, 'apple-touch-icon.png'), join(root, 'docs', 'apple-touch-icon.png'));
   for (const px of [48, 64, 128, 256]) {
     shoot(icon(px, 100), join(desktop, `ponos-${px}.png`), px, px, { clear: true });
   }
@@ -282,7 +284,7 @@ try {
     shoot(icon(px, 100, { flat: true }), target, px, px, { clear: true });
     return [px, readFileSync(target)];
   });
-  writeFileSync(join(root, 'docs', 'favicon.ico'), ico(tabs));
+  writeFileSync(join(out, 'favicon.ico'), ico(tabs));
   shoot(icon(512, 100), join(tauri, 'icon.png'), 512, 512, { clear: true });
   for (const [px, name] of [[32, '32x32'], [128, '128x128'], [256, '128x128@2x']]) {
     shoot(icon(px, 100), join(tauri, `${name}.png`), px, px, { clear: true });
@@ -294,4 +296,5 @@ try {
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
-console.log('docs/mascot: robot.svg, logo.svg, favicon.svg, icon.svg, scene.svg, scene-dark.svg, og.png, og-fr.png, social-preview.png, states.png; frontend/public/pwa: the app icons; docs: favicon.ico, apple-touch-icon.png; src/ponos/icons: the desktop icons; desktop/tauri/src-tauri/icons: the desktop app\'s; docker/dokploy: ponos.svg');
+execFileSync('python3', [join(root, 'scripts', 'build_blog.py'), '--offline'], { stdio: 'inherit' });
+console.log('mascot: robot.svg, logo.svg, favicon.svg, icon.svg, scene.svg, scene-dark.svg, og.png, og-fr.png, social-preview.png, states.png, favicon.ico; frontend/public/pwa: the app icons; docs: the site\'s copies; src/ponos/icons: the desktop icons; desktop/tauri/src-tauri/icons: the desktop app\'s; docker/dokploy: ponos.svg');

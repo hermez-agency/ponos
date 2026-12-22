@@ -1,13 +1,17 @@
 # What `ponos` settles by itself when it replays a branch: see src/ponos/generated.py.
 # A path of `generated` takes the base's version on a conflict: only what a build writes
-# whole belongs there — never `docs/docs/search.js`, `docs/blog/blog.css`, `docs/tokens.css`,
-# the mascot or the captures. tests/test_blog.py compares this list with what
+# whole belongs there — never `docs/docs/search.js`, `docs/blog/blog.css` or the captures;
+# the mascot is drawn in `mascot/`, and `docs/mascot/` is the site's copy (site.toml). tests/test_blog.py compares this list with what
 # scripts/build_blog.py writes: a new section of the site is added to both.
 generated = [
     "src/ponos/web/static/**",
     "frontend/src/lib/api-types.d.ts",
     "blog/pull-requests.json",
     "docs/sitemap.xml",
+    "docs/tokens.css",
+    "docs/mascot/**",
+    "docs/favicon.ico",
+    "docs/apple-touch-icon.png",
     "docs/index.html",
     "docs/fr/index.html",
     "docs/de/index.html",
