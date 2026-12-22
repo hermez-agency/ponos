@@ -7,7 +7,7 @@
  *   node scripts/shoot-product.mjs [--only <name>[,<name>…]] [--lang en|fr] [--theme light|dark]
  *                                  [--no-films] [--no-terminal] [--keep] [--look]
  *
- * Writes into docs/product/media/:
+ * Writes into the site's public/product/media/ (PONOS_SITE):
  *   - <shot>-<lang>-<theme>.webp — every screen of SHOTS below, in English and
  *     in French (the console's own language switch), light and dark;
  *   - card-<page>-<lang>-<theme>.webp — the detail of CARDS below, a small part
@@ -55,6 +55,7 @@ import { homedir, tmpdir, userInfo } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { siteClone } from './site-clone.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -73,7 +74,7 @@ const PHONE = { width: 390, height: 844 };
 
 process.umask(0o077);
 const scratch = mkdtempSync(join(tmpdir(), 'ponos-product-'));
-const out = look ? join(scratch, 'out') : join(root, 'docs', 'product', 'media');
+const out = look ? join(scratch, 'out') : join(siteClone(), 'public', 'product', 'media');
 mkdirSync(out, { recursive: true });
 const children = [];
 const stop = () => {
@@ -1099,10 +1100,15 @@ function cliTranscript(staged) {
   return steps.map(([shown, run]) => ({ command: shown, lines: record(run, env, root) }));
 }
 
-// The terminal, drawn in the site's own colours (docs/tokens.css) and played
+// The two files of the console's tokens, as the site joins them.
+const TOKENS = ['theme.css', 'tokens.css']
+  .map((name) => `<link rel="stylesheet" href="file://${join(root, 'frontend', 'src', name)}">`)
+  .join('\n');
+
+// The terminal, drawn in the site's own colours (the console's tokens) and played
 // line by line: the command typed, then its lines as they came.
 const TERMINAL = (theme, script) => `<!doctype html><html class="${theme}"><head><meta charset="utf-8">
-<link rel="stylesheet" href="file://${join(root, 'docs', 'tokens.css')}">
+${TOKENS}
 <style>
   html, body { margin: 0; height: 100%; background: var(--background); }
   body { display: grid; place-items: center; font-family: "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, monospace; }
@@ -1167,7 +1173,7 @@ async function cardTerminal(step, theme) {
   const lines = [`$ ${step.command}`, ...step.lines.map((line) => line.line)].join('\n');
   const escaped = lines.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   writeFileSync(file, `<!doctype html><html class="${theme}"><head><meta charset="utf-8">
-<link rel="stylesheet" href="file://${join(root, 'docs', 'tokens.css')}">
+${TOKENS}
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--card); color: var(--foreground); }
   pre { margin: 0; padding: 14px 16px; font: 13px/1.6 "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, monospace; white-space: pre; }

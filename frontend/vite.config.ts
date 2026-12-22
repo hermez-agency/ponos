@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { readFileSync, writeFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import path from "node:path"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
@@ -18,42 +18,11 @@ import { defineConfig, searchForWorkspaceRoot, type Plugin } from "vite"
  * Everything is served under `/static/`, which is the one route the server
  * hands files from, so that is the base every asset URL is written against.
  *
- * The robot is not the console's own: it is `mascot/`, the file the
- * landing page loads from a <script> tag, bundled here as it is — `@mascot` is
- * that directory, and the favicon in `index.html` is read from it too. One
- * drawing for both: the copy the site serves, `docs/mascot/`, is written by
- * `scripts/build_blog.py`, and a test refuses one that fell behind.
+ * The robot is not the console's own: it is `mascot/`, the drawing the site
+ * shows too (`site.toml`), bundled here as it is — `@mascot` is that
+ * directory, and the favicon in `index.html` is read from it too.
  */
 const MASCOT = path.resolve(import.meta.dirname, "../mascot")
-
-/* The tokens go the other way: the console owns them, and the landing page
- * links a copy — `docs/` is published as it stands, with no build of its own
- * to import anything through. So every build writes that copy: Brand Assets'
- * theme (`theme.css`), then what Ponos builds from it (`tokens.css`), in one
- * file. The theme's `@import`s of npm packages (its faces) are left out — the
- * site has no `node_modules` to fetch them from and loads its faces itself —
- * and what is Tailwind's (`@theme`, `@apply`) a browser drops on its own. A
- * copy that no longer matches fails `tests/run.py`, which writes it the same way
- * (`published_tokens`, scripts/website/source.py — the site's own build does too).
- */
-export function publishedTokens(theme: string, tokens: string): string {
-  const kept = theme.split("\n").filter((line) => !/^@import "[^.]/.test(line))
-  return `${kept.join("\n").trimStart()}\n${tokens}`
-}
-
-function publishTokens(): Plugin {
-  return {
-    name: "publish-tokens",
-    apply: "build",
-    closeBundle() {
-      const read = (name: string) => readFileSync(path.resolve(import.meta.dirname, "src", name), "utf8")
-      writeFileSync(
-        path.resolve(import.meta.dirname, "../docs/tokens.css"),
-        publishedTokens(read("theme.css"), read("tokens.css"))
-      )
-    },
-  }
-}
 
 /* The service worker is a template, and its version is what the build shipped.
  *
@@ -88,7 +57,6 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    publishTokens(),
     serviceWorker(),
     // `PONOS_BUNDLE_STATS=1 npm run build` draws what each chunk is made of in
     // `frontend/bundle-stats.html`: a chunk is named after its first module, and

@@ -4,17 +4,17 @@
  *
  *   node scripts/film-console.mjs [--theme light|dark] [--lang en|fr] [--keep] [--look]
  *
- * Writes docs/media/console-loop-{en,fr}-{light,dark}.mp4, 960 × 600, and a
+ * Writes into the site's clone (PONOS_SITE)
+ * public/media/console-loop-{en,fr}-{light,dark}.mp4, 960 × 600, and a
  * poster for each (-poster.webp) — one film per language the console speaks, so
  * that a page shows the console in its own, or in English — and, from the
- * English ones, the GIFs the README opens on (console-loop-{light,dark}.gif,
+ * English ones, here, the GIFs the README opens on (docs/media/console-loop-{light,dark}.gif,
  * 720 wide: GitHub plays no video kept in the repository). One ticket, about
  * fourteen seconds: Ready, taken by Ponos, back In review with what it cost,
  * its decision opened — the yes is the visitor's — and the last picture fading
  * into the first so that the loop has no seam. Then it writes into
- * home/film.json the second at which each of the three states begins, for Ponos
- * under the film to follow it, and rebuilds the landing pages
- * (scripts/build_blog.py). `--look` films without writing anything, and leaves a
+ * the site's home/film.json the second at which each of the three states begins,
+ * for Ponos under the film to follow it. `--look` films without writing anything, and leaves a
  * contact sheet of the frames to look at instead (with `--keep`).
  *
  * The console is filmed at the width of a narrow window, its own layout there,
@@ -50,6 +50,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { siteClone } from './site-clone.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -57,7 +58,9 @@ const keep = argv.includes('--keep');
 const look = argv.includes('--look');
 const themes = argv.includes('--theme') ? [argv[argv.indexOf('--theme') + 1]] : ['light', 'dark'];
 const languages = argv.includes('--lang') ? [argv[argv.indexOf('--lang') + 1]] : ['en', 'fr'];
-const out = join(root, 'docs', 'media');
+const site = look ? '' : siteClone();
+const out = look ? join(root, 'docs', 'media') : join(site, 'public', 'media');
+const gifs = join(root, 'docs', 'media');
 
 // A narrow window — the narrowest where the console still lays its columns side
 // by side — and the part of it that is filmed: below its sticky bar, the size of
@@ -542,7 +545,7 @@ function poster(name, shot) {
 // The README's film: GitHub shows a GIF from the repository where it would only
 // link a video. Ten pictures a second and 128 colours keep it under two and a half megabytes.
 function gif(theme, video) {
-  const file = join(out, `console-loop-${theme}.gif`);
+  const file = join(gifs, `console-loop-${theme}.gif`);
   execFileSync('ffmpeg', [
     '-y', '-loglevel', 'error', '-i', video,
     '-vf', 'fps=10,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle',
@@ -585,12 +588,11 @@ for (const language of languages) {
 // into home/film.json, film by film — the board is read again a second or so
 // after each move, and no two films wait the same.
 if (!look) {
-  const file = join(root, 'home', 'film.json');
+  const file = join(site, 'home', 'film.json');
   const cues = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : {};
   for (const [language, byTheme] of Object.entries(said)) cues[language] = { ...cues[language], ...byTheme };
   writeFileSync(file, `${JSON.stringify(cues, null, 2)}\n`);
   console.log('home/film.json: the cues written');
-  execFileSync('python3', [join(root, 'scripts', 'build_blog.py')], { stdio: 'inherit' });
 }
 if (keep) console.log(`\nKept: ${scratch}`);
 

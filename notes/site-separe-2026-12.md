@@ -67,20 +67,32 @@ nouveauté mise en avant dans Ponos demande que sa capture soit déjà au site.
   importent `ponos` et cassent avec lui, pas avec le site ;
 - de `tests/test_release.py`, les cas des versions, de la console et des liens du guide.
 
-## Après le deuxième ticket (PON-844)
+## La bascule (PON-845, 22/12/2026)
 
-`hermez-agency/ponos-website` existe, avec les sources importées depuis `2a1139ca6` et leur
-historique. Ses pages écrites à la main sont dans `public/`, le build écrit `dist/`, et rien
-de généré n'y est commité. `the-ponos.app` reste servi par le `docs/` de ce dépôt.
+Les sections ci-dessus décrivent l'état d'avant. `the-ponos.app` est servi par
+`hermez-agency/ponos-website` depuis le 22/12/2026 vers 20 h 40 ; la vitrine est retirée de
+ce dépôt. Aucun DNS n'a changé : l'apex pointait déjà sur GitHub Pages et `www` suit.
+Les images du guide et du README restent sous `docs/`, qui ne tient plus qu'elles.
 
-Tranché :
+Ce qui a été lancé :
 
-1. Les images du guide et du README restent sous `docs/` ; le site les prend d'un clone, par
-   `site.toml`. Les déplacer revient à PON-845, avec leurs liens et leurs lignes.
-2. Le build du nouveau dépôt n'écrit pas dans le README de Ponos : son compte de pull
-   requests ne bougera plus quand la vitrine partira d'ici. PON-845 le retire ou le confie à
-   quelqu'un.
-3. `CONTRIBUTING.md` n'a pas changé : `/docs/contributing/` en est tirée.
+```sh
+gh api -X DELETE repos/hermez-agency/ponos/pages
+gh api -X PUT repos/hermez-agency/ponos-website/pages -f cname=the-ponos.app
+gh workflow run pages.yml -R hermez-agency/ponos-website   # rebâtit sans noindex
+```
 
-À faire avant la bascule : **reporter dans `ponos-website` ce qui a changé sur le site ici
-depuis `2a1139ca6`** (PW-1) — à commencer par la page « Ponos Chat » (PR #847).
+### Revenir en arrière
+
+Ponos sert de nouveau son ancien `docs/`, repris du dernier commit d'avant le retrait :
+
+```sh
+git push origin b552f530a:refs/heads/site-archive
+echo '{"cname": null}' | gh api -X PUT repos/hermez-agency/ponos-website/pages --input -
+gh api -X POST repos/hermez-agency/ponos/pages -f 'source[branch]=site-archive' -f 'source[path]=/docs'
+gh api -X PUT repos/hermez-agency/ponos/pages -f cname=the-ponos.app
+gh api -X PUT repos/hermez-agency/ponos/pages -F https_enforced=true   # à relancer si le certificat tarde
+```
+
+Pour revenir seulement à une version antérieure du nouveau site, sans toucher au domaine :
+annuler le commit fautif sur `main` de `ponos-website`, qui se republie.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ask every external link of the README, the guide and the site whether it still answers.
+"""Ask every external link of the README and the guide whether it still answers.
 
 `tests/test_release.py` already holds the links that point into this repository
 to a page and a heading that exist, but only the network can say that a host
@@ -27,7 +27,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ["README.md", "CONTRIBUTING.md", "guide/*.md", "docs/*.html", "docs/llms.txt"]
+PAGES = ["README.md", "CONTRIBUTING.md", "guide/*.md"]
 LINK = re.compile(r"https?://[^\s)\"'<>`\]]+")
 SKIPPED = re.compile(
     r"//(127\.0\.0\.1|localhost)[:/]"

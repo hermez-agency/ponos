@@ -4,7 +4,7 @@
  *
  *   node scripts/shoot-safety.mjs [--keep]
  *
- * Writes docs/safety/media/<shot>-<lang>-<theme>.webp — the guards of a project
+ * Writes public/safety/media/<shot>-<lang>-<theme>.webp — the guards of a project
  * with what they refused (`guards`) and Ponos's own vault (`vault`), in English
  * and in French, light and dark, on a demonstration board whose every word is
  * made up (Acme, acme.example). The page's two other pictures — a pull request
@@ -30,10 +30,11 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { siteClone } from './site-clone.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const keep = process.argv.includes('--keep');
-const out = join(root, 'docs', 'safety', 'media');
+const out = join(siteClone(), 'public', 'safety', 'media');
 mkdirSync(out, { recursive: true });
 
 const WIDTH = 1280;

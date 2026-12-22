@@ -51,9 +51,7 @@
 # minutes, à côté des e2e et non avant eux : il échoue vite sans les retarder.
 # Il vérifie que `web/static/`, que le runner sert tel qu'il est commité, est
 # bien ce que le build produit : une console modifiée sans son build commité
-# serait une console que personne ne reçoit. Le même build copie les jetons de
-# la console dans `docs/tokens.css`, que le site lit (`site.toml`) : la copie est
-# vérifiée ici, et par `tests/run.py` à chaque pull request, frontend touché ou non.
+# serait une console que personne ne reçoit.
 # Node 24, parce que `npm test` fait lire à `node --test` les tests de
 # la barre de message écrits en TypeScript, sans rien installer pour ça.
 # `npm run test:components` dessine ensuite les composants un par un sous
@@ -257,10 +255,10 @@ jobs:
 
       - name: Le build commité est celui que le code produit
         run: |
-          git diff --exit-code -- src/ponos/web/static docs/tokens.css
-          untracked="$(git status --porcelain -- src/ponos/web/static docs/tokens.css)"
+          git diff --exit-code -- src/ponos/web/static
+          untracked="$(git status --porcelain -- src/ponos/web/static)"
           if [ -n "$untracked" ]; then
-            echo "src/ponos/web/static ou docs/tokens.css n'est pas à jour : lancez npm run build et commitez le résultat"
+            echo "src/ponos/web/static ou n'est pas à jour : lancez npm run build et commitez le résultat"
             echo "$untracked"
             exit 1
           fi

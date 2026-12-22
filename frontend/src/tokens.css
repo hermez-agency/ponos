@@ -13,9 +13,8 @@
  * `success` (ready, waiting), `primary` (running), `warning` (blocked),
  * `glory` (in review) or `info` (validated), straight from the theme.
  *
- * Plain custom properties and nothing Tailwind has to read: the landing page
- * links this file too, behind the theme (`docs/tokens.css`, which the build
- * writes — see `vite.config.ts`).
+ * Plain custom properties and nothing Tailwind has to read: the site takes
+ * this file too, behind the theme (`site.toml`).
  */
 
 :root {

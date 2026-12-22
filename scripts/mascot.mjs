@@ -23,8 +23,7 @@
  *                             system tray
  *   docker/dokploy/ponos.svg  the logo, for the Dokploy template
  *
- * The site serves them from docs/, as copies: site.toml names them, and
- * scripts/build_blog.py, run at the end, puts them there.
+ * The site takes them from here, by the lines of site.toml that name them.
  *
  *   node scripts/mascot.mjs
  *
@@ -66,7 +65,7 @@ writeFileSync(join(root, 'docker', 'dokploy', 'ponos.svg'), logo());
    per theme rather than prefers-color-scheme inside: the site follows its own
    toggle, not the system's. It moves for eight seconds and starts again; under
    prefers-reduced-motion nothing moves and it holds the last pose — the one
-   the PNGs show. The colours are those of docs/tokens.css, which an SVG used
+   the PNGs show. The colours are those of Brand Assets' tokens, which an SVG used
    as an image cannot read, hence written here. */
 const SCENE_COLOURS = {
   light: { card: '#ffffff', line: '#dde2ee', ink: '#0b1020', bar: '#dde2ee', orange: '#e8611a', 'orange-ink': '#c2410c', wash: '#fff1e8', ok: '#2f7a5b', 'ok-ink': '#ffffff' },
@@ -296,5 +295,4 @@ try {
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
-execFileSync('python3', [join(root, 'scripts', 'build_blog.py'), '--offline'], { stdio: 'inherit' });
-console.log('mascot: robot.svg, logo.svg, favicon.svg, icon.svg, scene.svg, scene-dark.svg, og.png, og-fr.png, social-preview.png, states.png, favicon.ico; frontend/public/pwa: the app icons; docs: the site\'s copies; src/ponos/icons: the desktop icons; desktop/tauri/src-tauri/icons: the desktop app\'s; docker/dokploy: ponos.svg');
+console.log('mascot: robot.svg, logo.svg, favicon.svg, icon.svg, scene.svg, scene-dark.svg, og.png, og-fr.png, social-preview.png, states.png, favicon.ico; frontend/public/pwa: the app icons; src/ponos/icons: the desktop icons; desktop/tauri/src-tauri/icons: the desktop app\'s; docker/dokploy: ponos.svg');
