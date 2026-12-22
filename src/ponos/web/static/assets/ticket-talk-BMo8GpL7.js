@@ -1,0 +1,1 @@
+export{t as Asked,n as TicketTalk}from"./ticket-talk-5-bQ4qna.js";

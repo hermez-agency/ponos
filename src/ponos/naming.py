@@ -16,6 +16,14 @@ written. When that session cannot run, or answers nothing usable, the first
 significant line of the content is taken instead: it is what somebody naming
 the ticket by hand would have copied anyway. Neither is ever allowed to fail a
 run — a name is a comfort, the work is not.
+
+A title does not open on the name of its project either: the card says the
+project right above it, and « Hermez — Faire X » spends the start of its line,
+the only part read in a column, on saying it twice. `unprefixed` takes it off
+as a ticket is created. The tickets written before keep theirs in `ponos.db`,
+and those of a recurrence always do — `web/lineage.py` knows them by how their
+title starts: `frontend/src/lib/ticket-title.ts` hides it on their card, by the
+same rule (`tests/titles.json` holds both to it).
 """
 
 from __future__ import annotations
@@ -37,12 +45,31 @@ stop, no preamble, no explanation. {limit} characters at most.
 
 Write it in the language the content is written in, and say what the ticket \
 asks for rather than describing the page — it will be read in a list of \
-tickets, and carried by a git branch.
+tickets, and carried by a git branch. Do not open it with the name of the \
+project: it is already said beside the title.
 
 # The ticket's content
 
 {body}
 """
+
+
+# What stands between a project's name and the title proper. A space has to
+# follow: « Ponos-desktop » and « ponos://open » are words, not a prefix.
+_SEPARATOR = re.compile(r"\s*[—–:-]\s+(?=\S)")
+
+
+def unprefixed(title: str, project: str) -> str:
+    """The title without the name of its project, when it opens on it and a separator.
+
+    Whatever the case. « Ponos travaille… » has no separator and is a sentence;
+    a title that is nothing but the prefix is kept, rather than emptied.
+    """
+    name = project.strip()
+    if not name or title[: len(name)].lower() != name.lower():
+        return title
+    found = _SEPARATOR.match(title, len(name))
+    return title[found.end() :] if found else title
 
 
 def prompt(body: str) -> str:

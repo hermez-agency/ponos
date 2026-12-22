@@ -161,6 +161,15 @@ def the_console_creates_a_ticket_by_its_projects_name_and_moves_one_to_another()
         assert row["builtin"] is True and row["kind"] == "document"
         assert "builtin" not in api.projects()[moving]
 
+        # The name of its project does not open its title, given by name or by id.
+        for given in ("changer d'adresse", moving):
+            named = api.create_ticket("Changer d'adresse — La banque", project=given)
+            assert named["title"] == board.page(named["id"]).title == "La banque"
+        other = api.create_ticket("Changer d'adresse — La banque")
+        assert board.page(other["id"]).title == "Changer d'adresse — La banque", (
+            "the name of another project is part of the title"
+        )
+
         moved = api.set_ticket_project(bare["id"], "changer d'adresse", ready=True)
         assert moved["project"] == moving and moved["project_name"] == "Changer d'adresse"
         assert moved["status"] == board.settings.state("ready")

@@ -18,7 +18,7 @@ async function check(page: Page) {
   const doing = working.locator('[data-slot="card-doing"]')
   await expect(doing).toContainText("starting…")
   const [w, x, box] = await Promise.all([working.boundingBox(), doing.boundingBox(), card.boundingBox()])
-  // One line: what it does sits beside the robot, not under it, and inside the card.
+  // One line: what it does sits beside « Ponos is working… », not under it, and inside the card.
   expect(w && x && Math.abs(w.y + w.height / 2 - (x.y + x.height / 2)) < 6).toBe(true)
   expect(x && box && x.x + x.width <= box.x + box.width).toBe(true)
 
@@ -26,7 +26,7 @@ async function check(page: Page) {
   await expect(card.locator('[data-slot="ticket-model"]')).toHaveCount(0)
 }
 
-test("a card without a step says « starting… » on the robot's line", async ({ page }) => {
+test("a card without a step says « starting… » on its one line", async ({ page }) => {
   await open(page)
   await check(page)
 })
@@ -43,12 +43,15 @@ test("the same on a narrow screen", async ({ page }) => {
  * its window opened again after a reload — the window of an unblocked ticket
  * closes, and what it said while it was open is gone. */
 
-test("a running card shows the robot at work", async ({ page }) => {
+test("a running card says Ponos is at work, and nothing on it moves", async ({ page }) => {
   await open(page)
   const working = page.locator(`[data-ticket-card="${STARTING}"] [data-slot="card-working"]`)
   await expect(working).toBeVisible()
   await expect(working).toContainText("Ponos is working…")
-  await expect(working.locator("ponos-robot")).toHaveAttribute("state", "thinking")
+  const card = page.locator(`[data-ticket-card="${STARTING}"]`)
+  await expect(card.locator("ponos-robot")).toHaveCount(0)
+  const moving = () => card.evaluate((element) => element.getAnimations({ subtree: true }).filter((one) => one instanceof CSSAnimation).length)
+  expect(await moving()).toBe(0)
 })
 
 test("its window says it too, reloaded", async ({ page }) => {

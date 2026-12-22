@@ -15,7 +15,6 @@ import { cn } from "@/lib/utils"
 import { brief } from "@/lib/worktime"
 
 import { Markdown } from "./markdown"
-import { Robot } from "./robot"
 
 /* A ticket's session, read from the ticket.
  *
@@ -360,8 +359,9 @@ export function Pulse({ className }: { className?: string }) {
   )
 }
 
-/* What a running card says, redrawn with every step: one line, the robot at
- * work and what the agent is on — « Ponos travaille… · Editing src/… ». A card
+/* What a running card says, redrawn with every step: one line, what the agent
+ * is on — « Ponos travaille… · Editing src/… » — and nothing that moves: a
+ * column of running cards is read, and a robot at work on each was noise. A card
  * whose session this console has not heard from yet says what the board last
  * said, as it always did. Between two sessions — a rebase, the CI here or on
  * GitHub — it says that phase and how long it has lasted instead: the steps
@@ -418,7 +418,6 @@ export function CardLive({ ticket }: { ticket: Ticket }) {
         data-slot="card-working"
         title={[said && ticket.phase?.detail, line, shown].find(Boolean) || undefined}
       >
-        <Robot state="thinking" size={20} className="shrink-0" />
         <span className="shrink-0 font-medium">{t("Ponos is working…")}</span>
         {shown ? (
           <span

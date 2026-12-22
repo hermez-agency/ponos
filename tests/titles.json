@@ -1,0 +1,20 @@
+[
+  { "project": "Hermez", "title": "Hermez — Faire X", "shown": "Faire X" },
+  { "project": "Hermez", "title": "Hermez – Faire X", "shown": "Faire X" },
+  { "project": "Hermez", "title": "Hermez - Faire X", "shown": "Faire X" },
+  { "project": "Hermez", "title": "Hermez : Faire X", "shown": "Faire X" },
+  { "project": "Hermez", "title": "Hermez: Faire X", "shown": "Faire X" },
+  { "project": "Hermez", "title": "hermez — Faire X", "shown": "Faire X" },
+  { "project": "Brand Assets", "title": "Brand Assets — Logos — sombre", "shown": "Logos — sombre" },
+  { "project": "C++ (libs)", "title": "C++ (libs) : trier", "shown": "trier" },
+  { "project": "Ponos", "title": "Ponos — Veille — 2026-12-22", "shown": "Veille — 2026-12-22" },
+  { "project": "Ponos", "title": "Ponos travaille…", "shown": "Ponos travaille…" },
+  { "project": "Ponos", "title": "Ponos-desktop : corriger le lanceur", "shown": "Ponos-desktop : corriger le lanceur" },
+  { "project": "Ponos", "title": "ponos://open ne répond plus", "shown": "ponos://open ne répond plus" },
+  { "project": "Ponos", "title": "Ponosaurus — Faire X", "shown": "Ponosaurus — Faire X" },
+  { "project": "Ponos", "title": "Réparer Ponos — la suite", "shown": "Réparer Ponos — la suite" },
+  { "project": "Ponos", "title": "Ponos —", "shown": "Ponos —" },
+  { "project": "Ponos", "title": "Ponos — ", "shown": "Ponos — " },
+  { "project": "Ponos", "title": "Ponos", "shown": "Ponos" },
+  { "project": "", "title": "— Faire X", "shown": "— Faire X" }
+]

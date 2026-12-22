@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import cast
 
 from support import _nameless, _NamelessClient, _naming_session, _state_home, case
 
-from ponos import projects, state, store
+from ponos import naming, projects, state, store
 from ponos.runner import Runner
+from ponos.web import lineage
 
 # -- naming a ticket nobody titled -------------------------------------------
 
@@ -155,3 +157,28 @@ def a_title_the_board_refuses_leaves_the_ticket_to_run_under_the_default_label(
     # Kept in memory it would name a branch the board cannot show.
     assert ticket.title == "(untitled ticket)"
     assert job is not None and job.branch == "ticket/untitled-ticket-75f74ff5"
+
+
+# -- a title without the name of its project ----------------------------------
+
+
+@case
+def a_title_loses_the_name_of_its_project_when_a_separator_follows() -> None:
+    """The same cases as the card's own rule, `frontend/src/lib/ticket-title.test.ts`."""
+    cases = json.loads((Path(__file__).parent / "titles.json").read_text(encoding="utf-8"))
+    for one in cases:
+        found = naming.unprefixed(one["title"], one["project"])
+        assert found == one["shown"], f"{one['title']!r} became {found!r}"
+
+
+@case
+def the_naming_session_is_told_to_leave_the_project_out() -> None:
+    assert "name of the project" in naming.prompt("Le bandeau reste blanc.")
+
+
+@case
+def a_recurrences_title_taken_apart_would_lose_its_recurrence() -> None:
+    """Why the prefix is only hidden on their cards, and never taken off in `ponos.db`."""
+    name, title = "Ponos — Veille", "Ponos — Veille — 2026-12-22"
+    assert lineage.titled(name, title) is not None
+    assert lineage.titled(name, naming.unprefixed(title, "Ponos")) is None
