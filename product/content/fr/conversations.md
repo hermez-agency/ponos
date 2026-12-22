@@ -28,7 +28,7 @@ Pendant qu'elle répond, une ligne dit ce qu'elle fait, en mots plutôt qu'en no
 
 ## Idées et objectifs
 
-Deux pages nourrissent le même travail. **Idées** : une courte session en écrit dix d'un coup, pour l'espace de travail ou pour un projet, chacune notée ; *Garder*, *Jeter*, ou *Transformer en ticket*, qui l'écrit en brouillon. **Objectifs** : ce à quoi servent les tickets, chaque carte disant « n tickets terminés sur m » et *En retard* passé sa date. Les objectifs actifs sont donnés à la session qui écrit les idées.
+Deux pages nourrissent le même travail. **Idées** : une courte session en écrit dix d'un coup, pour l'espace de travail ou pour un projet, chacune avec une note de pertinence sur 100 ; *Garder*, *Jeter* (pour de bon), ou *Transformer en ticket*, qui l'écrit en brouillon. **Objectifs** : ce à quoi servent les tickets, chaque carte disant « n tickets terminés sur m » et *En retard* passé sa date. Les objectifs actifs sont donnés à la session qui écrit les idées.
 
 {{shot product/ideas | La page Idées : des cartes d'idées notées, comme 91 pour « A public status page for every product », avec Jeter, Garder, Transformer en ticket et Créer le projet, et « Ponos, trouve-moi des idées ». | Des idées notées, à un clic d'un brouillon.}}
 

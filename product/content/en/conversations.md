@@ -28,7 +28,7 @@ While it answers, one line says what it is on, in words rather than tool names, 
 
 ## Ideas and goals
 
-Two pages feed the same work. **Ideas**: one short session writes ten at once, for the workspace or for a project, each scored; *Keep*, *Throw away*, or *Turn into a ticket*, which writes it as a draft. **Goals**: what the tickets are for, each card saying « n of m tickets done » and *Late* past its date. The active goals are given to the session that writes the ideas.
+Two pages feed the same work. **Ideas**: one short session writes ten at once, for the workspace or for a project, each with a relevance score out of 100; *Keep*, *Throw away* (for good), or *Turn into a ticket*, which writes it as a draft. **Goals**: what the tickets are for, each card saying « n of m tickets done » and *Late* past its date. The active goals are given to the session that writes the ideas.
 
 {{shot product/ideas | The Ideas page: scored idea cards, such as 91 for "A public status page for every product", with Throw away, Keep, Turn into a ticket and Create the project, and "Ponos, find me ideas". | Ideas, scored, one click from a draft.}}
 

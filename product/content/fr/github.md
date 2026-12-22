@@ -7,7 +7,7 @@ group: connect
 card: Pull requests, checks de CI et fusions.
 logo: github
 ---
-Ponos ne remplace pas GitHub : il passe par lui. Un ticket de code finit en pull request sur ton dépôt, ses checks se lisent sur le ticket, et la fusion a lieu au moment où tu passes le ticket en *Validé* — jamais avant.
+Ponos ne remplace pas GitHub : il passe par lui. Il est facultatif : la rédaction, les actions externes et les publications n'en ont pas besoin. Un ticket de code finit en pull request sur ton dépôt, ses checks se lisent sur le ticket, et la fusion a lieu au moment où tu passes le ticket en *Validé* — jamais avant.
 
 ## La connexion en un clic
 

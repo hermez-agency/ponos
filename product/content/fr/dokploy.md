@@ -23,6 +23,8 @@ Le *Récapitulatif* de la console dit ensuite ce qui manque encore, et l'étape 
 
 Le template fixe l'image sur une version publiée, garde la configuration, le *Tableau* et les connexions sur des volumes pour qu'un redéploiement ne perde rien, tourne sous l'utilisateur `ponos` (Claude Code refuse `bypassPermissions` à root), pose un healthcheck sur `/healthz` et un plafond mémoire de 4 Go.
 
+Le template figure dans [le catalogue de Dokploy](https://templates.dokploy.com/?q=ponos). Un Dokploy sans Ponos dans son catalogue l'importe : un service *Compose*, *Advanced › Import*, et le Base64 que la documentation affiche. Avec Docker seul, sur ta machine et sans tailnet, `compose.local.yaml` fait tourner Ponos sur un port à toi.
+
 ## Le chemin privé : compose.yaml et le tailnet
 
 Le `compose.yaml` du dépôt ne publie **ni port ni domaine**. Il lance trois services :

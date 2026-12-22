@@ -34,6 +34,14 @@ Open the ticket and its *Activity* tab has the session in its broad lines: what 
 
 `runner.max_concurrent` is a number of **places**, two by default. A place that frees is filled on the spot, from the board as it is then; a project with a repository holds two at most, so its pull requests do not trip over each other. *Run now* gives a ready ticket a free place at once, or offers to run it past the limit, once.
 
+## Your desktop's applications, too
+
+When no API, CLI or browser will do, a session can drive the applications of your computer with [Cua Driver](https://github.com/trycua/cua) — the accessibility tree first, in the background, with a cursor of its own. It is **off by default**, limited to the applications you list, with every action logged; a password manager or a terminal is always refused. The settings are in [computer use](https://the-ponos.app/docs/configuration/#computer-use-the-desktops-applications-with-cua-driver).
+
+## Keys, never in the ticket
+
+The `[vault]` table reads tokens where they already live — the environment, the keyring, `pass`, Bitwarden — and hands each project **only its own**, masked wherever they are printed. See [keys a ticket may use](https://the-ponos.app/docs/configuration/#keys-a-ticket-may-use-the-vault).
+
 ## The bell when it asks
 
 A session that will not guess stops on a question. The bell in the header counts the tickets waiting for you and rings for a question, a pull request ready to read, failing checks, a failed session — nothing routine. The same moments can reach [your phone](/product/phone/).

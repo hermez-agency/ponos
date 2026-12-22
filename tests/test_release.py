@@ -1170,8 +1170,8 @@ def the_landing_page_opens_on_ponos_and_tells_the_loop_in_seven_sections() -> No
 
     Seventeen sections at the same level is a manual, and the manual is the
     README: the site says the promise, the loop, the proof that Ponos builds
-    itself, the four kinds of task, the console, the integrations — not before
-    them — and the install, and links the rest.
+    itself, the four kinds of task, the console, the price and the install, and
+    links the rest.
     """
     page = LANDING.read_text(encoding="utf-8")
     sections = re.findall(r"<section\b[^>]*>", page)
@@ -1428,22 +1428,36 @@ def the_hero_ends_on_what_ponos_works_with_claude_code_alone_required() -> None:
     """Under the first screen, a row of what Ponos works with, each linked.
 
     The integrations only came at the fifth section. The row names Claude Code
-    first, marked required, then the optional ones, each linked to the place on
-    the page that says more; its marks are inline monochrome SVG in
+    first, marked required, linked to the install, then the optional ones, each
+    linked to its product page (the home no longer explains them); its marks are inline monochrome SVG in
     currentColor — one drawing for light and dark, nothing to fetch — and a
     brand whose mark is in doubt is written as its name only.
     """
-    names = ["Claude Code", "GitHub", "Telegram", "Slack", "OpenRouter", "Dokploy", "Tailscale"]
+    pages = {
+        "Claude Code": "#install",
+        "GitHub": "product/github/",
+        "Telegram": "product/telegram/",
+        "Slack": "product/slack/",
+        "OpenRouter": "product/openrouter/",
+        "Dokploy": "product/dokploy/",
+        "Tailscale": "product/tailscale/",
+        "Claude · MCP": "product/mcp/",
+    }
     for file, required in ((LANDING, "required"), (ROOT / "docs/fr/index.html", "requis")):
         page = file.read_text(encoding="utf-8")
         hero = page.split('<section class="hero" id="top">', 1)[1].split("</section>", 1)[0]
         row = hero.split('<div class="wrap works-with">', 1)[1]
         assert hero.index('id="hero-figure"') < hero.index("works-with"), "the row is not under"
-        links = re.findall(r'<a href="#([\w-]+)">(?:<svg[^>]*>.*?</svg>)?([^<]+)</a>', row)
-        assert [name for _, name in links] == names, f"{file.name}: {links}"
+        links = re.findall(r'<a href="([^"]+)"[^>]*>(?:<svg[^>]*>.*?</svg>)?([^<]+)</a>', row)
+        assert {name: href for href, name in links} == pages, f"{file.name}: {links}"
+        assert [name for _, name in links] == list(pages), f"{file.name}: {links}"
         ids = set(re.findall(r'\bid="([^"]+)"', page))
-        for anchor, name in links:
-            assert anchor in ids, f"{file.name}: {name} links #{anchor}, which is not there"
+        for href, name in links:
+            if href.startswith("#"):
+                assert href[1:] in ids, f"{file.name}: {name} links {href}, which is not there"
+            else:
+                built = file.parent / href / "index.html"
+                assert built.is_file(), f"{file.name}: {name} links {href}, which is not built"
         needed = _searched(r'<li class="needed">(.*?)</li>', row).group(1)
         assert "Claude Code" in needed and f'<span class="badge">{required}</span>' in needed
         assert "<img" not in row, "a mark is fetched rather than drawn"
