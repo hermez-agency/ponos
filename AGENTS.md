@@ -98,8 +98,8 @@ npm run dev:demo  # le même, sur la console de démo (ci-dessous) : fausses don
 En session, lance les specs que le changement touche
 (`npx playwright test sessions.spec.ts`), pas toute la suite : la suite e2e
 complète revient à la CI, qui la passe sur la PR dès que `frontend/**` ou
-`src/ponos/web/**` change — une dizaine de minutes avec deux workers, davantage
-avec un seul.
+`src/ponos/web/**` change — en quatre shards ; en local, une dizaine de minutes
+avec deux workers, davantage avec un seul.
 
 Travailler la console sans rien de réel, en trois lignes : `python3 scripts/demo.py`
 (un vrai `ponos service run` sur un board jetable, port 8791, jeton `demo`, état temporaire effacé à
@@ -117,12 +117,17 @@ relance `python3 tests/run.py` et `python3 tests/functional.py` sous Python 3.11
 et sous 3.13 seulement `tests/run.py` avec `TZ=Australia/Sydney` ; le job qualité fait `uv sync --locked`, `ruff check`, `ruff format --check`, `mypy`, vérifie que
 `requirements.txt` est l'export de `uv.lock`, puis `pytest --cov --cov-fail-under=80`
 sous 3.13 (réparti par pytest-xdist, sous-processus Python compris dans la couverture,
-sauf les doublures de `functional.py`, lancées en `python -S`) ; le job frontend ne se déclenche que si `frontend/**` ou
-`src/ponos/web/**` a changé, et y
-fait `npm ci`, échoue si `npm run types` change `src/lib/api-types.d.ts`, puis
-`npm run lint`, `npm run lint:hooks`, `npm test`, `npm run build` (sous Node 24),
-échoue si `src/ponos/web/static` diffère de ce que le build vient
-d'écrire, puis lance `npm run test:e2e` sur ce `requirements.txt` installé.
+sauf les doublures de `functional.py`, lancées en `python -S`). La console a ses
+jobs, qui sur une PR ne se déclenchent que si `frontend/**` ou `src/ponos/web/**`
+a changé (le job `changes`) : `console` fait `npm ci`, échoue si `npm run types`
+change `src/lib/api-types.d.ts`, puis `npm run lint`, `npm run lint:hooks`,
+`npm test`, `npm run test:components` et `npm run build` (sous Node 24), et
+échoue si `src/ponos/web/static` diffère de ce que le build vient d'écrire ;
+`e2e`, à côté, lance `npm run test:e2e:ci` sur ce `requirements.txt` installé,
+partagé en quatre shards (`--shard`). `frontend` n'en est que le verdict : c'est
+le nom que la protection de `main` exige, avec `core (3.11)`, `core (3.13)`,
+`quality` et `image` — un job renommé se reporte là, et dans le `needs` du job
+`release`, qui les nomme tous.
 Un job `image` construit le `Dockerfile` et relance `tests/functional.py`
 dedans. `release.yml` reste séparé, ne se déclenche que sur un tag, relance les
 deux suites, puis publie l'image sur `ghcr.io`. `audit.yml` (`npm audit
