@@ -24,6 +24,19 @@ hidden: only the icon. Ponos itself — the daemon and the console — is instal
 the app needs nothing of it but the console's address and token, which it reads where Ponos
 writes them.
 
+### Update
+
+`ponos update` moves Ponos and its console, never this app: build it again, **Quit** the one
+that runs — from the icon's menu, closing the window only hides it — and put the new one in
+its place, the way the first was installed:
+
+```sh
+sudo apt install --reinstall ./src-tauri/target/release/bundle/deb/Ponos_0.1.0_amd64.deb
+# or, for an AppImage kept as ~/.local/bin/ponos-desktop:
+install -m 755 src-tauri/target/release/bundle/appimage/Ponos_0.1.0_amd64.AppImage \
+  ~/.local/bin/ponos-desktop
+```
+
 Linux is what it is built and tried on. Nothing in it is Linux's alone — Tauri builds the
 same code for Windows and macOS — but neither is packaged nor tried yet.
 
@@ -55,6 +68,9 @@ binary and the system's webview.
 
 - `src-tauri/src/main.rs` — the window, the icon, its menu and the notifications;
 - `src-tauri/src/console.rs` — where the console is, and its token;
+- `src-tauri/src/paste.rs`, `paste.js` — the image of a Ctrl+V, which WebKitGTK keeps from the page: the
+  one command the window's page may call, and only at the console's address, and the script that
+  plays the paste again with the image (tested by `frontend/src/components/console/desktop-paste.test.tsx`);
 - `src-tauri/src/status.rs` — what `/api/desktop` answers, or why it answers nothing;
 - `src-tauri/src/words.rs` — what the icon and the menu say, in French or English as the
   session's locale is;

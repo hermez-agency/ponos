@@ -13,6 +13,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod console;
+mod paste;
 mod status;
 mod words;
 
@@ -32,7 +33,7 @@ use tauri::{
     image::Image,
     menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent,
+    AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
 };
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt as _};
 use tauri_plugin_notification::NotificationExt;
@@ -61,6 +62,8 @@ struct Shown {
     blocked: Option<HashSet<String>>,
     /// Whether the window has been pointed at the console yet.
     reached: bool,
+    /// The addresses already allowed to ask for a pasted image.
+    allowed: HashSet<String>,
 }
 
 /// Wakes the watcher before its time: after a restart, the icon follows at once.
@@ -77,6 +80,7 @@ fn main() {
             MacosLauncher::LaunchAgent,
             Some(vec![HIDDEN]),
         ))
+        .invoke_handler(tauri::generate_handler![paste::pasted_image])
         .manage(Mutex::new(Shown::default()))
         .setup(move |app| {
             start_with_the_session_once(app.handle());
@@ -85,6 +89,7 @@ fn main() {
                 .inner_size(1280.0, 840.0)
                 .min_inner_size(420.0, 480.0)
                 .visible(!hidden)
+                .initialization_script(paste::REPLAY)
                 .build()?;
             let words = Words::of_the_session();
             let first = Seen::Unreachable(status::Trouble::Down);
@@ -144,7 +149,7 @@ fn apply(app: &AppHandle, seen: Seen, console: &Console) {
         let visible = window.is_visible().unwrap_or(false);
         if seen.reached() && !shown.reached && visible {
             if let Ok(address) = Url::parse(&console.page("/")) {
-                shown.reached = window.navigate(address).is_ok();
+                shown.reached = enter(app, &window, address, &mut shown.allowed);
             }
         } else if !shown.reached {
             // The page waiting in the window says what the icon says.
@@ -324,17 +329,32 @@ fn nudge(app: &AppHandle) {
     }
 }
 
+/// The window pointed at a page of the console, whose address may then ask for
+/// a pasted image — allowed once each, as Tauri keeps every permission it is given.
+fn enter(
+    app: &AppHandle,
+    window: &WebviewWindow,
+    address: Url,
+    allowed: &mut HashSet<String>,
+) -> bool {
+    let console = address.origin().ascii_serialization();
+    if !allowed.contains(&console) && paste::allow(app, WINDOW, &address) {
+        allowed.insert(console);
+    }
+    window.navigate(address).is_ok()
+}
+
 /// A page of the console in the window, brought to the front.
 fn open(app: &AppHandle, path: &str) {
     if let Some(window) = app.get_webview_window(WINDOW) {
         if let Ok(address) = Url::parse(&Console::find().page(path)) {
-            if window.navigate(address).is_ok() {
+            let shown = app.state::<Mutex<Shown>>();
+            let mut shown = shown
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
+            if enter(app, &window, address, &mut shown.allowed) {
                 // The console is in the window now: the watcher leaves it there.
-                let shown = app.state::<Mutex<Shown>>();
-                shown
-                    .lock()
-                    .unwrap_or_else(|poisoned| poisoned.into_inner())
-                    .reached = true;
+                shown.reached = true;
             }
         }
     }
