@@ -2,7 +2,10 @@
 name: Dokploy and servers
 title: Deploy Ponos on a server with Docker Compose or Dokploy — Claude Code tickets that never sleep
 description: Run Ponos on a server: a Dokploy template behind your domain, or compose.yaml with its own Docker and a Tailscale side-car, reached on your tailnet only. Same runner, same console, nothing to keep awake.
-order: 14
+order: 18
+group: anywhere
+card: Ponos on a server that never sleeps.
+logo: dokploy
 ---
 Ponos is at its best where it never sleeps. The Docker image is another way to install it, not another program: the same runner and console, with git, `gh`, Node, Claude Code, and a Chromium driven by Playwright MCP on a desktop of its own. Two roads lead to a server.
 

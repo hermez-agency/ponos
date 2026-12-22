@@ -430,18 +430,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/openrouter/"/>
   </url>
   <url>
-    <loc>https://the-ponos.app/product/dokploy/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/dokploy/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/dokploy/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/dokploy/"/>
-  </url>
-  <url>
-    <loc>https://the-ponos.app/product/tailscale/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/tailscale/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/tailscale/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/tailscale/"/>
-  </url>
-  <url>
     <loc>https://the-ponos.app/product/mcp/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/mcp/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/mcp/"/>
@@ -458,6 +446,18 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/phone/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/phone/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/phone/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/product/tailscale/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/tailscale/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/tailscale/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/tailscale/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/product/dokploy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/dokploy/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/dokploy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/dokploy/"/>
   </url>
   <url>
     <loc>https://the-ponos.app/fr/product/</loc>
@@ -538,18 +538,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/openrouter/"/>
   </url>
   <url>
-    <loc>https://the-ponos.app/fr/product/dokploy/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/dokploy/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/dokploy/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/dokploy/"/>
-  </url>
-  <url>
-    <loc>https://the-ponos.app/fr/product/tailscale/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/tailscale/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/tailscale/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/tailscale/"/>
-  </url>
-  <url>
     <loc>https://the-ponos.app/fr/product/mcp/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/mcp/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/mcp/"/>
@@ -566,6 +554,18 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/phone/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/phone/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/phone/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/tailscale/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/tailscale/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/tailscale/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/tailscale/"/>
+  </url>
+  <url>
+    <loc>https://the-ponos.app/fr/product/dokploy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-ponos.app/product/dokploy/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://the-ponos.app/fr/product/dokploy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-ponos.app/product/dokploy/"/>
   </url>
   <url>
     <loc>https://the-ponos.app/guides/</loc>

@@ -2,7 +2,10 @@
 name: Serveur MCP
 title: Le serveur MCP de Ponos — piloter tes tickets Claude Code depuis Claude, Claude Code ou tout client MCP
 description: Ponos est un connecteur MCP : depuis claude.ai, Claude Desktop ou Claude Code, vois ce qui tourne, crée un ticket dans le bon projet, réponds à un ticket bloqué et lance ce que tu as approuvé.
-order: 16
+order: 14
+group: connect
+card: Pilote tes tickets depuis Claude.
+logo: modelcontextprotocol
 ---
 Ponos est un connecteur [MCP](https://modelcontextprotocol.io), et son adresse suffit : ta console suivie de `/mcp`. Depuis une conversation dans claude.ai — sur le web ou le téléphone —, Claude Desktop ou Claude Code, tu peux demander ce qui t'attend, ouvrir une tâche, en créer une dans le bon projet, ou répondre à la question d'un ticket bloqué.
 

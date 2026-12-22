@@ -3,6 +3,9 @@ name: OpenRouter et modèles
 title: Claude Code sur ton abonnement, une clé API Anthropic ou OpenRouter — qui répond à tes tickets
 description: Chaque session de Ponos est Claude Code, payé de l'une de trois façons : ton abonnement connecté, une clé API Anthropic ou OpenRouter. Choisis le fournisseur et le modèle, un par ticket, et suis ce qu'il coûte.
 order: 13
+group: connect
+card: Abonnement, clé Anthropic ou OpenRouter.
+logo: openrouter
 ---
 Chaque session que Ponos lance est Claude Code, et Claude Code, il faut bien que quelqu'un le paie. Sur un portable, la réponse est souvent déjà là — `claude` a été connecté une fois, sur ton abonnement. Sur un serveur, ou pour d'autres modèles, c'est un choix, qui se fait dans **Réglages › Modèles et coûts**.
 

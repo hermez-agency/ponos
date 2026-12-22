@@ -3,6 +3,8 @@ name: Review and merge
 title: Review and merge Claude Code pull requests from a kanban board
 description: A ticket comes back In review with its pull request, its CI and what to check. Decide in one click: validate and Ponos merges it, or send it back with an instruction. Nothing merges unread.
 order: 4
+group: steer
+card: Read the pull request, then decide.
 ---
 A code ticket never lands on your main branch by itself. It comes back in *In review*: branch pushed, pull request opened, yours to read. The card shows whether the checks pass — running, passed or failed — without a trip to GitHub, and carries one button: **Decide**.
 

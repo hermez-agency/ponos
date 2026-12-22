@@ -3,6 +3,9 @@ name: GitHub
 title: GitHub and Claude Code — pull requests, CI checks and merges from your tickets
 description: Connect GitHub once with an app the console creates for you, or a fine-grained token. Each code ticket comes back as a pull request, its CI is read on the card, and it is merged when you validate.
 order: 10
+group: connect
+card: Pull requests, CI checks and merges.
+logo: github
 ---
 Ponos does not replace GitHub: it works through it. A code ticket ends as a pull request on your repository, its checks are read on the ticket, and the merge happens the moment you move the ticket to *Validated* — never before.
 

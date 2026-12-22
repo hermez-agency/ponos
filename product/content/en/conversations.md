@@ -3,6 +3,8 @@ name: Conversations
 title: Talk to your workspace: conversations that write tickets, recurrences and projects
 description: A conversation is a Claude Code session in your workspace, with your repositories and ponos at hand. Ask it to write a ticket, a recurrence or a project, or type >status to see the board.
 order: 6
+group: steer
+card: Ask, and your workspace writes the ticket.
 ---
 Some things are quicker said than filled in. The bubble in the bottom corner — or **Ctrl+J**, from any page — opens a **conversation** with your workspace: one long Claude Code session started in `workspace_root`, your repositories under its feet and `ponos` on its PATH. *"Create a ticket for the SQLite migration on Trader IA and make it ready"* is a thing it does, not a thing it explains how to do.
 

@@ -10,6 +10,9 @@
  * Writes into docs/product/media/:
  *   - <shot>-<lang>-<theme>.webp — every screen of SHOTS below, in English and
  *     in French (the console's own language switch), light and dark;
+ *   - card-<page>-<lang>-<theme>.webp — the detail of CARDS below, a small part
+ *     of a screen at twice its size, which the product index shows for a
+ *     feature (card-cli-<theme>.webp is a terminal, English only);
  *   - <film>-<lang>-<theme>.mp4, .gif and -poster.webp — every gesture of FILMS:
  *     a short loop, without sound, with a GIF for where a video does not play
  *     and a poster for who asked for no motion;
@@ -690,6 +693,48 @@ const SHOTS = {
   },
 };
 
+/* -- the details -------------------------------------------------------------------- */
+
+// The card of each feature on the product index: a part of one screen, near
+// enough to be read at the card's size. `detail` is the element the frame starts
+// at, `frame` the width of the frame in CSS pixels (its height follows, 16:10),
+// `pad` what is left around the element.
+const leaf = (text) =>
+  `[...document.querySelectorAll('main *')].find((e) => e.children.length === 0 && e.textContent.trim() === ${JSON.stringify(say(text))} && e.getBoundingClientRect().width > 0)`;
+const CARDS = {
+  board: { from: 'board', detail: () => `document.querySelector('[data-board-column="running"] [draggable="true"]')`, frame: 290, pad: 8 },
+  // The ticket's side panel: its project, type, priority and cost.
+  tickets: { from: 'ticket-mission', detail: () => leaf('Project'), frame: 280, pad: 14 },
+  sessions: { from: 'ticket-live', detail: () => `[...document.querySelectorAll('main *')].find((e) => e.children.length === 0 && /^Read$/.test(e.textContent.trim()))`, frame: 270, pad: 34 },
+  review: { from: 'ticket-decide', detail: () => `document.querySelector('[data-slot="decision-choices"]')`, frame: 340, pad: 8 },
+  conversations: { from: 'conversations', detail: () => `document.querySelector('[data-slot="touched-card"]')`, frame: 300, pad: 10, top: 4 },
+  recurrences: { from: 'schedules', detail: () => `[...document.querySelectorAll('main *')].find((e) => e.children.length === 0 && e.textContent.includes('Weekly dependency review'))`, frame: 290, pad: 60 },
+  // A prompt typed in (and not saved), in a box narrow enough for the frame.
+  'on-prompt': {
+    from: 'ticket-mission',
+    then: async () => {
+      await tab('Mission');
+      const prompt = `document.querySelector('textarea[aria-label="${say('Prompt on status change')}"]')`;
+      await click(prompt, 'the prompt');
+      await send('Input.insertText', {
+        text: lang === 'fr' ? 'Quand il est validé, crée le ticket de déploiement.' : 'When it is validated, create the deployment ticket.',
+      });
+      // The heading and the prompt: the explanation between them would not be read at this size.
+      await evaluate(`(() => {
+        const section = document.querySelector('[data-slot="ticket-on"]');
+        section.querySelector('p').style.display = 'none';
+        section.style.width = '270px';
+        document.activeElement.blur();
+      })()`);
+    },
+    detail: () => `document.querySelector('[data-slot="ticket-on"]')`,
+    frame: 290,
+    pad: 10,
+  },
+  phone: { from: 'phone-ticket', detail: () => `${named('button', 'Decide')}?.parentElement?.parentElement`, frame: 320, pad: 26 },
+};
+for (const [name, { from, ...card }] of Object.entries(CARDS)) SHOTS[`card-${name}`] = { ...SHOTS[from], ...card };
+
 /* -- the gestures ------------------------------------------------------------------- */
 
 const TITLE = 'Add a dark mode to the pricing page';
@@ -859,7 +904,7 @@ const said = (file) => `${file.startsWith(root) ? file.slice(root.length + 1) : 
 
 async function open(base, view, ids, theme, here) {
   const { width, height } = view.phone ? PHONE : { width: WIDTH, height: HEIGHT };
-  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: view.phone ? 2 : 1, mobile: !!view.phone });
+  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: view.phone || view.detail ? 2 : 1, mobile: !!view.phone });
   await send('Emulation.setTouchEmulationEnabled', { enabled: !!view.phone });
   await send('Emulation.setLocaleOverride', { locale: lang === 'fr' ? 'fr-FR' : 'en-US' }).catch(() => {});
   // The menu open, as on a laptop's first visit; folded to its icons on a phone.
@@ -881,6 +926,29 @@ async function failed(error) {
   process.exit(1);
 }
 
+// The frame of a detail, on the page as it is now.
+async function frame(name, view) {
+  const at = await until(
+    () =>
+      evaluate(`(() => {
+        const element = ${view.detail()};
+        if (!element) return null;
+        element.scrollIntoView({ block: 'center', inline: 'nearest' });
+        const box = element.getBoundingClientRect();
+        return box.width ? { x: box.x + scrollX, y: box.y + scrollY } : null;
+      })()`),
+    `the detail of ${name}`,
+  );
+  await sleep(300);
+  return {
+    x: Math.max(0, at.x - view.pad),
+    y: Math.max(0, at.y - (view.top ?? view.pad)),
+    width: view.frame,
+    height: (view.frame * 10) / 16,
+    scale: 1,
+  };
+}
+
 async function shoot(name, view, staged, theme) {
   const page = await open(staged.base, view, staged.ids, theme, staged.here);
   // The board is read once more just after it is drawn: a dialog opened before that is closed by it.
@@ -889,7 +957,8 @@ async function shoot(name, view, staged, theme) {
   await sleep(1200);
   clean(await page.scrub(), `${name} (${lang}, ${theme})`);
   await sleep(200);
-  const { data } = await send('Page.captureScreenshot', { format: 'png' });
+  const clip = view.detail ? await frame(name, view) : undefined;
+  const { data } = await send('Page.captureScreenshot', { format: 'png', clip });
   const png = join(scratch, `${name}-${lang}-${theme}.png`);
   writeFileSync(png, Buffer.from(data, 'base64'));
   const file = join(out, `${name}-${lang}-${theme}.webp`);
@@ -1089,6 +1158,34 @@ async function filmTerminal(name, script, theme) {
   encode(`terminal-${name}-${theme}`, [...frames], end, WIDTH);
 }
 
+// The command line's card: the start of what `ponos schedules` really printed, in
+// the terminal of the films, at a size a card can be read at.
+async function cardTerminal(step, theme) {
+  const width = 280;
+  const height = 175;
+  const file = join(scratch, `card-cli-${theme}.html`);
+  const lines = [`$ ${step.command}`, ...step.lines.map((line) => line.line)].join('\n');
+  const escaped = lines.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  writeFileSync(file, `<!doctype html><html class="${theme}"><head><meta charset="utf-8">
+<link rel="stylesheet" href="file://${join(root, 'docs', 'tokens.css')}">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--card); color: var(--foreground); }
+  pre { margin: 0; padding: 14px 16px; font: 13px/1.6 "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, monospace; white-space: pre; }
+  pre::first-line { color: var(--primary); }
+</style></head><body><pre>${escaped}</pre></body></html>`);
+  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: false });
+  await send('Page.navigate', { url: `file://${file}` });
+  await until(() => evaluate(`!!document.querySelector('pre')`), 'the terminal of the card');
+  await evaluate('document.fonts.ready.then(() => true)');
+  await sleep(300);
+  const { data } = await send('Page.captureScreenshot', { format: 'png' });
+  const png = join(scratch, `card-cli-${theme}.png`);
+  writeFileSync(png, Buffer.from(data, 'base64'));
+  const webp = join(out, `card-cli-${theme}.webp`);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-c:v', 'libwebp', '-quality', '85', '-compression_level', '6', webp]);
+  console.log(said(webp));
+}
+
 /* -- the passes --------------------------------------------------------------------- */
 
 try {
@@ -1113,14 +1210,17 @@ try {
       }
     }
   }
-  if (withTerminal && (!only || only.has('terminal'))) {
+  const terminalFilms = !only || only.has('terminal');
+  if (withTerminal && (terminalFilms || only.has('card-cli'))) {
     lang = 'en';
     await browse(lang);
     // Its bin/ holds the demonstration's stand-ins, which install.sh finds too.
     const staged = await stage('terminal');
-    const scripts = { install: installTranscript(), cli: cliTranscript(staged) };
+    const cli = cliTranscript(staged);
+    const scripts = terminalFilms ? { install: installTranscript(), cli } : {};
     staged.close();
     for (const theme of themes) {
+      if (wanted('card-cli') || terminalFilms) await cardTerminal(cli[3], theme).catch(failed);
       for (const [name, script] of Object.entries(scripts)) await filmTerminal(name, script, theme).catch(failed);
     }
   }

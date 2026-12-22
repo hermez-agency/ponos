@@ -2,7 +2,10 @@
 name: Desktop app
 title: The Ponos desktop app — your Claude Code tickets in a window, and a head in the system tray
 description: A small Tauri app that opens the Ponos console in a window of its own and puts the robot's head by the clock, its face saying how Ponos is doing: working, blocked, all well, or out of reach.
-order: 17
+order: 15
+group: anywhere
+card: A window, and a face in the system tray.
+logo: ponos
 ---
 The console is a web page, and a web page lives among your browser's tabs. The desktop app gives it a **window of its own** — apart from your tabs and your browser profiles —, a launcher entry, and Ponos's head in the **system tray**, by the clock, saying how things stand even with the window closed.
 

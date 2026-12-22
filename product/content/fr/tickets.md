@@ -3,6 +3,8 @@ name: Le ticket
 title: La page d'un ticket : la mission, le résultat, la discussion et le journal de chaque session
 description: Chaque ticket Ponos a la même page : la mission que tu as écrite, le résultat qu'il rapporte, une discussion pour lui répondre, et l'activité de chaque session. Tu peux même le corriger en route.
 order: 2
+group: steer
+card: Mission, résultat, discussion et journal.
 ---
 Une carte s'ouvre sur le ticket lui-même, dans une fenêtre au-dessus du Tableau ou sur une page à lui. C'est la même page pour tous les tickets — dans la console, dans le MCP, dans `ponos.db` — et elle sépare ce que tu as demandé, ce qui est revenu, et comment on y est arrivé.
 

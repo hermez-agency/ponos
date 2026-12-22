@@ -3,6 +3,8 @@ name: Ligne de commande
 title: La ligne de commande ponos : piloter le Tableau, les sessions et le service depuis un terminal
 description: Ce que fait la console, une commande ponos le fait aussi : status, list, show, move, comment, logs, doctor, schedules, on, edit, export et import, service et update. Les prompts On s'en servent aussi.
 order: 8
+group: automate
+card: Tout le Tableau depuis un terminal.
 ---
 La console est une fenêtre sur le Tableau ; la commande `ponos` est l'autre. L'installeur la met dans ton PATH, et elle lit et écrit le même `ponos.db` — un ticket déplacé depuis le terminal bouge sur le Tableau, avec les mêmes vérifications et le même journal.
 

@@ -2,7 +2,10 @@
 name: Tailscale
 title: Reach the Ponos console from anywhere with Tailscale — on your tailnet, never on the Internet
 description: The console runs Claude Code sessions with every right on the machine, so it never goes public. Tailscale brings it to your phone and laptops over HTTPS, inside your tailnet; only the MCP connector goes out.
-order: 15
+order: 17
+group: anywhere
+card: Reach the console, never make it public.
+logo: tailscale
 ---
 The Ponos console listens on `127.0.0.1`, and for a good reason: it starts Claude Code sessions with `bypassPermissions`, so whoever reaches that port can run commands on the machine. Widening it is a decision. Tailscale is the way to reach it from your phone or another computer **without ever putting it on the Internet**.
 

@@ -351,6 +351,26 @@ footer.site, body > footer { margin-top: 6rem; border-top: 1px solid var(--borde
 .dark .site-card .thumb .shot-dark { display: block; }
 .site-card { overflow: hidden; }
 
+/* -- l'index produit (/product/) : les fonctions d'abord, un titre par groupe ; le film et
+ *    le texte passent dessous. Cinq cartes de front au plus, chacune son détail ou son logo -- */
+.features-head, .features { --wrap: 1280px; }
+.features-head header { padding-top: 1.5rem; }
+.features-head h1 { margin-top: .75rem; font-size: 1.875rem; line-height: 1.2; max-width: 56rem; text-wrap: balance; }
+@media (min-width: 640px) { .features-head h1 { font-size: 2.5rem; } }
+.features-head .lead { margin: .75rem 0 0; font-size: 1.125rem; color: var(--muted-foreground); text-wrap: pretty; }
+.feature-group { margin-top: 2rem; }
+.feature-group h2 { font-size: 1.375rem; line-height: 1.3; }
+.feature-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr)); margin-top: .75rem; }
+.feature-visual { aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--border); }
+.card .feature-visual img { width: 100%; height: 100%; border: 0; }
+.feature-visual.logo { display: grid; place-items: center; background: var(--muted); }
+.feature-visual.logo svg { width: 4rem; height: 4rem; }
+.card .feature-visual.logo img { width: 4rem; height: 4rem; }
+.feature-card .card-body { gap: .25rem; padding: .75rem 1rem 1rem; }
+.feature-card h3 { margin: 0; }
+.feature-card .card-body p { font-size: .875rem; line-height: 1.5; color: var(--muted-foreground); }
+.features + .site-product { margin-top: 3rem; }
+
 .changelog .release { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border); }
 .changelog .release h2 { font-size: 1.75rem; }
 .changelog .release-date { margin: .25rem 0 0; font-size: .9375rem; color: var(--muted-foreground); }

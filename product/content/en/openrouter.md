@@ -3,6 +3,9 @@ name: OpenRouter and models
 title: Claude Code on your subscription, an Anthropic API key or OpenRouter — who answers your tickets
 description: Every Ponos session is Claude Code, paid for one of three ways: your signed-in subscription, an Anthropic API key, or OpenRouter. Pick the provider and default model, set one per ticket, and watch what it costs.
 order: 13
+group: connect
+card: Subscription, Anthropic key or OpenRouter.
+logo: openrouter
 ---
 Every session Ponos starts is Claude Code, and Claude Code has to be paid for by somebody. On a laptop the answer is usually already there — `claude` was signed in once, on your subscription. On a server, or for other models, it is a choice, made in **Settings › Models and costs**.
 

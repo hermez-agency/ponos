@@ -3,6 +3,8 @@ name: Recurrences
 title: Recurring tickets for Claude Code: a ticket every hour, day, week or month
 description: A recurrence is a ticket that comes back on its own: hourly, daily, weekly or monthly. Ponos creates it in Ready at its hour, it runs like any other ticket, and its cost is counted month by month.
 order: 5
+group: automate
+card: Tickets that come back on their own.
 ---
 Monday's dependency review, the report on the first of the month, the weekly digest: whatever recurs used to be retyped by hand, or not done at all. A **recurrence** is a ticket written once, with how often it is born. When its moment comes, Ponos creates that ticket in *Ready* — and from there it is an ordinary ticket: same queue, same session, same pull request. The recurrence only presses the button for you.
 

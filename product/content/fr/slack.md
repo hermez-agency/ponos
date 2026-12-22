@@ -3,6 +3,9 @@ name: Slack
 title: Slack pour tes tickets Claude Code — la question dans un salon, la réponse dans le fil
 description: Ponos poste dans un salon Slack la question, l'échec ou la pull request d'un ticket, et la réponse tapée dans le fil devient un commentaire sur le ticket. Une app Slack, deux scopes, une invitation.
 order: 12
+group: connect
+card: La question dans un salon, la réponse dans le fil.
+logo: slack
 ---
 Slack, c'est là où l'équipe est déjà. Ponos y poste les moments qui demandent quelqu'un — une session arrêtée sur une question, une pull request qui attend, une passe en échec — et **une réponse tapée dans le fil de la question arrive sur le ticket**.
 

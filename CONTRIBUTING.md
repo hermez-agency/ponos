@@ -973,6 +973,13 @@ are lines of their own:
 {{film flow | The alt text of what moves. | The line under it.}}
 ```
 
+A product page's frontmatter also says its `group` (`steer`, `automate`, `connect` or
+`anywhere`: the titles of the index and of the *Product* menu), a `card` (the short line under
+its name) and, for an integration, a `logo` (`product/logos/<logo>.svg`, or `ponos` for the
+mascot). `order` ranks the pages across the groups. The index opens on those cards, under the
+one sentence of its `lead`; its film and text come below. A page without a `logo` shows the
+detail of the console `card-<slug>` (`CARDS` in `shoot-product.mjs`): a new feature needs one.
+
 A product page shows at least three screens and one film, a guide at least one picture —
 fewer and the build stops, as it does on a picture missing in one language or theme. The
 help pages carry `FAQPage` JSON-LD, the others `TechArticle`; all are in `sitemap.xml` with

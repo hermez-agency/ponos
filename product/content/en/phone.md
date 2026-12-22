@@ -2,7 +2,9 @@
 name: On your phone
 title: Ponos on your phone — decide on your Claude Code tickets, answer questions, get notified
 description: The Ponos console fits a phone: the tickets waiting for you first, a pull request decided in two taps, push notifications with the console closed, Telegram or Slack replies, and Tailscale to reach it all.
-order: 18
+order: 16
+group: anywhere
+card: Decide a ticket from your pocket.
 ---
 The two moments that need you — a session asked a question, a pull request is waiting — rarely happen while you sit at the machine running Ponos. So the console is built to be used from a phone, and there are three ways to be told.
 

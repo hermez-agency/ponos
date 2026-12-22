@@ -3,6 +3,8 @@ name: The On prompt
 title: A prompt on every change of status: automate what happens when a ticket moves
 description: Write an On prompt on a ticket and Ponos runs it each time the ticket's status changes: create the deployment ticket once it is validated, comment elsewhere, move the next ticket along.
 order: 7
+group: automate
+card: A prompt on every status change.
 ---
 Some tickets have a sequel. Once the fix is validated, somebody must create the deployment ticket; once the article is done, somebody must relay it. The **On** prompt is that somebody: a prompt written on the ticket, which Ponos runs **each time the ticket's status changes** — whoever changes it: you in the console, a channel, the MCP, or Ponos itself.
 

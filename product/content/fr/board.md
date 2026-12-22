@@ -3,6 +3,8 @@ name: Le Tableau
 title: Un tableau kanban pour Claude Code : écris un ticket, passe-le en Prêt, il tourne
 description: Le Tableau de Ponos fait foi : des statuts fixes, des cartes qui disent ce que chaque ticket attend, trois vues, des filtres, et une barre qui compte les sessions, les places et ce qu'elles coûtent.
 order: 1
+group: steer
+card: Tous les tickets sur un kanban, en direct.
 ---
 Le Tableau, c'est là que tu pilotes Ponos. C'est `ponos.db` dessiné en colonnes, dans une console servie depuis ta propre machine, et rien n'y est une seconde base : **glisse une carte dans une colonne et le ticket change de statut**, et le runner lit exactement le même tableau.
 

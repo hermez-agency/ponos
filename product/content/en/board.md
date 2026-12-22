@@ -3,6 +3,8 @@ name: The board
 title: A kanban board for Claude Code: write a ticket, move it to Ready, it runs
 description: The Ponos board is the source of truth: fixed statuses, cards that say what each ticket waits for, three views, filters, and a strip that counts the sessions, the places and what they cost.
 order: 1
+group: steer
+card: Every ticket on one kanban, live.
 ---
 The board is where you steer Ponos. It is `ponos.db` drawn as columns, in a console served from your own machine, and nothing on it is a second database: **drag a card into a column and the ticket moves**, and the runner reads the very same board.
 
