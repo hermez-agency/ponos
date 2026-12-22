@@ -815,12 +815,9 @@ def _runner(config: config_module.Config) -> list[Check]:
 
 def _workers(runner: config_module.Runner) -> Check:
     """How many test workers a session is given — see resources.share."""
-    count = resources.share(runner.session_workers, runner.max_concurrent)
-    params = {
-        "workers": str(count),
-        "cores": str(resources.cores()),
-        "concurrent": str(runner.max_concurrent),
-    }
+    # What a session alone is given: the most the check can promise.
+    count = resources.share(runner.session_workers, 1, runner.max_concurrent)
+    params = {"workers": str(count), "cores": str(resources.cores())}
     if runner.session_workers > 0:
         return _check(
             "settings.workers",
@@ -833,7 +830,7 @@ def _workers(runner: config_module.Runner) -> Check:
         "settings.workers",
         INFO,
         "Sessions",
-        "Each session's tests take {{workers}} workers at most: {{cores}} cores shared by runner.max_concurrent ({{concurrent}}).",
+        "Each session's tests take {{workers}} workers at most, fewer beside others: {{cores}} cores shared by the sessions running.",
         params=params,
     )
 

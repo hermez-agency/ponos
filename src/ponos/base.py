@@ -433,13 +433,18 @@ class Base(Chapters):
 
     @property
     def workers(self) -> int:
-        """How many test workers each session of this run may start — see resources.share.
+        """How many test workers a session launched now may start — see resources.share.
 
-        Read off the configuration each time, as `environment`: the console
-        changes `max_concurrent` without restarting the service.
+        Counted at each launch: the sessions written down in `ponos.db`, this
+        process's and any other's, plus this one — or the places this process
+        has taken, when there are more: a daemon that has just filled them has
+        not started their sessions yet.
         """
         runner = self.config.runner
-        return resources.share(runner.session_workers, runner.max_concurrent)
+        # The daemon's places; a pass without one has none to count.
+        places = len(getattr(self, "_places", ()))
+        running = max(len(state.sessions()) + 1, places)
+        return resources.share(runner.session_workers, running, runner.max_concurrent)
 
     def _paid(self, ticket: str, prompt: str, **options: Any) -> session.Outcome:
         """`session.run`, and what it cost written down before anything else.
@@ -457,8 +462,10 @@ class Base(Chapters):
         options.setdefault("attribution", self.config.claude.attribution)
         # Its tests' share of the cores, under what the caller gives: a key the
         # project's vault holds by one of these names is the project's choice.
+        # The ticket's own session is given the number its prompt already says.
+        count = options.pop("workers", 0) or self.workers
         options["environment"] = {
-            **session.workers(self.workers),
+            **session.workers(count),
             **(options.get("environment") or {}),
         }
         # Written down the moment it starts, and let go of once followed to

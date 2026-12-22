@@ -334,6 +334,7 @@ class Review(Base):
                 environment={**job.secrets, **self.environment_for(model), **self._github(job)},
                 on_event=run.event if run else None,
                 max_budget_usd=self.config.budget.per_ticket_usd,
+                workers=job.workers,
             )
         finally:
             if job.session_home:

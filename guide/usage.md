@@ -106,6 +106,18 @@ What a script, a cron line or a container's healthcheck can read from `$?`:
 | `2` | Nothing was tried: the configuration cannot be read or is unusable (`run`, `status`, `doctor`, `notify`…), a command line `ponos` does not understand, or a checkout refused because it would write the real state. |
 | `130` | Stopped with Ctrl-C. |
 
+### Each session's tests take their part of the cores
+
+Every test runner a session calls would take a worker per core, beside the other
+sessions doing the same. The session is told a number instead, in its prompt and
+in `VITEST_MAX_WORKERS`, `PLAYWRIGHT_WORKERS`, `PYTEST_XDIST_AUTO_NUM_WORKERS` and
+their kin: the cores divided among the sessions running when it starts, itself
+included, plus one that may start next while `runner.max_concurrent` has a place
+for it — never more than 8, nor than one per GB of free memory, and one at the
+least. A session alone on twenty cores gets 8; five side by side get 3 for the
+next one. The number is decided at launch and does not change while the session
+runs.
+
 ### The runner gives way to your desktop
 
 The sessions run in the daemon's unit, `ponos.service`, and the unit puts them

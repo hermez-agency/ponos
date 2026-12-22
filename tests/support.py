@@ -336,6 +336,19 @@ class _CommentClient:
         return [store.Comment(text) for text in self._texts]
 
 
+@contextmanager
+def _patched(target: object, **values: Any) -> Iterator[None]:
+    """Some attributes of a module replaced for the length of a block."""
+    original = {name: getattr(target, name) for name in values}
+    for name, value in values.items():
+        setattr(target, name, value)
+    try:
+        yield
+    finally:
+        for name, value in original.items():
+            setattr(target, name, value)
+
+
 def _bare_runner(client: Any) -> Runner:
     """A Runner with its board replaced, and nothing else touched."""
     runner = Runner.__new__(Runner)

@@ -87,6 +87,9 @@ class Job:
     # What the session is told when the project's setup command has run in its
     # worktree: that it has, and that it is not to install again.
     prepared: str = ""
+    # The test workers its session is held to, decided as it is launched and said
+    # to it twice — its prompt and its environment. See resources.share.
+    workers: int = 0
     # Which of the four types the ticket was run as — see kinds.py — and the
     # repository it is not worked in but may read, when the type took it off
     # one. Both empty for a ticket run the way every ticket used to be.

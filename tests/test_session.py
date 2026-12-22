@@ -18,7 +18,7 @@ from typing import Any, cast
 
 from support import _bare_runner, case
 
-from ponos import config, session, vault
+from ponos import config, session, state, vault
 
 # -- session outcome ---------------------------------------------------------
 
@@ -204,8 +204,9 @@ def a_session_of_a_run_is_given_its_share_of_the_cores_for_its_tests(state_home:
 
     On 23 October seven sessions took the load to 74 on twenty cores: Vitest
     took a worker per core, Playwright nine browsers, each believing the machine
-    was its own. With `max_concurrent = 7` on twenty cores a session gets two —
-    and what the project's vault grants under one of these names still wins.
+    was its own. A session takes its part of those running, the number its
+    prompt says when the run has decided one — and what the project's vault
+    grants under one of these names still wins.
     """
     with tempfile.TemporaryDirectory() as directory:
         home = Path(directory)
@@ -222,9 +223,9 @@ def a_session_of_a_run_is_given_its_share_of_the_cores_for_its_tests(state_home:
         os.environ["PATH"] = f"{home}{os.pathsep}{previous}"
         os.sched_getaffinity = lambda pid: set(range(20))
         runner = _bare_runner(None)
-        runner.config.runner.max_concurrent = 7
+        runner.config.runner.max_concurrent = 15
 
-        def environment(**given: str) -> dict[str, str]:
+        def environment(workers: int = 0, **given: str) -> dict[str, str]:
             outcome = runner._paid(
                 "1" * 32,
                 "go",
@@ -232,19 +233,21 @@ def a_session_of_a_run_is_given_its_share_of_the_cores_for_its_tests(state_home:
                 log=home / "session.jsonl",
                 timeout_minutes=1,
                 environment=given,
+                workers=workers,
             )
             assert outcome.ok, outcome.error
             given_to_it: dict[str, str] = json.loads(seen.read_text())
             return given_to_it
 
         try:
-            got = environment(GOMAXPROCS="8")
+            got = environment(2, GOMAXPROCS="8")
             assert {name: got[name] for name in session.WORKERS} == {
                 **dict.fromkeys(session.WORKERS, "2"),
                 "GOMAXPROCS": "8",
             }, got
-            runner.config.runner.max_concurrent = 40
-            assert environment()["VITEST_MAX_WORKERS"] == "1", "one at the least"
+            for name in ("a", "b", "c", "d", "e", "f", "g", "h", "i", "j"):
+                state.track_session(name, name * 32, {})
+            assert environment()["VITEST_MAX_WORKERS"] == "1", "eleven and one more on twenty"
             runner.config.runner.session_workers = 5
             got = environment()
             assert all(got[name] == "5" for name in session.WORKERS), got

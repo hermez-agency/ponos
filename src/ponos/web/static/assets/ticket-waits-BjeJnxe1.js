@@ -1,0 +1,1 @@
+export{r as TicketWaits}from"./ticket-waits-BY8xsQmp.js";
