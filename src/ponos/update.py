@@ -366,6 +366,8 @@ def between_runs(
     if error:
         say(f"  ! update failed: {error}")
         return
+    for line in left_alone():
+        say(f"  ! {line}")
     say("    updated — the next run uses it")
     notify("Ponos updated", short)
 
@@ -414,6 +416,8 @@ def install_newer(
     if error:
         say(f"  ! update failed: {error}")
         return False
+    for line in left_alone():
+        say(f"  ! {line}")
     say("    installed — the daemon restarts on it, and takes its sessions back")
     notify("Ponos updated", short)
     return True
@@ -459,25 +463,70 @@ def describe(status: Status) -> str:
 
 
 # -- what install.sh generates outside the app directory ----------------------
+#
+# Each file is written only when it is this installation's. On 22 December 2026
+# an update tried on a throwaway copy, with a `HOME` of its own but the PATH
+# inherited, found the machine's launcher first and pointed it at the copy: once
+# that was deleted, neither `ponos` nor `ponos.service` could start. Where a
+# launcher or a unit is found says nothing about whose it is; what it runs does.
+
+# The line of `bin/ponos.in` that names the installation a launcher runs.
+RUNS = re.compile(r'^APP_DIR="\$\(cd -P "(.+)" && pwd\)"$', re.MULTILINE)
 
 
-def _binary() -> Path:
-    return Path(shutil.which("ponos") or Path.home() / ".local/bin/ponos")
+def _runs(binary: Path) -> Path | None:
+    """The installation the launcher `binary` runs — None when it is not one of ours to read."""
+    try:
+        match = RUNS.search(binary.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return Path(match.group(1)) if match else None
 
 
-def launcher() -> Path:
-    """The `ponos` script `install.sh` wrote — what the daemon `exec`s to change version."""
-    return _binary()
+def _is_of(binary: Path, app: Path) -> bool:
+    """Whether `binary` is the launcher of `app`.
+
+    By the link and not by what it leads to, which an update moves; its folder
+    is resolved, since a home can itself be reached through a link.
+    """
+    runs = _runs(binary)
+    if runs is None:
+        return False
+    return (runs.parent.resolve(), runs.name) == (app.parent.resolve(), app.name)
 
 
-def write_launcher(app: Path | None = None) -> Path:
-    """Rewrite ~/.local/bin/ponos from the template in the app directory.
+def _launchers() -> list[Path]:
+    """Every `ponos` there is: those of the PATH, in its order, then `install.sh`'s place."""
+    folders = os.environ.get("PATH", "").split(os.pathsep)
+    found = [shutil.which("ponos", path=folder) for folder in folders if folder]
+    default = Path.home() / ".local/bin/ponos"
+    return [Path(binary) for binary in found if binary] + ([default] if default.exists() else [])
 
-    Safe to do from the runner itself: the launcher `exec`s Python, so by the
-    time this runs the shell that read it is long gone.
+
+def launcher(app: Path | None = None) -> Path | None:
+    """The `ponos` script of this installation — what the daemon `exec`s to change version.
+
+    Where `install.sh` puts it when there is no `ponos` at all, and None when
+    every one there is belongs to something else.
     """
     app = app or app_dir()
-    binary = _binary()
+    found = _launchers()
+    if not found:
+        return Path.home() / ".local/bin/ponos"
+    return next((binary for binary in found if _is_of(binary, app)), None)
+
+
+def write_launcher(app: Path | None = None) -> Path | None:
+    """Rewrite this installation's launcher from the template in the app directory.
+
+    None, and nothing written, when it has none of its own (`launcher`). Safe to
+    do from the runner itself: the launcher `exec`s Python, so by the time this
+    runs the shell that read it is long gone.
+    """
+    app = app or app_dir()
+    binary = launcher(app)
+    if binary is None:
+        return None
     text = (app / "bin" / "ponos.in").read_text()
     # The machine's Python, not this process's: from inside an environment that
     # would be a link into a version directory an update later prunes.
@@ -495,20 +544,74 @@ def units_dir() -> Path:
     return (Path(configured) if configured else Path.home() / ".config") / "systemd" / "user"
 
 
-def write_units(interval_seconds: int, app: Path | None = None) -> Path:
+UNITS = ("ponos.service", "ponos-web.service", "ponos-tailscale.service")
+
+
+def _foreign_unit(app: Path) -> tuple[Path, Path] | None:
+    """The first installed unit that starts something else than `app`, and what it starts.
+
+    A unit whose launcher is gone starts nothing, and is nobody's: it is written
+    again, which is how a launcher moved elsewhere gets its units back.
+    """
+    for name in UNITS:
+        unit = units_dir() / name
+        try:
+            text = unit.read_text(encoding="utf-8")
+        except (OSError, ValueError):
+            continue
+        match = re.search(r"^ExecStart=(\S+)", text, re.MULTILINE)
+        binary = Path(match.group(1)) if match else None
+        if binary and binary.exists() and not _is_of(binary, app):
+            return unit, binary
+    return None
+
+
+def left_alone(app: Path | None = None) -> list[str]:
+    """What an update of `app` does not write because it is not its own, one line each."""
+    app = app or app_dir()
+
+    def whose(binary: Path) -> str:
+        runs = _runs(binary)
+        return f"runs {runs}" if runs else "is not a launcher install.sh wrote"
+
+    said = []
+    if launcher(app) is None:
+        binary = _launchers()[0]
+        said.append(f"{binary} {whose(binary)}, not {app}: launcher and units left as they are")
+    if shutil.which("systemctl") and (foreign := _foreign_unit(app)):
+        unit, binary = foreign
+        said.append(
+            f"{unit} starts {binary}, which {whose(binary)}, not {app}: units left as they are"
+        )
+    return said
+
+
+def owns_units(app: Path | None = None) -> bool:
+    """Whether the units in `units_dir()` are this installation's to write and to restart."""
+    app = app or app_dir()
+    return launcher(app) is not None and _foreign_unit(app) is None
+
+
+def write_units(interval_seconds: int, app: Path | None = None) -> Path | None:
     """Regenerate the systemd units from the templates shipped with the app.
 
     The daemon's unit, the console's and the tailnet's. The timer of the pass
     model is not among them any more: `systemd.migrate` takes an installed one
     down, the first time the daemon starts. `interval_seconds` is not written
     into any unit — the daemon reads it from the configuration as it goes.
+
+    All of them or none: None, and nothing written, when one there starts
+    another installation or when this one has no launcher for them to start.
     """
     app = app or app_dir()
+    binary = launcher(app)
+    if binary is None or not owns_units(app):
+        return None
     units = units_dir()
     units.mkdir(parents=True, exist_ok=True)
 
     service = (app / "systemd" / "ponos.service.in").read_text()
-    service = service.replace("@BIN@", str(_binary())).replace("@PATH@", os.environ.get("PATH", ""))
+    service = service.replace("@BIN@", str(binary)).replace("@PATH@", os.environ.get("PATH", ""))
     (units / "ponos.service").write_text(service)
 
     # The console's unit is written whether or not it is enabled: writing it
@@ -519,14 +622,14 @@ def write_units(interval_seconds: int, app: Path | None = None) -> Path:
     console = app / "systemd" / "ponos-web.service.in"
     if console.exists():
         text = console.read_text()
-        text = text.replace("@BIN@", str(_binary())).replace("@PATH@", os.environ.get("PATH", ""))
+        text = text.replace("@BIN@", str(binary)).replace("@PATH@", os.environ.get("PATH", ""))
         (units / "ponos-web.service").write_text(text)
     # Same reasoning: written, never enabled — `ponos tailscale enable` is the
     # decision to publish the MCP endpoint, and an update does not take it.
     tailnet = app / "systemd" / "ponos-tailscale.service.in"
     if tailnet.exists():
         text = tailnet.read_text()
-        text = text.replace("@BIN@", str(_binary())).replace("@PATH@", os.environ.get("PATH", ""))
+        text = text.replace("@BIN@", str(binary)).replace("@PATH@", os.environ.get("PATH", ""))
         (units / "ponos-tailscale.service").write_text(text)
     return units
 
@@ -569,7 +672,7 @@ def apply(status: Status, interval_seconds: int, app: Path | None = None) -> str
     error = install(status, interval_seconds, app)
     if error:
         return error
-    if shutil.which("systemctl"):
+    if shutil.which("systemctl") and owns_units(app):
         restart_console()
     return ""
 
@@ -690,8 +793,7 @@ def _remove(path: Path) -> None:
 
 def _regenerate(interval_seconds: int, app: Path) -> None:
     write_launcher(app)
-    if shutil.which("systemctl"):
-        write_units(interval_seconds, app)
+    if shutil.which("systemctl") and write_units(interval_seconds, app):
         git.run(["systemctl", "--user", "daemon-reload"])
 
 

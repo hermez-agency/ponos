@@ -297,6 +297,18 @@ test refuse une valeur à lui.
   travaille sur un `git worktree` jetable et sa propre branche ; le code du
   runner qui manipule des worktrees (`git.py`, `execution.py`) doit préserver
   cette isolation.
+- **Une mise à jour s'essaie sans toucher à l'installation réelle.** D'abord par
+  un cas de `tests/test_update.py` avec la fixture `installation` : un clone, son
+  remote, un `HOME` et un `PATH` à elle, sans `systemctl` (un faux, qui note ses
+  appels, se pose dans son `bin/`). À la main, sur une copie jetable, isoler
+  `HOME` ne suffit pas : `PATH` retrouve le vrai lanceur, `XDG_CONFIG_HOME` les
+  vraies unités et `XDG_STATE_HOME` le vrai `ponos.db`, et `systemctl --user`
+  parle au vrai systemd quel que soit `HOME`. Donc `env -i`, avec un `HOME` jetable et un `PATH`
+  réduit à un dossier de liens vers les outils voulus (`git`, `python3`, `bash`),
+  sans `ponos` ni `systemctl` ; puis vérifier que `~/.local/bin/ponos` et
+  `~/.config/systemd/user/ponos*.service` n'ont pas changé (`sha256sum` avant et
+  après). `update.py` n'écrit que le lanceur et les unités de l'installation
+  qu'il met à jour (`launcher`, `owns_units`) : c'est le filet, pas la méthode.
 - **Une méthode nouvelle va dans son chapitre, pas dans `runner.py`.** Les
   classes de `board.py`, `execution.py` et consorts s'assemblent sur `Base` et
   partagent le `self` d'un run : ajouter une méthode, c'est l'écrire dans le

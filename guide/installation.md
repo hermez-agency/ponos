@@ -127,6 +127,10 @@ installing, restarting — and the page reloads by itself from the new version:
   the installation goes back to the commit it replaced, the dialog says why, and the log is
   there — in the dialog, and in `~/.local/state/ponos/web/update.log`. The same
   holds for an update made by the daemon or by `ponos update`;
+- **only its own files are written.** The launcher and the systemd units are rewritten when
+  they run the installation being updated, wherever its launcher is on the `PATH`. Those of
+  another installation — a copy tried beside the real one — are left as they are, and the
+  update says which, and what they run; running `install.sh` again is what takes them over;
 - **nothing runs on half of two versions.** Each version is installed in a directory of
   its own, `~/.local/share/ponos/app-<commit>`, and `app` is a link moved onto it
   in one step once it starts. A process reads the link once, when it starts, and runs whole

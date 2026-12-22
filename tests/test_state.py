@@ -6,6 +6,8 @@ import os
 import sqlite3
 import tempfile
 import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -266,13 +268,29 @@ def the_daemon_unit_says_whether_it_runs_and_not_only_whether_it_is_enabled() ->
     assert off.label == "disabled", "a unit switched off says so first"
 
 
+@contextmanager
+def _no_installation() -> Iterator[None]:
+    """A home with nothing installed, and no `ponos` on the PATH: units are written
+    for the installation asking, and this machine has one of its own."""
+    kept = {name: os.environ.get(name) for name in ("HOME", "PATH", "XDG_CONFIG_HOME")}
+    with tempfile.TemporaryDirectory() as home:
+        os.environ.update(HOME=home, PATH=home, XDG_CONFIG_HOME=f"{home}/config")
+        try:
+            yield
+        finally:
+            for name, value in kept.items():
+                if value is None:
+                    os.environ.pop(name, None)
+                else:
+                    os.environ[name] = value
+
+
 @case
 def the_timer_of_the_passes_is_no_longer_written_and_an_installed_one_is_taken_down() -> None:
     """The units an update writes are the daemon's; the timer it replaced goes, by itself."""
-    previous = os.environ.get("XDG_CONFIG_HOME")
-    os.environ["XDG_CONFIG_HOME"] = tempfile.mkdtemp()
-    try:
+    with _no_installation():
         units = update.write_units(600, ROOT)
+        assert units
         assert not (units / "ponos.timer").exists()
         service = (units / "ponos.service").read_text()
         for directive in ("Type=simple", "Restart=always", "KillMode=process"):
@@ -297,27 +315,16 @@ def the_timer_of_the_passes_is_no_longer_written_and_an_installed_one_is_taken_d
             systemd._systemctl, shutil.which = original, which
         assert not (units / "ponos.timer").exists()
         assert ("disable", "--now", "ponos.timer") in calls and ("enable", "ponos.service") in calls
-    finally:
-        if previous is None:
-            os.environ.pop("XDG_CONFIG_HOME", None)
-        else:
-            os.environ["XDG_CONFIG_HOME"] = previous
 
 
 @case
 def the_runner_unit_runs_its_sessions_behind_the_desktop() -> None:
     """Five sessions at nice 0, as equals of the browser they drive, and the
     desktop stopped answering: the unit `ponos service on` writes sets them back."""
-    previous = os.environ.get("XDG_CONFIG_HOME")
-    os.environ["XDG_CONFIG_HOME"] = tempfile.mkdtemp()
-    try:
+    with _no_installation():
         units = update.write_units(600, ROOT)
-    finally:
-        if previous is None:
-            os.environ.pop("XDG_CONFIG_HOME", None)
-        else:
-            os.environ["XDG_CONFIG_HOME"] = previous
-    service = (units / "ponos.service").read_text().splitlines()
+        assert units
+        service = (units / "ponos.service").read_text().splitlines()
     for directive in ("Nice=10", "CPUWeight=20", "IOSchedulingClass=idle", "MemoryHigh=60%"):
         assert directive in service, directive
     assert all("@" not in line for line in service if not line.startswith("#")), service

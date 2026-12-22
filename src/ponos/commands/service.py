@@ -108,6 +108,11 @@ def _service_on() -> int:
         print(f"{RED}error:{RESET} {error}", file=sys.stderr)
         return 2
     units = update_module.write_units(configuration.runner.interval_seconds)
+    if units is None:
+        # Enabling them would start the other installation, not this one.
+        for line in update_module.left_alone():
+            bad(line)
+        return 1
     subprocess.call(["systemctl", "--user", "daemon-reload"])
     systemd.migrate(units)
     # Enabled, then restarted rather than `--now`: a daemon already running is
