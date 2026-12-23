@@ -148,13 +148,14 @@ test.describe("where the page was scrolled to", () => {
 
   test("a ticket opened and closed over the agenda leaves it there", async ({ page }) => {
     await open(page)
-    // Today at noon, so that the week on show holds it; a draft, so that nothing runs it.
-    const noon = new Date()
-    noon.setHours(12, 0, 0, 0)
+    // Tonight, so that the week on show holds it and it is still ahead whatever the hour the
+    // test runs at — a moment already past is refused; a draft, so that nothing runs it.
+    const tonight = new Date()
+    tonight.setHours(23, 59, 0, 0)
     const title = `On the agenda ${Date.now()}`
     const response = await page.request.post("/api/tickets", {
       headers: { "X-Ponos": "1" },
-      data: { title, ready: false, scheduled: noon.toISOString() },
+      data: { title, ready: false, scheduled: tonight.toISOString() },
     })
     expect(response.ok()).toBeTruthy()
 
