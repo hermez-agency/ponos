@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test"
+import { expect, test, type Locator, type Page } from "@playwright/test"
 
 /* A click on a ticket opens it in a panel over the board's right edge.
  *
@@ -107,6 +107,63 @@ test.describe("at 1440px", () => {
     await page.keyboard.press("Escape")
     await expect(window_(page)).not.toBeAttached()
     await expect(page).toHaveURL(/tickets\/list\/table/)
+  })
+})
+
+/* The page behind the panel stays where it was read from: the router puts a
+ * page it navigates to at the top, and opening a record over its list — or
+ * naming another tab in the address — is not leaving for another page.
+ */
+test.describe("where the page was scrolled to", () => {
+  // Short, so that the board and a ticket's page are both taller than the screen.
+  test.use({ viewport: { width: 1440, height: 400 } })
+
+  const scrollY = (page: Page) => page.evaluate(() => window.scrollY)
+
+  /** The page scrolled until `target` is near the top of the screen; how far that is. */
+  async function scrollTo(page: Page, target: Locator) {
+    await expect
+      .poll(async () => {
+        await target.evaluate((element) => window.scrollBy(0, element.getBoundingClientRect().top - 100))
+        return scrollY(page)
+      })
+      .toBeGreaterThan(50)
+    return scrollY(page)
+  }
+
+  for (const [name, path] of [
+    ["the board", BOARD],
+    ["the table", "/?view=console/tickets/list/table"],
+  ]) {
+    test(`a ticket opened and closed over ${name} leaves it there`, async ({ page }) => {
+      await open(page, path)
+      const before = await scrollTo(page, page.getByRole("link", { name: "A long ticket" }))
+      await openLong(page)
+      expect(await scrollY(page)).toBe(before)
+      await page.keyboard.press("Escape")
+      await expect(window_(page)).not.toBeAttached()
+      expect(await scrollY(page)).toBe(before)
+    })
+  }
+
+  test("changing tab on a ticket's page leaves it there, and leaving the page arrives at the top", async ({ page }) => {
+    await open(page)
+    await openLong(page)
+    await window_(page).getByRole("link", { name: "Open the full page" }).click()
+    await expect(page).toHaveURL(new RegExp(`tickets/read/${LONG}`))
+    await expect(window_(page)).not.toBeAttached()
+
+    const tab = page.locator('[data-slot="ticket-talk-tab"]')
+    const before = await scrollTo(page, tab)
+    await tab.click()
+    await expect(page).toHaveURL(/tab=discussion/)
+    await expect(tab).toHaveAttribute("data-state", "active")
+    expect(await scrollY(page)).toBe(before)
+
+    // Another page altogether.
+    await page.getByRole("link", { name: /^Schedules/ }).first().click()
+    await expect(page).toHaveURL(/console\/schedules\/list/)
+    await expect.poll(() => scrollY(page)).toBe(0)
   })
 })
 

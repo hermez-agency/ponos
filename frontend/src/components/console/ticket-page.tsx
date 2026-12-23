@@ -424,7 +424,8 @@ function useAddressedTab(id: string): [Tab | "decide" | undefined, (tab: Tab) =>
   const named = tabNamed(new URLSearchParams(searchStr).get(key))
   const write = React.useCallback(
     (tab: Tab) => {
-      if (mine) router.history.replace(pathname + withTab(searchStr, tab, key))
+      // Not `history.replace`: the router puts the page at the top after it.
+      if (mine) void router.navigate({ to: pathname + withTab(searchStr, tab, key), replace: true, resetScroll: false })
     },
     [mine, router, pathname, searchStr, key]
   )

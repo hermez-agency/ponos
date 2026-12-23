@@ -112,6 +112,8 @@ export function recordWindow({
  * window its view declares, and the link stays a link to its page — a middle
  * click or Ctrl+click still opens that page in a tab of its own. `query` goes
  * along in the address, for the view to read: the tab a ticket opens on.
+ * The list stays scrolled where it was: the router would otherwise put the page
+ * at the top, as for a page gone to.
  */
 export function useOpensOverTheList(
   resource: ViewResource,
@@ -134,7 +136,8 @@ export function useOpensOverTheList(
     const { link, navigate, query } = latest.current
     // So that closing the window is Back, and the focus comes back to the link.
     link.onOpen(event)
-    void navigate({ to: query ? `${link.to}${link.to.includes("?") ? "&" : "?"}${query}` : link.to })
+    const to = query ? `${link.to}${link.to.includes("?") ? "&" : "?"}${query}` : link.to
+    void navigate({ to, resetScroll: false })
   }, [])
 }
 

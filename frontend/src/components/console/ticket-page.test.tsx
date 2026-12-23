@@ -49,7 +49,7 @@ vi.mock("@tanstack/react-router", async (original) => ({
       {children}
     </a>
   ),
-  useRouter: () => ({ history: { replace: (to: string) => world.replace(to) } }),
+  useRouter: () => ({ navigate: ({ to }: { to: string }) => world.replace(to) }),
 }))
 
 vi.mock("@/lib/router", () => ({ useRoute: () => ({ params: world.params }) }))
