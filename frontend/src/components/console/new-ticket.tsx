@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Textarea } from "@/components/ui/textarea"
 import { useConsole } from "@/hooks/use-console"
+import { PRIMARY_EDGE, PRIMARY_FILL, PRIMARY_HOVER } from "@/lib/primary-tint"
 import { api } from "@/lib/api"
 import { useBoard } from "@/lib/board-store"
 import { goalsOnce, useGoals } from "@/resources/goals"
@@ -108,7 +109,7 @@ export const SegmentedInputController: InputControllerComponentInterface = ({ fo
             onClick={() => onChange({ ...formInput, value: key, violations: [] })}
             className={cn(
               "text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring/50 flex-auto rounded-md px-1.5 py-1 text-xs whitespace-nowrap font-medium transition-colors outline-none focus-visible:ring-[3px]",
-              chosen && "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground"
+              chosen && cn(PRIMARY_FILL, PRIMARY_EDGE, PRIMARY_HOVER)
             )}
           >
             {option.label}

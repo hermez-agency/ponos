@@ -43,6 +43,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Skeleton } from "@/components/ui/skeleton"
+import { PRIMARY_EDGE, PRIMARY_FILL } from "@/lib/primary-tint"
 import { api } from "@/lib/api"
 import { copy } from "@/lib/copy"
 import { boardOnce, currentTallies, useTicketTallies, type Tally } from "@/lib/board-store"
@@ -1258,7 +1259,7 @@ function ProjectFilters() {
               <SlidersHorizontal />
               {t("Sort and filter")}
               {applied.length ? (
-                <span className="bg-primary text-primary-foreground rounded-full px-1.5 text-xs tabular-nums">
+                <span className={cn(PRIMARY_FILL, PRIMARY_EDGE, "rounded-full px-1.5 text-xs tabular-nums")}>
                   {applied.length}
                 </span>
               ) : null}

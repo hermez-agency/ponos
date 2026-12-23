@@ -5,6 +5,7 @@ import { InputControllerProvider, getFormInputsFromForm, useFormContext } from "
 
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem } from "@/components/ui/select"
+import { PRIMARY_EDGE, PRIMARY_FILL } from "@/lib/primary-tint"
 import { useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
@@ -173,7 +174,7 @@ export function listFilters({ lead, grow = false, fold = false }: { lead: string
               <SlidersHorizontal />
               {t("Filters")}
               {on ? (
-                <span className="bg-primary text-primary-foreground rounded-full px-1.5 text-xs tabular-nums">{on}</span>
+                <span className={cn(PRIMARY_FILL, PRIMARY_EDGE, "rounded-full px-1.5 text-xs tabular-nums")}>{on}</span>
               ) : null}
             </Button>
           ) : null}

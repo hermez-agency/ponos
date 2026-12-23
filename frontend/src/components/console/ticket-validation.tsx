@@ -1,6 +1,7 @@
 import * as React from "react"
 import { toast } from "sonner"
 
+import { PRIMARY_EDGE, PRIMARY_FILL, PRIMARY_HOVER } from "@/lib/primary-tint"
 import { api, why } from "@/lib/api"
 import { useT } from "@/lib/i18n"
 import { isFinished } from "@/lib/result"
@@ -91,7 +92,7 @@ export function TicketValidation({
             onClick={() => choose(choice.value)}
             className={cn(
               "text-muted-foreground hover:bg-accent hover:text-foreground rounded-md px-2 py-1 text-xs font-medium transition-colors outline-none disabled:opacity-60",
-              value === choice.value && "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground"
+              value === choice.value && cn(PRIMARY_FILL, PRIMARY_EDGE, PRIMARY_HOVER)
             )}
           >
             {t(choice.label)}

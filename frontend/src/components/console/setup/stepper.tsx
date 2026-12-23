@@ -12,6 +12,7 @@ import {
   Play,
 } from "lucide-react"
 
+import { PRIMARY_FILL } from "@/lib/primary-tint"
 import { useT } from "@/lib/i18n"
 import type { StepKey } from "@/lib/setup"
 import type { SetupHealth } from "@/lib/types"
@@ -79,7 +80,7 @@ export function Stepper({
               className={cn(
                 "flex items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-medium transition-colors",
                 here
-                  ? "bg-primary text-primary-foreground border-primary"
+                  ? cn(PRIMARY_FILL, "border-primary")
                   : index < at
                     ? "text-foreground hover:bg-muted"
                     : "text-muted-foreground hover:bg-muted",

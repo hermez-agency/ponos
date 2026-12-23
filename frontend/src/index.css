@@ -256,8 +256,16 @@
      of it the palette already has. */
   [data-slot="card-gestures"] [data-variant="default"],
   [data-slot="ideas-ticket"] {
-    background-color: var(--accent);
-    color: var(--primary);
+    /* Under the pointer too: the button's dark hover outranks the rule alone. */
+    &,
+    &:hover {
+      background-color: var(--accent);
+      color: var(--primary);
+    }
+    /* Nor its dark line, but for the one that shows the focus. */
+    &:not(:focus-visible) {
+      border-color: transparent;
+    }
   }
 
   /* The two below are about proportion: a label sitting a whole line above

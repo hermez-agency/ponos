@@ -20,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { hotkeyLabel, useHotkeys } from "@/hooks/use-hotkeys"
+import { PRIMARY_EDGE, PRIMARY_FILL } from "@/lib/primary-tint"
 import { useBoardWith } from "@/lib/board-store"
 import { useT } from "@/lib/i18n"
 import { money } from "@/lib/numbers"
@@ -593,7 +594,7 @@ export function TicketSearch({
           <SlidersHorizontal />
           {t("Filters")}
           {on ? (
-            <span className="bg-primary text-primary-foreground rounded-full px-1.5 text-xs tabular-nums">{on}</span>
+            <span className={cn(PRIMARY_FILL, PRIMARY_EDGE, "rounded-full px-1.5 text-xs tabular-nums")}>{on}</span>
           ) : null}
         </Button>
 

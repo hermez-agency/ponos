@@ -1008,7 +1008,10 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     # to 557 kB, by ticket. What a message of a conversation offers (PON-808)
     # keeps its French in `said-french.ts`, fetched with the conversation; with
     # the hour of each message and a turn's clock (#818) the first load came to
-    # 556.97 kB, under that ceiling.
+    # 556.97 kB, under that ceiling. Brand Assets' tinted primary in dark
+    # (PON-850) — the button's and the badge's classes, and the same on what
+    # is filled with the primary by hand — added 0.33 kB, half CSS, half the
+    # script, to 557.3 kB, and the ceiling went to 558 kB, by ticket.
     # For a reader of French, that is with the dictionary the page then asks
     # for: the heavier of the two first loads is the one held to the budget.
     page = (STATIC / "index.html").read_text(encoding="utf-8")
@@ -1019,7 +1022,7 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     assert len(french) == 1, f"one French dictionary expected, the build left {french}"
     assert french[0] not in first, "the French dictionary is fetched by readers of English too"
     weight = sum(len(gzip.compress(path.read_bytes(), compresslevel=9)) for path in first + french)
-    assert weight < 557_000, f"the first load in French is {weight // 1000} kB compressed"
+    assert weight < 558_000, f"the first load in French is {weight // 1000} kB compressed"
 
 
 @case

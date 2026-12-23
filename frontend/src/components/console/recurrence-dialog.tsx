@@ -14,6 +14,7 @@ import { useCloseWindow } from "@/components/console/record-window"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
+import { PRIMARY_EDGE, PRIMARY_FILL, PRIMARY_HOVER } from "@/lib/primary-tint"
 import { t } from "@/lib/i18n"
 import { nextAfter, zoneOf } from "@/lib/occurrences"
 import { WEEKDAYS, clockOf, dayName, locale, ruleOf, weekdayOf } from "@/lib/recurrence"
@@ -65,7 +66,7 @@ export const SegmentsInputController: InputControllerComponentInterface = ({ for
             }
             className={cn(
               "text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring/50 min-h-9 min-w-0 flex-1 rounded-md px-2 py-1 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px]",
-              chosen && "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground"
+              chosen && cn(PRIMARY_FILL, PRIMARY_EDGE, PRIMARY_HOVER)
             )}
           >
             {option.label}
@@ -98,7 +99,7 @@ export const DayInputController: InputControllerComponentInterface = ({ formInpu
             onClick={() => set(day)}
             className={cn(
               "bg-transparent dark:bg-input/30 text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex size-11 items-center justify-center rounded-lg border text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px]",
-              index === chosen && "border-primary bg-primary text-primary-foreground hover:text-primary-foreground"
+              index === chosen && cn("border-primary", PRIMARY_FILL, PRIMARY_HOVER)
             )}
           >
             {dayName(index, "narrow").toUpperCase()}

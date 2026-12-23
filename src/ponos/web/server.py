@@ -341,6 +341,9 @@ _STYLE = """<style>
  button{margin-top:1.25rem;width:100%;height:2.25rem;background:var(--primary);color:var(--primary-foreground);
         border:0;border-radius:.375rem;padding:0 1rem;font:inherit;font-weight:500;cursor:pointer}
  button:hover{opacity:.9}
+ .dark button{border:1px solid var(--primary);color:color-mix(in oklab,var(--primary) 25%,white);
+       background:color-mix(in oklab,var(--primary) 45%,transparent)}
+ .dark button:hover{opacity:1;background:color-mix(in oklab,var(--primary) 55%,transparent)}
  code{background:var(--muted);padding:.1rem .35rem;border-radius:.225rem;color:var(--foreground);
       font:.8125rem ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
  .said{color:var(--destructive);margin:.9rem 0 0;min-height:1.2em}

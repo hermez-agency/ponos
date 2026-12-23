@@ -43,6 +43,16 @@ cartes, fenêtres et listes déroulantes (des conteneurs). Les onglets gardent
 `data-[orientation=…]` et une hauteur `h-9` qu'une page peut surcharger ; la case à cocher
 n'a pas le `group-has-disabled/field` que `stylesheet.test.ts` refuse.
 
+## Reprise du 23/12/2026 (PON-850)
+
+Brand Assets `ea63868` (hermez-agency/brand-assets#47), après `accac9b` : en sombre, le
+bouton et le badge principaux sont teintés (voile à 45 %, 55 % au survol, liseré plein,
+texte clair) et le bouton destructif prend un liseré à 40 % ; le clair ne change pas. Les
+pleins écrits à la main qui jouent le même rôle (option choisie, compteur d'un filtre,
+étape en cours, page de connexion) suivent, par `lib/primary-tint.ts`. Les boutons teintés
+d'une carte du tableau restent comme ils étaient. Le bouton principal que dessinent
+`react-resource-view` et `react-data-form` reste plein jusqu'à leur prochaine version.
+
 Ce que dessinent `react-resource-view` et `react-data-form` (leurs onglets, le choix de
 vue, certains filtres) garde la forme de ces paquets, pilules comprises : cela se corrige
 chez eux, pas en repeignant leurs classes d'ici. Leur
