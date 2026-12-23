@@ -93,6 +93,30 @@ test.describe("at 1440px", () => {
     await expect(sheet(page)).toHaveCount(0)
   })
 
+  test("opening the panel, changing its tab and closing it leave the list where it was scrolled to", async ({ page }) => {
+    // Short, so that the list is taller than the screen.
+    await page.setViewportSize({ width: 1440, height: 400 })
+    await open(page)
+    const scrollY = () => page.evaluate(() => window.scrollY)
+    await expect
+      .poll(async () => {
+        await opener(page, "Weekly digest").evaluate((element) => window.scrollBy(0, element.getBoundingClientRect().top - 100))
+        return scrollY()
+      })
+      .toBeGreaterThan(50)
+    const before = await scrollY()
+    await opener(page, "Weekly digest").click()
+    await expect(panel(page)).toBeVisible()
+    expect(await scrollY()).toBe(before)
+    await sheet(page).getByRole("tab").nth(1).click()
+    await expect(sheet(page).getByRole("tab").nth(1)).toHaveAttribute("data-state", "active")
+    expect(await scrollY()).toBe(before)
+    await page.keyboard.press("Escape")
+    await expect(sheet(page)).toHaveCount(0)
+    await expect(opener(page, "Weekly digest")).toBeFocused()
+    expect(await scrollY()).toBe(before)
+  })
+
   test("a line opens the panel over the list, in the address, and Back closes it", async ({ page }) => {
     await open(page)
     const before = await page.evaluate(() => window.scrollY)

@@ -86,7 +86,8 @@ export function TicketAgenda({ rows = [] }: ListComponentPropsInterface<TicketIt
       const link = build({ resource: tickets, action: "read", id: ticket })
       // So that closing the window is Back, and the focus comes back to the event.
       link.onOpen(event)
-      void navigate({ to: link.to })
+      // Over the agenda, which stays scrolled where it was.
+      void navigate({ to: link.to, resetScroll: false })
       return
     }
     void navigate({ to: scheduleHref(mark.getAttribute("data-agenda-schedule") ?? "") })

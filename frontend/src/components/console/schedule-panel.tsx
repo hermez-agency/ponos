@@ -120,6 +120,10 @@ let opener = ""
 const rowOf = (id: string) =>
   document.querySelector<HTMLElement>(`[data-schedule-item][data-id="${CSS.escape(id)}"] [data-schedule-open]`)
 
+/* The panel is named in the address, and the list under it stays scrolled where
+ * it was: `history.push` and `replace` would have the router put the page at
+ * the top. */
+
 /** Open a schedule in the panel, walk to another, or close it. */
 export function usePeek(): { open: (id: string) => void; close: () => void } {
   const { pathname, searchStr } = useLocation()
@@ -130,16 +134,19 @@ export function usePeek(): { open: (id: string) => void; close: () => void } {
       opener = id
       const to = addressWith(pathname, searchStr, { [PEEKED]: id, [PANE]: "" })
       // From one schedule to the next is not a step to go back through.
-      if (current) return router.history.replace(to)
+      if (current) return void router.navigate({ to, replace: true, resetScroll: false })
       pushed = true
-      router.history.push(to)
+      void router.navigate({ to, resetScroll: false })
     },
     close: () => {
       const back = opener || current
       if (pushed) {
         pushed = false
         router.history.back()
-      } else router.history.replace(addressWith(pathname, searchStr, { [PEEKED]: "", [PANE]: "" }))
+      } else {
+        const to = addressWith(pathname, searchStr, { [PEEKED]: "", [PANE]: "" })
+        void router.navigate({ to, replace: true, resetScroll: false })
+      }
       // Once the list has the address without the panel.
       window.setTimeout(() => rowOf(back)?.focus(), 0)
     },
@@ -151,7 +158,9 @@ function usePane(): [string, (tab: string) => void] {
   const { pathname, searchStr } = useLocation()
   const router = useRouter()
   const tab = new URLSearchParams(searchStr).get(PANE) ?? ""
-  return [tab, (value: string) => router.history.replace(addressWith(pathname, searchStr, { [PANE]: value }))]
+  const pick = (value: string) =>
+    void router.navigate({ to: addressWith(pathname, searchStr, { [PANE]: value }), replace: true, resetScroll: false })
+  return [tab, pick]
 }
 
 /* -- the order the panel walks ------------------------------------------------- */
