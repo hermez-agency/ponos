@@ -146,6 +146,29 @@ test.describe("where the page was scrolled to", () => {
     })
   }
 
+  test("a ticket opened and closed over the agenda leaves it there", async ({ page }) => {
+    await open(page)
+    // Today at noon, so that the week on show holds it; a draft, so that nothing runs it.
+    const noon = new Date()
+    noon.setHours(12, 0, 0, 0)
+    const title = `On the agenda ${Date.now()}`
+    const response = await page.request.post("/api/tickets", {
+      headers: { "X-Ponos": "1" },
+      data: { title, ready: false, scheduled: noon.toISOString() },
+    })
+    expect(response.ok()).toBeTruthy()
+
+    await page.goto("/?view=console/tickets/list&variant=calendar")
+    const event = page.locator('[data-slot="ticket-agenda"] button', { hasText: title })
+    const before = await scrollTo(page, event)
+    await event.click()
+    await expect(window_(page)).toBeVisible()
+    expect(await scrollY(page)).toBe(before)
+    await page.keyboard.press("Escape")
+    await expect(window_(page)).not.toBeAttached()
+    expect(await scrollY(page)).toBe(before)
+  })
+
   test("changing tab on a ticket's page leaves it there, and leaving the page arrives at the top", async ({ page }) => {
     await open(page)
     await openLong(page)
