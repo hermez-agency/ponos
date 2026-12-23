@@ -55,6 +55,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { ApiError, api, why } from "@/lib/api"
 import { t } from "@/lib/i18n"
+import { count, number } from "@/lib/numbers"
 import { readScore } from "@/lib/priority"
 import { locale, ruleOf } from "@/lib/recurrence"
 import { layoutOf, useLayoutInTheAddress } from "@/lib/resource-view"
@@ -872,9 +873,9 @@ export function SchedulesCount({ drawn, problem }: LastRead) {
     <p className="text-muted-foreground mb-2 inline-flex items-center gap-1.5 font-mono text-[0.7rem]">
       <CalendarClock className="size-3.5" />
       {rows.length
-        ? t("{{count}} of {{total}} on", {
-            count: String(active),
-            total: String(rows.length),
+        ? t(count(active, "{{count}} of {{total}} on", "{{count}} of {{total}} on, several").key, {
+            count: number(active),
+            total: number(rows.length),
           })
         : t("nothing yet")}
     </p>

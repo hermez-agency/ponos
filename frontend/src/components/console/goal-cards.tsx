@@ -37,7 +37,8 @@ import { useBoard } from "@/lib/board-store"
 import { byDeadline, deadlineOf, todayOf } from "@/lib/goal-deadline"
 import { EVERY_STATUS, dueOf, keeps, progressOf } from "@/lib/goal-search"
 import { onGoalsMoved } from "@/lib/goals-store"
-import { useFrench, useT } from "@/lib/i18n"
+import { goalStatus } from "@/lib/goal-status"
+import { currentLanguage, useFrench, useT } from "@/lib/i18n"
 import { count } from "@/lib/numbers"
 import { locale } from "@/lib/recurrence"
 import { EMPTY, writeQuery } from "@/lib/ticket-search"
@@ -52,7 +53,7 @@ import { boardHref, ticketHref, tickets } from "@/resources/tickets"
 import { EmptyState } from "./empty-state"
 import { Eyebrow } from "./frame"
 import { useOpensOverTheList } from "./record-window"
-import { SEED, columnTitle } from "./ticket-bits"
+import { SEED, capital, columnTitle } from "./ticket-bits"
 
 /* One goal, as the list of the goals draws it — a card, or the page it opens on.
  *
@@ -227,7 +228,7 @@ function GoalCard({ goal }: { goal: Goal }) {
             </span>
           </ResourceViewButton>
           <div className="relative flex shrink-0 items-center gap-1">
-            {goal.status ? <Badge variant="secondary">{goal.status}</Badge> : null}
+            {goal.status ? <Badge variant="secondary">{goalStatus(goal.status, currentLanguage())}</Badge> : null}
             <ResourceViewButton action={ActionList.update} id={goal.id}>
               <span
                 data-slot="goals-edit"
@@ -339,7 +340,7 @@ function GoalWhole({ goal, reread }: { goal: Goal; reread: () => void }) {
     <article data-slot="goals-page" className="flex max-w-2xl flex-col gap-5 pb-6">
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          {goal.status ? <Badge variant="secondary">{goal.status}</Badge> : null}
+          {goal.status ? <Badge variant="secondary">{goalStatus(goal.status, currentLanguage())}</Badge> : null}
           <Due goal={goal} />
         </div>
         <h2 className="text-lg leading-snug font-semibold">{goal.name}</h2>
@@ -390,7 +391,7 @@ function GoalTickets({ goal }: { goal: Goal }) {
   const groups = keys
     .map((key) => ({
       key,
-      name: columns.find((column) => column.key === key)?.name || (key ? columnTitle(key) : t("Draft")),
+      name: capital(columnTitle(key || "draft", columns.find((column) => column.key === key)?.name)),
       tickets: linked.filter((ticket) => ticket.column === key),
     }))
     .filter((group) => group.tickets.length)

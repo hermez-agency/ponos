@@ -26,7 +26,7 @@ import { goalsOnce, useGoals } from "@/resources/goals"
 import { enterLabel } from "@/lib/confirm"
 import { projectFirst } from "@/lib/goal-search"
 import { isMac } from "@/lib/hotkeys"
-import { t } from "@/lib/i18n"
+import { t, useT } from "@/lib/i18n"
 import type { Estimate, Project } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -324,6 +324,8 @@ const TEMPLATES = [
 ]
 
 export function NewTicketFields() {
+  // Its labels are the form's, one of them fetched with the date's picker: drawn again once it is in.
+  useT()
   const context = useFormContext()
   const { form } = context
   const projects = useProjects()
@@ -472,7 +474,7 @@ export function NewTicketFoot() {
   const busy = Boolean(context.form.loading) || asked !== null
 
   return (
-    <div className="bg-popover sticky bottom-0 z-10 mt-5 flex flex-col-reverse gap-3 border-t py-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="bg-window sticky bottom-0 z-10 mt-5 flex flex-col-reverse gap-3 border-t py-4 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-muted-foreground text-xs">
         {scheduled
           ? t("Launched, the ticket waits until {{at}}.", { at: when(scheduled) })

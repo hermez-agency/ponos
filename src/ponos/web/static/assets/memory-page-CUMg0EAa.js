@@ -1,1 +1,0 @@
-import{r as e}from"./react-CFebUx29.js";import{Ea as t,Qo as n}from"./console-_B9BGP85.js";import{n as r}from"./memory-list-DPx86Uh2.js";var i=e();function a(){return(0,i.jsx)(n,{words:t,children:(0,i.jsx)(r,{})})}export{a as MemoryPage};

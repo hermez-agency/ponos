@@ -283,3 +283,25 @@ test("the version, the last read and the two buttons are behind More", async ({ 
   await reread.click()
   await expect.poll(() => reads).toBe(1)
 })
+
+/* The row of tabs is wider than a phone: opened on a tab past its edge, it showed
+ * the first ones and none of them lit. */
+for (const [name, path] of [
+  ["Communication", "/?view=console/settings/read/config/communication"],
+  ["Vault", "/?view=console/context/read/context/vault"],
+])
+  test(`a page opened on ${name} shows that tab`, async ({ page }) => {
+    await open(page, path)
+    const tab = page.getByRole("tab", { name, exact: true })
+    await expect(tab).toHaveAttribute("aria-selected", "true")
+    await expect(tab).toBeInViewport({ ratio: 1 })
+  })
+
+test("a goal's fields are not under the bar that scrolls them", async ({ page }) => {
+  await open(page)
+  await page.goto("/?view=console/goals/list/goals/create&variant=cards")
+  const dialog = page.getByRole("dialog")
+  const field = (await dialog.getByLabel("Name").boundingBox())!
+  const bar = (await dialog.locator('[data-slot="scroll-area-scrollbar"]').boundingBox())!
+  expect(field.x + field.width).toBeLessThanOrEqual(bar.x)
+})

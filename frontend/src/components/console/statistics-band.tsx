@@ -535,7 +535,7 @@ function MadeChart({ made, project }: { made: Made; project?: string }) {
               ) : (
                 <ArrowRight className="size-3" aria-hidden />
               )}
-              {t("{{rate}} before", { rate: percent(before ?? 0) })}
+              {t("from {{rate}} before", { rate: percent(before ?? 0) })}
             </span>
           ) : null}
         </p>

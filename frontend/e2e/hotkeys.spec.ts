@@ -163,3 +163,18 @@ test("N, out of a field, opens a new ticket, and is a letter in one", async ({ p
   await press(page, "n", form(page, "New ticket"))
   await expect.poll(() => view(page)).toContain("tickets/create")
 })
+
+test("a ticket created from the page N opens leads back to the board", async ({ page }) => {
+  // Caught on its way out: the board the other tests read keeps its tickets.
+  await page.route("**/api/tickets", (route) =>
+    route.request().method() === "POST"
+      ? route.fulfill({ json: { id: "0000000000000000000000000000beef", title: "From the keyboard" } })
+      : route.continue()
+  )
+  await open(page)
+  await press(page, "n", form(page, "New ticket"))
+  await page.getByRole("textbox", { name: "Title" }).fill("From the keyboard")
+  await page.getByRole("button", { name: "Save as draft" }).click()
+  await expect.poll(() => view(page)).toBe("console/tickets/list")
+  await expect(page.getByRole("link", { name: "New ticket" }).first()).toBeVisible()
+})

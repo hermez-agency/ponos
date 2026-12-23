@@ -853,7 +853,7 @@ function ProjectState({ project }: { project: ProjectItem }) {
   const tally = useTally(project.name)
   if (!tally) return <Skeleton className="h-3 w-14" />
   const state = tally.blocked
-    ? { seed: SEED.blocked, said: t("{{count}} blocked", { count: String(tally.blocked) }), title: t(LABEL.blocked) }
+    ? { seed: SEED.blocked, said: counted(tally.blocked, "{{count}} blocked", "{{count}} blocked, several"), title: t(LABEL.blocked) }
     : tally.running
       ? { seed: SEED.running, said: t(STATUS.running, { count: String(tally.running) }), title: t(LABEL.running) }
       : null

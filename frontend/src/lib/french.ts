@@ -169,6 +169,11 @@ export const FRENCH: Record<string, string> = {
   Properties: "Propriétés",
   // The menu over the board's List that hides and shows its columns.
   "Shown fields": "Champs affichés",
+  "This field is required": "Ce champ est obligatoire",
+  "This value should be greater than or equal to {{min}}": "Cette valeur doit être supérieure ou égale à {{min}}",
+  "This value should be less than or equal to {{max}}": "Cette valeur doit être inférieure ou égale à {{max}}",
+  "Sub-views": "Onglets",
+  "Clear search": "Effacer la recherche",
   "Reset to default": "Revenir au défaut",
   "Select all": "Tout sélectionner",
   "Deselect all": "Tout désélectionner",
@@ -1016,6 +1021,7 @@ export const FRENCH: Record<string, string> = {
   "A row says what to make and how often; when the moment comes the runner writes the ticket into the ready column and steps back.":
     "Une ligne dit quoi faire et à quelle fréquence ; le moment venu, le runner écrit le ticket dans la colonne prête et se retire.",
   "{{count}} of {{total}} on": "{{count}} active sur {{total}}",
+  "{{count}} of {{total}} on, several": "{{count}} actives sur {{total}}",
   // The four cadences, as the list and the select draw them: the board keeps
   // the English word, which is the one `schedules.py` reads.
   Hourly: "Toutes les heures",
@@ -1281,7 +1287,7 @@ export const FRENCH: Record<string, string> = {
   Unclassified: "Non classé",
   "Regression rate": "Taux de régression",
   Regression: "Régression",
-  "{{rate}} before": "{{rate}} avant",
+  "from {{rate}} before": "contre {{rate}} avant",
   "Bugs over bugs, features and improvements created in the period; the arrow compares it with the period of the same length before.":
     "Bugs sur bugs, fonctionnalités et améliorations créés sur la période ; la flèche le compare à la période de même durée juste avant.",
   "Created, by project": "Créés, par projet",
@@ -1933,7 +1939,8 @@ export const FRENCH: Record<string, string> = {
   "Project display": "Affichage des projets",
   "Sort and filter": "Trier et filtrer",
   "Remove the filter: {{filter}}": "Retirer le filtre : {{filter}}",
-  "{{count}} blocked": "{{count}} bloqué(s)",
+  "{{count}} blocked": "{{count}} bloqué",
+  "{{count}} blocked, several": "{{count}} bloqués",
   "local folder": "dossier local",
   /* -- the installation's health, over the dashboard (health.py) ----------- */
   "Installation status": "État de l'installation",

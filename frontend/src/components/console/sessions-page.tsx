@@ -132,7 +132,8 @@ export function SessionRow({ row }: RowComponentPropsInterface) {
           <span className="truncate text-sm font-medium">{name}</span>
           <SessionFlag session={session} />
         </span>
-        <span className="text-muted-foreground mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
+        {/* Kept clear of the two buttons laid over the corner. */}
+        <span className="text-muted-foreground mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 pr-8 text-xs">
           <span>{when(session.updated)}</span>
           <span className="font-mono">{session.model || t("Default model")}</span>
           {session.project ? <span>{session.project}</span> : null}

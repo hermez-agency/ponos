@@ -28,6 +28,7 @@ import { MarkdownInputController } from "@/components/console/markdown-editor"
 import {
   choiceWord,
   columnTitle,
+  statusWord,
   SEED,
   TicketActions,
   TicketBlock,
@@ -506,7 +507,7 @@ const createForm: FormInterface = {
 
 /* The status, in the table, with the robot the card wears beside it. The cell
  * holds the board's word for the column, not its key: the key is found again
- * by that word, and a status the board has no column for is a draft, as it is
+ * by that word — and said in the console's own —, and a status the board has no column for is a draft, as it is
  * on the board. */
 const StatusCell: InputControllerComponentInterface = ({ formInput }) => {
   const status = String(formInput.value ?? "")
@@ -515,7 +516,7 @@ const StatusCell: InputControllerComponentInterface = ({ formInput }) => {
   return (
     <span className="inline-flex items-center gap-2">
       <TicketRobot column={column} size={18} className="shrink-0" />
-      {status}
+      {statusWord(status)}
     </span>
   )
 }
@@ -1865,6 +1866,10 @@ const viewsOf = (form: FormInterface, empty: React.FC): ResourceDefinition<Ticke
     // handful of fields are a question asked, not a page to settle into. The dialog is
     // already as wide as a brief wants and scrolls inside when one runs long.
     open: "dialog",
+    // Back to the board, from the dialog as from the page `N` opens: the
+    // package's own way out of that page is the ticket's edit form, and there
+    // is none — a blank page named after the provisional id.
+    afterSave: "close",
   },
   read: {
     title: "Ticket",
