@@ -66,7 +66,7 @@ export function OrcaCard() {
           {t("Screen reader (Orca)")}
         </label>
         <p className="text-muted-foreground text-[13px]" data-testid="orca-state">
-          {t("Now: {state} · service {service} · start-up {startup}", {
+          {t("Now: {{state}} · service {{service}} · start-up {{startup}}", {
             state: state.state === "on" ? t("switched on") : t("switched off"),
             service: state.service || "—",
             startup: state.startup || "—",

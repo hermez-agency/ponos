@@ -1315,7 +1315,8 @@ def chats_of() -> None:
             messages.append({"role": "workspace", "text": answer, "at": at})
         chats.save(
             {
-                "id": ident("chat", title),
+                # As the console names one: twelve digits, or it is refused as no session at all.
+                "id": ident("chat", title)[:12],
                 "title": title,
                 "model": model,
                 "project": project,

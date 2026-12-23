@@ -71,15 +71,17 @@ export const capital = (name: string): string => name.charAt(0).toUpperCase() + 
  * option, and an option is spelt for the board's sake — "progress", "review",
  * "Ready" — so a French console headed its columns in English beside its
  * "Brouillon", while the ticket's page said "En revue" for the same column.
- * The board's word is kept for a column the runner has no word for. */
+ * The board's word is kept for a column the runner has no word for. And what
+ * is handed over as a key may be that word: the journal of a move keeps the
+ * status as it was written, and said "Passé de Prêt à Progress". */
 export function columnTitle(key: string, name?: string): string {
-  const ours = LABEL[key]
+  const ours = LABEL[key] ?? LABEL[currentBoard()?.columns.find((column) => column.name === key)?.key ?? ""]
   if (ours) return t(ours)
   return name || key
 }
 
 /** A status, as the column it is drawn in is headed — an empty one is a draft's. */
-function statusWord(status: string): string {
+export function statusWord(status: string): string {
   const spelt = status.toLowerCase()
   const column = status
     ? currentBoard()?.columns.find((column) => column.name.toLowerCase() === spelt)

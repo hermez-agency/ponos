@@ -403,6 +403,11 @@
      screen reader, so they share a line with "New …", and a tab's card, which
      only named again the tab just picked in the row over it, is left out. */
   @media (width < 48rem) {
+    /* The bar the package lays under a row of tabs, hidden where a thumb
+       swipes it, as under the console's own rows. */
+    [data-slot="scroll-area"] > [data-orientation="horizontal"] {
+      display: none;
+    }
     [data-slot="list-header"] h2 + p,
     [data-slot="list-header"] > :not([data-slot="list-header-controls"]):first-child > span:first-child,
     [data-slot="tabs-content"] > [data-slot="card-header"] {
@@ -450,6 +455,15 @@
   [role="edit-view"]:has([data-new-ticket]) {
     max-width: none;
     padding-bottom: 0;
+  }
+  /* The bar of a form the package scrolls, in the window's own margin: laid
+     over the fields, it cut the right edge of every one of them. Not in the
+     two windows that have no margin, a new idea's and a new project's. */
+  [data-slot="dialog-content"]:not([data-idea-window], [data-project-window]) > [data-slot="scroll-area"] {
+    margin-inline-end: -1rem;
+    > [data-slot="scroll-area-viewport"] > div {
+      padding-inline-end: 1rem;
+    }
   }
   /* A schedule's form, the whole width of its window (see `recurrence-dialog.tsx`). */
   [role="edit-view"]:has([data-recurrence-form]) {

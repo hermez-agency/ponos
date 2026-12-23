@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { useFrench, useT } from "@/lib/i18n"
+import { useTabInView } from "@/lib/tab-in-view"
 import { search } from "@/lib/settings-search"
 import {
   ask,
@@ -205,6 +206,7 @@ export function SettingsHead() {
   // instead — "Settings › General" — and named again when another is opened,
   // when the file is read again or when the console changes language.
   const page = subResource ?? drawn?.groups[0]?.key ?? ""
+  useTabInView(page)
   const named = PAGE_NAMES[page] ?? groupOf(page)?.title
   const name = named ? t(named) : undefined
   const shown = (data as { name?: unknown } | undefined)?.name

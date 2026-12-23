@@ -59,6 +59,9 @@ const ENGLISH: Record<string, string> = {
   // The schedules' column of the next launch, named apart from the calendar's
   // button that walks forward, which is also "Next" in English and not in French.
   "Next launch": "Next",
+  // Two plurals French tells apart and English does not.
+  "{{count}} blocked, several": "{{count}} blocked",
+  "{{count}} of {{total}} on, several": "{{count}} of {{total}} on",
   // A checkbox drawn outside a form — the calendar's preview of a schedule —
   // prints the value as it holds it, and `true` is not a word anybody reads.
   true: "yes",
@@ -235,6 +238,22 @@ export function counted(value: number, one: string, other: string): string {
  * where French is picked. */
 type Words = () => Promise<Record<string, string>>
 
+/* How many of them have been merged, and who redraws when one more is.
+ *
+ * The part that asked is not the only one that says its words: the settings'
+ * head and its switch are drawn beside the search that fetches them, a form's
+ * labels around the picker that does. Those stayed in English until something
+ * else drew them again — « Show keys » over a French page. */
+let merges = 0
+const readers = new Set<() => void>()
+
+const hearMerges = (listener: () => void) => {
+  readers.add(listener)
+  return () => {
+    readers.delete(listener)
+  }
+}
+
 const fetched = new Set<Words>()
 const asked = new Set<Words>()
 
@@ -246,7 +265,10 @@ async function merged(load: Words): Promise<void> {
     fetched.add(load)
     const dictionary = Object.assign(DICTIONARIES.fr ?? {}, words)
     DICTIONARIES.fr = dictionary
-    if (language === "fr") setTranslation(dictionary)
+    if (language !== "fr") return
+    setTranslation(dictionary)
+    merges += 1
+    for (const reader of readers) reader()
   } catch {
     // Drawn in English rather than not at all.
   }
@@ -277,8 +299,10 @@ export function Worded({ words, children }: { words: Words; children: React.Reac
 }
 
 /* Inside one. The function is the same; what the hook adds is the redraw, so a
- * pane that says anything at all asks for it here rather than importing `t`. */
+ * pane that says anything at all asks for it here rather than importing `t` —
+ * when the language changes, and when more of its words arrive. */
 export function useT(): typeof translate {
   useLanguage()
+  React.useSyncExternalStore(hearMerges, () => merges)
   return translate
 }

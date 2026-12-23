@@ -23,7 +23,8 @@ import { PriorityInputController } from "@/components/console/priority"
 import { api, why } from "@/lib/api"
 import { EVERY_STATUS, keeps, valuesOf } from "@/lib/goal-search"
 import { onGoalsMoved } from "@/lib/goals-store"
-import { t } from "@/lib/i18n"
+import { goalStatus } from "@/lib/goal-status"
+import { currentLanguage, t } from "@/lib/i18n"
 import { readScore } from "@/lib/priority"
 import type { Goal, GoalSaved } from "@/lib/types"
 import { readOnly } from "@/lib/role"
@@ -143,7 +144,10 @@ const valueFilter = (field: "status" | "projects", label: string, all: string): 
         value={String(formInput.value ?? "")}
         onChange={(value) => onChange({ ...formInput, value })}
         always={field === "status"}
-        options={[...resting, ...valuesOf(known, field).map((value) => ({ value, label: value }))]}
+        options={[...resting, ...valuesOf(known, field).map((value) => ({
+            value,
+            label: field === "status" ? goalStatus(value, currentLanguage()) : value,
+          }))]}
       />
     )
   }
@@ -251,7 +255,7 @@ const fields: FormInterface["inputs"] = {
     getValueOptions: async () => {
       if (read.goals === null) await readAgain()
       const offered = [...read.statuses, activeStatus()].filter((value, at, all) => value && all.indexOf(value) === at)
-      return [{ value: "", label: t("No status") }, ...offered.map((value) => ({ value, label: value }))]
+      return [{ value: "", label: t("No status") }, ...offered.map((value) => ({ value, label: goalStatus(value, currentLanguage()) }))]
     },
   },
   priority: {

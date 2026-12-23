@@ -1,8 +1,10 @@
 import * as React from "react"
 import { BookOpen } from "lucide-react"
+import { useCurrentViewResourceContext } from "react-resource-view"
 
 import { PageHead } from "@/components/console/frame"
 import { useT } from "@/lib/i18n"
+import { useTabInView } from "@/lib/tab-in-view"
 
 /* The head of the Context page — see `resources/context.tsx`, which draws it
  * in place of the layout's header. It is the page's one title: the body's
@@ -15,6 +17,8 @@ import { useT } from "@/lib/i18n"
  * page is painted, so the second title is never seen. */
 export function ContextHead() {
   const t = useT()
+  const { subResource } = useCurrentViewResourceContext()
+  useTabInView(subResource ?? "")
   React.useLayoutEffect(() => {
     document.body.setAttribute("data-context-page", "")
     return () => document.body.removeAttribute("data-context-page")

@@ -178,7 +178,7 @@ export const SETTINGS_FRENCH: Record<string, string> = {
   "Notifications on this device": "Notifications sur cet appareil",
   "Screen reader (Orca)": "Lecteur d'écran (Orca)",
   "GNOME's screen reader reads aloud and follows the focus. Ponos never turns it on by itself, and gives it back as it was after a session that drives the desktop; your own choice here wins.": "Le lecteur d'écran de GNOME lit à voix haute et suit le focus. Ponos ne l'allume jamais de lui-même, et le remet comme il était après une session qui pilote le bureau ; votre choix ici l'emporte.",
-  "Now: {state} · service {service} · start-up {startup}": "Maintenant : {state} · service {service} · démarrage {startup}",
+  "Now: {{state}} · service {{service}} · start-up {{startup}}": "Maintenant : {{state}} · service {{service}} · démarrage {{startup}}",
   "switched on": "allumé",
   "switched off": "éteint",
   "a session is driving the desktop": "une session pilote le bureau",
@@ -187,7 +187,7 @@ export const SETTINGS_FRENCH: Record<string, string> = {
   "Notify this device": "Prévenir cet appareil",
   "Send a test": "Envoyer un essai",
   "Sent: it should arrive within a few seconds.": "Envoyé : elle devrait arriver d'ici quelques secondes.",
-  "The push service refused it ({status}).": "Le service de push l'a refusée ({status}).",
+  "The push service refused it ({{status}}).": "Le service de push l'a refusée ({{status}}).",
   "Devices notified": "Appareils prévenus",
   "A browser": "Un navigateur",
   "this one": "celui-ci",
@@ -767,7 +767,7 @@ export const SETTINGS_FRENCH: Record<string, string> = {
   "Written by the runner, in minutes.": "Écrite par le runner, en minutes.",
   "Written by the runner: what the session is doing.":
     "Écrit par le runner : ce que fait la session.",
-  "Scheduled for": "Prévu pour",
+  "Scheduled for": "Programmé pour",
   "Plan first": "Plan d'abord",
   "A date here holds the ticket until then.": "Une date ici retient le ticket jusque-là.",
   "Ticked while the subscription limit is reached.":

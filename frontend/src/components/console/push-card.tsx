@@ -111,7 +111,7 @@ export function PushCard() {
       setSaid(
         sent.status >= 200 && sent.status < 300
           ? { text: t("Sent: it should arrive within a few seconds."), bad: false }
-          : { text: t("The push service refused it ({status}).", { status: sent.status || "—" }), bad: true }
+          : { text: t("The push service refused it ({{status}}).", { status: sent.status || "—" }), bad: true }
       )
     })
 
