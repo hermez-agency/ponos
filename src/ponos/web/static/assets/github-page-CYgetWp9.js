@@ -1,0 +1,1 @@
+export{n as GithubPage}from"./github-page-DcBNAA2x.js";
