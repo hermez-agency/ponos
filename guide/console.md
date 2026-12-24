@@ -440,7 +440,7 @@ the bar opens the same palette, and its tooltip and the bubble's say the keys. A
 **/**, goes to the search over the board, and a fourth, **N**, opens *New ticket* — for
 the project whose page is open, if one is — both only from outside a field and with no
 window open; the palette prints N beside its entry. They are listed in one place,
-`frontend/src/lib/hotkeys.ts`, which is where a fifth one goes.
+`apps/console/src/lib/hotkeys.ts`, which is where a fifth one goes.
 
 - A line starting with `>` is a **`ponos` subcommand** — `>status`, `>list`,
   `>doctor`, `>logs 1a2b3c4d`. The CLI is already the considered surface of this
@@ -470,7 +470,7 @@ in it: *Create a project*, *Create a task* and *Create a recurring task* write a
 into the bar — *Create a task in the project …: …* — with its first blank selected, for
 you to finish and send yourself; *See the board's status*, *List the ready tickets* and
 *Run a diagnostic* run `>status`, `>list` and `>doctor` at once. The list is fixed, in
-`frontend/src/lib/suggestions.ts`.
+`apps/console/src/lib/suggestions.ts`.
 
 **While it answers**, the conversation shows Ponos thinking — the eyes on his screen
 searching left and right — and one line about what the session is on, said in words rather than in tool
@@ -1084,7 +1084,7 @@ saved, behind the form, by `runner.classify_model` (`haiku`) with the same grid;
 *Score the unscored ideas* on the *Ideas* page: it says first how many there are, on which model,
 in how many calls (twenty ideas to a call, one scope per call) and the most it may cost — each call
 is stopped at $0.10 — then scores them in the background, the list filling in as each call ends.
-The two thresholds are `GREEN` and `ORANGE`, in `ideas.py` and in `frontend/src/lib/idea-search.ts`.
+The two thresholds are `GREEN` and `ORANGE`, in `ideas.py` and in `apps/console/src/lib/idea-search.ts`.
 
 Each idea says who wrote it: Ponos, with its mascot, or a person — ideas can be written by hand
 — by the name and picture of the GitHub account `gh` is signed in as (git's `user.name` when

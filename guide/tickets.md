@@ -949,7 +949,7 @@ before a pull request opens, when a merge is refused for being behind, and at st
   (read from the base, not from the branch):
 
   ```toml
-  generated = ["src/ponos/web/static/**", "frontend/src/lib/api-types.d.ts"]
+  generated = ["src/ponos/web/static/**", "apps/console/src/lib/api-types.d.ts"]
   rewritten = ["README.md"]
   build = "cd frontend && pnpm install --frozen-lockfile && pnpm run types && pnpm run build"
   ```

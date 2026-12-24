@@ -35,8 +35,8 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | Liste | Lignes | Portées | Ne se portent pas |
 | --- | --- | --- | --- |
 | modules | 220 | 97 | 0 |
-| scripts | 10 | 0 | 3 |
-| routes | 223 | 79 | 0 |
+| scripts | 11 | 0 | 4 |
+| routes | 223 | 83 | 0 |
 | tools | 33 | 0 | 0 |
 | commands | 55 | 0 | 0 |
 | settings | 90 | 90 | 0 |
@@ -80,6 +80,28 @@ ci-dessous, et **PON-873 est à faire attendre** par eux : les pages ont besoin 
 
 Une lecture entre avec sa ligne dans `apps/console/test/contract.test.ts`, une écriture dans
 `writes.test.ts`, qui compare aussi ce que les deux consoles laissent dans leur base.
+
+## Ce que PON-873 laisse
+
+Toutes les pages sont passées, et les e2e avec elles. Une partie reste, trop grande pour la même pull
+request, dans le ticket T-88 : **les listes et formulaires faits à la main, à passer à React Resource View et
+react-data-form**. Les pages principales (tableau, projets, objectifs, idées, récurrences, workflows,
+activité, conversations, contexte, réglages) l’utilisent déjà. Restent :
+
+- **des listes** : comptes et invitations (`accounts-page.tsx`), déclencheurs (`triggers-page.tsx`),
+  coffre-fort (`vault-page.tsx`), mémoire (`memory-list.tsx`), skills (`skills-page.tsx`), bibliothèque
+  (`library-page.tsx`), GitHub (`github-page.tsx`), clients MCP (`mcp-page.tsx`) ;
+- **des formulaires** : réglages (`settings-bits.tsx`), réglages, identité et notes d’un projet
+  (`project-settings.tsx`, `project-identity.tsx`, `project-notes.tsx`), réglages d’un ticket
+  (`ticket-settings.tsx`), planification des idées (`ideas-plan.tsx`), export et import
+  (`transfer-page.tsx`), étapes de la première connexion (`setup/`).
+
+TanStack Query et TanStack Form n’entrent pas : React Resource View lit et garde déjà ce qu’une page
+montre, le flux le tient à jour, et react-data-form tient les formulaires. Une bibliothèque de plus
+ferait deux caches pour les mêmes données.
+
+L’écart écrit ici vaut pour les deux consoles : sur un téléphone, la liste sous laquelle un projet montre
+ses tickets n’est plus retenue comme un choix, et le tableau auquel on revient garde ses colonnes.
 
 ## Ce que PON-876 laisse : PON-887
 
@@ -334,16 +356,17 @@ La console, elle, refuse encore d’arrêter une session en cours (501, `apps/co
 <!-- parity:scripts -->
 | Script | Ce qu'il fait, dit par lui-même | État | Ticket | Commit | Écart |
 | --- | --- | --- | --- | --- | --- |
-| `frontend/e2e/console.py` | The console the browser tests open: a real `ponos service run`, on a board in a `ponos.db` of its own. | à porter | PON-873 | | |
+| `apps/console/e2e/behind.py` | The Python console behind the TypeScript one, for `bridge.ts`: `ponos`, reading the board each time. | ne se porte pas | PON-883 | | il n’existe que pour les routes pas encore portées, et part avec la console Python |
+| `apps/console/e2e/console.py` | The console the browser tests open: a real `ponos service run`, on a board in a `ponos.db` of its own. | en cours | PON-873, PON-880 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | Il ouvre les deux consoles (`PONOS_E2E_CONSOLE`). Les tableaux d’essai restent écrits par le Python : à réécrire quand il part |
 | `scripts/check-links.py` | Ask every external link of the README and the guide whether it still answers. | à porter | PON-881 | | |
 | `scripts/check-static.py` | Refuse a commit that changes the console's build without changing its source. | ne se porte pas | PON-883 | | il garde le build commité de `frontend/`, qui part avec lui |
 | `scripts/db_schema.py` | What the rewrite knows of `ponos.db`, read off the Python that still makes it. | ne se porte pas | PON-883 | | il lit le schéma dans `db.py`, et part avec le Python |
-| `scripts/demo.py` | A console to work on the interface with: a real `ponos service run`, on a board made up. | à porter | PON-873 | | |
-| `scripts/openapi.py` | Print the console's OpenAPI schema, without starting a console. | à porter | PON-873 | | |
+| `scripts/demo.py` | A console to work on the interface with: a real `ponos service run`, on a board made up. | à porter | PON-873, PON-880 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | Sert encore la console Python ; la nouvelle n’a pas toutes ses routes |
+| `scripts/openapi.py` | Print the console's OpenAPI schema, without starting a console. | à porter | PON-872 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | Vient avec `/openapi.json` |
 | `scripts/parity.py` | What the TypeScript rewrite has to match, read off the Python rather than remembered. | ne se porte pas | PON-883 | | l'outil de cette page, retiré avec le Python |
 | `scripts/release.py` | Cutting a release, one gesture at a time. | à porter | PON-879 | | |
 | `scripts/ticket_costs.py` | What a ticket costs in Claude, read off a `ponos.db` — the figure the site quotes. | à porter | PON-883 | | |
-| `scripts/workbench.py` | What the two consoles made of fixtures have in common: a real `ponos service run`, on nothing real. | à porter | PON-873 | | |
+| `scripts/workbench.py` | What the two consoles made of fixtures have in common: a real `ponos service run`, on nothing real. | en cours | PON-873, PON-880 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | Lance la nouvelle console sur le même tableau jetable, la Python derrière elle pour les routes qui manquent |
 <!-- /parity -->
 
 ## Routes HTTP
@@ -355,7 +378,7 @@ sert ont aussi leur réponse (`READABLE`, `/tickets/PON-142`, la page introuvabl
 <!-- parity:routes -->
 | Route | Fonction → réponse | État | Ticket | Commit | Écart |
 | --- | --- | --- | --- | --- | --- |
-| `GET /` | web.app.index | à porter | PON-873 | | |
+| `GET /` | web.app.index | porté | PON-873 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | Une console que personne n’a prise dessine la première connexion à `/` et à `/setup`, et y ramène les autres adresses ; le Python la dessine partout |
 | `GET /.well-known/{rest:path}` | web.app.discovery | porté | PON-871 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `GET /api/accounts` | web.routes.account_list → Accounts | porté | PON-871 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `POST /api/accounts/{number:int}/delete` | web.routes.delete_account → Account | porté | PON-871 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
@@ -575,9 +598,9 @@ sert ont aussi leur réponse (`READABLE`, `/tickets/PON-142`, la page introuvabl
 | `POST /oauth/register` | web.app.register | porté | PON-871 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `POST /oauth/token` | web.app.exchange | porté | PON-871 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `GET /openapi.json` | le schéma, écrit par FastAPI | à porter | PON-872 | | |
-| `GET /setup` | web.app.first_steps | à porter | PON-873 | | |
-| `GET /static/{name:path}` | web.app.static | à porter | PON-873 | | |
-| `GET /sw.js` | web.app.worker | à porter | PON-873 | | |
+| `GET /setup` | web.app.first_steps | porté | PON-873 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | |
+| `GET /static/{name:path}` | web.app.static | porté | PON-873 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | |
+| `GET /sw.js` | web.app.worker | porté | PON-873 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | |
 <!-- /parity -->
 
 ## Outils MCP
@@ -930,7 +953,7 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | Un ticket écrit d'un téléphone (`/ticket <projet> <quoi faire>`) | `channels/capture.py` | à porter | PON-877 | | |
 | Les notifications du bureau | `notify.py` | à porter | PON-877 | | |
 | La cloche de la console | `notifications.py` | à porter | PON-877 | | |
-| Web Push, de la console installée sur un téléphone | `push.py`, `frontend/pwa/sw.js` | à porter | PON-877 | | |
+| Web Push, de la console installée sur un téléphone | `push.py`, `apps/console/pwa/sw.js` | à porter | PON-877 | | |
 | Le bilan de la semaine | `digest.py` | à porter | PON-877 | | |
 | Les déclencheurs entrants (`POST /api/hooks/…`) | `triggers.py`, `web/hooks.py` | à porter | PON-872, PON-876 | | |
 
@@ -1064,7 +1087,7 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_web_lineage.py` | 7 cas | à porter | PON-872 | | |
 | `tests/test_web_live.py` | 15 cas | en cours | PON-872 | `5ed4d8f695638f7fb75a185e1a88d03e03c6dc73` | Restent la dernière lecture du tableau, rendue aux statistiques, et le journal d’un ticket |
 | `tests/test_web_mcp.py` | 31 cas | en cours | PON-871, PON-872 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Portés : OAuth et ses clés. Restent les outils |
-| `tests/test_web_server.py` | 28 cas | en cours | PON-871, PON-872, PON-873 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Portés : les cas de la porte. Restent la page dessinée par le bundle, `/openapi.json`, et les cas qui écrivent un ticket ou un projet |
+| `tests/test_web_server.py` | 28 cas | en cours | PON-871, PON-872, PON-873 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Portés : les cas de la porte, la page et ses fichiers. Restent `/openapi.json`, et les cas qui écrivent un ticket ou un projet |
 | `tests/test_web_settings.py` | 16 cas | à porter | PON-872 | | |
 | `tests/test_web_setup.py` | 12 cas | à porter | PON-872 | | |
 | `tests/test_web_statistics.py` | 53 cas | à porter | PON-872 | | |
@@ -1079,9 +1102,9 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 
 | Quoi | Où | État | Ticket | Commit | Écart |
 | --- | --- | --- | --- | --- | --- |
-| La conversation : messages, Markdown, étapes, barre de message, fichiers, historique, modèles | `packages/chat`, d'où `frontend/src` la tire | porté | PON-868 | `7fc2f6ae42e53f258a42661d58ad0c73780a0be5` | sans commandes `>` (la discussion d'un ticket), une ligne qui commence par `>` est une phrase comme une autre : un `>` seul s'envoie, et les fichiers partent avec. C'est une citation Markdown, pas une commande que rien n'exécutera |
-| La console : pages, ressources, traductions, hors ligne | `frontend/src`, `frontend/pwa` | à porter | PON-867, PON-873 | | |
-| Ses tests : `node --test`, Vitest, Playwright | `frontend/src/**/*.test.ts(x)`, `frontend/e2e` | à porter ; ceux de la conversation sont dans `packages/chat/test` | PON-868, PON-873 | | |
+| La conversation : messages, Markdown, étapes, barre de message, fichiers, historique, modèles | `packages/chat`, d'où `apps/console/src` la tire | porté | PON-868 | `7fc2f6ae42e53f258a42661d58ad0c73780a0be5` | sans commandes `>` (la discussion d'un ticket), une ligne qui commence par `>` est une phrase comme une autre : un `>` seul s'envoie, et les fichiers partent avec. C'est une citation Markdown, pas une commande que rien n'exécutera |
+| La console : pages, ressources, traductions, hors ligne | `apps/console/src`, `apps/console/pwa` | porté | PON-867, PON-873 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | Les pages sont les mêmes pour les deux consoles. Reste à passer à React Resource View les listes et formulaires faits à la main : voir « Ce que PON-873 laisse » |
+| Ses tests : `node --test`, Vitest, Playwright | `apps/console/src/**/*.test.ts(x)`, `apps/console/e2e` | porté | PON-868, PON-873 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | Ceux de la conversation sont dans `packages/chat/test`. Les e2e passent devant les deux consoles ; devant la nouvelle, une route pas encore portée est demandée au Python |
 | L'installeur, le lanceur, la désinstallation | `install.sh`, `bin/ponos.in`, `uninstall.sh` | à porter | PON-879 | | |
 | Les services | `systemd/` | à porter | PON-879 | | |
 | L'image, `compose`, le modèle Dokploy | `Dockerfile`, `compose*.yaml`, `docker/` | à porter | PON-879 | | |

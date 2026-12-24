@@ -291,7 +291,7 @@ test("a password is masked, and what only talks of one is left alone", () => {
 
 test("the runner in service and this one know the same tokens", () => {
   const root = new URL("../../../", import.meta.url)
-  const page = readFileSync(new URL("frontend/src/lib/secrets.ts", root), "utf8")
+  const page = readFileSync(new URL("apps/console/src/lib/secrets.ts", root), "utf8")
   const listed = /export const TOKENS[^[]*\[([^]*?)\n\]/.exec(page)?.[1] ?? ""
   expect(Array.from(listed.matchAll(/String\.raw`(.*?)`,/g), ([, token]) => token)).toEqual([...TOKENS])
 })

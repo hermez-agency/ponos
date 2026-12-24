@@ -189,7 +189,7 @@ def generated_files_are_declared_in_a_toml_file_and_read_as_globs() -> None:
 
 @case
 def this_repository_regenerates_its_api_types_with_its_bundle_on_a_replay() -> None:
-    """`api-types.d.ts` follows `web/answers.py` as the bundle follows `frontend/`.
+    """`api-types.d.ts` follows `web/answers.py` as the bundle follows `apps/console`.
 
     A route merged on `main` under a pull request that is replayed on top left
     the types of the branch behind the schema, and the CI refused it by
@@ -198,12 +198,12 @@ def this_repository_regenerates_its_api_types_with_its_bundle_on_a_replay() -> N
     from ponos import generated
 
     rules = generated.parse((ROOT / ".ponos.toml").read_text(encoding="utf-8"))
-    assert rules.covers("frontend/src/lib/api-types.d.ts"), rules.paths
+    assert rules.covers("apps/console/src/lib/api-types.d.ts"), rules.paths
     assert rules.covers("src/ponos/web/static/index.html"), rules.paths
     steps = [step.strip() for step in rules.build.split("&&")]
     installed = next(step for step in steps if step.startswith("pnpm install --frozen-lockfile"))
-    assert "pnpm run types" in steps, rules.build
-    assert steps.index(installed) < steps.index("pnpm run types") < steps.index("pnpm run build")
+    types = steps.index("pnpm --filter @ponos/console run types")
+    assert steps.index(installed) < types < steps.index("pnpm --filter ponos-console run build")
 
 
 @case

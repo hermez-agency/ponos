@@ -12,7 +12,7 @@ looked at: eight projects, sixty-odd tickets in every column, six weeks of
 sessions, costs, stops of every family, recurrences, goals, ideas, a bell,
 conversations.
 
-**It does not share data with `frontend/e2e/console.py`, only the harness**
+**It does not share data with `apps/console/e2e/console.py`, only the harness**
 (`workbench.py`). Making the demo richer must never move a test, and a test
 must never be what the demo is made of.
 

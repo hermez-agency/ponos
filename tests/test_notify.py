@@ -1446,9 +1446,9 @@ def the_app_icons_that_may_be_drawn_on_any_ground_are_cut_out_not_black_squares(
     and the iOS one keep the stone to the edge (the platform crops or fills
     them), the same for both and the manifest's.
     """
-    pwa = ROOT / "frontend/public/pwa"
+    pwa = ROOT / "apps/console/public/pwa"
     manifest = json.loads(
-        (ROOT / "frontend/public/manifest.webmanifest").read_text(encoding="utf-8")
+        (ROOT / "apps/console/public/manifest.webmanifest").read_text(encoding="utf-8")
     )
     kept = {icon["src"].rsplit("/", 1)[1] for icon in manifest["icons"] if icon["purpose"] == "any"}
     assert kept == {"icon-192.png", "icon-512.png"}, kept

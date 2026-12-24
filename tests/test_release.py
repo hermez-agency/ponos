@@ -868,6 +868,7 @@ def the_console_ships_its_built_bundle() -> None:
     assert f"/static/assets/{style.name}" in page, "the page does not load the stylesheet"
     for named in re.findall(r'"/static/(assets/[^"]+)"', page):
         assert (STATIC / named).is_file(), f"the page names a file the build did not write: {named}"
+    assert (ROOT / "frontend/package.json").is_file(), "the build of the bundle is gone"
     assert (FRONTEND / "package.json").is_file(), "the source the bundle is built from is gone"
     assert (FRONTEND / "components.json").is_file(), "shadcn/ui is no longer configured"
 
@@ -1116,9 +1117,9 @@ def the_console_draws_the_one_robot() -> None:
     assert not copies, f"a copy of the mascot: {copies}"
     robot = (FRONTEND / "src/components/console/robot.tsx").read_text(encoding="utf-8")
     assert '"@mascot/ponos-robot.js"' in robot, "the console draws a robot of its own"
-    vite = (FRONTEND / "vite.config.ts").read_text(encoding="utf-8")
-    assert '"../mascot"' in vite, "@mascot no longer points at the one drawing"
-    page = (FRONTEND / "index.html").read_text(encoding="utf-8")
+    vite = (FRONTEND / "bundle.ts").read_text(encoding="utf-8")
+    assert '"../../mascot"' in vite, "@mascot no longer points at the one drawing"
+    page = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
     assert "../mascot/favicon.svg" in page, "the console's favicon is not the mascot's"
     source = mascot.read_text(encoding="utf-8")
     assert "waiting:" in source, "a ticket waiting on a person has no face of its own"
@@ -1204,8 +1205,8 @@ def the_icon_is_the_logo_and_the_robot_is_flat() -> None:
 def the_console_reads_brand_assets_tokens_and_sets_no_value_of_its_own() -> None:
     """One theme, Brand Assets'.
 
-    The console imports `frontend/src/theme.css`, which Brand Assets' `brand-sync`
-    writes, and `frontend/src/tokens.css`, what Ponos builds from it — the two
+    The console imports `apps/console/src/theme.css`, which Brand Assets' `brand-sync`
+    writes, and `apps/console/src/tokens.css`, what Ponos builds from it — the two
     files the site takes too (`site.toml`). A colour, a face or a shadow of
     Ponos's own in `tokens.css` would be a second identity, written by hand.
     """
@@ -1239,7 +1240,7 @@ def the_repository_s_homepage_is_the_site() -> None:
     """The package says where Ponos lives, and the example says whose repositories a session may touch."""
     import tomllib
 
-    package = json.loads((FRONTEND / "package.json").read_text(encoding="utf-8"))
+    package = json.loads((ROOT / "frontend/package.json").read_text(encoding="utf-8"))
     assert package["homepage"] == "https://the-ponos.app", package["homepage"]
     example = tomllib.loads((ROOT / "config.example.toml").read_text(encoding="utf-8"))
     assert example["permissions"]["allowed"] == list(C.ALLOWED), (
@@ -1325,7 +1326,7 @@ def the_links_to_the_online_documentation_name_headings_that_exist() -> None:
         "config.example.toml",
         "docker/dokploy/meta.json",
         *(str(p.relative_to(ROOT)) for p in (ROOT / "src/ponos").rglob("*.py")),
-        *(str(p.relative_to(ROOT)) for p in (ROOT / "frontend/src").rglob("*.ts*")),
+        *(str(p.relative_to(ROOT)) for p in (ROOT / "apps/console/src").rglob("*.ts*")),
     ]
     served = r"the-ponos\.app/docs(?:/([\w-]+))?/?(?:#([\w-]+))?"
     repository = r"github\.com/hermez-agency/ponos(?:/blob/main/([\w./-]+))?#([\w-]+)"
@@ -1514,7 +1515,8 @@ def the_console_is_drawn_in_react_resource_view_s_admin_layout() -> None:
     )
     app = (FRONTEND / "src/App.tsx").read_text(encoding="utf-8")
     assert "ScopeProvider" in app, "the pages are no longer drawn in the scope's layout"
-    assert "RouterProvider" in app, "TanStack Router no longer holds the history"
+    main = (FRONTEND / "src/main.tsx").read_text(encoding="utf-8")
+    assert "RouterProvider" in main, "TanStack Router no longer holds the history"
     views = (FRONTEND / "src/lib/resource-view.ts").read_text(encoding="utf-8")
     assert "tanstackAdapter" in views, "the views reach the router some other way again"
     for gone in ("app-sidebar.tsx", "header.tsx", "resource-pane.tsx"):
@@ -1844,7 +1846,7 @@ def the_console_says_the_configuration_in_french_too() -> None:
     The settings page is the one place where what the console shows comes from
     Python: a label, the line of help under it, the section it sits in. They
     reach the browser in the words written here and are looked up in
-    `frontend/src/lib/settings-french.ts` (or `french.ts`, for the pages' titles
+    `apps/console/src/lib/settings-french.ts` (or `french.ts`, for the pages' titles
     and the words the console says elsewhere too) by those very words — so a sentence reworded
     on this side and not on that one would quietly go back to English on a
     console somebody set to French.
@@ -1892,7 +1894,7 @@ def the_first_connection_says_what_the_machine_answers_in_french_too() -> None:
 
     `health.py`, `web/setup.py`, `provider.py` and `config.py`
     word them in English for the journal; the assistant translates them on
-    arrival (`frontend/src/lib/said.ts`). Each plain one must still be in the
+    arrival (`apps/console/src/lib/said.ts`). Each plain one must still be in the
     Python as written, or the page would show the reworded English again, and
     each key it translates to must be in `french.ts`.
     """
@@ -1926,7 +1928,7 @@ def the_console_says_what_the_server_refuses_in_french_too() -> None:
     """Every sentence the console's chapters refuse with is one `refusals.ts` knows, in French.
 
     A refusal reaches the page as the English the Python raised, and `why()`
-    recognises it in `frontend/src/lib/refusals.ts` — a template, `{{name}}`
+    recognises it in `apps/console/src/lib/refusals.ts` — a template, `{{name}}`
     where an f-string puts a value — before `french.ts` translates it. So
     each `raise` with a sentence in the goals, the schedules, the projects
     and their brief, the tidy, the settings and the conversations must be on that list: one

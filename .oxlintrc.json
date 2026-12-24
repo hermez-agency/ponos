@@ -22,5 +22,14 @@
       }
     }
   ],
-  "ignorePatterns": ["**/dist/**", "**/routeTree.gen.ts"]
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/routeTree.gen.ts",
+    // The pages came from `frontend/` under the two rules of the hooks alone: `lint:hooks`, in `apps/console`.
+    "apps/console/src/{components,hooks,lib,resources,test}/**",
+    "apps/console/src/{App,main,page}.tsx",
+    "apps/console/scripts/**",
+    "apps/console/e2e/{*.spec,corner,vault}.ts",
+    "apps/console/playwright.config.ts"
+  ]
 }

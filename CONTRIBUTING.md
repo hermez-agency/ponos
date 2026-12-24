@@ -89,7 +89,8 @@ a diagram that lands is a diagram that reads.
 
 The page is a **React** application — TypeScript, [Vite](https://vite.dev),
 [shadcn/ui](https://ui.shadcn.com) on Tailwind v4, and react-resource-view's admin layout
-over TanStack Router — and it lives in `frontend/`. What ships in
+over TanStack Router — and it lives in `apps/console`, with the TypeScript server that will
+serve it one day. Until then `frontend/`, which holds no page of its own, builds it for Python. What ships in
 the package is the *build*: `src/ponos/web/static/` holds `index.html` and the
 files under `assets/` — the console's script and stylesheet, and the chunks loaded only when a
 page asks for them (the Markdown editor is the largest) — and those are committed. Every
@@ -141,7 +142,7 @@ puts them together and says why:
 curl -H "Authorization: Bearer $(ponos service run --print-token)" http://127.0.0.1:8787/openapi.json
 ```
 
-`frontend/` is a project of the pnpm workspace at the root, with the TypeScript rewrite
+Both are projects of the pnpm workspace at the root, with the rest of the TypeScript rewrite
 ([below](#the-typescript-rewrite)): one `pnpm-lock.yaml` for all of them, and pnpm at the version
 `package.json` names (`corepack enable pnpm` is enough).
 
@@ -152,14 +153,17 @@ pnpm run build      # writes ../src/ponos/web/static — commit what it writes
 pnpm run dev        # hot reload, proxying /api to a console you started yourself
 pnpm run dev:demo   # the same, on the made-up console of scripts/demo.py (below)
 pnpm run lint       # tsc, in the strict configuration the build uses
+
+cd ../apps/console
 pnpm run lint:hooks # oxlint: rules-of-hooks and exhaustive-deps, nothing else
 pnpm run types      # src/lib/api-types.d.ts, from the schema — commit what it writes
-pnpm run test:e2e   # the built console in your Chrome, on a board of files of its own
+pnpm run test:e2e:python  # the console Python serves, in your Chrome, on a board of its own
+pnpm run test:e2e   # the same tests, on the TypeScript console: `pnpm run build` at the root first
 pnpm test           # node --test on the message bar's decisions — nothing to install
 pnpm run test:components  # Vitest in jsdom: one component at a time, drawn and clicked
 ```
 
-The page reaches that API through one client, `frontend/src/lib/api.ts`, built with
+The page reaches that API through one client, `apps/console/src/lib/api.ts`, built with
 [openapi-fetch](https://openapi-ts.dev/openapi-fetch/) on the same `api-types.d.ts`: a
 call names its route and its method, and its parameters, its body and what it answers are
 read off the schema rather than written at the call. A path the server does not have, a
@@ -181,8 +185,8 @@ single conversation, and a turn left running there would be in every other test'
 **One theme for the console and the site: Brand Assets'.** The colours of both themes,
 the faces (Space Grotesk for headings, the system's own for the rest), the radii and the
 shadows are Hermez's design system, hermez-agency/brand-assets, and come from its registry
-into `frontend/src/theme.css` — a file nobody edits by hand (AGENTS.md, « Le thème
-Brand Assets », says how to update it). `frontend/src/tokens.css` holds only what Ponos
+into `apps/console/src/theme.css` — a file nobody edits by hand (AGENTS.md, « Le thème
+Brand Assets », says how to update it). `apps/console/src/tokens.css` holds only what Ponos
 needs on top — the chart series, the families of blocks, the sub-types of a ticket — each a
 `var()` of a Brand Assets token, never a value: `tests/run.py` refuses one. A colour the
 charter lacks is built from its tokens there, and named in the pull request as a candidate to
@@ -194,7 +198,7 @@ list of a set of tabs — takes one radius, `rounded-lg` (`--radius`), a checkbo
 and a trigger inside its list `rounded-md`: no pill. Badges, counters, dots, bars, switches
 and avatars are not controls and keep their own.
 
-The components of `frontend/src/components/ui/` are built on Base UI, as Brand Assets' are:
+The components of `apps/console/src/components/ui/` are built on Base UI, as Brand Assets' are:
 a part draws another element through its `render` prop, and says its state with an attribute
 of its own (`data-open`, `data-closed`, `data-checked`, `data-active`, `data-popup-open` on
 what opened it). Those Brand Assets ships too — button, badge, card, input, label, checkbox,
@@ -202,14 +206,15 @@ tabs, popover, dialog, alert dialog, select, sonner — are its code; the menu, 
 the sheet and the collapsible, which it lacks, are written here in the same way.
 
 **The copies are kept by `brand-sync`**, Brand Assets' own tool
-(`frontend/scripts/brand-sync.mjs`, itself a copy). `frontend/brand-assets.json` lists what is
-taken and every deliberate difference with its reason; `frontend/brand-assets.lock.json`, which
-the tool writes, holds the revision taken and each file's fingerprint. From `frontend/`:
+(`apps/console/scripts/brand-sync.mjs`, itself a copy). `apps/console/brand-assets.json` lists what is
+taken and every deliberate difference with its reason; `apps/console/brand-assets.lock.json`, which
+the tool writes, holds the revision taken and each file's fingerprint. From `apps/console`:
 
 - `pnpm run brand:check` fails on a copy edited without a declared difference; the CI's
   `console` job runs it. A newer Brand Assets is only announced.
 - `pnpm run brand:sync` takes the latest version and leaves alone the files declared as
-  Ponos's. Then `pnpm run build`, and commit all of it, the lock included.
+  Ponos's. Then `pnpm --filter ponos-console run build`, and commit all of it, the lock
+  included.
 
 A file under `overrides` is Ponos's as a whole: `check` no longer reads it and `sync` no longer
 writes it. When a new version is announced for one of those, read
@@ -258,17 +263,17 @@ bell and conversations. It is deterministic (one seed, dates counted back from t
 and it shares only its harness (`scripts/workbench.py`) with `e2e/console.py`, whose data stay
 the tests' own.
 
-**Adding a component.** The project is a plain shadcn/ui project — `frontend/components.json`
-is its configuration, and the components live in `frontend/src/components/ui/` where the CLI
+**Adding a component.** The project is a plain shadcn/ui project — `apps/console/components.json`
+is its configuration, and the components live in `apps/console/src/components/ui/` where the CLI
 puts them:
 
 ```sh
-cd frontend
+cd apps/console
 npx shadcn@latest add dialog dropdown-menu
 ```
 
 The repository also declares the **shadcn MCP server** in `.mcp.json`, pointed at
-`frontend/`, so an agent working in this repository can search the registry, read a
+`apps/console`, so an agent working in this repository can search the registry, read a
 component's source and install it without leaving the session. Claude Code asks before it
 starts a server a repository declares; `/mcp` is where you say yes, and where you check it
 came up.
@@ -281,14 +286,14 @@ none is configured and `list_items_in_registries` refuses to look.
 
 **The frame is react-resource-view's.** Every page of the console is a resource of one
 [react-resource-view](https://github.com/hermez-agency/react-resource-view) *scope* —
-`frontend/src/resources/scope.tsx` — and the frame around them is the package's
+`apps/console/src/resources/scope.tsx` — and the frame around them is the package's
 `AdminLayout`: the sidebar built from the scope's menu, the bar over the page, the page's
 heading, and a navigation bar along the bottom edge on a phone. The console adds its mark,
 the end of the bar (the stream's dot, the version, *Refresh*, the light) and an entry
 component that puts a count beside a name; the conversation with the workspace stays
 outside the frame, in the drawer the bubble opens.
 
-The resources are `frontend/src/resources/*.tsx`. The board, the ticket page and the
+The resources are `apps/console/src/resources/*.tsx`. The board, the ticket page and the
 *New ticket* form are one declaration — `tickets.tsx` — which the package renders as the
 column layout, the table, the header the list opens on, the panel a new ticket is written
 in and the addresses from it, with the forms drawn by
@@ -303,7 +308,7 @@ page the Python server serves is `/`, so the board is `/?view=console/tickets/li
 ticket `/?view=console/tickets/read/<id>`, and the same ticket in its window over the board
 `/?view=console/tickets/list/tickets/read/<id>` — a reload opens it there again, Back closes
 it. The *dialect* is twenty lines in
-`frontend/src/lib/resource-view.ts`, because every read and write of a resource is its own
+`apps/console/src/lib/resource-view.ts`, because every read and write of a resource is its own
 (the rows come off the stream, a ticket off `/api/tickets/<id>`, a drop is
 `POST …/status`). The two transcripts — the workspace's and a ticket's — are shadcn's
 `message` and `message-scroller`.
@@ -311,11 +316,11 @@ it. The *dialect* is twenty lines in
 **Adding a sentence.** The console is written in English and the sentence *is* the key:
 `t("Nothing is running.")` through
 [react-mini-i18n](https://github.com/hermez-agency/react-mini-i18n), whose dictionary for
-French is `frontend/src/lib/french.ts` — one line per sentence, and a key nobody has
+French is `apps/console/src/lib/french.ts` — one line per sentence, and a key nobody has
 translated is drawn as it was written rather than as a name nobody meant to read. The
-machinery is `frontend/src/lib/i18n.ts`: which language, how it was guessed, and `useT()`,
+machinery is `apps/console/src/lib/i18n.ts`: which language, how it was guessed, and `useT()`,
 which is `t` plus the redraw. The checks of the dashboard's health band (`health/`) keep
-their French apart, in `frontend/src/lib/health-french.ts`, which the band fetches when it is
+their French apart, in `apps/console/src/lib/health-french.ts`, which the band fetches when it is
 drawn (`useFrench`, or `<Worded>` around a part): the first load of a French page is held to
 505 kB, and most pages never say one of those sentences. So do the settings pages, in
 `settings-french.ts`, and the first connection's steps, in `setup-french.ts` — a sentence the
@@ -349,12 +354,12 @@ only a choice of light made with its switch is followed.
 ## The TypeScript rewrite
 
 Ponos is being rewritten in TypeScript, in `apps/` and `packages/`, beside the Python — which stays
-what is installed, updated and released until the switch. But for the conversation
-(`packages/chat`), nothing of the rewrite runs on an installation, and a change to the product still goes into `src/ponos/` and `frontend/`.
+what is installed, updated and released until the switch. But for the console's pages
+(`apps/console`) and the conversation (`packages/chat`), which `frontend/` builds for Python, nothing of the rewrite runs on an installation, and a change to the product still goes into `src/ponos/` and those pages.
 
 | Directory | What it will be |
 | --- | --- |
-| `apps/console` | the console and its API, on TanStack Start |
+| `apps/console` | the console's pages — **already the ones that ship** — and its API, on TanStack Start |
 | `apps/daemon` | `ponos daemon`, on Node |
 | `apps/cli` | the `ponos` command |
 | `packages/core` | the domain without a disk nor a network, and beside it (`@ponos/core/agent`) the reading of `config.toml` |
@@ -373,6 +378,10 @@ in the `.venv` of `uv sync` (or the interpreter `PONOS_PYTHON` names). Those of 
 `pnpm run build` last wrote. A route ported adds its line to `apps/console/test/contract.test.ts`:
 the installed console and the new one, on one board, asked the same thing.
 
+The browser tests open the new console with the Python one behind it (`apps/console/e2e/bridge.ts`):
+an address of the API the TypeScript answers 404 to is asked of the Python. A route ported is
+therefore tested in the browser as soon as it is there.
+
 Two notes, in French, hold the rest: `notes/reecriture-typescript/architecture.md` — why it is cut
 this way, what replaces each Python library, how the console and the daemon talk — and
 `notes/reecriture-typescript/parite.md`, every module, route, tool, command, setting, table and
@@ -381,7 +390,7 @@ what differs and why.
 
 Today's console compiles `packages/chat` from its source, so a change there is a change to the product. Rebuild `frontend/` with it, and
 run both suites. It holds no text, no request and no notion of a ticket; the console gives it
-those in `frontend/src/components/console/chat-kit.tsx`. `pnpm --filter @ponos/chat run example`
+those in `apps/console/src/components/console/chat-kit.tsx`. `pnpm --filter @ponos/chat run example`
 shows it alone, in English and in French (`packages/chat/example/`), and
 `pnpm exec vitest run --project chat` runs its tests.
 
@@ -549,7 +558,7 @@ written from the two modules — none of them is drawn by hand:
 ```bash
 node scripts/mascot.mjs   # robot.svg, logo.svg, favicon.svg, icon.svg, scene.svg, scene-dark.svg, og.png, og-fr.png,
                           # social-preview.png, states.png, favicon.ico in mascot/;
-                          # the app icons in frontend/public/pwa/;
+                          # the app icons in apps/console/public/pwa/;
                           # the desktop icons in src/ponos/icons/; docker/dokploy/ponos.svg
 ```
 
@@ -638,8 +647,8 @@ uv run --frozen pre-commit run --all-files     # every hook, on the whole tree
 `uv lock --check` when `pyproject.toml` or `uv.lock` changes, rewrites `requirements.txt`
 from the lockfile with the CI's own command — a diff fails the commit, and the file left
 behind is the one to stage — and refuses a commit that changes `src/ponos/web/static/`
-without changing anything in `frontend/`, since that directory is what `pnpm run build`
-writes. Where pnpm is installed, it also checks `pnpm-lock.yaml` against the `package.json`
+without changing anything in `apps/console/`, `frontend/` or `packages/chat/`, since that directory is what
+`pnpm run build` writes from them. Where pnpm is installed, it also checks `pnpm-lock.yaml` against the `package.json`
 files and lints `apps/` and `packages/`. Every hook runs the tools the lockfiles pin, so nothing is fetched and nothing
 drifts from the CI. Run it by hand with `--frozen`: a plain `uv run` updates `uv.lock`
 before the hook can see that it lagged. It is a contributor's tool and nothing more: no
@@ -724,7 +733,7 @@ builds the board of `scripts/demo.py`, serves it from this checkout and writes
 `docs/console/<shot>-{light,dark}.webp` — the board, a ticket, the statistics, the ideas, the
 goals, the schedules, two conversations side by side, what was spent — and the guide's
 `docs/media/first-connection/5-first-ticket-played.webp`. The board shot also writes the two small pictures
-the first connection offers the theme with, `frontend/src/assets/theme-{light,dark}.webp`:
+the first connection offers the theme with, `apps/console/src/assets/theme-{light,dark}.webp`:
 `pnpm run build` afterwards. The conversation that writes a
 ticket is played by a stand-in `claude`, which calls the console's API as a session would, so
 the ticket's card is the console's own. `--look` leaves the pictures in the temporary
@@ -735,7 +744,7 @@ directory instead.
 own PRs, and none of them was checked before merge until this ran. On 3.13, that job only
 runs the pure part under `TZ=Australia/Sydney`, a zone with summer time: 3.13 itself is
 the quality job's, below, and each check runs once per variant that can fail it. A second job builds and
-lints `frontend/` the same way, but only when `frontend/**`, `src/ponos/web/**` or the pnpm
+lints the console the same way, but only when `apps/console/**`, `frontend/**`, `packages/**`, `src/ponos/web/**` or the pnpm
 lockfile changed — the browser tests open the console's server as much as its page — and then fails if
 `src/ponos/web/static` is not exactly what that build produces: the console is
 served from the committed build, so a change to the console without its build is a change
@@ -824,7 +833,7 @@ uv export --no-dev --no-emit-project --format requirements-txt -o requirements.t
 cd frontend && pnpm install --frozen-lockfile && pnpm run build
 ```
 
-**Two TypeScripts in `frontend/`.** `typescript` is TypeScript 7, the native compiler that
+**Two TypeScripts in `apps/console`.** `typescript` is TypeScript 7, the native compiler that
 `pnpm run lint` and `pnpm run build` run. `typescript-5` (an alias of `typescript@~5.9`) is
 there for openapi-typescript alone: it writes `api-types.d.ts` with the compiler API that
 TypeScript 7 no longer ships, and `scripts/typescript-5.mjs` hands it that one during

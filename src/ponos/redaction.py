@@ -17,7 +17,7 @@ and tokens whose shape their issuer made recognisable on purpose (`ghp_`,
 and that is the honest limit: the console warns before sending, but only about
 what it can see.
 
-The same patterns are written a second time in `frontend/src/lib/secrets.ts`,
+The same patterns are written a second time in `apps/console/src/lib/secrets.ts`,
 which is what warns before the message leaves the page; a test keeps the two
 lists identical.
 """

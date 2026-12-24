@@ -17,7 +17,7 @@ at all (Haiku 4.5, Sonnet 4.5) is sent none, one without `xhigh` (Opus 4.6,
 Sonnet 4.6) is sent `high`, a model it does not know (an OpenRouter slug) is
 sent the level as written — and asked again without it when it refuses. No
 session fails for it, so nothing is refused here: the console says it beside
-the choice (`frontend/src/lib/effort.ts`).
+the choice (`apps/console/src/lib/effort.ts`).
 """
 
 from __future__ import annotations

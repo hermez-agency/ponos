@@ -46,15 +46,18 @@ Trois mondes séparés, à ne pas mélanger :
   suites de tests tournent dans le `.venv` de `uv sync`, ou avec un `python3` où
   `requirements.txt` est installé ; `python3 tests/run.py` se relance dans le
   `.venv` du dépôt quand `python3` n'a pas FastAPI.
-- **`frontend/`** — sous-projet séparé : React 19, TypeScript, Vite 8,
-  shadcn/ui sur Tailwind 4. Géré par pnpm, dans le workspace de la racine
+- **La console**, dans `apps/console` : React 19, TypeScript, Vite 8,
+  shadcn/ui sur Tailwind 4. **Une source, deux builds** : `frontend/` n'a plus de
+  page, il construit celles d'`apps/console` dans `src/ponos/web/static`, ce que Python
+  sert ; `apps/console` les construit aussi pour son propre serveur, TanStack Start.
+  Géré par pnpm, dans le workspace de la racine
   (`pnpm-workspace.yaml`, `pnpm-lock.yaml`). Node n'est
   nécessaire que pour *modifier* la console, jamais pour l'installer ou
   l'exécuter.
 - **`apps/` et `packages/`** — la réécriture de Ponos en TypeScript, à côté du
   Python qui reste **le produit livré jusqu'à la bascule** : rien de ces dossiers
-  n'est installé ni lancé chez personne, sauf `packages/chat`, la conversation, que la
-  console livrée compile avec elle. Le découpage et ses raisons sont dans
+  n'est installé ni lancé chez personne, sauf les pages d'`apps/console` et
+  `packages/chat`, la conversation, que le build livré compile. Le découpage et ses raisons sont dans
   `notes/reecriture-typescript/architecture.md`, ce qui est porté et par quel ticket
   dans `notes/reecriture-typescript/parite.md`.
 
@@ -84,20 +87,26 @@ fixture écrite avec `@fixture` dans `tests/support.py` (`state_home`,
 ouvrent. Les deux scripts répartissent les cas sur un processus par cœur, comme
 `pytest -n auto` : aucun cas ne doit dépendre d'un autre lancé avant lui.
 
-Frontend, depuis `frontend/` :
+La console livrée, depuis `frontend/` — son build, à commiter avec chaque page changée :
 
 ```sh
 pnpm install    # tout le workspace ; pnpm est à la version que nomme package.json (`corepack enable pnpm`)
 pnpm run build   # tsc -b && vite build — écrit dans ../src/ponos/web/static
 pnpm run lint    # tsc -b --noEmit
-pnpm run lint:hooks  # oxlint, rules-of-hooks et exhaustive-deps seulement (.oxlintrc.json)
+pnpm run dev     # serveur de dev avec hot reload, proxy /api vers un console déjà lancé
+pnpm run dev:demo  # le même, sur la console de démo (ci-dessous) : fausses données, sans réseau
+```
+
+Ses pages et leurs tests, depuis `apps/console/` :
+
+```sh
+pnpm run lint:hooks  # oxlint, rules-of-hooks et exhaustive-deps seulement (oxlint.pages.json)
 pnpm run types   # src/lib/api-types.d.ts, depuis le schéma OpenAPI de la console (scripts/openapi.py)
-pnpm run test:e2e  # Playwright dans le Chrome installé, sur un vrai `serve` et un board jetable
+pnpm run test:e2e:python  # Playwright dans le Chrome installé, devant la console livrée et un board jetable
+pnpm run test:e2e  # le même, devant la console TypeScript : `pnpm run build` à la racine d'abord
 pnpm run test:e2e:ci  # le même, avec les deux workers de la CI : c’est lui qui montre une dépendance à l’ordre
 pnpm test        # node --test src/lib/*.test.ts — la logique de la barre de message, sans navigateur
 pnpm run test:components  # Vitest + Testing Library dans jsdom : src/**/*.test.tsx, un composant à la fois
-pnpm run dev     # serveur de dev avec hot reload, proxy /api vers un console déjà lancé
-pnpm run dev:demo  # le même, sur la console de démo (ci-dessous) : fausses données, sans réseau
 ```
 
 La réécriture, depuis la racine :
@@ -114,16 +123,16 @@ code refuse l'état de l'installation (`stateDir`, `packages/db`) : il lui faut 
 `XDG_STATE_HOME` à lui, et **jamais deux démons sur le même tableau**.
 
 En session, lance les specs que le changement touche
-(`pnpm exec playwright test sessions.spec.ts`), pas toute la suite : la suite e2e
-complète revient à la CI, qui la passe sur la PR dès que `frontend/**` ou
-`src/ponos/web/**` change — en quatre shards ; en local, une dizaine de minutes
+(`PONOS_E2E_CONSOLE=python pnpm exec playwright test sessions.spec.ts`), pas toute la suite : la suite e2e
+complète revient à la CI, qui la passe sur la PR dès que `apps/console/**`, `frontend/**` ou
+`src/ponos/web/**` change — en quatre shards, devant chacune des deux consoles ; en local, une dizaine de minutes
 avec deux workers, davantage avec un seul.
 
 Travailler la console sans rien de réel, en trois lignes : `python3 scripts/demo.py`
 (un vrai `ponos service run` sur un board jetable, port 8791, jeton `demo`, état temporaire effacé à
 l'arrêt) ; `cd frontend && pnpm run dev:demo` ; ouvrir une fois
 `http://127.0.0.1:8791/?token=demo` (le cookie), puis `http://127.0.0.1:5173`. Ses données
-(`scripts/demo.py`) ne sont pas celles des e2e (`frontend/e2e/console.py`) : les deux ne
+(`scripts/demo.py`) ne sont pas celles des e2e (`apps/console/e2e/console.py`) : les deux ne
 partagent que `scripts/workbench.py`, le harnais (faux `claude`, `gh`, `systemctl`, état à part).
 
 ## CI
@@ -137,13 +146,13 @@ et sous 3.13 seulement `tests/run.py` avec `TZ=Australia/Sydney` ; le job qualit
 sous 3.13 (réparti par pytest-xdist, sous-processus Python compris dans la couverture,
 sauf les doublures de `functional.py`, lancées en `python -S`). La réécriture a le
 sien, `typescript`, sur une PR qui touche `apps/`, `packages/` ou leurs outils. La console a ses
-jobs, qui sur une PR ne se déclenchent que si `frontend/**`, `src/ponos/web/**` ou le
-lockfile a changé (le job `changes`) : `console` lance `brand-sync check`, puis `pnpm install`, échoue si `pnpm run types`
+jobs, qui sur une PR ne se déclenchent que si `apps/console/**`, `frontend/**`, `packages/**`,
+`src/ponos/web/**` ou le lockfile a changé (le job `changes`) : `console` lance `brand-sync check`, puis `pnpm install`, échoue si `pnpm run types`
 change `src/lib/api-types.d.ts`, puis `pnpm run lint`, `pnpm run lint:hooks`,
 `pnpm test`, `pnpm run test:components` et `pnpm run build` (sous Node 24), et
 échoue si `src/ponos/web/static` diffère de ce que le build vient d'écrire ;
 `e2e`, à côté, lance `pnpm run test:e2e:ci` sur ce `requirements.txt` installé,
-partagé en quatre shards (`--shard`). `frontend` n'en est que le verdict : c'est
+partagé en quatre shards (`--shard`), devant la console Python puis devant la TypeScript. `frontend` n'en est que le verdict : c'est
 le nom que la protection de `main` exige, avec `core (3.11)`, `core (3.13)`,
 `quality` et `image` — un job renommé se reporte là, et dans le `needs` du job
 `release`, qui les nomme tous.
@@ -193,9 +202,9 @@ le lundi — CONTRIBUTING.md, « Dependencies ».
   `answers/` les formes de ce qu'elle répond, un module par domaine, d'où viennent les types de la page ;
   `web/attempts.py` compte les tentatives ratées par adresse, `web/sessions.py` date et
   révoque les connexions, `web/accounts.py` tient les comptes, leurs rôles (la garde de
-  `web/app.py` les applique, `frontend/src/lib/role.ts` cache ce qu'un rôle ne peut pas faire)
+  `web/app.py` les applique, `apps/console/src/lib/role.ts` cache ce qu'un rôle ne peut pas faire)
   et le journal de qui a fait quoi sur un ticket ;
-  `web/console.py` tient les conversations avec l'espace de travail (`Chats` : le registre, la liste et la limite de tours simultanés, la constante `Web.chat_max_turns` ; `Chat` : une conversation et son propre tour, sa file, son Stop — le serveur n'en garde aucune « ouverte », chaque onglet suit la sienne, `frontend/src/lib/open-chat.ts`),
+  `web/console.py` tient les conversations avec l'espace de travail (`Chats` : le registre, la liste et la limite de tours simultanés, la constante `Web.chat_max_turns` ; `Chat` : une conversation et son propre tour, sa file, son Stop — le serveur n'en garde aucune « ouverte », chaque onglet suit la sienne, `apps/console/src/lib/open-chat.ts`),
   `web/agui.py` la traduit en AG-UI pour le `useChat` de la page, et
   `web/attachments.py` les fichiers qu'un message y emporte).
 - `src/ponos/commands/` — les commandes de `ponos`, un module par domaine
@@ -204,15 +213,20 @@ le lundi — CONTRIBUTING.md, « Dependencies ».
   son domaine et se déclare là.
 - `src/ponos/web/static/` — **généré**, pas du code source à modifier
   à la main (voir Pièges connus).
-- `frontend/` — sous-projet React/TypeScript/Vite de la console web. La
+- `apps/console/` — la console web. Ses pages sont dans `src/{components,hooks,lib,resources}`,
+  `src/App.tsx` et `src/page.tsx` : elles ne savent pas quel serveur les sert. `src/main.tsx` est
+  l'entrée du build livré, `src/routes/` celle de TanStack Start, `src/server/` son serveur, et
+  `bundle.ts` ce que les deux builds partagent. La
   conversation est `useChat` de TanStack AI (`src/lib/agui.ts` : la connexion,
   abonnée aux événements AG-UI de `/api/events`), dessinée par `packages/chat`,
-  que la console compile depuis ses sources (un alias de `vite.config.ts` et de
-  `tsconfig.app.json`) : messages, Markdown, étapes, barre de message (`src/composer.tsx`,
+  que la console compile depuis ses sources (un alias de `bundle.ts` et des
+  `tsconfig`) : messages, Markdown, étapes, barre de message (`src/composer.tsx`,
   ses décisions sans DOM dans `src/lib/composer.ts`), pièces jointes, historique, choix
   du modèle. Ce que la console lui donne — textes, actions, titres d'outils — est dans
   `src/components/console/chat-kit.tsx`. Changer `packages/chat` change la console
   livrée : `pnpm run build` dans `frontend/`, et ses tests.
+- `frontend/` — la coquille qui construit ces pages pour Python : `index.html`, `vite.config.ts`,
+  et rien d'autre. Elle part à la bascule.
 - `apps/` (`console`, `daemon`, `cli`) et `packages/` (`core`, `db`, `chat`) — la
   réécriture. `core` et `chat` sont partagés avec un autre produit : ni disque, ni
   réseau, ni notion de ticket dans `chat` (oxlint le refuse).
@@ -267,8 +281,8 @@ le lundi — CONTRIBUTING.md, « Dependencies ».
   justifie par un `// eslint-disable-next-line react-hooks/exhaustive-deps`
   sous le commentaire qui dit pourquoi) et les sentences affichées passent par
   `t("...")` de `react-mini-i18n` — la phrase anglaise est la clé, la
-  traduction française vit dans `frontend/src/lib/french.ts` — sauf celles des
-  vérifications de `health/`, dans `frontend/src/lib/health-french.ts`, que la
+  traduction française vit dans `apps/console/src/lib/french.ts` — sauf celles des
+  vérifications de `health/`, dans `apps/console/src/lib/health-french.ts`, que la
   bande de santé charge quand elle s'affiche (budget du premier chargement), et
   celles que seules les pages des réglages ou la première connexion disent,
   dans `settings-french.ts` et `setup-french.ts`, chargées de même — comme
@@ -278,16 +292,16 @@ le lundi — CONTRIBUTING.md, « Dependencies ».
 
 Les couleurs (clair et sombre), les polices, les rayons et les ombres de la
 console sont ceux de Brand Assets, la charte Hermez, et viennent de son registry
-shadcn dans `frontend/src/theme.css` (`tailwind.css` de `components.json`) —
+shadcn dans `apps/console/src/theme.css` (`tailwind.css` de `components.json`) —
 jamais édité à la main. Les composants de `src/components/ui/` qu'il fournit en
 viennent aussi. `brand-sync`, l'outil de Brand Assets, tient ces copies : la liste et
-les écarts voulus, chacun avec sa raison, sont dans `frontend/brand-assets.json`, la
+les écarts voulus, chacun avec sa raison, sont dans `apps/console/brand-assets.json`, la
 révision reprise dans `brand-assets.lock.json`. Quand Brand Assets change, depuis
-`frontend/` :
+`apps/console/` :
 
 ```sh
 pnpm run brand:sync   # reprend la dernière version, sans toucher aux écarts déclarés
-pnpm run build
+pnpm --filter ponos-console run build   # le build livré
 pnpm run brand:check  # ce que la CI vérifie : aucune copie modifiée sans écart déclaré
 ```
 
@@ -299,7 +313,7 @@ copies are kept by `brand-sync` ». `cn` est `src/components/ui/cn.ts`, que
 `theme.css` — lui non plus ne s'édite pas. Commite tout ce que `brand:sync` a écrit, le
 verrou compris, et `src/ponos/web/static`, puis reporte
 les valeurs changées dans `_STYLE` de `web/server.py` (la page de connexion,
-qui ne charge pas le bundle). `frontend/src/tokens.css` ne garde que ce que
+qui ne charge pas le bundle). `apps/console/src/tokens.css` ne garde que ce que
 Ponos construit par-dessus, chaque token un `var()` d'un token Brand Assets — un
 test refuse une valeur à lui.
 
@@ -325,20 +339,20 @@ arrière sont dans `notes/site-separe-2026-12.md`.
 
 - **`src/ponos/web/static/` est un artefact commité, pas du code à
   éditer à la main.** Il est réécrit intégralement par `pnpm run build` depuis
-  `frontend/` — le runner s'installe avec `python3` et `git` seulement, donc ce
+  `frontend/`, à partir d'`apps/console` — le runner s'installe avec `python3` et `git` seulement, donc ce
   répertoire doit rester dans le dépôt et à jour à chaque changement de la
   console.
 - **Les types de l'API ne s'écrivent pas dans le frontend.** Une clé que
   l'API ajoute, renomme ou retire se dit dans `web/answers/` (le module de son domaine, et la route
   la nomme par `response_model=`), puis `pnpm run types` réécrit
-  `frontend/src/lib/api-types.d.ts`, généré et commité ; `types.ts` n'en
+  `apps/console/src/lib/api-types.d.ts`, généré et commité ; `types.ts` n'en
   garde que les noms. La CI régénère le fichier et refuse un écart.
 - **`web/server.py` reste en bibliothèque standard.** Une installation encore
   en v0.1.0 vérifie une nouvelle version en important `ponos.web.server` avec le
   `python3` de la machine (`update.verify`) : y importer FastAPI bloquerait
   pour de bon la mise à jour qui l'apporte. Ce qui en a besoin va dans
   `web/app.py`, que `serve` importe au moment de servir.
-- **`frontend/src/theme.css` ne s'édite jamais directement** : c'est le thème de
+- **`apps/console/src/theme.css` ne s'édite jamais directement** : c'est le thème de
   Brand Assets, réécrit par son registry (voir « Le thème Brand Assets »). Une
   couleur qui manque se construit dans `tokens.css` à partir de ses tokens.
 - **`diagrams/architecture.html` ne s'édite jamais directement.** Il est
@@ -372,7 +386,7 @@ arrière sont dans `notes/site-separe-2026-12.md`.
   resservis depuis l'origine de la console.
 - **Les formes de token sont écrites deux fois.** `TOKENS` dans `redaction.py`
   (ce que le runner masque avant d'écrire un commentaire) et dans
-  `frontend/src/lib/secrets.ts` (ce dont la console avertit avant l'envoi) :
+  `apps/console/src/lib/secrets.ts` (ce dont la console avertit avant l'envoi) :
   un test vérifie qu'elles concordent.
 - **Deux phrases identiques, deux endroits.** Certaines chaînes affichées par
   la console (nom d'un réglage, texte d'aide) viennent de `web/settings.py`

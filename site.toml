@@ -24,7 +24,7 @@ highlights = "changelog/highlights.json"
 # The colours, faces, radii and shadows, joined in this order into the site's tokens.css,
 # less the @import lines of npm packages.
 [tokens]
-files = ["frontend/src/theme.css", "frontend/src/tokens.css"]
+files = ["apps/console/src/theme.css", "apps/console/src/tokens.css"]
 
 # Files served as they are: "path in Ponos" = "path on the site". A folder stands for
 # everything in it, except a file that has a line of its own.
@@ -32,7 +32,7 @@ files = ["frontend/src/theme.css", "frontend/src/tokens.css"]
 # The mascot: its two sources and what scripts/mascot.mjs draws from them.
 "mascot/favicon.ico" = "favicon.ico"
 "mascot" = "mascot"
-"frontend/public/pwa/apple-touch-icon.png" = "apple-touch-icon.png"
+"apps/console/public/pwa/apple-touch-icon.png" = "apple-touch-icon.png"
 # The pictures of the guide and of the README, which the site shows too. Still kept in
 # docs/, which holds nothing else, where the README and the guide link them.
 "docs/architecture.webp" = "architecture.webp"

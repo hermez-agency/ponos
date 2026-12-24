@@ -14,7 +14,7 @@
  *   mascot/social-preview.png the repository's, 1280 × 640 (GitHub, Settings ›
  *                             Social preview — uploaded by hand, there is no API)
  *   mascot/states.png         every state, light and dark, and the sizes
- *   frontend/public/pwa/*     the app icons: the appliance in matter, cut out or on stone
+ *   apps/console/public/pwa/*     the app icons: the appliance in matter, cut out or on stone
  *   mascot/favicon.ico        the logo at 16 and 32 (the simple head) and 48 px, for whoever asks /favicon.ico
  *   src/ponos/icons/*         the desktop's icons: the app's icon cut out, for the dock
  *                             and the notifications
@@ -144,7 +144,7 @@ for (const theme of ['light', 'dark']) {
 
 /* The cards are drawn in the product's own tokens — the two files the console
    reads, less their imports of npm packages — rather than in colours written here a third time. */
-const css = (name) => readFileSync(join(root, 'frontend', 'src', name), 'utf8').replace(/^@import "[^.].*$/gm, '');
+const css = (name) => readFileSync(join(root, 'apps/console/src', name), 'utf8').replace(/^@import "[^.].*$/gm, '');
 const tokens = `<style>${css('theme.css')}\n${css('tokens.css')}</style>`;
 // The heading's face is the theme's (Space Grotesk), from the copy the site loads.
 const fonts = `<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5/index.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">${tokens}`;
@@ -240,7 +240,7 @@ function ico(pngs) {
    so the appliance stays inside the safe zone, the circle of 80 % of the side)
    and iOS's (which rounds it itself). The manifest's background_color and
    theme_color say the same stone. */
-const pwa = join(root, 'frontend', 'public', 'pwa');
+const pwa = join(root, 'apps/console/public/pwa');
 const GROUND = '#1c1917';
 /* `ground`: whether the stone goes to every edge; `fill`: the appliance's
    share of the side; `flat`: the logo instead, for a tab. At 64 px and under
@@ -295,4 +295,4 @@ try {
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
-console.log('mascot: robot.svg, logo.svg, favicon.svg, icon.svg, scene.svg, scene-dark.svg, og.png, og-fr.png, social-preview.png, states.png, favicon.ico; frontend/public/pwa: the app icons; src/ponos/icons: the desktop icons; desktop/tauri/src-tauri/icons: the desktop app\'s; docker/dokploy: ponos.svg');
+console.log('mascot: robot.svg, logo.svg, favicon.svg, icon.svg, scene.svg, scene-dark.svg, og.png, og-fr.png, social-preview.png, states.png, favicon.ico; apps/console/public/pwa: the app icons; src/ponos/icons: the desktop icons; desktop/tauri/src-tauri/icons: the desktop app\'s; docker/dokploy: ponos.svg');

@@ -22,7 +22,7 @@ project right above it, and « Hermez — Faire X » spends the start of its lin
 the only part read in a column, on saying it twice. `unprefixed` takes it off
 as a ticket is created. The tickets written before keep theirs in `ponos.db`,
 and those of a recurrence always do — `web/lineage.py` knows them by how their
-title starts: `frontend/src/lib/ticket-title.ts` hides it on their card, by the
+title starts: `apps/console/src/lib/ticket-title.ts` hides it on their card, by the
 same rule (`tests/titles.json` holds both to it).
 """
 

@@ -71,7 +71,7 @@ def modules() -> Items:
 
 
 def scripts() -> Items:
-    return {name: _headline(name) for name in _files("scripts/*.py", "frontend/**.py")}
+    return {name: _headline(name) for name in _files("scripts/*.py", "apps/console/e2e/*.py")}
 
 
 def suites() -> Items:

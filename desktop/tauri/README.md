@@ -70,7 +70,7 @@ binary and the system's webview.
 - `src-tauri/src/console.rs` — where the console is, and its token;
 - `src-tauri/src/paste.rs`, `paste.js` — the image of a Ctrl+V, which WebKitGTK keeps from the page: the
   one command the window's page may call, and only at the console's address, and the script that
-  plays the paste again with the image (tested by `frontend/src/components/console/desktop-paste.test.tsx`);
+  plays the paste again with the image (tested by `apps/console/src/components/console/desktop-paste.test.tsx`);
 - `src-tauri/src/status.rs` — what `/api/desktop` answers, or why it answers nothing;
 - `src-tauri/src/words.rs` — what the icon and the menu say, in French or English as the
   session's locale is;

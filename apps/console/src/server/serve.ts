@@ -5,15 +5,14 @@
 
 import type { Server } from "srvx"
 import { serve as listen } from "srvx/node"
-import { staticMiddleware } from "srvx/static"
 
 import { inContainer } from "@ponos/core/agent"
 import { rememberToken } from "./way-in.ts"
 
 import type { Let } from "./answers.ts"
+import { builtFiles } from "./built.ts"
 import { type ConsoleOptions, PonosConsole } from "./console.ts"
 import { Guard } from "./guard.ts"
-import { IMMUTABLE } from "./policy.ts"
 import { LOOPBACK } from "./way-in.ts"
 
 export interface ServeOptions extends ConsoleOptions {
@@ -21,6 +20,11 @@ export interface ServeOptions extends ConsoleOptions {
   assets: string
   /** What draws the pages and serves the routes. */
   draw: (request: Request, context: Let) => Response | Promise<Response>
+  /**
+   * What stands between the guard and `draw`, for the browser tests alone: the Python console
+   * answers there for the routes not ported yet (`e2e/bridge.ts`). It goes with the last one.
+   */
+  behind?: (request: Request, draw: (request: Request) => Promise<Response>) => Promise<Response>
   /** `web.host` and `web.port` when they are not said. */
   host?: string
   port?: number
@@ -56,7 +60,7 @@ function failed(error: unknown, code: string): boolean {
 
 /** Listen, or say why not: the exit code of a console that does not serve. */
 export async function serve(options: ServeOptions): Promise<Serving | number> {
-  const { assets, draw, say = (line) => process.stdout.write(`${line}\n`) } = options
+  const { assets, draw, behind, say = (line) => process.stdout.write(`${line}\n`) } = options
   const console = new PonosConsole(options)
   const { web } = console.config
   const { host = web.host, port = web.port } = options
@@ -67,12 +71,10 @@ export async function serve(options: ServeOptions): Promise<Serving | number> {
     say(REFUSED(host))
     return 2
   }
-  const files = staticMiddleware({ dir: assets })
-  const guard = new Guard(console, async (request, asking) => {
-    const response = await files(request, () => draw(request, { console, asking }))
-    const built = new URL(request.url).pathname.startsWith("/assets/") && response.ok
-    if (built) response.headers.set("Cache-Control", IMMUTABLE)
-    return response
+  const files = builtFiles(assets)
+  const guard = new Guard(console, (request, asking) => {
+    const answer = async (one: Request) => draw(one, { console, asking })
+    return files(request, () => (behind ? behind(request, answer) : answer(request)))
   })
   const server = listen({
     hostname: host.replace(/^\[|\]$/g, ""),

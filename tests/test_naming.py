@@ -164,7 +164,7 @@ def a_title_the_board_refuses_leaves_the_ticket_to_run_under_the_default_label(
 
 @case
 def a_title_loses_the_name_of_its_project_when_a_separator_follows() -> None:
-    """The same cases as the card's own rule, `frontend/src/lib/ticket-title.test.ts`."""
+    """The same cases as the card's own rule, `apps/console/src/lib/ticket-title.test.ts`."""
     cases = json.loads((Path(__file__).parent / "titles.json").read_text(encoding="utf-8"))
     for one in cases:
         found = naming.unprefixed(one["title"], one["project"])

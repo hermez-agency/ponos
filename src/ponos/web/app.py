@@ -889,7 +889,7 @@ def _static(asking: Asking, name: str, setup: str = "", status: int = 200) -> Re
         marked = asking.configured()
         body = configured(body, marked)
         # What the page may offer, known before it draws a button: see
-        # `frontend/src/lib/role.ts`. The API refuses all the same.
+        # `apps/console/src/lib/role.ts`. The API refuses all the same.
         body = re.sub(rb"<html\b", f'<html data-role="{asking.role}"'.encode(), body, count=1)
         marked = f"{marked}:{asking.role}"
         if setup:

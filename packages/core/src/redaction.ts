@@ -13,7 +13,7 @@
  * tokens whose shape their issuer made recognisable on purpose. A secret with
  * neither is not found, and that is the honest limit.
  *
- * `TOKENS` is spelled as in `redaction.py` and in `frontend/src/lib/secrets.ts`,
+ * `TOKENS` is spelled as in `redaction.py` and in `apps/console/src/lib/secrets.ts`,
  * character for character: a test holds the three together.
  */
 

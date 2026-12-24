@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true
+  },
+  // The routes come with the tree of all of them, pages included: they stay in `tsconfig.json`.
+  "include": ["src/server", "test", "bundle.ts"]
+}

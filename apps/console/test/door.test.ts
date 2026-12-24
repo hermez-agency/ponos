@@ -143,19 +143,68 @@ test("one request is one line of the journal, whatever its address holds", async
 test("a file beside the built ones is not one of them, and those are kept", async () => {
   const { get } = await opened(TOKEN)
   const key = { Authorization: "Bearer tok" }
-  const page = await get("/", key)
-  // From `@ponos/chat`: the workspace's packages reach the page.
-  expect(page.body).toContain("The TypeScript console is being written.")
-  const script = /\/assets\/[\w-]+\.js/.exec(String(page.body))?.[0] ?? ""
+  const named = [...new Set(String((await get("/", key)).body).match(/\/static\/[\w./-]+/g))]
+  expect(named.some((path) => path.endsWith(".css"))).toBe(true)
+  for (const path of named) expect((await get(path, key)).status, path).toBe(200)
+  const script = named.find((path) => path.endsWith(".js")) ?? ""
   const served = await get(script, key)
   expect(served.headers["content-type"]).toContain("javascript")
   expect(served.headers["cache-control"]).toContain("immutable")
   expect((await get(script)).status).toBe(401)
-  for (const path of ["/assets/../../server/server.js", "/assets/..%2F..%2Fserver%2Fserver.js", "/server/server.js"]) {
+  const beside = ["/static/../../server/server.js", "/static/..%2F..%2Fserver%2Fserver.js", "/server/server.js", "/static/none.js"]
+  for (const path of beside) {
     const { status, body } = await get(path, key)
     expect([400, 404], path).toContain(status)
     expect(String(body)).not.toContain("import")
   }
+})
+
+test("what installs the console is given to anybody, and its worker reaches the whole of it", async () => {
+  const { get } = await opened(TOKEN)
+  const worker = await get("/sw.js")
+  expect(worker.status).toBe(200)
+  expect(worker.headers["content-type"]).toContain("javascript")
+  // Read again at each start: a worker kept is a console nobody can update.
+  expect(worker.headers["cache-control"] ?? "").not.toContain("immutable")
+  const manifest = await get("/static/manifest.webmanifest")
+  expect([manifest.status, manifest.headers["content-type"]]).toEqual([200, "application/manifest+json"])
+  expect((await get("/static/offline.html")).status).toBe(200)
+  expect((await get("/static/pwa/apple-touch-icon.png")).status).toBe(200)
+})
+
+test("a page says who reads it, in which language, and whether the address leads anywhere", async () => {
+  const { get } = await opened({ ...TOKEN, configuration: '[runner]\napp_language = "fr"\n' })
+  const key = { Authorization: "Bearer tok", Accept: "text/html" }
+  const told = async (path: string) => {
+    const { status, body } = await get(path, key)
+    return [status, /<html[^>]*>/.exec(String(body))?.[0] ?? ""] as const
+  }
+  const [status, console] = await told("/?view=console/projects/list")
+  expect(status).toBe(200)
+  expect(console).toContain('data-role="admin"')
+  expect(console).toContain('data-language="fr"')
+  expect(console).not.toContain("data-setup")
+  expect(console).not.toContain("data-missing")
+  expect(await told("/setup")).toEqual([200, expect.stringContaining('data-setup="steps"')])
+  expect(await told("/nowhere")).toEqual([404, expect.stringContaining("data-missing")])
+})
+
+test("a console nobody has claimed draws its first connection, where a reload comes back to", async () => {
+  const { get } = await opened({})
+  for (const path of ["/", "/setup?step=access"]) {
+    const { status, body } = await get(path, { Accept: "text/html" })
+    expect([status, String(body)], path).toEqual([200, expect.stringContaining('data-setup="claim"')])
+  }
+  expect((await get("/elsewhere", { Accept: "text/html" })).headers["location"]).toBe("/")
+})
+
+test("a fresh container opens on its first steps, until they are gone through", async () => {
+  const { at, get } = await opened({ keys: { ...TOKEN.keys, PONOS_CONTAINER: "1" } })
+  const key = { Authorization: "Bearer tok", Accept: "text/html" }
+  expect((await get("/", key)).headers["location"]).toBe("/setup")
+  expect((await get("/?view=console/tickets/list", key)).status).toBe(200)
+  writeFileSync(join(at.state, "first-connection"), "")
+  expect((await get("/", key)).status).toBe(200)
 })
 
 test("every page runs only its own scripts, and every answer says so", async () => {

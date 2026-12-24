@@ -102,11 +102,11 @@ function clean(text, where) {
 
 // The console is shot in both its languages, and its buttons are found by what
 // they say: the French of each English sentence comes from the console's own
-// dictionaries (frontend/src/lib/*french.ts), so that a translation changed
+// dictionaries (apps/console/src/lib/*french.ts), so that a translation changed
 // there is followed here.
 const FRENCH = {};
-for (const file of readdirSync(join(root, 'frontend', 'src', 'lib')).filter((f) => f.endsWith('french.ts'))) {
-  const text = readFileSync(join(root, 'frontend', 'src', 'lib', file), 'utf-8');
+for (const file of readdirSync(join(root, 'apps/console/src/lib')).filter((f) => f.endsWith('french.ts'))) {
+  const text = readFileSync(join(root, 'apps/console/src/lib', file), 'utf-8');
   for (const [, key, value] of text.matchAll(/^\s*("(?:[^"\\]|\\.)*"|[A-Za-z]\w*):\s*"((?:[^"\\]|\\.)*)",?\s*$/gm)) {
     FRENCH[key.startsWith('"') ? JSON.parse(key) : key] ??= JSON.parse(`"${value}"`);
   }
@@ -1102,7 +1102,7 @@ function cliTranscript(staged) {
 
 // The two files of the console's tokens, as the site joins them.
 const TOKENS = ['theme.css', 'tokens.css']
-  .map((name) => `<link rel="stylesheet" href="file://${join(root, 'frontend', 'src', name)}">`)
+  .map((name) => `<link rel="stylesheet" href="file://${join(root, 'apps/console/src', name)}">`)
   .join('\n');
 
 // The terminal, drawn in the site's own colours (the console's tokens) and played

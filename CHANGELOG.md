@@ -39,6 +39,7 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 ### Fixed
 
+- **Sur un téléphone, le tableau garde ses colonnes quand vous revenez d’un projet.** La page d’un projet y montre ses tickets en liste, et cette liste était retenue comme si vous l’aviez choisie : au retour, le tableau s’ouvrait parfois en liste lui aussi.
 - **La zone de message ne perd plus de caractères en saisie très rapide.** Tapés sans pause (saisie automatisée, par exemple), des caractères s'inséraient puis disparaissaient. Ils restent tous ; le menu des commandes `>` ne change pas.
 - **Un résultat enregistré deux fois dans la même seconde s’affiche à jour.** La page du ticket gardait l’avant-dernière version jusqu’à la prochaine ouverture ; elle est relue après chaque enregistrement.
 - **Connecter GitHub pendant la première connexion vous ramène au parcours.** Après GitHub, vous revenez à l’étape GitHub, qui dit « GitHub est connecté » et propose de continuer, au lieu d’atterrir dans les Réglages. Un lien expiré ou un refus de GitHub renvoient aussi là d’où vous étiez parti. Depuis les Réglages, rien ne change.

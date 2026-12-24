@@ -4,6 +4,7 @@
  * the class the other tests for.
  */
 
+/// <reference types="@tanstack/react-start" />
 import { createStartHandler, defaultStreamHandler } from "@tanstack/react-start/server"
 
 import type { Let } from "./server/answers.ts"
