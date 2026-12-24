@@ -35,7 +35,7 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | Liste | Lignes | Portées | Ne se portent pas |
 | --- | --- | --- | --- |
 | modules | 220 | 27 | 0 |
-| scripts | 9 | 0 | 2 |
+| scripts | 10 | 0 | 3 |
 | routes | 223 | 0 | 0 |
 | tools | 33 | 0 | 0 |
 | commands | 55 | 0 | 0 |
@@ -293,6 +293,7 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | `frontend/e2e/console.py` | The console the browser tests open: a real `ponos service run`, on a board in a `ponos.db` of its own. | à porter | PON-873 | | |
 | `scripts/check-links.py` | Ask every external link of the README and the guide whether it still answers. | à porter | PON-881 | | |
 | `scripts/check-static.py` | Refuse a commit that changes the console's build without changing its source. | ne se porte pas | PON-883 | | il garde le build commité de `frontend/`, qui part avec lui |
+| `scripts/db_schema.py` | What the rewrite knows of `ponos.db`, read off the Python that still makes it. | ne se porte pas | PON-883 | | il lit le schéma dans `db.py`, et part avec le Python |
 | `scripts/demo.py` | A console to work on the interface with: a real `ponos service run`, on a board made up. | à porter | PON-873 | | |
 | `scripts/openapi.py` | Print the console's OpenAPI schema, without starting a console. | à porter | PON-873 | | |
 | `scripts/parity.py` | What the TypeScript rewrite has to match, read off the Python rather than remembered. | ne se porte pas | PON-883 | | l'outil de cette page, retiré avec le Python |
@@ -780,6 +781,22 @@ Le schéma est celui qu'obtient une base neuve après toutes les migrations de `
 nommées dans la table `migrations`. « Porté » veut dire ici : la table a son schéma, et un test
 l'écrit d'un côté et la relit de l'autre, dans les deux sens. Ce qu'un module fait de sa table
 vient avec le ticket de ce module.
+
+**Essai sur une copie de la vraie base** (24/12/2026, PON-870, base à la dernière migration du
+Python). La copie est faite par SQLite, l'original ouvert en lecture seule, puis effacée ; aucun
+chiffre ni contenu n'en est gardé ici.
+
+| Ce qui est comparé entre le Python et le TypeScript | Résultat |
+| --- | --- |
+| Le nombre de lignes et l'empreinte du contenu, table par table | identiques partout |
+| Les tickets : texte, dépendances, commentaires, résultats | identiques |
+| Les pages, l'historique, ses totaux et ses causes, les exécutions | identiques |
+| Les réglages de chaque projet | identiques |
+| Le fichier, octet par octet, après ouverture par le TypeScript | inchangé |
+| Le schéma (`drift`) | aucun écart ; une table vide, `repairs`, laissée par une ancienne branche et inconnue des deux codes |
+
+Deux limites : la bibliothèque de cette base est vide, et le vrai `vault.db` n'a pas été essayé, sa
+clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là.
 
 <!-- parity:tables -->
 | Table | Colonnes | État | Ticket | Commit | Écart |
