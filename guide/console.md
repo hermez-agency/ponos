@@ -115,6 +115,13 @@ conversation — *Read the conversation `<id>` (ponos chat `<id>`)*. The assista
 conversation with `ponos chat <id>` (`--tools` adds the tool calls) and lists the latest with
 `ponos chats`.
 
+**What the assistant may write.** Each turn gets the console's [MCP server](#driving-it-from-claude-the-mcp-server),
+as `ponos-console`, with a key of its own that reads and writes — so it creates and changes
+projects, tickets, goals and schedules in the image as on your machine. The key is taken back
+when the turn ends; the console's token is never handed to the session, and the server's limits
+hold (a schedule it creates is off until you turn it on). The first message of a conversation
+tells the assistant where the console is.
+
 **What an answer touched** is drawn as a card under it: one for each ticket, recurrence, project
 or goal the assistant created, changed or deleted during that turn — the project's icon, the
 reference, the title, the status and *created*, *modified* or *deleted*. A click opens the item;
@@ -1362,7 +1369,9 @@ makes it useful, and it is the whole of the risk. So:
   consoles on one machine — the demo and the real one — each keep their own;
 - `serve` never prints that token: what it says lands in `journalctl` and `docker logs`,
   so a console opened by its token shows `/?token=…` and sends you to
-  `ponos service run --print-token` (`docker compose exec ponos ponos service run --print-token` in the image);
+  `ponos service run --print-token` (`docker compose exec ponos ponos service run --print-token` in the image).
+  Where the console runs on a `PONOS_WEB_TOKEN` the command cannot see — a session is not given
+  it — it says so and exits with an error rather than drawing a token the console would refuse;
 - writes demand a header a cross-origin form cannot set, and are refused with a `403` when
   the browser says, in `Origin`, that another page sent them (the console's own address and
   the one `web.url` names are its own; a script that sends no `Origin` is let through, on its
@@ -1810,7 +1819,8 @@ client as it named itself, and the host the key is sent to, which the client can
 name for; a client never let in before is said to be new. A client given `read`
 alone is not even shown the others, and a write it asks for anyway is refused. The console's
 own token and its cookie are **not** keys to `/mcp`: they open everything behind that port,
-and a connector is given less. Every write asked for — refused ones included — is written to
+and a connector is given less. (The console's own conversations are lent a key
+per turn, listed nowhere and gone when the turn ends.) Every write asked for — refused ones included — is written to
 the local database with the tool, the time and the client: `ponos mcp list` shows the clients
 and the last writes, `ponos mcp revoke <client>` takes back all of one client's keys at once, and
 `ponos service run --sign-out-everywhere` those of every connector that came in over OAuth — the tokens
