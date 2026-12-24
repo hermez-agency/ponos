@@ -1,1 +1,0 @@
-export{t as PAUSE_FRENCH,n as PauseBand,r as PauseButton,i as clock,a as pause,o as pauseWords,s as resume}from"./pause-CIYIuUX6.js";

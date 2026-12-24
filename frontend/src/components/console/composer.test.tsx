@@ -202,6 +202,18 @@ describe("the > commands", () => {
     expect(screen.queryByRole("listbox")).toBeNull()
   })
 
+  test("other words put the choice back on the first", async () => {
+    const user = userEvent.setup()
+    const { field } = draw({ commands })
+    await user.type(field, ">s")
+    await user.keyboard("{ArrowDown}")
+    await user.type(field, "t")
+    expect(screen.getAllByRole("option")[0].getAttribute("aria-selected")).toBe("true")
+    // Back to the words the arrow was pressed on: still the first.
+    await user.keyboard("{ArrowDown}{Backspace}")
+    expect(screen.getAllByRole("option")[0].getAttribute("aria-selected")).toBe("true")
+  })
+
   test("Enter on an open list completes rather than sends, and a click does too", async () => {
     const user = userEvent.setup()
     const { field, onSend } = draw({ commands })

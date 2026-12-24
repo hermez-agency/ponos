@@ -38,6 +38,7 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 ### Fixed
 
+- **La zone de message ne perd plus de caractères en saisie très rapide.** Tapés sans pause (saisie automatisée, par exemple), des caractères s'inséraient puis disparaissaient. Ils restent tous ; le menu des commandes `>` ne change pas.
 - **Un résultat enregistré deux fois dans la même seconde s’affiche à jour.** La page du ticket gardait l’avant-dernière version jusqu’à la prochaine ouverture ; elle est relue après chaque enregistrement.
 - **Connecter GitHub pendant la première connexion vous ramène au parcours.** Après GitHub, vous revenez à l’étape GitHub, qui dit « GitHub est connecté » et propose de continuer, au lieu d’atterrir dans les Réglages. Un lien expiré ou un refus de GitHub renvoient aussi là d’où vous étiez parti. Depuis les Réglages, rien ne change.
 - **En ligne, l’assistant d’une conversation peut de nouveau écrire dans la console.** Dans l’image (Dokploy), où le jeton vient de `PONOS_WEB_TOKEN`, sa session ne le recevait pas et l’API lui répondait 401 : il vous renvoyait le travail. Chaque tour reçoit maintenant sa propre clé vers le serveur MCP de la console, révoquée à la fin du tour, sans que le jeton maître entre dans la session. Et `ponos service run --print-token` n’invente plus un jeton que la console refuserait : s’il ne peut pas lire le vrai, il le dit et sort en erreur.

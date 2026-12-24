@@ -18,7 +18,15 @@ export function useCommands(text: string, setText: (text: string) => void, comma
   const command = commands !== undefined && isCommand(text)
   const offered = commands && !closed ? completions(text, commands) : []
 
-  React.useEffect(() => setChoice(0), [text])
+  /* Other words, the first choice again — set while rendering, not in an effect:
+   * an effect schedules one more update after each keystroke, and keys that
+   * follow one another without a pause add those up to React's limit of nested
+   * updates (error 185), which costs a character. */
+  const [chosenFor, setChosenFor] = React.useState(text)
+  if (chosenFor !== text) {
+    setChosenFor(text)
+    setChoice(0)
+  }
 
   /** Whether the key was the menu's, and is not to be read again. */
   const onKey = (event: React.KeyboardEvent): boolean => {
