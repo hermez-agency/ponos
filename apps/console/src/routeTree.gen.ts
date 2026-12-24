@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as HealthzRouteImport } from './routes/healthz'
 import { Route as InviteRouteImport } from './routes/invite'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as SetupRouteImport } from './routes/setup'
 import { Route as DotwellKnownSplatRouteImport } from './routes/[.]well-known.$'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as ApiActivityRouteImport } from './routes/api/activity'
@@ -99,6 +100,11 @@ const InviteRoute = InviteRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetupRoute = SetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DotwellKnownSplatRoute = DotwellKnownSplatRouteImport.update({
@@ -456,6 +462,7 @@ export interface FileRoutesByFullPath {
   '/healthz': typeof HealthzRoute
   '/invite': typeof InviteRoute
   '/mcp': typeof McpRoute
+  '/setup': typeof SetupRoute
   '/.well-known/$': typeof DotwellKnownSplatRoute
   '/api/$': typeof ApiSplatRoute
   '/api/activity': typeof ApiActivityRoute
@@ -529,6 +536,7 @@ export interface FileRoutesByTo {
   '/healthz': typeof HealthzRoute
   '/invite': typeof InviteRoute
   '/mcp': typeof McpRoute
+  '/setup': typeof SetupRoute
   '/.well-known/$': typeof DotwellKnownSplatRoute
   '/api/$': typeof ApiSplatRoute
   '/api/activity': typeof ApiActivityRoute
@@ -603,6 +611,7 @@ export interface FileRoutesById {
   '/healthz': typeof HealthzRoute
   '/invite': typeof InviteRoute
   '/mcp': typeof McpRoute
+  '/setup': typeof SetupRoute
   '/.well-known/$': typeof DotwellKnownSplatRoute
   '/api/$': typeof ApiSplatRoute
   '/api/activity': typeof ApiActivityRoute
@@ -678,6 +687,7 @@ export interface FileRouteTypes {
     | '/healthz'
     | '/invite'
     | '/mcp'
+    | '/setup'
     | '/.well-known/$'
     | '/api/$'
     | '/api/activity'
@@ -751,6 +761,7 @@ export interface FileRouteTypes {
     | '/healthz'
     | '/invite'
     | '/mcp'
+    | '/setup'
     | '/.well-known/$'
     | '/api/$'
     | '/api/activity'
@@ -824,6 +835,7 @@ export interface FileRouteTypes {
     | '/healthz'
     | '/invite'
     | '/mcp'
+    | '/setup'
     | '/.well-known/$'
     | '/api/$'
     | '/api/activity'
@@ -898,6 +910,7 @@ export interface RootRouteChildren {
   HealthzRoute: typeof HealthzRoute
   InviteRoute: typeof InviteRoute
   McpRoute: typeof McpRoute
+  SetupRoute: typeof SetupRoute
   DotwellKnownSplatRoute: typeof DotwellKnownSplatRoute
   ApiSplatRoute: typeof ApiSplatRoute
   ApiActivityRoute: typeof ApiActivityRoute
@@ -995,6 +1008,13 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/setup': {
+      id: '/setup'
+      path: '/setup'
+      fullPath: '/setup'
+      preLoaderRoute: typeof SetupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.well-known/$': {
@@ -1474,6 +1494,7 @@ const rootRouteChildren: RootRouteChildren = {
   HealthzRoute: HealthzRoute,
   InviteRoute: InviteRoute,
   McpRoute: McpRoute,
+  SetupRoute: SetupRoute,
   DotwellKnownSplatRoute: DotwellKnownSplatRoute,
   ApiSplatRoute: ApiSplatRoute,
   ApiActivityRoute: ApiActivityRoute,

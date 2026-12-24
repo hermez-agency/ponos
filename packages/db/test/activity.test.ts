@@ -100,7 +100,7 @@ test("the vault says what was done to an entry, and never its value", () => {
 })
 
 test("the kinds the page filters by are the kinds written here", () => {
-  const written = readFileSync(new URL("../../../frontend/src/lib/activity.ts", import.meta.url), "utf8")
+  const written = readFileSync(new URL("../../../apps/console/src/lib/activity.ts", import.meta.url), "utf8")
   const [, listed = ""] = /ACTIVITY_TYPES = \[(.*?)\] as const/s.exec(written) ?? []
   expect(Array.from(listed.matchAll(/"([a-z.]+)"/g), ([, type]) => type)).toEqual([...ACTIVITY_TYPES])
 })

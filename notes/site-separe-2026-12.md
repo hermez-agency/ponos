@@ -13,8 +13,8 @@ Tout passe par `site.toml`, que seul `scripts/website/source.py` lit.
 | La documentation | `guide/`, `CONTRIBUTING.md` | `/docs/` et l'index de recherche de chaque page |
 | Le changelog | `CHANGELOG.md`, `changelog/highlights.json` | `/changelog/`, dans les deux langues |
 | La version | `CHANGELOG.md` | la première version publiée ; aucune page ne lit `__version__` |
-| Les jetons | `frontend/src/theme.css`, `tokens.css` | `tokens.css`, les deux en un |
-| La mascotte | `mascot/`, `frontend/public/pwa/apple-touch-icon.png` | servie telle quelle, avec les favicons |
+| Les jetons | `apps/console/src/theme.css`, `tokens.css` | `tokens.css`, les deux en un |
+| La mascotte | `mascot/`, `apps/console/public/pwa/apple-touch-icon.png` | servie telle quelle, avec les favicons |
 | Les images du guide et du README | `docs/architecture.webp`, `docs/console/`, `docs/media/dokploy/`, `docs/media/first-connection/`, les deux GIF `docs/media/console-loop-*.gif` | servies telles quelles |
 
 `llms.txt` n'est pas pris à Ponos : c'est un fichier du site, écrit à la main autour des

@@ -1,6 +1,6 @@
 """What the two consoles made of fixtures have in common: a real `ponos service run`, on nothing real.
 
-`frontend/e2e/console.py` is the console the browser tests open, and
+`apps/console/e2e/console.py` is the console the browser tests open, and
 `scripts/demo.py` the one you open to work on the interface. Their data differ —
 one ticket per gesture to check against a board drawn to be looked at — and
 must stay apart, or a prettier demo would move a test. What does not differ is
@@ -291,7 +291,8 @@ def stage(
     os.environ.update(
         PATH=f"{bin}{os.pathsep}{os.environ.get('PATH', '')}",
         HOME=str(here / "home"),
-        XDG_CONFIG_HOME=str(here / "home" / ".config"),
+        # Beside the home, not in it: `~/.config/ponos` is what the TypeScript code takes for the installed one.
+        XDG_CONFIG_HOME=str(here / "config"),
         PONOS_CONFIG=str(config),
         XDG_STATE_HOME=str(here / "state"),
         PYTHONPATH=str(ROOT / "src"),
@@ -314,7 +315,18 @@ def stage(
 def serve(port: str) -> None:
     # What the stand-in `claude` reaches the console by, when a conversation has it write.
     os.environ["PONOS_E2E_URL"] = f"http://127.0.0.1:{port}"
-    os.execvp(sys.executable, [sys.executable, "-m", "ponos", "service", "run", "--port", port])
+    console = [sys.executable, "-m", "ponos", "service", "run"]
+    if os.environ.get("PONOS_E2E_CONSOLE") == "typescript":
+        # The console of `apps/console`, built, with this one behind it for the
+        # routes it does not have yet: see `apps/console/e2e/bridge.ts`.
+        # It opens a board that is up to date, and never migrates one.
+        from ponos import db
+
+        db.connect()
+        db.close()
+        bridge = ROOT / "apps" / "console" / "e2e" / "bridge.ts"
+        os.execvp("node", ["node", str(bridge), port, sys.executable, "service", "run"])
+    os.execvp(sys.executable, [*console, "--port", port])
 
 
 class Seed:

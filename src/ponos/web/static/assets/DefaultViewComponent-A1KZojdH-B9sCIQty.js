@@ -1,0 +1,1 @@
+export{F as DefaultViewComponent}from"./views-BT2-uxzb.js";

@@ -1293,7 +1293,8 @@ def _plain(text: str) -> str:
 ROOT = Path(__file__).resolve().parents[1]
 
 
-FRONTEND = ROOT / "frontend"
+# The console's sources; `frontend/` only builds them for `web/static`.
+FRONTEND = ROOT / "apps" / "console"
 CHAT = ROOT / "packages" / "chat"
 
 

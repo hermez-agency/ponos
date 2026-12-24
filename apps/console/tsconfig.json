@@ -1,4 +1,6 @@
 {
+  // The whole app. The pages were written under `strict` alone, in `frontend/`: the two
+  // options of the base they do not hold are kept for the server, in `tsconfig.server.json`.
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "module": "ESNext",
@@ -11,7 +13,16 @@
     "composite": false,
     "declaration": false,
     "sourceMap": false,
-    "noEmit": true
+    "noEmit": true,
+    "allowJs": true,
+    "noUncheckedIndexedAccess": false,
+    "exactOptionalPropertyTypes": false,
+    "paths": {
+      "@/*": ["./src/*"],
+      "@mascot/*": ["../../mascot/*"],
+      "@ponos/chat": ["../../packages/chat/src/index.ts"],
+      "@ponos/chat/ui/*": ["../../packages/chat/src/ui/*"]
+    }
   },
-  "include": ["src", "server.ts", "vite.config.ts", "vitest.config.ts", "test"]
+  "include": ["src", "e2e", "*.ts"]
 }

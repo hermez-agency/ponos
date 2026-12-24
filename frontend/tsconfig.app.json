@@ -4,7 +4,7 @@
     "target": "ES2023",
     "useDefineForClassFields": true,
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "types": ["node"],
+    "types": ["node", "vite/client"],
     "module": "ESNext",
     "skipLibCheck": true,
 
@@ -23,12 +23,12 @@
     "noUncheckedSideEffectImports": true,
 
     "paths": {
-      "@/*": ["./src/*"],
+      "@/*": ["../apps/console/src/*"],
       "@mascot/*": ["../mascot/*"],
       "@ponos/chat": ["../packages/chat/src/index.ts"],
       "@ponos/chat/ui/*": ["../packages/chat/src/ui/*"]
     },
     "allowJs": true
   },
-  "include": ["src"]
+  "include": ["src", "../apps/console/src/vite-env.d.ts", "../apps/console/src/novnc.d.ts"]
 }

@@ -335,7 +335,7 @@ def claimable(config: Config, entry: SignIn | None) -> bool:
 # -- the pages a browser sees before it is in ---------------------------
 
 # The palette, the card, the field and the button are the console's own — Brand
-# Assets' theme (`frontend/src/theme.css`, which its registry writes) and the
+# Assets' theme (`apps/console/src/theme.css`, which its registry writes) and the
 # shapes of its shadcn `Card`, `Input` and `Button` — copied rather than linked,
 # because the bundle is behind this door. Dark unless this browser chose light in
 # the console: the same line of `localStorage` its `index.html` reads before the
@@ -380,7 +380,7 @@ _THEME = (
 )
 
 # What these pages say, in the two languages the console speaks. The key is
-# the English, as it is in `frontend/src/lib/french.ts`: a sentence nobody
+# the English, as it is in `apps/console/src/lib/french.ts`: a sentence nobody
 # translated is drawn as it was written rather than as a name.
 _FRENCH = {
     "token": "jeton",
@@ -448,7 +448,7 @@ def configured(page: bytes, language: str) -> bytes:
     Written into the page rather than asked for over the API, because the
     console picks its language before it draws anything — a first paint in
     English, redrawn in French a request later, is the flash this avoids. An
-    attribute on `<html>`, read by `frontend/src/lib/i18n.ts`, and only as a
+    attribute on `<html>`, read by `apps/console/src/lib/i18n.ts`, and only as a
     default: a language somebody picked in the select stays theirs.
     """
     if not language:

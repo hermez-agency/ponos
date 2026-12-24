@@ -35,8 +35,8 @@ avec sa raison.
   et l'exécute là où rien de Node n'existe.
 - **`packages/*` et les deux apps Node se compilent avec `tsc -b`** vers `dist/` ; les apps
   importent ce `dist`, le même que reçoit un projet extérieur. La console se construit avec Vite.
-- **`frontend/` ne bouge pas** : c'est la console livrée. Il est dans le workspace pour partager
-  `chat` (PON-868), puis se vide dans `apps/console` (PON-873).
+- **`frontend/` n'est plus que la coquille de la console livrée** (PON-873) : ses pages sont dans
+  `apps/console`, et il les construit pour Python. Il part à la bascule.
 
 ## Ce qui remplace les bibliothèques Python
 
@@ -177,6 +177,51 @@ Toujours dans `apps/console/src/server/` (PON-872).
   tableau, leur dit la même chose, puis compare les réponses et **toutes les tables**. Un identifiant
   tiré au hasard est apparié avec celui d’en face (`test/twins.ts`). `test/stream.test.ts` coupe le
   flux et le reprend, des deux côtés.
+
+## Les pages : une source, deux builds
+
+Écrit par PON-873. Les pages, leurs tests et leurs outils sont dans `apps/console` ; deux builds en
+sortent, et `bundle.ts` tient ce qu’ils partagent (alias, service worker, découpage).
+
+| | Le livré | Le nouveau |
+| --- | --- | --- |
+| Build | `frontend/`, vers `src/ponos/web/static` | `apps/console`, vers `dist/` |
+| Entrée | `src/main.tsx` | TanStack Start : `src/routes/`, `src/router.tsx` |
+| Serveur | `web/app.py` | `src/server/` |
+| Ce qui est dessiné | `Page`, dans `src/page.tsx` | la même |
+
+- **Le serveur n’envoie que le document.** Tout ce qu’une page montre dépend du navigateur (langue,
+  thème, colonnes) et du flux : les routes sont en `ssr: false`, et `drawn.tsx` retire les pages du
+  bundle du serveur.
+- **La racine dessine la page, pas les routes.** La première connexion réécrit son adresse de `/` à
+  `/setup` ; une page dessinée par une route repartirait de zéro à ce moment-là.
+- **Une page se lit dans la chaîne de requête** (`?view=…`), comme avant : React Resource View résout
+  l’adresse, TanStack Router tient l’historique. Côté serveur, le routeur ignore la requête : Start
+  la réécrit à sa façon, et redirigerait l’adresse vers elle-même sans fin.
+- **`marks.ts` écrit sur `<html>`** ce que le Python y écrivait : le rôle, la langue, la première
+  connexion, une adresse inconnue. Le demander par l’API ferait clignoter la page.
+- **Mêmes adresses pour les fichiers** : `/static/…` et `/sw.js`. Une application installée les
+  retrouve le jour de la bascule. Le manifeste, le service worker et la page hors ligne se lisent sans
+  être connecté : le navigateur les demande sans le cookie.
+- **Deux `tsconfig`.** Les pages gardent `strict`, avec lequel elles ont été écrites ;
+  `noUncheckedIndexedAccess` et `exactOptionalPropertyTypes` y feraient 331 erreurs, à corriger pour
+  elles-mêmes et non au détour d’un déménagement. Le serveur a les deux (`tsconfig.server.json`).
+- **Tailwind et le dédoublonnage partent de la racine du build**, qui n’est pas la même des deux
+  côtés. `index.css` nomme donc sa source, et `frontend/package.json` déclare les paquets de `DEDUPE`.
+  Sans cela, la feuille livrée perd 680 classes et les icônes viennent en double.
+- **Les tests e2e se passent devant les deux** : `PONOS_E2E_CONSOLE=python` pour la livrée, la
+  nouvelle sinon. Tant qu’il manque des routes, `e2e/bridge.ts` met la console Python derrière la
+  nouvelle : une adresse de l’API à laquelle celle-ci répond 404 est demandée à l’autre, sur le même
+  tableau jetable. Une route portée est donc testée le jour où elle arrive. Une écriture qui nomme sa
+  conversation (`X-Ponos-Chat`) va toujours au Python, qui tient les conversations tant qu’elles ne sont
+  pas portées, et leurs cartes avec elles (`touches.py`). Il joint aussi les deux flux,
+  et `behind.py` fait relire la base à la console Python à chaque fois : elle n’est plus seule à
+  écrire. Ce pont ne sert qu’aux tests, et disparaît avec la dernière route.
+
+**Le poids du premier chargement** (JavaScript et CSS, compressés) : 507,8 ko pour la console livrée,
+comme avant le déménagement, et 522,0 ko pour la nouvelle. Les 14 ko de plus sont la partie de
+TanStack Start qui tourne dans le navigateur (`router` 35,1 → 46,5 ko, `start` 0,4 → 2,8 ko) ; les pages
+pèsent pareil.
 
 ## Ce que Node ne sait pas faire seul
 
@@ -336,11 +381,11 @@ réécriture qui sert au produit livré.
   `peerDependency` dont rien n'arrive dans le code livré.
 - **Les composants de base sont ceux de Brand Assets**, avec les retouches que la console leur
   avait faites. Ceux que la conversation utilise vivent dans `packages/chat/src/ui`, exportés par
-  `@ponos/chat/ui/<nom>` ; `frontend/src/components/ui/<nom>` les réexporte. Seul `cn.ts` existe
+  `@ponos/chat/ui/<nom>` ; `apps/console/src/components/ui/<nom>` les réexporte. Seul `cn.ts` existe
   deux fois, parce que le registry de Brand Assets réécrit celui de la console.
-- **La console lit les sources, pas `dist/`** (alias dans `vite.config.ts` et
-  `tsconfig.app.json`) : rien à construire avant elle, et un build identique partout. `dedupe` y
-  garantit un seul React et un seul Base UI.
+- **La console lit les sources, pas `dist/`** (alias dans `apps/console/bundle.ts` et son
+  `tsconfig.json`) : rien à construire avant elle, et un build identique partout. `DEDUPE` y
+  garantit un seul React, un seul Base UI et un seul jeu d'icônes.
 - **Un autre projet** importe `@ponos/chat/styles.css` après Tailwind 4, `tw-animate-css` et le
   thème Brand Assets : le fichier dit à Tailwind où lire les classes.
 - L'exemple (`packages/chat/example`) montre le paquet seul, en français et en anglais ; un test
@@ -349,9 +394,10 @@ réécriture qui sert au produit livré.
 ## Versions, lint, tests, CI
 
 - pnpm est à la version de `package.json` (`packageManager`), avec un seul `pnpm-lock.yaml`. Les
-  versions du nouveau code sont exactes, écrites une fois dans le `catalog`. React y est à celle de
-  `frontend/` : deux React dans une page ne marchent pas.
-- TypeScript strict, avec `noUncheckedIndexedAccess` et `exactOptionalPropertyTypes`.
+  versions sont exactes, écrites une fois dans le `catalog`, pour les deux builds de la console :
+  deux React dans une page ne marchent pas.
+- TypeScript strict, avec `noUncheckedIndexedAccess` et `exactOptionalPropertyTypes`, sauf pour les
+  pages de la console (« Les pages : une source, deux builds »).
 - `pnpm run check` dit ce que dit la CI. Le job `typescript` ne tourne que si la réécriture a
   changé, à côté des jobs Python, dont aucun n'a été rallongé.
 - Un changement du lockfile lance aussi les tests de la console livrée : le lockfile est commun, et

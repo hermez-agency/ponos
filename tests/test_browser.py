@@ -210,7 +210,9 @@ def the_browser_and_its_profiles_are_an_admins() -> None:
 def doctor_says_whether_ponos_browser_can_start_and_how_to_install_it() -> None:
     from ponos.health import machine
 
-    french = (Path(__file__).resolve().parents[1] / "frontend/src/lib/health-french.ts").read_text()
+    french = (
+        Path(__file__).resolve().parents[1] / "apps/console/src/lib/health-french.ts"
+    ).read_text()
     available, chromium = browser.available, browser.chromium
     try:
         for installed, found, state in (

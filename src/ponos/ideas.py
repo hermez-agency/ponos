@@ -84,7 +84,7 @@ STATUSES = ("proposed", "kept", "discarded", "ticket")
 CATEGORIES = ("ux", "feature", "security", "technical")
 
 # Where a score turns green, and orange; under ORANGE it is red. The same two
-# numbers as `frontend/src/lib/idea-search.ts`.
+# numbers as `apps/console/src/lib/idea-search.ts`.
 GREEN = 70
 ORANGE = 40
 

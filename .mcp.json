@@ -3,7 +3,7 @@
   "mcpServers": {
     "shadcn": {
       "command": "npx",
-      "args": ["-y", "shadcn@latest", "mcp", "--cwd", "frontend"],
+      "args": ["-y", "shadcn@latest", "mcp", "--cwd", "apps/console"],
       "env": {}
     }
   }

@@ -1,10 +1,10 @@
 """What the API answers, said once, for the OpenAPI schema the page's types come from.
 
-`frontend/src/lib/types.ts` used to be these shapes copied by hand from the
+`apps/console/src/lib/types.ts` used to be these shapes copied by hand from the
 dictionaries `api.py`, `console.py` and `live.py` build: a key renamed here
 broke nothing before the browser. The routes now name the shape they answer
 (`response_model=`), FastAPI writes it into `/openapi.json`, and `pnpm run
-types` turns that into `frontend/src/lib/api-types.d.ts` — which the CI
+types` turns that into `apps/console/src/lib/api-types.d.ts` — which the CI
 regenerates, and refuses when it differs from the one committed.
 
 These models describe; they do not check. A route answers the dictionary it

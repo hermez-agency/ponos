@@ -17,7 +17,7 @@ is a key of `config.toml` you could have typed yourself — or, for a secret, on
 sealed in Ponos's vault — saved through the same `config.edit` the Settings tab
 saves through.
 
-It is drawn by the console itself, in steps (`frontend/src/components/console/
+It is drawn by the console itself, in steps (`apps/console/src/components/console/
 setup.tsx`), and it is one write per step: who opens the console, which account
 answers the sessions, GitHub, the channels — and then what all of it
 amounts to, which the Settings page shows again afterwards (`summary`).

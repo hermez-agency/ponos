@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Refuse a commit that changes the console's build without changing its source.
 
-`src/ponos/web/static/` is what `pnpm run build` writes from `frontend/` and
-`packages/chat/`, and the runner serves it as it is committed: an edit made
+`src/ponos/web/static/` is what `pnpm run build` writes in `frontend/` from
+`apps/console/` and `packages/chat/`, and the runner serves it as it is committed: an edit made
 there by hand is an edit the next build silently undoes. So a commit that stages
-a change under `static/` must stage one under either of them too — the source it
+a change under `static/` must stage one under one of them too — the source it
 was built from.
 
 The question is asked of the index, not of the files pre-commit hands over:
@@ -21,7 +21,7 @@ import subprocess
 import sys
 
 STATIC = "src/ponos/web/static/"
-SOURCES = ("frontend/", "packages/chat/")
+SOURCES = ("apps/console/", "frontend/", "packages/chat/")
 
 
 def staged() -> list[str]:

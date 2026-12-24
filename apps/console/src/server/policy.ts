@@ -5,6 +5,9 @@ import { createHash } from "node:crypto"
 /** What an answer that is no page is served under: opened on its own, it runs and loads nothing. */
 const LOCKED = "default-src 'none'; frame-ancestors 'none'"
 
+/** The service worker's own: its policy is the one it runs under, and it fetches. */
+export const WORKER_POLICY = "default-src 'self'"
+
 /** A year, once the proxy says HTTPS. */
 export const HSTS = "max-age=31536000"
 

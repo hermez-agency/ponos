@@ -208,9 +208,14 @@ export class Asking {
     return `${this.secure() ? "https" : "http"}://${host || `${bound.host}:${bound.port}`}`
   }
 
+  /** The language the configuration opens the console in, null when it says none. */
+  configured(): PageLanguage | null {
+    const asked = interfaceLanguage(this.console.config.runner)
+    return asked ? understood(asked) : null
+  }
+
   /** The language these pages are written in: the file's, else the browser's. */
   language(): PageLanguage {
-    const asked = interfaceLanguage(this.console.config.runner)
-    return asked ? understood(asked) : languageOf(this.header("Accept-Language"))
+    return this.configured() ?? languageOf(this.header("Accept-Language"))
   }
 }

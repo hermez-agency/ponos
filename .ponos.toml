@@ -3,8 +3,8 @@
 # whole belongs there.
 generated = [
     "src/ponos/web/static/**",
-    "frontend/src/lib/api-types.d.ts",
+    "apps/console/src/lib/api-types.d.ts",
 ]
 # `pnpm run types` reads the schema with FastAPI, which a fresh worktree has only once
 # `uv sync` has made its `.venv`.
-build = "uv sync --frozen --no-dev && pnpm install --frozen-lockfile --filter ponos-console... && cd frontend && pnpm run types && pnpm run build"
+build = "uv sync --frozen --no-dev && pnpm install --frozen-lockfile --filter ponos-console... && pnpm --filter @ponos/console run types && pnpm --filter ponos-console run build"

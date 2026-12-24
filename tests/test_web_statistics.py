@@ -552,7 +552,7 @@ def a_message_written_to_a_ticket_reaches_every_open_console() -> None:
 
 @case
 def a_password_is_masked_and_what_only_talks_of_one_is_left_alone() -> None:
-    """The sentences `frontend/src/lib/secrets.test.ts` reads, read here too.
+    """The sentences `apps/console/src/lib/secrets.test.ts` reads, read here too.
 
     Masked, the label stays and the value goes: the next session still knows
     a password was given, and has to ask for it some other way.
@@ -595,7 +595,7 @@ def a_password_is_masked_and_what_only_talks_of_one_is_left_alone() -> None:
 @case
 def the_page_and_the_runner_know_the_same_tokens() -> None:
     """`secrets.ts` warns about what `redaction` masks: the same list, twice."""
-    source = (Path(__file__).resolve().parents[1] / "frontend/src/lib/secrets.ts").read_text()
+    source = (Path(__file__).resolve().parents[1] / "apps/console/src/lib/secrets.ts").read_text()
     listed = re.search(r"export const TOKENS[^\[]*\[(.*?)\n\]", source, re.S)
     assert listed, "secrets.ts lost its TOKENS"
     written = re.findall(r"String\.raw`(.*?)`,", listed.group(1))
@@ -1434,7 +1434,7 @@ def the_door_is_drawn_in_the_consoles_palette_in_both_themes() -> None:
     """Brand Assets' theme, dark unless the console was switched to light."""
     from ponos.web import server as web_server
 
-    theme = (ROOT / "frontend" / "src" / "theme.css").read_text()
+    theme = (ROOT / "apps/console/src/theme.css").read_text()
     light, dark = re.split(r"\n\s*\.dark \{", theme, maxsplit=1)
     for name in ("background", "card", "primary", "muted", "border", "input", "foreground"):
         ours = re.findall(rf"--{name}:([^;]+);", web_server._STYLE)

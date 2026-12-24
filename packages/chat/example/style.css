@@ -3,7 +3,7 @@
 
 /* Brand Assets' theme, as its registry wrote it for the console: one copy in
    the repository. Another project writes its own (see `../styles.css`). */
-@import "../../../frontend/src/theme.css";
+@import "../../../apps/console/src/theme.css";
 @import "../styles.css";
 
 /* The example draws the source: `dist/` may not be built. */

@@ -4,7 +4,11 @@
  * past the credentials is reported.
  */
 
+import { existsSync } from "node:fs"
+import { join } from "node:path"
+
 import { LANGUAGES, length, lines, trim } from "@ponos/core"
+import { inContainer } from "@ponos/core/agent"
 import { AccountRefused, type ConfigChange, SHORTEST_PASSWORD, StoreError } from "@ponos/db"
 
 import type { PonosConsole } from "./console.ts"
@@ -54,4 +58,13 @@ export function firstConnection(console: PonosConsole, given: FirstConnection) {
     }
   }
   return { steps, problem, email }
+}
+
+/**
+ * A fresh container whose steps nobody has gone through yet, which a file of its state says
+ * — `pending` of `web/setup.py`. A container only: a machine that installed itself was never
+ * sent to the steps.
+ */
+export function stepsPending({ machine, state }: PonosConsole): boolean {
+  return inContainer(machine) && !existsSync(join(state, "first-connection"))
 }
