@@ -427,10 +427,14 @@ copy, no token to paste.
    code, which the console exchanges for the app's credentials — once, within the hour,
    and only with the `state` it sent out, which is good once and for an hour too.
 3. The console goes straight on to the app's installation page: pick the repositories.
-4. GitHub sends you back to **Settings › GitHub**, which says *GitHub connected*, as which
-   app, on which account, and lists the repositories it reaches. *Add repositories* leads
-   back to the installation page; *Disconnect* deletes the credentials from this machine
-   and says where to delete the app on GitHub.
+4. GitHub sends you back to where you started. From **Settings › GitHub**, the page says
+   *GitHub connected*, as which app, on which account, and lists the repositories it
+   reaches. *Add repositories* leads back to the installation page; *Disconnect* deletes
+   the credentials from this machine and says where to delete the app on GitHub. From the
+   first connection, you are back on its GitHub step, which says *GitHub is connected* and
+   offers *Continue*. A return that says nothing of its start — an installation changed
+   from GitHub itself — opens the first connection while it is unfinished, the Settings
+   otherwise.
 
 The browser has to reach the console for the two ways back — `localhost` is enough, the
 redirections happen in your browser. The console uses the address you reached it by, or
