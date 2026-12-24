@@ -36,6 +36,7 @@ import {
   type Collection,
   type Comment,
   kept,
+  Missing,
   type NewPicture,
   options,
   type Page,
@@ -161,9 +162,14 @@ export class Ledger {
   update(id: string, values: Readonly<Record<string, Writing>>): void {
     const record = getTicket(this.#board, id)
     if (!record) return this.pages.update(id, values)
-    const row = this.#row(values)
-    updateTicket(this.#board, record.id, row)
-    this.#settle(record.id, row)
+    this.change(record.id, this.#row(values))
+  }
+
+  /** The same for a ticket, by the columns of its row; throws for one that is not here. */
+  change(id: string, values: TicketValues): void {
+    const changed = updateTicket(this.#board, id, values)
+    if (!changed) throw new Missing(`no ticket ${id}`)
+    this.#settle(changed.id, values)
   }
 
   /**

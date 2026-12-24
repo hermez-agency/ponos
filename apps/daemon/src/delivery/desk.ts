@@ -2,7 +2,7 @@
 
 import { randomUUID } from "node:crypto"
 
-import { type Agent, type Kind, type Project, shortId } from "@ponos/core"
+import { type Agent, type Kind, type Project, shortId, type Verdict } from "@ponos/core"
 import { type HistoryEntry, logFile, stateDir, type TicketRecord } from "@ponos/db"
 
 import type { Desk } from "../desk.ts"
@@ -18,7 +18,7 @@ export interface DeliveryDesk extends Desk {
   /** Which runner a ticket in progress is with. */
   readonly agentLabel: string
   /** Is there less credit left than what is kept in reserve? No session starts then. */
-  underReserve: () => boolean
+  underReserve: () => Promise<boolean>
   /** The moment before which nothing is done with that ticket. */
   momentOf: (ticket: TicketRecord) => Promise<Date | null>
   /** The ticket's text as a session reads it; `done` adds what was done of it. */
@@ -46,7 +46,7 @@ export interface DeliveryDesk extends Desk {
   /** What the session committed in the project's clone since, which no pull request carries. */
   keptCommits: (job: Job, since: Date) => Promise<string>
   /** One moment of a ticket, said everywhere it is worth saying. */
-  tell: (ticket: TicketRecord, told: { event: string; verdict: string; body: string; project: string; summary: string }) => void
+  tell: (ticket: TicketRecord, told: { event: string; verdict: Verdict; body: string; project: string; summary: string }) => void
   /** Do that ticket's work so that whatever it throws is that ticket's failure alone. */
   guarded: (ticket: TicketRecord, work: () => Promise<HistoryEntry | null>) => Promise<HistoryEntry | null>
 }

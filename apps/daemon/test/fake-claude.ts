@@ -21,6 +21,8 @@ export interface Play {
   waits?: "signal" | "go"
   /** Leave a process of its own behind, whose pid is written in `left`. */
   leaves?: boolean
+  /** Files it leaves where it works, by their name. */
+  writes?: Readonly<Record<string, string>>
   stderr?: string
   code?: number
   /** End itself with that signal, as a kill from outside would. */
@@ -71,6 +73,7 @@ if (play.leaves) {
   writeFileSync(join(root, "left"), String(left.pid))
 }
 writeFileSync(join(root, "ready"), "")
+for (const [name, text] of Object.entries(play.writes ?? {})) writeFileSync(name, text)
 if (play.stderr) process.stderr.write(play.stderr)
 if (play.waits === "signal") setInterval(() => {}, 1000)
 else {

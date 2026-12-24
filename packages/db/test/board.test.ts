@@ -275,6 +275,18 @@ test("a ready ticket whose moment has not come waits, and the daemon is told of 
   expect(status(later)).toBe("ready")
 })
 
+test("a ticket changed by the columns of its row waits and nudges alike, and one that is not here throws", () => {
+  const on = board()
+  let told = 0
+  const written = ledger(on, { nudge: () => (told += 1) })
+  const id = written.create("tickets", "un")
+  written.change(id, { status: "ready", scheduled: new Date(Date.now() + 3_600_000).toISOString() })
+  expect([getTicket(on, id)?.status, told]).toEqual(["waiting", 0])
+  written.change(id, { status: "ready", scheduled: "" })
+  expect([getTicket(on, id)?.status, told]).toEqual(["ready", 1])
+  expect(() => written.change("f".repeat(32), { title: "Personne" })).toThrow(Missing)
+})
+
 // -- the journal of the board ------------------------------------------------
 
 test("the last conflict of each page is found however old it is", () => {

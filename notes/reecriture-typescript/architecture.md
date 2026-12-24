@@ -242,8 +242,26 @@ Toujours dans `apps/console/src/server/` (PON-872).
 - **Des flux enregistrés servent de référence** (`test/streams/`) : de vraies sessions, dont chaque lettre
   et chaque chiffre ont été tirés au sort. Les deux programmes en lisent les mêmes étapes, le même coût et
   la même fin. Le faux `claude` (`test/fake-claude.ts`) joue le reste.
-- **Reste à écrire** : ce qui prépare un ticket et ce qui en rend compte (PON-886), puis les places
-  (PON-876).
+
+## La préparation et les comptes rendus
+
+Écrit par PON-886, dans `apps/daemon/src/` :
+
+- **`preparation.ts` va d'un ticket prêt à un ticket pris** : son projet, son texte, son titre, son type,
+  son modèle, ses accès, son plan, puis la réclamation. Chaque décision a son module dans `preparation/`.
+  Un ticket inutilisable s'arrête là, avec sa question ; un ticket déplacé entre-temps est laissé où il est.
+- **`reports/` est tout ce qui s'écrit autour d'une session** : les colonnes, les commentaires, les fins, les
+  attentes de crédit, la connexion, la place qui reste. `reporting()` en donne à la livraison ce que
+  `DeliveryDesk` attendait.
+- **Ce qui n'est pas porté se demande** : `CreditDesk` (attentes, usage, dépense du jour), `Outward` (cloche,
+  écran, téléphones), `AccessDesk` et `PreparationDesk`. PON-876, PON-877 et PON-878 les fournissent ; un test
+  y met des listes (`test/run-support.ts`).
+- **Toute session se paie par `paid`** (`session/paid.ts`) : son coût, sa part des cœurs, son arrêt demandé, et
+  les messages qu'elle n'a pas lus. Les deux sessions de la relecture (`review-sessions.ts`) y passent aussi.
+- **Le même ticket est joué des deux côtés.** `ticket-journey.test.ts` prépare, joue et rend un ticket ici, puis
+  par le Python, chacun sur sa machine jetable, et compare tout : statut, texte, commentaires, notifications.
+- **Reste à écrire** : le chemin d'une session et de son résultat (`execution.py`) et les places (PON-876). Le
+  test du parcours en tient lieu pour un texte.
 
 ## Partager `core` et `chat` sans npm
 

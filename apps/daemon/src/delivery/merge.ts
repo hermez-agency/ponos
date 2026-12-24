@@ -155,7 +155,7 @@ async function handedOver(
   if (project.path === null) return false
   const head = await pullRequestHead(desk.github, url)
   if (head && mended(desk.board, ticket.id, head)) return false
-  if (desk.underReserve()) {
+  if (await desk.underReserve()) {
     desk.claimed.add(ticket.id)
     return true
   }
@@ -185,7 +185,7 @@ async function catchUp(
   desk.say(`  · ${ticket.title} — merge refused, replaying ${branch} onto ${base}`)
   const failure = await replayPushed(desk.github, project.path, { branch, onto: base, workdir, settle })
   if (isConflict(failure) && resolvesConflicts(desk.config.runner, project.name)) {
-    if (desk.underReserve()) {
+    if (await desk.underReserve()) {
       desk.claimed.add(ticket.id)
       return null
     }

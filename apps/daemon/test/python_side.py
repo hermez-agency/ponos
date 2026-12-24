@@ -15,8 +15,10 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from ponos import progress, prompt, session  # noqa: E402
+from ponos import channels, config, progress, prompt, session  # noqa: E402
 from ponos.config import BrowserProfile  # noqa: E402
+from ponos.runner import Runner  # noqa: E402
+from ponos.ticket import Job  # noqa: E402
 
 
 def stream(asked: dict[str, Any]) -> dict[str, Any]:
@@ -106,7 +108,50 @@ def commands(asked: list[dict[str, Any]]) -> list[list[str]]:
     ]
 
 
-COMMANDS = {"constants": constants, "stream": stream, "prompts": prompts, "commands": commands}
+def ticket(asked: dict[str, Any]) -> dict[str, Any]:
+    """One ticket of the board this process was given, prepared and carried out as a pass does.
+
+    Only what would leave the machine is a double: the screen and the phones are lists.
+    """
+    shown: list[dict[str, Any]] = []
+    sent: list[str] = []
+
+    def notify(title: str, body: str, **rest: Any) -> None:
+        shown.append({"title": title, "text": body, **rest})
+
+    def announce(settings: config.Notify, text: str, **about: Any) -> int:
+        sent.append(text)
+        return 1
+
+    runner = Runner(config.load(Path(asked["config"])), quiet=True)
+    runner._notify = notify  # type: ignore[method-assign]  # a double: nothing on the screen
+    channels.announce = announce
+    (one,) = runner.requested(asked["ticket"])
+    job = runner._guarded(one, runner.prepare, one)
+    if not isinstance(job, Job):
+        return {"job": None, "result": job, "shown": shown, "sent": sent}
+    prepared = {
+        "kind": job.kind,
+        "model": job.model,
+        "chosen": job.chosen,
+        "branch": job.branch,
+        "workdir": str(job.workdir),
+        "body": job.body,
+        "comments": job.comments,
+        "notes": job.notes,
+        "delivers": job.delivers,
+    }
+    result = runner._guarded(one, runner.execute, job)
+    return {"job": prepared, "result": result, "shown": shown, "sent": sent}
+
+
+COMMANDS = {
+    "constants": constants,
+    "stream": stream,
+    "prompts": prompts,
+    "commands": commands,
+    "ticket": ticket,
+}
 
 if __name__ == "__main__":
     print(json.dumps(COMMANDS[sys.argv[1]](json.load(sys.stdin))))  # type: ignore[operator]

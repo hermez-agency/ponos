@@ -146,7 +146,7 @@ describe("the validated column", () => {
   })
 
   test("under the credit reserve, merges go on and publications wait", async () => {
-    const { desk } = scene({ run: { underReserve: () => true } })
+    const { desk } = scene({ run: { underReserve: () => Promise.resolve(true) } })
     const waiting = newTicket(desk.board, "A post", { status: "validated", kind: "publication" })
     expect(await deliver(desk)).toMatchObject([{ status: "done", merged: PULL }])
     expect(desk.sent).toEqual([])

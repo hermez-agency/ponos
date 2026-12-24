@@ -174,10 +174,10 @@ export function board(on: Machine): Database {
 export const voice = new Voice("en")
 
 /** The configuration a file of the case's own reads as; without one, the defaults. */
-export function config(on: Machine, text = ""): Config {
+export function config(on: Machine, text = "", secrets: Record<string, string> = {}): Config {
   const path = join(on.root, "config", "ponos", "config.toml")
   write(dirname(path), { "config.toml": text })
-  return load({ path, secrets: {}, machine: installation({ HOME: on.root, PATH: on.bin }) })
+  return load({ path, secrets, machine: installation({ HOME: on.root, PATH: on.bin }) })
 }
 
 /** What a run did to the board and said, for a case to read back. */
