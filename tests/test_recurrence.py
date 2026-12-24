@@ -14,7 +14,7 @@ from support import (
     case,
 )
 
-from ponos import projects, schedules, state, store, workspace
+from ponos import projects, schedules, state, store, workflows, workspace
 from ponos import ticket as ticket_module
 from ponos.runner import Runner
 
@@ -330,6 +330,65 @@ def a_last_ticket_that_no_longer_exists_never_wedges_its_schedule(state_home: Pa
     stale = (datetime.now().astimezone() - timedelta(hours=2)).isoformat()
     runner = _recurring([_schedule_page("s-1", next=stale, last_ticket="t-gone")])
     assert len(runner.recur()) == 1
+
+
+def _one_node_workflow() -> str:
+    graph = workflows.read_graph([{"id": "a", "type": "prompt", "text": "Faire le point."}], [])
+    return workflows.save("", "Le point", "", graph).id
+
+
+@case
+def a_schedule_of_a_workflow_launches_it_and_waits_for_its_execution(state_home: Path) -> None:
+    """No ticket of its own, and the rule of a ticket for the previous execution."""
+    workflow = _one_node_workflow()
+
+    def due(hours: int, status: str = "") -> Runner:
+        stale = (datetime.now().astimezone() - timedelta(hours=hours)).isoformat()
+        return _recurring(
+            [_schedule_page("s-1", next=stale, workflow=workflow)],
+            tickets={"t-node": _ticket_page("t-node", status)} if status else {},
+        )
+
+    runner = due(2)
+    (born,) = runner.recur()
+    assert _schedules(runner).created == [], "the daemon makes the tickets, node by node"
+    (run,) = workflows.runs(schedule="s-1")
+    assert born["run"] == run.id and run.status == "running"
+    assert [row["run"] for row in state.occurrences("s-1")] == [run.id]
+
+    # Under way, its node not decided yet, then on a ticket still open: skipped.
+    assert due(3).recur() == []
+    step = workflows.steps(run.id)["a"]
+    step.status, step.ticket = workflows.RUNNING, "t-node"
+    workflows.keep(run.id, step)
+    for hours, status in enumerate(("ready", "progress", "review", "validated"), 4):
+        assert due(hours, status).recur() == [], status
+    assert len(workflows.runs(schedule="s-1")) == 1
+    assert state.occurrences("s-1")[0]["outcome"] == "skipped"
+
+    # Held on a blocked ticket is blocked: the next occurrence is a fresh try.
+    assert len(due(9, "blocked").recur()) == 1
+    for one in workflows.runs(schedule="s-1"):
+        workflows.end(one.id, workflows.DONE)
+    assert len(due(10).recur()) == 1
+
+
+@case
+def a_schedule_whose_workflow_was_deleted_says_so_and_makes_nothing(state_home: Path) -> None:
+    workflow = _one_node_workflow()
+    workflows.delete(workflow)
+    stale = (datetime.now().astimezone() - timedelta(hours=2)).isoformat()
+    runner = _recurring([_schedule_page("s-1", next=stale, workflow=workflow)])
+    assert runner.recur() == []
+    assert _schedules(runner).created == []
+    (row,) = state.occurrences("s-1")
+    assert (row["outcome"], row["reason"]) == ("failed", "its workflow was deleted")
+    try:
+        runner.launch("s-1")
+    except ValueError as error:
+        assert "deleted" in str(error)
+    else:
+        raise AssertionError("a deleted workflow was launched")
 
 
 @case

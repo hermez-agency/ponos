@@ -82,6 +82,7 @@ class AuditEntry(Shape):
         "on",
         "goal",
         "launched",
+        "workflow",
         "result",
         "revise",
         "forked",

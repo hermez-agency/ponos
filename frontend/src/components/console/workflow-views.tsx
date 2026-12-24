@@ -21,7 +21,8 @@ import { locale } from "@/lib/recurrence"
 import { canAct } from "@/lib/role"
 import type { WorkflowDetail, WorkflowRun, WorkflowRunSummary, WorkflowStep } from "@/lib/types"
 import { cn } from "@/lib/utils"
-import { toldWorkflow, workflowFrench } from "@/lib/workflow-words"
+import { RUN_WORDS, toldWorkflow, workflowFrench } from "@/lib/workflow-words"
+import { scheduleHref } from "@/resources/schedules"
 import { ticketHref } from "@/resources/tickets"
 import { workflowHref, workflowRunHref, type WorkflowItem, type WorkflowRunItem } from "@/resources/workflows"
 
@@ -36,13 +37,6 @@ const Graph = workflowView<WorkflowItem>()
 export function WorkflowForm() {
   return useFrench(workflowFrench) ? <Graph /> : null
 }
-
-const RUN_WORDS = {
-  running: "In progress",
-  done: "Finished",
-  failed: "Stopped on a failure",
-  stopped: "Stopped by hand",
-} as const
 
 const RunBadge = ({ status }: { status: WorkflowRun["status"] }) => {
   const t = useT()
@@ -260,6 +254,26 @@ export function WorkflowRunPage() {
           </Button>
         ) : null}
       </div>
+      {run.ticket ? (
+        <p className="text-sm" data-slot="workflow-run-ticket">
+          {t("Launched from the ticket")}{" "}
+          <Link to={ticketHref(run.ticket.id)} className="underline underline-offset-2">
+            {[run.ticket.public_id, run.ticket.title].filter(Boolean).join(" · ")}
+          </Link>
+        </p>
+      ) : null}
+      {run.schedule ? (
+        <p className="text-sm" data-slot="workflow-run-schedule">
+          {t("Launched by the recurrence")}{" "}
+          {run.schedule.exists ? (
+            <Link to={scheduleHref(run.schedule.id)} className="underline underline-offset-2">
+              {run.schedule.name}
+            </Link>
+          ) : (
+            <span>{run.schedule.name || "—"}</span>
+          )}
+        </p>
+      ) : null}
       {run.note ? (
         <Alert variant="destructive">
           <AlertDescription>{t(NOTES[run.note], { detail: run.detail })}</AlertDescription>

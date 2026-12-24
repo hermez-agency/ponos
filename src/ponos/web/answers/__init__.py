@@ -349,6 +349,7 @@ from .statistics import (
 )
 from .transfer import Imported, SecretName, SecretsToType, TransferCategory, VaultName
 from .workflows import (
+    TicketWorkflowRun,
     Workflow,
     WorkflowDetail,
     WorkflowEdge,
@@ -360,6 +361,8 @@ from .workflows import (
     WorkflowRun,
     WorkflowRunSummary,
     Workflows,
+    WorkflowSourceSchedule,
+    WorkflowSourceTicket,
     WorkflowStep,
 )
 
@@ -642,6 +645,7 @@ __all__ = [
     "TicketProject",
     "TicketResult",
     "TicketScheduled",
+    "TicketWorkflowRun",
     "TicketValidation",
     "Totals",
     "Transcribed",
@@ -687,6 +691,8 @@ __all__ = [
     "WorkflowPosition",
     "WorkflowRun",
     "WorkflowRunSummary",
+    "WorkflowSourceSchedule",
+    "WorkflowSourceTicket",
     "Workflows",
     "WorkflowStep",
 ]

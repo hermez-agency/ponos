@@ -83,6 +83,11 @@ class Run:
     detail: str = ""
     created_at: str = ""
     ended_at: str = ""
+    # What launched it, "" for a launch by hand: a schedule, or a ticket.
+    schedule: str = ""
+    ticket: str = ""
+    # What that ticket hands the first node: (name, text) pairs, as they were.
+    given: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass
@@ -291,7 +296,7 @@ def decision_prompt(node: dict[str, Any], results: Sequence[tuple[str, str]]) ->
     """What the light model is asked: one of the node's outputs, and why."""
     kind = "Condition" if node["type"] == "if" else "Question"
     listed = "\n".join(f"- {key}: {meaning}" for key, (_, meaning) in choices(node).items())
-    given = "\n\n".join(f"Result of “{name}”:\n{quoted(result)}" for name, result in results)
+    given = "\n\n".join(f"From “{name}”:\n{quoted(result)}" for name, result in results)
     return (
         "You choose the way one step of a workflow goes. Answer with one JSON object and "
         'nothing else: {"choice": "<one of the keys below>", "reason": "<one or two '
@@ -330,7 +335,10 @@ def decision(node: dict[str, Any], answer: str) -> tuple[str, str] | None:
 # -- ponos.db ------------------------------------------------------------------
 
 _WORKFLOW = "id, name, project, graph, created_at, edited_at"
-_RUN = "id, workflow, name, project, graph, status, note, detail, created_at, ended_at"
+_RUN = (
+    "id, workflow, name, project, graph, status, note, detail, created_at, ended_at, "
+    "schedule, ticket, given"
+)
 _STEP = "node, status, ticket, made, output, reason, tries, retry_at"
 
 
@@ -343,6 +351,7 @@ def _workflow(row: Sequence[Any]) -> Workflow:
 def _run(row: Sequence[Any]) -> Run:
     values = list(row)
     values[4] = json.loads(values[4])
+    values[12] = tuple((name, text) for name, text in json.loads(values[12] or "[]"))
     return Run(*values)
 
 
@@ -409,8 +418,18 @@ def delete(workflow: str) -> Workflow:
     return found
 
 
-def launch(workflow: str) -> Run:
-    """An execution of the workflow as it is now, for the daemon to advance."""
+def launch(
+    workflow: str,
+    *,
+    schedule: str = "",
+    ticket: str = "",
+    given: Sequence[tuple[str, str]] = (),
+) -> Run:
+    """An execution of the workflow as it is now, for the daemon to advance.
+
+    `schedule` or `ticket` is what launched it; `given` is what the nodes no
+    prompt comes before are handed, as they are handed an earlier result.
+    """
     found = get(workflow)
     if found is None:
         raise LookupError(f"no workflow with id {workflow}")
@@ -418,7 +437,7 @@ def launch(workflow: str) -> Run:
     run = uuid.uuid4().hex
     with db.transaction() as connection:
         connection.execute(
-            f"INSERT INTO workflow_runs ({_RUN}) VALUES (?, ?, ?, ?, ?, ?, '', '', ?, '')",
+            f"INSERT INTO workflow_runs ({_RUN}) VALUES (?, ?, ?, ?, ?, ?, '', '', ?, '', ?, ?, ?)",
             (
                 run,
                 found.id,
@@ -427,6 +446,9 @@ def launch(workflow: str) -> Run:
                 json.dumps(found.graph, ensure_ascii=False),
                 RUNNING,
                 _now(),
+                schedule.replace("-", ""),
+                ticket.replace("-", ""),
+                json.dumps(list(given), ensure_ascii=False),
             ),
         )
         connection.executemany(
@@ -446,10 +468,19 @@ def get_run(run: str) -> Run | None:
     return _run(row) if row else None
 
 
-def runs(workflow: str = "", *, status: str = "", limit: int = 50) -> list[Run]:
-    """Executions, the latest first — of one workflow, or in one status."""
+def runs(
+    workflow: str = "", *, status: str = "", schedule: str = "", ticket: str = "", limit: int = 50
+) -> list[Run]:
+    """Executions, the latest first — of one workflow, status, schedule or ticket."""
     wanted = [
-        (name, value) for name, value in (("workflow", workflow), ("status", status)) if value
+        (name, value)
+        for name, value in (
+            ("workflow", workflow),
+            ("status", status),
+            ("schedule", schedule.replace("-", "")),
+            ("ticket", ticket.replace("-", "")),
+        )
+        if value
     ]
     where = " AND ".join(f"{name} = ?" for name, _ in wanted)
     with db.transaction(immediate=False) as connection:
@@ -470,6 +501,17 @@ def steps(run: str) -> dict[str, Step]:
     for step in found:
         step.made = bool(step.made)
     return {step.node: step for step in found}
+
+
+def tickets_of_schedule(schedule: str) -> list[str]:
+    """The tickets made by the executions a schedule launched."""
+    with db.transaction(immediate=False) as connection:
+        rows = connection.execute(
+            "SELECT s.ticket FROM workflow_steps s JOIN workflow_runs r ON r.id = s.run "
+            "WHERE r.schedule = ? AND s.made = 1",
+            (schedule.replace("-", ""),),
+        ).fetchall()
+    return [str(row[0]) for row in rows]
 
 
 def _going(connection: sqlite3.Connection, run: str) -> bool:

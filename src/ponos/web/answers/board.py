@@ -6,6 +6,7 @@ from typing import Literal
 
 from .base import ColumnKey, Shape, omitted
 from .projects import Picture
+from .workflows import TicketWorkflowRun
 
 
 class Words(Shape):
@@ -238,6 +239,8 @@ class TicketDetail(Ticket):
     """The model it runs on: the last session's own word, then the column, then the defaults."""
     schedule: Origin = omitted()
     """The schedule it was born of, left out for a ticket no schedule made."""
+    workflow_runs: list[TicketWorkflowRun] = omitted()
+    """The executions launched from it, the latest first — left out when there is none."""
     on: str = omitted()
     """The prompt run at every change of the ticket's status, empty for none."""
     validation: str = omitted()

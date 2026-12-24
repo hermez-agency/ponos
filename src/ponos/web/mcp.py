@@ -2044,6 +2044,9 @@ def _schedule_line(row: dict[str, Any], body: str | None = None) -> dict[str, An
         "tickets_born": "ready",
         "problem": row["problem"],
     }
+    if row.get("workflow"):
+        # It makes no ticket of its own: it launches this workflow.
+        line["launches_workflow"] = row["workflow_name"]
     if body is not None:
         line["description"] = body
     return line

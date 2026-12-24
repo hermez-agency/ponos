@@ -509,6 +509,16 @@ def _schedule_page(page_id: str, **values: Any) -> store.Page:
                 else {}
             ),
             **(
+                {
+                    "Workflow": {
+                        "type": "rich_text",
+                        "rich_text": [{"plain_text": values["workflow"]}],
+                    }
+                }
+                if values.get("workflow")
+                else {}
+            ),
+            **(
                 {"Effort": {"type": "select", "select": {"name": values["effort"]}}}
                 if values.get("effort")
                 else {}

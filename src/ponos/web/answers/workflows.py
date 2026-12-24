@@ -83,6 +83,30 @@ class WorkflowStep(Shape):
     reason: str
 
 
+class WorkflowSourceTicket(Shape):
+    """The ticket an execution was launched from."""
+
+    id: str
+    public_id: str
+    title: str
+
+
+class WorkflowSourceSchedule(Shape):
+    """The schedule that launched an execution."""
+
+    id: str
+    name: str
+    exists: bool
+    """False once the schedule was deleted."""
+
+
+class TicketWorkflowRun(WorkflowRunSummary):
+    """One execution launched from a ticket, as its page lists it."""
+
+    workflow: str
+    name: str
+
+
 class WorkflowRun(Shape):
     id: str
     workflow: str
@@ -100,6 +124,10 @@ class WorkflowRun(Shape):
     edges: list[WorkflowEdge]
     steps: list[WorkflowStep]
     """The same nodes, in the order they are reached."""
+    ticket: WorkflowSourceTicket = omitted()
+    """Only when it was launched from a ticket."""
+    schedule: WorkflowSourceSchedule = omitted()
+    """Only when a schedule launched it."""
 
 
 class WorkflowNamed(Shape):

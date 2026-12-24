@@ -115,9 +115,16 @@ class WorkflowRuns(Base):
     def _results(
         self, run: workflows.Run, steps: dict[str, workflows.Step], node: str
     ) -> list[tuple[str, str]]:
-        """(name, result) of what reaches a node, as the tickets ended."""
+        """(name, result) of what reaches a node, as the tickets ended.
+
+        A node no prompt comes before — the first one, or what an `if` or a
+        switch leads to from it — is handed what the launch was given.
+        """
+        sources = workflows.carried(run.graph, steps, node)
+        if not sources:
+            return list(run.given)
         found = []
-        for source in workflows.carried(run.graph, steps, node):
+        for source in sources:
             record = tickets.get(steps[source["id"]].ticket)
             result = (record.result or record.pull_request) if record else ""
             found.append((workflows.title_of(source), result))
@@ -129,7 +136,8 @@ class WorkflowRuns(Base):
         results = self._results(run, workflows.steps(run.id), node_id)
         if results:
             said = self.voice
-            body += f"\n\n---\n\n{said.say('workflow-context')}\n\n" + "\n\n".join(
+            key = "workflow-given" if results == list(run.given) else "workflow-context"
+            body += f"\n\n---\n\n{said.say(key)}\n\n" + "\n\n".join(
                 f"**{name}**\n\n{workflows.quoted(result)}" for name, result in results
             )
         record = tickets.create(

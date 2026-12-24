@@ -15,11 +15,12 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { PRIMARY_EDGE, PRIMARY_FILL, PRIMARY_HOVER } from "@/lib/primary-tint"
-import { t } from "@/lib/i18n"
+import { t, useFrench } from "@/lib/i18n"
 import { nextAfter, zoneOf } from "@/lib/occurrences"
 import { WEEKDAYS, clockOf, dayName, locale, ruleOf, weekdayOf } from "@/lib/recurrence"
 import { runnerZone } from "@/lib/runner-zone"
 import { cn } from "@/lib/utils"
+import { workflowFrench } from "@/lib/workflow-words"
 
 /* The schedule's form, as a question asked in a few clicks rather than seven
  * fields to fill in.
@@ -171,6 +172,7 @@ function Summary({ data, original }: { data: Record<string, unknown>; original?:
   const at = String(data.at ?? "")
   const day = String(data.day ?? "")
   const active = data.active === true
+  const workflow = data.launches === "workflow"
   const rule = ruleOf({ cadence, at, day })
 
   const said = original?.active === true ? String(original.next ?? "") : ""
@@ -198,11 +200,17 @@ function Summary({ data, original }: { data: Record<string, unknown>; original?:
       <CalendarClock />
       <span>
         {!rule || !when
-          ? t("Choose a cadence and an hour to see when the next ticket is created.")
+          ? workflow
+            ? t("Choose a cadence and an hour to see when the workflow is launched.")
+            : t("Choose a cadence and an hour to see when the next ticket is created.")
           : `${rule}. ${
-              active
-                ? t("Next ticket: {{when}}.", { when })
-                : t("Next ticket, once it is turned on: {{when}}.", { when })
+              workflow
+                ? active
+                  ? t("Next launch: {{when}}.", { when })
+                  : t("Next launch, once it is turned on: {{when}}.", { when })
+                : active
+                  ? t("Next ticket: {{when}}.", { when })
+                  : t("Next ticket, once it is turned on: {{when}}.", { when })
             }`}
       </span>
     </p>
@@ -232,10 +240,14 @@ export function RecurrenceFields() {
   // The list it was opened over, narrowed to one project: the schedule is for that one.
   const narrowed = String(useChildViewRoute()?.parentParams.filter?.project ?? "")
 
-  const field = (name: string) => {
+  const workflow = data.launches === "workflow"
+  // What says "workflow" is in the workflows' own dictionary, off the first load.
+  useFrench(workflowFrench)
+
+  const field = (name: string, changes?: { label: string }) => {
     const input = inputs.find((candidate) => candidate.name === name)
     return input ? (
-      <InputControllerProvider key={`${input.id}${input.name}${form.version}`} formInput={input} />
+      <InputControllerProvider key={`${input.id}${input.name}${form.version}`} formInput={changes ? { ...input, ...changes } : input} />
     ) : null
   }
 
@@ -266,7 +278,9 @@ export function RecurrenceFields() {
       data-recurrence-form
       className="flex flex-col gap-5 [&_[data-slot=field]]:my-0 [&_[data-slot=field-label]]:text-muted-foreground [&_[data-slot=field-label]]:text-xs"
     >
-      {field("name")}
+      {field("name", workflow ? { label: "Name" } : undefined)}
+      {field("launches")}
+      {workflow ? field("workflow") : null}
       <Section title={t("When?")}>
         {field("cadence")}
         <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
@@ -280,18 +294,23 @@ export function RecurrenceFields() {
         </div>
         <Summary data={data} original={form.originalData as Record<string, unknown> | undefined} />
       </Section>
-      <WithProjects>{field("project_id")}</WithProjects>
-      {field("goal_id")}
-      <div className="grid gap-4 sm:grid-cols-2">
-        {field("model")}
-        {field("effort")}
-        {field("priority")}
-      </div>
-      {field("type")}
-      {type === "" || type === "code" ? field("subtype") : null}
-      {field("validation")}
-      {field("body")}
-      {field("on")}
+      {/* What a ticket is born with: a workflow says its own. */}
+      {workflow ? null : (
+        <>
+          <WithProjects>{field("project_id")}</WithProjects>
+          {field("goal_id")}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {field("model")}
+            {field("effort")}
+            {field("priority")}
+          </div>
+          {field("type")}
+          {type === "" || type === "code" ? field("subtype") : null}
+          {field("validation")}
+          {field("body")}
+          {field("on")}
+        </>
+      )}
     </div>
   )
 }

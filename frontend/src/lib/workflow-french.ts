@@ -102,4 +102,21 @@ export const WORKFLOW_FRENCH: Record<string, string> = {
   "an execution of this workflow is running: stop it first":
     "une exécution de ce workflow est en cours : arrêtez-la d’abord",
   "this execution is already over": "cette exécution est déjà terminée",
+  "Launched from the ticket": "Lancé depuis le ticket",
+  "Launched by the recurrence": "Lancé par la récurrence",
+  // A recurrence that launches one.
+  "its workflow was deleted": "son workflow a été supprimé",
+  "Launches": "Lance",
+  "A ticket": "Un ticket",
+  "A workflow": "Un workflow",
+  "Launched as it is at that moment. None is launched while the previous execution is still open.":
+    "Lancé tel qu’il est à ce moment-là. Aucun n’est lancé tant que l’exécution précédente est ouverte.",
+  "Choose the workflow to launch.": "Choisissez le workflow à lancer.",
+  "Choose a cadence and an hour to see when the workflow is launched.":
+    "Choisissez une cadence et une heure pour voir quand le workflow sera lancé.",
+  "Next launch: {{when}}.": "Prochain lancement : {{when}}.",
+  "Next launch, once it is turned on: {{when}}.": "Prochain lancement, une fois activée : {{when}}.",
+  "Open the execution": "Ouvrir l’exécution",
+  "Its workflow was deleted: it launches nothing.": "Son workflow a été supprimé : elle ne lance rien.",
+  "The execution of the previous run was still open.": "L’exécution précédente était encore ouverte.",
 }

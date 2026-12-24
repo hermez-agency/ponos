@@ -28,6 +28,7 @@ The figures are computed here rather than in the browser for the reason
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from datetime import date, timedelta, tzinfo
 from typing import Any
 
@@ -60,9 +61,15 @@ def linked(
     tickets: list[dict[str, Any]],
     history: list[dict[str, Any]],
     occurrences: list[dict[str, Any]],
+    made: Iterable[str] = (),
 ) -> dict[str, str]:
-    """{ticket id: how it is known to be this schedule's — `recorded` or `title`}."""
+    """{ticket id: how it is known to be this schedule's — `recorded` or `title`}.
+
+    `made` are the tickets of the executions it launched, for one that launches
+    a workflow: its own, without being an occurrence each.
+    """
     known: set[str] = {ids.bare(row.get("ticket")) for row in occurrences}
+    known.update(ids.bare(ticket) for ticket in made)
     for entry in history:
         if entry.get("status") != "scheduled":
             continue
@@ -157,13 +164,15 @@ def of(
     history: list[dict[str, Any]],
     occurrences: list[dict[str, Any]],
     zone: tzinfo | None = None,
+    made: Iterable[str] = (),
 ) -> dict[str, Any]:
     """What a schedule made, its passes, and the figures over them.
 
     `schedule` is a row as `Api._schedule` says it, `tickets` the board's cards,
     `occurrences` the schedule's own lines from `state.occurrences`.
     """
-    how = linked(schedule, tickets, history, occurrences)
+    made = {ids.bare(ticket) for ticket in made}
+    how = linked(schedule, tickets, history, occurrences, made)
     mine = sorted(
         (ticket for ticket in tickets if ids.bare(ticket.get("id")) in how),
         key=lambda ticket: timestamps.sortable(ticket.get("created")),
@@ -181,7 +190,7 @@ def of(
     ]
     # A ticket with no line of its own was born before the lines were kept:
     # its pass is said from the ticket, and marked as such.
-    told = {row["ticket"] for row in occurrences}
+    told = {row["ticket"] for row in occurrences} | made
     for ticket in mine:
         key = ids.bare(ticket["id"])
         if key in told:

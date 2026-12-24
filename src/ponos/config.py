@@ -1051,6 +1051,8 @@ PROPERTIES = {
     # What its tickets say of their Force validated: "forced" or "free", empty to
     # inherit the project's — see recurrence.py. Written on each ticket at birth.
     "validation": "Validation",  # select: forced, free, or none
+    # The workflow it launches instead of making a ticket, by its id; empty for a ticket.
+    "workflow": "Workflow",
 }
 
 # The five types of ticket, told apart by the road they take rather than by what

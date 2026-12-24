@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { api, why } from "@/lib/api"
-import { useT } from "@/lib/i18n"
+import { useFrench, useT } from "@/lib/i18n"
 import { money, number } from "@/lib/numbers"
 import { locale } from "@/lib/recurrence"
 import { beside, grouped, walked } from "@/lib/schedule-groups"
@@ -31,6 +31,7 @@ import type {
   StatisticsDay,
 } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { RUN_WORDS, workflowFrench } from "@/lib/workflow-words"
 import { projectHref, useProjects } from "@/resources/projects"
 import { goalHref } from "@/resources/goals"
 import {
@@ -51,6 +52,7 @@ import {
   useSchedules,
 } from "@/resources/schedules"
 import { ticketHref, tickets } from "@/resources/tickets"
+import { workflowHref, workflowRunHref } from "@/resources/workflows"
 
 import { ActivityChart } from "./activity-chart"
 import { EmptyState } from "./empty-state"
@@ -320,9 +322,10 @@ export function SchedulePage() {
   const context = useCurrentViewResourceContext()
   const id = String(context.id ?? "")
   const { drawn } = useSchedules()
+  // Read on the way in, held rows or not: an execution it launched moves without a word to the list.
   React.useEffect(() => {
-    if (!drawn) void load().catch(() => undefined)
-  }, [drawn])
+    void load().catch(() => undefined)
+  }, [id])
   // The rows the list holds, fresher than the page read on the way in: a switch
   // pressed here is said at once.
   const schedule = drawn?.schedules.find((one) => one.id === id) ?? (context.data as ScheduleItem | undefined)
@@ -401,6 +404,20 @@ export function OutcomeOf({ latest }: { latest?: ScheduleTicketBrief | null }) {
   )
 }
 
+/** How its last occurrence ended: the last ticket, or the last execution of its workflow. */
+export function LastOf({ schedule }: { schedule: Pick<Schedule, "workflow" | "latest" | "last_run"> }) {
+  const t = useT()
+  useFrench(workflowFrench)
+  if (!schedule.workflow) return <OutcomeOf latest={schedule.latest} />
+  const run = schedule.last_run
+  if (!run) return <span className="text-muted-foreground">{t("never yet")}</span>
+  return (
+    <Link to={workflowRunHref(run.id)} data-schedule-last-run={run.status} className="relative z-10 whitespace-nowrap underline-offset-2 hover:underline">
+      {t(RUN_WORDS[run.status])}
+    </Link>
+  )
+}
+
 /** Its tickets leave without anybody reading them: said where it cannot be missed. */
 export function UnreviewedBadge({ schedule }: { schedule: Pick<Schedule, "unreviewed"> }) {
   const t = useT()
@@ -460,6 +477,11 @@ export function ScheduleDetail({ schedule, full = false }: { schedule: Schedule;
       {schedule.goal_lost ? (
         <Alert data-schedule-goal-lost>
           <AlertDescription>{t("Its goal is gone or over: its tickets are born without one.")}</AlertDescription>
+        </Alert>
+      ) : null}
+      {schedule.workflow_lost ? (
+        <Alert data-schedule-workflow-lost>
+          <AlertDescription>{t("Its workflow was deleted: it launches nothing.")}</AlertDescription>
         </Alert>
       ) : null}
       <Facts schedule={schedule} />
@@ -577,7 +599,7 @@ function Facts({ schedule }: { schedule: Schedule }) {
       </Fact>
       <Fact label={t("Last result")} wide>
         <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-          <OutcomeOf latest={latest} />
+          {schedule.workflow ? <LastOf schedule={schedule} /> : <OutcomeOf latest={latest} />}
           {latest ? (
             <Link
               to={ticketHref(latest.id)}
@@ -599,7 +621,19 @@ function Facts({ schedule }: { schedule: Schedule }) {
           <span className="text-muted-foreground text-xs">{t(REVIEW_SAID[schedule.validation ?? ""] ?? "As the project")}</span>
         </span>
       </Fact>
-      <Fact label={t("Model")}>{schedule.model || <span className="text-muted-foreground">{t("the runner's model")}</span>}</Fact>
+      {schedule.workflow ? (
+        <Fact label={t("Workflow")}>
+          {schedule.workflow_lost ? (
+            <span className="text-muted-foreground">{t("deleted")}</span>
+          ) : (
+            <Link to={workflowHref(schedule.workflow)} data-schedule-workflow className="underline-offset-2 hover:underline">
+              {schedule.workflow_name}
+            </Link>
+          )}
+        </Fact>
+      ) : (
+        <Fact label={t("Model")}>{schedule.model || <span className="text-muted-foreground">{t("the runner's model")}</span>}</Fact>
+      )}
       <Fact label={t("This month")}>
         <span data-schedule-month-cost className="tabular-nums">
           {dollars(schedule.month_cost ?? 0)}
@@ -770,7 +804,7 @@ function ScheduleTabs({ schedule, activity }: { schedule: Schedule; activity?: S
       <TabsContent value="tickets">
         {activity ? <TicketList schedule={schedule} activity={activity} /> : <Waiting />}
       </TabsContent>
-      <TabsContent value="runs">{activity ? <RunList activity={activity} /> : <Waiting />}</TabsContent>
+      <TabsContent value="runs">{activity ? <RunList activity={activity} workflow={Boolean(schedule.workflow)} /> : <Waiting />}</TabsContent>
       <TabsContent value="statistics">
         {activity ? (
           <Figures schedule={schedule} activity={activity} />
@@ -883,14 +917,14 @@ const OUTCOME: Record<ScheduleRun["outcome"], { label: string; variant: "seconda
   failed: { label: "Error", variant: "destructive" },
 }
 
-function RunList({ activity }: { activity: ScheduleActivity }) {
+function RunList({ activity, workflow }: { activity: ScheduleActivity; workflow: boolean }) {
   const t = useT()
   return (
     <div className="flex flex-col gap-3">
       {activity.runs.length ? (
         <ul data-schedule-runs className="overflow-hidden rounded-md border">
           {activity.runs.map((run, index) => (
-            <RunRow key={`${run.at}-${index}`} run={run} />
+            <RunRow key={`${run.at}-${index}`} run={run} workflow={workflow} />
           ))}
         </ul>
       ) : (
@@ -907,7 +941,7 @@ function RunList({ activity }: { activity: ScheduleActivity }) {
   )
 }
 
-function RunRow({ run }: { run: ScheduleRun }) {
+function RunRow({ run, workflow }: { run: ScheduleRun; workflow: boolean }) {
   const t = useT()
   const open = useOpensOverTheList(tickets, "read", run.ticket, useKeptPeek())
   const said = OUTCOME[run.outcome]
@@ -935,9 +969,17 @@ function RunRow({ run }: { run: ScheduleRun }) {
               {run.inferred ? <span>{t("said from the ticket")}</span> : null}
             </span>
           </>
+        ) : run.run ? (
+          <Link to={workflowRunHref(run.run)} data-schedule-execution className="truncate hover:underline" title={run.title}>
+            {run.title}
+          </Link>
         ) : (
           <span className="text-muted-foreground text-xs">
-            {run.outcome === "skipped" ? t("The ticket of the previous run was still open.") : run.reason}
+            {run.outcome !== "skipped"
+              ? run.reason
+              : workflow
+                ? t("The execution of the previous run was still open.")
+                : t("The ticket of the previous run was still open.")}
           </span>
         )}
       </span>

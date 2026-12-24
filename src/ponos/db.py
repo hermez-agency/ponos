@@ -1529,6 +1529,16 @@ def _workflows(connection: sqlite3.Connection) -> None:
     )
 
 
+def _workflows_are_launched_from_somewhere(connection: sqlite3.Connection) -> None:
+    # What launched an execution — a schedule, or a ticket with what it hands
+    # the first node — and the execution an occurrence of a schedule made.
+    for column in ("schedule", "ticket", "given"):
+        connection.execute(
+            f"ALTER TABLE workflow_runs ADD COLUMN {column} TEXT NOT NULL DEFAULT ''"
+        )
+    connection.execute("ALTER TABLE occurrences ADD COLUMN run TEXT NOT NULL DEFAULT ''")
+
+
 MIGRATIONS: tuple[Migration, ...] = (
     _runs_and_steps,
     _steps_name_their_tool,
@@ -1601,6 +1611,7 @@ MIGRATIONS: tuple[Migration, ...] = (
     _replies_are_capped,
     _tickets_have_an_effort,
     _workflows,
+    _workflows_are_launched_from_somewhere,
 )
 
 # Any way a read or a write of the database can fail. A note the runner keeps

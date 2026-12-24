@@ -39,6 +39,7 @@ export const REFUSALS: readonly string[] = [
   "unknown sub-type “{{subtype}}”",
   "unknown validation “{{word}}”: inherit, forced or free",
   "this schedule is already being launched",
+  "this workflow no longer exists",
   // tickets.py: a ticket the board does not have.
   "no ticket with id {{id}}",
   // projects.py: a project, its brief and its pictures.

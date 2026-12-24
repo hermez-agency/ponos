@@ -94,6 +94,9 @@ if TYPE_CHECKING:
         # schedules.py
         def schedules(self) -> dict[str, Any]: ...
 
+        # workflows.py
+        def ticket_workflow_runs(self, page_id: str) -> list[dict[str, Any]]: ...
+
         # discussion.py
         def brief(self) -> str: ...
 

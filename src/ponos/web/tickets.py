@@ -651,9 +651,11 @@ class Tickets(Base):
         parts = ticket_page.split(content)
         branch = self._branch_of(page, card)
         born = self._born_of(card)
+        launched = self.ticket_workflow_runs(page_id)
         return {
             **card,
             **({"schedule": born} if born else {}),
+            **({"workflow_runs": launched} if launched else {}),
             **({"branch": branch} if branch else {}),
             "content": content,
             "mission": parts.mission,

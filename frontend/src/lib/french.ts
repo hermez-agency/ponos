@@ -1044,10 +1044,13 @@ export const FRENCH: Record<string, string> = {
   // The window a schedule is written in (see `recurrence-dialog.tsx`).
   "New recurring ticket": "Nouvelle récurrence",
   "Edit the schedule": "Modifier la récurrence",
-  "Ponos creates this ticket automatically, at the cadence you choose.":
-    "Ponos crée ce ticket automatiquement, à la cadence choisie.",
   "Ticket title": "Titre du ticket",
   "Weekly dependency review": "Revue hebdomadaire des dépendances",
+  "this workflow no longer exists": "ce workflow n’existe plus",
+  "Ponos creates a ticket, or launches a workflow, at the cadence you choose.":
+    "Ponos crée un ticket, ou lance un workflow, à la cadence choisie.",
+  "It will fire no more. What it already made stays where it is.":
+    "Elle ne se déclenchera plus. Ce qu’elle a déjà créé reste en place.",
   "A schedule needs a name": "Une récurrence a besoin d'un nom",
   "Its goal is gone or over: its tickets are born without one.":
     "Son objectif a disparu ou est terminé : ses tickets naissent sans objectif.",
@@ -1593,8 +1596,6 @@ export const FRENCH: Record<string, string> = {
   "Delete the schedule": "Supprimer la récurrence",
   "The schedule could not be deleted": "La récurrence n'a pas pu être supprimée",
   "Schedule “{{name}}” deleted": "Récurrence « {{name}} » supprimée",
-  "Ponos will stop creating this ticket. The tickets it already made stay where they are.":
-    "Ponos cessera de créer ce ticket. Les tickets déjà créés restent en place.",
   "The schedule could not be run": "La récurrence n'a pas pu être lancée",
   "Project “{{name}}” deleted": "Projet « {{name}} » supprimé",
   Archive: "Archiver",

@@ -737,6 +737,10 @@ export const api = {
     answer(client.POST("/api/workflows/{workflow_id}/delete", { params: { path: { workflow_id: id } } })),
   launchWorkflow: (id: string) =>
     answer(client.POST("/api/workflows/{workflow_id}/launch", { params: { path: { workflow_id: id } } })),
+  launchTicketWorkflow: (ticket: string, workflow: string) =>
+    answer(
+      client.POST("/api/tickets/{ticket_id}/workflows", { params: { path: { ticket_id: ticket } }, body: { workflow } })
+    ),
   workflowRun: (id: string) => answer(client.GET("/api/workflow-runs/{run_id}", { params: { path: { run_id: id } } })),
   stopWorkflowRun: (id: string) =>
     answer(client.POST("/api/workflow-runs/{run_id}/stop", { params: { path: { run_id: id } } })),

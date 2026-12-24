@@ -517,6 +517,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tickets/{ticket_id}/workflows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Launch Ticket Workflow */
+        post: operations["launch_ticket_workflow_api_tickets__ticket_id__workflows_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/workflow-runs/{run_id}": {
         parameters: {
             query?: never;
@@ -3231,7 +3248,7 @@ export interface components {
             who: string;
             email: string;
             /** @enum {string} */
-            action: "created" | "moved" | "told" | "decided" | "priority" | "scheduled" | "after" | "model" | "effort" | "on" | "goal" | "launched" | "result" | "revise" | "forked";
+            action: "created" | "moved" | "told" | "decided" | "priority" | "scheduled" | "after" | "model" | "effort" | "on" | "goal" | "launched" | "workflow" | "result" | "revise" | "forked";
             /** @description The column moved to, the choice made, the priority set, the date set ("now" when removed). */
             detail: string;
         };
@@ -5507,6 +5524,13 @@ export interface components {
             waiting?: components["schemas"]["ScheduleTicketBrief"] | null;
             /** @description What the tickets it made this month cost, added up. */
             month_cost?: number;
+            /** @description The workflow it launches instead of making a ticket; empty, it makes a ticket. */
+            workflow?: string;
+            workflow_name?: string;
+            /** @description It points at a workflow that is deleted: it launches nothing. */
+            workflow_lost?: boolean;
+            /** @description The last execution it launched. */
+            last_run?: components["schemas"]["WorkflowRunSummary"];
         };
         /** @description What one schedule made — `web/lineage.py`. */
         ScheduleActivity: {
@@ -5576,12 +5600,22 @@ export interface components {
             waiting?: components["schemas"]["ScheduleTicketBrief"] | null;
             /** @description What the tickets it made this month cost, added up. */
             month_cost?: number;
+            /** @description The workflow it launches instead of making a ticket; empty, it makes a ticket. */
+            workflow?: string;
+            workflow_name?: string;
+            /** @description It points at a workflow that is deleted: it launches nothing. */
+            workflow_lost?: boolean;
+            /** @description The last execution it launched. */
+            last_run?: components["schemas"]["WorkflowRunSummary"];
             body: string;
         };
-        /** @description The ticket a schedule launched by hand was born as. */
+        /** @description What a schedule launched by hand made: a ticket, or an execution of its workflow. */
         ScheduleLaunched: {
+            /** @description Empty for a workflow. */
             ticket: string;
             title: string;
+            /** @description The execution, for a schedule that launches a workflow. */
+            run?: string;
         };
         /** @description A schedule created, or taken off the board: its row, and what it was called. */
         ScheduleNamed: {
@@ -5598,6 +5632,8 @@ export interface components {
             title: string;
             /** @description Why no ticket was made, in the runner's words. */
             reason: string;
+            /** @description The execution it launched, for a schedule that launches a workflow. */
+            run?: string;
             /** @description Where that ticket is now, "" where there is none or it left the board. */
             column: ("draft" | "waiting" | "ready" | "running" | "blocked" | "paused" | "review" | "validated" | "done" | "cancelled") | "";
             /** @description Said from a ticket born before the runner kept its passes, rather than recorded. */
@@ -6379,6 +6415,8 @@ export interface components {
             model_in_use?: components["schemas"]["ModelInUse"];
             /** @description The schedule it was born of, left out for a ticket no schedule made. */
             schedule?: components["schemas"]["Origin"];
+            /** @description The executions launched from it, the latest first — left out when there is none. */
+            workflow_runs?: components["schemas"]["TicketWorkflowRun"][];
             /** @description The prompt run at every change of the ticket's status, empty for none. */
             on?: string;
             /**
@@ -6446,6 +6484,16 @@ export interface components {
             id: string;
             /** @description The ticket's own Force validated: "" to inherit, "forced" or "free". */
             validation: string;
+        };
+        /** @description One execution launched from a ticket, as its page lists it. */
+        TicketWorkflowRun: {
+            id: string;
+            /** @enum {string} */
+            status: "running" | "done" | "failed" | "stopped";
+            created: string;
+            ended: string;
+            workflow: string;
+            name: string;
         };
         Title: {
             /** @default  */
@@ -6891,6 +6939,10 @@ export interface components {
             edges: components["schemas"]["WorkflowEdge"][];
             /** @description The same nodes, in the order they are reached. */
             steps: components["schemas"]["WorkflowStep"][];
+            /** @description Only when it was launched from a ticket. */
+            ticket?: components["schemas"]["WorkflowSourceTicket"];
+            /** @description Only when a schedule launched it. */
+            schedule?: components["schemas"]["WorkflowSourceSchedule"];
         };
         WorkflowRunSummary: {
             id: string;
@@ -6898,6 +6950,19 @@ export interface components {
             status: "running" | "done" | "failed" | "stopped";
             created: string;
             ended: string;
+        };
+        /** @description The schedule that launched an execution. */
+        WorkflowSourceSchedule: {
+            id: string;
+            name: string;
+            /** @description False once the schedule was deleted. */
+            exists: boolean;
+        };
+        /** @description The ticket an execution was launched from. */
+        WorkflowSourceTicket: {
+            id: string;
+            public_id: string;
+            title: string;
         };
         WorkflowStep: {
             node: string;
@@ -8073,6 +8138,43 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowLaunched"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    launch_ticket_workflow_api_tickets__ticket_id__workflows_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
