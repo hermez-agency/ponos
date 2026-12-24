@@ -21,7 +21,7 @@ const FIELD = /^(DONE|WHY|CATEGORY|QUESTION|MODE|OPTION|CODE|COMMAND|PROFILE|URL
 const CLOSING = /^(CAVEAT|LESSON|MEMORY)\s*:\s*(.*)$/i
 
 /** Past four it is a report, and the report is in the page. */
-const MOST_CAVEATS = 4
+export const MOST_CAVEATS = 4
 const MOST_MEMORIES = 3
 
 /** How the options sit on their line: “1. Tu fusionnes · 2. Tu m'autorises”. */

@@ -22,6 +22,7 @@ import { type Config, ConfigError, configDir, installation } from "@ponos/core/a
 import { Busy, ConfigFile, installedKeyring, openDatabase, scheduling, stateDir, Vault } from "@ponos/db"
 
 import { listen } from "./control.ts"
+import { endSession } from "./ending.ts"
 import { log } from "./log.ts"
 import { Runner, type RunnerOptions } from "./runner.ts"
 import { type Ending, Scheduler, Signals } from "./scheduler.ts"
@@ -61,7 +62,11 @@ export async function daemon({ signals = new Signals(), ...given }: DaemonOption
 async function heeding(state: string, signals: Signals): Promise<Server | null> {
   const socket = join(state, "daemon.sock")
   try {
-    return await listen(socket, { wake: () => signals.nudge(), reload: () => signals.end("reload") })
+    return await listen(socket, {
+      wake: () => signals.nudge(),
+      reload: () => signals.end("reload"),
+      stop: endSession,
+    })
   } catch (error) {
     log.warning(`no order can be heard on ${socket}: ${firstLine(error)}`)
     return null

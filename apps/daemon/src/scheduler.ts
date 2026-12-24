@@ -5,7 +5,9 @@
  * `runner.max_concurrent` sessions run side by side, and a place is taken again as soon as one
  * ends: a ticket put in ready starts within seconds, not at the next pass. What costs no
  * session — merging, sweeping, tidying, giving birth to the scheduled tickets — is a round of
- * its own, so that a slow `gh` never keeps a place empty.
+ * its own, so that a slow `gh` never keeps a place empty. Neither do the short sessions around
+ * the tickets: an « On » prompt goes with that round; an answer to a comment, the condition of a
+ * workflow and a pass of ideas each go on their own, one at a time.
  *
  * **One turn at a time touches the queue.** The Python has a thread per place and locks; here
  * everything runs in one, and what could go wrong is a decision taken on what was read before
@@ -28,6 +30,7 @@ import {
   listTickets,
   type Pause,
   recordOutcome,
+  Replies,
   resolveTicket,
   type TicketRecord,
 } from "@ponos/db"
@@ -41,14 +44,19 @@ import { rotateLogs } from "./cleanup.ts"
 import type { Errands } from "./delivery/merge.ts"
 import { carryOut, readValidated } from "./delivery/validated.ts"
 import { execute } from "./execution.ts"
+import { lookForIdeas } from "./ideas.ts"
 import { answerLaunch, type Launch, pendingLaunches } from "./launches.ts"
 import { log } from "./log.ts"
 import { prepare } from "./preparation.ts"
 import type { PreparedJob } from "./preparation/desk.ts"
 import { bornOfSchedules } from "./recurrence.ts"
+import { converse } from "./replies.ts"
 import { isRefusal } from "./reports/desk.ts"
 import { nowSeconds } from "./reports/time.ts"
 import type { Runner } from "./runner.ts"
+import { Transitions } from "./transitions.ts"
+import { unblock } from "./unblocking.ts"
+import { advanceWorkflows } from "./workflow-runs.ts"
 
 /** In seconds. */
 const TIMES = {
@@ -60,9 +68,14 @@ const TIMES = {
   grace: 60,
   rotation: 3600,
   signIn: 300,
+  /** Between two looks at the hour of the next pass of ideas. */
+  ideas: 60,
   /** The longest the loop sleeps when nothing wakes it. */
   turn: 0.5,
 }
+
+/** What goes on beside the places, each one at a time. */
+type Beside = "upkeep" | "talk" | "workflows" | "ideas"
 
 type Stall = "login" | "credits" | "reserve" | "budget"
 
@@ -160,13 +173,20 @@ export class Scheduler {
   #stall: Stall | "" = ""
   #stallReadAt = 0
   #snapshot = ""
-  #upkeep: Promise<void> | null = null
-  #at = { look: 0, count: 0, release: 0, upkeep: 0, signIn: 0, rotation: 0, ending: 0 }
+  readonly #transitions: Transitions
+  readonly #replies: Replies
+  /** The newest comment there was when the threads were last read. */
+  #heard = -1
+  /** What is under way beside the places: a restart would lose it. */
+  readonly #beside = new Set<Beside>()
+  #at = { look: 0, count: 0, release: 0, upkeep: 0, talk: 0, workflows: 0, ideas: 0, talked: 0, signIn: 0, rotation: 0, ending: 0 }
 
   constructor(runner: Runner, signals: Signals) {
     this.#runner = runner
     this.#signals = signals
     this.#queue = new Queue(runner)
+    this.#transitions = new Transitions(runner)
+    this.#replies = new Replies(runner.board)
   }
 
   /** Hold the places until it is asked to end: what it was asked. */
@@ -190,7 +210,10 @@ export class Scheduler {
     const { interval_seconds: interval } = this.#runner.config.runner
     let asked = this.#signals.taken()
     if (this.#signals.upkeepAsked()) this.#at.upkeep = 0
-    this.#beside(now, interval)
+    this.#checkSignIn(now)
+    this.#aside("upkeep", interval, () => this.#round())
+    this.#aside("workflows", TIMES.look, () => advanceWorkflows(this.#runner))
+    this.#aside("ideas", TIMES.ideas, () => lookForIdeas(this.#runner))
     if (this.#halt()) asked = true
     if (now - this.#at.release >= TIMES.release) {
       this.#at.release = now
@@ -207,6 +230,8 @@ export class Scheduler {
     }
     for (const launch of pendingLaunches()) await this.#launch(launch)
     await this.#fill()
+    // After the board was looked at: a comment on a queued ticket is going into its prompt.
+    this.#aside("talk", TIMES.look, () => this.#talk(interval))
     this.#keepSnapshot()
   }
 
@@ -448,26 +473,47 @@ export class Scheduler {
 
   // -- beside the places -----------------------------------------------------------------
 
-  /** Start what is due and takes no place, without waiting for it. */
-  #beside(now: number, interval: number): void {
-    if (now - this.#at.signIn >= TIMES.signIn) {
-      this.#at.signIn = now
-      this.#runner.signIn.check().catch((error: unknown) => log.error(`the sign-in could not be checked: ${stackOf(error)}`))
-    }
-    if (this.#upkeep || now - this.#at.upkeep < interval) return
-    this.#at.upkeep = now
-    this.#upkeep = this.#round()
-      .catch((error: unknown) => log.error(`the upkeep round stopped: ${stackOf(error)}`))
+  #checkSignIn(now: number): void {
+    if (now - this.#at.signIn < TIMES.signIn) return
+    this.#at.signIn = now
+    this.#runner.signIn.check().catch((error: unknown) => log.error(`the sign-in could not be checked: ${stackOf(error)}`))
+  }
+
+  /** Start that work if it is due and not still under way, without waiting for it. */
+  #aside(what: Beside, every: number, work: () => Promise<unknown>): void {
+    if (this.#beside.has(what) || nowSeconds() - this.#at[what] < every) return
+    this.#at[what] = nowSeconds()
+    this.#beside.add(what)
+    void work()
+      .catch((error: unknown) => log.error(`${what} stopped on an exception: ${stackOf(error)}`))
       .finally(() => {
-        this.#upkeep = null
-        this.#signals.wake()
+        this.#beside.delete(what)
+        // What a round brought up is looked at straight away.
+        if (what === "upkeep") this.#signals.wake()
       })
+  }
+
+  /**
+   * The comments and the blocked tickets, once somebody wrote or an interval has passed. Put
+   * off, and not forgotten, while nothing new may be started.
+   */
+  async #talk(interval: number): Promise<void> {
+    const runner = this.#runner
+    const heard = this.#replies.last()
+    if (heard === this.#heard && nowSeconds() - this.#at.talked < interval) return
+    if (this.#pause || (await this.#stalled()) || !(await runner.room.forASession())) return
+    this.#heard = heard
+    this.#at.talked = nowSeconds()
+    await converse(runner)
+    await unblock(runner)
   }
 
   async #round(): Promise<void> {
     const runner = this.#runner
     runner.lookAgain()
     runner.allowance.budgetReached()
+    // A change made while paused is seen, and run, once resumed.
+    if (!runner.isPaused()) await this.#transitions.run()
     if (!runner.dryRun) {
       sweep(runner)
       await closeMerged(runner)
@@ -498,7 +544,7 @@ export class Scheduler {
           : "■ stopping — the sessions in flight carry on, and are taken back later",
       )
     }
-    const quiet = !this.#upkeep && [...this.#places].every(({ ticket }) => this.#runner.following.has(ticket))
+    const quiet = this.#beside.size === 0 && [...this.#places].every(({ ticket }) => this.#runner.following.has(ticket))
     return quiet || (ending === "stop" && nowSeconds() - this.#at.ending > TIMES.grace)
   }
 

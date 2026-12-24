@@ -19,9 +19,13 @@ import { carryOut, readValidated } from "./delivery/validated.ts"
 import { execute } from "./execution.ts"
 import { prepare } from "./preparation.ts"
 import { bornOfSchedules } from "./recurrence.ts"
+import { converse } from "./replies.ts"
 import { isRefusal } from "./reports/desk.ts"
 import type { Runner } from "./runner.ts"
 import { isPrepared } from "./scheduler.ts"
+import { Transitions } from "./transitions.ts"
+import { unblock } from "./unblocking.ts"
+import { advanceWorkflows } from "./workflow-runs.ts"
 
 export interface Passing {
   /** How many tickets it starts at most. */
@@ -64,14 +68,26 @@ class Pass {
       runner.say(queued.length > 0 ? `${queued.length} ticket(s) ready.` : `No ticket ready${later ? `, ${later} waiting` : ""}.`)
     }
     const refills = !reference && !runner.dryRun
+    let talking: Promise<void> | null = null
+    let hasTalked = !refills
     for (;;) {
       if (await this.#fill(queued)) queued = []
+      if (!hasTalked) talking = this.#talk()
+      hasTalked = true
       this.#queue.explain(queued, this.#width, { limited: this.#remaining <= 0, over: this.#flight.size === 0 })
-      if (this.#flight.size === 0) return this.#done
+      if (this.#flight.size === 0) {
+        if (!talking) return this.#done
+        await talking
+        talking = null
+        // A blocked ticket may have been put back.
+        queued = await this.#read()
+        continue
+      }
       await Promise.race(this.#flight)
       if (!refills) continue
       await this.#validated()
       this.#record(await releaseWaiting(runner))
+      await advanceWorkflows(runner)
       queued = await this.#read()
     }
   }
@@ -84,6 +100,7 @@ class Pass {
   async #upkeep(): Promise<void> {
     const runner = this.#runner
     runner.lookAgain()
+    if (!runner.isPaused()) this.#done.push(...(await new Transitions(runner).run()))
     if (!runner.dryRun) {
       sweep(runner)
       await closeMerged(runner)
@@ -91,7 +108,16 @@ class Pass {
     }
     await this.#validated()
     this.#done.push(...bornOfSchedules(runner))
+    // Before the queue is read: the nodes whose turn has come are in ready then.
+    await advanceWorkflows(runner)
     this.#record(await releaseWaiting(runner))
+  }
+
+  /** The comments that wait, then the blocked tickets: once a pass, beside its places. */
+  async #talk(): Promise<void> {
+    const runner = this.#runner
+    if (runner.isPaused() || !(await runner.room.forASession())) return
+    this.#done.push(...(await converse(runner)), ...(await unblock(runner)))
   }
 
   async #validated(): Promise<void> {

@@ -15,6 +15,11 @@ export interface Pull {
   comments: string[]
   /** What its merges are refused with, one after the other; then they go through. */
   refuses: string[]
+  /** What was written on it, as GitHub's API lists it. */
+  reviews: Record<string, unknown>[]
+  lines: Record<string, unknown>[]
+  /** What was answered under its line comments. */
+  replies: { to: string; body: string }[]
 }
 
 export interface Check {
@@ -101,24 +106,44 @@ function answered(hub: Hub, args: string[]): Answer {
     const red = hub.checks.flatMap((one, index) => (bucket(hub, one, commit, true) === "fail" ? [`${one.name}\t${jobLink(index)}`] : []))
     return { out: red.join("\n") }
   }
-  const url = args.find((one) => one.startsWith("https://")) ?? ""
+  const written = /repos\/(.+)\/pulls\/(\d+)\/(reviews|comments)(?:\/(\d+)\/replies)?/.exec(said)
+  if (said.startsWith("api") && written) return talk(hub, option, written)
+  // Named by its address, or by the branch `gh` is run on.
+  const url = args.find((one) => one.startsWith("https://")) ?? openOn(hub, here())
   const pull = hub.pulls[url]
   if (!pull) return { code: 1, err: `no pull request found: ${said}` }
   if (said.startsWith("pr comment")) {
     pull.comments.push(option("--body"))
     return {}
   }
+  if (said.startsWith("pr view --json url")) return { out: url }
   if (said.startsWith("pr view")) return view(hub, pull, option("--json"))
   if (said.startsWith("pr checks")) return checks(hub, pull, args.includes("--watch"))
   if (said.startsWith("pr merge")) return merge(hub, pull)
   return { code: 97, err: `the fake gh has no answer for: ${said}` }
 }
 
+/** The reviews of a pull request and the comments on its lines, or an answer under one of them. */
+function talk(hub: Hub, option: (name: string) => string, [, repository, number, kind, to]: string[]): Answer {
+  const pull = hub.pulls[`https://github.com/${repository}/pull/${number}`]
+  if (!pull) return { code: 1, err: "HTTP 404: Not Found" }
+  if (!to) return { out: JSON.stringify(kind === "reviews" ? pull.reviews : pull.lines) }
+  pull.replies.push({ to, body: option("-f").replace(/^body=/, "") })
+  return { out: "{}" }
+}
+
+const here = (): string => execFileSync("git", ["branch", "--show-current"], { encoding: "utf8" }).trim()
+/** The address of the pull request open on that branch, or "". */
+const openOn = (hub: Hub, branch: string): string =>
+  Object.entries(hub.pulls).find(([, pull]) => pull.branch === branch && pull.state === "OPEN")?.[0] ?? ""
+
 function create(hub: Hub, option: (name: string) => string): Answer {
-  const branch = execFileSync("git", ["branch", "--show-current"], { encoding: "utf8" }).trim()
+  const branch = here()
   if (!succeeds(hub, "rev-parse", "--verify", branch)) return { code: 1, err: "the branch was never pushed" }
+  const already = openOn(hub, branch)
+  if (already) return { code: 1, err: `a pull request for branch "${branch}" into branch "main" already exists:\n${already}` }
   const url = `https://github.com/x/y/pull/${Object.keys(hub.pulls).length + 1}`
-  hub.pulls[url] = { state: "OPEN", branch, base: option("--base"), title: option("--title"), body: option("--body"), comments: [], refuses: [] }
+  hub.pulls[url] = { state: "OPEN", branch, base: option("--base"), title: option("--title"), body: option("--body"), comments: [], refuses: [], reviews: [], lines: [], replies: [] }
   return { out: `${url}\n` }
 }
 

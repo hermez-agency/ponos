@@ -4,6 +4,7 @@
  */
 
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs"
+import { createServer } from "node:http"
 import { join } from "node:path"
 
 import { PROPERTIES, STATUS } from "@ponos/core"
@@ -342,7 +343,7 @@ const { serve } = (await import(/* @vite-ignore */ new URL("server/server.js", b
 const KEY = { Authorization: "Bearer tok" }
 
 /** The built console on a board with one ticket in progress, and what it asked of the daemon. */
-async function serving({ ported = true, ...options }: Partial<ServeOptions> & { ported?: boolean } = {}) {
+async function serving({ alone = false, ...options }: Partial<ServeOptions> & { alone?: boolean } = {}) {
   const at = home()
   writeFileSync(join(at.config, "config.toml"), "")
   const ledger = new Ledger(opened(at.state), { mask: (text) => text })
@@ -357,7 +358,7 @@ async function serving({ ported = true, ...options }: Partial<ServeOptions> & { 
     },
   }
   const machine = installation({ ...at.environment, PONOS_WEB_TOKEN: "tok" })
-  const open = await serve({ assets: new URL("client", built).pathname, machine, port: 0, say: () => {}, ...(ported && { daemon: double }), ...options })
+  const open = await serve({ assets: new URL("client", built).pathname, machine, port: 0, say: () => {}, ...(!alone && { daemon: double }), ...options })
   if (typeof open === "number") throw new Error("the console did not open")
   onTestFinished(open.close)
   const post = (path: string, body: unknown = {}) => ask(open.address, "POST", path, { headers: KEY, body })
@@ -384,11 +385,30 @@ test.each([
   expect(asked).toContain(action)
 })
 
-test("until the sessions are ported, ending one is refused in words and the ticket left as it is", async () => {
-  const { page, post, says } = await serving({ ported: false })
+test("a session is ended by the daemon on its socket, which is waited for", async () => {
+  const { at, page, post, says } = await serving({ alone: true })
+  const heard: string[] = []
+  let answer: [number, string] = [500, "the worktree could not be removed"]
+  const daemon = createServer((asked, answering) => {
+    if (asked.url !== "/wake") heard.push(`${asked.method} ${asked.url}`)
+    answering.writeHead(answer[0]).end(answer[1])
+  })
+  await new Promise<void>((ready) => daemon.listen(join(at.state, "daemon.sock"), ready))
+  onTestFinished(() => void daemon.close())
+  const refused = await post(`/api/tickets/${page}/status`, { column: "cancelled" })
+  expect([refused.status, JSON.stringify(refused.body)]).toEqual([500, expect.stringContaining(answer[1])])
+  expect(says(), "left as it is").toBe(STATUS.running)
+  answer = [204, ""]
+  expect((await post(`/api/tickets/${page}/status`, { column: "paused" })).status).toBe(200)
+  await expect.poll(says).toBe(STATUS.paused)
+  expect(heard).toEqual([`POST /stop/${page}/abandon`, `POST /stop/${page}/pause`])
+})
+
+test("with no daemon to end it, a session is left to go on, and it is said", async () => {
+  const { page, post, says } = await serving({ alone: true })
   const refused = await post(`/api/tickets/${page}/status`, { column: "paused" })
-  expect(refused.status).toBe(501)
-  expect(JSON.stringify(refused.body)).toContain("cannot stop a session in progress yet")
+  expect(refused.status).toBe(503)
+  expect(JSON.stringify(refused.body)).toContain("the daemon does not answer")
   expect(says()).toBe(STATUS.running)
 })
 

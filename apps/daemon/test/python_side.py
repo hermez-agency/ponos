@@ -16,7 +16,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from ponos import channels, config, progress, prompt, schedules, session  # noqa: E402
+from ponos import channels, config, goals, ideas, progress, prompt, schedules, session  # noqa: E402
 from ponos.config import BrowserProfile  # noqa: E402
 from ponos.runner import Runner  # noqa: E402
 from ponos.ticket import Job  # noqa: E402
@@ -160,7 +160,25 @@ def calendar(asked: list[dict[str, str]]) -> list[float | None]:
     return found
 
 
+def proposing(asked: list[dict[str, Any]]) -> list[str]:
+    """What is asked of a session for ideas, or for the scores of the candidates given."""
+    answers: list[str] = []
+    for one in asked:
+        given = dict(one["given"])
+        if "objectives" in given:
+            given["objectives"] = [goals.Goal(**goal) for goal in given["objectives"]]
+        candidates = [
+            ideas.Idea(batch=None, scope="global", project="", kind="ticket", **idea)
+            for idea in one["candidates"]
+        ]
+        answers.append(
+            ideas.score_prompt(candidates, **given) if candidates else ideas.prompt(**given)
+        )
+    return answers
+
+
 COMMANDS = {
+    "ideas": proposing,
     "calendar": calendar,
     "constants": constants,
     "stream": stream,

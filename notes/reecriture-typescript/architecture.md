@@ -163,8 +163,8 @@ Toujours dans `apps/console/src/server/` (PON-872).
   la route répond tout de suite, l’écriture se réessaie, et une carte que quelqu’un d’autre a
   déplacée entre-temps n’est pas écrasée. Le reste s’écrit sur-le-champ.
 - **Le démon est une interface de deux verbes** (`daemon.ts`) : `wake`, sur son socket, et `stop`,
-  refusé en 501 jusqu’à ce que PON-875 et PON-876 la branchent. Les tests en donnent une doublure
-  à `serve`.
+  qui ne répond qu’une fois la session arrêtée et son travail gardé ou jeté. Sans démon, `stop` est
+  refusé et le ticket reste où il est. Les tests en donnent une doublure à `serve`.
 - **Le flux** : `hub.ts` numérote et garde de quoi rattraper une coupure, `watch.ts` regarde les
   journaux, la cloche et la pause chaque seconde tant que quelqu’un écoute, `events.ts` en fait une
   réponse, masquée. Un état (le tableau, les sessions, la pause) est rendu tel qu’il est
@@ -322,7 +322,23 @@ pèsent pareil.
   publication interrompue est une question, jamais une seconde publication.
 - **Les tests le prouvent sur le vrai processus** : `daemon.test.ts` tue, arrête, relance et double le démon en
   pleine session, et vérifie une session, une pull request, un run. Le banc est `test/bench.ts`.
-- **Reste à écrire** : les idées, les réponses, les déblocages, « On » et les workflows (PON-887).
+
+## À côté des places
+
+Écrit par PON-887, dans `apps/daemon/src/`. L'entretien de `scheduler.ts` les lance, `pass.ts` aussi :
+
+- **`aside.ts` est ce qu'ils ont en commun** : une session qui n'est pas celle d'un ticket. Elle ne prend pas de
+  place, mais demande la mémoire de la machine, s'arrête à la pause et se paie par `paid`.
+- **`replies.ts` répond aux commentaires** (la relance par une relecture ou une mention est dans `board/upkeep.ts`) ; **`unblocking.ts`** relit ce qui est
+  bloqué ; **`transitions.ts`** joue « On » ; **`workflow-runs.ts`** avance les exécutions ; **`ideas.ts`** propose.
+- **Aucun prompt ne part deux fois.** Ce qui va partir est écrit avant de partir : le changement de statut avec
+  son exécution, l'identifiant du ticket d'une étape avant ce ticket, la date du passage suivant avant le
+  passage. Ce qu'un démon tué a laissé ouvert est clos ou repris, jamais rejoué. `on.test.ts` et
+  `workflow-runs.test.ts` tuent le démon pour le vérifier.
+- **`ending.ts` arrête une session pour la console** (`POST /stop/<ticket>/<pause|abandon>`, sur le socket des
+  ordres) : la demander, attendre qu'elle rende la main, puis garder son travail ou le jeter.
+- **Les règles sans disque sont dans `core`** (`decisions.ts`, `ideas.ts`, `idea-schedule.ts`), pour que la
+  console les partage.
 
 ## Partager `core` et `chat` sans npm
 

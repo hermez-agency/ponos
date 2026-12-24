@@ -63,8 +63,8 @@ function declared(page: Page, ...columns: string[]): string {
   return ""
 }
 
-const declaredPath = (page: Page): string => declared(page, "path")
-const declaredRepository = (page: Page): string => declared(page, "repository", "github", "repo")
+export const declaredPath = (page: Page): string => declared(page, "path")
+export const declaredRepository = (page: Page): string => declared(page, "repository", "github", "repo")
 
 /** What the board answers, or `otherwise` when it does not. */
 function asked<T>(otherwise: T, question: () => T): T {

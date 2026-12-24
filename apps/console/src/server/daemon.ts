@@ -3,14 +3,19 @@
  * process that is not theirs.
  *
  * The board is in `ponos.db`, so an order given while no daemon is there is not lost: it
- * finds the ticket at its next look. Ending a session is another matter — only who holds it
- * can — and the sessions are not ported yet: until they are, it is refused, in words.
+ * finds the ticket at its next look. Ending a session is another matter: only who holds it
+ * can. With no daemon to do it the session may well go on, held by its tether, so it is
+ * refused, in words, rather than the ticket moved from under it.
  */
 
 import { request } from "node:http"
 import { join } from "node:path"
+import { text } from "node:stream/consumers"
 
 import { Refusal } from "./answers.ts"
+
+/** In ms: a session has a minute to go, and a worktree a container filled takes its time to empty. */
+const PATIENCE = 15 * 60_000
 
 export type StopAction = "pause" | "abandon"
 
@@ -27,6 +32,7 @@ export interface Daemon {
 /** The daemon of this state directory, on its socket. */
 export function socketDaemon(state: string): Daemon {
   const socketPath = join(state, "daemon.sock")
+  const absent = "the daemon does not answer: a session in progress is stopped by it — start it, then try again"
   return {
     wake: () => {
       const asking = request({ socketPath, path: "/wake", method: "POST", timeout: 2000 })
@@ -35,6 +41,18 @@ export function socketDaemon(state: string): Daemon {
       asking.on("error", () => {}) // No daemon behind this console: the board waits for one.
       asking.end()
     },
-    stop: () => Promise.reject(new Refusal(501, "this daemon cannot stop a session in progress yet")),
+    stop: (ticket, action) =>
+      new Promise((done, failed) => {
+        const asking = request({ socketPath, path: `/stop/${ticket}/${action}`, method: "POST", timeout: PATIENCE })
+        asking.on("response", (answer) => {
+          text(answer).then((said) => {
+            if (answer.statusCode === 204) done()
+            else failed(new Refusal(500, said || "the daemon could not stop this session"))
+          }, failed)
+        })
+        asking.on("timeout", () => asking.destroy())
+        asking.on("error", () => failed(new Refusal(503, absent)))
+        asking.end()
+      }),
   }
 }

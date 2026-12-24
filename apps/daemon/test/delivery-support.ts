@@ -162,7 +162,7 @@ export function scene({ files, change, given, values, run }: Scene = {}) {
 }
 
 export function pull(branch: string, given: Partial<Pull> = {}): Pull {
-  return { state: "OPEN", branch, base: "main", title: `The change of ${branch}`, body: "Why.", comments: [], refuses: [], ...given }
+  return { state: "OPEN", branch, base: "main", title: `The change of ${branch}`, body: "Why.", comments: [], refuses: [], reviews: [], lines: [], replies: [], ...given }
 }
 
 /** A branch with one commit, pushed, and the clone back on `main`. */

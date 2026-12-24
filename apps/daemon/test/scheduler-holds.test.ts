@@ -1,14 +1,16 @@
 /** What holds the loop back or pushes it on: the reserve, a pause, a request by hand, a validation, an answer. */
 
-import { existsSync, readdirSync } from "node:fs"
+import { existsSync, readdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 import { PROPERTIES } from "@ponos/core"
 import { beginPause, commentTicket, currentPause, endPause, listTickets, pauseStopped } from "@ponos/db"
 import { expect, test } from "vitest"
 
+import { endSession } from "../src/ending.ts"
 import { askLaunch, launchAnswer } from "../src/launches.ts"
 import { pass } from "../src/pass.ts"
+import { run } from "../src/shell.ts"
 import { isHeld, requestStop, stopAcknowledged } from "../src/stopping.ts"
 import { coded, pulls, serving, sessions } from "./bench.ts"
 import { until } from "./fake-claude.ts"
@@ -151,4 +153,29 @@ test.each(["pause", "abandon"] as const)("a session asked to %s ends at once, it
   expect([sessions(at), pulls(at).length]).toEqual([1, 0])
   // The worktree too: whoever asked waits for the session to be gone, then saves it or removes it.
   expect(readdirSync(join(at.on.state, "worktrees"))).toHaveLength(1)
+})
+
+test.each([
+  ["pause", "paused"],
+  ["abandon", "cancelled"],
+] as const)("a session told to %s from the console leaves its worktree dealt with", async (action, status) => {
+  const at = opened({ play: { ...coded(), writes: { "half.txt": "half\n" }, waits: "signal" } })
+  const ticket = at.ticket("Add a file")
+  serving(at)
+  await until(() => isHeld(ticket.id) && existsSync(join(at.on.root, "ready")))
+  const [worktree = ""] = readdirSync(join(at.on.state, "worktrees")).map((name) => join(at.on.state, "worktrees", name))
+  writeFileSync(join(worktree, "rest.txt"), "not committed yet\n")
+  await endSession(ticket.id, action)
+  at.set(ticket, { status })
+  expect(isHeld(ticket.id)).toBe(false)
+  expect(existsSync(worktree)).toBe(action === "pause")
+  if (action === "pause") {
+    const said = await run(["git", "log", "-1", "--format=%s", "--name-only"], { cwd: worktree })
+    expect(said.out).toContain("ponos: sauvegarde avant la mise en pause")
+    expect(said.out).toContain("rest.txt")
+  }
+  // Asked again with nothing left to end: nobody is waited for.
+  await endSession(ticket.id, action)
+  expect(statusOf(at, ticket)).toBe(status)
+  expect([sessions(at), pulls(at).length]).toEqual([1, 0])
 })
