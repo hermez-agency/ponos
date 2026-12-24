@@ -31,6 +31,7 @@ from . import (
     agents,
     channels,
     conversation,
+    effort,
     journal,
     log,
     notify,
@@ -421,6 +422,15 @@ class Base(Chapters):
         into the console is a key the next run uses.
         """
         return provider.environment(self.config)
+
+    def effort_of(self, ticket: Ticket) -> str:
+        """The `--effort` written on a ticket, "" for Claude Code's default — see effort.py.
+
+        For the sessions around a ticket that run on *its* model. One the
+        configuration gives a model of its own (`review_model`, `resolve_model`)
+        is not the ticket's to weigh, and is given none.
+        """
+        return effort.known(store.read(ticket.page, self.config.board.prop("effort")))
 
     def environment_for(self, model: str) -> dict[str, str]:
         """`environment`, for a session about to run on `model`.

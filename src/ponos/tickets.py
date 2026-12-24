@@ -42,6 +42,7 @@ _TEXT = (
     "session",
     "agent",
     "model",
+    "effort",
     "progress",
     "block",
     "ci",
@@ -73,6 +74,7 @@ class Record:
     session: str = ""
     agent: str = ""
     model: str = ""
+    effort: str = ""
     progress: str = ""
     block: str = ""
     ci: str = ""

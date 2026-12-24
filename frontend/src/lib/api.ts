@@ -191,6 +191,14 @@ export const api = {
         body: { model },
       })
     ),
+  /** The effort of its next session, chosen by hand: empty is Claude Code's default. */
+  setEffort: (ticket: string, effort: string) =>
+    answer(
+      client.POST("/api/tickets/{ticket_id}/effort", {
+        params: { path: { ticket_id: ticket } },
+        body: { effort },
+      })
+    ),
   /** Held back until a moment, ISO with its offset; empty is « Launch now ». A moment already past is refused. */
   setScheduled: (ticket: string, scheduled: string) =>
     answer(
@@ -422,6 +430,8 @@ export const api = {
     priority?: number | ""
     type?: string
     model?: string
+    /** `low` to `max`; empty for Claude Code's default. */
+    effort?: string
     /** A sub-type's key — `bug`, `docs` — and only on a code ticket. */
     subtype?: string
     /** The page of the goal it serves; empty for none. */
@@ -439,7 +449,7 @@ export const api = {
   }) =>
     answer(
       client.POST("/api/tickets", {
-        body: { priority: "", type: "", model: "", subtype: "", on: "", goal: "", plan: false, attempts: 1, validation: "", scheduled: "", after: [], ...ticket },
+        body: { priority: "", type: "", model: "", effort: "", subtype: "", on: "", goal: "", plan: false, attempts: 1, validation: "", scheduled: "", after: [], ...ticket },
       })
     ),
   /** `from` is the status the card showed: the board saying anything else by

@@ -114,6 +114,7 @@ class Run:
         session: str = "",
         log: Path | str = "",
         model: str = "",
+        effort: str = "",
         chosen: bool = False,
         escalated: bool = False,
         parent: int | None = None,
@@ -124,8 +125,8 @@ class Run:
             with db.transaction() as connection:
                 identifier = connection.execute(
                     "INSERT INTO runs (ticket, title, kind, subtype, project, agent, session, log,"
-                    " started_at, model, chosen, escalated, parent, parent_position)"
-                    " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    " started_at, model, effort, chosen, escalated, parent, parent_position)"
+                    " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (
                         ticket.replace("-", ""),
                         title,
@@ -137,6 +138,7 @@ class Run:
                         str(log),
                         _now(),
                         model,
+                        effort,
                         int(chosen),
                         int(escalated),
                         parent,
@@ -364,7 +366,7 @@ def _run(row: sqlite3.Row | tuple[Any, ...], names: list[str]) -> dict[str, Any]
 _RUN = (
     "SELECT runs.id, runs.ticket, runs.title, runs.kind, runs.project, runs.agent, runs.session,"
     " runs.log, runs.started_at, runs.ended_at, runs.status, runs.reason, runs.code, runs.cost_usd,"
-    " runs.model, runs.reported, runs.parent, runs.parent_position,"
+    " runs.model, runs.effort, runs.reported, runs.parent, runs.parent_position,"
     " (SELECT count(*) FROM steps WHERE steps.run = runs.id) AS steps FROM runs"
 )
 

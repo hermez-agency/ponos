@@ -44,6 +44,7 @@ _PROPERTIES = (
     ("session", "session"),
     ("agent", "agent"),
     ("model", "model"),
+    ("effort", "effort"),
     ("progress", "progress"),
     ("block", "block"),
     ("ci", "ci"),

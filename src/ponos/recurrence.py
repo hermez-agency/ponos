@@ -18,7 +18,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from . import goals, models, priority, project_settings, projects, state, store, ticket_page
+from . import effort, goals, models, priority, project_settings, projects, state, store, ticket_page
 from . import schedules as schedules_module
 from . import tickets as tickets_module
 from . import voice as voice_module
@@ -238,7 +238,7 @@ class Recurrence(Base):
         than linked, so the ticket reads on its own and its history shows what
         was actually asked for that day.
 
-        The project, the model, the priority, the type, the sub-type and the
+        The project, the model, the effort, the priority, the type, the sub-type and the
         `On` prompt are copied too, and the « Force validated » when it says one
         (the prompt as written: changing it on the
         schedule leaves the tickets already born alone). The type above all: a ticket born with one is never
@@ -260,17 +260,18 @@ class Recurrence(Base):
         stamp = moment.strftime("%Y-%m-%d %H:%M" if schedule.cadence == "Hourly" else "%Y-%m-%d")
         title = f"{schedule.name} — {stamp}"
         values: dict[str, object] = {settings.prop("status"): settings.state("ready")}
+        # A schedule is not a person at the console: it never makes a ticket's
+        # Fable (see models.py), nor its `max` effort (see effort.py).
         for key, value in (
             ("project", schedule.project),
-            ("model", schedule.model),
+            ("model", models.allowed(schedule.model)),
+            ("effort", effort.allowed(schedule.effort)),
             ("type", schedule.kind),
             ("subtype", schedule.subtype),
             ("on", schedule.on),
         ):
             if value:
-                # A schedule is not a person at the console: its Model never
-                # makes a ticket's Fable (see models.py).
-                values[settings.prop(key)] = models.allowed(value) if key == "model" else value
+                values[settings.prop(key)] = value
         if schedule.goal and goals.resolve(self.client, schedule.goal):
             # Through the column a ticket written with a goal uses. A goal that
             # is gone, in the trash or over is not served: the ticket is born

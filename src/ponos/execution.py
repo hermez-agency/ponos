@@ -651,7 +651,10 @@ class Execution(Base):
             if job.resume
             else "Claude session"
         )
-        self.say(f"    {opening} {job.session_id}{' · ' + model if model else ''} → {log}")
+        ran = "".join(
+            f" · {said}" for said in (model, f"effort {job.effort}" if job.effort else "") if said
+        )
+        self.say(f"    {opening} {job.session_id}{ran} → {log}")
         guard = self._guard(job, log)
         outcome = self._paid(
             job.ticket.id,
@@ -659,6 +662,7 @@ class Execution(Base):
             cwd=job.workdir,
             log=log,
             model=model,
+            effort=job.effort,
             guard=guard,
             # A session that only plans cannot write, whatever the runner's mode.
             permission_mode=planning.PERMISSION_MODE
@@ -853,6 +857,7 @@ class Execution(Base):
             cwd=job.workdir,
             log=report,
             model=model,
+            effort=job.effort,
             permission_mode=self.config.runner.permission_mode,
             timeout_minutes=self.config.runner.timeout_minutes,
             session_id=outcome.session_id,
@@ -892,6 +897,7 @@ class Execution(Base):
             session=job.session_id,
             log=log,
             model=model,
+            effort=job.effort,
             chosen=job.chosen,
             escalated=job.escalated,
             parent=job.fork.run if job.fork else None,
@@ -1393,6 +1399,7 @@ class Execution(Base):
             cwd=job.workdir,
             log=log.with_name(f"{log.stem}-fix-{attempt}{log.suffix}"),
             model=model,
+            effort=job.effort,
             permission_mode=self.config.runner.permission_mode,
             timeout_minutes=self.config.runner.timeout_minutes,
             session_id=outcome.session_id,

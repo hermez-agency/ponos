@@ -54,6 +54,8 @@ test("a new ticket carries its priority, type and model, and Ctrl+Enter launches
   await segment(dialog, "Type", "Code").click()
   await choiceField(dialog, "Model").click()
   await page.locator('[data-model-option="haiku"]').click()
+  await choiceField(dialog, "Effort").click()
+  await page.getByRole("option", { name: "High effort", exact: true }).click()
   await segment(dialog, "Sub-type", "Bug").click()
   await dialog.getByLabel("Title").fill("Announce it")
   await page.screenshot({ path: "test-results/new-ticket.png" })
@@ -65,6 +67,7 @@ test("a new ticket carries its priority, type and model, and Ctrl+Enter launches
     priority: 80,
     type: "code",
     model: "haiku",
+    effort: "high",
     subtype: "bug",
     ready: true,
   })

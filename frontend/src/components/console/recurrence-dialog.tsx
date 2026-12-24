@@ -284,6 +284,7 @@ export function RecurrenceFields() {
       {field("goal_id")}
       <div className="grid gap-4 sm:grid-cols-2">
         {field("model")}
+        {field("effort")}
         {field("priority")}
       </div>
       {field("type")}

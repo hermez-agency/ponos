@@ -15,7 +15,7 @@ import time
 from datetime import datetime
 from typing import Any
 
-from .. import ids, project_settings, state, store, subtypes, timestamps
+from .. import effort, ids, project_settings, state, store, subtypes, timestamps
 from .. import kinds as kinds_module
 from .. import priority as priority_module
 from .. import schedules as schedules_module
@@ -44,7 +44,7 @@ class Schedules(Base):
         """Change one row of the Schedules database from the console.
 
         Only the columns a schedule is *written* in — the cadence, the hour,
-        the day, the tick, and the seven a ticket inherits. Never `Next`
+        the day, the tick, and those a ticket inherits. Never `Next`
         or `Last`: those are what a pass writes back, and a console that let you
         edit them would let you make an occurrence happen twice.
         """
@@ -87,6 +87,9 @@ class Schedules(Base):
             if subtype and subtype not in subtypes.KEYS:
                 raise ValueError(f"unknown sub-type “{subtype}”")
             written[settings.prop("subtype")] = subtypes.option(subtype) if subtype else ""
+        # Capped as it is written, so that the form shows what its tickets will run on.
+        if "effort" in values:
+            written[settings.prop("effort")] = effort.allowed(effort.given(values["effort"]))
         if "validation" in values:
             word = str(values["validation"] or "").strip().lower()
             word = {"inherit": "", "inherited": "", "on": "forced", "off": "free"}.get(word, word)
@@ -161,6 +164,8 @@ class Schedules(Base):
         database = self.runner.workspace.schedules
         if not database:
             raise ValueError("this workspace has no schedules database")
+        # Refused before the row is there: one half written would stay behind.
+        effort.given(values.get("effort"))
         page_id = self.runner.client.create_row(
             database, name, {self.config.board.prop("active"): False}
         )
@@ -470,6 +475,7 @@ class Schedules(Base):
             "project": (projects.get(schedule.project) or {}).get("name", ""),
             "project_id": schedule.project.replace("-", ""),
             "model": schedule.model,
+            "effort": schedule.effort,
             "priority": schedule.priority,
             "on": schedule.on,
             # "" inherits the project's; "forced" or "free" is written on each ticket born.

@@ -207,12 +207,13 @@ if args[:2] == ["auth", "status"]:
 prompt = sys.stdin.read()
 session = next((args[args.index(flag) + 1] for flag in ("--session-id", "--resume") if flag in args), "")
 model = args[args.index("--model") + 1] if "--model" in args else ""
+effort = args[args.index("--effort") + 1] if "--effort" in args else ""
 
 log = os.environ.get("FAKE_CLAUDE_LOG")
 if log:
     with open(log, "a", encoding="utf-8") as handle:
         handle.write(json.dumps(
-            {"cwd": os.getcwd(), "session": session, "model": model, "prompt": prompt,
+            {"cwd": os.getcwd(), "session": session, "model": model, "effort": effort, "prompt": prompt,
              "mode": args[args.index("--permission-mode") + 1] if "--permission-mode" in args else "",
              "budget": args[args.index("--max-budget-usd") + 1]
              if "--max-budget-usd" in args else "",
@@ -4378,6 +4379,25 @@ def a_session_killed_is_resumed_once_and_blocked_as_killed_if_it_dies_again(mach
     said = "\n".join(machine.board.said(again))
     assert "SIGKILL" in said, said
     assert not machine.worktrees(repository), "no worktree left behind"
+
+
+@case
+def a_ticket_s_effort_reaches_its_session_and_its_relaunch_and_an_empty_one_passes_none(
+    machine: Bench,
+) -> None:
+    project = machine.project("Site", machine.repository("site"))
+    hard = machine.ticket("Un ticket à fond", "Fais-le.", project)
+    machine.board.set(hard, "Effort", "high")
+    count = machine.root / "logs" / "count"
+    with _environ({"FAKE_CLAUDE_KILL": "1", "FAKE_CLAUDE_COUNT": str(count)}):
+        assert machine.run()[0]["status"] == "done"
+    assert [one["effort"] for one in machine.sessions()] == ["high", "high"], machine.sessions()
+    assert [run["effort"] for run in journal.runs(hard)] == ["high"]
+
+    plain = machine.ticket("Un ticket ordinaire", "Fais-le.", project)
+    machine.run()
+    assert [one["effort"] for one in machine.sessions()] == [""], machine.sessions()
+    assert [run["effort"] for run in journal.runs(plain)] == [""]
 
 
 def _with_an_on_prompt(machine: Bench, ticket: str, prompt: str) -> None:

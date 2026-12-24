@@ -2,7 +2,8 @@ import * as React from "react"
 import { ChevronDown, ExternalLink, GitBranch } from "lucide-react"
 
 import { useBoardWith } from "@/lib/board-store"
-import { useT } from "@/lib/i18n"
+import { effortChoice } from "@/lib/effort"
+import { useFrench, useT } from "@/lib/i18n"
 import { money } from "@/lib/numbers"
 import { reading } from "@/lib/phase"
 import { canAct } from "@/lib/role"
@@ -10,10 +11,11 @@ import type { Board, TicketDetail } from "@/lib/types"
 import { upcoming } from "@/lib/later"
 import { cn } from "@/lib/utils"
 
+import { effortWords } from "./effort-input"
 import { PriorityBadge } from "./priority"
 import { TicketEstimate } from "./ticket-estimate"
 import { TicketProjectChoice } from "./ticket-project"
-import { AfterField, LaunchNow, ModelField, PriorityField, ProjectField, ScheduledField } from "./ticket-settings"
+import { AfterField, EffortField, LaunchNow, ModelField, PriorityField, ProjectField, ScheduledField } from "./ticket-settings"
 import { AwaitedLink, TicketWaits } from "./ticket-waits"
 import { TicketOrigin } from "./ticket-origin"
 import { TicketTime } from "./ticket-time"
@@ -339,6 +341,17 @@ export function TicketFacts({
             ) : null}
           </Fact>
         ) : null}
+        {ticket.effort || unfolded ? (
+          <Fact name={t("Effort")}>
+            {unfolded ? (
+              <EffortField ticket={ticket} used={used?.full}>
+                <EffortSaid effort={ticket.effort ?? ""} />
+              </EffortField>
+            ) : (
+              <EffortSaid effort={ticket.effort ?? ""} />
+            )}
+          </Fact>
+        ) : null}
         {/* The runs' time with the clock stopped while it waited — not the
             time since it was made, which holds the queue and the review. */}
         {ticket.worktime ? (
@@ -462,6 +475,13 @@ export function TicketFacts({
       )}
     </section>
   )
+}
+
+/** The effort written on the ticket, read-only: Claude Code's default is said as such. */
+function EffortSaid({ effort }: { effort: string }) {
+  const t = useT()
+  useFrench(effortWords)
+  return <span className={effort ? undefined : "text-muted-foreground"}>{t(effortChoice(effort))}</span>
 }
 
 /** The model, with its version when the session named it, else as `provider/model` without the provider when it is Claude's; the full identifier is the tooltip. */

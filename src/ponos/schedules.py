@@ -30,8 +30,8 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from . import effort, store, timestamps
 from . import priority as priority_module
-from . import store, timestamps
 from .config import BoardNames
 
 # What a cadence may say. A select rather than free text, for the same reason as
@@ -78,6 +78,8 @@ class Schedule:
     on: str = ""
     # Their Force validated: "" inherits the project's, "forced" or "free" decides.
     validation: str = ""
+    # How hard their sessions think, "" for the default: see effort.py.
+    effort: str = ""
     problem: str = ""
 
 
@@ -154,6 +156,7 @@ def read(page: store.Page, settings: BoardNames) -> Schedule:
         goal=first("goal"),
         on=str(value("on") or ""),
         validation=str(value("validation") or "").strip().lower(),
+        effort=effort.known(value("effort")),
     )
     schedule.problem = _problem(schedule)
     return schedule

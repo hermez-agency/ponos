@@ -223,6 +223,8 @@ class Run(Shape):
     steps: int
     model: str = omitted()
     """What the run was asked to run on, and what its session said it ran on."""
+    effort: str = omitted()
+    """The `--effort` its session was started with, empty when none was."""
     reported: str = omitted()
     model_label: str = omitted()
     """Whichever of the two is known, with its version — « Opus 5.6 » — or as

@@ -44,7 +44,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from . import conversation, db, guards, kinds, session, state, store
+from . import conversation, db, effort, guards, kinds, session, state, store
 from . import prompt as prompt_module
 from . import voice as voice_module
 from .base import Base
@@ -400,7 +400,7 @@ class Transitions(Base):
             language=self.voice.instruction(reply=True),
         )
         limit = self.config.budget.on_usd
-        # An `On` prompt is not the ticket's session: never Fable.
+        # An `On` prompt is not the ticket's session: never Fable, never `max`.
         model = self.config.runner.allowed(
             str(store.read(ticket.page, settings.prop("model")) or "")
             or agent.model
@@ -414,6 +414,7 @@ class Transitions(Base):
             log=log,
             guard=self._on_guard(log, prompt),
             model=model,
+            effort=effort.allowed(self.effort_of(ticket)),
             permission_mode=self.config.runner.on_permission_mode
             or self.config.runner.permission_mode,
             timeout_minutes=self.config.runner.on_timeout_minutes,

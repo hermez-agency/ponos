@@ -34,6 +34,7 @@ from typing import IO, Any
 from urllib.parse import parse_qs, quote, urlparse
 
 from . import config, credits, disk, guards, leftovers, resources, steering, vault
+from . import effort as effort_module
 from .question import Question, caveats, lesson, memories, parse
 
 logger = logging.getLogger(__name__)
@@ -252,6 +253,7 @@ def run(
     cwd: Path,
     log: Path,
     model: str = "",
+    effort: str = "",
     permission_mode: str = "bypassPermissions",
     timeout_minutes: int = 30,
     session_id: str = "",
@@ -292,6 +294,7 @@ def run(
             cwd=cwd,
             log=log,
             model=model,
+            effort=effort,
             permission_mode=permission_mode,
             timeout_minutes=timeout_minutes,
             session_id=session_id,
@@ -320,6 +323,7 @@ def launch(
     cwd: Path,
     log: Path,
     model: str = "",
+    effort: str = "",
     permission_mode: str = "bypassPermissions",
     timeout_minutes: int = 30,
     session_id: str = "",
@@ -348,6 +352,7 @@ def launch(
         resume=resume,
         permission_mode=permission_mode,
         model=model,
+        effort=effort,
         max_budget_usd=max_budget_usd,
         chrome=chrome,
         mcp_config=mcp_config,
@@ -361,8 +366,12 @@ def launch(
     # runner is meant to win over one that happens to be in this shell. See
     # openrouter.py.
     scratch_tmp = leftovers.make_tmp(session_id)
+    ours = inheritable(os.environ)
+    if effort:
+        # It would win over the `--effort` passed: see effort.py.
+        ours.pop(effort_module.VARIABLE, None)
     inherited = {
-        **inheritable(os.environ),
+        **ours,
         "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
         **leftovers.environment(cwd),
         **({"TMPDIR": str(scratch_tmp)} if scratch_tmp else {}),
@@ -654,6 +663,7 @@ def _command(
     permission_mode: str,
     model: str,
     max_budget_usd: float,
+    effort: str = "",
     chrome: bool = True,
     mcp_config: Path | None = None,
     attribution: bool = False,
@@ -713,6 +723,8 @@ def _command(
     ]
     if model:
         command += ["--model", model]
+    if effort:
+        command += ["--effort", effort]
     # The CLI stops itself at the limit, between two steps, and says so in its
     # last line: a clean end, with the cost of what was done.
     if max_budget_usd > 0:

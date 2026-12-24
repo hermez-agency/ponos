@@ -18,6 +18,7 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 ### Added
 
+- **Vous choisissez l’effort d’un ticket, à côté de son modèle.** Par défaut, Faible, Moyen, Élevé, Très élevé ou Maximum : à la création, sur la page du ticket, dans une récurrence, avec `ponos edit --effort` ou par le MCP. Vide, rien ne change. Le choix vaut pour la prochaine session, et l’onglet Activité dit l’effort de chacune. Le Maximum ne se choisit qu’à la main dans la console ; un modèle qui n’accepte pas le niveau l’ignore ou l’abaisse, sans faire échouer la session.
 - **Le guide dit comment mettre à jour une installation Dokploy.** Un service créé depuis le modèle ne se met pas à jour seul : on change le numéro de l’image dans son compose, puis **Deploy**, et les données restent. La carte Ponos du catalogue Dokploy est aussi préparée à chaque release, pour ne plus rester des versions en arrière.
 
 ### Changed

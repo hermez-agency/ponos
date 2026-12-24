@@ -37,7 +37,7 @@ import time
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from . import disk, git, project_settings, session, state, vault
+from . import disk, effort, git, project_settings, session, state, vault
 from . import prompt as prompt_module
 from .base import Base
 from .config import state_dir
@@ -267,6 +267,8 @@ class Review(Base):
             cwd=job.workdir,
             log=log.with_name(f"{log.stem}-review{log.suffix}"),
             model=model,
+            # The ticket's, as its model is — when that model is the one reading.
+            effort="" if self.config.runner.review_model else effort.allowed(job.effort),
             # The guardrail rather than the prompt: a reader that can write is
             # a second author nobody asked for.
             permission_mode="plan",
@@ -327,6 +329,7 @@ class Review(Base):
                 cwd=job.workdir,
                 log=log.with_name(f"{log.stem}-review-fix{log.suffix}"),
                 model=model,
+                effort=effort.allowed(job.effort),
                 permission_mode=self.config.runner.permission_mode,
                 timeout_minutes=self.config.runner.timeout_minutes,
                 session_id=outcome.session_id,

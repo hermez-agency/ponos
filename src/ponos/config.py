@@ -1008,6 +1008,7 @@ PROPERTIES = {
     # Optional. A database without them behaves exactly as before: the runner
     # skips a property the schema does not declare.
     "model": "Model",  # per-ticket model, overrides runner.model
+    "effort": "Effort",  # per-ticket `claude --effort`, empty for its default: see effort.py
     "priority": "Priorité",  # a score from 0 to 100: which ready ticket goes first
     "cost": "Cost",  # written back, in dollars
     "duration": "Duration",  # written back, in minutes

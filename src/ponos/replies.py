@@ -324,6 +324,7 @@ class Replies(Base):
             cwd=workdir,
             log=state.log_file(f"{short}-talk"),
             model=chosen,
+            effort=self.effort_of(ticket),
             permission_mode=self.config.runner.reply_permission_mode,
             timeout_minutes=self.config.runner.reply_timeout_minutes,
             session_id=session_id,

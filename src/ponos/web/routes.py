@@ -280,6 +280,8 @@ class NewTicket(Payload):
     priority: Any = ""
     type: str = ""
     model: str = ""
+    effort: str = ""
+    """`low`, `medium`, `high`, `xhigh` or `max`; empty is Claude Code's own default."""
     subtype: str = ""
     on: str = ""
     goal: str = ""
@@ -1444,6 +1446,7 @@ def create_ticket(
         by_hand=True,
         scheduled=payload.scheduled,
         after=payload.after,
+        effort=payload.effort,
     )
     _done(request, str(created.get("id", "")), "created", "ready" if payload.ready else "draft")
     return answer(created)
@@ -1515,6 +1518,16 @@ def set_ticket_model(
     """The model the ticket's next session runs on: empty is the runner's."""
     done = _api(request).set_model(ticket_id, str(payload.get("model", "")))
     _done(request, ticket_id, "model", done["model"])
+    return answer(done)
+
+
+@router.post("/api/tickets/{ticket_id:ticket}/effort", response_model=answers.TicketEffort)
+def set_ticket_effort(
+    request: Request, ticket_id: str, payload: Fields = Body(default_factory=dict)
+) -> Response:
+    """The effort of the ticket's next session: empty is Claude Code's default."""
+    done = _api(request).set_effort(ticket_id, str(payload.get("effort") or ""))
+    _done(request, ticket_id, "effort", done["effort"])
     return answer(done)
 
 

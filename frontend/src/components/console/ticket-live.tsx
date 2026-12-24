@@ -7,13 +7,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton"
 import { useSteps } from "@/hooks/use-console"
 import { api, why } from "@/lib/api"
-import { counted, useT } from "@/lib/i18n"
+import { effortSaid } from "@/lib/effort"
+import { counted, useFrench, useT } from "@/lib/i18n"
 import { money } from "@/lib/numbers"
 import { prepended } from "@/lib/outline"
 import { planOf, type Task } from "@/lib/plan"
 import { canAct } from "@/lib/role"
 import type { Run, Step, Ticket } from "@/lib/types"
 
+import { effortWords } from "./effort-input"
 import { EmptyState } from "./empty-state"
 import { PlanList, Pulse, SessionLog } from "./session-log"
 import { when } from "./ticket-bits"
@@ -229,6 +231,7 @@ function runLabel(run: Run, number: number, t: (text: string) => string, parent?
   const parts = [`#${number}`, when(run.started_at), outcomeOf(run, t)]
   if (parent !== undefined) parts.splice(1, 0, `↳ #${parent}·${run.parent_position ?? "?"}`)
   if (run.model_label) parts.push(run.model_label)
+  if (run.effort) parts.push(t(effortSaid(run.effort)))
   if (typeof run.cost_usd === "number" && run.cost_usd) parts.push(money(run.cost_usd))
   return parts.filter(Boolean).join(" · ")
 }
@@ -273,6 +276,7 @@ function JournalLive({
   plan: Task[]
 }) {
   const t = useT()
+  useFrench(effortWords)
   const [chosen, setChosen] = React.useState<number | null>(null)
   const [forking, setForking] = React.useState<Step | null>(null)
   const run = runs.find((candidate) => candidate.id === chosen) ?? runs[0]
@@ -314,6 +318,12 @@ function JournalLive({
             <span data-slot="run-model" title={run.reported || run.model || undefined}>
               {run.model_label}
             </span>
+          </>
+        ) : null}
+        {runs.length === 1 && run.effort ? (
+          <>
+            <span>·</span>
+            <span data-slot="run-effort">{t(effortSaid(run.effort))}</span>
           </>
         ) : null}
         {runs.length > 1 ? (

@@ -180,6 +180,20 @@ def the_on_prompt_of_a_ticket_whose_model_is_fable_runs_on_opus(state_home: Path
     with _replacing(session, "run", fake):
         runner.transitions()
     assert seen[0]["model"] == "opus", "an On prompt is not the ticket's own session"
+    assert seen[0]["effort"] == "", "none written, none passed"
+
+
+@case
+def the_on_prompt_of_a_ticket_at_maximum_effort_runs_one_level_under(state_home: Path) -> None:
+    board = _OnBoard(_page("t1", "ready", "Si Done, crée le déploiement.", "Site"))
+    runner = _on_runner(board)
+    runner.transitions()
+    board.set("t1", "done")
+    board.pages["t1"].properties["Effort"] = {"type": "select", "select": {"name": "max"}}
+    seen, fake = _a_session_that()
+    with _replacing(session, "run", fake):
+        runner.transitions()
+    assert seen[0]["effort"] == "xhigh", seen[0]
 
 
 @case

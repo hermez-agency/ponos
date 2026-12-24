@@ -1668,6 +1668,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tickets/{ticket_id}/effort": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Ticket Effort
+         * @description The effort of the ticket's next session: empty is Claude Code's default.
+         */
+        post: operations["set_ticket_effort_api_tickets__ticket_id__effort_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tickets/{ticket_id}/validation": {
         parameters: {
             query?: never;
@@ -3164,7 +3184,7 @@ export interface components {
             who: string;
             email: string;
             /** @enum {string} */
-            action: "created" | "moved" | "told" | "decided" | "priority" | "scheduled" | "after" | "model" | "on" | "goal" | "launched" | "result" | "revise" | "forked";
+            action: "created" | "moved" | "told" | "decided" | "priority" | "scheduled" | "after" | "model" | "effort" | "on" | "goal" | "launched" | "result" | "revise" | "forked";
             /** @description The column moved to, the choice made, the priority set, the date set ("now" when removed). */
             detail: string;
         };
@@ -4722,6 +4742,8 @@ export interface components {
             /** @default  */
             model: string;
             /** @default  */
+            effort: string;
+            /** @default  */
             subtype: string;
             /** @default  */
             on: string;
@@ -5288,6 +5310,8 @@ export interface components {
             steps: number;
             /** @description What the run was asked to run on, and what its session said it ran on. */
             model?: string;
+            /** @description The `--effort` its session was started with, empty when none was. */
+            effort?: string;
             reported?: string;
             /**
              * @description Whichever of the two is known, with its version — « Opus 5.6 » — or as
@@ -5416,6 +5440,8 @@ export interface components {
             project: string;
             project_id: string;
             model: string;
+            /** @description The effort its tickets are born with, empty for the default; never `max`. */
+            effort?: string;
             /** @description A score from 0 to 100, null when the schedule says none: its tickets are born at 50. */
             priority: number | null;
             /**
@@ -5483,6 +5509,8 @@ export interface components {
             project: string;
             project_id: string;
             model: string;
+            /** @description The effort its tickets are born with, empty for the default; never `max`. */
+            effort?: string;
             /** @description A score from 0 to 100, null when the schedule says none: its tickets are born at 50. */
             priority: number | null;
             /**
@@ -6139,6 +6167,8 @@ export interface components {
             model: string;
             /** @description `model` as `provider/model` — claude/haiku, deepseek/r1 — said by `models.label`. */
             model_label?: string;
+            /** @description How hard its next session thinks — `low` to `max` — empty for Claude Code's default. */
+            effort?: string;
             progress: string;
             runner: string;
             pull_request: string;
@@ -6204,6 +6234,7 @@ export interface components {
         TicketChoices: {
             type?: components["schemas"]["Choice"][];
             model?: components["schemas"]["Choice"][];
+            effort?: components["schemas"]["Choice"][];
             subtype?: components["schemas"]["Choice"][];
             /**
              * @description The goals a new ticket may serve: only on a board with the column, and goals still worked
@@ -6245,6 +6276,8 @@ export interface components {
             model: string;
             /** @description `model` as `provider/model` — claude/haiku, deepseek/r1 — said by `models.label`. */
             model_label?: string;
+            /** @description How hard its next session thinks — `low` to `max` — empty for Claude Code's default. */
+            effort?: string;
             progress: string;
             runner: string;
             pull_request: string;
@@ -6334,6 +6367,11 @@ export interface components {
             previews?: components["schemas"]["PreviewShot"][];
             /** @description On a ready or draft ticket only: the line its card no longer draws — see `_notes`. */
             earlier?: components["schemas"]["Earlier"];
+        };
+        TicketEffort: {
+            id: string;
+            /** @description Empty when Claude Code's default is what it runs at. */
+            effort: string;
         };
         TicketGoal: {
             id: string;
@@ -10094,6 +10132,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TicketModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_ticket_effort_api_tickets__ticket_id__effort_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketEffort"];
                 };
             };
             /** @description Validation Error */

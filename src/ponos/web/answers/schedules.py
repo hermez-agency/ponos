@@ -43,6 +43,8 @@ class Schedule(Shape):
     """The project's name, when the server already knew it; the page it points at, always."""
     project_id: str
     model: str
+    effort: str = omitted()
+    """The effort its tickets are born with, empty for the default; never `max`."""
     priority: int | None
     """A score from 0 to 100, null when the schedule says none: its tickets are born at 50."""
     type: str = omitted()

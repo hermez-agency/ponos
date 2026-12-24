@@ -189,6 +189,7 @@ class Unblocking(Base):
                 agent.model,
                 self.config.runner.model,
             ),
+            effort=self.effort_of(ticket),
             permission_mode=self.config.runner.reply_permission_mode,
             timeout_minutes=self.config.runner.reply_timeout_minutes,
             session_id=session.new_id(),

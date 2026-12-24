@@ -1177,6 +1177,7 @@ class Delivery(Base):
             # names one for resolving: the session reads the same code again.
             model=self.config.runner.resolve_model
             or str(store.read(ticket.page, settings.prop("model")) or ""),
+            effort="" if self.config.runner.resolve_model else self.effort_of(ticket),
             agent=self._agent(ticket),
             comments=self.discussion(ticket),
         )
@@ -1617,6 +1618,7 @@ class Delivery(Base):
             session_id=session.new_id(),
             log=state.log_file(short),
             model=str(store.read(ticket.page, self.config.board.prop("model")) or ""),
+            effort=self.effort_of(ticket),
             agent=self._agent(ticket),
             comments=self.discussion(ticket),
         )
