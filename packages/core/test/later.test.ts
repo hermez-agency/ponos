@@ -1,6 +1,6 @@
 import { expect, test } from "vitest"
 
-import { Invalid, localStamp, parseLater, writtenLater } from "../src/index.ts"
+import { Invalid, localStamp, minuteStamp, parseLater, writtenLater } from "../src/index.ts"
 
 // tests/test_later.py, whose moment this is: a Friday, at 16:10 here.
 const NOW = new Date(2026, 10, 20, 16, 10)
@@ -55,4 +55,10 @@ test("a moment keeps the offset it was written with", () => {
   expect(writtenLater("2030-01-02T09:00Z", NOW)).toBe("2030-01-02T09:00+00:00")
   expect(writtenLater("2030-01-02 09:00-0330", NOW)).toBe("2030-01-02T09:00-03:30")
   expect(writtenLater("2030-01-02", NOW)).toBe(localStamp(new Date(2030, 0, 2), "minutes"))
+})
+
+test("a date the board holds is said to the minute, under its own offset", () => {
+  expect(minuteStamp("2040-01-02T09:00:59+05:30")).toBe("2040-01-02T09:00+05:30")
+  expect(minuteStamp("2040-01-02T09:00:00Z")).toBe("2040-01-02T09:00+00:00")
+  for (const none of ["", null, "bientôt"]) expect(minuteStamp(none)).toBe("")
 })

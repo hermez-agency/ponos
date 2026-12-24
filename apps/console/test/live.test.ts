@@ -8,7 +8,17 @@ import { join } from "node:path"
 
 import { PROPERTIES, STATUS } from "@ponos/core"
 import { installation } from "@ponos/core/agent"
-import { currentPause, Ledger, openDatabase, recentNotifications, schema } from "@ponos/db"
+import {
+  beginPause,
+  currentPause,
+  hold,
+  Ledger,
+  openDatabase,
+  recentNotifications,
+  schema,
+  scheduling,
+  updateTicket,
+} from "@ponos/db"
 import { afterEach, expect, onTestFinished, test, vi } from "vitest"
 
 import { folder, home } from "../../../packages/db/test/support.ts"
@@ -391,4 +401,40 @@ test("a console that has a board to draw tells it to its browsers", async () => 
   // Closing the console ends its streams: a browser is not left waiting on nobody.
   served.close()
   await stream.ended
+})
+
+test("a ready card says why it is still there, from the first reason that holds", async () => {
+  const { at, page, console: served } = await serving()
+  const on = opened(at.state)
+  const ledger = new Ledger(on, { mask: (text) => text })
+  const held = () => served.drawing.read().tickets.find(({ id }) => id === page)?.["held"]
+  ledger.update(page, { [PROPERTIES.status]: STATUS.ready })
+  expect(held(), "no daemon takes it").toEqual({ reason: "daemon", detail: "" })
+  hold(on, new Map([[page, { reason: "places", detail: "2" }]]))
+  expect(held(), "a note is nobody's once the daemon is gone").toMatchObject({ reason: "daemon" })
+  const daemon = scheduling(at.state)
+  onTestFinished(() => daemon.release())
+  expect(held()).toEqual({ reason: "places", detail: "2" })
+  on.write((orm) => orm.insert(schema.waits).values({ what: "spent", until: Date.now() / 1000 + 3600 }).run())
+  expect(held()).toMatchObject({ reason: "credits", detail: expect.stringMatching(/^\d\d:\d\d$/) })
+  beginPause(at.state, { mode: "drain" })
+  expect(held()).toEqual({ reason: "paused", detail: "" })
+  const first = ledger.create("tickets", "Avant", { [PROPERTIES.status]: STATUS.running })
+  updateTicket(on, page, { after: [first] })
+  expect(held()).toMatchObject({ reason: "after" })
+  ledger.update(first, { [PROPERTIES.status]: STATUS.validated })
+  expect(held(), "validated is finished: only its merge is left").toMatchObject({ reason: "paused" })
+})
+
+test("a card moved from the console is drawn where it goes until the board has it", async () => {
+  const { page, post, console: served } = await serving()
+  const card = () => served.drawing.served(true).tickets.find(({ id }) => id === page)
+  expect(card()).toMatchObject({ column: "running" })
+  served.outbox.put({ page, column: "review", status: STATUS.review, seen: STATUS.running, title: "Un" })
+  served.watch.nudge()
+  expect(card()).toMatchObject({ column: "review", status: STATUS.review, sync: "pending" })
+  expect(served.drawing.status()).toMatchObject({ pending: 1 })
+  await expect.poll(() => card()?.["sync"]).toBeUndefined()
+  expect(card()).toMatchObject({ column: "review" })
+  expect((await post("/api/refresh")).status).toBe(200)
 })

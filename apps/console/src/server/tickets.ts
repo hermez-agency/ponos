@@ -28,6 +28,7 @@ import {
   Voice,
   writtenLater,
 } from "@ponos/core"
+import { consoleUrl } from "@ponos/core/agent"
 import {
   beginWatching,
   checkAfter,
@@ -105,7 +106,7 @@ export class Tickets {
   get ledger(): Ledger {
     const { board, vault, config, daemon } = this.#console
     const { language } = config.runner
-    return new Ledger(board, { mask: (text) => vault.masking.mask(text), language, nudge: () => daemon.wake() })
+    return new Ledger(board, { mask: (text) => vault.masking.mask(text), language, console: consoleUrl(config), nudge: () => daemon.wake() })
   }
 
   #record(id: string): TicketRecord {

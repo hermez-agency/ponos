@@ -112,6 +112,13 @@ function offsetSaid(text: string): number | undefined {
   return (found[2] === "-" ? -1 : 1) * (Number(found[3]) * 60 + Number(found[4] ?? 0))
 }
 
+/** A date the board holds, to the minute and under the offset it says; "" for none that can be read. */
+export function minuteStamp(value: unknown): string {
+  const text = flat(typeof value === "string" ? value : "")
+  const moment = parseTimestamp(text, "local")
+  return moment ? localStamp(moment, "minutes", offsetSaid(text)) : ""
+}
+
 /** The date a ticket is to carry, as the board keeps it; "" to remove it. */
 export function writtenLater(value: string, now = new Date()): string {
   const text = trim(value)

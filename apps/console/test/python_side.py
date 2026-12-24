@@ -17,8 +17,10 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from ponos import (  # noqa: E402
+    board_journal,
     config,
     db,
+    ids,
     library,
     memory,
     notifications,
@@ -27,6 +29,7 @@ from ponos import (  # noqa: E402
     pause,
     preview,
     state,
+    store,
     tickets,
     triggers,
     vault_store,
@@ -144,6 +147,74 @@ def seed() -> dict[str, Any]:
     }
 
 
+def cards() -> dict[str, Any]:
+    """A board with one card of each sort: what each wears is read by both consoles."""
+    board = pages.Pages(config.BoardNames())
+    shop = board.create_row("projects", "Boutique", {"Repository": "acme/shop"})
+    board.set_picture(shop, "icon", store.Picture(emoji="🛒"))
+    notes = board.create_row("projects", "Notes", {})
+    board.set_picture(notes, "icon", store.Picture(url="https://pictures.example/a.png"))
+    drawn = board.create_row("projects", "Dessins", {})
+    board.set_picture(drawn, "icon", store.Picture(data=PICTURE, type="image/png"))
+    goal = board.create_row("goals", "Vendre", {"Projets": [shop], "Statut": "En cours"})
+    board.create_row("goals", "Abandonné", {"Statut": "Atteint"})
+    code, words = ids.bare(shop), ids.bare(notes)
+
+    def made(title: str, day: int = 5, **said: Any) -> str:
+        said = {"project": code, "kind": "code", "status": "ready", **said}
+        said = {"created_at": at(day), "edited_at": at(day), **said}
+        return tickets.create(title, **said).id
+
+    def ran(ticket: str, *spans: tuple[int, int | None, str, str, float | None]) -> None:
+        with db.transaction() as connection:
+            for start, end, status, code, cost in spans:
+                connection.execute(
+                    "INSERT INTO runs (ticket, title, project, kind, subtype, model, started_at,"
+                    " ended_at, status, code, cost_usd)"
+                    " VALUES (?, 'x', 'Boutique', 'code', 'bug', 'opus', ?, ?, ?, ?, ?)",
+                    (ticket, at(9, start), at(9, end) if end else None, status, code, cost),
+                )
+
+    held = made("Prêt", subtype="bug", priority=80, goal=ids.bare(goal), effort="max")
+    made("Prêt sans type", kind="", subtype="", model="claude-fable-5", day=4)
+    made("bug: un titre qui le dit", subtype="", progress="fusion refusée")
+    late = made("Daté", status="waiting", scheduled="2040-01-02T09:00:00+01:00")
+    tickets.update(late, status="ready")
+    behind = made("Après", priority=10)
+    tickets.update(behind, after=[held, late, "f" * 32])
+    noted = made("Noté", priority=90, project="", kind="writing")
+    state.hold({noted: ("places", "2")})
+    made("Brouillon", status="draft", progress="une ligne", project=words, kind="writing")
+    made("Dessiné", status="draft", project=ids.bare(drawn), kind="")
+    link = "ponos://session/abc-1?cwd=/x"
+    going = made("En cours", status="progress", session=link, agent="ponos@ici")
+    state.enter(going, "rebase", "main")
+    ran(going, (8, None, "", "", None))
+    asked = made("Bloqué", status="blocked", block="session.question")
+    ran(asked, (8, 9, "blocked", "session.question", 0.5), (10, 11, "blocked", "x", 0.25))
+    old = made("Bloqué d'avant", status="blocked", kind="writing")
+    state.record({"id": old, "ticket": "x", "status": "failed", "code": "runner.crashed"})
+    pull = "https://github.com/acme/shop/pull/7"
+    review = made("Relecture", status="review", pull_request=pull, cost=1.5, duration=12.0)
+    checks = [{"name": "core", "bucket": "fail", "link": "https://ci/1"}]
+    row = {"url": pull, "head": "a", "state": "failed", "checks": checks, "since": 1.0}
+    state.keep_ci(review, {**row, "asked": 2.0})
+    state.keep_rework(review, 2, False)
+    tickets.set_result(review, "# Livré\n\n- [x] **La page** [ici](https://x)\n> cité\n| a | b |\n")
+    refused = made("Refusé", status="review")
+    answered = made("Refusé, puis repris", status="review", edited_at="2040-01-01T00:00:00+00:00")
+    report = board_journal.Report()
+    for ticket in (refused, answered):
+        report.note("conflict", "tickets", ticket, "x", "déplacé ailleurs")
+    board_journal.write_journal(report)
+    for number in range(53):
+        closed = made(f"Fini {number:02d}", day=1 + number % 28, status="done", subtype="bug")
+        if number < 6:
+            ran(closed, (8, 9, "done", "", 1.0 + number / 8))
+    made("Annulé", status="cancelled")
+    return {"project": code, "notes": words, "held": held}
+
+
 def serve(code: str = "") -> None:
     """The console, until it is killed: its address on the first line."""
     from ponos.web import app, server
@@ -158,7 +229,7 @@ def serve(code: str = "") -> None:
     console.serve_forever()
 
 
-COMMANDS = {"seed": seed, "serve": serve}
+COMMANDS = {"seed": seed, "cards": cards, "serve": serve}
 
 if __name__ == "__main__":
     said = COMMANDS[sys.argv[1]](*sys.argv[2:])  # type: ignore[operator]

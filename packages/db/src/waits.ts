@@ -6,7 +6,7 @@
  * on the side that spends nothing**: “already done” for whatever would start a session.
  */
 
-import { bare } from "@ponos/core"
+import { bare, CI_LABELS } from "@ponos/core"
 import { and, asc, eq, lt, notInArray, sql } from "drizzle-orm"
 
 import { stamp } from "./clock.ts"
@@ -27,12 +27,21 @@ import {
   rebases,
   reviewedHeads,
   reworks,
+  waits,
   writeUps,
 } from "./schema.ts"
 
 /** Now, as the columns read by a clock rather than by a person hold it: seconds. */
 function seconds(): number {
   return Date.now() / 1000
+}
+
+// -- credit ------------------------------------------------------------------
+
+/** The moment being waited for, in seconds; 0 when nothing is, or once it has passed. */
+export function waitedUntil(board: Database, what: "spent" | "reserve" | "budget", now = seconds()): number {
+  const row = quietly(undefined, () => board.read((orm) => orm.select().from(waits).where(eq(waits.what, what)).get()))
+  return row && row.until > now ? row.until : 0
 }
 
 // -- replays -----------------------------------------------------------------
@@ -287,6 +296,26 @@ export type CiRow = Omit<typeof ci.$inferSelect, "ticket" | "checks"> & { checks
 export function ciRows(board: Database): Map<string, CiRow> {
   const rows = quietly([], () => board.read((orm) => orm.select().from(ci).all()))
   return new Map(rows.map(({ ticket, checks, ...row }) => [bare(ticket), { ...row, checks: list(checks) }]))
+}
+
+export type CiState = keyof typeof CI_LABELS
+
+export interface CiCard {
+  state: CiState
+  label: string
+  checks: unknown[]
+  link: string
+  /** How many times the CI was handed back to a session, out of `limit`. */
+  retries: number
+  limit: number
+}
+
+/** What a card shows of a stored row; null when there is nothing worth drawing. */
+export function ciCard(row: CiRow | null | undefined, url: string, { retries = 0, limit = 0 } = {}): CiCard | null {
+  const state = row?.state
+  if (!row || row.url !== url || (state !== "pending" && state !== "passed" && state !== "failed")) return null
+  const link = `${url.replace(/\/+$/, "")}/checks`
+  return { state, label: CI_LABELS[state], checks: row.checks, link, retries, limit }
 }
 
 export function keepCi(board: Database, ticket: string, { url, head, state, checks, since, asked }: CiRow): void {

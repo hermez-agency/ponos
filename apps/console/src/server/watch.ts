@@ -76,8 +76,7 @@ export interface WatchOptions {
   tail: Tail
   board: Database
   state: string
-  /** The board drawn, once there is one to draw. */
-  source: BoardSource | null
+  source: BoardSource
   /** Seconds between two readings of the board. */
   interval: number
   /** Where a pass that failed leaves its trace. */
@@ -89,6 +88,8 @@ export class Watch {
   #timer: NodeJS.Timeout | undefined
   #nextBoard = 0
   #nudged = false
+  /** How many writes asked for a reading: a board read before the last of them is not handed out again. */
+  #nudges = 0
   /** The board last published, and how many times it moved: what a browser tells a missed change by. */
   #sent: BoardShown | null = null
   #version = 0
@@ -113,12 +114,17 @@ export class Watch {
     this.#timer = undefined
   }
 
+  get nudges(): number {
+    return this.#nudges
+  }
+
   /**
    * Ask for a board read at the next look, without waiting for it here: a ticket written
    * from the console shows up at once, and the browser does not sit through the reading.
    */
   nudge(): void {
     this.#nudged = true
+    this.#nudges += 1
   }
 
   #tick(): void {
@@ -168,7 +174,6 @@ export class Watch {
    */
   refresh(force = false): void {
     const { hub, source, board, journal } = this.#given
-    if (!source) return
     let read: BoardShown
     try {
       read = source.read()

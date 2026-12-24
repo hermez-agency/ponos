@@ -168,8 +168,11 @@ Toujours dans `apps/console/src/server/` (PON-872).
 - **Le flux** : `hub.ts` numérote et garde de quoi rattraper une coupure, `watch.ts` regarde les
   journaux, la cloche et la pause chaque seconde tant que quelqu’un écoute, `events.ts` en fait une
   réponse, masquée. Un état (le tableau, les sessions, la pause) est rendu tel qu’il est
-  maintenant ; seules les étapes sont rejouées. Le tableau y entre par `BoardSource`, à fournir avec
-  sa lecture.
+  maintenant ; seules les étapes sont rejouées.
+- **Le tableau** (`board.ts`) est lu en entier dans `ponos.db` : ce qu’une carte dit et qui n’est pas
+  dans sa ligne (blocage, checks, durée, estimation) se demande à la base une fois pour toutes les
+  cartes, jamais carte par carte. `GET /api/board` et le flux partagent la même lecture, par
+  `BoardSource`.
 - **Le contrat des écritures** (`test/writes.test.ts`) donne à chaque console sa copie du même
   tableau, leur dit la même chose, puis compare les réponses et **toutes les tables**. Un identifiant
   tiré au hasard est apparié avec celui d’en face (`test/twins.ts`). `test/stream.test.ts` coupe le

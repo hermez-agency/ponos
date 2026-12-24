@@ -30,8 +30,8 @@ export function twin(at: Home): Home {
 }
 
 /** The board filled by the functions of the Python that fill a real one: the ids it drew. */
-export function seed(at: Home): Record<string, string> & { files: number[] } {
-  return JSON.parse(execFileSync(PYTHON_PATH, [SCRIPT, "seed"], { env: at.environment, encoding: "utf8" }))
+export function seed(at: Home, what: "seed" | "cards" = "seed"): Record<string, string> & { files: number[] } {
+  return JSON.parse(execFileSync(PYTHON_PATH, [SCRIPT, what], { env: at.environment, encoding: "utf8" }))
 }
 
 async function started(command: string, args: string[], environment: Record<string, string>) {

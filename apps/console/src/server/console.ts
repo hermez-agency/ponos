@@ -32,6 +32,7 @@ import {
 } from "@ponos/db"
 
 import { Attempts, Quota } from "./attempts.ts"
+import { Board } from "./board.ts"
 import { type Daemon, socketDaemon } from "./daemon.ts"
 import { Hub } from "./hub.ts"
 import { Outbox } from "./outbox.ts"
@@ -50,7 +51,7 @@ export interface ConsoleOptions {
   machine?: Installation
   /** What answers for the daemon: the one of this state directory, unless a test says otherwise. */
   daemon?: Daemon
-  /** The board the live stream draws. Without one, it says everything but the board. */
+  /** The board the live stream reads: the one of this console, unless a test says otherwise. */
   source?: BoardSource
 }
 
@@ -76,6 +77,7 @@ export class PonosConsole {
   readonly hub = new Hub()
   readonly watch: Watch
   readonly outbox: Outbox
+  readonly drawing: Board
   readonly tickets: Tickets
 
   readonly token: string
@@ -113,12 +115,13 @@ export class PonosConsole {
     const { board, hub, state } = this
     // Something can be writing a session's log: a session written down, or a scheduler.
     const inFlight = () => followedSessions(board).length > 0 || scheduler(state) !== null
+    this.drawing = new Board(this)
     this.watch = new Watch({
       hub,
       board,
       state,
       tail: new Tail(hub, logsDir(state), inFlight),
-      source: source ?? null,
+      source: source ?? this.drawing,
       interval: this.config.web.poll_seconds,
       journal: (line, error) => this.journal(line, error),
     })

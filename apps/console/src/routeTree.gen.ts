@@ -16,7 +16,9 @@ import { Route as McpRouteImport } from './routes/mcp'
 import { Route as DotwellKnownSplatRouteImport } from './routes/[.]well-known.$'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as ApiActivityRouteImport } from './routes/api/activity'
+import { Route as ApiBoardRouteImport } from './routes/api/board'
 import { Route as ApiContextRouteImport } from './routes/api/context'
+import { Route as ApiEstimateRouteImport } from './routes/api/estimate'
 import { Route as ApiEventsRouteImport } from './routes/api/events'
 import { Route as ApiInviteRouteImport } from './routes/api/invite'
 import { Route as ApiLoginRouteImport } from './routes/api/login'
@@ -114,9 +116,19 @@ const ApiActivityRoute = ApiActivityRouteImport.update({
   path: '/api/activity',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBoardRoute = ApiBoardRouteImport.update({
+  id: '/api/board',
+  path: '/api/board',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiContextRoute = ApiContextRouteImport.update({
   id: '/api/context',
   path: '/api/context',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiEstimateRoute = ApiEstimateRouteImport.update({
+  id: '/api/estimate',
+  path: '/api/estimate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiEventsRoute = ApiEventsRouteImport.update({
@@ -447,7 +459,9 @@ export interface FileRoutesByFullPath {
   '/.well-known/$': typeof DotwellKnownSplatRoute
   '/api/$': typeof ApiSplatRoute
   '/api/activity': typeof ApiActivityRoute
+  '/api/board': typeof ApiBoardRoute
   '/api/context': typeof ApiContextRoute
+  '/api/estimate': typeof ApiEstimateRoute
   '/api/events': typeof ApiEventsRoute
   '/api/invite': typeof ApiInviteRoute
   '/api/login': typeof ApiLoginRoute
@@ -518,7 +532,9 @@ export interface FileRoutesByTo {
   '/.well-known/$': typeof DotwellKnownSplatRoute
   '/api/$': typeof ApiSplatRoute
   '/api/activity': typeof ApiActivityRoute
+  '/api/board': typeof ApiBoardRoute
   '/api/context': typeof ApiContextRoute
+  '/api/estimate': typeof ApiEstimateRoute
   '/api/events': typeof ApiEventsRoute
   '/api/invite': typeof ApiInviteRoute
   '/api/login': typeof ApiLoginRoute
@@ -590,7 +606,9 @@ export interface FileRoutesById {
   '/.well-known/$': typeof DotwellKnownSplatRoute
   '/api/$': typeof ApiSplatRoute
   '/api/activity': typeof ApiActivityRoute
+  '/api/board': typeof ApiBoardRoute
   '/api/context': typeof ApiContextRoute
+  '/api/estimate': typeof ApiEstimateRoute
   '/api/events': typeof ApiEventsRoute
   '/api/invite': typeof ApiInviteRoute
   '/api/login': typeof ApiLoginRoute
@@ -663,7 +681,9 @@ export interface FileRouteTypes {
     | '/.well-known/$'
     | '/api/$'
     | '/api/activity'
+    | '/api/board'
     | '/api/context'
+    | '/api/estimate'
     | '/api/events'
     | '/api/invite'
     | '/api/login'
@@ -734,7 +754,9 @@ export interface FileRouteTypes {
     | '/.well-known/$'
     | '/api/$'
     | '/api/activity'
+    | '/api/board'
     | '/api/context'
+    | '/api/estimate'
     | '/api/events'
     | '/api/invite'
     | '/api/login'
@@ -805,7 +827,9 @@ export interface FileRouteTypes {
     | '/.well-known/$'
     | '/api/$'
     | '/api/activity'
+    | '/api/board'
     | '/api/context'
+    | '/api/estimate'
     | '/api/events'
     | '/api/invite'
     | '/api/login'
@@ -877,7 +901,9 @@ export interface RootRouteChildren {
   DotwellKnownSplatRoute: typeof DotwellKnownSplatRoute
   ApiSplatRoute: typeof ApiSplatRoute
   ApiActivityRoute: typeof ApiActivityRoute
+  ApiBoardRoute: typeof ApiBoardRoute
   ApiContextRoute: typeof ApiContextRoute
+  ApiEstimateRoute: typeof ApiEstimateRoute
   ApiEventsRoute: typeof ApiEventsRoute
   ApiInviteRoute: typeof ApiInviteRoute
   ApiLoginRoute: typeof ApiLoginRoute
@@ -992,11 +1018,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiActivityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/board': {
+      id: '/api/board'
+      path: '/api/board'
+      fullPath: '/api/board'
+      preLoaderRoute: typeof ApiBoardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/context': {
       id: '/api/context'
       path: '/api/context'
       fullPath: '/api/context'
       preLoaderRoute: typeof ApiContextRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/estimate': {
+      id: '/api/estimate'
+      path: '/api/estimate'
+      fullPath: '/api/estimate'
+      preLoaderRoute: typeof ApiEstimateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/events': {
@@ -1437,7 +1477,9 @@ const rootRouteChildren: RootRouteChildren = {
   DotwellKnownSplatRoute: DotwellKnownSplatRoute,
   ApiSplatRoute: ApiSplatRoute,
   ApiActivityRoute: ApiActivityRoute,
+  ApiBoardRoute: ApiBoardRoute,
   ApiContextRoute: ApiContextRoute,
+  ApiEstimateRoute: ApiEstimateRoute,
   ApiEventsRoute: ApiEventsRoute,
   ApiInviteRoute: ApiInviteRoute,
   ApiLoginRoute: ApiLoginRoute,

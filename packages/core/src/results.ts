@@ -49,8 +49,15 @@ export function plainLine(line: string): string {
 
 /** The first lines of a result in plain words, as a card or a notification shows them. */
 export function excerpt(text: string, most = 3, limit = 280): string {
-  const kept = lines(text).map(plainLine).filter(Boolean).slice(0, most).join("\n")
-  return length(kept) > limit ? `${trimEnd(head(kept, limit - 1))}…` : kept
+  const kept: string[] = []
+  // Stopping there matters: the board reads one of these per ticket, and a result can be long.
+  for (const line of lines(text)) {
+    const said = plainLine(line)
+    if (said) kept.push(said)
+    if (kept.length >= most) break
+  }
+  const joined = kept.join("\n")
+  return length(joined) > limit ? `${trimEnd(head(joined, limit - 1))}…` : joined
 }
 
 /**

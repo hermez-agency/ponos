@@ -19,7 +19,7 @@ const KEY = { Authorization: `Bearer ${TOKEN}` }
 const LOG = "20261224-120000-1a2b3c4d.jsonl"
 const SIDES = ["python", "built"] as const
 
-/** The board is not ported: the Python says it, and the rewritten console does not yet. */
+/** The board is read every few seconds, at a moment each console chooses: board.test.ts compares it. */
 const OF_THE_BOARD = ["board", "changes", "sync", "state", "upgrade", "notice"]
 
 const at = home("", { PONOS_WEB_TOKEN: TOKEN })
