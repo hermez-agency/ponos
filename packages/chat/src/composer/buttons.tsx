@@ -1,3 +1,4 @@
+import type * as React from "react"
 import { ArrowUpIcon, Loader2Icon, MicIcon, MicOffIcon, SquareIcon, XIcon } from "lucide-react"
 
 import { useWords } from "../provider.tsx"
@@ -15,7 +16,7 @@ export function RecordingButtons({
   canStop: boolean
   onCancel: () => void
   onFinish: () => void
-}) {
+}): React.JSX.Element {
   const words = useWords().composer
   return (
     <>
@@ -40,7 +41,7 @@ export function MicButton({
   blocked: string
   transcribing: boolean
   onListen: () => void
-}) {
+}): React.JSX.Element {
   const words = useWords().composer
   return (
     <Tooltip>
@@ -74,7 +75,7 @@ export function MicButton({
  * more while it works, and Stop stays where it was pressed. Pressed twice, it was
  * pressed once: the second click lands on a button already saying it is
  * stopping. */
-export function StopButton({ stopping, onStop }: { stopping: boolean; onStop: () => void }) {
+export function StopButton({ stopping, onStop }: { stopping: boolean; onStop: () => void }): React.JSX.Element {
   const words = useWords().composer
   return (
     <Tooltip>
@@ -112,7 +113,7 @@ export function SendButton({
   ready: boolean
   sending: boolean
   onSend: () => void
-}) {
+}): React.JSX.Element {
   const words = useWords().composer
   return (
     <Button

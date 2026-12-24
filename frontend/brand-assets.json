@@ -44,11 +44,11 @@
     },
     {
       "file": "../packages/chat/src/ui/badge.tsx",
-      "reason": "cn est importé par un chemin relatif : packages/chat n'a pas l'alias @/ de la console ; le reste est celui de Brand Assets"
+      "reason": "cn est importé par un chemin relatif : packages/chat n'a pas l'alias @/ de la console ; types des variantes et des composants écrits, que TypeScript ne sait pas nommer quand le paquet se construit chez un consommateur ; le reste est celui de Brand Assets"
     },
     {
       "file": "../packages/chat/src/ui/button.tsx",
-      "reason": "ButtonLink, un lien qui a l'air d'un bouton sans en prendre le rôle ; data-variant et data-size, que index.css et les tests lisent"
+      "reason": "ButtonLink, un lien qui a l'air d'un bouton sans en prendre le rôle ; data-variant et data-size, que index.css et les tests lisent ; types des variantes et des composants écrits, que TypeScript ne sait pas nommer quand le paquet se construit chez un consommateur"
     },
     {
       "file": "src/components/ui/checkbox.tsx",

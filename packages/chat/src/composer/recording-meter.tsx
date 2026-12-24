@@ -1,8 +1,10 @@
+import type * as React from "react"
+
 import { clock } from "../lib/composer.ts"
 import { useWords } from "../provider.tsx"
 
 /** What takes the field's place while the microphone listens: a clock and the wave. */
-export function RecordingMeter({ seconds, levels }: { seconds: number; levels: number[] }) {
+export function RecordingMeter({ seconds, levels }: { seconds: number; levels: number[] }): React.JSX.Element {
   const words = useWords().composer
   return (
     <div className="flex h-12 items-center gap-3 px-4 pt-2" aria-live="polite">
