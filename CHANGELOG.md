@@ -31,6 +31,7 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 ### Fixed
 
+- **Connecter GitHub pendant la première connexion vous ramène au parcours.** Après GitHub, vous revenez à l’étape GitHub, qui dit « GitHub est connecté » et propose de continuer, au lieu d’atterrir dans les Réglages. Un lien expiré ou un refus de GitHub renvoient aussi là d’où vous étiez parti. Depuis les Réglages, rien ne change.
 - **Ouvrir un ticket ne fait plus remonter le tableau.** Sur le tableau ou la liste défilés, la page restait derrière le panneau mais revenait tout en haut ; elle reste maintenant où vous la lisiez. Il en va de même pour les récurrences et leur panneau, et quand on change d’onglet sur la page d’un ticket.
 - **Une mise à jour ne touche plus qu'à sa propre installation.** Essayée sur une copie de Ponos, elle pouvait réécrire la commande `ponos` et les services de la vraie installation, qui ne démarraient plus une fois la copie supprimée. Elle ne réécrit désormais que le lanceur et les unités systemd de l'installation qu'elle met à jour, où que soit ce lanceur ; ceux d'une autre restent tels quels, et la mise à jour le dit. `ponos service on` et `ponos tailscale enable` refusent de même d'écrire par-dessus les unités d'une autre installation.
 - **La CI ne rougit plus au hasard sur « closed never came ».** Le faux Chromium du test d'annulation s'annonçait démarré avant de savoir se fermer ; rien ne change pour l'annulation elle-même, qui fermait bien le navigateur.

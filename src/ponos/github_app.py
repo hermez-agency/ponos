@@ -99,6 +99,10 @@ PERMISSIONS = {
 # GitHub's own ceiling for an app's name.
 LONGEST_NAME = 34
 
+# Where a connection can be started from, and so where GitHub's return leads. A
+# closed list: what comes back in the address picks one of these, never a page.
+ORIGINS = ("setup", "settings")
+
 # A `state` lasts as long as the code it comes back with.
 STATE_SECONDS = 3600
 # A JWT may live ten minutes; it is drawn a minute in the past, against a clock
@@ -239,9 +243,16 @@ _states: dict[str, tuple[float, dict[str, Any]]] = {}
 _lock = threading.Lock()
 
 
-def draw_state(**data: str) -> str:
-    """A `state` for one trip to GitHub and back."""
+def draw_state(origin: str = "", **data: str) -> str:
+    """A `state` for one trip to GitHub and back.
+
+    Its origin is written in front of it rather than kept with the rest: it has
+    to be read off a link that expired, was used already, or was drawn before a
+    restart, so that the failure too leads back to where the trip started.
+    """
     state = secrets.token_urlsafe(24)
+    if origin in ORIGINS:
+        state = f"{origin}.{state}"
     now = time.monotonic()
     with _lock:
         for old in [key for key, (until, _) in _states.items() if until < now]:
@@ -257,6 +268,12 @@ def take_state(state: str) -> dict[str, Any] | None:
     if held is None or held[0] < time.monotonic():
         return None
     return held[1]
+
+
+def origin_of(state: str) -> str:
+    """Where the trip a `state` belongs to was started, or nothing."""
+    origin = (state or "").split(".")[0]
+    return origin if origin in ORIGINS else ""
 
 
 def app_name(installation: str) -> str:
@@ -280,10 +297,12 @@ def manifest(name: str, console: str) -> dict[str, Any]:
     }
 
 
-def begin(console: str, organisation: str = "", installation: str = "") -> dict[str, Any]:
+def begin(
+    console: str, organisation: str = "", installation: str = "", origin: str = ""
+) -> dict[str, Any]:
     """What the console's page posts to GitHub: where, the manifest, the state."""
     organisation = organisation.strip().lstrip("@")
-    state = draw_state(organisation=organisation)
+    state = draw_state(origin, organisation=organisation)
     where = (
         f"{web()}/organizations/{quote(organisation)}/settings/apps/new"
         if organisation
@@ -394,6 +413,12 @@ _installations: dict[int, tuple[float, list[dict[str, Any]]]] = {}
 _tokens: dict[int, tuple[str, float]] = {}
 # Every token handed out here — how `git.run` tells one from a `gh` account's.
 _issued: set[str] = set()
+
+
+def reread_installations() -> None:
+    """Forget where the apps are installed: somebody has just changed it on GitHub."""
+    with _lock:
+        _installations.clear()
 
 
 def installations(app: App, fresh: bool = False) -> list[dict[str, Any]]:

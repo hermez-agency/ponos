@@ -16,9 +16,17 @@ the console's own. So the way back is not checked by the cookie.
   `secrets.env`, and send the browser on to the installation page.
 - **The installation's return needs nothing checked.** It writes nothing: which
   repositories the app reaches is asked of GitHub with the app's own key, not
-  read off the address. It only leads back to the Settings page — through a page
+  read off the address. It only leads back into the console — through a page
   of its own that moves on by itself, so that the console is opened by a
   navigation of its own origin and the cookie goes with it.
+
+**Back to where it was started.** The button sits in the Settings and in a step
+of the first connection, and the `state` carries which (`github_app.ORIGINS`):
+with the form to GitHub, then on the installation page's address, which GitHub
+hands back to the setup URL. The address picks one of two pages of this console,
+so nothing there needs to be believed. A return without it — an installation
+changed from GitHub itself — goes to the first connection while that one is
+unfinished (`setup.unfinished`), and to the Settings otherwise.
 """
 
 from __future__ import annotations
@@ -29,16 +37,30 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 from .. import github_app, github_token
+from . import setup
 
 if TYPE_CHECKING:
     from .api import Api
 
-# Where the browser lands once GitHub is done with it.
+# Where the browser lands once GitHub is done with it, by where it started.
 SETTINGS = "/?view=console/settings/read/config/github-app"
+STEPS = "/setup?step=github"
+
+
+def _origin(state: str) -> str:
+    return github_app.origin_of(state) or ("setup" if setup.unfinished() else "settings")
+
+
+def _back_to(origin: str) -> str:
+    return STEPS if origin == "setup" else SETTINGS
 
 
 def status() -> dict[str, Any]:
-    return {"apps": github_app.describe(), "token": github_token.describe()}
+    apps = github_app.describe()
+    for app in apps:
+        # « Add repositories » is pressed in the Settings, and comes back to them.
+        app["install_url"] += "?state=settings"
+    return {"apps": apps, "token": github_token.describe()}
 
 
 def save_token(api: Api, payload: dict[str, Any]) -> dict[str, Any]:
@@ -68,13 +90,14 @@ def forget_token(api: Api) -> dict[str, Any]:
     return {"forgotten": True, "tokens_url": "https://github.com/settings/personal-access-tokens"}
 
 
-def connect(console: str, organisation: str = "") -> dict[str, Any]:
+def connect(console: str, organisation: str = "", origin: str = "settings") -> dict[str, Any]:
     """What the page posts to GitHub, for this console's address."""
     try:
         installation = socket.gethostname().split(".")[0]
     except OSError:
         installation = ""
-    return github_app.begin(console, organisation, installation)
+    setup.leaving_for_github(origin == "setup")
+    return github_app.begin(console, organisation, installation, origin)
 
 
 def disconnect(slug: str) -> dict[str, Any]:
@@ -91,34 +114,44 @@ def callback(code: str, state: str) -> tuple[int, str]:
 
     Returns a status and a location (303) or a page (400, 502).
     """
+    origin = _origin(state)
+    back = _back_to(origin)
     if github_app.take_state(state) is None:
+        where = (
+            "the GitHub step of the first connection"
+            if origin == "setup"
+            else "Settings › GitHub › Connect GitHub"
+        )
         return 400, page(
             "This link has expired",
             "It was used already, or it is more than an hour old. Start again from the "
-            "console: Settings › GitHub › Connect GitHub.",
+            f"console: {where}.",
+            back=back,
         )
     try:
         app = github_app.convert(code)
     except github_app.GitHubAppError as error:
-        return 502, page("GitHub did not give the app", str(error))
+        return 502, page("GitHub did not give the app", str(error), back=back)
     github_app.save(app)
-    return 303, app.install_url
+    return 303, f"{app.install_url}?state={origin}"
 
 
-def installed(setup_action: str = "") -> str:
-    """The page the installation's return shows, on its way to the Settings."""
-    target = f"{SETTINGS}&github={quote(setup_action or 'install')}"
+def installed(setup_action: str = "", state: str = "") -> str:
+    """The page the installation's return shows, on its way back into the console."""
+    github_app.reread_installations()
+    back = _back_to(_origin(state))
+    joined = "&" if "?" in back else "?"
+    target = f"{back}{joined}github={quote(setup_action or 'install')}"
     return page("GitHub connected", "Back to the console…", target)
 
 
-def page(title: str, text: str, then: str = "") -> str:
-    """A page of its own, without the bundle — and moving on, when it has somewhere to go."""
+def page(title: str, text: str, then: str = "", back: str = "/") -> str:
+    """A page of its own, without the bundle — and moving on, when it has somewhere to go.
+
+    Without `then` it stays, to be read, and its link leads `back`.
+    """
     moving = f'<meta http-equiv="refresh" content="0;url={html.escape(then)}">' if then else ""
-    link = (
-        f'<p><a href="{html.escape(then)}">Ponos</a></p>'
-        if then
-        else '<p><a href="/">Ponos</a></p>'
-    )
+    link = f'<p><a href="{html.escape(then or back)}">Ponos</a></p>'
     return (
         '<!doctype html><html><head><meta charset="utf-8">'
         f"<title>{html.escape(title)}</title>{moving}"

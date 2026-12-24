@@ -34,7 +34,7 @@ import logging
 import queue
 import re
 from collections.abc import Callable, Coroutine, Iterator
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import unquote
 
 from fastapi import APIRouter, Body, HTTPException, Query, Request, Response
@@ -395,6 +395,7 @@ class Scope(Payload):
 
 class Organisation(Payload):
     organisation: str = ""
+    origin: Literal["setup", "settings"] = "settings"
 
 
 class Slug(Payload):
@@ -993,7 +994,8 @@ def setup_channels(request: Request, payload: Fields = Body(default_factory=dict
 def github_connect(
     request: Request, payload: Organisation = Body(default_factory=Organisation)
 ) -> Response:
-    return answer(github.connect(request.state.asking.base(), payload.organisation))
+    base = request.state.asking.base()
+    return answer(github.connect(base, payload.organisation, payload.origin))
 
 
 @router.post("/api/github/token", response_model=answers.GithubTokenSaved)

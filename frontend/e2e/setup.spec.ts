@@ -1,3 +1,5 @@
+import { generateKeyPairSync } from "node:crypto"
+import { createServer, type Server } from "node:http"
 import { expect, test } from "@playwright/test"
 
 /* The first connection, on a console nobody has claimed.
@@ -10,6 +12,53 @@ import { expect, test } from "@playwright/test"
  */
 
 test.use({ viewport: { width: 1280, height: 900 }, locale: "en-GB", timezoneId: "UTC" })
+
+/** GitHub, as far as connecting an App goes: the two pages somebody says yes
+ * on, each leading back where the manifest said, and the API the console asks. */
+function standInGithub(): Server {
+  const { privateKey } = generateKeyPairSync("rsa", {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: "pkcs1", format: "pem" },
+    privateKeyEncoding: { type: "pkcs1", format: "pem" },
+  })
+  let manifest = { redirect_url: "", setup_url: "" }
+  let installed = false
+  return createServer((request, response) => {
+    const url = new URL(request.url ?? "/", "http://github")
+    const state = url.searchParams.get("state") ?? ""
+    const json = (body: unknown) => response.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(body))
+    const page = (label: string, href: string) =>
+      response.writeHead(200, { "Content-Type": "text/html" }).end(`<a href="${href.replaceAll("&", "&amp;")}">${label}</a>`)
+    if (url.pathname === "/settings/apps/new") {
+      let posted = ""
+      request.on("data", (chunk) => (posted += chunk))
+      request.on("end", () => {
+        manifest = JSON.parse(new URLSearchParams(posted).get("manifest") ?? "{}")
+        page("Create GitHub App", `${manifest.redirect_url}?code=abc123&state=${state}`)
+      })
+    } else if (url.pathname === "/apps/ponos-e2e/installations/new") {
+      page("Install", `/install?state=${state}`)
+    } else if (url.pathname === "/install") {
+      installed = true
+      response.writeHead(302, { Location: `${manifest.setup_url}?installation_id=7&setup_action=install&state=${state}` }).end()
+    } else if (url.pathname === "/app-manifests/abc123/conversions") {
+      json({ id: 42, slug: "ponos-e2e", name: "Ponos — e2e", owner: { login: "example" }, pem: privateKey })
+    } else if (url.pathname === "/app/installations") {
+      json(installed ? [{ id: 7, account: { login: "example" }, repository_selection: "all" }] : [])
+    } else {
+      response.writeHead(404).end("{}")
+    }
+  })
+}
+
+let github: Server
+test.beforeAll(async () => {
+  github = standInGithub()
+  await new Promise<void>((resolve) => github.listen(Number(process.env.PONOS_E2E_GITHUB_PORT), resolve))
+})
+test.afterAll(() => {
+  github.close()
+})
 
 test("the first connection goes from the account to the summary", async ({ page }) => {
   await page.goto("/")
@@ -51,6 +100,19 @@ test("the first connection goes from the account to the summary", async ({ page 
 
   await page.getByRole("button", { name: "Continue" }).click()
   await expect(page.getByTestId("setup-github")).toBeVisible()
+  // Out to GitHub and back: to this step, not to the Settings.
+  await page.getByRole("button", { name: "Connect GitHub", exact: true }).click()
+  await page.getByRole("link", { name: "Create GitHub App" }).click()
+  await page.getByRole("link", { name: "Install" }).click()
+  await expect(page).toHaveURL(/\/setup\?step=github&github=install$/)
+  await expect(page.getByTestId("github-arrived")).toHaveText("GitHub is connected.")
+  // What was chosen before leaving is still there.
+  await page.getByRole("list", { name: "Steps" }).getByRole("button", { name: /Claude provider/ }).click()
+  await expect(page.getByTestId("provider-cli")).toHaveAttribute("aria-checked", "true")
+  await expect(page).not.toHaveURL(/github=/)
+  await page.goto("/setup?step=github&github=install")
+  await expect(page.getByTestId("github-arrived")).toBeVisible()
+  if (process.env.PONOS_CAPTURES) await page.screenshot({ path: `${process.env.PONOS_CAPTURES}/setup-github-retour.png`, fullPage: true })
   await page.getByRole("button", { name: "Continue" }).click()
   await expect(page.getByTestId("setup-project")).toBeVisible()
   await expect(page.getByTestId("setup-projects-known")).toBeVisible()

@@ -4822,6 +4822,11 @@ export interface components {
         Organisation: {
             /** @default  */
             organisation: string;
+            /**
+             * @default settings
+             * @enum {string}
+             */
+            origin: "setup" | "settings";
         } & {
             [key: string]: unknown;
         };

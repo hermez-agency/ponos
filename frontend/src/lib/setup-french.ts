@@ -156,6 +156,9 @@ export const SETUP_FRENCH: Record<string, string> = {
   "Asking gh…": "Question à gh…",
   "Pull requests are opened as {{account}}, through the GitHub App.":
     "Les pull requests sont ouvertes en tant que {{account}}, par la GitHub App.",
+  "GitHub is connected.": "GitHub est connecté.",
+  "The installation is waiting for an owner of the organisation to approve it. Check again once it is done, or continue and come back later.":
+    "L'installation attend l'approbation d'un propriétaire de l'organisation. Vérifiez de nouveau une fois que c'est fait, ou continuez et revenez plus tard.",
   "Or use an access token instead": "Ou utiliser plutôt un jeton d'accès",
   "Pull requests are opened as {{account}}, with the access token.":
     "Les pull requests sont ouvertes en tant que {{account}}, avec le jeton d'accès.",
