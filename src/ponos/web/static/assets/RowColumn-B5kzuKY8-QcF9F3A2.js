@@ -1,1 +1,0 @@
-export{M as default}from"./views-B2oHDFsh.js";

@@ -49,7 +49,7 @@ const WholeError = ({ error }: { error: unknown }) => <ErrorScreen error={error}
 
 /** Around what may fail: the error screen takes its place, and only its place,
  *  until `resetKey` changes. `whole` when there is no frame left around it. */
-export function Guarded({ resetKey = "", whole, children }: React.PropsWithChildren<{ resetKey?: string; whole?: boolean }>) {
+export function Guarded({ resetKey = "", whole, children }: React.PropsWithChildren<{ resetKey?: unknown; whole?: boolean }>) {
   return (
     <CatchBoundary getResetKey={() => resetKey} errorComponent={whole ? WholeError : PageError}>
       {children}

@@ -1,5 +1,5 @@
 import type * as React from "react"
-import { useLocation } from "@tanstack/react-router"
+import { rootRouteId, useMatch } from "@tanstack/react-router"
 import { ActionList } from "react-data-form"
 import {
   createAdminLayout,
@@ -118,13 +118,15 @@ const AdminLayout = createAdminLayout({
 
 /* The admin layout, with what is said over every page before the page itself:
  * Ponos paused as a whole (`pause.tsx`). A page that fails is replaced inside
- * it: the menu stays, and leads elsewhere. */
+ * it: the menu stays, and leads elsewhere. Tried again when a navigation lands,
+ * as the router's own boundary is, not when it is asked for: an address changes
+ * a moment before its page, and an error thrown in between would stay. */
 function Layout({ children }: React.PropsWithChildren) {
-  const address = useLocation({ select: (location) => location.searchStr })
+  const landed = useMatch({ from: rootRouteId })
   return (
     <AdminLayout>
       <PauseSlot />
-      <Guarded resetKey={address}>{children}</Guarded>
+      <Guarded resetKey={landed}>{children}</Guarded>
     </AdminLayout>
   )
 }

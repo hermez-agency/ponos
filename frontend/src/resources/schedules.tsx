@@ -27,6 +27,7 @@ import {
   layout,
   useCurrentViewResourceContext,
   useListViewContext,
+  useLocation,
   useNavigate,
   type ResourceDefinition,
   type RowInterface,
@@ -801,16 +802,20 @@ const SPLIT = "split"
 /** The layout in columns, gone: its address is the list's. */
 function useNoMoreSplit() {
   const { viewVariant, setViewResource } = useCurrentViewResourceContext()
+  // The address as the router has it, and the last `navigate`: for the reason
+  // `useLayoutInTheAddress` gives, `window.location` would ask again, forever.
+  const carried = new URLSearchParams(useLocation().searchStr).get("variant")
   const navigate = useNavigate()
-  const carried = new URLSearchParams(window.location.search).get("variant")
+  const latest = React.useRef(navigate)
+  latest.current = navigate
   React.useEffect(() => {
     if (viewVariant !== SPLIT && carried !== SPLIT) return
     const search = new URLSearchParams(window.location.search)
     search.delete("variant")
     search.delete("tab")
     setViewResource((current) => ({ ...current, viewVariant: "table" }))
-    void navigate({ to: `/?${search.toString().replace(/%2F/g, "/")}`, replace: true })
-  }, [viewVariant, carried, navigate, setViewResource])
+    void latest.current({ to: `/?${search.toString().replace(/%2F/g, "/")}`, replace: true })
+  }, [viewVariant, carried, setViewResource])
 }
 
 /* -- what sits around the list -------------------------------------------- */
@@ -819,8 +824,10 @@ function useNoMoreSplit() {
  * and the schedule open over the list, when one is. */
 function SchedulesTop() {
   const { drawn, problem } = useSchedules()
-  useNoMoreSplit()
   useLayoutInTheAddress(SCHEDULES)
+  // After it: both write the address while it still says `split`, and this one,
+  // which keeps the schedule picked, has the last word.
+  useNoMoreSplit()
   return (
     <>
       <SchedulesCount drawn={drawn} problem={problem} />

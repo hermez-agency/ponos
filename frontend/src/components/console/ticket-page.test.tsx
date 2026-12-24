@@ -68,6 +68,7 @@ vi.mock("@/hooks/use-console", () => ({
 
 vi.mock("@/resources/tickets", () => ({
   boardHref: () => "/board",
+  forgetTicket: () => {},
   holdTicket: () => {},
   releaseTicket: () => {},
   readTicket: (id: string, edited?: string) => world.read(id, edited),
