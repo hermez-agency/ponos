@@ -12,7 +12,7 @@ import {
 
 import { EmptyState } from "@/components/console/empty-state"
 import {
-  OutcomeOf,
+  LastOf,
   ScheduleMark,
   ScheduleSheet,
   UnreviewedBadge,
@@ -232,7 +232,7 @@ function ScheduleLine({ schedule }: { schedule: ScheduleItem }) {
           <span className="[&_[data-slot=badge]]:text-[0.65rem]">
             <NextOf schedule={schedule} />
           </span>
-          <OutcomeOf latest={schedule.latest} />
+          <LastOf schedule={schedule} />
           <span className="tabular-nums" title={t("Cost this month")}>
             {money2(schedule.month_cost ?? 0)}
           </span>
@@ -242,7 +242,7 @@ function ScheduleLine({ schedule }: { schedule: ScheduleItem }) {
         <NextOf schedule={schedule} />
       </span>
       <span className="hidden text-xs md:block">
-        <OutcomeOf latest={schedule.latest} />
+        <LastOf schedule={schedule} />
       </span>
       <span className="text-muted-foreground hidden text-right text-xs tabular-nums md:block" title={t("Cost this month")}>
         {money2(schedule.month_cost ?? 0)}

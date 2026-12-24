@@ -15,10 +15,11 @@ import time
 from datetime import datetime
 from typing import Any
 
-from .. import effort, ids, project_settings, state, store, subtypes, timestamps
+from .. import effort, ids, project_settings, projectless, state, store, subtypes, timestamps
 from .. import kinds as kinds_module
 from .. import priority as priority_module
 from .. import schedules as schedules_module
+from .. import workflows as workflows_module
 from ..config import VALIDATED
 from . import lineage, touches
 from .base import Base
@@ -90,6 +91,11 @@ class Schedules(Base):
         # Capped as it is written, so that the form shows what its tickets will run on.
         if "effort" in values:
             written[settings.prop("effort")] = effort.allowed(effort.given(values["effort"]))
+        if "workflow" in values:
+            wanted = str(values["workflow"] or "").strip()
+            if wanted and workflows_module.get(wanted) is None:
+                raise ValueError("this workflow no longer exists")
+            written[settings.prop("workflow")] = wanted
         if "validation" in values:
             word = str(values["validation"] or "").strip().lower()
             word = {"inherit": "", "inherited": "", "on": "forced", "off": "free"}.get(word, word)
@@ -211,7 +217,8 @@ class Schedules(Base):
             # `Last` and the ticket it made were written back, or may have been.
             self._drop_schedules()
         self.hub.publish("schedules", launched=wanted)
-        return {"ticket": entry["id"], "title": entry["ticket"]}
+        run = entry.get("run")
+        return {"ticket": entry["id"], "title": entry["ticket"], **({"run": run} if run else {})}
 
     def schedules(self) -> dict[str, Any]:
         """What comes back on its own, as `ponos schedules` says it.
@@ -379,6 +386,7 @@ class Schedules(Base):
         """
         wanted = page_id.replace("-", "")
         row = self._schedule_row(wanted)
+        made = workflows_module.tickets_of_schedule(wanted)
         return lineage.of(
             row,
             # The board the watcher last drew, as the ideas take theirs: the
@@ -386,6 +394,7 @@ class Schedules(Base):
             self.board(max_age=self.config.web.poll_seconds)["tickets"],
             state.history(1_000_000),
             state.occurrences(wanted),
+            made=made,
         )
 
     def _standings(self, rows: list[dict[str, Any]]) -> None:
@@ -405,7 +414,8 @@ class Schedules(Base):
             return
         today = datetime.now().astimezone().date()
         for row in rows:
-            how = lineage.linked(row, tickets, [], state.occurrences(row["id"]))
+            made = workflows_module.tickets_of_schedule(row["id"])
+            how = lineage.linked(row, tickets, [], state.occurrences(row["id"]), made)
             mine = sorted(
                 (ticket for ticket in tickets if ids.bare(ticket.get("id")) in how),
                 key=lambda ticket: timestamps.sortable(ticket.get("created")),
@@ -430,13 +440,18 @@ class Schedules(Base):
         for the type its tickets are born as — a ticket's type guessed at birth
         counted as code, as a ticket page counts one (`_validation_of`).
         """
-        if schedule.validation == project_settings.FORCED:
-            return True
-        if schedule.validation == project_settings.FREE:
-            return False
+        project = schedule.project
         kind = self.config.board.kind_of(schedule.kind)
+        if schedule.workflow:
+            # The tickets are the workflow's, born with no word of the schedule's.
+            found = workflows_module.get(schedule.workflow)
+            project, kind = (found.project if found else ""), "code"
+        elif schedule.validation == project_settings.FORCED:
+            return True
+        elif schedule.validation == project_settings.FREE:
+            return False
         kind = kind if kind in VALIDATED else "code"
-        return bool(project_settings.forced_validation(self.config, kind, schedule.project))
+        return bool(project_settings.forced_validation(self.config, kind, project))
 
     def _goal_of(self, schedule: schedules_module.Schedule) -> dict[str, Any]:
         """The goal a schedule points at as the goals' index holds it; none for a goal that is gone."""
@@ -456,7 +471,27 @@ class Schedules(Base):
         next_at = schedules_module.upcoming(schedule, datetime.now().astimezone())
         review = state.schedules_to_review()
         goal = self._goal_of(schedule)
+        page = schedule.project
+        launches: dict[str, Any] = {}
+        if schedule.workflow:
+            found = workflows_module.get(schedule.workflow)
+            # Its project is the workflow's, whatever the row still says of an earlier one.
+            page = found.project if found and found.project != projectless.ID else ""
+            last = workflows_module.runs(schedule=schedule.page.id, limit=1)
+            launches = {
+                "workflow": schedule.workflow,
+                "workflow_name": found.name if found else "",
+                "workflow_lost": found is None,
+            }
+            if last:
+                launches["last_run"] = {
+                    "id": last[0].id,
+                    "status": last[0].status,
+                    "created": last[0].created_at,
+                    "ended": last[0].ended_at,
+                }
         return {
+            **launches,
             "id": schedule.page.id.replace("-", ""),
             "name": schedule.name,
             "url": schedule.page.url,
@@ -472,8 +507,8 @@ class Schedules(Base):
             # The ticket the last occurrence made, addressed the way the board
             # addresses one: the console links to its page, not to the board's.
             "ticket": schedule.last_ticket.replace("-", ""),
-            "project": (projects.get(schedule.project) or {}).get("name", ""),
-            "project_id": schedule.project.replace("-", ""),
+            "project": (projects.get(page) or {}).get("name", ""),
+            "project_id": page.replace("-", ""),
             "model": schedule.model,
             "effort": schedule.effort,
             "priority": schedule.priority,

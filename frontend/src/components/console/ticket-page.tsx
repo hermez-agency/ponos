@@ -57,6 +57,9 @@ const words = () => import("@/lib/ticket-french").then((module) => module.TICKET
 const TicketMoreActions = React.lazy(() =>
   import("./ticket-actions").then((module) => ({ default: module.TicketMoreActions }))
 )
+const TicketWorkflows = React.lazy(() =>
+  import("./ticket-workflows").then((module) => ({ default: module.TicketWorkflows }))
+)
 const TicketTalk = React.lazy(() => import("./ticket-talk").then((module) => ({ default: module.TicketTalk })))
 
 /* One ticket, as a page.
@@ -167,6 +170,9 @@ export function TicketPage() {
               <TicketStatus ticket={ticket} />
               {/* What the discussion's "…" held: run it again, then — at the foot — the session and giving up. */}
               <React.Suspense fallback={null}>
+                <TicketWorkflows ticket={ticket} runs={brief.workflow_runs ?? []} />
+              </React.Suspense>
+              <React.Suspense fallback={null}>
                 <TicketMoreActions ticket={ticket} onSession={() => setAsked({ tab: "live", at: Date.now() })} />
               </React.Suspense>
               <TicketFacts
@@ -270,6 +276,7 @@ function useBrief(page: TicketDetail | undefined, finished: boolean) {
     validation_inherited?: string
     model?: TicketDetail["model_in_use"]
     previews?: TicketDetail["previews"]
+    workflow_runs?: TicketDetail["workflow_runs"]
     problem?: string
   }>()
   const [attempt, setAttempt] = React.useState(0)
@@ -295,6 +302,7 @@ function useBrief(page: TicketDetail | undefined, finished: boolean) {
           results: detail.results,
           journal: detail.journal,
           on: detail.on,
+          workflow_runs: detail.workflow_runs,
           validation: detail.validation,
           validation_inherited: detail.validation_inherited,
           model: detail.model_in_use,
@@ -319,6 +327,7 @@ function useBrief(page: TicketDetail | undefined, finished: boolean) {
     validation_inherited: mine?.validation_inherited,
     model: mine?.model,
     previews: mine?.previews,
+    workflow_runs: mine?.workflow_runs,
     problem: mine?.problem,
     again: () => {
       forgetTicket()

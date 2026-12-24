@@ -7,6 +7,13 @@ import { refusals } from "./refusals"
 
 export const workflowFrench = () => import("./workflow-french").then((module) => module.WORKFLOW_FRENCH)
 
+export const RUN_WORDS = {
+  running: "In progress",
+  done: "Finished",
+  failed: "Stopped on a failure",
+  stopped: "Stopped by hand",
+} as const
+
 const REFUSED = refusals([
   "the workflow has no node",
   "a workflow holds at most {{count}} nodes",
@@ -18,6 +25,7 @@ const REFUSED = refusals([
   "a workflow needs a name",
   "an execution of this workflow is running: stop it first",
   "this execution is already over",
+  "its workflow was deleted",
 ])
 
 export function toldWorkflow(error: unknown): string {

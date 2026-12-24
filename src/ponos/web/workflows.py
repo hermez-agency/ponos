@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .. import tickets
+from .. import state, store, tickets, vault
 from .. import workflows as workflows_module
 from .base import Base
 
@@ -70,6 +70,58 @@ class Workflows(Base):
     def launch_workflow(self, workflow: str) -> dict[str, Any]:
         return {"id": workflows_module.launch(workflow).id}
 
+    def launch_ticket_workflow(self, page_id: str, workflow: str) -> dict[str, Any]:
+        """A workflow launched from a ticket: its mission and its result go to the first node."""
+        record = tickets.get(page_id)
+        if record is None:
+            raise LookupError(f"no ticket with id {page_id}")
+        name = f"{record.public_id} {record.title}".strip()
+        given = [
+            (f"{name} — {part}", vault.mask(text.strip()))
+            for part, text in (
+                ("mission", record.mission),
+                ("result", record.result or record.pull_request),
+            )
+            if text.strip()
+        ] or [(name, record.title)]
+        run = workflows_module.launch(workflow, ticket=record.id, given=given)
+        return {"id": run.id, "name": run.name}
+
+    def ticket_workflow_runs(self, page_id: str) -> list[dict[str, Any]]:
+        """The executions launched from a ticket, the latest first."""
+        return [
+            {**_summary(run), "workflow": run.workflow, "name": run.name}
+            for run in workflows_module.runs(ticket=page_id)
+        ]
+
+    def _launched_by(self, run: workflows_module.Run) -> dict[str, Any]:
+        """The ticket or the schedule behind an execution, for its page to link back to."""
+        found: dict[str, Any] = {}
+        record = tickets.get(run.ticket) if run.ticket else None
+        if record is not None:
+            found["ticket"] = {
+                "id": record.id,
+                "public_id": record.public_id,
+                "title": record.title,
+            }
+        if run.schedule:
+            try:
+                name = self.runner.client.page(run.schedule).title.strip()
+            except store.StoreError:
+                # Deleted since: the history of its passes still names it, when it can.
+                name = next(
+                    (
+                        str(entry.get("from") or "")
+                        for entry in reversed(state.history(1000))
+                        if entry.get("workflow_run") == run.id
+                    ),
+                    "",
+                )
+                found["schedule"] = {"id": run.schedule, "name": name, "exists": False}
+            else:
+                found["schedule"] = {"id": run.schedule, "name": name, "exists": True}
+        return found
+
     def stop_workflow_run(self, run: str) -> dict[str, Any]:
         """No further ticket is created; the one already made goes on, as any ticket."""
         if workflows_module.get_run(run) is None:
@@ -125,4 +177,5 @@ class Workflows(Base):
             "nodes": nodes,
             "edges": found.graph["edges"],
             "steps": rows,
+            **self._launched_by(found),
         }

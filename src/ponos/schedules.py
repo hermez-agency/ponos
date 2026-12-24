@@ -80,6 +80,8 @@ class Schedule:
     validation: str = ""
     # How hard their sessions think, "" for the default: see effort.py.
     effort: str = ""
+    # The workflow it launches instead of making a ticket, "" for a ticket.
+    workflow: str = ""
     problem: str = ""
 
 
@@ -157,6 +159,7 @@ def read(page: store.Page, settings: BoardNames) -> Schedule:
         on=str(value("on") or ""),
         validation=str(value("validation") or "").strip().lower(),
         effort=effort.known(value("effort")),
+        workflow=str(value("workflow") or "").strip(),
     )
     schedule.problem = _problem(schedule)
     return schedule

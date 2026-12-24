@@ -33,6 +33,45 @@ test("an execution goes to its end by the branch its if chose", async ({ page })
   }
 })
 
+test("a ticket launches a workflow, and each links to the other", async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.goto("/?view=console/tickets/read/0000000000000000000000000000f10a")
+  await page.locator('[data-slot="ticket-workflow-launch"]').click()
+  await page.locator('[data-slot="ticket-workflow-dialog"]').getByRole("button", { name: /Translation/ }).click()
+
+  const run = page.locator('[data-slot="workflow-run"]')
+  await expect(run).toHaveAttribute("data-status", "done", { timeout: 90_000 })
+  if (process.env.PONOS_CAPTURES) await page.screenshot({ path: `${process.env.PONOS_CAPTURES}/run-from-ticket.png`, fullPage: true })
+  await page.locator('[data-slot="workflow-run-ticket"]').getByRole("link").click()
+  const listed = page.locator('[data-slot="ticket-workflow-run"]')
+  await expect(listed).toContainText("Translation")
+  if (process.env.PONOS_CAPTURES) await page.screenshot({ path: `${process.env.PONOS_CAPTURES}/ticket-workflows.png` })
+})
+
+test("a recurrence is told to launch a workflow, and launches it", async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.goto("/?view=console/schedules/list")
+  await page.getByRole("link", { name: "New schedule" }).or(page.getByRole("button", { name: "New schedule" })).first().click()
+  const form = page.locator("[data-recurrence-form]")
+  await form.getByRole("textbox", { name: "Ticket title" }).fill("Weekly translation")
+  await form.getByRole("button", { name: "A workflow" }).click()
+  await form.getByRole("button", { name: "Translation" }).click()
+  // What a ticket is born with is not asked of a workflow.
+  await expect(form.getByText("What Ponos must do every time")).toHaveCount(0)
+  if (process.env.PONOS_CAPTURES) await page.screenshot({ path: `${process.env.PONOS_CAPTURES}/schedule-new.png` })
+  await page.getByRole("button", { name: "Create the schedule" }).click()
+
+  const row = page.locator("[data-schedule-item]", { hasText: "Weekly translation" })
+  await row.getByRole("button", { name: "Run now" }).click()
+  await page.getByRole("button", { name: "Open the execution" }).click()
+  const run = page.locator('[data-slot="workflow-run"]')
+  await expect(run).toHaveAttribute("data-status", "done", { timeout: 90_000 })
+  await page.locator('[data-slot="workflow-run-schedule"]').getByRole("link", { name: "Weekly translation" }).click()
+  await expect(page.locator("[data-schedule-page] [data-schedule-workflow]")).toHaveText("Translation")
+  await expect(page.locator("[data-schedule-page] [data-schedule-last-run]").first()).toHaveAttribute("data-schedule-last-run", "done")
+  if (process.env.PONOS_CAPTURES) await page.screenshot({ path: `${process.env.PONOS_CAPTURES}/schedule-page.png`, fullPage: true })
+})
+
 test("a workflow is drawn, saved, refused at the launch while unfinished, and deleted", async ({ page }) => {
   await page.goto("/?view=console/workflows/list")
   await page.getByRole("link", { name: "New workflow" }).or(page.getByRole("button", { name: "New workflow" })).first().click()

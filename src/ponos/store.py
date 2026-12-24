@@ -329,6 +329,8 @@ def shape(settings: BoardNames) -> dict[str, dict[str, str]]:
             prop("on"): "rich_text",
             # Their Force validated, as `tickets.Record.validation` says it.
             prop("validation"): "select",
+            # The workflow it launches instead of a ticket: see recurrence.py.
+            prop("workflow"): "rich_text",
         },
         # A goal is a name, what meets it and when. The tickets point at the
         # goal, never the other way round: `Api.goals` counts them.

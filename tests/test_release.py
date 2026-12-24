@@ -1019,7 +1019,11 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     # 2.8.0, which brings its graph view (1.6 kB, the view itself fetched when
     # drawn), then the two resources' declaration, their calls, their classes
     # and the words a derived title is made of — added 2.9 kB, to 561.2 kB, and
-    # the ceiling went to 562 kB, by ticket.
+    # the ceiling went to 562 kB, by ticket. A recurrence that launches a
+    # workflow (PON-858) — the two fields of its form, what they write and the
+    # call a ticket launches one with, its French fetched with the Workflows
+    # pages' — added 0.4 kB to 561.8 kB, and the ceiling went to 563 kB, by
+    # ticket.
     # For a reader of French, that is with the dictionary the page then asks
     # for: the heavier of the two first loads is the one held to the budget.
     page = (STATIC / "index.html").read_text(encoding="utf-8")
@@ -1030,7 +1034,7 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     assert len(french) == 1, f"one French dictionary expected, the build left {french}"
     assert french[0] not in first, "the French dictionary is fetched by readers of English too"
     weight = sum(len(gzip.compress(path.read_bytes(), compresslevel=9)) for path in first + french)
-    assert weight < 562_000, f"the first load in French is {weight // 1000} kB compressed"
+    assert weight < 563_000, f"the first load in French is {weight // 1000} kB compressed"
 
 
 @case

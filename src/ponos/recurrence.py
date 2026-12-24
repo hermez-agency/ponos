@@ -18,10 +18,22 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from . import effort, goals, models, priority, project_settings, projects, state, store, ticket_page
+from . import (
+    db,
+    effort,
+    goals,
+    models,
+    priority,
+    project_settings,
+    projects,
+    state,
+    store,
+    ticket_page,
+)
 from . import schedules as schedules_module
 from . import tickets as tickets_module
 from . import voice as voice_module
+from . import workflows as workflows_module
 from .base import Base
 
 
@@ -92,7 +104,9 @@ class Recurrence(Base):
           gives a date on a ticket.
 
         A schedule whose project is archived lets its occurrences go by, each
-        one said, and makes no ticket until the project is unarchived.
+        one said, and makes no ticket until the project is unarchived. One that
+        launches a workflow instead of making a ticket follows the same rules:
+        its execution is the ticket, and the workflow's project the schedule's.
         """
         if not self.config.runner.schedule:
             return []
@@ -150,12 +164,14 @@ class Recurrence(Base):
                 state.occurred(schedule.page.id, "skipped", reason="its project is archived")
                 continue
             if self._busy(schedule):
-                self.say(f"  · {schedule.name} — its last ticket is still open, no second one made")
-                state.occurred(
-                    schedule.page.id,
-                    "skipped",
-                    reason=f"its last ticket is still open ({schedule.last_ticket.replace('-', '')})",
-                )
+                if schedule.workflow:
+                    said = "its last execution is still open"
+                    reason = said
+                else:
+                    said = "its last ticket is still open"
+                    reason = f"{said} ({schedule.last_ticket.replace('-', '')})"
+                self.say(f"  · {schedule.name} — {said}, no second one made")
+                state.occurred(schedule.page.id, "skipped", reason=reason)
                 continue
             entry = self._born(schedule)
             if entry:
@@ -197,10 +213,14 @@ class Recurrence(Base):
         A project the integration cannot read is not: whatever went wrong with
         it is said by the ticket that tries it, not hidden as an archive.
         """
-        if not schedule.project:
+        project = schedule.project
+        if schedule.workflow:
+            found = workflows_module.get(schedule.workflow)
+            project = found.project if found else ""
+        if not project:
             return False
         try:
-            return projects.shelved(self.client.page(schedule.project))
+            return projects.shelved(self.client.page(project))
         except store.StoreError:
             return False
 
@@ -213,7 +233,11 @@ class Recurrence(Base):
         neither: its next occurrence is a fresh try. A
         ticket the integration can no longer read is not one of those: a page
         somebody deleted would otherwise wedge its schedule for good.
+
+        For a workflow, the previous occurrence is its execution: see `_held`.
         """
+        if schedule.workflow:
+            return self._held(schedule)
         if not schedule.last_ticket:
             return False
         settings = self.config.board
@@ -227,6 +251,66 @@ class Recurrence(Base):
             settings.state("blocked"),
             settings.state("cancelled"),
         )
+
+    def _held(self, schedule: schedules_module.Schedule) -> bool:
+        """Is an execution this schedule launched still going?
+
+        The rule of a ticket, read on the execution: one that ended is not, nor
+        one every node under way of which waits on a blocked ticket — that is a
+        blocked ticket, and the next occurrence is a fresh try.
+        """
+        settings = self.config.board
+        for run in workflows_module.runs(
+            schedule=schedule.page.id, status=workflows_module.RUNNING
+        ):
+            under_way = [
+                step
+                for step in workflows_module.steps(run.id).values()
+                if step.status == workflows_module.RUNNING
+            ]
+            if not under_way:
+                return True
+            for step in under_way:
+                try:
+                    page = self.client.page(step.ticket)
+                except store.StoreError:
+                    # Not made yet, or deleted: the next look of the daemon says which.
+                    return True
+                if str(store.read(page, settings.prop("status")) or "") != settings.state(
+                    "blocked"
+                ):
+                    return True
+        return False
+
+    def _launched_workflow(
+        self, schedule: schedules_module.Schedule, *, strict: bool
+    ) -> dict[str, Any] | None:
+        """One schedule, one execution of its workflow. Fails as `_born` does."""
+        try:
+            run = workflows_module.launch(schedule.workflow, schedule=schedule.page.id)
+        except (LookupError, ValueError, *db.ERRORS) as error:
+            reason = (
+                "its workflow was deleted"
+                if isinstance(error, LookupError)
+                else voice_module.line(error)
+            )
+            state.occurred(schedule.page.id, "failed", reason=reason)
+            if strict:
+                raise ValueError(reason) from error
+            self.say(f"  ! {schedule.name} — the workflow could not be launched: {reason}")
+            return None
+        state.occurred(
+            schedule.page.id, "launched" if strict else "born", title=run.name, run=run.id
+        )
+        self.say(f"  ✳ {schedule.name} — workflow {run.name} launched by a schedule")
+        return {
+            "ticket": run.name,
+            "id": "",
+            "run": run.id,
+            "status": "scheduled",
+            "from": schedule.name,
+            "schedule": schedule.page.id.replace("-", ""),
+        }
 
     def _born(
         self, schedule: schedules_module.Schedule, *, strict: bool = False
@@ -254,7 +338,12 @@ class Recurrence(Base):
         A schedule that fails takes only itself down: the pass says so and moves
         on to the next one. `strict`, for a launch somebody asked for: the
         failure is raised to them instead.
+
+        A schedule that launches a workflow makes no ticket here: the daemon
+        makes those of its nodes, as their turn comes.
         """
+        if schedule.workflow:
+            return self._launched_workflow(schedule, strict=strict)
         settings = self.config.board
         moment = datetime.now().astimezone()
         stamp = moment.strftime("%Y-%m-%d %H:%M" if schedule.cadence == "Hourly" else "%Y-%m-%d")

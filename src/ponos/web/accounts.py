@@ -354,6 +354,7 @@ ACTIONS = (
     "on",
     "goal",
     "launched",
+    "workflow",
     "result",
     "revise",
     "forked",

@@ -7,6 +7,7 @@ from typing import Literal
 from .base import ColumnKey, Shape, omitted
 from .board import Choice
 from .statistics import StatusCount
+from .workflows import WorkflowRunSummary
 
 # -- schedules -----------------------------------------------------------------
 
@@ -72,6 +73,13 @@ class Schedule(Shape):
     """One of its tickets blocked on a question for you — absent when none is."""
     month_cost: float = omitted()
     """What the tickets it made this month cost, added up."""
+    workflow: str = omitted()
+    """The workflow it launches instead of making a ticket; empty, it makes a ticket."""
+    workflow_name: str = omitted()
+    workflow_lost: bool = omitted()
+    """It points at a workflow that is deleted: it launches nothing."""
+    last_run: WorkflowRunSummary = omitted()
+    """The last execution it launched."""
 
 
 class ScheduleDetail(Schedule):
@@ -92,10 +100,13 @@ class ScheduleNamed(Shape):
 
 
 class ScheduleLaunched(Shape):
-    """The ticket a schedule launched by hand was born as."""
+    """What a schedule launched by hand made: a ticket, or an execution of its workflow."""
 
     ticket: str
+    """Empty for a workflow."""
     title: str
+    run: str = omitted()
+    """The execution, for a schedule that launches a workflow."""
 
 
 class ScheduleChoices(Shape):
@@ -158,6 +169,8 @@ class ScheduleRun(Shape):
     title: str
     reason: str
     """Why no ticket was made, in the runner's words."""
+    run: str = omitted()
+    """The execution it launched, for a schedule that launches a workflow."""
     column: ColumnKey | Literal[""]
     """Where that ticket is now, "" where there is none or it left the board."""
     inferred: bool

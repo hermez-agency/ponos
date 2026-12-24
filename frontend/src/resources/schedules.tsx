@@ -101,6 +101,8 @@ export const SCHEDULES = "schedules"
 
 /** A schedule as the views hold it: the row, its body once it is opened, and an IRI to address it by. */
 export type ScheduleItem = Schedule & {
+  /** What the form chooses between; the row itself only holds `workflow`. */
+  launches?: "ticket" | "workflow"
   body?: string
   "@id": string
   "@type": string
@@ -130,10 +132,15 @@ export interface ScheduleWrite {
   /** The page of the goal its tickets serve, written as `goal`: empty, they serve none. */
   goal_id?: string
   body?: string
+  /** A ticket, the default, or a workflow: the form's own, written as `workflow`. */
+  launches?: "ticket" | "workflow"
+  /** The workflow it launches instead of making a ticket, by its id. */
+  workflow?: string
 }
 
 export const item = (schedule: Schedule & { body?: string }): ScheduleItem => ({
   ...schedule,
+  launches: schedule.workflow ? "workflow" : "ticket",
   "@id": `/api/schedules/${schedule.id}`,
   "@type": SCHEDULES,
 })
@@ -230,16 +237,23 @@ export function LaunchButton({ id, className, labelled = false }: { id: string; 
     setLaunching(id, true)
     try {
       const made = await api.launchSchedule(id)
-      toast.success(t("Ticket created"), {
+      const run = made.run
+      // Read on the press: imported at the top, the two declarations would import each other through the projects'.
+      const { workflowRunHref } = await import("@/resources/workflows")
+      toast.success(run ? t("Workflow launched") : t("Ticket created"), {
         description: made.title,
-        action: { label: t("Open the ticket"), onClick: () => void navigate({ to: ticketHref(made.ticket) }) },
+        action: run
+          ? { label: t("Open the execution"), onClick: () => void navigate({ to: workflowRunHref(run) }) }
+          : { label: t("Open the ticket"), onClick: () => void navigate({ to: ticketHref(made.ticket) }) },
       })
       // Only `Last` moved: the list is read again so that it says so.
       const fresh = await load().catch(() => null)
       const found = fresh?.schedules.find((schedule) => schedule.id === id)
       if (found) schedules.onChange.publish({ data: item(found), action: ActionList.update })
     } catch (error) {
-      toast.error(t("The schedule could not be run"), { description: why(error) })
+      // A workflow that cannot be launched is refused in the words of its own pages.
+      const { toldWorkflow } = await import("@/lib/workflow-words")
+      toast.error(t("The schedule could not be run"), { description: toldWorkflow(why(error)) })
     } finally {
       setLaunching(id, false)
     }
@@ -306,7 +320,7 @@ export function DeleteButton({
   return (
     <ConfirmDialog
       title={t("Delete “{{name}}”?", { name })}
-      description={t("Ponos will stop creating this ticket. The tickets it already made stay where they are.")}
+      description={t("It will fire no more. What it already made stays where it is.")}
       destructive
       confirm={
         <>
@@ -379,6 +393,18 @@ const CADENCES = (
     return t(words)
   },
 }))
+/* What a schedule fires: a ticket, as they all did, or a workflow. */
+const LAUNCHES = (
+  [
+    ["ticket", "A ticket"],
+    ["workflow", "A workflow"],
+  ] as const
+).map(([value, words]) => ({
+  value,
+  get label() {
+    return t(words)
+  },
+}))
 /* Their Review (Force validated), as a ticket says it: as the project, never, or always. */
 const VALIDATIONS = (
   [
@@ -418,6 +444,22 @@ const fields: FormInterface["inputs"] = {
     validator: (value: unknown) => {
       if (!String(value ?? "").trim()) throw new Error(t("A schedule needs a name"))
       return value
+    },
+  },
+  launches: {
+    label: "Launches",
+    required: true,
+    controller: SegmentsInputController,
+    valueOptions: LAUNCHES,
+  },
+  // Drawn only for a schedule that launches one (see `RecurrenceFields`).
+  workflow: {
+    label: "Workflow",
+    controller: PillsInputController,
+    getValueOptions: async () =>
+      (await api.workflows()).workflows.map((workflow) => ({ value: workflow.id, label: workflow.name })),
+    get description() {
+      return t("Launched as it is at that moment. None is launched while the previous execution is still open.")
     },
   },
   cadence: {
@@ -521,6 +563,7 @@ const createForm: FormInterface = {
   components: { formInputs: RecurrenceFields, formSubmitAction: RecurrenceFoot },
   inputs: {
     ...fields,
+    launches: { ...fields.launches, defaultValue: "ticket" },
     cadence: { ...fields.cadence, defaultValue: "Weekly" },
     day: { ...fields.day, defaultValue: "Monday" },
     at: { ...fields.at, defaultValue: "09:00" },
@@ -842,7 +885,7 @@ function SchedulesTop() {
  * the one whose name is over the title, with the way to run it now beside the
  * way to its page. The schedule inside is the `update` view, as on its page. */
 const SCHEDULE_WINDOW = "overflow-hidden sm:max-w-[620px] sm:rounded-2xl"
-const SUBTITLE = "Ponos creates this ticket automatically, at the cadence you choose."
+const SUBTITLE = "Ponos creates a ticket, or launches a workflow, at the cadence you choose."
 
 const newScheduleWindow = recordWindow({
   type: "schedule-new",
@@ -1026,6 +1069,15 @@ const projectFormFilter: FormInterface = {
 
 /* -- the declaration ------------------------------------------------------ */
 
+/* The workflow a form writes: the one chosen, "" for a ticket, and nothing at
+ * all for a write that did not show the choice — the list's own cells. */
+function workflowSent(patch: ScheduleWrite): string | undefined {
+  if (patch.launches === undefined) return undefined
+  if (patch.launches !== "workflow") return ""
+  if (!patch.workflow) throw new Error(t("Choose the workflow to launch."))
+  return patch.workflow
+}
+
 const options: ResourceDefinition<ScheduleItem, ScheduleWrite> = {
   name: "Schedules",
   path: "/api/schedules",
@@ -1071,6 +1123,7 @@ const options: ResourceDefinition<ScheduleItem, ScheduleWrite> = {
     },
     updateItem: async (patch) => {
       const id = String(patch.id ?? "")
+      const launched = workflowSent(patch)
       // Written field by field rather than as the row arrived: a row carries the
       // three columns a pass writes back, and the project it points at as a name
       // beside the page the column holds — the page is what is written, and only
@@ -1090,9 +1143,11 @@ const options: ResourceDefinition<ScheduleItem, ScheduleWrite> = {
         subtype: patch.subtype ?? "",
         ...(patch.on === undefined ? {} : { on: patch.on }),
         ...(patch.validation === undefined ? {} : { validation: patch.validation }),
-        ...(patch.project_id === undefined ? {} : { project: patch.project_id }),
+        // A workflow's schedule is of the workflow's project: nothing of its own to write.
+        ...(patch.project_id === undefined || launched ? {} : { project: patch.project_id }),
         ...(patch.goal_id === undefined ? {} : { goal: patch.goal_id }),
         ...(patch.body === undefined ? {} : { body: patch.body }),
+        ...(launched === undefined ? {} : { workflow: launched }),
       })
       const fresh = await load()
       const found = fresh.schedules.find((schedule) => schedule.id === id)
@@ -1101,6 +1156,7 @@ const options: ResourceDefinition<ScheduleItem, ScheduleWrite> = {
       }
     },
     createItem: async (fresh) => {
+      const launched = workflowSent(fresh)
       const made = await api.createSchedule({
         name: fresh.name ?? "",
         cadence: fresh.cadence ?? "",
@@ -1113,9 +1169,10 @@ const options: ResourceDefinition<ScheduleItem, ScheduleWrite> = {
         subtype: fresh.subtype ?? "",
         ...(fresh.on ? { on: fresh.on } : {}),
         ...(fresh.validation ? { validation: fresh.validation } : {}),
-        project: fresh.project_id ?? "",
+        project: launched ? "" : (fresh.project_id ?? ""),
         ...(fresh.goal_id ? { goal: fresh.goal_id } : {}),
         ...(fresh.body ? { body: fresh.body } : {}),
+        ...(launched ? { workflow: launched } : {}),
       })
       // The server writes a new row unticked, whatever it is sent; "Turn on
       // right away" is the switch of the list, pressed for you once it exists.

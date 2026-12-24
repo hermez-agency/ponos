@@ -652,6 +652,18 @@ def launch_workflow(request: Request, workflow_id: str) -> Response:
     return _workflow_answer(lambda: _api(request).launch_workflow(workflow_id))
 
 
+@router.post("/api/tickets/{ticket_id:ticket}/workflows", response_model=answers.WorkflowLaunched)
+def launch_ticket_workflow(
+    request: Request, ticket_id: str, payload: Fields = Body(default_factory=dict)
+) -> Response:
+    def launch() -> dict[str, Any]:
+        done = _api(request).launch_ticket_workflow(ticket_id, str(payload.get("workflow", "")))
+        _done(request, ticket_id, "workflow", done["name"])
+        return done
+
+    return _workflow_answer(launch)
+
+
 @router.get("/api/workflow-runs/{run_id:page}", response_model=answers.WorkflowRun)
 def workflow_run(request: Request, run_id: str) -> Response:
     return _workflow_answer(lambda: _api(request).workflow_run(run_id))

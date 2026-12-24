@@ -1371,6 +1371,54 @@ def a_workflow_stops_on_an_answer_it_cannot_read_and_on_a_cancelled_ticket(machi
 
 
 @case
+def a_workflow_launched_from_a_ticket_hands_it_to_the_first_node_only(machine: Bench) -> None:
+    """Its mission and its result, quoted, and the execution and the ticket linked."""
+    project = machine.project("Lettre")
+    source = tickets.create(
+        "L'édito de juin",
+        project=project,
+        status="done",
+        mission="Écrire l'édito.",
+        result="## Brouillon\nL'été arrive.",
+    )
+    graph = workflows.read_graph(
+        [
+            {"id": "a", "type": "if", "text": "Est-il prêt ?"},
+            {"id": "b", "type": "prompt", "text": "Traduis-le."},
+            {"id": "c", "type": "prompt", "text": "Publie-le."},
+        ],
+        [
+            {"source": "a", "target": "b", "output": "yes"},
+            {"source": "b", "target": "c", "output": "next"},
+        ],
+    )
+    saved = workflows.save("", "Diffusion", project, graph)
+    from ponos.web import api as web_api
+
+    api = web_api.Api(machine.load())
+    launched = api.launch_ticket_workflow(source.id, saved.id)
+    os.environ["FAKE_CLAUDE_CHOICE"] = '{"choice": "yes", "reason": "Oui."}'
+    try:
+        Runner(machine.load(), quiet=True).advance_workflows()
+    finally:
+        del os.environ["FAKE_CLAUDE_CHOICE"]
+    steps = workflows.steps(launched["id"])
+    # The `if` passes it through to the first prompt it leads to.
+    first = tickets.get(steps["b"].ticket)
+    assert first is not None
+    assert "> Écrire l'édito." in first.mission and "> L'été arrive." in first.mission
+    tickets.update(first.id, status="done", result="Summer is coming.")
+    Runner(machine.load(), quiet=True).advance_workflows()
+    second = tickets.get(workflows.steps(launched["id"])["c"].ticket)
+    assert second is not None
+    assert "Summer is coming." in second.mission and "édito" not in second.mission
+
+    (row,) = api.ticket(source.id)["workflow_runs"]
+    assert (row["id"], row["name"]) == (launched["id"], "Diffusion")
+    assert api.workflow_run(launched["id"])["ticket"]["public_id"] == source.public_id
+
+
+@case
 def a_workflow_waits_out_a_spent_quota_at_its_condition(machine: Bench) -> None:
     """The quota gone under an `if` is a wait, not one of the node's tries."""
     graph = workflows.read_graph([{"id": "a", "type": "if", "text": "Est-ce lundi ?"}], [])

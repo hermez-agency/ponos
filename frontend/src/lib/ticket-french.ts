@@ -110,4 +110,10 @@ export const TICKET_FRENCH: Record<string, string> = {
   "The ticket starts again from step {{step}}": "Le ticket repart de l'étape {{step}}",
   "The ticket could not start again from this step": "Le ticket n'a pas pu repartir de cette étape",
   "started it again from one of its steps": "l'a relancé depuis une de ses étapes",
+  // « Launch a workflow » — ticket-workflows.tsx, ticket-audit.tsx.
+  "Launch a workflow": "Lancer un workflow",
+  "Workflows launched from this ticket": "Workflows lancés depuis ce ticket",
+  "The mission and the result of this ticket are handed to its first node.":
+    "La mission et le résultat de ce ticket sont donnés à son premier nœud.",
+  "launched the workflow “{{name}}” from it": "a lancé le workflow « {{name}} » depuis ce ticket",
 }

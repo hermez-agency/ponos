@@ -180,7 +180,10 @@ def command_schedules(args: argparse.Namespace) -> int:
         nxt = _when(schedule.next, now) if schedule.next else "not computed yet"
         last = schedule.last.strftime("%Y-%m-%d %H:%M") if schedule.last else "never"
         print(f"     {DIM}next {nxt} · last {last}{RESET}")
-        if schedule.last_ticket:
+        if schedule.workflow:
+            state_of = "still open" if runner._busy(schedule) else "none open"  # noqa: SLF001
+            print(f"     {DIM}launches a workflow — execution: {state_of}{RESET}")
+        elif schedule.last_ticket:
             state_of = "still open" if runner._busy(schedule) else "finished"  # noqa: SLF001
             print(f"     {DIM}last occurrence: {state_of}{RESET}")
     if not configuration.runner.schedule:
@@ -222,7 +225,8 @@ def _run_schedule(
     # occurrence, and two of them open at once is the thing it exists to stop.
     # `--force` is how you say you meant it.
     if not force and runner._busy(schedule):  # noqa: SLF001
-        warn(f"{schedule.name} — its last ticket is still open")
+        what = "execution" if schedule.workflow else "ticket"
+        warn(f"{schedule.name} — its last {what} is still open")
         print(f"    {DIM}ponos schedules --run “{schedule.name}” --force{RESET}")
         return 1
     # Nor a second one for the same day, finished or not: a post published twice
@@ -242,7 +246,10 @@ def _run_schedule(
         {runner.config.board.prop("last_run"): datetime.now().astimezone()},
     )
     state.record(entry)
-    ok(f"{entry['ticket']} — created, waiting in “{runner.config.board.state('ready')}”")
+    if schedule.workflow:
+        ok(f"{entry['ticket']} — workflow launched")
+    else:
+        ok(f"{entry['ticket']} — created, waiting in “{runner.config.board.state('ready')}”")
     return 0
 
 

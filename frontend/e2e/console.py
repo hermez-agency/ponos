@@ -586,6 +586,9 @@ def library_of() -> None:
     db.close()
 
 
+SOURCE = "0000000000000000000000000000f10a"
+
+
 def workflow_board(seed: workbench.Seed) -> None:
     """A project with no repository and « prompt → if → two prompts » to launch on it."""
     from ponos import workflows
@@ -603,6 +606,11 @@ def workflow_board(seed: workbench.Seed) -> None:
         {"source": "b", "target": "d", "output": "no"},
     ]
     workflows.save("", "Release notes", WRITING[0], workflows.read_graph(nodes, edges))
+    # The one a ticket and a recurrence launch, and the ticket that launches it.
+    single = [{"id": "a", "type": "prompt", "title": "Translate it", "text": "Translate it."}]
+    workflows.save("", "Translation", WRITING[0], workflows.read_graph(single, []))
+    page = {"id": SOURCE, "title": "The June editorial", "statut": "done", "Type": "Rédaction"}
+    seed.write("tickets", {**page, "Project": [WRITING[0]]}, "Write the editorial.")
 
 
 def main() -> None:

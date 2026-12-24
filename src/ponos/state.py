@@ -981,7 +981,13 @@ def record_all(entries: Iterable[dict[str, Any] | None]) -> list[dict[str, Any]]
 
 
 def occurred(
-    schedule: str, outcome: str, *, ticket: str = "", title: str = "", reason: str = ""
+    schedule: str,
+    outcome: str,
+    *,
+    ticket: str = "",
+    title: str = "",
+    reason: str = "",
+    run: str = "",
 ) -> None:
     """One occurrence of a schedule: `born`, `launched`, `skipped` or `failed`.
 
@@ -992,8 +998,8 @@ def occurred(
     try:
         with db.transaction() as connection:
             connection.execute(
-                "INSERT INTO occurrences (schedule, at, outcome, ticket, title, reason)"
-                " VALUES (?, ?, ?, ?, ?, ?)",
+                "INSERT INTO occurrences (schedule, at, outcome, ticket, title, reason, run)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (
                     schedule.replace("-", ""),
                     datetime.now(UTC).isoformat(timespec="seconds"),
@@ -1001,6 +1007,7 @@ def occurred(
                     ticket.replace("-", ""),
                     title,
                     reason,
+                    run,
                 ),
             )
     except db.ERRORS:
@@ -1069,15 +1076,22 @@ def occurrences(schedule: str) -> list[dict[str, Any]]:
     try:
         with db.transaction(immediate=False) as connection:
             rows = connection.execute(
-                "SELECT at, outcome, ticket, title, reason FROM occurrences"
+                "SELECT at, outcome, ticket, title, reason, run FROM occurrences"
                 " WHERE schedule = ? ORDER BY id DESC",
                 (schedule.replace("-", ""),),
             ).fetchall()
     except db.ERRORS:
         return []
     return [
-        {"at": at, "outcome": outcome, "ticket": ticket, "title": title, "reason": reason}
-        for at, outcome, ticket, title, reason in rows
+        {
+            "at": at,
+            "outcome": outcome,
+            "ticket": ticket,
+            "title": title,
+            "reason": reason,
+            "run": run,
+        }
+        for at, outcome, ticket, title, reason, run in rows
     ]
 
 
