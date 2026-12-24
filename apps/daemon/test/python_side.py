@@ -1,0 +1,112 @@
+"""The Python's half of the tests that hold the rewrite of a session to it — see python.ts.
+
+One command, its question as JSON on the standard input, its answer as JSON on the output.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import json
+import sys
+import time
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
+
+from ponos import progress, prompt, session  # noqa: E402
+from ponos.config import BrowserProfile  # noqa: E402
+
+
+def stream(asked: dict[str, Any]) -> dict[str, Any]:
+    """A session that has ended, read from its log: its steps, and what it came to."""
+    log = Path(asked["log"])
+    handle = session.Handle(
+        session_id="s",
+        pid=2**22 + 1,  # past pid_max: nobody's
+        log=log,
+        stderr=Path(asked["stderr"]),
+        code=Path(asked["code"]),
+        cwd=log.parent,
+        started=time.time(),
+    )
+    steps: list[progress.Step] = []
+    final, texts, code, interrupted, timed_out = session.follow(
+        handle, on_event=lambda event: steps.extend(progress.describe(event))
+    )
+    outcome = session._outcome(
+        final,
+        texts,
+        session_id="s",
+        log=log,
+        stderr_path=handle.stderr,
+        seconds=0.0,
+        code=code,
+        interrupted=interrupted,
+        timed_out=timed_out,
+        timeout_minutes=30,
+    )
+    said = dataclasses.asdict(outcome)
+    said["log"] = str(outcome.log)
+    said["concluded"] = outcome.concluded
+    said["signalled"] = session.signalled(outcome)
+    said["lost"] = session.lost(outcome)
+    return {
+        "steps": [[step.label, step.detail, step.said] for step in steps],
+        "outcome": said,
+        "opened": session.pull_requests(log),
+    }
+
+
+def checked(ran: dict[str, Any] | None, skipped: str = "", shown: str = "") -> Any:
+    """What `review.py` found of the local CI, as much of it as the prompt reads."""
+    return SimpleNamespace(
+        ran=SimpleNamespace(**ran) if ran else None,
+        skipped=skipped,
+        plan=SimpleNamespace(shown=shown),
+    )
+
+
+def constants(names: list[str]) -> list[str]:
+    """The templates of `prompt.py`, as they are."""
+    return [getattr(prompt, name) for name in names]
+
+
+def prompts(asked: list[list[Any]]) -> list[str]:
+    """Each `[name, positional, keywords]` asked of `prompt.py`."""
+    answers: list[str] = []
+    for name, given, keywords in asked:
+        if name in ("build", "conversation"):
+            given = [getattr(prompt, given[0], given[0])]
+        if name in ("held_profiles", "unheld_profiles"):
+            given = [
+                [BrowserProfile(one["name"], Path(one["folder"]), one["identity"]) for one in some]
+                for some in given
+            ]
+        if name == "review":
+            keywords["ci"] = checked(**keywords["ci"])
+        answers.append(getattr(prompt, name)(*given, **keywords))
+    return answers
+
+
+def commands(asked: list[dict[str, Any]]) -> list[list[str]]:
+    """The command line of each session."""
+    return [
+        session._command(
+            "/bin/claude",
+            "s",
+            **{
+                **given,
+                "fork": tuple(given["fork"]) if given.get("fork") else None,
+                "mcp_config": Path(given["mcp_config"]) if given.get("mcp_config") else None,
+            },
+        )
+        for given in asked
+    ]
+
+
+COMMANDS = {"constants": constants, "stream": stream, "prompts": prompts, "commands": commands}
+
+if __name__ == "__main__":
+    print(json.dumps(COMMANDS[sys.argv[1]](json.load(sys.stdin))))  # type: ignore[operator]

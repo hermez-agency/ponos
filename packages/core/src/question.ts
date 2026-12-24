@@ -5,7 +5,7 @@
  * The session does not write the comment. It hands over the parts — what is done,
  * why it stops, the question, and which kind of answer it wants — and the runner
  * lays them out, the same way every time (`Voice.question`). Reading a question out
- * of a session, and an answer back from a comment, comes with the prompts (PON-875).
+ * of a session, and an answer back from a comment, is `question-reading.ts`.
  */
 
 import { z } from "zod"

@@ -14,7 +14,7 @@
 
 import { basename } from "node:path"
 
-import { bare, trim } from "@ponos/core"
+import { bare, type Step, trim } from "@ponos/core"
 import { and, asc, count, desc, eq, gt, isNotNull, isNull, lt, max, min, ne, sql } from "drizzle-orm"
 
 import { stamp } from "./clock.ts"
@@ -27,14 +27,6 @@ export const PAGE = 200
 
 /** What a step's text is cut to: a floor under the caps of whoever describes it. */
 const TEXT = 8000
-
-/** One line of the story: what was done, and to what. */
-export interface Step {
-  label: string
-  detail: string
-  /** Prose: what the agent said, as opposed to what it did. */
-  said: boolean
-}
 
 /** What makes steps of an event of the session — `progress.describe`. */
 export type Describe = (payload: Record<string, unknown>) => Step[]

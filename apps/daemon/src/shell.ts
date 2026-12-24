@@ -23,8 +23,8 @@ export interface Running {
   cwd?: string | undefined
   /** In seconds. */
   timeout?: number
-  /** Added to this process's own environment. */
-  environment?: Readonly<Record<string, string>>
+  /** Added to this process's own environment; undefined takes one away. */
+  environment?: Readonly<Record<string, string | undefined>>
 }
 
 /** What `timeout(1)` answers for a command it had to stop. */

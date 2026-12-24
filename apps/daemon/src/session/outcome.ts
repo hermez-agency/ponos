@@ -1,8 +1,9 @@
 /**
  * What a session is started for, and how it ended — `ticket.Job` and `session.Outcome`.
  *
- * The parts a delivery reads. Starting one and following it belong to PON-875, which adds
- * to these what only it needs.
+ * The session's id is drawn before it is launched, so it is known even when the session dies
+ * halfway: `claude --resume <id>` reopens the conversation where it stopped, which makes a
+ * failure something to repair rather than to redo.
  */
 
 import type { Agent, Project, Question } from "@ponos/core"
@@ -35,6 +36,15 @@ export interface Outcome {
   network: boolean
   /** Why it is believed to have been killed from outside. */
   killed: string
+  /** What it says it learned about the project, for its notes. */
+  lesson: string
+  /** The facts it proposes to remember, as it wrote them. */
+  memories: readonly string[]
+  /** How the process ended: negative for a signal. */
+  code: number
+  /** Whether it got as far as its own last event: without one it was cut, it did not fail. */
+  resulted: boolean
+  timedOut: boolean
 }
 
 export const OUTCOME: Outcome = {
@@ -57,6 +67,11 @@ export const OUTCOME: Outcome = {
   caveats: [],
   network: false,
   killed: "",
+  lesson: "",
+  memories: [],
+  code: 0,
+  resulted: true,
+  timedOut: false,
 }
 
 /** A ticket taken on: where it is worked, and what its session is told and given. */
