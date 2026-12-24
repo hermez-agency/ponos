@@ -11,6 +11,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./disk": {
+      "types": "./dist/disk.d.ts",
+      "default": "./dist/disk.js"
     }
   },
   "files": [

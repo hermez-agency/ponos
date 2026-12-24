@@ -131,6 +131,9 @@ importers:
 
   apps/daemon:
     dependencies:
+      '@ponos/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@ponos/db':
         specifier: workspace:*
         version: link:../../packages/db
