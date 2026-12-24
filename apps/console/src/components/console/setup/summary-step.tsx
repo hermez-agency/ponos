@@ -15,6 +15,8 @@ import { cn } from "@/lib/utils"
 
 /* -- 9. the summary --------------------------------------------------------- */
 
+/* Read, not filled in: no form. */
+
 export function SummaryStep({ onStep }: { onStep: (step: StepKey) => void }) {
   const t = useT()
   const { summary } = useKnown()

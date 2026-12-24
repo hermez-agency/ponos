@@ -1,12 +1,11 @@
 import * as React from "react"
+import type { InputControllerComponentInterface } from "react-data-form"
 import { Link } from "react-resource-view"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { api, why } from "@/lib/api"
@@ -19,6 +18,7 @@ import { isAdmin } from "@/lib/role"
 import type { ProjectItem } from "@/resources/projects"
 import { settingsHref } from "@/resources/settings"
 
+import { Held, HeldForm, area, line } from "./held-form"
 import { BrowserCard } from "./project-browser"
 import { DiagnosticAccess, DiagnosticCard, type DiagnosticSaved } from "./project-diagnostic"
 import { CodeCard, ProjectCard, PutAwayCard, kindOf, type ProjectKind } from "./project-identity"
@@ -44,7 +44,9 @@ import { Rich } from "./text"
  *
  * A switch saves as it is flipped, as the switches of a phone's settings do:
  * there is nothing to type here, and a bar saying "unsaved" under four
- * switches would be one more thing to forget.
+ * switches would be one more thing to forget. So a switch is no form either:
+ * it has nothing to hold between the flip and the save. What is typed — a
+ * command, a prefix, the keys — is a form of react-data-form, one a card.
  */
 
 export function ProjectSettingsTab({ project, onDeleted }: { project: ProjectItem; onDeleted: () => void }) {
@@ -133,10 +135,10 @@ function OwnSettings({ project: item, code }: { project: ProjectItem; code: Reac
     return () => window.removeEventListener("ponos:settings", read)
   }, [read])
 
-  const save = async (own: boolean, values?: Record<TicketKind, boolean>) => {
+  const write = async (values: Parameters<typeof api.saveProjectSettings>[1]) => {
     setSaving(true)
     try {
-      setSettings(await api.saveProjectSettings(project, { validation: { own, values } }))
+      setSettings(await api.saveProjectSettings(project, values))
       setProblem("")
     } catch (error) {
       setProblem(why(error))
@@ -144,126 +146,7 @@ function OwnSettings({ project: item, code }: { project: ProjectItem; code: Reac
       setSaving(false)
     }
   }
-
-  const saveIdeas = async (enabled: boolean) => {
-    setSaving(true)
-    try {
-      setSettings(await api.saveProjectSettings(project, { ideas: { enabled } }))
-      setProblem("")
-    } catch (error) {
-      setProblem(why(error))
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const saveLocalCi = async (enabled: boolean, command: string) => {
-    setSaving(true)
-    try {
-      setSettings(await api.saveProjectSettings(project, { local_ci: { enabled, command } }))
-      setProblem("")
-    } catch (error) {
-      setProblem(why(error))
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const savePreview = async (preview: { command: string; url: string; pages: string[] }) => {
-    setSaving(true)
-    try {
-      setSettings(await api.saveProjectSettings(project, { preview }))
-      setProblem("")
-    } catch (error) {
-      setProblem(why(error))
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const savePlan = async (plan: { priority: number | null; subtypes: string[] }) => {
-    setSaving(true)
-    try {
-      setSettings(await api.saveProjectSettings(project, { plan }))
-      setProblem("")
-    } catch (error) {
-      setProblem(why(error))
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const saveSelfReview = async (enabled: boolean) => {
-    setSaving(true)
-    try {
-      setSettings(await api.saveProjectSettings(project, { self_review: { enabled } }))
-      setProblem("")
-    } catch (error) {
-      setProblem(why(error))
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const saveBrowser = async (value: "ponos" | "chrome") => {
-    setSaving(true)
-    try {
-      setSettings(await api.saveProjectSettings(project, { browser: { value } }))
-      setProblem("")
-    } catch (error) {
-      setProblem(why(error))
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const saveVault = async (entries: Record<string, string>) => {
-    setSaving(true)
-    try {
-      setSettings(await api.saveProjectSettings(project, { vault: { entries } }))
-      setProblem("")
-    } catch (error) {
-      setProblem(why(error))
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const saveDiagnostic = async (diagnostic: DiagnosticSaved) => {
-    setSaving(true)
-    try {
-      setSettings(await api.saveProjectSettings(project, { diagnostic }))
-      setProblem("")
-    } catch (error) {
-      setProblem(why(error))
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const savePrefix = async (value: string) => {
-    setSaving(true)
-    try {
-      setSettings(await api.saveProjectSettings(project, { prefix: { value } }))
-      setProblem("")
-    } catch (error) {
-      setProblem(why(error))
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const saveSetup = async (command: string) => {
-    setSaving(true)
-    try {
-      setSettings(await api.saveProjectSettings(project, { setup: { command } }))
-      setProblem("")
-    } catch (error) {
-      setProblem(why(error))
-    } finally {
-      setSaving(false)
-    }
-  }
+  const saveValidation = (own: boolean, values?: Record<TicketKind, boolean>) => write({ validation: { own, values } })
 
   if (!settings)
     return (
@@ -287,14 +170,14 @@ function OwnSettings({ project: item, code }: { project: ProjectItem; code: Reac
       ) : null}
       <Group name="code">
         {code}
-        <SetupCard key={settings.setup} setup={settings.setup} saving={saving} onSave={saveSetup} />
+        <SetupCard key={settings.setup} setup={settings.setup} saving={saving} onSave={(command) => write({ setup: { command } })} />
         <PreviewCard
           key={JSON.stringify(settings.preview)}
           preview={settings.preview}
           saving={saving}
-          onSave={savePreview}
+          onSave={(preview) => write({ preview })}
         />
-        <LocalCiCard key={localCi.command} localCi={localCi} saving={saving} onSave={saveLocalCi} />
+        <LocalCiCard key={localCi.command} localCi={localCi} saving={saving} onSave={(enabled, command) => write({ local_ci: { enabled, command } })} />
         <Card data-card="project-self-review" className="gap-0 py-0">
           <CardHeader className="gap-1 px-5 pt-5 pb-2 sm:px-6">
             <CardTitle className="text-base">{t("Self-review before pull request")}</CardTitle>
@@ -315,13 +198,13 @@ function OwnSettings({ project: item, code }: { project: ProjectItem; code: Reac
               }
               checked={selfReview.enabled}
               disabled={saving}
-              onChange={(enabled) => void saveSelfReview(enabled)}
+              onChange={(enabled) => void write({ self_review: { enabled } })}
             />
           </CardContent>
         </Card>
       </Group>
       <Group name="tickets">
-        <PrefixCard key={`prefix:${settings.prefix.value}`} prefix={settings.prefix} saving={saving} onSave={savePrefix} />
+        <PrefixCard key={`prefix:${settings.prefix.value}`} prefix={settings.prefix} saving={saving} onSave={(value) => write({ prefix: { value } })} />
         <Card data-card="project-validation" className="gap-0 py-0">
           <CardHeader className="gap-1 px-5 pt-5 pb-2 sm:px-6">
             <CardTitle className="text-base">{t("Review")}</CardTitle>
@@ -346,7 +229,7 @@ function OwnSettings({ project: item, code }: { project: ProjectItem; code: Reac
                 checked={validation.own}
                 disabled={saving}
                 // Turned on, the project starts from what applied a moment ago.
-                onChange={(own) => void save(own, own ? validation.global : undefined)}
+                onChange={(own) => void saveValidation(own, own ? validation.global : undefined)}
               />
               {!validation.own ? (
                 <p className="text-muted-foreground py-3 text-[13px]" data-slot="project-validation-global">
@@ -364,21 +247,21 @@ function OwnSettings({ project: item, code }: { project: ProjectItem; code: Reac
                   // Read only while the project follows the file: what is shown is the
                   // file's, and is changed there.
                   disabled={!validation.own || saving}
-                  onChange={(on) => void save(true, { ...validation.values, [field.kind]: on })}
+                  onChange={(on) => void saveValidation(true, { ...validation.values, [field.kind]: on })}
                 />
               ))}
             </div>
           </CardContent>
         </Card>
-        <PlanCard key={JSON.stringify(settings.plan)} plan={settings.plan} saving={saving} onSave={savePlan} />
+        <PlanCard key={JSON.stringify(settings.plan)} plan={settings.plan} saving={saving} onSave={(plan) => write({ plan })} />
         <NotesCard project={project} />
         <VaultCard
           key={`vault:${JSON.stringify(settings.vault.entries)}`}
           vault={settings.vault}
           saving={saving}
-          onSave={saveVault}
+          onSave={(entries) => write({ vault: { entries } })}
         />
-        <BrowserCard browser={settings.browser} saving={saving} onSave={saveBrowser} onChanged={read} />
+        <BrowserCard browser={settings.browser} saving={saving} onSave={(value) => write({ browser: { value } })} onChanged={read} />
         <GuardsCard guards={settings.guards} />
       </Group>
       <Group name="automations">
@@ -404,7 +287,7 @@ function OwnSettings({ project: item, code }: { project: ProjectItem; code: Reac
               }
               checked={ideas.enabled}
               disabled={saving}
-              onChange={(enabled) => void saveIdeas(enabled)}
+              onChange={(enabled) => void write({ ideas: { enabled } })}
             />
           </CardContent>
         </Card>
@@ -415,13 +298,54 @@ function OwnSettings({ project: item, code }: { project: ProjectItem; code: Reac
               key={JSON.stringify(settings.diagnostic)}
               diagnostic={settings.diagnostic}
               saving={saving}
-              onSave={saveDiagnostic}
+              onSave={(diagnostic: DiagnosticSaved) => write({ diagnostic })}
             />
           }
         />
       </Group>
     </>
   )
+}
+
+/** A command, an address, some pages: typed as they are run, in a fixed-width face. */
+const typed = (placeholder: string, className?: string) =>
+  line({ className: `font-mono text-[13px] ${className ?? ""}`, autoComplete: "off", spellCheck: false, placeholder })
+
+const PLAN = {
+  priority: {
+    id: "project-plan-priority",
+    label: null,
+    controller: line({ type: "number", inputMode: "numeric", min: 0, max: 100, step: 1, className: "mt-2.5 w-28", placeholder: "75" }),
+  },
+  subtypes: { label: null, controller: SubtypesControl, className: "flex flex-wrap gap-1.5" },
+}
+
+/** The sub-types, as buttons that stay pressed. */
+function SubtypesControl({ formInput, onChange }: React.ComponentProps<InputControllerComponentInterface>) {
+  const chosen = (formInput.value ?? []) as string[]
+  return (useBoard().subtypes ?? []).map((subtype) => (
+    <Button
+      key={subtype.key}
+      type="button"
+      size="xs"
+      variant={chosen.includes(subtype.key) ? "default" : "outline"}
+      aria-pressed={chosen.includes(subtype.key)}
+      onClick={() =>
+        onChange({
+          ...formInput,
+          value: chosen.includes(subtype.key) ? chosen.filter((one) => one !== subtype.key) : [...chosen, subtype.key],
+        })
+      }
+    >
+      {subtype.label}
+    </Button>
+  ))
+}
+
+/** A priority as it is typed: none for an empty box, null once it is not a score. */
+const scored = (priority: string) => {
+  const score = priority.trim() === "" ? null : Number(priority)
+  return { score, valid: score === null || (Number.isInteger(score) && score >= 0 && score <= 100) }
 }
 
 /* « Plan d'abord » by itself: the tickets of this project that start with a
@@ -438,16 +362,14 @@ function PlanCard({
   onSave: (plan: { priority: number | null; subtypes: string[] }) => Promise<void>
 }) {
   const t = useT()
-  const offered = useBoard().subtypes ?? []
-  const [priority, setPriority] = React.useState(plan.priority === null ? "" : String(plan.priority))
-  const [chosen, setChosen] = React.useState<string[]>(plan.subtypes)
-  const typed = priority.trim()
-  const score = typed === "" ? null : Number(typed)
-  const valid = score === null || (Number.isInteger(score) && score >= 0 && score <= 100)
-  const changed =
-    score !== plan.priority || chosen.length !== plan.subtypes.length || chosen.some((key) => !plan.subtypes.includes(key))
-  const toggle = (key: string) =>
-    setChosen((now) => (now.includes(key) ? now.filter((one) => one !== key) : [...now, key]))
+  const changes = ({ priority, subtypes }: { priority: string; subtypes: string[] }) => {
+    const { score, valid } = scored(priority)
+    const changed =
+      score !== plan.priority ||
+      subtypes.length !== plan.subtypes.length ||
+      subtypes.some((key) => !plan.subtypes.includes(key))
+    return { score, valid, ready: changed && valid }
+  }
   return (
     <Card data-card="project-plan" className="gap-0 py-0">
       <CardHeader className="gap-1 px-5 pt-5 pb-2 sm:px-6">
@@ -459,63 +381,46 @@ function PlanCard({
         </CardDescription>
       </CardHeader>
       <CardContent className="px-5 pb-4 sm:px-6">
-        <form
+        <HeldForm
           className="flex flex-col gap-3 py-2"
           data-field="project-plan"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (changed && valid) void onSave({ priority: score, subtypes: chosen })
+          inputs={PLAN}
+          data={{ priority: plan.priority === null ? "" : String(plan.priority), subtypes: plan.subtypes }}
+          onSubmit={async (typed) => {
+            const { score, ready } = changes(typed)
+            if (ready) await onSave({ priority: score, subtypes: typed.subtypes })
           }}
         >
-          <div>
-            <Label htmlFor="project-plan-priority" className="leading-snug font-semibold">
-              {t("From a priority of")}
-            </Label>
-            <p className="text-muted-foreground mt-1 text-[13px] leading-snug">
-              {t("A score from 0 to 100. Empty: no priority plans first.")}
-            </p>
-            <Input
-              id="project-plan-priority"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={100}
-              step={1}
-              className="mt-2.5 w-28"
-              placeholder="75"
-              aria-invalid={!valid || undefined}
-              value={priority}
-              onChange={(event) => setPriority(event.target.value)}
-            />
-          </div>
-          <div>
-            <p className="text-sm leading-snug font-semibold">{t("Or of these sub-types")}</p>
-            <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={t("Or of these sub-types")}>
-              {offered.map((subtype) => (
-                <Button
-                  key={subtype.key}
-                  type="button"
-                  size="xs"
-                  variant={chosen.includes(subtype.key) ? "default" : "outline"}
-                  aria-pressed={chosen.includes(subtype.key)}
-                  onClick={() => toggle(subtype.key)}
-                >
-                  {subtype.label}
+          {({ data }) => (
+            <>
+              <div>
+                <Label htmlFor="project-plan-priority" className="leading-snug font-semibold">
+                  {t("From a priority of")}
+                </Label>
+                <p className="text-muted-foreground mt-1 text-[13px] leading-snug">
+                  {t("A score from 0 to 100. Empty: no priority plans first.")}
+                </p>
+                <Held name="priority" />
+              </div>
+              <div>
+                <p className="text-sm leading-snug font-semibold">{t("Or of these sub-types")}</p>
+                <div className="mt-2" role="group" aria-label={t("Or of these sub-types")}>
+                  <Held name="subtypes" />
+                </div>
+              </div>
+              {!plan.column ? (
+                <p className="text-muted-foreground text-[13px]" data-slot="project-plan-column">
+                  <Rich text={t("This board has no « Plan d'abord » box to tick by hand: `ponos init` adds it.")} />
+                </p>
+              ) : null}
+              <div>
+                <Button type="submit" variant="outline" disabled={!changes(data).ready || saving}>
+                  {t("Save")}
                 </Button>
-              ))}
-            </div>
-          </div>
-          {!plan.column ? (
-            <p className="text-muted-foreground text-[13px]" data-slot="project-plan-column">
-              <Rich text={t("This board has no « Plan d'abord » box to tick by hand: `ponos init` adds it.")} />
-            </p>
-          ) : null}
-          <div>
-            <Button type="submit" variant="outline" disabled={!changed || !valid || saving}>
-              {t("Save")}
-            </Button>
-          </div>
-        </form>
+              </div>
+            </>
+          )}
+        </HeldForm>
       </CardContent>
     </Card>
   )
@@ -614,6 +519,20 @@ const fromLines = (text: string) => {
   return entries
 }
 
+const KEYS = {
+  text: {
+    id: "project-vault-entries",
+    label: null,
+    controller: area({
+      className: "mt-2.5 font-mono text-[13px]",
+      rows: 4,
+      autoComplete: "off",
+      spellCheck: false,
+      placeholder: "NPM_TOKEN = hermez/npm",
+    }),
+  },
+}
+
 function VaultCard({
   vault,
   saving,
@@ -624,8 +543,7 @@ function VaultCard({
   onSave: (entries: Record<string, string>) => Promise<void>
 }) {
   const t = useT()
-  const [text, setText] = React.useState(toLines(vault.entries))
-  const changed = text.trim() !== toLines(vault.entries).trim()
+  const changed = (text: string) => text.trim() !== toLines(vault.entries).trim()
   return (
     <Card data-card="project-vault" className="gap-0 py-0">
       <CardHeader className="gap-1 px-5 pt-5 pb-2 sm:px-6">
@@ -637,42 +555,53 @@ function VaultCard({
         </CardDescription>
       </CardHeader>
       <CardContent className="px-5 pb-4 sm:px-6">
-        <form
+        <HeldForm
           className="py-2"
           data-field="project-vault-entries"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (changed) void onSave(fromLines(text))
+          inputs={KEYS}
+          data={{ text: toLines(vault.entries) }}
+          onSubmit={async ({ text }) => {
+            if (changed(text)) await onSave(fromLines(text))
           }}
         >
-          <Label htmlFor="project-vault-entries" className="leading-snug font-semibold">
-            {t("Keys")}
-          </Label>
-          <p className="text-muted-foreground mt-1 text-[13px] leading-snug">
-            <Rich
-              text={t(
-                "One per line: `NPM_TOKEN = hermez/npm`, or `NPM_TOKEN` alone to read it under its own name."
-              )}
-            />
-          </p>
-          <Textarea
-            id="project-vault-entries"
-            className="mt-2.5 font-mono text-[13px]"
-            rows={4}
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="NPM_TOKEN = hermez/npm"
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-          />
-          <Button type="submit" variant="outline" className="mt-2.5" disabled={!changed || saving}>
-            {t("Save")}
-          </Button>
-        </form>
+          {({ data }) => (
+            <>
+              <Label htmlFor="project-vault-entries" className="leading-snug font-semibold">
+                {t("Keys")}
+              </Label>
+              <p className="text-muted-foreground mt-1 text-[13px] leading-snug">
+                <Rich
+                  text={t(
+                    "One per line: `NPM_TOKEN = hermez/npm`, or `NPM_TOKEN` alone to read it under its own name."
+                  )}
+                />
+              </p>
+              <Held name="text" />
+              <Button type="submit" variant="outline" className="mt-2.5" disabled={!changed(data.text) || saving}>
+                {t("Save")}
+              </Button>
+            </>
+          )}
+        </HeldForm>
       </CardContent>
     </Card>
   )
 }
+
+const PREFIX = {
+  value: {
+    id: "project-prefix-value",
+    label: null,
+    controller: line({
+      className: "max-w-40 font-mono text-[13px] uppercase",
+      autoComplete: "off",
+      spellCheck: false,
+      maxLength: 6,
+    }),
+  },
+}
+
+const FIXED_PREFIX = { value: { ...PREFIX.value, readonly: true } }
 
 /* The prefix of the project's public ids: `PON` for `PON-142`. The tickets already
  * numbered keep theirs; the next ones take the new prefix. « Sans projet » has one
@@ -687,8 +616,7 @@ export function PrefixCard({
   onSave: (value: string) => Promise<void>
 }) {
   const t = useT()
-  const [value, setValue] = React.useState(prefix.value)
-  const changed = value.trim().toUpperCase() !== prefix.value
+  const changed = (value: string) => value.trim().toUpperCase() !== prefix.value
   return (
     <Card data-card="project-prefix" className="gap-0 py-0">
       <CardHeader className="gap-1 px-5 pt-5 pb-2 sm:px-6">
@@ -700,41 +628,41 @@ export function PrefixCard({
         </CardDescription>
       </CardHeader>
       <CardContent className="px-5 pb-4 sm:px-6">
-        <form
+        <HeldForm
           className="py-2"
           data-field="project-prefix-value"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (changed && !prefix.fixed) void onSave(value.trim().toUpperCase())
+          inputs={prefix.fixed ? FIXED_PREFIX : PREFIX}
+          data={{ value: prefix.value }}
+          onSubmit={async ({ value }) => {
+            if (changed(value) && !prefix.fixed) await onSave(value.trim().toUpperCase())
           }}
         >
-          <Label htmlFor="project-prefix-value" className="leading-snug font-semibold">
-            {t("Prefix")}
-          </Label>
-          <p className="text-muted-foreground mt-1 text-[13px] leading-snug">
-            {prefix.fixed
-              ? t("The tickets without a project share one prefix, which is not changed.")
-              : t("Two to six capitals or digits, a letter first, and not another project's.")}
-          </p>
-          <div className="mt-2.5 flex gap-2">
-            <Input
-              id="project-prefix-value"
-              className="max-w-40 font-mono text-[13px] uppercase"
-              autoComplete="off"
-              spellCheck={false}
-              maxLength={6}
-              readOnly={prefix.fixed}
-              value={value}
-              onChange={(event) => setValue(event.target.value)}
-            />
-            <Button type="submit" variant="outline" disabled={!changed || saving || prefix.fixed}>
-              {t("Save")}
-            </Button>
-          </div>
-        </form>
+          {({ data }) => (
+            <>
+              <Label htmlFor="project-prefix-value" className="leading-snug font-semibold">
+                {t("Prefix")}
+              </Label>
+              <p className="text-muted-foreground mt-1 text-[13px] leading-snug">
+                {prefix.fixed
+                  ? t("The tickets without a project share one prefix, which is not changed.")
+                  : t("Two to six capitals or digits, a letter first, and not another project's.")}
+              </p>
+              <div className="mt-2.5 flex gap-2">
+                <Held name="value" />
+                <Button type="submit" variant="outline" disabled={!changed(data.value) || saving || prefix.fixed}>
+                  {t("Save")}
+                </Button>
+              </div>
+            </>
+          )}
+        </HeldForm>
       </CardContent>
     </Card>
   )
+}
+
+const SETUP = {
+  command: { id: "project-setup-command", label: null, controller: typed("npm ci"), className: "min-w-0 flex-1" },
 }
 
 function SetupCard({
@@ -747,8 +675,6 @@ function SetupCard({
   onSave: (command: string) => Promise<void>
 }) {
   const t = useT()
-  const [command, setCommand] = React.useState(setup)
-  const changed = command.trim() !== setup
   return (
     <Card data-card="project-setup" className="gap-0 py-0">
       <CardHeader className="gap-1 px-5 pt-5 pb-2 sm:px-6">
@@ -760,42 +686,45 @@ function SetupCard({
         </CardDescription>
       </CardHeader>
       <CardContent className="px-5 pb-4 sm:px-6">
-        <form
+        <HeldForm
           className="py-2"
           data-field="project-setup-command"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (changed) void onSave(command.trim())
+          inputs={SETUP}
+          data={{ command: setup }}
+          onSubmit={async ({ command }) => {
+            if (command.trim() !== setup) await onSave(command.trim())
           }}
         >
-          <Label htmlFor="project-setup-command" className="leading-snug font-semibold">
-            {t("Setup command")}
-          </Label>
-          <p className="text-muted-foreground mt-1 text-[13px] leading-snug">
-            <Rich
-              text={t(
-                "Run from the root of the worktree, e.g. `npm ci`. Empty: the repository's `.ponos/setup.sh`, if it has one."
-              )}
-            />
-          </p>
-          <div className="mt-2.5 flex gap-2">
-            <Input
-              id="project-setup-command"
-              className="font-mono text-[13px]"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="npm ci"
-              value={command}
-              onChange={(event) => setCommand(event.target.value)}
-            />
-            <Button type="submit" variant="outline" disabled={!changed || saving}>
-              {t("Save")}
-            </Button>
-          </div>
-        </form>
+          {({ data }) => (
+            <>
+              <Label htmlFor="project-setup-command" className="leading-snug font-semibold">
+                {t("Setup command")}
+              </Label>
+              <p className="text-muted-foreground mt-1 text-[13px] leading-snug">
+                <Rich
+                  text={t(
+                    "Run from the root of the worktree, e.g. `npm ci`. Empty: the repository's `.ponos/setup.sh`, if it has one."
+                  )}
+                />
+              </p>
+              <div className="mt-2.5 flex gap-2">
+                <Held name="command" />
+                <Button type="submit" variant="outline" disabled={data.command.trim() === setup || saving}>
+                  {t("Save")}
+                </Button>
+              </div>
+            </>
+          )}
+        </HeldForm>
       </CardContent>
     </Card>
   )
+}
+
+const PREVIEW = {
+  command: { id: "project-preview-command", label: null, controller: typed("npm run dev", "mt-1.5") },
+  url: { id: "project-preview-url", label: null, controller: typed("http://127.0.0.1:5173", "mt-1.5") },
+  pages: { id: "project-preview-pages", label: null, controller: typed("/, /settings"), className: "min-w-0 flex-1" },
 }
 
 /* The project's preview: what starts it, where it answers and which pages are photographed,
@@ -810,15 +739,17 @@ function PreviewCard({
   onSave: (preview: { command: string; url: string; pages: string[] }) => Promise<void>
 }) {
   const t = useT()
-  const [command, setCommand] = React.useState(preview.command)
-  const [url, setUrl] = React.useState(preview.url)
-  const [pages, setPages] = React.useState(preview.pages.join(", "))
-  const listed = pages
-    .split(",")
-    .map((page) => page.trim())
-    .filter(Boolean)
-  const changed =
-    command.trim() !== preview.command || url.trim() !== preview.url || listed.join(",") !== preview.pages.join(",")
+  /** What would be written: the pages, typed on one line, as a list. */
+  const wanted = ({ command, url, pages }: { command: string; url: string; pages: string }) => ({
+    command: command.trim(),
+    url: url.trim(),
+    pages: pages
+      .split(",")
+      .map((page) => page.trim())
+      .filter(Boolean),
+  })
+  const changed = (next: ReturnType<typeof wanted>) =>
+    next.command !== preview.command || next.url !== preview.url || next.pages.join(",") !== preview.pages.join(",")
   const on = Boolean(preview.command && preview.url)
   return (
     <Card data-card="project-preview" className="gap-0 py-0">
@@ -834,68 +765,54 @@ function PreviewCard({
         {preview.chrome ? null : (
           <p className="text-destructive pb-2 text-[13px]">{t("No Chrome is installed here: nothing can be photographed.")}</p>
         )}
-        <form
+        <HeldForm
           className="space-y-3 py-2"
           data-field="project-preview"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (changed) void onSave({ command: command.trim(), url: url.trim(), pages: listed })
+          inputs={PREVIEW}
+          data={{ command: preview.command, url: preview.url, pages: preview.pages.join(", ") }}
+          onSubmit={async (typed) => {
+            const next = wanted(typed)
+            if (changed(next)) await onSave(next)
           }}
         >
-          <div>
-            <Label htmlFor="project-preview-command" className="leading-snug font-semibold">
-              {t("Preview command")}
-            </Label>
-            <Input
-              id="project-preview-command"
-              className="mt-1.5 font-mono text-[13px]"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="npm run dev"
-              value={command}
-              onChange={(event) => setCommand(event.target.value)}
-            />
-          </div>
-          <div>
-            <Label htmlFor="project-preview-url" className="leading-snug font-semibold">
-              {t("Preview address")}
-            </Label>
-            <Input
-              id="project-preview-url"
-              className="mt-1.5 font-mono text-[13px]"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="http://127.0.0.1:5173"
-              value={url}
-              onChange={(event) => setUrl(event.target.value)}
-            />
-          </div>
-          <div>
-            <Label htmlFor="project-preview-pages" className="leading-snug font-semibold">
-              {t("Pages")}
-            </Label>
-            <div className="mt-1.5 flex gap-2">
-              <Input
-                id="project-preview-pages"
-                className="font-mono text-[13px]"
-                autoComplete="off"
-                spellCheck={false}
-                placeholder="/, /settings"
-                value={pages}
-                onChange={(event) => setPages(event.target.value)}
-              />
-              <Button type="submit" variant="outline" disabled={!changed || saving}>
-                {t("Save")}
-              </Button>
-            </div>
-            <p className="text-muted-foreground mt-1 text-[13px]">
-              {on ? t("Active.") : t("Off: set a command and an address.")}
-            </p>
-          </div>
-        </form>
+          {({ data }) => (
+            <>
+              <div>
+                <Label htmlFor="project-preview-command" className="leading-snug font-semibold">
+                  {t("Preview command")}
+                </Label>
+                <Held name="command" />
+              </div>
+              <div>
+                <Label htmlFor="project-preview-url" className="leading-snug font-semibold">
+                  {t("Preview address")}
+                </Label>
+                <Held name="url" />
+              </div>
+              <div>
+                <Label htmlFor="project-preview-pages" className="leading-snug font-semibold">
+                  {t("Pages")}
+                </Label>
+                <div className="mt-1.5 flex gap-2">
+                  <Held name="pages" />
+                  <Button type="submit" variant="outline" disabled={!changed(wanted(data)) || saving}>
+                    {t("Save")}
+                  </Button>
+                </div>
+                <p className="text-muted-foreground mt-1 text-[13px]">
+                  {on ? t("Active.") : t("Off: set a command and an address.")}
+                </p>
+              </div>
+            </>
+          )}
+        </HeldForm>
       </CardContent>
     </Card>
   )
+}
+
+const LOCAL_CI = {
+  command: { id: "project-local-ci-command", label: null, controller: typed("make ci"), className: "min-w-0 flex-1" },
 }
 
 /* The project's local CI: whether it runs before its pull requests — greyed,
@@ -911,8 +828,6 @@ function LocalCiCard({
   onSave: (enabled: boolean, command: string) => Promise<void>
 }) {
   const t = useT()
-  const [command, setCommand] = React.useState(localCi.command)
-  const changed = command.trim() !== localCi.command
   return (
     <Card data-card="project-local-ci" className="gap-0 py-0">
       <CardHeader className="gap-1 px-5 pt-5 pb-2 sm:px-6">
@@ -946,39 +861,36 @@ function LocalCiCard({
             disabled={saving || (!localCi.docker && !localCi.enabled)}
             onChange={(enabled) => void onSave(enabled, localCi.command)}
           />
-          <form
+          <HeldForm
             className="py-4"
             data-field="project-local-ci-command"
-            onSubmit={(event) => {
-              event.preventDefault()
-              if (changed) void onSave(localCi.enabled, command.trim())
+            inputs={LOCAL_CI}
+            data={{ command: localCi.command }}
+            onSubmit={async ({ command }) => {
+              if (command.trim() !== localCi.command) await onSave(localCi.enabled, command.trim())
             }}
           >
-            <Label htmlFor="project-local-ci-command" className="leading-snug font-semibold">
-              {t("CI command")}
-            </Label>
-            <p className="text-muted-foreground mt-1 text-[13px] leading-snug">
-              <Rich
-                text={t(
-                  "Run from the root of the repository, e.g. `make ci`. Empty: the GitHub workflows, through `act` when it is installed."
-                )}
-              />
-            </p>
-            <div className="mt-2.5 flex gap-2">
-              <Input
-                id="project-local-ci-command"
-                className="font-mono text-[13px]"
-                autoComplete="off"
-                spellCheck={false}
-                placeholder="make ci"
-                value={command}
-                onChange={(event) => setCommand(event.target.value)}
-              />
-              <Button type="submit" variant="outline" disabled={!changed || saving}>
-                {t("Save")}
-              </Button>
-            </div>
-          </form>
+            {({ data }) => (
+              <>
+                <Label htmlFor="project-local-ci-command" className="leading-snug font-semibold">
+                  {t("CI command")}
+                </Label>
+                <p className="text-muted-foreground mt-1 text-[13px] leading-snug">
+                  <Rich
+                    text={t(
+                      "Run from the root of the repository, e.g. `make ci`. Empty: the GitHub workflows, through `act` when it is installed."
+                    )}
+                  />
+                </p>
+                <div className="mt-2.5 flex gap-2">
+                  <Held name="command" />
+                  <Button type="submit" variant="outline" disabled={data.command.trim() === localCi.command || saving}>
+                    {t("Save")}
+                  </Button>
+                </div>
+              </>
+            )}
+          </HeldForm>
         </div>
       </CardContent>
     </Card>

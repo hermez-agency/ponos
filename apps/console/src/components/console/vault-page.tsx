@@ -30,6 +30,7 @@ import { settingsFrench } from "@/lib/settings-store"
 import type { Vault, VaultEntry, VaultMoment } from "@/lib/types"
 
 import { ConfirmDialog } from "./confirm-dialog"
+import { Listed, listing, reread, type Reading } from "./listed"
 import { when } from "./ticket-bits"
 
 /* The settings' Vault page: the keys, logins and notes a ticket's session is
@@ -52,7 +53,23 @@ import { when } from "./ticket-bits"
  * The locked page shows nothing but the lock. The names are no secret — the
  * server lists them to an admin either way — but a page of rows whose every
  * button needs the password first is a page of buttons that do not work.
+ *
+ * The entries are a list of react-resource-view, and « New entry » a form of
+ * react-data-form told the length of a secret and never the secret. What a row
+ * opens — a value to replace, its projects, its site — and the password stay
+ * fields of their own: the window that asks sends them itself (`ConfirmDialog`),
+ * and a form that holds what is typed is precisely what a value or a password
+ * must not be typed in.
  */
+
+/** The whole page is one answer: whether the vault is open, its key, and its entries. */
+const entries = listing<VaultEntry, Vault>("vault", {
+  name: "In the vault",
+  path: "/api/vault",
+  icon: KeyRound,
+  read: api.vault,
+  rows: (vault) => vault.entries,
+})
 
 const SELECT =
   "border-input bg-background h-9 w-full rounded-lg border px-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -1115,23 +1132,16 @@ function Key({ vault }: { vault: Vault }) {
 function VaultTab() {
   const t = useT()
   const [vault, setVault] = React.useState<Vault | null>(null)
-  const [problem, setProblem] = React.useState("")
   // When the vault was last used from this page, for the line that says it locks itself.
   const [used, setUsed] = React.useState(0)
   const [asleep, setAsleep] = React.useState(false)
   const [asking, setAsking] = React.useState(false)
   const answered = React.useRef<((unlocked: boolean) => void) | null>(null)
-  const read = React.useCallback(() => {
-    api.vault().then(
-      (fresh) => {
-        setVault(fresh)
-        setProblem("")
-        if (fresh.proven) setUsed(Date.now())
-      },
-      (error: unknown) => setProblem(why(error))
-    )
-  }, [])
-  React.useEffect(() => read(), [read])
+  const reading = ({ answer, asking }: Reading<Vault>) => {
+    if (asking || !answer) return
+    setVault(answer)
+    if (answer.proven) setUsed(Date.now())
+  }
   const relocks = (vault?.relocks_after ?? 15 * 60) * 1000
   React.useEffect(() => {
     if (!used) return
@@ -1175,51 +1185,51 @@ function VaultTab() {
       return
     }
     setUsed(0)
-    setVault((was) => (was ? { ...was, proven: false } : was))
-  }
-  const opened = () => {
-    setVault((was) => (was ? { ...was, proven: true } : was))
-    read()
+    reread(entries)
   }
 
   return (
-    <div className="flex max-w-[760px] min-w-0 flex-col gap-4" data-page="vault">
-      {problem ? (
-        <Alert variant="destructive">
-          <AlertDescription>{problem}</AlertDescription>
-        </Alert>
-      ) : null}
-      {vault && !vault.proven ? (
-        <Locked onUnlocked={opened} />
-      ) : vault ? (
-        <>
-          <State minutes={Math.round(relocks / 60000)} asleep={asleep} onLock={() => void lock()} />
-          <Key vault={vault} />
-          <New vault={vault} guard={guard} onMade={read} />
-          <Card data-card="vault-list" className="gap-0 py-0">
-            <CardHeader className="gap-1 px-5 pt-5 pb-1 sm:px-6">
-              <CardTitle className="text-base">{t("In the vault")}</CardTitle>
-              <CardDescription className="text-[13px]">
-                {t("A value is never shown again: replace it, or revoke it.")}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="px-5 pb-3 sm:px-6">
-              {vault.entries.length ? (
-                <ul className="divide-y" data-testid="vault-list">
-                  {vault.entries.map((entry) => (
-                    <Row key={entry.id} entry={entry} vault={vault} guard={guard} onChanged={read} />
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-muted-foreground py-3 text-sm">{t("Nothing in the vault yet.")}</p>
-              )}
-            </CardContent>
-          </Card>
-          <Relock open={asking} answer={answer} />
-        </>
-      ) : problem ? null : (
-        <p className="text-muted-foreground text-sm">{t("Reading the vault…")}</p>
-      )}
+    <div className="max-w-[760px] min-w-0" data-page="vault">
+      <Listed
+        of={entries}
+        waiting={t("Reading the vault…")}
+        onReading={reading}
+        top={(read) =>
+          read.proven ? (
+            <div className="mb-4 flex flex-col gap-4">
+              <State minutes={Math.round(relocks / 60000)} asleep={asleep} onLock={() => void lock()} />
+              <Key vault={read} />
+              <New vault={read} guard={guard} onMade={() => reread(entries)} />
+            </div>
+          ) : (
+            <Locked onUnlocked={() => reread(entries)} />
+          )
+        }
+        draw={(rows, read) =>
+          read.proven ? (
+            <Card data-card="vault-list" className="gap-0 py-0">
+              <CardHeader className="gap-1 px-5 pt-5 pb-1 sm:px-6">
+                <CardTitle className="text-base">{t("In the vault")}</CardTitle>
+                <CardDescription className="text-[13px]">
+                  {t("A value is never shown again: replace it, or revoke it.")}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="px-5 pb-3 sm:px-6">
+                {rows.length ? (
+                  <ul className="divide-y" data-testid="vault-list">
+                    {rows.map((entry) => (
+                      <Row key={entry.id} entry={entry} vault={read} guard={guard} onChanged={() => reread(entries)} />
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-muted-foreground py-3 text-sm">{t("Nothing in the vault yet.")}</p>
+                )}
+              </CardContent>
+            </Card>
+          ) : null
+        }
+      />
+      <Relock open={asking} answer={answer} />
     </div>
   )
 }

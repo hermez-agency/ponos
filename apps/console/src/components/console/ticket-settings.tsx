@@ -33,6 +33,13 @@ import { PROJECT_STOPS } from "./ticket-project"
  * Offered only to a role that can act, and only while it can still matter:
  * not on a ticket that is over, and a project not under a running session.
  * Elsewhere the fact is drawn as it is, read-only: what each is handed to draw.
+ *
+ * None of them is a form of react-data-form. Each is one fact, written by the
+ * gesture that changes it — a pick, a field left, a ticket added to the list —
+ * and drawn on the board before the server answers: no second field to check
+ * with it, and no refusal to put under one. The date alone is held a moment, in
+ * its popover, and it is one value, picked rather than typed. A form each would
+ * be six of them down the rail, to send one word at a time.
  */
 
 const priorityOn = (board: Board) => Boolean(board.priority)

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { CopyIcon, Trash2, UserPlus } from "lucide-react"
+import { CopyIcon, Trash2, UserPlus, Users } from "lucide-react"
 import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
@@ -14,6 +14,7 @@ import { settingsFrench } from "@/lib/settings-store"
 import type { Account, Invitation } from "@/lib/types"
 
 import { ConfirmDialog } from "./confirm-dialog"
+import { Listed, listing, reread, together } from "./listed"
 import { when } from "./ticket-bits"
 
 /* The settings' Accounts page: who the console is shared with, and as what.
@@ -31,6 +32,25 @@ const ROLES: { role: Role; label: string; can: string }[] = [
   { role: "member", label: "Member", can: "writes, launches, answers and validates tickets" },
   { role: "admin", label: "Admin", can: "also changes the settings, the vault, the forced validation and the accounts" },
 ]
+
+// The two lists are one answer of the server's.
+const read = together(api.accounts)
+
+const accounts = listing<Account, Awaited<ReturnType<typeof api.accounts>>>("accounts", {
+  name: "Who has an account",
+  path: "/api/accounts",
+  icon: Users,
+  read,
+  rows: (answer) => answer.accounts,
+})
+
+const invitations = listing<Invitation, Awaited<ReturnType<typeof api.accounts>>>("invitations", {
+  name: "Links not taken yet",
+  path: "/api/invitations",
+  icon: UserPlus,
+  read,
+  rows: (answer) => answer.invitations,
+})
 
 const labelOf = (role: string) => ROLES.find((one) => one.role === role)?.label ?? role
 
@@ -67,7 +87,7 @@ function RolePicker({
   )
 }
 
-function Invite({ onDrawn }: { onDrawn: () => void }) {
+function Invite() {
   const t = useT()
   const [role, setRole] = React.useState<Role>("member")
   const [link, setLink] = React.useState("")
@@ -77,7 +97,7 @@ function Invite({ onDrawn }: { onDrawn: () => void }) {
     try {
       const drawn = await api.invite(role)
       setLink(drawn.link)
-      onDrawn()
+      reread(invitations)
     } catch (error) {
       toast.error(t("The invitation could not be drawn"), { description: why(error) })
     } finally {
@@ -135,7 +155,7 @@ function Invite({ onDrawn }: { onDrawn: () => void }) {
   )
 }
 
-function AccountRow({ account, onChanged }: { account: Account; onChanged: () => void }) {
+function AccountRow({ account }: { account: Account }) {
   const t = useT()
   const [busy, setBusy] = React.useState(false)
   const change = async (role: Role) => {
@@ -143,7 +163,7 @@ function AccountRow({ account, onChanged }: { account: Account; onChanged: () =>
     try {
       await api.setRole(account.id, role)
       toast.success(t("{{name}} is now {{role}}", { name: account.name, role: t(labelOf(role)).toLowerCase() }))
-      onChanged()
+      reread(accounts)
     } catch (error) {
       toast.error(t("The role could not be changed"), { description: why(error) })
     } finally {
@@ -158,7 +178,7 @@ function AccountRow({ account, onChanged }: { account: Account; onChanged: () =>
       return false
     }
     toast.success(t("{{name}} has no account any more", { name: account.name }))
-    onChanged()
+    reread(accounts)
   }
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3" data-account={account.email}>
@@ -199,12 +219,12 @@ function AccountRow({ account, onChanged }: { account: Account; onChanged: () =>
   )
 }
 
-function InvitationRow({ invitation, onChanged }: { invitation: Invitation; onChanged: () => void }) {
+function InvitationRow({ invitation }: { invitation: Invitation }) {
   const t = useT()
   const withdraw = async () => {
     try {
       await api.withdrawInvitation(invitation.id)
-      onChanged()
+      reread(invitations)
     } catch (error) {
       toast.error(t("The invitation could not be withdrawn"), { description: why(error) })
     }
@@ -227,21 +247,9 @@ function InvitationRow({ invitation, onChanged }: { invitation: Invitation; onCh
 
 function Accounts() {
   const t = useT()
-  const [listed, setListed] = React.useState<{ accounts: Account[]; invitations: Invitation[] } | null>(null)
-  const [problem, setProblem] = React.useState("")
-  const read = React.useCallback(() => {
-    api.accounts().then(
-      (fresh) => {
-        setListed(fresh)
-        setProblem("")
-      },
-      (error: unknown) => setProblem(why(error))
-    )
-  }, [])
-  React.useEffect(() => read(), [read])
   return (
     <div className="flex flex-col gap-4" data-slot="accounts-page">
-      <Invite onDrawn={read} />
+      <Invite />
       <Card className="gap-0 py-0">
         <CardHeader className="gap-1 px-5 pt-5 pb-1 sm:px-6">
           <CardTitle className="text-base">{t("Who has an account")}</CardTitle>
@@ -250,25 +258,36 @@ function Accounts() {
           </CardDescription>
         </CardHeader>
         <CardContent className="px-5 pb-3 sm:px-6">
-          {problem ? <p className="text-destructive py-3 text-sm">{problem}</p> : null}
-          <ul className="divide-y">
-            {listed?.accounts.map((account) => (
-              <AccountRow key={account.id} account={account} onChanged={read} />
-            ))}
-          </ul>
-          {listed && !listed.accounts.some((account) => !account.owner) ? (
-            <p className="text-muted-foreground py-3 text-sm">{t("Nobody else has an account yet.")}</p>
-          ) : null}
-          {listed?.invitations.length ? (
-            <>
-              <h4 className="mt-3 text-sm font-semibold">{t("Links not taken yet")}</h4>
-              <ul className="divide-y">
-                {listed.invitations.map((invitation) => (
-                  <InvitationRow key={invitation.id} invitation={invitation} onChanged={read} />
-                ))}
-              </ul>
-            </>
-          ) : null}
+          <Listed
+            of={accounts}
+            draw={(rows) => (
+              <>
+                <ul className="divide-y">
+                  {rows.map((account) => (
+                    <AccountRow key={account.id} account={account} />
+                  ))}
+                </ul>
+                {rows.some((account) => !account.owner) ? null : (
+                  <p className="text-muted-foreground py-3 text-sm">{t("Nobody else has an account yet.")}</p>
+                )}
+              </>
+            )}
+          />
+          <Listed
+            of={invitations}
+            draw={(rows) =>
+              rows.length ? (
+                <>
+                  <h4 className="mt-3 text-sm font-semibold">{t("Links not taken yet")}</h4>
+                  <ul className="divide-y">
+                    {rows.map((invitation) => (
+                      <InvitationRow key={invitation.id} invitation={invitation} />
+                    ))}
+                  </ul>
+                </>
+              ) : null
+            }
+          />
         </CardContent>
       </Card>
     </div>

@@ -1,15 +1,16 @@
 import * as React from "react"
+import { type InputControllerComponentInterface } from "react-data-form"
 import { Archive, ArchiveRestore, ArrowUpRight, CopyIcon, ImagePlus, Trash2 } from "lucide-react"
 
 import { Button, ButtonLink } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { why } from "@/lib/api"
 import { copy } from "@/lib/copy"
 import { useT } from "@/lib/i18n"
 import { repositoryName } from "@/lib/places"
 import { isAdmin } from "@/lib/role"
+import { cn } from "@/lib/utils"
 import {
   Where,
   shelveProject,
@@ -19,6 +20,7 @@ import {
   type ProjectWrite,
 } from "@/resources/projects"
 
+import { Held, HeldForm, line, useFollowing, type Holding } from "./held-form"
 import { Checked, useChecked } from "./project-checked"
 import { DeleteProjectDialog, useShelve } from "./project-delete"
 import { PictureDialog, ProjectThumb, useProjectPictures } from "./project-picture"
@@ -37,7 +39,11 @@ import { PictureDialog, ProjectThumb, useProjectPictures } from "./project-pictu
  * does and which win (`projects.locate`). One field shows the one that is
  * read. Saved by an admin, it is written on the page and the other is let go;
  * to a member, a folder an admin set is read only — what they would type on
- * the page would change nothing. */
+ * the page would change nothing.
+ *
+ * The two cards that are typed in are forms of react-data-form. The type is a
+ * button outside their fields: the « Code » card appears with it, before
+ * anything is saved. */
 
 /** What a repository may be written as, checked before the server is asked. */
 const REPOSITORY = /^([\w.-]+\/[\w.-]+|https?:\/\/\S+|git@\S+:\S+|ssh:\/\/\S+)$/
@@ -50,18 +56,16 @@ export type ProjectKind = "code" | "document"
 export const kindOf = (project: ProjectItem): ProjectKind =>
   project.kind === "code" || project.configured ? "code" : "document"
 
-/** One field of a card: its name, what to know of it, its box, and why it was refused. */
+/** One field of a card: its name, what to know of it, and its box. */
 function Field({
   id,
   label,
   help,
-  problem,
   children,
 }: {
   id: string
   label: string
   help?: React.ReactNode
-  problem?: string
   children: React.ReactNode
 }) {
   return (
@@ -71,33 +75,32 @@ function Field({
       </Label>
       {help ? <p className="text-muted-foreground mt-1 text-[13px] leading-snug">{help}</p> : null}
       <div className="mt-1.5">{children}</div>
-      {problem ? (
-        <p role="alert" className="text-destructive mt-1 text-[13px]">
-          {problem}
-        </p>
-      ) : null}
     </div>
   )
 }
 
-/** A card's writing: whether it is on its way, and what the server refused. */
+/** A card's writing: what the server refused, and how many went through — each one starts the form afresh. */
 function useWriting(project: ProjectItem) {
-  const [saving, setSaving] = React.useState(false)
   const [refused, setRefused] = React.useState("")
+  const [written, setWritten] = React.useState(0)
   const write = async (values: ProjectWrite, freeFolder = false) => {
-    setSaving(true)
     setRefused("")
     try {
       await writeProject(project.id, values, { freeFolder })
-      return true
+      setWritten((count) => count + 1)
     } catch (error) {
       setRefused(why(error))
-      return false
-    } finally {
-      setSaving(false)
     }
   }
-  return { saving, refused, write }
+  return { refused, written, write }
+}
+
+/** An address or a path, in a fixed-width face. */
+const EXACT = { className: "font-mono text-[13px]", autoComplete: "off", spellCheck: false } as const
+
+/** What one field refuses, put under it by the form. */
+const refuse = (propertyPath: string, message: string) => {
+  throw { violations: [{ propertyPath, message }] }
 }
 
 const Refused = ({ said }: { said: string }) =>
@@ -106,6 +109,23 @@ const Refused = ({ said }: { said: string }) =>
       {said}
     </p>
   ) : null
+
+const IDENTITY = {
+  name: { id: "project-name", label: null, controller: line({ autoComplete: "off" }) },
+  description: {
+    id: "project-description",
+    label: null,
+    placeholder: "What the project does, in one sentence",
+    controller: line({ autoComplete: "off" }),
+  },
+  site: {
+    id: "project-site",
+    label: null,
+    controller: line({ ...EXACT, type: "url", inputMode: "url", placeholder: "https://" }),
+  },
+}
+
+type Identity = { name: string; description: string; site: string }
 
 /** « Le projet »: its pictures, its name, what it does, its type, its site and its id. */
 export function ProjectCard({
@@ -119,30 +139,20 @@ export function ProjectCard({
   onKind: (kind: ProjectKind) => void
 }) {
   const t = useT()
-  const { saving, refused, write } = useWriting(project)
-  // Only what was typed: the rest follows what the project says.
-  const [typed, setTyped] = React.useState<{ name?: string; description?: string; site?: string }>({})
-  const [asked, setAsked] = React.useState(false)
+  const { refused, written, write } = useWriting(project)
   const [picturing, setPicturing] = React.useState(false)
   const [pictures, setPictures] = useProjectPictures(project)
   const id = project.id.replace(/-/g, "")
-  const saved = { name: project.name, description: project.description ?? "", site: project.site ?? "" }
-  const shown = { ...saved, ...typed }
-  const problems = {
-    name: shown.name.trim() ? "" : t("A project needs a name."),
-    site: !shown.site.trim() || SITE.test(shown.site.trim()) ? "" : t("Write the whole address, from https://."),
-  }
-  const changed: ProjectWrite = {}
-  for (const key of ["name", "description", "site"] as const)
-    if (shown[key].trim() !== saved[key].trim()) changed[key] = shown[key].trim()
+  const saved: Identity = { name: project.name, description: project.description ?? "", site: project.site ?? "" }
   // Writing is said here and saved here. Code is what its repository makes
   // it: it is saved with it, by the card that asks for one.
   const forgets = kind === "document" && kindOf(project) === "code"
-  if (forgets) changed.kind = "document"
-  const dirty = Object.keys(changed).length > 0
-  const edit = (change: typeof typed) => {
-    setAsked(false)
-    setTyped((now) => ({ ...now, ...change }))
+  const changes = (typed: Identity) => {
+    const changed: ProjectWrite = {}
+    for (const key of ["name", "description", "site"] as const)
+      if (typed[key].trim() !== saved[key].trim()) changed[key] = typed[key].trim()
+    if (forgets) changed.kind = "document"
+    return changed
   }
   // A folder an admin set is what makes it code: only an admin lets it go.
   const settled = Boolean(project.configured) && !isAdmin()
@@ -175,100 +185,78 @@ export function ProjectCard({
             onChange={setPictures}
           />
         </div>
-        <form
-          noValidate
-          className="space-y-4 border-t py-4"
-          onSubmit={(event) => {
-            event.preventDefault()
-            setAsked(true)
-            if (!dirty || saving || problems.name || problems.site) return
-            void write(changed, forgets && Boolean(project.configured)).then((done) => {
-              if (!done) return
-              setTyped({})
-              setAsked(false)
-            })
+        <HeldForm
+          key={written}
+          inputs={IDENTITY}
+          data={saved}
+          onSubmit={async (typed) => {
+            const changed = changes(typed)
+            if (!Object.keys(changed).length) return
+            if (!typed.name.trim()) refuse("name", t("A project needs a name."))
+            if (typed.site.trim() && !SITE.test(typed.site.trim()))
+              refuse("site", t("Write the whole address, from https://."))
+            await write(changed, forgets && Boolean(project.configured))
           }}
         >
-          <Field
-            id="project-name"
-            label={t("Name")}
-            help={t("What the board calls it. A ticket points at this page, not at this name.")}
-            problem={asked ? problems.name : ""}
-          >
-            <Input
-              id="project-name"
-              autoComplete="off"
-              disabled={saving}
-              aria-invalid={(asked && Boolean(problems.name)) || undefined}
-              value={shown.name}
-              onChange={(event) => edit({ name: event.target.value })}
-            />
-          </Field>
-          <Field id="project-description" label={t("Description")}>
-            <Input
-              id="project-description"
-              autoComplete="off"
-              disabled={saving}
-              placeholder={t("What the project does, in one sentence")}
-              value={shown.description}
-              onChange={(event) => edit({ description: event.target.value })}
-            />
-          </Field>
-          {/* « Unknown », where the tickets without a project go, never has a repository: no type to pick. */}
-          {project.builtin ? null : (
-            <div data-field="project-kind">
-              <p className="text-sm leading-snug font-semibold">{t("Type")}</p>
-              <div role="group" aria-label={t("Type")} className="mt-1.5 flex flex-wrap gap-1.5">
-                {(["code", "document"] as const).map((one) => (
-                  <Button
-                    key={one}
-                    type="button"
-                    size="sm"
-                    variant={kind === one ? "default" : "outline"}
-                    aria-pressed={kind === one}
-                    disabled={saving || settled}
-                    onClick={() => onKind(one)}
-                  >
-                    {one === "code" ? t("Code") : t("Writing")}
-                  </Button>
-                ))}
-              </div>
-              <p className="text-muted-foreground mt-1.5 text-[13px] leading-snug">
-                {forgets
-                  ? t("Saved, its repository and its local folder are forgotten: its tickets come back as a document.")
-                  : kind === "document"
-                    ? t("Without a repository, its tickets come back as a document.")
-                    : kindOf(project) === "document"
-                      ? t("Say where its code is in the card below: the type is saved with it.")
-                      : t("Its tickets are worked in its repository, and come back as a pull request.")}
-              </p>
-            </div>
-          )}
-          <Field
-            id="project-site"
-            label={t("Site")}
-            help={t("Its public address, if it has one. Optional.")}
-            problem={asked ? problems.site : ""}
-          >
-            <Input
-              id="project-site"
-              type="url"
-              inputMode="url"
-              className="font-mono text-[13px]"
-              autoComplete="off"
-              spellCheck={false}
-              disabled={saving}
-              placeholder="https://"
-              aria-invalid={(asked && Boolean(problems.site)) || undefined}
-              value={shown.site}
-              onChange={(event) => edit({ site: event.target.value })}
-            />
-          </Field>
-          <Refused said={refused} />
-          <Button type="submit" variant="outline" disabled={!dirty || saving}>
-            {t("Save")}
-          </Button>
-        </form>
+          {(held) => {
+            const { data, busy } = held
+            return (
+              <Fields held={held} saved={saved} className="border-t py-4">
+                <Field
+                  id="project-name"
+                  label={t("Name")}
+                  help={t("What the board calls it. A ticket points at this page, not at this name.")}
+                >
+                  <Held name="name" />
+                </Field>
+                <Field id="project-description" label={t("Description")}>
+                  <Held name="description" />
+                </Field>
+                {/* « Unknown », where the tickets without a project go, never has a repository: no type to pick. */}
+                {project.builtin ? null : (
+                  <div data-field="project-kind">
+                    <p className="text-sm leading-snug font-semibold">{t("Type")}</p>
+                    <div role="group" aria-label={t("Type")} className="mt-1.5 flex flex-wrap gap-1.5">
+                      {(["code", "document"] as const).map((one) => (
+                        <Button
+                          key={one}
+                          type="button"
+                          size="sm"
+                          variant={kind === one ? "default" : "outline"}
+                          aria-pressed={kind === one}
+                          disabled={busy || settled}
+                          onClick={() => onKind(one)}
+                        >
+                          {one === "code" ? t("Code") : t("Writing")}
+                        </Button>
+                      ))}
+                    </div>
+                    <p className="text-muted-foreground mt-1.5 text-[13px] leading-snug">
+                      {forgets
+                        ? t("Saved, its repository and its local folder are forgotten: its tickets come back as a document.")
+                        : kind === "document"
+                          ? t("Without a repository, its tickets come back as a document.")
+                          : kindOf(project) === "document"
+                            ? t("Say where its code is in the card below: the type is saved with it.")
+                            : t("Its tickets are worked in its repository, and come back as a pull request.")}
+                    </p>
+                  </div>
+                )}
+                <Field
+                  id="project-site"
+                  label={t("Site")}
+                  help={t("Its public address, if it has one. Optional.")}
+                >
+                  <Held name="site" />
+                </Field>
+                <Refused said={refused} />
+                <Button type="submit" variant="outline" disabled={busy || !Object.keys(changes(data)).length}>
+                  {t("Save")}
+                </Button>
+              </Fields>
+            )
+          }}
+        </HeldForm>
         <div className="flex items-center gap-3 border-t py-3 text-sm">
           <span className="text-muted-foreground text-[13px]">{t("Id")}</span>
           <span data-slot="project-id" className="flex min-w-0 items-center gap-1">
@@ -292,25 +280,76 @@ export function ProjectCard({
   )
 }
 
+/** The fields of a card, held still while they are on their way, and following what is saved. */
+function Fields<D extends object>({
+  held,
+  saved,
+  className,
+  children,
+}: {
+  held: Holding<D>
+  saved: D
+  className: string
+  children: React.ReactNode
+}) {
+  useFollowing(held, saved)
+  return (
+    <fieldset disabled={held.busy} className={cn("min-w-0 space-y-4", className)}>
+      {children}
+    </fieldset>
+  )
+}
+
+/** Why a repository is not written as one, in English; nothing when it is, or when it is empty. */
+const misspelt = (repository: string) =>
+  repository.trim() && !REPOSITORY.test(repository.trim()) ? "Write it as owner/repo, or paste the clone URL." : ""
+
+const RepositoryLine = line({ ...EXACT, placeholder: "owner/repo" })
+
+/** The repository, and the way to it once it reads as one. */
+const RepositoryControl: InputControllerComponentInterface = (props) => {
+  const t = useT()
+  const typed = String(props.formInput.value ?? "")
+  const link = misspelt(typed) ? "" : (repositoryName(typed.trim())?.href ?? "")
+  return (
+    <div className="flex gap-2">
+      <RepositoryLine {...props} />
+      {link ? (
+        <ButtonLink
+          variant="outline"
+          size="icon"
+          render={
+            <a
+              href={link}
+              target="_blank"
+              rel="noreferrer"
+              title={t("Open the repository")}
+              aria-label={t("Open the repository")}
+            >
+              <ArrowUpRight />
+            </a>
+          }
+        />
+      ) : null}
+    </div>
+  )
+}
+
+const PLACE = {
+  repository: { id: "project-repository", label: null, controller: RepositoryControl },
+  path: { id: "project-folder", label: null, placeholder: "~/workspace/that-repository", controller: line(EXACT) },
+}
+const SETTLED_PLACE = { ...PLACE, path: { ...PLACE.path, readonly: true } }
+
+type Place = { repository: string; path: string }
+
 /** « Code »: its repository on GitHub, and its folder on this machine. */
 export function CodeCard({ project }: { project: ProjectItem }) {
   const t = useT()
-  const { saving, refused, write } = useWriting(project)
-  const [typed, setTyped] = React.useState<{ repository?: string; path?: string }>({})
-  const [asked, setAsked] = React.useState(false)
+  const { refused, written, write } = useWriting(project)
   // Set with the project's settings, an admin's, it wins over the page's.
-  const folder = project.configured || project.path || ""
+  const saved: Place = { repository: project.repository ?? "", path: project.configured || project.path || "" }
   const settled = Boolean(project.configured) && !isAdmin()
-  const repository = typed.repository ?? project.repository ?? ""
-  const path = typed.path ?? folder
-  const moved = repository.trim() !== (project.repository ?? "").trim()
-  const displaced = path.trim() !== folder.trim()
-  // Asked of what was just typed only: what is saved is said under the fields.
-  const checked = useChecked(moved ? repository : "", displaced ? path : "", moved || displaced)
-  const said = repository.trim()
-  const wrong = said && !REPOSITORY.test(said) ? t("Write it as owner/repo, or paste the clone URL.") : ""
-  const link = wrong ? "" : (repositoryName(said)?.href ?? "")
-  const dirty = moved || displaced
   return (
     <Card data-card="project-code" className="gap-0 py-0">
       <CardHeader className="gap-1 px-5 pt-5 pb-2 sm:px-6">
@@ -320,103 +359,24 @@ export function CodeCard({ project }: { project: ProjectItem }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="px-5 pb-4 sm:px-6">
-        <form
-          noValidate
-          className="space-y-4 py-3"
-          onSubmit={(event) => {
-            event.preventDefault()
-            setAsked(true)
-            if (!dirty || saving || wrong) return
-            const values: ProjectWrite = { repository: said }
+        <HeldForm
+          key={`${written}:${settled}`}
+          inputs={settled ? SETTLED_PLACE : PLACE}
+          data={saved}
+          onSubmit={async ({ repository, path }) => {
+            if (repository.trim() === saved.repository.trim() && path.trim() === saved.path.trim()) return
+            const wrong = misspelt(repository)
+            if (wrong) refuse("repository", t(wrong))
+            const values: ProjectWrite = { repository: repository.trim() }
             if (!settled) values.path = path.trim()
             // Said, so that the server refuses a code project left with neither —
             // which one whose folder an admin set is not.
             if (!settled) values.kind = "code"
-            void write(values, Boolean(project.configured) && !settled).then((done) => {
-              if (!done) return
-              setTyped({})
-              setAsked(false)
-            })
+            await write(values, Boolean(project.configured) && !settled)
           }}
         >
-          <Field
-            id="project-repository"
-            label={t("GitHub repository")}
-            help={t("owner/repo, or the clone URL.")}
-            problem={asked ? wrong : ""}
-          >
-            <div className="flex gap-2">
-              <Input
-                id="project-repository"
-                className="font-mono text-[13px]"
-                autoComplete="off"
-                spellCheck={false}
-                disabled={saving}
-                placeholder="owner/repo"
-                aria-invalid={(asked && Boolean(wrong)) || undefined}
-                value={repository}
-                onChange={(event) => {
-                  setAsked(false)
-                  setTyped((now) => ({ ...now, repository: event.target.value }))
-                }}
-              />
-              {link ? (
-                <ButtonLink
-                  variant="outline"
-                  size="icon"
-                  render={
-                    <a
-                      href={link}
-                      target="_blank"
-                      rel="noreferrer"
-                      title={t("Open the repository")}
-                      aria-label={t("Open the repository")}
-                    >
-                      <ArrowUpRight />
-                    </a>
-                  }
-                />
-              ) : null}
-            </div>
-            {moved && !(asked && wrong) ? (
-              <div className="text-muted-foreground mt-1.5 text-xs">
-                <Checked checked={checked} source="github" />
-              </div>
-            ) : null}
-          </Field>
-          <Field
-            id="project-folder"
-            label={t("Local folder")}
-            help={
-              settled
-                ? t("Set by an administrator, who alone can change it.")
-                : t(
-                    "Only needed where the repository cannot be found on its own. Worktrees are made beside it, never in it."
-                  )
-            }
-          >
-            <Input
-              id="project-folder"
-              className="font-mono text-[13px]"
-              autoComplete="off"
-              spellCheck={false}
-              disabled={saving}
-              readOnly={settled}
-              placeholder={t("~/workspace/that-repository")}
-              value={path}
-              onChange={(event) => setTyped((now) => ({ ...now, path: event.target.value }))}
-            />
-            {displaced ? (
-              <div className="text-muted-foreground mt-1.5 text-xs">
-                <Checked checked={checked} source="folder" />
-              </div>
-            ) : null}
-          </Field>
-          <Refused said={refused} />
-          <Button type="submit" variant="outline" disabled={!dirty || saving}>
-            {t("Save")}
-          </Button>
-        </form>
+          {(held) => <PlaceFields held={held} saved={saved} settled={settled} refused={refused} />}
+        </HeldForm>
         <div className="flex flex-col gap-1 border-t py-3 text-sm sm:flex-row sm:items-center sm:gap-4">
           <span className="text-muted-foreground shrink-0 text-[13px] first-letter:uppercase">
             {t("on this machine")}
@@ -427,6 +387,57 @@ export function CodeCard({ project }: { project: ProjectItem }) {
         </div>
       </CardContent>
     </Card>
+  )
+}
+
+function PlaceFields({
+  held,
+  saved,
+  settled,
+  refused,
+}: {
+  held: Holding<Place>
+  saved: Place
+  settled: boolean
+  refused: string
+}) {
+  const t = useT()
+  const { repository, path } = held.data
+  const moved = repository.trim() !== saved.repository.trim()
+  const displaced = path.trim() !== saved.path.trim()
+  // Asked of what was just typed only: what is saved is said under the fields.
+  const checked = useChecked(moved ? repository : "", displaced ? path : "", moved || displaced)
+  return (
+    <Fields held={held} saved={saved} className="py-3">
+      <Field id="project-repository" label={t("GitHub repository")} help={t("owner/repo, or the clone URL.")}>
+        <Held name="repository" />
+        {moved && !misspelt(repository) ? (
+          <div className="text-muted-foreground mt-1.5 text-xs">
+            <Checked checked={checked} source="github" />
+          </div>
+        ) : null}
+      </Field>
+      <Field
+        id="project-folder"
+        label={t("Local folder")}
+        help={
+          settled
+            ? t("Set by an administrator, who alone can change it.")
+            : t("Only needed where the repository cannot be found on its own. Worktrees are made beside it, never in it.")
+        }
+      >
+        <Held name="path" />
+        {displaced ? (
+          <div className="text-muted-foreground mt-1.5 text-xs">
+            <Checked checked={checked} source="folder" />
+          </div>
+        ) : null}
+      </Field>
+      <Refused said={refused} />
+      <Button type="submit" variant="outline" disabled={held.busy || !(moved || displaced)}>
+        {t("Save")}
+      </Button>
+    </Fields>
   )
 }
 

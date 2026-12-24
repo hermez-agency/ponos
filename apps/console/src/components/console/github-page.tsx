@@ -7,14 +7,15 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button, ButtonLink } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { api } from "@/lib/api"
+import { api, why } from "@/lib/api"
 import { Worded, useT } from "@/lib/i18n"
 import { settingsFrench } from "@/lib/settings-store"
 import { count, number } from "@/lib/numbers"
 import { useDraft } from "@/lib/setup-draft"
 import type { GithubApp, GithubManifest, GithubToken, GithubTokenCheck } from "@/lib/types"
+
+import { Held, HeldForm, line } from "./held-form"
+import { Listed, listing, reread, type Reading } from "./listed"
 
 /* The settings' GitHub page: the app Ponos works GitHub through, in one click.
  *
@@ -27,6 +28,17 @@ import type { GithubApp, GithubManifest, GithubToken, GithubTokenCheck } from "@
  * The other way in is a personal access token — a paste, checked by the server
  * before it is kept, and never shown again (`TokenForm`).
  */
+
+type Github = Awaited<ReturnType<typeof api.githubApps>>
+
+/** The apps, each a card of its own; the token held beside them comes with the same answer. */
+const github = listing<GithubApp & { id: string }, Github>("github-apps", {
+  name: "Connect GitHub",
+  path: "/api/github/apps",
+  icon: GitPullRequest,
+  read: api.githubApps,
+  rows: (answer) => answer.apps.map((app) => ({ ...app, id: app.slug })),
+})
 
 /** Hand the browser to GitHub with the manifest, the way a form would. */
 function submitManifest(drawn: GithubManifest) {
@@ -43,47 +55,52 @@ function submitManifest(drawn: GithubManifest) {
   form.submit()
 }
 
+const ORGANISATION = {
+  organisation: {
+    id: "github-organisation",
+    label: "Organisation (optional)",
+    placeholder: "Empty: your personal account",
+    controller: line({ autoComplete: "off", spellCheck: false }),
+  },
+}
+
 /** The button, and the organisation it may be for. Also the setup's GitHub step:
  * `origin` says which of the two GitHub is to bring the browser back to. */
 export function ConnectGithub({ again = false, origin = "settings" }: { again?: boolean; origin?: "setup" | "settings" }) {
   const t = useT()
   // The first connection keeps what is typed in its steps until it is sent.
   const [organisation, setOrganisation] = useDraft(origin === "setup" ? "organisation" : null, "")
-  const [busy, setBusy] = React.useState(false)
-
-  const connect = async (event: React.FormEvent) => {
-    event.preventDefault()
-    setBusy(true)
-    try {
-      submitManifest(await api.connectGithub({ organisation: organisation.trim(), origin }))
-    } catch (error) {
-      setBusy(false)
-      toast.error(t("GitHub could not be reached"), {
-        description: error instanceof Error ? error.message : String(error),
-      })
-    }
-  }
-
+  // Sent, the browser is on its way to GitHub: the button stays off until it has left.
+  const [leaving, setLeaving] = React.useState(false)
   return (
-    <form className="flex flex-col gap-3" onSubmit={(event) => void connect(event)} data-testid="github-connect">
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="github-organisation">{t("Organisation (optional)")}</Label>
-        <Input
-          id="github-organisation"
-          value={organisation}
-          onChange={(event) => setOrganisation(event.target.value)}
-          placeholder={t("Empty: your personal account")}
-          autoComplete="off"
-          spellCheck={false}
-        />
-      </div>
-      <div>
-        <Button type="submit" disabled={busy}>
-          <GitPullRequest />
-          {again ? t("Connect another account") : t("Connect GitHub")}
-        </Button>
-      </div>
-    </form>
+    <HeldForm
+      className="flex flex-col gap-3"
+      data-testid="github-connect"
+      inputs={ORGANISATION}
+      data={{ organisation }}
+      onChange={(typed) => setOrganisation(typed.organisation)}
+      onSubmit={async (typed) => {
+        try {
+          const drawn = await api.connectGithub({ organisation: typed.organisation.trim(), origin })
+          setLeaving(true)
+          submitManifest(drawn)
+        } catch (error) {
+          toast.error(t("GitHub could not be reached"), { description: why(error) })
+        }
+      }}
+    >
+      {({ busy }) => (
+        <>
+          <Held name="organisation" />
+          <div>
+            <Button type="submit" disabled={busy || leaving}>
+              <GitPullRequest />
+              {again ? t("Connect another account") : t("Connect GitHub")}
+            </Button>
+          </div>
+        </>
+      )}
+    </HeldForm>
   )
 }
 
@@ -124,6 +141,14 @@ function Lacks({ check }: { check: GithubTokenCheck }) {
   )
 }
 
+const TOKEN = {
+  token: {
+    id: "github-token",
+    label: "Access token",
+    controller: line({ type: "password", placeholder: "github_pat_…", autoComplete: "off", spellCheck: false }),
+  },
+}
+
 /** Paste a personal access token: how to make it, when to prefer the App, and the check. */
 export function TokenForm({
   createUrl,
@@ -133,72 +158,63 @@ export function TokenForm({
   onSaved?: (check: GithubTokenCheck) => void
 }) {
   const t = useT()
-  const [value, setValue] = React.useState("")
-  const [busy, setBusy] = React.useState(false)
   const [result, setResult] = React.useState<GithubTokenCheck | null>(null)
   const [failed, setFailed] = React.useState("")
 
-  const save = async (event: React.FormEvent) => {
-    event.preventDefault()
-    setBusy(true)
-    setFailed("")
-    setResult(null)
-    try {
-      const answer = await api.saveGithubToken(value.trim())
-      setResult(answer)
-      if (answer.saved) {
-        setValue("")
-        onSaved?.(answer)
-      }
-    } catch (error) {
-      setFailed(error instanceof Error ? error.message : String(error))
-    } finally {
-      setBusy(false)
-    }
-  }
-
   return (
-    <form className="flex flex-col gap-3" onSubmit={(event) => void save(event)} data-testid="github-token-form">
-      <ol className="text-muted-foreground flex list-decimal flex-col gap-1 pl-5 text-sm">
-        <li>
-          {createUrl ? (
-            <a href={createUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">
-              {t("Create a fine-grained token on GitHub")}
-            </a>
-          ) : (
-            t("Create a fine-grained token on GitHub")
-          )}{" "}
-          {t("— the form opens with the permissions already filled in.")}
-        </li>
-        <li>{t("Under Repository access, pick the repositories tickets may work on.")}</li>
-        <li>{t("Needed: Contents and Pull requests on read and write, Metadata on read-only.")}</li>
-        <li>{t("Paste it here. It is checked, then sealed in Ponos's vault — never in the configuration, never in a ticket.")}</li>
-      </ol>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="github-token">{t("Access token")}</Label>
-        <Input
-          id="github-token"
-          type="password"
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          placeholder="github_pat_…"
-          autoComplete="off"
-          spellCheck={false}
-        />
-      </div>
-      <div>
-        <Button type="submit" disabled={busy || !value.trim()}>
-          <KeyRound />
-          {busy ? t("Checking…") : t("Check and keep the token")}
-        </Button>
-      </div>
-      {failed ? (
-        <Alert variant="destructive" data-testid="github-token-error">
-          <AlertDescription>{failed}</AlertDescription>
-        </Alert>
-      ) : null}
-      {result ? <Lacks check={result} /> : null}
-    </form>
+    <HeldForm
+      className="flex flex-col gap-3"
+      data-testid="github-token-form"
+      inputs={TOKEN}
+      data={{ token: "" }}
+      onSubmit={async ({ token }, held) => {
+        setFailed("")
+        setResult(null)
+        try {
+          const answer = await api.saveGithubToken(token.trim())
+          setResult(answer)
+          if (answer.saved) {
+            held.set({ token: "" })
+            onSaved?.(answer)
+          }
+        } catch (error) {
+          setFailed(why(error))
+        }
+      }}
+    >
+      {({ data, busy }) => (
+        <>
+          <ol className="text-muted-foreground flex list-decimal flex-col gap-1 pl-5 text-sm">
+            <li>
+              {createUrl ? (
+                <a href={createUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                  {t("Create a fine-grained token on GitHub")}
+                </a>
+              ) : (
+                t("Create a fine-grained token on GitHub")
+              )}{" "}
+              {t("— the form opens with the permissions already filled in.")}
+            </li>
+            <li>{t("Under Repository access, pick the repositories tickets may work on.")}</li>
+            <li>{t("Needed: Contents and Pull requests on read and write, Metadata on read-only.")}</li>
+            <li>{t("Paste it here. It is checked, then sealed in Ponos's vault — never in the configuration, never in a ticket.")}</li>
+          </ol>
+          <Held name="token" />
+          <div>
+            <Button type="submit" disabled={busy || !data.token.trim()}>
+              <KeyRound />
+              {busy ? t("Checking…") : t("Check and keep the token")}
+            </Button>
+          </div>
+          {failed ? (
+            <Alert variant="destructive" data-testid="github-token-error">
+              <AlertDescription>{failed}</AlertDescription>
+            </Alert>
+          ) : null}
+          {result ? <Lacks check={result} /> : null}
+        </>
+      )}
+    </HeldForm>
   )
 }
 
@@ -211,7 +227,7 @@ function HeldToken({ token, onGone }: { token: GithubToken; onGone: () => void }
       onGone()
     } catch (error) {
       toast.error(t("The token could not be forgotten"), {
-        description: error instanceof Error ? error.message : String(error),
+        description: why(error),
       })
       return false
     }
@@ -276,7 +292,7 @@ function Connected({ app, onGone }: { app: GithubApp; onGone: () => void }) {
       setForgotten(done.settings_url || app.url)
     } catch (error) {
       toast.error(t("The app could not be disconnected"), {
-        description: error instanceof Error ? error.message : String(error),
+        description: why(error),
       })
       return false
     }
@@ -385,30 +401,11 @@ export const GithubPage = () => (
 
 function GithubTab() {
   const t = useT()
-  const [apps, setApps] = React.useState<GithubApp[] | null>(null)
-  const [token, setToken] = React.useState<GithubToken | null>(null)
-  const [failed, setFailed] = React.useState("")
-  const [asking, setAsking] = React.useState(false)
+  const [{ answer, asking }, setReading] = React.useState<Reading<Github>>({ asking: true })
+  const { apps, token } = answer ?? {}
   // What GitHub's way back says, read once: the page is where the trip ends.
   const [arrived] = React.useState(() => new URLSearchParams(window.location.search).get("github"))
-
-  const load = React.useCallback(async () => {
-    setAsking(true)
-    setFailed("")
-    try {
-      const answer = await api.githubApps()
-      setApps(answer.apps)
-      setToken(answer.token)
-    } catch (error) {
-      setFailed(error instanceof Error ? error.message : String(error))
-    } finally {
-      setAsking(false)
-    }
-  }, [])
-
-  React.useEffect(() => {
-    void load()
-  }, [load])
+  const load = () => reread(github)
 
   return (
     <div className="flex max-w-[720px] min-w-0 flex-col gap-5" data-page="github">
@@ -421,7 +418,7 @@ function GithubTab() {
         <CardHeader className="gap-1 px-5 pt-5 pb-3 sm:px-6">
           <div className="flex items-center justify-between gap-3">
             <CardTitle className="text-base">{t("Connect GitHub")}</CardTitle>
-            <Button size="xs" variant="outline" onClick={() => void load()} disabled={asking}>
+            <Button size="xs" variant="outline" onClick={load} disabled={asking}>
               <RefreshCw className={asking ? "animate-spin" : undefined} />
               {asking ? t("Checking…") : t("Check again")}
             </Button>
@@ -450,17 +447,24 @@ function GithubTab() {
           </CardDescription>
         </CardHeader>
         <CardContent className="px-5 pb-5 text-sm sm:px-6">
-          {token ? <TokenForm createUrl={token.create_url} onSaved={() => void load()} /> : null}
+          {token ? <TokenForm createUrl={token.create_url} onSaved={load} /> : null}
         </CardContent>
       </Card>
-      {token?.configured ? <HeldToken token={token} onGone={() => void load()} /> : null}
-      {failed ? (
-        <Alert variant="destructive">
-          <AlertDescription>{failed}</AlertDescription>
-        </Alert>
-      ) : null}
-      {apps === null && !failed ? <p className="text-muted-foreground text-sm">{t("Asking GitHub…")}</p> : null}
-      {apps?.map((app) => <Connected key={app.slug} app={app} onGone={() => void load()} />)}
+      {token?.configured ? <HeldToken token={token} onGone={load} /> : null}
+      <Listed
+        of={github}
+        waiting={t("Asking GitHub…")}
+        onReading={setReading}
+        draw={(rows) =>
+          rows.length ? (
+            <div className="flex flex-col gap-5">
+              {rows.map((app) => (
+                <Connected key={app.slug} app={app} onGone={load} />
+              ))}
+            </div>
+          ) : null
+        }
+      />
     </div>
   )
 }

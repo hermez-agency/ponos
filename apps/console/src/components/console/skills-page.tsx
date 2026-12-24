@@ -1,11 +1,11 @@
 import * as React from "react"
+import type { InputControllerComponentInterface, ValueOptionInterface } from "react-data-form"
 import { FileUp, FolderUp, Paperclip, Pencil, Plus, Power, Sparkles, Trash2, TriangleAlert, X } from "lucide-react"
 import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Input } from "@/components/ui/input"
 import { api, why } from "@/lib/api"
 import { Worded, useT } from "@/lib/i18n"
 import { canAct } from "@/lib/role"
@@ -14,6 +14,8 @@ import type { Project, Skill, SkillOpened, Skills } from "@/lib/types"
 
 import { ConfirmDialog } from "./confirm-dialog"
 import { Eyebrow } from "./frame"
+import { Held, HeldForm, choice, line } from "./held-form"
+import { Listed, listing, reread } from "./listed"
 import { MarkdownEditor } from "./markdown-editor"
 import { when } from "./ticket-bits"
 
@@ -29,8 +31,13 @@ import { when } from "./ticket-bits"
  *
  * Files travel as base64 in JSON: they are small, and a skill is a handful. */
 
-const SELECT =
-  "border-input bg-background h-9 rounded-lg border px-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+const skills = listing<Skill, Skills>("skills", {
+  name: "Skills",
+  path: "/api/skills",
+  icon: Sparkles,
+  read: api.skills,
+  rows: (answer) => answer.skills,
+})
 
 /** A file's bytes as base64, without the `data:` prefix a FileReader puts on them. */
 function base64(file: Blob): Promise<string> {
@@ -52,39 +59,78 @@ async function encoded(list: FileList): Promise<{ path: string; data: string }[]
   )
 }
 
+type Draft = {
+  name: string
+  description: string
+  body: string
+  some: string
+  scope: string[]
+}
+
+const BodyControl: InputControllerComponentInterface = ({ formInput, onChange }) => (
+  <MarkdownEditor
+    value={String(formInput.value ?? "")}
+    onChange={(value) => onChange({ ...formInput, value })}
+    field
+    className="min-h-40"
+  />
+)
+
+/** The projects a skill is for, once it is not for every session. */
+const ProjectsControl: InputControllerComponentInterface = ({ formInput, onChange }) => {
+  const chosen = (formInput.value ?? []) as string[]
+  return (formInput.valueOptions ?? []).map((option: ValueOptionInterface) => {
+    const id = String(option.value)
+    return (
+      <label key={id} className="flex items-center gap-1.5 text-sm">
+        <Checkbox
+          checked={chosen.includes(id)}
+          onCheckedChange={(value) =>
+            onChange({ ...formInput, value: value === true ? [...chosen, id] : chosen.filter((other) => other !== id) })
+          }
+        />
+        {option.label}
+      </label>
+    )
+  })
+}
+
+const FIELDS = {
+  name: { label: null, placeholder: "skill-name", controller: line({ said: "Skill name", className: "font-mono", maxLength: 64 }), className: "w-full max-w-xs" },
+  description: {
+    label: null,
+    placeholder: "What it is for, and when Claude should use it.",
+    controller: line({ said: "What it is for" }),
+    className: "min-w-64 flex-1",
+  },
+  body: { label: null, controller: BodyControl },
+  some: { label: null, controller: choice({ said: "Scope" }) },
+  scope: { label: null, controller: ProjectsControl, className: "flex flex-wrap items-center gap-2" },
+}
+
 function Editor({
   skill,
   projects,
   onDone,
-  onSaved,
 }: {
   skill?: SkillOpened
   projects: Project[]
   onDone: () => void
-  onSaved: () => void
 }) {
   const t = useT()
-  const [name, setName] = React.useState(skill?.name ?? "")
-  const [description, setDescription] = React.useState(skill?.description ?? "")
-  const [body, setBody] = React.useState(skill?.body ?? "")
-  const [some, setSome] = React.useState(Boolean(skill?.scope.length))
-  const [chosen, setChosen] = React.useState<string[]>(skill?.scope ?? [])
+  // The files go at once, each on its own: they are no part of what "Save" sends.
   const [attached, setAttached] = React.useState(skill?.attached ?? [])
-  const [saving, setSaving] = React.useState(false)
   const id = skill?.id
 
-  const save = async () => {
-    setSaving(true)
+  const save = async ({ some, scope, ...values }: Draft) => {
+    const written = { ...values, scope: some === "some" ? scope : [] }
     try {
-      const values = { name, description, body, scope: some ? chosen : [] }
-      if (id === undefined) await api.addSkill(values)
-      else await api.changeSkill(id, values)
-      onSaved()
+      if (id === undefined) await api.addSkill(written)
+      else await api.changeSkill(id, written)
+      reread(skills)
       onDone()
     } catch (error) {
       toast.error(t("The skill was not saved"), { description: why(error) })
-    } finally {
-      setSaving(false)
     }
   }
 
@@ -93,7 +139,7 @@ function Editor({
     try {
       const opened = await api.attachSkillFiles(id, await encoded(list))
       setAttached(opened.attached)
-      onSaved()
+      reread(skills)
     } catch (error) {
       toast.error(t("That did not work"), { description: why(error) })
     }
@@ -103,150 +149,123 @@ function Editor({
     if (id === undefined) return
     try {
       setAttached((await api.detachSkillFile(id, path)).attached)
-      onSaved()
+      reread(skills)
     } catch (error) {
       toast.error(t("That did not work"), { description: why(error) })
     }
   }
 
   return (
-    <form
+    <HeldForm<Draft>
       data-slot="skill-editor"
       className="bg-card flex flex-col gap-3 rounded-xl border p-3"
-      onSubmit={(event) => {
-        event.preventDefault()
-        void save()
+      inputs={FIELDS}
+      data={{
+        name: skill?.name ?? "",
+        description: skill?.description ?? "",
+        body: skill?.body ?? "",
+        some: skill?.scope.length ? "some" : "all",
+        scope: skill?.scope ?? [],
       }}
+      onSubmit={save}
     >
-      <div className="flex flex-wrap gap-2">
-        <Input
-          className="max-w-xs font-mono"
-          aria-label={t("Skill name")}
-          placeholder={t("skill-name")}
-          value={name}
-          maxLength={64}
-          onChange={(event) => setName(event.target.value)}
-        />
-        <Input
-          className="min-w-64 flex-1"
-          aria-label={t("What it is for")}
-          placeholder={t("What it is for, and when Claude should use it.")}
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-        />
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-muted-foreground text-xs">{t("SKILL.md")}</span>
-        <div data-slot="skill-body" className="rounded-md border px-3 py-2">
-          <MarkdownEditor value={body} onChange={setBody} field className="min-h-40" />
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <select
-          aria-label={t("Scope")}
-          className={SELECT}
-          value={some ? "some" : "all"}
-          onChange={(event) => setSome(event.target.value === "some")}
-        >
-          <option value="all">{t("All the sessions")}</option>
-          <option value="some">{t("Only some projects")}</option>
-        </select>
-        {some
-          ? projects
-              .filter((project) => project.id)
-              .map((project) => (
-                <label key={project.id} className="flex items-center gap-1.5 text-sm">
-                  <Checkbox
-                    checked={chosen.includes(project.id)}
-                    onCheckedChange={(value) =>
-                      setChosen((now) =>
-                        value === true ? [...now, project.id] : now.filter((other) => other !== project.id)
-                      )
-                    }
-                  />
-                  {project.name}
-                </label>
-              ))
-          : null}
-      </div>
-      {id !== undefined ? (
-        <div data-slot="skill-files" className="flex flex-col gap-1">
-          <span className="text-muted-foreground text-xs">{t("Files beside the SKILL.md")}</span>
-          <ul className="flex flex-wrap gap-2">
-            {attached.map((file) => (
-              <li key={file.path} className="bg-muted flex items-center gap-1 rounded-md px-2 py-1 font-mono text-xs">
-                {file.path}
-                <button
-                  type="button"
-                  aria-label={t("Remove {{name}}", { name: file.path })}
-                  className="hover:text-destructive"
-                  onClick={() => void detach(file.path)}
-                >
-                  <X className="size-3" />
-                </button>
-              </li>
-            ))}
-          </ul>
-          <label className="text-muted-foreground inline-flex w-fit cursor-pointer items-center gap-1 text-sm underline-offset-2 hover:underline">
-            <Paperclip className="size-3.5" />
-            {t("Attach files")}
-            <input
-              type="file"
-              multiple
-              className="sr-only"
-              aria-label={t("Attach files")}
-              onChange={(event) => {
-                void attach(event.target.files)
-                event.target.value = ""
-              }}
+      {({ data, busy }) => (
+        <>
+          <div className="flex flex-wrap gap-2">
+            <Held name="name" />
+            <Held name="description" />
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="text-muted-foreground text-xs">{t("SKILL.md")}</span>
+            <div data-slot="skill-body" className="rounded-md border px-3 py-2">
+              <Held name="body" />
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Held
+              name="some"
+              valueOptions={[
+                { value: "all", label: t("All the sessions") },
+                { value: "some", label: t("Only some projects") },
+              ]}
             />
-          </label>
-        </div>
-      ) : (
-        <p className="text-muted-foreground text-xs">{t("Files can be attached once the skill is saved.")}</p>
+            {data.some === "some" ? (
+              <Held
+                name="scope"
+                valueOptions={projects
+                  .filter((project) => project.id)
+                  .map((project) => ({ value: project.id, label: project.name }))}
+              />
+            ) : null}
+          </div>
+          {id !== undefined ? (
+            <div data-slot="skill-files" className="flex flex-col gap-1">
+              <span className="text-muted-foreground text-xs">{t("Files beside the SKILL.md")}</span>
+              <ul className="flex flex-wrap gap-2">
+                {attached.map((file) => (
+                  <li key={file.path} className="bg-muted flex items-center gap-1 rounded-md px-2 py-1 font-mono text-xs">
+                    {file.path}
+                    <button
+                      type="button"
+                      aria-label={t("Remove {{name}}", { name: file.path })}
+                      className="hover:text-destructive"
+                      onClick={() => void detach(file.path)}
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <label className="text-muted-foreground inline-flex w-fit cursor-pointer items-center gap-1 text-sm underline-offset-2 hover:underline">
+                <Paperclip className="size-3.5" />
+                {t("Attach files")}
+                <input
+                  type="file"
+                  multiple
+                  className="sr-only"
+                  aria-label={t("Attach files")}
+                  onChange={(event) => {
+                    void attach(event.target.files)
+                    event.target.value = ""
+                  }}
+                />
+              </label>
+            </div>
+          ) : (
+            <p className="text-muted-foreground text-xs">{t("Files can be attached once the skill is saved.")}</p>
+          )}
+          <div className="flex justify-end gap-2">
+            <Button type="submit" size="sm" disabled={busy || !data.name.trim() || !data.description.trim()}>
+              {t("Save")}
+            </Button>
+            <Button type="button" variant="secondary" size="sm" onClick={onDone} disabled={busy}>
+              {t("Cancel")}
+            </Button>
+          </div>
+        </>
       )}
-      <div className="flex justify-end gap-2">
-        <Button type="submit" size="sm" disabled={saving || !name.trim() || !description.trim()}>
-          {t("Save")}
-        </Button>
-        <Button type="button" variant="secondary" size="sm" onClick={onDone} disabled={saving}>
-          {t("Cancel")}
-        </Button>
-      </div>
-    </form>
+    </HeldForm>
   )
 }
 
 function SkillsTab() {
   const t = useT()
-  const [drawn, setDrawn] = React.useState<Skills | null>(null)
   const [projects, setProjects] = React.useState<Project[]>([])
-  const [problem, setProblem] = React.useState("")
   const [adding, setAdding] = React.useState(false)
   const [editing, setEditing] = React.useState<SkillOpened | null>(null)
   const mayAct = canAct()
 
-  const read = React.useCallback(async () => {
-    try {
-      setDrawn(await api.skills())
-      setProblem("")
-    } catch (error) {
-      setProblem(why(error))
-    }
-  }, [])
-
   React.useEffect(() => {
-    void read()
     api
       .projects()
       .then((answer) => setProjects(answer.projects))
       .catch(() => setProjects([]))
-  }, [read])
+  }, [])
 
   const act = async (work: () => Promise<unknown>, done?: string) => {
     try {
       await work()
-      await read()
+      reread(skills)
       if (done) toast.success(done)
     } catch (error) {
       toast.error(t("That did not work"), { description: why(error) })
@@ -273,7 +292,7 @@ function SkillsTab() {
   const row = (skill: Skill) =>
     editing?.id === skill.id ? (
       <li key={skill.id}>
-        <Editor skill={editing} projects={projects} onDone={() => setEditing(null)} onSaved={() => void read()} />
+        <Editor skill={editing} projects={projects} onDone={() => setEditing(null)} />
       </li>
     ) : (
       <li
@@ -390,43 +409,46 @@ function SkillsTab() {
         ) : null}
       </div>
 
-      {adding ? <Editor projects={projects} onDone={() => setAdding(false)} onSaved={() => void read()} /> : null}
+      {adding ? <Editor projects={projects} onDone={() => setAdding(false)} /> : null}
 
-      {problem ? (
-        <p className="text-warning border-warning/30 bg-warning/10 rounded-xl border px-4 py-3 text-sm">{problem}</p>
-      ) : null}
+      <Listed
+        of={skills}
+        draw={(rows, { repositories }) => (
+          <div className="flex flex-col gap-4">
+            {rows.length ? (
+              <ul className="flex flex-col gap-2">{rows.map(row)}</ul>
+            ) : adding ? null : (
+              <p className="text-muted-foreground flex items-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm">
+                <Sparkles className="size-4 shrink-0" />
+                {t("No skill yet.")}
+              </p>
+            )}
 
-      {drawn?.skills.length ? (
-        <ul className="flex flex-col gap-2">{drawn.skills.map(row)}</ul>
-      ) : drawn && !adding ? (
-        <p className="text-muted-foreground flex items-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm">
-          <Sparkles className="size-4 shrink-0" />
-          {t("No skill yet.")}
-        </p>
-      ) : null}
-
-      {drawn?.repositories.length ? (
-        <div data-slot="skills-repositories" className="flex flex-col gap-2">
-          <Eyebrow>{t("In the repositories")}</Eyebrow>
-          <p className="text-muted-foreground text-xs">
-            {t("Skills the projects' repositories already hold. Read only: they are changed in their repository.")}
-          </p>
-          <ul className="flex flex-col gap-2">
-            {drawn.repositories.map((item) => (
-              <li
-                key={`${item.project}/${item.name}`}
-                data-slot="repository-skill"
-                className="flex flex-wrap items-baseline gap-2 rounded-xl border border-dashed px-3 py-2"
-              >
-                <span className="font-mono">{item.name}</span>
-                <span className="text-muted-foreground min-w-0 flex-1 text-sm">{item.description}</span>
-                <Badge variant="outline">{item.project_name}</Badge>
-                <span className="text-muted-foreground font-mono text-xs">{item.repository}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+            {repositories.length ? (
+              <div data-slot="skills-repositories" className="flex flex-col gap-2">
+                <Eyebrow>{t("In the repositories")}</Eyebrow>
+                <p className="text-muted-foreground text-xs">
+                  {t("Skills the projects' repositories already hold. Read only: they are changed in their repository.")}
+                </p>
+                <ul className="flex flex-col gap-2">
+                  {repositories.map((item) => (
+                    <li
+                      key={`${item.project}/${item.name}`}
+                      data-slot="repository-skill"
+                      className="flex flex-wrap items-baseline gap-2 rounded-xl border border-dashed px-3 py-2"
+                    >
+                      <span className="font-mono">{item.name}</span>
+                      <span className="text-muted-foreground min-w-0 flex-1 text-sm">{item.description}</span>
+                      <Badge variant="outline">{item.project_name}</Badge>
+                      <span className="text-muted-foreground font-mono text-xs">{item.repository}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        )}
+      />
     </section>
   )
 }

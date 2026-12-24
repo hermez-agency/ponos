@@ -24,7 +24,9 @@ const THEMES: { key: Theme; label: string; picture: string }[] = [
  * Both are taken in this browser the moment they are clicked, like the
  * console's own switches. The language is also written to the file, for the
  * reports and the console — at once when somebody is signed in, with the
- * account otherwise; the theme is this browser's alone (`useTheme`). */
+ * account otherwise; the theme is this browser's alone (`useTheme`).
+ *
+ * No form: a card clicked is taken at once, there is nothing left to send. */
 export function LanguageStep({ claimed, onNext }: { claimed: boolean; onNext: () => void }) {
   const t = useT()
   const language = useLanguage()

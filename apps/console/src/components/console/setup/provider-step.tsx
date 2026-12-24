@@ -11,6 +11,9 @@ import type { Provider } from "@/lib/types"
 
 /* -- 2. the provider -------------------------------------------------------- */
 
+/* The choice itself is no form: a card clicked opens what goes with it, and the
+ * key, which is typed, is one (`KeyForm`). */
+
 export function ProviderStep({ container, onNext }: { container: boolean; onNext: () => void }) {
   const t = useT()
   // A card clicked and not saved yet; without one, what the file already says.
