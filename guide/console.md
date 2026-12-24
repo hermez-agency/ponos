@@ -158,10 +158,12 @@ and the cost. A title does not repeat its project: created as *Hermez — Do X* 
 Hermez, a ticket is saved as *Do X* (the name, any case, then `—`, `–`, `-` or `:` and a space),
 and an older ticket, or a recurrence's, has that start hidden on its card only. The priority is written there — *Priority 80* — only when it is not the middle
 score, 50: a card that says nothing about it is one that waits its turn. The model and the goal
-are the title's tooltip, and the ticket's page. A card in progress says *Ponos is working…*
-and what it is on, in one line — what the agent last said, or else the last tool it ran; the
-bar under it is drawn only when the agent wrote a plan, its tooltip saying how many of the
-plan's steps are done. A blocked card names its cause, its help in the tooltip. Over
+are the title's tooltip, and the ticket's page. A card in progress shows three small dots
+and what it is on, in two lines at most — the plan's task under way, what the agent last
+said, or else the last tool it ran; the dots hold still while a CI is waited for, and for
+whoever asked for less motion, and a screen reader hears *Ponos is working…*. Between two
+sessions it names the phase, and how long it has lasted. The bar under it is drawn only when
+the agent wrote a plan, the plan's steps done counted beside it (*3/7*). A blocked card names its cause, its help in the tooltip. Over
 the columns, one strip carries the runner's figures: the sessions writing, the daemon's
 places (taken over all, and how many tickets wait — clicked, which ticket holds each place,
 per project, and the queue with why each ticket waits: every place taken, its project at
