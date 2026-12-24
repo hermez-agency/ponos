@@ -113,7 +113,7 @@ class Workflows(Base):
                     (
                         str(entry.get("from") or "")
                         for entry in reversed(state.history(1000))
-                        if entry.get("workflow_run") == run.id
+                        if entry.get("run") == run.id
                     ),
                     "",
                 )

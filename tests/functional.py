@@ -1419,6 +1419,24 @@ def a_workflow_launched_from_a_ticket_hands_it_to_the_first_node_only(machine: B
 
 
 @case
+def a_deleted_schedule_is_still_named_on_the_execution_it_launched(machine: Bench) -> None:
+    graph = workflows.read_graph([{"id": "a", "type": "prompt", "text": "Fais le point."}], [])
+    saved = workflows.save("", "Point", machine.project("Lettre"), graph)
+    from ponos.web import api as web_api
+
+    api = web_api.Api(machine.load())
+    made = api.create_schedule("Point du lundi", {"cadence": "Weekly", "workflow": saved.id})
+    run = api.launch_schedule(made["id"])["run"]
+    assert api.workflow_run(run)["schedule"]["exists"]
+    api.delete_schedule(made["id"])
+    assert api.workflow_run(run)["schedule"] == {
+        "id": made["id"],
+        "name": "Point du lundi",
+        "exists": False,
+    }
+
+
+@case
 def a_workflow_waits_out_a_spent_quota_at_its_condition(machine: Bench) -> None:
     """The quota gone under an `if` is a wait, not one of the node's tries."""
     graph = workflows.read_graph([{"id": "a", "type": "if", "text": "Est-ce lundi ?"}], [])
