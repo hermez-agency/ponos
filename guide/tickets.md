@@ -1191,6 +1191,56 @@ nothing else of the console. A wrong key is waited for by address, apart from th
 
 ---
 
+## Workflows: prompts chained into tickets
+
+**Workflows** (in the menu, under *More* on a phone) is a graph of prompts you draw once and
+launch as often as you like. A workflow has a name, a project and a graph made of three
+kinds of nodes, and nothing else:
+
+- **Prompt** — a title and a text: the mission of one ticket;
+- **If** — a condition, with a *Yes* and a *No* output;
+- **Switch** — a question, with the outputs you name and a *Default* one.
+
+The graph is drawn or listed as steps (the list comes first on a phone), and saved with the
+name and the project. It may be saved unfinished. **Launch** is where it must be whole: at
+least one node and at most **20**, a text in each, **no loop**, and **a single first node**
+(the only one nothing links to). An output that leads nowhere is allowed: that branch ends
+there.
+
+**There is no second engine.** Each prompt node becomes an ordinary ticket, created in
+*Ready* only when its turn comes, so it takes a place, spends under the same budgets, runs
+with the same permissions, is validated and retried like any other. The next node waits for
+it to be **Done** — a code ticket, once its pull request is merged. The result of the
+ticket is handed to the next one in its mission, quoted and announced as data to use, not as
+instructions.
+
+An **If** or a **Switch** is no ticket: the light model (the one that classifies) is asked,
+with no tool at all, which of the declared outputs applies, and why. The reason is kept and
+shown. An answer that names none of the outputs **stops the execution** rather than being
+guessed at; a model that cannot be reached is asked again, three times in all. The question
+waits while Ponos is paused or out of credit. A branch not taken is marked **Skipped**, and
+so is what only it led to; where two branches meet, the node runs once, with the result of
+the one taken.
+
+Launching takes **a frozen copy of the graph**: editing the workflow changes nothing of what
+runs. The execution's page shows where each node stands on the graph, with a link to each
+ticket:
+
+- a ticket **blocked** (a question, a failure), **in review** or set aside: the execution
+  waits, and says on what;
+- a ticket **cancelled** or **deleted**: the execution stops, and says which;
+- **Stop the execution** creates no further ticket. A ticket already made goes on — cancel it
+  from its own page if it should not.
+
+Executions are kept in `ponos.db`: the daemon picks them up where they were after a restart,
+and nothing moves while it is off. Deleting a workflow removes its executions, not their
+tickets; it is refused while one is running. Neither workflows nor their executions are part
+of the export (*Settings › Transfer*) yet.
+
+Nothing launches a workflow but the button: no trigger, no schedule, no variables.
+
+---
+
 ## What comes back on its own
 
 A ticket leaves once: you write it, you move it to *Ready*, it runs, it ends in *Done*.
