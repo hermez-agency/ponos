@@ -35,7 +35,7 @@ import {
 import { ConfirmDialog } from "@/components/console/confirm-dialog"
 import { EmptyState } from "@/components/console/empty-state"
 import { listFilters } from "@/components/console/filter-bar"
-import { ModelInputController } from "@/components/console/model-input-lazy"
+import { EffortInputController, ModelInputController } from "@/components/console/model-input-lazy"
 import { MarkdownInputController } from "@/components/console/markdown-editor"
 import { choiceWord } from "@/components/console/ticket-bits"
 import {
@@ -114,6 +114,8 @@ export interface ScheduleWrite {
   day?: string
   active?: boolean
   model?: string
+  /** `low` to `xhigh`; empty for Claude Code's default. */
+  effort?: string
   /** A score from 0 to 100, as typed: empty is 50. */
   priority?: string | number | null
   type?: string
@@ -438,6 +440,12 @@ const fields: FormInterface["inputs"] = {
     get placeholder() {
       return t("the runner's model")
     },
+  },
+  // Without `max`: like Fable, it is chosen on a ticket, by a person (effort.py).
+  effort: {
+    label: "Effort",
+    controller: EffortInputController,
+    valueOptions: ["low", "medium", "high", "xhigh"].map((value) => ({ value, label: value })),
   },
   priority: {
     label: "Priority",
@@ -1069,6 +1077,7 @@ const options: ResourceDefinition<ScheduleItem, ScheduleWrite> = {
         day: patch.day ?? "",
         active: patch.active === true,
         model: patch.model ?? "",
+        effort: patch.effort ?? "",
         priority: readScore(patch.priority) ?? "",
         type: patch.type ?? "",
         subtype: patch.subtype ?? "",
@@ -1091,6 +1100,7 @@ const options: ResourceDefinition<ScheduleItem, ScheduleWrite> = {
         at: fresh.at ?? "",
         day: fresh.day ?? "",
         model: fresh.model ?? "",
+        effort: fresh.effort ?? "",
         priority: readScore(fresh.priority) ?? "",
         type: fresh.type ?? "",
         subtype: fresh.subtype ?? "",

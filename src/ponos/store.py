@@ -275,6 +275,7 @@ def shape(settings: BoardNames) -> dict[str, dict[str, str]]:
             prop("session"): "url",
             prop("pull_request"): "url",
             prop("model"): "select",
+            prop("effort"): "select",
             # A score from 0 to 100, highest first: see priority.py.
             prop("priority"): "number",
             prop("cost"): "number",
@@ -316,6 +317,7 @@ def shape(settings: BoardNames) -> dict[str, dict[str, str]]:
             prop("next_run"): "date",
             prop("last_run"): "date",
             prop("model"): "select",
+            prop("effort"): "select",
             prop("priority"): "number",
             prop("type"): "select",
             prop("subtype"): "select",
@@ -344,10 +346,11 @@ def shape(settings: BoardNames) -> dict[str, dict[str, str]]:
 
 def options(settings: BoardNames, name: str) -> list[str]:
     """The values a select of the tickets offers, in the board's order; none for another column."""
-    from . import blocks, ci, subtypes
+    from . import blocks, ci, effort, subtypes
 
     offered: dict[str, list[str]] = {
         settings.prop("model"): list(MODELS),
+        settings.prop("effort"): list(effort.LEVELS),
         # From the most harmless road to the most guarded one.
         settings.prop("type"): [
             settings.kind(key)

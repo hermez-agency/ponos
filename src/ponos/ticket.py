@@ -71,6 +71,8 @@ class Job:
     log: Path | None = None
     session_home: Path | None = None
     model: str = ""
+    # The effort of its session, "" for Claude Code's default — see effort.py.
+    effort: str = ""
     # Whether `model` was chosen by the runner rather than read off the ticket,
     # and whether that choice was one level up from a run that failed — see
     # models.py. Written into the run's journal, which is where the next

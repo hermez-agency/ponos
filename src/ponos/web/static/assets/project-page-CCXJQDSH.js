@@ -1,0 +1,1 @@
+export{t as ProjectHead,r as ProjectPage}from"./project-page-Dr1nTsdr.js";

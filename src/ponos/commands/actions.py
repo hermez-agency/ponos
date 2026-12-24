@@ -403,6 +403,7 @@ def command_edit(args: argparse.Namespace) -> int:
             "on",
             "priority",
             "model",
+            "effort",
             "validation",
             "project",
             "kind",

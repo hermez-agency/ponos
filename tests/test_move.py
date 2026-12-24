@@ -185,6 +185,7 @@ def ponos_edit_changes_only_the_fields_given_and_refuses_a_ticket_in_progress(
             "on",
             "priority",
             "model",
+            "effort",
             "validation",
             "project",
             "kind",
@@ -201,6 +202,12 @@ def ponos_edit_changes_only_the_fields_given_and_refuses_a_ticket_in_progress(
         assert record is not None and (record.title, record.priority) == ("Corrigé", 75)
         code, _, err = _run(cli.command_edit, ticket=made.id, **{**nothing, "priority": "500"})
         assert code == 1 and "priority" in err
+        for given, kept in (("high", "high"), ("max", "xhigh"), ("", "")):
+            code, _, err = _run(cli.command_edit, ticket=made.id, **{**nothing, "effort": given})
+            record = tickets.get(made.id)
+            assert code == 0 and record is not None and record.effort == kept, (given, err)
+        code, _, err = _run(cli.command_edit, ticket=made.id, **{**nothing, "effort": "huge"})
+        assert code == 1 and "unknown effort “huge”" in err and "xhigh" in err, err
         code, _, err = _run(cli.command_edit, ticket=made.id, **nothing)
         assert code == 2 and "nothing to change" in err
         code, _, err = _run(cli.command_edit, ticket=running.id, **{**nothing, "title": "Autre"})

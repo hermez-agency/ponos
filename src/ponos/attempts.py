@@ -50,6 +50,7 @@ def sibling(page: str) -> tickets.Record | None:
         subtype=record.subtype,
         mission=record.mission,
         model=record.model,
+        effort=record.effort,
         on_change=record.on_change,
         priority=record.priority,
         plan_first=record.plan_first,

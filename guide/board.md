@@ -129,6 +129,7 @@ keywords (`ready`, `progress`, `review`…) its formulas and views filter on.
 | `Session` | **URL** or text | written as soon as the ticket is claimed. Make it a URL and it becomes a link that opens the session; leave it text and it holds the bare ID |
 | `Priorité` | number | *optional* — a score from 0 (not important at all) to 100 (right now): the ready tickets run highest first, the oldest first on a tie; an empty cell is 50 |
 | `Model` | select | *optional* — `opus`, `sonnet`, `haiku`, `fable`. This ticket's model, over its agent's and over `runner.model` |
+| `Effort` | select | *optional* — `low`, `medium`, `high`, `xhigh`, `max`: how hard its sessions think (`claude --effort`). Empty: Claude Code's own default — see [The effort of a ticket](#the-effort-of-a-ticket) |
 | `Cost` | number | *optional* — written back, in dollars |
 | `Duration` | number | *optional* — written back, in minutes |
 | `Progress` | text | *optional* — **what the session is doing right now**, rewritten every ten seconds |
@@ -510,6 +511,33 @@ session — MCP's `create_task`, an `On` prompt, a schedule — cannot give itse
 is written as `opus`. The ticket's report says the model it ran on; an agent's Fable that was
 capped says *Fable only runs when it is chosen on the ticket: run on Opus.* The old
 `runner.use_fable` key is gone; `ponos config` removes it from a file that still has it.
+
+### The effort of a ticket
+
+Beside its model, a ticket may say **how hard its session thinks**: *Low*, *Medium*, *High*,
+*Very high* or *Maximum* — `claude --effort` with `low`, `medium`, `high`, `xhigh` or `max`. Empty,
+the default, passes nothing and Claude Code decides, as before; the runner never picks one
+for you. It is chosen in *New ticket*, in the ticket's view, in a recurrence's form, with
+`ponos edit <ticket> --effort high`, or by `effort` in the console's API and the MCP. A level
+nobody knows is refused, naming the ones there are.
+
+- **It counts from the next session.** The one running keeps its own, and the ticket's view
+  says so. A session picked up again — after a kill, a quota, an answer — is given the
+  ticket's effort like a new one.
+- **Every session on the ticket's model has it**: the work, its fixes, a conflict resolved, a
+  publication, the answers to its comments, its `On` prompt. One the configuration gives a model of its
+  own (`runner.review_model`, `runner.resolve_model`) runs at that model's default.
+- **`max` only when you choose it**, as for Fable: by hand, in the console. Written by the MCP,
+  `ponos edit`, an `On` prompt or a schedule, it is `xhigh`; so it is for the `On` prompt and the
+  review of a ticket that has it.
+- **A model that does not take the level never fails the session.** Claude Code settles it (seen
+  on 2.1.358): Haiku 4.5 and Sonnet 4.5 have no levels and ignore it, Opus 4.6 and Sonnet 4.6
+  run `xhigh` as `high`, and a model that refuses it — some of OpenRouter's — is asked again
+  without. The console says it under the choice.
+- `CLAUDE_CODE_EFFORT_LEVEL`, in the runner's environment, wins over `--effort`: Ponos takes it out for
+  a ticket that says its effort, and leaves it for the others.
+
+The *Activity* tab says the effort each run was started with, as the runner's log does.
 
 ### Following the work
 

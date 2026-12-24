@@ -511,6 +511,11 @@ def _schedule_page(page_id: str, **values: Any) -> store.Page:
                 if values.get("model")
                 else {}
             ),
+            **(
+                {"Effort": {"type": "select", "select": {"name": values["effort"]}}}
+                if values.get("effort")
+                else {}
+            ),
         },
     )
 

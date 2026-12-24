@@ -422,6 +422,7 @@ export function NewTicketFields() {
           {/* A code ticket's, like the sub-type: an empty type may turn out to be code. */}
           {code || !type ? field("plan") : null}
           {field("model")}
+          {field("effort")}
           {field("validation")}
           {field("on")}
           {estimate ? (

@@ -1497,6 +1497,13 @@ def _replies_are_capped(connection: sqlite3.Connection) -> None:
     )
 
 
+def _tickets_have_an_effort(connection: sqlite3.Connection) -> None:
+    # `claude --effort`, on the ticket and on each run of it: "" passes none,
+    # as every ticket before this column did. See effort.py.
+    connection.execute("ALTER TABLE tickets ADD COLUMN effort TEXT NOT NULL DEFAULT ''")
+    connection.execute("ALTER TABLE runs ADD COLUMN effort TEXT NOT NULL DEFAULT ''")
+
+
 MIGRATIONS: tuple[Migration, ...] = (
     _runs_and_steps,
     _steps_name_their_tool,
@@ -1567,6 +1574,7 @@ MIGRATIONS: tuple[Migration, ...] = (
     _ticket_moves,
     _chats_can_be_renamed_by_hand,
     _replies_are_capped,
+    _tickets_have_an_effort,
 )
 
 # Any way a read or a write of the database can fail. A note the runner keeps

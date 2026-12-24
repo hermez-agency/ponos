@@ -1,0 +1,1 @@
+export{n as GithubPage}from"./github-page-J0UTIC-5.js";

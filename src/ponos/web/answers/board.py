@@ -148,6 +148,8 @@ class Ticket(Shape):
     model: str
     model_label: str = omitted()
     """`model` as `provider/model` — claude/haiku, deepseek/r1 — said by `models.label`."""
+    effort: str = omitted()
+    """How hard its next session thinks — `low` to `max` — empty for Claude Code's default."""
     progress: str
     runner: str
     pull_request: str
@@ -283,6 +285,7 @@ class GoalChoice(Choice):
 class TicketChoices(Shape):
     type: list[Choice] = omitted()
     model: list[Choice] = omitted()
+    effort: list[Choice] = omitted()
     subtype: list[Choice] = omitted()
     goal: list[GoalChoice] = omitted()
     """The goals a new ticket may serve: only on a board with the column, and goals still worked
@@ -402,6 +405,12 @@ class TicketModel(Shape):
     model: str
     """Empty when the runner's model is the one it runs on."""
     model_label: str
+
+
+class TicketEffort(Shape):
+    id: str
+    effort: str
+    """Empty when Claude Code's default is what it runs at."""
 
 
 class TicketValidation(Shape):

@@ -230,6 +230,21 @@ def a_blocking_review_picks_the_session_up_once_and_never_twice(state_home: Path
 
 
 @case
+def the_review_has_the_ticket_s_effort_only_on_the_ticket_s_model(state_home: Path) -> None:
+    def ran(review_model: str) -> list[object]:
+        job = _job()
+        job.effort = "max"
+        blocking = _outcome(answer="REVIEW: blocking\n- a.py: no test")
+        with _reviewing(blocking, _outcome(answer="RESULT: ok — fait")) as (runner, asked):
+            runner.config.runner.review_model = review_model
+            runner._self_review(job, _outcome())
+        return [one["effort"] for one in asked]
+
+    assert ran("sonnet") == ["", "xhigh"], "a model of its own is not the ticket's to weigh"
+    assert ran("") == ["xhigh", "xhigh"], "a maximum is the ticket's own session's"
+
+
+@case
 def a_review_with_nothing_blocking_adds_nothing_to_the_pull_request(state_home: Path) -> None:
     job = _job()
     with _reviewing(_outcome(answer="REVIEW: ok", cost_usd=0.01)) as (runner, asked):

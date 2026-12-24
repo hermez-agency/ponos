@@ -51,6 +51,7 @@ from .. import (
     worktime,
 )
 from .. import attempts as attempts_module
+from .. import effort as effort_module
 from .. import goals as goals_module
 from .. import kinds as kinds_module
 from .. import priority as priority_module
@@ -404,6 +405,8 @@ class Tickets(Base):
                 offered = []
             values = list(dict.fromkeys([*store.MODELS, *(value for value in offered if value)]))
             choices["model"] = [{"value": value, "label": value} for value in values]
+        if settings.prop("effort") in schema:
+            choices["effort"] = [{"value": level, "label": level} for level in effort_module.LEVELS]
         if settings.prop("type") in schema:
             choices["type"] = [
                 {"value": key, "label": self.runner.kind_name(key)} for key in kinds_module.KINDS
@@ -561,6 +564,8 @@ class Tickets(Base):
             ),
             "model": str(store.read(page, settings.prop("model")) or ""),
             "model_label": models.label(str(store.read(page, settings.prop("model")) or "")),
+            # `claude --effort`, "" for its default — see effort.py.
+            "effort": effort_module.known(store.read(page, settings.prop("effort"))),
             "progress": str(store.read(page, settings.prop("progress")) or ""),
             "runner": str(store.read(page, settings.prop("agent")) or ""),
             "pull_request": str(store.read(page, settings.prop("pull_request")) or ""),
@@ -728,13 +733,15 @@ class Tickets(Base):
         by_hand: bool = False,
         scheduled: str = "",
         after: list[str] | str | None = None,
+        effort: str = "",
     ) -> dict[str, Any]:
         """Write a new ticket on the board.
 
         `by_hand` is a person choosing in the console: the only way a Model of
         Fable is written as such. Anywhere else — MCP, an `On` prompt, a hook,
         an idea — it is capped to Opus here, since once written nobody can tell
-        who wrote the column (see models.py).
+        who wrote the column (see models.py). An `effort` of `max` follows the same
+        rule, and is `xhigh` anywhere else (see effort.py).
 
         `scheduled` holds it back until that moment — see later.py for what is
         read, and why a moment already past is refused. `after` names the
@@ -754,6 +761,7 @@ class Tickets(Base):
         subtype = subtype.strip()
         if subtype and subtype not in subtypes.KEYS:
             raise ValueError(f"unknown sub-type “{subtype}”")
+        level = effort_module.given(effort)
         word = self._validation_word(validation)
         moment = later.written(scheduled)
         awaited = self._resolve_after(after)
@@ -790,6 +798,8 @@ class Tickets(Base):
             values[settings.prop("model")] = (
                 model.strip() if by_hand else models.allowed(model.strip())
             )
+        if level:
+            values[settings.prop("effort")] = level if by_hand else effort_module.allowed(level)
         if on.strip():
             values[settings.prop("on")] = on.strip()
         # « Plan d'abord »: a code ticket's, like the sub-type — see planning.py.
@@ -995,6 +1005,20 @@ class Tickets(Base):
             "model_label": models.label(chosen),
         }
 
+    def set_effort(self, page_id: str, effort: str) -> dict[str, Any]:
+        """Give a ticket another effort, chosen by hand in its view; empty is Claude Code's default.
+
+        As `set_model`: written as chosen, `max` included, since the console is
+        a person picking (see effort.py) — and from the next session on.
+        """
+        level = effort_module.given(effort)
+        name = self.config.board.prop("effort")
+        client = self.runner.client
+        client.update(self.runner.database, page_id, {name: level})
+        self.reader.hold(client.page(page_id))
+        self.watch.nudge()
+        return {"id": page_id.replace("-", ""), "effort": level}
+
     def set_ticket_project(self, page_id: str, project: str, ready: bool = False) -> dict[str, Any]:
         """Point a ticket at another project — a name or an id — and run it again when asked.
 
@@ -1028,7 +1052,7 @@ class Tickets(Base):
         }
 
     # What a ticket in progress keeps as it is: the session was given them.
-    # The score, the model (from the next session), the « On », the validation
+    # The score, the model and the effort (from the next session), the « On », the validation
     # and the date are the console's to change at any moment, and stay so.
     HELD_WHILE_RUNNING = ("title", "body", "kind", "subtype", "project")
 
@@ -1047,7 +1071,8 @@ class Tickets(Base):
         while a session runs on the ticket — the console never edits the first
         four at all, and a project changed under a session would send its
         result nowhere. `by_hand` is a person choosing, as in `create_ticket`:
-        anywhere else a Model of Fable is written as Opus.
+        anywhere else a Model of Fable is written as Opus, and an effort of `max`
+        as `xhigh`.
         """
         unknown = set(fields) - {
             "title",
@@ -1055,6 +1080,7 @@ class Tickets(Base):
             "on",
             "priority",
             "model",
+            "effort",
             "validation",
             "project",
             "kind",
@@ -1096,6 +1122,7 @@ class Tickets(Base):
             raise ValueError("a sub-type belongs to a code ticket")
         if "priority" in fields:
             priority_module.given(fields["priority"])
+        level = effort_module.given(fields.get("effort"))
         if "validation" in fields:
             self._validation_word(fields["validation"])
         if "scheduled" in fields:
@@ -1138,6 +1165,9 @@ class Tickets(Base):
             chosen = str(fields["model"]).strip()
             self.set_model(page_id, chosen if by_hand or not chosen else models.allowed(chosen))
             changed.append("model")
+        if "effort" in fields:
+            self.set_effort(page_id, level if by_hand else effort_module.allowed(level))
+            changed.append("effort")
         if "validation" in fields:
             self.set_validation(page_id, str(fields["validation"]))
             changed.append("validation")

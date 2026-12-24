@@ -350,6 +350,7 @@ ACTIONS = (
     "scheduled",
     "after",
     "model",
+    "effort",
     "on",
     "goal",
     "launched",

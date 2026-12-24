@@ -144,6 +144,16 @@ def a_schedule_never_gives_its_ticket_fable() -> None:
 
 
 @case
+def a_schedule_gives_its_ticket_its_effort_and_never_the_maximum() -> None:
+    stale = (datetime.now().astimezone() - timedelta(hours=1)).isoformat()
+    for written, born in (("high", "high"), ("max", "xhigh"), ("", None), ("huge", None)):
+        runner = _recurring([_schedule_page(f"s-{written}", next=stale, effort=written)])
+        assert len(runner.recur()) == 1
+        _, values = _schedules(runner).created[0]
+        assert values.get("Effort") == born, (written, values)
+
+
+@case
 def a_code_schedule_makes_a_code_ticket_that_nobody_classifies() -> None:
     """A long, well-written brief read as « Rédaction » by the classifier sent
     four Whisper Desk tickets to done with their pull requests lost: the

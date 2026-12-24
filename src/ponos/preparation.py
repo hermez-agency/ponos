@@ -227,6 +227,7 @@ class Preparation(Base):
             fork=fork,
             log=state.log_file(short),
             model=self._written_model(ticket),
+            effort=self.effort_of(ticket),
             agent=agent,
             goal=goal,
             comments=discussion,

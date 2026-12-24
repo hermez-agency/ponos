@@ -78,6 +78,7 @@ class AuditEntry(Shape):
         "scheduled",
         "after",
         "model",
+        "effort",
         "on",
         "goal",
         "launched",

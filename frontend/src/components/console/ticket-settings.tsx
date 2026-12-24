@@ -13,6 +13,7 @@ import { DEFAULT_SCORE, readScore } from "@/lib/priority"
 import { canAct } from "@/lib/role"
 import type { Board, Project, Ticket } from "@/lib/types"
 
+import { EffortNote, EffortSelect } from "./effort-input"
 import { SchedulePicker } from "./schedule-picker"
 import { when } from "./ticket-bits"
 import { AwaitedLink } from "./ticket-waits"
@@ -23,7 +24,7 @@ import { PROJECT_STOPS } from "./ticket-project"
  * The rail of the view lists what a ticket is, each fact under its name, the
  * way an issue does on GitHub or Linear — and where one of them is a setting,
  * it is changed right there rather than in a form somewhere else: the
- * priority, the model its next session runs on, the project while it has not
+ * priority, the model and the effort of its next session, the project while it has not
  * run there yet. The goal is changed under the title, where it is said; Force
  * validated in its own row (`TicketValidation`, compact). Each one is written
  * at once, the card redrawn before the board is read again, and put back as it
@@ -36,6 +37,7 @@ import { PROJECT_STOPS } from "./ticket-project"
 
 const priorityOn = (board: Board) => Boolean(board.priority)
 const models = (board: Board) => board.choices?.model
+const efforts = (board: Board) => board.choices?.effort
 
 /** Over: nothing a setting would change any more. */
 const settled = (column: string) => column === "done" || column === "cancelled"
@@ -167,6 +169,56 @@ export function ModelField({
       <span data-slot="ticket-model-ran" className="text-muted-foreground w-full text-right text-xs" title={ran.full}>
         {t("Last session")} · <span className="text-foreground">{ran.label.replace(/^claude\//, "")}</span>
       </span>
+    </>
+  )
+}
+
+/** How hard its next session thinks: `claude --effort`, or the CLI's own default. `max` only this way, by hand.
+ * Under it, that a session already running keeps its own, and what the model makes of the level. */
+export function EffortField({
+  ticket,
+  used,
+  children,
+}: {
+  ticket: Ticket
+  /** The model it runs on, in full: what a level becomes depends on it. */
+  used?: string
+  children: React.ReactNode
+}) {
+  const t = useT()
+  const offered = useBoardWith(efforts)
+  const [value, setValue] = React.useState(ticket.effort ?? "")
+  React.useEffect(() => setValue(ticket.effort ?? ""), [ticket.effort])
+  if (!offered?.length || !canAct() || settled(ticket.column) || ticket.column === "validated") return children
+  const choose = async (next: string) => {
+    if (next === value) return
+    const before = ticket.effort
+    setValue(next)
+    try {
+      const done = await api.setEffort(ticket.id, next)
+      patchTicket(ticket.id, { effort: done.effort })
+    } catch (error) {
+      setValue(before ?? "")
+      patchTicket(ticket.id, { effort: before })
+      toast.error(t("The effort could not be changed"), { description: why(error) })
+    }
+  }
+  return (
+    <>
+      <EffortSelect
+        value={value}
+        levels={offered.map((choice) => choice.value)}
+        onChange={(next) => void choose(next)}
+        className="h-7 max-w-44 gap-1 px-2 text-xs"
+        label={t("Change the effort")}
+        slot="ticket-effort-select"
+      />
+      <EffortNote model={ticket.model || used || ""} effort={value} className="w-full text-right" />
+      {ticket.column === "running" ? (
+        <span data-slot="ticket-effort-next" className="text-muted-foreground w-full text-right text-xs">
+          {t("Counts from the next session: the one running keeps its own.")}
+        </span>
+      ) : null}
     </>
   )
 }

@@ -450,6 +450,11 @@ def _add_reading_commands(subparsers: argparse._SubParsersAction[argparse.Argume
     editing.add_argument("--on", help="the « On » prompt")
     editing.add_argument("--priority", help="a score from 0 to 100")
     editing.add_argument("--model", help="the model of the next session")
+    editing.add_argument(
+        "--effort",
+        help="how hard the next session thinks: low, medium, high, xhigh "
+        "(max is written xhigh: only the console chooses it)",
+    )
     editing.add_argument("--validation", help="inherit, forced or free")
     editing.add_argument("--project", help="a project's name or id")
     editing.add_argument("--type", dest="kind", help="code, writing, external, publication…")

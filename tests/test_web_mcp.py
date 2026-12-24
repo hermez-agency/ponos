@@ -319,6 +319,7 @@ def an_mcp_client_edits_a_task_after_the_fact_by_any_form_of_its_id(state_home: 
             on="Quand elle passe à review, dis-le.",
             priority=80,
             model="fable",
+            effort="max",
             type="code",
             subtype="bug",
             validation="forced",
@@ -331,6 +332,7 @@ def an_mcp_client_edits_a_task_after_the_fact_by_any_form_of_its_id(state_home: 
             "on",
             "priority",
             "model",
+            "effort",
             "validation",
             "project",
             "kind",
@@ -340,6 +342,7 @@ def an_mcp_client_edits_a_task_after_the_fact_by_any_form_of_its_id(state_home: 
         assert page.title == "Premier, corrigé"
         assert store.read(page, "On") == "Quand elle passe à review, dis-le."
         assert store.read(page, "Model") == "opus", "a client never gives Fable"
+        assert store.read(page, "Effort") == "xhigh", "nor the maximum effort"
         assert store.read(page, "Type") == "Code" and store.read(page, "Project") != [project]
         record = tickets.get(first)
         assert record is not None

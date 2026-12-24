@@ -65,6 +65,7 @@ from .. import (
     store,
     subtypes,
 )
+from .. import effort as effort_module
 from .. import goals as goals_module
 from .. import kinds as kinds_module
 from .. import priority as priority_module
@@ -134,14 +135,14 @@ lisez avec list_solutions ce qui la débloquerait, et appliquez-en une avec \
 apply_solution, qui sert aussi à décider d'une tâche en review.
 - Une tâche créée ici reste en « draft » : la personne la passe en « ready » depuis \
 la console, ou vous le demande, et le démon la lance dès qu'une place se libère. \
-create_task accepte aussi un modèle (model), une date (scheduled), les tâches à attendre \
+create_task accepte aussi un modèle (model), un effort (effort), une date (scheduled), les tâches à attendre \
 (after) et un prompt « on », que Ponos exécute à chaque changement de statut de la tâche.
 - Pour enchaîner des tâches, préférer une dépendance (after, « SEN-36 ») à un brouillon et un \
 « on » qui le passe en ready : lancée, la tâche attend en « waiting » (en attente), visible \
 avec ce qu'elle attend, et passe seule en ready quand toutes sont done ou validated ; si l'une \
 est abandonnée, elle passe en blocked. Une date à venir la met aussi en waiting jusqu'à son \
 heure. Une boucle (A attend B qui attend A) est refusée.
-- Une tâche existante se corrige avec update_task (titre, mission, « on », priorité, modèle, \
+- Une tâche existante se corrige avec update_task (titre, mission, « on », priorité, modèle, effort, \
 validation, projet, type, sous-type, date, dépendances) : un champ absent ne change pas, un \
 champ vide l'efface. Pour enchaîner deux tâches après coup, update_task de la seconde avec \
 after. Une tâche en cours garde son titre, sa mission, \
@@ -238,6 +239,12 @@ SCHEDULE_FIELDS: dict[str, Any] = {
         "description": "Le type des tickets (voir create_task). Vide : Ponos le déduit.",
     },
     "model": {"type": "string", "description": "Le modèle des tickets. Vide : celui du runner."},
+    "effort": {
+        "type": "string",
+        "enum": ["", *effort_module.LEVELS],
+        "description": "L'effort de réflexion des sessions (voir create_task). Vide : le défaut de "
+        "Claude Code. `max` est écrit `xhigh`.",
+    },
     "priority": {
         "type": "integer",
         "minimum": 0,
@@ -631,6 +638,13 @@ TOOLS: list[dict[str, Any]] = [
                     "description": "Le modèle sur lequel la tâche tourne. Vide : celui du runner. "
                     "`fable` est écrit `opus` : seule une personne, dans la console, choisit Fable.",
                 },
+                "effort": {
+                    "type": "string",
+                    "enum": ["", *effort_module.LEVELS],
+                    "description": "L'effort de réflexion de la prochaine session (`claude --effort`). Vide : le défaut "
+                    "de Claude Code. `max` est écrit `xhigh` : seule une personne, dans la console, "
+                    "choisit le maximum. Un modèle qui n'accepte pas ce niveau l'ignore ou l'abaisse.",
+                },
                 "on": {
                     "type": "string",
                     "description": "Un prompt que Ponos exécute à chaque changement de statut de "
@@ -670,10 +684,10 @@ TOOLS: list[dict[str, Any]] = [
         "scope": WRITE,
         "description": "Modifie une tâche existante (identifiant public, long ou court) : seuls "
         "les champs donnés changent, un champ absent n'est pas touché et un champ vide l'efface "
-        "(project, on, model, scheduled, after, type, subtype, validation « inherit »). Champs : "
+        "(project, on, model, effort, scheduled, after, type, subtype, validation « inherit »). Champs : "
         "title, "
         "description (la mission, le brief en Markdown, remplacé en entier), on (le prompt "
-        "exécuté à chaque changement de statut), priority, model, validation, project, type, "
+        "exécuté à chaque changement de statut), priority, model, effort, validation, project, type, "
         "subtype, scheduled, after (les tâches à attendre : c'est ainsi qu'on enchaîne des "
         "tâches). Mêmes règles que la console : tout est vérifié avant la "
         "moindre écriture, et une tâche en cours (running) garde son titre, sa mission, son type, "
@@ -707,6 +721,13 @@ TOOLS: list[dict[str, Any]] = [
                     "type": "string",
                     "description": "Le modèle de la prochaine session. Vide : celui du runner. "
                     "`fable` est écrit `opus` : seule une personne, dans la console, choisit Fable.",
+                },
+                "effort": {
+                    "type": "string",
+                    "enum": ["", *effort_module.LEVELS],
+                    "description": "L'effort de réflexion de la prochaine session (`claude --effort`). Vide : le défaut "
+                    "de Claude Code. `max` est écrit `xhigh` : seule une personne, dans la console, "
+                    "choisit le maximum. Un modèle qui n'accepte pas ce niveau l'ignore ou l'abaisse.",
                 },
                 "validation": {
                     "type": "string",
@@ -1526,6 +1547,7 @@ def get_task(api: Api, task: str) -> dict[str, Any]:
             "reason": _short(str(run.get("reason") or ""), MESSAGE_LIMIT),
             "cost_usd": run.get("cost_usd"),
             "model": run.get("reported") or run.get("model") or "",
+            "effort": run.get("effort") or "",
         }
         for run in journal.runs(card["id"], limit=RUNS)
     ]
@@ -1540,6 +1562,8 @@ def get_task(api: Api, task: str) -> dict[str, Any]:
             "id": detail.get("session") or "",
             "duration_seconds": detail.get("duration"),
             "model": detail.get("model_in_use") or detail.get("model") or "",
+            # The next session's, as written on the task; what each run had is in `runs`.
+            "effort": detail.get("effort") or "",
         },
         "runs": runs,
     }
@@ -1882,6 +1906,7 @@ def create_task(
     priority: int | str = "",
     goal: str = "",
     model: str = "",
+    effort: str = "",
     on: str = "",
     validation: str = "",
     scheduled: str = "",
@@ -1900,6 +1925,7 @@ def create_task(
         kind=type,
         goal=served["id"] if served else "",
         model=model,
+        effort=effort,
         on=on,
         validation=validation,
         scheduled=scheduled,
@@ -2011,6 +2037,7 @@ def _schedule_line(row: dict[str, Any], body: str | None = None) -> dict[str, An
         "to_review": row["review"],
         "type": row["type"],
         "model": row["model"],
+        "effort": row["effort"],
         "priority": row["priority"],
         "on": row["on"],
         # The engine makes every ticket in the ready column, whatever the schedule.

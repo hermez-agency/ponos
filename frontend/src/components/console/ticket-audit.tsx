@@ -1,9 +1,11 @@
 import * as React from "react"
 
 import { api } from "@/lib/api"
-import { useT } from "@/lib/i18n"
+import { effortSaid } from "@/lib/effort"
+import { useFrench, useT } from "@/lib/i18n"
 import type { AuditEntry, TicketDetail } from "@/lib/types"
 
+import { effortWords } from "./effort-input"
 import { Eyebrow } from "./frame"
 import { columnTitle, when } from "./ticket-bits"
 
@@ -47,6 +49,10 @@ function said(t: ReturnType<typeof useT>, entry: AuditEntry): string {
       return entry.detail
         ? t("set its model to {{model}}", { model: entry.detail.replace(/^claude\//, "") })
         : t("gave it back the runner's model")
+    case "effort":
+      return entry.detail
+        ? t("asked for {{effort}}", { effort: t(effortSaid(entry.detail)) })
+        : t("gave it back the default effort")
     case "on":
       return entry.detail ? t("changed its « On » prompt") : t("removed its « On » prompt")
     case "goal":
@@ -66,6 +72,7 @@ function said(t: ReturnType<typeof useT>, entry: AuditEntry): string {
 
 export function TicketAudit({ ticket }: { ticket: TicketDetail }) {
   const t = useT()
+  useFrench(effortWords)
   const [entries, setEntries] = React.useState<AuditEntry[]>([])
   // Read again when the ticket moves: a gesture made in another tab moves it too.
   React.useEffect(() => {

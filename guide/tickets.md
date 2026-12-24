@@ -389,7 +389,7 @@ never by importing Ponos's code or writing into `ponos.db`. The prompt of the se
 ponos move <ticket> <status> [--from <status>] [--at <when>]
 ponos comment <ticket> "text"
 ponos on <ticket> "prompt"            # the « On » prompt; empty clears it
-ponos edit <ticket> [--title …] [--body …|-] [--on …] [--priority …] [--model …] [--validation …] [--project …] [--type …] [--subtype …] [--at …] [--after PON-36,…]
+ponos edit <ticket> [--title …] [--body …|-] [--on …] [--priority …] [--model …] [--effort …] [--validation …] [--project …] [--type …] [--subtype …] [--at …] [--after PON-36,…]
 ponos schedule <ticket> <when>
 ponos fix <ticket> [--choice "…"]     # rebase, resolve and fix a ticket stopped short of its merge
 ```
@@ -747,7 +747,7 @@ tried by **two tickets** rather than one:
 
 - **The second attempt is a sibling, not a second pull request.** When the first one is
   claimed, Ponos clones it — title followed by *(tentative 2)*, same project, type,
-  sub-type, model, priority, mission, « Plan d'abord » and `Après` — and puts the clone in
+  sub-type, model, effort, priority, mission, « Plan d'abord » and `Après` — and puts the clone in
   *Ready*. Each of the two then follows the ordinary road: its own branch, its own
   worktree, its own session, its own pull request. « One pull request per ticket » is
   untouched.
@@ -1206,7 +1206,7 @@ only presses the button for you.
 
 A row is the recipe. `Cadence` (Hourly, Daily, Weekly, Monthly), `At` (the hour, written
 `09:00`), `Day` (Monday, or 1 to 31), and the `Active` tick that turns it on. Whatever
-`Project`, `Model`, `Priority`, `Type` and `Sous-type` it carries, the ticket it makes
+`Project`, `Model`, `Effort`, `Priority`, `Type` and `Sous-type` it carries, the ticket it makes
 carries too — and the **body of the schedule's page is the brief**, copied into each
 ticket, so the ticket reads on its own and its history shows what was asked for that day.
 A ticket born with a `Type` is never classified: set it to *Code* on a schedule whose
@@ -1228,7 +1228,7 @@ Active ✓, Next ≤ now ────▶ recur()
                             ├─ writes Next and Last          ──▶ the occurrence is taken
                             │
                             └─ creates the ticket            ──▶ Ready — body copied,
-                                                                 Project / Model / Priority
+                                                                 Project / Model / Effort / Priority
                                                                  Type / Sous-type / On
                                                                  │
                                  the queue, at the next look ◀────┘

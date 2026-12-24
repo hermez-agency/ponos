@@ -60,7 +60,7 @@ import {
 } from "@/components/console/new-ticket-lazy"
 import { EmptyState } from "@/components/console/empty-state"
 import { ProjectThumb } from "@/components/console/project-picture"
-import { ModelInputController } from "@/components/console/model-input-lazy"
+import { EffortInputController, ModelInputController } from "@/components/console/model-input-lazy"
 import { PriorityBadge, PriorityInputController } from "@/components/console/priority"
 import { Robot, TicketRobot } from "@/components/console/robot"
 import { activityHref } from "./activity"
@@ -201,6 +201,8 @@ export interface TicketWrite {
   priority?: string | number
   type?: string
   model?: string
+  /** `low` to `max`; empty for Claude Code's default. */
+  effort?: string
   subtype?: string
   /** The page of the goal it serves; empty for none. */
   goal?: string
@@ -471,6 +473,8 @@ const createForm: FormInterface = {
         return t("The runner's model")
       },
     },
+    // How hard it thinks: every level, `max` included — a person is choosing.
+    effort: { label: "Effort", controller: EffortInputController },
     // « Plan d'abord », drawn only where the board has the box to tick.
     plan: {
       label: "Plan first",
@@ -1679,6 +1683,7 @@ export async function createTicket(fresh: TicketWrite): Promise<TicketItem> {
     // What the server will write: the score given, or the middle one.
     priority: currentBoard()?.priority ? (score ?? DEFAULT_SCORE) : null,
     model: String(fresh.model ?? ""),
+    effort: String(fresh.effort ?? ""),
     progress: "",
     runner: "",
     pull_request: "",
@@ -1701,6 +1706,7 @@ export async function createTicket(fresh: TicketWrite): Promise<TicketItem> {
         priority: score ?? "",
         type: String(fresh.type ?? ""),
         model: String(fresh.model ?? ""),
+        effort: String(fresh.effort ?? ""),
         subtype: String(fresh.subtype ?? ""),
         goal: String(fresh.goal ?? ""),
         plan: fresh.plan === true,
