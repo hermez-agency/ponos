@@ -28,6 +28,13 @@ this machine, for one name and one scope, and it does not expire: it is taken
 back with `ponos mcp revoke`. Claude Code can also go through OAuth like
 claude.ai does — this is for when a header in a file is simpler.
 
+**A key for one turn of a conversation.** The assistant of the console's own
+chat writes through this door too, since its session is given neither the
+console's token nor a variable that holds it (`session.inheritable`). Each
+turn is lent a key that may write, and it is taken back when the turn ends —
+client and all, so it is listed nowhere. It expires on its own besides, for a
+console killed before it could.
+
 Nothing secret is stored as itself. A code, a token or a client secret is kept
 as its SHA-256: reading the database tells which client holds a key, never the
 key. Every check compares digests.
@@ -71,6 +78,8 @@ KEPT_DAYS = 1
 
 # How the clients registered over the network are told from the ones drawn here.
 LOCAL_PREFIX = "local-"
+# And those lent to a turn of a conversation: see `lend`.
+CHAT_PREFIX = "chat-"
 
 LOOPBACK_HOSTS = ("localhost", "127.0.0.1", "::1", "[::1]")
 
@@ -108,7 +117,8 @@ class Client:
 
     @property
     def local(self) -> bool:
-        return self.id.startswith(LOCAL_PREFIX)
+        """Drawn on this machine: no OAuth flow is open to it."""
+        return self.id.startswith((LOCAL_PREFIX, CHAT_PREFIX))
 
 
 @dataclass(frozen=True)
@@ -543,6 +553,25 @@ def local(name: str, write: bool) -> tuple[str, str]:
     return identifier, token
 
 
+def lend(name: str, seconds: int) -> tuple[str, str]:
+    """A key that may write, for one turn: (its client id, the token) — see `take_back`."""
+    identifier = CHAT_PREFIX + secrets.token_hex(8)
+    with db.transaction() as connection:
+        connection.execute(
+            "INSERT INTO mcp_clients (id, name, redirect_uris, secret, created_at) VALUES (?, ?, '[]', '', ?)",
+            (identifier, name, _stamp(_now())),
+        )
+        token = _issue(connection, "local", identifier, " ".join(SCOPES), seconds)
+    return identifier, token
+
+
+def take_back(identifier: str) -> None:
+    """The turn is over: its key and its client go. The journal of its writes stays."""
+    with db.transaction() as connection:
+        connection.execute("DELETE FROM mcp_tokens WHERE client = ?", (identifier,))
+        connection.execute("DELETE FROM mcp_clients WHERE id = ?", (identifier,))
+
+
 def clients() -> list[dict[str, Any]]:
     """Every client, with the scope of its live tokens — for `ponos mcp list`."""
     now = _stamp(_now())
@@ -552,8 +581,9 @@ def clients() -> list[dict[str, Any]]:
             " GROUP_CONCAT(DISTINCT t.scope) FROM mcp_clients c"
             " LEFT JOIN mcp_tokens t ON t.client = c.id AND t.kind IN ('access', 'refresh', 'local')"
             " AND t.revoked_at IS NULL AND (t.expires_at IS NULL OR t.expires_at > ?)"
-            " GROUP BY c.id ORDER BY c.created_at",
-            (now,),
+            # A turn's own key is nobody's to list or take back by hand.
+            " WHERE c.id NOT LIKE ? GROUP BY c.id ORDER BY c.created_at",
+            (now, CHAT_PREFIX + "%"),
         ).fetchall()
     listed = []
     for identifier, name, created, scopes in rows:

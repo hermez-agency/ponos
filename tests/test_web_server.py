@@ -7,8 +7,12 @@ import http.client
 import io
 import ipaddress
 import json
+import os
 import re
 import shutil
+import socket
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -74,7 +78,6 @@ def serve_never_prints_the_token_it_is_opened_with(state_home: Path) -> None:
     So a console opened by its token says where to read it, at a start as when
     the port is already taken, and never writes it whole.
     """
-    import socket
 
     from ponos.web import api as web_api
     from ponos.web import app as web_app
@@ -1125,3 +1128,154 @@ def two_consoles_on_two_ports_of_one_address_keep_their_cookies_apart(state_home
         for console in consoles:
             console.shutdown()
             console.server_close()
+
+
+# What the fake `claude` of a conversation does: what the assistant would do to
+# create a project, with nothing but what its session was given.
+_CREATES_A_PROJECT = """\
+import json, os, sys, urllib.request
+
+prompt = sys.stdin.read()
+seen = {"environment": dict(os.environ), "prompt": prompt}
+if "--mcp-config" in sys.argv:
+    path = sys.argv[sys.argv.index("--mcp-config") + 1]
+    server = json.load(open(path))["mcpServers"]["ponos-console"]
+    seen.update(server=server, config=path)
+    call = {"name": "create_project", "arguments": {"name": "Depuis la conversation"}}
+    body = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": call}
+    request = urllib.request.Request(
+        server["url"], json.dumps(body).encode(), {**server["headers"], "Content-Type": "application/json"}
+    )
+    with urllib.request.urlopen(request, timeout=10) as answer:
+        seen["answer"] = json.load(answer)
+open(SEEN, "w").write(json.dumps(seen))
+print(json.dumps({"type": "result", "result": "done", "session_id": "s"}))
+"""
+
+
+@case
+def a_conversation_creates_a_project_without_the_consoles_token() -> None:
+    """Online, the token is a variable no session is given: the turn brings a key of its own."""
+    from support import _board, _ideas_api
+
+    from ponos.web import console as web_console
+    from ponos.web import oauth as web_oauth
+
+    with _board() as board, tempfile.TemporaryDirectory() as directory:
+        home = Path(directory)
+        seen = home / "seen.json"
+        claude = home / "claude"
+        claude.write_text(
+            f"#!{sys.executable}\nSEEN = {str(seen)!r}\n{_CREATES_A_PROJECT}", encoding="utf-8"
+        )
+        claude.chmod(0o755)
+        previous = {name: os.environ.get(name) for name in ("PATH", "PONOS_WEB_TOKEN")}
+        os.environ["PATH"] = f"{home}{os.pathsep}{previous['PATH']}"
+        os.environ["PONOS_WEB_TOKEN"] = "tok"
+        try:
+            api = _ideas_api(board)
+            api._config.web.token = "tok"
+            api._config.runner.workspace_root = home
+            api.chat = web_console.Chats(api._config, lambda kind, **said: None)
+            with _console(api):
+                chat = api.chat.create()
+                chat.send("Crée un projet")
+                deadline = time.monotonic() + 30
+                while chat.busy and time.monotonic() < deadline:
+                    time.sleep(0.05)
+            got = json.loads(seen.read_text(encoding="utf-8"))
+            assert "PONOS_WEB_TOKEN" not in got["environment"]
+            assert "tok" not in got["environment"].values()
+            assert not got["answer"]["result"]["isError"], got["answer"]
+            assert "Depuis la conversation" in [p["name"] for p in api.projects().values()]
+            assert "ponos-console" in got["prompt"] and got["server"]["url"] in got["prompt"]
+            key = got["server"]["headers"]["Authorization"].removeprefix("Bearer ")
+            assert key != "tok" and key not in got["prompt"]
+            assert web_oauth.check(key) is None, "the key ends with the turn"
+            assert not Path(got["config"]).exists() and not web_oauth.clients()
+        finally:
+            for name, value in previous.items():
+                if value is None:
+                    os.environ.pop(name, None)
+                else:
+                    os.environ[name] = value
+
+
+@case
+def a_session_is_not_handed_a_token_the_console_would_refuse(state_home: Path) -> None:
+    """`--print-token` without the variable the console runs on: an error, not a new secret."""
+    from ponos import session
+    from ponos.web import api as web_api
+    from ponos.web import app as web_app
+    from ponos.web import server as web_server
+
+    class Watched:
+        def watch(self) -> None:
+            pass
+
+        def stop(self) -> None:
+            pass
+
+    class Api:
+        def __init__(self, config: C.Config) -> None:
+            self.upgrade = self.planned = self.watch = Watched()
+
+        def hold_schedules(self) -> None:
+            pass
+
+    class Console:
+        server_address = ("127.0.0.1", 8787)
+
+        def __init__(self, *arguments: object) -> None:
+            pass
+
+        def serve_forever(self) -> None:
+            raise KeyboardInterrupt
+
+        def server_close(self) -> None:
+            pass
+
+    path, _ = _saved()
+
+    def print_token(environment: dict[str, str]) -> subprocess.CompletedProcess[str]:
+        source = str(Path(web_server.__file__).resolve().parents[2])
+        return subprocess.run(
+            [sys.executable, "-m", "ponos", "service", "run", "--print-token"],
+            env={**environment, "PONOS_CONFIG": str(path), "PYTHONPATH": source},
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+
+    def serve() -> None:
+        original = web_api.Api, web_app.Console
+        web_api.Api, web_app.Console = Api, Console  # type: ignore[assignment,misc]
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert web_server.serve(C.load(path)) == 0
+        finally:
+            web_api.Api, web_app.Console = original  # type: ignore[misc]
+
+    previous = os.environ.get("PONOS_WEB_TOKEN")
+    os.environ["PONOS_WEB_TOKEN"] = "the-token-of-the-container"
+    try:
+        serve()
+        said = print_token(dict(os.environ))
+        assert said.stdout.strip() == "the-token-of-the-container", said.stderr
+        said = print_token(session.inheritable(os.environ))
+        assert said.returncode == 1 and not said.stdout, (said.stdout, said.stderr)
+        assert "PONOS_WEB_TOKEN" in said.stderr, said.stderr
+        assert not web_server.token_path().exists(), "no file written"
+
+        # Started again without the variable, the console opens with a token of
+        # its own, and that one is told.
+        del os.environ["PONOS_WEB_TOKEN"]
+        serve()
+        said = print_token(session.inheritable(os.environ))
+        assert said.returncode == 0, said.stderr
+        assert said.stdout.strip() == web_server.token_path().read_text().strip()
+    finally:
+        if previous is None:
+            os.environ.pop("PONOS_WEB_TOKEN", None)
+        else:
+            os.environ["PONOS_WEB_TOKEN"] = previous
