@@ -359,19 +359,41 @@ export function Pulse({ className }: { className?: string }) {
   )
 }
 
-/* What a running card says, redrawn with every step: one line, what the agent
- * is on — « Ponos travaille… · Editing src/… » — and nothing that moves: a
- * column of running cards is read, and a robot at work on each was noise. A card
- * whose session this console has not heard from yet says what the board last
- * said, as it always did. Between two sessions — a rebase, the CI here or on
- * GitHub — it says that phase and how long it has lasted instead: the steps
- * of the session before it are over (see `phase.ts`). « starting… » lasts as
- * long as a start does.
+/* The mark of a card at work: three dots, a wave of opacity through them, all
+ * in CSS — no step redraws it and no frame lays anything out. Still while a CI
+ * is waited for, which is not work, and for whoever asked for less motion. */
+function WorkingDots({ still }: { still: boolean }) {
+  return (
+    <span data-slot="card-dots" data-still={still || undefined} className="flex h-4 shrink-0 items-center gap-[1.5px]" aria-hidden>
+      {["[animation-delay:-400ms]", "[animation-delay:-200ms]", ""].map((delay) => (
+        <span
+          key={delay}
+          className={cn("size-[3px] rounded-full", still ? "bg-muted-foreground" : cn("bg-success motion-safe:animate-working", delay))}
+        />
+      ))}
+    </span>
+  )
+}
+
+/* What a running card says, redrawn with every step: what the agent is on,
+ * after a small mark that work goes on — the one thing on the card that moves,
+ * and barely: a column of running cards is read, and a robot at work on each
+ * was noise. « Ponos is working… », the same words on every card, took a third
+ * of the line from the step: it is said to a screen reader only.
+ *
+ * The step has two lines, and holds both even when it needs one: a card that
+ * grew and shrank with each step would move every card under it. How long a
+ * phase has lasted stands apart, so that the cut never takes it.
+ *
+ * A card whose session this console has not heard from yet says what the board
+ * last said, as it always did. Between two sessions — a rebase, the CI here or
+ * on GitHub — it says that phase instead: the steps of the session before it
+ * are over (see `phase.ts`). « starting… » lasts as long as a start does.
  *
  * The bar under it is drawn only when it measures something it can name: the
- * agent's plan, its tooltip saying how many of its steps are done. A bar that
- * only moved, for a session without a plan, said nothing it could be asked
- * about, and the steps counted one by one are the session's page to say. */
+ * agent's plan, its steps done counted beside it. A bar that only moved, for a
+ * session without a plan, said nothing it could be asked about, and the steps
+ * taken one by one are the session's page to say. */
 export function CardLive({ ticket }: { ticket: Ticket }) {
   const t = useT()
   const { sessions } = useSteps()
@@ -393,17 +415,13 @@ export function CardLive({ ticket }: { ticket: Ticket }) {
     : quiet || fresh
       ? ""
       : ticket.progress
-  const span = phase ? brief(phase.seconds) : null
+  const said = phase?.said ? t(phase.said.key, phase.said.params) : ""
+  const silent = Boolean(phase && !phase.said && !phase.young && !line)
+  // A tool's line is a path more than a sentence: cut anywhere, it fills both lines.
+  const path = !said && !advanced?.current && Boolean(last && !last.said)
+  const shown = capitalized(said || line || (silent ? t("no step from the session yet") : t("starting…")))
+  const span = phase && (said || silent) ? brief(phase.seconds) : null
   const lasted = span ? t("for {{span}}", { span: t(span.key, span.params) }) : ""
-  const fallback = !phase
-    ? t("starting…")
-    : phase.said
-      ? ""
-      : phase.young
-        ? t("starting…")
-        : `${t("no step from the session yet")} · ${lasted}`
-  const said = phase?.said ? `${t(phase.said.key, phase.said.params)} · ${lasted}` : ""
-  const shown = said || line || fallback
   const steps = advanced
     ? t("{{done}} of the plan's {{total}} steps done", { done: String(advanced.done), total: String(advanced.total) })
     : ""
@@ -414,27 +432,38 @@ export function CardLive({ ticket }: { ticket: Ticket }) {
           as soon as it runs again, and a reloaded board shows it still. */}
       <p
         role="status"
-        className="flex min-w-0 items-center gap-1.5"
+        className="flex min-w-0 items-start gap-1.5 leading-4"
         data-slot="card-working"
-        title={[said && ticket.phase?.detail, line, shown].find(Boolean) || undefined}
+        title={[shown, said && ticket.phase?.detail].filter(Boolean).join("\n")}
       >
-        <span className="shrink-0 font-medium">{t("Ponos is working…")}</span>
-        {shown ? (
-          <span
-            className="text-muted-foreground min-w-0 truncate"
-            data-slot={said ? "card-phase" : "card-doing"}
-          >
-            · {shown}
+        <WorkingDots still={Boolean(phase?.waiting)} />
+        <span className="sr-only">{t("Ponos is working…")}</span>
+        <span
+          className={cn("text-foreground line-clamp-2 min-h-8 min-w-0 flex-1", path ? "break-all" : "break-words")}
+          data-slot={said ? "card-phase" : "card-doing"}
+        >
+          {shown}
+        </span>
+        {lasted ? (
+          <span className="text-muted-foreground shrink-0" data-slot="card-lasted">
+            {lasted}
           </span>
         ) : null}
       </p>
       {advanced ? (
-        <div data-slot="card-plan" title={steps} className="flex items-center">
-          <Progress value={advanced.percent} aria-label={steps} className="h-1" />
+        <div data-slot="card-plan" title={steps} className="flex items-center gap-2">
+          <Progress value={advanced.percent} aria-label={steps} className="h-1 flex-1" />
+          <span className="text-muted-foreground shrink-0 leading-none tabular-nums" aria-hidden>
+            {advanced.done}/{advanced.total}
+          </span>
         </div>
       ) : null}
     </div>
   )
+}
+
+function capitalized(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
 /** The time, again every half minute while `on`: a phase's length, and the end of « starting… ». */

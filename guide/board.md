@@ -560,7 +560,7 @@ page, which holds the mission and what was done (see
   history under « What was done », lead there.
 
 What the agent *says* is shown as it said it, in that column and on the console's card
-under *Ponos is working…*: the run does not rewrite it into a step of its own. So it is
+in progress: the run does not rewrite it into a step of its own. So it is
 the prompt that sees to its language — with `runner.language` set, the sentence that asks
 for the report in that language asks for these lines too, as short, whole sentences
 rather than notes the agent leaves itself (“Now delivery around the claim.”). Without it,

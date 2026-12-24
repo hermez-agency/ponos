@@ -23,6 +23,7 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 ### Changed
 
+- **Une carte en cours montre mieux où elle en est.** « Ponos travaille… », le même sur toutes les cartes, laisse la place à trois petits points qui ondulent ; l’étape tient sur deux lignes, la durée d’une phase n’est plus coupée, et un plan dit son avancement en clair (« 3/7 »). Les points sont immobiles pendant l’attente d’une CI, ou si vous avez demandé moins d’animations.
 - **La console se lit d’un bout à l’autre dans votre langue, et tient mieux sur un téléphone.** Les statuts sont traduits dans la liste, le journal et les objectifs (« En cours », plus « progress »), comme les réglages, les accords et les refus d’un formulaire. À 390 px, l’onglet ouvert est toujours visible, et plus rien ne recouvre les champs ni les boutons d’une fenêtre. Un ticket créé avec `N` ramène au tableau, au lieu d’une page vide.
 - **En thème sombre, le bouton principal est teinté plutôt que plein.** Comme le badge principal et les options choisies : un voile d’orange, un liseré et un texte clair, qui restent ce qu’on voit en premier. Le bouton destructif prend un liseré ; le thème clair ne change pas.
 - **L’accueil du site montre la console d’aujourd’hui, dans votre langue.** Le film du haut suit un seul ticket, de Prêt à En cours puis En revue, jusqu’à sa décision, cadré sur la carte pour se lire aussi sur un téléphone ; il est en français sur `/fr/`, en anglais ailleurs, en clair comme en sombre.
