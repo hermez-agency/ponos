@@ -28,9 +28,11 @@ avec sa raison.
   valide, appelle, répond.
 - **`core` a deux entrées** (PON-869) : `@ponos/core`, qui s'importe dans un navigateur, et
   `@ponos/core/agent`, qui lit la configuration et les chemins de l'installation et que Ponos
-  Chat n'importe pas. Le code de la seconde va dans `packages/core/src/agent/`.
+  Chat n'importe pas. Le code de la seconde va dans `packages/core/src/agent/`, avec son propre
+  `tsconfig.agent.json`, le seul des deux à connaître les types de Node.
 - Ces frontières se vérifient : `.oxlintrc.json` refuse `node:*`, `process` et `fetch` dans
-  `core` et `chat`, et leur `tsconfig` n'a pas les types de Node.
+  `core` et `chat`, et leur `tsconfig` n'a pas les types de Node. Un test construit `core` avec Vite
+  et l'exécute là où rien de Node n'existe.
 - **`packages/*` et les deux apps Node se compilent avec `tsc -b`** vers `dist/` ; les apps
   importent ce `dist`, le même que reçoit un projet extérieur. La console se construit avec Vite.
 - **`frontend/` ne bouge pas** : c'est la console livrée. Il est dans le workspace pour partager
@@ -43,7 +45,7 @@ avec sa raison.
 | FastAPI | les routes serveur de TanStack Start | décidé pour toute la réécriture ; les adresses et les réponses ne changent pas |
 | uvicorn | `apps/console/server.ts`, un serveur HTTP Node à nous (`srvx`) | la garde doit passer avant toute route, et Start ne sert pas de WebSocket |
 | wsproto | à choisir par PON-878, branché sur ce serveur | seuls le bureau et le terminal en ont besoin |
-| pydantic | Zod 4 | une déclaration donne le type, la validation et le JSON Schema (`z.toJSONSchema`), dont `/openapi.json` et les outils MCP ont besoin |
+| pydantic | Zod 4 | une déclaration donne le type, la validation et le JSON Schema (`z.toJSONSchema`), dont `/openapi.json` et les outils MCP ont besoin ; `config.toml` fait exception, voir plus bas |
 | httpx | le `fetch` de Node, derrière un seul module | la politique de `http.py` se porte : ce qui se rejoue, et ce qui ne se rejoue jamais |
 | cryptography | `node:crypto` | AES-256-GCM pour le coffre, ECDH, HKDF et ECDSA pour Web Push |
 | `hashlib.scrypt` | `node:crypto` | le même digest, `scrypt:n:r:p:sel:empreinte` |
@@ -59,6 +61,21 @@ clés décommentées comprises. Le format du coffre de Python colle l'étiquette
 fin du texte chiffré ; Node la demande à part.
 
 Une bibliothèque de ce tableau entre avec le ticket qui s'en sert, pas avant.
+
+## Lire la configuration
+
+- **`config.toml` se lit avec des lecteurs à nous, pas avec Zod** (`packages/core/src/agent/`). Ce
+  fichier a ses propres règles : des valeurs hors bornes ramenées à la borne, des mots tolérés,
+  des clés retirées nommées avec leur remplaçante, et une ligne citée dans chaque erreur. Zod n'y
+  aurait gardé que la forme, et chaque règle aurait été une exception.
+- **`load` reçoit les secrets, il ne va pas les chercher.** Le coffre est dans `packages/db`, que
+  `core` n'importe pas. L'argument est obligatoire, pour que personne ne lise une configuration
+  sans clés en croyant les avoir. Dans l'ordre : ce que le coffre donne, puis l'environnement.
+- **Rien n'y écrit encore.** `conversion.ts` et `toml.ts` rendent un texte ; l'écrire sous verrou
+  revient à PON-870 et PON-871.
+- Les clés de la configuration et les champs lus de la base gardent leur orthographe
+  (`max_concurrent`) : ce sont les mots du fichier, de l'API et de la base, et les traduire ferait
+  deux vocabulaires.
 
 ## Node et SQLite
 
@@ -147,7 +164,8 @@ onlyBuiltDependencies:
   suit les tags `vX.Y.Z` ; aucun n'est créé pour eux.
 
 Ce que cela impose à `core` et `chat` : aucune dépendance `workspace:*` ni `catalog:` hors des
-`devDependencies` (elles n'existent pas chez le consommateur), React en `peerDependencies` pour n'en
+`devDependencies` (elles n'existent pas chez le consommateur : `core` écrit donc ses versions de
+`zod` et de `smol-toml` en toutes lettres), React en `peerDependencies` pour n'en
 avoir qu'un, et `chat` n'importe pas `core`. `scripts/consume-packages.sh` refait la preuve depuis
 un projet vide, à chaque PR qui touche la réécriture.
 

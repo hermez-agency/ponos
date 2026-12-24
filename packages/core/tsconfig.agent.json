@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "node_modules/.tmp/tsbuildinfo-agent",
+    "types": ["node"]
+  },
+  "include": ["src/agent"],
+  "references": [{ "path": "." }]
+}
