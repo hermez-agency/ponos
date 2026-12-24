@@ -507,24 +507,6 @@ export const api = {
         fetch: carrying(audio),
       })
     ),
-  /* The sentences of a reply worth saying aloud (the server drops code, tables
-   * and markup); `final` false holds back a sentence still being written. */
-  speakPlan: (text: string, language: string, final: boolean) =>
-    answer(client.POST("/api/chat/speak/plan", { body: { text, lang: language, final } })),
-  /* One sentence as a WAV, synthesised by Piper on the runner's machine. The
-   * sound is not JSON, so it does not go through `answer`. */
-  speak: async (text: string, language: string): Promise<ArrayBuffer> => {
-    const { data, response, error } = await client.POST("/api/chat/speak", {
-      body: { text, lang: language, final: true },
-      parseAs: "arrayBuffer",
-    })
-    if (response.status === 401) backToTheDoor()
-    if (!response.ok || !data) {
-      const said = refusal(error)
-      throw new ApiError(said.error || silent(response.status), response.status)
-    }
-    return data as ArrayBuffer
-  },
   /* This Ponos in one archive (transfer.py): the zip and the name the server
    * gave it. Not JSON, so it does not go through `answer`. */
   exportArchive: async (categories: string[]): Promise<{ blob: Blob; name: string }> => {
@@ -745,9 +727,6 @@ export const api = {
   testPush: (endpoint: string) => answer(client.POST("/api/push/test", { body: { endpoint } })),
   disk: () => answer(client.GET("/api/disk")),
   clean: () => answer(client.POST("/api/disk/clean")),
-  /** `ponos extras add`: an optional extra (the voice's Piper) installed and declared. */
-  installExtra: (extra: string) =>
-    answer(client.POST("/api/extras/{extra}", { params: { path: { extra } } })),
   mcp: () => answer(client.GET("/api/mcp")),
   workflows: () => answer(client.GET("/api/workflows")),
   workflow: (id: string) => answer(client.GET("/api/workflows/{workflow_id}", { params: { path: { workflow_id: id } } })),

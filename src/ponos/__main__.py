@@ -506,10 +506,10 @@ def _add_setup_commands(subparsers: argparse._SubParsersAction[argparse.Argument
     configure.set_defaults(function=command_config)
 
     extras = subparsers.add_parser(
-        "extras", help="the optional extras of the environment (voice, browser): list, add, remove"
+        "extras", help="the optional extras of the environment (browser): list, add, remove"
     )
     extras.add_argument("action", choices=("list", "add", "remove"), help="what to do")
-    extras.add_argument("extra", nargs="?", default="", help="voice, browser…")
+    extras.add_argument("extra", nargs="?", default="", help="browser")
     extras.set_defaults(function=command_extras)
 
     listing = subparsers.add_parser(

@@ -128,9 +128,23 @@ def a_retired_key_still_in_a_file_is_refused_and_named() -> None:
     for table in conversion.RETIRED_TABLES:
         if table == "notion":
             continue  # said in its own words: see the next case
+        if table in schema.IGNORED_TABLES:
+            continue  # passed over: see `an_old_voice_configuration_still_loads`
         [said] = _refused(f"[{table}]\nanything = 1\n")
         assert said.startswith(f"line 1: [{table}] is not a table of config.toml"), said
     assert C.Runner().credit_reserve_percent == 5 and C.Runner().push is True
+
+
+@case
+def an_old_voice_configuration_still_loads() -> None:
+    """`[speech]` set up a voice Ponos no longer has: passed over, and the rest is read."""
+    config = _config(
+        '[speech]\nenabled = false\nvoice_en = "en_US-lessac-medium"\n\n'
+        '[install]\nextras = ["voice"]\n\n[runner]\nmax_concurrent = 4\n'
+    )
+    assert config.runner.max_concurrent == 4
+    [said] = _refused("[speech]\nspeed = 100\n\n[runner]\nnonsense = 1\n")
+    assert said.startswith("line 5: runner.nonsense is not a key"), said
 
 
 @case

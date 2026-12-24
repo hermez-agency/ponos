@@ -8,8 +8,8 @@ import { ConsolePane } from "./console-pane"
  * Every chunk of a streamed answer, every change of the console's state draws
  * the conversation again; a message already said must not be — with its Markdown,
  * a hundred of them were most of a keystroke. Each message is counted where it
- * is drawn (`ChatMessage`), with the voice ready, since the Listen callback
- * every answer is handed is what used to change at each render.
+ * is drawn (`ChatMessage`): a callback every answer is handed, new at each
+ * render, is what used to draw them all.
  *
  * Around it, only what it reads: the console's state, which a test changes to
  * draw the conversation again, and `useChat`'s messages. The bar and the
@@ -112,7 +112,7 @@ beforeEach(() => {
   world.listeners.clear()
   world.messages = [text("u1", "user", "Hello"), text("a1", "assistant", "Hi there")]
   world.state = {
-    chat: { id: "c1", title: "", speech: { ready: true }, dictation: { ready: true } },
+    chat: { id: "c1", title: "", dictation: { ready: true } },
     transcript: [],
     busy: false,
     commanding: false,

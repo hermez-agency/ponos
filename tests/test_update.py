@@ -1063,7 +1063,7 @@ def _fake_installer() -> Iterator[Path]:
 def an_update_installs_the_declared_extras_into_the_new_environment(
     installation: tuple[Callable[..., str], Path, str],
 ) -> None:
-    """Piper installed by hand disappeared at every update: the environment is made anew.
+    """A package installed by hand disappeared at every update: the environment is made anew.
 
     With `[install] extras` the new version's environment holds the extra
     before `app` points at it, and an extra that cannot be installed is said
@@ -1097,7 +1097,7 @@ def an_update_installs_the_declared_extras_into_the_new_environment(
 def an_extra_installed_by_hand_is_declared_and_kept_by_the_next_update(
     installation: tuple[Callable[..., str], Path, str],
 ) -> None:
-    """The user's Piper: installed by hand, no line in the config — it must survive.
+    """An extra installed by hand, no line in the config: it must survive.
 
     The first update that finds the environment in use holding an extra
     declares it, and installs it into the new one. When the update was made by
@@ -1112,7 +1112,7 @@ def an_extra_installed_by_hand_is_declared_and_kept_by_the_next_update(
         assert update.install(update.check(app, "main"), 600, app) == ""
         current = app.resolve()
         assert environment.declared() is None and not _has_module(current)
-        # By hand, as `pip install piper-tts` did.
+        # By hand, as `pip install` does.
         site = next((current / environment.VENV / "lib").glob("python*/site-packages"))
         (site / "fake_extra.py").write_text("READY = True\n", encoding="utf-8")
         (site / "fake_extra-1.0.dist-info").mkdir()
@@ -1137,3 +1137,55 @@ def an_extra_installed_by_hand_is_declared_and_kept_by_the_next_update(
         assert lost == {} and fresh
         assert environment.declared() == ["fakeextra"] and _has_module(app.resolve())
         assert environment.sync(app.resolve()) == ({}, False), "checked again at every pass"
+
+
+@case
+def an_installation_that_still_declares_the_voice_starts_and_updates(
+    installation: tuple[Callable[..., str], Path, str],
+) -> None:
+    """`[speech]` and the `voice` extra are gone; a file that has them is left working.
+
+    The configuration loads and is still saved from the console, the update is
+    made without a missing extra to report — even when the version that made the
+    environment, which knew the extra, wrote that this one does not offer it.
+    """
+    from ponos import environment
+
+    commit, app, _first = installation
+    path = C.config_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "[runner]\nmax_concurrent = 2\n\n"
+        '[speech]\nenabled = true\nvoice_fr = "fr_FR-siwis-medium"\nspeed = 120\n\n'
+        '[install]\nextras = ["voice", "fakeextra"]\n',
+        encoding="utf-8",
+    )
+    assert C.load(path).runner.max_concurrent == 2
+    C.edit(path, [("runner", "max_concurrent", 3)])
+    assert C.load(path).runner.max_concurrent == 3
+    assert "[speech]" in path.read_text(encoding="utf-8"), "a save takes nothing out"
+
+    told: list[str] = []
+    original, update.app_dir = update.app_dir, lambda: app
+    try:
+        with _fake_installer():
+            second = commit("two", _with_extra)
+            assert update.install(update.check(app, "main"), 600, app) == ""
+            assert _head(app) == second and _has_module(app.resolve()), "the other extra is kept"
+            assert environment.failures(app.resolve()) == {}
+
+            # What the version before this one leaves behind it.
+            left = app.resolve() / environment.VENV / environment.EXTRA_FAILURES
+            left.write_text('{"voice": "this version has no `voice` extra"}', encoding="utf-8")
+            assert environment.failures(app.resolve()) == {}
+            assert update.heal_extras(lambda title, said: told.append(said)) == ""
+            assert told == [] and not left.exists()
+
+            # The voice alone is nothing to install.
+            path.write_text('[install]\nextras = ["voice"]\n', encoding="utf-8")
+            third = commit("three")
+            assert update.install(update.check(app, "main"), 600, app) == ""
+            assert _head(app) == third and environment.failures(app.resolve()) == {}
+            assert update.heal_extras(lambda title, said: told.append(said)) == "" and told == []
+    finally:
+        update.app_dir = original

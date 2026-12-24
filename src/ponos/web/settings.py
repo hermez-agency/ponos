@@ -1081,7 +1081,6 @@ def _fallback(config: Config, entry: Field) -> object:
         "notify": config.notify,
         "web": config.web,
         "openrouter": config.openrouter,
-        "speech": config.speech,
         "browser": config.browser,
         "computer": config.computer,
         "claude": config.claude,

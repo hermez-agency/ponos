@@ -42,10 +42,9 @@ An environment is also lost under its feet when the distribution moves to
 another Python: `.venv` names an interpreter (`executable` in `pyvenv.cfg`) that
 the upgrade removed. `ensure` sees it with a `stat`, and makes it again.
 
-Optional extras (`voice`, `browser`) are *declared*, never guessed: `[install]
-extras` in `config.toml`. A new environment is built from scratch, so Piper
-installed by hand in the one before it was lost at every update, and the console
-said it was not installed. Each version ships `requirements-<extra>.txt` beside
+Optional extras (`browser`) are *declared*, never guessed: `[install]
+extras` in `config.toml`. A new environment is built from scratch, so a
+package installed by hand in the one before it was lost at every update. Each version ships `requirements-<extra>.txt` beside
 `requirements.txt` (the same export, with the extra, hashes included) and
 `create` installs the declared ones after the base — *before* the version is
 pointed at. An extra that cannot be installed does not stop the update: the
@@ -53,7 +52,7 @@ version is the better one, only without that feature, and `.venv/ponos-extras.js
 says which one is missing and why, for `ponos doctor`, the console and the
 notification. The first pass on this code, when `[install]` is still absent,
 reads the extras already installed — in the environment in use and in the version
-kept for going back — and declares them: an installation that had Piper keeps it.
+kept for going back — and declares them: an installation that had one keeps it.
 
 In a container none of this: the image installs `requirements.txt` into its own
 Python when it is built.
@@ -88,6 +87,10 @@ REQUIREMENTS = "requirements.txt"
 # be installed (`{extra: why}`), and the declaration a version was last checked against.
 EXTRA_FAILURES = "ponos-extras.json"
 EXTRA_CHECKED = "ponos-extras.checked"
+
+# Extras Ponos no longer has and a file may still declare: `voice` was Piper, the
+# console reading its answers aloud. Passed over rather than reported missing.
+RETIRED_EXTRAS = frozenset({"voice"})
 
 # The uv fetched when the machine has no way to install a package. Pinned, with
 # the sums of its release page: a new one is a commit that changes both.
@@ -332,11 +335,12 @@ def available(app: Path) -> dict[str, list[str]]:
 
 
 def declared() -> list[str] | None:
-    """`[install] extras` of `config.toml`; None when the file does not say (yet)."""
+    """`[install] extras` of `config.toml`, less the retired; None when the file does not say (yet)."""
     table = config_module.read_raw(config_module.config_path()).get("install")
     if not isinstance(table, dict) or not isinstance(table.get("extras"), list):
         return None
-    return list(dict.fromkeys(str(name).strip().lower() for name in table["extras"] if name))
+    named = dict.fromkeys(str(name).strip().lower() for name in table["extras"] if name)
+    return [name for name in named if name not in RETIRED_EXTRAS]
 
 
 def _write(extras: list[str]) -> str:
@@ -391,7 +395,7 @@ def present(app: Path, sources: list[Path]) -> list[str]:
 def declare(app: Path, sources: list[Path]) -> list[str]:
     """The extras to install: the declaration, or — the first time — what is already there.
 
-    An installation from before the declaration has `piper-tts` in the
+    An installation from before the declaration may have an extra in the
     environment in use, put there by hand, and no line that says so: the extras
     found in `sources` are written to `[install]` so that this update, and the
     next ones, keep them. Once the table is there it is the user's word, and
@@ -407,16 +411,22 @@ def declare(app: Path, sources: list[Path]) -> list[str]:
 
 
 def failures(app: Path) -> dict[str, str]:
-    """The declared extras the environment of `app` could not be given, with why."""
+    """The declared extras the environment of `app` could not be given, with why.
+
+    A retired one is left out: the version that made the environment may have
+    still known it, and written that this one does not offer it.
+    """
     try:
         said = json.loads((app / VENV / EXTRA_FAILURES).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
-    return {str(k): str(v) for k, v in said.items()} if isinstance(said, dict) else {}
+    if not isinstance(said, dict):
+        return {}
+    return {str(k): str(v) for k, v in said.items() if k not in RETIRED_EXTRAS}
 
 
 def describe_failures(lost: dict[str, str]) -> str:
-    """“the `voice` extra is not installed: …” — for the log, the notification and doctor."""
+    """“the `browser` extra is not installed: …” — for the log, the notification and doctor."""
     return "; ".join(f"the `{extra}` extra is not installed: {why}" for extra, why in lost.items())
 
 
@@ -495,7 +505,7 @@ def sync(app: Path) -> tuple[dict[str, str], bool]:
     Called at the top of a pass, under the run lock. Cheap when there is nothing
     to do: the declaration it last checked is stamped inside the environment.
     This is how an installation updated onto this code by a version that knew of
-    no extras gets its Piper back — read from the version kept for going back.
+    no extras gets its own back — read from the version kept for going back.
     """
     if in_container() or stale(app):
         return {}, False

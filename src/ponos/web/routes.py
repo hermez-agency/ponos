@@ -28,7 +28,6 @@ and FastAPI runs such a route on a thread of its own — which is what
 from __future__ import annotations
 
 import hmac
-import importlib
 import json
 import logging
 import queue
@@ -48,7 +47,6 @@ from starlette.convertors import Convertor, register_url_convertor
 from .. import (
     activity,
     browser,
-    environment,
     journal,
     notifications,
     orca,
@@ -56,10 +54,8 @@ from .. import (
     preview,
     projectless,
     push,
-    speech,
     store,
     transfer,
-    update,
     vault,
     vault_store,
     voice,
@@ -370,14 +366,6 @@ class RunAgentInput(Payload):
     runId: str = ""  # noqa: N815
     messages: list[Any] = Field(default_factory=list)
     forwardedProps: dict[str, Any] | None = None  # noqa: N815
-
-
-class Say(Payload):
-    """A reply, or a part of one, to be read aloud — see `speech.plan`."""
-
-    text: str = ""
-    lang: str = ""
-    final: bool = True
 
 
 class Title(Payload):
@@ -1794,25 +1782,6 @@ def read_chat(request: Request, identifier: str) -> Response:
     return answer(_api(request).chat.get(identifier, blank=True).read())
 
 
-@router.post("/api/chat/speak/plan", response_model=answers.SpeechPlan)
-def speak_plan(request: Request, payload: Say = Body(default_factory=Say)) -> Response:
-    return answer(_api(request).chat.speech_plan(payload.text, payload.lang, payload.final))
-
-
-@router.post("/api/chat/speak", response_class=Response)
-def speak(request: Request, payload: Say = Body(default_factory=Say)) -> Response:
-    """One sentence of a reply, spoken: a WAV, synthesised by Piper on this machine."""
-    try:
-        sound = _api(request).chat.speak(payload.text, payload.lang)
-    except speech.Unavailable as error:
-        return fail(503, str(error))
-    except speech.SpeechError as error:
-        return fail(502, str(error))
-    except ValueError as error:
-        return fail(400, str(error))
-    return Response(sound, media_type="audio/wav", headers={"Cache-Control": "no-store"})
-
-
 @router.post("/api/chat/{identifier:attachment}/model", response_model=answers.ChatState)
 def choose_chat_model(
     request: Request, identifier: str, payload: Model = Body(default_factory=Model)
@@ -2114,20 +2083,6 @@ def ticket_idea(request: Request, number: int) -> Response:
 @router.post("/api/ideas/{number:int}/reopen", response_model=answers.Idea)
 def reopen_idea(request: Request, number: int) -> Response:
     return answer(_api(request).reopen_idea(number))
-
-
-@router.post("/api/extras/{extra}", response_model=answers.Ok)
-def install_extra(extra: str) -> Response:
-    """`ponos extras add`, from the console: install the extra and declare it (an admin's)."""
-    version = update.installed_version()
-    if version is None:
-        return fail(409, "this Ponos was not installed by install.sh: it has no environment")
-    problem = environment.add(version, extra)
-    if problem:
-        return fail(502, problem)
-    # The console runs in the environment it has just installed into.
-    importlib.invalidate_caches()
-    return answer({"ok": True})
 
 
 @router.post("/api/disk/clean", response_model=answers.Cleaned)

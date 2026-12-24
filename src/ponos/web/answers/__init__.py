@@ -115,8 +115,6 @@ from .conversation import (
     OpenRouterModel,
     OpenRouterModels,
     Queued,
-    Speaking,
-    SpeechPlan,
     Talk,
     Transcribed,
 )
@@ -617,8 +615,6 @@ __all__ = [
     "SkillOpened",
     "Skills",
     "Solution",
-    "Speaking",
-    "SpeechPlan",
     "Statistics",
     "StatisticsDay",
     "StatusCount",
