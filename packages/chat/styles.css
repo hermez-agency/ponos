@@ -1,0 +1,16 @@
+/* What `@ponos/chat` asks of the stylesheet that imports it, after Tailwind 4:
+
+     @import "tailwindcss";
+     @import "tw-animate-css";
+     @import "./theme.css";            Brand Assets' (`hermez-theme` in its registry)
+     @import "@ponos/chat/styles.css";
+
+   The components are written in Tailwind classes against the theme's colours, so
+   Tailwind has to read them to emit the ones they use. */
+@source "./dist";
+
+@theme {
+  /* The words of a message, a step larger than the page's small print. */
+  --text-message: 0.9375rem;
+  --text-message--line-height: 1.6;
+}

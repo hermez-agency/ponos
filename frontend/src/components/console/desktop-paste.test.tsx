@@ -1,12 +1,13 @@
 import { readFileSync } from "node:fs"
 
+import { Composer } from "@ponos/chat"
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
 import type { Attached, Project } from "@/lib/types"
 
-import { Composer } from "./composer"
+import { ConsoleChat } from "./chat-kit"
 import { PictureDialog } from "./project-picture"
 
 /* A screenshot pasted in the desktop app, whose webview (WebKitGTK) announces
@@ -63,7 +64,11 @@ function draw() {
     async (_file: File, name: string): Promise<Attached> =>
       ({ id: `id-${name}`, name, kind: "image", size: 4 }) as Attached
   )
-  render(<Composer busy={false} placeholder="Write" upload={upload} onSend={onSend} />)
+  render(
+    <ConsoleChat>
+      <Composer busy={false} placeholder="Write" upload={upload} onSend={onSend} />
+    </ConsoleChat>
+  )
   return { onSend, upload, field: screen.getByRole("textbox", { name: "Write" }) as HTMLTextAreaElement }
 }
 

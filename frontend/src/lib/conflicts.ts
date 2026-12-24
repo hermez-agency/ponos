@@ -14,7 +14,7 @@
  * board arrived was said on every load of every tab. What has been shown is
  * remembered, by ticket and by sentence: a refusal is news once.
  *
- * Imports nothing, like `composer.ts`, so that `node --test` reads it as it is.
+ * Imports nothing, like `thinking.ts`, so that `node --test` reads it as it is.
  */
 
 /** The runner's refusal, as `reports.py` journals it. */

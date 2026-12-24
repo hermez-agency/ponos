@@ -1,6 +1,6 @@
 /* What the version at the top right says about an update, without the DOM.
  *
- * Kept apart from the badge for the same reason `composer.ts` is: `node --test`
+ * Kept apart from the badge for the same reason `thinking.ts` is: `node --test`
  * reads this file as it is, so it imports nothing — not even the type the
  * server's answer is declared under, which is repeated here as the little of it
  * these decisions need.

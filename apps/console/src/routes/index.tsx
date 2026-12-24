@@ -1,4 +1,4 @@
-import { Conversation } from "@ponos/chat"
+import { Flow } from "@ponos/chat"
 import { createFileRoute } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/")({ component: Home })
@@ -8,10 +8,9 @@ function Home() {
   return (
     <main>
       <h1>Ponos</h1>
-      <Conversation
-        labels={{ conversation: "Conversation", user: "You", assistant: "Ponos" }}
-        messages={[{ id: "1", role: "assistant", text: "The TypeScript console is being written." }]}
-      />
+      <p>
+        <Flow text="The TypeScript console is being written." />
+      </p>
     </main>
   )
 }

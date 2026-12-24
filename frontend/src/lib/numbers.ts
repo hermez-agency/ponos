@@ -9,7 +9,7 @@
  * The locale is a module-level value, set by `i18n.ts` whenever the language
  * changes, so that a caller says `money(n)` and nothing more. This module
  * imports nothing, so that `node --test` reads it as it stands, like
- * `composer.ts`; what `count` returns is the English sentence and its
+ * `thinking.ts`; what `count` returns is the English sentence and its
  * parameters, translated where it is drawn, like `thinking.ts`.
  */
 

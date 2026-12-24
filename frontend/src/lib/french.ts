@@ -842,8 +842,8 @@ export const FRENCH: Record<string, string> = {
   "answered in {{time}}": "répondu en {{time}}",
   "after {{time}}": "au bout de {{time}}",
   "Show earlier messages": "Afficher les précédents",
-  // Brand Assets' chat kit, in `components/chat`: the words it said in French
-  // only, in the French it said them in.
+  // The words `@ponos/chat` is given (`components/console/chat-kit.tsx`), in the
+  // French Brand Assets' chat kit, where it comes from, said them in.
   Conversation: "Conversation",
   "Last message": "Dernier message",
   You: "Vous",

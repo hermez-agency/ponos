@@ -306,3 +306,10 @@ export function useT(): typeof translate {
   React.useSyncExternalStore(hearMerges, () => merges)
   return translate
 }
+
+/** Changes whenever `t` may answer something else: what is built once from its
+ *  words, for the whole page, is built again when this does. */
+export function useWording(): string {
+  const code = useLanguage()
+  return `${code}:${React.useSyncExternalStore(hearMerges, () => merges)}`
+}

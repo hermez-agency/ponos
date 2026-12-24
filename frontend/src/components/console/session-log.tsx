@@ -1,11 +1,11 @@
 import * as React from "react"
+import { clock } from "@ponos/chat"
 import { ArrowDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Circle, CircleCheck, LoaderCircle, TriangleAlert } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { useSteps } from "@/hooks/use-console"
 import { counted, useT } from "@/lib/i18n"
-import { clock } from "@/lib/composer"
 import { FOLDED, everythingOpen, isOpen, outline, toggled, type Line, type Unfolded } from "@/lib/outline"
 import { reading } from "@/lib/phase"
 import { advance, readPlan, type Task } from "@/lib/plan"

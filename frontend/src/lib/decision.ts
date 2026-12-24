@@ -5,7 +5,7 @@
  * is called, whether a click is enough or opens a field first, and whether
  * what was typed is enough to send — that is here, plain data in and out, so
  * that `node --test` holds it to what it says. Imports nothing, like
- * `composer.ts`.
+ * `thinking.ts`.
  *
  * The sentences are English, and are the keys `t()` translates: see `french.ts`.
  */

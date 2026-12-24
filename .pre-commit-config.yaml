@@ -63,7 +63,7 @@ repos:
         pass_filenames: false
 
       - id: static-built-from-frontend
-        name: web/static changes come with frontend/
+        name: web/static changes come with frontend/ or packages/chat/
         entry: python3 scripts/check-static.py
         language: system
         files: ^src/ponos/web/static/

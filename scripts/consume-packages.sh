@@ -26,6 +26,7 @@ cat > package.json <<JSON
   "dependencies": {
     "@ponos/chat": "git+file://$repository#$commit&path:/packages/chat",
     "@ponos/core": "git+file://$repository#$commit&path:/packages/core",
+    "@tanstack/ai": "1.0.0",
     "react": "19.2.9",
     "react-dom": "19.2.9"
   },
@@ -43,18 +44,28 @@ onlyBuiltDependencies:
   - "@ponos/core"
 YAML
 cat > page.tsx <<'TSX'
-import { Conversation } from "@ponos/chat"
+import { ChatConversation, ChatMessage, ChatProvider, type ChatKit } from "@ponos/chat"
+import { Button } from "@ponos/chat/ui/button"
 import { bare, Voice } from "@ponos/core"
 import { readFile } from "@ponos/core/agent"
 import { renderToStaticMarkup } from "react-dom/server"
 
+// The words this page draws; a real application has to give them all.
+const kit = {
+  words: {
+    conversation: { label: "Conversation", last: "Dernier message" },
+    message: { user: "Vous", assistant: "Ponos" },
+  },
+} as ChatKit
 const page = renderToStaticMarkup(
-  <Conversation
-    labels={{ conversation: "Conversation", user: "Vous", assistant: "Ponos" }}
-    messages={[{ id: "1", role: "user", text: bare("ab-cd") }]}
-  />,
+  <ChatProvider kit={kit}>
+    <ChatConversation>
+      <ChatMessage message={{ id: "1", role: "user", parts: [{ type: "text", content: bare("ab-cd") }] }} />
+    </ChatConversation>
+    <Button>Envoyer</Button>
+  </ChatProvider>,
 )
-if (!page.includes(">abcd<")) throw new Error(page)
+for (const said of ["abcd", "Vous", "Envoyer"]) if (!page.includes(said)) throw new Error(`${said}: ${page}`)
 if (new Voice("fr").language !== "fr") throw new Error("the language is lost")
 if (typeof readFile !== "function") throw new Error("the Agent's entry is missing")
 console.log(page)
@@ -63,4 +74,5 @@ TSX
 pnpm install --no-frozen-lockfile
 pnpm exec tsc --strict --module nodenext --jsx react-jsx --skipLibCheck --types react page.tsx
 node page.js
+test -f node_modules/@ponos/chat/styles.css
 echo "consumed at $commit"

@@ -1,25 +1,14 @@
 import * as React from "react"
-import { Check, ChevronsUpDown } from "lucide-react"
+import { ModelList as List, ModelPicker as Picker, type ModelGroup, type ModelOption } from "@ponos/chat"
 import { Link } from "react-resource-view"
 import { toast } from "sonner"
 
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { api, why } from "@/lib/api"
 import { t as translate, useT } from "@/lib/i18n"
-import type { ChatModels } from "@/lib/types"
-import { cn } from "@/lib/utils"
-
 import { closeTalk } from "@/lib/talk"
+import type { ChatModels } from "@/lib/types"
+
+import { ConsoleChat } from "./chat-kit"
 
 /* The model a session runs on, chosen from the session itself.
  *
@@ -62,72 +51,58 @@ export const priced = (input?: number | null, output?: number | null): string =>
   return `${dollars(input)} / ${dollars(output)}`
 }
 
-/** The picker's list, shared by every place that chooses a model — the chat's,
- * a new ticket's, a recurrence's, a blocked ticket's. `empty` is the line that
+/** What the list is made of, wherever it is drawn. `empty` is the line that
  * stands for "no model of its own", for the places where that is an answer. */
-export function ModelList({
-  model,
-  models,
-  reading,
-  pick,
-  empty,
-  settingsTo,
-  onSettings,
-  extra = [],
-}: {
-  model: string
+interface Listed {
   models: ChatModels | null
-  reading: boolean
-  pick: (id: string) => void
   empty: string
   settingsTo: string
   onSettings: () => void
   /** Values the board already holds, which no list above names: still choosable. */
   extra?: string[]
-}) {
+}
+
+function useListed({ models, empty, settingsTo, onSettings, extra = [] }: Listed) {
   const t = useT()
-  const recent = models?.recent ?? []
   const claude = models?.claude ?? []
   const router = models?.openrouter
   const known = models ?? undefined
   const named = new Set([...claude.map((item) => item.id), ...(router?.models ?? []).map((item) => item.id)])
-  const others = extra.filter((id) => id && !named.has(id))
-  return (
-    <Command>
-      <CommandInput placeholder={t("Search a model…")} />
-      <CommandList>
-        <CommandEmpty>{reading ? t("Reading the models…") : t("No such model")}</CommandEmpty>
-        {recent.length ? (
-          <CommandGroup heading={t("Recently used")}>
-            {recent.map((id) => (
-              <Choice key={`recent:${id}`} id={id} name={modelName(id, known)} model={model} pick={pick} models={known} />
-            ))}
-          </CommandGroup>
-        ) : null}
-        <CommandGroup heading="Claude">
-          <CommandItem value="default" onSelect={() => pick("")} data-model-option="">
-            <Check className={cn("size-4", model === "" ? "opacity-100" : "opacity-0")} />
-            {empty}
-          </CommandItem>
-          {claude.map((item) => (
-            <Choice key={item.id} id={item.id} name={item.name} model={model} pick={pick} />
-          ))}
-        </CommandGroup>
-        {others.length ? (
-          <CommandGroup heading={t("On the board")}>
-            {others.map((id) => (
-              <Choice key={id} id={id} name={id} model={model} pick={pick} />
-            ))}
-          </CommandGroup>
-        ) : null}
-        {router?.configured && router.models.length ? (
-          <CommandGroup heading="OpenRouter">
-            {router.models.map((item) => (
-              <Choice key={item.id} id={item.id} name={item.name} model={model} pick={pick} models={known} />
-            ))}
-          </CommandGroup>
-        ) : null}
-      </CommandList>
+
+  // The price and the tools are OpenRouter's to say: a Claude model has neither.
+  const option = (id: string): ModelOption => {
+    const listed = router?.models.find((item) => item.id === id)
+    const price = priced(listed?.input, listed?.output)
+    return {
+      id,
+      name: modelName(id, known),
+      detail: price
+        ? { text: t("{{price}} per million tokens", { price }), title: t("Dollars per million tokens, read / written") }
+        : undefined,
+      warning:
+        listed?.tools === false
+          ? { text: t("no tools"), title: t("Cannot use tools, which Claude Code needs to work") }
+          : undefined,
+    }
+  }
+
+  const groups: ModelGroup[] = [
+    { key: "recent", heading: t("Recently used"), models: (models?.recent ?? []).map(option) },
+    { key: "claude", heading: "Claude", models: [{ id: "", name: empty }, ...claude] },
+    {
+      key: "board",
+      heading: t("On the board"),
+      models: extra.filter((id) => id && !named.has(id)).map((id) => ({ id, name: id })),
+    },
+    {
+      key: "openrouter",
+      heading: "OpenRouter",
+      models: router?.configured ? router.models.map((item) => option(item.id)) : [],
+    },
+  ]
+
+  const footer = (
+    <>
       {router && !router.configured ? (
         <p className="text-muted-foreground border-t px-3 py-2 text-xs leading-relaxed">
           {t("Only the Claude models, until OpenRouter is configured.")}{" "}
@@ -141,7 +116,27 @@ export function ModelList({
           {router.error}
         </p>
       ) : null}
-    </Command>
+    </>
+  )
+  return { groups, footer }
+}
+
+/** The picker's list, shared by every place that chooses a model — the chat's,
+ * a new ticket's, a recurrence's, a blocked ticket's. */
+export function ModelList({
+  model,
+  reading,
+  pick,
+  ...listed
+}: Listed & {
+  model: string
+  reading: boolean
+  pick: (id: string) => void
+}) {
+  return (
+    <ConsoleChat>
+      <List value={model} reading={reading} onPick={pick} {...useListed(listed)} />
+    </ConsoleChat>
   )
 }
 
@@ -190,88 +185,28 @@ export function ModelPicker({
 
   const label = model ? modelName(model, models ?? undefined) : t("Default model")
 
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="sm"
-            role="combobox"
-            aria-expanded={open}
-            aria-label={t("Model of this conversation")}
-            data-model-picker
-            className={cn("text-muted-foreground max-w-48 gap-1 px-2 font-mono text-xs", className)}
-          >
-            <span className="truncate">{label}</span>
-            <ChevronsUpDown className="size-3 shrink-0 opacity-60" />
-          </Button>
-        }
-      />
-      <PopoverContent align="end" className="w-96 max-w-[calc(100vw-2rem)] p-0" data-model-list>
-        <ModelList
-          model={model}
-          models={models}
-          reading={reading}
-          pick={(id) => void pick(id)}
-          empty={t("Default model")}
-          settingsTo={settingsTo}
-          onSettings={() => {
-            setOpen(false)
-            closeTalk()
-          }}
-        />
-      </PopoverContent>
-    </Popover>
-  )
-}
+  const listed = useListed({
+    models,
+    empty: t("Default model"),
+    settingsTo,
+    onSettings: () => {
+      setOpen(false)
+      closeTalk()
+    },
+  })
 
-function Choice({
-  id,
-  name,
-  model,
-  pick,
-  models,
-}: {
-  id: string
-  name: string
-  model: string
-  pick: (id: string) => void
-  /** The catalogue, for the price and the tools of an OpenRouter model. */
-  models?: ChatModels
-}) {
-  const t = useT()
-  const listed = models?.openrouter.models.find((item) => item.id === id)
-  const price = priced(listed?.input, listed?.output)
   return (
-    <CommandItem value={`${id} ${name}`} onSelect={() => pick(id)} data-model-option={id}>
-      <Check className={cn("size-4", model === id ? "opacity-100" : "opacity-0")} />
-      <span data-model-text="" className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="leading-snug break-words">{name}</span>
-        {name !== id || price ? (
-          <span className="text-muted-foreground flex items-baseline gap-2 font-mono text-[0.65rem] leading-tight">
-            {name !== id ? (
-              <span className="min-w-0 flex-1 truncate" title={id}>
-                {id}
-              </span>
-            ) : null}
-            {price ? (
-              <span className="shrink-0" title={t("Dollars per million tokens, read / written")}>
-                {t("{{price}} per million tokens", { price })}
-              </span>
-            ) : null}
-          </span>
-        ) : null}
-      </span>
-      {listed?.tools === false ? (
-        <Badge
-          variant="outline"
-          className="border-destructive/40 text-destructive shrink-0 px-1 text-[0.6rem]"
-          title={t("Cannot use tools, which Claude Code needs to work")}
-        >
-          {t("no tools")}
-        </Badge>
-      ) : null}
-    </CommandItem>
+    <ConsoleChat>
+      <Picker
+        label={label}
+        open={open}
+        onOpenChange={setOpen}
+        className={className}
+        value={model}
+        reading={reading}
+        onPick={(id) => void pick(id)}
+        {...listed}
+      />
+    </ConsoleChat>
   )
 }

@@ -22,7 +22,12 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
 
-    "paths": { "@/*": ["./src/*"], "@mascot/*": ["../mascot/*"] },
+    "paths": {
+      "@/*": ["./src/*"],
+      "@mascot/*": ["../mascot/*"],
+      "@ponos/chat": ["../packages/chat/src/index.ts"],
+      "@ponos/chat/ui/*": ["../packages/chat/src/ui/*"]
+    },
     "allowJs": true
   },
   "include": ["src"]

@@ -67,16 +67,14 @@ vi.mock("@/lib/agui", async (original) => ({
   connectionFor: () => ({}),
 }))
 
-vi.mock("@/components/chat/chat-message", () => ({
-  ChatMessage: ({ message }: { message: Message }) => {
-    world.drawn[message.id] = (world.drawn[message.id] ?? 0) + 1
-    return <p>{message.parts.map((part) => ("content" in part ? part.content : "")).join("")}</p>
-  },
-}))
-
-vi.mock("./composer", async () => {
+vi.mock("@ponos/chat", async (original) => {
   const { useImperativeHandle } = await import("react")
   return {
+    ...(await original<typeof import("@ponos/chat")>()),
+    ChatMessage: ({ message }: { message: Message }) => {
+      world.drawn[message.id] = (world.drawn[message.id] ?? 0) + 1
+      return <p>{message.parts.map((part) => ("content" in part ? part.content : "")).join("")}</p>
+    },
     Composer: ({
       ref,
       onSend,

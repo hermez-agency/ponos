@@ -42,7 +42,8 @@
 # d'été. Elle reste ici plutôt que dans quality, qui fait le chemin critique.
 #
 # Les jobs console et e2e ne tournent, sur une pull request, que si `frontend/**`
-# (tests e2e compris) ou `src/ponos/web/**` a changé, pour ne pas payer pnpm sur
+# (tests e2e compris), `packages/chat/**` — la conversation, que la console
+# compile avec elle — ou `src/ponos/web/**` a changé, pour ne pas payer pnpm sur
 # des tickets qui n'y touchent pas ; sur chaque push vers `main` ils tournent
 # toujours, pour qu'un e2e cassé sur main se voie avant les pull request qui
 # touchent la console, au lieu de n'y apparaître que par hasard. Le serveur de
@@ -212,12 +213,14 @@ jobs:
           filters: |
             frontend:
               - 'frontend/**'
+              - 'packages/chat/**'
               - 'src/ponos/web/**'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
             typescript:
               - 'apps/**'
               - 'packages/**'
+              - 'frontend/src/theme.css'
               - 'package.json'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'

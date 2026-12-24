@@ -224,15 +224,14 @@ form sends it only with `type="submit"`: Base UI makes it a plain one. And a `Se
 values are not its words hands both as `items`, or its field shows the value.
 
 `pnpm test` runs `src/lib/*.test.ts` with Node's own test runner, which reads TypeScript as it
-is (Node 22.18 or later): what it covers is what the message bar decides without a page —
-which file it takes, what a pasted capture is called, when the arrow is off, what `>st`
-completes to — kept in `src/lib/composer.ts`, which imports nothing for that reason.
+is (Node 22.18 or later): what it covers is what the console decides without a page — how
+long a ticket was worked on, what a decision offers, which line a session is on — in modules
+that import nothing for that reason.
 
 `pnpm run test:components` is the layer between the two: Vitest, with Testing Library, draws
-one component at a time in jsdom — the message bar, a ticket's page, the statistics band —
-and checks what a reader would see: which file is refused and why, when the arrow lights
-up, which tab a ticket opens on. The tests sit beside their component as `*.test.tsx`
-(`.test.ts` stays Node's), mock what the component reads around it rather than start a
+one component at a time in jsdom — the conversation, a ticket's page, the statistics band —
+and checks what a reader would see: which message is drawn again, which tab a ticket opens
+on. The tests sit beside their component as `*.test.tsx` (`.test.ts` stays Node's), mock what the component reads around it rather than start a
 server, and ask for the English sentence of a `t("...")`, which is its key: the console is
 drawn in English there whatever the machine's language, so a French translation that
 changes moves no test.
@@ -350,8 +349,8 @@ only a choice of light made with its switch is followed.
 ## The TypeScript rewrite
 
 Ponos is being rewritten in TypeScript, in `apps/` and `packages/`, beside the Python — which stays
-what is installed, updated and released until the switch. Nothing of the rewrite runs on an
-installation, and a change to the product still goes into `src/ponos/` and `frontend/`.
+what is installed, updated and released until the switch. But for the conversation
+(`packages/chat`), nothing of the rewrite runs on an installation, and a change to the product still goes into `src/ponos/` and `frontend/`.
 
 | Directory | What it will be |
 | --- | --- |
@@ -360,7 +359,7 @@ installation, and a change to the product still goes into `src/ponos/` and `fron
 | `apps/cli` | the `ponos` command |
 | `packages/core` | the domain without a disk nor a network, and beside it (`@ponos/core/agent`) the reading of `config.toml` |
 | `packages/db` | `ponos.db`, `vault.db` and the writing of `config.toml`, as the Python does them |
-| `packages/chat` | the conversation, as components |
+| `packages/chat` | the conversation, as components — **already the console's**, see below |
 
 ```sh
 pnpm install
@@ -377,6 +376,12 @@ this way, what replaces each Python library, how the console and the daemon talk
 `notes/reecriture-typescript/parite.md`, every module, route, tool, command, setting, table and
 suite, with the ticket that ports it. A port keeps the behaviour, brings its tests, and writes down
 what differs and why.
+
+Today's console compiles `packages/chat` from its source, so a change there is a change to the product. Rebuild `frontend/` with it, and
+run both suites. It holds no text, no request and no notion of a ticket; the console gives it
+those in `frontend/src/components/console/chat-kit.tsx`. `pnpm --filter @ponos/chat run example`
+shows it alone, in English and in French (`packages/chat/example/`), and
+`pnpm exec vitest run --project chat` runs its tests.
 
 The new code refuses to start on the installation's state: give it one of its own,
 `XDG_STATE_HOME=$(mktemp -d)`. Two daemons on one board would run the same ticket twice.
