@@ -90,7 +90,8 @@ function each(desk: BoardDesk, tickets: readonly TicketRecord[], what: string, w
 export function sweep(desk: BoardDesk): number {
   const { board } = desk
   const adopted = new Set(followedSessions(board).map(({ ticket }) => ticket))
-  const closed = interrupted(board, new Set([...heldTickets(), ...adopted]))
+  // Those of this process too: between a session and its pull request, no session holds the run.
+  const closed = interrupted(board, new Set([...heldTickets(), ...adopted, ...desk.journals.keys()]))
   if (closed > 0) desk.say(`  ↺ ${closed} run(s) left open by a dead runner, closed`)
   const running = listTickets(board, { status: STATUS.running })
   const origins = claimed(board)

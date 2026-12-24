@@ -1,10 +1,10 @@
 /** What is run next, and what a runner that died left behind — `board.py`. */
 
-import { claim, listTickets } from "@ponos/db"
+import { claim, commentTicket, endedRunsOf, listTickets, Run, RUNNER_NAME, type TicketRecord } from "@ponos/db"
 import { expect, test } from "vitest"
 
 import { InHand } from "../src/board/in-hand.ts"
-import { Queue } from "../src/board/queue.ts"
+import { isAnswered, Queue } from "../src/board/queue.ts"
 import { closeMerged, releaseWaiting, sweep } from "../src/board/upkeep.ts"
 import { pass } from "../src/pass.ts"
 import { bench, type Bench, coded, pulls } from "./bench.ts"
@@ -54,6 +54,18 @@ test("a ticket a dead runner left claimed goes back to ready, once it is old eno
   expect([old, recent, other].map((one) => at.now(one).status)).toEqual(["ready", "progress", "progress"])
 })
 
+test("a run a dead runner left open is closed, and the one being delivered here is not", () => {
+  const at = bench()
+  const [here, dead] = [at.ticket("Being delivered"), at.ticket("Left")]
+  const [run] = [here, dead].map(({ id }) => Run.start(at.board, { ticket: id }, { describe: () => [] }))
+  if (!run) throw new Error("no run was opened")
+  // Its session is over and its pull request not opened yet: nothing holds it but this process.
+  at.run.journals.set(here.id, { run, answer: "", caveats: [], summary: "" })
+  sweep(at.run)
+  expect(endedRunsOf(at.board, here.id)).toEqual([])
+  expect(endedRunsOf(at.board, dead.id)).toMatchObject([{ status: "failed" }])
+})
+
 test("one it was publishing is asked about rather than published twice", () => {
   const at = bench()
   const post = at.ticket("Post", { status: "progress", kind: "publication", agent: at.run.agentLabel })
@@ -84,4 +96,22 @@ test("a pull request merged by hand closes its ticket, once", async () => {
   expect(await closeMerged(at.make())).toBe(0)
   expect(pulls(at)).toHaveLength(1)
   expect(listTickets(at.board)).toHaveLength(1)
+})
+
+test("somebody's word under a report wakes a ticket, and nothing else does", () => {
+  const at = bench()
+  const told = (values: { agent?: string }, ...comments: [text: string, author?: string][]) => {
+    const ticket: TicketRecord = at.ticket("Asked", { status: "blocked", agent: at.run.agentLabel, ...values })
+    for (const [text, author = RUNNER_NAME] of comments) commentTicket(at.board, ticket.id, text, { author })
+    return isAnswered(at.run, ticket)
+  }
+  const report: [string] = [at.run.voice.report("🙋 Stuck", "which page")]
+  expect(told({}, report, ["The staging one.", "Someone"])).toBe(true)
+  expect(told({ agent: "" }, report, ["Yes.", "Someone"])).toBe(true)
+  expect(told({}, report)).toBe(false)
+  expect(told({}, ["A remark.", "Someone"])).toBe(false)
+  // Naming it asks it to speak, not to work.
+  expect(told({}, report, ["@ponos why?", "Someone"])).toBe(false)
+  expect(told({}, report, ["Looking at it."])).toBe(false)
+  expect(told({ agent: "ponos@desktop" }, report, ["Yes.", "Someone"])).toBe(false)
 })

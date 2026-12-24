@@ -67,7 +67,13 @@ const hook = (name) => {
   const said = execSync(command, { input: "{}", encoding: "utf8" })
   return said ? JSON.parse(said) : null
 }
-const until = (path) => { while (!existsSync(join(root, path))) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20) }
+// A case that failed takes its machine away: whoever still waits on it goes too.
+const until = (path) => {
+  while (!existsSync(join(root, path))) {
+    if (!existsSync(root)) process.exit(1)
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20)
+  }
+}
 
 if (after("--resume") && !args.includes("--session-id") && !existsSync(file)) {
   console.error("No conversation found with session ID: " + session)

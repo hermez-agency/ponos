@@ -1,12 +1,15 @@
 /** What holds the loop back or pushes it on: the reserve, a pause, a request by hand, a validation, an answer. */
 
-import { existsSync } from "node:fs"
+import { existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 
-import { beginPause, commentTicket, currentPause, endPause, pauseStopped } from "@ponos/db"
+import { PROPERTIES } from "@ponos/core"
+import { beginPause, commentTicket, currentPause, endPause, listTickets, pauseStopped } from "@ponos/db"
 import { expect, test } from "vitest"
 
 import { askLaunch, launchAnswer } from "../src/launches.ts"
+import { pass } from "../src/pass.ts"
+import { isHeld, requestStop, stopAcknowledged } from "../src/stopping.ts"
 import { coded, pulls, serving, sessions } from "./bench.ts"
 import { until } from "./fake-claude.ts"
 import { becomes, held, opened, ran, statusOf, writing } from "./scheduler-support.ts"
@@ -38,6 +41,29 @@ test("while Ponos is paused nothing starts, not even by hand; lifted, the queue 
   at.go("Held")
   endPause(at.on.state)
   await becomes(at, ticket, "done")
+})
+
+test("paused, what is due is born and what is validated waits; the pause is said once", async () => {
+  const at = opened({ play: coded() })
+  const code = at.ticket("Add a file")
+  await pass(at.run)
+  const { signals } = serving(at)
+  beginPause(at.on.state, { mode: "drain" })
+  await until(() => at.said.some((line) => line.startsWith("⏸ paused")))
+  at.set(code, { status: "validated" })
+  at.run.ledger.create("schedules", "Upkeep", {
+    [PROPERTIES.cadence]: "Daily",
+    [PROPERTIES.active]: true,
+    [PROPERTIES.next_run]: new Date(Date.now() - 60_000).toISOString(),
+  })
+  signals.nudge()
+  await until(() => listTickets(at.board).length === 2)
+  signals.nudge()
+  await new Promise((next) => setTimeout(next, 2000))
+  expect(statusOf(at, code)).toBe("validated")
+  expect(at.said.filter((line) => line.startsWith("⏸ paused"))).toHaveLength(1)
+  endPause(at.on.state)
+  await becomes(at, code, "done")
 })
 
 test("a pause whose hour has come ends by itself, and gives back the tickets it stopped", async () => {
@@ -109,4 +135,20 @@ test("an answer to a blocked ticket runs it again, and the runner's own word doe
   await becomes(at, ticket, "done")
   expect(at.claude.seen()[1]?.prompt).toContain("The blue one.")
   expect(sessions(at)).toBe(2)
+})
+
+test.each(["pause", "abandon"] as const)("a session asked to %s ends at once, its ticket left to whoever asked", async (action) => {
+  const at = opened({ play: { ...coded(), writes: { "half.txt": "half\n" }, waits: "signal" } })
+  const ticket = at.ticket("Add a file")
+  const { scheduler } = serving(at)
+  await until(() => isHeld(ticket.id) && existsSync(join(at.on.root, "ready")))
+  requestStop(ticket.id, action)
+  at.set(ticket, { status: action === "pause" ? "paused" : "cancelled" })
+  expect(await stopAcknowledged(ticket.id, 20)).toBe(true)
+  await until(() => scheduler.snapshot().busy.length === 0)
+  expect(statusOf(at, ticket)).toBe(action === "pause" ? "paused" : "cancelled")
+  expect(isHeld(ticket.id)).toBe(false)
+  expect([sessions(at), pulls(at).length]).toEqual([1, 0])
+  // The worktree too: whoever asked waits for the session to be gone, then saves it or removes it.
+  expect(readdirSync(join(at.on.state, "worktrees"))).toHaveLength(1)
 })

@@ -1,11 +1,12 @@
 /** What comes back on its own: one ticket for a moment, or why there was none — `tests/test_recurrence.py`. */
 
 import { type Property, PROPERTIES } from "@ponos/core"
-import { createTicket, listTickets, readSchedule } from "@ponos/db"
+import { createTicket, deleteWorkflow, endWorkflowRun, goingRunsOf, listTickets, occurrencesOf, readSchedule, saveWorkflow, upcomingOf } from "@ponos/db"
 import { expect, test } from "vitest"
 
 import { secondAttempt } from "../src/attempts.ts"
 import { goalOf } from "../src/goals.ts"
+import { SHELVED } from "../src/projects.ts"
 import { bornOfSchedules, launchSchedule } from "../src/recurrence.ts"
 import { bench, type BenchOptions } from "./bench.ts"
 
@@ -87,6 +88,55 @@ test("launched by hand it makes one now, paused or not, and leaves its next mome
   expect(at.schedule().next).toEqual(next)
   expect(at.schedule().last).not.toBeNull()
   expect(() => launchSchedule(at.run, "nothing")).toThrow("no schedule")
+})
+
+test("what the schedule carries, its tickets carry: a prompt, a validation, a goal that still stands", () => {
+  const at = scene({ on: "Tell the team.", validation: "forced" })
+  const { ledger } = at.run
+  const [goal, over] = [ledger.create("goals", "Ship it", { Status: "Active" }), ledger.create("goals", "Shipped", { Status: "Atteint" })]
+  for (const [hours, one] of [[2, goal], [1, over]] as const) {
+    ledger.pages.update(at.id, { [PROPERTIES.goal]: [one], [PROPERTIES.next_run]: ago(hours) })
+    bornOfSchedules(at.run)
+    for (const made of at.born()) at.set(made, { status: "done" })
+  }
+  const carried = { on_change: "Tell the team.", validation: "forced" }
+  expect(at.born()).toMatchObject([carried, carried])
+  expect(at.born().map((one) => one.goal).toSorted()).toEqual(["", goal])
+})
+
+test("an archived project lets its schedules go by, and starts them again once it is back", () => {
+  const at = scene()
+  at.run.ledger.pages.update(at.id, { [PROPERTIES.project]: [at.site] })
+  at.run.ledger.pages.update(at.site, { [SHELVED]: true })
+  expect(bornOfSchedules(at.run)).toEqual([])
+  expect(at.schedule().next?.getTime()).toBeGreaterThan(Date.now())
+  at.run.ledger.pages.update(at.site, { [SHELVED]: false })
+  at.due()
+  expect(bornOfSchedules(at.run)).toHaveLength(1)
+  expect(occurrencesOf(at.board, at.id).map(({ outcome }) => outcome).toSorted()).toEqual(["born", "skipped"])
+})
+
+test("a schedule of a workflow launches it, waits for its execution, and says when it was deleted", () => {
+  const at = scene()
+  const workflow = saveWorkflow(at.board, "", { name: "Watch", nodes: [{ id: "a", type: "prompt", text: "Look." }] })
+  at.run.ledger.pages.update(at.id, { [PROPERTIES.workflow]: workflow })
+  expect(bornOfSchedules(at.run)).toHaveLength(1)
+  expect([at.born(), goingRunsOf(at.board, at.id).length]).toEqual([[], 1])
+  at.due()
+  expect(bornOfSchedules(at.run)).toEqual([])
+  for (const { id } of goingRunsOf(at.board, at.id)) endWorkflowRun(at.board, id, "done")
+  deleteWorkflow(at.board, workflow)
+  at.due(2)
+  expect(bornOfSchedules(at.run)).toEqual([])
+  expect(at.said.join("\n")).toContain("its workflow was deleted")
+})
+
+test("a list shows the moment to come, never one that is past", () => {
+  const now = new Date()
+  const late = scene().schedule()
+  expect(upcomingOf(late, now)).toEqual(now)
+  expect(upcomingOf({ ...late, active: false }, now)).toBeNull()
+  expect(upcomingOf({ ...late, problem: "no cadence" }, now)).toBeNull()
 })
 
 test("a goal still worked toward goes with its tickets, and one that is over does not", () => {
