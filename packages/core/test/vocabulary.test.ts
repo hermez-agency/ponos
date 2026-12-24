@@ -49,6 +49,11 @@ test("a level is one of five or none, and the last is a person's", () => {
   expect((["", ...EFFORTS] as const).map(allowedEffort)).toEqual(["", "low", "medium", "high", "xhigh", "xhigh"])
 })
 
+test("a ticket's status is the word the board keeps, not the runner's name for it", () => {
+  expect(Ticket.shape.status.parse(STATUS.running)).toBe("progress")
+  expect(() => Ticket.shape.status.parse("running")).toThrow()
+})
+
 // -- tests/test_models.py, the priority
 
 test("a priority is a score from 0 to 100, and the old words still read", () => {

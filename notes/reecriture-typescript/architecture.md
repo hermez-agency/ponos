@@ -71,8 +71,10 @@ Une bibliothèque de ce tableau entre avec le ticket qui s'en sert, pas avant.
 - **`load` reçoit les secrets, il ne va pas les chercher.** Le coffre est dans `packages/db`, que
   `core` n'importe pas. L'argument est obligatoire, pour que personne ne lise une configuration
   sans clés en croyant les avoir. Dans l'ordre : ce que le coffre donne, puis l'environnement.
-- **Rien n'y écrit encore.** `conversion.ts` et `toml.ts` rendent un texte ; l'écrire sous verrou
-  revient à PON-870 et PON-871.
+- **L'écriture est dans `packages/db`** (`config-file.ts`, `conversion.ts`) : un secret part au coffre,
+  et les chemins des projets dans la base. Le verrou est celui du Python, sur le même fichier : deux
+  enregistrements faits de chaque côté s'attendent. Le texte est chargé pour de vrai avant de
+  prendre la place du fichier.
 - Les clés de la configuration et les champs lus de la base gardent leur orthographe
   (`max_concurrent`) : ce sont les mots du fichier, de l'API et de la base, et les traduire ferait
   deux vocabulaires.
@@ -94,10 +96,27 @@ Ce que `db.py` impose et que `packages/db` garde :
 - WAL, `busy_timeout` à 5 s, `synchronous = NORMAL`, clés étrangères, et `BEGIN IMMEDIATE` pour
   toute transaction qui écrit ;
 - les migrations connues par leur nom dans la table `migrations`, et `user_version` ;
+- une transaction dans une autre en fait partie, et aucune ne contient d'`await` ;
 - un fichier créé en `0600` avant que SQLite ne l'ouvre, pour que `-wal` et `-shm` le soient aussi.
 
 `node:sqlite` est synchrone : une requête lente bloque tout le processus, là où le Python servait
 chaque route dans son fil. Le démon et la console étant séparés, ils ne se bloquent pas entre eux.
+
+**Les migrations du Python ne sont pas réécrites.** Une base déjà à jour s'ouvre sans être touchée,
+une base neuve reçoit le schéma d'arrivée d'un coup (`baseline.ts`) avec le nom de toutes les
+migrations passées, et les migrations du TypeScript (`MIGRATIONS`, vide jusqu'à la bascule) prennent
+la suite, une copie du fichier faite avant. Une base plus ancienne est refusée : c'est au Python de
+la mettre à jour avant la bascule. Porter 72 migrations que toutes les installations ont passées
+aurait été du code écrit pour ne jamais servir.
+
+**Jusqu'à la bascule, une table change dans `db.py`.** `python3 scripts/db_schema.py` réécrit ensuite
+`baseline.ts` et `schema.ts` ; un test échoue si on l'oublie.
+
+**Piège de Drizzle** : un nombre calculé par un fragment `sql` revient en `BigInt`. Toujours
+`.mapWith(Number)`.
+
+**Les deux programmes sur une même base** : `test/interop.test.ts` écrit chaque table avec l'un et la
+relit avec l'autre, coffre compris. Il lance le Python du dépôt, et reste tant que le Python est livré.
 
 ## La console et le démon
 
@@ -123,6 +142,9 @@ testé (`apps/daemon/src/control.ts`).
   `flock --nonblock scheduler.lock node …`. Le verrou passe au processus Node avec le descripteur
   hérité et tient même si `flock(1)` est tué ; un `fcntl.flock` de Python est alors refusé —
   vérifié. C'est le même fichier : un démon Python et un démon TypeScript s'excluent.
+  L'autre voie est écrite et testée (`packages/db/src/lock.ts`) : le processus ouvre lui-même le
+  fichier, et `flock(1)` pose le verrou sur ce descripteur puis s'en va. Aucun lanceur n'est alors
+  nécessaire ; PON-876 choisit.
 - **Se remplacer sur place.** `process.execve` garde le pid, comme `os.execv`, mais reste
   expérimental.
 - **Les sessions adoptées.** Après un `execve`, Node ne connaît plus les enfants de l'image
@@ -190,5 +212,10 @@ quelques modules change, et avec lui les empreintes dans les noms de fichiers.
 ## Le garde-fou de l'état
 
 Jusqu'à la bascule, `stateDir` (`packages/db/src/state.ts`) refuse `~/.local/state/ponos`, qu'il soit
-sous-entendu ou nommé : il faut un `XDG_STATE_HOME` à part. `openReadOnly` ouvre une base sans
-pouvoir y écrire. PON-882 lèvera ce refus.
+sous-entendu ou nommé : il faut un `XDG_STATE_HOME` à part. `refuseInstalled` le refuse aussi à qui
+ouvre une base, un coffre ou une configuration par son chemin, liens suivis, `~/.config/ponos`
+compris. `openReadOnly` ouvre une base sans pouvoir y écrire.
+
+Le trousseau du système n'a pas de dossier à lui : quel que soit `XDG_STATE_HOME`, sa clé est celle
+du coffre installé. `installedKeyring` la lit et ne l'écrit jamais ; une clé tirée ici va dans
+`vault.key`. PON-882 lèvera ces refus.

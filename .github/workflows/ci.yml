@@ -14,7 +14,8 @@
 #   et le navigateur de Ponos (l'extra `browser` et son Chromium) — ailleurs,
 #   ses cas fonctionnels sont sautés ;
 # - typescript : la réécriture (`apps/`, `packages/`), lint, build, types et tests,
-#   et ses paquets installés depuis un projet vide ;
+#   sa base lue et écrite tour à tour avec le Python, et ses paquets installés
+#   depuis un projet vide ;
 # - console : ses types, son lint, ses tests sans navigateur et son build commité ;
 # - e2e (1 à 4) : la console dans un vrai navigateur, un quart des tests chacun ;
 # - image : le parcours complet dans l'image du `Dockerfile`.
@@ -80,7 +81,9 @@
 # console. Il installe tout le workspace. `scripts/consume-packages.sh` y installe
 # `core` et `chat` comme un autre projet le fera — par git, sans npm —, ce
 # qu'aucun test du workspace ne voit : un `workspace:*` glissé dans leurs
-# dépendances y passerait partout ailleurs.
+# dépendances y passerait partout ailleurs. Les tests de `packages/db` lancent le
+# Python du dépôt sur un board jetable, d'où `requirements.txt` ; une migration
+# ajoutée à `db.py` lance ce job aussi, parce que son schéma y est généré.
 #
 # Le job frontend ne lance rien : il rend le verdict de ces quatre jobs sous
 # le nom que la protection de `main` exige, quel que soit le nombre de shards.
@@ -221,6 +224,9 @@ jobs:
               - 'vitest.config.ts'
               - '.oxlintrc.json'
               - 'scripts/consume-packages.sh'
+              - 'scripts/db_schema.py'
+              - 'requirements.txt'
+              - 'src/ponos/{config,db,ledger,library,pages,passwords,project_settings,state,store,tickets,vault,vault_store}.py'
               - '.github/workflows/ci.yml'
 
   typescript:
@@ -237,8 +243,14 @@ jobs:
           node-version: 24
           cache: pnpm
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
       - name: Installation
-        run: pnpm install --frozen-lockfile
+        run: |
+          pnpm install --frozen-lockfile
+          python3 -m pip install --disable-pip-version-check --require-hashes -r requirements.txt
 
       - name: Lint
         run: pnpm run lint

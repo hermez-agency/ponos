@@ -347,14 +347,18 @@ installation, and a change to the product still goes into `src/ponos/` and `fron
 | `apps/daemon` | `ponos daemon`, on Node |
 | `apps/cli` | the `ponos` command |
 | `packages/core` | the domain without a disk nor a network, and beside it (`@ponos/core/agent`) the reading of `config.toml` |
-| `packages/db` | `ponos.db`, opened as the Python writes it |
+| `packages/db` | `ponos.db`, `vault.db` and the writing of `config.toml`, as the Python does them |
 | `packages/chat` | the conversation, as components |
 
 ```sh
 pnpm install
 pnpm run check               # lint, build, types and tests, as the CI's `typescript` job
 python3 scripts/parity.py    # the inventory of what is left to port, read off the Python again
+python3 scripts/db_schema.py # after a migration added to db.py: the same tables, for packages/db
 ```
+
+The tests of `packages/db` run the Python of this repository on a throwaway board, in the `.venv` of
+`uv sync` (or the interpreter `PONOS_PYTHON` names).
 
 Two notes, in French, hold the rest: `notes/reecriture-typescript/architecture.md` — why it is cut
 this way, what replaces each Python library, how the console and the daemon talk — and
