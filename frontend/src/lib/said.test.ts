@@ -1,6 +1,6 @@
 /* What the first connection repeats from the server, held to a translation.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test         (node --test, nothing to install)
  */
 import assert from "node:assert/strict"
 import { test } from "node:test"

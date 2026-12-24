@@ -2,7 +2,7 @@
  *
  * None of them is written here: each is the schema the console's OpenAPI
  * describes — `src/ponos/web/answers/`, the models its routes answer —
- * turned into TypeScript by `npm run types`, in `api-types.d.ts`. A field
+ * turned into TypeScript by `pnpm run types`, in `api-types.d.ts`. A field
  * added there is added here by running it again; the CI regenerates the file
  * and refuses a difference. What is left to write is the names: the literal
  * types have none in the schema, and are read off the field they type.

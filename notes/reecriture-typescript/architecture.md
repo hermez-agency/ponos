@@ -1,0 +1,176 @@
+# Réécriture TypeScript : l'architecture
+
+Décidé le 24/12/2026 (PON-866), sur le Python de `01a0b70ed`. Ce qui est porté, et par quel
+ticket, est dans [parite.md](parite.md). Une décision d'ici qui ne tient plus se corrige ici,
+avec sa raison.
+
+## En bref
+
+- Deux processus, comme aujourd'hui : la **console** (TanStack Start) et le **démon** (Node).
+  `ponos.db` reste la vérité entre les deux.
+- **Node 24.15 ou plus**, SQLite par `node:sqlite`, sans module natif à compiler.
+- `core` et `chat` sont partagés avec Ponos Chat par une **dépendance git figée sur un commit**,
+  sans npm ni release.
+- Le Python reste le produit livré jusqu'à la bascule. Le nouveau code refuse son état.
+
+## Le découpage
+
+| Paquet | Ce qu'il tient | Il n'importe jamais |
+| --- | --- | --- |
+| `packages/core` | le domaine : types et schémas, contexte, langue, identifiants, dates, expurgation | un module `node:`, le réseau, `db` |
+| `packages/db` | `ponos.db` et `vault.db`, les migrations, l'état sur le disque | `chat`, une app |
+| `packages/chat` | la conversation en composants React | `node:`, `db`, une notion de ticket ou de solde |
+| `apps/console` | les pages, l'API HTTP, le flux, MCP et OAuth | `apps/daemon` |
+| `apps/daemon` | le planificateur, les sessions, git et GitHub, les canaux | React |
+| `apps/cli` | la commande `ponos` | React |
+
+- **Les règles métier vivent dans `core` et `db`, jamais dans une page ni une route.** Une route
+  valide, appelle, répond.
+- **`core` a deux entrées** (PON-869) : `@ponos/core`, qui s'importe dans un navigateur, et
+  `@ponos/core/agent`, qui lit la configuration et les chemins de l'installation et que Ponos
+  Chat n'importe pas. Le code de la seconde va dans `packages/core/src/agent/`.
+- Ces frontières se vérifient : `.oxlintrc.json` refuse `node:*`, `process` et `fetch` dans
+  `core` et `chat`, et leur `tsconfig` n'a pas les types de Node.
+- **`packages/*` et les deux apps Node se compilent avec `tsc -b`** vers `dist/` ; les apps
+  importent ce `dist`, le même que reçoit un projet extérieur. La console se construit avec Vite.
+- **`frontend/` ne bouge pas** : c'est la console livrée. Il est dans le workspace pour partager
+  `chat` (PON-868), puis se vide dans `apps/console` (PON-873).
+
+## Ce qui remplace les bibliothèques Python
+
+| Python | TypeScript | Pourquoi |
+| --- | --- | --- |
+| FastAPI | les routes serveur de TanStack Start | décidé pour toute la réécriture ; les adresses et les réponses ne changent pas |
+| uvicorn | `apps/console/server.ts`, un serveur HTTP Node à nous (`srvx`) | la garde doit passer avant toute route, et Start ne sert pas de WebSocket |
+| wsproto | à choisir par PON-878, branché sur ce serveur | seuls le bureau et le terminal en ont besoin |
+| pydantic | Zod 4 | une déclaration donne le type, la validation et le JSON Schema (`z.toJSONSchema`), dont `/openapi.json` et les outils MCP ont besoin |
+| httpx | le `fetch` de Node, derrière un seul module | la politique de `http.py` se porte : ce qui se rejoue, et ce qui ne se rejoue jamais |
+| cryptography | `node:crypto` | AES-256-GCM pour le coffre, ECDH, HKDF et ECDSA pour Web Push |
+| `hashlib.scrypt` | `node:crypto` | le même digest, `scrypt:n:r:p:sel:empreinte` |
+| `tomllib` | `smol-toml` | sans dépendance |
+| `sqlite3` | `node:sqlite` et Drizzle | voir plus bas |
+| `argparse` | `parseArgs` de `node:util` | les aides et les codes de sortie se comparent au Python (PON-877) |
+| `zoneinfo` | `Intl` | compris dans Node |
+| pytest et nos lanceurs | Vitest | un seul lancement pour tout le nouveau code |
+
+Vérifié le 24/12/2026 : Node ouvre une entrée du coffre scellée par `vault_store.py`, retrouve un
+digest de `passwords.py`, et `smol-toml` lit `config.example.toml` comme `tomllib`, toutes ses
+clés décommentées comprises. Le format du coffre de Python colle l'étiquette GCM (16 octets) à la
+fin du texte chiffré ; Node la demande à part.
+
+Une bibliothèque de ce tableau entre avec le ticket qui s'en sert, pas avant.
+
+## Node et SQLite
+
+**Node 24.15 au minimum** : c'est la version de la CI et de la machine de développement, elle lit
+le TypeScript tel quel et `node:sqlite` y est sans drapeau. Node 26 est la LTS active depuis
+octobre 2026 ; PON-879 choisit celle que l'installation embarque.
+
+**`node:sqlite` plutôt que `better-sqlite3`** : le second est un module natif, à télécharger ou à
+compiler pour chaque version de Node et chaque machine. L'installation de Ponos ne demande aucun
+compilateur, et ne doit pas commencer. Le prix : l'API est encore « release candidate » dans
+Node 24, et seul Drizzle 1.0 la connaît, lui aussi en version candidate (`1.0.0-rc.6`). Tout passe
+par `packages/db` : en changer ne toucherait que lui.
+
+Ce que `db.py` impose et que `packages/db` garde :
+
+- WAL, `busy_timeout` à 5 s, `synchronous = NORMAL`, clés étrangères, et `BEGIN IMMEDIATE` pour
+  toute transaction qui écrit ;
+- les migrations connues par leur nom dans la table `migrations`, et `user_version` ;
+- un fichier créé en `0600` avant que SQLite ne l'ouvre, pour que `-wal` et `-shm` le soient aussi.
+
+`node:sqlite` est synchrone : une requête lente bloque tout le processus, là où le Python servait
+chaque route dans son fil. Le démon et la console étant séparés, ils ne se bloquent pas entre eux.
+
+## La console et le démon
+
+| Ce qui passe | Par où | Pourquoi |
+| --- | --- | --- |
+| les tickets, les statuts, les réglages d'un projet, la cloche | `ponos.db` | un ordre écrit pendant que le démon est arrêté n'est pas perdu |
+| « regarde maintenant », « redémarre » | HTTP sur un socket Unix, `daemon.sock`, dans l'état, en `0600` | une réponse dit que le démon a entendu |
+| arrêter une session, lui parler | des fichiers de l'état (`stops/`, `steering/`) | la session survit au démon, et ses hooks les lisent sans lui |
+| ce que fait une session | son journal, suivi par la console | déjà écrit, dix fois par seconde |
+
+**Le socket remplace `SIGUSR1`.** Node réserve ce signal à son débogueur : reçu avant que le démon
+n'ait posé son écouteur, il ouvre un port de débogage sur `127.0.0.1:9229`, par lequel tout
+compte de la machine peut exécuter du code. Constaté ici. `--disable-sigusr1` évite cela mais
+rend aussi le signal inutilisable. `SIGTERM` et `SIGINT` gardent leur sens. Le socket est écrit et
+testé (`apps/daemon/src/control.ts`).
+
+## Ce que Node ne sait pas faire seul
+
+À lire avant PON-875, PON-876 et PON-878 :
+
+- **Le verrou du planificateur.** `state.scheduling` tient un `flock` sur `scheduler.lock`, et Node
+  n'a pas `flock`. Le lanceur démarre donc le démon sous `flock(1)` (`util-linux`) :
+  `flock --nonblock scheduler.lock node …`. Le verrou passe au processus Node avec le descripteur
+  hérité et tient même si `flock(1)` est tué ; un `fcntl.flock` de Python est alors refusé —
+  vérifié. C'est le même fichier : un démon Python et un démon TypeScript s'excluent.
+- **Se remplacer sur place.** `process.execve` garde le pid, comme `os.execv`, mais reste
+  expérimental.
+- **Les sessions adoptées.** Après un `execve`, Node ne connaît plus les enfants de l'image
+  précédente et ne les récoltera pas : `kill(pid, 0)` répond « vivant » pour un zombie. L'adoption
+  se fie au fichier `<journal>.code` et à `/proc/<pid>/stat`, pas au seul pid.
+- **Le terminal.** Il n'y a pas d'`openpty` dans Node. `node-pty` est un module natif : s'il est
+  retenu, il ne se charge que pour la page Machine.
+
+## Partager `core` et `chat` sans npm
+
+Un projet extérieur déclare un commit et un sous-dossier :
+
+```json
+{
+  "dependencies": {
+    "@ponos/core": "github:hermez-agency/ponos#<commit complet>&path:/packages/core",
+    "@ponos/chat": "github:hermez-agency/ponos#<commit complet>&path:/packages/chat"
+  }
+}
+```
+
+```yaml
+# pnpm-workspace.yaml du projet : pnpm ne lance le build d'une dépendance git que nommée ici.
+onlyBuiltDependencies:
+  - "@ponos/core"
+  - "@ponos/chat"
+```
+
+- **pnpm est obligatoire** pour cette forme. npm ignore le sous-dossier et tente d'installer la
+  racine du dépôt — essayé avec npm 11.
+- pnpm télécharge l'archive du commit chez GitHub (36 Mo, sans `git`), installe le workspace, lance
+  `prepack` (`tsc -b`) et ne garde que `dist/` : une dizaine de secondes la première fois, puis son
+  cache. Le commit est dans le lockfile.
+- **Monter de version**, c'est changer le commit. Toujours un commit de `main` : celui d'une
+  branche supprimée finit par disparaître.
+- Un projet resté sous npm prend une archive : `pnpm --filter @ponos/core pack` ici, le `.tgz`
+  commité là-bas et `"@ponos/core": "file:vendor/ponos-core-0.0.0.tgz"`. Essayé aussi.
+- **Rien n'est publié** : les paquets sont `private`, sans tag ni release. La mise à jour de Ponos
+  suit les tags `vX.Y.Z` ; aucun n'est créé pour eux.
+
+Ce que cela impose à `core` et `chat` : aucune dépendance `workspace:*` ni `catalog:` hors des
+`devDependencies` (elles n'existent pas chez le consommateur), React en `peerDependencies` pour n'en
+avoir qu'un, et `chat` n'importe pas `core`. `scripts/consume-packages.sh` refait la preuve depuis
+un projet vide, à chaque PR qui touche la réécriture.
+
+## Versions, lint, tests, CI
+
+- pnpm est à la version de `package.json` (`packageManager`), avec un seul `pnpm-lock.yaml`. Les
+  versions du nouveau code sont exactes, écrites une fois dans le `catalog`. React y est à celle de
+  `frontend/` : deux React dans une page ne marchent pas.
+- TypeScript strict, avec `noUncheckedIndexedAccess` et `exactOptionalPropertyTypes`.
+- `pnpm run check` dit ce que dit la CI. Le job `typescript` ne tourne que si la réécriture a
+  changé, à côté des jobs Python, dont aucun n'a été rallongé.
+- Un changement du lockfile lance aussi les tests de la console livrée : le lockfile est commun, et
+  c'est elle qu'il pourrait changer.
+
+## Le passage de `frontend/` à pnpm
+
+Les 1 396 modules de la console construite sont les mêmes avec npm et avec pnpm. Le bundle n'est
+pas identique à l'octet : npm installait deux copies de `lucide-react@0.577.0`, une par paquet qui
+la demande, et pnpm une seule. Le premier chargement y perd 1,3 ko d'icônes en double ; l'ordre de
+quelques modules change, et avec lui les empreintes dans les noms de fichiers.
+
+## Le garde-fou de l'état
+
+Jusqu'à la bascule, `stateDir` (`packages/db/src/state.ts`) refuse `~/.local/state/ponos`, qu'il soit
+sous-entendu ou nommé : il faut un `XDG_STATE_HOME` à part. `openReadOnly` ouvre une base sans
+pouvoir y écrire. PON-882 lèvera ce refus.

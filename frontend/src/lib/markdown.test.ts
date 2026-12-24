@@ -1,6 +1,6 @@
 /* What the console reads in markdown, held to what it says.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test         (node --test, nothing to install)
  *
  * Node runs this file as it is: it strips the types and imports `markdown.ts`
  * directly, which is why that module imports nothing of its own.

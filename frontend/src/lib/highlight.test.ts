@@ -1,6 +1,6 @@
 /* The colouring of a fenced block: what it reads, and what it leaves alone.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test         (node --test, nothing to install)
  */
 import assert from "node:assert/strict"
 import { test } from "node:test"

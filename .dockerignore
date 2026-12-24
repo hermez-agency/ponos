@@ -4,6 +4,8 @@
 **/__pycache__
 **/node_modules
 frontend
+apps
+packages
 docs
 mascot
 diagrams

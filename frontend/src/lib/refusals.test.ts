@@ -1,6 +1,6 @@
 /* What the server refuses with, recognised by the sentence it was said from.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test         (node --test, nothing to install)
  */
 import assert from "node:assert/strict"
 import { test } from "node:test"

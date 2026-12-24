@@ -1,6 +1,6 @@
 /* The Pause menu's choices, as the server reads them.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test         (node --test, nothing to install)
  */
 import assert from "node:assert/strict"
 import { test } from "node:test"

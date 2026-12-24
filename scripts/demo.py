@@ -2,7 +2,7 @@
 """A console to work on the interface with: a real `ponos service run`, on a board made up.
 
     python3 scripts/demo.py [port]        # 8791, and the token is "demo"
-    cd frontend && npm run dev:demo       # the page, hot reloaded, on that console
+    cd frontend && pnpm run dev:demo      # the page, hot reloaded, on that console
 
 Working on the console used to take a real installation — repositories,
 paid sessions — or the server of the browser tests, whose board is cut for them:
@@ -1355,7 +1355,7 @@ def main(argv: list[str]) -> int:
         print("Ponos demo: a console on made-up data — no network, nothing of yours.")
         print(f"  open  http://127.0.0.1:{port}/?token={TOKEN}")
         print(
-            f"  dev   cd frontend && npm run dev:demo   (PONOS_ORIGIN=http://127.0.0.1:{port} npm run dev)"
+            f"  dev   cd frontend && pnpm run dev:demo   (PONOS_ORIGIN=http://127.0.0.1:{port} pnpm run dev)"
         )
         print("  stop  Ctrl-C — the temporary state is removed\n", flush=True)
         # A child rather than an exec, so that the state is removed when it stops.

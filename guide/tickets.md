@@ -951,7 +951,7 @@ before a pull request opens, when a merge is refused for being behind, and at st
   ```toml
   generated = ["src/ponos/web/static/**", "frontend/src/lib/api-types.d.ts"]
   rewritten = ["README.md"]
-  build = "cd frontend && npm ci && npm run types && npm run build"
+  build = "cd frontend && pnpm install --frozen-lockfile && pnpm run types && pnpm run build"
   ```
 
   A conflict on one of those paths takes the base's version. When the replay reaches its

@@ -5,6 +5,7 @@ tests, the mascot and the releases. Using it is in [the guide](guide/README.md).
 
 - [Architecture](#architecture)
 - [The console's own code](#the-consoles-own-code)
+- [The TypeScript rewrite](#the-typescript-rewrite)
 - [Ponos, the mascot](#ponos-the-mascot)
 - [Tests](#tests)
 - [Releases and versions](#releases-and-versions)
@@ -140,32 +141,36 @@ puts them together and says why:
 curl -H "Authorization: Bearer $(ponos service run --print-token)" http://127.0.0.1:8787/openapi.json
 ```
 
+`frontend/` is a project of the pnpm workspace at the root, with the TypeScript rewrite
+([below](#the-typescript-rewrite)): one `pnpm-lock.yaml` for all of them, and pnpm at the version
+`package.json` names (`corepack enable pnpm` is enough).
+
 ```sh
 cd frontend
-npm install
-npm run build      # writes ../src/ponos/web/static — commit what it writes
-npm run dev        # hot reload, proxying /api to a console you started yourself
-npm run dev:demo   # the same, on the made-up console of scripts/demo.py (below)
-npm run lint       # tsc, in the strict configuration the build uses
-npm run lint:hooks # oxlint: rules-of-hooks and exhaustive-deps, nothing else
-npm run types      # src/lib/api-types.d.ts, from the schema — commit what it writes
-npm run test:e2e   # the built console in your Chrome, on a board of files of its own
-npm test           # node --test on the message bar's decisions — nothing to install
-npm run test:components  # Vitest in jsdom: one component at a time, drawn and clicked
+pnpm install
+pnpm run build      # writes ../src/ponos/web/static — commit what it writes
+pnpm run dev        # hot reload, proxying /api to a console you started yourself
+pnpm run dev:demo   # the same, on the made-up console of scripts/demo.py (below)
+pnpm run lint       # tsc, in the strict configuration the build uses
+pnpm run lint:hooks # oxlint: rules-of-hooks and exhaustive-deps, nothing else
+pnpm run types      # src/lib/api-types.d.ts, from the schema — commit what it writes
+pnpm run test:e2e   # the built console in your Chrome, on a board of files of its own
+pnpm test           # node --test on the message bar's decisions — nothing to install
+pnpm run test:components  # Vitest in jsdom: one component at a time, drawn and clicked
 ```
 
 The page reaches that API through one client, `frontend/src/lib/api.ts`, built with
 [openapi-fetch](https://openapi-ts.dev/openapi-fetch/) on the same `api-types.d.ts`: a
 call names its route and its method, and its parameters, its body and what it answers are
 read off the schema rather than written at the call. A path the server does not have, a
-body of the wrong shape or an answer taken for something it is not fails `npm run lint`.
+body of the wrong shape or an answer taken for something it is not fails `pnpm run lint`.
 What the client adds is the rest — the `X-Ponos` header and the cookie on every request,
 the way back to the sign-in on a 401, the server's sentence in an `ApiError`, and the raw
 bodies of a picture, a file or a recording, which the schema does not describe.
 
-`npm run test:e2e` is Playwright, driving the Chrome already installed rather than a
+`pnpm run test:e2e` is Playwright, driving the Chrome already installed rather than a
 browser of its own: `e2e/console.py` starts a real `ponos service run` on a
-throwaway board, so the tests read the build that `npm run build` last wrote and nothing of
+throwaway board, so the tests read the build that `pnpm run build` last wrote and nothing of
 yours. They hold what neither Python suite can see — that a page taller than the screen
 scrolls, by the wheel and by the keyboard, and still does once a dialog has come and gone.
 Two servers are started, on free ports: one for the conversation with the workspace, whose
@@ -200,12 +205,12 @@ attributes where Base UI has its own (`data-[state=open]` for `data-open`,
 spot: the layout of a window or a popover (its gap, its width), a `group-has-*` that
 `stylesheet.test.ts` refuses, a toast that follows the console's theme and wears the robot.
 
-`npm test` runs `src/lib/*.test.ts` with Node's own test runner, which reads TypeScript as it
+`pnpm test` runs `src/lib/*.test.ts` with Node's own test runner, which reads TypeScript as it
 is (Node 22.18 or later): what it covers is what the message bar decides without a page —
 which file it takes, what a pasted capture is called, when the arrow is off, what `>st`
 completes to — kept in `src/lib/composer.ts`, which imports nothing for that reason.
 
-`npm run test:components` is the layer between the two: Vitest, with Testing Library, draws
+`pnpm run test:components` is the layer between the two: Vitest, with Testing Library, draws
 one component at a time in jsdom — the message bar, a ticket's page, the statistics band —
 and checks what a reader would see: which file is refused and why, when the arrow lights
 up, which tab a ticket opens on. The tests sit beside their component as `*.test.tsx`
@@ -214,7 +219,7 @@ server, and ask for the English sentence of a `t("...")`, which is its key: the 
 drawn in English there whatever the machine's language, so a French translation that
 changes moves no test.
 
-`npm run dev` proxies `/api` to `http://127.0.0.1:8787` — set `PONOS_ORIGIN` for
+`pnpm run dev` proxies `/api` to `http://127.0.0.1:8787` — set `PONOS_ORIGIN` for
 another address. Open the real console once first (`ponos service run`, then its URL with
 the token): the dev server borrows the cookie that URL sets, because the API refuses
 anything else.
@@ -223,7 +228,7 @@ anything else.
 
 ```sh
 python3 scripts/demo.py            # a console on made-up data, port 8791, token "demo"
-cd frontend && npm run dev:demo    # the page, hot reloaded, proxying /api to it
+cd frontend && pnpm run dev:demo    # the page, hot reloaded, proxying /api to it
 # open http://127.0.0.1:8791/?token=demo once (the cookie), then http://127.0.0.1:5173
 ```
 
@@ -321,6 +326,38 @@ time is a log. The switch at the end of the bar changes that, and the choice is 
 browser's `localStorage` — read before the first paint, so the page never flashes white on
 the way to dark. The site opens dark too, whatever the system prefers, as every Hermez site:
 only a choice of light made with its switch is followed.
+
+---
+
+## The TypeScript rewrite
+
+Ponos is being rewritten in TypeScript, in `apps/` and `packages/`, beside the Python — which stays
+what is installed, updated and released until the switch. Nothing of the rewrite runs on an
+installation, and a change to the product still goes into `src/ponos/` and `frontend/`.
+
+| Directory | What it will be |
+| --- | --- |
+| `apps/console` | the console and its API, on TanStack Start |
+| `apps/daemon` | `ponos daemon`, on Node |
+| `apps/cli` | the `ponos` command |
+| `packages/core` | the domain without a disk nor a network |
+| `packages/db` | `ponos.db`, opened as the Python writes it |
+| `packages/chat` | the conversation, as components |
+
+```sh
+pnpm install
+pnpm run check               # lint, build, types and tests, as the CI's `typescript` job
+python3 scripts/parity.py    # the inventory of what is left to port, read off the Python again
+```
+
+Two notes, in French, hold the rest: `notes/reecriture-typescript/architecture.md` — why it is cut
+this way, what replaces each Python library, how the console and the daemon talk — and
+`notes/reecriture-typescript/parite.md`, every module, route, tool, command, setting, table and
+suite, with the ticket that ports it. A port keeps the behaviour, brings its tests, and writes down
+what differs and why.
+
+The new code refuses to start on the installation's state: give it one of its own,
+`XDG_STATE_HOME=$(mktemp -d)`. Two daemons on one board would run the same ticket twice.
 
 ---
 
@@ -572,8 +609,9 @@ uv run --frozen pre-commit run --all-files     # every hook, on the whole tree
 `uv lock --check` when `pyproject.toml` or `uv.lock` changes, rewrites `requirements.txt`
 from the lockfile with the CI's own command — a diff fails the commit, and the file left
 behind is the one to stage — and refuses a commit that changes `src/ponos/web/static/`
-without changing anything in `frontend/`, since that directory is what `npm run build`
-writes. Every hook runs the tools `uv.lock` pins, so nothing is fetched and nothing
+without changing anything in `frontend/`, since that directory is what `pnpm run build`
+writes. Where pnpm is installed, it also checks `pnpm-lock.yaml` against the `package.json`
+files and lints `apps/` and `packages/`. Every hook runs the tools the lockfiles pin, so nothing is fetched and nothing
 drifts from the CI. Run it by hand with `--frozen`: a plain `uv run` updates `uv.lock`
 before the hook can see that it lagged. It is a contributor's tool and nothing more: no
 installation reads the file. `SKIP=static-built-from-frontend git commit` lets through a
@@ -658,7 +696,7 @@ builds the board of `scripts/demo.py`, serves it from this checkout and writes
 goals, the schedules, two conversations side by side, what was spent — and the guide's
 `docs/media/first-connection/5-first-ticket-played.webp`. The board shot also writes the two small pictures
 the first connection offers the theme with, `frontend/src/assets/theme-{light,dark}.webp`:
-`npm run build` afterwards. The conversation that writes a
+`pnpm run build` afterwards. The conversation that writes a
 ticket is played by a stand-in `claude`, which calls the console's API as a session would, so
 the ticket's card is the console's own. `--look` leaves the pictures in the temporary
 directory instead.
@@ -668,11 +706,12 @@ directory instead.
 own PRs, and none of them was checked before merge until this ran. On 3.13, that job only
 runs the pure part under `TZ=Australia/Sydney`, a zone with summer time: 3.13 itself is
 the quality job's, below, and each check runs once per variant that can fail it. A second job builds and
-lints `frontend/` the same way, but only when `frontend/**` or `src/ponos/web/**`
-changed — the browser tests open the console's server as much as its page — and then fails if
+lints `frontend/` the same way, but only when `frontend/**`, `src/ponos/web/**` or the pnpm
+lockfile changed — the browser tests open the console's server as much as its page — and then fails if
 `src/ponos/web/static` is not exactly what that build produces: the console is
 served from the committed build, so a change to the console without its build is a change
-nobody receives. The workflow only ever reads the repository (`permissions: contents:
+nobody receives. The `typescript` job does as much for the rewrite, when `apps/`, `packages/` or
+their tools changed, beside the others. The workflow only ever reads the repository (`permissions: contents:
 read`). A third job runs `uv sync --locked`, ruff,
 checks that `requirements.txt` is the export of `uv.lock`, and runs both suites under
 pytest with their coverage, which fails under 80 %. `.github/workflows/release.yml` is separate: it re-runs both suites once more, at
@@ -742,7 +781,8 @@ PONOS_SITE=../ponos-website node scripts/shoot-use-cases.mjs  # /use-cases/
 Two things watch them, and neither is a check every pull request waits on.
 
 **Dependabot** (`.github/dependabot.yml`) opens its pull requests on Mondays, for three
-ecosystems: npm in `frontend/`, uv at the root (`pyproject.toml` and `uv.lock`) and the
+ecosystems: the pnpm workspace (`frontend/`, `apps/`, `packages/`, and `pnpm-lock.yaml` at the
+root), uv (`pyproject.toml` and `uv.lock`) and the
 GitHub actions of the workflows. The minor and patch updates of an ecosystem come together,
 in one pull request per week; a major one comes alone, because it may want code. Look for
 them in the repository's *Pull requests* tab, by `dependabot[bot]`; its security alerts are
@@ -752,19 +792,19 @@ CI refuses it until they are: `requirements.txt`, the export of `uv.lock`, and
 
 ```sh
 uv export --no-dev --no-emit-project --format requirements-txt -o requirements.txt
-cd frontend && npm ci && npm run build
+cd frontend && pnpm install --frozen-lockfile && pnpm run build
 ```
 
 **Two TypeScripts in `frontend/`.** `typescript` is TypeScript 7, the native compiler that
-`npm run lint` and `npm run build` run. `typescript-5` (an alias of `typescript@~5.9`) is
+`pnpm run lint` and `pnpm run build` run. `typescript-5` (an alias of `typescript@~5.9`) is
 there for openapi-typescript alone: it writes `api-types.d.ts` with the compiler API that
 TypeScript 7 no longer ships, and `scripts/typescript-5.mjs` hands it that one during
-`npm run types`. It stays on 5 for as long as openapi-typescript asks for `typescript ^5.x`
-— a pull request that moves it along with `typescript` breaks `npm run types`.
+`pnpm run types`. It stays on 5 for as long as openapi-typescript asks for `typescript ^5.x`
+— a pull request that moves it along with `typescript` breaks `pnpm run types`.
 
 **The audit** (`.github/workflows/audit.yml`) asks whether a published vulnerability touches
-what an installation runs: `npm audit --omit=dev --audit-level=moderate` in `frontend/` — the
-packages that end up in the console's build — and `uvx pip-audit -r requirements.txt`. The
+what an installation runs: `pnpm audit --prod --audit-level=moderate` — the packages that end up
+in the console's build, and those of the rewrite — and `uvx pip-audit -r requirements.txt`. The
 tooling is left out: it never runs on an installation. It runs every night on `main`, by
 hand, and on a pull request only when that pull request changes a dependency file — one
 that brings in a vulnerable version is refused. It is not a step of `ci.yml`: an advisory is

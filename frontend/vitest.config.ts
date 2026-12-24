@@ -4,7 +4,7 @@ import vite from "./vite.config.ts"
 
 /* The components, drawn and clicked one at a time, without a server.
  *
- * `npm test` is `node --test` over `src/lib/*.test.ts` and stays so: that logic
+ * `pnpm test` is `node --test` over `src/lib/*.test.ts` and stays so: that logic
  * imports nothing and needs no DOM, and Node reads it as it is. What it cannot
  * reach is what a component draws from that logic — which file the bar
  * refuses, when its arrow lights up, which tab a ticket opens on. That is this

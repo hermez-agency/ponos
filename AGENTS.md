@@ -32,7 +32,7 @@ canaux (Telegram, Slack) permettent de suivre le travail ou d'y répondre.
 
 ## Stack et versions qui comptent
 
-Deux mondes séparés, à ne pas mélanger :
+Trois mondes séparés, à ne pas mélanger :
 
 - **Cœur** — Python 3.11+, la bibliothèque standard et six dépendances
   d'exécution : **httpx** et **pydantic** pour le runner, **cryptography** pour
@@ -47,9 +47,15 @@ Deux mondes séparés, à ne pas mélanger :
   `requirements.txt` est installé ; `python3 tests/run.py` se relance dans le
   `.venv` du dépôt quand `python3` n'a pas FastAPI.
 - **`frontend/`** — sous-projet séparé : React 19, TypeScript, Vite 8,
-  shadcn/ui sur Tailwind 4. Géré par npm (`package-lock.json`). Node n'est
+  shadcn/ui sur Tailwind 4. Géré par pnpm, dans le workspace de la racine
+  (`pnpm-workspace.yaml`, `pnpm-lock.yaml`). Node n'est
   nécessaire que pour *modifier* la console, jamais pour l'installer ou
   l'exécuter.
+- **`apps/` et `packages/`** — la réécriture de Ponos en TypeScript, à côté du
+  Python qui reste **le produit livré jusqu'à la bascule** : rien de ces dossiers
+  n'est installé ni lancé chez personne. Le découpage et ses raisons sont dans
+  `notes/reecriture-typescript/architecture.md`, ce qui est porté et par quel ticket
+  dans `notes/reecriture-typescript/parite.md`.
 
 ## Commandes réelles
 
@@ -80,28 +86,40 @@ ouvrent. Les deux scripts répartissent les cas sur un processus par cœur, comm
 Frontend, depuis `frontend/` :
 
 ```sh
-npm install
-npm run build   # tsc -b && vite build — écrit dans ../src/ponos/web/static
-npm run lint    # tsc -b --noEmit
-npm run lint:hooks  # oxlint, rules-of-hooks et exhaustive-deps seulement (.oxlintrc.json)
-npm run types   # src/lib/api-types.d.ts, depuis le schéma OpenAPI de la console (scripts/openapi.py)
-npm run test:e2e  # Playwright dans le Chrome installé, sur un vrai `serve` et un board jetable
-npm run test:e2e:ci  # le même, avec les deux workers de la CI : c’est lui qui montre une dépendance à l’ordre
-npm test        # node --test src/lib/*.test.ts — la logique de la barre de message, sans navigateur
-npm run test:components  # Vitest + Testing Library dans jsdom : src/**/*.test.tsx, un composant à la fois
-npm run dev     # serveur de dev avec hot reload, proxy /api vers un console déjà lancé
-npm run dev:demo  # le même, sur la console de démo (ci-dessous) : fausses données, sans réseau
+pnpm install    # tout le workspace ; pnpm est à la version que nomme package.json (`corepack enable pnpm`)
+pnpm run build   # tsc -b && vite build — écrit dans ../src/ponos/web/static
+pnpm run lint    # tsc -b --noEmit
+pnpm run lint:hooks  # oxlint, rules-of-hooks et exhaustive-deps seulement (.oxlintrc.json)
+pnpm run types   # src/lib/api-types.d.ts, depuis le schéma OpenAPI de la console (scripts/openapi.py)
+pnpm run test:e2e  # Playwright dans le Chrome installé, sur un vrai `serve` et un board jetable
+pnpm run test:e2e:ci  # le même, avec les deux workers de la CI : c’est lui qui montre une dépendance à l’ordre
+pnpm test        # node --test src/lib/*.test.ts — la logique de la barre de message, sans navigateur
+pnpm run test:components  # Vitest + Testing Library dans jsdom : src/**/*.test.tsx, un composant à la fois
+pnpm run dev     # serveur de dev avec hot reload, proxy /api vers un console déjà lancé
+pnpm run dev:demo  # le même, sur la console de démo (ci-dessous) : fausses données, sans réseau
 ```
 
+La réécriture, depuis la racine :
+
+```sh
+pnpm run check  # tout ce que dit la CI : lint (oxlint), build, types, tests (Vitest) — quelques secondes
+python3 scripts/parity.py          # l'inventaire de parite.md, relu dans le code
+scripts/consume-packages.sh        # core et chat installés par git depuis un projet vide, au dernier commit
+```
+
+Une version s'y écrit exacte, une fois, dans le `catalog` de `pnpm-workspace.yaml`. Le nouveau
+code refuse l'état de l'installation (`stateDir`, `packages/db`) : il lui faut un
+`XDG_STATE_HOME` à lui, et **jamais deux démons sur le même tableau**.
+
 En session, lance les specs que le changement touche
-(`npx playwright test sessions.spec.ts`), pas toute la suite : la suite e2e
+(`pnpm exec playwright test sessions.spec.ts`), pas toute la suite : la suite e2e
 complète revient à la CI, qui la passe sur la PR dès que `frontend/**` ou
 `src/ponos/web/**` change — en quatre shards ; en local, une dizaine de minutes
 avec deux workers, davantage avec un seul.
 
 Travailler la console sans rien de réel, en trois lignes : `python3 scripts/demo.py`
 (un vrai `ponos service run` sur un board jetable, port 8791, jeton `demo`, état temporaire effacé à
-l'arrêt) ; `cd frontend && npm run dev:demo` ; ouvrir une fois
+l'arrêt) ; `cd frontend && pnpm run dev:demo` ; ouvrir une fois
 `http://127.0.0.1:8791/?token=demo` (le cookie), puis `http://127.0.0.1:5173`. Ses données
 (`scripts/demo.py`) ne sont pas celles des e2e (`frontend/e2e/console.py`) : les deux ne
 partagent que `scripts/workbench.py`, le harnais (faux `claude`, `gh`, `systemctl`, état à part).
@@ -115,21 +133,22 @@ relance `python3 tests/run.py` et `python3 tests/functional.py` sous Python 3.11
 et sous 3.13 seulement `tests/run.py` avec `TZ=Australia/Sydney` ; le job qualité fait `uv sync --locked`, `ruff check`, `ruff format --check`, `mypy`, vérifie que
 `requirements.txt` est l'export de `uv.lock`, puis `pytest --cov --cov-fail-under=80`
 sous 3.13 (réparti par pytest-xdist, sous-processus Python compris dans la couverture,
-sauf les doublures de `functional.py`, lancées en `python -S`). La console a ses
-jobs, qui sur une PR ne se déclenchent que si `frontend/**` ou `src/ponos/web/**`
-a changé (le job `changes`) : `console` fait `npm ci`, échoue si `npm run types`
-change `src/lib/api-types.d.ts`, puis `npm run lint`, `npm run lint:hooks`,
-`npm test`, `npm run test:components` et `npm run build` (sous Node 24), et
+sauf les doublures de `functional.py`, lancées en `python -S`). La réécriture a le
+sien, `typescript`, sur une PR qui touche `apps/`, `packages/` ou leurs outils. La console a ses
+jobs, qui sur une PR ne se déclenchent que si `frontend/**`, `src/ponos/web/**` ou le
+lockfile a changé (le job `changes`) : `console` fait `pnpm install`, échoue si `pnpm run types`
+change `src/lib/api-types.d.ts`, puis `pnpm run lint`, `pnpm run lint:hooks`,
+`pnpm test`, `pnpm run test:components` et `pnpm run build` (sous Node 24), et
 échoue si `src/ponos/web/static` diffère de ce que le build vient d'écrire ;
-`e2e`, à côté, lance `npm run test:e2e:ci` sur ce `requirements.txt` installé,
+`e2e`, à côté, lance `pnpm run test:e2e:ci` sur ce `requirements.txt` installé,
 partagé en quatre shards (`--shard`). `frontend` n'en est que le verdict : c'est
 le nom que la protection de `main` exige, avec `core (3.11)`, `core (3.13)`,
 `quality` et `image` — un job renommé se reporte là, et dans le `needs` du job
 `release`, qui les nomme tous.
 Un job `image` construit le `Dockerfile`, relance `tests/functional.py`
 dedans, puis démarre un conteneur neuf dont `ponos doctor` doit lancer Chromium. `release.yml` reste séparé, ne se déclenche que sur un tag, relance les
-deux suites, puis publie l'image sur `ghcr.io`. `audit.yml` (`npm audit
---omit=dev`, `pip-audit`) tourne chaque nuit et sur les PR qui changent une
+deux suites, puis publie l'image sur `ghcr.io`. `audit.yml` (`pnpm audit
+--prod`, `pip-audit`) tourne chaque nuit et sur les PR qui changent une
 dépendance, pas dans `ci.yml` ; `.github/dependabot.yml` ouvre les mises à jour
 le lundi — CONTRIBUTING.md, « Dependencies ».
 
@@ -192,6 +211,9 @@ le lundi — CONTRIBUTING.md, « Dependencies ».
   (fichiers acceptés, collage, bouton d'envoi, autocomplétion `>`) vivent dans
   `frontend/src/lib/composer.ts`, qui n'importe rien pour que `node --test` le
   lise tel quel.
+- `apps/` (`console`, `daemon`, `cli`) et `packages/` (`core`, `db`, `chat`) — la
+  réécriture. `core` et `chat` sont partagés avec un autre produit : ni disque, ni
+  réseau, ni notion de ticket dans `chat` (oxlint le refuse).
 - `bin/ponos.in` — gabarit du script installé par `install.sh`
   (`@APP_DIR@` et `@PYTHON@` y sont substitués).
 - `tests/test_<module>.py` — la suite du cœur, un fichier par module, sans
@@ -239,7 +261,7 @@ le lundi — CONTRIBUTING.md, « Dependencies ».
   cohérent avec le ticket que tu traites plutôt que de forcer une langue.
 - Le frontend suit la configuration TypeScript stricte du dépôt
   (`tsc -b --noEmit`), les deux règles des hooks React en erreur
-  (`npm run lint:hooks`, oxlint : une dépendance laissée hors d'un tableau se
+  (`pnpm run lint:hooks`, oxlint : une dépendance laissée hors d'un tableau se
   justifie par un `// eslint-disable-next-line react-hooks/exhaustive-deps`
   sous le commentaire qui dit pourquoi) et les sentences affichées passent par
   `t("...")` de `react-mini-i18n` — la phrase anglaise est la clé, la
@@ -260,7 +282,7 @@ jamais édité à la main. Quand Brand Assets change, depuis `frontend/` :
 ```sh
 npx shadcn@latest add https://hermez.dev/brand-assets/r/hermez.json --yes --overwrite
 npx shadcn@latest add https://hermez.dev/brand-assets/r/hermez-sky.json --yes --overwrite
-npm run build
+pnpm run build
 ```
 
 `hermez.json` tire `hermez-theme.json` (les tokens) et `cn.json`
@@ -269,7 +291,7 @@ changement, la commande ne réécrit rien. `hermez-sky.json`, le ciel « Orbite 
 (en sombre, des halos que le défilement déplace en parallaxe), écrit
 `src/styles/hermez-sky.css`, que `src/index.css` importe juste après
 `theme.css` — lui non plus ne s'édite pas. Commite `theme.css`, `styles/`, `package.json`,
-`package-lock.json` et `src/ponos/web/static`, puis reporte
+`pnpm-lock.yaml` et `src/ponos/web/static`, puis reporte
 les valeurs changées dans `_STYLE` de `web/server.py` (la page de connexion,
 qui ne charge pas le bundle). `frontend/src/tokens.css` ne garde que ce que
 Ponos construit par-dessus, chaque token un `var()` d'un token Brand Assets — un
@@ -296,13 +318,13 @@ arrière sont dans `notes/site-separe-2026-12.md`.
 ## Pièges connus
 
 - **`src/ponos/web/static/` est un artefact commité, pas du code à
-  éditer à la main.** Il est réécrit intégralement par `npm run build` depuis
+  éditer à la main.** Il est réécrit intégralement par `pnpm run build` depuis
   `frontend/` — le runner s'installe avec `python3` et `git` seulement, donc ce
   répertoire doit rester dans le dépôt et à jour à chaque changement de la
   console.
 - **Les types de l'API ne s'écrivent pas dans le frontend.** Une clé que
   l'API ajoute, renomme ou retire se dit dans `web/answers/` (le module de son domaine, et la route
-  la nomme par `response_model=`), puis `npm run types` réécrit
+  la nomme par `response_model=`), puis `pnpm run types` réécrit
   `frontend/src/lib/api-types.d.ts`, généré et commité ; `types.ts` n'en
   garde que les noms. La CI régénère le fichier et refuse un écart.
 - **`web/server.py` reste en bibliothèque standard.** Une installation encore

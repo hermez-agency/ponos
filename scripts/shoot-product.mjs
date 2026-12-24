@@ -27,7 +27,7 @@
  * sixty-odd tickets in every column, weeks of sessions, recurrences, ideas,
  * goals, conversations — every word of it made up. The same stage as
  * scripts/shoot-console.mjs: the console this checkout builds (`PYTHONPATH=src`,
- * `src/ponos/web/static` as the last `npm run build` left it), served by
+ * `src/ponos/web/static` as the last `pnpm run build` left it), served by
  * `ponos service run` on a throwaway `ponos.db`, with the `claude`, `gh`,
  * `systemctl` and `secret-tool` of scripts/workbench.py first in the PATH, and
  * driven by headless Chrome ($CHROME, or google-chrome) over the DevTools

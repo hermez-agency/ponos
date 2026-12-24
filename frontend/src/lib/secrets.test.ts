@@ -1,6 +1,6 @@
 /* What the bar warns about before a message reaches a ticket.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test         (node --test, nothing to install)
  *
  * The same sentences as `tests/run.py` reads through `redaction.found`: the
  * page and the runner have to agree on what a secret is.

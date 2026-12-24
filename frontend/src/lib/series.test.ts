@@ -1,6 +1,6 @@
 /* The series of tickets waiting on you, held to the order it takes them in and where it goes next.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test         (node --test, nothing to install)
  */
 import assert from "node:assert/strict"
 import { test } from "node:test"

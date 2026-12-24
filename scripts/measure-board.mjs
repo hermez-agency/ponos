@@ -11,7 +11,7 @@
  * page; `--whole` opens every one of them to its last card first, the way
  * "Show more" does, for what a board drawn whole costs. The same throwaway
  * set-up (a throwaway `ponos.db`, `ponos service run` from this checkout on
- * `src/ponos/web/static` as the last `npm run build` left it, headless Chrome
+ * `src/ponos/web/static` as the last `pnpm run build` left it, headless Chrome
  * over the DevTools protocol), the same promise: nothing of yours is read or
  * written.
  *

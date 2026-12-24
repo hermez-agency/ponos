@@ -1,0 +1,25 @@
+{
+  "name": "ponos-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The TypeScript rewrite of Ponos, beside the Python one it will replace. Nothing here is installed yet.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.33.2",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "build": "tsc -b && pnpm --filter @ponos/console run build",
+    "typecheck": "tsc -b && pnpm --filter @ponos/console run typecheck",
+    "lint": "oxlint --deny-warnings packages apps",
+    "test": "vitest run",
+    "check": "pnpm run lint && pnpm run build && pnpm run typecheck && pnpm run test"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "oxlint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

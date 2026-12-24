@@ -1,4 +1,5 @@
-# Les dépendances qui vieillissent, une fois par semaine : le frontend (npm),
+# Les dépendances qui vieillissent, une fois par semaine : le workspace pnpm
+# (`frontend/`, `apps/`, `packages/` et leur lockfile commun),
 # le cœur (uv : `pyproject.toml` et `uv.lock`) et les actions des workflows.
 # Les mineures et les correctifs d'un écosystème arrivent dans une seule PR,
 # pour que le runner, qui fusionne derrière une CI verte, n'en ait qu'une à
@@ -13,12 +14,12 @@ version: 2
 
 updates:
   - package-ecosystem: npm
-    directory: /frontend
+    directory: /
     schedule:
       interval: weekly
       day: monday
     groups:
-      frontend:
+      workspace:
         update-types:
           - minor
           - patch

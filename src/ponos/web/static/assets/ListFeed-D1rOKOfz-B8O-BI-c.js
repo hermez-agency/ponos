@@ -1,1 +1,0 @@
-export{A as ListFeed}from"./views-yfTtI17o.js";

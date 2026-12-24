@@ -7,7 +7,7 @@
  * Writes a throwaway board in a `ponos.db` — 350 tickets, 340 of them Done, six
  * projects, three schedules —, starts `ponos service run` on it from this
  * checkout (`PYTHONPATH=src`, so what is measured is `src/ponos/web/
- * static` as the last `npm run build` left it), and drives headless Chrome
+ * static` as the last `pnpm run build` left it), and drives headless Chrome
  * ($CHROME, or google-chrome on the PATH) over the DevTools protocol. Nothing
  * of yours is read or written: the configuration, the state directory and the
  * board all live in a temporary directory, removed at the end (`--keep` leaves

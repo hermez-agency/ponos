@@ -1,6 +1,6 @@
 /* The message bar's decisions, held to what they say.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test         (node --test, nothing to install)
  *
  * Node runs this file as it is: it strips the types and imports `composer.ts`
  * directly, which is why that module imports nothing of its own.

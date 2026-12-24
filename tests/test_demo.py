@@ -141,7 +141,7 @@ def the_demo_serves_its_board_and_removes_what_it_wrote() -> None:
     finally:
         process.send_signal(signal.SIGINT)
         output, _ = process.communicate(timeout=30)
-    assert "npm run dev:demo" in output and "?token=demo" in output, output
+    assert "pnpm run dev:demo" in output and "?token=demo" in output, output
     assert set(Path(tempfile.gettempdir()).glob("ponos-demo-*")) <= before, (
         "the demo left its temporary directory behind"
     )

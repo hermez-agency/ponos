@@ -1,6 +1,6 @@
 /* Where a day of a conversation starts, and what its line says.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test         (node --test, nothing to install)
  */
 import assert from "node:assert/strict"
 import { test } from "node:test"

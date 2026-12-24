@@ -1,6 +1,6 @@
 /* A session in its broad lines, held to what it groups and how long each lasted.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test         (node --test, nothing to install)
  */
 import assert from "node:assert/strict"
 import { test } from "node:test"

@@ -1,6 +1,6 @@
 /* What the filters of the Ideas list keep, held to what the list always did.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test         (node --test, nothing to install)
  */
 import assert from "node:assert/strict"
 import { test } from "node:test"
