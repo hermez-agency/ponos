@@ -20,8 +20,26 @@ case $profile in
     */* | .*) echo "ponos-browser-mcp: $profile is not a profile name" >&2; exit 2 ;;
 esac
 
-exec playwright-mcp \
+# A temporary folder of its own, short, whatever TMPDIR it was started with: a
+# session's is too long for Chromium's socket and for Playwright's, and neither
+# starts (profiles.py). Removed on the way out, hence no `exec`: the server is
+# waited for, reads this script's input, and is told of its signals.
+short=$(mktemp -d /tmp/ponos-browser.XXXXXX)
+trap 'rm -rf "$short"' EXIT
+exec 3<&0
+TMPDIR=$short PWTEST_SOCKETS_DIR=$short playwright-mcp \
     --config /app/docker/playwright-mcp.json \
     --user-data-dir "${PONOS_PROFILES:-/data/profiles}/$profile" \
     --output-dir "/tmp/playwright-mcp/$profile" \
-    "$@"
+    "$@" <&3 3<&- &
+server=$!
+exec 3<&- </dev/null
+trap 'kill -TERM "$server" 2>/dev/null || true' TERM INT HUP
+code=0
+wait "$server" || code=$?
+# A signal ends the first wait before the server has closed its browser.
+while kill -0 "$server" 2>/dev/null; do
+    code=0
+    wait "$server" || code=$?
+done
+exit "$code"

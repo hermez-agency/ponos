@@ -965,6 +965,35 @@ def held_profiles(given: list[BrowserProfile], others: list[BrowserProfile]) -> 
     )
 
 
+def unheld_profiles(existing: list[BrowserProfile], *, container: bool) -> str:
+    """What a ticket that acts is told when profiles exist and it was given none.
+
+    Which one is a choice of who acts, so nobody guesses it: the session names
+    them, and the line that gives one, to the person who can write it. In a
+    container they are the only browsers there are.
+    """
+    listed = "".join(
+        f"- `{profile.name}`" + (f": {profile.identity}" if profile.identity else "") + "\n"
+        for profile in existing
+    )
+    return (
+        "# The browser profiles\n\n"
+        "This ticket was given none of the browser profiles of this Ponos, because it does "
+        "not say which one it acts as:\n\n"
+        + listed
+        + (
+            "\nThey are the only browsers here: Claude in Chrome does not exist here, "
+            "whatever is said above. If the ticket needs a browser at all"
+            if container
+            else "\nIf the ticket has to act as one of them"
+        )
+        + ", do not look for a way round and do not start one yourself: end `RESULT: "
+        "blocked` with `CATEGORY: question` and `MODE: free`, and a question that names the "
+        "profiles that exist and asks for the line `Navigateur : <profile>` to be added to "
+        "the ticket's text, then to answer « done ».\n"
+    )
+
+
 # What a session is told when `[claude] attribution` is off. The CLI is already
 # launched without its own signature (session.UNSIGNED); this is for the one a
 # session would write by hand, out of habit or because a repository's history

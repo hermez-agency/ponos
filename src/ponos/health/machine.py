@@ -16,6 +16,7 @@ from datetime import datetime
 
 from .. import (
     browser,
+    browser_probe,
     cleanup,
     computer,
     disk,
@@ -103,7 +104,10 @@ def _browser(config: config_module.Config) -> list[Check]:
 
     A warning when `[browser] default` sends external tickets to it — they
     fall back on Claude in Chrome until it is there — and a note otherwise.
+    Nothing in a container: neither exists there, its browsers are the profiles.
     """
+    if config_module.in_container():
+        return []
     title = "Ponos's browser"
     wanted = config.browser.default == browser.PONOS
     if not browser.available():
@@ -142,14 +146,27 @@ def _browser(config: config_module.Config) -> list[Check]:
 def _profiles(config: config_module.Config) -> list[Check]:
     """The browser profiles of `[browsers]`: Playwright MCP to drive them, a folder each.
 
-    Nothing when none is declared. A folder that is not there yet is a warning,
-    not an error: Chromium makes it, empty — signed in nowhere, which is what
-    the first session to open it would meet.
+    Nothing when none is declared, except in a container, which has no other
+    browser. A folder that is not there yet is a warning, not an error: Chromium
+    makes it, empty — signed in nowhere, which is what the first session to open
+    it would meet. In a container, Chromium is started for good as well (see
+    browser_probe.py): it is the image's, and nobody else would try it first.
     """
     declared = config.browsers.profiles
-    if not declared:
-        return []
     title = "Browser profiles"
+    if not declared:
+        if not config_module.in_container():
+            return []
+        return [
+            _check(
+                "machine.profiles",
+                WARN,
+                title,
+                "No browser profile: external tickets have no browser.",
+                cause="A container has no other browser: neither Claude in Chrome nor Playwright's.",
+                steps=["Name one in PONOS_BROWSER_PROFILES (`default`), then start it again."],
+            )
+        ]
     command = (shlex.split(config.browsers.command) or ["playwright-mcp"])[0]
     if not shutil.which(command):
         return [
@@ -175,6 +192,28 @@ def _profiles(config: config_module.Config) -> list[Check]:
                 "No folder yet for {{names}}: its browser opens signed in nowhere.",
                 cause="Open it once from the machine and sign in, then check again.",
                 params={"names": ", ".join(profile.name for profile in missing)},
+            )
+        ]
+    if config_module.in_container():
+        if why := browser_probe.failure(config):
+            return [
+                _check(
+                    "machine.profiles",
+                    WARN,
+                    title,
+                    "Chromium does not start for {{names}}: external tickets have no browser.",
+                    cause="It was started as a session starts it, on an empty profile.",
+                    evidence=why[:600],
+                    params={"names": ", ".join(declared)},
+                )
+            ]
+        return [
+            _check(
+                "machine.profiles",
+                OK,
+                title,
+                "{{names}}: one session at a time each, as `browser-<name>`. Chromium starts.",
+                params={"names": ", ".join(declared)},
             )
         ]
     return [

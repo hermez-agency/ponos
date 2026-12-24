@@ -409,15 +409,28 @@ class Execution(Base):
                 if name not in held
             ]
             return "\n\n" + prompt_module.held_profiles(given, others)
+        told = ""
+        contained = config_module.in_container()
+        kind = job.kind or self.kind(job.ticket)
+        elsewhere = not contained and browser.named(job.body)
+        if self.config.browsers.profiles and kind in profiles.ACTING and not elsewhere:
+            # Several, and the ticket names none: not the runner's to choose.
+            told = "\n\n" + prompt_module.unheld_profiles(
+                list(self.config.browsers.profiles.values()), container=contained
+            )
         if job.kind != "external":
-            return ""
+            return told
         if browser.chosen(self.config, job.project.page_id, job.body) != browser.PONOS:
-            return ""
+            return told
         if why := browser.missing():
-            self.say(f"    ! Ponos's browser: {why} — Claude in Chrome instead (ponos doctor)")
-            return ""
+            self.say(
+                "    ! no browser for this ticket: it was given no profile (ponos doctor)"
+                if contained
+                else f"    ! Ponos's browser: {why} — Claude in Chrome instead (ponos doctor)"
+            )
+            return told
         job.browser = browser.PONOS
-        return "\n\n" + prompt_module.held_browser(self._logins(job))
+        return "\n\n" + prompt_module.held_browser(self._logins(job)) + told
 
     def _computer_prompt(self, job: Job) -> str:
         """What a session given the desktop (Cua Driver) is told — nothing where it is off. See computer.py."""

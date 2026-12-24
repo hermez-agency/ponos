@@ -327,6 +327,18 @@ jobs:
       - name: Le parcours complet, dans l'image
         run: docker run --rm -v "$PWD:/repo:ro" -w /repo ponos:ci python3 tests/functional.py
 
+      # Le conteneur tel qu'une installation neuve le démarre — entrypoint,
+      # supervisord, volume vide — et non une commande lancée dedans : le profil
+      # de l'image y est déclaré sans rien écrire, et doctor démarre vraiment
+      # Chromium, avec un TMPDIR aussi long que celui d'une session.
+      - name: Un conteneur neuf a son navigateur
+        run: |
+          docker run -d --name neuf ponos:ci
+          timeout 60 sh -c 'until docker exec neuf curl -fsS http://127.0.0.1:8787/healthz; do sleep 1; done'
+          docker exec neuf ponos doctor | tee doctor.txt || true
+          docker rm -f neuf
+          grep -F 'default: one session at a time each, as `browser-<name>`. Chromium starts.' doctor.txt
+
   # Une version fusionnée sur main finit par son tag, sans que personne y pense :
   # c'est le tag qui publie la release et l'image (release.yml). Le jeton du
   # workflow ne déclenche pas d'autre workflow par un push de tag, d'où le

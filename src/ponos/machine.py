@@ -456,16 +456,19 @@ def open_profile(config: Config, name: str, who: str, *, url: str = "", ticket: 
     if open_already:
         # Chromium hands the address to the window open on that folder, and exits.
         if url:
-            _start(command, config)
+            _start(command, _on_screen(config) | profiles.short_environment(name))
         return ""
     profile.folder.mkdir(parents=True, exist_ok=True)
     try:
+        # Its sockets where a session's are, short whatever this process's own
+        # TMPDIR, and gone when the profile is given back — see profiles.py.
+        environment = _on_screen(config) | profiles.make_short_tmp(name)
         window = subprocess.Popen(
             command,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
-            env=_on_screen(config),
+            env=environment,
             start_new_session=True,
         )
     except OSError as error:
@@ -477,7 +480,7 @@ def open_profile(config: Config, name: str, who: str, *, url: str = "", ticket: 
     return ""
 
 
-def _start(command: list[str], config: Config) -> None:
+def _start(command: list[str], environment: dict[str, str]) -> None:
     """A Chromium that only passes an address on: started, and waited for out of the way."""
     try:
         process = subprocess.Popen(
@@ -485,7 +488,7 @@ def _start(command: list[str], config: Config) -> None:
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
-            env=_on_screen(config),
+            env=environment,
             start_new_session=True,
         )
     except OSError:

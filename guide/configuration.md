@@ -815,14 +815,27 @@ identity = "Rémy Martinez, CEO of Hermez, on LinkedIn: his posts, comments and 
 `profiles/<name>` in the state directory. Playwright MCP is `playwright-mcp`, or the command
 `PONOS_PLAYWRIGHT_MCP` says — the image sets it, with the options of its screen.
 
+**In a container, the profiles are already declared**: every name of `PONOS_BROWSER_PROFILES`
+(`default` unless you say otherwise) that `config.toml` does not hold is a profile, on its
+folder of `/data/profiles`. Nothing is written in the file, and a table that is there wins.
+Write one to say who a profile is signed in as.
+
 **A ticket names its profiles**, one line of its body: `Navigateur : hermez`, or
 `Browsers: cardona, hermez` for both. Its session is then given one MCP server per profile,
 `browser-<name>` — Playwright MCP started on that folder —, and neither Claude in Chrome nor
 `ponos-browser`: **choosing a browser is choosing a server**, there is no device to select.
 The prompt says who each profile is (its `identity`), keeps the publication rules — never
 in the name of one identity from another's profile —, and names the profiles the ticket was
-not given, so that a session that needs one asks for it instead. A ticket that names no
-profile is given none.
+not given, so that a session that needs one asks for it instead.
+
+**A ticket that names none** is given none, with one exception: an external action or a
+publication, when a single profile exists, gets that one. With several, Ponos does not
+guess who acts: if the session needs one, it stops *Blocked*, names those that exist and
+gives the line to add. A browser asked for by name is not replaced either — on a machine,
+`Navigateur : chrome`, or the project's own choice, still means Claude in Chrome; in a
+container, which has no other browser, the only profile is given anyway. A publication
+takes its profile again for the session that posts, once you have validated it; if somebody
+holds it by then, the ticket stays *Validated* until the next look at the board.
 
 **One user at a time.** Chromium locks its folder: a second user is refused at once. So a
 profile is taken with the ticket's place, before its session starts, and stays taken until
@@ -835,6 +848,11 @@ half of what the other waits for. A daemon killed in the middle of a session lea
 profiles taken in `ponos.db`: the next one gives back, at its first look at the board,
 those no session of its own is on.
 
+**A short temporary folder each.** `browser-<name>` does not use the session's `TMPDIR`: its
+path is too long for the sockets Chromium and Playwright open in it, and neither would start.
+Each profile has its own, `/tmp/ponos-…-<name>`, `0700`, removed when the profile is given back
+— the same for a profile opened from the Machine page.
+
 **When a page stops it.** A CAPTCHA, a sign-in, a verification or a limit is never forced:
 the session stops *Blocked* with `CATEGORY: browser`, the profile and the page's address
 (`PROFILE:`, `URL:`). The card says **Browser blocked**, the ticket's page says which profile
@@ -844,7 +862,9 @@ opens that profile at that page on the desktop, see
 answer « done ».
 
 `ponos doctor` checks that Playwright MCP is there and that each profile has its folder — one
-that has none yet opens signed in nowhere.
+that has none yet opens signed in nowhere. In a container, it also starts Chromium for good, the
+way a session does, on an empty profile thrown away afterwards, and quotes what it said when it
+does not start. The console asks again only after a failure, or once it is restarted.
 
 ### Computer use: the desktop's applications, with Cua Driver
 

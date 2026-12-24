@@ -14,7 +14,7 @@ from pathlib import Path
 from types import TracebackType
 from typing import Any, cast
 
-from support import _board_runner, _BoardClient, _git_answering, _reviewed, case
+from support import _board_runner, _BoardClient, _environment, _git_answering, _reviewed, case
 
 from ponos import config as C
 from ponos import (
@@ -1203,5 +1203,30 @@ def a_ticket_that_holds_browser_profiles_is_given_their_servers_and_no_chrome(
         assert given["chrome"] is False
         servers = json.loads(Path(given["mcp_config"]).read_text())["mcpServers"]
         assert list(servers) == ["browser-hermez"]
+        profiles.release(job.ticket.id)
+    finally:
+        db.close()
+
+
+@case
+def an_external_ticket_with_two_profiles_and_none_named_is_told_to_ask(state_home: Path) -> None:
+    runner, _, _ = _runner()
+    runner.config.browsers = C.Browsers(
+        profiles={name: C.BrowserProfile(name, state_home / name) for name in ("cardona", "hermez")}
+    )
+    job = _job()
+    job.kind = "external"
+    try:
+        with _environment(PONOS_CONTAINER="1"):
+            told = runner._browser_prompt(job)
+        assert job.profiles == () and profiles.holds() == {}, "nobody guessed"
+        assert "`cardona`" in told and "`hermez`" in told, told
+        assert "`Navigateur : <profile>`" in told
+        job.kind = "publication"
+        assert "`Navigateur : <profile>`" in runner._browser_prompt(job)
+        job.body = "Navigateur : chrome"
+        assert runner._browser_prompt(job) == "", "another browser was asked for"
+        job.kind = "writing"
+        assert runner._browser_prompt(job) == ""
     finally:
         db.close()

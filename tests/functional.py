@@ -28,6 +28,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import signal
 import socket
@@ -375,15 +376,15 @@ if refused:
           "result": refused, "session_id": session, "num_turns": 1, "total_cost_usd": spent})
     raise SystemExit(1)
 
-# A session given Ponos's browser (`--mcp-config`): it starts `ponos-browser` the
-# way Claude Code does, and plays `FAKE_CLAUDE_BROWSE` — a JSON list of
+# A session given a browser (`--mcp-config`): it starts its server — `ponos-browser`,
+# or a profile's `browser-<name>` — the way Claude Code does, and plays `FAKE_CLAUDE_BROWSE` — a JSON list of
 # [tool, arguments], where "$NAME" is the value of a variable it holds, the way a
 # model would copy one out of its environment — writing every call and every
 # answer into its stream as the CLI does. What came back is its ANSWER.md.
 browse = os.environ.get("FAKE_CLAUDE_BROWSE", "")
 if browse and "--mcp-config" in args:
     servers = json.loads(Path(args[args.index("--mcp-config") + 1]).read_text())["mcpServers"]
-    spec = servers["ponos-browser"]
+    ((given, spec),) = servers.items()
     server = subprocess.Popen([spec["command"], *spec["args"]], env={**os.environ, **spec["env"]},
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
@@ -391,21 +392,24 @@ if browse and "--mcp-config" in args:
         server.stdin.write(json.dumps({"jsonrpc": "2.0", "id": number, "method": method,
                                        "params": params}) + "\\n")
         server.stdin.flush()
-        return json.loads(server.stdout.readline())
+        for line in server.stdout:
+            if (said := json.loads(line)).get("id") == number:
+                return said
 
-    rpc(0, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {}})
-    answers = []
+    rpc(0, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
+                           "clientInfo": {"name": "claude", "version": "1"}})
+    answers = ["TMPDIR: " + os.environ.get("TMPDIR", "")]
     for number, (tool, arguments) in enumerate(json.loads(browse), start=1):
         arguments = {key: os.environ.get(value[1:], value)
                      if isinstance(value, str) and value.startswith("$") else value
                      for key, value in arguments.items()}
         emit({"type": "assistant", "message": {"content": [
-            {"type": "tool_use", "id": f"t{number}", "name": "mcp__ponos-browser__" + tool,
+            {"type": "tool_use", "id": f"t{number}", "name": f"mcp__{given}__" + tool,
              "input": arguments}]}})
         reply = rpc(number, "tools/call", {"name": tool, "arguments": arguments})["result"]
         emit({"type": "user", "message": {"content": [
             {"type": "tool_result", "tool_use_id": f"t{number}", "content": reply["content"],
-             "is_error": reply["isError"]}]}})
+             "is_error": reply.get("isError", False)}]}})
         first = reply["content"][0]
         answers.append(tool + ": " + (first.get("text") or "[" + first["type"] + "]"))
     server.stdin.close()
@@ -1232,6 +1236,8 @@ def bench(**overrides: object) -> Iterator[Bench]:
             "FAKE_GH_REVIEWS": "",
             "FAKE_CLAUDE_REVIEW_NOTHING": "",
             "FAKE_CLAUDE_BROWSE": "",
+            # The image names one, which every external ticket would be given.
+            "PONOS_BROWSER_PROFILES": "",
             "FAKE_CLAUDE_DIAGNOSE": "",
             "FAKE_CLAUDE_RESULT": "",
             **{name: str(path) for name, path in logs.items()},
@@ -4848,12 +4854,93 @@ def an_external_ticket_signs_in_with_the_vault_and_never_sees_the_password(machi
         assert SITE_PASSWORD not in text, f"the password is written in {path}"
 
 
+def _screen() -> subprocess.Popen[bytes] | None:
+    """The image's screen, started as supervisord does — None where one is there already."""
+    display = os.environ["DISPLAY"].lstrip(":")
+    socket = Path(f"/tmp/.X11-unix/X{display}")
+    if socket.exists():
+        return None
+    screen = subprocess.Popen(
+        ["/app/docker/screen.sh"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+    )
+    deadline = time.time() + 20
+    while not socket.exists():
+        assert time.time() < deadline, "the image's screen never came"
+        time.sleep(0.1)
+    return screen
+
+
+@case
+def in_the_image_an_external_ticket_that_names_no_profile_opens_a_page(machine: Bench) -> None:
+    """A container as it comes: nothing in `config.toml`, nothing in the ticket, and a page read.
+
+    The whole road, on the image's own Chromium and Playwright MCP: the profile
+    the image names is declared and given, its server is started by a session
+    whose TMPDIR is a real session's — too long for either's sockets —, and
+    nothing of it is left in /tmp. Then `ponos-browser-mcp`, from that same TMPDIR.
+    """
+    from ponos import config as config_module
+    from ponos import profiles
+
+    if not config_module.in_container():
+        raise support.Skip("the image's Chromium is only in the image")
+    machine.typed()
+    screen = _screen()
+    folders = {
+        "PONOS_BROWSER_PROFILES": "default",
+        "PONOS_PROFILES": str(machine.root / "profiles"),
+    }
+    (machine.root / "profiles" / "default").mkdir(parents=True)
+    try:
+        with _site() as site, _environ(folders):
+            project = machine.project("Brevo")
+            ticket = machine.ticket("Lire la page", "Ouvre la page et lis son titre.", project)
+            machine.board.set(ticket, "Type", "Action externe")
+            steps = [["browser_navigate", {"url": site + "/login"}], ["browser_snapshot", {}]]
+            with _environ({"FAKE_CLAUDE_BROWSE": json.dumps(steps)}):
+                results = machine.run()
+            assert [(result["id"], result["status"]) for result in results] == [(ticket, "done")], (
+                results,
+                machine.sessions(),
+            )
+            body = machine.board.body(ticket)
+            assert f"Page URL: {site}/login" in body, body
+            assert "too long" not in body, body
+            inherited = re.search(r"TMPDIR: (\S+)", body)
+            assert inherited and len(inherited[1]) >= 65, "a session's TMPDIR, as long as it is"
+            assert not profiles.short_tmp("default").exists(), "nothing left in /tmp"
+            assert profiles.holds() == {}
+
+            by_hand = _asked(
+                ["ponos-browser-mcp", "default"],
+                {"TMPDIR": str(_made(Path(inherited[1])))},
+                [("browser_navigate", {"url": site + "/login"})],
+            )
+            assert f"Page URL: {site}/login" in by_hand[0], by_hand
+            assert not list(Path("/tmp").glob("ponos-browser.*")), "the script cleans up too"
+    finally:
+        if screen is not None:
+            screen.terminate()
+            screen.wait(timeout=10)
+
+
+def _made(folder: Path) -> Path:
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
 def _browse_directly(
     environment: dict[str, str], steps: list[tuple[str, dict[str, Any]]]
 ) -> list[str]:
     """`ponos-browser` driven over its standard input, as a session drives it: the texts it answered."""
+    return _asked([sys.executable, "-m", "ponos.browser_server"], environment, steps)
+
+
+def _asked(
+    command: list[str], environment: dict[str, str], steps: list[tuple[str, dict[str, Any]]]
+) -> list[str]:
     server = subprocess.Popen(
-        [sys.executable, "-m", "ponos.browser_server"],
+        command,
         env={**os.environ, **environment},
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
@@ -4864,13 +4951,20 @@ def _browse_directly(
     try:
         for number, (tool, arguments) in enumerate([("initialize", {}), *steps], start=1):
             method = "initialize" if tool == "initialize" else "tools/call"
-            params = arguments if tool == "initialize" else {"name": tool, "arguments": arguments}
+            opening = {
+                "protocolVersion": "2025-06-18",
+                "capabilities": {},
+                "clientInfo": {"name": "tests", "version": "1"},
+            }
+            params = opening if tool == "initialize" else {"name": tool, "arguments": arguments}
             server.stdin.write(
                 json.dumps({"jsonrpc": "2.0", "id": number, "method": method, "params": params})
                 + "\n"
             )
             server.stdin.flush()
-            reply = json.loads(server.stdout.readline())
+            # What the server says on its own meanwhile is no answer.
+            replies = (json.loads(line) for line in server.stdout)
+            reply = next(said for said in replies if said.get("id") == number)
             if method == "tools/call":
                 said.append(str(reply["result"]["content"][0].get("text", "")))
     finally:

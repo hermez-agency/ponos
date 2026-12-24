@@ -723,3 +723,24 @@ def a_ticket_whose_browser_profile_is_held_waits_and_the_next_one_goes(state_hom
         assert "a2" not in runner._holding and profiles.held_by("a2") == ("hermez",)
     finally:
         db.close()
+
+
+@case
+def the_only_profile_is_taken_by_an_external_ticket_or_a_publication(state_home: Path) -> None:
+    runner = _board_runner([], STATUS)
+    runner.config.browsers = C.Browsers(
+        profiles={"default": C.BrowserProfile("default", Path("/data/profiles/default"))}
+    )
+    kinds = {"a1": "external", "a2": "publication", "a3": "writing"}
+    runner.client.blocks_text = lambda page_id, *rest, **named: "Va sur le site."  # type: ignore[method-assign]  # a double: names no profile
+    runner.kind = lambda ticket: kinds[ticket.id]  # type: ignore[method-assign]  # a double: the types above
+    hand = InHand(settle=0)
+    try:
+        for page_id, given in (("a1", ("default",)), ("a2", ("default",)), ("a3", ())):
+            assert runner.take_profiles(Ticket(_page(page_id))) == []
+            assert profiles.held_by(page_id) == given, page_id
+            hand.take(page_id)
+            hand.leave(page_id)
+            assert profiles.holds() == {}
+    finally:
+        db.close()

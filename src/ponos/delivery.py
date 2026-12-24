@@ -68,6 +68,7 @@ from . import (
     git,
     github_checks,
     kinds,
+    profiles,
     project_settings,
     session,
     state,
@@ -1138,7 +1139,18 @@ class Delivery(Base):
         url = str(store.read(ticket.page, self.config.board.prop("pull_request")) or "")
         if url.startswith("http"):
             return self._resolve(ticket, project, url)
-        return self._publish(ticket, project)
+        # The session that posts opens the browser too, and the profile went
+        # back when the one that prepared the text ended. Held by somebody else,
+        # the ticket stays validated, for the next look at that column.
+        if busy := self.take_profiles(ticket, "publication"):
+            self.say(
+                f"  … {ticket.title} — waiting: its browser profile {', '.join(busy)} is in use"
+            )
+            return None
+        try:
+            return self._publish(ticket, project)
+        finally:
+            profiles.release(ticket.id)
 
     def _resolve(self, ticket: Ticket, project: Project, url: str) -> dict[str, Any] | None:
         """Resolve a validated pull request's conflicts, then merge it.

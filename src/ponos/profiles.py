@@ -36,22 +36,34 @@ left alone: only the person, or the console's own timeout, gives it back.
 body: `Navigateur : hermez`, `Browser: cardona, hermez`. Only names `[browsers]`
 declares count; a line naming `chrome` or `ponos` is browser.py's, as before.
 A ticket that names none is given none — a profile held for a ticket that
-never opens it is a profile the next one waits for, for nothing.
+never opens it is a profile the next one waits for, for nothing — but for one
+case (`needed`): an external action or a publication, where a single profile
+exists. There is nothing to choose, and it will open it. With two, choosing is
+choosing who acts: the session is told which exist, and asks.
+
+**A short temporary folder each** (`short_tmp`), never the session's TMPDIR,
+which the server would inherit: Chromium and Playwright put their sockets in it,
+a socket's path is 107 characters at most, and the session's folder alone takes
+65 of them. Neither starts there. It lives as long as the profile is held.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import re
 import shlex
+import shutil
+import stat
 import tempfile
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from . import db, disk
-from .config import BrowserProfile, Config
+from . import browser, db, disk, project_settings
+from .config import BrowserProfile, Config, in_container, state_dir
 
 # Who holds a profile: a ticket's session, or a person at the console.
 SESSION, PERSON = "session", "person"
@@ -65,6 +77,13 @@ _NAMED = re.compile(
     r"^[\s>*_-]*(?:browsers?|navigateurs?|profiles?|profils?)\s*:\s*(.+)$",
     re.IGNORECASE | re.MULTILINE,
 )
+
+# The types of ticket that act in a browser without having to say so — see kinds.py.
+ACTING = ("external", "publication")
+
+# Where the servers' temporary folders are, whatever this process's own TMPDIR:
+# the shortest path there is, which is the whole point.
+SHORT_ROOT = Path("/tmp")
 
 
 @dataclass(frozen=True)
@@ -91,6 +110,24 @@ def named(config: Config, body: str) -> tuple[str, ...]:
     for found in _NAMED.finditer(body):
         words |= {word.lower() for word in re.findall(r"[A-Za-z0-9_-]+", found.group(1))}
     return tuple(name for name in declared if name in words)
+
+
+def needed(config: Config, body: str, *, acting: bool, project: str = "") -> tuple[str, ...]:
+    """The profiles a ticket is given: those it names, else the only one there is when it acts.
+
+    A browser asked for by name is not replaced by another: a profile nobody
+    declared, or — on a machine — Claude in Chrome or Ponos's own, by the ticket
+    or its project. A container has neither of those two: asked for there, they
+    are the profile.
+    """
+    found = named(config, body)
+    if found or not acting or len(config.browsers.profiles) != 1:
+        return found
+    if in_container():
+        elsewhere = bool(_NAMED.search(body)) and not browser.named(body)
+    else:
+        elsewhere = bool(_NAMED.search(body)) or bool(project_settings.browser(project))
+    return () if elsewhere else tuple(config.browsers.profiles)
 
 
 # -- the holds ---------------------------------------------------------------------
@@ -150,6 +187,7 @@ def release(ticket: str = "", *, profile: str = "") -> list[str]:
     """Give back what a ticket's session holds, or one profile whoever holds it; the names given back.
 
     A person's hold for the ticket is not its session's to end. Never raises: a profile that could not be given back is the sweep's to find.
+    Its temporary folder goes first, while nobody else can take the profile and make it again.
     """
     if not ticket and not profile:
         return []
@@ -160,6 +198,7 @@ def release(ticket: str = "", *, profile: str = "") -> list[str]:
                     "SELECT profile FROM browser_holds WHERE ticket = ? AND holder = ?",
                     (ticket, SESSION),
                 ).fetchall()
+                _drop_short_tmp(rows)
                 connection.execute(
                     "DELETE FROM browser_holds WHERE ticket = ? AND holder = ?", (ticket, SESSION)
                 )
@@ -167,6 +206,7 @@ def release(ticket: str = "", *, profile: str = "") -> list[str]:
                 rows = connection.execute(
                     "SELECT profile FROM browser_holds WHERE profile = ?", (profile,)
                 ).fetchall()
+                _drop_short_tmp(rows)
                 connection.execute("DELETE FROM browser_holds WHERE profile = ?", (profile,))
     except db.ERRORS:
         return []
@@ -214,6 +254,44 @@ def sweep(alive: set[str]) -> list[str]:
 # -- the servers -------------------------------------------------------------------
 
 
+def short_tmp(name: str) -> Path:
+    """The temporary folder of a profile's Chromium, short whatever the profile's name.
+
+    Named after this installation's state too, as the holds are its own: two
+    installations with a `default` profile do not share one.
+    """
+    if len(name) > 32:
+        name = f"{name[:23]}-{hashlib.sha256(name.encode()).hexdigest()[:8]}"
+    ours = hashlib.sha256(str(state_dir()).encode()).hexdigest()[:8]
+    return SHORT_ROOT / f"ponos-{ours}-{name}"
+
+
+def make_short_tmp(name: str) -> dict[str, str]:
+    """Make it, `0700`, and say it as the environment of what runs there.
+
+    /tmp is everybody's: a link or a folder another account left at that name
+    is refused, with an OSError, rather than written into.
+    """
+    folder = short_tmp(name)
+    folder.mkdir(mode=disk.PRIVATE_DIR, exist_ok=True)
+    found = folder.lstat()
+    if not stat.S_ISDIR(found.st_mode) or found.st_uid != os.getuid():
+        raise PermissionError(f"{folder} is not this account's folder: remove it")
+    disk.tighten(folder)
+    return short_environment(name)
+
+
+def short_environment(name: str) -> dict[str, str]:
+    """`TMPDIR` for Chromium, `PWTEST_SOCKETS_DIR` for Playwright, which has its own idea of it."""
+    folder = str(short_tmp(name))
+    return {"TMPDIR": folder, "PWTEST_SOCKETS_DIR": folder}
+
+
+def _drop_short_tmp(rows: list[Any]) -> None:
+    for row in rows:
+        shutil.rmtree(short_tmp(str(row[0])), ignore_errors=True)
+
+
 def output_dir(name: str) -> Path:
     """Where Playwright MCP writes a profile's screenshots and traces: out of any worktree."""
     return Path(tempfile.gettempdir()) / "playwright-mcp" / name
@@ -237,12 +315,15 @@ def servers(config: Config, names: tuple[str, ...] | list[str]) -> dict[str, dic
                 "--output-dir",
                 str(output_dir(name)),
             ],
+            "env": short_environment(name),
         }
     return found
 
 
 def mcp_config(target: Path, config: Config, names: tuple[str, ...] | list[str]) -> Path:
     """Write the `--mcp-config` file that gives a session its profiles' servers; its path."""
+    for profile in described(config, names):
+        make_short_tmp(profile.name)
     target.parent.mkdir(parents=True, exist_ok=True)
     disk.write_atomic(
         target, json.dumps({"mcpServers": servers(config, names)}, indent=2, ensure_ascii=False)

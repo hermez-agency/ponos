@@ -344,6 +344,7 @@ if [ -e "$here/running" ]; then say "$@"; exit 0; fi
 trap 'rm -f "$here/running"; echo closed > "$here/closed"; exit 0' TERM
 touch "$here/running"
 say "$@"
+printf '%s' "$TMPDIR" > "$here/tmpdir"
 while :; do sleep 0.1; done
 """
 
@@ -406,6 +407,8 @@ def unblocking_on_the_machine_opens_the_profile_at_the_page_and_done_makes_it_re
         started = _waited(tmp / "bin" / "started").split()
         assert started[-1] == "https://www.linkedin.com/checkpoint/x", started
         assert f"--user-data-dir={tmp / 'profiles' / 'hermez'}" in started
+        assert _waited(tmp / "bin" / "tmpdir") == str(profiles.short_tmp("hermez"))
+        assert profiles.short_tmp("hermez").is_dir()
         hold = profiles.holds()["hermez"]
         assert (hold.holder, hold.ticket) == (profiles.PERSON, blocked)
         assert profiles.take(["hermez"], blocked) == ["hermez"], "no session while you hold it"
@@ -419,6 +422,7 @@ def unblocking_on_the_machine_opens_the_profile_at_the_page_and_done_makes_it_re
         assert done.status_code == 200, done.text
         assert done.json()["column"] == "ready"
         assert _waited(tmp / "bin" / "closed").strip() == "closed", "Chromium closed properly"
+        assert not profiles.short_tmp("hermez").exists(), "nothing left of it in /tmp"
         assert profiles.holds() == {}
         said = console.api.runner.client.comments(blocked)[-1].text
         assert "Débloqué sur la machine" in said or "Unblocked on the machine" in said, said

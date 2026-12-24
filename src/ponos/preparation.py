@@ -39,6 +39,7 @@ from . import (
     naming,
     planning,
     priority,
+    profiles,
     project_settings,
     projectless,
     provider,
@@ -74,6 +75,11 @@ class Preparation(Base):
         if sorted_ is None:
             return None
         kind, project, reference, subtype, note = sorted_
+        # A type only known now is a browser profile nobody took with the place.
+        # Held by somebody else, the ticket stays in ready, its type written.
+        if kind in profiles.ACTING and (busy := self.take_profiles(ticket, kind)):
+            self.say(f"    · {ticket.title} — its browser profile {', '.join(busy)} is in use")
+            return None
         job = self._job(ticket, project, body, short, kind, reference, subtype)
         if note:
             job.notes.append(note)
