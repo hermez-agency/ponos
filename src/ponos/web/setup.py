@@ -238,6 +238,11 @@ def claude_login() -> dict[str, Any]:
     }
 
 
+def _own(row: dict[str, Any]) -> bool:
+    """A project somebody made: « Sans projet » is there from the start, and is no first project."""
+    return bool(row.get("id")) and not row.get("builtin")
+
+
 def project_choices(api: Api) -> dict[str, Any]:
     """The repositories this machine already has, to make a first project of one.
 
@@ -256,7 +261,7 @@ def project_choices(api: Api) -> dict[str, Any]:
         known = [
             {"id": row["id"], "name": row["name"]}
             for row in api.all_projects()["projects"]
-            if row.get("id")
+            if _own(row)
         ]
     except store.StoreError:
         known = []
@@ -631,6 +636,24 @@ def _board(api: Api) -> dict[str, Any]:
     return drawn
 
 
+def _known(api: Api) -> int | None:
+    """How many projects the board holds, or None when they could not be read."""
+    try:
+        return sum(1 for row in api.all_projects()["projects"] if _own(row))
+    except Exception:  # the summary says what it can, it does not fail on it
+        logger.exception("setup: the projects could not be read", extra=log.FILE_ONLY)
+        return None
+
+
+def _context(api: Api) -> dict[str, Any]:
+    """Whether every ticket is told something. Nobody has to write it: never "missing"."""
+    try:
+        return {"written": bool(str(api.context()["text"]).strip())}
+    except Exception:  # the summary says what it can, it does not fail on it
+        logger.exception("setup: the context could not be read", extra=log.FILE_ONLY)
+        return {"written": False}
+
+
 def summary(api: Api) -> dict[str, Any]:
     """The installation at a glance: one entry per thing that has to work.
 
@@ -686,7 +709,8 @@ def summary(api: Api) -> dict[str, Any]:
         "model": model,
         "board": _board(api),
         "github": github(),
-        "projects": _projects(configuration),
+        "projects": {**_projects(configuration), "known": _known(api)},
+        "context": _context(api),
         "channels": {"state": "ok" if active else "missing", "active": active},
         "environment": {
             "state": "ok",

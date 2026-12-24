@@ -1,11 +1,10 @@
 import * as React from "react"
-import { ArrowRight } from "lucide-react"
 
-import { Field, Said, StepCard } from "@/components/console/setup/bits"
-import { Button } from "@/components/ui/button"
+import { Field, Onward, Said, StepCard } from "@/components/console/setup/bits"
 import { api, why } from "@/lib/api"
 import { useLanguage, useT } from "@/lib/i18n"
 import { accessProblem } from "@/lib/setup"
+import { useDraft } from "@/lib/setup-draft"
 import type { SetupState } from "@/lib/types"
 
 /* -- 1. access -------------------------------------------------------------- */
@@ -13,7 +12,9 @@ import type { SetupState } from "@/lib/types"
 export function AccessStep({ state, onClaimed }: { state: SetupState; onClaimed: () => Promise<void> }) {
   const t = useT()
   const language = useLanguage()
-  const [typed, setTyped] = React.useState({ code: "", email: "", password: "", confirm: "" })
+  const [typed, setTyped] = React.useState({ code: "", password: "", confirm: "" })
+  // The one field that is no secret: kept through a reload, the others typed again.
+  const [email, setEmail, forgetEmail] = useDraft("email", "")
   const [problem, setProblem] = React.useState("")
   const [busy, setBusy] = React.useState(false)
   const set = (key: keyof typeof typed) => (event: React.ChangeEvent<HTMLInputElement>) =>
@@ -21,7 +22,7 @@ export function AccessStep({ state, onClaimed }: { state: SetupState; onClaimed:
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
-    const refused = accessProblem(typed, state.code)
+    const refused = accessProblem({ ...typed, email }, state.code)
     if (refused) {
       setProblem(t(refused))
       return
@@ -29,7 +30,8 @@ export function AccessStep({ state, onClaimed }: { state: SetupState; onClaimed:
     setBusy(true)
     setProblem("")
     try {
-      await api.claim({ ...typed, language })
+      await api.claim({ ...typed, email, language })
+      forgetEmail()
       await onClaimed()
     } catch (error) {
       setProblem(why(error))
@@ -39,19 +41,16 @@ export function AccessStep({ state, onClaimed }: { state: SetupState; onClaimed:
   }
 
   return (
-    <form onSubmit={(event) => void submit(event)} noValidate>
-      <StepCard
-        title={t("Who opens this console")}
-        blurb={t(
-          "Nobody has claimed this console yet. The email and the password typed here are what it asks for from now on — and what closes this page behind you."
-        )}
-        footer={
-          <Button type="submit" disabled={busy || (state.code && !state.code_drawn)}>
-            {busy ? t("Claiming…") : t("Claim the console")}
-            <ArrowRight />
-          </Button>
-        }
-      >
+    <StepCard
+      onSubmit={(event) => void submit(event)}
+      title={t("Who opens this console")}
+      blurb={t("Choose the email and the password it will ask you for from now on.")}
+      action={
+        <Onward type="submit" disabled={busy || (state.code && !state.code_drawn)}>
+          {busy ? t("Claiming…") : t("Claim the console")}
+        </Onward>
+      }
+    >
         {state.code ? (
           state.code_drawn ? (
             <Field
@@ -63,7 +62,6 @@ export function AccessStep({ state, onClaimed }: { state: SetupState; onClaimed:
               value={typed.code}
               onChange={set("code")}
               placeholder="XXXX-XXXX"
-              autoFocus
             />
           ) : (
             <Said
@@ -79,9 +77,8 @@ export function AccessStep({ state, onClaimed }: { state: SetupState; onClaimed:
           label={t("Email")}
           type="email"
           autoComplete="username"
-          value={typed.email}
-          onChange={set("email")}
-          autoFocus={!state.code}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
         />
         <Field
           id="password"
@@ -103,7 +100,6 @@ export function AccessStep({ state, onClaimed }: { state: SetupState; onClaimed:
           onChange={set("confirm")}
         />
         <Said ok={false} text={problem} />
-      </StepCard>
-    </form>
+    </StepCard>
   )
 }

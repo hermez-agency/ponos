@@ -9,7 +9,9 @@
  * statistics, the ideas, the goals, the schedules, the conversations side by
  * side, all 1440 × 900, and what was spent (`costs`, 1440 × 1100) — and
  * docs/media/first-connection/5-first-ticket-played.webp, the first
- * connection's first ticket, which the guide shows. `--look` writes them into
+ * connection's first ticket, which the guide shows. The board also gives the two
+ * small pictures of the first connection's theme, frontend/src/assets/theme-*.webp
+ * (run `npm run build` after). `--look` writes them into
  * the temporary directory instead, to look at first (with `--keep`).
  *
  * The board is scripts/demo.py's, built by its own `build`: eight projects,
@@ -393,6 +395,11 @@ for (const theme of themes) {
     const file = shot.file ? shot.file() : join(root, 'docs', 'console', `${name}-${theme}.webp`);
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-c:v', 'libwebp', '-quality', '82', file]);
     console.log(`${file.slice(root.length + 1)} (${size(file)})`);
+    if (name === 'board') {
+      const small = join(root, 'frontend', 'src', 'assets', `theme-${theme}.webp`);
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-vf', 'scale=640:-2:flags=lanczos', '-c:v', 'libwebp', '-quality', '78', small]);
+      console.log(`${small.slice(root.length + 1)} (${size(small)})`);
+    }
   }
   close();
 }

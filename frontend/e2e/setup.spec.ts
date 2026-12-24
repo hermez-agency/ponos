@@ -66,8 +66,25 @@ test("the first connection goes from the account to the summary", async ({ page 
   // The language first: the one step nobody has to be signed in for.
   await expect(page.getByTestId("setup-language")).toBeVisible()
   await expect(page.getByTestId("language-en")).toHaveAttribute("aria-checked", "true")
+  // The theme too, applied as it is clicked — and kept by the console after it.
+  await page.getByTestId("theme-light").click()
+  await expect(page.locator("html")).not.toHaveClass(/dark/)
+  await page.keyboard.press("ArrowRight")
+  await expect(page.locator("html")).toHaveClass(/dark/)
+  await expect(page.getByTestId("theme-dark")).toBeFocused()
+  await page.keyboard.press("ArrowLeft")
   await page.getByRole("button", { name: "Continue" }).click()
   await expect(page.getByTestId("setup-access")).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Who opens this console" })).toBeFocused()
+  // What was typed outlives a step back and a reload; a password does not.
+  await page.getByLabel("Email").fill("me@example.com")
+  await page.getByLabel("Password", { exact: true }).fill("one I remember")
+  await page.getByRole("button", { name: "Back", exact: true }).click()
+  await page.getByRole("button", { name: "Continue" }).click()
+  await expect(page.getByLabel("Email")).toHaveValue("me@example.com")
+  await page.reload()
+  await expect(page.getByLabel("Email")).toHaveValue("me@example.com")
+  await expect(page.getByLabel("Password", { exact: true })).toHaveValue("")
   await expect(page.getByLabel("Installation code")).toHaveCount(0)
 
   await page.getByLabel("Email").fill("me@example.com")
@@ -88,19 +105,22 @@ test("the first connection goes from the account to the summary", async ({ page 
   await expect(cards).toHaveCount(3)
   await page.getByTestId("provider-cli").click()
   await expect(page.getByTestId("provider-cli")).toHaveAttribute("aria-checked", "true")
-  await expect(page.getByText("claude auth login").first()).toBeVisible()
+  await expect(page.getByTestId("provider-cli-login").getByText("claude auth login")).toBeVisible()
   // Asked at once: installed but signed in as nobody, the sign-in — and a key, for who would rather not.
   await expect(page.getByRole("status")).toContainText("not signed in")
   await expect(page.getByRole("button", { name: "Use an Anthropic API key" })).toBeVisible()
-  await page.getByRole("button", { name: "Use the CLI" }).click()
-  // The e2e `claude` is signed in as nobody: written all the same, and said.
-  await expect(page.getByRole("status")).toContainText("claude auth login")
-  await page.getByTestId("provider-openrouter").click()
-  await expect(page.getByRole("checkbox")).toHaveCount(0)
-
+  // The e2e `claude` is signed in as nobody: written all the same, and said — the step stays.
+  const written = page.waitForResponse((response) => response.url().endsWith("/api/setup/provider"))
   await page.getByRole("button", { name: "Continue" }).click()
+  await written
+  await expect(page.getByRole("status")).toContainText("not signed in")
+  await expect(page.getByTestId("setup-provider")).toBeVisible()
+
+  await page.getByRole("button", { name: "Later" }).click()
   await expect(page.getByTestId("setup-github")).toBeVisible()
   // Out to GitHub and back: to this step, not to the Settings.
+  // This machine's `gh` already answers: the app is then among the other ways.
+  await page.getByText("Other ways to do it").click()
   await page.getByRole("button", { name: "Connect GitHub", exact: true }).click()
   await page.getByRole("link", { name: "Create GitHub App" }).click()
   await page.getByRole("link", { name: "Install" }).click()
@@ -117,18 +137,22 @@ test("the first connection goes from the account to the summary", async ({ page 
   await expect(page.getByTestId("setup-project")).toBeVisible()
   await expect(page.getByTestId("setup-projects-known")).toBeVisible()
   await page.getByRole("button", { name: "Continue" }).click()
+  await expect(page.getByTestId("setup-context")).toBeVisible()
+  await page.getByRole("list", { name: "Steps" }).getByRole("button", { name: /Channels/ }).click()
   await expect(page.getByTestId("setup-channels")).toBeVisible()
   await expect(page.getByLabel("Bot token", { exact: true })).toBeVisible()
-  await page.getByRole("button", { name: "Continue" }).click()
+  await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled()
+  await page.getByRole("button", { name: "Later" }).click()
   // The first ticket is offered, not played: this `claude` is signed in as nobody.
   await expect(page.getByTestId("setup-demo")).toBeVisible()
   await expect(page.getByTestId("demo-start")).toBeVisible()
-  await page.getByRole("button", { name: "Continue" }).click()
+  await page.getByRole("button", { name: "Later" }).click()
 
   const summary = page.getByTestId("summary-rows")
   await expect(summary).toBeVisible({ timeout: 30_000 })
-  for (const row of ["machine", "provider", "model", "board", "github", "projects", "channels", "environment"])
+  for (const row of ["machine", "provider", "model", "board", "github", "projects", "context", "channels", "environment"])
     await expect(summary.locator(`[data-row="${row}"]`)).toHaveCount(1)
+  await expect(page.getByRole("heading", { name: "Ponos is almost ready" })).toBeVisible()
   const provider = summary.locator('[data-row="provider"]')
   await expect(provider).toHaveAttribute("data-state", "missing")
   await expect(provider).toContainText("Claude Code CLI (subscription)")
@@ -160,7 +184,8 @@ test("the first connection goes from the account to the summary", async ({ page 
 
   // And the console opens, signed in by the account the first step made.
   await page.goto("/setup?step=summary")
-  await page.getByRole("link", { name: "Open the console" }).click()
+  await page.getByRole("link", { name: "Open the board" }).click()
   await expect(page).toHaveURL(/view=console\/tickets\/list/)
   await expect(page.getByRole("heading", { name: "First connection" })).toHaveCount(0)
+  await expect(page.locator("html")).not.toHaveClass(/dark/)
 })

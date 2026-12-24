@@ -5877,6 +5877,10 @@ export interface components {
             state: "ok" | "missing" | "error";
             active: string[];
         };
+        /** @description The standing context, which nobody has to write: said, never held against anybody. */
+        SetupContext: {
+            written: boolean;
+        };
         SetupEnvironment: {
             /** @enum {string} */
             state: "ok" | "missing" | "error";
@@ -5913,6 +5917,8 @@ export interface components {
             state: "ok" | "missing" | "error";
             root: string;
             repositories: number;
+            /** @description How many projects are on the board, null when they could not be read. */
+            known: number | null;
         };
         SetupProvider: {
             /** @enum {string} */
@@ -5950,6 +5956,7 @@ export interface components {
             board: components["schemas"]["SetupBoard"];
             github: components["schemas"]["SetupGithub"];
             projects: components["schemas"]["SetupProjects"];
+            context: components["schemas"]["SetupContext"];
             channels: components["schemas"]["SetupChannels"];
             environment: components["schemas"]["SetupEnvironment"];
         };

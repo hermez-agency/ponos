@@ -1,6 +1,6 @@
 import { CircleAlert, CircleCheck, ExternalLink, LoaderCircle, RefreshCw, Stethoscope } from "lucide-react"
 
-import { Said } from "@/components/console/setup/bits"
+import { Command, Said } from "@/components/console/setup/bits"
 import { Button } from "@/components/ui/button"
 import { useT } from "@/lib/i18n"
 import type { demoOutcome, StepKey } from "@/lib/setup"
@@ -36,24 +36,24 @@ export function DemoProgress({
 }) {
   const t = useT()
   return (
-    <div className="flex flex-col gap-3" data-testid="demo-state" data-outcome={outcome ?? ""}>
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border p-3 text-sm">
+    <div className="flex flex-col gap-6" data-testid="demo-state" data-outcome={outcome ?? ""}>
+      <div className="flex flex-wrap items-center gap-4 rounded-xl border p-4">
         {outcome === "waiting" ? (
-          <LoaderCircle className="text-primary size-4 animate-spin" />
+          <LoaderCircle className="text-primary size-5 animate-spin motion-reduce:animate-none" />
         ) : outcome === "done" ? (
-          <CircleCheck className="text-success size-4" />
+          <CircleCheck className="text-success size-5" />
         ) : (
-          <CircleAlert className="text-destructive size-4" />
+          <CircleAlert className="text-destructive size-5" />
         )}
         <span className="min-w-0 flex-1">
           <span className="font-medium">{demo.title}</span>
-          <span className="text-muted-foreground block text-xs">
+          <span className="text-muted-foreground block text-sm">
             {demo.status ? statusWord(demo, t) : t("no status")}
             {demo.progress ? ` — ${demo.progress}` : ""}
           </span>
         </span>
         {demo.url ? (
-          <Button asChild size="sm" variant="outline">
+          <Button asChild variant="outline">
             <a href={demo.url} target="_blank" rel="noreferrer">
               {t("Open the ticket")}
               <ExternalLink />
@@ -72,26 +72,26 @@ export function DemoProgress({
             text={t("The ticket did not run. What it said is below; the summary and its full diagnosis say which part is missing.")}
           />
           {demo.cause ? (
-            <div className="flex flex-col gap-1" data-testid="demo-cause">
-              <p className="text-sm font-medium">{t(demo.cause)}</p>
+            <div className="flex flex-col gap-3" data-testid="demo-cause">
+              <p className="font-medium">{t(demo.cause)}</p>
               {demo.command ? (
-                <code className="bg-muted rounded-lg border p-2 font-mono text-xs">{demo.command}</code>
+                <Command text={demo.command} />
               ) : null}
             </div>
           ) : null}
           {demo.said ? (
-            <pre className="bg-muted max-h-64 overflow-auto rounded-lg border p-3 font-mono text-xs whitespace-pre-wrap">
+            <pre className="bg-muted max-h-64 overflow-auto rounded-lg border p-4 font-mono text-sm whitespace-pre-wrap">
               {demo.said}
             </pre>
           ) : null}
         </>
       ) : (
-        <p className="text-muted-foreground text-sm" role="status">
+        <p className="text-muted-foreground" role="status">
           {demo.running ? t("Claude is working on it…") : t("Waiting for the run to start…")}
         </p>
       )}
       {outcome && outcome !== "waiting" && outcome !== "done" ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           <Button type="button" variant="outline" onClick={() => onStep("summary")}>
             <Stethoscope />
             {t("See what is missing")}

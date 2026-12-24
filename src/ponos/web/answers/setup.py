@@ -107,6 +107,14 @@ class SetupProjects(Shape):
     state: SetupHealth
     root: str
     repositories: int
+    known: int | None
+    """How many projects are on the board, null when they could not be read."""
+
+
+class SetupContext(Shape):
+    """The standing context, which nobody has to write: said, never held against anybody."""
+
+    written: bool
 
 
 class SetupChannels(Shape):
@@ -146,6 +154,7 @@ class SetupSummary(Shape):
     board: SetupBoard
     github: SetupGithub
     projects: SetupProjects
+    context: SetupContext
     channels: SetupChannels
     environment: SetupEnvironment
 

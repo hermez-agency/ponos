@@ -1476,9 +1476,11 @@ chosen on purpose, no email and password set — serves its first connection
 instead of a door, and `http://127.0.0.1:8787` is the whole of the address. It comes in
 steps, drawn by the console itself, one write each:
 
-1. **Language** — the console's, and the one the reports are written in. Taken in the
-   browser at once, and written to the file (`runner.language`, `runner.app_language`) with
-   the account — or straight away when there already is one.
+1. **Language and appearance** — the console's language, which is also the one the reports
+   are written in, and its theme, light or dark, each shown as a small picture of the board.
+   Both are taken in the browser at once. The language is written to the file
+   (`runner.language`, `runner.app_language`) with the account — or straight away when there
+   already is one; the theme stays in this browser, and the console opens in it.
 2. **Access** — the email and the password the console asks for from now on. They are
    written into `[web]`, the browser is signed in with them there and then, and that pair
    is what **closes this step for good**: from the next request on, the console is
@@ -1493,22 +1495,31 @@ steps, drawn by the console itself, one write each:
    once more after you have typed them, and a link moves to an Anthropic key for whoever would
    rather not install the CLI.
 4. **GitHub** — the GitHub App in one click, or whether `gh` is signed in, or has a
-   `GH_TOKEN`, and as whom.
+   `GH_TOKEN`, and as whom. An access token and `gh auth login` are under *Other ways to do
+   it*.
 5. **First project** — the repositories found under `runner.workspace_root` (the folder is
    created when a fresh machine has none), each one click from being a project; or a GitHub
    repository, cloned at the first ticket; or a project with no code at all.
-6. **Channels**, optional — Telegram and Slack. Leave Telegram's chat id empty, say anything
+6. **Your context**, optional — the text Ponos reads before every ticket. Four short
+   questions, any of which can be left empty: who you are, your tools, how Ponos should work
+   and talk to you, what it must never do without you. The answers are put under headings and
+   shown, to be changed before they are saved; no model is called. A context that already
+   exists is what the step opens on instead of the questions, and one saved elsewhere in the
+   meantime is shown before yours may replace it. No password and no key: every ticket reads
+   it. The console's **Context** page changes it afterwards.
+7. **Channels**, optional — Telegram and Slack. Leave Telegram's chat id empty, say anything
    to your new bot, and the id is read back from it, the same gesture as `notify --pair`.
-7. **First ticket** — a short writing ticket, put on the board in *Ready* under the first
+8. **First ticket** — a short writing ticket, put on the board in *Ready* under the first
    project and **played at once** with `ponos run --ticket`, in a free place of the daemon —
    or by a run of its own when no daemon is up yet: the step follows it to *Review*, links it, and says *it works*. One that fails shows
    what its run printed.
-8. **Summary** — what the console runs on, one line per thing that has to work, each `ok`,
+9. **Summary** — whether Ponos is ready, and the way to the board; then what the console runs on, one line per thing that has to work, each `ok`,
    `missing` or `error`, and each leading to the step that changes it: this machine (git,
    Claude Code and its sign-in, the free disk, with the command that installs what is
    missing), the provider and its account or masked key, the default model and the automatic
    choice, the board and how many tickets it holds, the GitHub account, the projects folder
-   and the repositories found in it, the channels, and whether this is a container or a
+   and the repositories found in it, the context (`optional` while it is empty, which holds
+   nothing up), the channels, and whether this is a container or a
    machine, with the version. *Run the full diagnosis* below it runs `ponos doctor` and shows
    its text, with a button that copies it for whoever is helping. The **Settings** page keeps
    the same summary and the same button at its top, under *What this console runs on*.
@@ -1517,15 +1528,22 @@ steps, drawn by the console itself, one write each:
   <img src="../docs/media/first-connection/5-first-ticket-played.webp" width="420" alt="The first ticket step: the demonstration ticket played, and the console saying it works">
 </p>
 
+The buttons stay at the same place: *Back* on the left, *Continue* on the right, which saves
+and checks what the step holds before going on, and *Later* beside it while the step is not
+done. Each step says whether it is required. What you typed and did not send is kept for this
+tab, through a step back or a reload — except passwords, keys, tokens and the installation
+code, which are never kept.
+
 Every step but the account may be left for later, and a step that fails says so and leaves
 the ones before it standing. `/setup` is where the steps are afterwards, and the bare address
 of a fresh container whose steps nobody has gone through leads there on its own.
 
 Once the console is claimed, *Back to the console* sits at the top of `/setup`, and each
-step's pill is marked by the lines of the summary it answers for — a green check when they
-are OK, an amber or red mark when one is missing or failing; the summary is read once per
+step of the list — at the side of a wide page, behind « Step 3 of 9 » on a phone — is marked
+by the lines of the summary it answers for: a green check when they are OK, an amber or red
+mark when one is missing or failing. A step already done can always be opened again. The summary is read once per
 visit, and again only after a step writes something. An installation whose summary is
-OK on every line opens `/setup` on the summary rather than on the language.
+OK on every line, the context aside, opens `/setup` on the summary rather than on the language.
 
 `serve` starts on the file `install.sh` leaves: the board needs nothing, so the console only
 refuses a configuration that is missing or does not parse.

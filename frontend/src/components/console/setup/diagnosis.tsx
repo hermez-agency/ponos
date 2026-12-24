@@ -31,11 +31,11 @@ export function Diagnosis() {
   return (
     <section className="flex flex-col gap-2" aria-labelledby="diagnosis">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 id="diagnosis" className="flex-1 text-sm font-semibold">
+        <h3 id="diagnosis" className="min-w-48 flex-1 text-base font-semibold">
           {t("Something does not work?")}
         </h3>
         <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void run()} data-testid="run-doctor">
-          {busy ? <LoaderCircle className="animate-spin" /> : <Stethoscope />}
+          {busy ? <LoaderCircle className="animate-spin motion-reduce:animate-none" /> : <Stethoscope />}
           {busy ? t("Running the diagnosis…") : t("Run the full diagnosis")}
         </Button>
         {answer ? (
@@ -50,12 +50,12 @@ export function Diagnosis() {
           </Button>
         ) : null}
       </div>
-      <p className="text-muted-foreground text-xs leading-relaxed">
+      <p className="text-muted-foreground text-sm leading-relaxed">
         <Rich text={t("The same as `ponos doctor` in a terminal: every check, and what to do about each one that fails.")} />
       </p>
       {answer ? (
         <pre
-          className="bg-muted max-h-96 overflow-auto rounded-lg border p-3 font-mono text-xs whitespace-pre-wrap"
+          className="bg-muted max-h-96 overflow-auto rounded-lg border p-3 font-mono text-sm whitespace-pre-wrap"
           data-testid="doctor-output"
         >
           {answer.text}

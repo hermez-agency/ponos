@@ -973,7 +973,7 @@ export const SETTINGS_FRENCH: Record<string, string> = {
   "Connect GitHub": "Connecter GitHub",
   "Connect another account": "Connecter un autre compte",
   "Organisation (optional)": "Organisation (facultatif)",
-  "Empty: your personal account": "Vide : votre compte personnel",
+  "Empty: your personal account": "Vide : le compte personnel",
   "GitHub could not be reached": "GitHub n'a pas pu être joint",
   "One click creates a GitHub App for this console, then GitHub asks which repositories it may reach. Tickets then clone, push and open their pull requests as the app — no gh auth login, no token to paste.":
     "Un clic crée une GitHub App pour cette console, puis GitHub demande quels dépôts elle peut atteindre. Les tickets clonent, poussent et ouvrent alors leurs pull requests au nom de l'app — sans gh auth login, sans jeton à coller.",
@@ -1005,11 +1005,11 @@ export const SETTINGS_FRENCH: Record<string, string> = {
   "— the form opens with the permissions already filled in.":
     "— le formulaire s'ouvre avec les permissions déjà remplies.",
   "Under Repository access, pick the repositories tickets may work on.":
-    "Sous Repository access, choisissez les dépôts sur lesquels les tickets peuvent travailler.",
+    "Sous Repository access, choisir les dépôts sur lesquels les tickets peuvent travailler.",
   "Needed: Contents and Pull requests on read and write, Metadata on read-only.":
     "Nécessaire : Contents et Pull requests en lecture et écriture, Metadata en lecture seule.",
   "Paste it here. It is checked, then sealed in Ponos's vault — never in the configuration, never in a ticket.":
-    "Collez-le ici. Il est vérifié, puis scellé dans le coffre-fort de Ponos — jamais dans la configuration, jamais dans un ticket.",
+    "Le coller ici. Il est vérifié, puis scellé dans le coffre-fort de Ponos — jamais dans la configuration, jamais dans un ticket.",
   "Access token": "Jeton d'accès",
   "Check and keep the token": "Vérifier et garder le jeton",
   "The token could not be forgotten": "Le jeton n'a pas pu être oublié",

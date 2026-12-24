@@ -1,40 +1,49 @@
 import * as React from "react"
-import { ArrowRight } from "lucide-react"
 
-import { Field, Report, Said, StepCard } from "@/components/console/setup/bits"
+import { Field, Onward, OtherWays, Report, Said, StepCard } from "@/components/console/setup/bits"
 import { useKnown } from "@/components/console/setup/known"
-import { Button } from "@/components/ui/button"
 import { api, why } from "@/lib/api"
 import { useT } from "@/lib/i18n"
+import { useDraft } from "@/lib/setup-draft"
 import type { ChannelsProvisioned } from "@/lib/types"
 
 /* -- 6. channels ------------------------------------------------------------ */
 
 export function ChannelsStep({ container, onNext }: { container: boolean; onNext: () => void }) {
   const t = useT()
-  const [typed, setTyped] = React.useState({
-    telegram_token: "",
-    telegram_chat: "",
-    slack_token: "",
-    slack_channel: "",
-  })
+  // The tokens are never written down in the browser; where to write is no secret.
+  const [tokens, setTokens] = React.useState({ telegram_token: "", slack_token: "" })
+  const [places, setPlaces, forgetPlaces] = useDraft("channels", { telegram_chat: "", slack_channel: "" })
   const [busy, setBusy] = React.useState(false)
   const [done, setDone] = React.useState<ChannelsProvisioned | null>(null)
   const [problem, setProblem] = React.useState("")
-  const { reread } = useKnown()
-  const set = (key: keyof typeof typed) => (event: React.ChangeEvent<HTMLInputElement>) =>
-    setTyped({ ...typed, [key]: event.target.value })
+  const { summary, reread } = useKnown()
+  const setToken = (key: keyof typeof tokens) => (event: React.ChangeEvent<HTMLInputElement>) =>
+    setTokens({ ...tokens, [key]: event.target.value })
+  const setPlace = (key: keyof typeof places) => (event: React.ChangeEvent<HTMLInputElement>) =>
+    setPlaces({ ...places, [key]: event.target.value })
+  const typed = { ...tokens, ...places }
+  const pending = Object.values(typed).some((value) => value.trim())
+  const active = summary?.channels.active ?? []
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault()
+    if (!pending) {
+      onNext()
+      return
+    }
     setBusy(true)
     setProblem("")
     try {
       const answer = await api.saveChannels(typed)
       setDone(answer)
-      if (!answer.problem)
-        setTyped({ telegram_token: "", telegram_chat: "", slack_token: "", slack_channel: "" })
+      if (!answer.problem) {
+        setTokens({ telegram_token: "", slack_token: "" })
+        setPlaces({ telegram_chat: "", slack_channel: "" })
+        forgetPlaces()
+      }
       reread()
+      if (!answer.problem && answer.channels.every((channel) => channel.ok)) onNext()
     } catch (error) {
       setProblem(why(error))
     } finally {
@@ -43,74 +52,76 @@ export function ChannelsStep({ container, onNext }: { container: boolean; onNext
   }
 
   return (
-    <form onSubmit={(event) => void save(event)}>
-      <StepCard
+    <StepCard
+        onSubmit={(event) => void save(event)}
         title={t("Being told, and answering")}
         blurb={
           container
             ? t(
-                "Optional — but on a server, the only way to hear about a blocked ticket: no desktop notification reaches you from a container. A question asked there is answered in the chat, and the answer lands on the ticket."
+                "On a server, this is the only way to hear that a ticket is waiting for you. Answer in the chat, and the ticket carries on."
               )
-            : t(
-                "Optional. A blocked ticket asks its question there, and what you answer lands on the ticket."
-              )
+            : t("A blocked ticket asks you its question on your phone. Answer in the chat, and it carries on.")
         }
-        footer={
-          <Button type="button" variant="outline" onClick={onNext}>
-            {t("Continue")}
-            <ArrowRight />
-          </Button>
+        later={!active.length || pending}
+        action={
+          <Onward type="submit" disabled={busy || (!pending && !active.length)}>
+            {busy ? t("Checking…") : t("Continue")}
+          </Onward>
         }
       >
-        <fieldset className="flex flex-col gap-3">
-          <legend className="mb-1 text-sm font-semibold">Telegram</legend>
+        {active.length ? (
+          <Said
+            ok
+            text={t("Already connected: {{names}}", {
+              names: active.map((one) => one[0].toUpperCase() + one.slice(1)).join(", "),
+            })}
+          />
+        ) : null}
+        <fieldset className="flex flex-col gap-6">
+          <legend className="mb-4 text-lg font-semibold">Telegram</legend>
           <Field
             id="telegram-token"
             label={t("Bot token")}
             type="password"
             value={typed.telegram_token}
-            onChange={set("telegram_token")}
+            onChange={setToken("telegram_token")}
             hint={t(
               "@BotFather → `/newbot`, then say anything to your new bot: the chat id is read back from it."
             )}
           />
-          <Field
-            id="telegram-chat"
-            label={t("Chat id")}
-            value={typed.telegram_chat}
-            onChange={set("telegram_chat")}
-            hint={t("Found on its own — leave it empty unless you know it.")}
-          />
         </fieldset>
-        <fieldset className="flex flex-col gap-3">
-          <legend className="mb-1 text-sm font-semibold">Slack</legend>
+        <fieldset className="flex flex-col gap-6">
+          <legend className="mb-4 text-lg font-semibold">Slack</legend>
           <Field
             id="slack-token"
             label={t("Slack bot token")}
             type="password"
             placeholder="xoxb-…"
             value={typed.slack_token}
-            onChange={set("slack_token")}
+            onChange={setToken("slack_token")}
           />
           <Field
             id="slack-channel"
             label={t("Slack channel ID")}
             value={typed.slack_channel}
-            onChange={set("slack_channel")}
+            onChange={setPlace("slack_channel")}
             hint={t("Then `/invite @your-bot` in the channel — the step everyone forgets.")}
           />
         </fieldset>
-        <div>
-          <Button type="submit" disabled={busy || !Object.values(typed).some((value) => value.trim())}>
-            {busy ? t("Checking…") : t("Save and check")}
-          </Button>
-        </div>
+        <OtherWays>
+          <Field
+            id="telegram-chat"
+            label={t("Telegram chat id")}
+            value={typed.telegram_chat}
+            onChange={setPlace("telegram_chat")}
+            hint={t("Found on its own — leave it empty unless you know it.")}
+          />
+        </OtherWays>
         <Report done={done} />
         {done?.channels.map((channel) => (
           <Said key={channel.name} ok={channel.ok} text={`${channel.name} — ${channel.said}`} />
         ))}
         <Said ok={false} text={problem} />
-      </StepCard>
-    </form>
+    </StepCard>
   )
 }

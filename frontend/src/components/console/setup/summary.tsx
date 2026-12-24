@@ -1,6 +1,7 @@
 import * as React from "react"
 import {
   Bell,
+  BookOpen,
   Bot,
   CircleAlert,
   CircleCheck,
@@ -18,13 +19,14 @@ import { KnownContext } from "@/components/console/setup/known"
 import { Badge } from "@/components/ui/badge"
 import { api, why } from "@/lib/api"
 import { useT } from "@/lib/i18n"
-import { rows, type Row } from "@/lib/setup"
-import type { SetupHealth, Summary } from "@/lib/types"
+import { rows, type Row, type StepHealth } from "@/lib/setup"
+import type { Summary } from "@/lib/types"
 
 /* -- the summary, wherever it is drawn -------------------------------------- */
 
-const STATES: Record<SetupHealth, { label: string; icon: React.ComponentType<{ className?: string }>; tone: string }> = {
+const STATES: Record<StepHealth, { label: string; icon: React.ComponentType<{ className?: string }>; tone: string }> = {
   ok: { label: "OK", icon: CircleCheck, tone: "text-success border-success/40" },
+  optional: { label: "Optional", icon: CircleDashed, tone: "text-muted-foreground" },
   missing: { label: "Missing", icon: CircleDashed, tone: "text-warning border-warning/40" },
   error: { label: "Error", icon: CircleAlert, tone: "text-destructive border-destructive/40" },
 }
@@ -36,6 +38,7 @@ const ROW_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   board: NotebookText,
   github: GitPullRequest,
   projects: ListChecks,
+  context: BookOpen,
   channels: Bell,
   environment: Terminal,
 }
@@ -94,16 +97,16 @@ export function SetupSummary({ change }: { change: (row: Row) => React.ReactNode
             key={row.key}
             data-row={row.key}
             data-state={row.state}
-            className="grid grid-cols-[auto_1fr_auto] items-start gap-x-3 gap-y-1 px-4 py-3 sm:grid-cols-[auto_11rem_1fr_auto]"
+            className="grid grid-cols-[auto_1fr_auto] items-start gap-x-3 gap-y-1 px-4 py-4 sm:grid-cols-[auto_11rem_1fr_auto]"
           >
-            <Icon className="text-muted-foreground mt-0.5 size-4" />
+            <Icon className="text-muted-foreground mt-1 size-4" />
             <dt className="text-sm font-medium">{t(row.label)}</dt>
             <dd className="col-start-2 min-w-0 text-sm sm:col-start-3 sm:row-start-1">
               <span className="break-words">
                 <RowValue row={row} />
               </span>
               {row.notes.map((note, index) => (
-                <span key={index} className="text-muted-foreground block text-xs break-words">
+                <span key={index} className="text-muted-foreground block text-sm break-words">
                   <Explaining note={note} />
                 </span>
               ))}
@@ -113,7 +116,7 @@ export function SetupSummary({ change }: { change: (row: Row) => React.ReactNode
                 <StateIcon />
                 {t(state.label)}
               </Badge>
-              <span className="text-xs underline-offset-2 [&>a]:underline [&>button]:cursor-pointer [&>button]:underline">
+              <span className="text-sm underline-offset-2 [&>a]:underline [&>button]:cursor-pointer [&>button]:underline">
                 {change(row)}
               </span>
             </div>

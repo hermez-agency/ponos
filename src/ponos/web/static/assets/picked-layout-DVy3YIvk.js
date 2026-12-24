@@ -1,1 +1,5 @@
+<<<<<<<< HEAD:src/ponos/web/static/assets/picked-layout-DVy3YIvk.js
 import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{i as t}from"./react-CFebUx29.js";import{Dt as n}from"./views-aBV5HQ-O.js";var r=e(t(),1),i=`ponos-layout-picked:`;function a(e){try{return localStorage.getItem(i+e)||void 0}catch{return}}function o(e){let{viewVariant:t}=n(),a=r.useRef(t);r.useEffect(()=>{if(a.current??=t,t&&t!==a.current)try{localStorage.setItem(i+e,t)}catch{}},[e,t])}export{o as n,a as t};
+========
+import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{i as t}from"./react-CFebUx29.js";import{bt as n}from"./views-BsR0cnPM.js";var r=e(t(),1),i=`ponos-layout-picked:`;function a(e){try{return localStorage.getItem(i+e)||void 0}catch{return}}function o(e){let{viewVariant:t}=n(),a=r.useRef(t);r.useEffect(()=>{if(a.current??=t,t&&t!==a.current)try{localStorage.setItem(i+e,t)}catch{}},[e,t])}export{o as n,a as t};
+>>>>>>>> e10004966 (feat: Première connexion : design plus aéré, choix du thème et étape « Ton contexte » (PON-861)):src/ponos/web/static/assets/picked-layout-C3qzZSsT.js

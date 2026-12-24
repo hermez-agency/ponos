@@ -13,6 +13,7 @@ import { api } from "@/lib/api"
 import { Worded, useT } from "@/lib/i18n"
 import { settingsFrench } from "@/lib/settings-store"
 import { count, number } from "@/lib/numbers"
+import { useDraft } from "@/lib/setup-draft"
 import type { GithubApp, GithubManifest, GithubToken, GithubTokenCheck } from "@/lib/types"
 
 /* The settings' GitHub page: the app Ponos works GitHub through, in one click.
@@ -46,7 +47,8 @@ function submitManifest(drawn: GithubManifest) {
  * `origin` says which of the two GitHub is to bring the browser back to. */
 export function ConnectGithub({ again = false, origin = "settings" }: { again?: boolean; origin?: "setup" | "settings" }) {
   const t = useT()
-  const [organisation, setOrganisation] = React.useState("")
+  // The first connection keeps what is typed in its steps until it is sent.
+  const [organisation, setOrganisation] = useDraft(origin === "setup" ? "organisation" : null, "")
   const [busy, setBusy] = React.useState(false)
 
   const connect = async (event: React.FormEvent) => {

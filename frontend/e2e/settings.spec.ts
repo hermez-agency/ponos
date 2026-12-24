@@ -91,7 +91,7 @@ test("the settings say what the console runs on, line by line", async ({ page })
   await settingsPage(page)
   await page.getByRole("button", { name: "What this console runs on" }).click()
   const summary = page.getByTestId("summary-rows")
-  await expect(summary.locator("[data-row]")).toHaveCount(8, { timeout: 30_000 })
+  await expect(summary.locator("[data-row]")).toHaveCount(9, { timeout: 30_000 })
   await expect(summary.locator('[data-row="board"]')).toHaveAttribute("data-state", "ok")
   // And `doctor`'s full text, one click below, for whoever is helping.
   await expect(page.getByTestId("run-doctor")).toBeVisible()

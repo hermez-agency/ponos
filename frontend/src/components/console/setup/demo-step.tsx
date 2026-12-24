@@ -1,8 +1,9 @@
 import * as React from "react"
-import { ArrowRight, Play } from "lucide-react"
+import { Play } from "lucide-react"
 
-import { Said, StepCard } from "@/components/console/setup/bits"
+import { Onward, Said, StepCard } from "@/components/console/setup/bits"
 import { DemoProgress } from "@/components/console/setup/demo-progress"
+import { useKnown } from "@/components/console/setup/known"
 import { PROJECT_KEY } from "@/components/console/setup/project-step"
 import { Button } from "@/components/ui/button"
 import { api, why } from "@/lib/api"
@@ -24,6 +25,12 @@ export function DemoStep({ onNext, onStep }: { onNext: () => void; onStep: (step
   const [problem, setProblem] = React.useState("")
 
   const outcome = demo ? demoOutcome(demo) : null
+  const { reread } = useKnown()
+
+  // Played: the list of steps says so without a reload.
+  React.useEffect(() => {
+    if (outcome === "done") reread()
+  }, [outcome, reread])
 
   React.useEffect(() => {
     if (!id || (outcome && outcome !== "waiting")) return
@@ -67,14 +74,10 @@ export function DemoStep({ onNext, onStep }: { onNext: () => void; onStep: (step
     <StepCard
       title={t("A first ticket, played now")}
       blurb={t(
-        "The proof that everything holds: Ponos writes a short ticket on your board and runs it at once — Claude reads it, answers, and the answer lands on the ticket. It takes a minute or two."
+        "Ponos writes a short ticket on your board and runs it at once: the proof that everything works. It takes a minute or two."
       )}
-      footer={
-        <Button type="button" variant={outcome === "done" ? "default" : "outline"} onClick={onNext}>
-          {t("Continue")}
-          <ArrowRight />
-        </Button>
-      }
+      later={outcome !== "done"}
+      action={<Onward disabled={outcome !== "done"} onClick={onNext} />}
     >
       {!id ? (
         <div>
@@ -84,7 +87,7 @@ export function DemoStep({ onNext, onStep }: { onNext: () => void; onStep: (step
           </Button>
         </div>
       ) : null}
-      {id && !demo ? <p className="text-muted-foreground text-sm">{t("Reading the board…")}</p> : null}
+      {id && !demo ? <p className="text-muted-foreground">{t("Reading the board…")}</p> : null}
       {demo ? (
         <DemoProgress
           demo={demo}

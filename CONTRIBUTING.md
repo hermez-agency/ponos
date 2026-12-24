@@ -656,7 +656,9 @@ node scripts/shoot-console.mjs [--theme light|dark] [--only <shot>] [--look]
 builds the board of `scripts/demo.py`, serves it from this checkout and writes
 `docs/console/<shot>-{light,dark}.webp` — the board, a ticket, the statistics, the ideas, the
 goals, the schedules, two conversations side by side, what was spent — and the guide's
-`docs/media/first-connection/5-first-ticket-played.webp`. The conversation that writes a
+`docs/media/first-connection/5-first-ticket-played.webp`. The board shot also writes the two small pictures
+the first connection offers the theme with, `frontend/src/assets/theme-{light,dark}.webp`:
+`npm run build` afterwards. The conversation that writes a
 ticket is played by a stand-in `claude`, which calls the console's API as a session would, so
 the ticket's card is the console's own. `--look` leaves the pictures in the temporary
 directory instead.

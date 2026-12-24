@@ -1,18 +1,27 @@
 import * as React from "react"
-import { ArrowRight, CircleCheck, Clock, RefreshCw } from "lucide-react"
+import { CircleCheck, Clock, RefreshCw } from "lucide-react"
 
 import { ConnectGithub, TokenForm } from "@/components/console/github-page"
-import { Command, Said, StepCard } from "@/components/console/setup/bits"
+import { Command, Explaining, Onward, OtherWays, Said, StepCard } from "@/components/console/setup/bits"
 import { useKnown } from "@/components/console/setup/known"
 import { Rich } from "@/components/console/text"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { api, why } from "@/lib/api"
 import { useFrench, useT } from "@/lib/i18n"
+import { explain } from "@/lib/said"
 import { settingsFrench } from "@/lib/settings-store"
 import type { Summary } from "@/lib/types"
 
 /* -- 4. github -------------------------------------------------------------- */
+
+/** Who the pull requests are opened as, by the way GitHub is reached. */
+const OPENED: Record<Summary["github"]["via"], string> = {
+  app: "Pull requests are opened as {{account}}, through the GitHub App.",
+  token: "Pull requests are opened as {{account}}, with the access token.",
+  GH_TOKEN: "Pull requests are opened as {{account}}, with the token in `GH_TOKEN`.",
+  gh: "Pull requests are opened as {{account}}.",
+}
 
 export function GithubStep({ container, onNext }: { container: boolean; onNext: () => void }) {
   const t = useT()
@@ -23,7 +32,9 @@ export function GithubStep({ container, onNext }: { container: boolean; onNext: 
   const worded = useFrench(settingsFrench)
   // What GitHub's way back says, when this step is where the trip ends.
   const [arrived] = React.useState(() => new URLSearchParams(window.location.search).get("github"))
-  const connected = Boolean(arrived && arrived !== "request" && (github?.via === "app" || github?.via === "token"))
+  // Ponos's own way in, made here — rather than the `gh` a machine already had.
+  const ours = github?.via === "app" || github?.via === "token"
+  const account = Boolean(github?.account)
 
   const check = React.useCallback(async () => {
     setBusy(true)
@@ -40,102 +51,88 @@ export function GithubStep({ container, onNext }: { container: boolean; onNext: 
     void check()
   }, [check])
 
+  const again = () => {
+    void check()
+    reread()
+  }
+
+  const recheck = (
+    <div>
+      <Button type="button" variant="outline" disabled={busy} onClick={again}>
+        <RefreshCw />
+        {t("Check again")}
+      </Button>
+    </div>
+  )
+  const connect = worded && github && !ours ? <ConnectGithub origin="setup" /> : null
+
   return (
     <StepCard
       title={t("GitHub, for the pull requests")}
-      blurb={t(
-        "A code ticket comes back as a pull request. Connect GitHub in one click: Ponos creates its own GitHub App and you choose the repositories it reaches. Or paste an access token. Without either, `gh` is used — signed in with `gh auth login`, or given a token in `GH_TOKEN`, the way a container usually is."
-      )}
-      footer={
-        <>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy}
-            onClick={() => {
-              void check()
-              reread()
-            }}
-          >
-            <RefreshCw />
-            {t("Check again")}
-          </Button>
-          <Button type="button" variant={connected ? "default" : "outline"} onClick={onNext}>
-            {t("Continue")}
-            <ArrowRight />
-          </Button>
-        </>
-      }
+      blurb={t("A code ticket comes back as a pull request. Connect GitHub, and choose the repositories Ponos may reach.")}
+      later={!account && !(arrived && ours)}
+      action={<Onward disabled={!account && !(arrived && ours)} onClick={onNext} />}
     >
-      {connected ? (
+      {arrived && arrived !== "request" && ours ? (
         <Alert variant="success" data-testid="github-arrived">
           <CircleCheck />
           <AlertDescription>{t("GitHub is connected.")}</AlertDescription>
         </Alert>
       ) : arrived === "request" && github && github.via !== "app" ? (
-        <Alert data-testid="github-requested">
-          <Clock />
-          <AlertDescription>
-            {t("The installation is waiting for an owner of the organisation to approve it. Check again once it is done, or continue and come back later.")}
-          </AlertDescription>
-        </Alert>
+        <>
+          <Alert data-testid="github-requested">
+            <Clock />
+            <AlertDescription>
+              {t("The installation is waiting for an owner of the organisation to approve it. Check again once it is done, or continue and come back later.")}
+            </AlertDescription>
+          </Alert>
+          {recheck}
+        </>
       ) : null}
-      {worded && github?.via !== "app" && github?.via !== "token" ? <ConnectGithub origin="setup" /> : null}
-      {worded && github?.via !== "app" && github?.via !== "token" ? (
-        <details data-testid="github-token-choice">
-          <summary className="cursor-pointer text-sm font-medium">{t("Or use an access token instead")}</summary>
-          <div className="pt-3">
-            <TokenForm
-              createUrl={github?.create_url ?? ""}
-              onSaved={() => {
-                void check()
-                reread()
-              }}
-            />
-          </div>
-        </details>
-      ) : null}
-      {github ? (
-        github.account ? (
-          <Said
-            ok
-            text={
-              github.via === "app"
-                ? t("Pull requests are opened as {{account}}, through the GitHub App.", {
-                    account: github.account,
-                  })
-                : github.via === "token"
-                ? t("Pull requests are opened as {{account}}, with the access token.", {
-                    account: github.account,
-                  })
-                : github.via === "GH_TOKEN"
-                ? t("Pull requests are opened as {{account}}, with the token in `GH_TOKEN`.", {
-                    account: github.account,
-                  })
-                : t("Pull requests are opened as {{account}}.", { account: github.account })
-            }
-          />
-        ) : (
-          <>
-            <Said ok={false} text={github.said || t("gh is not signed in.")} />
-            <p className="text-muted-foreground text-sm leading-relaxed">
-              {t("Or, without the app:")}{" "}
-              <Rich
-                text={
-                  container
-                    ? t(
-                        "Set `GH_TOKEN` in the service's environment and redeploy — or sign in from its terminal:"
-                      )
-                    : t("In a terminal on this machine:")
-                }
-              />
-            </p>
-            <Command text={github.command || "gh auth login"} />
-          </>
-        )
+
+      {!github ? (
+        <p className="text-muted-foreground">{t("Asking gh…")}</p>
+      ) : account ? (
+        <Said ok text={t(OPENED[github.via], { account: github.account })} />
+      ) : ours ? (
+        // Connected, and it does not answer: that one is an error.
+        <>
+          <Said ok={false} text={github.said || t("gh is not signed in.")} />
+          {recheck}
+        </>
       ) : (
-        <p className="text-muted-foreground text-sm">{t("Asking gh…")}</p>
+        connect
       )}
+
+      {worded && github && !ours ? (
+        <OtherWays data-testid="github-other-ways">
+          {/* The machine's `gh` already answers: Ponos's own app is then the other way. */}
+          {account ? connect : null}
+          <section className="flex flex-col gap-4">
+            <h3 className="font-semibold">{t("With an access token")}</h3>
+            <TokenForm createUrl={github.create_url} onSaved={again} />
+          </section>
+          {account ? null : (
+            <section className="flex flex-col gap-4">
+              <h3 className="font-semibold">{t("With the gh command")}</h3>
+              <p className="text-muted-foreground leading-relaxed">
+                <Rich
+                  text={
+                    container
+                      ? t("Set `GH_TOKEN` in the service's environment and redeploy — or sign in from its terminal:")
+                      : t("In a terminal on this machine:")
+                  }
+                />
+              </p>
+              <Command text={github.command || "gh auth login"} />
+              <div className="text-muted-foreground text-sm">
+                <Explaining note={explain(github.said || "gh is not signed in.")} />
+              </div>
+              {arrived === "request" ? null : recheck}
+            </section>
+          )}
+        </OtherWays>
+      ) : null}
     </StepCard>
   )
 }

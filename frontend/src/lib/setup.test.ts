@@ -7,7 +7,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { accessProblem, demoOutcome, nextStep, rows, stepFrom, stepStates, stepsFor } from "./setup.ts"
+import { accessProblem, demoOutcome, nextStep, optional, previousStep, ready, rows, stepFrom, stepStates, stepsFor } from "./setup.ts"
 import type { Summary } from "./types.ts"
 
 test("the language comes first, and a claimed console skips the account", () => {
@@ -18,6 +18,9 @@ test("the language comes first, and a claimed console skips the account", () => 
   assert.equal(stepFrom({ claimed: false }, "github"), "github")
   assert.equal(nextStep({ claimed: true }, "language"), "provider")
   assert.equal(nextStep({ claimed: true }, "github"), "project")
+  assert.equal(nextStep({ claimed: true }, "project"), "context", "written before the first ticket, which is told it")
+  assert.equal(previousStep({ claimed: true }, "provider"), "language", "a claimed console has no account step to go back to")
+  assert.equal(previousStep({ claimed: false }, "language"), null)
   assert.equal(nextStep({ claimed: true }, "channels"), "demo", "the first ticket is played last")
   assert.equal(nextStep({ claimed: true }, "demo"), "summary")
   assert.equal(nextStep({ claimed: true }, "summary"), "summary")
@@ -47,7 +50,8 @@ const summary: Summary = {
   model: { state: "ok", model: "", auto: true, said: "" },
   board: { state: "ok", tickets: 12, said: "" },
   github: { state: "missing", account: "", via: "gh", said: "not signed in", command: "gh auth login", create_url: "" },
-  projects: { state: "ok", root: "/workspace", repositories: 3 },
+  projects: { state: "ok", root: "/workspace", repositories: 3, known: 2 },
+  context: { written: true },
   channels: { state: "ok", active: ["telegram"] },
   environment: { state: "ok", container: true, version: "0.1.0" },
   machine: {
@@ -71,25 +75,38 @@ test("a configured installation opens on its summary, and each step is marked by
   const marks = stepStates(healthy)
   assert.deepEqual(
     stepsFor({ claimed: true }).map((step) => marks[step]),
-    Array(7).fill("ok")
+    Array(8).fill("ok")
   )
   const some = stepStates({ ...healthy, channels: { state: "missing", active: [] } })
   assert.equal(some.channels, "missing")
-  assert.equal(some.summary, "missing")
+  assert.equal(some.summary, "ok", "Ponos is ready without one")
   assert.equal(some.demo, "ok", "the first ticket does not need a channel")
+  const fresh = { ...healthy, context: { written: false }, projects: { ...healthy.projects, known: 0 }, board: { ...healthy.board, tickets: 0 } }
+  const start = stepStates(fresh)
+  assert.equal(start.context, "optional", "no context is not a mistake")
+  assert.equal(start.summary, "ok")
+  assert.equal(stepFrom({ claimed: true }, null, fresh), "summary")
+  assert.equal(start.project, "optional", "a folder is not a project")
+  assert.equal(start.demo, "optional", "a ticket that could be played was not")
   const broken = stepStates(summary)
   assert.equal(broken.github, "missing")
   assert.equal(broken.demo, "error")
   assert.equal(broken.summary, "error")
 })
 
+test("a ticket can run once the machine, the provider and the board hold — whatever is left optional", () => {
+  assert.equal(ready(summary), false, "Claude Code is not installed")
+  assert.equal(ready({ ...summary, machine: { state: "ok", needs: [] }, context: { written: false }, channels: { state: "missing", active: [] } }), true)
+  assert.ok(optional("context") && optional("github") && !optional("access") && !optional("provider"))
+})
+
 test("every line of the summary says its state and where it is changed", () => {
   const lines = rows(summary)
   assert.deepEqual(
     lines.map((line) => line.key),
-    ["machine", "provider", "model", "board", "github", "projects", "channels", "environment"]
+    ["machine", "provider", "model", "board", "github", "projects", "context", "channels", "environment"]
   )
-  const [machine, provider, , board, github, , channels, environment] = lines
+  const [machine, provider, , board, github, , context, channels, environment] = lines
   assert.equal(machine.params.names, "claude")
   assert.match(machine.said, /claude\.ai\/install\.sh/, "a missing tool carries the command that installs it")
   assert.equal(provider.value, "{{name}} — {{key}}, sessions on OpenRouter")
@@ -97,6 +114,8 @@ test("every line of the summary says its state and where it is changed", () => {
   assert.equal(provider.step, "provider")
   assert.equal(board.params.count, "12")
   assert.equal(github.state, "missing")
+  assert.equal(context.state, "ok")
+  assert.equal(rows({ ...summary, context: { written: false } })[6].state, "optional")
   assert.equal(channels.params.names, "Telegram")
   assert.match(environment.value, /^Container/)
   for (const line of lines) assert.ok(line.section, `${line.key} leads to a setting`)
