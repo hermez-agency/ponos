@@ -60,7 +60,7 @@ function attemptsOf(given: unknown): number {
 }
 
 /** What a ticket may say of its validation: "" to inherit, "forced" or "free". */
-function validationOf(given: string): string {
+export function validationOf(given: string): string {
   const word = trim(given).toLowerCase()
   const meant = new Map([["inherit", ""], ["inherited", ""], ["on", "forced"], ["off", "free"]]).get(word) ?? word
   if (meant && meant !== "forced" && meant !== "free") {

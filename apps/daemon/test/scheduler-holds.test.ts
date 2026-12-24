@@ -13,6 +13,7 @@ import { pass } from "../src/pass.ts"
 import { run } from "../src/shell.ts"
 import { isHeld, requestStop, stopAcknowledged } from "../src/stopping.ts"
 import { coded, pulls, serving, sessions } from "./bench.ts"
+import { sh } from "./support.ts"
 import { until } from "./fake-claude.ts"
 import { becomes, held, opened, ran, statusOf, writing } from "./scheduler-support.ts"
 
@@ -164,6 +165,8 @@ test.each([
   serving(at)
   await until(() => isHeld(ticket.id) && existsSync(join(at.on.root, "ready")))
   const [worktree = ""] = readdirSync(join(at.on.state, "worktrees")).map((name) => join(at.on.state, "worktrees", name))
+  // Its own commit is made once it said it was ready, and takes whatever is there.
+  await until(() => sh(worktree, "log", "-1", "--format=%s") === "Add new.txt")
   writeFileSync(join(worktree, "rest.txt"), "not committed yet\n")
   await endSession(ticket.id, action)
   at.set(ticket, { status })

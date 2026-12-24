@@ -117,6 +117,7 @@ export class Runner implements ExecutionDesk, BoardDesk, RoomDesk, CleanupDesk, 
   readonly agentLabel = `ponos@${hostname()}`
   readonly claimed = new Set<string>()
   readonly following = new Set<string>()
+  readonly finding = new Set<string>()
   readonly journals = new Map<string, OpenRun>()
   readonly line = new MergeLine()
   /** How many places are taken: a daemon that has just filled them has not started their sessions yet. */

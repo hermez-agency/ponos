@@ -15,6 +15,7 @@ import {
   fixesOf,
   fixing,
   MOST_FIXES,
+  parseQuestion,
   QUESTION_CATEGORIES,
   type Question,
   type Solution,
@@ -180,4 +181,32 @@ test("each choice is named, and says to the next session what it is to read", ()
     "Decision: back to work: take the screenshots.",
     "Take them on mobile too.",
   ])
+})
+
+test("a page that stops a browser says its profile and its address, under why and read back", () => {
+  const answer = [
+    "J'ai ouvert LinkedIn.",
+    "DONE: nothing",
+    "WHY: LinkedIn demande un CAPTCHA",
+    "CATEGORY: browser",
+    "PROFILE: Hermez",
+    "URL: <https://www.linkedin.com/checkpoint/x>",
+    "QUESTION: Passe le CAPTCHA sur la machine, puis réponds « fait ».",
+    "MODE: free",
+    "RESULT: blocked — un CAPTCHA",
+  ]
+  const [profile, url] = ["hermez", "https://www.linkedin.com/checkpoint/x"]
+  const asked = parseQuestion(answer.join("\n"))
+  if (!asked) throw new Error("no question was read")
+  expect(asked).toMatchObject({ category: "browser", profile, url })
+  const other = parseQuestion("WHY: x\nCATEGORY: access\nPROFILE: hermez\nQUESTION: ?\nRESULT: blocked")
+  expect(other?.profile, "a profile only on a browser block").toBe("")
+  for (const [voice, named] of [[fr, "Navigateur bloqué : "], [en, "Browser blocked: "]] as const) {
+    const report = voice.report(voice.verdict("blocked", asked.done), ...voice.question(asked))
+    expect(report).toContain(`${named}LinkedIn demande un CAPTCHA`)
+    const found = blockageOf([report])
+    expect(found).toMatchObject({ category: "browser", declared: true, reason: "LinkedIn demande un CAPTCHA", profile, url })
+    expect(found.question?.ask).toMatch(/^Passe le CAPTCHA/)
+    expect(keys(unblockingChoices(found))).toEqual(["answer", "done-retry", "instruct", "abandon", "other"])
+  }
 })

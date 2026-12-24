@@ -4,9 +4,11 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { text } from "node:stream/consumers"
 
+import { Invalid } from "@ponos/core"
+import { NotFound } from "@ponos/db"
 import { afterEach, beforeEach, expect, test } from "vitest"
 
-import { listen, type Order, tell } from "../src/control.ts"
+import { listen, NotNow, type Order, tell } from "../src/control.ts"
 
 let folder: string
 beforeEach(() => {
@@ -22,6 +24,7 @@ test("the daemon hears an order, on a socket nobody else can open", async () => 
     wake: () => heard.push("wake"),
     reload: () => heard.push("reload"),
     stop: async () => {},
+    asks: {},
   })
   expect(statSync(socket).mode & 0o777).toBe(0o600)
   expect(await tell(socket, "wake")).toBe(true)
@@ -35,14 +38,16 @@ test("an order nobody hears is said to be so", async () => {
   expect(await tell(join(folder, "daemon.sock"), "wake")).toBe(false)
 })
 
+const refusing = (error: Error) => () => Promise.reject(error)
+
 /** What the socket answers to one POST, as the console sends it. */
-function posted(socketPath: string, path: string): Promise<[number | undefined, string]> {
+function posted(socketPath: string, path: string, body?: object): Promise<[number | undefined, string]> {
   return new Promise((said, failed) => {
     const asking = request({ socketPath, path, method: "POST" }, (answer) => {
-      text(answer).then((body) => said([answer.statusCode, body]), failed)
+      text(answer).then((read) => said([answer.statusCode, read]), failed)
     })
     asking.on("error", failed)
-    asking.end()
+    asking.end(body && JSON.stringify(body))
   })
 }
 
@@ -58,6 +63,7 @@ test("a session to end is answered once it is gone, or with what went wrong", as
       if (action === "abandon") throw new Error("the folder is still there")
       heard.push(asked)
     },
+    asks: {},
   })
   const pausing = posted(socket, `/stop/${ticket}/pause`)
   expect(heard).toEqual([])
@@ -67,5 +73,25 @@ test("a session to end is answered once it is gone, or with what went wrong", as
   for (const wrong of [`/stop/${ticket}/delete`, "/stop/../pause", "/stop"]) {
     expect((await posted(socket, wrong))[0]).toBe(404)
   }
+  await new Promise((closed) => server.close(closed))
+})
+
+test("what is asked is answered in JSON, or refused with the status of its reason", async () => {
+  const socket = join(folder, "daemon.sock")
+  const server = await listen(socket, {
+    wake: () => {},
+    reload: () => {},
+    stop: async () => {},
+    asks: {
+      echo: async (given) => ({ given }),
+      wrong: refusing(new Invalid("not that")),
+      gone: refusing(new NotFound("nobody")),
+      later: refusing(new NotNow("already")),
+      broken: refusing(new Error("a bug")),
+    },
+  })
+  expect(await posted(socket, "/echo", { a: 1 })).toEqual([200, '{"given":{"a":1}}'])
+  const said = await Promise.all(["wrong", "gone", "later", "broken", "constructor"].map((path) => posted(socket, `/${path}`, {})))
+  expect(said).toEqual([[400, "not that"], [404, "nobody"], [409, "already"], [500, "a bug"], [404, ""]])
   await new Promise((closed) => server.close(closed))
 })

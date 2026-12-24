@@ -1,12 +1,11 @@
 /** Ideas found on a schedule, for whom, and at what cost: `test_idea_schedule.py` and its case of `tests/functional.py`. */
 
-import { type Idea, ideaPrompt, type IdeaSources, PROJECTLESS_ID, scorePrompt } from "@ponos/core"
-import { getIdea, lastPass, listIdeas, type Page, plannedPass, recordIdeas, StoreError, writeIdea } from "@ponos/db"
+import { type Idea, ideaPrompt, type IdeaSources, PROJECTLESS_ID, scorePrompt, shownIdea } from "@ponos/core"
+import { getIdea, lastPass, listIdeas, type Page, plannedPass, recordIdeas, scoringIdea, SHELVED, StoreError, writeIdea } from "@ponos/db"
 import { expect, test, vi } from "vitest"
 
 import { activeGoals } from "../src/goals.ts"
-import { lookForIdeas } from "../src/ideas.ts"
-import { SHELVED } from "../src/projects.ts"
+import { findIdeas, lookForIdeas, scoreIdeas } from "../src/ideas.ts"
 import { bench, type Bench, type BenchOptions, serving, sessions } from "./bench.ts"
 import { until } from "./fake-claude.ts"
 import { python } from "./python.ts"
@@ -159,6 +158,55 @@ test("the loop runs the pass that is due, once", async () => {
   await until(() => lastPass(at.board) !== null)
   expect([count(), sessions(at)]).toEqual([[3, 3, 3], 3])
   expect(plannedPass(at.board)?.at.getTime()).toBeGreaterThan(Date.now())
+})
+
+test("asked for by hand, a batch says what it kept and dropped, one at a time for a scope", async () => {
+  const { at, alpha, beta } = opened()
+  writeIdea(at.board, { project: alpha, title: "Dark mode!" })
+  const first = findIdeas(at.run, alpha)
+  await expect(findIdeas(at.run, alpha)).rejects.toThrow("already being found")
+  expect(await first).toMatchObject({ dropped: ["Dark mode"], cost_usd: 0.25, model: "haiku", error: "", ideas: [{ title: "Export to spreadsheets" }, { title: "Global search" }] })
+  expect(sessions(at)).toBe(1)
+  at.run.ledger.update(beta, { [SHELVED]: true })
+  await expect(findIdeas(at.run, beta)).rejects.toThrow("archived")
+  await expect(findIdeas(at.run, "f".repeat(32))).rejects.toThrow("no project")
+  expect(sessions(at)).toBe(1)
+})
+
+test("an idea is scored on the light model, against its project and the others", async () => {
+  const { at, alpha } = opened()
+  at.run.ledger.pages.replace(alpha, "A factory game.")
+  writeIdea(at.board, { project: alpha, title: "Dark mode" })
+  const { id } = writeIdea(at.board, { project: alpha, title: "A map", description: "To see." })
+  scoringIdea(at.board, id)
+  at.claude.play({ answer: JSON.stringify([{ id, score: 82, score_reason: "Small and useful." }]) })
+  expect(await scoreIdeas(at.run, [id, 999])).toBe("")
+  expect(shownIdea(getIdea(at.board, id))).toMatchObject({ score: 82, tone: "green", scoring: false, score_reason: "Small and useful." })
+  const [seen] = at.claude.seen()
+  expect(seen?.prompt).toContain(`${id}. A map\nTo see.`)
+  expect(seen?.prompt).toContain("A factory game.")
+  expect(seen?.prompt).toContain("- Dark mode")
+  expect(seen?.args.join(" ")).toMatch(/--model haiku.*--max-budget-usd 0\.50|--max-budget-usd 0\.50.*--model haiku/)
+})
+
+test("a score that fails says why on the idea", async () => {
+  const { at } = opened()
+  const { id } = writeIdea(at.board, { project: "", title: "A map" })
+  const why = async () => {
+    scoringIdea(at.board, id)
+    const said = await scoreIdeas(at.run, [id])
+    const shown = shownIdea(getIdea(at.board, id))
+    expect([shown.score, shown.scoring, shown.score_error]).toEqual([null, false, said])
+    return said
+  }
+  at.claude.play({ answer: "I do not know." })
+  expect(await why()).toContain("could not be read")
+  writeIdea(at.board, { project: "", title: "Long", description: "x" })
+  at.run.config.runner.classify_model = "haiku"
+  at.run.ledger.pages.setContext("x")
+  const big = Array.from({ length: 400 }, () => writeIdea(at.board, { project: "", title: "Long", description: "x".repeat(3900) }).id)
+  expect(await scoreIdeas(at.run, big)).toContain("a call may spend")
+  expect(sessions(at), "and was not started").toBe(1)
 })
 
 /** One prompt, as the Python is asked for it. */

@@ -176,7 +176,6 @@ const COLUMNS: Record<Collection, Partial<Record<Property, PropertyKind>>> = {
 
 /** The columns no other part of the board shares, under the name they are kept with. */
 const OWN: Partial<Record<Collection, Record<string, PropertyKind>>> = {
-  // `Shelved` is the console's « Archivé »: a project put away, its tickets kept.
   projects: { Repository: "rich_text", Path: "rich_text", Shelved: "checkbox" },
   // The tickets point at the goal, never the other way round.
   goals: {
@@ -196,6 +195,13 @@ export const SHAPE = Object.fromEntries(
     return [collection, { Name: "title", ...Object.fromEntries(shared), ...OWN[collection] }]
   }),
 ) as Record<Collection, Readonly<Record<string, PropertyKind>>>
+
+/** The box on a project's page that puts it away: « Archivé » in the console. */
+export const SHELVED = "Shelved"
+
+export function isShelved(page: Page): boolean {
+  return read(page, SHELVED) === true
+}
 
 /** The kind of a column; one the board does not declare is still one somebody typed: text. */
 export function kindOfColumn(collection: Collection | "context", name: string): PropertyKind {

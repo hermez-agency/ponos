@@ -9,7 +9,7 @@
 import { readFileSync } from "node:fs"
 import { dirname } from "node:path"
 
-import { bare, lines, PROPERTIES, STATUS } from "@ponos/core"
+import { bare, Invalid, lines, PROPERTIES, STATUS } from "@ponos/core"
 import {
   type Database,
   isDatabaseFailure,
@@ -85,6 +85,18 @@ export class Outbox {
     this.#wake()
   }
 
+  /**
+   * Move a ticket now rather than in a moment. For one that is filed away with a word about it:
+   * a comment under a blocked ticket is an answer, and would wake it before a queued move came.
+   */
+  now(move: Pick<Move, "page" | "status" | "seen">): void {
+    try {
+      this.#send(move)
+    } catch (error) {
+      throw error instanceof Conflict ? new Invalid(`the ticket was moved meanwhile, to ${error.found}`) : error
+    }
+  }
+
   /** Every move not yet confirmed, by ticket: what the cards wear. */
   marks(): Map<string, Move> {
     return new Map([...this.#moves].map(([key, move]) => [key, { ...move }]))
@@ -153,7 +165,7 @@ export class Outbox {
   }
 
   /** Read, write, read back: a ticket somebody moved since the console showed it is left as it is. */
-  #send({ page, status, seen }: Move): void {
+  #send({ page, status, seen }: Pick<Move, "page" | "status" | "seen">): void {
     const ledger = this.#given.ledger()
     const says = () => String(ledger.page(page).properties[PROPERTIES.status] ?? "")
     const found = says()

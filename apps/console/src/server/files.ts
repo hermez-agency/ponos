@@ -1,9 +1,9 @@
 /** The files the API serves, each under a policy that runs nothing of it, from the console's own origin. */
 
-import { readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { basename, extname, join } from "node:path"
 
-import { bare } from "@ponos/core"
+import { bare, lines } from "@ponos/core"
 import { findPageFile, type LibraryFile, logsDir, servedAs } from "@ponos/db"
 
 import { NotThere } from "./answers.ts"
@@ -62,11 +62,26 @@ export function libraryFile({ library }: PonosConsole, id: number, download: boo
   })
 }
 
+const previewsOf = (state: string, ticket: string) => join(logsDir(state), "..", "previews", bare(ticket).slice(0, 32))
+
+/** The captures kept for a ticket, before then after, each with the address of its page. */
+export function ticketPreviews({ state }: PonosConsole, ticket: string): { side: string; page: string; file: string }[] {
+  const folder = previewsOf(state, ticket)
+  if (!existsSync(folder)) return []
+  const list = join(folder, "pages.txt")
+  const pages = existsSync(list) ? lines(readFileSync(list, "utf8")) : []
+  const kept = readdirSync(folder).toSorted()
+  return ["before", "after"].flatMap((side) => {
+    const shots = kept.filter((file) => file.startsWith(`${side}-`) && file.endsWith(".png"))
+    return shots.map((file) => ({ side, page: pages[Number(file.slice(side.length + 1, -4))] ?? "", file }))
+  })
+}
+
 /** A capture kept for a ticket, by its name and never by a path. */
 export function ticketPreview({ state }: PonosConsole, ticket: string, name: string): Response {
   const missing = "no such capture"
   if (name !== basename(name) || extname(name) !== ".png") throw new NotThere(missing)
-  const folder = join(logsDir(state), "..", "previews", bare(ticket).slice(0, 32))
+  const folder = previewsOf(state, ticket)
   const headers = {
     "Content-Type": "image/png",
     "Content-Security-Policy": PICTURE_POLICY,

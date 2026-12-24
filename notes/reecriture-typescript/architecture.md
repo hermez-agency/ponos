@@ -162,7 +162,8 @@ Toujours dans `apps/console/src/server/` (PON-872).
 - **Un déplacement passe par une file** (`outbox.ts`), gardée sur le disque, une ligne par ticket :
   la route répond tout de suite, l’écriture se réessaie, et une carte que quelqu’un d’autre a
   déplacée entre-temps n’est pas écrasée. Le reste s’écrit sur-le-champ.
-- **Le démon est une interface de deux verbes** (`daemon.ts`) : `wake`, sur son socket, et `stop`,
+- **Le démon est une interface** (`daemon.ts`), sur son socket : `wake` ; ce qui prend une session ou
+  un compte GitHub (`findIdeas`, `scoreIdeas`, `pullRequest`), qu’il est seul à lancer ; et `stop`,
   qui ne répond qu’une fois la session arrêtée et son travail gardé ou jeté. Sans démon, `stop` est
   refusé et le ticket reste où il est. Les tests en donnent une doublure à `serve`.
 - **Le flux** : `hub.ts` numérote et garde de quoi rattraper une coupure, `watch.ts` regarde les
@@ -173,6 +174,9 @@ Toujours dans `apps/console/src/server/` (PON-872).
   dans sa ligne (blocage, checks, durée, estimation) se demande à la base une fois pour toutes les
   cartes, jamais carte par carte. `GET /api/board` et le flux partagent la même lecture, par
   `BoardSource`.
+- **Décider** (`decisions.ts`) lit la carte et applique le choix : la consigne est écrite avant que le ticket
+  ne bouge, pour que la session suivante la lise. **`ideas.ts` et `idea-plan.ts`** trient les idées et règlent
+  leur passage, **`schedules.ts`** lit et écrit les récurrences (PON-887, `test/deciding.test.ts`).
 - **Le contrat des écritures** (`test/writes.test.ts`) donne à chaque console sa copie du même
   tableau, leur dit la même chose, puis compare les réponses et **toutes les tables**. Un identifiant
   tiré au hasard est apparié avec celui d’en face (`test/twins.ts`). `test/stream.test.ts` coupe le
@@ -337,6 +341,8 @@ pèsent pareil.
   `workflow-runs.test.ts` tuent le démon pour le vérifier.
 - **`ending.ts` arrête une session pour la console** (`POST /stop/<ticket>/<pause|abandon>`, sur le socket des
   ordres) : la demander, attendre qu'elle rende la main, puis garder son travail ou le jeter.
+- **`asks.ts` est ce que la console demande et attend** (`POST /ideas/find`, `/ideas/score`, `/pull-request`) :
+  du JSON dans les deux sens, un refus avec le statut de sa raison.
 - **Les règles sans disque sont dans `core`** (`decisions.ts`, `ideas.ts`, `idea-schedule.ts`), pour que la
   console les partage.
 

@@ -35,7 +35,9 @@ import { Attempts, Quota } from "./attempts.ts"
 import { Board } from "./board.ts"
 import { type Daemon, socketDaemon } from "./daemon.ts"
 import { Hub } from "./hub.ts"
+import { Ideas } from "./ideas.ts"
 import { Outbox } from "./outbox.ts"
+import { Schedules } from "./schedules.ts"
 import { Sessions } from "./sessions.ts"
 import { Tail } from "./tail.ts"
 import { Tickets } from "./tickets.ts"
@@ -79,6 +81,8 @@ export class PonosConsole {
   readonly outbox: Outbox
   readonly drawing: Board
   readonly tickets: Tickets
+  readonly ideas: Ideas
+  readonly schedules: Schedules
 
   readonly token: string
   entry: SignIn | null
@@ -126,6 +130,8 @@ export class PonosConsole {
       journal: (line, error) => this.journal(line, error),
     })
     this.tickets = new Tickets(this)
+    this.ideas = new Ideas(this)
+    this.schedules = new Schedules(this)
     this.outbox = new Outbox({
       path: join(state, "web", "outbox.json"),
       board,

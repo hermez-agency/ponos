@@ -1,5 +1,6 @@
 /**
- * Finding ideas on a schedule — `web/planned.py`, and what it calls of `web/ideas.py`.
+ * Finding ideas, on a schedule or asked for, and scoring them — `web/planned.py`, and the
+ * sessions of `web/ideas.py`.
  *
  * The Python does it from the console, which already held the board in memory. The board is in
  * `ponos.db` for both now, and the daemon is the one that runs sessions: ideas are found
@@ -12,6 +13,9 @@
  * **A project is skipped, never failed.** Too many ideas still unsorted, the budget spent, a
  * session that did not start: it is remembered on the pass, and stepped over. The budget is
  * read between two projects: a session stopped halfway is paid for and gives nothing.
+ *
+ * **One batch at a time for a scope**, whoever asks: the second would pay for the ideas the
+ * first is already writing.
  */
 
 import { randomUUID } from "node:crypto"
@@ -26,6 +30,7 @@ import {
   IDEA_TICKETS,
   ideaEstimate,
   ideaPrompt,
+  type Idea,
   type IdeaSources,
   IDEAS_TIMEOUT_MINUTES,
   Invalid,
@@ -33,37 +38,47 @@ import {
   localStamp,
   nextPass,
   parseIdeas,
+  parseScores,
   round,
   SCORE_CEILING_USD,
+  SCORE_TIMEOUT_MINUTES,
   scheduleProblem,
   scheduleSignature,
+  scorePrompt,
+  shownIdea,
   type State,
   STATUS,
 } from "@ponos/core"
 import {
+  getIdea,
   type IdeaPass,
+  isShelved,
   knownIdeas,
   listIdeas,
   listTickets,
   logFile,
+  NotFound,
   type Page,
   planPass,
   plannedPass,
   privateDir,
   recordIdeas,
   recordPass,
+  scoredIdea,
   stateDir,
 } from "@ponos/db"
 
 import { type AsideDesk, isMishap } from "./aside.ts"
+import { NotNow } from "./control.ts"
 import type { Desk } from "./desk.ts"
 import { activeGoals } from "./goals.ts"
-import { declaredPath, declaredRepository, isShelved, type Resolver } from "./projects.ts"
+import { declaredPath, declaredRepository, type Resolver } from "./projects.ts"
 import { providerEnvironment } from "./provider.ts"
 import type { Allowance } from "./reports/allowance.ts"
 import { holdCredits } from "./reports/credits.ts"
 import { isRefusal } from "./reports/desk.ts"
 import { announce } from "./reports/tell.ts"
+import type { Outcome } from "./session/outcome.ts"
 import { paid } from "./session/paid.ts"
 
 const LANGUAGES = { en: "English", fr: "French" }
@@ -73,11 +88,13 @@ export interface IdeasDesk extends Omit<AsideDesk, "agentOf" | "bodyOf" | "claim
   readonly settings: Desk["settings"]
   readonly resolver: Pick<Resolver, "brief" | "locate">
   readonly allowance: Pick<Allowance, "waitingForCredits">
+  /** The scopes a batch is being written for: a project's id, "" for the workspace. */
+  readonly finding: Set<string>
   isPaused: () => boolean
 }
 
 /** The credits ran out under a batch: there is no next one either. */
-class OutOfCredit extends Error {}
+class OutOfCredit extends NotNow {}
 
 const nameOf = ({ title }: Page): string => title || "(untitled project)"
 const byName = (one: Page, other: Page): number => {
@@ -144,13 +161,13 @@ async function passOver(desk: IdeasDesk, now: Date): Promise<IdeaPass> {
         skip(`${unsorted} new ideas waiting (limit ${most})`)
         continue
       }
-      const { cost, count } = await generateIdeas(desk, project, ideas_per_batch)
+      const { cost_usd: cost, ideas } = await generateIdeas(desk, project, ideas_per_batch)
       pass.projects += 1
       pass.cost_usd += cost
-      pass.found += count
-      if (count > 0) found.push(`${label}: ${count}`)
+      pass.found += ideas.length
+      if (ideas.length > 0) found.push(`${label}: ${ideas.length}`)
     } catch (error) {
-      if (!(error instanceof OutOfCredit) && !isMishap(error)) throw error
+      if (!(error instanceof NotNow) && !isMishap(error)) throw error
       skip(firstLine(error))
       if (!(error instanceof OutOfCredit)) continue
       pass.error = "out of credit"
@@ -176,8 +193,33 @@ function covered({ config, ledger, settings }: IdeasDesk): (Page | null)[] {
   return [...(config.runner.ideas_workspace ? [null] : []), ...projects.toSorted(byName)]
 }
 
+/** One batch asked for by hand, for a project or, with "", for the workspace. */
+export async function findIdeas(desk: IdeasDesk, given: string) {
+  const project = bare(given)
+  const page = project ? projectAt(desk, project) : null
+  if (page && isShelved(page)) throw new Invalid(desk.voice.say("project-shelved", { name: nameOf(page) }))
+  return generateIdeas(desk, page, desk.config.runner.ideas_per_batch)
+}
+
+function projectAt({ ledger }: IdeasDesk, project: string): Page {
+  const page = ledger.query("projects").find(({ id }) => bare(id) === project)
+  if (!page) throw new NotFound(`no project with id ${project}`)
+  return page
+}
+
 /** Ask one session for a batch, and keep what is new of it. The batch is written even when nothing is. */
-async function generateIdeas(desk: IdeasDesk, page: Page | null, count: number): Promise<{ cost: number; count: number }> {
+async function generateIdeas(desk: IdeasDesk, page: Page | null, count: number) {
+  const project = page ? bare(page.id) : ""
+  if (desk.finding.has(project)) throw new NotNow("ideas are already being found for this scope")
+  desk.finding.add(project)
+  try {
+    return await batchOf(desk, page, count)
+  } finally {
+    desk.finding.delete(project)
+  }
+}
+
+async function batchOf(desk: IdeasDesk, page: Page | null, count: number) {
   const { board, config } = desk
   const project = page ? bare(page.id) : ""
   const model = allowedModel(config.runner.ideas_model)
@@ -191,40 +233,117 @@ async function generateIdeas(desk: IdeasDesk, page: Page | null, count: number):
     language: LANGUAGES[desk.voice.language],
     count,
   })
-  const estimate = ideaEstimate(prompt)
-  // It would be stopped by its ceiling after having been paid for.
-  if (estimate > SCORE_CEILING_USD) {
-    const [asked, most] = [estimate.toFixed(2), SCORE_CEILING_USD.toFixed(2)]
-    throw new Invalid(`The prompt would cost about $${asked}, over the $${most} a call may spend`)
-  }
-  const short = (project || "global").slice(0, 8)
-  const cwd = join(stateDir(), "scratch", `ideas-${short}-${randomUUID().slice(0, 6)}`)
-  let outcome
-  try {
-    privateDir(cwd)
-    outcome = await paid(desk, "", {
-      prompt,
-      cwd,
-      log: logFile(stateDir(), `ideas-${short}`),
-      model,
-      // It reads what it is given and answers: the mode a conversation runs in is more than it needs.
-      permissionMode: config.runner.reply_permission_mode,
-      timeoutMinutes: IDEAS_TIMEOUT_MINUTES,
-      environment: providerEnvironment(config),
-    })
-  } finally {
-    rmSync(cwd, { recursive: true, force: true })
-  }
-  holdCredits(desk, outcome)
+  const outcome = await asked(desk, { what: "ideas", project, prompt, model, timeoutMinutes: IDEAS_TIMEOUT_MINUTES })
   if (outcome.exhausted) {
     recordIdeas(board, { project, model, cost: outcome.cost || null, ideas: [], error: "out of credit" })
     throw new OutOfCredit("out of credit — try again once it is back")
   }
   const proposed = outcome.ok ? parseIdeas(outcome.answer, project) : []
-  const { kept } = freshIdeas(proposed, [...known, ...tickets.map(([title]) => title)])
+  const { dropped, kept } = freshIdeas(proposed, [...known, ...tickets.map(([title]) => title)])
   const error = kept.length > 0 ? "" : outcome.error || "the session proposed nothing new"
-  recordIdeas(board, { project, model, cost: outcome.cost, ideas: kept.slice(0, count), error })
-  return { cost: outcome.cost, count: Math.min(kept.length, count) }
+  const { batch, ideas } = recordIdeas(board, { project, model, cost: outcome.cost, ideas: kept.slice(0, count), error })
+  return { batch, ideas: ideas.map(shownIdea), dropped: dropped.map(({ title }) => title), cost_usd: outcome.cost, model, error }
+}
+
+interface Asked {
+  what: "ideas" | "scores"
+  project: string
+  prompt: string
+  model: string
+  timeoutMinutes: number
+  maxBudget?: number
+}
+
+/** A session that reads what it is given and answers, in a folder of its own, gone with it. */
+async function asked(desk: IdeasDesk, { what, project, prompt, ...limits }: Asked): Promise<Outcome> {
+  const { config } = desk
+  const estimate = ideaEstimate(prompt)
+  // It would be stopped by its ceiling after having been paid for.
+  if (estimate > SCORE_CEILING_USD) {
+    const [cost, most] = [estimate.toFixed(2), SCORE_CEILING_USD.toFixed(2)]
+    throw new Invalid(`The prompt would cost about $${cost}, over the $${most} a call may spend`)
+  }
+  const name = `${what}-${(project || "global").slice(0, 8)}`
+  const cwd = join(stateDir(), "scratch", `${name}-${randomUUID().slice(0, 6)}`)
+  try {
+    privateDir(cwd)
+    const outcome = await paid(desk, "", {
+      ...limits,
+      prompt,
+      cwd,
+      log: logFile(stateDir(), name),
+      // It reads what it is given and answers: the mode a conversation runs in is more than it needs.
+      permissionMode: config.runner.reply_permission_mode,
+      environment: providerEnvironment(config),
+    })
+    holdCredits(desk, outcome)
+    return outcome
+  } finally {
+    rmSync(cwd, { recursive: true, force: true })
+  }
+}
+
+/**
+ * Score a few ideas of one scope in one call of the light model. Why it failed, "" when it did
+ * not: it stays on the ideas too, which would otherwise say they are being scored for ever.
+ */
+export async function scoreIdeas(desk: IdeasDesk, ids: readonly number[]): Promise<string> {
+  const { board } = desk
+  const ideas = ids.flatMap((id) => {
+    try {
+      return [getIdea(board, id)]
+    } catch (error) {
+      // Its project was deleted meanwhile, and it with it.
+      if (error instanceof NotFound) return []
+      throw error
+    }
+  })
+  if (ideas.length === 0) return ""
+  let failed = ""
+  let scores: ReturnType<typeof parseScores> = new Map()
+  try {
+    scores = await scoresOf(desk, ideas)
+  } catch (error) {
+    if (!(error instanceof NotNow) && !isMishap(error)) throw error
+    failed = firstLine(error)
+    desk.say(`  💡 ideas: scoring ${ideas.length} failed — ${failed}`)
+  }
+  for (const { id } of ideas) {
+    const found = scores.get(id)
+    if (found) scoredIdea(board, id, found.score, { reason: found.reason })
+    else scoredIdea(board, id, null, { error: failed || "The answer had no score for this idea" })
+  }
+  return failed
+}
+
+async function scoresOf(desk: IdeasDesk, ideas: readonly Idea[]) {
+  const { board, config } = desk
+  const project = ideas[0]?.project ?? ""
+  const page = project ? projectAt(desk, project) : null
+  const prompt = scorePrompt(ideas, {
+    ...(page ? { project: nameOf(page), brief: desk.resolver.brief(page.id) } : { context: desk.standing() }),
+    tickets: latestTickets(desk, project),
+    objectives: activeGoals(desk.ledger, project),
+    known: knownIdeas(board, project),
+    language: LANGUAGES[desk.voice.language],
+  })
+  const outcome = await asked(desk, {
+    what: "scores",
+    project,
+    prompt,
+    model: allowedModel(config.runner.classify_model),
+    timeoutMinutes: SCORE_TIMEOUT_MINUTES,
+    maxBudget: SCORE_CEILING_USD,
+  })
+  if (outcome.overBudget) {
+    const [most, spent] = [SCORE_CEILING_USD.toFixed(2), outcome.cost.toFixed(2)]
+    throw new Invalid(`Stopped at the $${most} a call may spend ($${spent} spent)`)
+  }
+  if (outcome.exhausted) throw new OutOfCredit("The credits are spent")
+  if (outcome.stopped || !outcome.ok) throw new Invalid(outcome.error || outcome.summary || "The session did not end well")
+  const found = parseScores(outcome.answer, ideas.map(({ id }) => id))
+  if (found.size === 0) throw new Invalid("The answer could not be read as scores")
+  return found
 }
 
 /** A project, by its brief and the README of its clone, wherever that is. */

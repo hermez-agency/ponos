@@ -21,6 +21,7 @@ import { firstLine } from "@ponos/core"
 import { type Config, ConfigError, configDir, installation } from "@ponos/core/agent"
 import { Busy, ConfigFile, installedKeyring, openDatabase, scheduling, stateDir, Vault } from "@ponos/db"
 
+import { consoleAsks } from "./asks.ts"
 import { listen } from "./control.ts"
 import { endSession } from "./ending.ts"
 import { log } from "./log.ts"
@@ -32,6 +33,11 @@ const GLANCE = 5
 
 export interface DaemonOptions extends Pick<RunnerOptions, "dryRun" | "outward" | "usage" | "login" | "resources" | "reachable"> {
   signals?: Signals
+}
+
+/** The runner, once a configuration reads: orders are heard before there is one. */
+interface Serving {
+  runner: Runner | null
 }
 
 /** Serve the board until asked to end; "busy" when another scheduler already does. */
@@ -46,9 +52,10 @@ export async function daemon({ signals = new Signals(), ...given }: DaemonOption
     return "busy"
   }
   let server: Server | null = null
+  const serving: Serving = { runner: null }
   try {
-    server = await heeding(state, signals)
-    return await served(state, signals, given)
+    server = await heeding(state, signals, serving)
+    return await served(state, signals, serving, given)
   } finally {
     server?.close()
     held.release()
@@ -59,13 +66,14 @@ export async function daemon({ signals = new Signals(), ...given }: DaemonOption
  * The socket its orders come by. A state directory too deep for one — some hundred characters —
  * costs the promptness of an order, not the board: it is looked at every two seconds anyway.
  */
-async function heeding(state: string, signals: Signals): Promise<Server | null> {
+async function heeding(state: string, signals: Signals, serving: Serving): Promise<Server | null> {
   const socket = join(state, "daemon.sock")
   try {
     return await listen(socket, {
       wake: () => signals.nudge(),
       reload: () => signals.end("reload"),
       stop: endSession,
+      asks: consoleAsks(() => serving.runner),
     })
   } catch (error) {
     log.warning(`no order can be heard on ${socket}: ${firstLine(error)}`)
@@ -73,7 +81,7 @@ async function heeding(state: string, signals: Signals): Promise<Server | null> 
   }
 }
 
-async function served(state: string, signals: Signals, given: Omit<DaemonOptions, "signals">): Promise<Ending> {
+async function served(state: string, signals: Signals, serving: Serving, given: Omit<DaemonOptions, "signals">): Promise<Ending> {
   const machine = installation()
   const { environment } = machine
   const vault = new Vault({ state, config: configDir(machine), environment, keyring: installedKeyring(environment) })
@@ -82,11 +90,13 @@ async function served(state: string, signals: Signals, given: Omit<DaemonOptions
   if (early) return early
   const board = openDatabase(join(state, "ponos.db"))
   const runner = new Runner({ board, state, vault, file, machine, ...given })
+  serving.runner = runner
   log.info(`ponos daemon — pid ${process.pid}, ${runner.config.runner.max_concurrent} place(s)`)
   const watching = followFile(file, runner, signals)
   try {
     return await new Scheduler(runner, signals).serve()
   } finally {
+    serving.runner = null
     clearInterval(watching)
     // A session still followed writes in it until this process is gone.
     if (runner.following.size === 0) board.close()

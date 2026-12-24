@@ -1,12 +1,11 @@
 /** What comes back on its own: one ticket for a moment, or why there was none — `tests/test_recurrence.py`. */
 
 import { type Property, PROPERTIES } from "@ponos/core"
-import { createTicket, deleteWorkflow, endWorkflowRun, goingRunsOf, listTickets, occurrencesOf, readSchedule, saveWorkflow, upcomingOf } from "@ponos/db"
+import { createTicket, deleteWorkflow, endWorkflowRun, goingRunsOf, listTickets, occurrencesOf, readSchedule, saveWorkflow, SHELVED, upcomingOf } from "@ponos/db"
 import { expect, test } from "vitest"
 
 import { secondAttempt } from "../src/attempts.ts"
 import { goalOf } from "../src/goals.ts"
-import { SHELVED } from "../src/projects.ts"
 import { bornOfSchedules, launchSchedule } from "../src/recurrence.ts"
 import { bench, type BenchOptions } from "./bench.ts"
 

@@ -138,7 +138,7 @@ function projectIndex(pages: readonly Page[]) {
 }
 
 /** The goals by bare id: a card names its own, and a new ticket is offered those still pursued. */
-function goalIndex(pages: readonly Page[]) {
+export function goalIndex(pages: readonly Page[]) {
   return new Map(
     pages
       .filter((page) => page.title)
@@ -399,6 +399,11 @@ export class Board implements BoardSource {
     const board = drawn(this.#console, pages)
     this.#held = { board, at: performance.now(), nudges }
     return board
+  }
+
+  /** The tickets as last drawn, none before the first drawing: for what is not worth reading them all. */
+  get drawn(): readonly BoardTicket[] {
+    return this.#held?.board.tickets ?? []
   }
 
   /** The board `/api/board` answers: the one held while it is young and nothing was written since. */

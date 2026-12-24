@@ -20,6 +20,7 @@ from ponos import (  # noqa: E402
     board_journal,
     config,
     db,
+    ideas,
     ids,
     library,
     memory,
@@ -28,11 +29,14 @@ from ponos import (  # noqa: E402
     pages,
     pause,
     preview,
+    project_settings,
+    question,
     state,
     store,
     tickets,
     triggers,
     vault_store,
+    voice,
     workflows,
 )
 from ponos.web import accounts, oauth  # noqa: E402
@@ -215,11 +219,76 @@ def cards() -> dict[str, Any]:
     return {"project": code, "notes": words, "held": held}
 
 
+def waiting() -> dict[str, Any]:
+    """Tickets that wait for somebody, each stopped its own way, and ideas to sort."""
+    board = pages.Pages(config.BoardNames())
+    shop = ids.bare(board.create_row("projects", "Boutique", {}))
+    away = ids.bare(board.create_row("projects", "Archivé", {"Shelved": True}))
+    goal = ids.bare(board.create_row("goals", "Vendre", {"Projets": [shop], "Statut": "En cours"}))
+    said = voice.Voice("fr")
+
+    def blocked(title: str, answer: str = "", **more: Any) -> str:
+        made = tickets.create(title, project=shop, status="blocked", kind="code", **more)
+        asked = question.parse(answer)
+        report = said.report(
+            said.verdict("blocked", asked.done if asked else "rien"),
+            *(said.question(asked) if asked else ["Les checks échouent encore."]),
+        )
+        tickets.comment(made.id, report, author=runner)
+        return made.id
+
+    runner = board.me()
+    ask = "WHY: deux choix\nQUESTION: {}\nMODE: {}\n{}RESULT: blocked — x"
+    options = "OPTION: Dokploy\nOPTION: Vercel\n"
+    pull = "https://github.com/acme/shop/pull/7"
+    review = tickets.create("Un bouton", project=shop, status="review", kind="code").id
+    caveats = said.caveats(["aucune capture prise", "le tarif est à relire"])
+    delivered = said.report(said.verdict("review", "PR #7"), "Ajoute un bouton.", pull, *caveats)
+    tickets.comment(review, delivered, author=runner)
+    kept = preview.folder(review)
+    kept.mkdir(parents=True)
+    for name in ("after-0.png", "before-0.png", "before-1.png"):
+        (kept / name).write_bytes(PICTURE)
+    (kept / "pages.txt").write_text("/accueil\n", encoding="utf-8")
+    accepted = tickets.create("À valider", project=shop, status="review").id
+
+    def idea(title: str, kind: str = "ticket") -> dict[str, Any]:
+        detail = {"where": "src", "done": ["Fait", "Testé"], "out": ["Le reste"]}
+        about = {"title": title, "description": "Pour voir.\nVraiment."}
+        return {**about, "kind": kind, "category": "ux", "score": 55, "detail": detail}
+
+    ideas.record(shop, "haiku", 0.03, [idea("Mode sombre"), idea("Export CSV"), idea("Tutoriel")])
+    ideas.record("", "haiku", 0.01, [idea("Un site", "project"), idea("Un journal")])
+    ideas.written(shop, "Sans note")
+    project_settings.set_ideas(shop, "Boutique", False)
+    project_settings.set_ideas(away, "Archivé", True)
+    return {
+        "shop": shop,
+        "away": away,
+        "options": blocked("Choisir", ask.format("Où ?", "choice", options)),
+        "yes": blocked("Doublon", ask.format("Je ferme ce doublon ?", "yes-no", "")),
+        "split": blocked(
+            "Trop gros",
+            "CATEGORY: split\n" + ask.format("On découpe ?", "choice", options),
+            goal=goal,
+        ),
+        "conflict": blocked("Conflit", block="merge.conflict-decision", pull_request=pull),
+        "crashed": blocked("Planté"),
+        "given_up": blocked("Abandon"),
+        "quiet": tickets.create("Mis de côté", status="blocked").id,
+        "review": review,
+        "accepted": accepted,
+        "ready": tickets.create("Prêt", status="ready").id,
+    }
+
+
 def serve(code: str = "") -> None:
     """The console, until it is killed: its address on the first line."""
     from ponos.web import app, server
     from ponos.web.api import Api
 
+    # A score takes a session: asked for, and never started.
+    Api.ideas_later = lambda self, work: None  # type: ignore[method-assign]
     read = config.load()
     secret = server.token(read)
     entry = server.sign_in(read, secret)
@@ -229,7 +298,7 @@ def serve(code: str = "") -> None:
     console.serve_forever()
 
 
-COMMANDS = {"seed": seed, "cards": cards, "serve": serve}
+COMMANDS = {"seed": seed, "cards": cards, "waiting": waiting, "serve": serve}
 
 if __name__ == "__main__":
     said = COMMANDS[sys.argv[1]](*sys.argv[2:])  # type: ignore[operator]

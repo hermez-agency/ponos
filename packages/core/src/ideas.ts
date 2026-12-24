@@ -39,6 +39,7 @@ const SCORING_FOR_MINUTES = 10
 
 /** Ten short objects: a session still writing after three minutes is doing the work instead. */
 export const IDEAS_TIMEOUT_MINUTES = 3
+export const SCORE_TIMEOUT_MINUTES = 3
 export const IDEA_TITLE_LIMIT = 90
 const DESCRIPTION_LINES = 3
 const DESCRIPTION_LIMIT = 320

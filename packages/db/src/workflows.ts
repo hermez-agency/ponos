@@ -116,6 +116,29 @@ export function workflowRunsOf(board: Database, workflow: string, limit = 50): W
   return rows.map(runOf)
 }
 
+/** The last execution a schedule launched, null before one. */
+export function lastRunOf(board: Database, schedule: string): WorkflowRun | null {
+  const which = eq(workflowRuns.schedule, schedule.replaceAll("-", ""))
+  const row = board.read((orm) =>
+    orm.select().from(workflowRuns).where(which).orderBy(desc(workflowRuns.created_at), desc(sql`rowid`)).get(),
+  )
+  return row ? runOf(row) : null
+}
+
+/** The tickets made by the executions a schedule launched. */
+export function ticketsOfSchedule(board: Database, schedule: string): string[] {
+  const which = and(eq(workflowRuns.schedule, schedule.replaceAll("-", "")), eq(workflowSteps.made, true))
+  const rows = board.read((orm) =>
+    orm
+      .select({ ticket: workflowSteps.ticket })
+      .from(workflowSteps)
+      .innerJoin(workflowRuns, eq(workflowRuns.id, workflowSteps.run))
+      .where(which)
+      .all(),
+  )
+  return rows.map(({ ticket }) => ticket)
+}
+
 /** The executions a schedule launched that are still going. */
 export function goingRunsOf(board: Database, schedule: string): WorkflowRun[] {
   const which = and(eq(workflowRuns.schedule, schedule.replaceAll("-", "")), eq(workflowRuns.status, "running"))
