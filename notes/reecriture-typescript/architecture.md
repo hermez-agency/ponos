@@ -277,7 +277,7 @@ Toujours dans `apps/console/src/server/` (PON-872).
   publication interrompue est une question, jamais une seconde publication.
 - **Les tests le prouvent sur le vrai processus** : `daemon.test.ts` tue, arrête, relance et double le démon en
   pleine session, et vérifie une session, une pull request, un run. Le banc est `test/bench.ts`.
-- **Reste à écrire** : ce que la parité nomme « 11 bis ».
+- **Reste à écrire** : les idées, les réponses, les déblocages, « On » et les workflows (PON-887).
 
 ## Partager `core` et `chat` sans npm
 
