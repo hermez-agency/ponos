@@ -164,6 +164,10 @@ class Console:
             backlog=64,
         )
         self.server_address: tuple[str, int] = self.socket.getsockname()[:2]
+        # Where a conversation's session is told to find this console. A double
+        # of the `Api` may hold no conversations.
+        if chats := getattr(api, "chat", None):
+            chats.address = self.loopback()
         self.cookie = cookie_name(self.server_address[1])
         self.app = application(self)
         self.server = uvicorn.Server(
@@ -190,6 +194,13 @@ class Console:
         self.streams: CapacityLimiter | None = None
         self._stopped = threading.Event()
         self._serving = False
+
+    def loopback(self) -> str:
+        """The address of this console from this machine."""
+        host, port = self.server_address[:2]
+        if host in ("0.0.0.0", "::", "", "::1") or host.startswith("127."):
+            host = "127.0.0.1"
+        return f"http://[{host}]:{port}" if ":" in host else f"http://{host}:{port}"
 
     def serve_forever(self) -> None:
         """Answer until `shutdown`, or a signal in the main thread."""
@@ -473,10 +484,7 @@ class Asking:
 
     def loopback(self) -> str:
         """This console as a client on this machine reaches it: the port it listens on."""
-        host, port = self.console.server_address[:2]
-        if host in ("0.0.0.0", "::", "", "::1") or host.startswith("127."):
-            host = "127.0.0.1"
-        return f"http://[{host}]:{port}" if ":" in host else f"http://{host}:{port}"
+        return self.console.loopback()
 
     def language(self) -> str:
         """The language these pages are written in: the file's, else the browser's."""

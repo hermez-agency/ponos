@@ -50,6 +50,13 @@ def _service_run(args: argparse.Namespace) -> int:
         print(f"{RED}error:{RESET} {error}", file=sys.stderr)
         return 2
     if args.print_token:
+        if web.token_out_of_reach(configuration):
+            print(
+                f"{RED}error:{RESET} the console runs on a configured token (PONOS_WEB_TOKEN) "
+                "that is not readable here — a session is not given it. Read it where it is set.",
+                file=sys.stderr,
+            )
+            return 1
         print(web.token(configuration))
         return 0
     return web.serve(configuration, host=args.host or "", port=args.port or 0)

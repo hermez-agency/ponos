@@ -65,7 +65,7 @@ from .. import (
 )
 from .. import log as log_module
 from ..config import Config, state_dir
-from . import agui, chats, titling, touches
+from . import agui, chats, oauth, titling, touches
 from . import attachments as files
 
 logger = logging.getLogger(__name__)
@@ -125,6 +125,13 @@ CLAUDE_MODELS = ("opus", "sonnet", "haiku", "fable")
 # What a model may be called: a family, a full Claude id, or an OpenRouter slug.
 # Nothing a shell or a flag could mistake for something else.
 MODEL_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/\-]*(\[[0-9a-z]+\])?$")
+
+# The name a turn's session knows the console's MCP server by. Not "ponos": a
+# connector of that name may already be in the person's own Claude Code.
+SERVER = "ponos-console"
+
+# How long a turn's key outlives the turn's own timeout.
+KEY_MARGIN_SECONDS = 300
 
 # A command is not a session: nothing in the CLI legitimately takes minutes.
 COMMAND_TIMEOUT = 180
@@ -361,6 +368,9 @@ class Chats:
         self.project_id = project_id or (lambda name: "")
         self.lock = threading.RLock()
         self._held: dict[str, Chat] = {}
+        # Where the console answers on this machine, once it listens (app.py):
+        # what a turn's session is told to call.
+        self.address = ""
         files.prune(attachments_dir(), self._config.web.attachment_days)
 
     @property
@@ -1141,7 +1151,7 @@ class Chat:
             brief = f"{brief}\n\n{computer.prompt(self.config)}"
         # Said once, with the frame: the session remembers it after that.
         frame = (
-            f"{brief}\n\n[This conversation's id is {self.id}. When you call the "
+            f"{brief}\n\n{self._reach()}[This conversation's id is {self.id}. When you call the "
             f"console's HTTP API yourself, send the header `{touches.HEADER}: {self.id}`: "
             "what you create, change or delete then shows as a card under your answer.]"
         )
@@ -1149,7 +1159,8 @@ class Chat:
         chosen = self.effective_model()
         cwd = self._cwd()
         self._place_skills(cwd)
-        guard, servers = self._desktop(log)
+        client, keyed = self._key()
+        guard, servers = self._desktop(log, keyed)
         try:
             with orca.lease(guard):
                 outcome = session.run(
@@ -1202,6 +1213,8 @@ class Chat:
             # The place it held is free: another conversation may be waiting for it.
             self.chats.advance()
             return
+        finally:
+            self._unkey(client, keyed)
 
         self._journal_desktop(guard)
         if outcome.stopped:
@@ -1278,14 +1291,65 @@ class Chat:
                 "console: the title could not be summarised", extra=log_module.FILE_ONLY
             )
 
-    def _desktop(self, log: Path) -> tuple[Path | None, Path | None]:
-        """The rules and the servers file that give this turn the desktop — `(None, None)` where it is off.
+    def _reach(self) -> str:
+        """How the session acts on the console — said in the conversation's first message."""
+        if not self.chats.address:
+            return ""
+        return (
+            f"[To create or change projects, tickets, goals or schedules, use the tools of the "
+            f"`{SERVER}` MCP server: it is this console ({self.chats.address}/mcp), and each turn "
+            "is given its own key to it. You are not given the console's token: do not look for "
+            "it, and do not ask for one.]\n\n"
+        )
+
+    def _key(self) -> tuple[str, Path | None]:
+        """This turn's key to the console, and the servers file that hands it to the session.
+
+        ("", None) where no console listens, or the key could not be drawn:
+        the turn is still answered, without the tools.
+        """
+        if not self.chats.address:
+            return "", None
+        target = web_dir() / f"chat-{self.id}.mcp.json"
+        client = ""
+        try:
+            client, key = oauth.lend(
+                "Assistant Ponos", self.config.web.chat_timeout_minutes * 60 + KEY_MARGIN_SECONDS
+            )
+            server = {
+                "type": "http",
+                "url": f"{self.chats.address}/mcp",
+                "headers": {"Authorization": f"Bearer {key}"},
+            }
+            disk.write_private(target, json.dumps({"mcpServers": {SERVER: server}}))
+        except (OSError, *db.ERRORS):
+            logger.exception(
+                "console: the turn was given no key to the console", extra=log_module.FILE_ONLY
+            )
+            self._unkey(client, target)
+            return "", None
+        return client, target
+
+    @staticmethod
+    def _unkey(client: str, servers: Path | None) -> None:
+        """The turn is over: its key is taken back, and the file that held it removed."""
+        try:
+            if client:
+                oauth.take_back(client)
+            if servers is not None:
+                servers.unlink(missing_ok=True)
+        except (OSError, *db.ERRORS):
+            logger.exception("console: a turn's key was not taken back", extra=log_module.FILE_ONLY)
+
+    def _desktop(self, log: Path, servers: Path | None) -> tuple[Path | None, Path | None]:
+        """The rules that give this turn the desktop, and its servers file — `servers`, the
+        desktop added to it; no rules, and `servers` as it is, where the desktop is off.
 
         The conversation is somebody's: it is the one place the desktop is
         always given when `[computer] enabled`, whatever `tickets` says.
         """
         if not computer.wanted(self.config, ticket=False):
-            return None, None
+            return None, servers
         try:
             rules = guards.write(
                 log.with_suffix(".guards.json"),
@@ -1300,10 +1364,11 @@ class Chat:
                     delete_branch=False,
                 ),
             )
-            return rules, computer.mcp_config(log.with_suffix(".mcp.json"), self.config)
+            target = servers or log.with_suffix(".mcp.json")
+            return rules, computer.mcp_config(target, self.config, base=servers)
         except OSError:
             logger.exception("console: the desktop could not be given", extra=log_module.FILE_ONLY)
-            return None, None
+            return None, servers
 
     @staticmethod
     def _journal_desktop(guard: Path | None) -> None:

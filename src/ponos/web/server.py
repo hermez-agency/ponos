@@ -203,6 +203,28 @@ def token(config: Config) -> str:
     return fresh
 
 
+def _elsewhere_marker() -> Path:
+    return token_path().with_name("token.configured")
+
+
+def remember_token(config: Config) -> None:
+    """Note whether the console that is listening runs on a configured token — not the token.
+
+    A token given by the environment is one no session sees: asked there for
+    the console's token, `token` would draw a fresh one that opens nothing.
+    """
+    marker = _elsewhere_marker()
+    if config.web.token:
+        disk.write_private(marker, "the console runs on a configured token: PONOS_WEB_TOKEN\n")
+    else:
+        marker.unlink(missing_ok=True)
+
+
+def token_out_of_reach(config: Config) -> bool:
+    """The console runs on a token this process cannot read."""
+    return not config.web.token and _elsewhere_marker().exists()
+
+
 def landing(query: str) -> str:
     """Where a `?token=…` address goes once the token is in a cookie.
 
@@ -800,6 +822,10 @@ def serve(
             return 0
         print(f"cannot listen on {host}:{port} — {error}")
         return 1
+
+    # Once it listens: a second `serve` that found the port taken says nothing
+    # about the console that holds it.
+    remember_token(config)
 
     address = console.server_address
     shown = f"http://{address[0]}:{address[1]}"
