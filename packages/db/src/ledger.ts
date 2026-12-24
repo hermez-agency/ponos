@@ -32,6 +32,7 @@ import {
 
 import { stamp } from "./clock.ts"
 import type { Database } from "./database.ts"
+import { unmet } from "./dependencies.ts"
 import {
   type Collection,
   type Comment,
@@ -74,17 +75,11 @@ const COLUMNS = new Map(
     }),
 )
 
-/** The statuses that let what comes after a ticket start. */
-const FINISHED: readonly string[] = [STATUS.done, STATUS.validated]
-
 /** Whether a ticket has a moment still ahead of it, or one it comes after unfinished. One gone holds nothing. */
 export function waits(board: Database, record: TicketRecord, now = new Date()): boolean {
   const moment = parseTimestamp(record.scheduled, "local")
   if (moment && moment > now) return true
-  return record.after.some((key) => {
-    const other = getTicket(board, key)
-    return other !== null && !FINISHED.includes(other.status)
-  })
+  return unmet(record, (key) => getTicket(board, key)).length > 0
 }
 
 export interface LedgerOptions {

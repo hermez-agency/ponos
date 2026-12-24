@@ -15,10 +15,10 @@ import { log } from "../log.ts"
 import { drainQueue } from "../steering.ts"
 import { watchStop } from "../stopping.ts"
 import { workersEnvironment } from "./environment.ts"
-import { handleRecord } from "./handle.ts"
+import { type Handle, handleRecord } from "./handle.ts"
 import type { Launch } from "./launch.ts"
 import type { Outcome } from "./outcome.ts"
-import { runSession } from "./run.ts"
+import { adoptSession, runSession } from "./run.ts"
 
 export interface PaidDesk extends Pick<Desk, "board" | "config" | "dryRun"> {
   readonly ledger: Pick<Ledger, "comment">
@@ -26,6 +26,8 @@ export interface PaidDesk extends Pick<Desk, "board" | "config" | "dryRun"> {
   readonly spending: Pick<Spending, "spend">
   /** How many test workers a session launched now may start: its share of the cores. */
   workers: () => number
+  /** The tickets whose own session is followed right now: what a restart may leave in flight. */
+  readonly following: Set<string>
 }
 
 export interface Paying extends Omit<Launch, "masking" | "signed"> {
@@ -34,37 +36,43 @@ export interface Paying extends Omit<Launch, "masking" | "signed"> {
   onEvent?: ((event: StreamEvent) => void) | undefined
   /** The ticket's job, for its own session: the one a restart carries on, and one corrects while it runs. */
   record?: string
+  /** One an earlier runner started: followed to its end, and nothing started. */
+  adopted?: Handle | null
 }
 
 /** Run a session for that ticket, one the console can end. Throws `NotStarted` when it could not begin. */
 export async function paid(desk: PaidDesk, ticket: string, asked: Paying): Promise<Outcome> {
   const { board, config, dryRun, masking, spending } = desk
-  const { workers = 0, onEvent, record = "", ...launch } = asked
+  const { workers = 0, onEvent, record = "", adopted, ...launch } = asked
   const watch = watchStop(ticket)
-  const started: string[] = []
+  const followed = { onEvent, stop: watch.asked }
+  const started = adopted ? [adopted.session] : []
+  if (record) desk.following.add(ticket)
   try {
-    const outcome = await runSession(
-      {
-        steerable: record !== "",
-        ...launch,
-        masking,
-        signed: config.claude.attribution,
-        // Under what the caller gives: a key of the project's vault by one of these names is its choice.
-        environment: { ...workersEnvironment(workers || desk.workers()), ...launch.environment },
-      },
-      {
-        onEvent,
-        stop: watch.asked,
-        track: (handle) => {
-          started.push(handle.session)
-          if (!dryRun) trackSession(board, { session: handle.session, ticket, handle: handleRecord(handle), job: record })
-        },
-      },
-    )
+    const outcome = await (adopted
+      ? adoptSession(adopted, masking, followed)
+      : runSession(
+          {
+            steerable: record !== "",
+            ...launch,
+            masking,
+            signed: config.claude.attribution,
+            // Under what the caller gives: a key of the project's vault by one of these names is its choice.
+            environment: { ...workersEnvironment(workers || desk.workers()), ...launch.environment },
+          },
+          {
+            ...followed,
+            track: (handle) => {
+              started.push(handle.session)
+              if (!dryRun) trackSession(board, { session: handle.session, ticket, handle: handleRecord(handle), job: record })
+            },
+          },
+        ))
     spending.spend(outcome.cost, ticket)
     return outcome
   } finally {
     watch.end()
+    desk.following.delete(ticket)
     for (const session of started) {
       untrackSession(board, session)
       keepUnread(desk, ticket, session)

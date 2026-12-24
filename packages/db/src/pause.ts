@@ -52,6 +52,11 @@ export function currentPause(state: string, now = new Date()): Pause | null {
   return end && end <= now ? null : held
 }
 
+/** The pause whose end has passed, still written down: the daemon's to end. */
+export function expiredPause(state: string, now = new Date()): Pause | null {
+  return currentPause(state, now) ? null : kept(state)
+}
+
 function keep(state: string, pause: Pause): Pause {
   writeAtomic(join(privateDir(state), "pause.json"), JSON.stringify(pause))
   return pause
