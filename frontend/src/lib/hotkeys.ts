@@ -14,7 +14,7 @@
  * French keyboard, which is most of the keyboards this console is typed on.
  *
  * Plain data in, plain data out, and nothing imported: `node --test` reads this
- * file as it stands, the way it reads `composer.ts`.
+ * file as it stands, the way it reads `thinking.ts`.
  */
 
 export type HotkeyId = "palette" | "console" | "newChat" | "search" | "newTicket"

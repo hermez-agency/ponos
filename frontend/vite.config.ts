@@ -24,6 +24,11 @@ import { defineConfig, searchForWorkspaceRoot, type Plugin } from "vite"
  */
 const MASCOT = path.resolve(import.meta.dirname, "../mascot")
 
+/* The conversation is `packages/chat`, shared with the rewrite and with Ponos
+ * Chat. The console reads its source rather than its `dist/`: nothing to build
+ * first, hot reload across both, and one build of the whole. */
+const CHAT = path.resolve(import.meta.dirname, "../packages/chat/src")
+
 /* The service worker is a template, and its version is what the build shipped.
  *
  * `pwa/sw.js` says `__BUILD__` where the deployment goes: a hash of the names
@@ -97,7 +102,24 @@ export default defineConfig({
     Boolean(process.env.PONOS_BUNDLE_STATS) && visualizer({ filename: "bundle-stats.html", gzipSize: true }),
   ],
   resolve: {
-    alias: { "@": path.resolve(import.meta.dirname, "./src"), "@mascot": MASCOT },
+    alias: [
+      { find: /^@\//, replacement: `${path.resolve(import.meta.dirname, "./src")}/` },
+      { find: /^@mascot\//, replacement: `${MASCOT}/` },
+      { find: /^@ponos\/chat$/, replacement: `${CHAT}/index.ts` },
+      { find: /^@ponos\/chat\/ui\/(.+)$/, replacement: `${CHAT}/ui/$1` },
+    ],
+    // The package has its own `node_modules`: without this, two Reacts and two
+    // Base UI in one page.
+    dedupe: [
+      "react",
+      "react-dom",
+      "@base-ui/react",
+      "class-variance-authority",
+      "clsx",
+      "cmdk",
+      "lucide-react",
+      "tailwind-merge",
+    ],
   },
   build: {
     outDir: path.resolve(import.meta.dirname, "../src/ponos/web/static"),
@@ -134,7 +156,7 @@ export default defineConfig({
             },
             { name: "router", tags: ["$initial"], test: /node_modules[\\/]@tanstack[\\/]/ },
             { name: "views", tags: ["$initial"], test: /node_modules[\\/].*\.[cm]?js$/ },
-            { name: "console", tags: ["$initial"], test: /frontend[\\/]src[\\/]/ },
+            { name: "console", tags: ["$initial"], test: /(frontend|packages[\\/]chat)[\\/]src[\\/]/ },
           ],
         },
       },

@@ -6,7 +6,7 @@
  * "https://github.c…" says nothing about which repository. So the repository
  * is said by its owner and name, and a path by its last two folders.
  *
- * Kept apart from the cards for the same reason `composer.ts` is: `node --test`
+ * Kept apart from the cards for the same reason `thinking.ts` is: `node --test`
  * reads this file as it is, so it imports nothing.
  */
 

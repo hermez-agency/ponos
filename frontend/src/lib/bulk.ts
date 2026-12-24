@@ -15,7 +15,7 @@
  * only one set aside by hand — no cause on it — is launched again.
  *
  * Plain data in, plain data out, and nothing imported: `node --test` reads this
- * file as it stands, the way it reads `composer.ts`.
+ * file as it stands, the way it reads `thinking.ts`.
  */
 
 /** What the bar reads of a ticket. */

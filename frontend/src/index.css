@@ -37,6 +37,8 @@
 @source "../node_modules/react-resource-view/dist";
 @source "../node_modules/react-data-form/dist";
 @source "../node_modules/@shadcn/react/dist";
+/* The conversation's, from its source: its `dist/` may not be built. */
+@source "../../packages/chat/src";
 
 /* Six of the classes `react-data-form` 0.3 uses put `:has()` before the
    element they style — `group-has-*`, `has-[…]:[&>…]:`. Chrome cannot tell

@@ -1,7 +1,7 @@
 /* What the settings page decides without a DOM: where a field's help is cut,
  * and which fields a search finds.
  *
- * Kept apart and importing nothing, like `composer.ts`, so `node --test` reads
+ * Kept apart and importing nothing, like `thinking.ts`, so `node --test` reads
  * it as it stands. The page hands in what it drew — the words already
  * translated — so a search for « jeton » finds the token on a console in
  * French, and a search for `notify.telegram.token` finds it in either language.

@@ -20,6 +20,7 @@ from typing import Any
 
 import httpx
 from support import (
+    CHAT,
     FRONTEND,
     _bare_api,
     _config,
@@ -879,8 +880,8 @@ def the_message_bar_is_one_block_with_its_gestures_inside() -> None:
     bar = "".join(
         path.read_text(encoding="utf-8")
         for path in [
-            FRONTEND / "src/components/console/composer.tsx",
-            *sorted((FRONTEND / "src/components/console/composer").glob("*.ts*")),
+            CHAT / "src/composer.tsx",
+            *sorted((CHAT / "src/composer").glob("*.ts*")),
         ]
     )
     pane = (FRONTEND / "src/components/console/console-pane.tsx").read_text(encoding="utf-8")
@@ -891,7 +892,7 @@ def the_message_bar_is_one_block_with_its_gestures_inside() -> None:
     assert "<Textarea" not in pane, "the bare field is back"
     assert 't("Send")' not in pane, "a text button for sending is back under the field"
     assert "a sentence talks to your workspace ·" not in pane, "the permanent help line is back"
-    tests = (FRONTEND / "src/lib/composer.test.ts").read_text(encoding="utf-8")
+    tests = (CHAT / "test/composer-rules.test.ts").read_text(encoding="utf-8")
     for held in (
         "removed by its cross",
         "pasted screenshot",
@@ -902,7 +903,7 @@ def the_message_bar_is_one_block_with_its_gestures_inside() -> None:
     accepted = set(
         re.findall(
             r"^  (\w+): \"(?:image|video|document)\"",
-            (FRONTEND / "src/lib/composer.ts").read_text(encoding="utf-8"),
+            (CHAT / "src/lib/composer.ts").read_text(encoding="utf-8"),
             re.M,
         )
     )

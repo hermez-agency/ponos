@@ -191,6 +191,35 @@ Ce que cela impose à `core` et `chat` : aucune dépendance `workspace:*` ni `ca
 avoir qu'un, et `chat` n'importe pas `core`. `scripts/consume-packages.sh` refait la preuve depuis
 un projet vide, à chaque PR qui touche la réécriture.
 
+## La conversation : `packages/chat`
+
+Écrit par PON-868 à partir de la console, qui l'utilise déjà. C'est le seul paquet de la
+réécriture qui sert au produit livré.
+
+- **Il montre, il ne décide pas.** Aucun texte, aucune requête, aucun mot propre à un produit.
+  Tout ce qu'il dit vient de `ChatWords`, sans valeur par défaut : un mot oublié est une erreur de
+  type, pas une phrase anglaise dans une page française.
+- **Deux façons de lui donner ce qu'il lui faut.** Ce qui sert au fond d'un message passe par
+  `ChatProvider` (`kit` : textes, copie, avertissements, titre d'un outil, ligne propre à
+  l'application) ; le reste est une prop du composant. Le `kit` doit rester le même objet d'un
+  rendu à l'autre, sinon tous les messages se redessinent.
+- **Ce qu'un produit ajoute entre par un emplacement** : `tools` dans la barre, `action` sur un
+  fichier, `mark` et `footer` dans l'historique, `footer`, `detail` et `warning` dans le choix du
+  modèle. Le prix d'un modèle, le lien d'un ticket ou la bibliothèque restent dans la console.
+- **Les messages sont ceux de TanStack AI**, par leurs types seulement : `@tanstack/ai` est une
+  `peerDependency` dont rien n'arrive dans le code livré.
+- **Les composants de base sont ceux de Brand Assets**, avec les retouches que la console leur
+  avait faites. Ceux que la conversation utilise vivent dans `packages/chat/src/ui`, exportés par
+  `@ponos/chat/ui/<nom>` ; `frontend/src/components/ui/<nom>` les réexporte. Seul `cn.ts` existe
+  deux fois, parce que le registry de Brand Assets réécrit celui de la console.
+- **La console lit les sources, pas `dist/`** (alias dans `vite.config.ts` et
+  `tsconfig.app.json`) : rien à construire avant elle, et un build identique partout. `dedupe` y
+  garantit un seul React et un seul Base UI.
+- **Un autre projet** importe `@ponos/chat/styles.css` après Tailwind 4, `tw-animate-css` et le
+  thème Brand Assets : le fichier dit à Tailwind où lire les classes.
+- L'exemple (`packages/chat/example`) montre le paquet seul, en français et en anglais ; un test
+  le dessine dans les deux langues.
+
 ## Versions, lint, tests, CI
 
 - pnpm est à la version de `package.json` (`packageManager`), avec un seul `pnpm-lock.yaml`. Les

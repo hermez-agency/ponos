@@ -9,7 +9,7 @@
  * The line is read off the last step and nothing else: it is what is happening
  * *now*, not a summary. What it returns is the English sentence and its
  * parameters, translated where it is drawn — this module imports nothing, so
- * that `node --test` reads it as it stands, like `composer.ts`.
+ * that `node --test` reads it as it stands, like `worktime.ts`.
  */
 
 export interface StepLike {

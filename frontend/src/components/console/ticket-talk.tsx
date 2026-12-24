@@ -1,4 +1,5 @@
 import * as React from "react"
+import { Composer } from "@ponos/chat"
 import { RotateCw } from "lucide-react"
 import { useNavigate } from "react-resource-view"
 
@@ -31,7 +32,7 @@ import { canAct } from "@/lib/role"
 
 import { boardHref } from "@/resources/tickets"
 
-import { Composer } from "./composer"
+import { ConsoleChat, useDictation } from "./chat-kit"
 import { ModelChoice } from "./model-input"
 import { Markdown } from "./markdown"
 import { Robot } from "./robot"
@@ -92,6 +93,7 @@ export function TicketTalk({ ticket }: { ticket: Ticket }) {
   const board = useBoard()
   const navigate = useNavigate()
   const t = useT()
+  const dictation = useDictation(runner?.chat?.dictation)
   // Unblocked: the window has nothing more to say, the card is back on the board.
   const backToBoard = () => void navigate({ to: boardHref() })
   const [problem, setProblem] = React.useState("")
@@ -381,15 +383,13 @@ export function TicketTalk({ ticket }: { ticket: Ticket }) {
         </label>
       ) : null}
       {/* A reader reads the discussion, and has nothing to type into it. */}
-      {acting ? <Composer
+      {acting ? <ConsoleChat><Composer
         className="mx-0 max-w-none"
         busy={false}
         onSend={send}
         placeholder={t("Answer Ponos or give it an instruction…")}
         transcribe={transcribe}
-        dictation={
-          runner?.chat?.dictation ?? { ready: false, why: t("Dictation is not available"), send: false }
-        }
+        dictation={dictation}
         tools={
           models.length ? (
             <ModelChoice
@@ -402,7 +402,7 @@ export function TicketTalk({ ticket }: { ticket: Ticket }) {
             />
           ) : null
         }
-      /> : null}
+      /></ConsoleChat> : null}
     </div>
   )
 }

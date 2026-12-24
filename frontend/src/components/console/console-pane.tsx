@@ -1,12 +1,10 @@
 import * as React from "react"
+import { ChatConversation, ChatMessage, Composer, Flow, type ComposerHandle } from "@ponos/chat"
 import { useChat, type UIMessage } from "@tanstack/ai-react"
 import { PaperclipIcon, PencilIcon, SquarePenIcon } from "lucide-react"
 import { ActionList } from "react-data-form"
 import { generateLinkByResource, useNavigate } from "react-resource-view"
 
-import { ChatConversation } from "@/components/chat/chat-conversation"
-import { ChatMessage } from "@/components/chat/chat-message"
-import type { ChatMessageData } from "@/components/chat/chat-types"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useConsole, type Entry } from "@/hooks/use-console"
@@ -27,7 +25,7 @@ import { tickets } from "@/resources/tickets"
 
 import { AttachedGallery } from "./attachments"
 import { ChatId } from "./chat-id"
-import { Composer, type ComposerHandle } from "./composer"
+import { ConsoleChat, useDictation } from "./chat-kit"
 import { ModelPicker } from "./model-picker"
 import { Waiting } from "./queued"
 import { Robot } from "./robot"
@@ -35,7 +33,6 @@ import { RetryButton, SAID_GROUP, SaidActions, saidWords } from "./said-actions"
 import { Suggestions } from "./suggestions"
 import { TouchedCards } from "./touched-cards"
 import { TalkHistory } from "./talk-history"
-import { Flow } from "./text"
 import { Turn } from "./turn"
 import { underWay, Working } from "./working"
 
@@ -45,7 +42,7 @@ import { underWay, Working } from "./working"
  * otherwise have had to describe: a screenshot, a PDF, a clip, your voice.
  *
  * The conversation is TanStack AI's `useChat`, on the server's AG-UI door
- * (`lib/agui.ts`), and drawn by Brand Assets' chat components: what Ponos
+ * (`lib/agui.ts`), and drawn by `@ponos/chat` (`packages/chat`): what Ponos
  * says, thinks and does arrives part by part — its words, each tool it calls
  * and what the tool answered — and is kept that way, so a conversation reopened
  * from the history reads as it was watched. The commands and the problems met
@@ -155,7 +152,7 @@ export function ConsolePane() {
 
       {/* One `useChat` per conversation: opening another one from the history,
           or starting a new one, hydrates a fresh one from the server. */}
-      {chat?.id ? <Talk key={chat.id} threadId={chat.id} composer={composer} /> : <div className="flex-1" />}
+      {chat?.id ? <ConsoleChat key={chat.id}><Talk threadId={chat.id} composer={composer} /></ConsoleChat> : <div className="flex-1" />}
 
       {dragging ? (
         <div className="bg-background/80 pointer-events-none absolute inset-2 z-30 grid place-items-center rounded-2xl border-2 border-dashed border-primary backdrop-blur-sm">
@@ -198,6 +195,7 @@ function Talk({
   } = useConversation()
   const { runner, projects } = useConsole()
   const t = useT()
+  const dictation = useDictation(chat?.dictation)
   // The editing line and the ticket's link back say words fetched with the conversation.
   useFrench(saidWords)
   const navigate = useNavigate()
@@ -372,9 +370,7 @@ function Talk({
           discard={discard}
           limitMb={chat?.attachments?.max_mb ?? 25}
           transcribe={transcribe}
-          dictation={
-            chat?.dictation ?? { ready: false, why: t("Dictation is not available"), send: false }
-          }
+          dictation={dictation}
         />
       </div>
     </>
@@ -441,7 +437,7 @@ function useLatest<T>(said: T[]) {
  * seen; it stays in the page for Ctrl+F, which draws it when it finds it. */
 const DRAWN_WHEN_SEEN = "[content-visibility:auto] [contain-intrinsic-size:auto_160px]"
 
-/* One message of the conversation: Brand Assets' `ChatMessage`, with what
+/* One message of the conversation: the package's `ChatMessage`, with what
  * Ponos adds around it — its name and face over what it says, the files over
  * what you said, and under a turn how long it took and what it cost, or that
  * it was stopped, or what went wrong. */
@@ -467,7 +463,6 @@ const Said = React.memo(function Said({
   const t = useT()
   const ponos = ponosOf(message)
   if (message.role !== "user" && message.role !== "assistant") return null
-  const drawn = message as unknown as ChatMessageData
   const words = message.parts.length > 0
   const markdown = markdownOf(message)
 
@@ -483,7 +478,7 @@ const Said = React.memo(function Said({
         {ponos.attachments?.length ? (
           <AttachedGallery items={ponos.attachments as Attached[]} align="end" />
         ) : null}
-        {words ? <ChatMessage message={drawn} /> : null}
+        {words ? <ChatMessage message={message} /> : null}
         {at > 0 ? (
           <SaidAt
             at={at}
@@ -520,7 +515,7 @@ const Said = React.memo(function Said({
         </span>
         Ponos
       </div>
-      {words ? <ChatMessage message={drawn} streaming={streaming} /> : null}
+      {words ? <ChatMessage message={message} streaming={streaming} /> : null}
       {!streaming && ponos.touches?.length ? <TouchedCards touches={ponos.touches} /> : null}
       {ponos.error ? (
         <p role="alert" className="border-destructive/40 bg-destructive/10 text-destructive rounded-xl border px-3 py-2 text-sm">

@@ -1035,8 +1035,9 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 
 | Quoi | Où | État | Ticket | Commit | Écart |
 | --- | --- | --- | --- | --- | --- |
-| La console : pages, ressources, traductions, hors ligne | `frontend/src`, `frontend/pwa` | à porter | PON-867, PON-868, PON-873 | | |
-| Ses tests : `node --test`, Vitest, Playwright | `frontend/src/**/*.test.ts(x)`, `frontend/e2e` | à porter | PON-868, PON-873 | | |
+| La conversation : messages, Markdown, étapes, barre de message, fichiers, historique, modèles | `packages/chat`, d'où `frontend/src` la tire | porté | PON-868 | `7fc2f6ae42e53f258a42661d58ad0c73780a0be5` | sans commandes `>` (la discussion d'un ticket), une ligne qui commence par `>` est une phrase comme une autre : un `>` seul s'envoie, et les fichiers partent avec. C'est une citation Markdown, pas une commande que rien n'exécutera |
+| La console : pages, ressources, traductions, hors ligne | `frontend/src`, `frontend/pwa` | à porter | PON-867, PON-873 | | |
+| Ses tests : `node --test`, Vitest, Playwright | `frontend/src/**/*.test.ts(x)`, `frontend/e2e` | à porter ; ceux de la conversation sont dans `packages/chat/test` | PON-868, PON-873 | | |
 | L'installeur, le lanceur, la désinstallation | `install.sh`, `bin/ponos.in`, `uninstall.sh` | à porter | PON-879 | | |
 | Les services | `systemd/` | à porter | PON-879 | | |
 | L'image, `compose`, le modèle Dokploy | `Dockerfile`, `compose*.yaml`, `docker/` | à porter | PON-879 | | |

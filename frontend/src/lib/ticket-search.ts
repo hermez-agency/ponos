@@ -5,7 +5,7 @@
  * ticket a set of filters keeps, how the query is written into the address and
  * read back from it, where a found word sits in a title. Plain data in, plain
  * data out, and nothing imported, so that `node --test` reads it as it stands —
- * the way it reads `composer.ts`.
+ * the way it reads `thinking.ts`.
  *
  * Everything is done on the board the console already holds: the stream sends
  * every ticket, so a search is a filter over what is on the page, as fast as a

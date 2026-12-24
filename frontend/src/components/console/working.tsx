@@ -1,9 +1,8 @@
 import * as React from "react"
 import type { UIMessage } from "@tanstack/ai-react"
 
-import { stepTitle } from "@/components/chat/chat-parts"
-import type { ChatPart } from "@/components/chat/chat-types"
 import { useT } from "@/lib/i18n"
+import { stepTitle } from "@/lib/steps"
 import { brief, stopwatch } from "@/lib/worktime"
 
 import { Robot } from "./robot"
@@ -86,7 +85,7 @@ export function underWay(messages: ReadonlyArray<UIMessage>): { since?: number; 
   const at = asked?.role === "user" && asked.createdAt ? new Date(asked.createdAt).getTime() : NaN
   const since = Number.isFinite(at) ? at : undefined
   if (last?.role !== "assistant") return { since }
-  const parts = last.parts as unknown as ReadonlyArray<ChatPart>
+  const parts = last.parts
   const answered = new Set(parts.flatMap((part) => (part.type === "tool-result" ? [part.toolCallId] : [])))
   const final = parts[parts.length - 1]
   if (final?.type === "thinking") return { since, step: "Thinking…" }

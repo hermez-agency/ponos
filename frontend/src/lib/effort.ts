@@ -1,7 +1,7 @@
 /* How hard a session thinks — `claude --effort` —, as the console says it.
  *
  * The levels are `effort.py`'s; empty is none of them, and Claude Code keeps
- * its default. Imports nothing, like `composer.ts`, so that `node --test`
+ * its default. Imports nothing, like `thinking.ts`, so that `node --test`
  * reads it as it is: what is returned are keys of the dictionary. */
 
 export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const

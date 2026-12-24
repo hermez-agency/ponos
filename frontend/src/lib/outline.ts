@@ -15,7 +15,7 @@
  * fold again whatever the reader had opened.
  *
  * This module imports nothing, so that `node --test` reads it as it stands,
- * like `composer.ts` and `thinking.ts`.
+ * like `thinking.ts`.
  */
 
 export interface OutlineStep {

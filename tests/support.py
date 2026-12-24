@@ -1294,6 +1294,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 FRONTEND = ROOT / "frontend"
+CHAT = ROOT / "packages" / "chat"
 
 
 @contextmanager

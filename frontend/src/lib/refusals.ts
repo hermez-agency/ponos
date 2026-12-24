@@ -12,7 +12,7 @@
  * (`tests/test_release.py`): a refusal reworded in Python and not here would
  * quietly go back to English. A sentence this list does not know is shown as
  * it came — better the server's English than nothing. Imports nothing, like
- * `composer.ts`, so that `node --test` reads it as it is.
+ * `thinking.ts`, so that `node --test` reads it as it is.
  */
 
 /** What a refusal says when the server said nothing — a proxy's page, a crash before the JSON. */

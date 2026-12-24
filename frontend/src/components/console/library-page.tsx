@@ -1,4 +1,5 @@
 import * as React from "react"
+import { humanSize } from "@ponos/chat"
 import {
   Download,
   Eye,
@@ -19,7 +20,6 @@ import { Button, ButtonLink } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { api, libraryUrl, why } from "@/lib/api"
-import { humanSize } from "@/lib/composer"
 import { Worded, useT } from "@/lib/i18n"
 import { canAct } from "@/lib/role"
 import { settingsFrench } from "@/lib/settings-store"

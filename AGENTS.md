@@ -53,7 +53,8 @@ Trois mondes séparés, à ne pas mélanger :
   l'exécuter.
 - **`apps/` et `packages/`** — la réécriture de Ponos en TypeScript, à côté du
   Python qui reste **le produit livré jusqu'à la bascule** : rien de ces dossiers
-  n'est installé ni lancé chez personne. Le découpage et ses raisons sont dans
+  n'est installé ni lancé chez personne, sauf `packages/chat`, la conversation, que la
+  console livrée compile avec elle. Le découpage et ses raisons sont dans
   `notes/reecriture-typescript/architecture.md`, ce qui est porté et par quel ticket
   dans `notes/reecriture-typescript/parite.md`.
 
@@ -205,13 +206,13 @@ le lundi — CONTRIBUTING.md, « Dependencies ».
   à la main (voir Pièges connus).
 - `frontend/` — sous-projet React/TypeScript/Vite de la console web. La
   conversation est `useChat` de TanStack AI (`src/lib/agui.ts` : la connexion,
-  abonnée aux événements AG-UI de `/api/events`), dessinée par le kit de chat
-  de Brand Assets, repris et adapté dans `src/components/chat/`. La barre
-  de message est un composant réutilisable,
-  `frontend/src/components/console/composer.tsx` ; ses décisions sans DOM
-  (fichiers acceptés, collage, bouton d'envoi, autocomplétion `>`) vivent dans
-  `frontend/src/lib/composer.ts`, qui n'importe rien pour que `node --test` le
-  lise tel quel.
+  abonnée aux événements AG-UI de `/api/events`), dessinée par `packages/chat`,
+  que la console compile depuis ses sources (un alias de `vite.config.ts` et de
+  `tsconfig.app.json`) : messages, Markdown, étapes, barre de message (`src/composer.tsx`,
+  ses décisions sans DOM dans `src/lib/composer.ts`), pièces jointes, historique, choix
+  du modèle. Ce que la console lui donne — textes, actions, titres d'outils — est dans
+  `src/components/console/chat-kit.tsx`. Changer `packages/chat` change la console
+  livrée : `pnpm run build` dans `frontend/`, et ses tests.
 - `apps/` (`console`, `daemon`, `cli`) et `packages/` (`core`, `db`, `chat`) — la
   réécriture. `core` et `chat` sont partagés avec un autre produit : ni disque, ni
   réseau, ni notion de ticket dans `chat` (oxlint le refuse).
@@ -366,7 +367,7 @@ arrière sont dans `notes/site-separe-2026-12.md`.
   300 lignes pour cette raison.
 - **Les types de fichiers acceptés sont écrits deux fois.** `ACCEPTED` dans
   `web/attachments.py` (ce que le serveur garde et sert) et dans
-  `frontend/src/lib/composer.ts` (ce que la page refuse d'emblée) : un test
+  `packages/chat/src/lib/composer.ts` (ce que la page refuse d'emblée) : un test
   vérifie qu'ils concordent. N'y ajouter ni HTML ni SVG — les fichiers sont
   resservis depuis l'origine de la console.
 - **Les formes de token sont écrites deux fois.** `TOKENS` dans `redaction.py`
