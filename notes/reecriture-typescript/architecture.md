@@ -153,6 +153,28 @@ testé (`apps/daemon/src/control.ts`).
 - **Le terminal.** Il n'y a pas d'`openpty` dans Node. `node-pty` est un module natif : s'il est
   retenu, il ne se charge que pour la page Machine.
 
+## Git, GitHub et la livraison
+
+Écrit par PON-874, dans `apps/daemon/src/` :
+
+- **Aucun processus lancé ne bloque le démon.** git, `gh` et Docker passent par `run` (`shell.ts`),
+  asynchrone. Ce que l'attente permet se paie : entre une question à GitHub et l'écriture qui la
+  suit, le tableau a pu changer, et il est relu.
+- **Une file par dépôt, `writing`** (`git/repository.ts`) : tout ce qui écrit dans un `.git` la
+  prend, et une écriture dans une autre en fait partie.
+- **`GitHub`** (`github/github.ts`) sait par quel accès un dépôt se travaille : l'App, un jeton ou un
+  compte de `gh`. On le passe à qui en a besoin, il n'est pas un état du module.
+- **Un chapitre dit ce qu'il attend du run par une interface**, là où le Python partageait `self` :
+  `Desk` (`desk.ts`), et `DeliveryDesk`, `ReviewDesk` et `CleanupDesk` par-dessus. PON-875 fournit
+  les sessions, PON-876 le reste. `ReviewDesk` suppose que la relecture ne peut rien écrire, que la sortie
+  de la CI est masquée et que ses deux sessions sont comptées. `MergeLine` vit aussi longtemps que le
+  démon, un `Resolver` le temps d'une passe.
+- **Le hook des garde-fous est un programme à part** (`guards/main.ts`), qui charge le moins possible :
+  il démarre avant chaque outil d'une session. Il passe par `@ponos/db/disk`, l'écriture privée sans
+  SQLite. L'assistant qui donne un jeton à `git` et `gh` (`github/helper.ts`) en est un autre.
+- **Aucun test ne joint GitHub.** Le faux `gh` (`test/fake-gh.ts`) fusionne pour de vrai, dans un
+  dépôt nu du dossier du test. `journey.test.ts` suit un travail du worktree au nettoyage.
+
 ## Partager `core` et `chat` sans npm
 
 Un projet extérieur déclare un commit et un sous-dossier :

@@ -34,15 +34,15 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 <!-- parity:tally -->
 | Liste | Lignes | Portées | Ne se portent pas |
 | --- | --- | --- | --- |
-| modules | 220 | 27 | 0 |
+| modules | 220 | 47 | 0 |
 | scripts | 10 | 0 | 3 |
 | routes | 223 | 0 | 0 |
 | tools | 33 | 0 | 0 |
 | commands | 55 | 0 | 0 |
 | settings | 90 | 90 | 0 |
-| variables | 30 | 13 | 0 |
+| variables | 30 | 20 | 0 |
 | tables | 74 | 74 | 0 |
-| suites | 134 | 6 | 4 |
+| suites | 134 | 13 | 4 |
 <!-- /parity -->
 
 ## Ce que l'inventaire a corrigé dans le découpage
@@ -68,7 +68,7 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | `src/ponos/access.py` | The access a ticket asks for, checked before a session is paid for to find it missing. | à porter | PON-875 | | |
 | `src/ponos/activity.py` | Le journal des activités : ce qui s'est passé dans Ponos, du plus récent au plus ancien. | à porter | PON-871 | | |
 | `src/ponos/adoption.py` | Taking back the sessions a runner before this one started. | à porter | PON-876 | | |
-| `src/ponos/agent_files.py` | Ce qu'un outil d'agent dépose dans un worktree, gardé hors des commits. | à porter | PON-874 | | |
+| `src/ponos/agent_files.py` | Ce qu'un outil d'agent dépose dans un worktree, gardé hors des commits. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Un `CLAUDE.md` non suivi est retiré avant d’être réécrit : le Python écrit à travers un lien vers `AGENTS.md`, et écrase le fichier du dépôt. Laissé tel quel si git ne peut pas dire s’il est suivi |
 | `src/ponos/agents.py` | The role a ticket is handled by. | à porter | PON-875 | | |
 | `src/ponos/attempts.py` | « Tentatives » : un ticket essayé deux fois, côte à côte, sous deux tickets frères. | à porter | PON-876 | | |
 | `src/ponos/base.py` | What every other piece of a run has under its hand. | à porter | PON-876 | | |
@@ -83,8 +83,8 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | `src/ponos/channels/capture.py` | A ticket written from a phone: « /ticket <project> <what to do> ». | à porter | PON-877 | | |
 | `src/ponos/channels/slack.py` | Slack: the same conversation, where the team already is. | à porter | PON-877 | | |
 | `src/ponos/channels/telegram.py` | Telegram: the two-minute channel. | à porter | PON-877 | | |
-| `src/ponos/ci.py` | The state of a pull request's checks, kept beside the ticket that waits on it. | à porter | PON-874 | | |
-| `src/ponos/cleanup.py` | What a run leaves on disk, and the day it stops being worth keeping. | à porter | PON-874 | | |
+| `src/ponos/ci.py` | The state of a pull request's checks, kept beside the ticket that waits on it. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Le ticket est relu et ses réservations revérifiées une fois que GitHub a répondu : la lecture est asynchrone |
+| `src/ponos/cleanup.py` | What a run leaves on disk, and the day it stops being worth keeping. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Garde davantage : un dossier dont git ne peut rien dire, un ticket fini dont des commits ne sont sur aucune branche. Un dossier qui n’a pas pu partir est annoncé gardé. Les tickets en vol sont relus avant chaque dossier, un lien n’est jamais suivi, et sans rétention des journaux un dossier sans ticket attend `stale_worktree_days` |
 | `src/ponos/commands/__init__.py` | The commands of `ponos`, one module per domain. | à porter | PON-877 | | |
 | `src/ponos/commands/actions.py` | What acts on a ticket, or on the run of them all: the moves the console makes. | à porter | PON-877 | | |
 | `src/ponos/commands/board.py` | What reads the board: `list`, `subtypes`, `schedules`, `diagnose`, `projects`. | à porter | PON-877 | | |
@@ -98,7 +98,7 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | `src/ponos/commands/status.py` | `ponos status`: the services, the places, the credits, the board. | à porter | PON-877 | | |
 | `src/ponos/commands/terminal.py` | What every command says on a terminal, and reads the configuration with. | à porter | PON-877 | | |
 | `src/ponos/commands/upkeep.py` | The installation as a whole: `update`, `export`, `import`, `migrate`. | à porter | PON-877 | | |
-| `src/ponos/computer.py` | Computer use: the desktop's applications, driven by Cua Driver, for a session that is given them. | à porter | PON-878 | | |
+| `src/ponos/computer.py` | Computer use: the desktop's applications, driven by Cua Driver, for a session that is given them. | en cours | PON-874, PON-875, PON-878 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Porté : le jugement d’un appel et son journal, dont le hook des garde-fous a besoin. Restent ce qu’une session en reçoit, l’installation et l’unité |
 | `src/ponos/config.py` | Reading and validating ~/.config/ponos/config.toml. | en cours | PON-869, PON-870, PON-871 | `2172e513d425405b856198c2bc4cf412888f8eda` | Lecture, écriture sous verrou et secrets au coffre sont portés ; reste la page des réglages (PON-871). `load` reçoit les secrets au lieu d’ouvrir le coffre ; `~compte/` n’est pas résolu ; une adresse IPv6 avec `%zone` est refusée |
 | `src/ponos/conversation.py` | Talking to the runner in the comments, rather than only through the board. | à porter | PON-875 | | |
 | `src/ponos/conversion.py` | Converting a `config.toml` an older version wrote — once, and only when asked. | en cours | PON-869, PON-870, PON-877 | `2172e513d425405b856198c2bc4cf412888f8eda` | La conversion est entière ; reste la commande qui l’appelle (PON-877) |
@@ -106,7 +106,7 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | `src/ponos/daemon.py` | `ponos daemon`: the process that holds the places, for as long as the machine is up. | à porter | PON-876 | | |
 | `src/ponos/db.py` | The runner's local memory, in one SQLite file: ~/.local/state/ponos/ponos.db. | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | Les 72 migrations ne sont pas réécrites : une base plus ancienne est refusée (`TooOld`), une plus récente aussi (`TooNew`). La base est un objet passé à chaque appel, plus un état du module |
 | `src/ponos/decisions.py` | What a card waiting on you offers to do about it, and what doing it says. | à porter | PON-876 | | |
-| `src/ponos/delivery.py` | The last column: carrying out the tickets you have validated. | à porter | PON-874 | | |
+| `src/ponos/delivery.py` | The last column: carrying out the tickets you have validated. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Une fusion forcée que retient un job encore en route attend, au lieu de devenir une question. La fusion qui suit un conflit résolu passe par la file du dépôt, comme les autres. Le ticket « Réparer main » est écrit en une fois. La colonne validée existe toujours : ses statuts sont fixes |
 | `src/ponos/dependencies.py` | What a ticket waits for before it may start: the tickets it names under « Après ». | à porter | PON-876 | | |
 | `src/ponos/diagnosis.py` | A diagnostic that found its cause: its fix tickets created, its report written, closed. | à porter | PON-877 | | |
 | `src/ponos/diagnostic.py` | A diagnostic: what its session is told, what it may reach, and what it hands back. | en cours | PON-870, PON-877 | `2172e513d425405b856198c2bc4cf412888f8eda` | Porté : les accès qu’un projet déclare |
@@ -116,14 +116,14 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | `src/ponos/environment.py` | The virtual environment each installed version runs in. | à porter | PON-879 | | |
 | `src/ponos/estimates.py` | What a ticket is likely to cost, and how long it is likely to take, before it starts. | à porter | PON-871 | | |
 | `src/ponos/execution.py` | Running the session, and the two ways a ticket comes back from one. | à porter | PON-876 | | |
-| `src/ponos/forks.py` | « Relancer depuis ici »: a ticket's next session, started from one step of an earlier one. | à porter | PON-874 | | |
-| `src/ponos/generated.py` | Conflicts nobody should pay a session for: generated files and the changelog. | à porter | PON-874 | | |
-| `src/ponos/git.py` | The little bit of git and gh the runner needs. | à porter | PON-874 | | |
-| `src/ponos/github_app.py` | GitHub reached through an app of its own, rather than through a person's `gh`. | à porter | PON-874 | | |
-| `src/ponos/github_checks.py` | What GitHub says of a pull request's checks, read through `gh`. | à porter | PON-874 | | |
-| `src/ponos/github_token.py` | GitHub reached with a token, for whoever has no GitHub App to set up. | à porter | PON-874 | | |
+| `src/ponos/forks.py` | « Relancer depuis ici »: a ticket's next session, started from one step of an earlier one. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
+| `src/ponos/generated.py` | Conflicts nobody should pay a session for: generated files and the changelog. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
+| `src/ponos/git.py` | The little bit of git and gh the runner needs. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Chaque commande est asynchrone ; une file par dépôt remplace le verrou. Un commit de sauvegarde qui échoue arrête le ticket, le Python l’ignorait. Une branche poussée entre-temps par quelqu’un est reconnue : le Python lit la dernière ligne de git, qui ne le dit jamais, et annonce « push refusé » |
+| `src/ponos/github_app.py` | GitHub reached through an app of its own, rather than through a person's `gh`. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Des demandes simultanées ne tirent qu’un jeton. Un renouvellement qui échoue laisse le jeton en main. Le renouvellement en session ouvre le coffre de l’installation, donc refusé jusqu’à PON-882 |
+| `src/ponos/github_checks.py` | What GitHub says of a pull request's checks, read through `gh`. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
+| `src/ponos/github_token.py` | GitHub reached with a token, for whoever has no GitHub App to set up. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `src/ponos/goals.py` | The goal a ticket serves. | à porter | PON-876 | | |
-| `src/ponos/guards.py` | Garde-fous appliqués avant l'outil, plutôt que demandés dans un prompt. | à porter | PON-874 | | |
+| `src/ponos/guards.py` | Garde-fous appliqués avant l'outil, plutôt que demandés dans un prompt. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Un motif de `[guards]` s’écrit toujours comme en Python ; il est traduit pour JavaScript. Le hook est un programme Node à lui, lancé sans `NODE_OPTIONS` |
 | `src/ponos/health/__init__.py` | Whether the installation can run a ticket — and what to do when it cannot. | à porter | PON-877 | | |
 | `src/ponos/health/board.py` | The board group: `ponos.db` read, and what the runner does with a discussion. | à porter | PON-877 | | |
 | `src/ponos/health/check.py` | The shape every check shares, apart from the checks themselves. | à porter | PON-877 | | |
@@ -134,7 +134,7 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | `src/ponos/health/machine.py` | The machine group: what this computer gives a session. | à porter | PON-877 | | |
 | `src/ponos/health/projects.py` | The projects group: each project of the board, found on this machine and reachable. | à porter | PON-877 | | |
 | `src/ponos/health/settings.py` | The settings group: what `config.toml` says, read for what would surprise. | à porter | PON-877 | | |
-| `src/ponos/http.py` | Every request the runner sends, and what it does when one goes unanswered. | à porter | PON-874 | | |
+| `src/ponos/http.py` | Every request the runner sends, and what it does when one goes unanswered. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Le `fetch` de Node, sans client par service : certificats et proxy valent pour tout le processus, et Node refuse quelques ports. Une erreur ne cite jamais l’adresse ni un en-tête. Un `POST` coupé par une erreur TLS n’est pas rejoué |
 | `src/ponos/idea_schedule.py` | Finding ideas without being asked: when, for which projects, and what a pass remembers. | à porter | PON-876 | | |
 | `src/ponos/ideas.py` | Ideas Ponos proposes, and what was decided about each of them. | à porter | PON-876 | | |
 | `src/ponos/ids.py` | One spelling of a page identifier, whoever wrote it. | porté | PON-866 | `01a0b70ed855073d620c5946ea14898dae2f0a0c` | |
@@ -144,9 +144,9 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | `src/ponos/later.py` | When a ticket is to run: a moment as somebody types it, and whether it may hold a ticket. | à porter | PON-876 | | |
 | `src/ponos/launches.py` | Asking the daemon to start one ticket now, and hearing what it did. | à porter | PON-876 | | |
 | `src/ponos/ledger.py` | The board as `ponos.db` keeps it: tickets read and written there, the other pages beside them. | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | Les propriétés sont des valeurs simples, sans l’enveloppe `{"type": …}` d’avant la base |
-| `src/ponos/leftovers.py` | What a session starts and does not stop: its processes and its containers. | à porter | PON-874 | | |
+| `src/ponos/leftovers.py` | What a session starts and does not stop: its processes and its containers. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | N’attend plus une fois les processus partis, et n’envoie `SIGKILL` qu’à ceux qui restent. Un `..` dans un chemin est résolu |
 | `src/ponos/library.py` | The files Ponos keeps for the sessions: a charter, a contract, a brief, screenshots. | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | `save` est asynchrone : le corps d’une requête l’est dans Node |
-| `src/ponos/local_ci.py` | The project's CI, run on this machine before the pull request is opened. | à porter | PON-874 | | |
+| `src/ponos/local_ci.py` | The project's CI, run on this machine before the pull request is opened. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Seule la fin du journal est relue. Une place s’attend sans bloquer le démon |
 | `src/ponos/log.py` | The runner's own journal: what it said, and every error it caught, with its trace. | à porter | PON-871 | | |
 | `src/ponos/machine.py` | The Machine page's two doors: the container's desktop and a shell in it, from the console. | à porter | PON-878 | | |
 | `src/ponos/memory.py` | What Ponos remembers from one session to the next: short facts, in `ponos.db`. | à porter | PON-875 | | |
@@ -171,7 +171,7 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | `src/ponos/progress.py` | What the session is doing, said on the board while it does it. | à porter | PON-875 | | |
 | `src/ponos/project_settings.py` | What a project decides for itself, over what `config.toml` decides for all. | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | Les trois formes qu’il lit (`planning.Rule`, `preview.Setting`, `diagnostic.Access`) sont dans `core`, `declared.ts` |
 | `src/ponos/projectless.py` | « Sans projet »: the project of a ticket that has none, and a project named rather than pointed at. | porté | PON-869, PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | La migration qui a rangé les tickets sans projet ne se porte pas : elle est passée |
-| `src/ponos/projects.py` | Matching a project of the board to a repository on disk. | à porter | PON-874 | | |
+| `src/ponos/projects.py` | Matching a project of the board to a repository on disk. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | `bring` refuse deux clones d’un même dépôt, comme `resolve`, et accepte un dossier vide. Deux clonages dans le même dossier s’attendent. `clone` s’appelle `fetch` |
 | `src/ponos/prompt.py` | The prompt handed to the Claude session. | à porter | PON-875 | | |
 | `src/ponos/provider.py` | Who answers a session: the CLI signed in as you, an Anthropic key, or OpenRouter. | à porter | PON-875 | | |
 | `src/ponos/public_ids.py` | The id a person says out loud: `PON-142`. | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | |
@@ -183,9 +183,9 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | `src/ponos/reports.py` | What a run writes down: on the ticket, on the board, on your phone. | à porter | PON-875 | | |
 | `src/ponos/resources.py` | What the machine has left, and whether it can still reach anybody. | à porter | PON-878 | | |
 | `src/ponos/results.py` | A ticket's result: the deliverable, kept apart from the account of the session. | en cours | PON-869, PON-875 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Seul le bloc de résultat est lu, pour `ticket_page` |
-| `src/ponos/review.py` | The self-review: a second reading of a branch, before anybody else's. | à porter | PON-874 | | |
-| `src/ponos/reviews.py` | A pull request reviewed on GitHub, taken as work. | à porter | PON-874 | | |
-| `src/ponos/rotation.py` | The session logs' ceiling: `logs/` never holds more than `log_max_mb`. | à porter | PON-874 | | |
+| `src/ponos/review.py` | The self-review: a second reading of a branch, before anybody else's. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Les prompts et les sessions sont demandés à `ReviewDesk` (PON-875) |
+| `src/ponos/reviews.py` | A pull request reviewed on GitHub, taken as work. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Statut et réservation revérifiés après la réponse de GitHub ; la ligne est relue après l’envoi des réponses |
+| `src/ponos/rotation.py` | The session logs' ceiling: `logs/` never holds more than `log_max_mb`. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `src/ponos/runner.py` | A run with no daemon behind it: take the ready tickets, do them, report back. | à porter | PON-876 | | |
 | `src/ponos/scheduler.py` | The daemon's loop: a place frees, the next ready ticket takes it. | à porter | PON-876 | | |
 | `src/ponos/schedules.py` | What comes back on its own: a recipe for a ticket, and how often it is born. | à porter | PON-876 | | |
@@ -280,9 +280,9 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | `src/ponos/web/workflows.py` | The workflows: written here, advanced by the daemon — see workflows.py and workflow_runs.py. | à porter | PON-871, PON-872 | | |
 | `src/ponos/workflow_runs.py` | Advancing the executions of the workflows — see workflows.py. | à porter | PON-876 | | |
 | `src/ponos/workflows.py` | Workflows: a graph of prompts, and the executions launched from it. | à porter | PON-876 | | |
-| `src/ponos/workspace.py` | What the runner needs from the board: its collections, and the standing context. | à porter | PON-874 | | |
+| `src/ponos/workspace.py` | What the runner needs from the board: its collections, and the standing context. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Rien à écrire : `Workspace` et `Ledger` de `@ponos/db` le font déjà |
 | `src/ponos/worktime.py` | How long Ponos worked on a ticket, with the clock stopped while it waited. | à porter | PON-871 | | |
-| `src/ponos/worktree_setup.py` | The project's preparation of a fresh worktree, run before the session starts. | à porter | PON-874 | | |
+| `src/ponos/worktree_setup.py` | The project's preparation of a fresh worktree, run before the session starts. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Seule la fin du journal est relue |
 <!-- /parity -->
 
 ## Scripts et Python hors du paquet
@@ -750,21 +750,21 @@ et `[speech]` (Piper, retiré) est ignorée : les deux comportements se portent,
 | `PONOS_BROWSER_PROJECT` | src/ponos/browser.py | à porter | PON-878 | | |
 | `PONOS_BROWSER_SESSION` | src/ponos/browser.py | à porter | PON-878 | | |
 | `PONOS_BROWSER_TICKET` | src/ponos/browser.py | à porter | PON-878 | | |
-| `PONOS_CI_NAME` | src/ponos/local_ci.py | à porter | PON-874 | | |
+| `PONOS_CI_NAME` | src/ponos/local_ci.py | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `PONOS_CONFIG` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `PONOS_CONTAINER` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
-| `PONOS_GITHUB_API` | src/ponos/github_app.py | à porter | PON-874 | | |
-| `PONOS_GITHUB_APPS` | src/ponos/github_app.py | à porter | PON-874 | | |
-| `PONOS_GITHUB_LAPSES` | src/ponos/github_app.py | à porter | PON-874 | | |
-| `PONOS_GITHUB_OWNER` | src/ponos/github_app.py | à porter | PON-874 | | |
+| `PONOS_GITHUB_API` | src/ponos/github_app.py | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
+| `PONOS_GITHUB_APPS` | src/ponos/github_app.py | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
+| `PONOS_GITHUB_LAPSES` | src/ponos/github_app.py | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
+| `PONOS_GITHUB_OWNER` | src/ponos/github_app.py | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `PONOS_GITHUB_TOKEN` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
-| `PONOS_GITHUB_WEB` | src/ponos/github_app.py | à porter | PON-874 | | |
+| `PONOS_GITHUB_WEB` | src/ponos/github_app.py | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `PONOS_LANGUAGE` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `PONOS_MACHINE_TOTP` | src/ponos/commands/connections.py | à porter | PON-877 | | |
 | `PONOS_NOTIFY_KEY` | src/ponos/notify.py | à porter | PON-877 | | |
 | `PONOS_PLAYWRIGHT_MCP` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `PONOS_PROFILES` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
-| `PONOS_SETUP` | src/ponos/worktree_setup.py | à porter | PON-874 | | |
+| `PONOS_SETUP` | src/ponos/worktree_setup.py | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `PONOS_SLACK_TOKEN` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `PONOS_TELEGRAM_TOKEN` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `PONOS_TERMINAL` | src/ponos/session.py | à porter | PON-875 | | |
@@ -896,12 +896,12 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | Suite | Taille | État | Ticket | Commit | Écart |
 | --- | --- | --- | --- | --- | --- |
 | `tests/conftest.py` | le harnais | ne se porte pas | | | remplacé par Vitest |
-| `tests/functional.py` | 101 cas | à porter | PON-876 | | |
+| `tests/functional.py` | 101 cas | en cours | PON-874, PON-875, PON-876 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Portés : la livraison, les conflits, les réparations et la publication, dans `delivery*.test.ts` et `journey.test.ts`. Reste ce qui passe par le planificateur et une session |
 | `tests/run.py` | le harnais | ne se porte pas | | | remplacé par Vitest |
 | `tests/support.py` | le harnais | ne se porte pas | | | remplacé par Vitest |
 | `tests/test_access.py` | 7 cas | à porter | PON-875 | | |
 | `tests/test_activity.py` | 5 cas | à porter | PON-871 | | |
-| `tests/test_agent_files.py` | 7 cas | à porter | PON-874 | | |
+| `tests/test_agent_files.py` | 7 cas | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `tests/test_agents.py` | 2 cas | à porter | PON-875 | | |
 | `tests/test_attempts.py` | 4 cas | à porter | PON-876 | | |
 | `tests/test_blocks.py` | 9 cas | en cours | PON-869, PON-870, PON-871, PON-876 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Portés : le catalogue et la relecture des phrases |
@@ -910,16 +910,16 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_browser_probe.py` | 2 cas | à porter | PON-878 | | |
 | `tests/test_browser_server.py` | 3 cas | à porter | PON-878 | | |
 | `tests/test_budget.py` | 4 cas | à porter | PON-876 | | |
-| `tests/test_ci.py` | 9 cas | à porter | PON-874 | | |
-| `tests/test_cleanup.py` | 12 cas | à porter | PON-874 | | |
-| `tests/test_computer.py` | 13 cas | à porter | PON-878 | | |
+| `tests/test_ci.py` | 9 cas | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
+| `tests/test_cleanup.py` | 12 cas | en cours | PON-874, PON-877 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Restent les cas de `ponos clean` et de `doctor` |
+| `tests/test_computer.py` | 13 cas | en cours | PON-874, PON-875, PON-878 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Portés : le jugement d’un appel et le journal |
 | `tests/test_config.py` | 24 cas | en cours | PON-869, PON-870, PON-871, PON-877 | `2172e513d425405b856198c2bc4cf412888f8eda` | Portés : tout ce qui lit ou écrit le fichier, les secrets, la validation d’un projet et d’un ticket |
 | `tests/test_conversation.py` | 20 cas | à porter | PON-875 | | |
 | `tests/test_conversion.py` | 6 cas | en cours | PON-869, PON-870, PON-877 | `2172e513d425405b856198c2bc4cf412888f8eda` | Reste la commande `ponos config` |
 | `tests/test_credits.py` | 51 cas | à porter | PON-876 | | |
 | `tests/test_db.py` | 21 cas | en cours | PON-870, PON-877 | `2172e513d425405b856198c2bc4cf412888f8eda` | Restent les commandes. Les cas des migrations passées ne se portent pas |
 | `tests/test_decisions.py` | 11 cas | à porter | PON-876 | | |
-| `tests/test_delivery.py` | 49 cas | à porter | PON-874 | | |
+| `tests/test_delivery.py` | 49 cas | en cours | PON-874, PON-876 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Restent la reprise après un arrêt brutal, la mémoire libre et la relance d’une session. Le cas d’un tableau sans colonne validée ne se porte pas |
 | `tests/test_demo.py` | 4 cas | à porter | PON-873 | | |
 | `tests/test_dependencies.py` | 3 cas | à porter | PON-876 | | |
 | `tests/test_diagnostic.py` | 9 cas | à porter | PON-877 | | |
@@ -928,14 +928,14 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_effort.py` | 11 cas | en cours | PON-869, PON-870, PON-871, PON-875 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Porté : le vocabulaire |
 | `tests/test_estimates.py` | 9 cas | à porter | PON-871 | | |
 | `tests/test_execution.py` | 49 cas | à porter | PON-876 | | |
-| `tests/test_forks.py` | 5 cas | à porter | PON-874 | | |
-| `tests/test_git.py` | 74 cas | à porter | PON-874 | | |
-| `tests/test_github_app.py` | 13 cas | à porter | PON-874 | | |
-| `tests/test_github_token.py` | 7 cas | à porter | PON-874 | | |
+| `tests/test_forks.py` | 5 cas | en cours | PON-872, PON-874, PON-875 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Restent la session reprise, son prompt et la route |
+| `tests/test_git.py` | 74 cas | en cours | PON-871, PON-872, PON-874, PON-876, PON-877 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Restent le disque presque plein, `ponos clean`, `doctor`, l’espace disque de la console et les clients MCP |
+| `tests/test_github_app.py` | 13 cas | en cours | PON-871, PON-872, PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Restent les retours de GitHub vers la console |
+| `tests/test_github_token.py` | 7 cas | en cours | PON-871, PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Reste l’enregistrement depuis la console |
 | `tests/test_goals.py` | 9 cas | à porter | PON-876 | | |
-| `tests/test_guards.py` | 13 cas | à porter | PON-874 | | |
+| `tests/test_guards.py` | 13 cas | en cours | PON-874, PON-875 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Reste le hook posé dans les réglages d’une session |
 | `tests/test_health.py` | 45 cas | à porter | PON-877 | | |
-| `tests/test_http.py` | 1 cas | à porter | PON-874 | | |
+| `tests/test_http.py` | 1 cas | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `tests/test_idea_schedule.py` | 19 cas | à porter | PON-876 | | |
 | `tests/test_ideas.py` | 22 cas | à porter | PON-876 | | |
 | `tests/test_ids.py` | 1 cas | porté | PON-866 | `01a0b70ed855073d620c5946ea14898dae2f0a0c` | |
@@ -944,9 +944,9 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_kinds.py` | 23 cas | en cours | PON-869, PON-871, PON-875 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Portés : lire un classement et une réponse, décider la livraison |
 | `tests/test_later.py` | 6 cas | à porter | PON-876 | | |
 | `tests/test_ledger.py` | 4 cas | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | |
-| `tests/test_leftovers.py` | 5 cas | à porter | PON-874 | | |
+| `tests/test_leftovers.py` | 5 cas | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `tests/test_library.py` | 5 cas | en cours | PON-870, PON-875 | `2172e513d425405b856198c2bc4cf412888f8eda` | Reste la section du prompt |
-| `tests/test_local_ci.py` | 7 cas | à porter | PON-874 | | |
+| `tests/test_local_ci.py` | 7 cas | en cours | PON-871, PON-874, PON-877 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Restent le réglage d’un projet dans la console et la santé de Docker |
 | `tests/test_log.py` | 1 cas | à porter | PON-871 | | |
 | `tests/test_machine.py` | 18 cas | à porter | PON-878 | | |
 | `tests/test_memory.py` | 8 cas | à porter | PON-875 | | |
@@ -965,9 +965,9 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_preview.py` | 8 cas | à porter | PON-878 | | |
 | `tests/test_profiles.py` | 11 cas | à porter | PON-878 | | |
 | `tests/test_progress.py` | 15 cas | à porter | PON-875 | | |
-| `tests/test_project_settings.py` | 3 cas | en cours | PON-870, PON-874, PON-877 | `2172e513d425405b856198c2bc4cf412888f8eda` | Restent où un dépôt est cherché, et `doctor` |
+| `tests/test_project_settings.py` | 3 cas | en cours | PON-870, PON-874, PON-877 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Reste `doctor` |
 | `tests/test_projectless.py` | 7 cas | en cours | PON-869, PON-870, PON-871 | `2172e513d425405b856198c2bc4cf412888f8eda` | Reste le cas de la console |
-| `tests/test_projects.py` | 15 cas | à porter | PON-874 | | |
+| `tests/test_projects.py` | 15 cas | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `tests/test_prompt.py` | 32 cas | à porter | PON-875 | | |
 | `tests/test_provider.py` | 4 cas | à porter | PON-875 | | |
 | `tests/test_public_ids.py` | 8 cas | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | Le numérotage des tickets d’avant est une migration passée |
@@ -979,9 +979,9 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_reports.py` | 31 cas | à porter | PON-875 | | |
 | `tests/test_resources.py` | 5 cas | à porter | PON-878 | | |
 | `tests/test_results.py` | 11 cas | à porter | PON-875 | | |
-| `tests/test_review.py` | 15 cas | à porter | PON-874 | | |
-| `tests/test_reviews.py` | 6 cas | à porter | PON-874 | | |
-| `tests/test_rotation.py` | 5 cas | à porter | PON-874 | | |
+| `tests/test_review.py` | 15 cas | en cours | PON-874, PON-875 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Reste ce que le prompt du relecteur dit |
+| `tests/test_reviews.py` | 6 cas | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
+| `tests/test_rotation.py` | 5 cas | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `tests/test_runner.py` | 32 cas | à porter | PON-876 | | |
 | `tests/test_schedules.py` | 9 cas | à porter | PON-876 | | |
 | `tests/test_schema.py` | 14 cas | en cours | PON-869, PON-877 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Restent les deux cas de `ponos doctor`. Les deux d’un Python sans pydantic ne se portent pas |
