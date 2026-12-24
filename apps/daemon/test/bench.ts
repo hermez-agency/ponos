@@ -83,7 +83,7 @@ export function bench({ files, github, play, runner = {}, text = "", ...given }:
   const site = run.ledger.create("projects", "Site")
   run.settings.setPath(site, "Site", clone)
 
-  const ticket = (title: string, values: TicketValues & { id?: string } = {}): TicketRecord =>
+  const ticket = (title: string, values: TicketValues & { id?: string; created_at?: string } = {}): TicketRecord =>
     newTicket(held, title, { status: "ready", kind: "code", subtype: "improvement", project: site, mission: `Do it: ${title}.`, model: "sonnet", ...values })
   const now = ({ id }: Pick<TicketRecord, "id">): TicketRecord => {
     const found = getTicket(held, id)
