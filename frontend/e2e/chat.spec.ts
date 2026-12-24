@@ -360,3 +360,19 @@ test("a failed turn is tried again, its answer copied, then made a ticket", asyn
   await expect(page.locator("[data-slot=said][data-role=workspace]").last()).toContainText("Done. The board has 13 tickets.")
   await expect(page).not.toHaveURL(/chat=/)
 })
+
+test("keys as fast as the browser takes them are all kept, without a React error", async ({ page }) => {
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text())
+  })
+  await openConsole(page)
+  const field = page.getByRole("textbox", { name: FIELD })
+  const typed = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".repeat(4)
+
+  await field.pressSequentially(typed)
+
+  await expect(field).toHaveValue(typed)
+  expect(errors).toEqual([])
+})
