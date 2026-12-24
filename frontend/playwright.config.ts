@@ -62,6 +62,7 @@ if (!process.env.PONOS_E2E_CHAT_PORT) {
   process.env.PONOS_E2E_ACCOUNTS_PORT = String(given ? given + 8 : await free())
   process.env.PONOS_E2E_ACTIVE_PORT = String(given ? given + 9 : await free())
   process.env.PONOS_E2E_GITHUB_PORT = String(given ? given + 10 : await free())
+  process.env.PONOS_E2E_WORKFLOWS_PORT = String(given ? given + 11 : await free())
 }
 const PORT = Number(process.env.PONOS_E2E_PORT)
 const CHAT_PORT = Number(process.env.PONOS_E2E_CHAT_PORT)
@@ -76,6 +77,7 @@ const ACTIVE_PORT = Number(process.env.PONOS_E2E_ACTIVE_PORT)
 // The stand-in GitHub `setup.spec.ts` runs: `localhost` for the browser, so that
 // it is another site than the console, as github.com is.
 const GITHUB_PORT = Number(process.env.PONOS_E2E_GITHUB_PORT)
+const WORKFLOWS_PORT = Number(process.env.PONOS_E2E_WORKFLOWS_PORT)
 
 const PYTHON = existsSync("../.venv/bin/python") ? "../.venv/bin/python" : "python3"
 
@@ -108,7 +110,7 @@ export default defineConfig({
   projects: [
     {
       name: "console",
-      testIgnore: ["chat.spec.ts", "ideas.spec.ts", "ideas-page.spec.ts", "ideas-schedule.spec.ts", "sessions.spec.ts", "setup.spec.ts", "setup-fresh.spec.ts", "project-delete.spec.ts", "project-archive.spec.ts", "project-new.spec.ts", "goals.spec.ts", "series.spec.ts", "accounts.spec.ts", "project-active.spec.ts"],
+      testIgnore: ["chat.spec.ts", "ideas.spec.ts", "ideas-page.spec.ts", "ideas-schedule.spec.ts", "sessions.spec.ts", "setup.spec.ts", "setup-fresh.spec.ts", "project-delete.spec.ts", "project-archive.spec.ts", "project-new.spec.ts", "goals.spec.ts", "series.spec.ts", "accounts.spec.ts", "project-active.spec.ts", "workflows.spec.ts"],
       use: { baseURL: `http://127.0.0.1:${PORT}` },
     },
     {
@@ -156,11 +158,16 @@ export default defineConfig({
       use: { baseURL: `http://127.0.0.1:${ACCOUNTS_PORT}` },
     },
     {
+      name: "workflows",
+      testMatch: "workflows.spec.ts",
+      use: { baseURL: `http://127.0.0.1:${WORKFLOWS_PORT}` },
+    },
+    {
       name: "active",
       testMatch: "project-active.spec.ts",
       fullyParallel: false,
       use: { baseURL: `http://127.0.0.1:${ACTIVE_PORT}` },
     },
   ],
-  webServer: [serve(PORT), serve(CHAT_PORT), serve(SETUP_PORT, "unclaimed", { PONOS_GITHUB_WEB: `http://localhost:${GITHUB_PORT}`, PONOS_GITHUB_API: `http://127.0.0.1:${GITHUB_PORT}` }), serve(DELETE_PORT, "doomed"), serve(IDEAS_PORT), serve(SESSIONS_PORT), serve(SERIES_PORT, "series"), serve(FRESH_PORT, "fresh"), serve(ACCOUNTS_PORT, "accounts"), serve(ACTIVE_PORT, "active")],
+  webServer: [serve(PORT), serve(CHAT_PORT), serve(SETUP_PORT, "unclaimed", { PONOS_GITHUB_WEB: `http://localhost:${GITHUB_PORT}`, PONOS_GITHUB_API: `http://127.0.0.1:${GITHUB_PORT}` }), serve(DELETE_PORT, "doomed"), serve(IDEAS_PORT), serve(SESSIONS_PORT), serve(SERIES_PORT, "series"), serve(FRESH_PORT, "fresh"), serve(ACCOUNTS_PORT, "accounts"), serve(ACTIVE_PORT, "active"), serve(WORKFLOWS_PORT, "workflows")],
 })

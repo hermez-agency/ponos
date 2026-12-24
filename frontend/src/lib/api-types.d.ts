@@ -447,6 +447,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workflows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Workflows */
+        get: operations["workflows_api_workflows_get"];
+        put?: never;
+        /** Create Workflow */
+        post: operations["create_workflow_api_workflows_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workflows/{workflow_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Workflow */
+        get: operations["workflow_api_workflows__workflow_id__get"];
+        put?: never;
+        /** Save Workflow */
+        post: operations["save_workflow_api_workflows__workflow_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workflows/{workflow_id}/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete Workflow */
+        post: operations["delete_workflow_api_workflows__workflow_id__delete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workflows/{workflow_id}/launch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Launch Workflow */
+        post: operations["launch_workflow_api_workflows__workflow_id__launch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workflow-runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Workflow Run */
+        get: operations["workflow_run_api_workflow_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workflow-runs/{run_id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop Workflow Run */
+        post: operations["stop_workflow_run_api_workflow_runs__run_id__stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ideas": {
         parameters: {
             query?: never;
@@ -6789,6 +6893,112 @@ export interface components {
              */
             pause: "" | "question" | "blocked" | "credit";
         };
+        Workflow: {
+            id: string;
+            name: string;
+            project: string;
+            project_name: string;
+            nodes: components["schemas"]["WorkflowNode"][];
+            edges: components["schemas"]["WorkflowEdge"][];
+            last_run?: components["schemas"]["WorkflowRunSummary"];
+        };
+        WorkflowDetail: {
+            id: string;
+            name: string;
+            project: string;
+            project_name: string;
+            nodes: components["schemas"]["WorkflowNode"][];
+            edges: components["schemas"]["WorkflowEdge"][];
+            last_run?: components["schemas"]["WorkflowRunSummary"];
+            /** @description Its executions, the latest first. */
+            runs: components["schemas"]["WorkflowRunSummary"][];
+        };
+        WorkflowEdge: {
+            id: string;
+            source: string;
+            target: string;
+            output: string;
+        };
+        WorkflowLaunched: {
+            /** @description The execution's id. */
+            id: string;
+        };
+        WorkflowNamed: {
+            id: string;
+            name: string;
+        };
+        /** @description A node, as react-resource-view's `workflowView()` reads and writes it. */
+        WorkflowNode: {
+            id: string;
+            /** @enum {string} */
+            type: "prompt" | "if" | "switch";
+            /** @description The text of a prompt, the condition of an if, the question of a switch. */
+            text: string;
+            title?: string;
+            outputs?: components["schemas"]["WorkflowOutput"][];
+            position?: components["schemas"]["WorkflowPosition"];
+            /**
+             * @description Only on the nodes of an execution.
+             * @enum {string}
+             */
+            status?: "pending" | "running" | "done" | "failed" | "skipped";
+        };
+        WorkflowOutput: {
+            id: string;
+            label: string;
+        };
+        WorkflowPosition: {
+            x: number;
+            y: number;
+        };
+        WorkflowRun: {
+            id: string;
+            workflow: string;
+            name: string;
+            project: string;
+            project_name: string;
+            /** @enum {string} */
+            status: "running" | "done" | "failed" | "stopped";
+            /**
+             * @description Why it failed.
+             * @enum {string}
+             */
+            note: "" | "ticket-cancelled" | "ticket-deleted" | "answer-invalid" | "model-failed";
+            detail: string;
+            created: string;
+            ended: string;
+            /** @description The graph as it was at the launch, each node with where it stands. */
+            nodes: components["schemas"]["WorkflowNode"][];
+            edges: components["schemas"]["WorkflowEdge"][];
+            /** @description The same nodes, in the order they are reached. */
+            steps: components["schemas"]["WorkflowStep"][];
+        };
+        WorkflowRunSummary: {
+            id: string;
+            /** @enum {string} */
+            status: "running" | "done" | "failed" | "stopped";
+            created: string;
+            ended: string;
+        };
+        WorkflowStep: {
+            node: string;
+            title: string;
+            /** @enum {string} */
+            type: "prompt" | "if" | "switch";
+            /** @enum {string} */
+            status: "pending" | "running" | "done" | "failed" | "skipped";
+            /** @description The id of the ticket a prompt node became; empty before its turn. */
+            ticket: string;
+            public_id: string;
+            /** @description The ticket's status, as the board keys it: what a running node waits on. */
+            ticket_status: string;
+            /** @description The output an if or a switch went by: "yes", "no", an output's name or "default". */
+            chosen: string;
+            reason: string;
+        };
+        Workflows: {
+            workflows: components["schemas"]["Workflow"][];
+        };
         Worktree: {
             name: string;
             size: number;
@@ -7767,6 +7977,253 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GoalSaved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    workflows_api_workflows_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Workflows"];
+                };
+            };
+        };
+    };
+    create_workflow_api_workflows_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    workflow_api_workflows__workflow_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workflow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_workflow_api_workflows__workflow_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workflow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_workflow_api_workflows__workflow_id__delete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workflow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowNamed"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    launch_workflow_api_workflows__workflow_id__launch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workflow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowLaunched"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    workflow_run_api_workflow_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowRun"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_workflow_run_api_workflow_runs__run_id__stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowRun"];
                 };
             };
             /** @description Validation Error */

@@ -2159,7 +2159,7 @@ export const FRENCH: Record<string, string> = {
   "{{count}} of them was recognised by its title and its date: it was made before Ponos kept the link.":
     "{{count}} d'entre eux a été reconnu à son titre et à sa date : il a été créé avant que Ponos garde le lien.",
   "Run by hand": "Lancée à la main",
-  Skipped: "Sautée",
+  Skipped: "Ignorée",
   "No run yet": "Aucune exécution pour l'instant",
   "Every pass that makes a ticket, or makes none, is written here.":
     "Chaque passage qui crée un ticket, ou n'en crée pas, s'inscrit ici.",
@@ -2302,4 +2302,14 @@ export const FRENCH: Record<string, string> = {
   "kept from before": "reprise d'avant",
   "by a session": "par une session",
   "Journal": "Journal",
+  "Workflows": "Workflows",
+  "This address does not match any page.": "Cette adresse ne correspond à aucune page.",
+  "Breadcrumb": "Fil d’Ariane",
+  "Create — {{name}}": "Créer — {{name}}",
+  "Edit — {{name}}": "Modifier — {{name}}",
+  "Delete — {{name}}": "Supprimer — {{name}}",
+  "Loading": "Chargement",
+  "Toggle sidebar": "Afficher ou replier le menu",
+  "Delete the workflow": "Supprimer le workflow",
+  "Its executions go with it; the tickets they made stay.": "Ses exécutions partent avec lui ; les tickets qu’elles ont créés restent.",
 }

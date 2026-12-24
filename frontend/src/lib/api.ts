@@ -749,6 +749,18 @@ export const api = {
   installExtra: (extra: string) =>
     answer(client.POST("/api/extras/{extra}", { params: { path: { extra } } })),
   mcp: () => answer(client.GET("/api/mcp")),
+  workflows: () => answer(client.GET("/api/workflows")),
+  workflow: (id: string) => answer(client.GET("/api/workflows/{workflow_id}", { params: { path: { workflow_id: id } } })),
+  createWorkflow: (values: Record<string, unknown>) => answer(client.POST("/api/workflows", { body: values })),
+  saveWorkflow: (id: string, values: Record<string, unknown>) =>
+    answer(client.POST("/api/workflows/{workflow_id}", { params: { path: { workflow_id: id } }, body: values })),
+  deleteWorkflow: (id: string) =>
+    answer(client.POST("/api/workflows/{workflow_id}/delete", { params: { path: { workflow_id: id } } })),
+  launchWorkflow: (id: string) =>
+    answer(client.POST("/api/workflows/{workflow_id}/launch", { params: { path: { workflow_id: id } } })),
+  workflowRun: (id: string) => answer(client.GET("/api/workflow-runs/{run_id}", { params: { path: { run_id: id } } })),
+  stopWorkflowRun: (id: string) =>
+    answer(client.POST("/api/workflow-runs/{run_id}/stop", { params: { path: { run_id: id } } })),
   triggers: () => answer(client.GET("/api/triggers")),
   /* The answer holds the key: the only time it is said. */
   createTrigger: (values: Record<string, unknown>) => answer(client.POST("/api/triggers", { body: values })),

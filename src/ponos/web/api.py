@@ -63,6 +63,7 @@ from . import (
     schedules,
     tickets,
     upkeep,
+    workflows,
 )
 
 
@@ -81,6 +82,7 @@ class Api(
     discussion.Discussion,
     ideas.Ideas,
     hooks.Hooks,
+    workflows.Workflows,
     base.Base,
 ):
     """The console, over everything it is asked about."""

@@ -622,6 +622,58 @@ def save_goal(
     return answer(_api(request).save_goal(goal_id, payload))
 
 
+@router.get("/api/workflows", response_model=answers.Workflows)
+def workflows(request: Request) -> Response:
+    return answer(_api(request).workflows())
+
+
+def _workflow_answer(made: Callable[[], Any]) -> Response:
+    """What a workflow route answers: 404 for what is not there, 400 for what cannot be done."""
+    try:
+        return answer(made())
+    except LookupError as error:
+        return fail(404, str(error))
+    except ValueError as error:
+        return fail(400, str(error))
+
+
+@router.post("/api/workflows", response_model=answers.WorkflowDetail)
+def create_workflow(request: Request, payload: Fields = Body(default_factory=dict)) -> Response:
+    return _workflow_answer(lambda: _api(request).save_workflow("", payload))
+
+
+@router.get("/api/workflows/{workflow_id:page}", response_model=answers.WorkflowDetail)
+def workflow(request: Request, workflow_id: str) -> Response:
+    return _workflow_answer(lambda: _api(request).workflow(workflow_id))
+
+
+@router.post("/api/workflows/{workflow_id:page}", response_model=answers.WorkflowDetail)
+def save_workflow(
+    request: Request, workflow_id: str, payload: Fields = Body(default_factory=dict)
+) -> Response:
+    return _workflow_answer(lambda: _api(request).save_workflow(workflow_id, payload))
+
+
+@router.post("/api/workflows/{workflow_id:page}/delete", response_model=answers.WorkflowNamed)
+def delete_workflow(request: Request, workflow_id: str) -> Response:
+    return _workflow_answer(lambda: _api(request).delete_workflow(workflow_id))
+
+
+@router.post("/api/workflows/{workflow_id:page}/launch", response_model=answers.WorkflowLaunched)
+def launch_workflow(request: Request, workflow_id: str) -> Response:
+    return _workflow_answer(lambda: _api(request).launch_workflow(workflow_id))
+
+
+@router.get("/api/workflow-runs/{run_id:page}", response_model=answers.WorkflowRun)
+def workflow_run(request: Request, run_id: str) -> Response:
+    return _workflow_answer(lambda: _api(request).workflow_run(run_id))
+
+
+@router.post("/api/workflow-runs/{run_id:page}/stop", response_model=answers.WorkflowRun)
+def stop_workflow_run(request: Request, run_id: str) -> Response:
+    return _workflow_answer(lambda: _api(request).stop_workflow_run(run_id))
+
+
 @router.get("/api/ideas", response_model=answers.Ideas)
 def ideas(request: Request, project: str = "") -> Response:
     # No `project` is the workspace's ideas, the dashboard's.

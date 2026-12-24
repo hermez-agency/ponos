@@ -1,0 +1,112 @@
+"""The workflows and their executions."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from .base import Shape, omitted
+
+WorkflowNodeState = Literal["pending", "running", "done", "failed", "skipped"]
+
+WorkflowRunState = Literal["running", "done", "failed", "stopped"]
+
+
+class WorkflowOutput(Shape):
+    id: str
+    label: str
+
+
+class WorkflowPosition(Shape):
+    x: float
+    y: float
+
+
+class WorkflowNode(Shape):
+    """A node, as react-resource-view's `workflowView()` reads and writes it."""
+
+    id: str
+    type: Literal["prompt", "if", "switch"]
+    text: str
+    """The text of a prompt, the condition of an if, the question of a switch."""
+    title: str = omitted()
+    outputs: list[WorkflowOutput] = omitted()
+    position: WorkflowPosition = omitted()
+    status: WorkflowNodeState = omitted()
+    """Only on the nodes of an execution."""
+
+
+class WorkflowEdge(Shape):
+    id: str
+    source: str
+    target: str
+    output: str
+
+
+class WorkflowRunSummary(Shape):
+    id: str
+    status: WorkflowRunState
+    created: str
+    ended: str
+
+
+class Workflow(Shape):
+    id: str
+    name: str
+    project: str
+    project_name: str
+    nodes: list[WorkflowNode]
+    edges: list[WorkflowEdge]
+    last_run: WorkflowRunSummary = omitted()
+
+
+class Workflows(Shape):
+    workflows: list[Workflow]
+
+
+class WorkflowDetail(Workflow):
+    runs: list[WorkflowRunSummary]
+    """Its executions, the latest first."""
+
+
+class WorkflowStep(Shape):
+    node: str
+    title: str
+    type: Literal["prompt", "if", "switch"]
+    status: WorkflowNodeState
+    ticket: str
+    """The id of the ticket a prompt node became; empty before its turn."""
+    public_id: str
+    ticket_status: str
+    """The ticket's status, as the board keys it: what a running node waits on."""
+    chosen: str
+    """The output an if or a switch went by: "yes", "no", an output's name or "default"."""
+    reason: str
+
+
+class WorkflowRun(Shape):
+    id: str
+    workflow: str
+    name: str
+    project: str
+    project_name: str
+    status: WorkflowRunState
+    note: Literal["", "ticket-cancelled", "ticket-deleted", "answer-invalid", "model-failed"]
+    """Why it failed."""
+    detail: str
+    created: str
+    ended: str
+    nodes: list[WorkflowNode]
+    """The graph as it was at the launch, each node with where it stands."""
+    edges: list[WorkflowEdge]
+    steps: list[WorkflowStep]
+    """The same nodes, in the order they are reached."""
+
+
+class WorkflowNamed(Shape):
+    id: str
+    name: str
+
+
+class WorkflowLaunched(Shape):
+    id: str
+    """The execution's id."""
