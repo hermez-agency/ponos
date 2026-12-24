@@ -1,13 +1,18 @@
 /**
- * A ticket's result, told apart from the account of the session — what of
- * `results.py` a ticket's page needs.
+ * A ticket's result: the deliverable, kept apart from the account of the session —
+ * `results.py`.
  *
- * A code ticket has no file to write its deliverable in — it would be committed with
+ * A ticket with no repository writes its deliverable to `ANSWER.md`: that file is the
+ * result, whole, and the session's message is the journal. A code ticket has no file to write its deliverable in — it would be committed with
  * the rest — so its message carries the result between two lines of their own,
  * `<result>` and `</result>`, and the rest of the message is its report.
  */
 
-import { trim } from "./text.ts"
+import { head, length, lines, trim, trimEnd } from "./text.ts"
+
+/** Who wrote a version of a result. */
+export const RESULT_SOURCES = ["session", "edit", "revision", "migration"] as const
+export type ResultSource = (typeof RESULT_SOURCES)[number]
 
 const BLOCK = /^[ \t]*<result>[ \t]*\n([^]*?)\n[ \t]*<\/result>[ \t]*$/gm
 
@@ -22,4 +27,44 @@ export function extractResult(answer: string | null | undefined): { result: stri
   if (!last) return { result: "", rest: trim(text) }
   const rest = trim(text.slice(0, last.index) + text.slice(last.index + last[0].length))
   return { result: trim(last[1] ?? ""), rest: rest.replace(/\n{3,}/g, "\n\n") }
+}
+
+/** One line of Markdown without its marks, "" for a line that is only marks. */
+export function plainLine(line: string): string {
+  const bare = trim(line)
+  if (!bare || bare.startsWith("```") || /^[|:\-\s]+$/.test(bare)) return ""
+  const said = bare
+    .replace(/^#{1,6}\s+/, "")
+    .replace(/^>\s?/, "")
+    .replace(/^[-*+]\s+(\[[ xX]\]\s+)?/, "• ")
+    .replaceAll(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replaceAll(/(\*\*|__|\*|_|`)(.+?)\1/g, "$2")
+  if (!said.startsWith("|")) return trim(said)
+  return trim(said, "|")
+    .split("|")
+    .map((cell) => trim(cell))
+    .filter(Boolean)
+    .join(" · ")
+}
+
+/** The first lines of a result in plain words, as a card or a notification shows them. */
+export function excerpt(text: string, most = 3, limit = 280): string {
+  const kept = lines(text).map(plainLine).filter(Boolean).slice(0, most).join("\n")
+  return length(kept) > limit ? `${trimEnd(head(kept, limit - 1))}…` : kept
+}
+
+/**
+ * What the runner adds under a code session's result: the files its branch touches (`stat`,
+ * as `git diff --stat` says them) and where to read the diff, under the runner's own words.
+ */
+export function codeAppendix(
+  stat: string,
+  pullRequest: string,
+  { files, diff }: { files: string; diff: string },
+): string {
+  const touched = trimEnd(trim(stat, "\n"))
+  const parts: string[] = []
+  if (touched) parts.push(`**${files}**\n\n\`\`\`\n${touched}\n\`\`\``)
+  if (pullRequest.startsWith("http")) parts.push(`[${diff}](${trimEnd(pullRequest, "/")}/files)`)
+  return parts.join("\n\n")
 }

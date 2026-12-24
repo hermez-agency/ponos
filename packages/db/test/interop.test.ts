@@ -19,11 +19,16 @@ import {
   type Database,
   drift,
   openDatabase,
+  Memories,
+  Notes,
   type Orm,
+  ProjectSettings,
+  Replies,
   schema,
   scheduler,
   scheduling,
   setResult,
+  Skills,
   updateTicket,
 } from "../src/index.ts"
 import { board, type Home, home, ledger, python, pythonHolding, vault } from "./support.ts"
@@ -249,4 +254,33 @@ test("a file of the Python's is opened twice without being touched", () => {
     return found
   }
   expect(names()).toEqual(names())
+})
+
+test("what is remembered of a project is the same on both sides, and is not remembered twice", () => {
+  const at = home()
+  const opened = board(at.state)
+  const [memories, notes, replies] = [new Memories(opened), new Notes(new ProjectSettings(opened)), new Replies(opened)]
+  const fact = "Le client lit le français — seulement."
+  memories.add({ text: fact, kind: "project", scope: "proj-x" })
+  notes.add("proj-x", "X", "Lancer les tests avec TMPDIR.")
+  const files = new Map([["a.txt", Buffer.from("a")]])
+  const skill = new Skills(opened).create({ name: "revue", description: 'Dit "oui": vraiment', body: "# Revue\n", scope: "proj-x", files })
+  const ticket = createTicket(opened, "Un ticket").id
+  commentTicket(opened, ticket, "parce que.", { author: "bot", discussion: "d1" })
+  replies.remember(ticket, "d1", "s-1")
+  replies.countAnswer(ticket)
+  replies.stop(ticket, 3)
+  const said = python(at, "remembered", ticket) as { added: number }
+  expect(said).toMatchObject({
+    memories: [`[project] ${fact}`],
+    again: null,
+    notes: { kept: ["Lancer les tests avec TMPDIR."], proposed: [] },
+    noted: false,
+    skill: ["revue", ["projx"], 1, skill.markdown],
+    session: "s-1",
+    answers: 1,
+    stopped: 3,
+  })
+  expect(memories.get(said.added).text).toBe("Écrit par le Python.")
+  expect(memories.propose({ text: "écrit par le python" })).toBeNull()
 })

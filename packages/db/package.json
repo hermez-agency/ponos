@@ -15,6 +15,10 @@
     "./disk": {
       "types": "./dist/disk.d.ts",
       "default": "./dist/disk.js"
+    },
+    "./lock": {
+      "types": "./dist/lock.d.ts",
+      "default": "./dist/lock.js"
     }
   },
   "files": [

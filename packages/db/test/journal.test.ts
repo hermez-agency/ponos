@@ -1,5 +1,6 @@
 /** `test_journal.py`: a run and its steps, written as the session goes. */
 
+import type { Step } from "@ponos/core"
 import { expect, test } from "vitest"
 
 import {
@@ -13,7 +14,6 @@ import {
   runSteps,
   sessionModels,
   spans,
-  type Step,
   stepAnchor,
 } from "../src/index.ts"
 import { board } from "./support.ts"

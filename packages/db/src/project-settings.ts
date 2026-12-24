@@ -54,6 +54,7 @@ type Setting =
   | "diagnostic"
   | "path"
   | "vault"
+  | "notes"
 
 /** A project's page id as the table keys it. */
 export function projectKey(project: string): string {
@@ -67,6 +68,9 @@ function granted(value: unknown): Record<string, string> {
   const held = typeof value === "object" && value !== null && !Array.isArray(value) ? Object.entries(value) : []
   return Object.fromEntries(held.map(([name, item]) => [name, String(item ?? "")]).filter(([name, item]) => name && item))
 }
+
+const texts = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((one: unknown): one is string => typeof one === "string") : []
 
 export class ProjectSettings {
   readonly #board: Database
@@ -252,6 +256,18 @@ export class ProjectSettings {
         .map(({ name, held }) => [name, granted(held["vault"])] as const)
         .filter(([, entries]) => Object.keys(entries).length > 0),
     )
+  }
+
+  /** What `notes.ts` reads and writes. Throws when the database does not read. */
+  notes(project: string): Record<"kept" | "proposed" | "dropped", string[]> {
+    const own = this.#held(project)["notes"]
+    const held: Record<string, unknown> = typeof own === "object" && own !== null ? { ...own } : {}
+    return { kept: texts(held["kept"]), proposed: texts(held["proposed"]), dropped: texts(held["dropped"]) }
+  }
+
+  setNotes(project: string, name: string, notes: Readonly<Record<string, readonly string[]>>): void {
+    const said = Object.entries(notes).filter(([, held]) => held.length > 0)
+    this.#set(project, name, "notes", said.length > 0 ? Object.fromEntries(said) : undefined)
   }
 
   preview(project: string): PreviewSetting {

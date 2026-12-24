@@ -1,0 +1,130 @@
+/**
+ * A `claude` of the case's own, first in its `PATH`: it reads its prompt, keeps what it was
+ * started with, files its conversation where the real one does, and plays what the case says.
+ */
+
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+
+import { Masking } from "@ponos/db"
+
+import { runSession, type Running } from "../src/session/run.ts"
+import type { Launch } from "../src/session/launch.ts"
+import type { Outcome } from "../src/session/outcome.ts"
+import { executable, type Machine } from "./support.ts"
+
+export interface Play {
+  /** The events it writes, in order; its last answer when it is only a text. */
+  events?: readonly unknown[]
+  answer?: string
+  /** Do not end: wait for the signal, or for the file `go` of the machine. */
+  waits?: "signal" | "go"
+  /** Leave a process of its own behind, whose pid is written in `left`. */
+  leaves?: boolean
+  stderr?: string
+  code?: number
+  /** End itself with that signal, as a kill from outside would. */
+  killed?: NodeJS.Signals
+  /** Run the hooks of its settings: after its tool, and when it would stop. */
+  steered?: boolean
+}
+
+export interface Seen {
+  args: string[]
+  prompt: string
+  environment: Record<string, string>
+  cwd: string
+}
+
+const SOURCE = String.raw`
+const { existsSync, mkdirSync, appendFileSync, readFileSync, writeFileSync } = require("node:fs")
+const { spawn, execSync } = require("node:child_process")
+const { join } = require("node:path")
+const root = ROOT
+const play = JSON.parse(readFileSync(join(root, "play.json"), "utf8"))
+const args = process.argv.slice(2)
+const prompt = readFileSync(0, "utf8")
+appendFileSync(join(root, "seen.jsonl"), JSON.stringify({ args, prompt, environment: process.env, cwd: process.cwd() }) + "\n")
+const after = (name) => args.includes(name) ? args[args.indexOf(name) + 1] : ""
+const session = after("--session-id") || after("--resume")
+const folder = join(process.env.HOME, ".claude", "projects", process.cwd().replace(/[/.]/g, "-"))
+const file = join(folder, session + ".jsonl")
+const emit = (event) => process.stdout.write(JSON.stringify(event) + "\n")
+const text = (said) => emit({ type: "assistant", message: { content: [{ type: "text", text: said }] } })
+const hook = (name) => {
+  const { command } = JSON.parse(after("--settings")).hooks[name][0].hooks[0]
+  const said = execSync(command, { input: "{}", encoding: "utf8" })
+  return said ? JSON.parse(said) : null
+}
+const until = (path) => { while (!existsSync(join(root, path))) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20) }
+
+if (after("--resume") && !args.includes("--session-id") && !existsSync(file)) {
+  console.error("No conversation found with session ID: " + session)
+  process.exit(1)
+}
+mkdirSync(folder, { recursive: true })
+appendFileSync(file, JSON.stringify({ prompt }) + "\n")
+for (const event of play.events ?? []) emit(event)
+if (play.leaves) {
+  const left = spawn("sleep", ["300"], { stdio: "ignore" })
+  left.unref()
+  writeFileSync(join(root, "left"), String(left.pid))
+}
+writeFileSync(join(root, "ready"), "")
+if (play.stderr) process.stderr.write(play.stderr)
+if (play.waits === "signal") setInterval(() => {}, 1000)
+else {
+  if (play.waits === "go") until("go")
+  if (play.steered) {
+    text("after the tool: " + JSON.stringify(hook("PostToolUse")))
+    for (let stopped = hook("Stop"); stopped; stopped = hook("Stop")) text("kept going: " + JSON.stringify(stopped))
+  }
+  if (play.answer !== undefined) {
+    text(play.answer)
+    emit({ type: "result", subtype: "success", result: play.answer, session_id: session, num_turns: 3, total_cost_usd: 0.25 })
+  }
+  if (play.killed) process.kill(process.pid, play.killed)
+  process.exitCode = play.code ?? 0
+}
+`
+
+export interface FakeClaude {
+  play: (next: Play) => void
+  seen: () => Seen[]
+}
+
+export function fakeClaude(on: Machine, first: Play = { answer: "RESULT: ok — done" }): FakeClaude {
+  const play = (next: Play) => writeFileSync(join(on.root, "play.json"), JSON.stringify(next))
+  play(first)
+  executable(join(on.bin, "claude"), `#!${process.execPath}\n${SOURCE.replace("ROOT", () => JSON.stringify(on.root))}`)
+  const seen = () =>
+    readFileSync(join(on.root, "seen.jsonl"), "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .map((line): Seen => JSON.parse(line))
+  return { play, seen }
+}
+
+/** What a session of this machine is masked with. */
+export function masking(...secrets: string[]): Masking {
+  const held = new Masking({ stamp: () => null, values: () => [] })
+  for (const secret of secrets) held.remember(secret)
+  return held
+}
+
+export const SESSION = "0486a9fd-44f6-4fff-9dee-9e58bc4062ba"
+
+export function start(on: Machine, asked: Partial<Launch> = {}, running: Running = {}): Promise<Outcome> {
+  const launch = { prompt: "work", cwd: on.root, log: join(on.root, "logs", "run.jsonl"), session: SESSION, timeoutMinutes: 1 }
+  return runSession({ ...launch, masking: masking(), ...asked }, running)
+}
+
+/** Until that is so; a case that waits in vain fails. */
+export async function until(is: () => boolean, within = 20_000): Promise<void> {
+  for (const end = Date.now() + within; !is(); ) {
+    if (Date.now() > end) throw new Error("waited in vain")
+    await new Promise((next) => setTimeout(next, 20))
+  }
+}
+
+export const isThere = (on: Machine, name: string): boolean => existsSync(join(on.root, name))

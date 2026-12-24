@@ -195,6 +195,31 @@ testé (`apps/daemon/src/control.ts`).
 - **Aucun test ne joint GitHub.** Le faux `gh` (`test/fake-gh.ts`) fusionne pour de vrai, dans un
   dépôt nu du dossier du test. `journey.test.ts` suit un travail du worktree au nettoyage.
 
+## Les sessions
+
+Écrit par PON-875, dans `apps/daemon/src/` :
+
+- **`session/` est la session elle-même**, un module par moment : la ligne de commande
+  (`arguments.ts`), l'environnement (`environment.ts`), le départ (`launch.ts`), la lecture du flux
+  (`stream.ts`, `follow.ts`), la fin et ce qu'elle veut dire (`ending.ts`, `refusals.ts`). `runSession`
+  (`run.ts`) les enchaîne.
+- **Une session survit au démon qui l'a lancée.** `tether/main.ts` la tient, écrit son journal et son
+  code de sortie ; son `Handle` (`handle.ts`), gardé dans la base, suffit au démon suivant pour
+  reprendre la lecture depuis le début du journal. Il n'importe rien de Ponos : une mise à jour ne
+  peut pas le casser en vol.
+- **Le prompt ne passe jamais par la ligne de commande**, et un secret est masqué avant d'être écrit
+  dans le journal, par `tether` lui-même.
+- **Lire n'est pas décider.** Ce qui comprend un texte (étapes, question, plan, résultat, fils de
+  commentaires) est dans `core`, sans disque ; ce qui se garde (mémoire, notes, skills, réponses) est
+  dans `db`.
+- **Les consignes (`prompts/`) sont celles du Python, au caractère près.** `prompts.test.ts` demande les
+  mêmes au Python du dépôt et compare : une phrase changée d'un seul côté fait échouer la CI.
+- **Des flux enregistrés servent de référence** (`test/streams/`) : de vraies sessions, dont chaque lettre
+  et chaque chiffre ont été tirés au sort. Les deux programmes en lisent les mêmes étapes, le même coût et
+  la même fin. Le faux `claude` (`test/fake-claude.ts`) joue le reste.
+- **Reste à écrire** : ce qui prépare un ticket et ce qui en rend compte (PON-886), puis les places
+  (PON-876).
+
 ## Partager `core` et `chat` sans npm
 
 Un projet extérieur déclare un commit et un sous-dossier :

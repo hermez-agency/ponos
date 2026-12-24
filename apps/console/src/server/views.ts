@@ -3,22 +3,16 @@
  * `web/configuration.py` and `web/workflows.py`.
  */
 
-import { join } from "node:path"
-
-import { bare, trim } from "@ponos/core"
-import { claudeDir } from "@ponos/core/agent"
+import { bare, FACT_LIMIT, MEMORY_KINDS, trim } from "@ponos/core"
 import {
-  autoAccepts,
-  FACT_LIMIT,
   getTicket,
   getWorkflow,
   getWorkflowRun,
-  importableMemories,
   lastOutcomes,
-  listMemories,
   listWorkflows,
-  MEMORY_KINDS,
+  Memories,
   MEMORY_PROMPT_LIMIT,
+  memoryFolder,
   nodeTitle,
   orderedNodes,
   outputLabel,
@@ -34,12 +28,6 @@ import type { PonosConsole } from "./console.ts"
 
 // -- what Ponos remembers -------------------------------------------------------
 
-/** Where Claude Code keeps the memory of a session opened in the workspace. */
-function memoryFolder({ config, machine }: PonosConsole): string {
-  const mangled = config.runner.workspace_root.replace(/[^A-Za-z0-9]/g, "-")
-  return join(claudeDir(machine), "projects", mangled, "memory")
-}
-
 export interface MemoriesAsked {
   /** "" for every scope, "global", or a project's id. */
   scope: string
@@ -49,17 +37,17 @@ export interface MemoriesAsked {
 }
 
 export function memoriesView(console: PonosConsole, { scope, ...filter }: MemoriesAsked) {
-  const { board } = console
+  const memories = new Memories(console.board)
   const names = new Map(console.projects().map(({ id, name }) => [id, name]))
   const which = scope ? { scope: scope === "global" ? "" : scope } : {}
   return {
-    memories: listMemories(board, { ...filter, ...which }).map((memory) => ({
+    memories: memories.listing({ ...filter, ...which }).map((memory) => ({
       ...memory,
       scope_name: names.get(memory.scope) ?? memory.scope,
     })),
     kinds: MEMORY_KINDS,
-    auto_accept: autoAccepts(board),
-    importable: importableMemories(board, memoryFolder(console)).length,
+    auto_accept: memories.autoAccept,
+    importable: memories.importable(memoryFolder(console.config.runner.workspace_root, console.machine)).length,
     limit: FACT_LIMIT,
     capacity: MEMORY_PROMPT_LIMIT,
   }

@@ -18,14 +18,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from ponos import (  # noqa: E402
     config,
+    conversation,
     db,
     diagnostic,
     library,
+    memory,
+    notes,
     pages,
     passwords,
     planning,
     preview,
     project_settings,
+    skills,
     state,
     store,
     tickets,
@@ -216,7 +220,25 @@ def library_keep() -> dict[str, Any]:
     )
 
 
+def remembered(ticket: str) -> dict[str, Any]:
+    """What the other program kept, read here; then the same things, said again, refused."""
+    fact, note = "Le client lit le français — seulement.", "Lancer les tests avec TMPDIR."
+    made = skills.listing()[0]
+    return {
+        "memories": memory.for_prompt("proj-x"),
+        "again": memory.propose(fact.upper(), "project", "proj-x"),
+        "notes": notes.read("proj-x"),
+        "noted": notes.propose("proj-x", "X", note.lower()),
+        "skill": [made["name"], made["scope"], made["files"], skills.get(made["id"])["markdown"]],
+        "session": conversation.Threads().session_of(ticket, "d1"),
+        "answers": conversation.Threads().answered_lately(ticket),
+        "stopped": conversation.Threads().stopped_after(ticket),
+        "added": memory.add("Écrit par le Python.", "reference")["id"],
+    }
+
+
 COMMANDS = {
+    "remembered": remembered,
     "settings-fill": settings_fill,
     "settings-dump": settings_dump,
     "library-keep": library_keep,
