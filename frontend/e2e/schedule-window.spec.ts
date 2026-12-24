@@ -43,7 +43,7 @@ test("a new schedule opens in a modal window, and Escape gives the focus back", 
   const window_ = await open(page)
   await expect(window_).toHaveAttribute("aria-modal", "true")
   await expect(window_.locator('[data-slot="dialog-title"]')).toHaveText("Nouvelle récurrence")
-  await expect(window_.getByText("Ponos crée ce ticket automatiquement, à la cadence choisie.")).toBeVisible()
+  await expect(window_.getByText("Ponos crée un ticket, ou lance un workflow, à la cadence choisie.")).toBeVisible()
   const width = (await window_.boundingBox())!.width
   expect(width).toBeLessThanOrEqual(620)
   expect(width).toBeGreaterThan(560)

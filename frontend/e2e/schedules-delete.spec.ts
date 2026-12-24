@@ -48,7 +48,7 @@ test("the trash can asks first, and the schedule leaves the list", async ({ page
   await row.getByRole("button", { name: /Supprimer la récurrence/ }).click()
   const dialog = page.getByRole("alertdialog")
   await expect(dialog).toContainText("Supprimer « Test email » ?")
-  await expect(dialog).toContainText("Les tickets déjà créés restent en place")
+  await expect(dialog).toContainText("Ce qu’elle a déjà créé reste en place")
   expect(deleted, "nothing is sent before the confirmation").toEqual([])
   await dialog.getByRole("button", { name: "Annuler" }).click()
   await expect(row).toBeVisible()
