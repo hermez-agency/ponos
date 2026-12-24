@@ -1504,6 +1504,31 @@ def _tickets_have_an_effort(connection: sqlite3.Connection) -> None:
     connection.execute("ALTER TABLE runs ADD COLUMN effort TEXT NOT NULL DEFAULT ''")
 
 
+def _workflows(connection: sqlite3.Connection) -> None:
+    # See workflows.py: the workflows, their executions on a frozen copy of the
+    # graph, and where each node of an execution stands.
+    connection.execute(
+        "CREATE TABLE workflows (id TEXT PRIMARY KEY, name TEXT NOT NULL,"
+        " project TEXT NOT NULL, graph TEXT NOT NULL, created_at TEXT NOT NULL,"
+        " edited_at TEXT NOT NULL)"
+    )
+    connection.execute(
+        "CREATE TABLE workflow_runs (id TEXT PRIMARY KEY, workflow TEXT NOT NULL,"
+        " name TEXT NOT NULL, project TEXT NOT NULL, graph TEXT NOT NULL,"
+        " status TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',"
+        " detail TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,"
+        " ended_at TEXT NOT NULL DEFAULT '')"
+    )
+    connection.execute("CREATE INDEX workflow_runs_by_status ON workflow_runs (status)")
+    connection.execute(
+        "CREATE TABLE workflow_steps (run TEXT NOT NULL, node TEXT NOT NULL,"
+        " status TEXT NOT NULL DEFAULT 'pending', ticket TEXT NOT NULL DEFAULT '',"
+        " made INTEGER NOT NULL DEFAULT 0, output TEXT NOT NULL DEFAULT '',"
+        " reason TEXT NOT NULL DEFAULT '', tries INTEGER NOT NULL DEFAULT 0,"
+        " retry_at REAL NOT NULL DEFAULT 0, PRIMARY KEY (run, node))"
+    )
+
+
 MIGRATIONS: tuple[Migration, ...] = (
     _runs_and_steps,
     _steps_name_their_tool,
@@ -1575,6 +1600,7 @@ MIGRATIONS: tuple[Migration, ...] = (
     _chats_can_be_renamed_by_hand,
     _replies_are_capped,
     _tickets_have_an_effort,
+    _workflows,
 )
 
 # Any way a read or a write of the database can fail. A note the runner keeps

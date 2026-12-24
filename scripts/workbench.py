@@ -76,6 +76,24 @@ if prompt.startswith("Give a title to the conversation"):
     say({{"type": "result", "result": "Counting the tickets on the board", "session_id": session, "total_cost_usd": 0.001, "num_turns": 1}})
     sys.exit(0)
 
+# The sessions of a daemon, where a workflow runs (workflows.spec.ts): the type
+# of an untyped ticket, the way of an `if`, and a ticket's own writing.
+if "say what kind of ticket it is" in prompt:
+    said = json.dumps({{"type": "writing", "reason": "A text to write.", "confidence": "high", "alternative": ""}})
+    say({{"type": "result", "result": said, "session_id": session, "total_cost_usd": 0.001, "num_turns": 1}})
+    sys.exit(0)
+
+if "You choose the way one step of a workflow goes" in prompt:
+    said = json.dumps({{"choice": "yes", "reason": "The text announces a release."}})
+    say({{"type": "result", "result": said, "session_id": session, "total_cost_usd": 0.001, "num_turns": 1}})
+    sys.exit(0)
+
+if "RESULT: ok" in prompt:
+    pathlib.Path("ANSWER.md").write_text("Version 2 is out.\\n", encoding="utf-8")
+    said = "RESULT: ok — written"
+    say({{"type": "result", "result": said, "session_id": session, "total_cost_usd": 0.01, "num_turns": 1}})
+    sys.exit(0)
+
 if "proposing ideas" in prompt:
     # A batch of ten for the ideas deck: other words every time it is asked,
     # so that none is dropped as one already proposed.

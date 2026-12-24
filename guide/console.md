@@ -37,7 +37,9 @@ Open `http://127.0.0.1:8787` and you get one page, four things:
 ```
 
 **The menu** down the left is where the pages live: a name each, and a count beside it
-where something is waiting there — how many tickets are on the board. On a phone the menu runs
+where something is waiting there — how many tickets are on the board. Among them, *Workflows*
+[chains prompts into tickets](tickets.md#workflows-prompts-chained-into-tickets), behind **More**
+on a phone. On a phone the menu runs
 along the bottom edge instead: the board, the projects, the ideas, the conversations — *Chat*
 there, where the whole word is cut — and **More**, which
 opens the settings from the bottom of the screen — the bar

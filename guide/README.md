@@ -52,6 +52,7 @@ How to install Ponos, configure it and use it, one page per subject. Working on 
 - [Ten tickets on one repository](tickets.md#ten-tickets-on-one-repository)
 - [Validated, and what it sets off](tickets.md#validated-and-what-it-sets-off)
 - [Review: validated without waiting for you](tickets.md#review-validated-without-waiting-for-you)
+- [Workflows: prompts chained into tickets](tickets.md#workflows-prompts-chained-into-tickets)
 - [What comes back on its own](tickets.md#what-comes-back-on-its-own)
 
 ## [Telegram and Slack](channels.md)

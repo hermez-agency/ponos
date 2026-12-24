@@ -54,6 +54,7 @@ written by hand is signed with.
 from __future__ import annotations
 
 import shutil
+import subprocess
 import sys
 import tempfile
 from datetime import UTC, datetime, timedelta
@@ -585,6 +586,25 @@ def library_of() -> None:
     db.close()
 
 
+def workflow_board(seed: workbench.Seed) -> None:
+    """A project with no repository and « prompt → if → two prompts » to launch on it."""
+    from ponos import workflows
+
+    seed.project(WRITING[0], WRITING[1], icon=WRITING[2])
+    nodes = [
+        {"id": "a", "type": "prompt", "title": "Draft the note", "text": "Draft the release note."},
+        {"id": "b", "type": "if", "text": "Does the note announce a release?"},
+        {"id": "c", "type": "prompt", "title": "Write the post", "text": "Write the post."},
+        {"id": "d", "type": "prompt", "title": "Write the memo", "text": "Write the memo."},
+    ]
+    edges = [
+        {"source": "a", "target": "b", "output": "next"},
+        {"source": "b", "target": "c", "output": "yes"},
+        {"source": "b", "target": "d", "output": "no"},
+    ]
+    workflows.save("", "Release notes", WRITING[0], workflows.read_graph(nodes, edges))
+
+
 def main() -> None:
     port = sys.argv[1] if len(sys.argv) > 1 else "8790"
     # `unclaimed`: no token and no sign-in, for the first connection's steps.
@@ -614,6 +634,8 @@ def main() -> None:
             series_board(seed)
         elif mode == "active":
             active_board(seed)
+        elif mode == "workflows":
+            workflow_board(seed)
         else:
             board(seed, doomed=mode == "doomed")
         from ponos import db
@@ -624,6 +646,11 @@ def main() -> None:
         checks_of()
         memory_of()
         library_of()
+    if mode == "workflows":
+        # What advances an execution and runs its tickets: the console only
+        # writes the launch. In this server's process group, so it goes with it.
+        with (here / "daemon.log").open("w") as log:
+            subprocess.Popen([sys.executable, "-m", "ponos", "daemon"], stdout=log, stderr=log)
     workbench.serve(port)
 
 

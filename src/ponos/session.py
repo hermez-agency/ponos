@@ -263,6 +263,7 @@ def run(
     stop: threading.Event | None = None,
     max_budget_usd: float = 0.0,
     chrome: bool = True,
+    tools: bool = True,
     mcp_config: Path | None = None,
     attribution: bool = False,
     guard: Path | None = None,
@@ -302,6 +303,7 @@ def run(
             environment=environment,
             max_budget_usd=max_budget_usd,
             chrome=chrome,
+            tools=tools,
             mcp_config=mcp_config,
             attribution=attribution,
             steerable=steerable,
@@ -331,6 +333,7 @@ def launch(
     environment: dict[str, str] | None = None,
     max_budget_usd: float = 0.0,
     chrome: bool = True,
+    tools: bool = True,
     mcp_config: Path | None = None,
     attribution: bool = False,
     steerable: bool = False,
@@ -355,6 +358,7 @@ def launch(
         effort=effort,
         max_budget_usd=max_budget_usd,
         chrome=chrome,
+        tools=tools,
         mcp_config=mcp_config,
         attribution=attribution,
         steered=steered,
@@ -665,6 +669,7 @@ def _command(
     max_budget_usd: float,
     effort: str = "",
     chrome: bool = True,
+    tools: bool = True,
     mcp_config: Path | None = None,
     attribution: bool = False,
     steered: Path | None = None,
@@ -676,6 +681,8 @@ def _command(
     `chrome` false leaves Claude in Chrome out: the session browses with
     Ponos's own browser instead, the `ponos-browser` server `mcp_config`
     names (browser.py) — added to the servers Claude Code already has.
+    `tools` false gives the session none, built in or of an MCP server: it can
+    only answer — what reads text it must not act on (workflow_runs.py).
     `attribution` false is `[claude] attribution` off: see `UNSIGNED`.
     `steered` is the queue a ticket's messages are left in while the session
     runs: the hooks that read it ride on the same `--settings` — see steering.py.
@@ -694,6 +701,7 @@ def _command(
         # `user:inference` alone and the integration refuses to load — which is
         # also what a session routed through OpenRouter is, see openrouter.py.
         *(["--chrome"] if chrome else []),
+        *([] if tools else ["--tools", "", "--strict-mcp-config"]),
         *(["--mcp-config", str(mcp_config)] if mcp_config else []),
         # `--resume` continues a conversation that already exists, and refuses
         # to be given an identifier to create: the console's chat is one long

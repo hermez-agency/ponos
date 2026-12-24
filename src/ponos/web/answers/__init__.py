@@ -350,6 +350,20 @@ from .statistics import (
     Week,
 )
 from .transfer import Imported, SecretName, SecretsToType, TransferCategory, VaultName
+from .workflows import (
+    Workflow,
+    WorkflowDetail,
+    WorkflowEdge,
+    WorkflowLaunched,
+    WorkflowNamed,
+    WorkflowNode,
+    WorkflowOutput,
+    WorkflowPosition,
+    WorkflowRun,
+    WorkflowRunSummary,
+    Workflows,
+    WorkflowStep,
+)
 
 __all__ = [
     "Accepted",
@@ -667,4 +681,16 @@ __all__ = [
     "WorkTime",
     "Worktree",
     "omitted",
+    "Workflow",
+    "WorkflowDetail",
+    "WorkflowEdge",
+    "WorkflowLaunched",
+    "WorkflowNamed",
+    "WorkflowNode",
+    "WorkflowOutput",
+    "WorkflowPosition",
+    "WorkflowRun",
+    "WorkflowRunSummary",
+    "Workflows",
+    "WorkflowStep",
 ]

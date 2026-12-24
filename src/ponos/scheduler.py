@@ -163,9 +163,15 @@ class Scheduler(adoption.Adoption):
         probe = threading.Thread(
             target=self._probe_login, args=(signals,), name="tr-login", daemon=True
         )
+        # The workflows on their own thread too: a node follows its ticket within
+        # seconds, and a condition is a session nothing else should wait behind.
+        flows = threading.Thread(
+            target=self._advance_workflows, args=(signals,), name="tr-workflows", daemon=True
+        )
         if upkeep:
             beside.start()
             probe.start()
+            flows.start()
         look_at = 0.0
         counted_at = 0.0
         released_at = 0.0
@@ -510,6 +516,15 @@ class Scheduler(adoption.Adoption):
             except Exception:
                 logger.exception("the sign-in could not be checked")
             signals.stop.wait(reports.LOGIN_CHECK_SECONDS)
+
+    def _advance_workflows(self, signals: Signals) -> None:
+        """The running executions of the workflows, looked at as often as the ready tickets."""
+        while not (signals.stop.is_set() or signals.reload.is_set()):
+            try:
+                self.advance_workflows()
+            except Exception:
+                logger.exception("the workflows were not advanced")
+            signals.stop.wait(LOOK_SECONDS)
 
     def _upkeep_once(self) -> None:
         self._comments.clear()

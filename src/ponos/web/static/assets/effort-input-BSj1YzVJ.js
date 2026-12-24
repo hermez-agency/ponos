@@ -1,1 +1,0 @@
-export{t as EffortInputController}from"./effort-input-DG87kDul.js";

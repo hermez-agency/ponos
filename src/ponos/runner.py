@@ -54,6 +54,7 @@ from . import (
     state,
     transitions,
     unblocking,
+    workflow_runs,
 )
 from . import update as update_module
 from .projects import Project
@@ -76,6 +77,7 @@ class Runner(
     reviews.Reviews,
     transitions.Transitions,
     unblocking.Unblocking,
+    workflow_runs.WorkflowRuns,
     scheduler.Scheduler,
     base.Base,
 ):
@@ -129,6 +131,8 @@ class Runner(
             # Both before the queue, and both recorded as they happen: see
             # `delivered` and `born`.
             delivered += self.delivered() + self.born()
+            # The nodes of the workflows whose turn has come, in ready before the queue is read.
+            self.advance_workflows()
             # The waiting tickets whose moment has come, ready before the queue is read.
             delivered += state.record_all(self.release())
             tickets, waiting = self.queue()
@@ -358,4 +362,5 @@ class Runner(
                 if (done or empty) and (remaining is None or remaining > 0):
                     # What the session just finished may be the last thing one waited for.
                     results += state.record_all(self.release())
+                    self.advance_workflows()
                     queued = self._again(hand)

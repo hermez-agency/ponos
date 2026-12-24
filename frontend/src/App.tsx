@@ -26,6 +26,7 @@ import { CONTEXT, contextHref, VAULT_TAB } from "@/resources/context"
 import { SESSIONS, sessionsHref } from "@/resources/sessions"
 import { SETTINGS, settingsHref } from "@/resources/settings"
 import { TICKETS, boardHref, ticketHref } from "@/resources/tickets"
+import { WORKFLOW_RUNS, workflowsHref } from "@/resources/workflows"
 
 /* The shape of the page.
  *
@@ -70,6 +71,9 @@ function Page({ params }: { params: ViewResourceContextParams }) {
     return <Navigate to={contextHref(VAULT_TAB)} replace />
   if (resourceId === CONTEXT && action === ActionList.list)
     return <Navigate to={contextHref()} replace />
+  // An execution is read from its workflow: they have no list of their own.
+  if (resourceId === WORKFLOW_RUNS && action !== ActionList.read)
+    return <Navigate to={workflowsHref()} replace />
   // The sessions the other way round: a list now, whose page draws it, and
   // the one record they used to be read as is a bookmarked address that leads
   // there.

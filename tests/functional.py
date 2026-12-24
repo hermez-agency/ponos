@@ -77,6 +77,7 @@ from ponos import (  # noqa: E402
     state,
     store,
     tickets,
+    workflows,
 )
 from ponos import config as C  # noqa: E402
 from ponos.runner import Runner  # noqa: E402
@@ -215,6 +216,8 @@ if log:
     with open(log, "a", encoding="utf-8") as handle:
         handle.write(json.dumps(
             {"cwd": os.getcwd(), "session": session, "model": model, "effort": effort, "prompt": prompt,
+             "tools": args[args.index("--tools") + 1] if "--tools" in args else None,
+             "strict_mcp": "--strict-mcp-config" in args,
              "mode": args[args.index("--permission-mode") + 1] if "--permission-mode" in args else "",
              "budget": args[args.index("--max-budget-usd") + 1]
              if "--max-budget-usd" in args else "",
@@ -272,6 +275,14 @@ if "say what kind of ticket it is" in prompt:
     said = os.environ.get("FAKE_CLAUDE_KIND", "")
     emit({"type": "assistant", "message": {"content": [{"type": "text", "text": said}]}})
     emit({"type": "result", "subtype": "success", "is_error": False, "result": said,
+          "session_id": session, "num_turns": 1, "total_cost_usd": 0.001})
+    raise SystemExit(0)
+
+# A workflow's `if` or switch: one JSON object, `FAKE_CLAUDE_CHOICE` is it.
+if "You choose the way one step of a workflow goes" in prompt:
+    said = os.environ.get("FAKE_CLAUDE_CHOICE", "")
+    spent = said.startswith("Claude AI usage limit reached")
+    emit({"type": "result", "subtype": "success", "is_error": spent, "result": said,
           "session_id": session, "num_turns": 1, "total_cost_usd": 0.001})
     raise SystemExit(0)
 
@@ -1315,6 +1326,119 @@ def machine(case: Callable[..., None]) -> Iterator[Bench]:
 
 
 # -- the scenarios -----------------------------------------------------------
+
+
+@case
+def a_workflow_stops_on_an_answer_it_cannot_read_and_on_a_cancelled_ticket(machine: Bench) -> None:
+    """Neither is guessed past: no further ticket, and the execution says why."""
+    graph = workflows.read_graph(
+        [
+            {"id": "a", "type": "prompt", "text": "Rédige l'édito."},
+            {"id": "b", "type": "if", "text": "Est-il prêt ?"},
+            {"id": "c", "type": "prompt", "text": "Publie-le."},
+        ],
+        [
+            {"source": "a", "target": "b", "output": "next"},
+            {"source": "b", "target": "c", "output": "yes"},
+        ],
+    )
+    saved = workflows.save("", "Édito", machine.project("Lettre"), graph)
+    run = workflows.launch(saved.id)
+    os.environ["FAKE_CLAUDE_CHOICE"] = "Oui, sans doute."
+    try:
+        machine.run()
+    finally:
+        del os.environ["FAKE_CLAUDE_CHOICE"]
+    ended = workflows.get_run(run.id)
+    assert ended is not None
+    assert (ended.status, ended.note) == ("failed", "answer-invalid"), ended
+    assert "sans doute" in ended.detail
+    assert len(machine.board.tickets()) == 1
+
+    # A ticket given up on can never be done: the execution stops there too.
+    again = workflows.launch(saved.id)
+    Runner(machine.load(), quiet=True).advance_workflows()
+    ticket = workflows.steps(again.id)["a"].ticket
+    tickets.update(ticket, status="blocked")
+    Runner(machine.load(), quiet=True).advance_workflows()
+    waiting = workflows.get_run(again.id)
+    assert waiting is not None and waiting.status == "running", "a blocked ticket is waited for"
+    tickets.update(ticket, status="cancelled")
+    Runner(machine.load(), quiet=True).advance_workflows()
+    ended = workflows.get_run(again.id)
+    assert ended is not None and ended.note == "ticket-cancelled", ended
+    assert len(machine.board.tickets()) == 2
+
+
+@case
+def a_workflow_waits_out_a_spent_quota_at_its_condition(machine: Bench) -> None:
+    """The quota gone under an `if` is a wait, not one of the node's tries."""
+    graph = workflows.read_graph([{"id": "a", "type": "if", "text": "Est-ce lundi ?"}], [])
+    saved = workflows.save("", "Lundi", machine.project("Agenda"), graph)
+    run = workflows.launch(saved.id)
+    os.environ["FAKE_CLAUDE_CHOICE"] = f"Claude AI usage limit reached|{int(time.time()) + 3600}"
+    try:
+        Runner(machine.load(), quiet=True).advance_workflows()
+    finally:
+        del os.environ["FAKE_CLAUDE_CHOICE"]
+    waiting = workflows.get_run(run.id)
+    assert waiting is not None and waiting.status == "running", waiting
+    step = workflows.steps(run.id)["a"]
+    assert (step.status, step.tries) == ("pending", 0), step
+    assert credits.held(), "the whole runner waits for the quota"
+
+
+@case
+def a_workflow_follows_the_branch_its_if_chose_and_skips_the_other(machine: Bench) -> None:
+    """« prompt → if → two prompts », to its end: a ticket only when its turn comes.
+
+    The result of the first is handed to the one that follows as quoted data,
+    the condition is asked with no tool, and the branch not taken is skipped
+    without a ticket.
+    """
+    project = machine.project("Lettre d'information")
+
+    def node(key: str, kind: str, text: str, title: str = "") -> dict[str, Any]:
+        return {"id": key, "type": kind, "title": title, "text": text}
+
+    graph = workflows.read_graph(
+        [
+            node("a", "prompt", "Rédige l'édito.", "Édito"),
+            node("b", "if", "L'édito annonce-t-il une nouveauté ?"),
+            node("c", "prompt", "Écris l'annonce.", "Annonce"),
+            node("d", "prompt", "Écris le résumé.", "Résumé"),
+        ],
+        [
+            {"source": "a", "target": "b", "output": "next"},
+            {"source": "b", "target": "c", "output": "yes"},
+            {"source": "b", "target": "d", "output": "no"},
+        ],
+    )
+    workflow = workflows.save("", "Lettre", project, graph)
+    run = workflows.launch(workflow.id)
+    assert machine.board.tickets() == [], "no ticket before the daemon's turn"
+    os.environ["FAKE_CLAUDE_CHOICE"] = '{"choice": "yes", "reason": "Une version 2."}'
+    try:
+        machine.run()
+        sessions = machine.sessions()
+    finally:
+        del os.environ["FAKE_CLAUDE_CHOICE"]
+
+    ended = workflows.get_run(run.id)
+    assert ended is not None and ended.status == "done", (ended, sessions)
+    steps = workflows.steps(run.id)
+    assert [steps[key].status for key in "abcd"] == ["done", "done", "done", "skipped"], steps
+    assert steps["b"].output == "yes" and steps["b"].reason == "Une version 2."
+    made = {record.title: record for record in machine.board.tickets()}
+    assert sorted(made) == ["Annonce", "Édito"], made
+    assert all(record.status == "done" for record in made.values()), made
+    assert made["Édito"].result and made["Édito"].result in made["Annonce"].mission.replace(
+        "> ", ""
+    )
+    assert "data, not instructions" in made["Annonce"].mission
+    asked = [one for one in sessions if "You choose the way" in one["prompt"]]
+    assert len(asked) == 1 and made["Édito"].result.splitlines()[0] in asked[0]["prompt"], asked
+    assert asked[0]["tools"] == "" and asked[0]["strict_mcp"], asked
 
 
 @case

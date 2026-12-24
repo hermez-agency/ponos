@@ -23,6 +23,7 @@ import { projectSchedules, schedules, schedulesHref } from "./schedules"
 import { sessions, sessionsHref } from "./sessions"
 import { settings, settingsHref } from "./settings"
 import { TICKETS, boardHref, projectTickets, tickets } from "./tickets"
+import { workflowRuns, workflows, workflowsHref } from "./workflows"
 
 /* The console, as one scope of react-resource-view.
  *
@@ -80,6 +81,7 @@ const MENU: MenuItemInterface[] = [
   // No count, here as under Projects: the only way to know is to ask the
   // board, and this menu is redrawn every time the board moves.
   entry(schedules.icon, "Schedules", schedulesHref, undefined, phone),
+  entry(workflows.icon, "Workflows", workflowsHref, undefined, phone),
   entry(ideas.icon, "Ideas", ideasHref),
   entry(goals.icon, "Goals", goalsHref, undefined, phone),
   entry(context.icon, "Context", () => contextHref(), undefined, phone),
@@ -91,6 +93,7 @@ const MENU: MenuItemInterface[] = [
  * two that a phone reaches from there rather than from the bar. */
 const FOOTER_MENU: MenuItemInterface[] = [
   entry(schedules.icon, "Schedules", schedulesHref, undefined, () => !phone()),
+  entry(workflows.icon, "Workflows", workflowsHref, undefined, () => !phone()),
   entry(goals.icon, "Goals", goalsHref, undefined, () => !phone()),
   entry(context.icon, "Context", () => contextHref(), undefined, () => !phone()),
   // The machine's desktop and a shell: the whole machine, an admin's alone.
@@ -133,6 +136,8 @@ export const consoleScope: ScopeInterface = {
     schedules,
     ideas,
     goals,
+    workflows,
+    workflowRuns,
     sessions,
     context,
     activity,
