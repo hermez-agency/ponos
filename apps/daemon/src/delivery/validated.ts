@@ -102,7 +102,7 @@ async function take(desk: DeliveryDesk, ticket: TicketRecord, column: Column, no
     if (done) column.settled.push(done)
     return
   }
-  if (desk.underReserve()) {
+  if (await desk.underReserve()) {
     desk.claimed.add(ticket.id)
     return
   }

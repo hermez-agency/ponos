@@ -73,9 +73,14 @@ export function addressOf(url: string, id: string): string {
   return `${url}\n- Public id: ${id} — name the ticket by it in your messages, not by its long id`
 }
 
+/** Never "": a card, a branch and a message all need something to call a ticket by. */
+export function titleOf({ title }: Pick<Ticket, "title">): string {
+  return title || "(untitled ticket)"
+}
+
 /** The title, then the id said out loud: what a notification calls the ticket. */
 export function calledTicket(title: string, id: string): string {
-  const named = title || "(untitled ticket)"
+  const named = titleOf({ title })
   return id ? `${named} (${id})` : named
 }
 

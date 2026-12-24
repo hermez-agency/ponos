@@ -34,7 +34,7 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 <!-- parity:tally -->
 | Liste | Lignes | Portées | Ne se portent pas |
 | --- | --- | --- | --- |
-| modules | 220 | 77 | 0 |
+| modules | 220 | 79 | 0 |
 | scripts | 10 | 0 | 3 |
 | routes | 223 | 79 | 0 |
 | tools | 33 | 0 | 0 |
@@ -42,7 +42,7 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | settings | 90 | 90 | 0 |
 | variables | 30 | 21 | 0 |
 | tables | 74 | 74 | 0 |
-| suites | 134 | 29 | 4 |
+| suites | 134 | 35 | 4 |
 <!-- /parity -->
 
 ## Ce que l'inventaire a corrigé dans le découpage
@@ -88,7 +88,7 @@ Une lecture entre avec sa ligne dans `apps/console/test/contract.test.ts`, une �
 | --- | --- | --- | --- | --- | --- |
 | `src/ponos/__init__.py` | ponos — tickets turned into Claude Code sessions. | à porter | PON-877 | | |
 | `src/ponos/__main__.py` | The command line interface. | à porter | PON-877 | | |
-| `src/ponos/access.py` | The access a ticket asks for, checked before a session is paid for to find it missing. | à porter | PON-886 | | |
+| `src/ponos/access.py` | The access a ticket asks for, checked before a session is paid for to find it missing. | porté | PON-886 | `b681b0d14c74f74159c61de993e88a7fe32a1e41` | Découpé : lire les accès demandés dans `core`, les vérifier dans le démon. Le navigateur se demande à `AccessDesk` (PON-878) |
 | `src/ponos/activity.py` | Le journal des activités : ce qui s'est passé dans Ponos, du plus récent au plus ancien. | porté | PON-871 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `src/ponos/adoption.py` | Taking back the sessions a runner before this one started. | à porter | PON-876 | | |
 | `src/ponos/agent_files.py` | Ce qu'un outil d'agent dépose dans un worktree, gardé hors des commits. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Un `CLAUDE.md` non suivi est retiré avant d’être réécrit : le Python écrit à travers un lien vers `AGENTS.md`, et écrase le fichier du dépôt. Laissé tel quel si git ne peut pas dire s’il est suivi |
@@ -186,7 +186,7 @@ Une lecture entre avec sa ligne dans `apps/console/test/contract.test.ts`, une �
 | `src/ponos/passwords.py` | The console's password, kept as a scrypt digest rather than as itself. | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | Venu de PON-871 : l’écriture de la configuration en a besoin |
 | `src/ponos/pause.py` | Ponos told to stop working, as a whole: a file, so that it outlives the daemon. | en cours | PON-871, PON-872, PON-876 | `5ed4d8f695638f7fb75a185e1a88d03e03c6dc73` | Portés : commencer, changer, finir. Reste une pause arrivée à sa fin, que le démon termine |
 | `src/ponos/planning.py` | « Plan d'abord » : a ticket that proposes how it will be done before doing it. | porté | PON-870, PON-875 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | |
-| `src/ponos/preparation.py` | Everything between a ticket coming off the board and a session starting. | à porter | PON-886 | | |
+| `src/ponos/preparation.py` | Everything between a ticket coming off the board and a session starting. | porté | PON-886 | `b681b0d14c74f74159c61de993e88a7fe32a1e41` | Le tableau a toujours toutes ses colonnes : les replis pour une colonne absente n’ont plus d’objet. Les profils de navigateur, l’objectif et la seconde tentative se demandent à `PreparationDesk` (PON-876, PON-878) |
 | `src/ponos/prerequisites.py` | What a machine needs before a ticket can run on it, and how to get each. | à porter | PON-877 | | |
 | `src/ponos/preview.py` | Before/after captures of a ticket for a user interface, taken from the running project. | en cours | PON-870, PON-878 | `2172e513d425405b856198c2bc4cf412888f8eda` | Porté : le réglage d’un projet |
 | `src/ponos/priority.py` | A ticket's priority: a score from 0 to 100, highest first. | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Un infini ou une liste donnent 100 ou 50, là où Python lève une erreur ; les chiffres arabes ne se lisent pas |
@@ -203,7 +203,7 @@ Une lecture entre avec sa ligne dans `apps/console/test/contract.test.ts`, une �
 | `src/ponos/recurrence.py` | Tickets that come back on their own, from a row in the Schedules database. | à porter | PON-876 | | |
 | `src/ponos/redaction.py` | Passwords and tokens, kept out of what a ticket says. | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `src/ponos/replies.py` | Talking rather than working: the comments that are waiting for an answer. | à porter | PON-876 | | |
-| `src/ponos/reports.py` | What a run writes down: on the ticket, on the board, on your phone. | à porter | PON-886 | | |
+| `src/ponos/reports.py` | What a run writes down: on the ticket, on the board, on your phone. | en cours | PON-886, PON-877 | `b681b0d14c74f74159c61de993e88a7fe32a1e41` | Reste ce qui arrive d’un téléphone (`answers`, `ticketed`), qui dépend des canaux. Pas de cache des commentaires : la base est un fichier. Demander s’il reste du crédit est devenu asynchrone, puisque la réponse vient du CLI. Les attentes, l’usage, la cloche et les envois sont des interfaces (`CreditDesk`, `Outward`) |
 | `src/ponos/resources.py` | What the machine has left, and whether it can still reach anybody. | en cours | PON-875, PON-878 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | Porté : reconnaître une session coupée de l’API. Reste ce que la machine a de libre |
 | `src/ponos/results.py` | A ticket's result: the deliverable, kept apart from the account of the session. | porté | PON-869, PON-872, PON-875 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | `legacy` ne se porte pas : seule la migration de la base, faite par le Python, s’en sert |
 | `src/ponos/review.py` | The self-review: a second reading of a branch, before anybody else's. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Les prompts et les sessions sont demandés à `ReviewDesk` (PON-875) |
@@ -922,7 +922,7 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/functional.py` | 101 cas | en cours | PON-874, PON-875, PON-876 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | Portés : la livraison, les conflits, les réparations et la publication, dans `delivery*.test.ts` et `journey.test.ts` ; succès, question, échec, arrêt et reprise d’une session, dans `session.test.ts`. Reste ce qui passe par le planificateur |
 | `tests/run.py` | le harnais | ne se porte pas | | | remplacé par Vitest |
 | `tests/support.py` | le harnais | ne se porte pas | | | remplacé par Vitest |
-| `tests/test_access.py` | 7 cas | à porter | PON-886 | | |
+| `tests/test_access.py` | 7 cas | porté | PON-886 | `b681b0d14c74f74159c61de993e88a7fe32a1e41` | |
 | `tests/test_activity.py` | 5 cas | porté | PON-871 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `tests/test_agent_files.py` | 7 cas | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `tests/test_agents.py` | 2 cas | porté | PON-875 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | |
@@ -964,7 +964,7 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_ids.py` | 1 cas | porté | PON-866 | `01a0b70ed855073d620c5946ea14898dae2f0a0c` | |
 | `tests/test_images.py` | 7 cas | à porter | PON-872 | | |
 | `tests/test_journal.py` | 12 cas | en cours | PON-870, PON-872, PON-875, PON-876, PON-877 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | Restent la fin d’un passage, la console et `ponos logs` |
-| `tests/test_kinds.py` | 23 cas | en cours | PON-869, PON-872, PON-875, PON-886 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | Portés : lire un classement et une réponse, décider la livraison, ce que le prompt en dit. Reste classer un ticket |
+| `tests/test_kinds.py` | 23 cas | en cours | PON-869, PON-872, PON-875, PON-886 | `b681b0d14c74f74159c61de993e88a7fe32a1e41` | Portés : lire un classement et une réponse, classer un ticket, décider la livraison, ce que le prompt en dit. Reste la route des permissions |
 | `tests/test_later.py` | 6 cas | porté | PON-872 | `5ed4d8f695638f7fb75a185e1a88d03e03c6dc73` | |
 | `tests/test_ledger.py` | 4 cas | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | |
 | `tests/test_leftovers.py` | 5 cas | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
@@ -974,9 +974,9 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_machine.py` | 18 cas | à porter | PON-878 | | |
 | `tests/test_memory.py` | 8 cas | porté | PON-872, PON-875 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | |
 | `tests/test_migration.py` | 7 cas | à porter | PON-877 | | |
-| `tests/test_models.py` | 21 cas | en cours | PON-869, PON-875, PON-886 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | Reste choisir le modèle d’un ticket sur le tableau |
+| `tests/test_models.py` | 21 cas | porté | PON-869, PON-875, PON-886 | `b681b0d14c74f74159c61de993e88a7fe32a1e41` | |
 | `tests/test_move.py` | 11 cas | à porter | PON-877 | | |
-| `tests/test_naming.py` | 11 cas | en cours | PON-872, PON-875, PON-886 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | Portés : le prompt, le titre lu, le repli. Reste nommer un ticket sur le tableau |
+| `tests/test_naming.py` | 11 cas | porté | PON-872, PON-875, PON-886 | `b681b0d14c74f74159c61de993e88a7fe32a1e41` | |
 | `tests/test_notify.py` | 59 cas | à porter | PON-877 | | |
 | `tests/test_openrouter.py` | 3 cas | porté | PON-875 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | |
 | `tests/test_orca.py` | 15 cas | à porter | PON-878 | | |
@@ -984,7 +984,7 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_parity.py` | 2 cas | ne se porte pas | PON-883 | | il teste l'outil de cette page |
 | `tests/test_pause.py` | 16 cas | en cours | PON-872, PON-876 | `5ed4d8f695638f7fb75a185e1a88d03e03c6dc73` | Portés : la pause sur le disque, et ses deux routes avec une doublure du démon |
 | `tests/test_planning.py` | 7 cas | porté | PON-870, PON-875 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | |
-| `tests/test_preparation.py` | 26 cas | à porter | PON-886 | | |
+| `tests/test_preparation.py` | 26 cas | porté | PON-886 | `b681b0d14c74f74159c61de993e88a7fe32a1e41` | Sans objet : un type inconnu, une grille sans modèle et un tableau sans colonne Sous-type |
 | `tests/test_preview.py` | 8 cas | à porter | PON-878 | | |
 | `tests/test_profiles.py` | 11 cas | à porter | PON-878 | | |
 | `tests/test_progress.py` | 15 cas | porté | PON-872, PON-875 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | Le cas d’un tableau lent n’a plus d’objet : rien ne retient la lecture |
@@ -995,14 +995,14 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_provider.py` | 4 cas | en cours | PON-875, PON-876 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | Reste l’attente des crédits, que seul le CLI connaît |
 | `tests/test_public_ids.py` | 8 cas | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | Le numérotage des tickets d’avant est une migration passée |
 | `tests/test_push.py` | 3 cas | à porter | PON-877 | | |
-| `tests/test_question.py` | 16 cas | en cours | PON-869, PON-875, PON-886 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | Portés : poser, relire et répondre. Restent ceux qui passent par le tableau |
+| `tests/test_question.py` | 16 cas | en cours | PON-869, PON-875, PON-886, PON-876, PON-877 | `b681b0d14c74f74159c61de993e88a7fe32a1e41` | Portés : poser, relire et répondre, et ce que la session suivante en lit. Restent la réponse venue d’un téléphone et la clôture d’une PR fusionnée |
 | `tests/test_recurrence.py` | 33 cas | à porter | PON-876 | | |
 | `tests/test_release.py` | 60 cas | à porter | PON-873, PON-879 | | |
 | `tests/test_replies.py` | 23 cas | à porter | PON-876 | | |
-| `tests/test_reports.py` | 31 cas | à porter | PON-886 | | |
+| `tests/test_reports.py` | 31 cas | porté | PON-886 | `b681b0d14c74f74159c61de993e88a7fe32a1e41` | Sans objet : le statut en `select`, la colonne Session en texte, le cache des commentaires, une réclamation sur une page illisible et un tableau sans case « Waiting for credit » |
 | `tests/test_resources.py` | 5 cas | à porter | PON-878 | | |
 | `tests/test_results.py` | 11 cas | en cours | PON-872, PON-875, PON-877 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | Reste `ponos show`. Les cas de la migration ne se portent pas |
-| `tests/test_review.py` | 15 cas | en cours | PON-874, PON-875, PON-886 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | Porté : ce que le prompt du relecteur dit. Reste l’effort de sa session |
+| `tests/test_review.py` | 15 cas | porté | PON-874, PON-875, PON-886 | `b681b0d14c74f74159c61de993e88a7fe32a1e41` | |
 | `tests/test_reviews.py` | 6 cas | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `tests/test_rotation.py` | 5 cas | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `tests/test_runner.py` | 32 cas | à porter | PON-876 | | |
@@ -1017,7 +1017,7 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_stop.py` | 6 cas | à porter | PON-877 | | |
 | `tests/test_stopping.py` | 10 cas | en cours | PON-875, PON-876 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | Portés : la demande, sa lecture et le signal. Reste ce que devient le ticket |
 | `tests/test_store.py` | 21 cas | en cours | PON-872 | `5ed4d8f695638f7fb75a185e1a88d03e03c6dc73` | Portés : ouvrir et déplacer un ticket, par le contrat des écritures. Restent le tableau et la page d’un ticket |
-| `tests/test_subtypes.py` | 11 cas | en cours | PON-869, PON-870, PON-872, PON-886 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | Portés : préfixes, mots, titre de commit et niveau de modèle |
+| `tests/test_subtypes.py` | 11 cas | en cours | PON-869, PON-870, PON-872, PON-886 | `b681b0d14c74f74159c61de993e88a7fe32a1e41` | Portés : préfixes, mots, titre de commit, niveau de modèle, et déduire celui d’un ticket |
 | `tests/test_tailscale.py` | 5 cas | à porter | PON-878 | | |
 | `tests/test_ticket.py` | 3 cas | en cours | PON-869, PON-877 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Reste retrouver un journal par son identifiant |
 | `tests/test_ticket_costs.py` | 1 cas | à porter | PON-883 | | |

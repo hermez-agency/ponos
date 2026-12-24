@@ -95,7 +95,7 @@ export function deliveryDesk(on: Machine, { work = () => ({}), runner, retries, 
     profiles,
     line: new MergeLine(),
     agentLabel: "ponos@here",
-    underReserve: () => false,
+    underReserve: () => Promise.resolve(false),
     momentOf: ({ scheduled }) => {
       const moment = new Date(scheduled)
       return Promise.resolve(scheduled && !Number.isNaN(moment.getTime()) ? moment : null)

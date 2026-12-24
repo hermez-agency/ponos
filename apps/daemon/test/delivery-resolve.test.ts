@@ -59,7 +59,7 @@ describe("a conflict", () => {
   })
 
   test("waits in validated under the credit reserve", async () => {
-    const { desk, ticket } = conflicting({ run: { underReserve: () => true } })
+    const { desk, ticket } = conflicting({ run: { underReserve: () => Promise.resolve(true) } })
     expect(await deliver(desk)).toEqual([])
     expect(reread(desk.board, ticket).status).toBe("validated")
     expect(desk.claimed.has(ticket.id)).toBe(true)
