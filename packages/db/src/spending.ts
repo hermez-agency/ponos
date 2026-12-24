@@ -10,6 +10,7 @@
 import { appendFileSync, existsSync, readFileSync, truncateSync } from "node:fs"
 import { join } from "node:path"
 
+import { BUDGET_WINDOW_DAYS, type LimitProposal, proposedLimit } from "@ponos/core"
 import { and, gte, lt, sql } from "drizzle-orm"
 
 import { stamp } from "./clock.ts"
@@ -127,5 +128,13 @@ export class Spending {
     const which = and(gte(spending.at, stamp(since)), lt(spending.at, stamp(until)))
     const rows = this.#board.read((orm) => orm.select().from(spending).where(which).all())
     return rows.map((row) => ({ at: new Date(row.at), cost: row.cost_usd }))
+  }
+
+  /** The day's limit to propose, over the days of this machine before today; null for too few. */
+  proposal(now = new Date()): LimitProposal | null {
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+    const since = new Date(now.getFullYear(), now.getMonth(), now.getDate() - BUDGET_WINDOW_DAYS)
+    const days = Map.groupBy(this.between(since, midnight), ({ at }) => at.toDateString())
+    return proposedLimit([...days.values()].map((spent) => spent.reduce((total, { cost }) => total + cost, 0)))
   }
 }

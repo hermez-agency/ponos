@@ -9,13 +9,14 @@ import dataclasses
 import json
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from ponos import channels, config, progress, prompt, session  # noqa: E402
+from ponos import channels, config, progress, prompt, schedules, session  # noqa: E402
 from ponos.config import BrowserProfile  # noqa: E402
 from ponos.runner import Runner  # noqa: E402
 from ponos.ticket import Job  # noqa: E402
@@ -145,7 +146,22 @@ def ticket(asked: dict[str, Any]) -> dict[str, Any]:
     return {"job": prepared, "result": result, "shown": shown, "sent": sent}
 
 
+def calendar(asked: list[dict[str, str]]) -> list[float | None]:
+    """When each of these falls next, in seconds: a cadence, or a cron line."""
+    found: list[float | None] = []
+    for one in asked:
+        after = datetime.fromisoformat(one["after"]).astimezone()
+        moment = (
+            schedules.cron(one["cron"], after=after)
+            if "cron" in one
+            else schedules.next_occurrence(one["cadence"], one["at"], one["day"], after=after)
+        )
+        found.append(moment.timestamp() if moment else None)
+    return found
+
+
 COMMANDS = {
+    "calendar": calendar,
     "constants": constants,
     "stream": stream,
     "prompts": prompts,

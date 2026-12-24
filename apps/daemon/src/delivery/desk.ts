@@ -31,7 +31,7 @@ export interface DeliveryDesk extends Desk {
   sessionValue: (session: string, home: string) => string
   /** Take the browser profiles the ticket needs, all or none; those somebody else holds. */
   takeProfiles: (ticket: TicketRecord, kind: Kind) => string[]
-  releaseProfiles: (ticket: TicketRecord) => void
+  releaseProfiles: (ticket: Pick<TicketRecord, "id">) => void
   /** Start a session and follow it to its end; throws `NotStarted` when it could not begin. */
   runSession: (job: Job, errand: Errand, detail?: string) => Promise<Outcome>
   /** Did it stop for want of credit, rather than on the work? */

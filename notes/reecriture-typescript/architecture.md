@@ -183,15 +183,12 @@ Toujours dans `apps/console/src/server/` (PON-872).
 À lire avant PON-875, PON-876 et PON-878 :
 
 - **Le verrou du planificateur.** `state.scheduling` tient un `flock` sur `scheduler.lock`, et Node
-  n'a pas `flock`. Le lanceur démarre donc le démon sous `flock(1)` (`util-linux`) :
-  `flock --nonblock scheduler.lock node …`. Le verrou passe au processus Node avec le descripteur
-  hérité et tient même si `flock(1)` est tué ; un `fcntl.flock` de Python est alors refusé —
-  vérifié. C'est le même fichier : un démon Python et un démon TypeScript s'excluent.
-  L'autre voie est écrite et testée (`packages/db/src/lock.ts`) : le processus ouvre lui-même le
-  fichier, et `flock(1)` pose le verrou sur ce descripteur puis s'en va. Aucun lanceur n'est alors
-  nécessaire ; PON-876 choisit.
-- **Se remplacer sur place.** `process.execve` garde le pid, comme `os.execv`, mais reste
-  expérimental.
+  n'a pas `flock`. Le processus ouvre donc lui-même le fichier, et `flock(1)` (`util-linux`) pose le
+  verrou sur ce descripteur puis s'en va (`packages/db/src/lock.ts`) : aucun lanceur n'est nécessaire.
+  C'est le même fichier : un démon Python et un démon TypeScript s'excluent, dans les deux sens, ce que
+  `daemon.test.ts` vérifie avec le vrai `ponos daemon`.
+- **Se remplacer sur place.** `process.execve` garde le pid, comme `os.execv` ; encore expérimental dans
+  Node, il est essayé par `daemon.test.ts`.
 - **Les sessions adoptées.** Après un `execve`, Node ne connaît plus les enfants de l'image
   précédente et ne les récoltera pas : `kill(pid, 0)` répond « vivant » pour un zombie. L'adoption
   se fie au fichier `<journal>.code` et à `/proc/<pid>/stat`, pas au seul pid.
@@ -260,8 +257,27 @@ Toujours dans `apps/console/src/server/` (PON-872).
   les messages qu'elle n'a pas lus. Les deux sessions de la relecture (`review-sessions.ts`) y passent aussi.
 - **Le même ticket est joué des deux côtés.** `ticket-journey.test.ts` prépare, joue et rend un ticket ici, puis
   par le Python, chacun sur sa machine jetable, et compare tout : statut, texte, commentaires, notifications.
-- **Reste à écrire** : le chemin d'une session et de son résultat (`execution.py`) et les places (PON-876). Le
-  test du parcours en tient lieu pour un texte.
+
+## Les places, la file et le démon
+
+Écrit par PON-876, dans `apps/daemon/src/` :
+
+- **`daemon.ts` est le processus** : le verrou, le socket des ordres, les signaux, la configuration suivie.
+  `main.ts` le lance et se remplace sur place (`process.execve`) quand on lui demande de redémarrer.
+- **`scheduler.ts` est la boucle, une seule, asynchrone.** Une place est une promesse. Une place qui se libère,
+  un ticket devenu prêt ou un ordre la réveillent ; l'entretien et la connexion vont à côté, sans rien retenir.
+  Après chaque `await`, ce qui a pu bouger est relu : c'est ce qui tient lieu des verrous entre fils du Python.
+- **`runner.ts` réunit ce qu'un run a sous la main**, sous les interfaces que chaque chapitre demande ;
+  `pass.ts` est le passage sans démon de `ponos run`.
+- **`execution/` va d'un ticket pris à son résultat** : ce que la session reçoit (`given.ts`, `told.ts`), la
+  session et ses reprises (`session.ts`), ce qu'elle a répondu (`answer.ts`), puis le code (`code.ts`, `ci.ts`)
+  ou le texte (`text.ts`), et ce qu'on garde d'un arrêt (`kept.ts`).
+- **Rien n'est perdu ni lancé deux fois.** Une session écrit son travail dans la base (`record.ts`, aux clés du
+  Python) avant de commencer ; le démon suivant la reprend (`adoption.ts`). Une réclamation relit le statut. Une
+  publication interrompue est une question, jamais une seconde publication.
+- **Les tests le prouvent sur le vrai processus** : `daemon.test.ts` tue, arrête, relance et double le démon en
+  pleine session, et vérifie une session, une pull request, un run. Le banc est `test/bench.ts`.
+- **Reste à écrire** : les idées, les réponses, les déblocages, « On » et les workflows (PON-887).
 
 ## Partager `core` et `chat` sans npm
 

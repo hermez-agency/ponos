@@ -220,6 +220,20 @@ test("the history is counted off its columns, and a broken line still counts", (
   expect(claimDigest(on, "w1")).toBe(true)
 })
 
+test("the limit proposed reads thirty days, and leaves today out", () => {
+  const on = board()
+  const spending = new Spending(on, folder(), () => {})
+  const add = on.client.prepare("INSERT INTO spending (at, ticket, cost_usd) VALUES (?, '', ?)")
+  const noon = new Date()
+  noon.setHours(12, 0, 0, 0)
+  for (const [days, cost] of [[0, 900], [1, 10], [2, 10], [3, 6], [4, 4], [5, 10], [3, 5], [31, 500]] as const) {
+    const at = new Date(noon)
+    at.setDate(at.getDate() - days)
+    add.run(at.toISOString().replace(".000Z", "+00:00"), cost)
+  }
+  expect(spending.proposal()).toMatchObject({ days: 5, highest: 11, daily_usd: 15 })
+})
+
 test("a session paid while the database refuses is said and counted all the same", () => {
   const [on, state] = [board(), folder()]
   const said: string[] = []

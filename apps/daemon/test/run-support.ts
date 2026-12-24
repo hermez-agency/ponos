@@ -99,6 +99,7 @@ export function running(on: Machine, { text = "", secrets, resources, tidy, ...g
   return {
     ...told,
     resolved,
+    following: new Set(),
     board: held,
     config: read,
     settings: new ProjectSettings(held),

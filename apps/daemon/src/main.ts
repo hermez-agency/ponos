@@ -1,20 +1,22 @@
 /**
- * `ponos daemon`, on Node — the place where it will run, and no scheduler yet (PON-876).
+ * `ponos daemon`, on Node.
  *
- * It takes its orders and stops when asked; it reads no board and starts nothing.
+ * It refuses the state of the installed Ponos (`stateDir`): until the switch (PON-882), it
+ * serves a board of its own.
  */
-import { mkdirSync } from "node:fs"
-import { join } from "node:path"
 
-import { stateDir } from "@ponos/db"
+import { daemon, hear } from "./daemon.ts"
+import { log } from "./log.ts"
+import { Signals } from "./scheduler.ts"
 
-import { listen } from "./control.ts"
-
-const state = stateDir()
-mkdirSync(state, { recursive: true, mode: 0o700 })
-const server = await listen(join(state, "daemon.sock"), {
-  wake: () => console.log("asked to look at the board"),
-  reload: () => console.log("asked to restart"),
-})
-console.log(`ponos daemon (TypeScript, no scheduler yet) — pid ${process.pid}`)
-for (const signal of ["SIGTERM", "SIGINT"] as const) process.once(signal, () => server.close())
+const signals = new Signals()
+hear(signals)
+const ending = await daemon({ signals })
+if (ending === "reload") {
+  const command = [process.execPath, ...process.execArgv, ...process.argv.slice(1)]
+  log.info(`↻ restarting: ${command.join(" ")}`)
+  // Always there on the systems this runs on: Windows alone has none.
+  process.execve?.(process.execPath, command, process.env)
+}
+// The sessions in flight are followed by promises nobody will settle: they are left to be taken back.
+process.exit(0)

@@ -7,7 +7,7 @@ import { delimiter, join, resolve } from "node:path"
 const VENV = resolve(import.meta.dirname, "../../../.venv/bin/python")
 const NAMED = process.env["PONOS_PYTHON"] ?? (existsSync(VENV) ? VENV : "python3")
 // Found before a case gives itself a `PATH` of its own.
-const PYTHON = NAMED.includes("/")
+export const PYTHON = NAMED.includes("/")
   ? NAMED
   : (process.env["PATH"] ?? "")
       .split(delimiter)

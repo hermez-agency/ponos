@@ -112,6 +112,12 @@ export function workflowRunsOf(board: Database, workflow: string, limit = 50): W
   return rows.map(runOf)
 }
 
+/** The executions a schedule launched that are still going. */
+export function goingRunsOf(board: Database, schedule: string): WorkflowRun[] {
+  const which = and(eq(workflowRuns.schedule, schedule.replaceAll("-", "")), eq(workflowRuns.status, "running"))
+  return board.read((orm) => orm.select().from(workflowRuns).where(which).all()).map(runOf)
+}
+
 /** Where each node of an execution stands, by node. */
 export function workflowStepsOf(board: Database, run: string): Map<string, WorkflowStep> {
   const rows = board.read((orm) => orm.select().from(workflowSteps).where(eq(workflowSteps.run, run)).all())
@@ -251,13 +257,17 @@ export function deleteWorkflow(board: Database, id: string): Workflow {
 }
 
 /**
- * An execution of the workflow as it is now, for the daemon to advance. `ticket` is what
- * launched it, and `given` what the nodes no prompt comes before are handed, by name.
+ * An execution of the workflow as it is now, for the daemon to advance. `schedule` or `ticket`
+ * is what launched it, and `given` what the nodes no prompt comes before are handed, by name.
  */
 export function launchWorkflow(
   board: Database,
   id: string,
-  { ticket = "", given = [] }: { ticket?: string; given?: readonly (readonly [string, string])[] } = {},
+  {
+    schedule = "",
+    ticket = "",
+    given = [],
+  }: { schedule?: string; ticket?: string; given?: readonly (readonly [string, string])[] } = {},
 ): { id: string; name: string } {
   const found = getWorkflow(board, id)
   if (!found) throw noWorkflow(id)
@@ -275,6 +285,7 @@ export function launchWorkflow(
         graph: JSON.stringify(graph),
         status: "running",
         created_at: stamp(),
+        schedule: schedule.replaceAll("-", ""),
         ticket: ticket.replaceAll("-", ""),
         given: JSON.stringify(given),
       })
