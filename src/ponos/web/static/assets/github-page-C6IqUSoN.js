@@ -1,0 +1,1 @@
+export{n as GithubPage}from"./github-page-BsaB7c_u.js";

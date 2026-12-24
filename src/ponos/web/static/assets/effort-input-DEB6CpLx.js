@@ -1,1 +1,0 @@
-export{t as EffortInputController}from"./effort-input-DVZiSDsx.js";
