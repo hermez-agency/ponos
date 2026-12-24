@@ -137,7 +137,7 @@ sous 3.13 (réparti par pytest-xdist, sous-processus Python compris dans la couv
 sauf les doublures de `functional.py`, lancées en `python -S`). La réécriture a le
 sien, `typescript`, sur une PR qui touche `apps/`, `packages/` ou leurs outils. La console a ses
 jobs, qui sur une PR ne se déclenchent que si `frontend/**`, `src/ponos/web/**` ou le
-lockfile a changé (le job `changes`) : `console` fait `pnpm install`, échoue si `pnpm run types`
+lockfile a changé (le job `changes`) : `console` lance `brand-sync check`, puis `pnpm install`, échoue si `pnpm run types`
 change `src/lib/api-types.d.ts`, puis `pnpm run lint`, `pnpm run lint:hooks`,
 `pnpm test`, `pnpm run test:components` et `pnpm run build` (sous Node 24), et
 échoue si `src/ponos/web/static` diffère de ce que le build vient d'écrire ;
@@ -278,21 +278,25 @@ le lundi — CONTRIBUTING.md, « Dependencies ».
 Les couleurs (clair et sombre), les polices, les rayons et les ombres de la
 console sont ceux de Brand Assets, la charte Hermez, et viennent de son registry
 shadcn dans `frontend/src/theme.css` (`tailwind.css` de `components.json`) —
-jamais édité à la main. Quand Brand Assets change, depuis `frontend/` :
+jamais édité à la main. Les composants de `src/components/ui/` qu'il fournit en
+viennent aussi. `brand-sync`, l'outil de Brand Assets, tient ces copies : la liste et
+les écarts voulus, chacun avec sa raison, sont dans `frontend/brand-assets.json`, la
+révision reprise dans `brand-assets.lock.json`. Quand Brand Assets change, depuis
+`frontend/` :
 
 ```sh
-npx shadcn@latest add https://hermez.dev/brand-assets/r/hermez.json --yes --overwrite
-npx shadcn@latest add https://hermez.dev/brand-assets/r/hermez-sky.json --yes --overwrite
+pnpm run brand:sync   # reprend la dernière version, sans toucher aux écarts déclarés
 pnpm run build
+pnpm run brand:check  # ce que la CI vérifie : aucune copie modifiée sans écart déclaré
 ```
 
-`hermez.json` tire `hermez-theme.json` (les tokens) et `cn.json`
-(`src/components/ui/cn.ts`, que `src/lib/utils.ts` réexporte) ; relancée sans
-changement, la commande ne réécrit rien. `hermez-sky.json`, le ciel « Orbite »
+Une copie se modifie dans Brand Assets, ou se déclare en écart — CONTRIBUTING.md, « The
+copies are kept by `brand-sync` ». `cn` est `src/components/ui/cn.ts`, que
+`src/lib/utils.ts` réexporte. `hermez-sky`, le ciel « Orbite »
 (en sombre, des halos que le défilement déplace en parallaxe), écrit
 `src/styles/hermez-sky.css`, que `src/index.css` importe juste après
-`theme.css` — lui non plus ne s'édite pas. Commite `theme.css`, `styles/`, `package.json`,
-`pnpm-lock.yaml` et `src/ponos/web/static`, puis reporte
+`theme.css` — lui non plus ne s'édite pas. Commite tout ce que `brand:sync` a écrit, le
+verrou compris, et `src/ponos/web/static`, puis reporte
 les valeurs changées dans `_STYLE` de `web/server.py` (la page de connexion,
 qui ne charge pas le bundle). `frontend/src/tokens.css` ne garde que ce que
 Ponos construit par-dessus, chaque token un `var()` d'un token Brand Assets — un

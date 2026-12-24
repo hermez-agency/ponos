@@ -24,6 +24,12 @@
 @import "@milkdown/crepe/theme/common/toolbar.css";
 @import "@milkdown/crepe/theme/common/table.css";
 
+/* Tailwind reads every text file of `frontend/` for names it knows: the lock of
+   `brand-sync` spells each token of the theme, and would ship them all. */
+@source not "../brand-assets.json";
+@source not "../brand-assets.lock.json";
+@source not "../scripts";
+
 /* The views and the forms are written in Tailwind classes against the shadcn
    variables of `tokens.css`, so Tailwind has to read their compiled files to emit the
    classes they use. Their own `styles.css` is not imported: the palette is

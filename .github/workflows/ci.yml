@@ -16,7 +16,8 @@
 # - typescript : la réécriture (`apps/`, `packages/`), lint, build, types et tests,
 #   sa base lue et écrite tour à tour avec le Python, et ses paquets installés
 #   depuis un projet vide ;
-# - console : ses types, son lint, ses tests sans navigateur et son build commité ;
+# - console : ses copies de Brand Assets, ses types, son lint, ses tests sans
+#   navigateur et son build commité ;
 # - e2e (1 à 4) : la console dans un vrai navigateur, un quart des tests chacun ;
 # - image : le parcours complet dans l'image du `Dockerfile`.
 #
@@ -288,6 +289,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+
+      # Avant toute installation : l'outil n'a besoin que de Node. Une nouvelle
+      # version de Brand Assets est annoncée ici, sans faire échouer.
+      - name: Les copies de Brand Assets sont les siennes, aux écarts déclarés près
+        run: node scripts/brand-sync.mjs check
+        working-directory: frontend
 
       # Le `ponos service run` que les e2e ouvrent importe ce que le cœur importe.
       - name: Ce que le runner importe
