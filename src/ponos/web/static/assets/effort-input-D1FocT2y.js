@@ -1,1 +1,0 @@
-export{t as EffortInputController}from"./effort-input-CgCCrLD3.js";
