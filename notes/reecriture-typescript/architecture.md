@@ -212,7 +212,9 @@ sortent, et `bundle.ts` tient ce qu’ils partagent (alias, service worker, déc
 - **Les tests e2e se passent devant les deux** : `PONOS_E2E_CONSOLE=python` pour la livrée, la
   nouvelle sinon. Tant qu’il manque des routes, `e2e/bridge.ts` met la console Python derrière la
   nouvelle : une adresse de l’API à laquelle celle-ci répond 404 est demandée à l’autre, sur le même
-  tableau jetable. Une route portée est donc testée le jour où elle arrive. Il joint aussi les deux flux,
+  tableau jetable. Une route portée est donc testée le jour où elle arrive. Une écriture qui nomme sa
+  conversation (`X-Ponos-Chat`) va toujours au Python, qui tient les conversations tant qu’elles ne sont
+  pas portées, et leurs cartes avec elles (`touches.py`). Il joint aussi les deux flux,
   et `behind.py` fait relire la base à la console Python à chaque fois : elle n’est plus seule à
   écrire. Ce pont ne sert qu’aux tests, et disparaît avec la dernière route.
 

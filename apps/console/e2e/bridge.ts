@@ -150,6 +150,13 @@ function nudge(): void {
   if (typeof serving !== "number") serving.console.watch.nudge()
 }
 
+/** Left to the Python: what it wrote, this console reads again. */
+async function askedOfPython(request: Request, body: Buffer | null): Promise<Response> {
+  const theirs = await askPython(request, body)
+  if (request.method !== "GET") nudge()
+  return theirs
+}
+
 let up = startPython()
 await up
 const serving = await serve({
@@ -159,16 +166,15 @@ const serving = await serve({
     const body = request.body ? Buffer.from(await request.arrayBuffer()) : null
     const { url, method, headers, signal } = request
     const { pathname } = new URL(url)
+    // A write that names its conversation is a card under that answer (`web/touches.py`): it is
+    // for the console that holds the conversations, the Python one until they are ported.
+    if (headers.has("x-ponos-chat") && pathname.startsWith("/api/")) return askedOfPython(request, body)
     const mine = await draw(new Request(url, { method, headers, signal, body }))
     // The Python reads who may come in as it starts: the first connection is news to it.
     if (method === "POST" && pathname === "/api/setup" && mine.ok) up = startPython()
     if (!pathname.startsWith("/api/")) return mine
     if (pathname === "/api/events" && mine.ok) return joined(mine, await askPython(request, null))
-    if (mine.status === 404) {
-      const theirs = await askPython(request, body)
-      if (method !== "GET") nudge()
-      return theirs
-    }
+    if (mine.status === 404) return askedOfPython(request, body)
     // A move waits in the queue until its request is answered: the Python reads it from the board.
     if (method !== "GET" && typeof serving !== "number") serving.console.outbox.flush()
     return mine
