@@ -1204,16 +1204,14 @@ def the_icon_is_the_logo_and_the_robot_is_flat() -> None:
 def the_console_reads_brand_assets_tokens_and_sets_no_value_of_its_own() -> None:
     """One theme, Brand Assets'.
 
-    The console imports `frontend/src/theme.css`, which Brand Assets' registry
+    The console imports `frontend/src/theme.css`, which Brand Assets' `brand-sync`
     writes, and `frontend/src/tokens.css`, what Ponos builds from it — the two
     files the site takes too (`site.toml`). A colour, a face or a shadow of
     Ponos's own in `tokens.css` would be a second identity, written by hand.
     """
     theme = (FRONTEND / "src/theme.css").read_text(encoding="utf-8")
     source = (FRONTEND / "src/tokens.css").read_text(encoding="utf-8")
-    assert "hermez.dev/brand-assets/r/hermez.json" in theme, (
-        "the theme is not Brand Assets' registry's"
-    )
+    assert "hermez-agency/brand-assets@" in theme, "the theme is not the one `brand-sync` writes"
     for name in (
         "--primary",
         "--background",

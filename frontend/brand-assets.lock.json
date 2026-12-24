@@ -1,0 +1,247 @@
+{
+  "revision": "1f24b66bd49fa17018902e7ee63b43559a27f376",
+  "chosen": [
+    "hermez",
+    "hermez-sky",
+    "hermez-sync",
+    "cn",
+    "alert-dialog",
+    "badge",
+    "button",
+    "card",
+    "checkbox",
+    "dialog",
+    "input",
+    "label",
+    "popover",
+    "select",
+    "sonner",
+    "tabs",
+    "chat-types",
+    "chat-parts",
+    "chat-message",
+    "chat-conversation"
+  ],
+  "items": {
+    "alert-dialog": "2361ba78787a5c60",
+    "badge": "971a08ef018f78bc",
+    "button": "6355c16c32dd4400",
+    "card": "18308dbd3dff0325",
+    "chat-conversation": "4c7016073c43612b",
+    "chat-markdown": "b305221f4becde38",
+    "chat-message": "a6ea1b4c8f188b4e",
+    "chat-parts": "53c6d70b59f6d48d",
+    "chat-types": "be5ae5d676664aa4",
+    "checkbox": "87ebe3bf4b763b7f",
+    "cn": "57e707b615cade49",
+    "dialog": "60e998eda7987a6f",
+    "hermez": "5ea8888c5dcb8e3f",
+    "hermez-sky": "2e1dfca01bdc0ce8",
+    "hermez-sync": "6ede66e3ad97e4a5",
+    "hermez-theme": "5ea8837328ea8d59",
+    "input": "a94fa9e405c9162f",
+    "label": "1b89f87a51376411",
+    "popover": "1a957cda742e0250",
+    "select": "4da16c7b025d20e9",
+    "sonner": "90ec07030d51b771",
+    "tabs": "d26e584b45c4b715"
+  },
+  "files": {
+    "scripts/brand-sync.mjs": {
+      "hash": "5e3ee6fd6ad6a7dd"
+    },
+    "src/components/chat/chat-conversation.tsx": {
+      "hash": "b7ae36a085c9e334"
+    },
+    "src/components/chat/chat-message.tsx": {
+      "hash": "0ca5cb420b0012e2"
+    },
+    "src/components/chat/chat-parts.tsx": {
+      "hash": "bcce0f217ce61612"
+    },
+    "src/components/chat/chat-types.ts": {
+      "hash": "fb1e8d1491ebb37e"
+    },
+    "src/components/console/markdown.tsx": {
+      "hash": "2302ff34f50f36b3"
+    },
+    "src/components/ui/alert-dialog.tsx": {
+      "hash": "974270bb116732e7"
+    },
+    "src/components/ui/badge.tsx": {
+      "hash": "ec5a6c15e9d998e3"
+    },
+    "src/components/ui/button.tsx": {
+      "hash": "8f1870fe25308eaa"
+    },
+    "src/components/ui/card.tsx": {
+      "hash": "3ec0b04ffa78ce79"
+    },
+    "src/components/ui/checkbox.tsx": {
+      "hash": "3daac8b32f4e26a7"
+    },
+    "src/components/ui/cn.ts": {
+      "hash": "51bbf14cd1f84f49"
+    },
+    "src/components/ui/dialog.tsx": {
+      "hash": "b16b388a55548496"
+    },
+    "src/components/ui/input.tsx": {
+      "hash": "622c76f2644006f4"
+    },
+    "src/components/ui/label.tsx": {
+      "hash": "b2089e781d812817"
+    },
+    "src/components/ui/popover.tsx": {
+      "hash": "59433cb427a5c11f"
+    },
+    "src/components/ui/select.tsx": {
+      "hash": "d5357b315f4ccf48"
+    },
+    "src/components/ui/sonner.tsx": {
+      "hash": "45237e5041a58c7e"
+    },
+    "src/components/ui/tabs.tsx": {
+      "hash": "7f98d2d7b26ee1b9"
+    },
+    "src/styles/hermez-sky.css": {
+      "hash": "79720e0c09673ad2",
+      "tokens": {}
+    },
+    "src/theme.css": {
+      "hash": "8b7d4530dae1d100",
+      "tokens": {
+        "@theme inline --color-background": "var(--background)",
+        "@theme inline --color-foreground": "var(--foreground)",
+        "@theme inline --color-card": "var(--card)",
+        "@theme inline --color-card-foreground": "var(--card-foreground)",
+        "@theme inline --color-popover": "var(--popover)",
+        "@theme inline --color-popover-foreground": "var(--popover-foreground)",
+        "@theme inline --color-primary": "var(--primary)",
+        "@theme inline --color-primary-foreground": "var(--primary-foreground)",
+        "@theme inline --color-secondary": "var(--secondary)",
+        "@theme inline --color-secondary-foreground": "var(--secondary-foreground)",
+        "@theme inline --color-muted": "var(--muted)",
+        "@theme inline --color-muted-foreground": "var(--muted-foreground)",
+        "@theme inline --color-accent": "var(--accent)",
+        "@theme inline --color-accent-foreground": "var(--accent-foreground)",
+        "@theme inline --color-destructive": "var(--destructive)",
+        "@theme inline --color-destructive-foreground": "var(--destructive-foreground)",
+        "@theme inline --color-success": "var(--success)",
+        "@theme inline --color-success-foreground": "var(--success-foreground)",
+        "@theme inline --color-info": "var(--info)",
+        "@theme inline --color-info-foreground": "var(--info-foreground)",
+        "@theme inline --color-glory": "var(--glory)",
+        "@theme inline --color-glory-foreground": "var(--glory-foreground)",
+        "@theme inline --color-warning": "var(--warning)",
+        "@theme inline --color-border": "var(--border)",
+        "@theme inline --color-input": "var(--input)",
+        "@theme inline --color-ring": "var(--ring)",
+        "@theme inline --color-chart-1": "var(--chart-1)",
+        "@theme inline --color-chart-2": "var(--chart-2)",
+        "@theme inline --color-chart-3": "var(--chart-3)",
+        "@theme inline --color-chart-4": "var(--chart-4)",
+        "@theme inline --color-chart-5": "var(--chart-5)",
+        "@theme inline --font-sans": "var(--typeface-body)",
+        "@theme inline --font-heading": "var(--typeface-heading)",
+        "@theme inline --font-mono": "var(--typeface-mono)",
+        "@theme inline --font-logo": "var(--typeface-logo)",
+        "@theme inline --color-hermez-orange": "var(--hermez-orange)",
+        "@theme inline --color-hermez-orange-on-dark": "var(--hermez-orange-on-dark)",
+        "@theme inline --color-hermez-ink": "var(--hermez-ink)",
+        "@theme inline --color-hermez-dark": "var(--hermez-dark)",
+        "@theme inline --radius-sm": "calc(var(--radius) * 0.6)",
+        "@theme inline --radius-md": "calc(var(--radius) * 0.8)",
+        "@theme inline --radius-lg": "var(--radius)",
+        "@theme inline --radius-xl": "calc(var(--radius) * 1.4)",
+        "@theme inline --radius-2xl": "calc(var(--radius) * 1.6)",
+        "@theme inline --radius-3xl": "calc(var(--radius) * 1.8)",
+        "@theme inline --radius-4xl": "calc(var(--radius) * 2.2)",
+        "@theme inline --shadow-sm": "0 1px 2px 0 rgb(var(--shadow-color) / calc(var(--shadow-strength) * 0.8))",
+        "@theme inline --shadow-md": "0 4px 12px -2px rgb(var(--shadow-color) / var(--shadow-strength))",
+        "@theme inline --shadow-lg": "0 12px 28px -6px rgb(var(--shadow-color) / calc(var(--shadow-strength) * 1.2))",
+        ":root --hermez-orange": "#e8611a",
+        ":root --hermez-orange-on-dark": "#f2803f",
+        ":root --hermez-ink": "#18181b",
+        ":root --hermez-dark": "#141414",
+        ":root --radius": "0.375rem",
+        ":root --background": "#f5f7fb",
+        ":root --foreground": "#0b1020",
+        ":root --card": "#ffffff",
+        ":root --card-foreground": "#0b1020",
+        ":root --popover": "#ffffff",
+        ":root --popover-foreground": "#0b1020",
+        ":root --primary": "#c2410c",
+        ":root --primary-foreground": "#ffffff",
+        ":root --secondary": "#eceff6",
+        ":root --secondary-foreground": "#161d33",
+        ":root --muted": "#eceff6",
+        ":root --muted-foreground": "#4a5370",
+        ":root --accent": "#fff1e8",
+        ":root --accent-foreground": "#0b1020",
+        ":root --destructive": "#b81f2f",
+        ":root --destructive-foreground": "#ffffff",
+        ":root --success": "#2f7a5b",
+        ":root --success-foreground": "#ffffff",
+        ":root --info": "#2563a8",
+        ":root --info-foreground": "#ffffff",
+        ":root --glory": "#5b4a9a",
+        ":root --glory-foreground": "#ffffff",
+        ":root --warning": "#a34a08",
+        ":root --border": "#dde2ee",
+        ":root --input": "#c9d0e0",
+        ":root --ring": "#ea6a1f",
+        ":root --chart-1": "#ea6a1f",
+        ":root --chart-2": "#1f2a4d",
+        ":root --chart-3": "#2f8fd6",
+        ":root --chart-4": "#8a93ad",
+        ":root --chart-5": "#c9a227",
+        ":root --duration-fast": "120ms",
+        ":root --duration-base": "200ms",
+        ":root --duration-slow": "400ms",
+        ":root --ease-standard": "cubic-bezier(0.2, 0, 0, 1)",
+        ":root --typeface-heading": "'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif",
+        ":root --typeface-body": "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+        ":root --typeface-mono": "ui-monospace, Menlo, Consolas, monospace",
+        ":root --heading-weight": "600",
+        ":root --heading-tracking": "-0.03em",
+        ":root --typeface-logo": "'Outfit', ui-sans-serif, system-ui, sans-serif",
+        ":root --shadow-color": "11 16 32",
+        ":root --shadow-strength": "0.08",
+        ".dark --background": "#05070d",
+        ".dark --foreground": "#e8ecf8",
+        ".dark --card": "#0b1020",
+        ".dark --card-foreground": "#e8ecf8",
+        ".dark --popover": "#0e1428",
+        ".dark --popover-foreground": "#e8ecf8",
+        ".dark --primary": "#f2803f",
+        ".dark --primary-foreground": "#0b0703",
+        ".dark --secondary": "#141b30",
+        ".dark --secondary-foreground": "#d5dbef",
+        ".dark --muted": "#141b30",
+        ".dark --muted-foreground": "#8b93b0",
+        ".dark --accent": "#1a1626",
+        ".dark --accent-foreground": "#e8ecf8",
+        ".dark --destructive": "#ff6b6b",
+        ".dark --success": "#5fc79c",
+        ".dark --success-foreground": "#05070d",
+        ".dark --info": "#7cc4ff",
+        ".dark --info-foreground": "#05070d",
+        ".dark --glory": "#a99cf0",
+        ".dark --glory-foreground": "#05070d",
+        ".dark --warning": "#ffcc66",
+        ".dark --border": "#c8d7ff1f",
+        ".dark --input": "#252e4b",
+        ".dark --ring": "#f2803f",
+        ".dark --chart-1": "#f2803f",
+        ".dark --chart-2": "#e8ecf8",
+        ".dark --chart-3": "#7cc4ff",
+        ".dark --chart-4": "#5d6787",
+        ".dark --chart-5": "#ffcc66",
+        ".dark --shadow-color": "0 0 0",
+        ".dark --shadow-strength": "0.5"
+      }
+    }
+  },
+  "tokens": {}
+}

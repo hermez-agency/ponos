@@ -180,8 +180,8 @@ single conversation, and a turn left running there would be in every other test'
 
 **One theme for the console and the site: Brand Assets'.** The colours of both themes,
 the faces (Space Grotesk for headings, the system's own for the rest), the radii and the
-shadows are Hermez's design system, hermez-agency/brand-assets, and come from its shadcn
-registry into `frontend/src/theme.css` — a file nobody edits by hand (AGENTS.md, « Le thème
+shadows are Hermez's design system, hermez-agency/brand-assets, and come from its registry
+into `frontend/src/theme.css` — a file nobody edits by hand (AGENTS.md, « Le thème
 Brand Assets », says how to update it). `frontend/src/tokens.css` holds only what Ponos
 needs on top — the chart series, the families of blocks, the sub-types of a ticket — each a
 `var()` of a Brand Assets token, never a value: `tests/run.py` refuses one. A colour the
@@ -198,13 +198,25 @@ The components of `frontend/src/components/ui/` are built on Base UI, as Brand A
 a part draws another element through its `render` prop, and says its state with an attribute
 of its own (`data-open`, `data-closed`, `data-checked`, `data-active`, `data-popup-open` on
 what opened it). Those Brand Assets ships too — button, badge, card, input, label, checkbox,
-tabs, popover, dialog, alert dialog, select, sonner — are its code with the console's
-settings; the menu, the tooltip, the sheet and the collapsible, which it lacks, are written
-here in the same way. To follow a change, read
-`https://hermez.dev/brand-assets/r/<name>.json` and carry it over: `shadcn add --overwrite`
-would undo what stays Ponos', said in a comment on the spot — the layout of a window or a
-popover (its gap, its width), a list that opens under its field, a `group-has-*` that
-`stylesheet.test.ts` refuses, a toast that follows the console's theme and wears the robot.
+tabs, popover, dialog, alert dialog, select, sonner — are its code; the menu, the tooltip,
+the sheet and the collapsible, which it lacks, are written here in the same way.
+
+**The copies are kept by `brand-sync`**, Brand Assets' own tool
+(`frontend/scripts/brand-sync.mjs`, itself a copy). `frontend/brand-assets.json` lists what is
+taken and every deliberate difference with its reason; `frontend/brand-assets.lock.json`, which
+the tool writes, holds the revision taken and each file's fingerprint. From `frontend/`:
+
+- `pnpm run brand:check` fails on a copy edited without a declared difference; the CI's
+  `console` job runs it. A newer Brand Assets is only announced.
+- `pnpm run brand:sync` takes the latest version and leaves alone the files declared as
+  Ponos's. Then `pnpm run build`, and commit all of it, the lock included.
+
+A file under `overrides` is Ponos's as a whole: `check` no longer reads it and `sync` no longer
+writes it. When a new version is announced for one of those, read
+`https://hermez.dev/brand-assets/r/<name>.json` and carry the change over by hand. So a copy
+that can stay exact should, and a fix every product would want goes to Brand Assets rather
+than under `overrides`. A component that moves (to `apps/`, to `packages/`) takes its `paths`
+and `overrides` lines with it.
 
 Three things to know when using them. A link that looks like a button is a `ButtonLink`, not
 a `Button` with a `render`, which would tell a screen reader it is a button. A `Button` in a

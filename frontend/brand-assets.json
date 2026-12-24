@@ -1,0 +1,86 @@
+{
+  "items": [
+    "hermez",
+    "hermez-sky",
+    "hermez-sync",
+    "cn",
+    "alert-dialog",
+    "badge",
+    "button",
+    "card",
+    "checkbox",
+    "dialog",
+    "input",
+    "label",
+    "popover",
+    "select",
+    "sonner",
+    "tabs",
+    "chat-types",
+    "chat-parts",
+    "chat-message",
+    "chat-conversation"
+  ],
+  "style": "src/theme.css",
+  "paths": {
+    "src/components/ui/chat-types.ts": "src/components/chat/chat-types.ts",
+    "src/components/ui/chat-parts.tsx": "src/components/chat/chat-parts.tsx",
+    "src/components/ui/chat-message.tsx": "src/components/chat/chat-message.tsx",
+    "src/components/ui/chat-conversation.tsx": "src/components/chat/chat-conversation.tsx",
+    "src/components/ui/chat-markdown.tsx": "src/components/console/markdown.tsx"
+  },
+  "overrides": [
+    {
+      "file": "src/components/ui/alert-dialog.tsx",
+      "reason": "Échap va à la fenêtre du dessus et le focus y entre dès l'ouverture (layer.ts) ; une question posée par-dessus une fenêtre la voile aussi ; colonne, espacement et largeur de la console, sans image d'en-tête"
+    },
+    {
+      "file": "src/components/ui/button.tsx",
+      "reason": "ButtonLink, un lien qui a l'air d'un bouton sans en prendre le rôle ; data-variant et data-size, que index.css et les tests lisent"
+    },
+    {
+      "file": "src/components/ui/checkbox.tsx",
+      "reason": "Sans group-has-disabled/field : un :has() placé avant l'élément qu'il habille, que stylesheet.test.ts refuse ; le curseur dit qu'elle se clique"
+    },
+    {
+      "file": "src/components/ui/dialog.tsx",
+      "reason": "Échap va à la fenêtre du dessus et le focus y entre dès l'ouverture (layer.ts) ; une fenêtre ouverte d'une autre la voile aussi ; le nom de la croix vient de l'appelant (closeLabel), au lieu de « Fermer » en dur ; espacement et largeur de la console"
+    },
+    {
+      "file": "src/components/ui/popover.tsx",
+      "reason": "Le focus y entre dès l'ouverture (layer.ts) ; sans la mise en colonne, que chaque contenu de la console décide ; collé au bord de l'écran s'il le faut"
+    },
+    {
+      "file": "src/components/ui/select.tsx",
+      "reason": "La liste s'ouvre sous son champ, au moins aussi large que lui, et ne se vide jamais (onValueChange ne reçoit pas null) ; sans le « ▼ » que Base UI écrit dans le texte de la page ; le curseur dit qu'elle se clique"
+    },
+    {
+      "file": "src/components/ui/sonner.tsx",
+      "reason": "Suit le thème choisi dans la console au lieu du sombre fixe, porte le robot pour une réussite ou un échec, et se pose au-dessus de la bulle de conversation et de la barre du téléphone"
+    },
+    {
+      "file": "src/components/ui/tabs.tsx",
+      "reason": "Une flèche ouvre l'onglet où elle va ; la bordure du déclencheur, la hauteur de la liste et la taille du texte se laissent régler par les pages (le trait des onglets d'un ticket)"
+    },
+    {
+      "file": "src/components/chat/chat-types.ts",
+      "reason": "Un appel d'outil lit aussi complete et error, les états que TanStack AI 1.0 lui laisse une fois son résultat revenu"
+    },
+    {
+      "file": "src/components/chat/chat-parts.tsx",
+      "reason": "Un appel et son résultat tiennent sur une ligne repliée, titrée en mots simples ; phrases traduites par t()"
+    },
+    {
+      "file": "src/components/chat/chat-message.tsx",
+      "reason": "Un appel d'outil est dessiné avec son résultat (chat-parts) ; phrases traduites par t()"
+    },
+    {
+      "file": "src/components/chat/chat-conversation.tsx",
+      "reason": "La liste est isolée du reste de la page (contain: strict), pour que la barre de message ne la recalcule pas ; phrases traduites par t()"
+    },
+    {
+      "file": "src/components/console/markdown.tsx",
+      "reason": "Le Markdown de la console, le même pour un ticket, un commentaire et la conversation, prend la place de chat-markdown"
+    }
+  ]
+}

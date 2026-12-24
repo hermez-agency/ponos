@@ -2,13 +2,14 @@ import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/components/ui/cn"
 
 const badgeVariants = cva(
   "group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden rounded-md border border-transparent font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none",
   {
     variants: {
       variant: {
+        // En sombre, même traitement que le bouton principal : voile dense, liseré plein, texte clair.
         default:
           "bg-primary text-primary-foreground dark:border-primary dark:bg-primary/45 dark:text-[color-mix(in_oklab,var(--primary)_25%,white)] [a]:hover:bg-primary/80 dark:[a]:hover:bg-primary/55",
         secondary:
@@ -47,9 +48,18 @@ function Badge({
 }: useRender.ComponentProps<"span"> & VariantProps<typeof badgeVariants>) {
   return useRender({
     defaultTagName: "span",
-    props: mergeProps<"span">({ className: cn(badgeVariants({ variant, size }), className) }, props),
+    props: mergeProps<"span">(
+      {
+        className: cn(badgeVariants({ variant, size }), className),
+      },
+      props
+    ),
     render,
-    state: { slot: "badge", variant, size },
+    state: {
+      slot: "badge",
+      variant,
+      size,
+    },
   })
 }
 
