@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-/** What a container's healthcheck asks, as the Python console answers it. */
+import { answered } from "../server/answers.ts"
+
+/** What a container's healthcheck asks. Nothing behind the door, so no key. */
 export const Route = createFileRoute("/healthz")({
-  server: { handlers: { GET: () => Response.json({ ok: true }) } },
+  server: { handlers: answered({ GET: (call) => call.json({ ok: true }) }) },
 })

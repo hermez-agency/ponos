@@ -32,6 +32,8 @@ catalog:
   # Above the console's 8.3.4: GHSA-p4f5-76q4-ffq7, the development server.
   vite: 8.3.8
   vitest: 5.0.5
+  # What packages/core says itself: a package installed by git reads no catalog.
+  zod: 4.6.7
 
 # What `overrides` said in frontend/package.json: pnpm reads them here only.
 overrides:

@@ -5,6 +5,7 @@
 
 export { type Conversion, converted, RETIRED, RETIRED_TABLES } from "./conversion.ts"
 export { load, type Loading, readGithubAccess, readRaw } from "./load.ts"
+export { network } from "./networks.ts"
 export {
   cacheDir,
   claudeDir,

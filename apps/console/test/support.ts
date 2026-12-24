@@ -1,0 +1,94 @@
+import { execFileSync, spawn } from "node:child_process"
+import { once } from "node:events"
+import { writeFileSync } from "node:fs"
+import { request } from "node:http"
+import { join } from "node:path"
+
+import { afterAll } from "vitest"
+
+import { home as anyHome, PYTHON_PATH } from "../../../packages/db/test/support.ts"
+
+const SCRIPT = join(import.meta.dirname, "python_side.py")
+const CONSOLE = join(import.meta.dirname, "..")
+
+/** The home of a whole file, with that configuration and those keys. Called at its top: gone with it. */
+export function home(configuration: string, keys: Record<string, string> = {}) {
+  const at = anyHome(afterAll)
+  Object.assign(at.environment, keys)
+  writeFileSync(join(at.config, "config.toml"), configuration)
+  return at
+}
+
+export type Home = ReturnType<typeof home>
+
+/** The board filled by the functions of the Python that fill a real one: the ids it drew. */
+export function seed(at: Home): Record<string, string> & { files: number[] } {
+  return JSON.parse(execFileSync(PYTHON_PATH, [SCRIPT, "seed"], { env: at.environment, encoding: "utf8" }))
+}
+
+async function started(command: string, args: string[], environment: Record<string, string>) {
+  const child = spawn(command, args, { cwd: CONSOLE, env: environment, stdio: ["ignore", "pipe", "ignore"] })
+  running.push(() => child.kill())
+  const early = once(child, "exit").then(() => {
+    throw new Error(`${command} ${args.join(" ")} stopped before it listened`)
+  })
+  const [said] = (await Promise.race([once(child.stdout, "data"), early])) as [Buffer]
+  const address = /http:\/\/\S+/.exec(String(said))?.[0]
+  if (!address) throw new Error(`no address in ${String(said)}`)
+  return { address, said: String(said) }
+}
+
+const running: (() => void)[] = []
+afterAll(() => {
+  for (const stop of running.splice(0)) stop()
+})
+
+/** The installed console on that home, in a process of its own; `code` for a first connection. */
+export async function pythonConsole(at: Home, code = ""): Promise<string> {
+  return (await started(PYTHON_PATH, [SCRIPT, "serve", code], at.environment)).address
+}
+
+/** The built console on that home, as it will be run — `pnpm run build` first; `hears` what it prints. */
+export async function builtConsole(at: Home, hears?: (said: string) => void): Promise<string> {
+  const { address, said } = await started(process.execPath, ["server.ts"], { ...at.environment, PORT: "0" })
+  hears?.(said)
+  return address
+}
+
+export interface Answer {
+  status: number
+  headers: Record<string, string>
+  /** The JSON of a JSON answer, the text of any other. */
+  body: unknown
+}
+
+export interface Asked {
+  headers?: Record<string, string>
+  /** Sent as JSON, or as it is when it is text. */
+  body?: unknown
+}
+
+/**
+ * One request, exactly as it is said: `fetch` neither sends a `Host` of another name nor
+ * leaves an address the way it was typed. A write carries the console's own header.
+ */
+export function ask(address: string, method: string, path: string, { headers = {}, body }: Asked = {}): Promise<Answer> {
+  const { hostname, port } = new URL(address)
+  const sent = typeof body === "string" ? body : JSON.stringify(body)
+  const own = method === "GET" || method === "HEAD" ? {} : { "X-Ponos": "1", "Content-Type": "application/json" }
+  return new Promise((answered, failed) => {
+    const asking = request({ hostname, port, path, method, headers: { ...own, ...headers }, agent: false }, (answer) => {
+      const read: Buffer[] = []
+      answer.on("data", (chunk: Buffer) => read.push(chunk))
+      answer.once("error", failed)
+      answer.once("end", () => {
+        const text = Buffer.concat(read).toString()
+        const said = Object.entries(answer.headers).map(([name, value]) => [name, String(value)])
+        const json = answer.headers["content-type"]?.startsWith("application/json") && text
+        answered({ status: answer.statusCode ?? 0, headers: Object.fromEntries(said), body: json ? JSON.parse(text) : text })
+      })
+    })
+    asking.once("error", failed)
+    asking.end(sent)
+  })
+}

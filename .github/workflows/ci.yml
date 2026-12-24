@@ -230,7 +230,9 @@ jobs:
               - 'scripts/consume-packages.sh'
               - 'scripts/db_schema.py'
               - 'requirements.txt'
-              - 'src/ponos/{config,db,ledger,library,pages,passwords,project_settings,state,store,tickets,vault,vault_store}.py'
+              - 'src/ponos/{activity,config,db,ledger,library,memory,notifications,page_files,pages,passwords,pause,preview,project_settings,state,store,tickets,triggers,vault,vault_store,workflows}.py'
+              - 'src/ponos/web/**'
+              - 'frontend/src/lib/activity.ts'
               - '.github/workflows/ci.yml'
 
   typescript:

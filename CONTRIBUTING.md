@@ -368,8 +368,10 @@ python3 scripts/parity.py    # the inventory of what is left to port, read off t
 python3 scripts/db_schema.py # after a migration added to db.py: the same tables, for packages/db
 ```
 
-The tests of `packages/db` run the Python of this repository on a throwaway board, in the `.venv` of
-`uv sync` (or the interpreter `PONOS_PYTHON` names).
+The tests of `packages/db` and `apps/console` run the Python of this repository on a throwaway board,
+in the `.venv` of `uv sync` (or the interpreter `PONOS_PYTHON` names). Those of the console run what
+`pnpm run build` last wrote. A route ported adds its line to `apps/console/test/contract.test.ts`:
+the installed console and the new one, on one board, asked the same thing.
 
 Two notes, in French, hold the rest: `notes/reecriture-typescript/architecture.md` — why it is cut
 this way, what replaces each Python library, how the console and the daemon talk — and

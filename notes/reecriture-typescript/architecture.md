@@ -133,6 +133,26 @@ compte de la machine peut exécuter du code. Constaté ici. `--disable-sigusr1` 
 rend aussi le signal inutilisable. `SIGTERM` et `SIGINT` gardent leur sens. Le socket est écrit et
 testé (`apps/daemon/src/control.ts`).
 
+## La porte de la console
+
+`apps/console/src/server/` tient la porte, `src/routes/` les adresses (PON-871).
+
+- **La garde passe avant tout**, fichiers construits compris : `server.ts` lance notre serveur HTTP,
+  `guard.ts` décide, puis Start sert la route. Une route est protégée parce qu’elle est une route,
+  sans rien avoir à demander. La console, et qui demande, lui arrivent par le `context` de Start.
+- **Le routeur lit l’adresse que la garde a lue.** Elle est décodée une fois, puis rendue écrite
+  d’une seule façon ; une adresse qui se lirait de deux façons (`//`, un `..` derrière un `%2F`) ne
+  mène nulle part. Le routeur est aussi sensible à la casse, ce que TanStack Router n’est pas de
+  lui-même : `/API/accounts` aurait sinon contourné le rôle demandé pour `/api/accounts`.
+- **Une route s’écrit avec `answered`** (`answers.ts`) : il traduit les erreurs en réponses, et
+  répond 404 aux méthodes que l’adresse ne prend pas. Sans lui, Start dessinerait une page.
+- **Un seul bundle pour les routes et la porte**, `src/server.ts` : `serve` en sort. Construits à
+  part, une erreur levée par l’un ne serait pas de la classe que l’autre attend.
+- **Le contrat** (`test/contract.test.ts`) lance la console Python et la console construite sur un
+  même tableau jetable, leur pose les mêmes questions et compare statut, en-têtes et corps. Une
+  route portée y ajoute sa ligne, avec le statut attendu : deux consoles qui refusent tout se
+  ressemblent aussi. `test/door.test.ts` porte les cas qui demandent d’avancer l’horloge.
+
 ## Ce que Node ne sait pas faire seul
 
 À lire avant PON-875, PON-876 et PON-878 :

@@ -1,23 +1,26 @@
 /**
  * The console's process: one Node HTTP server in front of what TanStack Start built.
  *
- * Ours rather than a deployment preset's: the guard has to come before every
- * route (PON-871), and the desktop and the terminal are WebSockets that Start
- * does not serve (PON-878).
+ * Ours rather than a deployment preset's: the guard comes before every route, and the
+ * desktop and the terminal are WebSockets that Start does not serve (PON-878).
+ *
+ * `PORT` stands over the configuration's port, which is the installed console's.
  */
-import { serve } from "srvx/node"
-import { staticMiddleware } from "srvx/static"
+import type { serve as Serve } from "./src/server.ts"
 
 const built = new URL("./dist/", import.meta.url)
-const { default: start } = (await import(new URL("server/server.js", built).href)) as {
-  default: { fetch: (request: Request) => Response | Promise<Response> }
-}
+const { serve } = (await import(new URL("server/server.js", built).href)) as { serve: typeof Serve }
 
-const server = serve({
-  hostname: "127.0.0.1",
-  port: Number(process.env["PORT"] ?? 8797),
-  middleware: [staticMiddleware({ dir: new URL("client", built).pathname })],
-  fetch: (request) => start.fetch(request),
+const port = process.env["PORT"]
+const serving = await serve({
+  assets: new URL("client", built).pathname,
+  ...(port !== undefined && { port: Number(port) }),
 })
-await server.ready()
-console.log(server.url)
+if (typeof serving === "number") process.exitCode = serving
+else {
+  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+    process.once(signal, () => {
+      void serving.close().then(() => process.exit(0))
+    })
+  }
+}

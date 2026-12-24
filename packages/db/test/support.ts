@@ -17,10 +17,13 @@ import {
 
 const ROOT = resolve(import.meta.dirname, "../../..")
 
+/** When what a case was given goes: with the case, or with the whole file for `afterAll`. */
+type AtTheEnd = (over: () => void) => void
+
 /** A folder of the case's own, gone with it. */
-export function folder(): string {
+export function folder(atTheEnd: AtTheEnd = onTestFinished): string {
   const path = mkdtempSync(join(tmpdir(), "ponos-db-"))
-  onTestFinished(() => rmSync(path, { recursive: true, force: true }))
+  atTheEnd(() => rmSync(path, { recursive: true, force: true }))
   return path
 }
 
@@ -31,8 +34,8 @@ export interface Home {
   environment: Record<string, string>
 }
 
-export function home(): Home {
-  const root = folder()
+export function home(atTheEnd?: AtTheEnd): Home {
+  const root = folder(atTheEnd)
   const [state, config, bin] = [join(root, "state", "ponos"), join(root, "config", "ponos"), join(root, "bin")]
   for (const path of [state, config, bin]) mkdirSync(path, { recursive: true })
   // Never the machine's own PATH: `secret-tool` on it answers for the installed Ponos.
@@ -85,7 +88,7 @@ export function vault({ state, config, environment }: Home, keyring: Keyring = f
 
 const VENV = join(ROOT, ".venv", "bin", "python")
 const PYTHON = process.env["PONOS_PYTHON"] ?? (existsSync(VENV) ? VENV : "python3")
-const PYTHON_PATH = PYTHON.includes("/")
+export const PYTHON_PATH = PYTHON.includes("/")
   ? PYTHON
   : execFileSync("sh", ["-c", 'command -v "$0"', PYTHON], { encoding: "utf8" }).trim()
 const SCRIPT = join(import.meta.dirname, "python_side.py")
