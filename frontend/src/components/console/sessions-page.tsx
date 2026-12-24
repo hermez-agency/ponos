@@ -144,23 +144,25 @@ export function SessionRow({ row }: RowComponentPropsInterface) {
       <div className="absolute right-1 bottom-1 z-20 flex items-center">
         <ChatId id={session.id} />
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="text-muted-foreground"
-              aria-label={t("More actions on “{{name}}”", { name })}
-              data-session-menu
-            >
-              <MoreHorizontal />
-            </Button>
-          </DropdownMenuTrigger>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="text-muted-foreground"
+                aria-label={t("More actions on “{{name}}”", { name })}
+                data-session-menu
+              >
+                <MoreHorizontal />
+              </Button>
+            }
+          />
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={() => setRenaming(true)}>
+            <DropdownMenuItem onClick={() => setRenaming(true)}>
               <Pencil />
               {t("Rename")}
             </DropdownMenuItem>
-            <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
+            <DropdownMenuItem variant="destructive" onClick={() => setDeleting(true)}>
               <Trash2 />
               {t("Delete")}
             </DropdownMenuItem>
@@ -320,7 +322,7 @@ function when(stamp: string): string {
   return date.toLocaleString(currentLanguage(), { dateStyle: "medium", timeStyle: "short" })
 }
 
-/* Radix refuses an empty value: this stands for “no project”. */
+/* A select takes no empty value: this stands for “no project”. */
 const NO_PROJECT = "__none__"
 
 /* The title, and the project the session is about: the two words a person
@@ -376,7 +378,7 @@ function RenameDialog({
       />
       <Label className="flex-col items-start gap-1.5 text-sm font-normal">
         {t("Project")}
-        <Select value={project} onValueChange={setProject}>
+        <Select value={project} items={{ [NO_PROJECT]: t("No project") }} onValueChange={setProject}>
           <SelectTrigger className="w-full" data-session-project>
             <SelectValue />
           </SelectTrigger>

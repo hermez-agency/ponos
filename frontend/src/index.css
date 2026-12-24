@@ -126,33 +126,10 @@
        themselves, under a body told not to — kept past the move to the admin
        layout, that `overflow: hidden` reached the viewport and every page
        taller than the screen stopped at its bottom edge. A dialog still locks
-       the page while it is open: Radix sets that on the body itself, and takes
-       it back when the dialog closes. */
+       the page while it is open: Base UI sets that itself, and takes it back
+       when the dialog closes. */
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
-  }
-
-  /* A modal window — a dialog, a sheet, a confirmation — also sets
-     `pointer-events: none` on the body, so that nothing outside it answers the
-     pointer. Inherited, that value restyled every element of the page at each
-     opening and closing: 10 ms at 2,000 nodes, the largest share of what was
-     left once the `:has()` above were gone. Each of these windows lays an
-     overlay over the whole page, which Radix keeps at `auto`, and each layer
-     says `auto` or `none` for itself: while the overlay is there, the body
-     holding still changes nothing that can be pointed at. The window itself is
-     named too: closing, its overlay fades out in 150 ms and the window in 200,
-     and between the two the body went back to `none` — a second at 57,000
-     nodes. A menu opened with no window under it still holds the page as
-     before. */
-  body:has(
-      > [data-slot="dialog-overlay"],
-      > [data-slot="dialog-content"],
-      > [data-slot="sheet-overlay"],
-      > [data-slot="sheet-content"]:not([role="complementary"]),
-      > [data-slot="alert-dialog-overlay"],
-      > [data-slot="alert-dialog-content"]
-    ) {
-    pointer-events: auto !important;
   }
 
   /* The bar the browser draws is the one part of the page that never heard the

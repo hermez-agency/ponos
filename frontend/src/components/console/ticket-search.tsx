@@ -228,18 +228,19 @@ const FacetFilter = React.memo(function FacetFilter({
   const one = selected.length === 1 ? options.find((option) => option.value === selected[0]) : undefined
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <FilterButton label={label} on={selected.length > 0}>
-          {selected.length ? (one ? one.label : String(selected.length)) : null}
-        </FilterButton>
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger
+        render={
+          <FilterButton label={label} on={selected.length > 0}>
+            {selected.length ? (one ? one.label : String(selected.length)) : null}
+          </FilterButton>
+        }
+      />
       <DropdownMenuContent align="start" className="max-h-80 min-w-48 overflow-y-auto">
         {options.map((option) => (
           <DropdownMenuCheckboxItem
             key={option.value}
             checked={selected.includes(option.value)}
             // Ticking a value keeps the list open: the next one is often wanted too.
-            onSelect={(event) => event.preventDefault()}
             onCheckedChange={() => onChange(toggled(selected, option.value))}
           >
             {option.subtype ? <SubtypeDot subtype={option.subtype} /> : null}
@@ -252,7 +253,7 @@ const FacetFilter = React.memo(function FacetFilter({
         {selected.length ? (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => onChange([])}>{t("Clear")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onChange([])}>{t("Clear")}</DropdownMenuItem>
           </>
         ) : null}
       </DropdownMenuContent>
@@ -284,11 +285,13 @@ function PeriodFilter({ value, onChange }: { value: Period; onChange: (next: Per
   const words = periodWords(t)
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <FilterButton label={t("Period")} on={Boolean(value)}>
-          {value ? words[value] : null}
-        </FilterButton>
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger
+        render={
+          <FilterButton label={t("Period")} on={Boolean(value)}>
+            {value ? words[value] : null}
+          </FilterButton>
+        }
+      />
       <DropdownMenuContent align="start">
         <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
           {t("Created or changed")}
@@ -322,17 +325,18 @@ function MoreFilter({
   const on = only.length + (cost > 0 ? 1 : 0)
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <FilterButton label={t("Other")} on={on > 0}>
-          {on ? String(on) : null}
-        </FilterButton>
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger
+        render={
+          <FilterButton label={t("Other")} on={on > 0}>
+            {on ? String(on) : null}
+          </FilterButton>
+        }
+      />
       <DropdownMenuContent align="start" className="min-w-52">
         {FLAGS.map((flag) => (
           <DropdownMenuCheckboxItem
             key={flag}
             checked={only.includes(flag)}
-            onSelect={(event) => event.preventDefault()}
             onCheckedChange={() => onOnly(toggled(only, flag) as Flag[])}
           >
             {words[flag]}

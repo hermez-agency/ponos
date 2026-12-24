@@ -229,6 +229,8 @@ test("the project its tickets are for is chosen, written, and said by the list",
   await project.click()
   await page.getByRole("option", { name: /Website/ }).click()
   await expect(project).toContainText("Website")
+  // The list fades out, and is a dialog too until it has: "the window is gone" would find both.
+  await expect(page.getByRole("option")).toHaveCount(0)
   await expect(window_.locator('[data-slot="project-repository"]')).toHaveText("git")
   await window_.getByRole("button", { name: "Créer la récurrence" }).click()
   await expect(window_).not.toBeAttached()

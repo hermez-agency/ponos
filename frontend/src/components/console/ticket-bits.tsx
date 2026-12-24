@@ -740,7 +740,7 @@ function Confirmed({
           <Button variant={filled ? "default" : "outline"} size="sm" className={className}>
             {label}
           </Button>
-        ) : null
+        ) : undefined
       }
     />
   )
@@ -830,17 +830,19 @@ type Asking = { title: string; body: string; confirm: string; onConfirm: () => v
 function cardMenu(items: React.ReactNode) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          size="icon-sm"
-          className="shrink-0"
-          aria-label={t("More actions")}
-          title={t("More actions")}
-        >
-          <MoreHorizontal />
-        </Button>
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="outline"
+            size="icon-sm"
+            className="shrink-0"
+            aria-label={t("More actions")}
+            title={t("More actions")}
+          >
+            <MoreHorizontal />
+          </Button>
+        }
+      />
       <DropdownMenuContent align="end">{items}</DropdownMenuContent>
     </DropdownMenu>
   )
@@ -876,7 +878,7 @@ function CardGestures({
   const column = ticket.column
   const giveUp =
     cancels && column !== "cancelled" ? (
-      <DropdownMenuItem key="cancel" variant="destructive" onSelect={() => void move(ticket, "cancelled")}>
+      <DropdownMenuItem key="cancel" variant="destructive" onClick={() => void move(ticket, "cancelled")}>
         {t("Cancel the ticket")}
       </DropdownMenuItem>
     ) : null
@@ -889,7 +891,7 @@ function CardGestures({
       <DropdownMenuItem
         key="aside"
         title={t("The runner no longer touches it, until it is made ready again.")}
-        onSelect={() => void move(ticket, "blocked")}
+        onClick={() => void move(ticket, "blocked")}
       >
         {t("Set aside")}
       </DropdownMenuItem>,
@@ -898,14 +900,14 @@ function CardGestures({
     primary = <DecideButton ticket={ticket} filled={filled} />
     items = [
       validate ? (
-        <DropdownMenuItem key="validate" onSelect={() => setValidating(true)}>
+        <DropdownMenuItem key="validate" onClick={() => setValidating(true)}>
           {t("Validate and publish")}
         </DropdownMenuItem>
       ) : null,
-      <DropdownMenuItem key="again" onSelect={() => setAsked(true)}>
+      <DropdownMenuItem key="again" onClick={() => setAsked(true)}>
         {t("Run the agent again")}
       </DropdownMenuItem>,
-      <DropdownMenuItem key="done" onSelect={() => void move(ticket, "done")}>
+      <DropdownMenuItem key="done" onClick={() => void move(ticket, "done")}>
         {t("Mark done")}
       </DropdownMenuItem>,
     ]
@@ -915,7 +917,7 @@ function CardGestures({
       <DropdownMenuItem
         key="reopen"
         title={t("Back to the drafts: the runner does not touch it until it is made ready.")}
-        onSelect={() => void move(ticket, "draft")}
+        onClick={() => void move(ticket, "draft")}
       >
         {t("Reopen")}
       </DropdownMenuItem>,
@@ -924,13 +926,13 @@ function CardGestures({
     items = [
       // A validated pull request waits for its merge: taking the validation back costs no session.
       column === "validated" && ticket.pull_request ? (
-        <DropdownMenuItem key="back" onSelect={() => void move(ticket, "review")}>
+        <DropdownMenuItem key="back" onClick={() => void move(ticket, "review")}>
           {t("Back to review")}
         </DropdownMenuItem>
       ) : null,
       // A waiting ticket is made ready by itself once its moment comes.
       column === "waiting" ? null : (
-        <DropdownMenuItem key="again" onSelect={() => setAsked(true)}>
+        <DropdownMenuItem key="again" onClick={() => setAsked(true)}>
           {column === "done" ? t("Run again") : t("Make ready")}
         </DropdownMenuItem>
       ),
@@ -1022,8 +1024,8 @@ export function TicketActions({
           <>
             {cardMenu(
               <>
-                <DropdownMenuItem onSelect={() => setRetrying(true)}>{t("Retry the merge")}</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => void move(ticket, "review")}>{t("Back to review")}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setRetrying(true)}>{t("Retry the merge")}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => void move(ticket, "review")}>{t("Back to review")}</DropdownMenuItem>
               </>
             )}
             <Confirmed open={retrying} onOpenChange={setRetrying} {...retry(ticket, board.columns)} />
@@ -1067,7 +1069,7 @@ export function TicketActions({
   // the way back is on the cancelled card itself.
   const cancel =
     board.cancel && ticket.column !== "cancelled" ? (
-      <DropdownMenuItem onSelect={() => void move(ticket, "cancelled")}>{t("Cancel the ticket")}</DropdownMenuItem>
+      <DropdownMenuItem onClick={() => void move(ticket, "cancelled")}>{t("Cancel the ticket")}</DropdownMenuItem>
     ) : null
   // Validating is the gesture the runner acts on — it merges the pull request,
   // or publishes what the ticket holds — where "done" only files the ticket

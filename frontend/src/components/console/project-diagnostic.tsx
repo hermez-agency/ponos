@@ -2,7 +2,7 @@ import * as React from "react"
 import { Plus, Stethoscope, X } from "lucide-react"
 import { Link } from "react-resource-view"
 
-import { Button } from "@/components/ui/button"
+import { Button, ButtonLink } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -53,12 +53,15 @@ export function DiagnosticCard({ project, access }: { project: ProjectItem; acce
       </CardHeader>
       <CardContent className="px-5 pb-4 sm:px-6">
         <div className="py-3">
-          <Button asChild variant="outline">
-            <Link to={diagnose.to} onClick={diagnose.onOpen} data-project-diagnose>
-              <Stethoscope />
-              {t("Diagnose")}
-            </Link>
-          </Button>
+          <ButtonLink
+            variant="outline"
+            render={
+              <Link to={diagnose.to} onClick={diagnose.onOpen} data-project-diagnose>
+                <Stethoscope />
+                {t("Diagnose")}
+              </Link>
+            }
+          />
         </div>
         {access}
       </CardContent>

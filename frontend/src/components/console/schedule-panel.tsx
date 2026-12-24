@@ -191,7 +191,7 @@ const OUTSIDE_IGNORED = [
   "[role=alertdialog]",
   "[role=menu]",
   "[role=listbox]",
-  "[data-radix-popper-content-wrapper]",
+  "[data-base-ui-portal]",
   "[data-sonner-toaster]",
 ].join(",")
 
@@ -225,6 +225,8 @@ export function ScheduleSheet() {
   React.useEffect(() => {
     if (!id) return
     body.current?.scrollTo({ top: 0 })
+    // Not from under a window: opened with a ticket over it, the keyboard is the ticket's.
+    if (somethingOver()) return
     body.current?.closest<HTMLElement>("[data-schedule-sheet]")?.focus({ preventScroll: true })
   }, [id, shown])
   React.useEffect(() => {
@@ -270,12 +272,9 @@ export function ScheduleSheet() {
       }}
       onClose={close}
       bodyRef={body}
-      // Escape is the panel's only when nothing is drawn over it; a click
-      // beside it is judged here above, where the list's rows are spared.
-      onEscapeKeyDown={(event) => somethingOver() && event.preventDefault()}
-      onInteractOutside={(event) => event.preventDefault()}
+      // A click beside it is judged here above, where the list's rows are spared.
       // The focus goes back to the row, by `close`.
-      onCloseAutoFocus={(event) => event.preventDefault()}
+      finalFocus={false}
       actions={
         <>
           <Button

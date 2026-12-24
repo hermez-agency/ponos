@@ -44,23 +44,25 @@ export function MicButton({
   const t = useT()
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        {/* A span around it, because a disabled button says nothing
-            on hover — and the reason is the point of greying it. */}
-        <span tabIndex={blocked ? 0 : -1} className="inline-flex rounded-full">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="text-muted-foreground"
-            aria-label={blocked || `${t("Dictate")} (Alt+Shift+M)`}
-            disabled={Boolean(blocked) || transcribing}
-            onClick={onListen}
-          >
-            {transcribing ? <Loader2Icon className="animate-spin" /> : blocked ? <MicOffIcon /> : <MicIcon />}
-          </Button>
-        </span>
-      </TooltipTrigger>
+      <TooltipTrigger
+        render={
+          /* A span around it, because a disabled button says nothing
+            on hover — and the reason is the point of greying it. */
+          <span tabIndex={blocked ? 0 : -1} className="inline-flex rounded-full">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className="text-muted-foreground"
+              aria-label={blocked || `${t("Dictate")} (Alt+Shift+M)`}
+              disabled={Boolean(blocked) || transcribing}
+              onClick={onListen}
+            >
+              {transcribing ? <Loader2Icon className="animate-spin" /> : blocked ? <MicOffIcon /> : <MicIcon />}
+            </Button>
+          </span>
+        }
+      />
       <TooltipContent side="top" className="max-w-64">
         {blocked || `${t("Dictate")} · Alt+Shift+M`}
       </TooltipContent>
@@ -76,21 +78,23 @@ export function StopButton({ stopping, onStop }: { stopping: boolean; onStop: ()
   const t = useT()
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          type="button"
-          size="icon-sm"
-          variant="outline"
-          data-slot="composer-stop"
-          data-stopping={stopping || undefined}
-          aria-label={stopping ? t("Stopping…") : t("Stop")}
-          aria-keyshortcuts="Escape"
-          disabled={stopping}
-          onClick={onStop}
-        >
-          {stopping ? <Loader2Icon className="animate-spin" /> : <SquareIcon className="size-3.5 fill-current" />}
-        </Button>
-      </TooltipTrigger>
+      <TooltipTrigger
+        render={
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="outline"
+            data-slot="composer-stop"
+            data-stopping={stopping || undefined}
+            aria-label={stopping ? t("Stopping…") : t("Stop")}
+            aria-keyshortcuts="Escape"
+            disabled={stopping}
+            onClick={onStop}
+          >
+            {stopping ? <Loader2Icon className="animate-spin" /> : <SquareIcon className="size-3.5 fill-current" />}
+          </Button>
+        }
+      />
       <TooltipContent side="top">{stopping ? t("Stopping…") : `${t("Stop")} · Esc`}</TooltipContent>
     </Tooltip>
   )

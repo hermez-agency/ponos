@@ -129,7 +129,7 @@ export function IdeasDialog({
 
   // The arrows work as soon as the pile is there, with no card to click first.
   const empty = pile.length === 0
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     if (phase === "ready" && tab === "ideas") focus.current?.focus({ preventScroll: true })
   }, [phase, tab, empty])
 
@@ -228,10 +228,7 @@ export function IdeasDialog({
         className="flex flex-col gap-3 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none max-sm:border-0 sm:h-[85dvh] sm:max-h-[85dvh] sm:max-w-[44rem]"
         closeLabel={t("Close")}
         onKeyDown={onKeyDown}
-        onOpenAutoFocus={(event) => {
-          event.preventDefault()
-          focus.current?.focus({ preventScroll: true })
-        }}
+        initialFocus={focus}
       >
         <DialogTitle className="flex items-center gap-2 pr-6">
           {project && name ? t("Ideas for {{name}}", { name }) : t("Ideas")}

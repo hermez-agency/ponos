@@ -160,13 +160,15 @@ export default function UnblockOnMachine({ ticket, filled = false }: { ticket: T
         ) : null}
       </ConfirmDialog>
 
-      <Dialog open={Boolean(open && shown)} onOpenChange={(next) => (next ? null : hide())}>
+      {/* The keys and the clicks are the desktop's: Escape there is a captcha's, not the panel's. */}
+      <Dialog
+        open={Boolean(open && shown)}
+        disablePointerDismissal
+        onOpenChange={(next, { reason }) => (next || reason === "escape-key" ? null : hide())}
+      >
         <DialogContent
           data-unblock-panel={ticket.id}
           className="flex h-[94dvh] w-[min(96vw,100rem)] flex-col gap-3 p-4 sm:max-w-none"
-          // The keys and the clicks are the desktop's: Escape there is a captcha's, not the panel's.
-          onEscapeKeyDown={(event) => event.preventDefault()}
-          onInteractOutside={(event) => event.preventDefault()}
           closeLabel={t("Close")}
         >
           <DialogHeader className="pr-8">

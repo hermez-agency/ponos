@@ -109,7 +109,7 @@ test.describe("at 1440px", () => {
     await expect(panel(page)).toBeVisible()
     expect(await scrollY()).toBe(before)
     await sheet(page).getByRole("tab").nth(1).click()
-    await expect(sheet(page).getByRole("tab").nth(1)).toHaveAttribute("data-state", "active")
+    await expect(sheet(page).getByRole("tab").nth(1)).toHaveAttribute("aria-selected", "true")
     expect(await scrollY()).toBe(before)
     await page.keyboard.press("Escape")
     await expect(sheet(page)).toHaveCount(0)

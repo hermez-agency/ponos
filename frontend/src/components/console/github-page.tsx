@@ -5,7 +5,7 @@ import { toast } from "sonner"
 import { ConfirmDialog } from "@/components/console/confirm-dialog"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, ButtonLink } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -348,12 +348,16 @@ function Connected({ app, onGone }: { app: GithubApp; onGone: () => void }) {
           </div>
         ))}
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="outline" asChild>
-            <a href={app.install_url}>
-              <ExternalLink />
-              {t("Add repositories")}
-            </a>
-          </Button>
+          <ButtonLink
+            size="sm"
+            variant="outline"
+            render={
+              <a href={app.install_url}>
+                <ExternalLink />
+                {t("Add repositories")}
+              </a>
+            }
+          />
           <ConfirmDialog
             title={t("Disconnect {{app}}?", { app: app.name || app.slug })}
             description={t("Its keys are deleted from this machine, and tickets go back to gh for its repositories. The app stays on GitHub until you delete it there.")}

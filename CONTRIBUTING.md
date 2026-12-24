@@ -194,16 +194,22 @@ list of a set of tabs — takes one radius, `rounded-lg` (`--radius`), a checkbo
 and a trigger inside its list `rounded-md`: no pill. Badges, counters, dots, bars, switches
 and avatars are not controls and keep their own.
 
-The components Brand Assets also ships — button, badge, card, input, label, checkbox, tabs,
-popover, dialog, alert dialog, select, sonner — are its classes in
-`frontend/src/components/ui/`, but not its files: Brand Assets writes them on Base UI (a
-`render` prop), the console on Radix (`asChild`, used everywhere). To follow a change, read
-`https://hermez.dev/brand-assets/r/<name>.json` and carry its classes over, with Radix's
-attributes where Base UI has its own (`data-[state=open]` for `data-open`,
-`data-[state=checked]` for `data-checked`, `data-[state=active]` for `data-active`,
-`data-[orientation=…]` for `data-horizontal`). What stays Ponos' is said in a comment on the
-spot: the layout of a window or a popover (its gap, its width), a `group-has-*` that
+The components of `frontend/src/components/ui/` are built on Base UI, as Brand Assets' are:
+a part draws another element through its `render` prop, and says its state with an attribute
+of its own (`data-open`, `data-closed`, `data-checked`, `data-active`, `data-popup-open` on
+what opened it). Those Brand Assets ships too — button, badge, card, input, label, checkbox,
+tabs, popover, dialog, alert dialog, select, sonner — are its code with the console's
+settings; the menu, the tooltip, the sheet and the collapsible, which it lacks, are written
+here in the same way. To follow a change, read
+`https://hermez.dev/brand-assets/r/<name>.json` and carry it over: `shadcn add --overwrite`
+would undo what stays Ponos', said in a comment on the spot — the layout of a window or a
+popover (its gap, its width), a list that opens under its field, a `group-has-*` that
 `stylesheet.test.ts` refuses, a toast that follows the console's theme and wears the robot.
+
+Three things to know when using them. A link that looks like a button is a `ButtonLink`, not
+a `Button` with a `render`, which would tell a screen reader it is a button. A `Button` in a
+form sends it only with `type="submit"`: Base UI makes it a plain one. And a `Select` whose
+values are not its words hands both as `items`, or its field shows the value.
 
 `pnpm test` runs `src/lib/*.test.ts` with Node's own test runner, which reads TypeScript as it
 is (Node 22.18 or later): what it covers is what the message bar decides without a page —

@@ -194,14 +194,16 @@ export function AttachedGallery({ items, align }: { items: Attached[]; align: "s
                 <AttachmentDescription>{humanSize(item.size)}</AttachmentDescription>
               </AttachmentContent>
               {/* A document opens where the browser reads it best: a tab. */}
-              <AttachmentTrigger asChild>
-                <a
-                  href={attachmentUrl(item.id)}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={t("Open {{name}}", { name: item.name })}
-                />
-              </AttachmentTrigger>
+              <AttachmentTrigger
+                render={
+                  <a
+                    href={attachmentUrl(item.id)}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={t("Open {{name}}", { name: item.name })}
+                  />
+                }
+              />
             </Attachment>
           ) : (
             <button

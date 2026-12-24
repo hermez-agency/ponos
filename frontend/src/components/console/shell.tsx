@@ -141,19 +141,21 @@ function SyncLine() {
 
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <span
-          className={cn(
-            "flex items-center gap-1.5 px-2 font-mono text-[0.7rem]",
-            troubled ? "text-warning" : "text-muted-foreground"
-          )}
-        >
+      <TooltipTrigger
+        render={
           <span
-            className={cn("size-1.5 shrink-0 rounded-full", troubled ? "bg-warning" : "bg-success")}
-          />
-          <span>{t("synced {{age}}", { age })}</span>
-        </span>
-      </TooltipTrigger>
+            className={cn(
+              "flex items-center gap-1.5 px-2 font-mono text-[0.7rem]",
+              troubled ? "text-warning" : "text-muted-foreground"
+            )}
+          >
+            <span
+              className={cn("size-1.5 shrink-0 rounded-full", troubled ? "bg-warning" : "bg-success")}
+            />
+            <span>{t("synced {{age}}", { age })}</span>
+          </span>
+        }
+      />
       <TooltipContent>
         {said.map((line) => (
           <div key={line}>{line}</div>
@@ -232,22 +234,24 @@ export function TopBarEnd() {
   return (
     <>
       <Tooltip>
-        <TooltipTrigger asChild>
-          <span
-            className={cn(
-              "flex items-center gap-1.5 px-2 font-mono text-[0.7rem]",
-              connection === "live" ? "text-success" : "text-muted-foreground"
-            )}
-          >
+        <TooltipTrigger
+          render={
             <span
               className={cn(
-                "size-1.5 shrink-0 rounded-full",
-                connection === "live" ? "bg-success" : "bg-warning animate-pulse"
+                "flex items-center gap-1.5 px-2 font-mono text-[0.7rem]",
+                connection === "live" ? "text-success" : "text-muted-foreground"
               )}
-            />
-            <span>{word}</span>
-          </span>
-        </TooltipTrigger>
+            >
+              <span
+                className={cn(
+                  "size-1.5 shrink-0 rounded-full",
+                  connection === "live" ? "bg-success" : "bg-warning animate-pulse"
+                )}
+              />
+              <span>{word}</span>
+            </span>
+          }
+        />
         <TooltipContent>{t("event stream")}</TooltipContent>
       </Tooltip>
 
@@ -255,17 +259,19 @@ export function TopBarEnd() {
 
       {/* The palette's way in for a mouse, and where its shortcut is learnt. */}
       <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={openPalette}
-            aria-label={t("Search")}
-            aria-keyshortcuts={palette.aria}
-          >
-            <Search />
-          </Button>
-        </TooltipTrigger>
+        <TooltipTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={openPalette}
+              aria-label={t("Search")}
+              aria-keyshortcuts={palette.aria}
+            >
+              <Search />
+            </Button>
+          }
+        />
         <TooltipContent>{`${t("search a page, a project, a ticket")} · ${palette.label}`}</TooltipContent>
       </Tooltip>
 
@@ -315,32 +321,36 @@ export function SidebarFooter() {
       </div>
       <div className="flex items-center gap-1">
         <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={reread}
-              aria-label={t("Resynchronise now")}
-            >
-              <RefreshCw />
-            </Button>
-          </TooltipTrigger>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={reread}
+                aria-label={t("Resynchronise now")}
+              >
+                <RefreshCw />
+              </Button>
+            }
+          />
           <TooltipContent>
             {t("resynchronise now: the whole board read again, the refused moves sent again")}
           </TooltipContent>
         </Tooltip>
 
         <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={toggle}
-              aria-label={theme === "dark" ? t("Switch to the light theme") : t("Switch to the dark theme")}
-            >
-              {theme === "dark" ? <Sun /> : <Moon />}
-            </Button>
-          </TooltipTrigger>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={toggle}
+                aria-label={theme === "dark" ? t("Switch to the light theme") : t("Switch to the dark theme")}
+              >
+                {theme === "dark" ? <Sun /> : <Moon />}
+              </Button>
+            }
+          />
           <TooltipContent>{theme === "dark" ? t("go light") : t("go dark")}</TooltipContent>
         </Tooltip>
       </div>

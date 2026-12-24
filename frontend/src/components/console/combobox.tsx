@@ -16,9 +16,9 @@ import { cn } from "@/lib/utils"
 
 /* A select you can type into: shadcn's combobox, a popover over cmdk.
  *
- * The package's select is Radix's, which answers a key with the first option
- * that starts with it and nothing more — fine for three priorities, not for a
- * board's worth of projects. The options are still the field's own
+ * The package's select answers a key with the first option that starts with it
+ * and nothing more — fine for three priorities, not for a board's worth of
+ * projects. The options are still the field's own
  * (`getValueOptions`, loaded by the form as for its select), and so is the
  * value written back: only the way of picking one changed.
  *
@@ -55,45 +55,44 @@ export const ComboboxInputController: InputControllerComponentInterface = ({
     // Modal, or the dialog the form is drawn in keeps the wheel from
     // scrolling a long list.
     <Popover open={open} onOpenChange={setOpen} modal>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          id={formInput.id}
-          name={formInput.name}
-          role="combobox"
-          aria-expanded={open}
-          aria-haspopup="listbox"
-          onKeyDown={(event) => {
-            if (open || event.ctrlKey || event.metaKey || event.altKey) return
-            if (event.key === "ArrowDown") {
-              event.preventDefault()
-              show()
-            } else if (event.key.length === 1 && event.key !== " ") {
-              event.preventDefault()
-              show(event.key)
-            }
-          }}
-          className={cn(
-            "border-input focus-visible:border-ring focus-visible:ring-ring/50 flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border bg-transparent px-3 py-2 text-left text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px]",
-            !chosen && "text-muted-foreground"
-          )}
-        >
-          <span className="truncate">{chosen ? said(chosen) : t(formInput.placeholder ?? "Select...")}</span>
-          <ChevronsUpDown className="text-muted-foreground size-4 shrink-0 opacity-50" />
-        </button>
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          <button
+            type="button"
+            id={formInput.id}
+            name={formInput.name}
+            role="combobox"
+            aria-expanded={open}
+            aria-haspopup="listbox"
+            onKeyDown={(event) => {
+              if (open || event.ctrlKey || event.metaKey || event.altKey) return
+              if (event.key === "ArrowDown") {
+                event.preventDefault()
+                show()
+              } else if (event.key.length === 1 && event.key !== " ") {
+                event.preventDefault()
+                show(event.key)
+              }
+            }}
+            className={cn(
+              "border-input focus-visible:border-ring focus-visible:ring-ring/50 flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border bg-transparent px-3 py-2 text-left text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px]",
+              !chosen && "text-muted-foreground"
+            )}
+          >
+            <span className="truncate">{chosen ? said(chosen) : t(formInput.placeholder ?? "Select...")}</span>
+            <ChevronsUpDown className="text-muted-foreground size-4 shrink-0 opacity-50" />
+          </button>
+        }
+      />
       <PopoverContent
         align="start"
-        className="w-(--radix-popover-trigger-width) p-0"
-        // The dialog under it would take Escape as its own and close too.
-        onEscapeKeyDown={(event) => event.stopPropagation()}
+        className="w-(--anchor-width) p-0"
         // The letter that opened the list is the start of the search, not a
         // selection the next letter would replace.
-        onOpenAutoFocus={(event) => {
-          event.preventDefault()
+        initialFocus={() => {
           const field = searchField.current
-          field?.focus()
           field?.setSelectionRange(field.value.length, field.value.length)
+          return field
         }}
       >
         <Command>

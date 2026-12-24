@@ -2,7 +2,7 @@ import * as React from "react"
 import { format } from "date-fns"
 import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, ChevronRight, ChevronUp, Download } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
+import { Button, ButtonLink } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -251,12 +251,16 @@ function PeriodPicker({ read, project }: { read: Read; project?: string }) {
         </TabsList>
       </Tabs>
       {valid ? (
-        <Button variant="outline" size="sm" asChild>
-          <a href={spendingLink(period.from, period.to, project)} download>
-            <Download aria-hidden />
-            {t("Export (CSV)")}
-          </a>
-        </Button>
+        <ButtonLink
+          variant="outline"
+          size="sm"
+          render={
+            <a href={spendingLink(period.from, period.to, project)} download>
+              <Download aria-hidden />
+              {t("Export (CSV)")}
+            </a>
+          }
+        />
       ) : null}
     </div>
   )
@@ -428,7 +432,7 @@ const KINDS = [
   { key: "diagnostic", label: "Diagnostic" },
 ]
 
-// Radix's select takes no empty value: these stand for "every one" and "none".
+// A select takes no empty value: these stand for "every one" and "none".
 const EVERY = "*"
 const NONE = "-"
 
@@ -476,26 +480,34 @@ function MadeChart({ made, project }: { made: Made; project?: string }) {
       ? t("week of {{day}}", { day: date(bucket).toLocaleDateString(locale(), { day: "numeric", month: "short" }) })
       : date(bucket).toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "long" })
 
+  const kinds = [
+    { value: EVERY, label: t("All types") },
+    ...KINDS.map((one) => ({ value: one.key, label: t(one.label) })),
+    { value: NONE, label: t("No type") },
+  ]
+
   return (
     <div className="flex min-w-0 flex-col gap-2.5" data-slot="made-chart">
       <div className="flex flex-wrap items-center gap-2">
-        <Select value={kind} onValueChange={setKind}>
+        <Select value={kind} items={kinds} onValueChange={setKind}>
           <SelectTrigger size="sm" className="h-7 text-xs" aria-label={t("Type")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={EVERY}>{t("All types")}</SelectItem>
-            {KINDS.map((one) => (
-              <SelectItem key={one.key} value={one.key}>
-                {t(one.label)}
+            {kinds.map((one) => (
+              <SelectItem key={one.value} value={one.value}>
+                {one.label}
               </SelectItem>
             ))}
-            <SelectItem value={NONE}>{t("No type")}</SelectItem>
           </SelectContent>
         </Select>
         {project === undefined ? (
           <Select
             value={chosen === null ? EVERY : chosen || NONE}
+            items={[
+              { value: EVERY, label: t("All projects") },
+              ...projects.map((name) => ({ value: name || NONE, label: name || t("No project") })),
+            ]}
             onValueChange={(value) => setChosen(value === EVERY ? null : value === NONE ? "" : value)}
           >
             <SelectTrigger size="sm" className="h-7 max-w-48 text-xs" aria-label={t("Project")}>

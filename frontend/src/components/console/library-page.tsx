@@ -15,7 +15,7 @@ import {
 import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, ButtonLink } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { api, libraryUrl, why } from "@/lib/api"
@@ -288,11 +288,16 @@ function LibraryTab() {
           <Eye />
         </Button>
       ) : null}
-      <Button size="icon-sm" variant="ghost" aria-label={t("Download")} asChild>
-        <a href={libraryUrl(file.id, true)} download={file.name}>
-          <Download />
-        </a>
-      </Button>
+      <ButtonLink
+        size="icon-sm"
+        variant="ghost"
+        aria-label={t("Download")}
+        render={
+          <a href={libraryUrl(file.id, true)} download={file.name}>
+            <Download />
+          </a>
+        }
+      />
       {mayAct ? (
         <>
           <Button size="icon-sm" variant="ghost" aria-label={t("Edit")} onClick={() => setEditing(file.id)}>

@@ -118,7 +118,7 @@ export const WAY = "h-11 text-base"
 export function Onward({
   children,
   ...props
-}: Omit<React.ComponentProps<typeof Button>, "asChild" | "size" | "variant">) {
+}: Omit<React.ComponentProps<typeof Button>, "render" | "size" | "variant">) {
   const t = useT()
   return (
     <Button type="button" {...props} className={cn(WAY, "px-5")}>

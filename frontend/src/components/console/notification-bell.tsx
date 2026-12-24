@@ -60,29 +60,33 @@ export function NotificationBell() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <Tooltip>
-        <TooltipTrigger asChild>
-          <PopoverTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="relative"
-              aria-label={
-                unread ? t("Notifications, {{count}} unread", { count: String(unread) }) : t("Notifications")
-              }
-            >
-              <BellIcon />
-              {label ? (
-                <span
-                  aria-hidden
-                  data-testid="bell-badge"
-                  className="bg-destructive absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[0.6rem] leading-none text-destructive-foreground dark:text-background"
+        <TooltipTrigger
+          render={
+            <PopoverTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="relative"
+                  aria-label={
+                    unread ? t("Notifications, {{count}} unread", { count: String(unread) }) : t("Notifications")
+                  }
                 >
-                  {label}
-                </span>
-              ) : null}
-            </Button>
-          </PopoverTrigger>
-        </TooltipTrigger>
+                  <BellIcon />
+                  {label ? (
+                    <span
+                      aria-hidden
+                      data-testid="bell-badge"
+                      className="bg-destructive absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[0.6rem] leading-none text-destructive-foreground dark:text-background"
+                    >
+                      {label}
+                    </span>
+                  ) : null}
+                </Button>
+              }
+            />
+          }
+        />
         <TooltipContent>{t("what asks for your attention")}</TooltipContent>
       </Tooltip>
       <PopoverContent

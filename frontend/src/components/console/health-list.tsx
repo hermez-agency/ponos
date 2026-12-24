@@ -1,7 +1,7 @@
 import * as React from "react"
 import { AlertTriangle, ChevronRight, ExternalLink, OctagonAlert, X } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
+import { Button, ButtonLink } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { blocking, dismissKey, dismissible, fixParams, quoted } from "@/lib/health"
 import type { HealthCheck } from "@/lib/types"
@@ -41,96 +41,101 @@ function Problem({
   const params = quoted(fixParams(check), french)
   const detailed = Boolean(check.cause || check.steps.length || check.notes.length || check.evidence)
   return (
-    <Collapsible asChild open={more} onOpenChange={setMore}>
-      <li
-        className={cn(
-          "flex flex-col gap-1.5 rounded-lg border px-3 py-2 text-sm",
-          error ? "border-destructive/40 bg-destructive/5" : "border-warning/40 bg-warning/5"
-        )}
-        data-testid="health-check"
-        data-code={check.code}
-        data-state={check.state}
-      >
-        <div className="flex items-center gap-2">
-          <Icon className={cn("size-4 shrink-0", error ? "text-destructive" : "text-warning")} />
-          <p className="min-w-0 flex-1">
-            <span className="font-medium">{t(check.title, own)}</span>
-            <span className="text-muted-foreground"> — {t(check.said, own)}</span>
-          </p>
-          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-            {check.url ? (
-              <Button asChild variant="outline" size="sm">
+    <Collapsible
+      open={more}
+      onOpenChange={setMore}
+      render={<li />}
+      className={cn(
+        "flex flex-col gap-1.5 rounded-lg border px-3 py-2 text-sm",
+        error ? "border-destructive/40 bg-destructive/5" : "border-warning/40 bg-warning/5"
+      )}
+      data-testid="health-check"
+      data-code={check.code}
+      data-state={check.state}
+    >
+      <div className="flex items-center gap-2">
+        <Icon className={cn("size-4 shrink-0", error ? "text-destructive" : "text-warning")} />
+        <p className="min-w-0 flex-1">
+          <span className="font-medium">{t(check.title, own)}</span>
+          <span className="text-muted-foreground"> — {t(check.said, own)}</span>
+        </p>
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+          {check.url ? (
+            <ButtonLink
+              variant="outline"
+              size="sm"
+              render={
                 <a href={check.url} target="_blank" rel="noreferrer">
                   <ExternalLink />
                   {t("Open the link")}
                 </a>
-              </Button>
-            ) : null}
-            {/* A fix writes the configuration: an admin's. */}
-            {check.fix && isAdmin() ? (
-              <ConfirmDialog
-                title={t("Configure automatically?")}
-                description={t(check.fix.confirm, params)}
-                confirm={t(check.fix.label)}
-                onConfirm={() => onFix(check)}
-                trigger={
-                  <Button size="sm" data-testid="health-fix">
-                    {t(check.fix.label)}
-                  </Button>
-                }
-              />
-            ) : null}
-            {detailed ? (
-              <CollapsibleTrigger
-                className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex items-center gap-1 rounded-md px-1 text-xs outline-none focus-visible:ring-2"
-                data-testid="health-detail-toggle"
-              >
-                {chevron(more)}
-                {t("Details")}
-              </CollapsibleTrigger>
-            ) : null}
-            {onHide ? (
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={onHide}
-                aria-label={t("Hide this warning")}
-                data-testid="health-dismiss"
-              >
-                <X />
-              </Button>
-            ) : null}
-          </div>
+              }
+            />
+          ) : null}
+          {/* A fix writes the configuration: an admin's. */}
+          {check.fix && isAdmin() ? (
+            <ConfirmDialog
+              title={t("Configure automatically?")}
+              description={t(check.fix.confirm, params)}
+              confirm={t(check.fix.label)}
+              onConfirm={() => onFix(check)}
+              trigger={
+                <Button size="sm" data-testid="health-fix">
+                  {t(check.fix.label)}
+                </Button>
+              }
+            />
+          ) : null}
+          {detailed ? (
+            <CollapsibleTrigger
+              className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex items-center gap-1 rounded-md px-1 text-xs outline-none focus-visible:ring-2"
+              data-testid="health-detail-toggle"
+            >
+              {chevron(more)}
+              {t("Details")}
+            </CollapsibleTrigger>
+          ) : null}
+          {onHide ? (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={onHide}
+              aria-label={t("Hide this warning")}
+              data-testid="health-dismiss"
+            >
+              <X />
+            </Button>
+          ) : null}
         </div>
-        {detailed ? (
-          <CollapsibleContent className="text-muted-foreground flex flex-col gap-1 pl-6 text-xs" data-testid="health-detail">
-            {check.cause ? (
-              <p>
-                {t("Probable cause:")} {t(check.cause, own)}
-              </p>
-            ) : null}
-            {check.steps.length ? (
-              <ol className="list-decimal pl-4">
-                {check.steps.map((step) => (
-                  <li key={step}>{t(step, params)}</li>
-                ))}
-              </ol>
-            ) : null}
-            {check.notes.length ? (
-              <ul className="list-disc pl-4">
-                {check.notes.map((note) => (
-                  <li key={note.name}>
-                    <span className="font-medium">{french ? `« ${note.name} »` : `“${note.name}”`}</span> : {note.said.map((said) => t(said)).join(" ; ")}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {check.evidence ? (
-              <pre className="font-mono text-[0.7rem] break-words whitespace-pre-wrap opacity-80">{check.evidence}</pre>
-            ) : null}
-          </CollapsibleContent>
-        ) : null}
-      </li>
+      </div>
+      {detailed ? (
+        <CollapsibleContent className="text-muted-foreground flex flex-col gap-1 pl-6 text-xs" data-testid="health-detail">
+          {check.cause ? (
+            <p>
+              {t("Probable cause:")} {t(check.cause, own)}
+            </p>
+          ) : null}
+          {check.steps.length ? (
+            <ol className="list-decimal pl-4">
+              {check.steps.map((step) => (
+                <li key={step}>{t(step, params)}</li>
+              ))}
+            </ol>
+          ) : null}
+          {check.notes.length ? (
+            <ul className="list-disc pl-4">
+              {check.notes.map((note) => (
+                <li key={note.name}>
+                  <span className="font-medium">{french ? `« ${note.name} »` : `“${note.name}”`}</span> : {note.said.map((said) => t(said)).join(" ; ")}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {check.evidence ? (
+            <pre className="font-mono text-[0.7rem] break-words whitespace-pre-wrap opacity-80">{check.evidence}</pre>
+          ) : null}
+        </CollapsibleContent>
+      ) : null}
     </Collapsible>
   )
 }

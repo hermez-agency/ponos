@@ -3,7 +3,7 @@ import { CatchBoundary } from "@tanstack/react-router"
 import { TriangleAlert } from "lucide-react"
 
 import { EmptyState } from "@/components/console/empty-state"
-import { Button } from "@/components/ui/button"
+import { Button, ButtonLink } from "@/components/ui/button"
 import { useT } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
@@ -28,9 +28,13 @@ export function ErrorScreen({ error, whole }: { error: unknown; whole?: boolean 
             <Button size="sm" onClick={() => window.location.reload()}>
               {t("Reload")}
             </Button>
-            <Button asChild variant="outline" size="sm">
-              <a href="/?view=console/tickets/list">{t("Back to the board")}</a>
-            </Button>
+            <ButtonLink
+              variant="outline"
+              size="sm"
+              render={
+                <a href="/?view=console/tickets/list">{t("Back to the board")}</a>
+              }
+            />
           </>
         }
       >

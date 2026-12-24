@@ -158,14 +158,6 @@ interface ShellProps extends RecordWindowHead {
  * transition, a few milliseconds at a time, while the frame comes in. */
 const useDrawn = () => React.useDeferredValue(true, false)
 
-/* The frame itself takes the focus, not the first thing in it that can: that
- * was the goal's choice, under the title, ringed as if it were what the frame
- * is for. Tab goes on from the top all the same. */
-function focusItself(event: Event) {
-  event.preventDefault()
-  ;(event.currentTarget as HTMLElement | null)?.focus({ preventScroll: true })
-}
-
 function RecordHeader({
   eyebrow,
   title,
@@ -199,17 +191,20 @@ function RecordHeader({
           <Maximize2 />
         </Link>
       ) : null}
-      <DialogClose asChild>
-        <Button variant="ghost" size="icon-sm" title={t("Close")} aria-label={t("Close")}>
-          <XIcon />
-        </Button>
-      </DialogClose>
+      <DialogClose
+        render={
+          <Button variant="ghost" size="icon-sm" title={t("Close")} aria-label={t("Close")}>
+            <XIcon />
+          </Button>
+        }
+      />
     </DialogHeader>
   )
 }
 
 function RecordWindow({ onClose, className, children, ...head }: ShellProps & { className?: string }) {
   const drawn = useDrawn()
+  const frame = React.useRef<HTMLDivElement>(null)
   return (
     <Dialog open onOpenChange={(next) => (next ? undefined : onClose())}>
       <DialogContent
@@ -218,9 +213,11 @@ function RecordWindow({ onClose, className, children, ...head }: ShellProps & { 
         // Said out loud, though the page behind is already hidden from a screen
         // reader while it is open: some read the attribute and nothing else.
         aria-modal="true"
-        onOpenAutoFocus={focusItself}
-        // Described by its line under the title when it has one.
-        {...(head.description ? {} : { "aria-describedby": undefined })}
+        ref={frame}
+        // The frame itself takes the focus, not the first thing in it that can:
+        // that was the goal's choice, under the title, ringed as if it were what
+        // the frame is for. Tab goes on from the top all the same.
+        initialFocus={frame}
         className={cn("gap-0 p-0 outline-none sm:max-w-3xl", className)}
       >
         <RecordHeader {...head} />
@@ -251,7 +248,7 @@ export function SidePanel({
   children,
   ...content
 }: ShellProps &
-  Omit<React.ComponentProps<typeof SheetContent>, "title" | "children"> & {
+  Omit<React.ComponentProps<typeof SheetContent>, "title" | "children" | "ref"> & {
     /** How wide, where the screen has the room; 48rem without. */
     width?: string
     modal?: boolean
@@ -259,13 +256,20 @@ export function SidePanel({
     bodyRef?: React.Ref<HTMLDivElement>
   }) {
   const drawn = useDrawn()
+  const frame = React.useRef<HTMLDivElement>(null)
   return (
-    <Sheet open modal={modal} onOpenChange={(next) => (next ? undefined : onClose())}>
+    <Sheet
+      open
+      modal={modal}
+      disablePointerDismissal={!modal}
+      onOpenChange={(next) => (next ? undefined : onClose())}
+    >
       <SheetContent
         showCloseButton={false}
         aria-modal={modal ? "true" : undefined}
-        onOpenAutoFocus={focusItself}
-        {...(description ? {} : { "aria-describedby": undefined })}
+        ref={frame}
+        // As the window's: the focus is the frame's.
+        initialFocus={frame}
         {...content}
         className="w-full gap-0 text-sm outline-none sm:w-[min(48rem,calc(100vw-3rem))] sm:max-w-none"
         // An inline width rather than a breakpoint class: the first load's stylesheet is held to a budget.

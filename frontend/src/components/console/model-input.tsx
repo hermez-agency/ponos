@@ -48,32 +48,32 @@ export function ModelChoice({
   return (
     // Modal, or the dialog the field is drawn in keeps the wheel from scrolling the list.
     <Popover open={open} onOpenChange={setOpen} modal>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          id={id}
-          name={name}
-          role="combobox"
-          aria-expanded={open}
-          aria-haspopup="listbox"
-          aria-label={label}
-          data-model-choice
-          className={cn(
-            "border-input focus-visible:border-ring focus-visible:ring-ring/50 flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border bg-transparent px-3 py-2 text-left text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px]",
-            !value && "text-muted-foreground",
-            className
-          )}
-        >
-          <span className="truncate">{shown}</span>
-          <ChevronsUpDown className="text-muted-foreground size-4 shrink-0 opacity-50" />
-        </button>
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          <button
+            type="button"
+            id={id}
+            name={name}
+            role="combobox"
+            aria-expanded={open}
+            aria-haspopup="listbox"
+            aria-label={label}
+            data-model-choice
+            className={cn(
+              "border-input focus-visible:border-ring focus-visible:ring-ring/50 flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border bg-transparent px-3 py-2 text-left text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px]",
+              !value && "text-muted-foreground",
+              className
+            )}
+          >
+            <span className="truncate">{shown}</span>
+            <ChevronsUpDown className="text-muted-foreground size-4 shrink-0 opacity-50" />
+          </button>
+        }
+      />
       <PopoverContent
         align="start"
         className="w-80 max-w-[90vw] p-0"
         data-model-list
-        // The dialog under it would take Escape as its own and close too.
-        onEscapeKeyDown={(event) => event.stopPropagation()}
       >
         <ModelList
           model={value}

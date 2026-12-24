@@ -1,5 +1,5 @@
 import * as React from "react"
-import * as SelectPrimitive from "@radix-ui/react-select"
+import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { ChevronDown, SlidersHorizontal } from "lucide-react"
 import { InputControllerProvider, getFormInputsFromForm, useFormContext } from "react-data-form"
 
@@ -108,16 +108,18 @@ export function FilterSelect({
   const chosen = options.find((option) => option.value === value)
   const on = value !== resting
   return (
-    /* Positioned: Radix draws a native select beside it, absolutely, and one
+    /* Positioned: the select draws a hidden field of its own beside it, and one
      * placed against the page rather than against the bar widens a phone's
      * screen. */
     <div className="relative">
       <Select value={value || ANY} onValueChange={(next) => onChange(next === ANY ? "" : next)}>
-        <SelectPrimitive.Trigger asChild>
-          <FilterButton label={label} on={on} aria-label={label} className={className} {...props}>
-            {chosen && (on || always) ? chosen.label : null}
-          </FilterButton>
-        </SelectPrimitive.Trigger>
+        <SelectPrimitive.Trigger
+          render={
+            <FilterButton label={label} on={on} aria-label={label} className={className} {...props}>
+              {chosen && (on || always) ? chosen.label : null}
+            </FilterButton>
+          }
+        />
         <SelectContent>
           {options.map((option) => (
             <SelectItem key={option.value || ANY} value={option.value || ANY}>

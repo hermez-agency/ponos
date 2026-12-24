@@ -11,7 +11,7 @@ import {
 import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, ButtonLink } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { ModelChoice } from "@/components/console/model-input"
@@ -128,21 +128,29 @@ function Delivered({ decision }: { decision: Decision }) {
         {decision.facts ? <p className="text-muted-foreground text-xs">{decision.facts}</p> : null}
         <div className="flex flex-wrap items-center gap-1.5">
           {decision.pull_request ? (
-            <Button asChild variant="outline" size="sm">
-              <a href={decision.pull_request} target="_blank" rel="noreferrer">
-                <GitPullRequest />
-                {t("Pull request")}
-                <ExternalLink className="opacity-60" />
-              </a>
-            </Button>
+            <ButtonLink
+              variant="outline"
+              size="sm"
+              render={
+                <a href={decision.pull_request} target="_blank" rel="noreferrer">
+                  <GitPullRequest />
+                  {t("Pull request")}
+                  <ExternalLink className="opacity-60" />
+                </a>
+              }
+            />
           ) : null}
           {checks?.link ? (
-            <Button asChild variant="outline" size="sm">
-              <a href={checks.link} target="_blank" rel="noreferrer">
-                {t("CI")}
-                <ExternalLink className="opacity-60" />
-              </a>
-            </Button>
+            <ButtonLink
+              variant="outline"
+              size="sm"
+              render={
+                <a href={checks.link} target="_blank" rel="noreferrer">
+                  {t("CI")}
+                  <ExternalLink className="opacity-60" />
+                </a>
+              }
+            />
           ) : null}
           <Badge
             variant="outline"

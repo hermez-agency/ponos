@@ -177,24 +177,28 @@ export function MachineTerminal({
               : t("Disconnected")}
         </span>
         <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={full ? t("Leave full screen") : t("Full screen")}
-              onClick={toggleFull}
-            >
-              {full ? <Minimize2 /> : <Maximize2 />}
-            </Button>
-          </TooltipTrigger>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={full ? t("Leave full screen") : t("Full screen")}
+                onClick={toggleFull}
+              >
+                {full ? <Minimize2 /> : <Maximize2 />}
+              </Button>
+            }
+          />
           <TooltipContent>{full ? t("Leave full screen") : t("Full screen")}</TooltipContent>
         </Tooltip>
         <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label={t("Close the terminal")} onClick={onClose}>
-              <X />
-            </Button>
-          </TooltipTrigger>
+          <TooltipTrigger
+            render={
+              <Button variant="ghost" size="icon-sm" aria-label={t("Close the terminal")} onClick={onClose}>
+                <X />
+              </Button>
+            }
+          />
           <TooltipContent>{t("Close the terminal")}</TooltipContent>
         </Tooltip>
       </div>

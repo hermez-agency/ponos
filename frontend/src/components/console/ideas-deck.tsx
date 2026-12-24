@@ -66,17 +66,19 @@ export function IdeasButton({
   } as const
   const button = inline ? (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          className={cn("group/ideas text-primary hover:text-primary hover:bg-primary/10", className)}
-          aria-label={label}
-          {...shared}
-        >
-          {mascot}
-        </Button>
-      </TooltipTrigger>
+      <TooltipTrigger
+        render={
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            className={cn("group/ideas text-primary hover:text-primary hover:bg-primary/10", className)}
+            aria-label={label}
+            {...shared}
+          >
+            {mascot}
+          </Button>
+        }
+      />
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>
   ) : (

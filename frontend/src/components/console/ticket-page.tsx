@@ -391,7 +391,7 @@ function useBrief(page: TicketDetail | undefined, finished: boolean) {
  * one's.
  */
 const TRIGGER =
-  "data-[state=active]:border-b-primary dark:data-[state=active]:border-b-primary -mb-px h-10 flex-none rounded-none border-0 border-b-2 border-transparent bg-transparent px-2.5 data-[state=active]:bg-transparent dark:data-[state=active]:bg-transparent data-[state=active]:shadow-none sm:px-3"
+  "data-active:border-b-primary dark:data-active:border-b-primary -mb-px h-10 flex-none rounded-none border-0 border-b-2 border-transparent bg-transparent px-2.5 data-active:bg-transparent dark:data-active:bg-transparent data-active:shadow-none sm:px-3"
 
 const TABS = ["result", "mission", "discussion", "live"] as const
 type Tab = (typeof TABS)[number]

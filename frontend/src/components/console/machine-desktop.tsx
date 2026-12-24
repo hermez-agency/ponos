@@ -151,31 +151,37 @@ export function MachineDesktop({
               : t("Disconnected")}
         </span>
         <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant={resize ? "secondary" : "ghost"}
-              size="icon-sm"
-              aria-pressed={resize}
-              aria-label={t("Resize the desktop to this window")}
-              disabled={!live}
-              onClick={() => setResize((now) => !now)}
-            >
-              <ArrowLeftRight />
-            </Button>
-          </TooltipTrigger>
+          <TooltipTrigger
+            render={
+              <Button
+                variant={resize ? "secondary" : "ghost"}
+                size="icon-sm"
+                aria-pressed={resize}
+                aria-label={t("Resize the desktop to this window")}
+                disabled={!live}
+                onClick={() => setResize((now) => !now)}
+              >
+                <ArrowLeftRight />
+              </Button>
+            }
+          />
           <TooltipContent className="max-w-64">
             {t("Resize the desktop to this window — for everyone, the sessions' browsers included. Off, it is scaled to fit.")}
           </TooltipContent>
         </Tooltip>
         <Popover>
           <Tooltip>
-            <TooltipTrigger asChild>
-              <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon-sm" aria-label={t("Clipboard")} disabled={!live}>
-                  <Copy />
-                </Button>
-              </PopoverTrigger>
-            </TooltipTrigger>
+            <TooltipTrigger
+              render={
+                <PopoverTrigger
+                  render={
+                    <Button variant="ghost" size="icon-sm" aria-label={t("Clipboard")} disabled={!live}>
+                      <Copy />
+                    </Button>
+                  }
+                />
+              }
+            />
             <TooltipContent>{t("Clipboard")}</TooltipContent>
           </Tooltip>
           <PopoverContent align="end" className="flex w-80 flex-col gap-2">
@@ -212,39 +218,45 @@ export function MachineDesktop({
           </PopoverContent>
         </Popover>
         <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant={typing ? "secondary" : "ghost"}
-              size="icon-sm"
-              aria-pressed={typing}
-              aria-label={t("Type on the desktop")}
-              disabled={!live}
-              onClick={() => setTyping((now) => !now)}
-            >
-              <Pencil />
-            </Button>
-          </TooltipTrigger>
+          <TooltipTrigger
+            render={
+              <Button
+                variant={typing ? "secondary" : "ghost"}
+                size="icon-sm"
+                aria-pressed={typing}
+                aria-label={t("Type on the desktop")}
+                disabled={!live}
+                onClick={() => setTyping((now) => !now)}
+              >
+                <Pencil />
+              </Button>
+            }
+          />
           <TooltipContent>{t("Type on the desktop")}</TooltipContent>
         </Tooltip>
         <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={full ? t("Leave full screen") : t("Full screen")}
-              onClick={toggleFull}
-            >
-              {full ? <Minimize2 /> : <Maximize2 />}
-            </Button>
-          </TooltipTrigger>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={full ? t("Leave full screen") : t("Full screen")}
+                onClick={toggleFull}
+              >
+                {full ? <Minimize2 /> : <Maximize2 />}
+              </Button>
+            }
+          />
           <TooltipContent>{full ? t("Leave full screen") : t("Full screen")}</TooltipContent>
         </Tooltip>
         <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label={t("Close the desktop")} onClick={onClose}>
-              <X />
-            </Button>
-          </TooltipTrigger>
+          <TooltipTrigger
+            render={
+              <Button variant="ghost" size="icon-sm" aria-label={t("Close the desktop")} onClick={onClose}>
+                <X />
+              </Button>
+            }
+          />
           <TooltipContent>{t("Close the desktop")}</TooltipContent>
         </Tooltip>
       </div>

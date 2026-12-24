@@ -155,12 +155,14 @@ export function IdeasSettingsButton() {
   if (!isAdmin()) return null
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm" variant="outline" data-slot="ideas-settings">
-          <Settings2 />
-          {t("Settings")}
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger
+        render={
+          <Button size="sm" variant="outline" data-slot="ideas-settings">
+            <Settings2 />
+            {t("Settings")}
+          </Button>
+        }
+      />
       {open ? <IdeasSettings onClose={() => setOpen(false)} /> : null}
     </Dialog>
   )
@@ -197,6 +199,10 @@ function IdeasSettings({ onClose }: { onClose: () => void }) {
     weekly: t("Every week"),
     hours: t("Every N hours"),
     cron: t("A cron expression"),
+  }
+  const scopes = {
+    all: t("All projects, the ones added later too"),
+    selected: t("Selected projects"),
   }
 
   const save = async () => {
@@ -251,7 +257,7 @@ function IdeasSettings({ onClose }: { onClose: () => void }) {
           <fieldset className="flex flex-col gap-3" data-slot="ideas-frequency">
             <legend className="mb-1 text-sm font-semibold">{t("Frequency")}</legend>
             <Row id="ideas-schedule" label={t("How often")}>
-              <Select value={draft.schedule} onValueChange={(schedule) => change({ schedule })}>
+              <Select value={draft.schedule} items={labels} onValueChange={(schedule) => change({ schedule })}>
                 <SelectTrigger id="ideas-schedule" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
@@ -266,7 +272,11 @@ function IdeasSettings({ onClose }: { onClose: () => void }) {
             </Row>
             {draft.schedule === "weekly" ? (
               <Row id="ideas-day" label={t("On which day")}>
-                <Select value={draft.day} onValueChange={(day) => change({ day })}>
+                <Select
+                  value={draft.day}
+                  items={WEEKDAYS.map((name, index) => ({ value: name, label: dayName(index, "long") }))}
+                  onValueChange={(day) => change({ day })}
+                >
                   <SelectTrigger id="ideas-day" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
@@ -314,13 +324,16 @@ function IdeasSettings({ onClose }: { onClose: () => void }) {
           <fieldset className="flex flex-col gap-3" data-slot="ideas-scope">
             <legend className="mb-1 text-sm font-semibold">{t("Projects")}</legend>
             <Row id="ideas-scope" label={t("Which projects")}>
-              <Select value={draft.scope} onValueChange={(scope) => change({ scope })}>
+              <Select value={draft.scope} items={scopes} onValueChange={(scope) => change({ scope })}>
                 <SelectTrigger id="ideas-scope" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">{t("All projects, the ones added later too")}</SelectItem>
-                  <SelectItem value="selected">{t("Selected projects")}</SelectItem>
+                  {Object.entries(scopes).map(([scope, label]) => (
+                    <SelectItem key={scope} value={scope}>
+                      {label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </Row>

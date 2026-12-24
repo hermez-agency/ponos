@@ -24,24 +24,26 @@ export function ChatId({ id, label = false }: { id: string; label?: boolean }) {
   if (!id) return null
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size={label ? "xs" : "icon-sm"}
-          className="text-muted-foreground font-mono"
-          aria-label={tt("Copy the identifier of this conversation")}
-          title={id}
-          data-chat-id={id}
-        >
-          <CopyIcon />
-          {label ? id : null}
-        </Button>
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size={label ? "xs" : "icon-sm"}
+            className="text-muted-foreground font-mono"
+            aria-label={tt("Copy the identifier of this conversation")}
+            title={id}
+            data-chat-id={id}
+          >
+            <CopyIcon />
+            {label ? id : null}
+          </Button>
+        }
+      />
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onSelect={() => void copy(id, id)} data-copy-id>
+        <DropdownMenuItem onClick={() => void copy(id, id)} data-copy-id>
           {tt("Copy the identifier")}
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => void copy(readPhrase(id), tt("the sentence"))} data-copy-phrase>
+        <DropdownMenuItem onClick={() => void copy(readPhrase(id), tt("the sentence"))} data-copy-phrase>
           {tt("Copy a sentence to read it")}
         </DropdownMenuItem>
       </DropdownMenuContent>

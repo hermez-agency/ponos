@@ -63,7 +63,7 @@ export function ProjectWindow({ close, children }: OpenFrameProps) {
         showCloseButton={false}
         aria-modal="true"
         aria-describedby={undefined}
-        className="max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=open]:slide-in-from-bottom max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 max-sm:data-[state=closed]:zoom-out-100 max-sm:data-[state=open]:zoom-in-100 sm:max-w-[640px] sm:rounded-2xl"
+        className="max-sm:data-closed:slide-out-to-bottom max-sm:data-open:slide-in-from-bottom max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 max-sm:data-closed:zoom-out-100 max-sm:data-open:zoom-in-100 sm:max-w-[640px] sm:rounded-2xl"
       >
         <ProjectWindowContext value={{ close, ticket, setTicket, source, setSource }}>{children}</ProjectWindowContext>
       </DialogContent>

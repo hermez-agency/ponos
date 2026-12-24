@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, CircleCheck, CircleX, ExternalLink, ServerCrash,
 import { useNavigate } from "react-resource-view"
 import { toast } from "sonner"
 
-import { Button } from "@/components/ui/button"
+import { Button, ButtonLink } from "@/components/ui/button"
 import { TicketId } from "@/components/console/ticket-id"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { Robot } from "@/components/console/robot"
@@ -241,7 +241,8 @@ function Series({ column, onClose }: { column: SeriesColumn; onClose: () => void
   }
 
   // The focus on the ticket on screen, each time another comes: a reader hears which.
-  React.useEffect(() => {
+  // Before the window sees that the pressed button is gone, and takes the focus itself.
+  React.useLayoutEffect(() => {
     if (current) panel.current?.focus({ preventScroll: true })
   }, [current])
 
@@ -259,10 +260,7 @@ function Series({ column, onClose }: { column: SeriesColumn; onClose: () => void
         aria-modal="true"
         onKeyDown={onKeyDown}
         // The focus goes to the ticket, not to the first button of the list.
-        onOpenAutoFocus={(event) => {
-          event.preventDefault()
-          panel.current?.focus({ preventScroll: true })
-        }}
+        initialFocus={() => panel.current ?? false}
         className="top-0 left-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 p-0 sm:top-4 sm:left-4 sm:h-[calc(100dvh-2rem)] sm:w-[calc(100%-2rem)] sm:max-w-none sm:rounded-2xl sm:border"
       >
         <header className="flex flex-col gap-2 border-b px-4 pt-3 pb-2 sm:px-6">
@@ -405,12 +403,16 @@ function Series({ column, onClose }: { column: SeriesColumn; onClose: () => void
               {t("Skip")}
               <ArrowRight />
             </Button>
-            <Button asChild variant="ghost" size="sm">
-              <a href={ticketHref(ticket.id)} target="_blank" rel="noreferrer">
-                <ExternalLink />
-                {t("Open the ticket")}
-              </a>
-            </Button>
+            <ButtonLink
+              variant="ghost"
+              size="sm"
+              render={
+                <a href={ticketHref(ticket.id)} target="_blank" rel="noreferrer">
+                  <ExternalLink />
+                  {t("Open the ticket")}
+                </a>
+              }
+            />
             <p className="text-muted-foreground ms-auto hidden font-mono text-xs lg:block">
               {column === "draft"
                 ? t("↵ or R: ready · A: abandon · → or J: skip · ← or K: previous · Esc: close")
@@ -580,7 +582,8 @@ function Recap({
   const t = useT()
   // Enter closes only here, at the end: the Close button holds the focus, so the key is the button's own.
   const close = React.useRef<HTMLButtonElement>(null)
-  React.useEffect(() => close.current?.focus({ preventScroll: true }), [])
+  // Given before the window sees that the pressed button is gone, and takes the focus itself.
+  React.useLayoutEffect(() => close.current?.focus({ preventScroll: true }), [])
   const said =
     column === "blocked"
       ? counted(done, "{{count}} ticket unblocked", "{{count}} tickets unblocked")

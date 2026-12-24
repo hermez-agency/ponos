@@ -131,48 +131,54 @@ export function TicketResult({
         {body.trim() && mode === "read" ? (
           <div className="flex flex-wrap items-center gap-1.5" data-slot="ticket-result-actions">
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm">
-                  <CopyIcon />
-                  {t("Copy")}
-                </Button>
-              </DropdownMenuTrigger>
+              <DropdownMenuTrigger
+                render={
+                  <Button variant="outline" size="sm">
+                    <CopyIcon />
+                    {t("Copy")}
+                  </Button>
+                }
+              />
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={() => void copy(plainText(body), t("the text"))}>
+                <DropdownMenuItem onClick={() => void copy(plainText(body), t("the text"))}>
                   {t("Copy the text")}
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => void copy(body.trim(), t("the Markdown"))}>
+                <DropdownMenuItem onClick={() => void copy(body.trim(), t("the Markdown"))}>
                   {t("Copy the Markdown")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm">
-                  <Download />
-                  {t("Download")}
-                </Button>
-              </DropdownMenuTrigger>
+              <DropdownMenuTrigger
+                render={
+                  <Button variant="outline" size="sm">
+                    <Download />
+                    {t("Download")}
+                  </Button>
+                }
+              />
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={() => download("md")}>{t("Markdown (.md)")}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => download("md")}>{t("Markdown (.md)")}</DropdownMenuItem>
                 {document ? (
-                  <DropdownMenuItem onSelect={() => download("pdf")}>{t("PDF (.pdf)")}</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => download("pdf")}>{t("PDF (.pdf)")}</DropdownMenuItem>
                 ) : null}
               </DropdownMenuContent>
             </DropdownMenu>
             {versions.length > 1 ? (
               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" data-slot="ticket-result-versions">
-                    <History />
-                    {t("Version {{n}}", { n: String(shown?.version ?? latest ?? 1) })}
-                  </Button>
-                </DropdownMenuTrigger>
+                <DropdownMenuTrigger
+                  render={
+                    <Button variant="ghost" size="sm" data-slot="ticket-result-versions">
+                      <History />
+                      {t("Version {{n}}", { n: String(shown?.version ?? latest ?? 1) })}
+                    </Button>
+                  }
+                />
                 <DropdownMenuContent align="end">
                   {versions.map((one) => (
                     <DropdownMenuItem
                       key={one.version}
-                      onSelect={() => setPicked(one.version === latest ? undefined : one.version)}
+                      onClick={() => setPicked(one.version === latest ? undefined : one.version)}
                     >
                       <span className="font-medium">{t("Version {{n}}", { n: String(one.version) })}</span>
                       <span className="text-muted-foreground text-xs">

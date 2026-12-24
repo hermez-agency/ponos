@@ -1,7 +1,7 @@
 import { CircleAlert, CircleCheck, ExternalLink, LoaderCircle, RefreshCw, Stethoscope } from "lucide-react"
 
 import { Command, Said } from "@/components/console/setup/bits"
-import { Button } from "@/components/ui/button"
+import { Button, ButtonLink } from "@/components/ui/button"
 import { useT } from "@/lib/i18n"
 import type { demoOutcome, StepKey } from "@/lib/setup"
 import type { Demo } from "@/lib/types"
@@ -53,12 +53,15 @@ export function DemoProgress({
           </span>
         </span>
         {demo.url ? (
-          <Button asChild variant="outline">
-            <a href={demo.url} target="_blank" rel="noreferrer">
-              {t("Open the ticket")}
-              <ExternalLink />
-            </a>
-          </Button>
+          <ButtonLink
+            variant="outline"
+            render={
+              <a href={demo.url} target="_blank" rel="noreferrer">
+                {t("Open the ticket")}
+                <ExternalLink />
+              </a>
+            }
+          />
         ) : null}
       </div>
       {outcome === "done" ? (
