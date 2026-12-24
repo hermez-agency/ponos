@@ -1,1 +1,0 @@
-export{U as DefaultViewComponent}from"./views-aBV5HQ-O.js";
