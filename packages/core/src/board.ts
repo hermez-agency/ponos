@@ -196,3 +196,6 @@ export function kindOf(option: unknown): Kind | "" {
   if (!wanted) return ""
   return KINDS.find((kind) => kindNames(kind).some((name) => casefold(name) === wanted)) ?? ""
 }
+
+/** The state of a pull request's checks, as the board's `CI` column says it. */
+export const CI_LABELS = { pending: "en cours", passed: "réussi", failed: "erreur" } as const

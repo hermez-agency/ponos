@@ -3,10 +3,12 @@
  * the machine is `@ponos/core/agent`, which Ponos Chat does not import.
  */
 
+export * from "./attachments.ts"
 export * from "./blocks.ts"
 export * from "./board.ts"
 export * from "./context.ts"
 export * from "./conversation.ts"
+export * from "./declared.ts"
 export * from "./effort.ts"
 export * from "./ids.ts"
 export * from "./kinds.ts"

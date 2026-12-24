@@ -20,6 +20,7 @@
     "build": "tsc -b"
   },
   "dependencies": {
+    "@ponos/core": "workspace:*",
     "drizzle-orm": "catalog:"
   },
   "devDependencies": {

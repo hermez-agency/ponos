@@ -10,11 +10,9 @@
 
 import { z } from "zod"
 
-import { KINDS, STATUS, type State } from "./board.ts"
+import { KINDS, STATUS } from "./board.ts"
 import { EFFORTS } from "./effort.ts"
 import { ascii, head, lines, trim, trimEnd } from "./text.ts"
-
-const STATES = Object.keys(STATUS) as [State, ...State[]]
 
 /** `""` inherits the project's or the file's « Force validated »; the two others overrule them. */
 export const VALIDATIONS = ["", "forced", "free"] as const
@@ -24,7 +22,7 @@ export const Ticket = z.object({
   title: z.string().default(""),
   /** The page of its project: see `projectless.ts`. */
   project: z.string().default(""),
-  status: z.enum(STATES).default("draft"),
+  status: z.enum(STATUS).default("draft"),
   priority: z.int().min(0).max(100).default(50),
   kind: z.enum(["", ...KINDS]).default(""),
   subtype: z.string().default(""),
