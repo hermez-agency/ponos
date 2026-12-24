@@ -13,7 +13,8 @@ import { GitHub } from "../src/github/github.ts"
 
 /** A folder of the case's own, gone with it. */
 export function folder(): string {
-  const path = mkdtempSync(join(tmpdir(), "ponos-daemon-"))
+  // Short: a socket's path is cut at some hundred characters, and `daemon.sock` is far down in it.
+  const path = mkdtempSync(join(tmpdir(), "d-"))
   onTestFinished(() => rmSync(path, { recursive: true, force: true }))
   return path
 }

@@ -158,7 +158,7 @@ function openRun(desk: ExecutionDesk, job: RunningJob, log: string, model: strin
         kind: job.kind || (isCode(project) ? "code" : "document"),
         project: project.name,
         agent: agent.name,
-        ...{ subtype, session, log, model, effort, chosen, escalated },
+        subtype, session, log, model, effort, chosen, escalated,
         parent: fork?.run ?? null,
         parent_position: fork?.position ?? null,
       },
@@ -175,12 +175,12 @@ function openRun(desk: ExecutionDesk, job: RunningJob, log: string, model: strin
 async function launched(desk: ExecutionDesk, job: RunningJob, first: Try): Promise<Outcome> {
   let last = first
   const carried = job.resume || job.fork !== null
-  let outcome = await session(desk, job, last)
+  let outcome = await played(desk, job, last)
   if (carried && isLost(outcome)) {
     desk.say("    ↻ that session could not be picked up — starting a new one")
     Object.assign(job, { session: newSession(), resume: false })
     last = again(job, last)
-    outcome = added(outcome, await session(desk, job, last))
+    outcome = added(outcome, await played(desk, job, last))
   }
   const died = await whyDied(desk, outcome)
   if (died) outcome = await relaunched(desk, job, last, outcome, died)
@@ -225,7 +225,7 @@ async function relaunched(desk: ExecutionDesk, job: RunningJob, last: Try, outco
   }
   if (!(await desk.reachable())) return { ...outcome, killed: `${why} ; ${voice.say("killed-network")}` }
   job.resume = isFiled(job.session)
-  const next = await session(desk, job, again(job, last))
+  const next = await played(desk, job, again(job, last))
   return added(outcome, { ...next, killed: await whyDied(desk, next) })
 }
 
@@ -244,7 +244,7 @@ async function terms(desk: ExecutionDesk, job: RunningJob, model: string): Promi
   }
 }
 
-async function session(desk: ExecutionDesk, job: RunningJob, { browsing, log, model, onEvent, run, text }: Try): Promise<Outcome> {
+async function played(desk: ExecutionDesk, job: RunningJob, { browsing, log, model, onEvent, run, text }: Try): Promise<Outcome> {
   const { say, voice } = desk
   const { adopted, fork } = job
   // Said once: a second try is of the session this one opened.
@@ -265,7 +265,7 @@ async function session(desk: ExecutionDesk, job: RunningJob, { browsing, log, mo
   const { chrome, mcpConfig } = browsing
   const outcome = await paid(desk, job.ticket.id, {
     ...(await terms(desk, job, model)),
-    ...{ prompt, log, guard, onEvent, fork, adopted },
+    prompt, log, guard, onEvent, fork, adopted,
     ...(chrome !== undefined && { chrome }),
     ...(mcpConfig && { mcpConfig }),
     ...(job.planning === "propose" && { permissionMode: PLANNING_MODE }),
@@ -309,7 +309,9 @@ async function writtenDown(desk: ExecutionDesk, job: RunningJob, last: Try, outc
   const guard = await guardFor(desk, job, log)
   const asked = await pickedUp(desk, job, outcome, {
     prompt: writeUp(isCode(job.project) ? "" : job.workdir, desk.voice.instruction()),
-    ...{ log, guard, onEvent: last.onEvent },
+    log,
+    guard,
+    onEvent: last.onEvent,
     ...(chrome !== undefined && { chrome }),
     ...(mcpConfig && { mcpConfig }),
   })

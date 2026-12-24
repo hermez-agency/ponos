@@ -29,6 +29,12 @@ export interface Play {
   killed?: NodeJS.Signals
   /** Run the hooks of its settings: after its tool, and when it would stop. */
   steered?: boolean
+  /** Wait for that file of the machine, for a case that lets several go one by one. */
+  until?: string
+  /** Commit what it wrote, under that message. */
+  commits?: string
+  /** What it plays instead, by a text its conversation holds: the first that matches. */
+  cases?: readonly (Play & { when: string })[]
 }
 
 export interface Seen {
@@ -43,8 +49,11 @@ const { existsSync, mkdirSync, appendFileSync, readFileSync, writeFileSync } = r
 const { spawn, execSync } = require("node:child_process")
 const { join } = require("node:path")
 const root = ROOT
-const play = JSON.parse(readFileSync(join(root, "play.json"), "utf8"))
 const args = process.argv.slice(2)
+if (args[0] === "auth") {
+  console.log(JSON.stringify({ loggedIn: true }))
+  process.exit(0)
+}
 const prompt = readFileSync(0, "utf8")
 appendFileSync(join(root, "seen.jsonl"), JSON.stringify({ args, prompt, environment: process.env, cwd: process.cwd() }) + "\n")
 const after = (name) => args.includes(name) ? args[args.indexOf(name) + 1] : ""
@@ -64,6 +73,9 @@ if (after("--resume") && !args.includes("--session-id") && !existsSync(file)) {
   console.error("No conversation found with session ID: " + session)
   process.exit(1)
 }
+const said = (existsSync(file) ? readFileSync(file, "utf8") : "") + prompt
+const played = JSON.parse(readFileSync(join(root, "play.json"), "utf8"))
+const play = (played.cases ?? []).find(({ when }) => said.includes(when)) ?? played
 mkdirSync(folder, { recursive: true })
 appendFileSync(file, JSON.stringify({ prompt }) + "\n")
 for (const event of play.events ?? []) emit(event)
@@ -73,7 +85,12 @@ if (play.leaves) {
   writeFileSync(join(root, "left"), String(left.pid))
 }
 writeFileSync(join(root, "ready"), "")
+if (play.until) until(play.until)
 for (const [name, text] of Object.entries(play.writes ?? {})) writeFileSync(name, text)
+if (play.commits) {
+  execSync("git add -A", { stdio: "ignore" })
+  execSync("git commit -q -F -", { input: play.commits, stdio: ["pipe", "ignore", "ignore"] })
+}
 if (play.stderr) process.stderr.write(play.stderr)
 if (play.waits === "signal") setInterval(() => {}, 1000)
 else {
@@ -100,8 +117,9 @@ export function fakeClaude(on: Machine, first: Play = { answer: "RESULT: ok — 
   const play = (next: Play) => writeFileSync(join(on.root, "play.json"), JSON.stringify(next))
   play(first)
   executable(join(on.bin, "claude"), `#!${process.execPath}\n${SOURCE.replace("ROOT", () => JSON.stringify(on.root))}`)
+  const log = join(on.root, "seen.jsonl")
   const seen = () =>
-    readFileSync(join(on.root, "seen.jsonl"), "utf8")
+    (existsSync(log) ? readFileSync(log, "utf8") : "")
       .split("\n")
       .filter(Boolean)
       .map((line): Seen => JSON.parse(line))
@@ -125,7 +143,7 @@ export function start(on: Machine, asked: Partial<Launch> = {}, running: Running
 /** Until that is so; a case that waits in vain fails. */
 export async function until(is: () => boolean, within = 20_000): Promise<void> {
   for (const end = Date.now() + within; !is(); ) {
-    if (Date.now() > end) throw new Error("waited in vain")
+    if (Date.now() > end) throw new Error(`waited in vain: ${is}`)
     await new Promise((next) => setTimeout(next, 20))
   }
 }

@@ -46,11 +46,25 @@ export async function daemon({ signals = new Signals(), ...given }: DaemonOption
   }
   let server: Server | null = null
   try {
-    server = await listen(join(state, "daemon.sock"), { wake: () => signals.nudge(), reload: () => signals.end("reload") })
+    server = await heeding(state, signals)
     return await served(state, signals, given)
   } finally {
     server?.close()
     held.release()
+  }
+}
+
+/**
+ * The socket its orders come by. A state directory too deep for one — some hundred characters —
+ * costs the promptness of an order, not the board: it is looked at every two seconds anyway.
+ */
+async function heeding(state: string, signals: Signals): Promise<Server | null> {
+  const socket = join(state, "daemon.sock")
+  try {
+    return await listen(socket, { wake: () => signals.nudge(), reload: () => signals.end("reload") })
+  } catch (error) {
+    log.warning(`no order can be heard on ${socket}: ${firstLine(error)}`)
+    return null
   }
 }
 

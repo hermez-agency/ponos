@@ -132,7 +132,7 @@ export class Queue {
    */
   async pick(queued: TicketRecord[], hand: InHand): Promise<TicketRecord | null> {
     const limit = Math.max(1, this.#desk.config.runner.max_concurrent_per_project)
-    for (const ticket of [...queued]) {
+    for (const ticket of queued.slice()) {
       const drop = () => void queued.splice(queued.indexOf(ticket), 1)
       if (hand.has(ticket.id)) {
         drop()

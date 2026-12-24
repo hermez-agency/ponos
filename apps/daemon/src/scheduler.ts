@@ -99,7 +99,7 @@ export class Signals {
 
   wake(): void {
     this.#woken = true
-    for (const go of [...this.#sleeping]) go()
+    for (const go of this.#sleeping) go()
   }
 
   taken(): boolean {
@@ -422,7 +422,6 @@ export class Scheduler {
   #tellPaused({ mode, until }: Pause): void {
     const { announce, dryRun, say, voice } = this.#runner
     const end = until ? new Date(until) : null
-    const two = (value: number) => String(value).padStart(2, "0")
     const at = end && `${two(end.getHours())}:${two(end.getMinutes())}`
     const [day, month] = end ? [two(end.getDate()), two(end.getMonth() + 1)] : ["", ""]
     say(`⏸ paused${end ? ` until ${end.getFullYear()}-${month}-${day} ${at}` : ""} — nothing new is started`)
@@ -521,7 +520,6 @@ export class Scheduler {
     for (const { project } of places) if (project) (projects[project] ??= { busy: 0, limit }).busy += 1
     const crowded = (project: string) => project !== "" && this.#hand.holding(project) >= limit
     const stalled = this.#stall === "login" ? "credits" : this.#stall === "budget" ? "reserve" : this.#stall
-    const waiting = (ticket: TicketRecord, why: string, project = "") => ({ ticket: ticket.id, title: titleOf(ticket), project, why })
     return {
       width: this.#width,
       per_project: limit,
@@ -547,5 +545,8 @@ export class Scheduler {
 /** What a preparation hands back when the ticket is to be run, as opposed to how it ended. */
 export const isPrepared = (value: HistoryEntry | PreparedJob | null): value is PreparedJob =>
   value !== null && "workdir" in value
+
+const two = (value: number) => String(value).padStart(2, "0")
+const waiting = (ticket: TicketRecord, why: string, project = "") => ({ ticket: ticket.id, title: titleOf(ticket), project, why })
 
 const stackOf = (error: unknown): string => (error instanceof Error ? (error.stack ?? error.message) : String(error))

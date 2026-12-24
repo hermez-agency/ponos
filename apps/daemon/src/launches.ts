@@ -62,7 +62,7 @@ export function pendingLaunches(): Launch[] {
     }
     return [{ at, id: name.slice(0, -".ask".length), ticket: String(asked["ticket"] ?? ""), force: asked["force"] === true }]
   })
-  return found.toSorted((one, other) => one.at - other.at).map(({ at: _, ...launch }) => launch)
+  return found.toSorted((one, other) => one.at - other.at).map(({ force, id, ticket }) => ({ force, id, ticket }))
 }
 
 export function answerLaunch(id: string, status: Answered, message = ""): void {

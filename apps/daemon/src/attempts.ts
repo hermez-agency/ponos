@@ -13,8 +13,8 @@ export function secondAttempt(board: Database, ledger: Pick<Ledger, "change">, {
   const { after, effort, goal, kind, mission, model, on_change, plan_first, priority } = ticket
   const { project, role, scheduled, subtype, validation } = ticket
   const twin = createTicket(board, `${ticket.title} (tentative 2)`, {
-    ...{ after, effort, goal, kind, mission, model, on_change, plan_first, priority },
-    ...{ project, role, scheduled, subtype, validation },
+    after, effort, goal, kind, mission, model, on_change, plan_first, priority,
+    project, role, scheduled, subtype, validation,
     status: "ready",
     attempts: 1,
     twin: ticket.id,

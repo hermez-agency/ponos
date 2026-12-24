@@ -31,8 +31,8 @@ export function jobRecord(job: RunningJob): string {
     session_id: job.session,
     session_home: job.sessionHome || null,
     resumed: reused,
-    ...{ branch, base, workdir, body, log, model, effort, chosen, escalated, comments, notes, backup, delivers },
-    ...{ kind, subtype, reference, planning, plan, answer, prepared, resume, addresses, review, reused, run, workers },
+    branch, base, workdir, body, log, model, effort, chosen, escalated, comments, notes, backup, delivers,
+    kind, subtype, reference, planning, plan, answer, prepared, resume, addresses, review, reused, run, workers,
   })
 }
 
@@ -50,7 +50,7 @@ export function jobFrom(board: Database, written: string): RunningJob | null {
   const workdir = text(said["workdir"])
   if (!ticket || !project.success || !workdir) return null
   const planning = text(said["planning"])
-  return runningJob({
+  const kept = {
     ticket,
     project: project.data,
     workdir,
@@ -69,22 +69,21 @@ export function jobFrom(board: Database, written: string): RunningJob | null {
     secrets: {},
     workers: Number(said["workers"]) || 0,
     review: text(said["review"]),
-    ...{
-      goal: Goal.catch({ name: "", brief: "", criterion: "", due: "" }).parse(said["goal"]),
-      kind: kindOf(text(said["kind"])),
-      subtype: subtypeOf(said["subtype"]),
-      reference: text(said["reference"]) || null,
-      planning: planning === "propose" || planning === "carry" ? planning : "",
-      plan: text(said["plan"]),
-      answer: text(said["answer"]),
-      chosen: said["chosen"] === true,
-      escalated: said["escalated"] === true,
-      resume: said["resume"] === true,
-      run: typeof said["run"] === "number" ? said["run"] : null,
-      reused: said["reused"] === true,
-      backup: text(said["backup"]),
-      prepared: text(said["prepared"]),
-      addresses: texts(said["addresses"]),
-    },
-  })
+    goal: Goal.catch({ name: "", brief: "", criterion: "", due: "" }).parse(said["goal"]),
+    kind: kindOf(text(said["kind"])),
+    subtype: subtypeOf(said["subtype"]),
+    reference: text(said["reference"]) || null,
+    planning: planning === "propose" || planning === "carry" ? planning : "",
+    plan: text(said["plan"]),
+    answer: text(said["answer"]),
+    chosen: said["chosen"] === true,
+    escalated: said["escalated"] === true,
+    resume: said["resume"] === true,
+    run: typeof said["run"] === "number" ? said["run"] : null,
+    reused: said["reused"] === true,
+    backup: text(said["backup"]),
+    prepared: text(said["prepared"]),
+    addresses: texts(said["addresses"]),
+  }
+  return runningJob(kept)
 }
