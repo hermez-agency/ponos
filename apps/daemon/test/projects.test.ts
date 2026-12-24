@@ -2,11 +2,11 @@ import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 
 import { join } from "node:path"
 
 import { isCode } from "@ponos/core"
-import { Ledger, Missing, ProjectSettings, type Writing } from "@ponos/db"
+import { isShelved, Ledger, Missing, ProjectSettings, type Writing } from "@ponos/db"
 import { describe, expect, it } from "vitest"
 
 import { GitError, ownerOf } from "../src/git/repository.ts"
-import { isShelved, NoRepository, normalised, Resolver } from "../src/projects.ts"
+import { NoRepository, normalised, Resolver } from "../src/projects.ts"
 import { board, executable, github, machine, sh } from "./support.ts"
 
 const FACTORY = "git@github.com:SalvadorCardona/mobile-factory.git"

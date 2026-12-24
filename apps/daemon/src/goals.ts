@@ -7,7 +7,7 @@
  * task, never its rules, and optional all the way down.
  */
 
-import { type Goal, said, trim } from "@ponos/core"
+import { bare, type Goal, type Objective, said, trim } from "@ponos/core"
 import { type Ledger, type Page, read } from "@ponos/db"
 
 import { isRefusal } from "./reports/desk.ts"
@@ -20,9 +20,13 @@ const COLUMNS = {
   due: ["Échéance", "Due", "échéance"],
   status: ["Statut", "Status", "statut"],
 }
+const PROJECTS = ["Projets", "Projects", "Projet", "Project"]
 
 /** What its status says while it is still worked toward; none at all reads as active too. */
 const ACTIVE = ["actif", "active", "en cours"]
+
+/** Whether its status, lower case, is one of a goal still worked toward. */
+const isActive = (page: Page): boolean => ["", ...ACTIVE].includes(cell(page, "status").toLowerCase())
 
 function cell(page: Page, column: keyof typeof COLUMNS): string {
   return COLUMNS[column].map((name) => trim(said(read(page, name)))).find(Boolean) ?? ""
@@ -37,13 +41,32 @@ export function goalOf(ledger: Pick<Ledger, "page" | "text">, id: string): Goal 
   try {
     const page = ledger.page(id)
     const name = trim(page.title)
-    const status = cell(page, "status").toLowerCase()
-    if (!name || (status && !ACTIVE.includes(status))) return NO_GOAL
+    if (!name || !isActive(page)) return NO_GOAL
     return { name, brief: briefOf(ledger, id), criterion: cell(page, "criterion"), due: cell(page, "due") }
   } catch (error) {
     if (!isRefusal(error)) throw error
     return NO_GOAL
   }
+}
+
+/** The projects of the first relation the page fills in. */
+function projectsOf(page: Page): string[] {
+  const linked = PROJECTS.map((name) => read(page, name)).find((value) => Array.isArray(value) && value.length > 0)
+  return Array.isArray(linked) ? linked.map((id) => bare(id)) : []
+}
+
+/** The goals worked toward now, those of a project or all of them for "". */
+export function activeGoals(ledger: Pick<Ledger, "query">, project = ""): Objective[] {
+  let pages: Page[]
+  try {
+    pages = ledger.query("goals")
+  } catch (error) {
+    if (!isRefusal(error)) throw error
+    return []
+  }
+  return pages
+    .filter((page) => trim(page.title) && isActive(page) && (!project || projectsOf(page).includes(bare(project))))
+    .map((page) => ({ name: trim(page.title), criterion: cell(page, "criterion"), due: cell(page, "due") }))
 }
 
 function briefOf(ledger: Pick<Ledger, "text">, id: string): string {

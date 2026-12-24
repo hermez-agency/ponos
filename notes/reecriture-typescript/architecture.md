@@ -162,9 +162,10 @@ Toujours dans `apps/console/src/server/` (PON-872).
 - **Un déplacement passe par une file** (`outbox.ts`), gardée sur le disque, une ligne par ticket :
   la route répond tout de suite, l’écriture se réessaie, et une carte que quelqu’un d’autre a
   déplacée entre-temps n’est pas écrasée. Le reste s’écrit sur-le-champ.
-- **Le démon est une interface de deux verbes** (`daemon.ts`) : `wake`, sur son socket, et `stop`,
-  refusé en 501 jusqu’à ce que PON-875 et PON-876 la branchent. Les tests en donnent une doublure
-  à `serve`.
+- **Le démon est une interface** (`daemon.ts`), sur son socket : `wake` ; ce qui prend une session ou
+  un compte GitHub (`findIdeas`, `scoreIdeas`, `pullRequest`), qu’il est seul à lancer ; et `stop`,
+  qui ne répond qu’une fois la session arrêtée et son travail gardé ou jeté. Sans démon, `stop` est
+  refusé et le ticket reste où il est. Les tests en donnent une doublure à `serve`.
 - **Le flux** : `hub.ts` numérote et garde de quoi rattraper une coupure, `watch.ts` regarde les
   journaux, la cloche et la pause chaque seconde tant que quelqu’un écoute, `events.ts` en fait une
   réponse, masquée. Un état (le tableau, les sessions, la pause) est rendu tel qu’il est
@@ -173,6 +174,9 @@ Toujours dans `apps/console/src/server/` (PON-872).
   dans sa ligne (blocage, checks, durée, estimation) se demande à la base une fois pour toutes les
   cartes, jamais carte par carte. `GET /api/board` et le flux partagent la même lecture, par
   `BoardSource`.
+- **Décider** (`decisions.ts`) lit la carte et applique le choix : la consigne est écrite avant que le ticket
+  ne bouge, pour que la session suivante la lise. **`ideas.ts` et `idea-plan.ts`** trient les idées et règlent
+  leur passage, **`schedules.ts`** lit et écrit les récurrences (PON-887, `test/deciding.test.ts`).
 - **Le contrat des écritures** (`test/writes.test.ts`) donne à chaque console sa copie du même
   tableau, leur dit la même chose, puis compare les réponses et **toutes les tables**. Un identifiant
   tiré au hasard est apparié avec celui d’en face (`test/twins.ts`). `test/stream.test.ts` coupe le
@@ -216,7 +220,9 @@ sortent, et `bundle.ts` tient ce qu’ils partagent (alias, service worker, déc
   conversation (`X-Ponos-Chat`) va toujours au Python, qui tient les conversations tant qu’elles ne sont
   pas portées, et leurs cartes avec elles (`touches.py`). Il joint aussi les deux flux,
   et `behind.py` fait relire la base à la console Python à chaque fois : elle n’est plus seule à
-  écrire. Ce pont ne sert qu’aux tests, et disparaît avec la dernière route.
+  écrire. Ce que la nouvelle console demande au démon (trouver et noter des idées), le pont y répond avec
+  le code du démon, sur son socket et sans planificateur : aucun ticket de ces tableaux n’est lancé.
+  Ce pont ne sert qu’aux tests, et disparaît avec la dernière route.
 
 **Le poids du premier chargement** (JavaScript et CSS, compressés) : 507,8 ko pour la console livrée,
 comme avant le déménagement, et 522,0 ko pour la nouvelle. Les 14 ko de plus sont la partie de
@@ -322,7 +328,25 @@ pèsent pareil.
   publication interrompue est une question, jamais une seconde publication.
 - **Les tests le prouvent sur le vrai processus** : `daemon.test.ts` tue, arrête, relance et double le démon en
   pleine session, et vérifie une session, une pull request, un run. Le banc est `test/bench.ts`.
-- **Reste à écrire** : les idées, les réponses, les déblocages, « On » et les workflows (PON-887).
+
+## À côté des places
+
+Écrit par PON-887, dans `apps/daemon/src/`. L'entretien de `scheduler.ts` les lance, `pass.ts` aussi :
+
+- **`aside.ts` est ce qu'ils ont en commun** : une session qui n'est pas celle d'un ticket. Elle ne prend pas de
+  place, mais demande la mémoire de la machine, s'arrête à la pause et se paie par `paid`.
+- **`replies.ts` répond aux commentaires** (la relance par une relecture ou une mention est dans `board/upkeep.ts`) ; **`unblocking.ts`** relit ce qui est
+  bloqué ; **`transitions.ts`** joue « On » ; **`workflow-runs.ts`** avance les exécutions ; **`ideas.ts`** propose.
+- **Aucun prompt ne part deux fois.** Ce qui va partir est écrit avant de partir : le changement de statut avec
+  son exécution, l'identifiant du ticket d'une étape avant ce ticket, la date du passage suivant avant le
+  passage. Ce qu'un démon tué a laissé ouvert est clos ou repris, jamais rejoué. `on.test.ts` et
+  `workflow-runs.test.ts` tuent le démon pour le vérifier.
+- **`ending.ts` arrête une session pour la console** (`POST /stop/<ticket>/<pause|abandon>`, sur le socket des
+  ordres) : la demander, attendre qu'elle rende la main, puis garder son travail ou le jeter.
+- **`asks.ts` est ce que la console demande et attend** (`POST /ideas/find`, `/ideas/score`, `/pull-request`) :
+  du JSON dans les deux sens, un refus avec le statut de sa raison.
+- **Les règles sans disque sont dans `core`** (`decisions.ts`, `ideas.ts`, `idea-schedule.ts`), pour que la
+  console les partage.
 
 ## Partager `core` et `chat` sans npm
 

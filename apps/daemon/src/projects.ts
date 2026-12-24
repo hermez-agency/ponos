@@ -37,15 +37,8 @@ import type { GitHub } from "./github/github.ts"
 const SKIPPED = new Set(["node_modules", "vendor", ".git", "dist", "build", ".venv", "__pycache__"])
 const DEEPEST = 4
 
-/** The box on a project's page that puts it away: « Archivé » in the console. */
-export const SHELVED = "Shelved"
-
 /** A project was declared a repository, and nothing leads to it: every way tried is in the message. */
 export class NoRepository extends Error {}
-
-export function isShelved(page: Page): boolean {
-  return read(page, SHELVED) === true
-}
 
 /** `owner/name`, lower case, from any shape of a reference. */
 export function normalised(reference: string): string {
@@ -63,8 +56,8 @@ function declared(page: Page, ...columns: string[]): string {
   return ""
 }
 
-const declaredPath = (page: Page): string => declared(page, "path")
-const declaredRepository = (page: Page): string => declared(page, "repository", "github", "repo")
+export const declaredPath = (page: Page): string => declared(page, "path")
+export const declaredRepository = (page: Page): string => declared(page, "repository", "github", "repo")
 
 /** What the board answers, or `otherwise` when it does not. */
 function asked<T>(otherwise: T, question: () => T): T {

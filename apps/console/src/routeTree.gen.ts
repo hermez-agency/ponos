@@ -33,6 +33,13 @@ import { Route as OauthTokenRouteImport } from './routes/oauth/token'
 import { Route as ApiAccountsIndexRouteImport } from './routes/api/accounts/index'
 import { Route as ApiFilesFileRouteImport } from './routes/api/files.$file'
 import { Route as ApiHooksKeyRouteImport } from './routes/api/hooks/$key'
+import { Route as ApiIdeasIndexRouteImport } from './routes/api/ideas/index'
+import { Route as ApiIdeasAllRouteImport } from './routes/api/ideas/all'
+import { Route as ApiIdeasGenerateRouteImport } from './routes/api/ideas/generate'
+import { Route as ApiIdeasScheduleRouteImport } from './routes/api/ideas/schedule'
+import { Route as ApiIdeasScoreRouteImport } from './routes/api/ideas/score'
+import { Route as ApiIdeasUndoRouteImport } from './routes/api/ideas/undo'
+import { Route as ApiIdeasUnscoredRouteImport } from './routes/api/ideas/unscored'
 import { Route as ApiInvitationsIndexRouteImport } from './routes/api/invitations/index'
 import { Route as ApiLibraryIndexRouteImport } from './routes/api/library/index'
 import { Route as ApiLibraryUploadRouteImport } from './routes/api/library/upload'
@@ -44,6 +51,8 @@ import { Route as ApiNotificationsReadRouteImport } from './routes/api/notificat
 import { Route as ApiRunnerIndexRouteImport } from './routes/api/runner/index'
 import { Route as ApiRunnerPauseRouteImport } from './routes/api/runner/pause'
 import { Route as ApiRunnerResumeRouteImport } from './routes/api/runner/resume'
+import { Route as ApiSchedulesIndexRouteImport } from './routes/api/schedules/index'
+import { Route as ApiSchedulesScheduleRouteImport } from './routes/api/schedules/$schedule'
 import { Route as ApiSettingsFolderRouteImport } from './routes/api/settings.folder'
 import { Route as ApiTicketsIndexRouteImport } from './routes/api/tickets/index'
 import { Route as ApiTriggersIndexRouteImport } from './routes/api/triggers/index'
@@ -53,6 +62,8 @@ import { Route as ApiVaultUnlockRouteImport } from './routes/api/vault/unlock'
 import { Route as ApiWorkflowsIndexRouteImport } from './routes/api/workflows/index'
 import { Route as ApiAccountsNumberDeleteRouteImport } from './routes/api/accounts/$number.delete'
 import { Route as ApiAccountsNumberRoleRouteImport } from './routes/api/accounts/$number.role'
+import { Route as ApiIdeasNumberIndexRouteImport } from './routes/api/ideas/$number/index'
+import { Route as ApiIdeasNumberActionRouteImport } from './routes/api/ideas/$number/$action'
 import { Route as ApiInvitationsNumberDeleteRouteImport } from './routes/api/invitations/$number.delete'
 import { Route as ApiLibraryIdentifierIndexRouteImport } from './routes/api/library/$identifier/index'
 import { Route as ApiLibraryIdentifierFileRouteImport } from './routes/api/library/$identifier/file'
@@ -60,6 +71,7 @@ import { Route as ApiMemoriesIdentifierIndexRouteImport } from './routes/api/mem
 import { Route as ApiMemoriesIdentifierActionRouteImport } from './routes/api/memories/$identifier/$action'
 import { Route as ApiTicketsTicketAfterRouteImport } from './routes/api/tickets/$ticket.after'
 import { Route as ApiTicketsTicketAuditRouteImport } from './routes/api/tickets/$ticket.audit'
+import { Route as ApiTicketsTicketDecisionRouteImport } from './routes/api/tickets/$ticket.decision'
 import { Route as ApiTicketsTicketEffortRouteImport } from './routes/api/tickets/$ticket.effort'
 import { Route as ApiTicketsTicketGoalRouteImport } from './routes/api/tickets/$ticket.goal'
 import { Route as ApiTicketsTicketModelRouteImport } from './routes/api/tickets/$ticket.model'
@@ -202,6 +214,41 @@ const ApiHooksKeyRoute = ApiHooksKeyRouteImport.update({
   path: '/api/hooks/$key',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiIdeasIndexRoute = ApiIdeasIndexRouteImport.update({
+  id: '/api/ideas/',
+  path: '/api/ideas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiIdeasAllRoute = ApiIdeasAllRouteImport.update({
+  id: '/api/ideas/all',
+  path: '/api/ideas/all',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiIdeasGenerateRoute = ApiIdeasGenerateRouteImport.update({
+  id: '/api/ideas/generate',
+  path: '/api/ideas/generate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiIdeasScheduleRoute = ApiIdeasScheduleRouteImport.update({
+  id: '/api/ideas/schedule',
+  path: '/api/ideas/schedule',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiIdeasScoreRoute = ApiIdeasScoreRouteImport.update({
+  id: '/api/ideas/score',
+  path: '/api/ideas/score',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiIdeasUndoRoute = ApiIdeasUndoRouteImport.update({
+  id: '/api/ideas/undo',
+  path: '/api/ideas/undo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiIdeasUnscoredRoute = ApiIdeasUnscoredRouteImport.update({
+  id: '/api/ideas/unscored',
+  path: '/api/ideas/unscored',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiInvitationsIndexRoute = ApiInvitationsIndexRouteImport.update({
   id: '/api/invitations/',
   path: '/api/invitations/',
@@ -257,6 +304,16 @@ const ApiRunnerResumeRoute = ApiRunnerResumeRouteImport.update({
   path: '/api/runner/resume',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSchedulesIndexRoute = ApiSchedulesIndexRouteImport.update({
+  id: '/api/schedules/',
+  path: '/api/schedules/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSchedulesScheduleRoute = ApiSchedulesScheduleRouteImport.update({
+  id: '/api/schedules/$schedule',
+  path: '/api/schedules/$schedule',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSettingsFolderRoute = ApiSettingsFolderRouteImport.update({
   id: '/api/settings/folder',
   path: '/api/settings/folder',
@@ -302,6 +359,16 @@ const ApiAccountsNumberRoleRoute = ApiAccountsNumberRoleRouteImport.update({
   path: '/api/accounts/$number/role',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiIdeasNumberIndexRoute = ApiIdeasNumberIndexRouteImport.update({
+  id: '/api/ideas/$number/',
+  path: '/api/ideas/$number/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiIdeasNumberActionRoute = ApiIdeasNumberActionRouteImport.update({
+  id: '/api/ideas/$number/$action',
+  path: '/api/ideas/$number/$action',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiInvitationsNumberDeleteRoute =
   ApiInvitationsNumberDeleteRouteImport.update({
     id: '/api/invitations/$number/delete',
@@ -342,6 +409,12 @@ const ApiTicketsTicketAuditRoute = ApiTicketsTicketAuditRouteImport.update({
   path: '/api/tickets/$ticket/audit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTicketsTicketDecisionRoute =
+  ApiTicketsTicketDecisionRouteImport.update({
+    id: '/api/tickets/$ticket/decision',
+    path: '/api/tickets/$ticket/decision',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiTicketsTicketEffortRoute = ApiTicketsTicketEffortRouteImport.update({
   id: '/api/tickets/$ticket/effort',
   path: '/api/tickets/$ticket/effort',
@@ -481,32 +554,43 @@ export interface FileRoutesByFullPath {
   '/oauth/token': typeof OauthTokenRoute
   '/api/files/$file': typeof ApiFilesFileRoute
   '/api/hooks/$key': typeof ApiHooksKeyRoute
+  '/api/ideas/all': typeof ApiIdeasAllRoute
+  '/api/ideas/generate': typeof ApiIdeasGenerateRoute
+  '/api/ideas/schedule': typeof ApiIdeasScheduleRoute
+  '/api/ideas/score': typeof ApiIdeasScoreRoute
+  '/api/ideas/undo': typeof ApiIdeasUndoRoute
+  '/api/ideas/unscored': typeof ApiIdeasUnscoredRoute
   '/api/library/upload': typeof ApiLibraryUploadRoute
   '/api/memories/import': typeof ApiMemoriesImportRoute
   '/api/memories/options': typeof ApiMemoriesOptionsRoute
   '/api/notifications/read': typeof ApiNotificationsReadRoute
   '/api/runner/pause': typeof ApiRunnerPauseRoute
   '/api/runner/resume': typeof ApiRunnerResumeRoute
+  '/api/schedules/$schedule': typeof ApiSchedulesScheduleRoute
   '/api/settings/folder': typeof ApiSettingsFolderRoute
   '/api/vault/lock': typeof ApiVaultLockRoute
   '/api/vault/unlock': typeof ApiVaultUnlockRoute
   '/api/accounts/': typeof ApiAccountsIndexRoute
+  '/api/ideas/': typeof ApiIdeasIndexRoute
   '/api/invitations/': typeof ApiInvitationsIndexRoute
   '/api/library/': typeof ApiLibraryIndexRoute
   '/api/memories/': typeof ApiMemoriesIndexRoute
   '/api/notifications/': typeof ApiNotificationsIndexRoute
   '/api/runner/': typeof ApiRunnerIndexRoute
+  '/api/schedules/': typeof ApiSchedulesIndexRoute
   '/api/tickets/': typeof ApiTicketsIndexRoute
   '/api/triggers/': typeof ApiTriggersIndexRoute
   '/api/vault/': typeof ApiVaultIndexRoute
   '/api/workflows/': typeof ApiWorkflowsIndexRoute
   '/api/accounts/$number/delete': typeof ApiAccountsNumberDeleteRoute
   '/api/accounts/$number/role': typeof ApiAccountsNumberRoleRoute
+  '/api/ideas/$number/$action': typeof ApiIdeasNumberActionRoute
   '/api/invitations/$number/delete': typeof ApiInvitationsNumberDeleteRoute
   '/api/library/$identifier/file': typeof ApiLibraryIdentifierFileRoute
   '/api/memories/$identifier/$action': typeof ApiMemoriesIdentifierActionRoute
   '/api/tickets/$ticket/after': typeof ApiTicketsTicketAfterRoute
   '/api/tickets/$ticket/audit': typeof ApiTicketsTicketAuditRoute
+  '/api/tickets/$ticket/decision': typeof ApiTicketsTicketDecisionRoute
   '/api/tickets/$ticket/effort': typeof ApiTicketsTicketEffortRoute
   '/api/tickets/$ticket/goal': typeof ApiTicketsTicketGoalRoute
   '/api/tickets/$ticket/model': typeof ApiTicketsTicketModelRoute
@@ -524,6 +608,7 @@ export interface FileRoutesByFullPath {
   '/api/workflow-runs/$run/stop': typeof ApiWorkflowRunsRunStopRoute
   '/api/workflows/$workflow/delete': typeof ApiWorkflowsWorkflowDeleteRoute
   '/api/workflows/$workflow/launch': typeof ApiWorkflowsWorkflowLaunchRoute
+  '/api/ideas/$number/': typeof ApiIdeasNumberIndexRoute
   '/api/library/$identifier/': typeof ApiLibraryIdentifierIndexRoute
   '/api/memories/$identifier/': typeof ApiMemoriesIdentifierIndexRoute
   '/api/vault/$entry/': typeof ApiVaultEntryIndexRoute
@@ -555,32 +640,43 @@ export interface FileRoutesByTo {
   '/oauth/token': typeof OauthTokenRoute
   '/api/files/$file': typeof ApiFilesFileRoute
   '/api/hooks/$key': typeof ApiHooksKeyRoute
+  '/api/ideas/all': typeof ApiIdeasAllRoute
+  '/api/ideas/generate': typeof ApiIdeasGenerateRoute
+  '/api/ideas/schedule': typeof ApiIdeasScheduleRoute
+  '/api/ideas/score': typeof ApiIdeasScoreRoute
+  '/api/ideas/undo': typeof ApiIdeasUndoRoute
+  '/api/ideas/unscored': typeof ApiIdeasUnscoredRoute
   '/api/library/upload': typeof ApiLibraryUploadRoute
   '/api/memories/import': typeof ApiMemoriesImportRoute
   '/api/memories/options': typeof ApiMemoriesOptionsRoute
   '/api/notifications/read': typeof ApiNotificationsReadRoute
   '/api/runner/pause': typeof ApiRunnerPauseRoute
   '/api/runner/resume': typeof ApiRunnerResumeRoute
+  '/api/schedules/$schedule': typeof ApiSchedulesScheduleRoute
   '/api/settings/folder': typeof ApiSettingsFolderRoute
   '/api/vault/lock': typeof ApiVaultLockRoute
   '/api/vault/unlock': typeof ApiVaultUnlockRoute
   '/api/accounts': typeof ApiAccountsIndexRoute
+  '/api/ideas': typeof ApiIdeasIndexRoute
   '/api/invitations': typeof ApiInvitationsIndexRoute
   '/api/library': typeof ApiLibraryIndexRoute
   '/api/memories': typeof ApiMemoriesIndexRoute
   '/api/notifications': typeof ApiNotificationsIndexRoute
   '/api/runner': typeof ApiRunnerIndexRoute
+  '/api/schedules': typeof ApiSchedulesIndexRoute
   '/api/tickets': typeof ApiTicketsIndexRoute
   '/api/triggers': typeof ApiTriggersIndexRoute
   '/api/vault': typeof ApiVaultIndexRoute
   '/api/workflows': typeof ApiWorkflowsIndexRoute
   '/api/accounts/$number/delete': typeof ApiAccountsNumberDeleteRoute
   '/api/accounts/$number/role': typeof ApiAccountsNumberRoleRoute
+  '/api/ideas/$number/$action': typeof ApiIdeasNumberActionRoute
   '/api/invitations/$number/delete': typeof ApiInvitationsNumberDeleteRoute
   '/api/library/$identifier/file': typeof ApiLibraryIdentifierFileRoute
   '/api/memories/$identifier/$action': typeof ApiMemoriesIdentifierActionRoute
   '/api/tickets/$ticket/after': typeof ApiTicketsTicketAfterRoute
   '/api/tickets/$ticket/audit': typeof ApiTicketsTicketAuditRoute
+  '/api/tickets/$ticket/decision': typeof ApiTicketsTicketDecisionRoute
   '/api/tickets/$ticket/effort': typeof ApiTicketsTicketEffortRoute
   '/api/tickets/$ticket/goal': typeof ApiTicketsTicketGoalRoute
   '/api/tickets/$ticket/model': typeof ApiTicketsTicketModelRoute
@@ -598,6 +694,7 @@ export interface FileRoutesByTo {
   '/api/workflow-runs/$run/stop': typeof ApiWorkflowRunsRunStopRoute
   '/api/workflows/$workflow/delete': typeof ApiWorkflowsWorkflowDeleteRoute
   '/api/workflows/$workflow/launch': typeof ApiWorkflowsWorkflowLaunchRoute
+  '/api/ideas/$number': typeof ApiIdeasNumberIndexRoute
   '/api/library/$identifier': typeof ApiLibraryIdentifierIndexRoute
   '/api/memories/$identifier': typeof ApiMemoriesIdentifierIndexRoute
   '/api/vault/$entry': typeof ApiVaultEntryIndexRoute
@@ -630,32 +727,43 @@ export interface FileRoutesById {
   '/oauth/token': typeof OauthTokenRoute
   '/api/files/$file': typeof ApiFilesFileRoute
   '/api/hooks/$key': typeof ApiHooksKeyRoute
+  '/api/ideas/all': typeof ApiIdeasAllRoute
+  '/api/ideas/generate': typeof ApiIdeasGenerateRoute
+  '/api/ideas/schedule': typeof ApiIdeasScheduleRoute
+  '/api/ideas/score': typeof ApiIdeasScoreRoute
+  '/api/ideas/undo': typeof ApiIdeasUndoRoute
+  '/api/ideas/unscored': typeof ApiIdeasUnscoredRoute
   '/api/library/upload': typeof ApiLibraryUploadRoute
   '/api/memories/import': typeof ApiMemoriesImportRoute
   '/api/memories/options': typeof ApiMemoriesOptionsRoute
   '/api/notifications/read': typeof ApiNotificationsReadRoute
   '/api/runner/pause': typeof ApiRunnerPauseRoute
   '/api/runner/resume': typeof ApiRunnerResumeRoute
+  '/api/schedules/$schedule': typeof ApiSchedulesScheduleRoute
   '/api/settings/folder': typeof ApiSettingsFolderRoute
   '/api/vault/lock': typeof ApiVaultLockRoute
   '/api/vault/unlock': typeof ApiVaultUnlockRoute
   '/api/accounts/': typeof ApiAccountsIndexRoute
+  '/api/ideas/': typeof ApiIdeasIndexRoute
   '/api/invitations/': typeof ApiInvitationsIndexRoute
   '/api/library/': typeof ApiLibraryIndexRoute
   '/api/memories/': typeof ApiMemoriesIndexRoute
   '/api/notifications/': typeof ApiNotificationsIndexRoute
   '/api/runner/': typeof ApiRunnerIndexRoute
+  '/api/schedules/': typeof ApiSchedulesIndexRoute
   '/api/tickets/': typeof ApiTicketsIndexRoute
   '/api/triggers/': typeof ApiTriggersIndexRoute
   '/api/vault/': typeof ApiVaultIndexRoute
   '/api/workflows/': typeof ApiWorkflowsIndexRoute
   '/api/accounts/$number/delete': typeof ApiAccountsNumberDeleteRoute
   '/api/accounts/$number/role': typeof ApiAccountsNumberRoleRoute
+  '/api/ideas/$number/$action': typeof ApiIdeasNumberActionRoute
   '/api/invitations/$number/delete': typeof ApiInvitationsNumberDeleteRoute
   '/api/library/$identifier/file': typeof ApiLibraryIdentifierFileRoute
   '/api/memories/$identifier/$action': typeof ApiMemoriesIdentifierActionRoute
   '/api/tickets/$ticket/after': typeof ApiTicketsTicketAfterRoute
   '/api/tickets/$ticket/audit': typeof ApiTicketsTicketAuditRoute
+  '/api/tickets/$ticket/decision': typeof ApiTicketsTicketDecisionRoute
   '/api/tickets/$ticket/effort': typeof ApiTicketsTicketEffortRoute
   '/api/tickets/$ticket/goal': typeof ApiTicketsTicketGoalRoute
   '/api/tickets/$ticket/model': typeof ApiTicketsTicketModelRoute
@@ -673,6 +781,7 @@ export interface FileRoutesById {
   '/api/workflow-runs/$run/stop': typeof ApiWorkflowRunsRunStopRoute
   '/api/workflows/$workflow/delete': typeof ApiWorkflowsWorkflowDeleteRoute
   '/api/workflows/$workflow/launch': typeof ApiWorkflowsWorkflowLaunchRoute
+  '/api/ideas/$number/': typeof ApiIdeasNumberIndexRoute
   '/api/library/$identifier/': typeof ApiLibraryIdentifierIndexRoute
   '/api/memories/$identifier/': typeof ApiMemoriesIdentifierIndexRoute
   '/api/vault/$entry/': typeof ApiVaultEntryIndexRoute
@@ -706,32 +815,43 @@ export interface FileRouteTypes {
     | '/oauth/token'
     | '/api/files/$file'
     | '/api/hooks/$key'
+    | '/api/ideas/all'
+    | '/api/ideas/generate'
+    | '/api/ideas/schedule'
+    | '/api/ideas/score'
+    | '/api/ideas/undo'
+    | '/api/ideas/unscored'
     | '/api/library/upload'
     | '/api/memories/import'
     | '/api/memories/options'
     | '/api/notifications/read'
     | '/api/runner/pause'
     | '/api/runner/resume'
+    | '/api/schedules/$schedule'
     | '/api/settings/folder'
     | '/api/vault/lock'
     | '/api/vault/unlock'
     | '/api/accounts/'
+    | '/api/ideas/'
     | '/api/invitations/'
     | '/api/library/'
     | '/api/memories/'
     | '/api/notifications/'
     | '/api/runner/'
+    | '/api/schedules/'
     | '/api/tickets/'
     | '/api/triggers/'
     | '/api/vault/'
     | '/api/workflows/'
     | '/api/accounts/$number/delete'
     | '/api/accounts/$number/role'
+    | '/api/ideas/$number/$action'
     | '/api/invitations/$number/delete'
     | '/api/library/$identifier/file'
     | '/api/memories/$identifier/$action'
     | '/api/tickets/$ticket/after'
     | '/api/tickets/$ticket/audit'
+    | '/api/tickets/$ticket/decision'
     | '/api/tickets/$ticket/effort'
     | '/api/tickets/$ticket/goal'
     | '/api/tickets/$ticket/model'
@@ -749,6 +869,7 @@ export interface FileRouteTypes {
     | '/api/workflow-runs/$run/stop'
     | '/api/workflows/$workflow/delete'
     | '/api/workflows/$workflow/launch'
+    | '/api/ideas/$number/'
     | '/api/library/$identifier/'
     | '/api/memories/$identifier/'
     | '/api/vault/$entry/'
@@ -780,32 +901,43 @@ export interface FileRouteTypes {
     | '/oauth/token'
     | '/api/files/$file'
     | '/api/hooks/$key'
+    | '/api/ideas/all'
+    | '/api/ideas/generate'
+    | '/api/ideas/schedule'
+    | '/api/ideas/score'
+    | '/api/ideas/undo'
+    | '/api/ideas/unscored'
     | '/api/library/upload'
     | '/api/memories/import'
     | '/api/memories/options'
     | '/api/notifications/read'
     | '/api/runner/pause'
     | '/api/runner/resume'
+    | '/api/schedules/$schedule'
     | '/api/settings/folder'
     | '/api/vault/lock'
     | '/api/vault/unlock'
     | '/api/accounts'
+    | '/api/ideas'
     | '/api/invitations'
     | '/api/library'
     | '/api/memories'
     | '/api/notifications'
     | '/api/runner'
+    | '/api/schedules'
     | '/api/tickets'
     | '/api/triggers'
     | '/api/vault'
     | '/api/workflows'
     | '/api/accounts/$number/delete'
     | '/api/accounts/$number/role'
+    | '/api/ideas/$number/$action'
     | '/api/invitations/$number/delete'
     | '/api/library/$identifier/file'
     | '/api/memories/$identifier/$action'
     | '/api/tickets/$ticket/after'
     | '/api/tickets/$ticket/audit'
+    | '/api/tickets/$ticket/decision'
     | '/api/tickets/$ticket/effort'
     | '/api/tickets/$ticket/goal'
     | '/api/tickets/$ticket/model'
@@ -823,6 +955,7 @@ export interface FileRouteTypes {
     | '/api/workflow-runs/$run/stop'
     | '/api/workflows/$workflow/delete'
     | '/api/workflows/$workflow/launch'
+    | '/api/ideas/$number'
     | '/api/library/$identifier'
     | '/api/memories/$identifier'
     | '/api/vault/$entry'
@@ -854,32 +987,43 @@ export interface FileRouteTypes {
     | '/oauth/token'
     | '/api/files/$file'
     | '/api/hooks/$key'
+    | '/api/ideas/all'
+    | '/api/ideas/generate'
+    | '/api/ideas/schedule'
+    | '/api/ideas/score'
+    | '/api/ideas/undo'
+    | '/api/ideas/unscored'
     | '/api/library/upload'
     | '/api/memories/import'
     | '/api/memories/options'
     | '/api/notifications/read'
     | '/api/runner/pause'
     | '/api/runner/resume'
+    | '/api/schedules/$schedule'
     | '/api/settings/folder'
     | '/api/vault/lock'
     | '/api/vault/unlock'
     | '/api/accounts/'
+    | '/api/ideas/'
     | '/api/invitations/'
     | '/api/library/'
     | '/api/memories/'
     | '/api/notifications/'
     | '/api/runner/'
+    | '/api/schedules/'
     | '/api/tickets/'
     | '/api/triggers/'
     | '/api/vault/'
     | '/api/workflows/'
     | '/api/accounts/$number/delete'
     | '/api/accounts/$number/role'
+    | '/api/ideas/$number/$action'
     | '/api/invitations/$number/delete'
     | '/api/library/$identifier/file'
     | '/api/memories/$identifier/$action'
     | '/api/tickets/$ticket/after'
     | '/api/tickets/$ticket/audit'
+    | '/api/tickets/$ticket/decision'
     | '/api/tickets/$ticket/effort'
     | '/api/tickets/$ticket/goal'
     | '/api/tickets/$ticket/model'
@@ -897,6 +1041,7 @@ export interface FileRouteTypes {
     | '/api/workflow-runs/$run/stop'
     | '/api/workflows/$workflow/delete'
     | '/api/workflows/$workflow/launch'
+    | '/api/ideas/$number/'
     | '/api/library/$identifier/'
     | '/api/memories/$identifier/'
     | '/api/vault/$entry/'
@@ -929,32 +1074,43 @@ export interface RootRouteChildren {
   OauthTokenRoute: typeof OauthTokenRoute
   ApiFilesFileRoute: typeof ApiFilesFileRoute
   ApiHooksKeyRoute: typeof ApiHooksKeyRoute
+  ApiIdeasAllRoute: typeof ApiIdeasAllRoute
+  ApiIdeasGenerateRoute: typeof ApiIdeasGenerateRoute
+  ApiIdeasScheduleRoute: typeof ApiIdeasScheduleRoute
+  ApiIdeasScoreRoute: typeof ApiIdeasScoreRoute
+  ApiIdeasUndoRoute: typeof ApiIdeasUndoRoute
+  ApiIdeasUnscoredRoute: typeof ApiIdeasUnscoredRoute
   ApiLibraryUploadRoute: typeof ApiLibraryUploadRoute
   ApiMemoriesImportRoute: typeof ApiMemoriesImportRoute
   ApiMemoriesOptionsRoute: typeof ApiMemoriesOptionsRoute
   ApiNotificationsReadRoute: typeof ApiNotificationsReadRoute
   ApiRunnerPauseRoute: typeof ApiRunnerPauseRoute
   ApiRunnerResumeRoute: typeof ApiRunnerResumeRoute
+  ApiSchedulesScheduleRoute: typeof ApiSchedulesScheduleRoute
   ApiSettingsFolderRoute: typeof ApiSettingsFolderRoute
   ApiVaultLockRoute: typeof ApiVaultLockRoute
   ApiVaultUnlockRoute: typeof ApiVaultUnlockRoute
   ApiAccountsIndexRoute: typeof ApiAccountsIndexRoute
+  ApiIdeasIndexRoute: typeof ApiIdeasIndexRoute
   ApiInvitationsIndexRoute: typeof ApiInvitationsIndexRoute
   ApiLibraryIndexRoute: typeof ApiLibraryIndexRoute
   ApiMemoriesIndexRoute: typeof ApiMemoriesIndexRoute
   ApiNotificationsIndexRoute: typeof ApiNotificationsIndexRoute
   ApiRunnerIndexRoute: typeof ApiRunnerIndexRoute
+  ApiSchedulesIndexRoute: typeof ApiSchedulesIndexRoute
   ApiTicketsIndexRoute: typeof ApiTicketsIndexRoute
   ApiTriggersIndexRoute: typeof ApiTriggersIndexRoute
   ApiVaultIndexRoute: typeof ApiVaultIndexRoute
   ApiWorkflowsIndexRoute: typeof ApiWorkflowsIndexRoute
   ApiAccountsNumberDeleteRoute: typeof ApiAccountsNumberDeleteRoute
   ApiAccountsNumberRoleRoute: typeof ApiAccountsNumberRoleRoute
+  ApiIdeasNumberActionRoute: typeof ApiIdeasNumberActionRoute
   ApiInvitationsNumberDeleteRoute: typeof ApiInvitationsNumberDeleteRoute
   ApiLibraryIdentifierFileRoute: typeof ApiLibraryIdentifierFileRoute
   ApiMemoriesIdentifierActionRoute: typeof ApiMemoriesIdentifierActionRoute
   ApiTicketsTicketAfterRoute: typeof ApiTicketsTicketAfterRoute
   ApiTicketsTicketAuditRoute: typeof ApiTicketsTicketAuditRoute
+  ApiTicketsTicketDecisionRoute: typeof ApiTicketsTicketDecisionRoute
   ApiTicketsTicketEffortRoute: typeof ApiTicketsTicketEffortRoute
   ApiTicketsTicketGoalRoute: typeof ApiTicketsTicketGoalRoute
   ApiTicketsTicketModelRoute: typeof ApiTicketsTicketModelRoute
@@ -972,6 +1128,7 @@ export interface RootRouteChildren {
   ApiWorkflowRunsRunStopRoute: typeof ApiWorkflowRunsRunStopRoute
   ApiWorkflowsWorkflowDeleteRoute: typeof ApiWorkflowsWorkflowDeleteRoute
   ApiWorkflowsWorkflowLaunchRoute: typeof ApiWorkflowsWorkflowLaunchRoute
+  ApiIdeasNumberIndexRoute: typeof ApiIdeasNumberIndexRoute
   ApiLibraryIdentifierIndexRoute: typeof ApiLibraryIdentifierIndexRoute
   ApiMemoriesIdentifierIndexRoute: typeof ApiMemoriesIdentifierIndexRoute
   ApiVaultEntryIndexRoute: typeof ApiVaultEntryIndexRoute
@@ -1150,6 +1307,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHooksKeyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ideas/': {
+      id: '/api/ideas/'
+      path: '/api/ideas'
+      fullPath: '/api/ideas/'
+      preLoaderRoute: typeof ApiIdeasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ideas/all': {
+      id: '/api/ideas/all'
+      path: '/api/ideas/all'
+      fullPath: '/api/ideas/all'
+      preLoaderRoute: typeof ApiIdeasAllRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ideas/generate': {
+      id: '/api/ideas/generate'
+      path: '/api/ideas/generate'
+      fullPath: '/api/ideas/generate'
+      preLoaderRoute: typeof ApiIdeasGenerateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ideas/schedule': {
+      id: '/api/ideas/schedule'
+      path: '/api/ideas/schedule'
+      fullPath: '/api/ideas/schedule'
+      preLoaderRoute: typeof ApiIdeasScheduleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ideas/score': {
+      id: '/api/ideas/score'
+      path: '/api/ideas/score'
+      fullPath: '/api/ideas/score'
+      preLoaderRoute: typeof ApiIdeasScoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ideas/undo': {
+      id: '/api/ideas/undo'
+      path: '/api/ideas/undo'
+      fullPath: '/api/ideas/undo'
+      preLoaderRoute: typeof ApiIdeasUndoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ideas/unscored': {
+      id: '/api/ideas/unscored'
+      path: '/api/ideas/unscored'
+      fullPath: '/api/ideas/unscored'
+      preLoaderRoute: typeof ApiIdeasUnscoredRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/invitations/': {
       id: '/api/invitations/'
       path: '/api/invitations'
@@ -1227,6 +1433,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiRunnerResumeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/schedules/': {
+      id: '/api/schedules/'
+      path: '/api/schedules'
+      fullPath: '/api/schedules/'
+      preLoaderRoute: typeof ApiSchedulesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/schedules/$schedule': {
+      id: '/api/schedules/$schedule'
+      path: '/api/schedules/$schedule'
+      fullPath: '/api/schedules/$schedule'
+      preLoaderRoute: typeof ApiSchedulesScheduleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/settings/folder': {
       id: '/api/settings/folder'
       path: '/api/settings/folder'
@@ -1290,6 +1510,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAccountsNumberRoleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ideas/$number/': {
+      id: '/api/ideas/$number/'
+      path: '/api/ideas/$number'
+      fullPath: '/api/ideas/$number/'
+      preLoaderRoute: typeof ApiIdeasNumberIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ideas/$number/$action': {
+      id: '/api/ideas/$number/$action'
+      path: '/api/ideas/$number/$action'
+      fullPath: '/api/ideas/$number/$action'
+      preLoaderRoute: typeof ApiIdeasNumberActionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/invitations/$number/delete': {
       id: '/api/invitations/$number/delete'
       path: '/api/invitations/$number/delete'
@@ -1337,6 +1571,13 @@ declare module '@tanstack/react-router' {
       path: '/api/tickets/$ticket/audit'
       fullPath: '/api/tickets/$ticket/audit'
       preLoaderRoute: typeof ApiTicketsTicketAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/tickets/$ticket/decision': {
+      id: '/api/tickets/$ticket/decision'
+      path: '/api/tickets/$ticket/decision'
+      fullPath: '/api/tickets/$ticket/decision'
+      preLoaderRoute: typeof ApiTicketsTicketDecisionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/tickets/$ticket/effort': {
@@ -1513,32 +1754,43 @@ const rootRouteChildren: RootRouteChildren = {
   OauthTokenRoute: OauthTokenRoute,
   ApiFilesFileRoute: ApiFilesFileRoute,
   ApiHooksKeyRoute: ApiHooksKeyRoute,
+  ApiIdeasAllRoute: ApiIdeasAllRoute,
+  ApiIdeasGenerateRoute: ApiIdeasGenerateRoute,
+  ApiIdeasScheduleRoute: ApiIdeasScheduleRoute,
+  ApiIdeasScoreRoute: ApiIdeasScoreRoute,
+  ApiIdeasUndoRoute: ApiIdeasUndoRoute,
+  ApiIdeasUnscoredRoute: ApiIdeasUnscoredRoute,
   ApiLibraryUploadRoute: ApiLibraryUploadRoute,
   ApiMemoriesImportRoute: ApiMemoriesImportRoute,
   ApiMemoriesOptionsRoute: ApiMemoriesOptionsRoute,
   ApiNotificationsReadRoute: ApiNotificationsReadRoute,
   ApiRunnerPauseRoute: ApiRunnerPauseRoute,
   ApiRunnerResumeRoute: ApiRunnerResumeRoute,
+  ApiSchedulesScheduleRoute: ApiSchedulesScheduleRoute,
   ApiSettingsFolderRoute: ApiSettingsFolderRoute,
   ApiVaultLockRoute: ApiVaultLockRoute,
   ApiVaultUnlockRoute: ApiVaultUnlockRoute,
   ApiAccountsIndexRoute: ApiAccountsIndexRoute,
+  ApiIdeasIndexRoute: ApiIdeasIndexRoute,
   ApiInvitationsIndexRoute: ApiInvitationsIndexRoute,
   ApiLibraryIndexRoute: ApiLibraryIndexRoute,
   ApiMemoriesIndexRoute: ApiMemoriesIndexRoute,
   ApiNotificationsIndexRoute: ApiNotificationsIndexRoute,
   ApiRunnerIndexRoute: ApiRunnerIndexRoute,
+  ApiSchedulesIndexRoute: ApiSchedulesIndexRoute,
   ApiTicketsIndexRoute: ApiTicketsIndexRoute,
   ApiTriggersIndexRoute: ApiTriggersIndexRoute,
   ApiVaultIndexRoute: ApiVaultIndexRoute,
   ApiWorkflowsIndexRoute: ApiWorkflowsIndexRoute,
   ApiAccountsNumberDeleteRoute: ApiAccountsNumberDeleteRoute,
   ApiAccountsNumberRoleRoute: ApiAccountsNumberRoleRoute,
+  ApiIdeasNumberActionRoute: ApiIdeasNumberActionRoute,
   ApiInvitationsNumberDeleteRoute: ApiInvitationsNumberDeleteRoute,
   ApiLibraryIdentifierFileRoute: ApiLibraryIdentifierFileRoute,
   ApiMemoriesIdentifierActionRoute: ApiMemoriesIdentifierActionRoute,
   ApiTicketsTicketAfterRoute: ApiTicketsTicketAfterRoute,
   ApiTicketsTicketAuditRoute: ApiTicketsTicketAuditRoute,
+  ApiTicketsTicketDecisionRoute: ApiTicketsTicketDecisionRoute,
   ApiTicketsTicketEffortRoute: ApiTicketsTicketEffortRoute,
   ApiTicketsTicketGoalRoute: ApiTicketsTicketGoalRoute,
   ApiTicketsTicketModelRoute: ApiTicketsTicketModelRoute,
@@ -1556,6 +1808,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiWorkflowRunsRunStopRoute: ApiWorkflowRunsRunStopRoute,
   ApiWorkflowsWorkflowDeleteRoute: ApiWorkflowsWorkflowDeleteRoute,
   ApiWorkflowsWorkflowLaunchRoute: ApiWorkflowsWorkflowLaunchRoute,
+  ApiIdeasNumberIndexRoute: ApiIdeasNumberIndexRoute,
   ApiLibraryIdentifierIndexRoute: ApiLibraryIdentifierIndexRoute,
   ApiMemoriesIdentifierIndexRoute: ApiMemoriesIdentifierIndexRoute,
   ApiVaultEntryIndexRoute: ApiVaultEntryIndexRoute,

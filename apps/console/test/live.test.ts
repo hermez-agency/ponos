@@ -4,13 +4,15 @@
  */
 
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs"
+import { createServer } from "node:http"
 import { join } from "node:path"
 
-import { PROPERTIES, STATUS } from "@ponos/core"
+import { PROPERTIES, shownIdea, STATUS } from "@ponos/core"
 import { installation } from "@ponos/core/agent"
 import {
   beginPause,
   currentPause,
+  getIdea,
   hold,
   Ledger,
   openDatabase,
@@ -18,6 +20,7 @@ import {
   schema,
   scheduling,
   updateTicket,
+  writeIdea,
 } from "@ponos/db"
 import { afterEach, expect, onTestFinished, test, vi } from "vitest"
 
@@ -27,6 +30,7 @@ import type { Call } from "../src/server/answers.ts"
 import type { Daemon, StopAction } from "../src/server/daemon.ts"
 import { eventStream } from "../src/server/events.ts"
 import { type Channel, encoded, Hub, type HubEvent } from "../src/server/hub.ts"
+import { ideaCalendar } from "../src/server/idea-plan.ts"
 import { Outbox } from "../src/server/outbox.ts"
 import type { ServeOptions } from "../src/server/serve.ts"
 import { Tail } from "../src/server/tail.ts"
@@ -342,7 +346,7 @@ const { serve } = (await import(/* @vite-ignore */ new URL("server/server.js", b
 const KEY = { Authorization: "Bearer tok" }
 
 /** The built console on a board with one ticket in progress, and what it asked of the daemon. */
-async function serving({ ported = true, ...options }: Partial<ServeOptions> & { ported?: boolean } = {}) {
+async function serving({ alone = false, said = {}, ...options }: Partial<ServeOptions> & { alone?: boolean; said?: Partial<Daemon> } = {}) {
   const at = home()
   writeFileSync(join(at.config, "config.toml"), "")
   const ledger = new Ledger(opened(at.state), { mask: (text) => text })
@@ -355,9 +359,13 @@ async function serving({ ported = true, ...options }: Partial<ServeOptions> & { 
       // What the daemon does: the session ended, the ticket put where it was asked.
       ledger.update(page, { [PROPERTIES.status]: action === "pause" ? STATUS.paused : STATUS.cancelled })
     },
+    findIdeas: () => Promise.reject(new Error("no idea was asked for")),
+    scoreIdeas: async () => "",
+    pullRequest: async () => ({ checks: [], files: [] }),
+    ...said,
   }
   const machine = installation({ ...at.environment, PONOS_WEB_TOKEN: "tok" })
-  const open = await serve({ assets: new URL("client", built).pathname, machine, port: 0, say: () => {}, ...(ported && { daemon: double }), ...options })
+  const open = await serve({ assets: new URL("client", built).pathname, machine, port: 0, say: () => {}, ...(!alone && { daemon: double }), ...options })
   if (typeof open === "number") throw new Error("the console did not open")
   onTestFinished(open.close)
   const post = (path: string, body: unknown = {}) => ask(open.address, "POST", path, { headers: KEY, body })
@@ -384,12 +392,101 @@ test.each([
   expect(asked).toContain(action)
 })
 
-test("until the sessions are ported, ending one is refused in words and the ticket left as it is", async () => {
-  const { page, post, says } = await serving({ ported: false })
+test("a session is ended by the daemon on its socket, which is waited for", async () => {
+  const { at, page, post, says } = await serving({ alone: true })
+  const heard: string[] = []
+  let answer: [number, string] = [500, "the worktree could not be removed"]
+  const daemon = createServer((asked, answering) => {
+    if (asked.url !== "/wake") heard.push(`${asked.method} ${asked.url}`)
+    answering.writeHead(answer[0]).end(answer[1])
+  })
+  await new Promise<void>((ready) => daemon.listen(join(at.state, "daemon.sock"), ready))
+  onTestFinished(() => void daemon.close())
+  const refused = await post(`/api/tickets/${page}/status`, { column: "cancelled" })
+  expect([refused.status, JSON.stringify(refused.body)]).toEqual([500, expect.stringContaining(answer[1])])
+  expect(says(), "left as it is").toBe(STATUS.running)
+  answer = [204, ""]
+  expect((await post(`/api/tickets/${page}/status`, { column: "paused" })).status).toBe(200)
+  await expect.poll(says).toBe(STATUS.paused)
+  expect(heard).toEqual([`POST /stop/${page}/abandon`, `POST /stop/${page}/pause`])
+})
+
+test("with no daemon to end it, a session is left to go on, and it is said", async () => {
+  const { page, post, says } = await serving({ alone: true })
   const refused = await post(`/api/tickets/${page}/status`, { column: "paused" })
-  expect(refused.status).toBe(501)
-  expect(JSON.stringify(refused.body)).toContain("cannot stop a session in progress yet")
+  expect(refused.status).toBe(503)
+  expect(JSON.stringify(refused.body)).toContain("the daemon does not answer")
   expect(says()).toBe(STATUS.running)
+})
+
+test("a ticket in review shows each job and each file of its pull request, and one without asks nothing", async () => {
+  const url = "https://github.com/a/b/pull/7"
+  const checks = [{ name: "core", bucket: "pass", link: `${url}/checks?1` }, { name: "frontend", bucket: "pending", link: "" }]
+  const files = [{ path: "src/a.py", additions: 12, deletions: 3 }]
+  const pulls: string[] = []
+  const pullRequest = async (named: string) => {
+    pulls.push(named)
+    return { checks, files }
+  }
+  const { address, at, page } = await serving({ said: { pullRequest } })
+  const on = opened(at.state)
+  const panel = async (id: string) => (await ask(address, "GET", `/api/tickets/${id}/decision`, { headers: KEY })).body
+  updateTicket(on, page, { status: STATUS.review, pull_request: url })
+  expect(await panel(page)).toMatchObject({ pull_request: url, checks: { state: "pending", link: `${url}/checks`, listed: checks }, files })
+  updateTicket(on, page, { pull_request: "" })
+  expect(await panel(page)).toMatchObject({ checks: { state: "none", link: "" }, files: [] })
+  expect(pulls).toEqual([url])
+})
+
+test("ideas are scored twenty to a call and a scope at a time, one that fails saying why", async () => {
+  const sizes: number[] = []
+  const scoreIdeas = async (ids: readonly number[]) => {
+    sizes.push(ids.length)
+    return ids.length === 5 ? "The credits are spent" : ""
+  }
+  const { at, console: served, post } = await serving({ said: { scoreIdeas } })
+  const on = opened(at.state)
+  for (let number = 0; number < 25; number += 1) writeIdea(on, { project: "a".repeat(32), title: `Idée ${number}` })
+  writeIdea(on, { project: "", title: "De l’espace" })
+  const channel = served.hub.subscribe()
+  expect((await post("/api/ideas/score")).body).toEqual({ count: 26, calls: 3, ceiling_usd: 1.5, model: "haiku", running: true })
+  await expect.poll(() => sizes).toEqual([20, 5, 1])
+  const told = (await sent(channel)).filter(({ kind }) => kind === "ideas").map(({ payload }) => payload)
+  expect(told).toEqual([
+    { project: "", scoring: 26 },
+    { project: "a".repeat(32), scored: 20 },
+    { project: "a".repeat(32), scored: 5 },
+    { project: "", scored: 1 },
+    { project: "", failed: "The credits are spent" },
+  ])
+  expect(served.ideas.unscored(null).running, "and another pass may start").toBe(false)
+})
+
+test("with no daemon, an idea is kept and says why it has no score, and none is looked for", async () => {
+  const { at, post } = await serving({ alone: true })
+  const { id } = (await post("/api/ideas", { title: "Un mode sombre" })).body as { id: number }
+  const on = opened(at.state)
+  await expect.poll(() => shownIdea(getIdea(on, id))).toMatchObject({ scoring: false, score: null, score_error: expect.stringContaining("the daemon does not answer") })
+  expect((await post("/api/ideas/generate")).status).toBe(503)
+})
+
+test("a batch found by hand is told to the pages", async () => {
+  const found = { batch: 3, ideas: [], dropped: ["Déjà là"], cost_usd: 0.02, model: "haiku", error: "" }
+  const { console: served, post } = await serving({ said: { findIdeas: async () => found } })
+  const channel = served.hub.subscribe()
+  expect((await post("/api/ideas/generate")).body).toEqual(found)
+  expect((await sent(channel)).map(({ kind, payload }) => [kind, payload])).toContainEqual(["ideas", { project: "", batch: 3 }])
+})
+
+test("the calendar is given the passes to come, and none once it is off", async () => {
+  const { at, console: served } = await serving()
+  const file = join(at.config, "config.toml")
+  writeFileSync(file, '[runner]\nideas_schedule = "every_4h"\n')
+  const calendar = ideaCalendar(served)
+  expect(calendar).toMatchObject({ active: true, last: "", next: calendar.upcoming[0] })
+  expect(calendar.upcoming.length).toBeGreaterThan(100)
+  writeFileSync(file, '[runner]\nideas_schedule = "off"\n')
+  expect(ideaCalendar(served)).toEqual({ active: false, next: "", last: "", upcoming: [] })
 })
 
 test("a console that has a board to draw tells it to its browsers", async () => {

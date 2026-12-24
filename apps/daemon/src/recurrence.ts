@@ -34,6 +34,7 @@ import {
   getWorkflow,
   goingRunsOf,
   type HistoryEntry,
+  isShelved,
   launchWorkflow,
   NotFound,
   occurred,
@@ -47,7 +48,6 @@ import {
 
 import type { Desk } from "./desk.ts"
 import { goalOf } from "./goals.ts"
-import { isShelved } from "./projects.ts"
 import { isRefusal, type ReportsDesk } from "./reports/desk.ts"
 
 export type RecurrenceDesk = Pick<Desk, "board" | "config" | "dryRun" | "say" | "voice"> & Pick<ReportsDesk, "ledger">

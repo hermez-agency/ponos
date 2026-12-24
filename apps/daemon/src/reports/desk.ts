@@ -57,6 +57,8 @@ export type Wait =
   | "login"
   | "login-reminded"
   | "login-ending"
+  | "unblock"
+  | `unblock:${string}`
 
 /**
  * The moments waited for, on disk so that the process after this one knows them — the notes of
