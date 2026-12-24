@@ -311,6 +311,26 @@ test("the vault is open for a quarter of an hour after a password, and only to i
   expect(await proven(one)).toMatchObject({ proven: false })
 })
 
+test("each write carries the vault's quarter of an hour further, and a minute takes only so many", async () => {
+  const { console, login, address } = await opened(SIGN_IN)
+  const headers = { Cookie: `${console.cookie}=${cookieOf(await login(RIGHT))}` }
+  const write = async (name: string) =>
+    ask(address, "POST", "/api/vault", { headers, body: { name, value: `valeur de ${name}` } })
+  for (const name of ["un", "deux", "trois"]) {
+    expect((await write(name)).status).toBe(200)
+    pass(10 * 60)
+  }
+  pass(6 * 60)
+  const closed = await write("quatre")
+  expect(closed).toMatchObject({ status: 403, body: { locked: true, reauthenticate: true } })
+  pass(60)
+  const statuses: number[] = []
+  while (statuses.length < 100 && statuses.at(-1) !== 429) statuses.push((await write("cinq")).status)
+  expect(statuses.at(-1)).toBe(429)
+  pass(60)
+  expect((await write("cinq")).status, "a minute later, it is only locked again").toBe(403)
+})
+
 test("registering is counted per address, and refused past the hour's quota", async () => {
   const { address } = await opened(TOKEN)
   const register = (caller: string) =>

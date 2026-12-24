@@ -96,7 +96,8 @@ def seed() -> dict[str, Any]:
     memory.add("Salva préfère les phrases courtes.", "preference", "")
     memory.propose("Une proposition à relire.", "reference", source="session", ref=first.id)
 
-    hook, _ = triggers.create({"name": "Sentry", "preset": "sentry", "project": alpha})
+    goal = board.create_row("goals", "Vendre", {}).replace("-", "")
+    hook, key = triggers.create({"name": "Sentry", "preset": "sentry", "project": alpha})
     triggers.create({"name": "Autre", "preset": "generic", "kind": "code", "subtype": "bug"})
 
     data = "été".encode()
@@ -130,7 +131,10 @@ def seed() -> dict[str, Any]:
         "project": alpha,
         "ticket": first.id,
         "public": first.public_id,
+        "second": second.id,
+        "goal": goal,
         "hook": hook.id,
+        "key": key,
         "files": [one["id"] for one in files],
         "entry": entry["id"],
         "page_file": page_file,

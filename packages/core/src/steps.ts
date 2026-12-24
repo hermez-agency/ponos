@@ -119,6 +119,13 @@ export function stepLine({ label, detail }: Step): string {
   return detail ? `${label} · ${detail}` : label
 }
 
+/** As the Python spells JSON, which a journal already holds. */
+function planDetail(tasks: readonly Task[]): string {
+  const task = (one: Task) =>
+    `{${(["content", "active", "status"] as const).map((key) => `"${key}": ${JSON.stringify(one[key])}`).join(", ")}}`
+  return `[${tasks.map(task).join(", ")}]`
+}
+
 const step = (label: string, detail = ""): Step => ({ label, detail, said: false })
 
 function called(block: Record<string, unknown>): Step[] {
@@ -126,7 +133,7 @@ function called(block: Record<string, unknown>): Step[] {
   const input = isTable(block["input"]) ? block["input"] : {}
   if (name === "TodoWrite") {
     const tasks = planOf(input["todos"])
-    return tasks.length > 0 ? [step(PLAN, JSON.stringify(tasks))] : []
+    return tasks.length > 0 ? [step(PLAN, planDetail(tasks))] : []
   }
   const [label, ...keys] = TOOLS[name] ?? [name.split("__").at(-1) ?? name]
   const key = [...keys, ...HINTS].find((one) => input[one])

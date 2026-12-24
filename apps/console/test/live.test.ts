@@ -1,0 +1,394 @@
+/**
+ * `test_web_live.py`, and what the contract cannot show of the stream: the board, which this
+ * console does not draw yet, and the daemon, which it only asks — each played by a double.
+ */
+
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+
+import { PROPERTIES, STATUS } from "@ponos/core"
+import { installation } from "@ponos/core/agent"
+import { currentPause, Ledger, openDatabase, recentNotifications, schema } from "@ponos/db"
+import { afterEach, expect, onTestFinished, test, vi } from "vitest"
+
+import { folder, home } from "../../../packages/db/test/support.ts"
+import type { serve as Serve } from "../src/server.ts"
+import type { Call } from "../src/server/answers.ts"
+import type { Daemon, StopAction } from "../src/server/daemon.ts"
+import { eventStream } from "../src/server/events.ts"
+import { type Channel, encoded, Hub, type HubEvent } from "../src/server/hub.ts"
+import { Outbox } from "../src/server/outbox.ts"
+import type { ServeOptions } from "../src/server/serve.ts"
+import { Tail } from "../src/server/tail.ts"
+import { type BoardChanges, type BoardShown, type BoardSource, type BoardTicket, difference, Watch } from "../src/server/watch.ts"
+import { listen } from "./listening.ts"
+import { ask } from "./support.ts"
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+/** The board of that state, closed with the case. */
+function opened(state = folder()) {
+  const on = openDatabase(join(state, "ponos.db"))
+  onTestFinished(() => on.close())
+  return on
+}
+
+/** Everything a browser has to be sent, taken from its channel. */
+async function sent(channel: Channel): Promise<HubEvent[]> {
+  const events: HubEvent[] = []
+  for (let event = await channel.next(0); event; event = await channel.next(0)) events.push(event)
+  return events
+}
+const kindsOf = (events: HubEvent[]) => events.map(({ kind }) => kind)
+
+test("a browser that reconnects is given only what it missed", async () => {
+  const hub = new Hub()
+  hub.publish("chat", { text: "one" })
+  hub.publish("chat", { text: "two" })
+  hub.publish("board", { tickets: [] })
+  expect(kindsOf(await sent(hub.subscribe())), "a first connection: the board, and no transcript").toEqual(["board"])
+  const back = await sent(hub.subscribe(1))
+  expect(kindsOf(back)).toEqual(["chat", "board"])
+  expect(back[0]?.payload["text"]).toBe("two")
+})
+
+test("an event carries its id, so the browser can ask again", async () => {
+  const hub = new Hub()
+  hub.publish("step", { label: "Read", detail: "src/x.py" })
+  const channel = hub.subscribe()
+  hub.publish("step", { label: "Bash", detail: "npm test" })
+  const [event] = await sent(channel)
+  expect(event && encoded(event)).toMatch(/^id: 2\nevent: step\ndata: \{.*"label":"Bash".*\}\n\n$/)
+})
+
+test("a session log is tailed forward, and never twice", async () => {
+  const [hub, logs] = [new Hub(), folder()]
+  const channel = hub.subscribe()
+  const log = join(logs, "20260830-120000-1a2b3c4d.jsonl")
+  const line = `${JSON.stringify({ type: "assistant", message: { content: [{ type: "text", text: "je relis é" }] } })}\n`
+  const tail = new Tail(hub, logs, () => true)
+  const steps = async () => {
+    tail.pass()
+    return (await sent(channel)).filter(({ kind }) => kind === "step")
+  }
+  appendFileSync(log, line)
+  expect(await steps()).toMatchObject([{ payload: { source: "1a2b3c4d", label: "je relis é" } }])
+  expect(await steps(), "a pass that adds nothing publishes nothing").toEqual([])
+  // A half-written line, cut inside a letter, is left for the next pass rather than dropped.
+  const bytes = Buffer.from(line)
+  const cut = bytes.indexOf(0xc3) + 1
+  appendFileSync(log, bytes.subarray(0, cut))
+  expect(await steps()).toEqual([])
+  appendFileSync(log, bytes.subarray(cut))
+  expect(await steps()).toMatchObject([{ payload: { label: "je relis é" } }])
+})
+
+const ORDER = ["ready", "running", "review"]
+
+/** A board as the page draws it: by column, then by title. */
+function drawn(...cards: [id: string, column: string, title: string][]): BoardShown {
+  const tickets = cards
+    .map(([id, column, title]) => ({ id, column, title, steps: 0 }))
+    .toSorted((a, b) => ORDER.indexOf(a.column) - ORDER.indexOf(b.column) || (a.title < b.title ? -1 : 1))
+  return { tickets, validate: false, columns: ORDER.map((key) => ({ key, name: key })) }
+}
+
+/** What `applyChanges` in `board-store.ts` does with them, line for line. */
+function applied(board: BoardShown, { changed, removed }: BoardChanges): BoardTicket[] {
+  const gone = new Set([...removed, ...changed.map(({ ticket }) => ticket.id)])
+  const tickets = board.tickets.filter(({ id }) => !gone.has(id))
+  for (const { after, ticket } of changed) {
+    tickets.splice(after ? tickets.findIndex(({ id }) => id === after) + 1 : 0, 0, ticket)
+  }
+  return tickets
+}
+
+test("a board that moved is sent as what moved, and gives back the same board", () => {
+  const before = drawn(["a", "ready", "Alpha"], ["b", "ready", "Beta"], ["c", "running", "Gamma"], ["d", "review", "Delta"])
+  const after = drawn(["a", "running", "Alpha"], ["b", "ready", "Beta"], ["c", "running", "Gamma"], ["e", "ready", "Epsilon"])
+  const changes = difference(before, after)
+  expect(changes?.changed.map(({ ticket }) => ticket.id)).toEqual(["e", "a"])
+  expect(changes?.removed).toEqual(["d"])
+  expect(changes && applied(before, changes)).toEqual(after.tickets)
+  // The same board again says nothing has changed; new columns need the whole board.
+  expect(difference(after, after)).toEqual({ changed: [], removed: [] })
+  expect(difference(after, { ...after, columns: [{ key: "ready", name: "Prêt" }] })).toBeNull()
+  expect(difference(null, after)).toBeNull()
+})
+
+/** A console's watch over these boards, one a reading, the last one for good. */
+function watching(...boards: (BoardShown | Error)[]) {
+  const [hub, on, journal] = [new Hub(), opened(), [] as string[]]
+  const source: BoardSource = {
+    read: () => {
+      const board = boards.length > 1 ? boards.shift() : boards[0]
+      if (!board || board instanceof Error) throw board ?? new Error("no board")
+      return board
+    },
+    status: () => ({ synced: "now" }),
+  }
+  const state = folder()
+  const tail = new Tail(hub, state, () => false)
+  const watch = new Watch({ hub, tail, board: on, state, source, interval: 5, journal: (line) => journal.push(line) })
+  onTestFinished(() => watch.stop())
+  const channel = hub.subscribe()
+  const news = async () => (await sent(channel)).filter(({ kind }) => kind !== "sync")
+  return { hub, on, watch, journal, channel, news }
+}
+
+test("the board is published only when it has moved, and then as what moved", async () => {
+  const { watch, news } = watching(drawn(["a", "ready", "one"]), drawn(["a", "ready", "one"]), drawn(["a", "ready", "two"]))
+  for (let read = 0; read < 3; read += 1) watch.refresh()
+  const published = await news()
+  expect(kindsOf(published)).toEqual(["board", "changes"])
+  const ticket = { id: "a", column: "ready", title: "two", steps: 0 }
+  expect(published[1]?.payload).toEqual({ changed: [{ after: "", ticket }], removed: [], base: 1, version: 2 })
+})
+
+test("a ticket in flight costs the stream its own card, not the board", async () => {
+  const cards = Array.from({ length: 475 }, (_, n) => ({ id: `t${n}`, column: "backlog", title: `Ticket ${n}`, brief: "x".repeat(600) }))
+  const moved = cards.map((card, n) => (n === 200 ? { ...card, steps: 42 } : card))
+  const { watch, news } = watching({ tickets: cards }, { tickets: moved })
+  watch.refresh()
+  watch.refresh()
+  const [whole, step] = (await news()).map((event) => encoded(event).length)
+  expect(whole).toBeGreaterThan(300_000)
+  expect(step).toBeLessThan(10_000)
+})
+
+test("a browser is given the whole board again only when it missed a version", async () => {
+  const { hub, watch } = watching(drawn(["a", "ready", "Alpha"]), drawn(["a", "running", "Alpha"]))
+  watch.refresh() // events 1 and 2: the reading, then the whole board
+  hub.publish("step", { label: "Read" }) // event 3
+  watch.refresh() // events 4 and 5: the reading, then what changed
+  const board = async (after?: number, lost?: boolean) =>
+    (await sent(hub.subscribe(after, lost))).filter(({ kind }) => kind === "board" || kind === "changes")
+  const [fresh] = await board()
+  expect(fresh, "a new tab gets it whole, as it is now").toMatchObject({ kind: "board", payload: { version: 2 } })
+  expect(fresh?.payload["tickets"]).toMatchObject([{ column: "running" }])
+  expect(await board(5), "a tab that saw the last changes is not sent the board again").toEqual([])
+  expect(kindsOf(await board(3)), "missed changes are replaced by the whole board").toEqual(["board"])
+  expect(kindsOf(await board(5, true))).toEqual(["board"])
+})
+
+test("a write from the console that changed nothing sends the board whole", async () => {
+  const { watch, news } = watching(drawn(["a", "ready", "Alpha"]))
+  watch.refresh()
+  watch.refresh(true)
+  watch.refresh()
+  expect(kindsOf(await news()), "the page drew the card ahead: it is put back").toEqual(["board", "board"])
+})
+
+test("a board read lets the bell go of a ticket that moved on", async () => {
+  const { on, watch, news } = watching(drawn(["a", "ready", "Alpha"], ["b", "review", "Beta"]))
+  const at = new Date(Date.now() - 600_000).toISOString()
+  on.write((orm) =>
+    orm.insert(schema.notifications).values(["a", "b"].map((ticket) => ({ kind: "review", ticket, title: ticket, at }))).run(),
+  )
+  watch.refresh()
+  watch.ring()
+  watch.ring()
+  const bells = (await news()).filter(({ kind }) => kind === "notifications")
+  expect(bells).toMatchObject([{ payload: { unread: 1 } }])
+  expect(recentNotifications(on).items.filter(({ read }) => !read)).toMatchObject([{ ticket: "b" }])
+})
+
+test("a board that will not answer reaches the console as a notice", async () => {
+  // Named `notice`: EventSource already fires an `error` of its own.
+  const { watch, news, journal } = watching(new Error("object not found\nsecond line nobody needs"))
+  watch.refresh()
+  expect(await news()).toMatchObject([{ kind: "notice", payload: { where: "board", message: "object not found" } }])
+  expect(journal).toHaveLength(1)
+})
+
+test("nothing is looked at once the last browser is gone", async () => {
+  vi.useFakeTimers()
+  const { hub, watch, channel } = watching(drawn(["a", "ready", "Alpha"]))
+  watch.ensureRunning()
+  await vi.advanceTimersByTimeAsync(10)
+  expect(vi.getTimerCount()).toBe(1)
+  hub.unsubscribe(channel)
+  await vi.advanceTimersByTimeAsync(1000)
+  expect(vi.getTimerCount()).toBe(0)
+})
+
+test("a member whose account is deleted is told nothing more, and a silence is broken for the others", async () => {
+  vi.useFakeTimers()
+  const { hub } = watching(drawn())
+  const known = new Set([1, 2])
+  const console = {
+    hub,
+    watch: { ensureRunning: () => {} },
+    accounts: { find: (id: number) => (known.has(id) ? { id } : null) },
+    vault: { masking: { mask: (text: string) => text } },
+  }
+  const reading = (id: number) => {
+    const asking = { header: () => "", account: { id } }
+    const body = eventStream({ console, asking, query: () => "" } as unknown as Call).body
+    if (!body) throw new Error("a stream has a body")
+    const reader = body.pipeThrough(new TextDecoderStream()).getReader()
+    onTestFinished(() => reader.cancel())
+    return reader
+  }
+  const [hers, his] = [reading(1), reading(2)]
+  for (const one of [hers, his]) expect((await one.read()).value).toBe("retry: 3000\n\n")
+  known.delete(1)
+  const next = [hers.read(), his.read()]
+  await vi.advanceTimersByTimeAsync(15_000)
+  expect(await Promise.all(next)).toEqual([
+    { done: true, value: undefined },
+    { done: false, value: ": still here\n\n" },
+  ])
+  expect(hub.watchers, "the case's own channel, and the one still there").toBe(2)
+})
+
+// -- the moves ---------------------------------------------------------------
+
+function moving() {
+  const [on, path] = [opened(), join(folder(), "web", "outbox.json")]
+  const ledger = new Ledger(on, { mask: (text) => text })
+  const page = ledger.create("tickets", "Un", { [PROPERTIES.status]: STATUS.draft })
+  let now = 1000
+  const failing = { on: false }
+  const make = () => {
+    const outbox = new Outbox({
+      path,
+      board: on,
+      ledger: () => {
+        if (failing.on) throw Object.assign(new Error("database is locked"), { code: "ERR_SQLITE_ERROR", errcode: 5 })
+        return ledger
+      },
+      changed: () => {},
+      now: () => now,
+    })
+    onTestFinished(() => outbox.stop())
+    return outbox
+  }
+  const says = () => ledger.page(page).properties[PROPERTIES.status]
+  const move = { page, column: "ready", status: STATUS.ready, seen: STATUS.draft, title: "Un" }
+  const pass = (seconds: number) => {
+    now += seconds
+  }
+  return { ledger, page, path, make, says, move, pass, failing }
+}
+
+test("a move is tried again, later and later, then said to have failed, and tried again when asked", () => {
+  const { make, says, move, pass, failing, page } = moving()
+  const outbox = make()
+  const mark = () => outbox.marks().get(page)
+  failing.on = true
+  outbox.put(move)
+  for (const wait of [2, 5, 15, 30, 60, 120, 300]) {
+    outbox.flush()
+    expect(mark()).toMatchObject({ state: "pending", error: "database is locked" })
+    const { attempts } = mark() ?? {}
+    pass(wait - 1)
+    outbox.flush()
+    expect(mark()?.attempts, "not before its time").toBe(attempts)
+    pass(1)
+  }
+  outbox.flush()
+  expect(mark()).toMatchObject({ state: "failed", attempts: 8 })
+  failing.on = false
+  outbox.flush()
+  expect(says(), "a failed move waits to be asked for").toBe(STATUS.draft)
+  outbox.retry()
+  outbox.flush()
+  expect(says()).toBe(STATUS.ready)
+  expect(outbox.marks().size).toBe(0)
+})
+
+test("a ticket moved elsewhere since is not overwritten", () => {
+  const { make, says, move, ledger, page } = moving()
+  const outbox = make()
+  ledger.update(page, { [PROPERTIES.status]: STATUS.review })
+  outbox.put(move)
+  outbox.flush()
+  expect(outbox.marks().get(page)?.state).toBe("conflict")
+  expect(says()).toBe(STATUS.review)
+  outbox.retry()
+  expect(outbox.marks().size, "seen, and let go of").toBe(0)
+})
+
+test("a move outlives the console that took it", () => {
+  const { make, says, move, path } = moving()
+  const first = make()
+  first.put(move)
+  first.stop()
+  expect(existsSync(path)).toBe(true)
+  const next = make()
+  expect(next.marks().size).toBe(1)
+  next.flush()
+  expect(says()).toBe(STATUS.ready)
+  expect(JSON.parse(readFileSync(path, "utf8"))).toEqual([])
+})
+
+// -- the console, with a daemon that answers -----------------------------------
+
+const built = new URL("../dist/", import.meta.url)
+const { serve } = (await import(/* @vite-ignore */ new URL("server/server.js", built).href)) as { serve: typeof Serve }
+const KEY = { Authorization: "Bearer tok" }
+
+/** The built console on a board with one ticket in progress, and what it asked of the daemon. */
+async function serving({ ported = true, ...options }: Partial<ServeOptions> & { ported?: boolean } = {}) {
+  const at = home()
+  writeFileSync(join(at.config, "config.toml"), "")
+  const ledger = new Ledger(opened(at.state), { mask: (text) => text })
+  const page = ledger.create("tickets", "Un", { [PROPERTIES.status]: STATUS.running })
+  const asked: (StopAction | "wake")[] = []
+  const double: Daemon = {
+    wake: () => asked.push("wake"),
+    stop: async (_ticket, action) => {
+      asked.push(action)
+      // What the daemon does: the session ended, the ticket put where it was asked.
+      ledger.update(page, { [PROPERTIES.status]: action === "pause" ? STATUS.paused : STATUS.cancelled })
+    },
+  }
+  const machine = installation({ ...at.environment, PONOS_WEB_TOKEN: "tok" })
+  const open = await serve({ assets: new URL("client", built).pathname, machine, port: 0, say: () => {}, ...(ported && { daemon: double }), ...options })
+  if (typeof open === "number") throw new Error("the console did not open")
+  onTestFinished(open.close)
+  const post = (path: string, body: unknown = {}) => ask(open.address, "POST", path, { headers: KEY, body })
+  return { at, asked, page, post, address: open.address, console: open.console, says: () => ledger.page(page).properties[PROPERTIES.status] }
+}
+
+test("pausing at once stops the sessions in flight, and resuming puts their tickets back", async () => {
+  const { at, asked, page, post, says } = await serving()
+  expect((await post("/api/runner/pause", { mode: "now" })).status).toBe(200)
+  expect(asked, "told before anything is stopped").toEqual(["wake", "pause"])
+  expect(says()).toBe(STATUS.paused)
+  expect(currentPause(at.state)?.stopped).toEqual([page])
+  expect((await post("/api/runner/resume")).status).toBe(200)
+  await expect.poll(says).toBe(STATUS.ready)
+  expect(currentPause(at.state)).toBeNull()
+})
+
+test.each([
+  ["paused", "pause"],
+  ["cancelled", "abandon"],
+])("a ticket in progress put in %s has its session ended", async (column, action) => {
+  const { asked, page, post } = await serving()
+  expect((await post(`/api/tickets/${page}/status`, { column })).status).toBe(200)
+  expect(asked).toContain(action)
+})
+
+test("until the sessions are ported, ending one is refused in words and the ticket left as it is", async () => {
+  const { page, post, says } = await serving({ ported: false })
+  const refused = await post(`/api/tickets/${page}/status`, { column: "paused" })
+  expect(refused.status).toBe(501)
+  expect(JSON.stringify(refused.body)).toContain("cannot stop a session in progress yet")
+  expect(says()).toBe(STATUS.running)
+})
+
+test("a console that has a board to draw tells it to its browsers", async () => {
+  const source = { read: () => drawn(["a", "ready", "Alpha"]), status: () => ({ synced: "now" }) }
+  const { address, console: served } = await serving({ source })
+  const stream = await listen(address, "/api/events", KEY)
+  onTestFinished(stream.cut)
+  await expect.poll(() => stream.heard().map(({ event }) => event), { timeout: 5000 }).toContain("board")
+  // Closing the console ends its streams: a browser is not left waiting on nobody.
+  served.close()
+  await stream.ended
+})

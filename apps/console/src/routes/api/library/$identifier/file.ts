@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { answered, wholeNumber } from "../../../server/answers.ts"
-import { libraryFile } from "../../../server/files.ts"
+import { answered, wholeNumber } from "../../../../server/answers.ts"
+import { libraryFile } from "../../../../server/files.ts"
 
 export const Route = createFileRoute("/api/library/$identifier/file")({
   server: {

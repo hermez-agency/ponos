@@ -19,3 +19,11 @@ export function list(text: string): unknown[] {
   const found = parsed(text)
   return Array.isArray(found) ? found : []
 }
+
+/** JSON as the Python writes it, with a space after each separator: what a person reads is spelled alike. */
+export function spelled(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(spelled).join(", ")}]`
+  if (typeof value !== "object" || value === null) return JSON.stringify(value)
+  const pairs = Object.entries(value).map(([key, one]) => `${JSON.stringify(key)}: ${spelled(one)}`)
+  return `{${pairs.join(", ")}}`
+}

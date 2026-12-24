@@ -1,0 +1,159 @@
+/**
+ * The session logs, read forward and turned into steps as they are written — the `Tail` of
+ * `web/live.py`.
+ */
+
+import { closeSync, fstatSync, openSync, readdirSync, readSync, statSync } from "node:fs"
+import { join } from "node:path"
+
+import { describeEvent, trimEnd } from "@ponos/core"
+
+import type { Hub } from "./hub.ts"
+
+/** A log stops being live this long after its last write: past that, the session is over. */
+const IDLE = 180_000
+/** What of a session already running is shown when the console opens: where the work *is*. */
+const OPENING = 200_000
+/** How much of a log is read at a time, from its end, to find its last line. */
+const ENDING = 64 * 1024
+
+const NEWLINE = 0x0a
+
+export interface LiveSession {
+  /** The ticket's short id. */
+  source: string
+  log: string
+}
+
+/** `work` on the open file, or `otherwise` when it cannot be read: a log may go at any moment. */
+function reading<T>(path: string, otherwise: T, work: (descriptor: number, size: number) => T): T {
+  let descriptor: number | undefined
+  try {
+    descriptor = openSync(path, "r")
+    return work(descriptor, fstatSync(descriptor).size)
+  } catch {
+    return otherwise
+  } finally {
+    if (descriptor !== undefined) closeSync(descriptor)
+  }
+}
+
+function bytesOf(descriptor: number, from: number, to: number): Buffer {
+  const bytes = Buffer.alloc(Math.max(0, to - from))
+  return bytes.subarray(0, readSync(descriptor, bytes, 0, bytes.length, from))
+}
+
+/** The logs written to recently enough to belong to a session in flight, and when. */
+function liveLogs(folder: string): { name: string; written: number }[] {
+  let names: string[]
+  try {
+    names = readdirSync(folder).filter((name) => name.endsWith(".jsonl")).toSorted()
+  } catch {
+    return []
+  }
+  return names.flatMap((name) => {
+    const found = statSync(join(folder, name), { throwIfNoEntry: false })
+    return found && Date.now() - found.mtimeMs <= IDLE ? [{ name, written: found.mtimeMs }] : []
+  })
+}
+
+/**
+ * The last line of a file, read backwards a block at a time: the final `result` line holds
+ * the whole answer, and a tail shorter than it would cut off the part that says what it is.
+ */
+function lastLine(descriptor: number, size: number): string {
+  let tail = Buffer.alloc(0)
+  for (let end = size; end > 0; end -= ENDING) {
+    tail = Buffer.concat([bytesOf(descriptor, Math.max(0, end - ENDING), end), tail])
+    const body = trimEnd(tail.toString("latin1"), "\r\n")
+    const cut = body.lastIndexOf("\n")
+    if (cut >= 0) return tail.subarray(cut + 1, body.length).toString("utf8")
+  }
+  return trimEnd(tail.toString("utf8"), "\r\n")
+}
+
+function eventOf(line: string): Record<string, unknown> | null {
+  try {
+    const event: unknown = JSON.parse(line)
+    return typeof event === "object" && event !== null ? { ...event } : null
+  } catch {
+    return null
+  }
+}
+
+/** Whether this session said its last word: a `result` line, at the end. */
+export function answeredLog(path: string): boolean {
+  const last = reading(path, null, lastLine)
+  if (last === null) return false
+  const event = eventOf(last)
+  // Still being written: the type is the first thing on the line, and enough to tell.
+  return event ? event["type"] === "result" : /^\s*\{\s*"type"\s*:\s*"result"/.test(last.slice(0, 256))
+}
+
+/** The ticket a log belongs to: `20260830-120000-1a2b3c4d.jsonl` is `1a2b3c4d`'s. */
+function ticketOf(name: string): string {
+  return name.slice(0, -".jsonl".length).split("-").at(-1) ?? ""
+}
+
+/**
+ * The sessions running now, the latest written first. The log was written lately, its last
+ * line is not the answer, and something is in flight: a log left by a session nobody
+ * follows looks alive for as long as `IDLE`.
+ */
+export function activeSessions(folder: string, held: () => boolean): LiveSession[] {
+  const going = liveLogs(folder).filter(({ name }) => !answeredLog(join(folder, name)))
+  if (going.length === 0 || !held()) return []
+  return going
+    .toSorted((one, other) => other.written - one.written)
+    .map(({ name }) => ({ source: ticketOf(name), log: name }))
+}
+
+export class Tail {
+  readonly #hub: Hub
+  readonly #folder: string
+  readonly #held: () => boolean
+  /** Where each log was read to: one already read when the console opens is not replayed whole. */
+  readonly #offsets = new Map<string, number>()
+  /** The sessions last announced; undefined until the first pass, which always speaks. */
+  #running: string | undefined
+
+  constructor(hub: Hub, folder: string, held: () => boolean) {
+    this.#hub = hub
+    this.#folder = folder
+    this.#held = held
+  }
+
+  pass(): void {
+    for (const { name } of liveLogs(this.#folder)) this.#read(name)
+    this.#announce()
+  }
+
+  /**
+   * Say which sessions are running, whenever that changes. A step says a session is alive;
+   * nothing in the log says, as a step, that it is over.
+   */
+  #announce(): void {
+    const sessions = activeSessions(this.#folder, this.#held)
+    const said = JSON.stringify(sessions)
+    if (said === this.#running) return
+    this.#running = said
+    this.#hub.publish("sessions", { sessions })
+  }
+
+  #read(log: string): void {
+    const text = reading(join(this.#folder, log), "", (descriptor, size) => {
+      const known = this.#offsets.get(log) ?? Math.max(0, size - OPENING)
+      const from = size < known ? 0 : known // truncated or replaced: start over
+      const bytes = bytesOf(descriptor, from, size)
+      // A line half written is the next pass's.
+      const whole = bytes.lastIndexOf(NEWLINE) + 1
+      this.#offsets.set(log, from + whole)
+      return bytes.subarray(0, whole).toString("utf8")
+    })
+    for (const line of text.split("\n")) {
+      for (const step of describeEvent(eventOf(line) ?? {})) {
+        this.#hub.publish("step", { source: ticketOf(log), log, ...step })
+      }
+    }
+  }
+}

@@ -130,6 +130,11 @@ export class Sessions {
     this.#proven.set(digestOf(cookie), now)
   }
 
+  /** The vault closed for that browser: the next write asks for the password. */
+  forget(cookie: string): void {
+    this.#proven.delete(digestOf(cookie))
+  }
+
   proven(cookie: string): boolean {
     const at = this.#proven.get(digestOf(cookie))
     return at !== undefined && this.#clock() - at <= UNLOCKED_FOR

@@ -50,9 +50,16 @@ test("a todo list becomes a plan, which says how far it is", () => {
   ]
   const [plan] = steps(did("TodoWrite", { todos }))
   expect(plan?.label).toBe("Plan")
+  expect(plan?.detail.startsWith('[{"content": "Do a", "active": "Doing a", "status": "completed"}, ')).toBe(true)
   const tasks = readPlan(plan?.detail ?? "")
   expect(tasks.map(({ status }) => status)).toEqual(["completed", "in_progress", "pending"])
   expect(planSummary(tasks)).toBe("1/3 — Doing b")
   expect(planSummary(planOf([{ content: "x", status: "completed" }]))).toBe("1/1")
   expect([planSummary([]), readPlan("not json"), planOf(null), steps(did("TodoWrite", { todos: [] }))]).toEqual(["", [], [], []])
+})
+
+test("a message sent while the session ran is a step of its own", () => {
+  const sent = describeEvent({ type: "ponos", subtype: "message", text: "Attends\nun peu" })
+  expect(sent.map(stepLine)).toEqual(["Message · Attends un peu"])
+  expect(describeEvent({ type: "system", subtype: "init" })).toEqual([])
 })

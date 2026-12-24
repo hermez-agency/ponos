@@ -3,12 +3,13 @@
  * `web/configuration.py` and `web/workflows.py`.
  */
 
-import { bare, FACT_LIMIT, MEMORY_KINDS, trim } from "@ponos/core"
+import { bare, FACT_LIMIT, Invalid, MEMORY_KINDS, trim } from "@ponos/core"
 import {
   getTicket,
   getWorkflow,
   getWorkflowRun,
   lastOutcomes,
+  type LibraryFile,
   listWorkflows,
   Memories,
   MEMORY_PROMPT_LIMIT,
@@ -16,6 +17,8 @@ import {
   nodeTitle,
   orderedNodes,
   outputLabel,
+  projectKey,
+  saveWorkflow,
   StoreError,
   type Workflow,
   type WorkflowRun,
@@ -23,20 +26,25 @@ import {
   workflowStepsOf,
 } from "@ponos/db"
 
-import { NotThere } from "./answers.ts"
+import { NotThere, text } from "./answers.ts"
 import type { PonosConsole } from "./console.ts"
 
 // -- what Ponos remembers -------------------------------------------------------
 
-export interface MemoriesAsked {
-  /** "" for every scope, "global", or a project's id. */
-  scope: string
-  kind: string
-  status: string
-  search: string
+/** The memory files of the assistant, for a session opened in the workspace. */
+export function assistantFolder({ config, machine }: PonosConsole): string {
+  return memoryFolder(config.runner.workspace_root, machine)
 }
 
-export function memoriesView(console: PonosConsole, { scope, ...filter }: MemoriesAsked) {
+export interface MemoriesAsked {
+  /** "" for every scope, "global", or a project's id. */
+  scope?: string
+  kind?: string
+  status?: string
+  search?: string
+}
+
+export function memoriesView(console: PonosConsole, { scope = "", ...filter }: MemoriesAsked = {}) {
   const memories = new Memories(console.board)
   const names = new Map(console.projects().map(({ id, name }) => [id, name]))
   const which = scope ? { scope: scope === "global" ? "" : scope } : {}
@@ -47,24 +55,44 @@ export function memoriesView(console: PonosConsole, { scope, ...filter }: Memori
     })),
     kinds: MEMORY_KINDS,
     auto_accept: memories.autoAccept,
-    importable: memories.importable(memoryFolder(console.config.runner.workspace_root, console.machine)).length,
+    importable: memories.importable(assistantFolder(console)).length,
     limit: FACT_LIMIT,
     capacity: MEMORY_PROMPT_LIMIT,
   }
 }
 
+/** The scope a memory is given: "" for everywhere, or a project's id. */
+export function memoryScope(given: unknown): string {
+  if (given === undefined || given === null || given === "global") return ""
+  if (typeof given !== "string") throw new Invalid("a scope is “global” or a project")
+  return projectKey(given)
+}
+
+/** Accept or refuse a proposal, or delete a memory; the memories left. */
+export function decideMemory(console: PonosConsole, id: number, action: string) {
+  const memories = new Memories(console.board)
+  if (action === "accept") memories.accept(id)
+  else if (action === "refuse") memories.refuse(id)
+  else if (action === "delete") memories.delete(id)
+  else throw new Invalid("say what to do with the memory: accept, refuse or delete")
+  console.hub.publish("memory", { id })
+  return memoriesView(console)
+}
+
 // -- the library ----------------------------------------------------------------
 
-export function libraryView(console: PonosConsole, asked: { project: string; tag: string; search: string }) {
-  const { library } = console
+/** A file as the page reads it: no stored name, its path, its projects by name. */
+export function libraryFileView(console: PonosConsole, { stored, ...file }: LibraryFile) {
   const names = new Map(console.projects().map(({ id, name }) => [id, name]))
+  const path = console.library.pathOf({ stored })
+  return { ...file, path, project_names: file.projects.map((id) => names.get(id) ?? id) }
+}
+
+export function libraryView(console: PonosConsole, asked: { project?: string; tag?: string; search?: string } = {}) {
+  const { library } = console
   const { files: count, bytes: total } = library.used()
   return {
-    files: library.listing(asked).map(({ stored, ...file }) => ({
-      ...file,
-      path: library.pathOf({ stored }),
-      project_names: file.projects.map((id) => names.get(id) ?? id),
-    })),
+    files: library.listing(asked).map((file) => libraryFileView(console, file)),
     tags: library.tags(),
     count,
     total,
@@ -95,6 +123,18 @@ export function workflowView(console: PonosConsole, id: string) {
   if (!found) throw new NotThere(`no workflow with id ${id}`)
   const runs = workflowRunsOf(console.board, id, 20)
   return { ...workflowRow(console, found, runs), runs: runs.map(summary) }
+}
+
+/** Create a workflow, "" for its id, or change one; what is not sent is kept. */
+export function savedWorkflow(console: PonosConsole, id: string, given: Readonly<Record<string, unknown>>) {
+  const { name, project, nodes, edges } = given
+  const saved = saveWorkflow(console.board, id, {
+    ...(name !== undefined && { name: text(name) }),
+    ...(project !== undefined && { project: text(project) }),
+    ...(nodes !== undefined && { nodes }),
+    ...(edges !== undefined && { edges }),
+  })
+  return workflowView(console, saved)
 }
 
 /** The ticket or the schedule behind an execution, for its page to link back to. */

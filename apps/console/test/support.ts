@@ -1,8 +1,8 @@
 import { execFileSync, spawn } from "node:child_process"
 import { once } from "node:events"
-import { writeFileSync } from "node:fs"
+import { cpSync, writeFileSync } from "node:fs"
 import { request } from "node:http"
-import { join } from "node:path"
+import { dirname, join } from "node:path"
 
 import { afterAll } from "vitest"
 
@@ -20,6 +20,14 @@ export function home(configuration: string, keys: Record<string, string> = {}) {
 }
 
 export type Home = ReturnType<typeof home>
+
+/** The same home a second time: what two consoles write is compared, and one board cannot take it twice. */
+export function twin(at: Home): Home {
+  const other = anyHome(afterAll)
+  const [from, to] = [at, other].map(({ state }) => dirname(dirname(state)))
+  if (from && to) for (const part of ["state", "config"]) cpSync(join(from, part), join(to, part), { recursive: true })
+  return { ...other, environment: { ...at.environment, ...other.environment } }
+}
 
 /** The board filled by the functions of the Python that fill a real one: the ids it drew. */
 export function seed(at: Home): Record<string, string> & { files: number[] } {

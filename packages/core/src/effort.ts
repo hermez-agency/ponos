@@ -16,6 +16,7 @@
 
 import { z } from "zod"
 
+import { Invalid } from "./invalid.ts"
 import { said, trim } from "./text.ts"
 
 /** From the lightest to the heaviest, as `claude --effort` spells them. */
@@ -41,7 +42,7 @@ export function knownEffort(value: unknown): Effort | "" {
 export function givenEffort(value: unknown): Effort | "" {
   const level = trim(said(value)).toLowerCase()
   if (level && !knownEffort(level)) {
-    throw new Error(`unknown effort “${level}”: ${EFFORTS.join(", ")}, or empty for the default`)
+    throw new Invalid(`unknown effort “${level}”: ${EFFORTS.join(", ")}, or empty for the default`)
   }
   return knownEffort(level)
 }
