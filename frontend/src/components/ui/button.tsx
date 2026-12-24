@@ -1,7 +1,8 @@
-import * as React from "react"
+import { Button as ButtonPrimitive } from "@base-ui/react/button"
+import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
+
 import { cn } from "@/lib/utils"
-import { Slot } from "@radix-ui/react-slot"
 
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -44,16 +45,10 @@ function Button({
   className,
   variant = "default",
   size = "default",
-  asChild = false,
   ...props
-}: React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
-    asChild?: boolean
-  }) {
-  const Comp = asChild ? Slot : "button"
-
+}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
   return (
-    <Comp
+    <ButtonPrimitive
       data-slot="button"
       data-variant={variant}
       data-size={size}
@@ -63,4 +58,21 @@ function Button({
   )
 }
 
-export { Button, buttonVariants }
+/** A link that looks like a button. Not `Button` with a `render`: Base UI says `role="button"` on
+ * whatever it draws there, and a link has to stay one — for a screen reader, for a middle click. */
+function ButtonLink({
+  className,
+  variant = "default",
+  size = "default",
+  render,
+  ...props
+}: Omit<useRender.ComponentProps<"a">, "className"> & { className?: string } & VariantProps<typeof buttonVariants>) {
+  return useRender({
+    defaultTagName: "a",
+    render,
+    props: { className: cn(buttonVariants({ variant, size, className })), ...props },
+    state: { slot: "button", variant, size },
+  })
+}
+
+export { Button, ButtonLink, buttonVariants }

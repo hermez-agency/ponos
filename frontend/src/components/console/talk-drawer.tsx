@@ -143,29 +143,36 @@ export function TalkDrawer() {
   return (
     <Sheet open={open} onOpenChange={change}>
       <Tooltip>
-        <TooltipTrigger asChild>
-          <SheetTrigger asChild>
-            {/* Hidden while the drawer is over it: the sheet's own close is
-                where a reader looks for it, and a bubble under the overlay is
-                a button that answers nothing. Not drawn on a phone at all:
-                there it stood over whatever scrolled under its corner — a
-                ticket's « Expand all », a card's link, an idea's button — with
-                nowhere to scroll them out of its way. A phone opens the
-                drawer from More, with the pages (`SidebarFooter`). Nor
-                beside the panels of the Conversations page, where it stood
-                over the send button of the panel in that corner: the
-                conversations are on the page already, and the shortcut still
-                opens the drawer. */}
-            <Button
-              size="icon-lg"
-              aria-label={t("Open {{pane}}", { pane: label })}
-              aria-keyshortcuts={shortcut.aria}
-              className="fixed right-4 bottom-4 z-40 size-12 rounded-lg shadow-lg data-[state=open]:hidden max-md:hidden [:root:has([data-session-tile])_&]:hidden"
-            >
-              <MessageCircle className="size-5" />
-            </Button>
-          </SheetTrigger>
-        </TooltipTrigger>
+        {/* Hidden while the drawer is over it: the sheet's own close is
+            where a reader looks for it, and a bubble under the overlay is
+            a button that answers nothing. Not drawn on a phone at all:
+            there it stood over whatever scrolled under its corner — a
+            ticket's « Expand all », a card's link, an idea's button — with
+            nowhere to scroll them out of its way. A phone opens the
+            drawer from More, with the pages (`SidebarFooter`). Nor
+            beside the panels of the Conversations page, where it stood
+            over the send button of the panel in that corner: the
+            conversations are on the page already, and the shortcut still
+            opens the drawer. */}
+        <TooltipTrigger
+          render={
+            <SheetTrigger
+              render={
+                <Button
+                  size="icon-lg"
+                  aria-label={t("Open {{pane}}", { pane: label })}
+                  aria-keyshortcuts={shortcut.aria}
+                  className={cn(
+                    "fixed right-4 bottom-4 z-40 size-12 rounded-lg shadow-lg max-md:hidden [:root:has([data-session-tile])_&]:hidden",
+                    open && "hidden"
+                  )}
+                >
+                  <MessageCircle className="size-5" />
+                </Button>
+              }
+            />
+          }
+        />
         <TooltipContent side="left">{`${t("Open {{pane}}", { pane: label })} · ${shortcut.label}`}</TooltipContent>
       </Tooltip>
 
@@ -186,20 +193,13 @@ export function TalkDrawer() {
         }}
         // Opened to say something: the cursor goes where the words go, not to
         // the cross in the corner that the dialog would otherwise pick.
-        onOpenAutoFocus={(event) => {
-          const field = event.currentTarget instanceof HTMLElement
-            ? event.currentTarget.querySelector("textarea")
-            : null
-          if (!field || field.disabled) return
-          event.preventDefault()
-          field.focus()
+        initialFocus={() => {
+          const field = content.current?.querySelector("textarea")
+          return field && !field.disabled ? field : true
         }}
-        onCloseAutoFocus={(event) => {
+        finalFocus={() => {
           const back = before.current
-          before.current = null
-          if (!back || !back.isConnected || back === document.body) return
-          event.preventDefault()
-          back.focus()
+          return back?.isConnected && back !== document.body ? back : true
         }}
       >
         {/* The pane under it opens with its own heading — which machine you
@@ -257,18 +257,20 @@ export function TalkDrawer() {
         )}
         {/* Beside the sheet's own cross, which the panes leave room for. */}
         <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`${fullLabel} (Alt+Shift+F)`}
-              aria-pressed={full}
-              className="absolute top-2 right-10 z-10 hidden opacity-70 hover:opacity-100 sm:inline-flex"
-              onClick={() => setFull((current) => !current)}
-            >
-              {full ? <Minimize2 /> : <Maximize2 />}
-            </Button>
-          </TooltipTrigger>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`${fullLabel} (Alt+Shift+F)`}
+                aria-pressed={full}
+                className="absolute top-2 right-10 z-10 hidden opacity-70 hover:opacity-100 sm:inline-flex"
+                onClick={() => setFull((current) => !current)}
+              >
+                {full ? <Minimize2 /> : <Maximize2 />}
+              </Button>
+            }
+          />
           <TooltipContent side="bottom">{`${fullLabel} · Alt+Shift+F`}</TooltipContent>
         </Tooltip>
         <ConsolePane />

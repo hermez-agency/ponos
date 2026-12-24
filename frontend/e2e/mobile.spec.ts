@@ -170,7 +170,7 @@ test("at 375 × 812 the dashboard opens on what waits, a blocked ticket first, a
   expect(card.y + card.height, "the first blocked ticket is under the fold").toBeLessThanOrEqual(bottom)
 
   // The figures are folded until somebody opens them.
-  await expect(page.locator('[data-slot="statistics-band"]')).toHaveAttribute("data-state", "closed")
+  await expect(page.locator('[data-slot="statistics-band"]')).toHaveAttribute("data-closed", "")
 
   // The board under it: tabs with their counts, Blocked chosen, and that column alone.
   const tabs = page.locator('[data-slot="board-tabs"]')

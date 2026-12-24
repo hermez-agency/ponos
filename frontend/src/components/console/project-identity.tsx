@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Archive, ArchiveRestore, ArrowUpRight, CopyIcon, ImagePlus, Trash2 } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
+import { Button, ButtonLink } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -361,17 +361,21 @@ export function CodeCard({ project }: { project: ProjectItem }) {
                 }}
               />
               {link ? (
-                <Button asChild variant="outline" size="icon">
-                  <a
-                    href={link}
-                    target="_blank"
-                    rel="noreferrer"
-                    title={t("Open the repository")}
-                    aria-label={t("Open the repository")}
-                  >
-                    <ArrowUpRight />
-                  </a>
-                </Button>
+                <ButtonLink
+                  variant="outline"
+                  size="icon"
+                  render={
+                    <a
+                      href={link}
+                      target="_blank"
+                      rel="noreferrer"
+                      title={t("Open the repository")}
+                      aria-label={t("Open the repository")}
+                    >
+                      <ArrowUpRight />
+                    </a>
+                  }
+                />
               ) : null}
             </div>
             {moved && !(asked && wrong) ? (

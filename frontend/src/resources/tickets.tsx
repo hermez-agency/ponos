@@ -79,7 +79,7 @@ import {
   useSearchWords,
   useTicketFilter,
 } from "@/components/console/ticket-search"
-import { Button } from "@/components/ui/button"
+import { Button, ButtonLink } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -604,8 +604,8 @@ const rowForm: FormInterface = {
  * branch name has no space to break at, and unbroken it set the width of the
  * whole column, which then ran under the ones beside it.
  *
- * `content-visibility: auto` is for the windows: a modal sets `pointer-events`
- * on the body, which is inherited, so every element of the page has its style
+ * `content-visibility: auto` is for the windows: a modal holds the page under
+ * it, and a style inherited from the body then has every element of the page
  * computed again — on opening and again on closing. With two hundred cards
  * that was 150 ms each time (`scripts/measure-console.mjs`, 446 tickets); the
  * cards a column has scrolled out of view are not computed at all. The frame
@@ -941,13 +941,20 @@ const DashboardBands = React.memo(function DashboardBands() {
 function JournalLink() {
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <Button asChild variant="ghost" size="icon-sm" className="text-muted-foreground">
-          <Link to={activityHref()} aria-label={t("Journal")} data-slot="journal-link">
-            <ScrollText className="size-4" aria-hidden />
-          </Link>
-        </Button>
-      </TooltipTrigger>
+      <TooltipTrigger
+        render={
+          <ButtonLink
+            variant="ghost"
+            size="icon-sm"
+            className="text-muted-foreground"
+            render={
+              <Link to={activityHref()} aria-label={t("Journal")} data-slot="journal-link">
+                <ScrollText className="size-4" aria-hidden />
+              </Link>
+            }
+          />
+        }
+      />
       <TooltipContent>{t("Journal")}</TooltipContent>
     </Tooltip>
   )
@@ -1121,7 +1128,8 @@ function BoardColumn({
   const select = ids.length && canAct() ? (
     <Checkbox
       data-slot="column-select"
-      checked={state}
+      checked={state === true}
+      indeterminate={state === "indeterminate"}
       onCheckedChange={() => pickAll(ids)}
       aria-label={t("Select the column “{{column}}”", { column: capital(label) })}
       className={cn(

@@ -306,7 +306,7 @@ function ProjectTabs({ project, children }: { project: ProjectItem; children: Re
                   key={value}
                   data-slot={`project-${value}-tab`}
                   className="min-h-11"
-                  onSelect={() => pick(value)}
+                  onClick={() => pick(value)}
                 >
                   {label}
                   {value === "context" && waiting ? (

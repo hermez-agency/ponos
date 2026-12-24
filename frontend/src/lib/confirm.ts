@@ -28,7 +28,7 @@ export interface EnterPress {
 export interface EnterTarget {
   tagName?: string
   isContentEditable?: boolean
-  /** A checkbox is drawn as a button, but Enter does nothing on it: it confirms. */
+  /** A checkbox may be drawn as a button, but Enter does nothing on it: it confirms. */
   role?: string | null
 }
 

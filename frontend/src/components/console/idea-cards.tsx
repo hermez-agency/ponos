@@ -132,7 +132,7 @@ export function ScoreBadge({ idea, className }: { idea: Pick<Idea, "score" | "sc
   )
   return (
     <Tooltip>
-      <TooltipTrigger asChild>{pill}</TooltipTrigger>
+      <TooltipTrigger render={pill} />
       <TooltipContent className="max-w-64" data-slot="ideas-score-reason">
         <span className="font-medium">{label}</span>
         {scored && idea.score_reason ? <span className="block">{idea.score_reason}</span> : null}

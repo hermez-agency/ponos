@@ -71,19 +71,21 @@ export default function StopGestures({
       {board.cancel ? (
         <>
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon-sm"
-                className="shrink-0"
-                aria-label={t("More actions")}
-                title={t("More actions")}
-              >
-                <MoreHorizontal />
-              </Button>
-            </DropdownMenuTrigger>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant="outline"
+                  size="icon-sm"
+                  className="shrink-0"
+                  aria-label={t("More actions")}
+                  title={t("More actions")}
+                >
+                  <MoreHorizontal />
+                </Button>
+              }
+            />
             <DropdownMenuContent align="end">
-              <DropdownMenuItem variant="destructive" onSelect={() => setAbandoning(true)}>
+              <DropdownMenuItem variant="destructive" onClick={() => setAbandoning(true)}>
                 {t("Abandon")}
               </DropdownMenuItem>
             </DropdownMenuContent>

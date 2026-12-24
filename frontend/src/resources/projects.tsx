@@ -1248,23 +1248,25 @@ function ProjectFilters() {
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1 @3xl:max-w-sm">{inputs.filter((input) => input.name === "q").map(field)}</div>
         <Popover>
-          <PopoverTrigger asChild>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              data-slot="projects-filters-button"
-              className={cn("shrink-0 font-normal", applied.length > 0 && "border-primary/50")}
-            >
-              <SlidersHorizontal />
-              {t("Sort and filter")}
-              {applied.length ? (
-                <span className={cn(PRIMARY_FILL, PRIMARY_EDGE, "rounded-full px-1.5 text-xs tabular-nums")}>
-                  {applied.length}
-                </span>
-              ) : null}
-            </Button>
-          </PopoverTrigger>
+          <PopoverTrigger
+            render={
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                data-slot="projects-filters-button"
+                className={cn("shrink-0 font-normal", applied.length > 0 && "border-primary/50")}
+              >
+                <SlidersHorizontal />
+                {t("Sort and filter")}
+                {applied.length ? (
+                  <span className={cn(PRIMARY_FILL, PRIMARY_EDGE, "rounded-full px-1.5 text-xs tabular-nums")}>
+                    {applied.length}
+                  </span>
+                ) : null}
+              </Button>
+            }
+          />
           <PopoverContent
             align="end"
             data-slot="list-filters"

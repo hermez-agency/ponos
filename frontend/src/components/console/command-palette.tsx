@@ -319,11 +319,9 @@ export function CommandPalette() {
       closeLabel={t("Close")}
       className="top-[20%] translate-y-0 sm:max-w-xl"
       shouldFilter={false}
-      onCloseAutoFocus={(event) => {
-        event.preventDefault()
-        const back = before.current
-        before.current = null
-        if (back?.isConnected) back.focus()
+      finalFocus={() => (before.current?.isConnected ? before.current : false)}
+      onOpenChangeComplete={(next) => {
+        if (next) return
         const action = pending.current
         pending.current = null
         action?.()

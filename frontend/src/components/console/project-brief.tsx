@@ -232,6 +232,8 @@ function BriefEditor({
         cancel={t("Keep editing")}
         confirm={t("Leave")}
         onConfirm={() => leaving.proceed?.()}
+        // Not back to the tab that was pressed: the focus alone would open it, and ask again.
+        contentProps={{ finalFocus: false }}
       />
     </div>
   )

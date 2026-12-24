@@ -130,7 +130,7 @@ export default defineConfig({
             { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
             {
               name: "ui",
-              test: /node_modules[\\/](@radix-ui|@floating-ui|lucide-react|sonner|date-fns|react-day-picker)[\\/]/,
+              test: /node_modules[\\/](@base-ui|@radix-ui|@floating-ui|lucide-react|sonner|date-fns|react-day-picker)[\\/]/,
             },
             { name: "router", tags: ["$initial"], test: /node_modules[\\/]@tanstack[\\/]/ },
             { name: "views", tags: ["$initial"], test: /node_modules[\\/].*\.[cm]?js$/ },

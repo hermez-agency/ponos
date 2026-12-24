@@ -202,29 +202,31 @@ export function ProjectMenu({
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            data-project-menu
-            className={cn("text-muted-foreground", className)}
-            aria-label={t("More actions on “{{name}}”", { name: project.name })}
-            title={t("More actions")}
-          >
-            <MoreHorizontal />
-          </Button>
-        </DropdownMenuTrigger>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              data-project-menu
+              className={cn("text-muted-foreground", className)}
+              aria-label={t("More actions on “{{name}}”", { name: project.name })}
+              title={t("More actions")}
+            >
+              <MoreHorizontal />
+            </Button>
+          }
+        />
         <DropdownMenuContent align="end">
           {onShelve ? (
             <>
-              <DropdownMenuItem data-project-shelve onSelect={() => void shelve()}>
+              <DropdownMenuItem data-project-shelve onClick={() => void shelve()}>
                 {project.shelved ? <ArchiveRestore /> : <Archive />}
                 {project.shelved ? t("Unarchive") : t("Archive")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
             </>
           ) : null}
-          <DropdownMenuItem variant="destructive" onSelect={() => setAsking(true)}>
+          <DropdownMenuItem variant="destructive" onClick={() => setAsking(true)}>
             <Trash2 />
             {t("Delete")}
           </DropdownMenuItem>

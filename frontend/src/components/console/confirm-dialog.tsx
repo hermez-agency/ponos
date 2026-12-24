@@ -85,7 +85,7 @@ export function ConfirmDialog({
   /** What else the window says, between the description and the buttons. */
   children?: React.ReactNode
   /** The button that opens it, when it draws one. Without it, `open` does. */
-  trigger?: React.ReactNode
+  trigger?: React.ReactElement
   open?: boolean
   onOpenChange?: (open: boolean) => void
   contentProps?: React.ComponentProps<typeof AlertDialogContent>
@@ -125,18 +125,14 @@ export function ConfirmDialog({
 
   return (
     <AlertDialog open={shown} onOpenChange={change}>
-      {trigger ? <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger> : null}
+      {trigger ? <AlertDialogTrigger render={trigger} /> : null}
       <AlertDialogContent
         {...contentProps}
         ref={content}
-        onOpenAutoFocus={(event) => {
-          event.preventDefault()
-          if (focusCancel && back.current) {
-            back.current.focus()
-            return
-          }
+        initialFocus={() => {
+          if (focusCancel && back.current) return back.current
           const field = content.current?.querySelector<HTMLElement>("input:not([type=checkbox]), textarea")
-          ;(main.current && !main.current.disabled ? main.current : (field ?? main.current))?.focus()
+          return main.current && !main.current.disabled ? main.current : (field ?? main.current)
         }}
         onKeyDown={(event) => {
           contentProps?.onKeyDown?.(event)

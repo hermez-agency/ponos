@@ -66,14 +66,16 @@ export function VersionBadge({ offerOnly = false }: { offerOnly?: boolean }) {
           `shell`): here, only the button, the day there is one. */}
       {offerOnly ? null : (
         <Tooltip>
-          <TooltipTrigger asChild>
-            <span
-              tabIndex={0}
-              className="text-muted-foreground flex items-center gap-1 rounded-lg px-2 font-mono text-[0.7rem] outline-hidden focus-visible:ring-ring/30 focus-visible:ring-2"
-            >
-              v{runner.version}
-            </span>
-          </TooltipTrigger>
+          <TooltipTrigger
+            render={
+              <span
+                tabIndex={0}
+                className="text-muted-foreground flex items-center gap-1 rounded-lg px-2 font-mono text-[0.7rem] outline-hidden focus-visible:ring-ring/30 focus-visible:ring-2"
+              >
+                v{runner.version}
+              </span>
+            }
+          />
           <TooltipContent className="max-w-sm text-left">
             <Commit runner={runner} />
           </TooltipContent>
@@ -82,35 +84,37 @@ export function VersionBadge({ offerOnly = false }: { offerOnly?: boolean }) {
       {/* The update replaces the code the console runs: an admin's to start. */}
       {mode === "version" || !isAdmin() ? null : (
         <Tooltip>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              aria-label={label}
-              className={cn(
-                "flex items-center gap-1 rounded-lg px-2 py-1 text-[0.7rem] font-medium outline-hidden transition-colors",
-                "hover:bg-accent focus-visible:ring-ring/30 focus-visible:ring-2",
-                mode === "failed" ? "text-destructive" : "text-warning"
-              )}
-            >
-              {mode === "working" ? (
-                <Loader2Icon className="size-3 shrink-0 animate-spin" />
-              ) : mode === "failed" ? (
-                <TriangleAlertIcon className="size-3 shrink-0" />
-              ) : (
-                <ArrowUp className="size-3 shrink-0" />
-              )}
-              {mode === "offer" ? (
-                <span className="hidden md:inline">{t("Update")}</span>
-              ) : null}
-              {/* How many commits behind: the one figure worth the room. */}
-              {mode === "offer" && upgrade?.behind ? (
-                <span className="bg-warning/15 rounded-full px-1.5 font-mono tabular-nums">
-                  {upgrade.behind}
-                </span>
-              ) : null}
-            </button>
-          </TooltipTrigger>
+          <TooltipTrigger
+            render={
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                aria-label={label}
+                className={cn(
+                  "flex items-center gap-1 rounded-lg px-2 py-1 text-[0.7rem] font-medium outline-hidden transition-colors",
+                  "hover:bg-accent focus-visible:ring-ring/30 focus-visible:ring-2",
+                  mode === "failed" ? "text-destructive" : "text-warning"
+                )}
+              >
+                {mode === "working" ? (
+                  <Loader2Icon className="size-3 shrink-0 animate-spin" />
+                ) : mode === "failed" ? (
+                  <TriangleAlertIcon className="size-3 shrink-0" />
+                ) : (
+                  <ArrowUp className="size-3 shrink-0" />
+                )}
+                {mode === "offer" ? (
+                  <span className="hidden md:inline">{t("Update")}</span>
+                ) : null}
+                {/* How many commits behind: the one figure worth the room. */}
+                {mode === "offer" && upgrade?.behind ? (
+                  <span className="bg-warning/15 rounded-full px-1.5 font-mono tabular-nums">
+                    {upgrade.behind}
+                  </span>
+                ) : null}
+              </button>
+            }
+          />
           <TooltipContent className="max-w-sm text-left">
             <span>{label}</span>
             {mode === "offer" && upgrade?.commits?.length ? (
@@ -214,33 +218,35 @@ function UpgradeDialog({
       <DialogContent className="sm:max-w-md" closeLabel={t("Close")}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription asChild>
-            <div className="flex flex-col gap-1">
-              {done ? (
-                <span>{t("restarted on {{version}}", { version: upgrade.target })}</span>
-              ) : (
-                <span className="text-foreground font-mono text-xs">
-                  v{runner.version}
-                  {upgrade.current ? ` · ${upgrade.current}` : ""}
-                  {" → "}
-                  <span className="text-warning">
-                    {upgrade.tag ? `${upgrade.tag} · ${upgrade.latest}` : upgrade.latest || upgrade.target}
+          <DialogDescription
+            render={
+              <div className="flex flex-col gap-1">
+                {done ? (
+                  <span>{t("restarted on {{version}}", { version: upgrade.target })}</span>
+                ) : (
+                  <span className="text-foreground font-mono text-xs">
+                    v{runner.version}
+                    {upgrade.current ? ` · ${upgrade.current}` : ""}
+                    {" → "}
+                    <span className="text-warning">
+                      {upgrade.tag ? `${upgrade.tag} · ${upgrade.latest}` : upgrade.latest || upgrade.target}
+                    </span>
                   </span>
-                </span>
-              )}
-              {upgrade.notes && !done ? (
-                <a
-                  href={upgrade.notes}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-primary inline-flex w-fit items-center gap-1 text-sm underline-offset-4 hover:underline"
-                >
-                  {upgrade.tag ? t("Release notes") : t("What changed")}
-                  <ExternalLinkIcon className="size-3" />
-                </a>
-              ) : null}
-            </div>
-          </DialogDescription>
+                )}
+                {upgrade.notes && !done ? (
+                  <a
+                    href={upgrade.notes}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-primary inline-flex w-fit items-center gap-1 text-sm underline-offset-4 hover:underline"
+                  >
+                    {upgrade.tag ? t("Release notes") : t("What changed")}
+                    <ExternalLinkIcon className="size-3" />
+                  </a>
+                ) : null}
+              </div>
+            }
+          />
         </DialogHeader>
 
         {mode === "offer" && !done ? (

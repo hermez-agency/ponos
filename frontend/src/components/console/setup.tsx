@@ -16,7 +16,7 @@ import { Stepper } from "@/components/console/setup/stepper"
 import { SetupSummary as SummaryCard } from "@/components/console/setup/summary"
 import { SummaryStep } from "@/components/console/setup/summary-step"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
+import { ButtonLink } from "@/components/ui/button"
 import { api, why } from "@/lib/api"
 import { Worded as WordedIn, useT } from "@/lib/i18n"
 import { nextStep, previousStep, stepFrom, stepStates, stepsFor, type StepKey } from "@/lib/setup"
@@ -249,12 +249,16 @@ function Shell({
         <div className="flex flex-wrap-reverse items-center justify-between gap-x-4 lg:flex-col lg:flex-nowrap lg:items-start lg:gap-4 lg:px-3">
           <h1 className="text-lg font-semibold lg:order-last lg:text-xl">{t("First connection")}</h1>
           {back ? (
-            <Button asChild variant="ghost" className="-mx-3 h-11 px-3 text-base">
-              <a href="/">
-                <ArrowLeft />
-                {t("Back to the console")}
-              </a>
-            </Button>
+            <ButtonLink
+              variant="ghost"
+              className="-mx-3 h-11 px-3 text-base"
+              render={
+                <a href="/">
+                  <ArrowLeft />
+                  {t("Back to the console")}
+                </a>
+              }
+            />
           ) : null}
         </div>
         {steps}

@@ -49,24 +49,26 @@ export function TicketTime({ time }: { time?: WorkTime | null }) {
   const why = time.pause ? reasons[time.pause] : ""
   return (
     <Popover open={hover || pinned} onOpenChange={(open) => !open && setPinned(false)}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          data-slot="ticket-time"
-          title={why || undefined}
-          className="inline-flex max-w-full items-center gap-1 tabular-nums"
-          onMouseEnter={() => setHover(true)}
-          onMouseLeave={() => setHover(false)}
-          onClick={() => setPinned((on) => !on)}
-        >
-          {why ? <Pause aria-label={why} className="text-muted-foreground size-3.5 shrink-0" /> : null}
-          <span className="truncate">{said(clock(worked(time, read, now)))}</span>
-        </button>
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          <button
+            type="button"
+            data-slot="ticket-time"
+            title={why || undefined}
+            className="inline-flex max-w-full items-center gap-1 tabular-nums"
+            onMouseEnter={() => setHover(true)}
+            onMouseLeave={() => setHover(false)}
+            onClick={() => setPinned((on) => !on)}
+          >
+            {why ? <Pause aria-label={why} className="text-muted-foreground size-3.5 shrink-0" /> : null}
+            <span className="truncate">{said(clock(worked(time, read, now)))}</span>
+          </button>
+        }
+      />
       <PopoverContent
         align="start"
         className="w-64 text-sm"
-        onOpenAutoFocus={(event) => event.preventDefault()}
+        initialFocus={false}
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
       >

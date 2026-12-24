@@ -7,7 +7,7 @@ import { Diagnosis } from "@/components/console/setup/diagnosis"
 import { useKnown } from "@/components/console/setup/known"
 import { TITLES } from "@/components/console/setup/stepper"
 import { SetupSummary } from "@/components/console/setup/summary"
-import { Button } from "@/components/ui/button"
+import { ButtonLink } from "@/components/ui/button"
 import { api } from "@/lib/api"
 import { useT } from "@/lib/i18n"
 import { ready, type StepKey } from "@/lib/setup"
@@ -36,12 +36,15 @@ export function SummaryStep({ onStep }: { onStep: (step: StepKey) => void }) {
             : t("Your tickets cannot run yet: something below is still missing. You can finish now, or come back here from the settings.")
       }
       action={
-        <Button asChild className={cn(WAY, "px-5")}>
-          <a href="/?view=console/tickets/list">
-            {t("Open the board")}
-            <ArrowRight />
-          </a>
-        </Button>
+        <ButtonLink
+          className={cn(WAY, "px-5")}
+          render={
+            <a href="/?view=console/tickets/list">
+              {t("Open the board")}
+              <ArrowRight />
+            </a>
+          }
+        />
       }
     >
       <SetupSummary

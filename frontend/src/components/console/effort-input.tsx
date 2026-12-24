@@ -39,7 +39,11 @@ export function EffortSelect({
   const t = useT()
   useFrench(effortWords)
   return (
-    <Select value={value || DEFAULT} onValueChange={(next) => onChange(next === DEFAULT ? "" : next)}>
+    <Select
+      value={value || DEFAULT}
+      items={["", ...levels].map((level) => ({ value: level || DEFAULT, label: t(effortChoice(level)) }))}
+      onValueChange={(next) => onChange(next === DEFAULT ? "" : next)}
+    >
       <SelectTrigger id={id} size="sm" className={className} aria-label={label} data-slot={slot ?? "effort-select"}>
         <SelectValue />
       </SelectTrigger>

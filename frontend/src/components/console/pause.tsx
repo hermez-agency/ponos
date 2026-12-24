@@ -174,7 +174,7 @@ export function PauseButton() {
 
   const group = (mode: Asked["mode"]) =>
     ENDS.map((end) => (
-      <DropdownMenuItem key={`${mode}-${end}`} onSelect={() => choose(mode, end)} data-end={end}>
+      <DropdownMenuItem key={`${mode}-${end}`} onClick={() => choose(mode, end)} data-end={end}>
         {t(END_WORDS[end])}
       </DropdownMenuItem>
     ))
@@ -183,13 +183,15 @@ export function PauseButton() {
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" aria-label={t("Pause Ponos")} data-slot="runner-pause">
-            <Pause />
-            {t("Pause")}
-            <ChevronDown className="opacity-60" />
-          </Button>
-        </DropdownMenuTrigger>
+        <DropdownMenuTrigger
+          render={
+            <Button variant="outline" size="sm" aria-label={t("Pause Ponos")} data-slot="runner-pause">
+              <Pause />
+              {t("Pause")}
+              <ChevronDown className="opacity-60" />
+            </Button>
+          }
+        />
         <DropdownMenuContent align="start" className="w-72">
           <DropdownMenuLabel className="flex flex-col gap-0.5">
             <span>{t("Stop launching")}</span>

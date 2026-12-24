@@ -46,6 +46,10 @@ export function TicketGoal({ ticket }: { ticket: Ticket }) {
       toast.error(t("The goal could not be changed"), { description: why(error) })
     }
   }
+  const goals = [
+    { value: NONE, label: t("No goal") },
+    ...offered.map((goal) => ({ value: goal.id, label: goal.name })),
+  ]
   return (
     <span className="inline-flex max-w-full items-center gap-2" data-slot="ticket-goal-picker">
       {!pointable && ticket.goal && ticket.goal_id ? (
@@ -60,16 +64,19 @@ export function TicketGoal({ ticket }: { ticket: Ticket }) {
         </Link>
       ) : null}
       {pointable ? (
-        <Select value={ticket.goal_id || NONE} onValueChange={(value) => void choose(value === NONE ? "" : value)}>
+        <Select
+          value={ticket.goal_id || NONE}
+          items={goals}
+          onValueChange={(value) => void choose(value === NONE ? "" : value)}
+        >
           <SelectTrigger size="sm" className="h-6 w-auto gap-1 px-2 text-xs" aria-label={t("Change the goal")} data-slot="ticket-goal-select" title={t("The goal this ticket serves")}>
             <Target className="size-3.5 shrink-0" />
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={NONE}>{t("No goal")}</SelectItem>
-            {offered.map((goal) => (
-              <SelectItem key={goal.id} value={goal.id}>
-                {goal.name}
+            {goals.map((goal) => (
+              <SelectItem key={goal.value} value={goal.value}>
+                {goal.label}
               </SelectItem>
             ))}
           </SelectContent>

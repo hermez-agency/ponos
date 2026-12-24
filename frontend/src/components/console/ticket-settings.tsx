@@ -125,8 +125,33 @@ export function ModelField({
   // What the session runs on when the ticket names none: the runner's, said by its name when known.
   const runner = used && !value ? used.label.replace(/^claude\//, "") : ""
   const ran = value && used?.ran && used.label !== (ticket.model_label || value) ? used : undefined
+  const choices: { value: string; label: React.ReactNode }[] = [
+    {
+      value: RUNNER,
+      // Said as the facts say it read-only: the model, and that it is the default.
+      label: runner ? (
+        <>
+          {runner}
+          <span className="text-muted-foreground font-normal"> · {t("default")}</span>
+        </>
+      ) : (
+        t("The runner's model")
+      ),
+    },
+    // The one it names, though the board no longer offers it: else the field would say nothing.
+    ...(value && !offered.some((choice) => choice.value === value)
+      ? [{ value, label: ticket.model_label || value }]
+      : []),
+    ...offered
+      .filter((choice) => choice.value)
+      .map((choice) => ({ value: choice.value, label: choice.label.replace(/^claude\//, "") })),
+  ]
   const field = (
-    <Select value={value || RUNNER} onValueChange={(next) => void choose(next === RUNNER ? "" : next)}>
+    <Select
+      value={value || RUNNER}
+      items={choices}
+      onValueChange={(next) => void choose(next === RUNNER ? "" : next)}
+    >
       <SelectTrigger
         size="sm"
         className="h-7 max-w-44 gap-1 px-2 text-xs"
@@ -137,28 +162,11 @@ export function ModelField({
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        {/* Said as the facts say it read-only: the model, and that it is the default. */}
-        <SelectItem value={RUNNER}>
-          {runner ? (
-            <>
-              {runner}
-              <span className="text-muted-foreground font-normal"> · {t("default")}</span>
-            </>
-          ) : (
-            t("The runner's model")
-          )}
-        </SelectItem>
-        {/* The one it names, though the board no longer offers it: else the field would say nothing. */}
-        {value && !offered.some((choice) => choice.value === value) ? (
-          <SelectItem value={value}>{ticket.model_label || value}</SelectItem>
-        ) : null}
-        {offered
-          .filter((choice) => choice.value)
-          .map((choice) => (
-            <SelectItem key={choice.value} value={choice.value}>
-              {choice.label.replace(/^claude\//, "")}
-            </SelectItem>
-          ))}
+        {choices.map((choice) => (
+          <SelectItem key={choice.value} value={choice.value}>
+            {choice.label}
+          </SelectItem>
+        ))}
       </SelectContent>
     </Select>
   )
@@ -324,16 +332,18 @@ export function ScheduledField({ ticket, children }: { ticket: Ticket; children:
         if (next) setDraft(ticket.scheduled ?? "")
       }}
     >
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          data-slot="ticket-scheduled-field"
-          aria-label={t("Change the date")}
-          className="hover:bg-accent -mx-1 rounded-md px-1 text-left underline-offset-2 hover:underline"
-        >
-          {ticket.scheduled ? children : <span className="text-muted-foreground">{t("As soon as possible")}</span>}
-        </button>
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          <button
+            type="button"
+            data-slot="ticket-scheduled-field"
+            aria-label={t("Change the date")}
+            className="hover:bg-accent -mx-1 rounded-md px-1 text-left underline-offset-2 hover:underline"
+          >
+            {ticket.scheduled ? children : <span className="text-muted-foreground">{t("As soon as possible")}</span>}
+          </button>
+        }
+      />
       <PopoverContent align="start" className="flex w-80 flex-col gap-3">
         <p className="text-sm font-medium">{t("Scheduled for")}</p>
         <SchedulePicker value={draft} onChange={setDraft} disabled={busy} />

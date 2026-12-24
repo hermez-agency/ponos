@@ -1,38 +1,46 @@
 import * as React from "react"
-import * as SheetPrimitive from "@radix-ui/react-dialog"
+import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { XIcon } from "lucide-react"
 
+import { LayerContext, focusAtOnce, letKeysThrough, useLayer } from "@/components/ui/layer"
 import { cn } from "@/lib/utils"
 
-function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />
+function Sheet({ onOpenChange, modal = true, ...props }: SheetPrimitive.Root.Props) {
+  const { id, change } = useLayer(onOpenChange)
+  const layer = React.useMemo(() => ({ id, modal: modal !== false }), [id, modal])
+  return (
+    <LayerContext value={layer}>
+      <SheetPrimitive.Root onOpenChange={change} modal={modal} {...props} />
+    </LayerContext>
+  )
 }
 
 function SheetTrigger({
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
+}: SheetPrimitive.Trigger.Props) {
   return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />
 }
 
-function SheetClose({ ...props }: React.ComponentProps<typeof SheetPrimitive.Close>) {
+function SheetClose({ ...props }: SheetPrimitive.Close.Props) {
   return <SheetPrimitive.Close data-slot="sheet-close" {...props} />
 }
 
 function SheetPortal({
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Portal>) {
+}: SheetPrimitive.Portal.Props) {
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />
 }
 
 function SheetOverlay({
   className,
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Overlay>) {
+}: SheetPrimitive.Backdrop.Props) {
   return (
-    <SheetPrimitive.Overlay
+    <SheetPrimitive.Backdrop
+      forceRender
       data-slot="sheet-overlay"
       className={cn(
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 isolate z-50 bg-black/30 duration-100 supports-backdrop-filter:backdrop-blur-sm",
+        "data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 fixed inset-0 isolate z-50 bg-black/30 duration-100 supports-backdrop-filter:backdrop-blur-sm",
         className
       )}
       {...props}
@@ -45,24 +53,31 @@ function SheetContent({
   children,
   closeLabel = "Close",
   showCloseButton = true,
+  initialFocus = true,
+  onKeyDown,
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Content> & {
+}: SheetPrimitive.Popup.Props & {
   /** What the cross is called, for whoever is told the page rather than shown it. */
   closeLabel?: string
   /** Off for a sheet that draws its own cross, in a header of its own. */
   showCloseButton?: boolean
 }) {
+  const { id, modal } = React.use(LayerContext)
   return (
     <SheetPortal>
-      <SheetOverlay />
-      <SheetPrimitive.Content
+      {/* No veil over a page left in use. */}
+      {modal ? <SheetOverlay /> : null}
+      <SheetPrimitive.Popup
         data-slot="sheet-content"
+        data-layer={id}
+        initialFocus={focusAtOnce(id, initialFocus)}
+        onKeyDown={letKeysThrough(onKeyDown)}
         className={cn(
           // The skin of a window (`dialog.tsx`), against the right edge of the
           // screen — the only one the console opens a sheet from: this is in the
           // first load, which is held to a budget.
-          "bg-popover text-popover-foreground ring-foreground/5 dark:ring-foreground/10 data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 shadow-xl ring-1 transition ease-in-out data-[state=closed]:duration-150 data-[state=open]:duration-200",
-          "data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full w-3/4 sm:max-w-sm sm:rounded-l-4xl",
+          "bg-popover text-popover-foreground ring-foreground/5 dark:ring-foreground/10 data-open:animate-in data-closed:animate-out fixed z-50 flex flex-col gap-4 shadow-xl ring-1 transition ease-in-out data-closed:duration-150 data-open:duration-200",
+          "data-closed:slide-out-to-right data-open:slide-in-from-right inset-y-0 right-0 h-full w-3/4 sm:max-w-sm sm:rounded-l-4xl",
           className
         )}
         {...props}
@@ -74,7 +89,7 @@ function SheetContent({
             <span className="sr-only">{closeLabel}</span>
           </SheetPrimitive.Close>
         ) : null}
-      </SheetPrimitive.Content>
+      </SheetPrimitive.Popup>
     </SheetPortal>
   )
 }
@@ -102,7 +117,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
 function SheetTitle({
   className,
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Title>) {
+}: SheetPrimitive.Title.Props) {
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
@@ -115,7 +130,7 @@ function SheetTitle({
 function SheetDescription({
   className,
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Description>) {
+}: SheetPrimitive.Description.Props) {
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"

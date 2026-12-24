@@ -163,17 +163,19 @@ export function BulkBar() {
 
       {goals ? (
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm">
-              <Target />
-              <span className="max-sm:sr-only">{t("Goal")}</span>
-            </Button>
-          </DropdownMenuTrigger>
+          <DropdownMenuTrigger
+            render={
+              <Button variant="outline" size="sm">
+                <Target />
+                <span className="max-sm:sr-only">{t("Goal")}</span>
+              </Button>
+            }
+          />
           <DropdownMenuContent align="center" side="top" className="max-h-72 overflow-y-auto">
             {goals.map((goal) => (
               <DropdownMenuItem
                 key={goal.value}
-                onSelect={() =>
+                onClick={() =>
                   write(
                     { goal: goal.label, goal_id: goal.value },
                     (ticket) => api.setTicketGoal(ticket.id, goal.value),
@@ -187,7 +189,7 @@ export function BulkBar() {
             ))}
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              onSelect={() =>
+              onClick={() =>
                 write(
                   { goal: "", goal_id: "" },
                   (ticket) => api.setTicketGoal(ticket.id, ""),
@@ -294,12 +296,14 @@ function PriorityPicker({ onPick }: { onPick: (score: number) => void }) {
   }
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button variant="outline" size="sm">
-          <Gauge />
-          <span className="max-sm:sr-only">{t("Priority")}</span>
-        </Button>
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          <Button variant="outline" size="sm">
+            <Gauge />
+            <span className="max-sm:sr-only">{t("Priority")}</span>
+          </Button>
+        }
+      />
       <PopoverContent side="top" className="flex w-64 flex-col gap-2">
         <div className="grid grid-cols-4 gap-1">
           {[100, 75, 50, 25].map((value) => (

@@ -131,19 +131,21 @@ export function ConsolePane() {
         {inPanel ? null : (
           <>
         <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="opacity-70 hover:opacity-100"
-              aria-label={t("Start a new conversation")}
-              aria-keyshortcuts={shortcut.aria}
-              onClick={() => void startOver()}
-              data-new-chat
-            >
-              <SquarePenIcon />
-            </Button>
-          </TooltipTrigger>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="opacity-70 hover:opacity-100"
+                aria-label={t("Start a new conversation")}
+                aria-keyshortcuts={shortcut.aria}
+                onClick={() => void startOver()}
+                data-new-chat
+              >
+                <SquarePenIcon />
+              </Button>
+            }
+          />
           <TooltipContent side="bottom">{`${t("Start a new conversation")} · ${shortcut.label}`}</TooltipContent>
         </Tooltip>
         <TalkHistory />

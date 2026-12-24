@@ -47,7 +47,12 @@ function RolePicker({
 }) {
   const t = useT()
   return (
-    <Select value={value} onValueChange={(next) => onChange(next as Role)} disabled={disabled}>
+    <Select
+      value={value}
+      items={ROLES.map((one) => ({ value: one.role, label: t(one.label) }))}
+      onValueChange={(next) => onChange(next as Role)}
+      disabled={disabled}
+    >
       <SelectTrigger size="sm" aria-label={label} className="w-36" data-slot="account-role">
         <SelectValue />
       </SelectTrigger>

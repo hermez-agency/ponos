@@ -30,19 +30,21 @@ export function AttachButton({ disabled, onFiles }: { disabled: boolean; onFiles
   return (
     <>
       <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="text-muted-foreground"
-            aria-label={t("Attach a file")}
-            disabled={disabled}
-            onClick={() => picker.current?.click()}
-          >
-            <PlusIcon className="size-5" />
-          </Button>
-        </TooltipTrigger>
+        <TooltipTrigger
+          render={
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className="text-muted-foreground"
+              aria-label={t("Attach a file")}
+              disabled={disabled}
+              onClick={() => picker.current?.click()}
+            >
+              <PlusIcon className="size-5" />
+            </Button>
+          }
+        />
         <TooltipContent side="top">{t("Attach a photo, a video or a document — or drop it, or paste it")}</TooltipContent>
       </Tooltip>
       <input

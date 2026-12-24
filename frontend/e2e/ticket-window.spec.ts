@@ -94,10 +94,10 @@ test.describe("at 1440px", () => {
       .toBe(true)
     const before = [(await title.boundingBox())?.y, (await tab.boundingBox())?.y]
     await tab.click()
-    await expect(tab).toHaveAttribute("data-state", "active")
+    await expect(tab).toHaveAttribute("aria-selected", "true")
     await window_(page).locator('[data-slot="ticket-mission-tab"]').click()
     await window_(page).locator('[data-slot="ticket-live-tab"]').click()
-    await expect(window_(page).locator('[data-slot="ticket-live-tab"]')).toHaveAttribute("data-state", "active")
+    await expect(window_(page).locator('[data-slot="ticket-live-tab"]')).toHaveAttribute("aria-selected", "true")
     expect([(await title.boundingBox())?.y, (await tab.boundingBox())?.y]).toEqual(before)
   })
 
@@ -121,11 +121,15 @@ test.describe("where the page was scrolled to", () => {
   const scrollY = (page: Page) => page.evaluate(() => window.scrollY)
 
   /** The page scrolled until `target` is near the top of the screen; how far that is. */
+  // Until the page has settled: a click on what still slides in is preceded by a scroll of Playwright's own.
   async function scrollTo(page: Page, target: Locator) {
+    let last = -1
     await expect
       .poll(async () => {
         await target.evaluate((element) => window.scrollBy(0, element.getBoundingClientRect().top - 100))
-        return scrollY(page)
+        const [now, before] = [await scrollY(page), last]
+        last = now
+        return now === before && now
       })
       .toBeGreaterThan(50)
     return scrollY(page)
@@ -181,7 +185,7 @@ test.describe("where the page was scrolled to", () => {
     const before = await scrollTo(page, tab)
     await tab.click()
     await expect(page).toHaveURL(/tab=discussion/)
-    await expect(tab).toHaveAttribute("data-state", "active")
+    await expect(tab).toHaveAttribute("aria-selected", "true")
     expect(await scrollY(page)).toBe(before)
 
     // Another page altogether.

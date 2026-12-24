@@ -69,26 +69,30 @@ export function TalkHistory() {
   return (
     <DropdownMenu onOpenChange={(next) => void read(next)}>
       <Tooltip>
-        <TooltipTrigger asChild>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t("Conversations")}
-              className="relative opacity-70 hover:opacity-100"
-              data-talk-history
-              data-elsewhere={flagged || undefined}
-            >
-              <ClockIcon />
-              {flagged ? (
-                <span
-                  aria-hidden
-                  className={`bg-primary absolute top-1 right-1 size-1.5 rounded-full ${elsewhere.busy ? "animate-pulse" : ""}`}
-                />
-              ) : null}
-            </Button>
-          </DropdownMenuTrigger>
-        </TooltipTrigger>
+        <TooltipTrigger
+          render={
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t("Conversations")}
+                  className="relative opacity-70 hover:opacity-100"
+                  data-talk-history
+                  data-elsewhere={flagged || undefined}
+                >
+                  <ClockIcon />
+                  {flagged ? (
+                    <span
+                      aria-hidden
+                      className={`bg-primary absolute top-1 right-1 size-1.5 rounded-full ${elsewhere.busy ? "animate-pulse" : ""}`}
+                    />
+                  ) : null}
+                </Button>
+              }
+            />
+          }
+        />
         <TooltipContent side="bottom">{t("Conversations")}</TooltipContent>
       </Tooltip>
       <DropdownMenuContent align="end" className="w-80 max-w-[calc(100vw-2rem)]">
@@ -108,7 +112,7 @@ export function TalkHistory() {
                 key={session.id}
                 className="flex-col items-start gap-0"
                 aria-current={session.id === openId || undefined}
-                onSelect={() => void open(session)}
+                onClick={() => void open(session)}
                 data-session={session.id}
               >
                 <span className="flex w-full items-center gap-2">
@@ -126,11 +130,13 @@ export function TalkHistory() {
           </div>
         )}
         <div role="separator" className="bg-border -mx-1 my-1 h-px" />
-        <DropdownMenuItem asChild>
-          <Link to={sessionsHref()} onClick={closeTalk}>
-            {t("Conversations")}
-          </Link>
-        </DropdownMenuItem>
+        <DropdownMenuItem
+          render={
+            <Link to={sessionsHref()} onClick={closeTalk}>
+              {t("Conversations")}
+            </Link>
+          }
+        />
       </DropdownMenuContent>
     </DropdownMenu>
   )

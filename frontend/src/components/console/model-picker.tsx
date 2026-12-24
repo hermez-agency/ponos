@@ -192,20 +192,22 @@ export function ModelPicker({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          role="combobox"
-          aria-expanded={open}
-          aria-label={t("Model of this conversation")}
-          data-model-picker
-          className={cn("text-muted-foreground max-w-48 gap-1 px-2 font-mono text-xs", className)}
-        >
-          <span className="truncate">{label}</span>
-          <ChevronsUpDown className="size-3 shrink-0 opacity-60" />
-        </Button>
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="sm"
+            role="combobox"
+            aria-expanded={open}
+            aria-label={t("Model of this conversation")}
+            data-model-picker
+            className={cn("text-muted-foreground max-w-48 gap-1 px-2 font-mono text-xs", className)}
+          >
+            <span className="truncate">{label}</span>
+            <ChevronsUpDown className="size-3 shrink-0 opacity-60" />
+          </Button>
+        }
+      />
       <PopoverContent align="end" className="w-96 max-w-[calc(100vw-2rem)] p-0" data-model-list>
         <ModelList
           model={model}

@@ -73,7 +73,7 @@ import { Rich } from "./text"
  * a token that never left the machine. See `written`.
  */
 
-/** Radix has no empty-string value, and "the file says nothing" needs one. */
+/** A select has no empty-string value, and "the file says nothing" needs one. */
 const UNSET = "default:unset"
 
 /** A token you asked to forget. An empty box already means "I did not retype it". */
@@ -405,12 +405,14 @@ const PathController = ({ formInput, onChange }: InputControllerInterface) => {
           if (next) void look(value || String(field.fallback ?? ""))
         }}
       >
-        <PopoverTrigger asChild>
-          <Button type="button" variant="outline" size="sm">
-            <FolderOpen />
-            {t("Browse")}
-          </Button>
-        </PopoverTrigger>
+        <PopoverTrigger
+          render={
+            <Button type="button" variant="outline" size="sm">
+              <FolderOpen />
+              {t("Browse")}
+            </Button>
+          }
+        />
         <PopoverContent align="end" className="w-80 p-0" data-testid="path-picker">
           {listing ? (
             <>
@@ -486,15 +488,17 @@ export function MoreHelp({ field }: { field: Pick<SettingField, "label" | "help"
   const t = useT()
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          className="text-muted-foreground hover:text-foreground inline-flex size-5 items-center justify-center rounded-full"
-          aria-label={t("More about “{{label}}”", { label: t(field.label) })}
-        >
-          <CircleHelp className="size-3.5" />
-        </button>
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          <button
+            type="button"
+            className="text-muted-foreground hover:text-foreground inline-flex size-5 items-center justify-center rounded-full"
+            aria-label={t("More about “{{label}}”", { label: t(field.label) })}
+          >
+            <CircleHelp className="size-3.5" />
+          </button>
+        }
+      />
       <PopoverContent align="start" className="w-80 text-sm leading-relaxed">
         <p>
           <Rich text={t(field.help)} />

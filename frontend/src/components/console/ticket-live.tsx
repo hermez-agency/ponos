@@ -287,6 +287,12 @@ function JournalLive({
     [runs]
   )
   const branched = runs.some((candidate) => candidate.parent != null)
+  const choices = runs.map((candidate, index) => ({
+    value: String(candidate.id),
+    label:
+      runLabel(candidate, runs.length - index, t, candidate.parent != null ? numbers.get(candidate.parent) : undefined) +
+      (branched && index === 0 ? ` · ${t("current branch")}` : ""),
+  }))
   const forks = React.useMemo<Forks>(() => {
     const branches = new Map<number, number[]>()
     for (const candidate of runs) {
@@ -327,20 +333,14 @@ function JournalLive({
           </>
         ) : null}
         {runs.length > 1 ? (
-          <Select value={String(run.id)} onValueChange={(value) => setChosen(Number(value))}>
+          <Select value={String(run.id)} items={choices} onValueChange={(value) => setChosen(Number(value))}>
             <SelectTrigger size="sm" className="ml-auto h-7 font-sans text-xs" aria-label={t("Run")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {runs.map((candidate, index) => (
-                <SelectItem key={candidate.id} value={String(candidate.id)}>
-                  {runLabel(
-                    candidate,
-                    runs.length - index,
-                    t,
-                    candidate.parent != null ? numbers.get(candidate.parent) : undefined
-                  )}
-                  {branched && index === 0 ? ` · ${t("current branch")}` : ""}
+              {choices.map((choice) => (
+                <SelectItem key={choice.value} value={choice.value}>
+                  {choice.label}
                 </SelectItem>
               ))}
             </SelectContent>
