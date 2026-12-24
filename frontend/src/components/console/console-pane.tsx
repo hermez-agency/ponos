@@ -3,7 +3,6 @@ import { useChat, type UIMessage } from "@tanstack/ai-react"
 import { PaperclipIcon, PencilIcon, SquarePenIcon } from "lucide-react"
 import { ActionList } from "react-data-form"
 import { generateLinkByResource, useNavigate } from "react-resource-view"
-import { toast } from "sonner"
 
 import { ChatConversation } from "@/components/chat/chat-conversation"
 import { ChatMessage } from "@/components/chat/chat-message"
@@ -13,17 +12,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useConsole, type Entry } from "@/hooks/use-console"
 import { useConversation } from "@/hooks/use-conversation"
 import { hotkeyLabel, useHotkeys } from "@/hooks/use-hotkeys"
-import { useSpeaker } from "@/hooks/use-speaker"
-import { useVoiceMode } from "@/hooks/use-voice-mode"
 import { connectionFor, ponosOf } from "@/lib/agui"
 import { api, why } from "@/lib/api"
 import { dayName, dayStarts, hourOf, momentOf } from "@/lib/days"
 import { currentLanguage, useFrench, useT } from "@/lib/i18n"
 import { cents, money } from "@/lib/numbers"
-import { isAdmin } from "@/lib/role"
 import { askedBefore, attachedTo, conversationLink, endsOf, markdownOf, ticketFrom } from "@/lib/said-actions"
 import { closeTalk } from "@/lib/talk"
-import { wordsOf } from "@/lib/voice-mode"
 import type { Attached } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { clock } from "@/lib/worktime"
@@ -34,7 +29,6 @@ import { AttachedGallery } from "./attachments"
 import { ChatId } from "./chat-id"
 import { Composer, type ComposerHandle } from "./composer"
 import { ModelPicker } from "./model-picker"
-import { ListenButton, VoiceModeButton, VoicePanel } from "./voice-mode"
 import { Waiting } from "./queued"
 import { Robot } from "./robot"
 import { RetryButton, SAID_GROUP, SaidActions, saidWords } from "./said-actions"
@@ -259,69 +253,12 @@ function Talk({
     [busy, queue.length, full, submit, sendMessage, editing]
   )
 
-  /* The voice. One speaker for both ways in: the voice mode, and the Listen
-   * button of an answer, which the mode takes over when it starts. */
-  const speaker = useSpeaker({
-    onError: (error) => toast.error(t("The voice could not speak"), { description: why(error) }),
-  })
-  const installVoice = async () => {
-    const id = toast.loading(t("Installing the voice…"))
-    try {
-      await api.installExtra("voice")
-      toast.success(t("The voice is installed"), { id })
-    } catch (error) {
-      toast.error(t("The voice could not be installed"), { id, description: why(error) })
-    }
-  }
-  const voiceReady = Boolean(chat?.speech?.ready && chat?.dictation?.ready)
-  const voice = useVoiceMode({
-    ready: voiceReady,
-    reason: (!chat?.speech?.ready ? chat?.speech?.why : chat?.dictation?.why) ?? "",
-    speaker,
-    transcribe,
-    send: (text) => send(text),
-    messages,
-    busy,
-  })
-  const [readAloud, setReadAloud] = React.useState<string | null>(null)
-  const wasSpeaking = React.useRef(false)
-  React.useEffect(() => {
-    if (wasSpeaking.current && !speaker.speaking) setReadAloud(null)
-    wasSpeaking.current = speaker.speaking
-  }, [speaker.speaking])
-  /* One callback for the conversation's whole life, reading what it needs when
-   * pressed: handed to every answer, a new one at each render — each streamed
-   * chunk, each change of the console's state — would draw every message again. */
-  const heard = React.useRef({ readAloud, speaker, t })
-  React.useLayoutEffect(() => {
-    heard.current = { readAloud, speaker, t }
-  })
-  const listen = React.useCallback(async (message: UIMessage) => {
-    const { readAloud, speaker, t } = heard.current
-    if (readAloud === message.id) {
-      speaker.stop()
-      setReadAloud(null)
-      return
-    }
-    speaker.unlock()
-    speaker.stop()
-    void api.speakPlan("", currentLanguage(), false).catch(() => {})
-    setReadAloud(message.id)
-    try {
-      const plan = await api.speakPlan(wordsOf(message.parts), currentLanguage(), true)
-      if (!plan.sentences.length) setReadAloud(null)
-      for (const sentence of plan.sentences) speaker.say(sentence, plan.language)
-    } catch (error) {
-      setReadAloud(null)
-      toast.error(t("The answer could not be read aloud"), { description: why(error) })
-    }
-  }, [])
-  const canListen = Boolean(chat?.speech?.ready) && voice.mode === "off"
-
   /* What a message offers besides Copy, its own: one callback each for the
-   * conversation's whole life, like `listen`, reading what it needs when
-   * pressed — and handed only to the message it is about, so that the end of
-   * the conversation moving draws the two messages it moved past, not the rest. */
+   * conversation's whole life, reading what it needs when pressed: a new one
+   * at each render — each streamed chunk, each change of the console's state —
+   * would draw every message again. Handed only to the message it is about, so
+   * that the end of the conversation moving draws the two messages it moved
+   * past, not the rest. */
   const acting = React.useRef({ messages, sendMessage, chat, projects, navigate, t })
   React.useLayoutEffect(() => {
     acting.current = { messages, sendMessage, chat, projects, navigate, t }
@@ -397,8 +334,6 @@ function Talk({
                 message={item}
                 at={at}
                 streaming={answering && item === last && item.role === "assistant"}
-                onListen={canListen ? listen : undefined}
-                listening={readAloud === item.id}
                 onEdit={settled && ends.editable === item.id ? edit : undefined}
                 onRetry={settled && ends.retryable === item.id ? retry : undefined}
                 onTicket={makeTicket}
@@ -422,16 +357,7 @@ function Talk({
             </Button>
           </div>
         ) : null}
-        {voice.mode !== "off" ? (
-          <VoicePanel
-            mode={voice.mode}
-            levels={voice.levels}
-            onInterrupt={voice.interrupt}
-            onLeave={voice.leave}
-          />
-        ) : null}
         <Composer
-          className={voice.mode !== "off" ? "mt-2" : undefined}
           ref={composer}
           busy={busy}
           commanding={commanding}
@@ -447,12 +373,6 @@ function Talk({
           dictation={
             chat?.dictation ?? { ready: false, why: t("Dictation is not available"), send: false }
           }
-          tools={<VoiceModeButton
-              on={voice.mode !== "off"}
-              blocked={voice.blocked}
-              onToggle={voice.toggle}
-              onInstall={chat?.speech?.installable && isAdmin() ? () => void installVoice() : undefined}
-            />}
         />
       </div>
     </>
@@ -527,8 +447,6 @@ const Said = React.memo(function Said({
   message,
   at,
   streaming,
-  onListen,
-  listening = false,
   onEdit,
   onRetry,
   onTicket,
@@ -537,9 +455,6 @@ const Said = React.memo(function Said({
   /** When it was said, in ms; 0 when nobody knows. */
   at: number
   streaming: boolean
-  /** Given when the voice can read this answer; not while the voice mode holds the conversation. */
-  onListen?: (message: UIMessage) => void
-  listening?: boolean
   /** Given to your last message, between two turns: back to the field, to be sent again. */
   onEdit?: (message: UIMessage) => void
   /** Given to a last turn that failed or was stopped: the message it answered, sent again. */
@@ -605,9 +520,6 @@ const Said = React.memo(function Said({
       </div>
       {words ? <ChatMessage message={drawn} streaming={streaming} /> : null}
       {!streaming && ponos.touches?.length ? <TouchedCards touches={ponos.touches} /> : null}
-      {words && !streaming && onListen ? (
-        <ListenButton active={listening} onClick={() => onListen(message)} />
-      ) : null}
       {ponos.error ? (
         <p role="alert" className="border-destructive/40 bg-destructive/10 text-destructive rounded-xl border px-3 py-2 text-sm">
           {ponos.error}

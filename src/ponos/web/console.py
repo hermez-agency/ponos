@@ -60,7 +60,6 @@ from .. import (
     provider,
     session,
     skills,
-    speech,
     voice,
 )
 from .. import log as log_module
@@ -491,8 +490,7 @@ class Chats:
                 touches.merged(chat.touched, card)
 
     def defaults(self) -> dict[str, Any]:
-        """What holds for every conversation: what a message may carry, the voice, the places."""
-        why = speech.refusal(self.config.speech)
+        """What holds for every conversation: what a message may carry, the dictation, the places."""
         return {
             "attachments": {
                 "max_mb": self.config.web.attachment_max_mb,
@@ -507,11 +505,6 @@ class Chats:
                     "Dictation is transcribed by OpenRouter: add an OpenRouter key in the settings"
                 ),
                 "send": self.config.web.send_after_transcription,
-            },
-            "speech": {
-                "ready": not why,
-                "why": why,
-                "installable": self.config.speech.enabled and not speech.available(),
             },
             "running": self.running(),
             "limit": self.limit,
@@ -608,17 +601,6 @@ class Chats:
         )
         text = openrouter.transcribe(self.config.openrouter, audio, content_type, language)
         return {"text": text, "language": language}
-
-    def speech_plan(self, text: str, lang: str, final: bool) -> dict[str, Any]:
-        """The sentences of a reply worth saying aloud, in the language of the page."""
-        spoken = self.config.runner.language.strip() or lang
-        speech.warm(self.config.speech, spoken)
-        return {"sentences": speech.plan(text, spoken, final), "language": voice.understood(spoken)}
-
-    def speak(self, text: str, lang: str) -> bytes:
-        """A sentence of the reply as a WAV, in the voice of the language."""
-        spoken = self.config.runner.language.strip() or lang
-        return speech.synthesize(self.config.speech, text, spoken)
 
     def attachment(self, identifier: str) -> files.Attachment:
         """A file of any conversation, by its name: they are unguessable, and found where they were kept."""

@@ -291,7 +291,6 @@ def _config(
     *,
     web: dict[str, Any] | None = None,
     openrouter: dict[str, Any] | None = None,
-    speech: dict[str, Any] | None = None,
     notify: dict[str, Any] | None = None,
     **runner: Any,
 ) -> C.Config:
@@ -306,8 +305,6 @@ def _config(
         config = replace(config, web=replace(config.web, **web))
     if openrouter:
         config = replace(config, openrouter=replace(config.openrouter, **openrouter))
-    if speech:
-        config = replace(config, speech=replace(config.speech, **speech))
     if notify:
         config = replace(config, notify=replace(config.notify, **notify))
     return config

@@ -16,7 +16,6 @@ from .. import (
     kinds,
     library,
     project_settings,
-    speech,
     vault,
     vault_store,
     voice,
@@ -91,47 +90,6 @@ def _budget(config: config_module.Config) -> list[Check]:
     steps.append("Set it in Settings, Models and costs, or under [budget] in config.toml.")
     return [
         _check("settings.budget", WARN, title, said, params=params, cause=CLI_AMOUNTS, steps=steps)
-    ]
-
-
-def _voice(settings: config_module.Speech) -> list[Check]:
-    """The console's voice: Piper installed, and which voices are already downloaded."""
-    title = "Voice"
-    if not settings.enabled:
-        return [_check("settings.voice", INFO, title, "Off: speech.enabled is false.")]
-    if not speech.available():
-        return [
-            _check(
-                "settings.voice",
-                INFO,
-                title,
-                "Piper is not installed: the voice mode and the Listen buttons are greyed out.",
-                steps=[
-                    "Run `ponos extras add voice`: it installs Piper and every update keeps it."
-                ],
-            )
-        ]
-    names = (settings.voice_fr, settings.voice_en)
-    missing = [name for name in names if not (speech.voice_dir() / f"{name}.onnx").exists()]
-    if missing:
-        return [
-            _check(
-                "settings.voice",
-                OK,
-                title,
-                "Piper is installed; {{voices}} will be downloaded (about 60 MB each) into "
-                "{{folder}} the first time they speak.",
-                params={"voices": ", ".join(missing), "folder": str(speech.voice_dir())},
-            )
-        ]
-    return [
-        _check(
-            "settings.voice",
-            OK,
-            title,
-            "Piper is installed, with {{voices}}.",
-            params={"voices": ", ".join(names)},
-        )
     ]
 
 
@@ -736,7 +694,6 @@ def _console(config: config_module.Config) -> list[Check]:
                 "Off: it is transcribed by OpenRouter (openrouter.key).",
             )
         )
-    found.extend(_voice(config.speech))
     chat_model = web.chat_model
     model = {"model": chat_model}
     if chat_model and "/" in chat_model and not openrouter.key:

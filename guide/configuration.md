@@ -107,7 +107,8 @@ a table's header. Nothing is regenerated: the rest of the file, its comments inc
 as you wrote it. A key it does not know to have been retired is left where it is — it may
 be a misspelling of a real one — and the load names it. Run again, it finds nothing to do and
 writes nothing. No launch converts on its own: until it is run, Ponos stops on the first
-line it does not read.
+line it does not read — but for `[speech]` and the `voice` extra, the console's voice of
+before, which are passed over.
 
 `config.example.toml` is read against these models by the tests, and documents every key
 they read — no more, no fewer.
@@ -185,7 +186,7 @@ key below is a field there; the file itself is `config.example.toml`, under 150 
 | `github_access.mode`, `github_access.token_item` | `""` | how GitHub is reached without `gh` — see *Connect GitHub* below |
 | `[github]` | | `"owner" = "gh account"`, when this machine answers to more than one GitHub — see *Several GitHub accounts* below |
 | `[vault]` | | what each project's sessions are given — see *Keys a ticket may use* below |
-| `install.extras` | `[]` | the optional extras every version's environment is built with — `"voice"` (Piper) and `"browser"` (Playwright); `ponos extras add voice` installs one and writes the line, and every update keeps it — see [Optional extras](installation.md#optional-extras-voice-browser) |
+| `install.extras` | `[]` | the optional extras every version's environment is built with — `"browser"` (Playwright); `ponos extras add browser` installs it and writes the line, and every update keeps it — see [Optional extras](installation.md#optional-extras-browser) |
 | `OPENROUTER_API_KEY` | | not a key of this file: the secret is in Ponos's vault or the environment (see the secrets above) — one key in front of every other provider, see *Every other model* below |
 
 ### What is a constant now
@@ -200,7 +201,7 @@ request and rebase all on), the conflicts (resolved by a session), the retention
 14, `stale_worktree_days` 30, `tmp_retention_hours` 24), the models (`auto_model` on, the four levels
 `haiku`, `sonnet`, `opus`, `opus` — Fable is no level: only a ticket's own `Model` brings it in —,
 `review_model` `sonnet`, `classify_model` `haiku`), the console's polling and its
-attachments (`web.poll_seconds` 15, `web.attachment_max_mb` 25), the voice (`[speech]`) and the
+attachments (`web.poll_seconds` 15, `web.attachment_max_mb` 25) and the
 gateway of OpenRouter (`openrouter.base_url`, `openrouter.transcription_model`). `PONOS_WEB_TRUSTED_PROXIES`
 still names the proxies a container trusts. The sessions run on OpenRouter exactly when
 `claude.provider = "openrouter"`.

@@ -51,9 +51,9 @@ ponos clean --force --days <n>  # and drop the session logs older than that many
 ponos update       # move the installation to the newest version
 ponos update --check         # what is available, changing nothing
 ponos update --environment   # make the .venv of the version in use again
-ponos extras list            # the optional extras (voice, browser): installed and declared?
-ponos extras add voice       # install one in the environment in use, and keep it through updates
-ponos extras remove voice    # stop keeping it, and uninstall it
+ponos extras list            # the optional extras (browser): installed and declared?
+ponos extras add browser     # install one in the environment in use, and keep it through updates
+ponos extras remove browser  # stop keeping it, and uninstall it
 ponos export       # this Ponos in one archive, ponos-export-<date>.zip — never the vault, never a secret (installation.md#export-and-import)
 ponos export --no-tickets -o <file>  # without the tickets (--tickets: with them, the default), to that file or folder (--output)
 ponos export --conversations  # also the conversations with the assistant (--skip <category>: leave one out)

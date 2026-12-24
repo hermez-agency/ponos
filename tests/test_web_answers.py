@@ -68,7 +68,6 @@ def every_route_that_answers_json_names_its_shape() -> None:
         "get /api/projects/{project_id}/image/{slot}",
         "get /api/spending.csv",
         "get /api/tickets/{ticket_id}/previews/{name}",
-        "post /api/chat/speak",
         "post /api/export",
     ], unnamed
 

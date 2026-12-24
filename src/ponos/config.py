@@ -673,26 +673,6 @@ class OpenRouter:
     transcription_model: str = "openai/whisper-1"
 
 
-# The voices Piper speaks with, by the language of the reply. See speech.py.
-DEFAULT_VOICE_FR = "fr_FR-siwis-medium"
-DEFAULT_VOICE_EN = "en_US-lessac-medium"
-
-
-@dataclass
-class Speech:
-    """`[speech]`: the console reading its answers aloud, with Piper. See speech.py.
-
-    On by default: it costs nothing until Piper is installed and somebody presses
-    the button, and the console says why it is greyed out until then.
-    """
-
-    enabled: bool = True
-    voice_fr: str = DEFAULT_VOICE_FR
-    voice_en: str = DEFAULT_VOICE_EN
-    # Percent of the voice's own pace: 100 is normal, 150 a third faster.
-    speed: int = 100
-
-
 # Which browser the sessions of external tickets act in: Ponos's own (Chromium
 # driven by Playwright, see browser.py) or Claude in Chrome, the user's Chrome.
 BROWSERS = ("ponos", "chrome")
@@ -962,7 +942,6 @@ class Config:
     web: Web = field(default_factory=Web)
     notify: Notify = field(default_factory=Notify)
     openrouter: OpenRouter = field(default_factory=OpenRouter)
-    speech: Speech = field(default_factory=Speech)
     browser: Browser = field(default_factory=Browser)
     browsers: Browsers = field(default_factory=Browsers)
     machine: Machine = field(default_factory=Machine)
@@ -1604,7 +1583,6 @@ def load(path: Path | None = None, *, secrets: dict[str, str] | None = None) -> 
             key=secret(stored, "openrouter", "key"),
             route_sessions=file.claude.provider == "openrouter",
         ),
-        speech=Speech(),
         browser=Browser(),
         browsers=_browsers(file.browsers),
         machine=Machine(

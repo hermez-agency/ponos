@@ -455,6 +455,12 @@ class File(Table):
 # -- what is said when it does not read -----------------------------------------
 
 
+# Tables passed over rather than refused: `[speech]` set up Piper, the console's
+# voice, taken out since. An installation that still has it starts and updates as
+# before; `ponos config` takes it out of the file (`conversion.RETIRED_TABLES`).
+IGNORED_TABLES = ("speech",)
+
+
 def read(raw: dict[str, Any], text: str, path: Path) -> File:
     """The file, validated — or a ConfigError with a line per value that is not read.
 
@@ -462,7 +468,8 @@ def read(raw: dict[str, Any], text: str, path: Path) -> File:
     others are indented under it, as `ponos doctor` prints them. A key or a
     table no model knows is one of them, named with its line.
 
-    A secret the file still holds is the one exception, left out before the
+    `[speech]` is passed over: the voice it set is gone (see `IGNORED_TABLES`).
+    A secret the file still holds is the other exception, left out before the
     file is read: the launch moves it into the vault (`config.move_secrets`),
     and one that could not be moved is ignored and said (`config.exposed`), so
     that a vault whose key is gone leaves Ponos on the environment rather than
@@ -476,7 +483,8 @@ def read(raw: dict[str, Any], text: str, path: Path) -> File:
             "Remove this table and every [notion.…] one from the file (ponos config does)"
         )
     try:
-        return File.model_validate(without_secrets(raw))
+        kept = without_secrets(raw)
+        return File.model_validate({k: v for k, v in kept.items() if k not in IGNORED_TABLES})
     except ValidationError as error:
         # In the order of the file rather than of the model: read top to bottom.
         said = [_said(detail, text, path) for detail in error.errors()]

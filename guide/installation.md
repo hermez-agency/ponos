@@ -163,18 +163,18 @@ installing, restarting — and the page reloads by itself from the new version:
   package of `requirements.txt` imports — and when it is not, the command that mends it:
   `ponos update --environment`;
 - **the optional extras are declared.** The environment of a new version is built from
-  scratch, so a package added by hand to the one before (`pip install piper-tts`) was
-  gone at the next update. `[install] extras` in `config.toml` lists the extras of
-  `pyproject.toml` that every environment gets — `voice` (Piper) and `browser`
-  (Playwright) — and each version ships `requirements-<extra>.txt`, the same export as
-  `requirements.txt` with the extra and its hashes. The update installs them in the new
+  scratch, so a package added by hand to the one before was gone at the next update.
+  `[install] extras` in `config.toml` lists the extras of `pyproject.toml` that every
+  environment gets — `browser` (Playwright) — and each version ships
+  `requirements-<extra>.txt`, the same export as `requirements.txt` with the extra and its
+  hashes. The update installs them in the new
   environment *before* the daemon switches to it. One that cannot be installed does not
   stop the update: `ponos doctor`, the console's health band and a notification say which
   is missing and why, and `ponos extras add <extra>` tries again. The first update onto this
   code declares the extras already installed in the environment in use or in the version
-  kept for going back, so an installation that had Piper keeps it. The voices
-  (`~/.cache/ponos/voices`) are outside the versions, as before.
-  See [Optional extras](#optional-extras-voice-browser).
+  kept for going back, so an installation that had one keeps it. An extra Ponos no
+  longer has (`voice`) is passed over, without a word.
+  See [Optional extras](#optional-extras-browser).
 - **the page chooses nothing.** `POST /api/update` takes no command, no version and no
   path; it asks the remote again, under the lock, for the newest version of the configured
   channel. It answers only a request from this machine carrying the console's guard header
@@ -318,15 +318,15 @@ Claude in Chrome or a `deviceId`.
 The whole procedure, from a laptop to the server and back, with its checklist, is
 [Move an installation here](../DEPLOY.md#move-an-installation-here).
 
-## Optional extras (voice, browser)
+## Optional extras (browser)
 
-Two features need a package the base installation does not carry: `voice` (`piper-tts`,
-the console's voice) and `browser` (`playwright`, Ponos's own browser).
+One feature needs a package the base installation does not carry: `browser` (`playwright`,
+Ponos's own browser).
 
 ```sh
-ponos extras list          # each extra: installed? declared?
-ponos extras add voice     # install it in the environment in use and write [install] extras
-ponos extras remove voice  # stop keeping it, and uninstall it
+ponos extras list            # each extra: installed? declared?
+ponos extras add browser     # install it in the environment in use and write [install] extras
+ponos extras remove browser  # stop keeping it, and uninstall it
 ```
 
 An extra added this way is kept by every update (see above). Do not `pip install` it by

@@ -439,7 +439,7 @@ def heal_environment() -> str:
 def heal_extras(notify: Callable[[str, str], None]) -> str:
     """The declared extras the version in use lacks, installed now — or said.
 
-    A version an older Ponos installed was made without the extras (Piper), and
+    A version an older Ponos installed was made without the extras, and
     a new one whose extra could not be installed is the better version without
     it: this says which, once as a notification and on every pass as the line
     `ponos doctor` repeats. "" when nothing is missing.
