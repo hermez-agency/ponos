@@ -126,8 +126,8 @@ partagé en quatre shards (`--shard`). `frontend` n'en est que le verdict : c'es
 le nom que la protection de `main` exige, avec `core (3.11)`, `core (3.13)`,
 `quality` et `image` — un job renommé se reporte là, et dans le `needs` du job
 `release`, qui les nomme tous.
-Un job `image` construit le `Dockerfile` et relance `tests/functional.py`
-dedans. `release.yml` reste séparé, ne se déclenche que sur un tag, relance les
+Un job `image` construit le `Dockerfile`, relance `tests/functional.py`
+dedans, puis démarre un conteneur neuf dont `ponos doctor` doit lancer Chromium. `release.yml` reste séparé, ne se déclenche que sur un tag, relance les
 deux suites, puis publie l'image sur `ghcr.io`. `audit.yml` (`npm audit
 --omit=dev`, `pip-audit`) tourne chaque nuit et sur les PR qui changent une
 dépendance, pas dans `ci.yml` ; `.github/dependabot.yml` ouvre les mises à jour

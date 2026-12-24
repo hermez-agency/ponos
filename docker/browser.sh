@@ -18,6 +18,10 @@ case $profile in
     */* | .*) echo "ponos-browser: $profile is not a profile name" >&2; exit 2 ;;
 esac
 
+# Its socket under /tmp, whatever TMPDIR this was started with: opened from a
+# session, that one is too long for a socket's path, and Chromium does not start.
+export TMPDIR=/tmp
+
 exec chromium --user-data-dir="${PONOS_PROFILES:-/data/profiles}/$profile" \
     --password-store=basic --no-sandbox --test-type --start-maximized \
     --no-first-run --no-default-browser-check \

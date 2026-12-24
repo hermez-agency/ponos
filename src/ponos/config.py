@@ -735,6 +735,10 @@ class BrowserProfile:
 # the PATH: the image names its own, with the options of its screen.
 PLAYWRIGHT_MCP_ENV = "PONOS_PLAYWRIGHT_MCP"
 
+# The profiles a container's entrypoint makes a folder and a launcher for, by
+# name: declared by being there, whatever the file says — see `_browsers`.
+BROWSER_PROFILES_ENV = "PONOS_BROWSER_PROFILES"
+
 
 @dataclass
 class Browsers:
@@ -743,7 +747,7 @@ class Browsers:
     `command` is Playwright MCP as this machine starts it (`PONOS_PLAYWRIGHT_MCP`,
     not a key of the file); Ponos adds the profile's folder (`--user-data-dir`)
     and where its files go. Empty `profiles` is the feature off: no ticket is
-    given a `browser-<name>` server.
+    given a `browser-<name>` server. In a container, the image's are among them.
     """
 
     command: str = "playwright-mcp"
@@ -1686,20 +1690,41 @@ def _runner(table: schema.RunnerTable) -> Runner:
     )
 
 
+def _image_profiles() -> dict[str, BrowserProfile]:
+    """The profiles a container was made with, their folder spelled as its entrypoint made it.
+
+    Read at each load rather than written into the file: an installation from
+    before gets them with its next image, and a name taken off the variable is
+    gone. A name the entrypoint skipped is skipped here too.
+    """
+    if not in_container():
+        return {}
+    return {
+        name.lower(): BrowserProfile(name=name.lower(), folder=profiles_root() / name)
+        for name in os.environ.get(BROWSER_PROFILES_ENV, "").split()
+        if re.fullmatch(PROFILE_NAME, name)
+    }
+
+
 def _browsers(tables: dict[str, schema.BrowserProfileTable]) -> Browsers:
-    """The profiles the file declares, each with its folder — the default one when it names none."""
+    """The profiles the file declares, each with its folder — the default one when it names none.
+
+    In a container, the image's own come after them, those the file does not name.
+    """
+    declared = {
+        name: BrowserProfile(
+            name=name,
+            folder=Path(os.path.expanduser(profile.folder))
+            if profile.folder
+            else profiles_root() / name,
+            identity=profile.identity,
+        )
+        for name, profile in tables.items()
+    }
     return Browsers(
         command=os.environ.get(PLAYWRIGHT_MCP_ENV, "").strip() or Browsers.command,
-        profiles={
-            name: BrowserProfile(
-                name=name,
-                folder=Path(os.path.expanduser(profile.folder))
-                if profile.folder
-                else profiles_root() / name,
-                identity=profile.identity,
-            )
-            for name, profile in tables.items()
-        },
+        profiles=declared
+        | {name: made for name, made in _image_profiles().items() if name not in declared},
     )
 
 

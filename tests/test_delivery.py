@@ -24,10 +24,13 @@ from support import (
     case,
 )
 
-from ponos import channels, github_checks, projects, session, state, store, voice
+from ponos import channels, db, github_checks, profiles, projects, session, state, store, voice
+from ponos import config as C
 from ponos import git as git_module
 from ponos import ticket as ticket_module
+from ponos.projects import Project
 from ponos.runner import Runner
+from ponos.ticket import Ticket
 from ponos.web import tickets as web_tickets
 
 # -- a merged pull request closes its ticket ---------------------------------
@@ -1264,3 +1267,31 @@ def a_pull_request_with_a_red_job_is_not_merged_even_at_its_reviewed_commit(
     runner, merged, results = _validated_at("aaa1111", "aaa1111", red=True)
     assert merged == []
     assert results and results[0]["status"] == "blocked"
+
+
+@case
+def a_validated_publication_takes_its_browser_profile_again_to_post(state_home: Path) -> None:
+    """The profile went back with the session that prepared the text; the one that posts needs it."""
+    page = _reviewed("p1", "validated", None)
+    runner = _board_runner([page], {"validated": "validated"})
+    runner.config.browsers = C.Browsers(
+        profiles={"default": C.BrowserProfile("default", state_home / "default")}
+    )
+    runner.client.blocks_text = lambda page_id, *rest, **named: "Publie le post."  # type: ignore[method-assign]  # a double: names no profile
+    held: list[tuple[str, ...]] = []
+
+    def published(ticket: Ticket, project: Project, *rest: object) -> dict[str, Any]:
+        held.append(profiles.held_by(ticket.id))
+        return {"id": ticket.id}
+
+    runner._publish = published  # type: ignore[method-assign, assignment]  # a double: looks at the holds
+    ticket, project = Ticket(page), Project(name="Hermez", path=None)
+    try:
+        assert profiles.take(("default",), "other") == []
+        assert runner._carry_out(ticket, project) is None, "it stays validated"
+        assert held == [] and profiles.held_by("other") == ("default",)
+        profiles.release("other")
+        assert runner._carry_out(ticket, project) == {"id": "p1"}
+        assert held == [("default",)] and profiles.holds() == {}, "given back once out"
+    finally:
+        db.close()

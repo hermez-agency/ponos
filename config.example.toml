@@ -164,7 +164,10 @@ extras = []
 # Ponos adds `--user-data-dir` (the profile's folder) and `--output-dir`.
 # `folder` defaults to $PONOS_PROFILES/<name>, or to profiles/<name> in the
 # state directory; `identity` is said to every session given the profile —
-# whose accounts, what it publishes and where. None declared, none is given.
+# whose accounts, what it publishes and where. None declared, none is given —
+# but in a container, where every name of PONOS_BROWSER_PROFILES that is not here
+# is declared by itself. When only one exists, an external or publication ticket
+# that names none is given it.
 # [browsers.cardona]
 # folder = "/data/profiles/cardona"
 # identity = "Salvador Cardona: the projects (Dokploy, Umami, Indy, Gmail), X @salvadevme and @hermez_agency, the Hermez LinkedIn page, posted as the page"

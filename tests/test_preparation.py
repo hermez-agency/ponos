@@ -7,7 +7,8 @@ from typing import Any, cast
 
 from support import _nameless, _NamelessClient, _naming_session, _TypedClient, case
 
-from ponos import journal, models, store
+from ponos import config as C
+from ponos import db, journal, models, profiles, store
 from ponos.projects import Project
 from ponos.runner import Runner
 from ponos.ticket import Job, Ticket
@@ -447,3 +448,28 @@ def a_ticket_of_sans_projet_runs_as_a_ticket_without_a_project(state_home: Path)
     runner.resolver = _NowhereToBeFound()  # type: ignore[assignment]  # a fake: nothing is resolved
     project = runner._locate(ticket)
     assert project is not None and not project.is_code and project.name == ""
+
+
+@case
+def a_ticket_classified_as_external_takes_the_profile_its_place_did_not(state_home: Path) -> None:
+    """Its type was not known when it was picked: nobody had reserved a browser for it."""
+    body = "Va sur le site et lis le taux."
+    runner, ticket = _nameless("Lire un taux", body)
+    ticket.page.properties["statut"] = {"type": "status", "status": {"name": "ready"}}
+    client = _MovedClient(body)
+    runner.client = client  # type: ignore[assignment]  # a fake: a ticket that moves
+    runner.config.browsers = C.Browsers(
+        profiles={"default": C.BrowserProfile("default", state_home / "default")}
+    )
+    runner._kind = lambda *rest: ("external", "")  # type: ignore[method-assign]  # a double: the classification
+    runner.kind_name = lambda key: key  # type: ignore[method-assign]  # a double: the board's spelling
+    try:
+        with _naming_session(""):
+            assert profiles.take(("default",), "other") == []
+            assert runner.prepare(ticket) is None, "held by another: it is not claimed"
+            assert client.status == "ready" and not [w for w in client.written if "statut" in w]
+            profiles.release("other")
+            assert runner.prepare(ticket) is not None
+        assert profiles.held_by(ticket.id) == ("default",)
+    finally:
+        db.close()

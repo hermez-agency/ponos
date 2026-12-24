@@ -461,7 +461,7 @@ class Scheduler(adoption.Adoption):
             if not force and (not self._free() or crowded):
                 launches.answer(identifier, "full", self._fullness(project, crowded))
                 continue
-            if busy := self.take_profiles(ticket, self._hand):
+            if busy := self.take_profiles(ticket):
                 # Not even forced: Chromium refuses a second user of a profile.
                 launches.answer(
                     identifier, "refused", f"its browser profile {', '.join(busy)} is in use"

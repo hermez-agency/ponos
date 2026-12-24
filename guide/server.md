@@ -180,7 +180,7 @@ variables stay a way in of their own: nothing is moved out of the environment.
 | `OPENROUTER_API_KEY` | The OpenRouter key. |
 | `CLAUDE_CODE_OAUTH_TOKEN` | The subscription without a terminal: the token `claude setup-token` prints, read by Claude Code itself. |
 | `PONOS_LANGUAGE` | `en` or `fr`: `runner.language` when the file names none — the reports, and the console until somebody picks another. |
-| `PONOS_BROWSER_PROFILES` | The browser profiles, by name, separated by spaces (`cardona hermez`): a folder each under `/data/profiles`, and a launcher each on the desktop. `default` when empty. |
+| `PONOS_BROWSER_PROFILES` | The browser profiles, by name, separated by spaces (`cardona hermez`): a folder each under `/data/profiles`, and a launcher each on the desktop. Each is a profile the tickets can use, with nothing to write in `config.toml`. `default` when not set. |
 | `PONOS_DESKTOP_HOST`, `PONOS_DESKTOP_PORT` | Where noVNC listens: `127.0.0.1` and `6080`, the container's own loopback. |
 | `PONOS_DESKTOP_GEOMETRY` | The screen's size when nobody resizes it, `1600x1000`. |
 | `PLAYWRIGHT_MCP_PROXY_SERVER` | The browsers' proxy — Playwright MCP's own variable, read by `ponos-browser` and the Machine page too, so a profile leaves by one address whoever drives it. `compose.yaml` sets it to Tailscale's SOCKS server. |
@@ -218,6 +218,14 @@ drives it, Claude or not:
 ponos-browser-mcp cardona          # Playwright MCP over stdio, on /data/profiles/cardona
 ponos-browser cardona              # the same profile, opened by hand from the desktop
 ```
+
+Both work whatever `TMPDIR` they are started with: a long one stops Chromium and Playwright
+from opening their sockets, so each uses a short one under `/tmp`.
+
+**On a new installation there is nothing to declare.** The image comes with one profile,
+`default`, and an external ticket that names none is given it. With several, a line of the
+ticket says which — see
+[Browser profiles](configuration.md#browser-profiles-one-session-at-a-time-each).
 
 - **One server per session, over stdio**: it closes its browser when it leaves. An HTTP
   server a session forgot would keep the profile, and refuse everybody else.

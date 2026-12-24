@@ -134,9 +134,9 @@ ssh -T git@github.com              # accepts GitHub's host key, says hello
 kept in `ponos-ssh`. `gh` uses `GH_TOKEN` when it is set; otherwise `gh auth login` (kept
 under `/data/config/gh`), or the console's *Settings › GitHub › Connect GitHub*.
 
-**The browser profiles.** `PONOS_BROWSER_PROFILES` makes their folders and their launchers;
-the sessions are given them once each is declared, with who it is signed in as — in the
-terminal, `nano /data/config/ponos/config.toml`:
+**The browser profiles.** `PONOS_BROWSER_PROFILES` makes their folders and their launchers,
+and declares them. Say who each is signed in as, so that a session never acts as the wrong
+one — in the terminal, `nano /data/config/ponos/config.toml`:
 
 ```toml
 [browsers.cardona]

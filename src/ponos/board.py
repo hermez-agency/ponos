@@ -94,8 +94,6 @@ class InHand:
         self._projects: dict[str, str] = {}
         self._left: dict[str, float] = {}
         self._futures: dict[Future[dict[str, Any] | None], str] = {}
-        # The tickets that took browser profiles: given back when they leave.
-        self._lent: set[str] = set()
 
     def take(self, ticket_id: str, project: str = "") -> None:
         """`project` is the repository it works in, if any: see `holding`."""
@@ -107,10 +105,6 @@ class InHand:
         """How many sessions of this pass are working in that project's repository."""
         return sum(1 for name in self._projects.values() if name == project)
 
-    def lend(self, ticket_id: str) -> None:
-        """The ticket took browser profiles: `leave` gives them back — see profiles.py."""
-        self._lent.add(ticket_id)
-
     def working(self) -> set[str]:
         """The tickets a session of this pass is on right now."""
         return set(self._working)
@@ -119,10 +113,11 @@ class InHand:
         """The pass is done with it: whatever it wrote on the board stands.
 
         Its browser profiles are given back here, whichever way its work
-        ended: this is where every place's end goes through.
+        ended: this is where every place's end goes through. Asked of
+        `ponos.db`, not remembered: some are taken once the ticket is in hand
+        (`Preparation.prepare`), or were by the daemon before this one.
         """
-        if ticket_id in self._lent:
-            self._lent.discard(ticket_id)
+        if ticket_id in self._working and profiles.held_by(ticket_id):
             profiles.release(ticket_id)
         self._working.discard(ticket_id)
         self._projects.pop(ticket_id, None)
@@ -1005,7 +1000,7 @@ class Board(Base):
                 self._holding.setdefault(ticket.id, (ticket, "project"))
                 index += 1
                 continue
-            if busy := self.take_profiles(ticket, hand):
+            if busy := self.take_profiles(ticket):
                 self._holding[ticket.id] = (ticket, "browser")
                 self._busy_profiles[ticket.id] = ", ".join(busy)
                 index += 1
@@ -1018,29 +1013,28 @@ class Board(Base):
             return ticket
         return None
 
-    def take_profiles(self, ticket: Ticket, hand: InHand) -> list[str]:
-        """Take the browser profiles the ticket names; those somebody else holds, if any.
+    def take_profiles(self, ticket: Ticket, kind: str = "") -> list[str]:
+        """Take the browser profiles the ticket needs; those somebody else holds, if any.
 
-        All or none (`profiles.take`), and lent to `hand`, which gives them
-        back when the ticket leaves it. Nothing for a ticket that names none.
+        All or none (`profiles.take`), given back when the ticket leaves the
+        hand of its pass. Nothing for a ticket that needs none. `kind` is what
+        it runs as, when its page does not say it.
         """
-        needed = self._profiles_needed(ticket)
+        needed = self._profiles_needed(ticket, kind or self.kind(ticket))
         if not needed or self.dry_run:
             return []
-        busy = profiles.take(needed, ticket.id)
-        if not busy:
-            hand.lend(ticket.id)
-        return busy
+        return profiles.take(needed, ticket.id)
 
-    def _profiles_needed(self, ticket: Ticket) -> tuple[str, ...]:
-        """The profiles a ticket's body names — read again only once it has been edited.
+    def _profiles_needed(self, ticket: Ticket, kind: str) -> tuple[str, ...]:
+        """The profiles a ticket needs (`profiles.needed`) — its body read again only once edited.
 
         `pick` asks at every free place, twice a second while a ticket waits
         for a profile: its body is read once per edit, not once per turn.
         """
         if not self.config.browsers.profiles:
             return ()
-        stamp = str(ticket.page.raw.get("last_edited_time") or "")
+        acting = kind in profiles.ACTING
+        stamp = (str(ticket.page.raw.get("last_edited_time") or ""), acting)
         known = self._needs.get(ticket.id)
         if known is not None and known[0] == stamp:
             return known[1]
@@ -1048,7 +1042,8 @@ class Board(Base):
             body = ticket_page.mission(self.client.blocks_text(ticket.page.id, live=False))
         except store.StoreError:
             body = ""
-        needed = profiles.named(self.config, body)
+        relation = store.read(ticket.page, self.config.board.prop("project")) or [""]
+        needed = profiles.needed(self.config, body, acting=acting, project=str(relation[0]))
         self._needs[ticket.id] = (stamp, needed)
         return needed
 
