@@ -340,7 +340,7 @@ installation, and a change to the product still goes into `src/ponos/` and `fron
 | `apps/console` | the console and its API, on TanStack Start |
 | `apps/daemon` | `ponos daemon`, on Node |
 | `apps/cli` | the `ponos` command |
-| `packages/core` | the domain without a disk nor a network |
+| `packages/core` | the domain without a disk nor a network, and beside it (`@ponos/core/agent`) the reading of `config.toml` |
 | `packages/db` | `ponos.db`, opened as the Python writes it |
 | `packages/chat` | the conversation, as components |
 

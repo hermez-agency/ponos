@@ -44,7 +44,8 @@ onlyBuiltDependencies:
 YAML
 cat > page.tsx <<'TSX'
 import { Conversation } from "@ponos/chat"
-import { bare } from "@ponos/core"
+import { bare, Voice } from "@ponos/core"
+import { readFile } from "@ponos/core/agent"
 import { renderToStaticMarkup } from "react-dom/server"
 
 const page = renderToStaticMarkup(
@@ -54,6 +55,8 @@ const page = renderToStaticMarkup(
   />,
 )
 if (!page.includes(">abcd<")) throw new Error(page)
+if (new Voice("fr").language !== "fr") throw new Error("the language is lost")
+if (typeof readFile !== "function") throw new Error("the Agent's entry is missing")
 console.log(page)
 TSX
 

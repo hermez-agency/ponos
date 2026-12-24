@@ -34,15 +34,15 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 <!-- parity:tally -->
 | Liste | Lignes | Portées | Ne se portent pas |
 | --- | --- | --- | --- |
-| modules | 220 | 1 | 0 |
+| modules | 220 | 11 | 0 |
 | scripts | 9 | 0 | 2 |
 | routes | 223 | 0 | 0 |
 | tools | 33 | 0 | 0 |
 | commands | 55 | 0 | 0 |
-| settings | 90 | 0 | 0 |
-| variables | 30 | 0 | 0 |
+| settings | 90 | 79 | 0 |
+| variables | 30 | 12 | 0 |
 | tables | 74 | 0 | 0 |
-| suites | 134 | 1 | 4 |
+| suites | 134 | 2 | 4 |
 <!-- /parity -->
 
 ## Ce que l'inventaire a corrigé dans le découpage
@@ -70,7 +70,7 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | `src/ponos/agents.py` | The role a ticket is handled by. | à porter | PON-875 | | |
 | `src/ponos/attempts.py` | « Tentatives » : un ticket essayé deux fois, côte à côte, sous deux tickets frères. | à porter | PON-876 | | |
 | `src/ponos/base.py` | What every other piece of a run has under its hand. | à porter | PON-876 | | |
-| `src/ponos/blocks.py` | Why a ticket stopped, as a code rather than as a sentence. | à porter | PON-869 | | |
+| `src/ponos/blocks.py` | Why a ticket stopped, as a code rather than as a sentence. | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `src/ponos/board.py` | Reading the board, and the tidyings a pass does before reading it. | à porter | PON-876 | | |
 | `src/ponos/board_journal.py` | What the board's writes left behind: the journal of `ponos.db`, and a page's fingerprint. | à porter | PON-870 | | |
 | `src/ponos/browser.py` | Ponos's own browser: what the runner and the console know of it, without Playwright. | à porter | PON-878 | | |
@@ -97,9 +97,9 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | `src/ponos/commands/terminal.py` | What every command says on a terminal, and reads the configuration with. | à porter | PON-877 | | |
 | `src/ponos/commands/upkeep.py` | The installation as a whole: `update`, `export`, `import`, `migrate`. | à porter | PON-877 | | |
 | `src/ponos/computer.py` | Computer use: the desktop's applications, driven by Cua Driver, for a session that is given them. | à porter | PON-878 | | |
-| `src/ponos/config.py` | Reading and validating ~/.config/ponos/config.toml. | à porter | PON-869 | | |
+| `src/ponos/config.py` | Reading and validating ~/.config/ponos/config.toml. | en cours | PON-869, PON-870, PON-871 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | La lecture est portée. Restent l’écriture sous verrou et le passage des secrets au coffre (PON-870), les réglages et le mot de passe (PON-871). `load` reçoit les secrets au lieu d’ouvrir le coffre ; `~compte/` n’est pas résolu ; une adresse IPv6 avec `%zone` est refusée |
 | `src/ponos/conversation.py` | Talking to the runner in the comments, rather than only through the board. | à porter | PON-875 | | |
-| `src/ponos/conversion.py` | Converting a `config.toml` an older version wrote — once, and only when asked. | à porter | PON-869 | | |
+| `src/ponos/conversion.py` | Converting a `config.toml` an older version wrote — once, and only when asked. | en cours | PON-869, PON-870, PON-877 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Le texte est converti ; restent les chemins et le coffre rangés dans la base (PON-870), la commande et sa copie de sauvegarde (PON-877) |
 | `src/ponos/credits.py` | Waiting for the credits to come back, instead of failing on them. | à porter | PON-876 | | |
 | `src/ponos/daemon.py` | `ponos daemon`: the process that holds the places, for as long as the machine is up. | à porter | PON-876 | | |
 | `src/ponos/db.py` | The runner's local memory, in one SQLite file: ~/.local/state/ponos/ponos.db. | à porter | PON-870 | | |
@@ -110,7 +110,7 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | `src/ponos/diagnostic.py` | A diagnostic: what its session is told, what it may reach, and what it hands back. | à porter | PON-877 | | |
 | `src/ponos/digest.py` | The week on one screen: what was delivered, what it cost, what is waiting for you. | à porter | PON-877 | | |
 | `src/ponos/disk.py` | Writing what the runner keeps, so that neither a crash nor the umask shows. | à porter | PON-870 | | |
-| `src/ponos/effort.py` | How hard a ticket's session thinks: the levels `claude --effort` takes, and who may ask for the last. | à porter | PON-869 | | |
+| `src/ponos/effort.py` | How hard a ticket's session thinks: the levels `claude --effort` takes, and who may ask for the last. | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `src/ponos/environment.py` | The virtual environment each installed version runs in. | à porter | PON-879 | | |
 | `src/ponos/estimates.py` | What a ticket is likely to cost, and how long it is likely to take, before it starts. | à porter | PON-871 | | |
 | `src/ponos/execution.py` | Running the session, and the two ways a ticket comes back from one. | à porter | PON-876 | | |
@@ -138,7 +138,7 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | `src/ponos/ids.py` | One spelling of a page identifier, whoever wrote it. | porté | PON-866 | `01a0b70ed855073d620c5946ea14898dae2f0a0c` | |
 | `src/ponos/images.py` | A project's picture, kept on this machine and kept in step with the board. | à porter | PON-871 | | |
 | `src/ponos/journal.py` | Every run, and every step of it, kept where the console can ask for them. | à porter | PON-870 | | |
-| `src/ponos/kinds.py` | What kind of work a ticket is, decided before any of it is done. | à porter | PON-869 | | |
+| `src/ponos/kinds.py` | What kind of work a ticket is, decided before any of it is done. | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `src/ponos/later.py` | When a ticket is to run: a moment as somebody types it, and whether it may hold a ticket. | à porter | PON-876 | | |
 | `src/ponos/launches.py` | Asking the daemon to start one ticket now, and hearing what it did. | à porter | PON-876 | | |
 | `src/ponos/ledger.py` | The board as `ponos.db` keeps it: tickets read and written there, the other pages beside them. | à porter | PON-870 | | |
@@ -149,7 +149,7 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | `src/ponos/machine.py` | The Machine page's two doors: the container's desktop and a shell in it, from the console. | à porter | PON-878 | | |
 | `src/ponos/memory.py` | What Ponos remembers from one session to the next: short facts, in `ponos.db`. | à porter | PON-875 | | |
 | `src/ponos/migration.py` | Ponos moved whole to another machine — a laptop to a server, and back. | à porter | PON-870 | | |
-| `src/ponos/models.py` | Which model a ticket runs on when nobody said. | à porter | PON-875 | | |
+| `src/ponos/models.py` | Which model a ticket runs on when nobody said. | en cours | PON-869, PON-875 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Reste le modèle par défaut lu chez Claude Code |
 | `src/ponos/naming.py` | Naming a ticket that was written without a title. | à porter | PON-875 | | |
 | `src/ponos/notes.py` | What a project has learned, kept as notes the next tickets read. | à porter | PON-875 | | |
 | `src/ponos/notifications.py` | The bell: what asks for your attention, kept until you have seen it. | à porter | PON-877 | | |
@@ -164,30 +164,30 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | `src/ponos/preparation.py` | Everything between a ticket coming off the board and a session starting. | à porter | PON-875 | | |
 | `src/ponos/prerequisites.py` | What a machine needs before a ticket can run on it, and how to get each. | à porter | PON-877 | | |
 | `src/ponos/preview.py` | Before/after captures of a ticket for a user interface, taken from the running project. | à porter | PON-878 | | |
-| `src/ponos/priority.py` | A ticket's priority: a score from 0 to 100, highest first. | à porter | PON-869 | | |
+| `src/ponos/priority.py` | A ticket's priority: a score from 0 to 100, highest first. | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Un infini ou une liste donnent 100 ou 50, là où Python lève une erreur ; les chiffres arabes ne se lisent pas |
 | `src/ponos/profiles.py` | The browser profiles as resources: one user at a time each, a session or a person. | à porter | PON-878 | | |
 | `src/ponos/progress.py` | What the session is doing, said on the board while it does it. | à porter | PON-875 | | |
 | `src/ponos/project_settings.py` | What a project decides for itself, over what `config.toml` decides for all. | à porter | PON-870 | | |
-| `src/ponos/projectless.py` | « Sans projet »: the project of a ticket that has none, and a project named rather than pointed at. | à porter | PON-869 | | |
+| `src/ponos/projectless.py` | « Sans projet »: the project of a ticket that has none, and a project named rather than pointed at. | en cours | PON-869, PON-870 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Reste la page « Sans projet » écrite dans la base, et la migration |
 | `src/ponos/projects.py` | Matching a project of the board to a repository on disk. | à porter | PON-874 | | |
 | `src/ponos/prompt.py` | The prompt handed to the Claude session. | à porter | PON-875 | | |
 | `src/ponos/provider.py` | Who answers a session: the CLI signed in as you, an Anthropic key, or OpenRouter. | à porter | PON-875 | | |
 | `src/ponos/public_ids.py` | The id a person says out loud: `PON-142`. | à porter | PON-870 | | |
 | `src/ponos/push.py` | The bell, rung on a phone: Web Push from the console installed as an app. | à porter | PON-877 | | |
-| `src/ponos/question.py` | The question a blocked ticket asks, and what an answer to it means. | à porter | PON-875 | | |
+| `src/ponos/question.py` | The question a blocked ticket asks, and what an answer to it means. | en cours | PON-869, PON-875 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Seule la question elle-même est portée, pour ce que `voice` en écrit |
 | `src/ponos/recurrence.py` | Tickets that come back on their own, from a row in the Schedules database. | à porter | PON-876 | | |
-| `src/ponos/redaction.py` | Passwords and tokens, kept out of what a ticket says. | à porter | PON-869 | | |
+| `src/ponos/redaction.py` | Passwords and tokens, kept out of what a ticket says. | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `src/ponos/replies.py` | Talking rather than working: the comments that are waiting for an answer. | à porter | PON-876 | | |
 | `src/ponos/reports.py` | What a run writes down: on the ticket, on the board, on your phone. | à porter | PON-875 | | |
 | `src/ponos/resources.py` | What the machine has left, and whether it can still reach anybody. | à porter | PON-878 | | |
-| `src/ponos/results.py` | A ticket's result: the deliverable, kept apart from the account of the session. | à porter | PON-875 | | |
+| `src/ponos/results.py` | A ticket's result: the deliverable, kept apart from the account of the session. | en cours | PON-869, PON-875 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Seul le bloc de résultat est lu, pour `ticket_page` |
 | `src/ponos/review.py` | The self-review: a second reading of a branch, before anybody else's. | à porter | PON-874 | | |
 | `src/ponos/reviews.py` | A pull request reviewed on GitHub, taken as work. | à porter | PON-874 | | |
 | `src/ponos/rotation.py` | The session logs' ceiling: `logs/` never holds more than `log_max_mb`. | à porter | PON-874 | | |
 | `src/ponos/runner.py` | A run with no daemon behind it: take the ready tickets, do them, report back. | à porter | PON-876 | | |
 | `src/ponos/scheduler.py` | The daemon's loop: a place frees, the next ready ticket takes it. | à porter | PON-876 | | |
 | `src/ponos/schedules.py` | What comes back on its own: a recipe for a ticket, and how often it is born. | à porter | PON-876 | | |
-| `src/ponos/schema.py` | What `config.toml` may say, table by table — pydantic models of the file. | à porter | PON-869 | | |
+| `src/ponos/schema.py` | What `config.toml` may say, table by table — pydantic models of the file. | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Des lecteurs à nous plutôt que Zod (voir architecture.md). L’erreur d’un fichier qui n’est pas du TOML est dite dans les mots de `smol-toml` ; une date sans guillemets est citée telle qu’elle est écrite ; un entier au-delà de 2^53 perd ses derniers chiffres |
 | `src/ponos/session.py` | Running a Claude Code session on a ticket, and knowing what it did. | à porter | PON-875 | | |
 | `src/ponos/skills.py` | Les skills Claude Code que Ponos donne à ses sessions : gardées dans `ponos.db`. | à porter | PON-875 | | |
 | `src/ponos/spending.py` | What the sessions cost, session by session, as a CSV to justify an invoice. | à porter | PON-876 | | |
@@ -195,14 +195,14 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | `src/ponos/steering.py` | Talking to a session while it runs: a correction, or a message for after. | à porter | PON-875 | | |
 | `src/ponos/stopping.py` | Asking the run that holds a ticket's session to let go of it. | à porter | PON-875 | | |
 | `src/ponos/store.py` | Where the board lives, and the words every part of the runner reads it with. | à porter | PON-870 | | |
-| `src/ponos/subtypes.py` | What kind of change a code ticket is: a bug, a feature, some upkeep. | à porter | PON-869 | | |
+| `src/ponos/subtypes.py` | What kind of change a code ticket is: a bug, a feature, some upkeep. | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `src/ponos/systemd.py` | What the user's systemd says about the daemon — and the timer it replaced, taken down. | à porter | PON-878 | | |
 | `src/ponos/tailscale.py` | Reaching the console from a phone, over Tailscale, without opening it. | à porter | PON-878 | | |
 | `src/ponos/tether.py` | What holds a Claude session once the runner that started it has gone. | à porter | PON-878 | | |
-| `src/ponos/ticket.py` | A ticket, and the work it becomes once a run has taken it on. | à porter | PON-869 | | |
-| `src/ponos/ticket_page.py` | A ticket's page, in parts: the mission somebody wrote, its result, and what was done. | à porter | PON-869 | | |
+| `src/ponos/ticket.py` | A ticket, and the work it becomes once a run has taken it on. | en cours | PON-869, PON-876 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Reste `Job`, le travail d’un run |
+| `src/ponos/ticket_page.py` | A ticket's page, in parts: the mission somebody wrote, its result, and what was done. | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `src/ponos/tickets.py` | The ticket as `ponos.db` keeps it: a row, and its comments. | à porter | PON-870 | | |
-| `src/ponos/timestamps.py` | Reading an ISO timestamp, and what one without an offset means. | à porter | PON-869 | | |
+| `src/ponos/timestamps.py` | Reading an ISO timestamp, and what one without an offset means. | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | À la milliseconde, la précision de `Date`, et non à la microseconde ; l’an 1, que rien n’écrit, ne se lit qu’en UTC |
 | `src/ponos/transfer.py` | A whole Ponos in one archive, and the same archive read back into another. | à porter | PON-877 | | |
 | `src/ponos/transitions.py` | A ticket that says what happens when its status changes: the « On » column. | à porter | PON-876 | | |
 | `src/ponos/triggers.py` | Les déclencheurs entrants : une URL qu'un outil appelle, et un ticket qui naît. | à porter | PON-876 | | |
@@ -210,7 +210,7 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | `src/ponos/update.py` | Keeping the installation on the latest version, with nobody asking for it. | à porter | PON-879 | | |
 | `src/ponos/vault.py` | The keys a ticket's session works with, and the one rule that goes with them. | à porter | PON-870 | | |
 | `src/ponos/vault_store.py` | Ponos's own vault: the keys typed into Context → Vault, kept encrypted. | à porter | PON-870 | | |
-| `src/ponos/voice.py` | What the runner says on a ticket, and the language it says it in. | à porter | PON-869 | | |
+| `src/ponos/voice.py` | What the runner says on a ticket, and the language it says it in. | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Un mot que personne n’a rempli lève une erreur ; `network-retry` sans résumé dit « ended » au lieu d’échouer |
 | `src/ponos/web/__init__.py` | The web console: the board, the command line and the workspace chat, in one page. | à porter | PON-871 | | |
 | `src/ponos/web/accounts.py` | The people a console is shared with, what each may do, and what each did. | à porter | PON-871 | | |
 | `src/ponos/web/agui.py` | A turn of the workspace, said in AG-UI: the protocol the console's chat reads. | à porter | PON-872 | | |
@@ -643,85 +643,85 @@ et `[speech]` (Piper, retiré) est ignorée : les deux comportements se portent,
 <!-- parity:settings -->
 | Clé | Type | État | Ticket | Commit | Écart |
 | --- | --- | --- | --- | --- | --- |
-| `runner.workspace_root` | str | à porter | PON-869 | | |
-| `runner.interval_seconds` | int | à porter | PON-869 | | |
-| `runner.max_concurrent` | int | à porter | PON-869 | | |
-| `runner.timeout_minutes` | int | à porter | PON-869 | | |
-| `runner.log_max_mb` | int | à porter | PON-869 | | |
-| `runner.wait_for_credits` | bool | à porter | PON-869 | | |
-| `runner.network_retries` | int | à porter | PON-869 | | |
-| `runner.reply_max_per_day` | int | à porter | PON-869 | | |
-| `runner.credit_reserve_percent` | int | à porter | PON-869 | | |
-| `runner.model` | str | à porter | PON-869 | | |
-| `runner.language` | str | à porter | PON-869 | | |
-| `runner.app_language` | str | à porter | PON-869 | | |
-| `runner.base_branch` | str | à porter | PON-869 | | |
-| `runner.force_validated` | tuple[str, ...] | à porter | PON-869 | | |
-| `runner.merge_method` | str | à porter | PON-869 | | |
-| `runner.local_ci` | bool | à porter | PON-869 | | |
-| `runner.self_review` | bool | à porter | PON-869 | | |
-| `runner.unblock` | bool | à porter | PON-869 | | |
-| `runner.ideas_model` | str | à porter | PON-869 | | |
-| `runner.ideas_schedule` | str | à porter | PON-869 | | |
-| `runner.ideas_at` | str | à porter | PON-869 | | |
-| `runner.ideas_day` | str | à porter | PON-869 | | |
-| `runner.ideas_every_hours` | int | à porter | PON-869 | | |
-| `runner.ideas_cron` | str | à porter | PON-869 | | |
-| `runner.ideas_scope` | str | à porter | PON-869 | | |
-| `runner.ideas_projects` | str | à porter | PON-869 | | |
-| `runner.ideas_workspace` | bool | à porter | PON-869 | | |
-| `runner.ideas_per_batch` | int | à porter | PON-869 | | |
-| `runner.ideas_skip_above` | int | à porter | PON-869 | | |
-| `runner.ideas_budget_usd` | float | à porter | PON-869 | | |
-| `runner.ideas_notify` | bool | à porter | PON-869 | | |
-| `runner.auto_update` | bool | à porter | PON-869 | | |
-| `runner.update_channel` | str | à porter | PON-869 | | |
-| `web.host` | str | à porter | PON-869 | | |
-| `web.port` | int | à porter | PON-869 | | |
-| `web.url` | str | à porter | PON-869 | | |
-| `web.email` | str | à porter | PON-869 | | |
-| `web.library_max_mb` | int | à porter | PON-869 | | |
-| `web.assistant_launches` | bool | à porter | PON-869 | | |
-| `notify.desktop` | bool \| None | à porter | PON-869 | | |
-| `notify.events` | tuple[str, ...] | à porter | PON-869 | | |
-| `notify.digest` | str | à porter | PON-869 | | |
-| `notify.telegram.chat` | str | à porter | PON-869 | | |
-| `notify.telegram.allowed_users` | str | à porter | PON-869 | | |
-| `notify.slack.channel` | str | à porter | PON-869 | | |
-| `notify.slack.allowed_users` | str | à porter | PON-869 | | |
-| `claude.provider` | str | à porter | PON-869 | | |
-| `claude.attribution` | bool | à porter | PON-869 | | |
-| `budget.daily_usd` | float | à porter | PON-869 | | |
-| `budget.per_ticket_usd` | float | à porter | PON-869 | | |
-| `permissions.allowed` | tuple[str, ...] | à porter | PON-869 | | |
-| `permissions.ask` | tuple[str, ...] | à porter | PON-869 | | |
-| `guards.read_only` | tuple[str, ...] | à porter | PON-869 | | |
-| `guards.forbidden` | tuple[str, ...] | à porter | PON-869 | | |
-| `guards.commands` | tuple[str, ...] | à porter | PON-869 | | |
-| `guards.allow_git` | tuple[str, ...] | à porter | PON-869 | | |
-| `vault.provider` | str | à porter | PON-869 | | |
-| `install.extras` | tuple[str, ...] | à porter | PON-869 | | |
-| `browsers.<nom>.folder` | str | à porter | PON-869 | | |
-| `browsers.<nom>.identity` | str | à porter | PON-869 | | |
-| `machine.desktop` | str | à porter | PON-869 | | |
-| `machine.networks` | tuple[str, ...] | à porter | PON-869 | | |
-| `machine.unblock_minutes` | int | à porter | PON-869 | | |
-| `computer.enabled` | bool | à porter | PON-869 | | |
-| `computer.tickets` | bool | à porter | PON-869 | | |
-| `computer.command` | str | à porter | PON-869 | | |
-| `computer.background` | tuple[str, ...] | à porter | PON-869 | | |
-| `computer.foreground` | tuple[str, ...] | à porter | PON-869 | | |
-| `github` | dict[str, str] | à porter | PON-869 | | |
-| `github_access.mode` | str | à porter | PON-869 | | |
-| `github_access.token_item` | str | à porter | PON-869 | | |
-| `web.token` | secret : le coffre ou l'environnement, jamais le fichier | à porter | PON-869 | | |
-| `web.password` | secret : le coffre ou l'environnement, jamais le fichier | à porter | PON-869 | | |
-| `notify.telegram.token` | secret : le coffre ou l'environnement, jamais le fichier | à porter | PON-869 | | |
-| `notify.slack.token` | secret : le coffre ou l'environnement, jamais le fichier | à porter | PON-869 | | |
-| `claude.api_key` | secret : le coffre ou l'environnement, jamais le fichier | à porter | PON-869 | | |
-| `openrouter.key` | secret : le coffre ou l'environnement, jamais le fichier | à porter | PON-869 | | |
-| `github_access.token` | secret : le coffre ou l'environnement, jamais le fichier | à porter | PON-869 | | |
-| `machine.second_factor` | secret : le coffre ou l'environnement, jamais le fichier | à porter | PON-869 | | |
+| `runner.workspace_root` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.interval_seconds` | int | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.max_concurrent` | int | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.timeout_minutes` | int | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.log_max_mb` | int | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.wait_for_credits` | bool | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.network_retries` | int | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.reply_max_per_day` | int | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.credit_reserve_percent` | int | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.model` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.language` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.app_language` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.base_branch` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.force_validated` | tuple[str, ...] | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.merge_method` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.local_ci` | bool | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.self_review` | bool | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.unblock` | bool | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.ideas_model` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.ideas_schedule` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.ideas_at` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.ideas_day` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.ideas_every_hours` | int | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.ideas_cron` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.ideas_scope` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.ideas_projects` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.ideas_workspace` | bool | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.ideas_per_batch` | int | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.ideas_skip_above` | int | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.ideas_budget_usd` | float | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.ideas_notify` | bool | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.auto_update` | bool | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `runner.update_channel` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `web.host` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `web.port` | int | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `web.url` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `web.email` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `web.library_max_mb` | int | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `web.assistant_launches` | bool | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `notify.desktop` | bool \| None | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `notify.events` | tuple[str, ...] | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `notify.digest` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `notify.telegram.chat` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `notify.telegram.allowed_users` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `notify.slack.channel` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `notify.slack.allowed_users` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `claude.provider` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `claude.attribution` | bool | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `budget.daily_usd` | float | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `budget.per_ticket_usd` | float | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `permissions.allowed` | tuple[str, ...] | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `permissions.ask` | tuple[str, ...] | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `guards.read_only` | tuple[str, ...] | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `guards.forbidden` | tuple[str, ...] | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `guards.commands` | tuple[str, ...] | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `guards.allow_git` | tuple[str, ...] | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `vault.provider` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `install.extras` | tuple[str, ...] | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `browsers.<nom>.folder` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `browsers.<nom>.identity` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `machine.desktop` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `machine.networks` | tuple[str, ...] | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `machine.unblock_minutes` | int | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `computer.enabled` | bool | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `computer.tickets` | bool | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `computer.command` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `computer.background` | tuple[str, ...] | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `computer.foreground` | tuple[str, ...] | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `github` | dict[str, str] | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `github_access.mode` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `github_access.token_item` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `web.token` | secret : le coffre ou l'environnement, jamais le fichier | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `web.password` | secret : le coffre ou l'environnement, jamais le fichier | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `notify.telegram.token` | secret : le coffre ou l'environnement, jamais le fichier | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `notify.slack.token` | secret : le coffre ou l'environnement, jamais le fichier | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `claude.api_key` | secret : le coffre ou l'environnement, jamais le fichier | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `openrouter.key` | secret : le coffre ou l'environnement, jamais le fichier | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `github_access.token` | secret : le coffre ou l'environnement, jamais le fichier | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `machine.second_factor` | secret : le coffre ou l'environnement, jamais le fichier | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `projet : validation` | `project_settings`, dans ponos.db | à porter | PON-870 | | |
 | `projet : ideas` | `project_settings`, dans ponos.db | à porter | PON-870 | | |
 | `projet : local_ci` | `project_settings`, dans ponos.db | à porter | PON-870 | | |
@@ -743,33 +743,33 @@ et `[speech]` (Piper, retiré) est ignorée : les deux comportements se portent,
 | `PONOS_BROWSER_DOWNLOADS` | src/ponos/browser.py | à porter | PON-878 | | |
 | `PONOS_BROWSER_HEADLESS` | src/ponos/browser.py | à porter | PON-878 | | |
 | `PONOS_BROWSER_LOGINS` | src/ponos/browser.py | à porter | PON-878 | | |
-| `PONOS_BROWSER_PROFILES` | src/ponos/config.py | à porter | PON-869 | | |
+| `PONOS_BROWSER_PROFILES` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `PONOS_BROWSER_PROJECT` | src/ponos/browser.py | à porter | PON-878 | | |
 | `PONOS_BROWSER_SESSION` | src/ponos/browser.py | à porter | PON-878 | | |
 | `PONOS_BROWSER_TICKET` | src/ponos/browser.py | à porter | PON-878 | | |
 | `PONOS_CI_NAME` | src/ponos/local_ci.py | à porter | PON-874 | | |
-| `PONOS_CONFIG` | src/ponos/config.py | à porter | PON-869 | | |
-| `PONOS_CONTAINER` | src/ponos/config.py | à porter | PON-869 | | |
+| `PONOS_CONFIG` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `PONOS_CONTAINER` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `PONOS_GITHUB_API` | src/ponos/github_app.py | à porter | PON-874 | | |
 | `PONOS_GITHUB_APPS` | src/ponos/github_app.py | à porter | PON-874 | | |
 | `PONOS_GITHUB_LAPSES` | src/ponos/github_app.py | à porter | PON-874 | | |
 | `PONOS_GITHUB_OWNER` | src/ponos/github_app.py | à porter | PON-874 | | |
-| `PONOS_GITHUB_TOKEN` | src/ponos/config.py | à porter | PON-869 | | |
+| `PONOS_GITHUB_TOKEN` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `PONOS_GITHUB_WEB` | src/ponos/github_app.py | à porter | PON-874 | | |
-| `PONOS_LANGUAGE` | src/ponos/config.py | à porter | PON-869 | | |
+| `PONOS_LANGUAGE` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `PONOS_MACHINE_TOTP` | src/ponos/commands/connections.py | à porter | PON-877 | | |
 | `PONOS_NOTIFY_KEY` | src/ponos/notify.py | à porter | PON-877 | | |
-| `PONOS_PLAYWRIGHT_MCP` | src/ponos/config.py | à porter | PON-869 | | |
-| `PONOS_PROFILES` | src/ponos/config.py | à porter | PON-869 | | |
+| `PONOS_PLAYWRIGHT_MCP` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `PONOS_PROFILES` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `PONOS_SETUP` | src/ponos/worktree_setup.py | à porter | PON-874 | | |
-| `PONOS_SLACK_TOKEN` | src/ponos/config.py | à porter | PON-869 | | |
-| `PONOS_TELEGRAM_TOKEN` | src/ponos/config.py | à porter | PON-869 | | |
+| `PONOS_SLACK_TOKEN` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `PONOS_TELEGRAM_TOKEN` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `PONOS_TERMINAL` | src/ponos/session.py | à porter | PON-875 | | |
-| `PONOS_VAULT_KEY` | src/ponos/config.py | à porter | PON-869 | | |
-| `PONOS_WEB_EMAIL` | src/ponos/config.py | à porter | PON-869 | | |
-| `PONOS_WEB_PASSWORD` | src/ponos/config.py | à porter | PON-869 | | |
+| `PONOS_VAULT_KEY` | src/ponos/config.py | en cours | PON-869, PON-870 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Nommée, pour être refusée dans `secrets.env` ; le coffre la lira |
+| `PONOS_WEB_EMAIL` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
+| `PONOS_WEB_PASSWORD` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `PONOS_WEB_TOKEN` | src/ponos/commands/service.py | à porter | PON-877 | | |
-| `PONOS_WEB_TRUSTED_PROXIES` | src/ponos/config.py | à porter | PON-869 | | |
+| `PONOS_WEB_TRUSTED_PROXIES` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 <!-- /parity -->
 
 ## Tables
@@ -883,7 +883,7 @@ nommées dans la table `migrations`. PON-870 reprend à leur suite.
 | `tests/test_agent_files.py` | 7 cas | à porter | PON-874 | | |
 | `tests/test_agents.py` | 2 cas | à porter | PON-875 | | |
 | `tests/test_attempts.py` | 4 cas | à porter | PON-876 | | |
-| `tests/test_blocks.py` | 9 cas | à porter | PON-869 | | |
+| `tests/test_blocks.py` | 9 cas | en cours | PON-869, PON-870, PON-871, PON-876 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Portés : le catalogue et la relecture des phrases |
 | `tests/test_board.py` | 34 cas | à porter | PON-876 | | |
 | `tests/test_browser.py` | 10 cas | à porter | PON-878 | | |
 | `tests/test_browser_probe.py` | 2 cas | à porter | PON-878 | | |
@@ -892,9 +892,9 @@ nommées dans la table `migrations`. PON-870 reprend à leur suite.
 | `tests/test_ci.py` | 9 cas | à porter | PON-874 | | |
 | `tests/test_cleanup.py` | 12 cas | à porter | PON-874 | | |
 | `tests/test_computer.py` | 13 cas | à porter | PON-878 | | |
-| `tests/test_config.py` | 24 cas | à porter | PON-869 | | |
+| `tests/test_config.py` | 24 cas | en cours | PON-869, PON-870, PON-871, PON-877 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Portés : tout ce qui lit le fichier ou l’environnement |
 | `tests/test_conversation.py` | 20 cas | à porter | PON-875 | | |
-| `tests/test_conversion.py` | 6 cas | à porter | PON-869 | | |
+| `tests/test_conversion.py` | 6 cas | en cours | PON-869, PON-877 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Reste la commande `ponos config` |
 | `tests/test_credits.py` | 51 cas | à porter | PON-876 | | |
 | `tests/test_db.py` | 21 cas | à porter | PON-870 | | |
 | `tests/test_decisions.py` | 11 cas | à porter | PON-876 | | |
@@ -904,7 +904,7 @@ nommées dans la table `migrations`. PON-870 reprend à leur suite.
 | `tests/test_diagnostic.py` | 9 cas | à porter | PON-877 | | |
 | `tests/test_digest.py` | 8 cas | à porter | PON-877 | | |
 | `tests/test_disk.py` | 4 cas | à porter | PON-870 | | |
-| `tests/test_effort.py` | 11 cas | à porter | PON-869 | | |
+| `tests/test_effort.py` | 11 cas | en cours | PON-869, PON-870, PON-871, PON-875 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Porté : le vocabulaire |
 | `tests/test_estimates.py` | 9 cas | à porter | PON-871 | | |
 | `tests/test_execution.py` | 49 cas | à porter | PON-876 | | |
 | `tests/test_forks.py` | 5 cas | à porter | PON-874 | | |
@@ -920,7 +920,7 @@ nommées dans la table `migrations`. PON-870 reprend à leur suite.
 | `tests/test_ids.py` | 1 cas | porté | PON-866 | `01a0b70ed855073d620c5946ea14898dae2f0a0c` | |
 | `tests/test_images.py` | 7 cas | à porter | PON-871 | | |
 | `tests/test_journal.py` | 12 cas | à porter | PON-870 | | |
-| `tests/test_kinds.py` | 23 cas | à porter | PON-869 | | |
+| `tests/test_kinds.py` | 23 cas | en cours | PON-869, PON-871, PON-875 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Portés : lire un classement et une réponse, décider la livraison |
 | `tests/test_later.py` | 6 cas | à porter | PON-876 | | |
 | `tests/test_ledger.py` | 4 cas | à porter | PON-870 | | |
 | `tests/test_leftovers.py` | 5 cas | à porter | PON-874 | | |
@@ -930,7 +930,7 @@ nommées dans la table `migrations`. PON-870 reprend à leur suite.
 | `tests/test_machine.py` | 18 cas | à porter | PON-878 | | |
 | `tests/test_memory.py` | 8 cas | à porter | PON-875 | | |
 | `tests/test_migration.py` | 7 cas | à porter | PON-870 | | |
-| `tests/test_models.py` | 21 cas | à porter | PON-875 | | |
+| `tests/test_models.py` | 21 cas | en cours | PON-869, PON-875 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Portés : la grille, l’escalade et le score |
 | `tests/test_move.py` | 11 cas | à porter | PON-877 | | |
 | `tests/test_naming.py` | 11 cas | à porter | PON-875 | | |
 | `tests/test_notify.py` | 59 cas | à porter | PON-877 | | |
@@ -945,7 +945,7 @@ nommées dans la table `migrations`. PON-870 reprend à leur suite.
 | `tests/test_profiles.py` | 11 cas | à porter | PON-878 | | |
 | `tests/test_progress.py` | 15 cas | à porter | PON-875 | | |
 | `tests/test_project_settings.py` | 3 cas | à porter | PON-870 | | |
-| `tests/test_projectless.py` | 7 cas | à porter | PON-869 | | |
+| `tests/test_projectless.py` | 7 cas | en cours | PON-869, PON-870, PON-871 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Portés : reconnaître un projet par son nom ou son identifiant |
 | `tests/test_projects.py` | 15 cas | à porter | PON-874 | | |
 | `tests/test_prompt.py` | 32 cas | à porter | PON-875 | | |
 | `tests/test_provider.py` | 4 cas | à porter | PON-875 | | |
@@ -963,7 +963,7 @@ nommées dans la table `migrations`. PON-870 reprend à leur suite.
 | `tests/test_rotation.py` | 5 cas | à porter | PON-874 | | |
 | `tests/test_runner.py` | 32 cas | à porter | PON-876 | | |
 | `tests/test_schedules.py` | 9 cas | à porter | PON-876 | | |
-| `tests/test_schema.py` | 14 cas | à porter | PON-869 | | |
+| `tests/test_schema.py` | 14 cas | en cours | PON-869, PON-877 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Restent les deux cas de `ponos doctor`. Les deux d’un Python sans pydantic ne se portent pas |
 | `tests/test_session.py` | 23 cas | à porter | PON-875 | | |
 | `tests/test_site_source.py` | 2 cas | à porter | PON-881 | | |
 | `tests/test_skills.py` | 4 cas | à porter | PON-875 | | |
@@ -973,13 +973,13 @@ nommées dans la table `migrations`. PON-870 reprend à leur suite.
 | `tests/test_stop.py` | 6 cas | à porter | PON-877 | | |
 | `tests/test_stopping.py` | 10 cas | à porter | PON-875 | | |
 | `tests/test_store.py` | 21 cas | à porter | PON-870 | | |
-| `tests/test_subtypes.py` | 11 cas | à porter | PON-869 | | |
+| `tests/test_subtypes.py` | 11 cas | en cours | PON-869, PON-870, PON-871, PON-875 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Portés : préfixes, mots, titre de commit et niveau de modèle |
 | `tests/test_tailscale.py` | 5 cas | à porter | PON-878 | | |
-| `tests/test_ticket.py` | 3 cas | à porter | PON-869 | | |
+| `tests/test_ticket.py` | 3 cas | en cours | PON-869, PON-877 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Reste retrouver un journal par son identifiant |
 | `tests/test_ticket_costs.py` | 1 cas | à porter | PON-883 | | |
-| `tests/test_ticket_page.py` | 10 cas | à porter | PON-869 | | |
+| `tests/test_ticket_page.py` | 10 cas | en cours | PON-869, PON-870 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Restent les trois cas qui réécrivent la page dans la base |
 | `tests/test_tickets.py` | 8 cas | à porter | PON-870 | | |
-| `tests/test_timestamps.py` | 3 cas | à porter | PON-869 | | |
+| `tests/test_timestamps.py` | 3 cas | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `tests/test_transfer.py` | 11 cas | à porter | PON-877 | | |
 | `tests/test_transitions.py` | 10 cas | à porter | PON-876 | | |
 | `tests/test_unblocking.py` | 17 cas | à porter | PON-876 | | |
@@ -987,7 +987,7 @@ nommées dans la table `migrations`. PON-870 reprend à leur suite.
 | `tests/test_update.py` | 29 cas | à porter | PON-879 | | |
 | `tests/test_vault.py` | 5 cas | à porter | PON-870 | | |
 | `tests/test_vault_store.py` | 21 cas | à porter | PON-870 | | |
-| `tests/test_voice.py` | 9 cas | à porter | PON-869 | | |
+| `tests/test_voice.py` | 9 cas | en cours | PON-869, PON-871, PON-875 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Reste la langue dite à une conversation |
 | `tests/test_web_accounts.py` | 3 cas | à porter | PON-871 | | |
 | `tests/test_web_agui.py` | 5 cas | à porter | PON-872 | | |
 | `tests/test_web_answers.py` | 6 cas | à porter | PON-871 | | |
@@ -1020,7 +1020,7 @@ nommées dans la table `migrations`. PON-870 reprend à leur suite.
 | Les services | `systemd/` | à porter | PON-879 | | |
 | L'image, `compose`, le modèle Dokploy | `Dockerfile`, `compose*.yaml`, `docker/` | à porter | PON-879 | | |
 | L'application de bureau (Tauri) et le lien `ponos://` | `desktop/` | à porter | PON-878 | | |
-| L'exemple de configuration, commenté clé par clé | `config.example.toml` | à porter | PON-869 | | |
+| L'exemple de configuration, commenté clé par clé | `config.example.toml` | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Le même fichier, relu par les tests des deux côtés |
 | Le guide, le README, le schéma d'architecture | `guide/`, `README.md`, `diagrams/` | à porter | PON-881 | | |
 | La CI, la release, l'audit | `.github/` | à porter | PON-879, PON-883 | | |
 
