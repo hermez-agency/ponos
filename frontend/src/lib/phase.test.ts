@@ -39,6 +39,12 @@ test("only the phases without a session are quiet", () => {
     assert.equal(reading(phase(key), at)!.quiet, false)
 })
 
+test("only a CI, here or on GitHub, is waited for", () => {
+  for (const key of ["local-ci", "checks"] as const) assert.equal(reading(phase(key), at)!.waiting, true)
+  for (const key of ["starting", "session", "rebase", "review", "repair", "resolve"] as const)
+    assert.equal(reading(phase(key), at)!.waiting, false)
+})
+
 test("a start is young for two minutes, then it is not", () => {
   const started = (since: string) => reading(phase("starting", "", since), at)!
   assert.equal(started("2026-10-23T11:59:00Z").young, true)

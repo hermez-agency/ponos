@@ -962,7 +962,7 @@ export const FRENCH: Record<string, string> = {
   validated: "validé",
   "waiting for credit": "en attente de crédit",
   "Follow the session": "Suivre la session",
-  "starting…": "démarrage…",
+  "starting…": "démarre…",
   "no step from the session yet": "la session n'a encore rien écrit",
   "for {{span}}": "depuis {{span}}",
   "rebasing onto {{base}}": "rebase sur {{base}}",

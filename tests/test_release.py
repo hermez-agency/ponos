@@ -1011,7 +1011,11 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     # 556.97 kB, under that ceiling. Brand Assets' tinted primary in dark
     # (PON-850) — the button's and the badge's classes, and the same on what
     # is filled with the primary by hand — added 0.33 kB, half CSS, half the
-    # script, to 557.3 kB, and the ceiling went to 558 kB, by ticket.
+    # script, to 557.3 kB, and the ceiling went to 558 kB, by ticket. A running
+    # card's three dots, its step on two lines and its plan's count (PON-859) —
+    # drawn with the board, so not behind a `lazy()` — added 0.28 kB, two
+    # thirds script, one third CSS, to 558.3 kB, and the ceiling went to
+    # 559 kB, by ticket.
     # For a reader of French, that is with the dictionary the page then asks
     # for: the heavier of the two first loads is the one held to the budget.
     page = (STATIC / "index.html").read_text(encoding="utf-8")
@@ -1022,7 +1026,7 @@ def the_console_is_downloaded_once_and_compressed() -> None:
     assert len(french) == 1, f"one French dictionary expected, the build left {french}"
     assert french[0] not in first, "the French dictionary is fetched by readers of English too"
     weight = sum(len(gzip.compress(path.read_bytes(), compresslevel=9)) for path in first + french)
-    assert weight < 558_000, f"the first load in French is {weight // 1000} kB compressed"
+    assert weight < 559_000, f"the first load in French is {weight // 1000} kB compressed"
 
 
 @case

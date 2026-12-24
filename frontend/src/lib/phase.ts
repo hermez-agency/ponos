@@ -32,6 +32,8 @@ export interface Reading {
   seconds: number
   /** No session runs in it: the steps and the board's line belong to one that is over. */
   quiet: boolean
+  /** Nothing is at work but a CI being waited for: the card's mark holds still. */
+  waiting: boolean
   /** Begun less than `STARTING_SECONDS` ago. */
   young: boolean
 }
@@ -79,6 +81,7 @@ export function reading(phase: Phase | null | undefined, now: number): Reading |
     seconds,
     // The self-review is a session, but not the ticket's: its steps are written nowhere.
     quiet: phase.key === "rebase" || phase.key === "review" || phase.key === "local-ci" || phase.key === "checks",
+    waiting: phase.key === "local-ci" || phase.key === "checks",
     young: seconds < STARTING_SECONDS,
   }
 }

@@ -83,6 +83,21 @@
   --text-message--line-height: 1.6;
 }
 
+/* The three dots of a card in progress (`CardLive`): a slow wave of opacity
+ * and nothing else, which the compositor draws without the page. */
+@theme {
+  --animate-working: working 1.8s ease-in-out infinite;
+  @keyframes working {
+    0%,
+    100% {
+      opacity: 0.25;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+}
+
 /* The bar of a plan nobody has written yet: a stretch that crosses the track
  * rather than a length, because no length is known. */
 @theme {
