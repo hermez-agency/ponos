@@ -1,6 +1,6 @@
 /* What a message of the conversation offers, held to the end of the conversation.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test         (node --test, nothing to install)
  */
 import assert from "node:assert/strict"
 import { test } from "node:test"

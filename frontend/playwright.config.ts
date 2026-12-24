@@ -9,7 +9,7 @@ import { defineConfig } from "@playwright/test"
  * nothing of yours: the repository's `.venv` when `uv sync` has made one, the
  * `python3` on the PATH otherwise — the CI installs the requirements there. The browser is the Chrome
  * already on the machine — GitHub's runners have one too — rather than one
- * Playwright downloads: `npm ci` stays an install of packages, not of browsers.
+ * Playwright downloads: `pnpm install` stays an install of packages, not of browsers.
  *
  * Three servers, not one. A console holds a single conversation with the
  * workspace, so a turn `chat.spec.ts` leaves running is a turn every other test

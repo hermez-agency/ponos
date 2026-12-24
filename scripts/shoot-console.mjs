@@ -11,14 +11,14 @@
  * docs/media/first-connection/5-first-ticket-played.webp, the first
  * connection's first ticket, which the guide shows. The board also gives the two
  * small pictures of the first connection's theme, frontend/src/assets/theme-*.webp
- * (run `npm run build` after). `--look` writes them into
+ * (run `pnpm run build` after). `--look` writes them into
  * the temporary directory instead, to look at first (with `--keep`).
  *
  * The board is scripts/demo.py's, built by its own `build`: eight projects,
  * sixty-odd tickets in every column, weeks of sessions, ideas, goals,
  * recurrences, conversations — every word of it made up. The same stage as
  * scripts/film-console.mjs: the console this checkout builds (`PYTHONPATH=src`,
- * `src/ponos/web/static` as the last `npm run build` left it), served by
+ * `src/ponos/web/static` as the last `pnpm run build` left it), served by
  * `ponos service run` on a throwaway `ponos.db`, with the `gh`, `systemctl` and
  * `secret-tool` of scripts/workbench.py first in the PATH, and driven by
  * headless Chrome ($CHROME, or google-chrome) over the DevTools protocol.

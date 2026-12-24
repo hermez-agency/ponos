@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 .venv/
 dist/
+node_modules/
 
 # Screenshots archify writes beside an artefact; only the kept still is committed.
 diagrams/*.visual-check.*

@@ -91,7 +91,7 @@ export default defineConfig({
     retryImports(),
     tailwindcss(),
     serviceWorker(),
-    // `PONOS_BUNDLE_STATS=1 npm run build` draws what each chunk is made of in
+    // `PONOS_BUNDLE_STATS=1 pnpm run build` draws what each chunk is made of in
     // `frontend/bundle-stats.html`: a chunk is named after its first module, and
     // the one called `i18n` turned out to be the packages every page shares.
     Boolean(process.env.PONOS_BUNDLE_STATS) && visualizer({ filename: "bundle-stats.html", gzipSize: true }),
@@ -144,9 +144,9 @@ export default defineConfig({
     // The mascot sits outside this project, and the dev server serves nothing
     // outside it unless told to.
     fs: { allow: [searchForWorkspaceRoot(process.cwd()), MASCOT] },
-    // `npm run dev` gives hot reload against a console you started yourself:
+    // `pnpm run dev` gives hot reload against a console you started yourself:
     //   ponos service run      (127.0.0.1:8787, prints its token)
-    //   npm run dev -- --open
+    //   pnpm run dev --open
     // The token rides on the cookie the real console set, so open the console
     // once on its own port first.
     proxy: {

@@ -1,6 +1,6 @@
 /* The first connection's decisions, held to what they say.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test         (node --test, nothing to install)
  *
  * Node reads `setup.ts` as it is, which is why that module imports nothing.
  */

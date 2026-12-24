@@ -1,6 +1,6 @@
 /* The order the projects are listed in, held to what it says.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test         (node --test, nothing to install)
  */
 import assert from "node:assert/strict"
 import { test } from "node:test"

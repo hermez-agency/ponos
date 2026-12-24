@@ -1,6 +1,6 @@
 /* The settings page's search, and where a field's help is cut.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test         (node --test, nothing to install)
  */
 import assert from "node:assert/strict"
 import { test } from "node:test"

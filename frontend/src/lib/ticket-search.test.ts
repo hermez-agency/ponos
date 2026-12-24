@@ -1,6 +1,6 @@
 /* The search over the board, held to what it says.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test         (node --test, nothing to install)
  *
  * Node runs this file as it is, and imports `ticket-search.ts` directly, which
  * is why that module imports nothing of its own.

@@ -1,6 +1,6 @@
 /* What waits for you on a phone, held to the order it is shown in and to the column the board opens on.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test         (node --test, nothing to install)
  */
 import assert from "node:assert/strict"
 import { test } from "node:test"

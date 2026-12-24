@@ -1,6 +1,6 @@
 /* What the Goals list keeps, in which order, and how a goal's progress is counted.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test         (node --test, nothing to install)
  */
 import assert from "node:assert/strict"
 import { test } from "node:test"

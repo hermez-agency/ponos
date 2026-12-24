@@ -4,7 +4,7 @@
  * will make. The plan is what the agent does know, so the figure comes from it
  * alone, and a session without one has no figure at all.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test          (node --test, nothing to install)
  */
 
 export type TaskStatus = "pending" | "in_progress" | "completed"

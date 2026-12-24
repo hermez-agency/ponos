@@ -1,6 +1,6 @@
 /* The console's built stylesheet asks `:has()` nothing Chrome cannot narrow.
  *
- *     npm test          (node --test, nothing to install)
+ *     pnpm test          (node --test, nothing to install)
  *
  * A `:has()` written before the element a rule styles — `.x:has(…) > [a]`,
  * `:is(.group:has(…) *)`, which `group-has-*` and `has-[…]:*:` compile to —
@@ -11,7 +11,7 @@
  * over the table of 2,000 tickets. With a class or a tag as the subject, it
  * restyles those elements only; `index.css` says how the others are written.
  *
- * What is read is the sheet `npm run build` wrote into `web/static`, the one
+ * What is read is the sheet `pnpm run build` wrote into `web/static`, the one
  * the console serves — with whatever Tailwind found in the packages' files.
  */
 import assert from "node:assert/strict"
@@ -150,7 +150,7 @@ test("the check finds what Tailwind compiles group-has and has-*: to, and lets t
 
 test("no :has() in the built stylesheet sits before a subject Chrome cannot narrow", () => {
   const sheets = readdirSync(ASSETS).filter((name) => name.endsWith(".css"))
-  assert.ok(sheets.length > 0, "no stylesheet in web/static/assets: run npm run build")
+  assert.ok(sheets.length > 0, "no stylesheet in web/static/assets: run pnpm run build")
   const wrong = sheets.flatMap((name) =>
     selectors(readFileSync(new URL(name, ASSETS), "utf8")).flatMap((selector) =>
       before(selector).map(({ has, subject }) => `${name}: ${has} before ${subject} in ${selector}`)

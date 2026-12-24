@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Print the console's OpenAPI schema, without starting a console.
 
-What `npm run types` reads to write `frontend/src/lib/api-types.d.ts`: the
+What `pnpm run types` reads to write `frontend/src/lib/api-types.d.ts`: the
 schema FastAPI would serve at `/openapi.json`, built from the routes alone —
 no configuration, no board, no port. Run with a Python that has FastAPI;
 the machine's `python3` usually does not, so this starts again in the

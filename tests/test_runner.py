@@ -201,8 +201,9 @@ def this_repository_regenerates_its_api_types_with_its_bundle_on_a_replay() -> N
     assert rules.covers("frontend/src/lib/api-types.d.ts"), rules.paths
     assert rules.covers("src/ponos/web/static/index.html"), rules.paths
     steps = [step.strip() for step in rules.build.split("&&")]
-    assert "npm run types" in steps, rules.build
-    assert steps.index("npm ci") < steps.index("npm run types") < steps.index("npm run build")
+    installed = next(step for step in steps if step.startswith("pnpm install --frozen-lockfile"))
+    assert "pnpm run types" in steps, rules.build
+    assert steps.index(installed) < steps.index("pnpm run types") < steps.index("pnpm run build")
 
 
 @case

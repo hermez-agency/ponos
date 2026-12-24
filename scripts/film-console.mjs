@@ -22,7 +22,7 @@
  * the hero, on a laptop as on a phone, with no zooming left to the page.
  *
  * What is filmed is the console as this checkout builds it (`PYTHONPATH=src`,
- * `src/ponos/web/static` as the last `npm run build` left it), served
+ * `src/ponos/web/static` as the last `pnpm run build` left it), served
  * by `ponos service run` on a throwaway board in a `ponos.db` holding one
  * invented ticket, and driven by headless Chrome ($CHROME, or google-chrome)
  * over the DevTools protocol, as scripts/measure-console.mjs does. Nothing of

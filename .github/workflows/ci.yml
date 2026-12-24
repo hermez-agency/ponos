@@ -13,6 +13,8 @@
 #   sur 3.13 — la version la plus récente —, avec la couverture et son seuil,
 #   et le navigateur de Ponos (l'extra `browser` et son Chromium) — ailleurs,
 #   ses cas fonctionnels sont sautés ;
+# - typescript : la réécriture (`apps/`, `packages/`), lint, build, types et tests,
+#   et ses paquets installés depuis un projet vide ;
 # - console : ses types, son lint, ses tests sans navigateur et son build commité ;
 # - e2e (1 à 4) : la console dans un vrai navigateur, un quart des tests chacun ;
 # - image : le parcours complet dans l'image du `Dockerfile`.
@@ -38,7 +40,7 @@
 # d'été. Elle reste ici plutôt que dans quality, qui fait le chemin critique.
 #
 # Les jobs console et e2e ne tournent, sur une pull request, que si `frontend/**`
-# (tests e2e compris) ou `src/ponos/web/**` a changé, pour ne pas payer npm sur
+# (tests e2e compris) ou `src/ponos/web/**` a changé, pour ne pas payer pnpm sur
 # des tickets qui n'y touchent pas ; sur chaque push vers `main` ils tournent
 # toujours, pour qu'un e2e cassé sur main se voie avant les pull request qui
 # touchent la console, au lieu de n'y apparaître que par hasard. Le serveur de
@@ -52,13 +54,13 @@
 # Il vérifie que `web/static/`, que le runner sert tel qu'il est commité, est
 # bien ce que le build produit : une console modifiée sans son build commité
 # serait une console que personne ne reçoit.
-# Node 24, parce que `npm test` fait lire à `node --test` les tests de
+# Node 24, parce que `pnpm test` fait lire à `node --test` les tests de
 # la barre de message écrits en TypeScript, sans rien installer pour ça.
-# `npm run test:components` dessine ensuite les composants un par un sous
+# `pnpm run test:components` dessine ensuite les composants un par un sous
 # Vitest et jsdom : une régression de rendu y échoue sans attendre les e2e.
 #
 # Le job e2e ouvre la console dans le Chrome du runner GitHub
-# (`npm run test:e2e`), servie par le vrai `ponos serve` sur un board de
+# (`pnpm run test:e2e`), servie par le vrai `ponos serve` sur un board de
 # fichiers : ce qu'un navigateur fait d'une page — la faire défiler, par
 # exemple — aucune des deux suites ne le voit. Ce `serve` tourne sur le
 # `python3` où `requirements.txt` vient d'être installé, FastAPI compris, et
@@ -70,7 +72,17 @@
 # projets, les plus lents — reste alors du même ordre que quality et image : un
 # cinquième ne raccourcirait guère la CI.
 #
-# Le job frontend ne lance rien : il rend le verdict des trois précédents sous
+# `frontend/` et la réécriture partagent `pnpm-lock.yaml` : un lockfile qui bouge
+# lance les deux, parce qu'il peut changer ce que le build de la console contient.
+#
+# Le job typescript ne tourne, sur une pull request, que si la réécriture ou ses
+# outils ont changé, et à côté des autres : il ne retarde ni le cœur ni la
+# console. Il installe tout le workspace. `scripts/consume-packages.sh` y installe
+# `core` et `chat` comme un autre projet le fera — par git, sans npm —, ce
+# qu'aucun test du workspace ne voit : un `workspace:*` glissé dans leurs
+# dépendances y passerait partout ailleurs.
+#
+# Le job frontend ne lance rien : il rend le verdict de ces quatre jobs sous
 # le nom que la protection de `main` exige, quel que soit le nombre de shards.
 # Il tourne toujours (`always()`), car un job sauté compte comme réussi pour
 # GitHub : il échoue si l'un d'eux a échoué ou a été annulé.
@@ -94,7 +106,7 @@
 # utilisateur qui n'est pas root — doit faire passer le même parcours. Le dépôt
 # est monté en lecture seule : la suite n'écrit que dans ses dossiers jetables.
 #
-# Aucun job ne lance `npm audit` ni `pip-audit` : une alerte se publie sans que
+# Aucun job ne lance `pnpm audit` ni `pip-audit` : une alerte se publie sans que
 # le dépôt change, et le runner ne fusionne que derrière une CI verte — un avis
 # publié un dimanche rougirait ici toutes les PR du lundi pour une dépendance
 # qu'aucune n'a touchée. L'audit vit dans `audit.yml`, chaque nuit sur main et
@@ -186,6 +198,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       frontend: ${{ steps.changes.outputs.frontend }}
+      typescript: ${{ steps.changes.outputs.typescript }}
     steps:
       - uses: actions/checkout@v4
 
@@ -196,6 +209,55 @@ jobs:
             frontend:
               - 'frontend/**'
               - 'src/ponos/web/**'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+            typescript:
+              - 'apps/**'
+              - 'packages/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'tsconfig*.json'
+              - 'vitest.config.ts'
+              - '.oxlintrc.json'
+              - 'scripts/consume-packages.sh'
+              - '.github/workflows/ci.yml'
+
+  typescript:
+    needs: changes
+    if: github.event_name == 'push' || needs.changes.outputs.typescript == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Installation
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Types
+        run: pnpm run typecheck
+
+      # Le build réécrit l'arbre des routes : commité, parce que les types en dépendent.
+      - name: L'arbre des routes commité est celui des fichiers
+        run: git diff --exit-code -- apps/console/src/routeTree.gen.ts
+
+      - name: Tests
+        run: pnpm run test
+
+      - name: Les paquets partagés, depuis un projet vide
+        run: scripts/consume-packages.sh
 
   console:
     needs: changes
@@ -204,11 +266,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache: pnpm
 
       - uses: actions/setup-python@v5
         with:
@@ -219,38 +282,37 @@ jobs:
         run: python3 -m pip install --disable-pip-version-check --require-hashes -r requirements.txt
 
       - name: Installation
-        run: npm ci
-        working-directory: frontend
+        run: pnpm install --frozen-lockfile --filter "ponos-console..."
 
       # Le même principe que pour web/static : les types de la page sont ce que
       # le schéma OpenAPI de la console décrit, jamais une copie à la main.
       - name: Les types de l'API sont ceux du schéma
         run: |
-          npm run types
+          pnpm run types
           git diff --exit-code -- src/lib/api-types.d.ts || {
-            echo "frontend/src/lib/api-types.d.ts n'est pas à jour : lancez npm run types et commitez le résultat"
+            echo "frontend/src/lib/api-types.d.ts n'est pas à jour : lancez pnpm run types et commitez le résultat"
             exit 1
           }
         working-directory: frontend
 
       - name: Lint
-        run: npm run lint
+        run: pnpm run lint
         working-directory: frontend
 
       - name: Les règles des hooks React
-        run: npm run lint:hooks
+        run: pnpm run lint:hooks
         working-directory: frontend
 
       - name: Tests
-        run: npm test
+        run: pnpm test
         working-directory: frontend
 
       - name: Tests de composant
-        run: npm run test:components
+        run: pnpm run test:components
         working-directory: frontend
 
       - name: Build
-        run: npm run build
+        run: pnpm run build
         working-directory: frontend
 
       - name: Le build commité est celui que le code produit
@@ -258,7 +320,7 @@ jobs:
           git diff --exit-code -- src/ponos/web/static
           untracked="$(git status --porcelain -- src/ponos/web/static)"
           if [ -n "$untracked" ]; then
-            echo "src/ponos/web/static ou n'est pas à jour : lancez npm run build et commitez le résultat"
+            echo "src/ponos/web/static ou n'est pas à jour : lancez pnpm run build et commitez le résultat"
             echo "$untracked"
             exit 1
           fi
@@ -274,11 +336,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache: pnpm
 
       - uses: actions/setup-python@v5
         with:
@@ -289,19 +352,18 @@ jobs:
         run: python3 -m pip install --disable-pip-version-check --require-hashes -r requirements.txt
 
       - name: Installation
-        run: npm ci
-        working-directory: frontend
+        run: pnpm install --frozen-lockfile --filter "ponos-console..."
 
       - name: La console dans un navigateur
-        run: npm run test:e2e:ci -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        run: pnpm run test:e2e:ci --shard=${{ matrix.shard }}/${{ strategy.job-total }}
         working-directory: frontend
 
   frontend:
-    needs: [changes, console, e2e]
+    needs: [changes, typescript, console, e2e]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Les vérifications de la console ont passé, ou n'avaient pas à tourner
+      - name: Les vérifications de la console et de la réécriture ont passé, ou n'avaient pas à tourner
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: exit 1
 
@@ -347,7 +409,7 @@ jobs:
   # `needs` nomme tous les autres jobs : un commit dont un seul est rouge n'a pas
   # de tag (la 1.0.0 en a eu un, et n'a eu ni release ni image).
   release:
-    needs: [core, quality, changes, console, e2e, frontend, image]
+    needs: [core, quality, changes, typescript, console, e2e, frontend, image]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
