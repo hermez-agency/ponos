@@ -1237,7 +1237,16 @@ and nothing moves while it is off. Deleting a workflow removes its executions, n
 tickets; it is refused while one is running. Neither workflows nor their executions are part
 of the export (*Settings › Transfer*) yet.
 
-Nothing launches a workflow but the button: no trigger, no schedule, no variables.
+Besides that button, two things launch a workflow — and no trigger or status change does,
+nor another workflow:
+
+- **a ticket**: *Launch a workflow* on its page hands **its mission and its result** to the
+  first node, quoted as the result of an earlier step is. If the workflow starts with an
+  *If* or a *Switch*, the question is answered on them, and the first prompt it leads to
+  receives them. The ticket lists the executions launched from it, and each execution
+  links back to the ticket;
+- **a schedule** set to launch a workflow rather than make a ticket — see
+  [What comes back on its own](#what-comes-back-on-its-own).
 
 ---
 
@@ -1309,6 +1318,14 @@ and a second runner on another machine reads a `Next` that has already moved and
 nothing. **A schedule nobody can read holds nobody up:** an unknown cadence, an
 unreadable hour, an absurd day, and that row is skipped while the others go on;
 `ponos doctor` is where it is named.
+
+**A schedule may launch a [workflow](#workflows-prompts-chained-into-tickets) instead.** Its
+form asks what it *Launches*: *A ticket* — the default, and what every schedule written before
+does — or *A workflow*, in the `Workflow` column. It then carries only a name, a cadence and
+the workflow: the project is the workflow's, and each node's ticket is born as a workflow's
+tickets are. The previous occurrence is its **execution**, held to the same rule: while it is
+running, no second one is launched — unless all it waits on is blocked tickets. A workflow
+that was deleted launches nothing, and the schedule's runs say so.
 
 ```bash
 ponos schedules                          # what repeats, and when it next happens
