@@ -357,7 +357,7 @@ the key works — the one just typed, or with an empty field the one the runner 
 saves nothing. On a server, `ANTHROPIC_API_KEY` in the environment (a Dokploy variable)
 does the same job; the page says when the environment is where the key comes from.
 
-The [first connection](console.md#the-first-connection) asks this in its second step and tries the
+The [first connection](console.md#the-first-connection) asks this in its third step and tries the
 key before writing it; `ponos doctor` says which provider is in use, where the choice
 came from, and — for the CLI — whether `claude auth status` finds an account signed in.
 

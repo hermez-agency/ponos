@@ -29,6 +29,7 @@ import {
 } from "@/lib/settings-store"
 import type { Disk, SettingSection } from "@/lib/types"
 import { pairResources, type PairTable } from "@/resources/pairs"
+import { contextHref } from "@/resources/context"
 import { settingsHref } from "@/resources/settings"
 
 /* The pages of the settings: the state card, the cards of each group and the
@@ -196,7 +197,10 @@ function Overview() {
       {open ? (
         <div className="mt-3 flex flex-col gap-4">
           <React.Suspense fallback={null}>
-            <LazySetupSummary change={(row) => <a href={settingsHref(row.section)}>{t("Change")}</a>} />
+            <LazySetupSummary change={(row) => (
+              // The context has a page of its own, and is no setting.
+              <a href={row.key === "context" ? contextHref() : settingsHref(row.section)}>{t("Change")}</a>
+            )} />
             <LazyDiagnosis />
             <LazyServiceLog />
           </React.Suspense>

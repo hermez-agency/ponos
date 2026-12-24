@@ -267,6 +267,41 @@ def the_summary_and_doctor_agree_on_a_workspace_folder_that_does_not_exist_yet()
 
 
 @case
+def the_summary_says_whether_a_context_is_written_without_holding_it_against_anybody() -> None:
+    from ponos.web import setup as web_setup
+
+    class Api:
+        text = ""
+
+        def context(self) -> dict[str, Any]:
+            return {"text": self.text}
+
+        def all_projects(self) -> dict[str, Any]:
+            return {
+                "projects": [
+                    {"id": "1", "name": "One"},
+                    {"id": "2", "name": "Sans projet", "builtin": True},
+                ]
+            }
+
+    class Broken:
+        def context(self) -> dict[str, Any]:
+            raise RuntimeError("the board is away")
+
+        all_projects = context
+
+    api = Api()
+    assert web_setup._context(cast(web_api.Api, api)) == {"written": False}
+    api.text = "\n  \n"
+    assert web_setup._context(cast(web_api.Api, api)) == {"written": False}
+    api.text = "I write in French."
+    assert web_setup._context(cast(web_api.Api, api)) == {"written": True}
+    assert web_setup._known(cast(web_api.Api, api)) == 1
+    assert web_setup._context(cast(web_api.Api, Broken())) == {"written": False}
+    assert web_setup._known(cast(web_api.Api, Broken())) is None
+
+
+@case
 def a_demonstration_ticket_that_failed_names_why_the_session_would_not_start(
     state_home: Path,
 ) -> None:

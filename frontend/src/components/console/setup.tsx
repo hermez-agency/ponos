@@ -3,11 +3,13 @@ import { ArrowLeft } from "lucide-react"
 
 import { AccessStep } from "@/components/console/setup/access-step"
 import { ChannelsStep } from "@/components/console/setup/channels-step"
+import { ContextStep } from "@/components/console/setup/context-step"
 import { DemoStep } from "@/components/console/setup/demo-step"
 import { Diagnosis as DiagnosisCard, ServiceLog as ServiceLogCard } from "@/components/console/setup/diagnosis"
 import { GithubStep } from "@/components/console/setup/github-step"
 import { KnownContext, type Known } from "@/components/console/setup/known"
 import { LanguageStep } from "@/components/console/setup/language-step"
+import { NavContext, type Nav } from "@/components/console/setup/nav"
 import { ProjectStep } from "@/components/console/setup/project-step"
 import { ProviderStep } from "@/components/console/setup/provider-step"
 import { Stepper } from "@/components/console/setup/stepper"
@@ -17,7 +19,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { api, why } from "@/lib/api"
 import { Worded as WordedIn, useT } from "@/lib/i18n"
-import { nextStep, stepFrom, stepStates, stepsFor, type StepKey } from "@/lib/setup"
+import { nextStep, previousStep, stepFrom, stepStates, stepsFor, type StepKey } from "@/lib/setup"
 import type { SetupState, Summary } from "@/lib/types"
 
 /* The steps' French, in `setup-french.ts`: fetched when they are drawn in
@@ -88,6 +90,7 @@ function Steps() {
   const [step, setStep] = React.useState<StepKey>("access")
   const [summary, setSummary] = React.useState<Summary | null>(null)
   const [unread, setUnread] = React.useState("")
+  const [walked, setWalked] = React.useState(false)
 
   const reread = React.useCallback(async () => {
     try {
@@ -100,9 +103,10 @@ function Steps() {
       return null
     }
   }, [])
+  const again = React.useCallback(() => void reread(), [reread])
   const known = React.useMemo<Known>(
-    () => ({ summary, failed: unread, reread: () => void reread() }),
-    [summary, unread, reread]
+    () => ({ summary, failed: unread, reread: again }),
+    [summary, unread, again]
   )
 
   const load = React.useCallback(async () => {
@@ -146,6 +150,7 @@ function Steps() {
 
   const go = (next: StepKey) => {
     remember(next)
+    setWalked(true)
     setStep(next)
     window.scrollTo({ top: 0 })
   }
@@ -153,7 +158,7 @@ function Steps() {
   if (failed)
     return (
       <Shell>
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="m-4 w-auto self-start sm:m-8">
           <AlertDescription>{failed}</AlertDescription>
         </Alert>
       </Shell>
@@ -161,75 +166,100 @@ function Steps() {
   if (!state)
     return (
       <Shell>
-        <p className="text-muted-foreground text-sm">{t("Reading the configuration…")}</p>
+        <p className="text-muted-foreground p-4 text-base sm:p-8">{t("Reading the configuration…")}</p>
       </Shell>
     )
 
   const steps = stepsFor(state)
-  const forward = () => go(nextStep(state, step))
+  const before = previousStep(state, step)
+  const nav: Nav = {
+    step,
+    back: before ? () => go(before) : null,
+    next: () => go(nextStep(state, step)),
+    walked,
+  }
 
   return (
     <KnownContext.Provider value={known}>
-      <Shell back={state.claimed}>
-        <Stepper
-          steps={steps}
-          current={step}
-          reachable={state.claimed}
-          marks={summary ? stepStates(summary) : {}}
-          onStep={go}
-        />
-        <div data-testid={`setup-${step}`}>
-          {step === "language" ? (
-            <LanguageStep claimed={state.claimed} onNext={forward} />
-          ) : step === "access" ? (
-            <AccessStep
-              state={state}
-              onClaimed={async () => {
-                await load()
-                go("provider")
+      <NavContext.Provider value={nav}>
+        <Shell
+          back={state.claimed}
+          steps={
+            <Stepper
+              current={step}
+              // Before the account there is nothing past it to open.
+              reachable={(one) => steps.includes(one) && (state.claimed || one === "language" || one === "access")}
+              marks={{
+                language: step === "language" && !state.claimed ? undefined : "ok",
+                ...(state.claimed ? { access: "ok" } : {}),
+                ...(summary ? stepStates(summary) : {}),
               }}
+              onStep={go}
             />
-          ) : step === "provider" ? (
-            <ProviderStep container={state.container} onNext={forward} />
-          ) : step === "github" ? (
-            <GithubStep container={state.container} onNext={forward} />
-          ) : step === "project" ? (
-            <ProjectStep onNext={forward} />
-          ) : step === "channels" ? (
-            <ChannelsStep container={state.container} onNext={forward} />
-          ) : step === "demo" ? (
-            <DemoStep onNext={forward} onStep={go} />
-          ) : (
-            <SummaryStep onStep={go} />
-          )}
-        </div>
-      </Shell>
+          }
+        >
+          <div className="flex min-w-0 flex-1 flex-col" data-testid={`setup-${step}`}>
+            {step === "language" ? (
+              <LanguageStep claimed={state.claimed} onNext={nav.next} />
+            ) : step === "access" ? (
+              <AccessStep
+                state={state}
+                onClaimed={async () => {
+                  await load()
+                  go("provider")
+                }}
+              />
+            ) : step === "provider" ? (
+              <ProviderStep container={state.container} onNext={nav.next} />
+            ) : step === "github" ? (
+              <GithubStep container={state.container} onNext={nav.next} />
+            ) : step === "project" ? (
+              <ProjectStep onNext={nav.next} />
+            ) : step === "context" ? (
+              <ContextStep onNext={nav.next} />
+            ) : step === "channels" ? (
+              <ChannelsStep container={state.container} onNext={nav.next} />
+            ) : step === "demo" ? (
+              <DemoStep onNext={nav.next} onStep={go} />
+            ) : (
+              <SummaryStep onStep={go} />
+            )}
+          </div>
+        </Shell>
+      </NavContext.Provider>
     </KnownContext.Provider>
   )
 }
 
-/** The page, and — once the console is claimed — the way back to it. */
-function Shell({ back = false, children }: { back?: boolean; children: React.ReactNode }) {
+/** The page: the steps at its side — above it on a phone —, and once the
+ * console is claimed the way back to it. */
+function Shell({
+  back = false,
+  steps,
+  children,
+}: {
+  back?: boolean
+  steps?: React.ReactNode
+  children: React.ReactNode
+}) {
   const t = useT()
   return (
-    <main className="bg-background text-foreground min-h-svh px-4 py-10">
-      <div className="mx-auto w-full max-w-3xl">
-        {back ? (
-          <Button asChild variant="ghost" size="sm" className="-ml-2 mb-4">
-            <a href="/">
-              <ArrowLeft />
-              {t("Back to the console")}
-            </a>
-          </Button>
-        ) : null}
-        <header className="mb-6">
-          <p className="text-muted-foreground font-mono text-xs">Ponos</p>
-          <h1 className="text-2xl leading-tight font-bold tracking-[-0.03em] sm:text-[1.75rem]">
-            {t("First connection")}
-          </h1>
-        </header>
-        {children}
+    <main className="bg-background text-foreground flex min-h-svh flex-col lg:flex-row">
+      <div className="flex shrink-0 flex-col gap-2 px-4 pt-4 sm:px-8 lg:sticky lg:top-0 lg:h-svh lg:w-80 lg:gap-6 lg:overflow-y-auto lg:border-r lg:px-5 lg:py-8">
+        <div className="flex flex-wrap-reverse items-center justify-between gap-x-4 lg:flex-col lg:flex-nowrap lg:items-start lg:gap-4 lg:px-3">
+          <h1 className="text-lg font-semibold lg:order-last lg:text-xl">{t("First connection")}</h1>
+          {back ? (
+            <Button asChild variant="ghost" className="-mx-3 h-11 px-3 text-base">
+              <a href="/">
+                <ArrowLeft />
+                {t("Back to the console")}
+              </a>
+            </Button>
+          ) : null}
+        </div>
+        {steps}
       </div>
+      {children}
     </main>
   )
 }

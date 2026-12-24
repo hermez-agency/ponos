@@ -15,18 +15,39 @@ import { explain, explainNeed, type Explained } from "./said.ts"
 import type { Demo, Provider, SetupHealth, SetupState, Summary } from "./types.ts"
 
 /** The steps, in the order somebody would say them — and the first ticket
- * last, since it is the proof that every step before it holds. */
+ * last, since it is the proof that every step before it holds. The context
+ * comes before it, so that the first ticket is already told it. */
 export const STEPS = [
   "language",
   "access",
   "provider",
   "github",
   "project",
+  "context",
   "channels",
   "demo",
   "summary",
 ] as const
 export type StepKey = (typeof STEPS)[number]
+
+/** What each step says of itself: whether it can be left out, and what for.
+ * A step not named here asks for nothing that could be missing. */
+export const NEEDS: Partial<Record<StepKey, string>> = {
+  access: "Required",
+  provider: "Required for tickets to run",
+  github: "Optional — needed for pull requests",
+  project: "Optional — needed for code tickets",
+  context: "Optional",
+  channels: "Optional",
+  demo: "Optional",
+}
+
+/** Is it a step nobody has to go through? */
+export const optional = (step: StepKey): boolean => Boolean(NEEDS[step]?.startsWith("Optional"))
+
+/** A line's state, or a step's: the server's three, and what is not there
+ * without anything being wrong — a context nobody wrote. */
+export type StepHealth = SetupHealth | "optional"
 
 /** The columns a ticket's run can end in, and what the page makes of each. */
 export function demoOutcome(demo: Pick<Demo, "column" | "running" | "code">): "waiting" | "done" | "stuck" | "failed" {
@@ -42,7 +63,7 @@ export interface Row {
   label: string
   value: string
   params: Record<string, string>
-  state: SetupHealth
+  state: StepHealth
   /** What went wrong, as the server said it — untranslated. */
   said: string
   /** The same, recognised so that the page can say it in its own language. */
@@ -74,7 +95,7 @@ export function stepFrom(
   const steps = stepsFor(state)
   const found = steps.find((step) => step === asked)
   if (found) return found
-  return summary && rows(summary).every((row) => row.state === "ok") ? "summary" : steps[0]
+  return summary && rows(summary).every((row) => row.state === "ok" || row.state === "optional") ? "summary" : steps[0]
 }
 
 /** The lines of the summary each step answers for: the first ticket needs all
@@ -83,29 +104,48 @@ const STEP_ROWS: Partial<Record<StepKey, string[]>> = {
   provider: ["provider"],
   github: ["github"],
   project: ["projects"],
+  context: ["context"],
   channels: ["channels"],
   demo: ["machine", "provider", "model", "board", "github", "projects"],
 }
 
-const SEVERITY: SetupHealth[] = ["ok", "missing", "error"]
+const SEVERITY: StepHealth[] = ["optional", "ok", "missing", "error"]
 
 /** Where each step stands, by the worst of its lines — the language is always
- * chosen, and the account is no step any more once there is a summary. */
-export function stepStates(summary: Summary): Partial<Record<StepKey, SetupHealth>> {
+ * chosen, and the account is no step any more once there is a summary. A
+ * project and a first ticket are more than their lines: a folder that exists
+ * is not a project, and a machine that could play a ticket has not played it.
+ * The summary is where it says Ponos is ready: what is optional does not mark it. */
+export function stepStates(summary: Summary): Partial<Record<StepKey, StepHealth>> {
   const lines = rows(summary)
-  const worst = (keys: string[]): SetupHealth =>
+  const worst = (keys: string[]): StepHealth =>
     lines
       .filter((line) => keys.includes(line.key))
-      .reduce<SetupHealth>((held, line) => (SEVERITY.indexOf(line.state) > SEVERITY.indexOf(held) ? line.state : held), "ok")
-  const states: Partial<Record<StepKey, SetupHealth>> = { language: "ok", summary: worst(lines.map((line) => line.key)) }
+      .reduce<StepHealth>((held, line) => (SEVERITY.indexOf(line.state) > SEVERITY.indexOf(held) ? line.state : held), "optional")
+  const states: Partial<Record<StepKey, StepHealth>> = { language: "ok", summary: ready(summary) ? "ok" : worst(lines.map((line) => line.key)) }
   for (const [step, keys] of Object.entries(STEP_ROWS)) states[step as StepKey] = worst(keys)
+  if (states.project === "ok" && summary.projects.known === 0) states.project = "optional"
+  if (states.demo === "ok" && !summary.board.tickets) states.demo = "optional"
   return states
+}
+
+/** Can a ticket run on this installation: the machine, who answers, the board. */
+export function ready(summary: Summary): boolean {
+  return rows(summary)
+    .filter((row) => ["machine", "provider", "model", "board"].includes(row.key))
+    .every((row) => row.state === "ok")
 }
 
 /** The step after this one, or this one when it is the last. */
 export function nextStep(state: Pick<SetupState, "claimed">, step: StepKey): StepKey {
   const steps = stepsFor(state)
   return steps[Math.min(steps.indexOf(step) + 1, steps.length - 1)]
+}
+
+/** The step before this one, or none when it is the first. */
+export function previousStep(state: Pick<SetupState, "claimed">, step: StepKey): StepKey | null {
+  const steps = stepsFor(state)
+  return steps[steps.indexOf(step) - 1] ?? null
 }
 
 export const SHORTEST_PASSWORD = 8
@@ -141,7 +181,7 @@ function noted(said: string): Explained[] {
 
 /** The summary, one line per thing that has to work. */
 export function rows(summary: Summary): Row[] {
-  const { provider, model, board, github, projects, channels, environment, machine } = summary
+  const { provider, model, board, github, projects, context, channels, environment, machine } = summary
   const name = PROVIDER_NAMES[provider.provider] ?? provider.provider
   const providerValue: Pick<Row, "value" | "params"> =
     provider.provider === "cli"
@@ -245,6 +285,17 @@ export function rows(summary: Summary): Row[] {
       notes: [],
       step: "summary",
       section: "projects",
+    },
+    {
+      key: "context",
+      label: "Your context",
+      value: context.written ? "Written — read before every ticket" : "Empty — it can be written at any time",
+      params: {},
+      state: context.written ? "ok" : "optional",
+      said: "",
+      notes: [],
+      step: "context",
+      section: "context",
     },
     {
       key: "channels",

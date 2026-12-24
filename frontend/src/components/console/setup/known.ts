@@ -14,7 +14,9 @@ export interface Known {
 
 export const KnownContext = React.createContext<Known | null>(null)
 
+const NOTHING: Known = { summary: null, failed: "", reread: () => undefined }
+
 /** A step's own reading of the summary: empty until it is read. */
 export function useKnown(): Known {
-  return React.useContext(KnownContext) ?? { summary: null, failed: "", reread: () => undefined }
+  return React.useContext(KnownContext) ?? NOTHING
 }
