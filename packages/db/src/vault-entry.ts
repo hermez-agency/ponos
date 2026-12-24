@@ -3,7 +3,7 @@
  * the rules of `vault_store.py`, without the file.
  */
 
-import { casefold, head, trim } from "@ponos/core"
+import { casefold, head, Invalid, trim } from "@ponos/core"
 import { RESERVED_VARIABLES } from "@ponos/core/agent"
 
 /** What `projects` holds for an entry granted to every project, those added later too. */
@@ -27,12 +27,9 @@ const URL_LENGTH = 500
 const DESCRIPTION_LENGTH = 500
 
 /** A write the vault will not make, said under the field it is about. */
-export class Refused extends Error {
-  readonly field: string
-
+export class Refused extends Invalid {
   constructor(field: string, message: string) {
-    super(message)
-    this.field = field
+    super(message, field)
   }
 }
 

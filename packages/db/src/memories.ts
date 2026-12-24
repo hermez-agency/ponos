@@ -52,7 +52,8 @@ export type Memory = Omit<typeof memories.$inferSelect, "mark">
 
 export interface NewMemory {
   text: string
-  kind?: MemoryKind
+  /** One of `MEMORY_KINDS`: any other is refused. */
+  kind?: string
   /** A project's page id, "" for everywhere. */
   scope?: string
   source?: MemorySource
@@ -140,6 +141,7 @@ export class Memories {
   #insert({ text, kind = "preference", scope = "", source = "manual", ref = "" }: NewMemory, status: MemoryStatus) {
     const fact = cleanFact(text, FACT_LIMIT)
     if (!fact) throw new MemoryRefused("a memory cannot be empty")
+    checkKind(kind)
     const [where, mark, now] = [projectKey(scope), fingerprint(fact), stamp()]
     return this.#board.write((orm) => {
       const same = and(eq(memories.scope, where), eq(memories.mark, mark))
@@ -194,12 +196,13 @@ export class Memories {
   }
 
   /** Rewrite a memory, whatever its status. */
-  edit(id: number, { text, kind, scope }: { text?: string; kind?: MemoryKind; scope?: string }): Memory {
+  edit(id: number, { text, kind, scope }: { text?: string; kind?: string; scope?: string }): Memory {
     const fact = text === undefined ? undefined : cleanFact(text, FACT_LIMIT)
     if (fact === "") throw new MemoryRefused("a memory cannot be empty")
+    if (kind !== undefined) checkKind(kind)
     return this.#change(id, {
       ...(fact !== undefined && { text: fact }),
-      ...(kind && { kind }),
+      ...(kind !== undefined && { kind }),
       ...(scope !== undefined && { scope: projectKey(scope) }),
     })
   }
@@ -290,7 +293,7 @@ export function memoryFolder(workspace: string, machine: Installation): string {
 function memoryFile(path: string): { text: string; kind: MemoryKind } | null {
   let all: string[]
   try {
-    all = lines(readFileSync(path, "utf8")).map((line) => trim(line))
+    all = lines(new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(readFileSync(path))).map((line) => trim(line))
   } catch {
     return null
   }
@@ -304,4 +307,8 @@ function memoryFile(path: string): { text: string; kind: MemoryKind } | null {
 
 export function isMemoryKind(value: unknown): value is MemoryKind {
   return MEMORY_KINDS.some((kind) => kind === value)
+}
+
+function checkKind(kind: string): void {
+  if (!isMemoryKind(kind)) throw new MemoryRefused(`a memory is one of: ${MEMORY_KINDS.join(", ")}`)
 }

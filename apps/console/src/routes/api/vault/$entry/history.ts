@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { answered } from "../../../server/answers.ts"
+import { answered } from "../../../../server/answers.ts"
 
 export const Route = createFileRoute("/api/vault/$entry/history")({
   server: {

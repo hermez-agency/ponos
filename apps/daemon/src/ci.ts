@@ -10,10 +10,12 @@
  * is left alone: a billing refusal, a base that is red itself, a verdict not yet in.
  */
 
-import { CI_LABELS, Question } from "@ponos/core"
+import { Question } from "@ponos/core"
 import {
+  ciCard,
   ciRows,
   type CiRow,
+  type CiState,
   dropCi,
   keepCi,
   keepRework,
@@ -25,8 +27,6 @@ import {
 import type { Desk } from "./desk.ts"
 import { type Check, checksOf, failingChecks, failingOn, isRed, PATIENCE, unstartedChecks } from "./github/checks.ts"
 import { mergeBlocker, pullRequestBranches, pullRequestHead, pullRequestState } from "./github/pull-requests.ts"
-
-export type CiState = keyof typeof CI_LABELS
 
 /** In seconds: often while something runs, rarely once it settled, only to catch a push. */
 export const RUNNING_SECONDS = 30
@@ -48,24 +48,6 @@ export function ciState(checks: readonly Pick<Check, "bucket">[]): CiState | "" 
 export function isBilling(reason: string): boolean {
   const said = reason.toLowerCase()
   return BILLING.some((fragment) => said.includes(fragment))
-}
-
-export interface CiCard {
-  state: CiState
-  label: string
-  checks: unknown[]
-  link: string
-  /** How many times the CI was handed back to a session, out of `limit`. */
-  retries: number
-  limit: number
-}
-
-/** What a card shows of a stored row; null when there is nothing worth drawing. */
-export function ciCard(row: CiRow | null | undefined, url: string, { retries = 0, limit = 0 } = {}): CiCard | null {
-  const state = row?.state
-  if (!row || row.url !== url || (state !== "pending" && state !== "passed" && state !== "failed")) return null
-  const link = `${url.replace(/\/+$/, "")}/checks`
-  return { state, label: CI_LABELS[state], checks: row.checks, link, retries, limit }
 }
 
 /** What was just read of a pull request: the commit it is at, and its checks. */

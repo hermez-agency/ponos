@@ -11,6 +11,9 @@ const SQLITE_CONSTRAINT = 19
 /** The database cannot be opened, or cannot be brought up to date. */
 export class DatabaseError extends Error {}
 
+/** A row somebody named that is not there — the Python's `LookupError`. */
+export class NotFound extends Error {}
+
 /** What SQLite answered an error with, 0 for an error that is not its own. */
 function sqliteCode(error: unknown): number {
   const cause = error instanceof DrizzleQueryError ? error.cause : error

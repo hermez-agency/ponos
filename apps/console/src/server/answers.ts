@@ -7,17 +7,21 @@
  * nothing more. The page's errors are `{"error": …}`, whoever refused.
  */
 
-import { lines, trim, UnknownProject } from "@ponos/core"
+import { Invalid, lines, trim, UnknownProject } from "@ponos/core"
 import { ConfigError } from "@ponos/core/agent"
 import {
   AccountRefused,
+  FileRefused,
+  FileTooLarge,
   InvitationSpent,
   isDatabaseFailure,
   maskedPath,
+  MemoryRefused,
   NoSuchAccount,
   NoSuchClient,
   NoSuchEntry,
   NoSuchFile,
+  NotFound,
   resolveTicket,
   StoreError,
 } from "@ponos/db"
@@ -88,23 +92,32 @@ export function withCookie(answer: Response, cookie: string): Response {
   return answer
 }
 
-const NOT_THERE = [NoSuchAccount, NoSuchClient, NoSuchEntry, NoSuchFile]
+const NOT_THERE = [NotFound, NoSuchAccount, NoSuchClient, NoSuchEntry, NoSuchFile]
+const REFUSED = [Invalid, ConfigError, AccountRefused, FileRefused, MemoryRefused]
+
+/** What a form reads under the field it is about. */
+export function violation(field: string, message: string) {
+  return { propertyPath: field, message }
+}
 
 /** The status of what a route threw, and what is said of it; null when nobody foresaw it. */
 function statusOf(error: Error): number | null {
   if (error instanceof Refusal) return error.status
   if (NOT_THERE.some((kind) => error instanceof kind)) return 404
-  if (error instanceof ConfigError || error instanceof AccountRefused) return 400
+  if (error instanceof FileTooLarge) return 413
+  if (REFUSED.some((kind) => error instanceof kind)) return 400
   if (error instanceof InvitationSpent) return 403
   // The request was understood; the project it names is nobody's.
-  if (error instanceof UnknownProject) return 422
+  if (error instanceof UnknownProject || error.cause instanceof UnknownProject) return 422
   return null
 }
 
 function failure(console: PonosConsole, request: Request, thrown: unknown): Response {
   const error = thrown instanceof Error ? thrown : new Error(String(thrown))
   const status = statusOf(error)
-  if (status !== null) return json(console, { error: error.message }, status)
+  const field = error instanceof Invalid ? error.field : ""
+  const about = field && { violations: [violation(field, error.message)] }
+  if (status !== null) return json(console, { error: error.message, ...about }, status)
   const said = lines(error.message)[0] ?? ""
   if (error instanceof StoreError) return json(console, { error: `the board: ${said}` }, 502)
   // A 500 leaves its trace in the journal, which one line of JSON does not carry.
@@ -150,6 +163,16 @@ export class Call {
     return resolveTicket(this.console.board, given)?.id ?? given
   }
 
+  /** A whole number of the path. */
+  id(name: string): number {
+    return wholeNumber(name, this.param(name))
+  }
+
+  /** Write down, in the ticket's audit, what this request just did to it. */
+  done(ticket: string, action: string, detail = ""): void {
+    this.console.accounts.record(ticket, this.asking.account, action, detail)
+  }
+
   /** A parameter of the query; the last one wins, as in every form. */
   query(name: string): string {
     return this.asking.url.searchParams.getAll(name).at(-1) ?? ""
@@ -191,21 +214,52 @@ const TICKET = /[0-9a-fA-F-]{32,36}|[A-Za-z][A-Za-z0-9]*-[0-9]+|[0-9a-fA-F]{8}/
 /** Fields read one by one, and anything else in the body tolerated. */
 export const FIELDS = z.record(z.string(), z.unknown(), "Input should be a valid dictionary")
 
+const NO_TEXT = "Input should be a valid string"
+
 /** A field as text, whatever it came as. */
 export function text(value: unknown): string {
   if (typeof value === "string") return value
   return typeof value === "number" || typeof value === "boolean" ? String(value) : ""
 }
 
+/** The same, left alone when it is not there. */
+export function optionalText() {
+  return z.preprocess((value) => (typeof value === "number" ? String(value) : value), z.string(NO_TEXT).nullish())
+}
+
+/** A field declared as a list of texts. */
+export const TEXTS = z.array(z.string(NO_TEXT), "Input should be a valid list")
+
+/** The tickets another waits for: a list, or one line with commas. */
+export const TICKETS = z.union([TEXTS, z.string(NO_TEXT)]).default([])
+
+/** A field that is on or off, as JSON says it or as a form does. */
+export function flag(otherwise: boolean) {
+  const said = new Map<unknown, boolean>([
+    ...["true", "1", "on", "yes", "y", "t", 1].map((word) => [word, true] as const),
+    ...["false", "0", "off", "no", "n", "f", 0].map((word) => [word, false] as const),
+  ])
+  const read = z.boolean("Input should be a valid boolean").default(otherwise)
+  return z.preprocess((value) => said.get(typeof value === "string" ? value.toLowerCase() : value) ?? value, read)
+}
+
 /** A field declared as text: a number is one too, anything else is refused. */
 export function textField(otherwise: string) {
-  const written = z.string("Input should be a valid string").default(otherwise)
+  const written = z.string(NO_TEXT).default(otherwise)
   return z.preprocess((value) => (typeof value === "number" ? String(value) : value), written)
 }
 
+const NO_NUMBER = "Input should be a valid integer, unable to parse string as an integer"
+const isWhole = (given: string) => /^[+-]?\d+$/.test(trim(given))
+
 export function wholeNumber(name: string, given: string): number {
-  if (/^[+-]?\d+$/.test(trim(given))) return Number(given)
-  throw new Refusal(400, `${name}: Input should be a valid integer, unable to parse string as an integer`)
+  if (isWhole(given)) return Number(given)
+  throw new Refusal(400, `${name}: ${NO_NUMBER}`)
+}
+
+/** A field declared as a whole number, as JSON says it or as text. */
+export function integer() {
+  return z.union([z.int(), z.string().refine(isWhole).transform(Number)], NO_NUMBER)
 }
 
 function noSuchRoute(request: Request): NotThere {
@@ -214,6 +268,11 @@ function noSuchRoute(request: Request): NotThere {
 
 /** The body of a request, null when it is larger than any of ours. */
 export async function bodyOf(request: Request): Promise<string | null> {
+  const bytes = await bytesOf(request)
+  return bytes && new TextDecoder().decode(bytes)
+}
+
+export async function bytesOf(request: Request): Promise<Buffer | null> {
   if (Number(request.headers.get("Content-Length") ?? 0) > MAX_BODY) return null
   const chunks: Uint8Array[] = []
   let size = 0
@@ -223,7 +282,7 @@ export async function bodyOf(request: Request): Promise<string | null> {
     if (size > MAX_BODY) return null
     chunks.push(chunk)
   }
-  return new TextDecoder().decode(Buffer.concat(chunks))
+  return Buffer.concat(chunks)
 }
 
 type Handler = (call: Call) => Response | Promise<Response>

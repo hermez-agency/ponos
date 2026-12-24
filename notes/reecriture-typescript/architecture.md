@@ -153,6 +153,31 @@ testé (`apps/daemon/src/control.ts`).
   route portée y ajoute sa ligne, avec le statut attendu : deux consoles qui refusent tout se
   ressemblent aussi. `test/door.test.ts` porte les cas qui demandent d’avancer l’horloge.
 
+## Écrire depuis la console, et le direct
+
+Toujours dans `apps/console/src/server/` (PON-872).
+
+- **Une route valide, appelle et répond.** La règle est dans `core` ou `db`. Un refus est un
+  `Invalid` (400, avec son champ), une absence un `NotFound` (404) : `answered` en fait la réponse.
+- **Un déplacement passe par une file** (`outbox.ts`), gardée sur le disque, une ligne par ticket :
+  la route répond tout de suite, l’écriture se réessaie, et une carte que quelqu’un d’autre a
+  déplacée entre-temps n’est pas écrasée. Le reste s’écrit sur-le-champ.
+- **Le démon est une interface de deux verbes** (`daemon.ts`) : `wake`, sur son socket, et `stop`,
+  refusé en 501 jusqu’à ce que PON-875 et PON-876 la branchent. Les tests en donnent une doublure
+  à `serve`.
+- **Le flux** : `hub.ts` numérote et garde de quoi rattraper une coupure, `watch.ts` regarde les
+  journaux, la cloche et la pause chaque seconde tant que quelqu’un écoute, `events.ts` en fait une
+  réponse, masquée. Un état (le tableau, les sessions, la pause) est rendu tel qu’il est
+  maintenant ; seules les étapes sont rejouées.
+- **Le tableau** (`board.ts`) est lu en entier dans `ponos.db` : ce qu’une carte dit et qui n’est pas
+  dans sa ligne (blocage, checks, durée, estimation) se demande à la base une fois pour toutes les
+  cartes, jamais carte par carte. `GET /api/board` et le flux partagent la même lecture, par
+  `BoardSource`.
+- **Le contrat des écritures** (`test/writes.test.ts`) donne à chaque console sa copie du même
+  tableau, leur dit la même chose, puis compare les réponses et **toutes les tables**. Un identifiant
+  tiré au hasard est apparié avec celui d’en face (`test/twins.ts`). `test/stream.test.ts` coupe le
+  flux et le reprend, des deux côtés.
+
 ## Ce que Node ne sait pas faire seul
 
 À lire avant PON-875, PON-876 et PON-878 :

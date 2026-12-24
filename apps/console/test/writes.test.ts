@@ -1,0 +1,359 @@
+/**
+ * The contract of what is written: the installed console and the rewritten one, each on its
+ * own copy of one board, told the same things. They answer the same, and the two databases
+ * hold the same rows at the end.
+ */
+
+import { mkdirSync, writeFileSync } from "node:fs"
+import { dirname, join } from "node:path"
+
+import { beforeAll, describe, expect, test } from "vitest"
+
+import { type Answer, home, seed } from "./support.ts"
+import { type Sides, Twins } from "./twins.ts"
+
+const TOKEN = "a-token-somebody-chose"
+const at = home('[web]\nurl = "https://ponos.example"\n\n[runner]\nlanguage = "fr"\n', { PONOS_WEB_TOKEN: TOKEN })
+const { project, ticket, second, public: publicId, goal, hook, key, workflow, run, over, entry, files } = seed(at)
+const NOBODY = "0".repeat(32)
+
+// The assistant's own memory files: a workspace that is not said is the home's.
+const memories = join(at.config, "memories")
+mkdirSync(memories, { recursive: true })
+
+let twins: Twins
+beforeAll(async () => {
+  twins = await Twins.of(at, { Authorization: `Bearer ${TOKEN}` })
+}, 60_000)
+
+const said = ({ body }: Answer, name: string) => String((body as Record<string, unknown>)[name])
+const field = (name: string) => ({ python, built }: Sides<Answer>) => ({ python: said(python, name), built: said(built, name) })
+const idOf = field("id")
+
+/** Until both databases say so: a move is written a moment after it is answered. */
+async function until(table: string, enough: (rows: Record<string, unknown>[]) => boolean): Promise<void> {
+  await expect.poll(() => Object.values(twins.rows(table)).every(enough), { timeout: 10_000, interval: 50 }).toBe(true)
+}
+
+const path = (name: string) => `/api/tickets/${ticket}/${name}`
+
+describe("tickets", () => {
+  test("a ticket is opened with all that a form says of it", async () => {
+    const made = await twins.post("/api/tickets", {
+      title: "  Été & Co — Ranger la page  ",
+      body: "Relis npm-façade-123456 avant.\n\n## Fait\n\nRien.",
+      project,
+      ready: false,
+      priority: "70",
+      type: "code",
+      model: "fable",
+      effort: "max",
+      subtype: "bug",
+      on: "quand c'est validé, préviens",
+      goal,
+      plan: true,
+      attempts: 5,
+      validation: "on",
+      after: [publicId],
+    })
+    const id = idOf(made)
+    await twins.ask("GET", (of) => `/api/tickets/${of(id)}/audit`)
+    await twins.post("/api/tickets", { title: "Nu" })
+    await twins.post("/api/tickets", { title: 12, scheduled: "2040-01-02T09:00+01:00", ready: "yes", type: "writing", plan: true, subtype: "bug" })
+    await twins.post("/api/tickets", { title: "Après", after: `${publicId}, ${second}`, project: "beta", validation: "inherit" })
+  })
+
+  test.each<[number, unknown]>([
+    [400, {}],
+    [400, { title: "x", type: "poem" }],
+    [400, { title: "x", subtype: "poem" }],
+    [400, { title: "x", priority: 101 }],
+    [400, { title: "x", effort: "huge" }],
+    [400, { title: "x", validation: "maybe" }],
+    [400, { title: "x", scheduled: "bientôt" }],
+    [400, { title: "x", after: "PON-999" }],
+    [400, { title: ["x"] }],
+    [400, "not json"],
+    [422, { title: "x", project: "Bta" }],
+  ])("%i for a ticket that says %j", async (status, body) => {
+    await twins.post("/api/tickets", body, status)
+  })
+
+  test("each thing a ticket says is changed on its own", async () => {
+    await twins.post(path("priority"), { priority: 12 })
+    await twins.post(path("priority"), {})
+    await twins.post(path("priority"), { priority: "beaucoup" }, 400)
+    await twins.post(path("model"), { model: " opus " })
+    await twins.post(path("effort"), { effort: "HIGH" })
+    await twins.post(path("effort"), { effort: "huge" }, 400)
+    await twins.post(path("validation"), { validation: "off" })
+    await twins.post(path("validation"), { validation: "?" }, 400)
+    await twins.post(path("goal"), { goal })
+    await twins.post(path("goal"), { goal: "" })
+    await twins.post(path("goal"), { goal: NOBODY }, 404)
+    await twins.post(path("on"), { on: " Crée la suite. " })
+    await twins.ask("GET", path("transitions"))
+    await twins.post(path("result"), { text: "Livré, avec npm-façade-123456." })
+    await twins.post(path("result"), { text: "Livré, relu." })
+    await twins.post(path("result"), { text: "  " }, 400)
+    await twins.post(path("project"), { project: "beta" })
+    await twins.post(path("project"), { project: "Bta" }, 422)
+    await twins.post(path("project"), {})
+    await twins.post(path("project"), { project })
+    await twins.ask("GET", path("audit"))
+  })
+
+  test("a date and another ticket hold it back, and let it go", async () => {
+    await twins.post(path("scheduled"), { scheduled: "2040-01-02 09:00" })
+    expect(twins.rows("tickets").built.find((row) => row["id"] === ticket)?.["status"]).toBe("waiting")
+    await twins.post(path("scheduled"), { scheduled: "2020-01-02 09:00" }, 400)
+    await twins.post(path("scheduled"), {})
+    await twins.post(path("after"), { after: [second] })
+    await twins.post(`/api/tickets/${second}/after`, { after: publicId }, 400)
+    await twins.post(path("after"), { after: [publicId] }, 400)
+    await twins.post(path("after"), { after: ["nothing"] }, 400)
+    await twins.post(path("after"), { after: [] })
+  })
+
+  test("a ticket nobody has is not there, whatever is asked of it", async () => {
+    for (const name of ["scheduled", "after", "validation", "project"]) await twins.post(`/api/tickets/PON-999/${name}`, {}, 404)
+    await twins.post("/api/tickets/PON-999/result", { text: "x" }, 404)
+    await twins.post("/api/tickets/PON-999/priority", { priority: 1 }, 502)
+  })
+
+  test("a move is answered at once, and on the board a moment later", async () => {
+    await twins.post(`/api/tickets/${ticket}/status`, { column: "somewhere" }, 400)
+    await twins.post(`/api/tickets/${ticket}/status`, { column: "review", from: "ready" })
+    await until("sync_journal", (rows) => rows.length === 1)
+    // The page showed it ready, and it is not any more: left as it is, and said.
+    await twins.post(`/api/tickets/${ticket}/status`, { column: "done", from: "ready" })
+    await until("sync_journal", (rows) => rows.length === 2)
+    await twins.post("/api/refresh")
+    await twins.post(`/api/tickets/${ticket}/status`, { column: "done", from: "review" })
+    await until("sync_journal", (rows) => rows.length === 3)
+    await twins.post(`/api/tickets/${ticket}/scheduled`, { scheduled: "+2h" }, 400)
+    await twins.post(`/api/tickets/${ticket}/after`, { after: [] }, 400)
+    await twins.post(`/api/tickets/${ticket}/validation`, { validation: "on" }, 400)
+  })
+})
+
+describe("Ponos as a whole", () => {
+  test("a pause is changed, ended, and refused an end nobody can read", async () => {
+    await twins.post("/api/runner/pause", { mode: "now", until: "2040-01-02T09:00:00+01:00" })
+    await twins.ask("GET", "/api/runner")
+    await twins.post("/api/runner/pause", { mode: "later" }, 400)
+    await twins.post("/api/runner/pause", { until: "hier" }, 400)
+    await twins.post("/api/runner/resume")
+    await twins.post("/api/runner/resume")
+    await twins.post("/api/runner/pause")
+    await twins.post("/api/runner/resume")
+  })
+
+  test("the bell is read, one line or all of them", async () => {
+    await twins.post("/api/notifications/read", { id: "x" }, 400)
+    await twins.post("/api/notifications/read", { id: 2 })
+    await twins.post("/api/notifications/read")
+  })
+
+  test("the context is replaced", async () => {
+    await twins.post("/api/context", { text: "  Réponds en français.\n\nJamais npm-façade-123456.  " })
+    await twins.ask("GET", "/api/context")
+    await twins.post("/api/context", { text: ["x"] }, 400)
+  })
+})
+
+const memoryFile = (type: string, text: string) => `---\nname: x\ndescription: "${text}"\nmetadata:\n  type: ${type}\n---\n\ncorps\n`
+
+describe("the memory", () => {
+  test("a fact is added once, changed, and decided on", async () => {
+    await twins.post("/api/memories", { text: "  Un   fait\nneuf ", kind: "project", scope: project })
+    await twins.post("/api/memories", { text: "un FAIT, neuf !", scope: project }, 400)
+    await twins.post("/api/memories", { text: "Partout.", scope: "global" })
+    await twins.post("/api/memories", { text: " " }, 400)
+    await twins.post("/api/memories", { text: "x", kind: "poem" }, 400)
+    await twins.post("/api/memories", { text: "x", scope: 3 }, 400)
+    await twins.ask("PUT", "/api/memories/1", { body: { text: "Le dépôt se teste avec pnpm 10.", kind: "reference", scope: "" } })
+    await twins.ask("PUT", "/api/memories/1", { body: { text: "Partout" } }, 400)
+    await twins.ask("PUT", "/api/memories/99", { body: { text: "x" } }, 400)
+    await twins.ask("PUT", "/api/memories/x", {}, 400)
+    await twins.post("/api/memories/3/accept")
+    await twins.post("/api/memories/3/refuse")
+    await twins.post("/api/memories/3/forget", {}, 400)
+    await twins.ask("DELETE", "/api/memories/2")
+    await twins.ask("DELETE", "/api/memories/2", {}, 400)
+    await twins.post("/api/memories/options", { auto_accept: true })
+    await twins.post("/api/memories/options", { auto_accept: "yes" })
+  })
+
+  test("the assistant's files are imported once", async () => {
+    for (const { state, environment } of Object.values(twins.homes)) {
+      const root = environment["HOME"] ?? dirname(dirname(state))
+      const folder = join(root, ".claude", "projects", root.replace(/[^A-Za-z0-9]/g, "-"), "memory")
+      for (const place of [folder, join(`${dirname(dirname(folder))}/${`${root}/workspace`.replace(/[^A-Za-z0-9]/g, "-")}`, "memory")]) {
+        mkdirSync(place, { recursive: true })
+        writeFileSync(join(place, "MEMORY.md"), "- index\n")
+        writeFileSync(join(place, "bare.md"), "sans en-tête")
+        writeFileSync(join(place, "rog.md"), memoryFile("user", "Une ROG Ally X"))
+        writeFileSync(join(place, "style.md"), memoryFile("feedback", "Des rapports courts"))
+      }
+    }
+    const { built } = await twins.post("/api/memories/import")
+    expect(built.body).toMatchObject({ imported: 2, importable: 1 })
+    await twins.post("/api/memories/import")
+  })
+})
+
+const upload = (name: string, body: string, headers = {}) =>
+  [`/api/library/upload?name=${encodeURIComponent(name)}&tags=Zoo,%20%C3%A9t%C3%A9&projects=${project},&description=Un%20%20plan`, { body, headers }] as const
+
+describe("the library", () => {
+  test("a file is sent, described and taken away", async () => {
+    await twins.ask("POST", ...upload("plan été.txt", "le plan"))
+    await twins.ask("POST", ...upload("plan.exe", "le plan"), 400)
+    await twins.ask("POST", ...upload("vide.txt", ""), 400)
+    const file = `/api/library/${files[1]}`
+    await twins.ask("PUT", file, { body: { name: "relevé.txt", description: " Un  relevé ", tags: ["A", "a", "b"], projects: [project] } })
+    await twins.ask("PUT", file, { body: { tags: "x, y" } })
+    await twins.ask("PUT", file, { body: { name: "relevé.pdf" } }, 400)
+    await twins.ask("PUT", "/api/library/999", { body: { name: "x.txt" } }, 404)
+    await twins.ask("DELETE", file)
+    await twins.ask("DELETE", file, {}, 404)
+  })
+})
+
+describe("the vault", () => {
+  test("is locked until the password is typed, and closed again", async () => {
+    await twins.post("/api/vault", { name: "a", value: "secret-value" }, 403)
+    await twins.post("/api/vault/unlock", {}, 400)
+    // From an address of its own, which has to wait after it.
+    const elsewhere = { "X-Forwarded-For": "203.0.113.200" }
+    await twins.ask("POST", "/api/vault/unlock", { body: { password: "wrong" }, headers: elsewhere }, 403)
+    await twins.ask("POST", "/api/vault/unlock", { body: { password: TOKEN }, headers: { Origin: "https://evil.example" } }, 403)
+    await twins.post("/api/vault/unlock", { password: TOKEN })
+  })
+
+  test("an entry is written, changed and revoked, and its value never said", async () => {
+    const made = await twins.post("/api/vault", { name: "clé api", value: "valeur-très-secrète", projects: ["beta"], description: "Une clé" })
+    const id = field("id")(made)
+    await twins.post("/api/vault", { name: "clé api", value: "valeur-très-secrète" }, 400)
+    await twins.post("/api/vault", { name: "", value: "valeur-très-secrète" }, 400)
+    await twins.post("/api/vault", { name: "x", kind: "poem", value: "valeur-très-secrète" }, 400)
+    await twins.post("/api/vault", { name: "x", projects: "beta" }, 400)
+    await twins.post("/api/vault", { name: "Compte", kind: "login", user: "bob", password: "un autre mot", url: "https://x.example" })
+    await twins.ask("PUT", (of) => `/api/vault/${of(id)}`, { body: { value: "autre-valeur-secrète", projects: [], expires: "2040-01-02" } })
+    await twins.ask("PUT", (of) => `/api/vault/${of(id)}`, { body: { value: "abc" } }, 400)
+    await twins.ask("PUT", "/api/vault/nothing", { body: { description: "x" } }, 404)
+    await twins.ask("GET", (of) => `/api/vault/${of(id)}/history`)
+    await twins.ask("DELETE", `/api/vault/${entry}`)
+    await twins.ask("DELETE", `/api/vault/${entry}`, {}, 404)
+    await twins.ask("GET", "/api/vault")
+    await twins.post("/api/vault/lock")
+    await twins.ask("DELETE", (of) => `/api/vault/${of(id)}`, {}, 403)
+  })
+})
+
+const sentry = (id: string) => ({ action: "created", data: { issue: { id, title: "Boom — npm-façade-123456", level: "error", project: { slug: "web" } } } })
+
+describe("the triggers", () => {
+  test("an event makes one ticket, and what is no event none", async () => {
+    await twins.post(`/api/hooks/${key}`, sentry("i1"), 201)
+    await twins.post(`/api/hooks/${key}`, sentry("i1"))
+    await twins.post(`/api/hooks/${key}`, { action: "resolved" })
+    await twins.post(`/api/hooks/${key}`, "{", 400)
+    // A guess, from an address that has to wait after it.
+    const guessing = { body: sentry("i2"), headers: { "X-Forwarded-For": "203.0.113.201" } }
+    await twins.ask("POST", `/api/hooks/${"x".repeat(32)}`, guessing, 404)
+    await twins.ask("POST", `/api/hooks/${key}`, guessing, 429)
+    await twins.ask("GET", "/api/triggers")
+  })
+
+  test("a trigger is made with its key, kept to its ceiling, and revoked", async () => {
+    const made = await twins.post("/api/triggers", {
+      name: " Le  mien ",
+      project,
+      status: "ready",
+      priority: 80,
+      per_hour: 1,
+      title: "{{ event.nom | sujet }} {{ liste }}",
+      brief: "- Qui : {{ qui }}\n- Quoi : {{ quoi.0.nom }}\n- Rien : {{ rien }}\n\n\n\nFin {{ vrai }}",
+    })
+    const drawn = field("key")(made)
+    const event = { sujet: "Bonjour", liste: [1, { a: "é" }], quoi: [{ nom: "ça" }], vrai: true }
+    await twins.post((of) => `/api/hooks/${of(drawn)}`, event, 201)
+    await twins.post((of) => `/api/hooks/${of(drawn)}`, event)
+    await twins.post((of) => `/api/hooks/${of(drawn)}`, { sujet: "Encore" }, 429)
+    for (const wrong of [
+      {},
+      { project },
+      { name: "x", project: NOBODY },
+      { name: "x", project, preset: "nope" },
+      { name: "x", project, kind: "nope" },
+      { name: "x", project, subtype: "nope" },
+      { name: "x", project, status: "done" },
+      { name: "x", project, priority: 300 },
+      { name: "x", project, per_hour: 5000 },
+      { name: "x", project, per_hour: "beaucoup" },
+    ]) {
+      await twins.post("/api/triggers", wrong, 400)
+    }
+    await twins.post(`/api/triggers/${hook}/revoke`)
+    await twins.post(`/api/triggers/${hook}/revoke`, {}, 404)
+    await twins.ask("POST", `/api/hooks/${key}`, { body: sentry("i3"), headers: { "X-Forwarded-For": "203.0.113.202" } }, 404)
+  })
+})
+
+describe("the workflows", () => {
+  const nodes = [
+    { id: "a", type: "prompt", title: "Écrire", text: "Écris.", status: "done", position: { x: 1.5, y: 2 } },
+    { id: "s", type: "switch", text: "Où ?", outputs: [{ id: "o1", label: "Ici" }, { id: "default", label: "non" }] },
+    { id: "b", type: "prompt", text: "Publie" },
+  ]
+  const edges = [
+    { id: "e1", source: "a", target: "s", output: "next" },
+    { id: "e2", source: "s", target: "b", output: "o1" },
+    { id: "e3", source: "b", target: "gone", output: "next" },
+  ]
+
+  test("one is drawn, launched, stopped and deleted", async () => {
+    const made = idOf(await twins.post("/api/workflows", { name: " Un  flux ", project, nodes, edges }))
+    await twins.post((of) => `/api/workflows/${of(made)}`, { name: "Renommé" })
+    const launched = idOf(await twins.post((of) => `/api/workflows/${of(made)}/launch`))
+    await twins.post((of) => `/api/workflows/${of(made)}/delete`, {}, 400)
+    await twins.post((of) => `/api/workflow-runs/${of(launched)}/stop`)
+    await twins.post((of) => `/api/workflow-runs/${of(launched)}/stop`, {}, 400)
+    const from = idOf(await twins.post(`/api/tickets/${ticket}/workflows`, { workflow }))
+    await twins.ask("GET", (of) => `/api/workflow-runs/${of(from)}`)
+    await twins.post((of) => `/api/workflows/${of(made)}/delete`)
+    await twins.post(`/api/workflow-runs/${run}/stop`)
+    await twins.post(`/api/workflow-runs/${over}/stop`, {}, 400)
+    await twins.post(`/api/workflow-runs/${NOBODY}/stop`, {}, 404)
+    for (const what of ["", "/delete", "/launch"]) await twins.post(`/api/workflows/${NOBODY}${what}`, {}, 404)
+  })
+
+  test.each<[string, unknown]>([
+    ["no name", { nodes, edges }],
+    ["no list", { name: "x", nodes: 3 }],
+    ["a fourth type", { name: "x", nodes: [{ id: "a", type: "http" }] }],
+    ["one id twice", { name: "x", nodes: [nodes[0], nodes[0]] }],
+    ["too many nodes", { name: "x", nodes: Array.from({ length: 21 }, (_, id) => ({ id: String(id), type: "prompt" })) }],
+  ])("a graph with %s is not kept", async (_, body) => {
+    await twins.post("/api/workflows", body, 400)
+  })
+
+  test.each<[string, object]>([
+    ["nothing in it", {}],
+    ["no text", { nodes: [{ id: "a", type: "prompt", title: "Vide" }] }],
+    ["two starts", { nodes: [nodes[0], nodes[2]] }],
+    ["a loop", { nodes: [nodes[0], nodes[2]], edges: [{ source: "a", target: "b", output: "next" }, { source: "b", target: "a", output: "next" }] }],
+    ["a link from nowhere", { nodes: [nodes[0], nodes[2]], edges: [{ source: "a", target: "b", output: "yes" }] }],
+    ["an unnamed output", { nodes: [{ id: "s", type: "switch", text: "Où ?", outputs: [{ id: "o", label: " " }] }] }],
+  ])("a workflow with %s is kept, and not launched", async (_, graph) => {
+    const made = idOf(await twins.post("/api/workflows", { name: "Brouillon", ...graph }))
+    await twins.post((of) => `/api/workflows/${of(made)}/launch`, {}, 400)
+  })
+})
+
+test("the two boards hold the same rows", () => {
+  // The Python fetches the pictures of the projects it lists, for a page that is not ported.
+  twins.expectSameTables("images")
+})

@@ -1,7 +1,7 @@
-import { ciRows, keepCi, reworkCounts, StoreError } from "@ponos/db"
+import { ciCard, ciRows, keepCi, reworkCounts, StoreError } from "@ponos/db"
 import { describe, expect, test } from "vitest"
 
-import { ciCard, ciState, followCi, isBilling, isDue, RUNNING_SECONDS, SETTLED_SECONDS, settled } from "../src/ci.ts"
+import { ciState, followCi, isBilling, isDue, RUNNING_SECONDS, SETTLED_SECONDS, settled } from "../src/ci.ts"
 import type { Check as Listed } from "../src/github/checks.ts"
 import { PATIENCE } from "../src/github/checks.ts"
 import type { Check } from "./fake-gh.ts"

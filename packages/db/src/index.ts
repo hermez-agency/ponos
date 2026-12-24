@@ -39,6 +39,7 @@ export * from "./skills.ts"
 export { Spending } from "./spending.ts"
 export { RealStateRefused, stateDir } from "./state.ts"
 export * from "./tickets.ts"
+export * from "./transitions.ts"
 export * from "./triggers.ts"
 export * from "./vault-entry.ts"
 export {

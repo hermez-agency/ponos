@@ -14,6 +14,7 @@
 
 import { z } from "zod"
 
+import { Invalid } from "./invalid.ts"
 import { casefold, round, trim } from "./text.ts"
 
 export const LOWEST_PRIORITY = 0
@@ -67,7 +68,7 @@ export function givenPriority(value: unknown): number {
   if (value === null || value === undefined || !trim(String(value))) return DEFAULT_PRIORITY
   const number = read(value)
   if (number === null || number < LOWEST_PRIORITY || number > HIGHEST_PRIORITY) {
-    throw new Error(
+    throw new Invalid(
       `a priority is a number from ${LOWEST_PRIORITY} to ${HIGHEST_PRIORITY}, not “${String(value)}”`,
     )
   }

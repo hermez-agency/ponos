@@ -1,0 +1,71 @@
+/** Asking the installed console and the rewritten one the same thing, and expecting the same answer. */
+
+import { expect } from "vitest"
+
+import { type Answer, ask, type Asked, builtConsole, type Home, pythonConsole } from "./support.ts"
+
+/** What the connection says of itself, and not the console of its answer. */
+const OF_THE_WIRE = ["date", "content-length", "connection", "keep-alive", "transfer-encoding"]
+
+/** What each console draws for itself: it cannot be the same twice. */
+const DRAWN: [RegExp, string][] = [
+  [/\b(a\d+\.)?\d{10}\.[0-9a-f]{64}\b/g, "SIGNED"],
+  [/(code=|"access_token":"|"refresh_token":"|"client_secret":")[\w.-]{20,}/g, "$1DRAWN"],
+  [/"client_id":"[^"]+"/g, '"client_id":"DRAWN"'],
+  [/"(id|client_id_issued_at)":\d+/g, '"$1":0'],
+  [/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[^"]*/g, "MOMENT"],
+]
+
+/** An answer without the port it came from; `drawn`, without what was drawn for it either. */
+export function alike({ status, headers, body }: Answer, address: string, drawn: boolean): Answer {
+  const { port } = new URL(address)
+  const kept = Object.entries(headers).filter(([name]) => !OF_THE_WIRE.includes(name))
+  const said = JSON.stringify({ status, headers: Object.fromEntries(kept), body })
+    .replaceAll(`127.0.0.1:${port}`, "HERE")
+    .replaceAll(`127.0.0.1%3A${port}`, "HERE")
+    .replaceAll(`ponos_token_${port}`, "COOKIE")
+  return JSON.parse(drawn ? DRAWN.reduce((text, [found, instead]) => text.replace(found, instead), said) : said)
+}
+
+/** The two consoles, and what one is asked and the other as well. */
+export interface Pair {
+  python: string
+  built: string
+}
+export type Said = Asked | ((address: string) => Asked)
+
+export async function pair(at: Home, code = ""): Promise<Pair> {
+  const [python, built] = await Promise.all([pythonConsole(at, code), builtConsole(at)])
+  return { python, built }
+}
+
+/** The same request to both; the Python's answer is the one expected. Both answers, whole. */
+export async function both({ python, built }: Pair, method: string, path: string, said: Said = {}, drawn = false) {
+  const asked = (address: string) => ask(address, method, path, typeof said === "function" ? said(address) : said)
+  const [theirs, ours] = await Promise.all([asked(python), asked(built)])
+  expect(alike(ours, built, drawn), `${method} ${path}`).toEqual(alike(theirs, python, drawn))
+  return { python: theirs, built: ours }
+}
+
+/** An address of its own for every guess: the wait after a wrong one is another case's. */
+let callers = 0
+export function from() {
+  callers += 1
+  return { "X-Forwarded-For": `203.0.113.${callers}` }
+}
+
+export function form(fields: Record<string, string>): string {
+  return new URLSearchParams(fields).toString()
+}
+
+export function session({ headers }: Answer): string {
+  return headers["set-cookie"]?.split(";")[0]?.split("=")[1] ?? ""
+}
+
+/** The same session to each, under the cookie of its port. */
+export function holding(cookie: string, body?: unknown) {
+  return (address: string): Asked => ({
+    headers: { Cookie: `ponos_token_${new URL(address).port}=${cookie}` },
+    ...(body !== undefined && { body }),
+  })
+}

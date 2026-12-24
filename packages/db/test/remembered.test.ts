@@ -41,6 +41,8 @@ test("a refused proposal is not proposed again, nor a known fact added twice", (
   expect(memories.listing({ status: "refused" }).map(({ id }) => id)).toEqual([first?.id])
   expect(memories.propose({ text: "   " })).toBeNull()
   expect(() => memories.add({ text: "NEVER deploy on Fridays!" })).toThrow(MemoryRefused)
+  expect(() => memories.add({ text: "   " })).toThrow(MemoryRefused)
+  expect(() => memories.add({ text: "Un fait.", kind: "rumour" })).toThrow("a memory is one of")
 })
 
 test("proposals wait for nobody once they are accepted on sight", () => {

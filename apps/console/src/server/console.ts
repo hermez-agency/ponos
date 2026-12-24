@@ -17,26 +17,42 @@ import {
   ConfigFile,
   type Database,
   ensureProjectless,
+  followedSessions,
   installedKeyring,
   Library,
+  logsDir,
   OAuth,
   openDatabase,
   Pages,
   projectKey,
+  scheduler,
   StoreError,
   stateDir,
   Vault,
 } from "@ponos/db"
 
 import { Attempts, Quota } from "./attempts.ts"
+import { Board } from "./board.ts"
+import { type Daemon, socketDaemon } from "./daemon.ts"
+import { Hub } from "./hub.ts"
+import { Outbox } from "./outbox.ts"
 import { Sessions } from "./sessions.ts"
+import { Tail } from "./tail.ts"
+import { Tickets } from "./tickets.ts"
+import { type BoardSource, Watch } from "./watch.ts"
 import { claimable, consoleToken, COOKIE, installationCode, LOOPBACK, type SignIn, signInOf } from "./way-in.ts"
 
 /** Registering is open, and each registration is a row: so many an hour for one address. */
 const REGISTRATIONS_PER_HOUR = 20
+/** A person makes a few writes to the vault a minute, a script that tries names makes many. */
+const VAULT_WRITES_PER_MINUTE = 30
 
 export interface ConsoleOptions {
   machine?: Installation
+  /** What answers for the daemon: the one of this state directory, unless a test says otherwise. */
+  daemon?: Daemon
+  /** The board the live stream reads: the one of this console, unless a test says otherwise. */
+  source?: BoardSource
 }
 
 export class PonosConsole {
@@ -54,6 +70,16 @@ export class PonosConsole {
   readonly attempts = new Attempts()
   readonly registrations = new Quota(REGISTRATIONS_PER_HOUR, 3600)
 
+  readonly vaultWrites = new Quota(VAULT_WRITES_PER_MINUTE, 60)
+  readonly hookAttempts = new Attempts()
+
+  readonly daemon: Daemon
+  readonly hub = new Hub()
+  readonly watch: Watch
+  readonly outbox: Outbox
+  readonly drawing: Board
+  readonly tickets: Tickets
+
   readonly token: string
   entry: SignIn | null
   /** What a first connection from outside this machine has to say; "" when none was drawn. */
@@ -64,7 +90,7 @@ export class PonosConsole {
 
   #config: { stamp: string; read: Config } | undefined
 
-  constructor({ machine = installation() }: ConsoleOptions = {}) {
+  constructor({ machine = installation(), daemon, source }: ConsoleOptions = {}) {
     const { environment } = machine
     this.machine = machine
     this.state = stateDir({ ...environment })
@@ -85,6 +111,27 @@ export class PonosConsole {
     this.token = consoleToken(this.config, this.state)
     this.entry = signInOf(this.config, this.token)
     this.code = this.claimable ? installationCode() : ""
+    this.daemon = daemon ?? socketDaemon(this.state)
+    const { board, hub, state } = this
+    // Something can be writing a session's log: a session written down, or a scheduler.
+    const inFlight = () => followedSessions(board).length > 0 || scheduler(state) !== null
+    this.drawing = new Board(this)
+    this.watch = new Watch({
+      hub,
+      board,
+      state,
+      tail: new Tail(hub, logsDir(state), inFlight),
+      source: source ?? this.drawing,
+      interval: this.config.web.poll_seconds,
+      journal: (line, error) => this.journal(line, error),
+    })
+    this.tickets = new Tickets(this)
+    this.outbox = new Outbox({
+      path: join(state, "web", "outbox.json"),
+      board,
+      ledger: () => this.tickets.ledger,
+      changed: () => this.watch.nudge(),
+    })
   }
 
   /** The configuration as the file says it now, read again when it or the vault changed. */
@@ -144,6 +191,9 @@ export class PonosConsole {
   }
 
   close(): void {
+    this.watch.stop()
+    this.outbox.stop()
+    this.hub.close()
     this.board.close()
   }
 }
