@@ -43,6 +43,7 @@
 | the runner talks but never listens | `notify.replies = false`, or the daemon runs `--dry-run`: answers are only read by a real one |
 | the daemon stops when you log out | `sudo loginctl enable-linger $USER` |
 | `status` says `ponos.service` is not running | it was stopped, or keeps failing: `journalctl --user -u ponos.service -n 50` says why, `ponos service on` writes the unit again and restarts it — the sessions in flight carry on |
+| the console says a page could not be displayed | a part of it did not arrive, even asked for twice — the network changed or dropped — or the tab was left open across an update: **Reload**. If it comes back, unfold *Technical details* and report what it says |
 | the version never moves | the install directory is a copy, not a clone: an installation older than self-updating, or one made with `TR_SRC`. `doctor` says which — run `install.sh` again |
 | branch pushed, no pull request | `gh` cannot reach its credentials from a systemd service — locked keyring. Use `gh auth login` with a token, or set `GH_TOKEN` in the unit |
 | `claude: command not found` in the journal | the PATH baked into the unit predates a node version change: run `install.sh` again |
