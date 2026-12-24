@@ -58,3 +58,11 @@ export function matchesPassword(password: string, stored: string): boolean {
     return false
   }
 }
+
+/** What a password of the console holds at the least: behind it, code runs on this machine. */
+export const SHORTEST_PASSWORD = 8
+
+/** Two strings, compared in a time that tells nothing of either. */
+export function sameSecret(one: string, other: string): boolean {
+  return same(one, other)
+}

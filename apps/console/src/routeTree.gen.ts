@@ -11,6 +11,40 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as HealthzRouteImport } from './routes/healthz'
+import { Route as InviteRouteImport } from './routes/invite'
+import { Route as McpRouteImport } from './routes/mcp'
+import { Route as DotwellKnownSplatRouteImport } from './routes/[.]well-known.$'
+import { Route as ApiSplatRouteImport } from './routes/api/$'
+import { Route as ApiActivityRouteImport } from './routes/api/activity'
+import { Route as ApiContextRouteImport } from './routes/api/context'
+import { Route as ApiInviteRouteImport } from './routes/api/invite'
+import { Route as ApiLoginRouteImport } from './routes/api/login'
+import { Route as ApiMcpRouteImport } from './routes/api/mcp'
+import { Route as ApiMeRouteImport } from './routes/api/me'
+import { Route as ApiMemoriesRouteImport } from './routes/api/memories'
+import { Route as ApiNotificationsRouteImport } from './routes/api/notifications'
+import { Route as ApiRunnerRouteImport } from './routes/api/runner'
+import { Route as ApiSetupRouteImport } from './routes/api/setup'
+import { Route as ApiTriggersRouteImport } from './routes/api/triggers'
+import { Route as OauthAuthorizeRouteImport } from './routes/oauth/authorize'
+import { Route as OauthRegisterRouteImport } from './routes/oauth/register'
+import { Route as OauthTokenRouteImport } from './routes/oauth/token'
+import { Route as ApiAccountsIndexRouteImport } from './routes/api/accounts/index'
+import { Route as ApiFilesFileRouteImport } from './routes/api/files.$file'
+import { Route as ApiInvitationsIndexRouteImport } from './routes/api/invitations/index'
+import { Route as ApiLibraryIndexRouteImport } from './routes/api/library/index'
+import { Route as ApiSettingsFolderRouteImport } from './routes/api/settings.folder'
+import { Route as ApiVaultIndexRouteImport } from './routes/api/vault/index'
+import { Route as ApiWorkflowRunsRunRouteImport } from './routes/api/workflow-runs.$run'
+import { Route as ApiWorkflowsIndexRouteImport } from './routes/api/workflows/index'
+import { Route as ApiWorkflowsWorkflowRouteImport } from './routes/api/workflows/$workflow'
+import { Route as ApiAccountsNumberDeleteRouteImport } from './routes/api/accounts/$number.delete'
+import { Route as ApiAccountsNumberRoleRouteImport } from './routes/api/accounts/$number.role'
+import { Route as ApiInvitationsNumberDeleteRouteImport } from './routes/api/invitations/$number.delete'
+import { Route as ApiLibraryIdentifierFileRouteImport } from './routes/api/library/$identifier.file'
+import { Route as ApiTicketsTicketAuditRouteImport } from './routes/api/tickets/$ticket.audit'
+import { Route as ApiVaultEntryHistoryRouteImport } from './routes/api/vault/$entry.history'
+import { Route as ApiTicketsTicketPreviewsNameRouteImport } from './routes/api/tickets/$ticket.previews.$name'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +56,449 @@ const HealthzRoute = HealthzRouteImport.update({
   path: '/healthz',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InviteRoute = InviteRouteImport.update({
+  id: '/invite',
+  path: '/invite',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DotwellKnownSplatRoute = DotwellKnownSplatRouteImport.update({
+  id: '/.well-known/$',
+  path: '/.well-known/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSplatRoute = ApiSplatRouteImport.update({
+  id: '/api/$',
+  path: '/api/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiActivityRoute = ApiActivityRouteImport.update({
+  id: '/api/activity',
+  path: '/api/activity',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiContextRoute = ApiContextRouteImport.update({
+  id: '/api/context',
+  path: '/api/context',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInviteRoute = ApiInviteRouteImport.update({
+  id: '/api/invite',
+  path: '/api/invite',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiLoginRoute = ApiLoginRouteImport.update({
+  id: '/api/login',
+  path: '/api/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMcpRoute = ApiMcpRouteImport.update({
+  id: '/api/mcp',
+  path: '/api/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMeRoute = ApiMeRouteImport.update({
+  id: '/api/me',
+  path: '/api/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMemoriesRoute = ApiMemoriesRouteImport.update({
+  id: '/api/memories',
+  path: '/api/memories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiNotificationsRoute = ApiNotificationsRouteImport.update({
+  id: '/api/notifications',
+  path: '/api/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRunnerRoute = ApiRunnerRouteImport.update({
+  id: '/api/runner',
+  path: '/api/runner',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSetupRoute = ApiSetupRouteImport.update({
+  id: '/api/setup',
+  path: '/api/setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTriggersRoute = ApiTriggersRouteImport.update({
+  id: '/api/triggers',
+  path: '/api/triggers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OauthAuthorizeRoute = OauthAuthorizeRouteImport.update({
+  id: '/oauth/authorize',
+  path: '/oauth/authorize',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OauthRegisterRoute = OauthRegisterRouteImport.update({
+  id: '/oauth/register',
+  path: '/oauth/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OauthTokenRoute = OauthTokenRouteImport.update({
+  id: '/oauth/token',
+  path: '/oauth/token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAccountsIndexRoute = ApiAccountsIndexRouteImport.update({
+  id: '/api/accounts/',
+  path: '/api/accounts/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFilesFileRoute = ApiFilesFileRouteImport.update({
+  id: '/api/files/$file',
+  path: '/api/files/$file',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInvitationsIndexRoute = ApiInvitationsIndexRouteImport.update({
+  id: '/api/invitations/',
+  path: '/api/invitations/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiLibraryIndexRoute = ApiLibraryIndexRouteImport.update({
+  id: '/api/library/',
+  path: '/api/library/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSettingsFolderRoute = ApiSettingsFolderRouteImport.update({
+  id: '/api/settings/folder',
+  path: '/api/settings/folder',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiVaultIndexRoute = ApiVaultIndexRouteImport.update({
+  id: '/api/vault/',
+  path: '/api/vault/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWorkflowRunsRunRoute = ApiWorkflowRunsRunRouteImport.update({
+  id: '/api/workflow-runs/$run',
+  path: '/api/workflow-runs/$run',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWorkflowsIndexRoute = ApiWorkflowsIndexRouteImport.update({
+  id: '/api/workflows/',
+  path: '/api/workflows/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWorkflowsWorkflowRoute = ApiWorkflowsWorkflowRouteImport.update({
+  id: '/api/workflows/$workflow',
+  path: '/api/workflows/$workflow',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAccountsNumberDeleteRoute = ApiAccountsNumberDeleteRouteImport.update({
+  id: '/api/accounts/$number/delete',
+  path: '/api/accounts/$number/delete',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAccountsNumberRoleRoute = ApiAccountsNumberRoleRouteImport.update({
+  id: '/api/accounts/$number/role',
+  path: '/api/accounts/$number/role',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInvitationsNumberDeleteRoute =
+  ApiInvitationsNumberDeleteRouteImport.update({
+    id: '/api/invitations/$number/delete',
+    path: '/api/invitations/$number/delete',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiLibraryIdentifierFileRoute =
+  ApiLibraryIdentifierFileRouteImport.update({
+    id: '/api/library/$identifier/file',
+    path: '/api/library/$identifier/file',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiTicketsTicketAuditRoute = ApiTicketsTicketAuditRouteImport.update({
+  id: '/api/tickets/$ticket/audit',
+  path: '/api/tickets/$ticket/audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiVaultEntryHistoryRoute = ApiVaultEntryHistoryRouteImport.update({
+  id: '/api/vault/$entry/history',
+  path: '/api/vault/$entry/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTicketsTicketPreviewsNameRoute =
+  ApiTicketsTicketPreviewsNameRouteImport.update({
+    id: '/api/tickets/$ticket/previews/$name',
+    path: '/api/tickets/$ticket/previews/$name',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/healthz': typeof HealthzRoute
+  '/invite': typeof InviteRoute
+  '/mcp': typeof McpRoute
+  '/.well-known/$': typeof DotwellKnownSplatRoute
+  '/api/$': typeof ApiSplatRoute
+  '/api/activity': typeof ApiActivityRoute
+  '/api/context': typeof ApiContextRoute
+  '/api/invite': typeof ApiInviteRoute
+  '/api/login': typeof ApiLoginRoute
+  '/api/mcp': typeof ApiMcpRoute
+  '/api/me': typeof ApiMeRoute
+  '/api/memories': typeof ApiMemoriesRoute
+  '/api/notifications': typeof ApiNotificationsRoute
+  '/api/runner': typeof ApiRunnerRoute
+  '/api/setup': typeof ApiSetupRoute
+  '/api/triggers': typeof ApiTriggersRoute
+  '/oauth/authorize': typeof OauthAuthorizeRoute
+  '/oauth/register': typeof OauthRegisterRoute
+  '/oauth/token': typeof OauthTokenRoute
+  '/api/files/$file': typeof ApiFilesFileRoute
+  '/api/settings/folder': typeof ApiSettingsFolderRoute
+  '/api/workflow-runs/$run': typeof ApiWorkflowRunsRunRoute
+  '/api/workflows/$workflow': typeof ApiWorkflowsWorkflowRoute
+  '/api/accounts/': typeof ApiAccountsIndexRoute
+  '/api/invitations/': typeof ApiInvitationsIndexRoute
+  '/api/library/': typeof ApiLibraryIndexRoute
+  '/api/vault/': typeof ApiVaultIndexRoute
+  '/api/workflows/': typeof ApiWorkflowsIndexRoute
+  '/api/accounts/$number/delete': typeof ApiAccountsNumberDeleteRoute
+  '/api/accounts/$number/role': typeof ApiAccountsNumberRoleRoute
+  '/api/invitations/$number/delete': typeof ApiInvitationsNumberDeleteRoute
+  '/api/library/$identifier/file': typeof ApiLibraryIdentifierFileRoute
+  '/api/tickets/$ticket/audit': typeof ApiTicketsTicketAuditRoute
+  '/api/vault/$entry/history': typeof ApiVaultEntryHistoryRoute
+  '/api/tickets/$ticket/previews/$name': typeof ApiTicketsTicketPreviewsNameRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/healthz': typeof HealthzRoute
+  '/invite': typeof InviteRoute
+  '/mcp': typeof McpRoute
+  '/.well-known/$': typeof DotwellKnownSplatRoute
+  '/api/$': typeof ApiSplatRoute
+  '/api/activity': typeof ApiActivityRoute
+  '/api/context': typeof ApiContextRoute
+  '/api/invite': typeof ApiInviteRoute
+  '/api/login': typeof ApiLoginRoute
+  '/api/mcp': typeof ApiMcpRoute
+  '/api/me': typeof ApiMeRoute
+  '/api/memories': typeof ApiMemoriesRoute
+  '/api/notifications': typeof ApiNotificationsRoute
+  '/api/runner': typeof ApiRunnerRoute
+  '/api/setup': typeof ApiSetupRoute
+  '/api/triggers': typeof ApiTriggersRoute
+  '/oauth/authorize': typeof OauthAuthorizeRoute
+  '/oauth/register': typeof OauthRegisterRoute
+  '/oauth/token': typeof OauthTokenRoute
+  '/api/files/$file': typeof ApiFilesFileRoute
+  '/api/settings/folder': typeof ApiSettingsFolderRoute
+  '/api/workflow-runs/$run': typeof ApiWorkflowRunsRunRoute
+  '/api/workflows/$workflow': typeof ApiWorkflowsWorkflowRoute
+  '/api/accounts': typeof ApiAccountsIndexRoute
+  '/api/invitations': typeof ApiInvitationsIndexRoute
+  '/api/library': typeof ApiLibraryIndexRoute
+  '/api/vault': typeof ApiVaultIndexRoute
+  '/api/workflows': typeof ApiWorkflowsIndexRoute
+  '/api/accounts/$number/delete': typeof ApiAccountsNumberDeleteRoute
+  '/api/accounts/$number/role': typeof ApiAccountsNumberRoleRoute
+  '/api/invitations/$number/delete': typeof ApiInvitationsNumberDeleteRoute
+  '/api/library/$identifier/file': typeof ApiLibraryIdentifierFileRoute
+  '/api/tickets/$ticket/audit': typeof ApiTicketsTicketAuditRoute
+  '/api/vault/$entry/history': typeof ApiVaultEntryHistoryRoute
+  '/api/tickets/$ticket/previews/$name': typeof ApiTicketsTicketPreviewsNameRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/healthz': typeof HealthzRoute
+  '/invite': typeof InviteRoute
+  '/mcp': typeof McpRoute
+  '/.well-known/$': typeof DotwellKnownSplatRoute
+  '/api/$': typeof ApiSplatRoute
+  '/api/activity': typeof ApiActivityRoute
+  '/api/context': typeof ApiContextRoute
+  '/api/invite': typeof ApiInviteRoute
+  '/api/login': typeof ApiLoginRoute
+  '/api/mcp': typeof ApiMcpRoute
+  '/api/me': typeof ApiMeRoute
+  '/api/memories': typeof ApiMemoriesRoute
+  '/api/notifications': typeof ApiNotificationsRoute
+  '/api/runner': typeof ApiRunnerRoute
+  '/api/setup': typeof ApiSetupRoute
+  '/api/triggers': typeof ApiTriggersRoute
+  '/oauth/authorize': typeof OauthAuthorizeRoute
+  '/oauth/register': typeof OauthRegisterRoute
+  '/oauth/token': typeof OauthTokenRoute
+  '/api/files/$file': typeof ApiFilesFileRoute
+  '/api/settings/folder': typeof ApiSettingsFolderRoute
+  '/api/workflow-runs/$run': typeof ApiWorkflowRunsRunRoute
+  '/api/workflows/$workflow': typeof ApiWorkflowsWorkflowRoute
+  '/api/accounts/': typeof ApiAccountsIndexRoute
+  '/api/invitations/': typeof ApiInvitationsIndexRoute
+  '/api/library/': typeof ApiLibraryIndexRoute
+  '/api/vault/': typeof ApiVaultIndexRoute
+  '/api/workflows/': typeof ApiWorkflowsIndexRoute
+  '/api/accounts/$number/delete': typeof ApiAccountsNumberDeleteRoute
+  '/api/accounts/$number/role': typeof ApiAccountsNumberRoleRoute
+  '/api/invitations/$number/delete': typeof ApiInvitationsNumberDeleteRoute
+  '/api/library/$identifier/file': typeof ApiLibraryIdentifierFileRoute
+  '/api/tickets/$ticket/audit': typeof ApiTicketsTicketAuditRoute
+  '/api/vault/$entry/history': typeof ApiVaultEntryHistoryRoute
+  '/api/tickets/$ticket/previews/$name': typeof ApiTicketsTicketPreviewsNameRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/healthz'
+  fullPaths:
+    | '/'
+    | '/healthz'
+    | '/invite'
+    | '/mcp'
+    | '/.well-known/$'
+    | '/api/$'
+    | '/api/activity'
+    | '/api/context'
+    | '/api/invite'
+    | '/api/login'
+    | '/api/mcp'
+    | '/api/me'
+    | '/api/memories'
+    | '/api/notifications'
+    | '/api/runner'
+    | '/api/setup'
+    | '/api/triggers'
+    | '/oauth/authorize'
+    | '/oauth/register'
+    | '/oauth/token'
+    | '/api/files/$file'
+    | '/api/settings/folder'
+    | '/api/workflow-runs/$run'
+    | '/api/workflows/$workflow'
+    | '/api/accounts/'
+    | '/api/invitations/'
+    | '/api/library/'
+    | '/api/vault/'
+    | '/api/workflows/'
+    | '/api/accounts/$number/delete'
+    | '/api/accounts/$number/role'
+    | '/api/invitations/$number/delete'
+    | '/api/library/$identifier/file'
+    | '/api/tickets/$ticket/audit'
+    | '/api/vault/$entry/history'
+    | '/api/tickets/$ticket/previews/$name'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/healthz'
-  id: '__root__' | '/' | '/healthz'
+  to:
+    | '/'
+    | '/healthz'
+    | '/invite'
+    | '/mcp'
+    | '/.well-known/$'
+    | '/api/$'
+    | '/api/activity'
+    | '/api/context'
+    | '/api/invite'
+    | '/api/login'
+    | '/api/mcp'
+    | '/api/me'
+    | '/api/memories'
+    | '/api/notifications'
+    | '/api/runner'
+    | '/api/setup'
+    | '/api/triggers'
+    | '/oauth/authorize'
+    | '/oauth/register'
+    | '/oauth/token'
+    | '/api/files/$file'
+    | '/api/settings/folder'
+    | '/api/workflow-runs/$run'
+    | '/api/workflows/$workflow'
+    | '/api/accounts'
+    | '/api/invitations'
+    | '/api/library'
+    | '/api/vault'
+    | '/api/workflows'
+    | '/api/accounts/$number/delete'
+    | '/api/accounts/$number/role'
+    | '/api/invitations/$number/delete'
+    | '/api/library/$identifier/file'
+    | '/api/tickets/$ticket/audit'
+    | '/api/vault/$entry/history'
+    | '/api/tickets/$ticket/previews/$name'
+  id:
+    | '__root__'
+    | '/'
+    | '/healthz'
+    | '/invite'
+    | '/mcp'
+    | '/.well-known/$'
+    | '/api/$'
+    | '/api/activity'
+    | '/api/context'
+    | '/api/invite'
+    | '/api/login'
+    | '/api/mcp'
+    | '/api/me'
+    | '/api/memories'
+    | '/api/notifications'
+    | '/api/runner'
+    | '/api/setup'
+    | '/api/triggers'
+    | '/oauth/authorize'
+    | '/oauth/register'
+    | '/oauth/token'
+    | '/api/files/$file'
+    | '/api/settings/folder'
+    | '/api/workflow-runs/$run'
+    | '/api/workflows/$workflow'
+    | '/api/accounts/'
+    | '/api/invitations/'
+    | '/api/library/'
+    | '/api/vault/'
+    | '/api/workflows/'
+    | '/api/accounts/$number/delete'
+    | '/api/accounts/$number/role'
+    | '/api/invitations/$number/delete'
+    | '/api/library/$identifier/file'
+    | '/api/tickets/$ticket/audit'
+    | '/api/vault/$entry/history'
+    | '/api/tickets/$ticket/previews/$name'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   HealthzRoute: typeof HealthzRoute
+  InviteRoute: typeof InviteRoute
+  McpRoute: typeof McpRoute
+  DotwellKnownSplatRoute: typeof DotwellKnownSplatRoute
+  ApiSplatRoute: typeof ApiSplatRoute
+  ApiActivityRoute: typeof ApiActivityRoute
+  ApiContextRoute: typeof ApiContextRoute
+  ApiInviteRoute: typeof ApiInviteRoute
+  ApiLoginRoute: typeof ApiLoginRoute
+  ApiMcpRoute: typeof ApiMcpRoute
+  ApiMeRoute: typeof ApiMeRoute
+  ApiMemoriesRoute: typeof ApiMemoriesRoute
+  ApiNotificationsRoute: typeof ApiNotificationsRoute
+  ApiRunnerRoute: typeof ApiRunnerRoute
+  ApiSetupRoute: typeof ApiSetupRoute
+  ApiTriggersRoute: typeof ApiTriggersRoute
+  OauthAuthorizeRoute: typeof OauthAuthorizeRoute
+  OauthRegisterRoute: typeof OauthRegisterRoute
+  OauthTokenRoute: typeof OauthTokenRoute
+  ApiFilesFileRoute: typeof ApiFilesFileRoute
+  ApiSettingsFolderRoute: typeof ApiSettingsFolderRoute
+  ApiWorkflowRunsRunRoute: typeof ApiWorkflowRunsRunRoute
+  ApiWorkflowsWorkflowRoute: typeof ApiWorkflowsWorkflowRoute
+  ApiAccountsIndexRoute: typeof ApiAccountsIndexRoute
+  ApiInvitationsIndexRoute: typeof ApiInvitationsIndexRoute
+  ApiLibraryIndexRoute: typeof ApiLibraryIndexRoute
+  ApiVaultIndexRoute: typeof ApiVaultIndexRoute
+  ApiWorkflowsIndexRoute: typeof ApiWorkflowsIndexRoute
+  ApiAccountsNumberDeleteRoute: typeof ApiAccountsNumberDeleteRoute
+  ApiAccountsNumberRoleRoute: typeof ApiAccountsNumberRoleRoute
+  ApiInvitationsNumberDeleteRoute: typeof ApiInvitationsNumberDeleteRoute
+  ApiLibraryIdentifierFileRoute: typeof ApiLibraryIdentifierFileRoute
+  ApiTicketsTicketAuditRoute: typeof ApiTicketsTicketAuditRoute
+  ApiVaultEntryHistoryRoute: typeof ApiVaultEntryHistoryRoute
+  ApiTicketsTicketPreviewsNameRoute: typeof ApiTicketsTicketPreviewsNameRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +517,284 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HealthzRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/invite': {
+      id: '/invite'
+      path: '/invite'
+      fullPath: '/invite'
+      preLoaderRoute: typeof InviteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/$': {
+      id: '/.well-known/$'
+      path: '/.well-known/$'
+      fullPath: '/.well-known/$'
+      preLoaderRoute: typeof DotwellKnownSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/$': {
+      id: '/api/$'
+      path: '/api/$'
+      fullPath: '/api/$'
+      preLoaderRoute: typeof ApiSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/activity': {
+      id: '/api/activity'
+      path: '/api/activity'
+      fullPath: '/api/activity'
+      preLoaderRoute: typeof ApiActivityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/context': {
+      id: '/api/context'
+      path: '/api/context'
+      fullPath: '/api/context'
+      preLoaderRoute: typeof ApiContextRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/invite': {
+      id: '/api/invite'
+      path: '/api/invite'
+      fullPath: '/api/invite'
+      preLoaderRoute: typeof ApiInviteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/login': {
+      id: '/api/login'
+      path: '/api/login'
+      fullPath: '/api/login'
+      preLoaderRoute: typeof ApiLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mcp': {
+      id: '/api/mcp'
+      path: '/api/mcp'
+      fullPath: '/api/mcp'
+      preLoaderRoute: typeof ApiMcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/me': {
+      id: '/api/me'
+      path: '/api/me'
+      fullPath: '/api/me'
+      preLoaderRoute: typeof ApiMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/memories': {
+      id: '/api/memories'
+      path: '/api/memories'
+      fullPath: '/api/memories'
+      preLoaderRoute: typeof ApiMemoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/notifications': {
+      id: '/api/notifications'
+      path: '/api/notifications'
+      fullPath: '/api/notifications'
+      preLoaderRoute: typeof ApiNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/runner': {
+      id: '/api/runner'
+      path: '/api/runner'
+      fullPath: '/api/runner'
+      preLoaderRoute: typeof ApiRunnerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/setup': {
+      id: '/api/setup'
+      path: '/api/setup'
+      fullPath: '/api/setup'
+      preLoaderRoute: typeof ApiSetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/triggers': {
+      id: '/api/triggers'
+      path: '/api/triggers'
+      fullPath: '/api/triggers'
+      preLoaderRoute: typeof ApiTriggersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oauth/authorize': {
+      id: '/oauth/authorize'
+      path: '/oauth/authorize'
+      fullPath: '/oauth/authorize'
+      preLoaderRoute: typeof OauthAuthorizeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oauth/register': {
+      id: '/oauth/register'
+      path: '/oauth/register'
+      fullPath: '/oauth/register'
+      preLoaderRoute: typeof OauthRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oauth/token': {
+      id: '/oauth/token'
+      path: '/oauth/token'
+      fullPath: '/oauth/token'
+      preLoaderRoute: typeof OauthTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/accounts/': {
+      id: '/api/accounts/'
+      path: '/api/accounts'
+      fullPath: '/api/accounts/'
+      preLoaderRoute: typeof ApiAccountsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/files/$file': {
+      id: '/api/files/$file'
+      path: '/api/files/$file'
+      fullPath: '/api/files/$file'
+      preLoaderRoute: typeof ApiFilesFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/invitations/': {
+      id: '/api/invitations/'
+      path: '/api/invitations'
+      fullPath: '/api/invitations/'
+      preLoaderRoute: typeof ApiInvitationsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/library/': {
+      id: '/api/library/'
+      path: '/api/library'
+      fullPath: '/api/library/'
+      preLoaderRoute: typeof ApiLibraryIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/settings/folder': {
+      id: '/api/settings/folder'
+      path: '/api/settings/folder'
+      fullPath: '/api/settings/folder'
+      preLoaderRoute: typeof ApiSettingsFolderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/vault/': {
+      id: '/api/vault/'
+      path: '/api/vault'
+      fullPath: '/api/vault/'
+      preLoaderRoute: typeof ApiVaultIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/workflow-runs/$run': {
+      id: '/api/workflow-runs/$run'
+      path: '/api/workflow-runs/$run'
+      fullPath: '/api/workflow-runs/$run'
+      preLoaderRoute: typeof ApiWorkflowRunsRunRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/workflows/': {
+      id: '/api/workflows/'
+      path: '/api/workflows'
+      fullPath: '/api/workflows/'
+      preLoaderRoute: typeof ApiWorkflowsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/workflows/$workflow': {
+      id: '/api/workflows/$workflow'
+      path: '/api/workflows/$workflow'
+      fullPath: '/api/workflows/$workflow'
+      preLoaderRoute: typeof ApiWorkflowsWorkflowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/accounts/$number/delete': {
+      id: '/api/accounts/$number/delete'
+      path: '/api/accounts/$number/delete'
+      fullPath: '/api/accounts/$number/delete'
+      preLoaderRoute: typeof ApiAccountsNumberDeleteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/accounts/$number/role': {
+      id: '/api/accounts/$number/role'
+      path: '/api/accounts/$number/role'
+      fullPath: '/api/accounts/$number/role'
+      preLoaderRoute: typeof ApiAccountsNumberRoleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/invitations/$number/delete': {
+      id: '/api/invitations/$number/delete'
+      path: '/api/invitations/$number/delete'
+      fullPath: '/api/invitations/$number/delete'
+      preLoaderRoute: typeof ApiInvitationsNumberDeleteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/library/$identifier/file': {
+      id: '/api/library/$identifier/file'
+      path: '/api/library/$identifier/file'
+      fullPath: '/api/library/$identifier/file'
+      preLoaderRoute: typeof ApiLibraryIdentifierFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/tickets/$ticket/audit': {
+      id: '/api/tickets/$ticket/audit'
+      path: '/api/tickets/$ticket/audit'
+      fullPath: '/api/tickets/$ticket/audit'
+      preLoaderRoute: typeof ApiTicketsTicketAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/vault/$entry/history': {
+      id: '/api/vault/$entry/history'
+      path: '/api/vault/$entry/history'
+      fullPath: '/api/vault/$entry/history'
+      preLoaderRoute: typeof ApiVaultEntryHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/tickets/$ticket/previews/$name': {
+      id: '/api/tickets/$ticket/previews/$name'
+      path: '/api/tickets/$ticket/previews/$name'
+      fullPath: '/api/tickets/$ticket/previews/$name'
+      preLoaderRoute: typeof ApiTicketsTicketPreviewsNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   HealthzRoute: HealthzRoute,
+  InviteRoute: InviteRoute,
+  McpRoute: McpRoute,
+  DotwellKnownSplatRoute: DotwellKnownSplatRoute,
+  ApiSplatRoute: ApiSplatRoute,
+  ApiActivityRoute: ApiActivityRoute,
+  ApiContextRoute: ApiContextRoute,
+  ApiInviteRoute: ApiInviteRoute,
+  ApiLoginRoute: ApiLoginRoute,
+  ApiMcpRoute: ApiMcpRoute,
+  ApiMeRoute: ApiMeRoute,
+  ApiMemoriesRoute: ApiMemoriesRoute,
+  ApiNotificationsRoute: ApiNotificationsRoute,
+  ApiRunnerRoute: ApiRunnerRoute,
+  ApiSetupRoute: ApiSetupRoute,
+  ApiTriggersRoute: ApiTriggersRoute,
+  OauthAuthorizeRoute: OauthAuthorizeRoute,
+  OauthRegisterRoute: OauthRegisterRoute,
+  OauthTokenRoute: OauthTokenRoute,
+  ApiFilesFileRoute: ApiFilesFileRoute,
+  ApiSettingsFolderRoute: ApiSettingsFolderRoute,
+  ApiWorkflowRunsRunRoute: ApiWorkflowRunsRunRoute,
+  ApiWorkflowsWorkflowRoute: ApiWorkflowsWorkflowRoute,
+  ApiAccountsIndexRoute: ApiAccountsIndexRoute,
+  ApiInvitationsIndexRoute: ApiInvitationsIndexRoute,
+  ApiLibraryIndexRoute: ApiLibraryIndexRoute,
+  ApiVaultIndexRoute: ApiVaultIndexRoute,
+  ApiWorkflowsIndexRoute: ApiWorkflowsIndexRoute,
+  ApiAccountsNumberDeleteRoute: ApiAccountsNumberDeleteRoute,
+  ApiAccountsNumberRoleRoute: ApiAccountsNumberRoleRoute,
+  ApiInvitationsNumberDeleteRoute: ApiInvitationsNumberDeleteRoute,
+  ApiLibraryIdentifierFileRoute: ApiLibraryIdentifierFileRoute,
+  ApiTicketsTicketAuditRoute: ApiTicketsTicketAuditRoute,
+  ApiVaultEntryHistoryRoute: ApiVaultEntryHistoryRoute,
+  ApiTicketsTicketPreviewsNameRoute: ApiTicketsTicketPreviewsNameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

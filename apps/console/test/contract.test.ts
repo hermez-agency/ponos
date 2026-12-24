@@ -1,0 +1,507 @@
+/**
+ * The contract: the installed console and the rewritten one, on one board, asked the same
+ * things and answering the same — the status, the headers and the body.
+ *
+ * Two processes, as they are run, and nothing of either is replaced. What a request may
+ * differ by is said once, in `alike`; anything else that differs is a gap to close, or one
+ * to write in notes/reecriture-typescript/parite.md.
+ */
+
+import { createHash } from "node:crypto"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+
+import { beforeAll, describe, expect, test } from "vitest"
+
+import { type Answer, ask, type Asked, builtConsole, type Home, home, pythonConsole, seed } from "./support.ts"
+
+const TOKEN = "a-token-somebody-chose"
+const KEY = { Authorization: `Bearer ${TOKEN}` }
+const HTML = { Accept: "text/html,application/xhtml+xml,*/*;q=0.8" }
+
+/** What the connection says of itself, and not the console of its answer. */
+const OF_THE_WIRE = ["date", "content-length", "connection", "keep-alive", "transfer-encoding"]
+
+/** What each console draws for itself: it cannot be the same twice. */
+const DRAWN: [RegExp, string][] = [
+  [/\b(a\d+\.)?\d{10}\.[0-9a-f]{64}\b/g, "SIGNED"],
+  [/(code=|"access_token":"|"refresh_token":"|"client_secret":")[\w.-]{20,}/g, "$1DRAWN"],
+  [/"client_id":"[^"]+"/g, '"client_id":"DRAWN"'],
+  [/"(id|client_id_issued_at)":\d+/g, '"$1":0'],
+  [/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[^"]*/g, "MOMENT"],
+]
+
+/** An answer without the port it came from; `drawn`, without what was drawn for it either. */
+function alike({ status, headers, body }: Answer, address: string, drawn: boolean): Answer {
+  const { port } = new URL(address)
+  const kept = Object.entries(headers).filter(([name]) => !OF_THE_WIRE.includes(name))
+  const said = JSON.stringify({ status, headers: Object.fromEntries(kept), body })
+    .replaceAll(`127.0.0.1:${port}`, "HERE")
+    .replaceAll(`127.0.0.1%3A${port}`, "HERE")
+    .replaceAll(`ponos_token_${port}`, "COOKIE")
+  return JSON.parse(drawn ? DRAWN.reduce((text, [found, instead]) => text.replace(found, instead), said) : said)
+}
+
+/** The two consoles, and what one is asked and the other as well. */
+interface Pair {
+  python: string
+  built: string
+}
+type Said = Asked | ((address: string) => Asked)
+
+async function pair(at: Home, code = ""): Promise<Pair> {
+  const [python, built] = await Promise.all([pythonConsole(at, code), builtConsole(at)])
+  return { python, built }
+}
+
+/** The same request to both; the Python's answer is the one expected. Both answers, whole. */
+async function both({ python, built }: Pair, method: string, path: string, said: Said = {}, drawn = false) {
+  const asked = (address: string) => ask(address, method, path, typeof said === "function" ? said(address) : said)
+  const [theirs, ours] = await Promise.all([asked(python), asked(built)])
+  expect(alike(ours, built, drawn), `${method} ${path}`).toEqual(alike(theirs, python, drawn))
+  return { python: theirs, built: ours }
+}
+
+/** An address of its own for every guess: the wait after a wrong one is another case's. */
+let callers = 0
+function from() {
+  callers += 1
+  return { "X-Forwarded-For": `203.0.113.${callers}` }
+}
+
+function form(fields: Record<string, string>): string {
+  return new URLSearchParams(fields).toString()
+}
+
+/** One field of a JSON answer. */
+function token({ body }: Answer, name: string): string {
+  return String((body as Record<string, unknown>)[name])
+}
+
+/** The number of an invitation just drawn. */
+function drawnAs({ body }: Answer): number {
+  return (body as { invitation: { id: number } }).invitation.id
+}
+
+/** The code a consent's redirect carries. */
+function codeOf({ headers }: Answer): string {
+  return new URL(headers["location"] ?? "").searchParams.get("code") ?? ""
+}
+
+function session({ headers }: Answer): string {
+  return headers["set-cookie"]?.split(";")[0]?.split("=")[1] ?? ""
+}
+
+/** The same session to each, under the cookie of its port. */
+function holding(cookie: string, body?: unknown) {
+  return (address: string): Asked => ({
+    headers: { Cookie: `ponos_token_${new URL(address).port}=${cookie}` },
+    ...(body !== undefined && { body }),
+  })
+}
+
+/** An invitation taken, from an address of its own. */
+function joining(code: string, email: string, password = "long enough"): Asked {
+  return { headers: from(), body: { code, name: "Tom", email, password } }
+}
+
+const at = home('[web]\nurl = "https://ponos.example"\n', { PONOS_WEB_TOKEN: TOKEN })
+const drawn = seed(at)
+let consoles: Pair
+beforeAll(async () => {
+  consoles = await pair(at)
+}, 60_000)
+
+const { project, ticket, public: publicId, workflow, run, over, entry, page_file: pageFile, files } = drawn
+const [pdf, notes, logo] = files
+const NOBODY = "0".repeat(32)
+
+describe("every reading answers what the Python answers", () => {
+  test.each([
+    [200, "/healthz"],
+    [200, "/api/me"],
+    [200, "/api/runner"],
+    [200, "/api/context"],
+    [200, "/api/mcp"],
+    [200, "/api/accounts"],
+    [200, "/api/notifications"],
+    [200, "/api/triggers"],
+    [200, "/api/vault"],
+    [200, `/api/vault/${entry}/history`],
+    [404, "/api/vault/nothing/history"],
+    [200, "/api/memories"],
+    [200, "/api/memories?scope=global"],
+    [200, `/api/memories?scope=${project}&kind=project`],
+    [200, "/api/memories?status=proposed"],
+    [200, "/api/memories?search=PNPM"],
+    [200, "/api/activity"],
+    [200, "/api/activity?per_page=3"],
+    [200, "/api/activity?per_page=3&page=2"],
+    [200, "/api/activity?per_page=0&page=-1"],
+    [400, "/api/activity?per_page=x"],
+    [200, `/api/activity?project=${project}&type=ticket.created,session.done`],
+    [200, "/api/activity?type=vault.created,nonsense"],
+    [200, "/api/activity?since=2026-11-03T00:00:00%2B00:00&until=2026-11-06T00:00:00%2B00:00"],
+    [200, "/api/library"],
+    [200, `/api/library?project=${project}`],
+    [200, "/api/library?tag=été&search=NOTES".replace("été", encodeURIComponent("été"))],
+    [200, `/api/library/${pdf}/file`],
+    [200, `/api/library/${pdf}/file?download=1`],
+    [200, `/api/library/${notes}/file`],
+    [200, `/api/library/${logo}/file`],
+    [404, "/api/library/999/file"],
+    [400, "/api/library/x/file"],
+    [200, "/api/workflows"],
+    [200, `/api/workflows/${workflow}`],
+    [404, `/api/workflows/${NOBODY}`],
+    [200, `/api/workflow-runs/${run}`],
+    [200, `/api/workflow-runs/${over}`],
+    [404, `/api/workflow-runs/${NOBODY}`],
+    [200, `/api/tickets/${ticket}/audit`],
+    [200, `/api/tickets/${publicId}/audit`],
+    [200, `/api/tickets/${publicId?.toLowerCase()}/audit`],
+    [200, `/api/tickets/${NOBODY}/audit`],
+    [200, `/api/tickets/${ticket}/previews/accueil-1.png`],
+    [404, `/api/tickets/${ticket}/previews/nothing.png`],
+    [404, `/api/tickets/${ticket}/previews/..%2F..%2Fponos.db`],
+    [200, `/api/files/${pageFile}`],
+    [404, `/api/files/${NOBODY}`],
+    [200, "/api/settings/folder"],
+    [200, "/api/settings/folder?path=/"],
+    [200, "/api/settings/folder?path=/usr/b"],
+    [200, "/api/settings/folder?path=~/."],
+    [200, "/api/settings/folder?path=/nowhere/at-all"],
+    [200, "/.well-known/oauth-protected-resource"],
+    [200, "/.well-known/oauth-protected-resource/mcp"],
+    [200, "/.well-known/oauth-authorization-server"],
+    [200, "/.well-known/openid-configuration"],
+    [404, "/.well-known/nothing"],
+    [200, "/invite?code=nothing"],
+    [401, "/mcp"],
+  ])("%i %s", async (status, path) => {
+    // Said here too: two consoles that refuse everything answer alike.
+    expect((await both(consoles, "GET", path, { headers: KEY })).built.status).toBe(status)
+  })
+})
+
+describe("the door refuses what the Python's refuses", () => {
+  test.each<[number, string, string, Record<string, string>]>([
+    [401, "GET", "/", {}],
+    [401, "GET", "/", { "Accept-Language": "fr-FR,fr;q=0.9" }],
+    [401, "GET", "/?token=wrong", from()],
+    [401, "GET", "/", { Cookie: "ponos_token=another" }],
+    [401, "GET", "/nowhere", HTML],
+    [401, "GET", "/api/me", {}],
+    [401, "GET", "/api/inconnu", {}],
+    [401, "GET", "/openapi.json", {}],
+    [401, "GET", "/api/me", { Authorization: "Bearer wrong", ...from() }],
+    [401, "POST", "/api/invitations", {}],
+    [404, "POST", "/api/login", {}],
+    [403, "POST", "/api/login", { "X-Ponos": "" }],
+    [404, "POST", "/api/setup", {}],
+    [200, "HEAD", "/healthz", {}],
+    [200, "GET", "/healthz/", {}],
+    [401, "HEAD", "/", {}],
+    [303, "GET", `/?token=${TOKEN}`, {}],
+    [303, "GET", `/?view=console/projects/list&token=${TOKEN}&variant=table`, { "X-Forwarded-Proto": "https" }],
+    [200, "GET", "/api/me", { Cookie: `ponos_token=${TOKEN}` }],
+    [200, "GET", "/api/me", { ...KEY, "X-Forwarded-Proto": "https" }],
+    [200, "GET", "/api/me/", KEY],
+    [404, "GET", "/api/inconnu", { ...KEY, ...HTML }],
+    [404, "GET", "/nowhere", KEY],
+    [404, "GET", "/%C3%A9t%C3%A9", KEY],
+    [403, "GET", "/api/me", { ...KEY, Host: "evil.example" }],
+    [403, "GET", "/healthz", { Host: "evil.example" }],
+    [200, "GET", "/api/me", { ...KEY, Host: "ponos.example" }],
+    [200, "GET", "/api/me", { ...KEY, Origin: "http://evil.example" }],
+    [403, "POST", "/api/invitations", { ...KEY, Origin: "http://evil.example" }],
+    [403, "POST", "/api/invitations", { ...KEY, Origin: "null" }],
+    [403, "POST", "/api/invitations", { ...KEY, "X-Ponos": "" }],
+    [303, "GET", "/objectifs", { ...KEY, ...HTML }],
+    [303, "GET", "/reglages/", { ...KEY, ...HTML }],
+    [303, "GET", `/tickets/${ticket}`, { ...KEY, ...HTML }],
+    [303, "GET", `/tickets/${publicId}`, { ...KEY, ...HTML }],
+    [303, "GET", `/tickets/${NOBODY}`, { ...KEY, ...HTML }],
+  ])("%i %s %s", async (status, method, path, headers) => {
+    const { built } = await both(consoles, method, path, { headers, ...(method === "POST" && { body: {} }) })
+    expect(built.status).toBe(status)
+  })
+
+  test("the page's own address may write, and so may the one `web.url` names", async () => {
+    for (const origin of [null, "https://ponos.example"]) {
+      const said = (address: string) => ({ headers: { ...KEY, Origin: origin ?? address }, body: { role: "nobody" } })
+      const { built } = await both(consoles, "POST", "/api/invitations", said)
+      expect(built.status).toBe(400)
+    }
+  })
+
+  test("a right token waits after a wrong one, and the console's cookie does not", async () => {
+    const caller = from()
+    const wrong = await both(consoles, "GET", "/api/me", { headers: { Authorization: "Bearer nope", ...caller } })
+    const right = await both(consoles, "GET", "/api/me", { headers: { ...KEY, ...caller } })
+    const cookie = await both(consoles, "GET", "/api/me", { headers: { Cookie: `ponos_token=${TOKEN}`, ...caller } })
+    expect([wrong, right, cookie].map(({ built }) => built.status)).toEqual([401, 429, 200])
+    expect(right.built.headers["retry-after"]).toBe("1")
+  })
+})
+
+describe("the MCP server's keys are given as the Python gives them", () => {
+  const callback = "https://claude.ai/api/mcp/auth_callback"
+  const verifier = "v".repeat(50)
+  const FORM = { "Content-Type": "application/x-www-form-urlencoded", "X-Ponos": "" }
+  const asking = {
+    response_type: "code",
+    client_id: drawn["client"] ?? "",
+    redirect_uri: callback,
+    code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+    code_challenge_method: "S256",
+    scope: "read write",
+    state: "s-1",
+  }
+  test.each<[number, unknown]>([
+    [201, { client_name: "Un client", redirect_uris: [callback] }],
+    [201, { redirect_uris: ["http://127.0.0.1:4711/cb"], token_endpoint_auth_method: "client_secret_post" }],
+    [400, { redirect_uris: ["http://evil.example/cb"] }],
+    [400, { redirect_uris: [] }],
+    [400, {}],
+    [400, "not JSON"],
+    [400, "[]"],
+  ])("a registration: %i %j", async (status, body) => {
+    const { built } = await both(consoles, "POST", "/oauth/register", { headers: from(), body }, true)
+    expect(built.status).toBe(status)
+  })
+
+  test.each<[number, Record<string, string>, Record<string, string>]>([
+    [200, {}, {}],
+    [200, {}, { "Accept-Language": "fr" }],
+    [200, { scope: "read" }, KEY],
+    [200, { state: "" }, KEY],
+    [400, { redirect_uri: "https://evil.example/cb" }, {}],
+    [400, { client_id: "nobody" }, {}],
+    [302, { code_challenge_method: "plain" }, {}],
+    [302, { response_type: "token" }, {}],
+    [302, { code_challenge: "" }, {}],
+    [302, { scope: "everything" }, {}],
+  ])("a consent asked: %i %j %j", async (status, given, headers) => {
+    const { built } = await both(consoles, "GET", `/oauth/authorize?${form({ ...asking, ...given })}`, { headers })
+    expect(built.status).toBe(status)
+  })
+
+  const decided = (fields: Record<string, string>, headers: Record<string, string> = {}): Said => (address) => ({
+    headers: { ...FORM, Origin: address, ...headers },
+    body: form({ ...asking, ...fields }),
+  })
+
+  test("a consent refused, forged, or without the way in", async () => {
+    const answers = [
+      await both(consoles, "POST", "/oauth/authorize", decided({ decision: "deny", token: TOKEN })),
+      await both(consoles, "POST", "/oauth/authorize", decided({ decision: "allow", token: "nope" }, from())),
+      await both(consoles, "POST", "/oauth/authorize", decided({ decision: "allow" }, from())),
+      await both(
+        consoles,
+        "POST",
+        "/oauth/authorize",
+        decided({ decision: "allow", token: TOKEN }, { Origin: "http://evil.example" }),
+      ),
+    ]
+    expect(answers.map(({ built }) => built.status)).toEqual([302, 401, 401, 403])
+  })
+
+  test("a code is good once and with its verifier, and a refresh turns over", async () => {
+    const consented = async (fields: Record<string, string> = {}) => {
+      const given = await both(consoles, "POST", "/oauth/authorize", decided({ decision: "allow", token: TOKEN, ...fields }), true)
+      expect(given.built.status).toBe(302)
+      // Each code to the other console: they are drawn on one board, and either takes it.
+      return { python: codeOf(given.built), built: codeOf(given.python) }
+    }
+    const exchanged = (codes: { python: string; built: string }, fields: Record<string, string>) =>
+      both(
+        consoles,
+        "POST",
+        "/oauth/token",
+        (address) => {
+          const own = address === consoles.python ? codes.python : codes.built
+          const named = fields["grant_type"] === "refresh_token" ? { refresh_token: own } : { code: own }
+          return { headers: FORM, body: form({ client_id: asking.client_id, ...named, ...fields }) }
+        },
+        true,
+      )
+    const exchange = { grant_type: "authorization_code", redirect_uri: callback, code_verifier: verifier }
+
+    const spent = await consented()
+    expect((await exchanged(spent, { ...exchange, code_verifier: "w".repeat(50) })).built.status).toBe(400)
+    expect((await exchanged(spent, exchange)).built.status).toBe(400)
+
+    const kept = await exchanged(await consented({ write: "1" }), exchange)
+    expect(kept.built.body).toMatchObject({ scope: "read write", token_type: "Bearer" })
+    const refresh = { python: token(kept.python, "refresh_token"), built: token(kept.built, "refresh_token") }
+    const turned = await exchanged(refresh, { grant_type: "refresh_token" })
+    expect(turned.built.status).toBe(200)
+    const used = { headers: { Authorization: `Bearer ${token(turned.python, "access_token")}` } }
+    expect((await both(consoles, "GET", "/mcp", used)).built.status).toBe(405)
+    // Presented twice: copied. The whole client goes with it, on both.
+    const again = { python: refresh.python, built: refresh.python }
+    expect((await exchanged(again, { grant_type: "refresh_token" })).built.status).toBe(400)
+    expect((await both(consoles, "GET", "/mcp", used)).built.status).toBe(401)
+  })
+
+  test("a key read on both, and what a form may get wrong", async () => {
+    const key = { Authorization: `Bearer ${drawn["reading"]}` }
+    expect((await both(consoles, "GET", "/mcp", { headers: key })).built.status).toBe(405)
+    expect((await both(consoles, "POST", "/mcp", { headers: key, body: "not JSON" })).built.status).toBe(400)
+    expect((await both(consoles, "POST", "/mcp", { headers: KEY, body: {} })).built.status).toBe(401)
+    const client = { client_id: asking.client_id }
+    for (const [status, fields] of [
+      [401, {}],
+      [400, { ...client, grant_type: "password" }],
+      [400, { ...client, grant_type: "refresh_token", refresh_token: "nope" }],
+    ] as const) {
+      const { built } = await both(consoles, "POST", "/oauth/token", { headers: FORM, body: form(fields) })
+      expect(built.status).toBe(status)
+    }
+  })
+})
+
+describe("a console opened by an email, and shared", () => {
+  const PASSWORD = "one I remember"
+  const shared = home('[web]\nemail = "salva@example.com"\n', { PONOS_WEB_PASSWORD: PASSWORD })
+  let signed: Pair
+  beforeAll(async () => {
+    signed = await pair(shared)
+  }, 60_000)
+
+  const login = (email: string, password: string, headers: Record<string, string> = from()) =>
+    both(signed, "POST", "/api/login", { headers, body: { email, password } }, true)
+
+  test("the page that asks, and what a form gets wrong", async () => {
+    expect((await both(signed, "GET", "/")).built.status).toBe(401)
+    expect((await both(signed, "GET", "/", { headers: { "Accept-Language": "fr" } })).built.status).toBe(401)
+    expect((await login("salva@example.com", "wrong")).built.status).toBe(401)
+    for (const body of ["not JSON", "[]", {}, { email: 3 }]) {
+      const { built } = await both(signed, "POST", "/api/login", { headers: from(), body })
+      expect([400, 401]).toContain(built.status)
+    }
+  })
+
+  test("a session given by the one opens the other, over HTTPS too", async () => {
+    const given = await login("Salva@Example.com", PASSWORD)
+    const https = { ...from(), "X-Forwarded-Proto": "https" }
+    const secure = await login("salva@example.com", PASSWORD, https)
+    expect(secure.built.headers["set-cookie"]).toContain("; Secure")
+    for (const cookie of [session(given.python), session(given.built)]) {
+      const { built } = await both(signed, "GET", "/api/me", holding(cookie))
+      expect(built.body).toMatchObject({ email: "salva@example.com", role: "admin", owner: true })
+    }
+    // The password typed opened the vault, on the console it was typed in.
+    expect((await ask(signed.built, "GET", "/api/vault", holding(session(given.built))(signed.built))).body).toMatchObject({
+      proven: true,
+    })
+  })
+
+  test("an invitation makes one account, and a role is what it may do", async () => {
+    const owner = session((await login("salva@example.com", PASSWORD)).python)
+    const invited = async (role: string) => {
+      const { python, built } = await both(signed, "POST", "/api/invitations", holding(owner, { role }), true)
+      return [python, built].map(({ body }) => new URL((body as { link: string }).link).searchParams.get("code") ?? "")
+    }
+    const [first = "", second = ""] = await invited("reader")
+    for (const code of [first, second]) {
+      expect((await both(signed, "GET", `/invite?code=${code}`)).built.body).toContain("<form")
+    }
+    const short = await both(signed, "POST", "/api/invite", joining(first, "tom@example.com", "short"))
+    expect(short.built.status).toBe(400)
+    // Each console makes one: the other's link is spent on both.
+    const theirs = await ask(signed.python, "POST", "/api/invite", joining(first, "tom@example.com"))
+    const ours = await ask(signed.built, "POST", "/api/invite", joining(second, "lea@example.com"))
+    expect([theirs.status, ours.status]).toEqual([200, 200])
+    expect(alike(ours, signed.built, true).headers).toEqual(alike(theirs, signed.python, true).headers)
+    for (const code of [first, second]) {
+      expect((await both(signed, "POST", "/api/invite", joining(code, "x@example.com"))).built.status).toBe(403)
+    }
+
+    for (const cookie of [session(theirs), session(ours)]) {
+      const { built } = await both(signed, "GET", "/api/me", holding(cookie))
+      expect(built.body).toMatchObject({ role: "reader", owner: false, shared: true })
+      for (const [method, path] of [
+        ["GET", "/api/accounts"],
+        ["GET", "/api/vault"],
+        ["GET", "/api/settings/folder"],
+        ["POST", "/api/invitations"],
+        ["POST", "/api/tickets"],
+        ["POST", "/api/settings"],
+        ["GET", "/api/%61ccounts"],
+        ["GET", "/api/accounts/"],
+      ] as const) {
+        const refused = await both(signed, method, path, holding(cookie, method === "POST" ? {} : undefined))
+        expect(refused.built.status, `${method} ${path}`).toBe(403)
+      }
+    }
+
+    const listed = await both(signed, "GET", "/api/accounts", holding(owner))
+    const { accounts } = listed.built.body as { accounts: { id: number }[] }
+    const [, tom] = accounts
+    const role = (given: unknown) => both(signed, "POST", `/api/accounts/${tom?.id}/role`, holding(owner, given))
+    expect((await role({ role: "member" })).built.body).toMatchObject({ role: "member" })
+    expect((await role({ role: "owner" })).built.status).toBe(400)
+    for (const odd of [3, true, null, ["member"]]) expect((await role({ role: odd })).built.status).toBe(400)
+    expect((await both(signed, "POST", "/api/accounts/999/role", holding(owner, { role: "member" }))).built.status).toBe(404)
+    // A link withdrawn, each console its own; then neither has the other's.
+    const links = await both(signed, "POST", "/api/invitations", holding(owner, { role: "member" }), true)
+    const [one, other] = [drawnAs(links.python), drawnAs(links.built)]
+    const withdraw = (address: string, id: number) =>
+      ask(address, "POST", `/api/invitations/${id}/delete`, holding(owner)(address))
+    const [byPython, byOurs] = [await withdraw(signed.python, one), await withdraw(signed.built, other)]
+    expect(alike(byOurs, signed.built, false)).toEqual(alike(byPython, signed.python, false))
+    expect(byOurs.status).toBe(200)
+    expect((await both(signed, "POST", `/api/invitations/${one}/delete`, holding(owner))).built.status).toBe(404)
+    // Deleted on the one, and signed out of both.
+    const gone = await ask(signed.built, "POST", `/api/accounts/${tom?.id}/delete`, holding(owner)(signed.built))
+    expect(gone.status).toBe(200)
+    expect((await both(signed, "POST", `/api/accounts/${tom?.id}/delete`, holding(owner))).built.status).toBe(404)
+    expect((await both(signed, "GET", "/api/me", holding(session(theirs)))).built.status).toBe(401)
+    expect((await both(signed, "GET", "/api/me", holding(session(ours)))).built.status).toBe(200)
+  })
+})
+
+describe("the first connection", () => {
+  const CLAIM = { email: "me@example.com", password: "one I remember", confirm: "one I remember" }
+  // A console is claimed once: a home for each.
+  const [theirs, ours] = [home(""), home("")]
+  let fresh: Pair
+  let code = ""
+  beforeAll(async () => {
+    const [python, built] = await Promise.all([pythonConsole(theirs, "K7Q2-M9XD"), builtConsole(ours, (said) => {
+      code = /code {2}(\S+)/.exec(said)?.[1] ?? ""
+    })])
+    fresh = { python, built }
+  }, 60_000)
+
+  test("is offered, and nothing else of the console is", async () => {
+    // The version is the package's until the switch — see parite.md.
+    const [python, built] = [await ask(fresh.python, "GET", "/api/setup"), await ask(fresh.built, "GET", "/api/setup")]
+    expect({ ...(built.body as object), version: "" }).toEqual({ ...(python.body as object), version: "" })
+    expect(built.body).toMatchObject({ claimed: false, signed_in: false, code: false, code_drawn: true })
+    expect((await both(fresh, "GET", "/api/me")).built.status).toBe(401)
+    expect((await both(fresh, "POST", "/api/login", { body: CLAIM })).built.status).toBe(404)
+  })
+
+  test("asks its code from outside this machine, and is over once it is taken", async () => {
+    const claim = (given: object, headers: Record<string, string> = {}): Said => (address) => ({
+      headers,
+      body: { ...CLAIM, code: address === fresh.python ? "k7q2m9xd" : code.toLowerCase(), ...given },
+    })
+    const wrong = from()
+    expect((await both(fresh, "POST", "/api/setup", claim({ code: "AAAA-BBBB" }, wrong))).built.status).toBe(403)
+    expect((await both(fresh, "POST", "/api/setup", claim({}, wrong))).built.status).toBe(429)
+    for (const given of [{ email: "me" }, { password: "short" }, { confirm: "another" }]) {
+      expect((await both(fresh, "POST", "/api/setup", claim(given, from()))).built.status).toBe(400)
+    }
+    const taken = await both(fresh, "POST", "/api/setup", claim({ rules: "Réponds en français." }, from()), true)
+    expect(taken.built.status).toBe(200)
+    expect(taken.built.headers["set-cookie"]).toMatch(/^ponos_token_\d+=\d{10}\./)
+    expect((await both(fresh, "POST", "/api/setup", claim({}, from()))).built.status).toBe(404)
+    expect((await both(fresh, "GET", "/")).built.status).toBe(401)
+    expect((await both(fresh, "POST", "/api/login", { body: CLAIM }, true)).built.status).toBe(200)
+    expect(readFileSync(join(ours.config, "config.toml"), "utf8")).toBe(readFileSync(join(theirs.config, "config.toml"), "utf8"))
+  })
+})
