@@ -220,7 +220,9 @@ sortent, et `bundle.ts` tient ce qu’ils partagent (alias, service worker, déc
   conversation (`X-Ponos-Chat`) va toujours au Python, qui tient les conversations tant qu’elles ne sont
   pas portées, et leurs cartes avec elles (`touches.py`). Il joint aussi les deux flux,
   et `behind.py` fait relire la base à la console Python à chaque fois : elle n’est plus seule à
-  écrire. Ce pont ne sert qu’aux tests, et disparaît avec la dernière route.
+  écrire. Ce que la nouvelle console demande au démon (trouver et noter des idées), le pont y répond avec
+  le code du démon, sur son socket et sans planificateur : aucun ticket de ces tableaux n’est lancé.
+  Ce pont ne sert qu’aux tests, et disparaît avec la dernière route.
 
 **Le poids du premier chargement** (JavaScript et CSS, compressés) : 507,8 ko pour la console livrée,
 comme avant le déménagement, et 522,0 ko pour la nouvelle. Les 14 ko de plus sont la partie de

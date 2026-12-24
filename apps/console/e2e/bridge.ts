@@ -8,23 +8,45 @@
  * tested here the day it lands, with no list to keep — and the day nothing is left to ask,
  * this file goes. `scripts/workbench.py` starts it, in an environment made for a test.
  *
+ * What the console asks of the daemon (find ideas, score them) is answered here by the daemon's
+ * own code, on its socket, with no scheduler: no ticket of these boards is ever started.
+ *
  * Both consoles read one state, their sessions included: only the name of the cookie differs,
  * which carries the port.
  */
 
 import { type ChildProcess, spawn } from "node:child_process"
 import { once } from "node:events"
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs"
 import { request as ask } from "node:http"
 import { connect, createServer } from "node:net"
+import { join } from "node:path"
 import { Readable } from "node:stream"
 import { setTimeout as later } from "node:timers/promises"
 
+import type * as Asks from "../../daemon/src/asks.ts"
+import type * as Control from "../../daemon/src/control.ts"
+import type * as Ending from "../../daemon/src/ending.ts"
+import type * as Running from "../../daemon/src/runner.ts"
 import type { serve as Serve } from "../src/server.ts"
 
 const [given = "", command = "python3", ...words] = process.argv.slice(2)
 const port = Number(given)
+
+// A socket's address holds a hundred characters, and the state may be deeper than that under the
+// temporary directory of a session: everything here goes by a short link to it.
+const short = mkdtempSync("/tmp/ponos-")
+symlinkSync(process.env["XDG_STATE_HOME"] ?? "", join(short, "s"))
+process.env["XDG_STATE_HOME"] = join(short, "s")
+process.once("exit", () => rmSync(short, { recursive: true, force: true }))
+
 const built = new URL("../dist/", import.meta.url)
 const { serve } = (await import(new URL("server/server.js", built).href)) as { serve: typeof Serve }
+const daemon = <T>(name: string) => import(new URL(`../../daemon/dist/${name}.js`, import.meta.url).href) as Promise<T>
+const { consoleAsks } = await daemon<typeof Asks>("asks")
+const { listen } = await daemon<typeof Control>("control")
+const { endSession } = await daemon<typeof Ending>("ending")
+const { Runner } = await daemon<typeof Running>("runner")
 
 async function freePort(): Promise<number> {
   const server = createServer().listen(0, "127.0.0.1")
@@ -181,6 +203,20 @@ const serving = await serve({
   },
 })
 if (typeof serving === "number") process.exit(serving)
+const { board, configFile, machine, state, vault } = serving.console
+let runner: Running.Runner | undefined
+/** Made when it is first asked for, and with the configuration of the moment. */
+function asked(): Running.Runner {
+  if (runner) runner.reconfigure()
+  else runner = new Runner({ board, state, vault, file: configFile, machine })
+  return runner
+}
+const orders = await listen(join(state, "daemon.sock"), {
+  wake: () => {},
+  reload: () => {},
+  stop: endSession,
+  asks: consoleAsks(asked),
+})
 // Only a console nobody has claimed has a first connection to come.
 if (serving.console.claimable) next = loaded()
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
@@ -188,6 +224,7 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
     stopping = true
     running?.kill()
     next.kill()
+    orders.close()
     void serving.close().then(() => process.exit(0))
   })
 }
