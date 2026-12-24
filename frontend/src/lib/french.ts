@@ -2295,4 +2295,7 @@ export const FRENCH: Record<string, string> = {
   "Toggle sidebar": "Afficher ou replier le menu",
   "Delete the workflow": "Supprimer le workflow",
   "Its executions go with it; the tickets they made stay.": "Ses exécutions partent avec lui ; les tickets qu’elles ont créés restent.",
+  "This page could not be displayed": "Impossible d’afficher cette page",
+  "Check the connection, then reload.": "Vérifiez la connexion, puis rechargez.",
+  "Technical details": "Détail technique",
 }

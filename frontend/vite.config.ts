@@ -52,10 +52,43 @@ function serviceWorker(): Plugin {
   }
 }
 
+/* Every `import()` asked for twice before it fails — see `src/lib/retry.ts`.
+ * Written into the built code, the packages' as the console's: after the
+ * TypeScript and the JSX are gone. Vite wraps its preloads around the result,
+ * so a stylesheet of a part is not asked for again: there is none, the console
+ * has the one, in the page. */
+function retryImports(): Plugin {
+  const helper = path.resolve(import.meta.dirname, "src/lib/retry.ts")
+  return {
+    name: "retry-imports",
+    // The build alone: a test's `vi.mock(import(…))` names a module rather than loads it.
+    apply: "build",
+    enforce: "post",
+    transform(code, id) {
+      if (id === helper || !/\.[cm]?[jt]sx?(\?|$)/.test(id) || !code.includes("import(")) return
+      const found: { start: number; end: number }[] = []
+      const walk = (node: unknown) => {
+        if (!node || typeof node !== "object") return
+        const { type, start, end } = node as { type?: string; start: number; end: number }
+        if (type === "ImportExpression") found.push({ start, end })
+        for (const child of Object.values(node)) walk(child)
+      }
+      walk(this.parse(code))
+      if (!found.length) return
+      let out = code
+      for (const { start, end } of found.sort((a, b) => b.start - a.start)) {
+        out = `${out.slice(0, start)}__retried(() => ${out.slice(start, end)})${out.slice(end)}`
+      }
+      return { code: `import { retried as __retried } from ${JSON.stringify(helper)};\n${out}`, map: null }
+    },
+  }
+}
+
 export default defineConfig({
   base: "/static/",
   plugins: [
     react(),
+    retryImports(),
     tailwindcss(),
     serviceWorker(),
     // `PONOS_BUNDLE_STATS=1 npm run build` draws what each chunk is made of in
