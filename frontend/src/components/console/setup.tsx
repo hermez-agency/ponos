@@ -68,6 +68,8 @@ function remember(step: StepKey) {
   // at any address, and once it is claimed only `/setup` still does.
   const url = new URL("/setup", window.location.href)
   url.searchParams.set("step", step)
+  // GitHub's way back is said once, on the step it brought the browser to.
+  url.searchParams.delete("github")
   window.history.replaceState(null, "", url)
 }
 

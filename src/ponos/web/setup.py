@@ -589,6 +589,29 @@ def pending() -> bool:
     return config_module.in_container() and not _seen().exists()
 
 
+def _departed() -> Path:
+    return config_module.state_dir() / "first-connection-github"
+
+
+def leaving_for_github(from_the_steps: bool) -> None:
+    """Remember whether the trip to GitHub under way left from the first connection."""
+    mark = _departed()
+    if not from_the_steps:
+        mark.unlink(missing_ok=True)
+        return
+    disk.private_dir(mark.parent)
+    disk.write_private(mark, f"{__version__}\n")
+
+
+def unfinished() -> bool:
+    """Is somebody still in the middle of the first connection?
+
+    For a return from GitHub that does not say where it started. `pending` only
+    speaks for a container, so a machine is told by the trip it last started.
+    """
+    return pending() or (not _seen().exists() and _departed().exists())
+
+
 def finish() -> dict[str, Any]:
     """Remember that the steps were gone through: they are not offered again."""
     seen = _seen()

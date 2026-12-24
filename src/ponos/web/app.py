@@ -1086,8 +1086,9 @@ def github_callback(code: str = "", state: str = "") -> Response:
 
 
 @doors.get("/api/github/installed", include_in_schema=False)
-def github_installed(setup_action: str = "") -> Response:
-    return _send(200, github.installed(setup_action).encode(), "text/html; charset=utf-8")
+def github_installed(setup_action: str = "", state: str = "") -> Response:
+    page = github.installed(setup_action, state)
+    return _send(200, page.encode(), "text/html; charset=utf-8")
 
 
 # -- signing in, and the first connection ------------------------------------

@@ -7,13 +7,23 @@ import json
 import os
 import time
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs, urlparse
 
-from support import _TEST_PEM, _github_answering, _test_app, case
+from support import (
+    _TEST_PEM,
+    _environment,
+    _github_answering,
+    _state_home,
+    _test_app,
+    case,
+)
 
 from ponos import git as git_module
 from ponos import github_app, vault_store
 from ponos.web import github as web_github
+from ponos.web import setup as web_setup
 
 # -- the GitHub App ----------------------------------------------------------
 
@@ -73,7 +83,8 @@ def the_manifest_code_is_exchanged_once_and_the_app_kept_with_the_secrets() -> N
     with _github_answering(answer) as calls:
         state = github_app.draw_state(organisation="hermez")
         code, where = web_github.callback("abc123", state)
-        assert code == 303 and where.endswith("/apps/ponos-laptop/installations/new"), where
+        assert code == 303, where
+        assert where.endswith("/apps/ponos-laptop/installations/new?state=settings"), where
         assert [call[1] for call in calls] == ["/app-manifests/abc123/conversions"]
         kept = github_app.apps()
         assert [(app.id, app.slug, app.owner, app.client_secret) for app in kept] == [
@@ -130,6 +141,86 @@ def connecting_github_posts_a_manifest_for_an_account_or_an_organisation() -> No
         len(github_app.app_name("a-very-long-machine-name-indeed-yes")) <= github_app.LONGEST_NAME
     )
     assert github_app.take_state(theirs["state"]) == {"organisation": "Hermez"}
+
+
+def _app_answer(
+    method: str, path: str, headers: dict[str, str], body: bytes | None
+) -> tuple[int, Any]:
+    """GitHub converting a manifest code into an app."""
+    return 201, {"id": 42, "slug": "ponos-laptop", "owner": {"login": "Hermez"}, "pem": _TEST_PEM}
+
+
+def _round_trip(origin: str) -> tuple[str, str]:
+    """A connection started from `origin`: the installation page, and where its return leads."""
+    drawn = web_github.connect("https://ponos.example", "", origin)
+    code, install = web_github.callback("abc123", drawn["state"])
+    assert code == 303, install
+    state = parse_qs(urlparse(install).query).get("state", [""])[0]
+    return install, web_github.installed("install", state)
+
+
+@case
+def a_github_connection_returns_where_it_was_started_from(state_home: Path) -> None:
+    with _github_answering(_app_answer), _environment(PONOS_CONTAINER=None):
+        install, page = _round_trip("setup")
+        assert "/apps/ponos-laptop/installations/new?state=" in install, install
+        assert "url=/setup?step=github&amp;github=install" in page, page
+        _, page = _round_trip("settings")
+        assert "url=/?view=console/settings/read/config/github-app&amp;github=install" in page, page
+        apps = web_github.status()["apps"]
+        assert apps[0]["install_url"].endswith("?state=settings")
+
+
+@case
+def a_github_origin_is_one_of_a_closed_list_never_an_address(state_home: Path) -> None:
+    with _github_answering(_app_answer), _environment(PONOS_CONTAINER=None):
+        for given in ("https://evil.example", "//evil.example.x", "elsewhere", ""):
+            page = web_github.installed("install", given)
+            assert "url=/?view=console/settings" in page and "evil" not in page, page
+        state = web_github.connect("https://ponos.example", "", "https://evil.example")["state"]
+        assert github_app.origin_of(state) == ""
+
+
+@case
+def a_github_failure_leads_back_to_where_the_connection_started(state_home: Path) -> None:
+    with _github_answering(lambda *_: (404, {"message": "no"})), _environment(PONOS_CONTAINER=None):
+        state = web_github.connect("https://ponos.example", "", "setup")["state"]
+        code, page = web_github.callback("abc123", state)
+        assert code == 502 and 'href="/setup?step=github"' in page, page
+        # Used already, expired, or drawn by the process before a restart: the origin is still read.
+        late = web_github.connect("https://ponos.example", "", "setup")["state"]
+        github_app._states.clear()
+        code, page = web_github.callback("abc123", late)
+        assert code == 400 and 'href="/setup?step=github"' in page and "expired" in page, page
+        assert "Settings" not in page, page
+        state = web_github.connect("https://ponos.example", "", "settings")["state"]
+        github_app._states.clear()
+        code, page = web_github.callback("abc123", state)
+        assert code == 400 and "view=console/settings" in page and "Settings" in page, page
+
+
+@case
+def a_github_return_with_no_origin_goes_to_an_unfinished_first_connection(state_home: Path) -> None:
+    with _environment(PONOS_CONTAINER=None):
+        assert "url=/?view=console/settings" in web_github.installed("update")
+        web_github.connect("https://ponos.example", "", "setup")
+        assert "url=/setup?step=github&amp;github=update" in web_github.installed("update")
+        web_setup.finish()
+        assert "url=/?view=console/settings" in web_github.installed("update")
+    with _state_home(), _environment(PONOS_CONTAINER="1"):
+        assert "url=/setup?step=github" in web_github.installed()
+
+
+@case
+def the_installation_return_reads_the_installations_again(state_home: Path) -> None:
+    found: list[dict[str, Any]] = []
+
+    with _github_answering(lambda *_: (200, found)):
+        github_app.save(_test_app())
+        assert github_app.installations(github_app.apps()[0]) == []
+        found.append({"id": 7, "account": {"login": "Hermez"}})
+        web_github.installed("install", "setup")
+        assert [one["id"] for one in github_app.installations(github_app.apps()[0])] == [7]
 
 
 @case

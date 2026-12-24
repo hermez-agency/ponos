@@ -756,8 +756,8 @@ export const api = {
   githubApps: () => answer(client.GET("/api/github")),
   saveGithubToken: (token: string) => answer(client.POST("/api/github/token", { body: { token } })),
   forgetGithubToken: () => answer(client.POST("/api/github/token/forget")),
-  connectGithub: (organisation: string) =>
-    answer(client.POST("/api/github/connect", { body: { organisation } })),
+  connectGithub: (body: { organisation: string; origin: "setup" | "settings" }) =>
+    answer(client.POST("/api/github/connect", { body })),
   disconnectGithub: (slug: string) => answer(client.POST("/api/github/disconnect", { body: { slug } })),
   /* Slow, and so its own call: Claude Code starts every server to see if it answers. */
   mcpServers: () => answer(client.GET("/api/mcp/servers")),

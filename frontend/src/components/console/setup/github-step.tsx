@@ -1,10 +1,11 @@
 import * as React from "react"
-import { ArrowRight, RefreshCw } from "lucide-react"
+import { ArrowRight, CircleCheck, Clock, RefreshCw } from "lucide-react"
 
 import { ConnectGithub, TokenForm } from "@/components/console/github-page"
 import { Command, Said, StepCard } from "@/components/console/setup/bits"
 import { useKnown } from "@/components/console/setup/known"
 import { Rich } from "@/components/console/text"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { api, why } from "@/lib/api"
 import { useFrench, useT } from "@/lib/i18n"
@@ -20,6 +21,9 @@ export function GithubStep({ container, onNext }: { container: boolean; onNext: 
   const { reread } = useKnown()
   // The button and the token's form are the GitHub tab's, and say its words.
   const worded = useFrench(settingsFrench)
+  // What GitHub's way back says, when this step is where the trip ends.
+  const [arrived] = React.useState(() => new URLSearchParams(window.location.search).get("github"))
+  const connected = Boolean(arrived && arrived !== "request" && (github?.via === "app" || github?.via === "token"))
 
   const check = React.useCallback(async () => {
     setBusy(true)
@@ -56,14 +60,27 @@ export function GithubStep({ container, onNext }: { container: boolean; onNext: 
             <RefreshCw />
             {t("Check again")}
           </Button>
-          <Button type="button" variant="outline" onClick={onNext}>
+          <Button type="button" variant={connected ? "default" : "outline"} onClick={onNext}>
             {t("Continue")}
             <ArrowRight />
           </Button>
         </>
       }
     >
-      {worded && github?.via !== "app" && github?.via !== "token" ? <ConnectGithub /> : null}
+      {connected ? (
+        <Alert variant="success" data-testid="github-arrived">
+          <CircleCheck />
+          <AlertDescription>{t("GitHub is connected.")}</AlertDescription>
+        </Alert>
+      ) : arrived === "request" && github && github.via !== "app" ? (
+        <Alert data-testid="github-requested">
+          <Clock />
+          <AlertDescription>
+            {t("The installation is waiting for an owner of the organisation to approve it. Check again once it is done, or continue and come back later.")}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {worded && github?.via !== "app" && github?.via !== "token" ? <ConnectGithub origin="setup" /> : null}
       {worded && github?.via !== "app" && github?.via !== "token" ? (
         <details data-testid="github-token-choice">
           <summary className="cursor-pointer text-sm font-medium">{t("Or use an access token instead")}</summary>

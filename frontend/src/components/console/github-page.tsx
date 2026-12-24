@@ -42,8 +42,9 @@ function submitManifest(drawn: GithubManifest) {
   form.submit()
 }
 
-/** The button, and the organisation it may be for. Also the setup's GitHub step. */
-export function ConnectGithub({ again = false }: { again?: boolean }) {
+/** The button, and the organisation it may be for. Also the setup's GitHub step:
+ * `origin` says which of the two GitHub is to bring the browser back to. */
+export function ConnectGithub({ again = false, origin = "settings" }: { again?: boolean; origin?: "setup" | "settings" }) {
   const t = useT()
   const [organisation, setOrganisation] = React.useState("")
   const [busy, setBusy] = React.useState(false)
@@ -52,7 +53,7 @@ export function ConnectGithub({ again = false }: { again?: boolean }) {
     event.preventDefault()
     setBusy(true)
     try {
-      submitManifest(await api.connectGithub(organisation.trim()))
+      submitManifest(await api.connectGithub({ organisation: organisation.trim(), origin }))
     } catch (error) {
       setBusy(false)
       toast.error(t("GitHub could not be reached"), {
