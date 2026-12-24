@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils"
 import { canAct } from "@/lib/role"
 import {
   boardHref,
+  forgetTicket,
   holdTicket,
   readTicket,
   releaseTicket,
@@ -320,6 +321,7 @@ function useBrief(page: TicketDetail | undefined, finished: boolean) {
     previews: mine?.previews,
     problem: mine?.problem,
     again: () => {
+      forgetTicket()
       setBrief(undefined)
       setAttempt((count) => count + 1)
     },

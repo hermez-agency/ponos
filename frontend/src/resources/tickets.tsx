@@ -160,6 +160,12 @@ export function readTicket(id: string, edited = ""): Promise<TicketDetail> {
   return held.read
 }
 
+/** What was read is out of date, whatever the board says: `edited` is to the
+ * second, and a result saved twice within one would show the first for good. */
+export function forgetTicket() {
+  held = null
+}
+
 /** The ticket page is on screen: what it read stays read. */
 export function holdTicket() {
   clearTimeout(letGo)

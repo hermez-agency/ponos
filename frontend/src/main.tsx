@@ -6,6 +6,7 @@ import { StrictMode, Suspense, lazy } from "react"
 import { createRoot } from "react-dom/client"
 
 import App from "./App"
+import { Guarded } from "./components/console/error-screen"
 import "./index.css"
 import { startServiceWorker } from "./lib/service-worker"
 
@@ -29,16 +30,19 @@ const SetupApp = lazy(() =>
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    {missing ? (
-      <Suspense fallback={null}>
-        <NotFound />
-      </Suspense>
-    ) : setup ? (
-      <Suspense fallback={null}>
-        <SetupApp />
-      </Suspense>
-    ) : (
-      <App />
-    )}
+    {/* Whatever the router does not hold: the two pages that have none, and what is drawn around it. */}
+    <Guarded whole>
+      {missing ? (
+        <Suspense fallback={null}>
+          <NotFound />
+        </Suspense>
+      ) : setup ? (
+        <Suspense fallback={null}>
+          <SetupApp />
+        </Suspense>
+      ) : (
+        <App />
+      )}
+    </Guarded>
   </StrictMode>
 )

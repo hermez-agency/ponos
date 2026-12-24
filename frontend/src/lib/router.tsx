@@ -7,6 +7,8 @@ import {
 } from "@tanstack/react-router"
 import { parseLink, type ViewResourceContextParams } from "react-resource-view"
 
+import { ErrorScreen } from "@/components/console/error-screen"
+
 /* The console's addresses.
  *
  * Everything the page shows is named in the query string, because the server
@@ -53,7 +55,9 @@ function stringifySearch(search: Record<string, unknown>): string {
 /** The router, around whatever draws the page. */
 export function consoleRouter(Shell: () => React.ReactNode) {
   const root: AnyRoute = createRootRoute({ component: Shell })
-  return createRouter({ routeTree: root, parseSearch, stringifySearch })
+  // What no page caught: the frame itself, or what is drawn over it.
+  const defaultErrorComponent = ({ error }: { error: unknown }) => <ErrorScreen error={error} whole />
+  return createRouter({ routeTree: root, parseSearch, stringifySearch, defaultErrorComponent })
 }
 
 /* -- what an address means ------------------------------------------------ */

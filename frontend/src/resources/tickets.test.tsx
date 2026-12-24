@@ -1,8 +1,9 @@
-import { describe, expect, test } from "vitest"
+import { describe, expect, test, vi } from "vitest"
 
+import { api } from "@/lib/api"
 import { applyChanges, publishBoard } from "@/lib/board-store"
-import type { Board, Ticket } from "@/lib/types"
-import { tickets, type TicketItem } from "./tickets"
+import type { Board, Ticket, TicketDetail } from "@/lib/types"
+import { forgetTicket, readTicket, tickets, type TicketItem } from "./tickets"
 
 /* The rows the board's list is drawn from, as the stream moves the board.
  *
@@ -47,4 +48,23 @@ describe("the board's rows", () => {
     const [row] = await rows()
     expect(row.changed).toBe("2026-11-02T08:30:00Z")
   })
+})
+
+/* Two saves within one second leave a ticket `edited` at the same date: the
+ * read asked for after the second has to be a new one all the same. */
+
+const EDITED = "2026-12-24T11:56:22+00:00"
+
+test("a ticket is read once per opening, and again once what was read is forgotten", async () => {
+  const read = vi
+    .spyOn(api, "ticket")
+    .mockResolvedValueOnce({ edited: EDITED, result: "first" } as TicketDetail)
+    .mockResolvedValueOnce({ edited: EDITED, result: "second" } as TicketDetail)
+
+  expect((await readTicket("b0a8", EDITED)).result).toBe("first")
+  expect((await readTicket("b0a8", EDITED)).result).toBe("first")
+  expect(read).toHaveBeenCalledTimes(1)
+
+  forgetTicket()
+  expect((await readTicket("b0a8", EDITED)).result).toBe("second")
 })
