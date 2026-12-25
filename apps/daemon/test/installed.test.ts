@@ -121,6 +121,20 @@ test("an installation follows the releases, and its branch when told to", async 
   expect(remembered(state), "written down for the header and the next run").toEqual(found)
 })
 
+test("an installation whose home is reached through a link is still followed", async () => {
+  const { land, own } = await installation()
+  const linked = `${home}-link`
+  symlinkSync(home, linked)
+  try {
+    const seen = installed(releaseIn(own.current.root), linked)
+    expect(seen).toEqual(own)
+    land("2.0.1")
+    expect(isStale(await check(state, "release", seen))).toBe(true)
+  } finally {
+    rmSync(linked)
+  }
+})
+
 test("an installation past the newest release is not taken back to it, and a pinned one is left alone", async () => {
   const { land, own } = await installation()
   const ahead = { ...own, current: { ...own.current, commit: land() } }

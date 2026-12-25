@@ -141,6 +141,7 @@ crossing_scenario() {
     python_installed
 
     say "The crossing, to the newest release"
+    serving
     # Not while the daemon looks for the first time, which deepens the clone: see fresh-install.sh.
     for _ in $(seq 60); do grep -q '"checked_at": [1-9]' "$STATE/update.json" 2>/dev/null && break; sleep 1; done
     ponos update | tee /tmp/said
@@ -172,15 +173,17 @@ crossing_scenario() {
 }
 ponos_first() { python3 -c 'import sqlite3, sys; print(sqlite3.connect(sys.argv[1]).execute("SELECT id FROM tickets ORDER BY id").fetchone()[0])' "$STATE/ponos.db"; }
 
-# A release server, as the update asks one: Node's own client speaks http alone.
+# A release server, as the update and the crossing ask one: their clients speak http alone.
 serving() {
-    "$APP_ROOT/app/.node/bin/node" -e '
+    if command -v python3 >/dev/null; then python3 -m http.server 9099 --bind 127.0.0.1 --directory /proof/releases >/dev/null 2>&1 &
+    else "$APP_ROOT/app/.node/bin/node" -e '
 const { createServer } = require("node:http"), { createReadStream, existsSync } = require("node:fs")
 createServer((asked, answer) => {
   const path = `/proof/releases${asked.url}`
   if (existsSync(path)) createReadStream(path).pipe(answer)
   else answer.writeHead(404).end()
 }).listen(9099, "127.0.0.1")' &
+    fi
     SERVER=$!
     trap 'kill $SERVER' EXIT
     export PONOS_RELEASES=http://127.0.0.1:9099

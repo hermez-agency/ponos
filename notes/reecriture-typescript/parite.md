@@ -1113,7 +1113,7 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_conversation.py` | 20 cas | porté | PON-875, PON-876, PON-887 | `b5cb2cdf78c40a06e3978a9ce1a3352abf0f004d` | |
 | `tests/test_conversion.py` | 6 cas | porté | PON-869, PON-870, PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | |
 | `tests/test_credits.py` | 51 cas | porté | PON-876, PON-888 | `019ac211d3d321504f4c56cd2d2796bc743e359f` | |
-| `tests/test_crossing.py` | 9 cas | ne se porte pas | PON-879 | | Part avec `crossing.py` |
+| `tests/test_crossing.py` | 10 cas | ne se porte pas | PON-879 | | Part avec `crossing.py` |
 | `tests/test_db.py` | 21 cas | porté | PON-870, PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | Les cas des migrations passées ne se portent pas |
 | `tests/test_decisions.py` | 11 cas | porté | PON-887 | `b5cb2cdf78c40a06e3978a9ce1a3352abf0f004d` | Le panneau et ses choix sont joués sur les deux consoles, tables comparées (`deciding.test.ts`) |
 | `tests/test_delivery.py` | 49 cas | en cours | PON-874, PON-876 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Restent la reprise après un arrêt brutal, la mémoire libre et la relance d’une session. Le cas d’un tableau sans colonne validée ne se porte pas |

@@ -39,14 +39,12 @@ import sqlite3
 import subprocess
 import tarfile
 import time
-import urllib.error
-import urllib.request
 from collections.abc import Callable, Iterator
 from datetime import datetime
 from pathlib import Path
 from typing import Protocol
 
-from . import config, db, disk, environment, git, state, update
+from . import config, db, disk, environment, git, http, state, update
 
 Say = Callable[[str], None]
 
@@ -143,10 +141,12 @@ def _follow(app: Path) -> dict[str, str]:
 
 def _download(url: str) -> bytes:
     try:
-        with urllib.request.urlopen(url, timeout=120) as response:
-            return bytes(response.read())
-    except (OSError, ValueError) as error:
+        answer = http.send("releases", "GET", url, timeout=120)
+    except http.Unanswered as error:
         raise Refused(f"{url}: {error}") from error
+    if answer.status != 200:
+        raise Refused(f"{url}: {answer.status} {answer.reason}")
+    return answer.body
 
 
 def _unpack(archive: bytes, expected: str, called: str, target: Path) -> None:
@@ -581,9 +581,9 @@ def _within(seconds: float, asked: Callable[[], bool]) -> bool:
 
 def _answers(address: str) -> bool:
     try:
-        with urllib.request.urlopen(address, timeout=3) as response:
-            return bool(response.status == 200)
-    except (OSError, ValueError, urllib.error.URLError):
+        # Asked once: whoever waits for it asks again, and one stopped is an answer too.
+        return http.send("console", "GET", address, timeout=3, attempts=1).status == 200
+    except http.Unanswered:
         return False
 
 

@@ -7,7 +7,7 @@
  * upwards rather than at a known depth.
  */
 
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readFileSync, realpathSync } from "node:fs"
 import { homedir } from "node:os"
 import { basename, dirname, join } from "node:path"
 
@@ -85,6 +85,22 @@ export function versionsDir(home: string = homedir()): string {
   return join(home, ".local", "share", "ponos")
 }
 
+function followed(path: string): string {
+  try {
+    return realpathSync(path)
+  } catch {
+    return path
+  }
+}
+
+/**
+ * Whether that release is one of the versions `install.sh` put there. Links followed on both
+ * sides: Node names a module by its real path, and a home or its `.local` may be reached through one.
+ */
+export function isInPlace(own: Release, home: string = homedir()): boolean {
+  return basename(own.root).startsWith(VERSION_PREFIX) && followed(dirname(own.root)) === followed(versionsDir(home))
+}
+
 /** Set around a version that is being tried on a copy of the state, before it is put in use. */
 export const TRIAL_VARIABLE = "PONOS_TRIAL"
 
@@ -96,5 +112,5 @@ export const TRIAL_VARIABLE = "PONOS_TRIAL"
 export function isInstalled(machine: Installation = installation(), own: Release | null = release()): boolean {
   if (!own || variable(machine, TRIAL_VARIABLE)) return false
   if (inContainer(machine)) return true
-  return basename(own.root).startsWith(VERSION_PREFIX) && dirname(own.root) === versionsDir(machine.home)
+  return isInPlace(own, machine.home)
 }

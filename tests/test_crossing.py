@@ -18,7 +18,8 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from support import case
+import httpx
+from support import _http_answering, case
 
 from ponos import config as C
 from ponos import crossing, db, disk, state, update
@@ -266,3 +267,29 @@ def a_command_of_the_console_cannot_stop_the_console_it_runs_in(state_home: Path
         assert "in a terminal of the machine" in _refused(crossing._refuse_from_inside)
     finally:
         crossing._Background._pid = before  # type: ignore[method-assign]
+
+
+@case
+def an_archive_is_asked_for_again_when_the_service_stumbles_and_refused_when_it_is_not_there() -> (
+    None
+):
+    """By the client of every other request, with its policy; a console is asked once."""
+    asked: list[str] = []
+
+    def answering(request: httpx.Request) -> httpx.Response:
+        asked.append(request.url.path)
+        if request.url.path == "/archive":
+            return httpx.Response(503 if len(asked) == 1 else 200, content=b"bytes")
+        return httpx.Response(503 if request.url.path == "/healthz" else 404)
+
+    with _http_answering(answering):
+        assert crossing._download("https://releases.test/archive") == b"bytes"
+        assert asked == ["/archive", "/archive"]
+        try:
+            crossing._download("https://releases.test/missing")
+        except crossing.Refused as error:
+            assert "404" in str(error), error
+        else:
+            raise AssertionError("an archive that is not there was accepted")
+        assert not crossing._answers("http://console.test/healthz")
+        assert asked.count("/healthz") == 1, asked

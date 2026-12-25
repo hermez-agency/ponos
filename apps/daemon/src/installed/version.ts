@@ -2,9 +2,9 @@
 
 import { existsSync, lstatSync, readFileSync, realpathSync } from "node:fs"
 import { homedir } from "node:os"
-import { basename, dirname, join } from "node:path"
+import { dirname, join } from "node:path"
 
-import { type Release, release, releaseIn, VERSION_PREFIX, versionsDir } from "@ponos/core/agent"
+import { isInPlace, type Release, release, releaseIn } from "@ponos/core/agent"
 import { privateDir, writeAtomic } from "@ponos/db"
 
 /** What a container says instead of updating itself, and what to type instead. */
@@ -22,7 +22,7 @@ export interface Installed {
 
 /** The installation this program is one version of; null for a checkout, or a version unpacked elsewhere. */
 export function installed(own: Release | null = release(), home = homedir()): Installed | null {
-  if (!own || !basename(own.root).startsWith(VERSION_PREFIX) || dirname(own.root) !== versionsDir(home)) return null
+  if (!own || !isInPlace(own, home)) return null
   const versions = dirname(own.root)
   const app = join(versions, "app")
   if (!lstatSync(app, { throwIfNoEntry: false })?.isSymbolicLink() || !existsSync(app)) return null
