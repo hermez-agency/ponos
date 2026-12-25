@@ -1,5 +1,6 @@
 import * as React from "react"
 import { Plus, Stethoscope, X } from "lucide-react"
+import type { InputControllerInterface } from "react-data-form"
 import { Link } from "react-resource-view"
 
 import { Button, ButtonLink } from "@/components/ui/button"
@@ -11,6 +12,7 @@ import { useT } from "@/lib/i18n"
 import type { ProjectSettings } from "@/lib/types"
 import { useDiagnoseLink, type ProjectItem } from "@/resources/projects"
 
+import { Held, HeldForm, line } from "./held-form"
 import { Rich } from "./text"
 
 /* A diagnostic of this project: starting one, what it may reach, and where its fix tickets land.
@@ -69,6 +71,75 @@ export function DiagnosticCard({ project, access }: { project: ProjectItem; acce
   )
 }
 
+/** The machines, one a row: a single field, whose value is the list. */
+function Hosts({ formInput, onChange }: InputControllerInterface) {
+  const t = useT()
+  const hosts = (formInput.value ?? []) as Host[]
+  const write = (value: Host[]) => onChange({ ...formInput, value })
+  const edit = (index: number, change: Partial<Host>) =>
+    write(hosts.map((host, at) => (at === index ? { ...host, ...change } : host)))
+  return (
+    <div className="mt-2 flex flex-col gap-2" data-slot="diagnostic-hosts">
+      {hosts.map((host, index) => (
+        <div key={index} className="flex flex-wrap gap-2 sm:flex-nowrap" data-slot="diagnostic-host">
+          <Input
+            aria-label={t("SSH address")}
+            className="font-mono text-[13px] sm:flex-[3]"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="deck@steamdeck.local"
+            value={host.address}
+            onChange={(event) => edit(index, { address: event.target.value })}
+          />
+          <Input
+            aria-label={t("Vault entry")}
+            className="font-mono text-[13px] sm:flex-[2]"
+            autoComplete="off"
+            spellCheck={false}
+            list="project-diagnostic-entries"
+            placeholder="DECK_SSH_KEY"
+            value={host.entry}
+            onChange={(event) => edit(index, { entry: event.target.value })}
+          />
+          <Input
+            aria-label={t("What it is")}
+            className="text-[13px] sm:flex-[2]"
+            autoComplete="off"
+            placeholder={t("the console")}
+            value={host.label}
+            onChange={(event) => edit(index, { label: event.target.value })}
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={t("Remove this host")}
+            onClick={() => write(hosts.filter((_, at) => at !== index))}
+          >
+            <X />
+          </Button>
+        </div>
+      ))}
+      <div>
+        <Button type="button" variant="outline" size="sm" onClick={() => write([...hosts, blank])}>
+          <Plus />
+          {t("Add a host")}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+/** Names or addresses on one line, in a fixed-width face. */
+const several = (placeholder: string) =>
+  line({ placeholder, className: "mt-1.5 font-mono text-[13px]", autoComplete: "off", spellCheck: false })
+
+const ACCESS = {
+  mcp: { id: "project-diagnostic-mcp", label: null, controller: several("lead-finder") },
+  urls: { id: "project-diagnostic-urls", label: null, controller: several("https://example.com") },
+  hosts: { label: null, controller: Hosts },
+}
+
 export function DiagnosticAccess({
   diagnostic,
   saving,
@@ -79,29 +150,26 @@ export function DiagnosticAccess({
   onSave: (diagnostic: DiagnosticSaved) => Promise<void>
 }) {
   const t = useT()
-  const [mcp, setMcp] = React.useState(diagnostic.mcp.join(", "))
-  const [urls, setUrls] = React.useState(diagnostic.urls.join(", "))
-  const [hosts, setHosts] = React.useState<Host[]>(diagnostic.hosts)
-  const kept = hosts.filter((host) => host.address.trim())
-  const typed: DiagnosticSaved = {
+  /** What would be written: the lines as lists, and no host without its address. */
+  const wanted = ({ mcp, urls, hosts }: { mcp: string; urls: string; hosts: Host[] }): DiagnosticSaved => ({
     mcp: listed(mcp),
     urls: listed(urls),
-    hosts: kept.map((host) => ({
-      address: host.address.trim(),
-      entry: host.entry.trim(),
-      label: host.label.trim(),
-    })),
+    hosts: hosts
+      .filter((host) => host.address.trim())
+      .map((host) => ({
+        address: host.address.trim(),
+        entry: host.entry.trim(),
+        label: host.label.trim(),
+      })),
     ready: diagnostic.ready,
-  }
+  })
   const saved: DiagnosticSaved = {
     mcp: diagnostic.mcp,
     urls: diagnostic.urls,
     hosts: diagnostic.hosts,
     ready: diagnostic.ready,
   }
-  const changed = JSON.stringify(typed) !== JSON.stringify(saved)
-  const edit = (index: number, change: Partial<Host>) =>
-    setHosts((now) => now.map((host, at) => (at === index ? { ...host, ...change } : host)))
+  const changed = (next: DiagnosticSaved) => JSON.stringify(next) !== JSON.stringify(saved)
   return (
     <>
       <div className="flex items-start justify-between gap-4 border-t py-3" data-field="project-diagnostic-ready">
@@ -124,115 +192,58 @@ export function DiagnosticAccess({
           />
         </div>
       </div>
-      <form
-        className="space-y-3 border-t py-3"
+      <HeldForm
+        className="flex flex-col gap-3 border-t py-3"
         data-field="project-diagnostic-access"
-        onSubmit={(event) => {
-          event.preventDefault()
-          if (changed) void onSave(typed)
+        inputs={ACCESS}
+        data={{ mcp: diagnostic.mcp.join(", "), urls: diagnostic.urls.join(", "), hosts: diagnostic.hosts }}
+        onSubmit={async (typed) => {
+          const next = wanted(typed)
+          if (changed(next)) await onSave(next)
         }}
       >
-        <div>
-          <Label htmlFor="project-diagnostic-mcp" className="leading-snug font-semibold">
-            {t("Admin MCP servers")}
-          </Label>
-          <p className="text-muted-foreground mt-1 text-[13px] leading-snug">
-            <Rich text={t("Their names in `claude mcp list`, separated by commas. Only their tools that read are called.")} />
-          </p>
-          <Input
-            id="project-diagnostic-mcp"
-            className="mt-1.5 font-mono text-[13px]"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="lead-finder"
-            value={mcp}
-            onChange={(event) => setMcp(event.target.value)}
-          />
-        </div>
-        <div>
-          <Label htmlFor="project-diagnostic-urls" className="leading-snug font-semibold">
-            {t("Production addresses")}
-          </Label>
-          <p className="text-muted-foreground mt-1 text-[13px] leading-snug">
-            {t("Read with GET requests only, separated by commas.")}
-          </p>
-          <Input
-            id="project-diagnostic-urls"
-            className="mt-1.5 font-mono text-[13px]"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="https://example.com"
-            value={urls}
-            onChange={(event) => setUrls(event.target.value)}
-          />
-        </div>
-        <div>
-          <p className="text-sm leading-snug font-semibold">{t("SSH hosts")}</p>
-          <p className="text-muted-foreground mt-1 text-[13px] leading-snug">
-            {t(
-              "Read-only commands only. The vault entry holds what opens the machine; empty, the keys this machine already has."
-            )}
-          </p>
-          <datalist id="project-diagnostic-entries">
-            {diagnostic.entries.map((entry) => (
-              <option key={entry} value={entry} />
-            ))}
-          </datalist>
-          <div className="mt-2 flex flex-col gap-2" data-slot="diagnostic-hosts">
-            {hosts.map((host, index) => (
-              <div key={index} className="flex flex-wrap gap-2 sm:flex-nowrap" data-slot="diagnostic-host">
-                <Input
-                  aria-label={t("SSH address")}
-                  className="font-mono text-[13px] sm:flex-[3]"
-                  autoComplete="off"
-                  spellCheck={false}
-                  placeholder="deck@steamdeck.local"
-                  value={host.address}
-                  onChange={(event) => edit(index, { address: event.target.value })}
-                />
-                <Input
-                  aria-label={t("Vault entry")}
-                  className="font-mono text-[13px] sm:flex-[2]"
-                  autoComplete="off"
-                  spellCheck={false}
-                  list="project-diagnostic-entries"
-                  placeholder="DECK_SSH_KEY"
-                  value={host.entry}
-                  onChange={(event) => edit(index, { entry: event.target.value })}
-                />
-                <Input
-                  aria-label={t("What it is")}
-                  className="text-[13px] sm:flex-[2]"
-                  autoComplete="off"
-                  placeholder={t("the console")}
-                  value={host.label}
-                  onChange={(event) => edit(index, { label: event.target.value })}
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t("Remove this host")}
-                  onClick={() => setHosts((now) => now.filter((_, at) => at !== index))}
-                >
-                  <X />
-                </Button>
-              </div>
-            ))}
+        {({ data }) => (
+          <>
             <div>
-              <Button type="button" variant="outline" size="sm" onClick={() => setHosts((now) => [...now, blank])}>
-                <Plus />
-                {t("Add a host")}
+              <Label htmlFor="project-diagnostic-mcp" className="leading-snug font-semibold">
+                {t("Admin MCP servers")}
+              </Label>
+              <p className="text-muted-foreground mt-1 text-[13px] leading-snug">
+                <Rich text={t("Their names in `claude mcp list`, separated by commas. Only their tools that read are called.")} />
+              </p>
+              <Held name="mcp" />
+            </div>
+            <div>
+              <Label htmlFor="project-diagnostic-urls" className="leading-snug font-semibold">
+                {t("Production addresses")}
+              </Label>
+              <p className="text-muted-foreground mt-1 text-[13px] leading-snug">
+                {t("Read with GET requests only, separated by commas.")}
+              </p>
+              <Held name="urls" />
+            </div>
+            <div>
+              <p className="text-sm leading-snug font-semibold">{t("SSH hosts")}</p>
+              <p className="text-muted-foreground mt-1 text-[13px] leading-snug">
+                {t(
+                  "Read-only commands only. The vault entry holds what opens the machine; empty, the keys this machine already has."
+                )}
+              </p>
+              <datalist id="project-diagnostic-entries">
+                {diagnostic.entries.map((entry) => (
+                  <option key={entry} value={entry} />
+                ))}
+              </datalist>
+              <Held name="hosts" />
+            </div>
+            <div>
+              <Button type="submit" variant="outline" disabled={!changed(wanted(data)) || saving}>
+                {t("Save")}
               </Button>
             </div>
-          </div>
-        </div>
-        <div>
-          <Button type="submit" variant="outline" disabled={!changed || saving}>
-            {t("Save")}
-          </Button>
-        </div>
-      </form>
+          </>
+        )}
+      </HeldForm>
     </>
   )
 }

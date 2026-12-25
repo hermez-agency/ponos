@@ -2,12 +2,12 @@ import * as React from "react"
 import { ShieldAlert, TriangleAlert } from "lucide-react"
 
 import { ConfirmDialog } from "@/components/console/confirm-dialog"
+import { Held, HeldForm, area } from "@/components/console/held-form"
 import { Onward, Said, StepCard } from "@/components/console/setup/bits"
 import { useKnown } from "@/components/console/setup/known"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
 import { api, why } from "@/lib/api"
 import { useT } from "@/lib/i18n"
 import { secretsIn } from "@/lib/secrets"
@@ -20,6 +20,7 @@ import {
   QUESTIONS,
   unsaved,
   type ContextDraft,
+  type Answers,
   type QuestionKey,
 } from "@/lib/standing-context"
 
@@ -31,7 +32,10 @@ import {
  * writes any of it. What is saved **replaces** the whole context (see
  * `context-block.tsx`), so a context that already exists is what this step
  * opens on, the questions are not asked over it, and one that changed while
- * this was being written is shown before anything is sent. */
+ * this was being written is shown before anything is sent.
+ *
+ * Two forms of react-data-form, one a side: the questions, then the text. Both
+ * tell the draft what is typed: it is the draft a reload finds again. */
 
 const ASKED: Record<QuestionKey, { label: string; example: string; heading: string }> = {
   who: {
@@ -56,6 +60,20 @@ const ASKED: Record<QuestionKey, { label: string; example: string; heading: stri
   },
 }
 
+const answer = (key: QuestionKey) => ({
+  id: `context-${key}`,
+  label: null,
+  controller: area({ className: "min-h-24", "aria-describedby": `context-${key}-example` }),
+})
+const ANSWERS = { who: answer("who"), tools: answer("tools"), manner: answer("manner"), never: answer("never") }
+const TEXT = {
+  text: {
+    id: "context-text",
+    label: null,
+    controller: area({ className: "min-h-80 leading-relaxed", "aria-describedby": "context-text-hint" }),
+  },
+}
+
 /** Nothing that looks like a password or a key is written down in this browser. */
 const harmless = (draft: ContextDraft) =>
   ![draft.text ?? "", ...Object.values(draft.answers)].some((text) => secretsIn(text).length)
@@ -65,7 +83,8 @@ export function ContextStep({ onNext }: { onNext: () => void }) {
   const [saved, setSaved] = React.useState<string | null>(null)
   const [editable, setEditable] = React.useState(true)
   const [draft, setDraft, forget] = useDraft<ContextDraft>("context", NO_DRAFT, harmless)
-  const [busy, setBusy] = React.useState(false)
+  // The saved one taken back over what was typed: the editor opens on it again.
+  const [taken, setTaken] = React.useState(0)
   const [problem, setProblem] = React.useState("")
   const { reread } = useKnown()
 
@@ -109,7 +128,6 @@ export function ContextStep({ onNext }: { onNext: () => void }) {
   const reworked = draft.text !== null && draft.text.trim() !== assemble(draft.answers, headings)
 
   const save = async () => {
-    setBusy(true)
     setProblem("")
     try {
       // Read again right before: what is about to be replaced is what was shown.
@@ -125,8 +143,6 @@ export function ContextStep({ onNext }: { onNext: () => void }) {
       onNext()
     } catch (error) {
       setProblem(why(error))
-    } finally {
-      setBusy(false)
     }
   }
 
@@ -144,39 +160,39 @@ export function ContextStep({ onNext }: { onNext: () => void }) {
 
   if (asking)
     return (
-      <StepCard
-        title={title}
-        blurb={blurb}
-        later
-        action={
-          <Onward
-            disabled={!answered(draft.answers)}
-            onClick={() => {
-              setDraft({ ...draft, text: assemble(draft.answers, headings), base: saved })
-              window.scrollTo({ top: 0 })
-            }}
-          />
-        }
+      <HeldForm<Answers>
+        inputs={ANSWERS}
+        data={draft.answers}
+        onChange={(answers) => setDraft({ ...draft, answers })}
+        onSubmit={(answers) => {
+          if (!answered(answers)) return
+          setDraft({ ...draft, answers, text: assemble(answers, headings), base: saved })
+          window.scrollTo({ top: 0 })
+        }}
+        className="flex flex-1 flex-col"
       >
-        {QUESTIONS.map((key) => (
-          <div key={key} className="flex flex-col gap-2">
-            <Label htmlFor={`context-${key}`}>{t(ASKED[key].label)}</Label>
-            <p id={`context-${key}-example`} className="text-muted-foreground text-sm leading-relaxed">
-              {t(ASKED[key].example)}
-            </p>
-            <Textarea
-              id={`context-${key}`}
-              aria-describedby={`context-${key}-example`}
-              className="min-h-24"
-              value={draft.answers[key]}
-              onChange={(event) =>
-                setDraft({ ...draft, answers: { ...draft.answers, [key]: event.target.value } })
-              }
-            />
-          </div>
-        ))}
-        {caution}
-      </StepCard>
+        {() => (
+          <StepCard
+            title={title}
+            blurb={blurb}
+            later
+            action={
+              <Onward type="submit" disabled={!answered(draft.answers)} />
+            }
+          >
+            {QUESTIONS.map((key) => (
+              <div key={key} className="flex flex-col gap-2">
+                <Label htmlFor={`context-${key}`}>{t(ASKED[key].label)}</Label>
+                <p id={`context-${key}-example`} className="text-muted-foreground text-sm leading-relaxed">
+                  {t(ASKED[key].example)}
+                </p>
+                <Held name={key} />
+              </div>
+            ))}
+            {caution}
+          </StepCard>
+        )}
+      </HeldForm>
     )
 
   const again = () => {
@@ -185,92 +201,101 @@ export function ContextStep({ onNext }: { onNext: () => void }) {
   }
 
   return (
-    <StepCard
-      title={title}
-      blurb={blurb}
-      later={changed}
-      action={
-        <Onward
-          disabled={busy || clashing || !text.trim()}
-          onClick={() => (changed ? void save() : onNext())}
-        >
-          {busy ? t("Saving…") : changed ? t("Save") : t("Continue")}
-        </Onward>
+    <HeldForm
+      key={taken}
+      inputs={TEXT}
+      data={{ text }}
+      onChange={(typed) =>
+        setDraft({ ...draft, text: typed.text, base: draft.text === null ? saved : draft.base })
       }
+      onSubmit={() => {
+        if (clashing || !text.trim()) return
+        return changed ? save() : onNext()
+      }}
+      className="flex flex-1 flex-col"
     >
-      {clashing ? (
-        <Alert variant="destructive" data-testid="context-clash">
-          <TriangleAlert />
-          <AlertDescription className="gap-4">
-            <span>
-              {t("A context was saved elsewhere while you were writing this one. Here is what it says; saving yours would replace it.")}
-            </span>
-            <pre
-              tabIndex={0}
-              className="bg-background text-foreground max-h-64 w-full overflow-auto rounded-lg border p-4 font-mono text-sm whitespace-pre-wrap"
+      {({ busy }) => (
+        <StepCard
+          title={title}
+          blurb={blurb}
+          later={changed}
+          action={
+            <Onward
+              type="submit"
+              disabled={busy || clashing || !text.trim()}
             >
-              {saved}
-            </pre>
-            <span className="flex flex-wrap gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setDraft(NO_DRAFT)
-                  forget()
-                }}
-              >
-                {t("Keep the saved one")}
-              </Button>
-              <Button type="button" variant="outline" onClick={() => setDraft({ ...draft, base: saved })}>
-                {t("Replace it with mine")}
-              </Button>
-            </span>
-          </AlertDescription>
-        </Alert>
-      ) : null}
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="context-text">{t("The text Ponos will read")}</Label>
-        <p id="context-text-hint" className="text-muted-foreground text-sm leading-relaxed">
-          {saved.trim()
-            ? t("This context already exists. What you change here replaces it once you save.")
-            : t("Made from your answers. Change anything you like before saving it.")}{" "}
-          {t("The Context page of the console lets you change it at any time.")}
-        </p>
-        <Textarea
-          id="context-text"
-          aria-describedby="context-text-hint"
-          className="min-h-80 leading-relaxed"
-          value={text}
-          onChange={(event) =>
-            setDraft({ ...draft, text: event.target.value, base: draft.text === null ? saved : draft.base })
+              {busy ? t("Saving…") : changed ? t("Save") : t("Continue")}
+            </Onward>
           }
-        />
-      </div>
-      {!saved.trim() ? (
-        <div>
-          {reworked ? (
-            <ConfirmDialog
-              title={t("Go back to the questions?")}
-              description={t("The text will be made again from your answers: what you changed in it by hand is lost.")}
-              confirm={t("Back to the questions")}
-              focusCancel
-              onConfirm={again}
-              trigger={
-                <Button type="button" variant="outline">
+        >
+          {clashing ? (
+            <Alert variant="destructive" data-testid="context-clash">
+              <TriangleAlert />
+              <AlertDescription className="gap-4">
+                <span>
+                  {t("A context was saved elsewhere while you were writing this one. Here is what it says; saving yours would replace it.")}
+                </span>
+                <pre
+                  tabIndex={0}
+                  className="bg-background text-foreground max-h-64 w-full overflow-auto rounded-lg border p-4 font-mono text-sm whitespace-pre-wrap"
+                >
+                  {saved}
+                </pre>
+                <span className="flex flex-wrap gap-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setDraft(NO_DRAFT)
+                      forget()
+                      setTaken((times) => times + 1)
+                    }}
+                  >
+                    {t("Keep the saved one")}
+                  </Button>
+                  <Button type="button" variant="outline" onClick={() => setDraft({ ...draft, base: saved })}>
+                    {t("Replace it with mine")}
+                  </Button>
+                </span>
+              </AlertDescription>
+            </Alert>
+          ) : null}
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="context-text">{t("The text Ponos will read")}</Label>
+            <p id="context-text-hint" className="text-muted-foreground text-sm leading-relaxed">
+              {saved.trim()
+                ? t("This context already exists. What you change here replaces it once you save.")
+                : t("Made from your answers. Change anything you like before saving it.")}{" "}
+              {t("The Context page of the console lets you change it at any time.")}
+            </p>
+            <Held name="text" />
+          </div>
+          {!saved.trim() ? (
+            <div>
+              {reworked ? (
+                <ConfirmDialog
+                  title={t("Go back to the questions?")}
+                  description={t("The text will be made again from your answers: what you changed in it by hand is lost.")}
+                  confirm={t("Back to the questions")}
+                  focusCancel
+                  onConfirm={again}
+                  trigger={
+                    <Button type="button" variant="outline">
+                      {t("Back to the questions")}
+                    </Button>
+                  }
+                />
+              ) : (
+                <Button type="button" variant="outline" onClick={again}>
                   {t("Back to the questions")}
                 </Button>
-              }
-            />
-          ) : (
-            <Button type="button" variant="outline" onClick={again}>
-              {t("Back to the questions")}
-            </Button>
-          )}
-        </div>
-      ) : null}
-      {caution}
-      <Said ok={false} text={problem} />
-    </StepCard>
+              )}
+            </div>
+          ) : null}
+          {caution}
+          <Said ok={false} text={problem} />
+        </StepCard>
+      )}
+    </HeldForm>
   )
 }

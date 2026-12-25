@@ -13,6 +13,8 @@ import type { Demo } from "@/lib/types"
 
 /* -- 7. the first ticket ---------------------------------------------------- */
 
+/* A button and what it started, no form: nothing is asked here. */
+
 /** The demonstration ticket being played, so that a reload finds it again. */
 const DEMO_KEY = "ponos-setup-demo"
 

@@ -1,7 +1,9 @@
 import * as React from "react"
 import { Download, FileArchive, Upload } from "lucide-react"
+import type { InputControllerComponentInterface } from "react-data-form"
 
 import { ConfirmDialog } from "@/components/console/confirm-dialog"
+import { Held, HeldForm } from "@/components/console/held-form"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -17,6 +19,10 @@ import type { Imported, TransferCategory } from "@/lib/types"
  * file: the first reads it and says what it holds and what conflicts (writing
  * nothing), the second imports what is ticked. The file is not kept on the
  * server between the two — the page holds it, and sends it again.
+ *
+ * What is ticked and how it is imported are forms of react-data-form. The file
+ * is no field of one: it is sent the moment it is dropped, and what it holds is
+ * what the form then asks about.
  */
 
 type Key = TransferCategory["key"]
@@ -70,28 +76,37 @@ function Choice({
   )
 }
 
+/** The categories an export takes, one box each. */
+const Categories: InputControllerComponentInterface = ({ formInput, onChange }) => {
+  const ticked = (formInput.value ?? []) as Key[]
+  return (
+    <div className="grid gap-x-6 sm:grid-cols-2">
+      {CATEGORIES.map(({ key, label, detail }) => (
+        <Choice
+          key={key}
+          checked={ticked.includes(key)}
+          onChange={(on) => onChange({ ...formInput, value: on ? [...ticked, key] : ticked.filter((one) => one !== key) })}
+          label={label}
+          detail={detail}
+          testId={`export-${key}`}
+        />
+      ))}
+    </div>
+  )
+}
+
+const EXPORT = { categories: { label: null, controller: Categories } }
+const TICKED = { categories: CATEGORIES.filter((category) => category.ticked).map((category) => category.key) }
+
 function ExportCard() {
   const t = useT()
-  const [ticked, setTicked] = React.useState<Set<Key>>(
-    () => new Set(CATEGORIES.filter((category) => category.ticked).map((category) => category.key))
-  )
-  const [busy, setBusy] = React.useState(false)
   const [said, setSaid] = React.useState<{ text: string; bad: boolean } | null>(null)
 
-  const toggle = (key: Key, on: boolean) =>
-    setTicked((current) => {
-      const next = new Set(current)
-      if (on) next.add(key)
-      else next.delete(key)
-      return next
-    })
-
-  const run = async () => {
-    setBusy(true)
+  const run = async ({ categories }: { categories: Key[] }) => {
     setSaid(null)
     try {
       const { blob, name } = await api.exportArchive(
-        CATEGORIES.filter((category) => ticked.has(category.key)).map((category) => category.key)
+        CATEGORIES.map((category) => category.key).filter((key) => categories.includes(key))
       )
       const address = URL.createObjectURL(blob)
       const link = document.createElement("a")
@@ -104,8 +119,6 @@ function ExportCard() {
       setSaid({ text: t("{{name}} downloaded.", { name }), bad: false })
     } catch (error) {
       setSaid({ text: why(error), bad: true })
-    } finally {
-      setBusy(false)
     }
   }
 
@@ -117,40 +130,35 @@ function ExportCard() {
           {t("This Ponos in one archive, to import on another machine, after a reinstallation, or to keep.")}
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <div className="grid gap-x-6 sm:grid-cols-2">
-          {CATEGORIES.map((category) => (
-            <Choice
-              key={category.key}
-              checked={ticked.has(category.key)}
-              onChange={(on) => toggle(category.key, on)}
-              label={category.label}
-              detail={category.detail}
-              testId={`export-${category.key}`}
-            />
-          ))}
-        </div>
-        <p className="text-muted-foreground text-[13px]" data-testid="export-never">
-          {t(
-            "Never exported, whatever is ticked: the vault and every secret — API keys, tokens, passwords, session cookies. The archive lists their names only, to know what to type again."
+      <CardContent>
+        <HeldForm inputs={EXPORT} data={TICKED} onSubmit={run} className="flex flex-col gap-3">
+          {({ data, busy }) => (
+            <>
+              <Held name="categories" />
+              <p className="text-muted-foreground text-[13px]" data-testid="export-never">
+                {t(
+                  "Never exported, whatever is ticked: the vault and every secret — API keys, tokens, passwords, session cookies. The archive lists their names only, to know what to type again."
+                )}
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button type="submit" size="sm" disabled={busy || !data.categories.length} data-testid="export-run">
+                  <Download />
+                  {busy ? t("Exporting…") : t("Export")}
+                </Button>
+                {said ? (
+                  <span className={said.bad ? "text-destructive text-sm" : "text-muted-foreground text-sm"}>{said.text}</span>
+                ) : null}
+              </div>
+            </>
           )}
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" onClick={() => void run()} disabled={busy || !ticked.size} data-testid="export-run">
-            <Download />
-            {busy ? t("Exporting…") : t("Export")}
-          </Button>
-          {said ? (
-            <span className={said.bad ? "text-destructive text-sm" : "text-muted-foreground text-sm"}>{said.text}</span>
-          ) : null}
-        </div>
+        </HeldForm>
       </CardContent>
     </Card>
   )
 }
 
 /* What an archive holds — or what its import did — one line a category. */
-function Outcomes({ read, chosen, onToggle }: { read: Imported; chosen?: Set<string>; onToggle?: (key: string, on: boolean) => void }) {
+function Outcomes({ read, chosen, onToggle }: { read: Imported; chosen?: string[]; onToggle?: (key: string, on: boolean) => void }) {
   const t = useT()
   return (
     <ul className="flex flex-col divide-y text-sm" data-testid="import-categories">
@@ -170,7 +178,7 @@ function Outcomes({ read, chosen, onToggle }: { read: Imported; chosen?: Set<str
             <span className="flex items-center gap-2.5">
               {onToggle && chosen ? (
                 <Checkbox
-                  checked={chosen.has(category.key)}
+                  checked={chosen.includes(category.key)}
                   onCheckedChange={(value) => onToggle(category.key, value === true)}
                   aria-label={t(labelOf(category.key))}
                 />
@@ -213,18 +221,75 @@ function ToTypeAgain({ read }: { read: Imported }) {
   )
 }
 
+type Mode = "merge" | "replace"
+type Wanted = { categories: string[]; mode: Mode }
+
+const MODES: { value: Mode; label: string; detail: string }[] = [
+  { value: "merge", label: "Merge", detail: "add what is missing, replace nothing; conflicts are left as they are" },
+  {
+    value: "replace",
+    label: "Replace",
+    detail: "empty the ticked categories first; the database is copied beside itself before",
+  },
+]
+
+const How: InputControllerComponentInterface = ({ formInput, onChange }) => {
+  const t = useT()
+  return (
+    <fieldset className="flex flex-col gap-1.5 text-sm">
+      <legend className="mb-1 font-medium">{t("How")}</legend>
+      {MODES.map(({ value, label, detail }) => (
+        <label key={value} className="flex cursor-pointer items-start gap-2">
+          <input
+            type="radio"
+            name="import-mode"
+            checked={formInput.value === value}
+            onChange={() => onChange({ ...formInput, value })}
+            className="mt-1"
+            data-testid={`import-${value}`}
+          />
+          <span>
+            <span className="font-medium">{t(label)}</span>
+            <span className="text-muted-foreground"> — {t(detail)}</span>
+          </span>
+        </label>
+      ))}
+    </fieldset>
+  )
+}
+
+const ArchiveContext = React.createContext<Imported | null>(null)
+
+/** What the archive holds, one box a category: its numbers change with the way it is imported. */
+const ArchiveHolds: InputControllerComponentInterface = ({ formInput, onChange }) => {
+  const read = React.use(ArchiveContext)
+  const chosen = (formInput.value ?? []) as string[]
+  if (!read) return null
+  return (
+    <Outcomes
+      read={read}
+      chosen={chosen}
+      onToggle={(key, on) => onChange({ ...formInput, value: on ? [...chosen, key] : chosen.filter((one) => one !== key) })}
+    />
+  )
+}
+
+const IMPORT = { categories: { label: null, controller: ArchiveHolds }, mode: { label: null, controller: How } }
+
 function ImportCard() {
   const t = useT()
   const [file, setFile] = React.useState<File | null>(null)
   const [preview, setPreview] = React.useState<Imported | null>(null)
-  const [chosen, setChosen] = React.useState<Set<string>>(new Set())
-  const [mode, setMode] = React.useState<"merge" | "replace">("merge")
+  // How the last archive was to be imported: the next one opens on it.
+  const [mode, setMode] = React.useState<Mode>("merge")
+  // One form an archive: the boxes ticked for one say nothing of the next.
+  const [archives, setArchives] = React.useState(0)
   const [done, setDone] = React.useState<Imported | null>(null)
   const [busy, setBusy] = React.useState(false)
   const [problem, setProblem] = React.useState("")
   const input = React.useRef<HTMLInputElement>(null)
 
-  const read = async (picked: File, wanted: "merge" | "replace" = mode, fresh = true) => {
+  const read = async (picked: File, wanted: Mode = mode, fresh = true) => {
     setFile(picked)
     setDone(null)
     setProblem("")
@@ -232,7 +297,7 @@ function ImportCard() {
     try {
       const said = await api.importArchive(picked, { mode: wanted })
       setPreview(said)
-      if (fresh) setChosen(new Set(said.available))
+      if (fresh) setArchives((count) => count + 1)
     } catch (error) {
       setPreview(null)
       setProblem(why(error))
@@ -241,13 +306,13 @@ function ImportCard() {
     }
   }
 
-  const apply = async () => {
+  const apply = async ({ categories, mode }: Wanted) => {
     if (!file) return false
     setBusy(true)
     setProblem("")
     try {
       const said = await api.importArchive(file, {
-        categories: [...chosen],
+        categories,
         mode,
         apply: true,
         confirm: mode === "replace",
@@ -262,26 +327,6 @@ function ImportCard() {
       setBusy(false)
     }
   }
-
-  const toggle = (key: string, on: boolean) =>
-    setChosen((current) => {
-      const next = new Set(current)
-      if (on) next.add(key)
-      else next.delete(key)
-      return next
-    })
-
-  const switchMode = (wanted: "merge" | "replace") => {
-    setMode(wanted)
-    if (file) void read(file, wanted, false)
-  }
-
-  const importButton = (
-    <Button size="sm" disabled={busy || !chosen.size} data-testid="import-run" variant={mode === "replace" ? "destructive" : "default"}>
-      <Upload />
-      {busy ? t("Importing…") : mode === "replace" ? t("Replace and import") : t("Import")}
-    </Button>
-  )
 
   return (
     <Card data-card="import">
@@ -333,48 +378,60 @@ function ImportCard() {
                 date: preview.created.slice(0, 16).replace("T", " "),
               })}
             </p>
-            <Outcomes read={preview} chosen={chosen} onToggle={toggle} />
-            <fieldset className="flex flex-col gap-1.5 text-sm">
-              <legend className="mb-1 font-medium">{t("How")}</legend>
-              <label className="flex cursor-pointer items-start gap-2">
-                <input type="radio" name="import-mode" checked={mode === "merge"} onChange={() => switchMode("merge")} className="mt-1" />
-                <span>
-                  <span className="font-medium">{t("Merge")}</span>
-                  <span className="text-muted-foreground"> — {t("add what is missing, replace nothing; conflicts are left as they are")}</span>
-                </span>
-              </label>
-              <label className="flex cursor-pointer items-start gap-2">
-                <input
-                  type="radio"
-                  name="import-mode"
-                  checked={mode === "replace"}
-                  onChange={() => switchMode("replace")}
-                  className="mt-1"
-                  data-testid="import-replace"
-                />
-                <span>
-                  <span className="font-medium">{t("Replace")}</span>
-                  <span className="text-muted-foreground"> — {t("empty the ticked categories first; the database is copied beside itself before")}</span>
-                </span>
-              </label>
-            </fieldset>
-            <ToTypeAgain read={preview} />
-            <div>
-              {mode === "replace" ? (
-                <ConfirmDialog
-                  title={t("Replace what this Ponos holds?")}
-                  description={t(
-                    "The ticked categories are emptied, then filled with the archive's. A copy of the database is taken first."
-                  )}
-                  destructive
-                  confirm={t("Replace and import")}
-                  onConfirm={apply}
-                  trigger={importButton}
-                />
-              ) : (
-                React.cloneElement(importButton, { onClick: () => void apply() })
-              )}
-            </div>
+            <ArchiveContext value={preview}>
+              <HeldForm<Wanted>
+                key={archives}
+                inputs={IMPORT}
+                data={{ categories: preview.available, mode }}
+                onSubmit={apply}
+                onChange={(wanted) => {
+                  if (wanted.mode === mode) return
+                  setMode(wanted.mode)
+                  // Asked again: what conflicts is not the same.
+                  if (file) void read(file, wanted.mode, false)
+                }}
+                className="flex flex-col gap-3"
+              >
+                {({ data }) => {
+                  const replacing = data.mode === "replace"
+                  const importButton = (
+                    <Button
+                      type={replacing ? "button" : "submit"}
+                      size="sm"
+                      disabled={busy || !data.categories.length}
+                      data-testid="import-run"
+                      variant={replacing ? "destructive" : "default"}
+                    >
+                      <Upload />
+                      {busy ? t("Importing…") : replacing ? t("Replace and import") : t("Import")}
+                    </Button>
+                  )
+                  return (
+                    <>
+                      <Held name="categories" />
+                      <Held name="mode" />
+                      <ToTypeAgain read={preview} />
+                      <div>
+                        {replacing ? (
+                          <ConfirmDialog
+                            title={t("Replace what this Ponos holds?")}
+                            description={t(
+                              "The ticked categories are emptied, then filled with the archive's. A copy of the database is taken first."
+                            )}
+                            destructive
+                            confirm={t("Replace and import")}
+                            onConfirm={() => apply(data)}
+                            trigger={importButton}
+                          />
+                        ) : (
+                          importButton
+                        )}
+                      </div>
+                    </>
+                  )
+                }}
+              </HeldForm>
+            </ArchiveContext>
           </div>
         ) : null}
         {done ? (

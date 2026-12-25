@@ -7,8 +7,6 @@ import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
 import { api, why } from "@/lib/api"
 import { useT } from "@/lib/i18n"
 import { setOpenChat } from "@/lib/open-chat"
@@ -20,6 +18,8 @@ import type { Memories, Memory, Project } from "@/lib/types"
 import { contextHref, MEMORY_TAB } from "@/resources/context"
 
 import { Eyebrow } from "./frame"
+import { Held, HeldForm, area, choice, searched } from "./held-form"
+import { Listed, listing, reread } from "./listed"
 import { when } from "./ticket-bits"
 
 /* What Ponos remembers from one session to the next (`memory.py`): the list, its
@@ -36,15 +36,21 @@ import { when } from "./ticket-bits"
  * Each filter, the search included, is asked of the server: the list is what
  * `GET /api/memories` answers for them. */
 
-const SELECT =
-  "border-input bg-background h-9 rounded-lg border px-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-
 const KIND_LABELS: Record<string, string> = {
   person: "Person",
   preference: "Preference or instruction",
   project: "Project",
   reference: "Reference",
 }
+
+const kinds = (t: ReturnType<typeof useT>) =>
+  Object.entries(KIND_LABELS).map(([value, label]) => ({ value, label: t(label) }))
+
+/** The scopes to choose from: everywhere, or one project of the board. */
+const scopes = (t: ReturnType<typeof useT>, projects: Project[]) => [
+  { value: "global", label: t("All the projects") },
+  ...projects.filter((project) => project.id).map((project) => ({ value: project.id, label: project.name })),
+]
 
 /** The page a memory comes from, when it has one: its ticket, or its conversation. */
 function Origin({ memory }: { memory: Memory }) {
@@ -88,13 +94,28 @@ function Origin({ memory }: { memory: Memory }) {
   )
 }
 
+type Draft = {
+  text: string
+  kind: string
+  scope: string
+}
+
+const FIELDS = {
+  text: {
+    label: null,
+    placeholder: "One short fact: a preference, a decision, a constraint, a reference.",
+    controller: area({ said: "The fact", rows: 2 }),
+  },
+  kind: { label: null, controller: choice({ said: "Type" }) },
+  scope: { label: null, controller: choice({ said: "Scope" }) },
+}
+
 function Editor({
   memory,
   projects,
   fixed,
   limit,
   onDone,
-  onSaved,
 }: {
   memory?: Memory
   projects: Project[]
@@ -102,116 +123,110 @@ function Editor({
   fixed?: string
   limit: number
   onDone: () => void
-  onSaved: (memories: Memories) => void
 }) {
   const t = useT()
-  const [text, setText] = React.useState(memory?.text ?? "")
-  const [kind, setKind] = React.useState(memory?.kind ?? "preference")
-  const [scope, setScope] = React.useState(fixed ?? (memory ? memory.scope || "global" : "global"))
-  const [saving, setSaving] = React.useState(false)
-
-  const save = async () => {
-    setSaving(true)
-    try {
-      const values = { text, kind, scope }
-      onSaved(memory ? await api.changeMemory(memory.id, values) : await api.addMemory(values))
-      onDone()
-    } catch (error) {
-      toast.error(t("The memory was not saved"), { description: why(error) })
-    } finally {
-      setSaving(false)
-    }
-  }
-
   return (
-    <form
+    <HeldForm<Draft>
       data-slot="memory-editor"
       className="bg-card flex flex-col gap-2 rounded-xl border p-3"
-      onSubmit={(event) => {
-        event.preventDefault()
-        void save()
+      inputs={FIELDS}
+      data={{
+        text: memory?.text ?? "",
+        kind: memory?.kind ?? "preference",
+        scope: fixed ?? (memory?.scope || "global"),
+      }}
+      onSubmit={async (values) => {
+        try {
+          await (memory ? api.changeMemory(memory.id, values) : api.addMemory(values))
+          rereadMemories()
+          onDone()
+        } catch (error) {
+          toast.error(t("The memory was not saved"), { description: why(error) })
+        }
       }}
     >
-      <Textarea
-        aria-label={t("The fact")}
-        value={text}
-        maxLength={limit}
-        rows={2}
-        placeholder={t("One short fact: a preference, a decision, a constraint, a reference.")}
-        onChange={(event) => setText(event.target.value)}
-      />
-      <div className="flex flex-wrap items-center gap-2">
-        <select aria-label={t("Type")} className={SELECT} value={kind} onChange={(event) => setKind(event.target.value)}>
-          {Object.entries(KIND_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {t(label)}
-            </option>
-          ))}
-        </select>
-        {fixed ? null : (
-          <select aria-label={t("Scope")} className={SELECT} value={scope} onChange={(event) => setScope(event.target.value)}>
-            <option value="global">{t("All the projects")}</option>
-            {projects
-              .filter((project) => project.id)
-              .map((project) => (
-                <option key={project.id} value={project.id}>
-                  {project.name}
-                </option>
-              ))}
-          </select>
-        )}
-        <span className="text-muted-foreground ml-auto font-mono text-[0.7rem]">
-          {text.trim().length}/{limit}
-        </span>
-        <Button type="submit" size="sm" disabled={saving || !text.trim()}>
-          {t("Save")}
-        </Button>
-        <Button type="button" variant="secondary" size="sm" onClick={onDone} disabled={saving}>
-          {t("Cancel")}
-        </Button>
-      </div>
-    </form>
+      {({ data, busy }) => (
+        <>
+          <Held name="text" max={limit} />
+          <div className="flex flex-wrap items-center gap-2">
+            <Held name="kind" valueOptions={kinds(t)} />
+            {fixed ? null : <Held name="scope" valueOptions={scopes(t, projects)} />}
+            <span className="text-muted-foreground ml-auto font-mono text-[0.7rem]">
+              {data.text.trim().length}/{limit}
+            </span>
+            <Button type="submit" size="sm" disabled={busy || !data.text.trim()}>
+              {t("Save")}
+            </Button>
+            <Button type="button" variant="secondary" size="sm" onClick={onDone} disabled={busy}>
+              {t("Cancel")}
+            </Button>
+          </div>
+        </>
+      )}
+    </HeldForm>
   )
+}
+
+/* -- the list -------------------------------------------------------------- */
+
+/** The projects the scope filter offers: the page reads them, the bar is the list's. */
+const ProjectsContext = React.createContext<Project[]>([])
+
+const filters = {
+  search: { controller: searched({ said: "Search the memory", className: "w-80 max-w-full" }) },
+  kind: { controller: choice({ said: "Filter by type" }) },
+  status: { controller: choice({ said: "Filter by state" }) },
+}
+
+function Bar() {
+  const t = useT()
+  const projects = React.use(ProjectsContext)
+  return (
+    <div className="flex w-full flex-wrap items-center gap-2">
+      <Held name="search" />
+      <Held name="scope" valueOptions={[{ value: "", label: t("Every scope") }, ...scopes(t, projects)]} />
+      <Held name="kind" valueOptions={[{ value: "", label: t("Every type") }, ...kinds(t)]} />
+      <Held
+        name="status"
+        valueOptions={[
+          { value: "", label: t("Every state") },
+          { value: "accepted", label: t("Accepted") },
+          { value: "proposed", label: t("Waiting") },
+          { value: "refused", label: t("Refused") },
+        ]}
+      />
+    </div>
+  )
+}
+
+const declared = {
+  path: "/api/memories",
+  icon: Brain,
+  read: ({ scope = "", kind = "", status = "", search = "" }: Record<string, string>) =>
+    api.memories({ scope, kind, status, search }),
+  rows: (answer: Memories) => answer.memories,
+  bar: Bar,
+}
+
+const everyMemory = listing<Memory, Memories>("memories", {
+  ...declared,
+  name: "Memory",
+  filters: { ...filters, scope: { controller: choice({ said: "Filter by scope" }) } },
+})
+
+// A project's: held to its scope, which is no filter there.
+const projectMemories = listing<Memory, Memories>("project-memories", { ...declared, name: "Memory", filters })
+
+function rereadMemories() {
+  reread(everyMemory)
+  reread(projectMemories)
 }
 
 export function MemoryList({ scope: fixed }: { scope?: string } = {}) {
   const t = useT()
-  const [drawn, setDrawn] = React.useState<Memories | null>(null)
   const [projects, setProjects] = React.useState<Project[]>([])
-  const [picked, setPicked] = React.useState("")
-  const scope = fixed ?? picked
-  const [kind, setKind] = React.useState("")
-  const [status, setStatus] = React.useState("")
-  const [search, setSearch] = React.useState("")
-  const [problem, setProblem] = React.useState("")
   const [adding, setAdding] = React.useState(false)
   const [editing, setEditing] = React.useState<number | null>(null)
-
-  // Several reads can be in flight (a write rereads, a filter changes): only
-  // the last asked is drawn, whatever order they come back in.
-  const asked = React.useRef(0)
-  const read = React.useCallback(async () => {
-    const mine = ++asked.current
-    try {
-      const fresh = await api.memories({ scope, kind, status, search })
-      if (mine === asked.current) {
-        setDrawn(fresh)
-        setProblem("")
-      }
-    } catch (error) {
-      if (mine === asked.current) setProblem(why(error))
-    }
-  }, [scope, kind, status, search])
-
-  // The search is asked of the server a moment after the last key. A read
-  // already on its way was asked with other filters: it is not drawn any more,
-  // or the rows would be those of the filters before while the new ones wait —
-  // and a click would land on a row about to go.
-  React.useEffect(() => {
-    asked.current += 1
-    const timer = window.setTimeout(() => void read(), search ? 250 : 0)
-    return () => window.clearTimeout(timer)
-  }, [read, search])
 
   React.useEffect(() => {
     if (fixed) return
@@ -225,28 +240,19 @@ export function MemoryList({ scope: fixed }: { scope?: string } = {}) {
     try {
       await work()
       // The list is asked again with the filters: a write answers the unfiltered one.
-      await read()
+      rereadMemories()
       if (done) toast.success(done)
     } catch (error) {
       toast.error(t("That did not work"), { description: why(error) })
     }
   }
 
-  const proposals = (drawn?.memories ?? []).filter((memory) => memory.status === "proposed")
-  const others = (drawn?.memories ?? []).filter((memory) => memory.status !== "proposed")
   const mayAct = canAct()
 
-  const row = (memory: Memory) =>
+  const row = (memory: Memory, limit: number) =>
     editing === memory.id ? (
       <li key={memory.id}>
-        <Editor
-          memory={memory}
-          projects={projects}
-          fixed={fixed}
-          limit={drawn?.limit ?? 300}
-          onDone={() => setEditing(null)}
-          onSaved={() => void read()}
-        />
+        <Editor memory={memory} projects={projects} fixed={fixed} limit={limit} onDone={() => setEditing(null)} />
       </li>
     ) : (
       <li
@@ -304,121 +310,91 @@ export function MemoryList({ scope: fixed }: { scope?: string } = {}) {
     )
 
   return (
-    <section data-slot="memory-page" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-muted-foreground text-sm">
-            {fixed
-              ? t("What Ponos remembers for this project. Its sessions are told the accepted ones, and the global ones below.")
-              : t("What Ponos remembers from one session to the next. Sessions are told the accepted memories of their project and the global ones.")}
-          </p>
-        </div>
-        {mayAct ? (
-          <div className="flex gap-2">
-            {drawn && drawn.importable > 0 ? (
-              <Button
-                variant="outline"
-                size="sm"
-                data-slot="memory-import"
-                onClick={() =>
-                  void act(api.importMemories, t("Memories imported from the assistant's files"))
-                }
-              >
-                <FileDown />
-                {t("Import {{count}} file(s) of the assistant", { count: String(drawn.importable) })}
-              </Button>
-            ) : null}
-            <Button size="sm" onClick={() => setAdding(true)} disabled={adding}>
-              <Plus />
-              {t("Add a memory")}
-            </Button>
-          </div>
-        ) : null}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Input
-          type="search"
-          className="max-w-xs"
-          aria-label={t("Search the memory")}
-          placeholder={t("Search the memory")}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
+    <section data-slot="memory-page">
+      <ProjectsContext value={projects}>
+        <Listed
+          // The scope is read once, as the list is born: another project is a new list.
+          key={fixed ?? ""}
+          of={fixed ? projectMemories : everyMemory}
+          filter={fixed ? { scope: fixed } : undefined}
+          top={({ importable, limit }) => (
+            <div className="mb-4 flex flex-col gap-4">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-muted-foreground text-sm">
+                    {fixed
+                      ? t("What Ponos remembers for this project. Its sessions are told the accepted ones, and the global ones below.")
+                      : t("What Ponos remembers from one session to the next. Sessions are told the accepted memories of their project and the global ones.")}
+                  </p>
+                </div>
+                {mayAct ? (
+                  <div className="flex gap-2">
+                    {importable > 0 ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        data-slot="memory-import"
+                        onClick={() =>
+                          void act(api.importMemories, t("Memories imported from the assistant's files"))
+                        }
+                      >
+                        <FileDown />
+                        {t("Import {{count}} file(s) of the assistant", { count: String(importable) })}
+                      </Button>
+                    ) : null}
+                    <Button size="sm" onClick={() => setAdding(true)} disabled={adding}>
+                      <Plus />
+                      {t("Add a memory")}
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
+              {adding ? (
+                <Editor projects={projects} fixed={fixed} limit={limit} onDone={() => setAdding(false)} />
+              ) : null}
+            </div>
+          )}
+          draw={(memories, { limit }) => {
+            const proposals = memories.filter((memory) => memory.status === "proposed")
+            const others = memories.filter((memory) => memory.status !== "proposed")
+            return (
+              <div className="mt-2 flex flex-col gap-4">
+                {proposals.length ? (
+                  <div data-slot="memory-proposals" className="flex flex-col gap-2">
+                    <Eyebrow>{t("Waiting for your word")}</Eyebrow>
+                    <p className="text-muted-foreground text-xs">{t("No session reads these until you accept them.")}</p>
+                    <ul className="flex flex-col gap-2">{proposals.map((memory) => row(memory, limit))}</ul>
+                  </div>
+                ) : null}
+                {others.length ? (
+                  <ul className="flex flex-col gap-2">{others.map((memory) => row(memory, limit))}</ul>
+                ) : proposals.length ? null : (
+                  <p className="text-muted-foreground flex items-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm">
+                    <Brain className="size-4 shrink-0" />
+                    {t("Nothing is remembered yet.")}
+                  </p>
+                )}
+              </div>
+            )
+          }}
+          bottom={(answer) =>
+            isAdmin() ? (
+              <label className="mt-4 flex items-start gap-2 text-sm">
+                <Checkbox
+                  checked={answer.auto_accept}
+                  onCheckedChange={(value) => void act(() => api.memoryAutoAccept(value === true))}
+                />
+                <span>
+                  {t("Accept the proposals without waiting")}
+                  <span className="text-muted-foreground block text-xs">
+                    {t("A session's proposal then reaches the next prompts at once; you read it afterwards.")}
+                  </span>
+                </span>
+              </label>
+            ) : null
+          }
         />
-        {fixed ? null : (
-          <select aria-label={t("Filter by scope")} className={SELECT} value={picked} onChange={(event) => setPicked(event.target.value)}>
-            <option value="">{t("Every scope")}</option>
-            <option value="global">{t("All the projects")}</option>
-            {projects
-              .filter((project) => project.id)
-              .map((project) => (
-                <option key={project.id} value={project.id}>
-                  {project.name}
-                </option>
-              ))}
-          </select>
-        )}
-        <select aria-label={t("Filter by type")} className={SELECT} value={kind} onChange={(event) => setKind(event.target.value)}>
-          <option value="">{t("Every type")}</option>
-          {Object.entries(KIND_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {t(label)}
-            </option>
-          ))}
-        </select>
-        <select aria-label={t("Filter by state")} className={SELECT} value={status} onChange={(event) => setStatus(event.target.value)}>
-          <option value="">{t("Every state")}</option>
-          <option value="accepted">{t("Accepted")}</option>
-          <option value="proposed">{t("Waiting")}</option>
-          <option value="refused">{t("Refused")}</option>
-        </select>
-      </div>
-
-      {adding ? (
-        <Editor
-          projects={projects}
-          fixed={fixed}
-          limit={drawn?.limit ?? 300}
-          onDone={() => setAdding(false)}
-          onSaved={() => void read()}
-        />
-      ) : null}
-
-      {problem ? (
-        <p className="text-warning border-warning/30 bg-warning/10 rounded-xl border px-4 py-3 text-sm">{problem}</p>
-      ) : null}
-
-      {proposals.length ? (
-        <div data-slot="memory-proposals" className="flex flex-col gap-2">
-          <Eyebrow>{t("Waiting for your word")}</Eyebrow>
-          <p className="text-muted-foreground text-xs">{t("No session reads these until you accept them.")}</p>
-          <ul className="flex flex-col gap-2">{proposals.map(row)}</ul>
-        </div>
-      ) : null}
-
-      {others.length ? (
-        <ul className="flex flex-col gap-2">{others.map(row)}</ul>
-      ) : drawn && !proposals.length ? (
-        <p className="text-muted-foreground flex items-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm">
-          <Brain className="size-4 shrink-0" />
-          {t("Nothing is remembered yet.")}
-        </p>
-      ) : null}
-
-      {drawn && isAdmin() ? (
-        <label className="flex items-start gap-2 text-sm">
-          <Checkbox
-            checked={drawn.auto_accept}
-            onCheckedChange={(value) => void act(() => api.memoryAutoAccept(value === true))}
-          />
-          <span>
-            {t("Accept the proposals without waiting")}
-            <span className="text-muted-foreground block text-xs">
-              {t("A session's proposal then reaches the next prompts at once; you read it afterwards.")}
-            </span>
-          </span>
-        </label>
-      ) : null}
+      </ProjectsContext>
     </section>
   )
 }

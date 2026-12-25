@@ -11,12 +11,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { api, why } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import type { BrowserLive, ProjectSettings } from "@/lib/types";
 
 import { ConfirmDialog } from "./confirm-dialog";
+import { Held, HeldForm, line } from "./held-form";
 
 /* Ponos's browser, for one project: which browser its external tickets act in,
  * the sites its profile is signed in to, a reset, and the live view.
@@ -34,6 +34,30 @@ const LOOK_EVERY = 1000;
 const SELECT =
   "border-input bg-background h-9 rounded-lg border px-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
+const ADDRESS = {
+  address: {
+    label: null,
+    className: "min-w-0 flex-1",
+    controller: line({
+      said: "Sign in here",
+      placeholder: "https://dokploy.example.com/login",
+      ...{ "data-slot": "project-browser-address" },
+    }),
+  },
+};
+
+const TEXT = {
+  text: {
+    label: null,
+    className: "min-w-40 flex-1",
+    placeholder: "Text to type where the cursor is",
+    controller: line({
+      autoComplete: "off",
+      ...{ "data-slot": "browser-live-text" },
+    }),
+  },
+};
+
 export function BrowserCard({
   browser,
   saving,
@@ -47,8 +71,6 @@ export function BrowserCard({
 }) {
   const t = useT();
   const [running, setRunning] = React.useState<BrowserLive[]>([]);
-  const [address, setAddress] = React.useState("");
-  const [opening, setOpening] = React.useState(false);
   const name = browser.project;
 
   // The browsers of this project running now: a session's, or one opened here.
@@ -85,16 +107,14 @@ export function BrowserCard({
     onChanged();
   };
 
-  const open = async () => {
-    setOpening(true);
+  const open = async ({ address }: { address: string }) => {
+    if (!address.trim()) return;
     try {
       await api.openBrowser(name, address.trim());
     } catch (error) {
       toast.error(t("The browser could not be opened"), {
         description: why(error),
       });
-    } finally {
-      setOpening(false);
     }
   };
 
@@ -190,38 +210,36 @@ export function BrowserCard({
             />
           </div>
         </div>
-        <form
+        <HeldForm
           className="flex flex-col gap-1.5 text-sm"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (address.trim()) void open();
-          }}
+          inputs={ADDRESS}
+          data={{ address: "" }}
+          onSubmit={open}
         >
-          <span className="font-semibold">{t("Sign in here")}</span>
-          <span className="text-muted-foreground text-[13px]">
-            {t(
-              "Opens the address in a browser on this project's profile, which you drive below: what you sign in to stays for its tickets.",
-            )}
-          </span>
-          <div className="flex gap-2">
-            <Input
-              value={address}
-              onChange={(event) => setAddress(event.target.value)}
-              placeholder="https://dokploy.example.com/login"
-              disabled={!!browser.missing || !name}
-              data-slot="project-browser-address"
-            />
-            <Button
-              type="submit"
-              size="sm"
-              disabled={
-                opening || !address.trim() || !!browser.missing || !name
-              }
-            >
-              {t("Open the page")}
-            </Button>
-          </div>
-        </form>
+          {({ data, busy }) => (
+            <>
+              <span className="font-semibold">{t("Sign in here")}</span>
+              <span className="text-muted-foreground text-[13px]">
+                {t(
+                  "Opens the address in a browser on this project's profile, which you drive below: what you sign in to stays for its tickets.",
+                )}
+              </span>
+              <fieldset
+                className="flex gap-2"
+                disabled={!!browser.missing || !name}
+              >
+                <Held name="address" />
+                <Button
+                  type="submit"
+                  size="sm"
+                  disabled={busy || !data.address.trim()}
+                >
+                  {t("Open the page")}
+                </Button>
+              </fieldset>
+            </>
+          )}
+        </HeldForm>
         {running.map((item) => (
           <LiveView key={item.id} live={item} />
         ))}
@@ -233,7 +251,6 @@ export function BrowserCard({
 function LiveView({ live }: { live: BrowserLive }) {
   const t = useT();
   const [tick, setTick] = React.useState(0);
-  const [text, setText] = React.useState("");
   const picture = React.useRef<HTMLImageElement>(null);
 
   React.useEffect(() => {
@@ -294,55 +311,53 @@ function LiveView({ live }: { live: BrowserLive }) {
         className="w-full cursor-crosshair rounded border"
         onClick={click}
       />
-      <form
+      <HeldForm
         className="flex flex-wrap gap-2"
-        onSubmit={(event) => {
-          event.preventDefault();
+        inputs={TEXT}
+        data={{ text: "" }}
+        onSubmit={({ text }, held) => {
           if (!text) return;
+          held.set({ text: "" });
           void act({ action: "type", text });
-          setText("");
         }}
       >
-        <Input
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          placeholder={t("Text to type where the cursor is")}
-          autoComplete="off"
-          className="min-w-40 flex-1"
-          data-slot="browser-live-text"
-        />
-        <Button type="submit" size="sm" variant="outline">
-          {t("Type it")}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={() => void act({ action: "press", key: "Enter" })}
-        >
-          {t("Press Enter")}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={() => void act({ action: "press", key: "Tab" })}
-        >
-          Tab
-        </Button>
-        {live.person ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={() => void act({ action: "close" })}
-            data-slot="browser-live-close"
-          >
-            <X />
-            {t("Done, close it")}
-          </Button>
-        ) : null}
-      </form>
+        {() => (
+          <>
+            <Held name="text" />
+            <Button type="submit" size="sm" variant="outline">
+              {t("Type it")}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => void act({ action: "press", key: "Enter" })}
+            >
+              {t("Press Enter")}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => void act({ action: "press", key: "Tab" })}
+            >
+              Tab
+            </Button>
+            {live.person ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => void act({ action: "close" })}
+                data-slot="browser-live-close"
+              >
+                <X />
+                {t("Done, close it")}
+              </Button>
+            ) : null}
+          </>
+        )}
+      </HeldForm>
     </section>
   );
 }

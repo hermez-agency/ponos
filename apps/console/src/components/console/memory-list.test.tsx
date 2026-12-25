@@ -2,6 +2,8 @@ import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
+import { renderRouted } from "@/test/routed"
+
 import { GlobalMemories, MemoryList } from "./memory-list"
 
 /* The memory list drawn twice: free on Context → Memory, fixed on a project's
@@ -55,7 +57,7 @@ beforeEach(() => {
 
 describe("MemoryList", () => {
   test("a fixed scope asks for that project only, hides the scope selectors and adds a memory of the project", async () => {
-    render(<MemoryList scope="p1" />)
+    renderRouted(<MemoryList scope="p1" />)
     await screen.findByText("fact 2")
     expect(world.asked.every((query) => query.scope === "p1")).toBe(true)
     expect(screen.queryByLabelText("Filter by scope")).toBeNull()
@@ -69,7 +71,7 @@ describe("MemoryList", () => {
   })
 
   test("a free scope keeps its filter and asks for every scope", async () => {
-    render(<MemoryList />)
+    renderRouted(<MemoryList />)
     await screen.findByText("fact 2")
     expect(world.asked[0]?.scope).toBe("")
     expect(screen.getByLabelText("Filter by scope")).toBeTruthy()

@@ -1,6 +1,8 @@
 import { RefreshCw } from "lucide-react"
 
-import { Command, Field, OtherWays } from "@/components/console/setup/bits"
+import { Held, HeldForm } from "@/components/console/held-form"
+import { asked } from "@/components/console/setup/asked"
+import { Command, OtherWays } from "@/components/console/setup/bits"
 import { Rich } from "@/components/console/text"
 import { Button } from "@/components/ui/button"
 import { useT } from "@/lib/i18n"
@@ -72,6 +74,12 @@ export function CliLogin({
   )
 }
 
+const SECRET = { id: "provider-key", type: "password", hint: "It is tried before it is saved." }
+const KEYS = {
+  api_key: { key: asked({ ...SECRET, label: "Anthropic API key", placeholder: "sk-ant-…" }) },
+  openrouter: { key: asked({ ...SECRET, label: "OpenRouter key", placeholder: "sk-or-…" }) },
+}
+
 /** A key, chosen: Anthropic's or OpenRouter's, checked against its provider before it is written. */
 export function KeyForm({
   chosen,
@@ -86,29 +94,26 @@ export function KeyForm({
 }) {
   const t = useT()
   return (
-    <form
+    <HeldForm
+      key={chosen}
+      inputs={KEYS[chosen]}
+      data={{ key: value }}
+      onChange={({ key }) => onType(key)}
+      onSubmit={onSave}
       className="flex flex-col gap-6"
-      onSubmit={(event) => {
-        event.preventDefault()
-        onSave()
-      }}
     >
-      <Field
-        id="provider-key"
-        label={chosen === "api_key" ? t("Anthropic API key") : t("OpenRouter key")}
-        type="password"
-        placeholder={chosen === "api_key" ? "sk-ant-…" : "sk-or-…"}
-        value={value}
-        onChange={(event) => onType(event.target.value)}
-        hint={t("It is tried before it is saved.")}
-      />
-      <OtherWays>
-        <p className="text-muted-foreground leading-relaxed">
-          {t(
-            "Left empty, the key already in the configuration — or in the container's environment — is the one checked."
-          )}
-        </p>
-      </OtherWays>
-    </form>
+      {() => (
+        <>
+          <Held name="key" />
+          <OtherWays>
+            <p className="text-muted-foreground leading-relaxed">
+              {t(
+                "Left empty, the key already in the configuration — or in the container's environment — is the one checked."
+              )}
+            </p>
+          </OtherWays>
+        </>
+      )}
+    </HeldForm>
   )
 }

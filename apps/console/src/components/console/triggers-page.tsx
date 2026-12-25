@@ -1,17 +1,18 @@
 import * as React from "react"
-import { CopyIcon, Trash2 } from "lucide-react"
+import { CopyIcon, KeyRound, Trash2 } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { api } from "@/lib/api"
+import { api, why } from "@/lib/api"
 import { copy } from "@/lib/copy"
 import { Worded, useT } from "@/lib/i18n"
 import { settingsFrench } from "@/lib/settings-store"
 import type { Trigger, Triggers } from "@/lib/types"
+
+import { Held, HeldForm, area, choice, line } from "./held-form"
+import { Listed, listing, reread } from "./listed"
 
 /* The settings' Triggers page: the keys a tool calls to open a ticket.
  *
@@ -20,8 +21,13 @@ import type { Trigger, Triggers } from "@/lib/types"
  * that follows the creation and in no list after it.
  */
 
-const SELECT =
-  "border-input bg-background h-9 w-full rounded-lg border px-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+const triggers = listing<Trigger, Triggers>("triggers", {
+  name: "Keys",
+  path: "/api/triggers",
+  icon: KeyRound,
+  read: api.triggers,
+  rows: (answer) => answer.hooks,
+})
 
 type Draft = {
   name: string
@@ -45,13 +51,18 @@ const EMPTY: Draft = {
   brief: "",
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="flex flex-col gap-1.5 text-sm">
-      <span className="font-medium">{label}</span>
-      {children}
-    </label>
-  )
+const SELECT = choice({ className: "w-full" })
+const NUMBER = line({ inputMode: "numeric" })
+
+const FIELDS = {
+  name: { label: "Name", controller: line({ placeholder: "Sentry — shop" }) },
+  preset: { label: "Tool", controller: SELECT },
+  project: { label: "Project", controller: SELECT },
+  status: { label: "Arrives as", controller: SELECT },
+  priority: { label: "Priority (0–100)", controller: NUMBER },
+  per_hour: { label: "Tickets an hour, at most", controller: NUMBER },
+  title: { label: "Title template", controller: line() },
+  brief: { label: "Brief template", controller: area({ rows: 6 }) },
 }
 
 function Created({ address, name, onDone }: { address: string; name: string; onDone: () => void }) {
@@ -83,35 +94,7 @@ function Created({ address, name, onDone }: { address: string; name: string; onD
 
 function Form({ read, onCreated }: { read: Triggers; onCreated: (key: string, name: string) => void }) {
   const t = useT()
-  const [draft, setDraft] = React.useState<Draft>({ ...EMPTY, project: read.projects[0]?.id ?? "" })
   const [problem, setProblem] = React.useState("")
-  const [busy, setBusy] = React.useState(false)
-  const preset = read.presets.find((item) => item.key === draft.preset)
-  const set = (patch: Partial<Draft>) => setDraft((was) => ({ ...was, ...patch }))
-
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault()
-    setBusy(true)
-    setProblem("")
-    try {
-      const made = await api.createTrigger({
-        name: draft.name,
-        preset: draft.preset,
-        project: draft.project,
-        status: draft.status,
-        priority: draft.priority,
-        per_hour: draft.per_hour,
-        title: draft.title,
-        brief: draft.brief,
-      })
-      onCreated(made.key, made.hook.name)
-      setDraft({ ...EMPTY, project: draft.project })
-    } catch (error) {
-      setProblem(error instanceof Error ? error.message : String(error))
-    } finally {
-      setBusy(false)
-    }
-  }
 
   return (
     <Card data-card="trigger-new" className="gap-0 py-0">
@@ -126,66 +109,62 @@ function Form({ read, onCreated }: { read: Triggers; onCreated: (key: string, na
         </CardDescription>
       </CardHeader>
       <CardContent className="px-5 pb-5 sm:px-6">
-        <form className="flex flex-col gap-3" onSubmit={(event) => void submit(event)}>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label={t("Name")}>
-              <Input value={draft.name} onChange={(event) => set({ name: event.target.value })} placeholder="Sentry — shop" />
-            </Field>
-            <Field label={t("Tool")}>
-              <select className={SELECT} value={draft.preset} onChange={(event) => set({ preset: event.target.value, title: "", brief: "" })}>
-                {read.presets.map((item) => (
-                  <option key={item.key} value={item.key}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label={t("Project")}>
-              <select className={SELECT} value={draft.project} onChange={(event) => set({ project: event.target.value })}>
-                {read.projects.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label={t("Arrives as")}>
-              <select className={SELECT} value={draft.status} onChange={(event) => set({ status: event.target.value })}>
-                <option value="draft">{t("Draft")}</option>
-                <option value="ready">{t("Ready")}</option>
-              </select>
-            </Field>
-            <Field label={t("Priority (0–100)")}>
-              <Input inputMode="numeric" value={draft.priority} onChange={(event) => set({ priority: event.target.value })} />
-            </Field>
-            <Field label={t("Tickets an hour, at most")}>
-              <Input inputMode="numeric" value={draft.per_hour} onChange={(event) => set({ per_hour: event.target.value })} />
-            </Field>
-          </div>
-          {draft.status === "ready" ? (
-            <Alert>
-              <AlertDescription>
-                {t("A Ready ticket starts a session at once, on text anybody could have sent to the tool. Keep Draft unless you trust the source.")}
-              </AlertDescription>
-            </Alert>
-          ) : null}
-          <Field label={t("Title template")}>
-            <Input value={draft.title} onChange={(event) => set({ title: event.target.value })} placeholder={preset?.title} />
-          </Field>
-          <Field label={t("Brief template")}>
-            <Textarea rows={6} value={draft.brief} onChange={(event) => set({ brief: event.target.value })} placeholder={preset?.brief} />
-          </Field>
-          {problem ? (
-            <Alert variant="destructive">
-              <AlertDescription>{problem}</AlertDescription>
-            </Alert>
-          ) : null}
-          <div>
-            <Button type="submit" size="sm" disabled={busy || !draft.name.trim() || !draft.project}>
-              {t("Create the trigger")}
-            </Button>
-          </div>
-        </form>
+        <HeldForm<Draft>
+          className="flex flex-col gap-3"
+          inputs={FIELDS}
+          data={{ ...EMPTY, project: read.projects[0]?.id ?? "" }}
+          onSubmit={async (draft, held) => {
+            setProblem("")
+            try {
+              const made = await api.createTrigger(draft)
+              onCreated(made.key, made.hook.name)
+              held.set({ ...EMPTY, project: draft.project })
+            } catch (error) {
+              setProblem(why(error))
+            }
+          }}
+        >
+          {({ data: draft, busy }) => {
+            const preset = read.presets.find((item) => item.key === draft.preset)
+            return (
+              <>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Held name="name" />
+                  <Held name="preset" valueOptions={read.presets.map((item) => ({ value: item.key, label: item.name }))} />
+                  <Held name="project" valueOptions={read.projects.map((item) => ({ value: item.id, label: item.name }))} />
+                  <Held
+                    name="status"
+                    valueOptions={[
+                      { value: "draft", label: t("Draft") },
+                      { value: "ready", label: t("Ready") },
+                    ]}
+                  />
+                  <Held name="priority" />
+                  <Held name="per_hour" />
+                </div>
+                {draft.status === "ready" ? (
+                  <Alert>
+                    <AlertDescription>
+                      {t("A Ready ticket starts a session at once, on text anybody could have sent to the tool. Keep Draft unless you trust the source.")}
+                    </AlertDescription>
+                  </Alert>
+                ) : null}
+                <Held name="title" placeholder={preset?.title} />
+                <Held name="brief" placeholder={preset?.brief} />
+                {problem ? (
+                  <Alert variant="destructive">
+                    <AlertDescription>{problem}</AlertDescription>
+                  </Alert>
+                ) : null}
+                <div>
+                  <Button type="submit" size="sm" disabled={busy || !draft.name.trim() || !draft.project}>
+                    {t("Create the trigger")}
+                  </Button>
+                </div>
+              </>
+            )
+          }}
+        </HeldForm>
       </CardContent>
     </Card>
   )
@@ -223,19 +202,16 @@ export const TriggersPage = () => (
 
 function TriggersTab() {
   const t = useT()
-  const [read, setRead] = React.useState<Triggers | null>(null)
+  // What the form offers — the tools, the projects — comes with the keys.
+  const [offered, setOffered] = React.useState<Triggers | null>(null)
   const [failed, setFailed] = React.useState("")
   const [created, setCreated] = React.useState<{ key: string; name: string } | null>(null)
 
-  const load = React.useCallback(() => {
-    api.triggers().then(setRead, (error) => setFailed(error instanceof Error ? error.message : String(error)))
-  }, [])
-  React.useEffect(() => {
-    load()
-  }, [load])
-
   const revoke = (hook: Trigger) => {
-    api.revokeTrigger(hook.id).then(load, (error) => setFailed(error instanceof Error ? error.message : String(error)))
+    api.revokeTrigger(hook.id).then(
+      () => reread(triggers),
+      (error) => setFailed(why(error))
+    )
   }
 
   return (
@@ -260,35 +236,38 @@ function TriggersTab() {
           onDone={() => setCreated(null)}
         />
       ) : null}
-      {read ? (
-        <>
-          <Form
-            read={read}
-            onCreated={(key, name) => {
-              setCreated({ key, name })
-              load()
-            }}
-          />
-          <Card data-card="trigger-list" className="gap-0 py-0">
-            <CardHeader className="gap-1 px-5 pt-5 pb-3 sm:px-6">
-              <CardTitle className="text-base">{t("Keys")}</CardTitle>
-            </CardHeader>
-            <CardContent className="px-5 pb-5 text-sm sm:px-6">
-              {read.hooks.length ? (
+      {offered ? (
+        <Form
+          read={offered}
+          onCreated={(key, name) => {
+            setCreated({ key, name })
+            reread(triggers)
+          }}
+        />
+      ) : null}
+      <Card data-card="trigger-list" className="gap-0 py-0">
+        <CardHeader className="gap-1 px-5 pt-5 pb-3 sm:px-6">
+          <CardTitle className="text-base">{t("Keys")}</CardTitle>
+        </CardHeader>
+        <CardContent className="px-5 pb-5 text-sm sm:px-6">
+          <Listed
+            of={triggers}
+            waiting={t("Reading the triggers…")}
+            onReading={({ answer }) => answer && setOffered(answer)}
+            draw={(hooks) =>
+              hooks.length ? (
                 <ul className="divide-y" data-testid="trigger-list">
-                  {read.hooks.map((hook) => (
+                  {hooks.map((hook) => (
                     <Row key={hook.id} hook={hook} onRevoke={() => revoke(hook)} />
                   ))}
                 </ul>
               ) : (
                 <p className="text-muted-foreground">{t("No trigger yet.")}</p>
-              )}
-            </CardContent>
-          </Card>
-        </>
-      ) : failed ? null : (
-        <p className="text-muted-foreground text-sm">{t("Reading the triggers…")}</p>
-      )}
+              )
+            }
+          />
+        </CardContent>
+      </Card>
     </div>
   )
 }

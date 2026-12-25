@@ -1,5 +1,7 @@
 import * as React from "react"
 import { humanSize } from "@ponos/chat"
+import type { InputControllerComponentInterface, ValueOptionInterface } from "react-data-form"
+import { useCurrentViewResourceContext } from "react-resource-view"
 import {
   Download,
   Eye,
@@ -18,13 +20,14 @@ import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
 import { Button, ButtonLink } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
 import { api, libraryUrl, why } from "@/lib/api"
 import { Worded, useT } from "@/lib/i18n"
 import { canAct } from "@/lib/role"
 import { settingsFrench } from "@/lib/settings-store"
 import type { Library, LibraryFile, Project } from "@/lib/types"
 
+import { Held, HeldForm, choice, line, searched } from "./held-form"
+import { Listed, listing, reread, useAnswerOf } from "./listed"
 import { when } from "./ticket-bits"
 
 /* Context → Library: the reference files kept for the sessions (`library.py`).
@@ -37,9 +40,6 @@ import { when } from "./ticket-bits"
  * A file has a name, a description, tags and a scope (every project, or the
  * few that are ticked). The filters, the search included, are asked of the
  * server: the list is what `GET /api/library` answers for them. */
-
-const SELECT =
-  "border-input bg-background h-9 rounded-lg border px-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
 const VIEW = "ponos:library-view"
 
@@ -76,100 +76,168 @@ function Thumb({ file, large = false }: { file: LibraryFile; large?: boolean }) 
   )
 }
 
-function Editor({
-  file,
-  projects,
-  onDone,
-  onSaved,
-}: {
-  file: LibraryFile
-  projects: Project[]
-  onDone: () => void
-  onSaved: () => void
-}) {
+type Draft = {
+  name: string
+  description: string
+  tags: string
+  projects: string[]
+}
+
+/** A project's id as the library keeps it: bare, in lower case. */
+const keyOf = (id: unknown) => String(id).replace(/-/g, "").toLowerCase()
+
+const ScopeControl: InputControllerComponentInterface = ({ formInput, onChange }) => {
   const t = useT()
-  const [name, setName] = React.useState(file.name)
-  const [description, setDescription] = React.useState(file.description)
-  const [tags, setTags] = React.useState(file.tags.join(", "))
-  const [scope, setScope] = React.useState<string[]>(file.projects)
-  const [saving, setSaving] = React.useState(false)
-
-  const save = async () => {
-    setSaving(true)
-    try {
-      await api.changeLibraryFile(file.id, {
-        name,
-        description,
-        tags: tags.split(",").map((tag) => tag.trim()).filter(Boolean),
-        projects: scope,
-      })
-      onSaved()
-      onDone()
-    } catch (error) {
-      toast.error(t("The file was not saved"), { description: why(error) })
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const known = projects.filter((project) => project.id)
-  const keyOf = (id: string) => id.replace(/-/g, "").toLowerCase()
-  const ticked = (id: string) => scope.includes(keyOf(id))
-
+  const scope = (formInput.value ?? []) as string[]
   return (
-    <form
-      data-slot="library-editor"
-      className="bg-card flex flex-col gap-2 rounded-xl border p-3"
-      onSubmit={(event) => {
-        event.preventDefault()
-        void save()
-      }}
-    >
-      <Input aria-label={t("Name")} value={name} onChange={(event) => setName(event.target.value)} />
-      <Input
-        aria-label={t("Description")}
-        value={description}
-        placeholder={t("What it is, and when a session needs it")}
-        onChange={(event) => setDescription(event.target.value)}
-      />
-      <Input
-        aria-label={t("Tags")}
-        value={tags}
-        placeholder={t("Tags, separated by commas")}
-        onChange={(event) => setTags(event.target.value)}
-      />
-      <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        <legend className="text-muted-foreground mb-1 text-xs">
-          {t("Scope: none ticked means every project")}
-        </legend>
-        {known.map((project) => (
-          <label key={project.id} className="flex items-center gap-1.5">
+    <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+      <legend className="text-muted-foreground mb-1 text-xs">{t("Scope: none ticked means every project")}</legend>
+      {(formInput.valueOptions ?? []).map((option: ValueOptionInterface) => {
+        const key = keyOf(option.value)
+        return (
+          <label key={key} className="flex items-center gap-1.5">
             <input
               type="checkbox"
-              checked={ticked(project.id)}
+              checked={scope.includes(key)}
               onChange={(event) =>
-                setScope((now) =>
-                  event.target.checked
-                    ? [...now, keyOf(project.id)]
-                    : now.filter((key) => key !== keyOf(project.id))
-                )
+                onChange({ ...formInput, value: event.target.checked ? [...scope, key] : scope.filter((one) => one !== key) })
               }
             />
-            {project.name}
+            {option.label}
           </label>
-        ))}
-      </fieldset>
-      <div className="flex justify-end gap-2">
-        <Button type="submit" size="sm" disabled={saving || !name.trim()}>
-          {t("Save")}
-        </Button>
-        <Button type="button" variant="secondary" size="sm" onClick={onDone} disabled={saving}>
-          {t("Cancel")}
-        </Button>
-      </div>
-    </form>
+        )
+      })}
+    </fieldset>
   )
 }
+
+const FIELDS = {
+  name: { label: null, controller: line({ said: "Name" }) },
+  description: {
+    label: null,
+    placeholder: "What it is, and when a session needs it",
+    controller: line({ said: "Description" }),
+  },
+  tags: { label: null, placeholder: "Tags, separated by commas", controller: line({ said: "Tags" }) },
+  projects: { label: null, controller: ScopeControl },
+}
+
+/** The projects of the board, as the choices of a field. */
+const named = (projects: Project[]) =>
+  projects.filter((project) => project.id).map((project) => ({ value: project.id, label: project.name }))
+
+function Editor({ file, projects, onDone }: { file: LibraryFile; projects: Project[]; onDone: () => void }) {
+  const t = useT()
+  return (
+    <HeldForm<Draft>
+      data-slot="library-editor"
+      className="bg-card flex flex-col gap-2 rounded-xl border p-3"
+      inputs={FIELDS}
+      data={{ name: file.name, description: file.description, tags: file.tags.join(", "), projects: file.projects }}
+      onSubmit={async ({ tags, ...values }) => {
+        try {
+          await api.changeLibraryFile(file.id, {
+            ...values,
+            tags: tags.split(",").map((tag) => tag.trim()).filter(Boolean),
+          })
+          reread(library)
+          onDone()
+        } catch (error) {
+          toast.error(t("The file was not saved"), { description: why(error) })
+        }
+      }}
+    >
+      {({ data, busy }) => (
+        <>
+          <Held name="name" />
+          <Held name="description" />
+          <Held name="tags" />
+          <Held name="projects" valueOptions={named(projects)} />
+          <div className="flex justify-end gap-2">
+            <Button type="submit" size="sm" disabled={busy || !data.name.trim()}>
+              {t("Save")}
+            </Button>
+            <Button type="button" variant="secondary" size="sm" onClick={onDone} disabled={busy}>
+              {t("Cancel")}
+            </Button>
+          </div>
+        </>
+      )}
+    </HeldForm>
+  )
+}
+
+/* -- the list -------------------------------------------------------------- */
+
+/** What the page and the list's bar tell each other. */
+interface Offered {
+  projects: Project[]
+  /** The project the list is filtered on: a file dropped now is for it. */
+  project: React.RefObject<string>
+  view: View
+  choose: (view: View) => void
+}
+
+const OfferedContext = React.createContext<Offered | null>(null)
+
+/* The bar and the list name each other: the list is declared under it, and read when it is drawn. */
+function Bar() {
+  const t = useT()
+  const offered = React.use(OfferedContext)
+  const tags = useAnswerOf(library)?.tags ?? []
+  const project = String(useCurrentViewResourceContext().filter?.project ?? "")
+  React.useEffect(() => {
+    if (offered) offered.project.current = project
+  }, [offered, project])
+  if (!offered) return null
+  const { projects, view, choose } = offered
+  return (
+    <div className="flex w-full flex-wrap items-center gap-2">
+      <Held name="search" />
+      <Held name="project" valueOptions={[{ value: "", label: t("Every project") }, ...named(projects)]} />
+      <Held
+        name="tag"
+        valueOptions={[{ value: "", label: t("Every tag") }, ...tags.map((name) => ({ value: name, label: name }))]}
+      />
+      <span className="ml-auto flex gap-1">
+        <Button
+          type="button"
+          size="icon-sm"
+          variant={view === "list" ? "secondary" : "ghost"}
+          aria-label={t("List")}
+          aria-pressed={view === "list"}
+          onClick={() => choose("list")}
+        >
+          <List />
+        </Button>
+        <Button
+          type="button"
+          size="icon-sm"
+          variant={view === "grid" ? "secondary" : "ghost"}
+          aria-label={t("Thumbnails")}
+          aria-pressed={view === "grid"}
+          onClick={() => choose("grid")}
+        >
+          <LayoutGrid />
+        </Button>
+      </span>
+    </div>
+  )
+}
+
+const library = listing<LibraryFile, Library>("library", {
+  name: "Library",
+  path: "/api/library",
+  icon: LibraryIcon,
+  read: ({ project = "", tag = "", search = "" }) => api.library({ project, tag, search }),
+  rows: (answer) => answer.files,
+  filters: {
+    search: { controller: searched({ said: "Search the library", className: "w-80 max-w-full" }) },
+    project: { controller: choice({ said: "Filter by project" }) },
+    tag: { controller: choice({ said: "Filter by tag" }) },
+  },
+  bar: Bar,
+})
 
 function Preview({ file, onClose }: { file: LibraryFile | null; onClose: () => void }) {
   const t = useT()
@@ -202,38 +270,14 @@ function Preview({ file, onClose }: { file: LibraryFile | null; onClose: () => v
 
 function LibraryTab() {
   const t = useT()
-  const [drawn, setDrawn] = React.useState<Library | null>(null)
   const [projects, setProjects] = React.useState<Project[]>([])
-  const [project, setProject] = React.useState("")
-  const [tag, setTag] = React.useState("")
-  const [search, setSearch] = React.useState("")
   const [view, setView] = React.useState<View>(savedView)
-  const [problem, setProblem] = React.useState("")
   const [editing, setEditing] = React.useState<number | null>(null)
   const [previewed, setPreviewed] = React.useState<LibraryFile | null>(null)
   const [over, setOver] = React.useState(false)
   const [sending, setSending] = React.useState(0)
   const picker = React.useRef<HTMLInputElement>(null)
-
-  // Several reads can be in flight: only the last asked is drawn.
-  const asked = React.useRef(0)
-  const read = React.useCallback(async () => {
-    const mine = ++asked.current
-    try {
-      const fresh = await api.library({ project, tag, search })
-      if (mine === asked.current) {
-        setDrawn(fresh)
-        setProblem("")
-      }
-    } catch (error) {
-      if (mine === asked.current) setProblem(why(error))
-    }
-  }, [project, tag, search])
-
-  React.useEffect(() => {
-    const timer = window.setTimeout(() => void read(), search ? 250 : 0)
-    return () => window.clearTimeout(timer)
-  }, [read, search])
+  const project = React.useRef("")
 
   React.useEffect(() => {
     api
@@ -242,14 +286,22 @@ function LibraryTab() {
       .catch(() => setProjects([]))
   }, [])
 
-  const choose = (next: View) => {
-    setView(next)
-    try {
-      localStorage.setItem(VIEW, next)
-    } catch {
-      // Storage refused: the choice lasts as long as the page.
-    }
-  }
+  const offered = React.useMemo<Offered>(
+    () => ({
+      projects,
+      project,
+      view,
+      choose: (next) => {
+        setView(next)
+        try {
+          localStorage.setItem(VIEW, next)
+        } catch {
+          // Storage refused: the choice lasts as long as the page.
+        }
+      },
+    }),
+    [projects, view]
+  )
 
   // A file is uploaded for the project the list is filtered on, when it is.
   const upload = async (files: File[]) => {
@@ -257,7 +309,7 @@ function LibraryTab() {
     setSending((count) => count + files.length)
     for (const file of files) {
       try {
-        await api.uploadToLibrary(file, project ? { projects: project } : {})
+        await api.uploadToLibrary(file, project.current ? { projects: project.current } : {})
         toast.success(t("“{{name}}” is in the library", { name: file.name }))
       } catch (error) {
         toast.error(t("“{{name}}” could not be kept", { name: file.name }), { description: why(error) })
@@ -265,13 +317,13 @@ function LibraryTab() {
         setSending((count) => count - 1)
       }
     }
-    await read()
+    reread(library)
   }
 
   const act = async (work: () => Promise<unknown>, done?: string) => {
     try {
       await work()
-      await read()
+      reread(library)
       if (done) toast.success(done)
     } catch (error) {
       toast.error(t("That did not work"), { description: why(error) })
@@ -279,7 +331,6 @@ function LibraryTab() {
   }
 
   const mayAct = canAct()
-  const files = drawn?.files ?? []
 
   const actions = (file: LibraryFile) => (
     <span className="ml-auto flex items-center gap-1">
@@ -334,7 +385,7 @@ function LibraryTab() {
   const item = (file: LibraryFile) =>
     editing === file.id ? (
       <li key={file.id} className={view === "grid" ? "col-span-full" : undefined}>
-        <Editor file={file} projects={projects} onDone={() => setEditing(null)} onSaved={() => void read()} />
+        <Editor file={file} projects={projects} onDone={() => setEditing(null)} />
       </li>
     ) : view === "grid" ? (
       <li key={file.id} data-slot="library-card" className="bg-card flex flex-col gap-2 rounded-xl border p-3">
@@ -406,90 +457,44 @@ function LibraryTab() {
         ) : null}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Input
-          type="search"
-          className="max-w-xs"
-          aria-label={t("Search the library")}
-          placeholder={t("Search the library")}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
+      <OfferedContext value={offered}>
+        <Listed
+          of={library}
+          draw={(files, { count, total, max_mb }) => (
+            <div className="mt-2 flex flex-col gap-4">
+              {mayAct ? (
+                <div
+                  data-slot="library-drop"
+                  data-over={over ? "true" : "false"}
+                  className={`text-muted-foreground flex items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-6 text-sm ${over ? "border-primary bg-primary/5 text-foreground" : ""}`}
+                >
+                  <Upload className="size-4" />
+                  {t("Drop files here")}
+                </div>
+              ) : null}
+
+              {files.length ? (
+                <ul className={view === "grid" ? "grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-3" : "flex flex-col gap-2"}>
+                  {files.map(item)}
+                </ul>
+              ) : (
+                <p className="text-muted-foreground flex items-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm">
+                  <LibraryIcon className="size-4 shrink-0" />
+                  {count ? t("No file matches.") : t("The library is empty.")}
+                </p>
+              )}
+
+              <p data-slot="library-total" className="text-muted-foreground text-xs">
+                {t("{{count}} file(s), {{size}} in all; up to {{limit}} MB a file (web.library_max_mb).", {
+                  count: String(count),
+                  size: humanSize(total),
+                  limit: String(max_mb),
+                })}
+              </p>
+            </div>
+          )}
         />
-        <select aria-label={t("Filter by project")} className={SELECT} value={project} onChange={(event) => setProject(event.target.value)}>
-          <option value="">{t("Every project")}</option>
-          {projects
-            .filter((found) => found.id)
-            .map((found) => (
-              <option key={found.id} value={found.id}>
-                {found.name}
-              </option>
-            ))}
-        </select>
-        <select aria-label={t("Filter by tag")} className={SELECT} value={tag} onChange={(event) => setTag(event.target.value)}>
-          <option value="">{t("Every tag")}</option>
-          {(drawn?.tags ?? []).map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
-        <span className="ml-auto flex gap-1">
-          <Button
-            size="icon-sm"
-            variant={view === "list" ? "secondary" : "ghost"}
-            aria-label={t("List")}
-            aria-pressed={view === "list"}
-            onClick={() => choose("list")}
-          >
-            <List />
-          </Button>
-          <Button
-            size="icon-sm"
-            variant={view === "grid" ? "secondary" : "ghost"}
-            aria-label={t("Thumbnails")}
-            aria-pressed={view === "grid"}
-            onClick={() => choose("grid")}
-          >
-            <LayoutGrid />
-          </Button>
-        </span>
-      </div>
-
-      {problem ? (
-        <p className="text-warning border-warning/30 bg-warning/10 rounded-xl border px-4 py-3 text-sm">{problem}</p>
-      ) : null}
-
-      {mayAct ? (
-        <div
-          data-slot="library-drop"
-          data-over={over ? "true" : "false"}
-          className={`text-muted-foreground flex items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-6 text-sm ${over ? "border-primary bg-primary/5 text-foreground" : ""}`}
-        >
-          <Upload className="size-4" />
-          {t("Drop files here")}
-        </div>
-      ) : null}
-
-      {files.length ? (
-        <ul className={view === "grid" ? "grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-3" : "flex flex-col gap-2"}>
-          {files.map(item)}
-        </ul>
-      ) : drawn ? (
-        <p className="text-muted-foreground flex items-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm">
-          <LibraryIcon className="size-4 shrink-0" />
-          {drawn.count ? t("No file matches.") : t("The library is empty.")}
-        </p>
-      ) : null}
-
-      {drawn ? (
-        <p data-slot="library-total" className="text-muted-foreground text-xs">
-          {t("{{count}} file(s), {{size}} in all; up to {{limit}} MB a file (web.library_max_mb).", {
-            count: String(drawn.count),
-            size: humanSize(drawn.total),
-            limit: String(drawn.max_mb),
-          })}
-        </p>
-      ) : null}
+      </OfferedContext>
 
       <Preview file={previewed} onClose={() => setPreviewed(null)} />
     </section>

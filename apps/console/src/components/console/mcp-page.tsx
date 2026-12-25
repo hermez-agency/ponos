@@ -11,12 +11,18 @@ import { Worded, useT } from "@/lib/i18n"
 import { settingsFrench } from "@/lib/settings-store"
 import type { McpOverview, McpServers, McpTest } from "@/lib/types"
 
+import { Listed, listing, reread } from "./listed"
+
 /* The settings' MCP page: what an MCP is, how to plug Ponos's into a client,
  * and which ones the sessions start with.
  *
  * It holds no secret and asks for none. The address is pasted; a key, for a
  * client that cannot sign in by itself, is drawn on the machine with
  * `ponos mcp token` — see `web/mcp_setup.py` for why it is not a button here.
+ *
+ * The servers are a list of react-resource-view. The clients are a sentence,
+ * and the three steps are neither: nothing in them is typed or sent — two
+ * buttons that change what is shown, and one that tests.
  */
 
 type Client = "claude-code" | "claude-desktop" | "other"
@@ -294,7 +300,8 @@ function Wizard({ overview }: { overview: McpOverview }) {
   )
 }
 
-/** The clients that already hold a key, by name and by scope. */
+/** The clients that already hold a key, by name and by scope: one sentence, with nothing to open,
+ * sort or change in it — a list view would be a frame around a line. */
 function Clients({ overview }: { overview: McpOverview }) {
   const t = useT()
   return (
@@ -308,28 +315,23 @@ function Clients({ overview }: { overview: McpOverview }) {
   )
 }
 
+type Server = McpServers["servers"][number] & { id: string }
+
 /* The MCP servers a session starts with — GitHub, a browser… — as
  * Claude Code holds them, each with what it answered. Read on demand: it
  * starts the servers to ask them, which takes a few seconds. */
+const servers = listing<Server, McpServers>("mcp-servers", {
+  name: "MCP servers of the sessions",
+  path: "/api/mcp/servers",
+  icon: PlugZap,
+  // It says why there is nothing to list better than an error would.
+  read: () => api.mcpServers().catch(() => ({ available: true, failed: true, servers: [] })),
+  rows: (read) => read.servers.map((server) => ({ ...server, id: server.name })),
+})
+
 function Servers() {
   const t = useT()
-  const [read, setRead] = React.useState<McpServers | null>(null)
-  const [asking, setAsking] = React.useState(false)
-
-  const load = React.useCallback(async () => {
-    setAsking(true)
-    try {
-      setRead(await api.mcpServers())
-    } catch {
-      setRead({ available: true, failed: true, servers: [] })
-    } finally {
-      setAsking(false)
-    }
-  }, [])
-
-  React.useEffect(() => {
-    void load()
-  }, [load])
+  const [asking, setAsking] = React.useState(true)
 
   const states = {
     ok: [t("Connected"), "success"],
@@ -342,7 +344,7 @@ function Servers() {
       <CardHeader className="gap-1 px-5 pt-5 pb-3 sm:px-6">
         <div className="flex items-center justify-between gap-3">
           <CardTitle className="text-base">{t("MCP servers of the sessions")}</CardTitle>
-          <Button size="xs" variant="outline" onClick={() => void load()} disabled={asking}>
+          <Button size="xs" variant="outline" onClick={() => reread(servers)} disabled={asking}>
             <RefreshCw className={asking ? "animate-spin" : undefined} />
             {asking ? t("Checking…") : t("Check again")}
           </Button>
@@ -352,56 +354,59 @@ function Servers() {
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 px-5 pb-5 text-sm sm:px-6">
-        {!read ? <p className="text-muted-foreground">{t("Asking Claude Code…")}</p> : null}
-        {read && !read.available ? (
-          <Alert>
-            <AlertDescription>
-              {t("Claude Code is not installed on this machine, so there is nothing to list. Install it, then check again.")}
-            </AlertDescription>
-          </Alert>
-        ) : null}
-        {read?.available && read.failed ? (
-          <Alert variant="destructive">
-            <AlertDescription>
-              {t("Claude Code did not answer. Try “claude mcp list” in a terminal to see why.")}
-            </AlertDescription>
-          </Alert>
-        ) : null}
-        {read?.available && !read.failed && !read.servers.length ? (
-          <p className="text-muted-foreground">{t("No MCP server is configured yet.")}</p>
-        ) : null}
-        {read?.servers.length ? (
-          <ul className="divide-y" data-testid="mcp-servers">
-            {read.servers.map((server) => {
-              const [label, tone] = states[server.state]
-              return (
-                <li
-                  key={server.name}
-                  data-server={server.name}
-                  data-state={server.state}
-                  className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0"
-                >
-                  <span className="min-w-0">
-                    <span className="block font-medium">{server.name}</span>
-                    <span className="text-muted-foreground block truncate font-mono text-xs">{server.target}</span>
-                  </span>
-                  <Badge
-                    variant="outline"
-                    className={
-                      tone === "success"
-                        ? "text-success border-success/30"
-                        : tone === "warn"
-                          ? "text-warning border-warning/30"
-                          : "text-destructive border-destructive/30"
-                    }
-                  >
-                    {label}
-                  </Badge>
-                </li>
-              )
-            })}
-          </ul>
-        ) : null}
+        <Listed
+          of={servers}
+          waiting={t("Asking Claude Code…")}
+          onReading={(reading) => setAsking(reading.asking)}
+          draw={(rows, read) =>
+            !read.available ? (
+              <Alert>
+                <AlertDescription>
+                  {t("Claude Code is not installed on this machine, so there is nothing to list. Install it, then check again.")}
+                </AlertDescription>
+              </Alert>
+            ) : read.failed ? (
+              <Alert variant="destructive">
+                <AlertDescription>
+                  {t("Claude Code did not answer. Try “claude mcp list” in a terminal to see why.")}
+                </AlertDescription>
+              </Alert>
+            ) : rows.length ? (
+              <ul className="divide-y" data-testid="mcp-servers">
+                {rows.map((server) => {
+                  const [label, tone] = states[server.state]
+                  return (
+                    <li
+                      key={server.name}
+                      data-server={server.name}
+                      data-state={server.state}
+                      className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0"
+                    >
+                      <span className="min-w-0">
+                        <span className="block font-medium">{server.name}</span>
+                        <span className="text-muted-foreground block truncate font-mono text-xs">{server.target}</span>
+                      </span>
+                      <Badge
+                        variant="outline"
+                        className={
+                          tone === "success"
+                            ? "text-success border-success/30"
+                            : tone === "warn"
+                              ? "text-warning border-warning/30"
+                              : "text-destructive border-destructive/30"
+                        }
+                      >
+                        {label}
+                      </Badge>
+                    </li>
+                  )
+                })}
+              </ul>
+            ) : (
+              <p className="text-muted-foreground">{t("No MCP server is configured yet.")}</p>
+            )
+          }
+        />
         <div className="flex flex-col gap-2 border-t pt-3">
           <p className="font-medium">{t("Add one")}</p>
           <p className="text-muted-foreground">
