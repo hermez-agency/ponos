@@ -110,7 +110,7 @@ export async function fix(here: Here, given: Values): Promise<number> {
   if (!record) return 1
   const console = here.console()
   return refusing(async () => {
-    await decide(console, record.id, { key: "fix", text: given.text("choice") ?? "" })
+    await decide(console, record.id, { key: "fix", text: given.text("choice") ?? "", channel: "CLI" })
     const problem = await flushMoves(console)
     if (problem) return refused(problem)
     say(`${record.title} #${publicName(console.board, record.id)}: rebase, resolve and fix — back in ready`)

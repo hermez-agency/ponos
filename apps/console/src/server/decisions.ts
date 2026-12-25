@@ -47,6 +47,8 @@ export interface Chosen {
   profile?: string
   /** Who chose, once the console is shared. */
   who?: string
+  /** Where it was answered from, when that is not the console: `CLI`. */
+  channel?: string
 }
 
 interface Waiting {
@@ -126,7 +128,7 @@ export function stoppedInBrowser(console: PonosConsole, id: string): Blockage {
 }
 
 /** The one chosen among what the ticket offers now, with what it needs. */
-function chosenOf(found: Waiting, voice: Voice, { key, number, text, model, titles }: Required<Omit<Chosen, "profile" | "who">>): Solution {
+function chosenOf(found: Waiting, voice: Voice, { key, number, text, model, titles }: Required<Omit<Chosen, "profile" | "who" | "channel">>): Solution {
   const offered =
     found.column === "blocked"
       ? unblocking(found)
@@ -180,7 +182,7 @@ export async function decide(console: PonosConsole, id: string, given: Chosen) {
         })
       : []
   const who = flat(given.who ?? "")
-  const from = relayedFrom(voice, voice.say("relayed-console"), who)
+  const from = relayedFrom(voice, given.channel || voice.say("relayed-console"), who)
   const told = choiceTold(voice, chosen, text, { model, titles, pullRequest: ticket.pull_request })
   const say = () => {
     tickets.ledger.comment(ticket.id, [from, ...told].join("\n"), threadOf(found.comments))

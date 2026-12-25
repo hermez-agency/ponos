@@ -42,7 +42,7 @@ export async function run(here: Here, given: Values): Promise<number> {
   // `run` is a scheduler too while it lasts: one that asks it to look must not kill it.
   process.on("SIGUSR1", () => {})
   try {
-    results = await pass(runner, { reference, ...(limit !== undefined && { limit }) })
+    results = await pass(runner, { reference, announceIdle: process.stdout.isTTY === true, ...(limit !== undefined && { limit }) })
   } catch (error) {
     if (!(error instanceof StoreError)) throw error
     complain(`${RED}the board:${RESET} ${error.message}`)

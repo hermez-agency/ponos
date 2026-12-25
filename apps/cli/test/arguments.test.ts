@@ -123,13 +123,16 @@ const asRead = (given: Record<string, unknown>, values: Values) =>
     }),
   )
 
+/** The choices of a refusal, quoted by the argparse of 3.13 and no longer by the one of 3.14. */
+const unquoted = (text: string) => text.replace(/\(choose from .*\)/, (choices) => choices.replaceAll("'", ""))
+
 test("a line is read as the Python reads it, or refused in the same words", () => {
   const answers = python("parsed", LINES) as ({ read: Record<string, unknown> } | { code: number; text: string })[]
   const told = LINES.map((line) => ({ line, answer: parse(PONOS, line, 80) }))
   told.forEach(({ line, answer }, index) => {
     const theirs = answers[index]
     if (!theirs) throw new Error(`no answer to ${line.join(" ")}`)
-    if ("code" in answer) return expect([line, answer]).toEqual([line, theirs])
+    if ("code" in answer) return expect([line, answer]).toEqual([line, "code" in theirs ? { ...theirs, text: unquoted(theirs.text) } : theirs])
     if (!("read" in theirs)) throw new Error(`${line.join(" ")}: ${theirs.text}`)
     const { read } = theirs
     // The values it said, against the ones that are not the Python's own when nothing is said.

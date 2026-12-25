@@ -1,7 +1,7 @@
 """The command line of the Python, asked what this one is compared with.
 
 One JSON document on the standard input, one on the standard output. Nothing here runs a
-command: `commands.test.ts` does, with the real `python3 -m ponos`.
+command: the tests of each command do, with the real `python3 -m ponos`.
 """
 
 import argparse
