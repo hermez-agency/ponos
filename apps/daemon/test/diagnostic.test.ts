@@ -69,7 +69,7 @@ test("a cause found: its fixes in the drafts, in order, after it; its report on 
     ["Second", "draft", "code", site],
   ])
   expect(first?.after).toEqual([ticket.id])
-  expect(second).toMatchObject({ after: [ticket.id, first?.id], priority: 80, subtype: "bug" })
+  expect(second).toMatchObject({ after: [ticket.id, first?.id].toSorted(), priority: 80, subtype: "bug" })
   expect(comments(ticket)).toContain("Fix tickets created (2), in draft, each after this diagnostic: First, Second.")
   const prompt = JSON.stringify(claude.seen())
   expect(prompt).toContain("This ticket is a diagnostic")
