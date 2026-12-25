@@ -100,20 +100,8 @@ else
         || wrong "a fresh console is already claimed"
 fi
 
-# The console asks for the newest version as it starts, and the first fetch of
-# a shallow clone deepens it: a second fetch meanwhile — doctor's, or update's
-# — finds shallow.lock and cannot tell. That collision is a defect of its own;
-# what is checked here is what each of them answers, so they come after it.
-# Two things look: the console, whose stamp carries no time (`clock=False`),
-# and the runner's first pass. Only the runner's stamp is
-# dated, so it is the one waited for: the console's alone leaves a fetch
-# under way, and it is that one that holds shallow.lock.
-for _ in $(seq 120); do
-    python3 -c 'import json, sys; sys.exit(0 if json.load(open(sys.argv[1])).get("checked_at") else 1)' \
-        "$STATE/update.json" 2>/dev/null && break
-    sleep 1
-done
-
+# The console and the daemon are asking for the newest version meanwhile, and the first
+# fetch deepens the clone: doctor and update wait for their turn (`update.fetching`).
 say "3. ponos doctor"
 ponos doctor || true
 # The same checks doctor makes, read by their code rather than by their

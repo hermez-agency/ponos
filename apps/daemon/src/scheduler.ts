@@ -47,6 +47,7 @@ import { carryOut, readValidated } from "./delivery/validated.ts"
 import { sendDigest } from "./digest.ts"
 import { execute } from "./execution.ts"
 import { lookForIdeas } from "./ideas.ts"
+import { installNewer } from "./installed/newer.ts"
 import { answerLaunch, type Launch, pendingLaunches } from "./launches.ts"
 import { log } from "./log.ts"
 import { settleOrca } from "./orca.ts"
@@ -73,12 +74,14 @@ const TIMES = {
   signIn: 300,
   /** Between two looks at the hour of the next pass of ideas. */
   ideas: 60,
+  /** Between two looks at whether the remote is to be asked for a newer version. */
+  update: 60,
   /** The longest the loop sleeps when nothing wakes it. */
   turn: 0.5,
 }
 
 /** What goes on beside the places, each one at a time. */
-type Beside = "upkeep" | "talk" | "workflows" | "ideas"
+type Beside = "upkeep" | "talk" | "workflows" | "ideas" | "update"
 
 type Stall = "login" | "credits" | "reserve" | "budget"
 
@@ -182,7 +185,7 @@ export class Scheduler {
   #heard = -1
   /** What is under way beside the places: a restart would lose it. */
   readonly #beside = new Set<Beside>()
-  #at = { look: 0, count: 0, release: 0, upkeep: 0, talk: 0, workflows: 0, ideas: 0, talked: 0, signIn: 0, rotation: 0, ending: 0 }
+  #at = { look: 0, count: 0, release: 0, upkeep: 0, talk: 0, workflows: 0, ideas: 0, update: 0, talked: 0, signIn: 0, rotation: 0, ending: 0 }
 
   constructor(runner: Runner, signals: Signals) {
     this.#runner = runner
@@ -217,6 +220,7 @@ export class Scheduler {
     this.#aside("upkeep", interval, () => this.#round())
     this.#aside("workflows", TIMES.look, () => advanceWorkflows(this.#runner))
     this.#aside("ideas", TIMES.ideas, () => lookForIdeas(this.#runner))
+    this.#aside("update", TIMES.update, () => this.#update())
     if (this.#halt()) asked = true
     if (now - this.#at.release >= TIMES.release) {
       this.#at.release = now
@@ -539,6 +543,13 @@ export class Scheduler {
     for (const { ticket } of errands) this.#carried.add(ticket.id)
     this.#publishing.push(...errands)
     if (errands.length > 0) runner.say(`  ↺ ${errands.length} ticket(s) validated — carried out at the next free place`)
+  }
+
+  /** A newer version put in place is taken up by a restart, once what is in flight allows it. */
+  async #update(): Promise<void> {
+    if (!(await installNewer(this.#runner))) return
+    this.#runner.say("    installed — the daemon restarts on it, and takes its sessions back")
+    this.#signals.end("reload")
   }
 
   // -- the end ---------------------------------------------------------------------------

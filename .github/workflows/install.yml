@@ -14,6 +14,12 @@
 # reste de la CI ne dit pas qu'un autre changement l'a cassée. Il a besoin de
 # toute l'histoire et des tags (`fetch-depth: 0`) : la mise à jour se juge
 # contre les releases, et un retour en arrière contre l'histoire complète.
+#
+# Les deux autres jobs prouvent la version Node, que personne n'installe encore
+# (notes/reecriture-typescript/passage.md) : `node`, son installation, sa mise à
+# jour, le passage depuis la version Python et le retour en arrière, avec et sans
+# systemd ; `node-image`, les volumes de l'image Python repris par l'image Node.
+# Ils changent avec ce que ces chemins exécutent de part et d'autre.
 
 name: install
 
@@ -25,6 +31,19 @@ on:
       - src/ponos/environment.py
       - src/ponos/health/**
       - scripts/fresh-install.sh
+      - src/ponos/crossing.py
+      - src/ponos/db.py
+      - packaging/**
+      - scripts/pack.mjs
+      - systemd/**
+      - docker/**
+      - Dockerfile
+      - uninstall.sh
+      - apps/cli/src/trial.ts
+      - apps/cli/src/commands/upkeep.ts
+      - apps/daemon/src/daemon.ts
+      - apps/daemon/src/installed/**
+      - packages/db/src/**
       - .github/workflows/install.yml
   schedule:
     - cron: "43 3 * * *"
@@ -54,3 +73,60 @@ jobs:
 
       - name: install.sh, doctor, la console et la mise à jour, dans un Ubuntu nu
         run: docker run --rm -v "$PWD:/repo:ro" ubuntu:24.04 sh /repo/scripts/fresh-install.sh
+
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Les images de base, par le miroir de Docker Hub
+        run: |
+          sudo mkdir -p /etc/docker
+          [ -s /etc/docker/daemon.json ] || echo '{}' | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' /etc/docker/daemon.json | sudo tee /etc/docker/daemon.json.new >/dev/null
+          sudo mv /etc/docker/daemon.json.new /etc/docker/daemon.json
+          sudo systemctl restart docker
+
+      - name: Installer, mettre à jour, passer de Python à Node et revenir
+        run: packaging/proof/run.sh
+
+  node-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Les images de base, par le miroir de Docker Hub
+        run: |
+          sudo mkdir -p /etc/docker
+          [ -s /etc/docker/daemon.json ] || echo '{}' | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' /etc/docker/daemon.json | sudo tee /etc/docker/daemon.json.new >/dev/null
+          sudo mv /etc/docker/daemon.json.new /etc/docker/daemon.json
+          sudo systemctl restart docker
+
+      - name: L'archive
+        run: node scripts/pack.mjs --version 2.0.0
+
+      - name: Les volumes de l'image Python, donnés à l'image Node
+        run: packaging/proof/image.sh

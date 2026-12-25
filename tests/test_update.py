@@ -19,7 +19,7 @@ from typing import Any
 from support import ROOT, _bare_api, _config, _head, _TalkClient, case
 
 from ponos import config as C
-from ponos import state, update
+from ponos import git, state, update
 
 # -- staying up to date ------------------------------------------------------
 
@@ -127,6 +127,50 @@ def an_installation_follows_releases_and_not_every_commit_of_main(state_home: Pa
 
     assert update.newest_release(["v0.9.0", "v0.10.0", "v0.10.0-rc2", "vnext", "v1"]) == "v0.10.0"
     assert update.newest_release([]) == ""
+
+
+@case
+def looks_at_the_remote_take_turns_in_the_clone(state_home: Path) -> None:
+    """A fresh installation has the console, the daemon and a command looking at once. The
+    first deepens the clone, and the others met its `shallow.lock`: `ponos update` answered
+    « Another git process seems to be running » on the first minute of an installation."""
+    with _installation() as (commit, remote_app, _):
+        commit("two", tag="v0.2.0")
+        app = remote_app.parent / "shallow"
+        subprocess.run(
+            ["git", "clone", "--quiet", "--depth", "1"]
+            + [(remote_app.parent / "remote.git").as_uri(), str(app)],
+            capture_output=True,
+            check=True,
+        )
+        real, under_way, most = git.git, [0], [0]
+
+        def slow(args: list[str], *rest: Any, **named: Any) -> Any:
+            if args[0] != "fetch":
+                return real(args, *rest, **named)
+            under_way[0] += 1
+            most[0] = max(most[0], under_way[0])
+            time.sleep(0.1)
+            try:
+                return real(args, *rest, **named)
+            finally:
+                under_way[0] -= 1
+
+        found: list[update.Status] = []
+        looks = [
+            threading.Thread(target=lambda: found.append(update.check(app, "release")))
+            for _ in range(3)
+        ]
+        git.git = slow
+        try:
+            for look in looks:
+                look.start()
+            for look in looks:
+                look.join(60)
+        finally:
+            git.git = real
+        assert most[0] == 1, f"{most[0]} fetches at once in one clone"
+        assert [one.reason for one in found] == ["", "", ""], found
 
 
 @case

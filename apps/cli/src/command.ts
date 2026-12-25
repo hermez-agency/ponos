@@ -21,7 +21,7 @@ import { logs, show } from "./commands/reading.ts"
 import { daemon, run } from "./commands/scheduling.ts"
 import * as service from "./commands/service.ts"
 import { status } from "./commands/status.ts"
-import { unported } from "./commands/unported.ts"
+import { extras, update } from "./commands/upkeep.ts"
 import * as vault from "./commands/vault.ts"
 import { Here } from "./here.ts"
 import { secretsOutOfConfig } from "./secrets.ts"
@@ -29,9 +29,6 @@ import { complain, Exit, say } from "./terminal.ts"
 import { welcome } from "./welcome.ts"
 
 type Does = (here: Here, given: Values) => number | Promise<number>
-
-/** The commands that are another ticket's, said rather than left out of the help. */
-const later = (verb: string, ticket: string): [string, Does] => [verb, () => unported(verb, ticket)]
 
 const DOES: ReadonlyMap<string, Does> = new Map<string, Does>([
   ["run", run],
@@ -81,8 +78,8 @@ const DOES: ReadonlyMap<string, Does> = new Map<string, Does>([
   ["migrate check", migrateCheck],
   ["migrate export", migrateExport],
   ["migrate import", migrateImport],
-  later("update", "PON-879"),
-  later("extras", "PON-879"),
+  ["update", update],
+  ["extras", extras],
 ])
 
 /** The verbs of the line, the one meant when none is said included. */

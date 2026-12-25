@@ -1,0 +1,83 @@
+# La release de la version Node : prête, et que rien ne lance avant la bascule.
+#
+# Un tag de trois nombres sans `v` (`2.0.0`) la déclenche, et personne n'en pose un :
+# `scripts/release.py` ne connaît que les `v…` de la version Python, que release.yml
+# publie. Les deux numérotations vivent côte à côte, pour qu'aucune installation Python
+# ne prenne une version Node pour sa mise à jour (notes/reecriture-typescript/passage.md).
+#
+# L'image est faite de l'archive publiée, pas d'un second build. Elle ne sort que sous son
+# numéro : `latest`, que suit compose.yaml, reste à la version Python jusqu'à ce que la
+# bascule le déplace, et la release GitHub n'est pas marquée comme la dernière, de même.
+
+name: release-node
+
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Installation
+        run: |
+          pnpm install --frozen-lockfile
+          python3 -m pip install --disable-pip-version-check --require-hashes -r requirements.txt
+
+      - name: Lint, build, types et tests, au commit du tag
+        run: pnpm run check
+
+      - name: Installer, mettre à jour, passer de Python à Node et revenir
+        run: packaging/proof/run.sh
+
+      - name: L'archive et sa somme
+        run: node scripts/pack.mjs --version "$GITHUB_REF_NAME"
+
+      - name: La release GitHub, d'après le changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/release.py notes "$GITHUB_REF_NAME" > notes.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --latest=false --title "$GITHUB_REF_NAME" --notes-file notes.md \
+            "dist/ponos-$GITHUB_REF_NAME.tar.gz" "dist/ponos-$GITHUB_REF_NAME.tar.gz.sha256"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Le nom de l'image
+        id: name
+        run: echo "tag=ghcr.io/$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/ponos:$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: packaging/Dockerfile
+          build-args: ARCHIVE=dist/ponos-${{ github.ref_name }}.tar.gz
+          push: true
+          tags: ${{ steps.name.outputs.tag }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.version=${{ github.ref_name }}

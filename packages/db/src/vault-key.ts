@@ -5,10 +5,11 @@
  * order of preference: the system keyring, `PONOS_VAULT_KEY`, or `vault.key` in the
  * configuration directory, apart from `vault.db`.
  *
- * **The system's keyring is one per account, whatever `XDG_STATE_HOME` says.** A rewrite
+ * **The system's keyring is one per account, whatever `XDG_STATE_HOME` says.** A checkout
  * running on a board of its own still sees the key of the installed Ponos: written over,
- * that key would close the real vault for good. So `installedKeyring` reads and never
- * writes, until PON-882 makes this code the one installed.
+ * that key would close the real vault for good. So `installedKeyring` writes it for the
+ * installed version alone, on the state that is its own — a version being tried on a copy
+ * of the state reads the key, and leaves it.
  */
 
 import { spawnSync } from "node:child_process"
@@ -17,7 +18,7 @@ import { accessSync, constants, readFileSync, rmSync } from "node:fs"
 import { delimiter, join } from "node:path"
 
 import { trim } from "@ponos/core"
-import { VAULT_KEY_VARIABLE } from "@ponos/core/agent"
+import { isInstalled, VAULT_KEY_VARIABLE } from "@ponos/core/agent"
 
 import { errorCode, privateDir, writeAtomic } from "./disk.ts"
 
@@ -82,9 +83,10 @@ export function secretTool(environment: Environment): Keyring {
   }
 }
 
-/** The machine's keyring, read and never written. */
-export function installedKeyring(environment: Environment): Keyring {
-  return { ...secretTool(environment), write: () => false, clear: () => {} }
+/** The machine's keyring: written by the installed version on its own state, read by any other. */
+export function installedKeyring(environment: Environment, ours = isInstalled()): Keyring {
+  const keyring = secretTool(environment)
+  return ours ? keyring : { ...keyring, write: () => false, clear: () => {} }
 }
 
 export function encodedKey(raw: Buffer): string {

@@ -258,6 +258,8 @@ const SETUP: readonly Command[] = [
     "move the installation to the newest version",
     flag("--check", "say what is available, change nothing"),
     flag("--environment", "make the environment of the version in use again, and nothing else"),
+    option("--node", "move to the version of Ponos that runs on Node: the newest, or this archive", { takes: "optional", metavar: "ARCHIVE" }),
+    flag("--back", "go back from it to the last version that ran on Python"),
   ),
   verb("open", "open a ponos:// session link", positional("uri", "ponos://session/<id>?cwd=<path>")),
 ]

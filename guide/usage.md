@@ -51,6 +51,8 @@ ponos clean --force --days <n>  # and drop the session logs older than that many
 ponos update       # move the installation to the newest version
 ponos update --check         # what is available, changing nothing
 ponos update --environment   # make the .venv of the version in use again
+ponos update --node [archive]  # move to the Ponos that runs on Node, tried first on a copy of the board — once one is released
+ponos update --back          # and back to the last version that ran on Python, with what was done since
 ponos extras list            # the optional extras (browser): installed and declared?
 ponos extras add browser     # install one in the environment in use, and keep it through updates
 ponos extras remove browser  # stop keeping it, and uninstall it

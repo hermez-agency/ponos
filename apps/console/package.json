@@ -15,7 +15,7 @@
     "dev": "vite dev --host 127.0.0.1 --port 5174",
     "build": "vite build",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.server.json",
-    "start": "node server.ts",
+    "start": "node server.js",
     "lint:hooks": "oxlint -c oxlint.pages.json --deny-warnings src e2e",
     "test": "node --test src/lib/*.test.ts",
     "test:components": "vitest run --config vitest.components.config.ts",

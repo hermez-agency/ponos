@@ -13,7 +13,7 @@
  * debugger, and a `ponos` of the Python still sends it to whoever holds the lock.
  */
 
-import { statSync } from "node:fs"
+import { existsSync, statSync } from "node:fs"
 import type { Server } from "node:http"
 import { join } from "node:path"
 
@@ -24,6 +24,8 @@ import { Busy, ConfigFile, installedKeyring, openDatabase, scheduling, stateDir,
 import { consoleAsks } from "./asks.ts"
 import { listen } from "./control.ts"
 import { endSession } from "./ending.ts"
+import { launcher } from "./installed/files.ts"
+import { installed } from "./installed/version.ts"
 import { log, openJournal } from "./log.ts"
 import { Runner, type RunnerOptions } from "./runner.ts"
 import { type Ending, Scheduler, Signals } from "./scheduler.ts"
@@ -49,13 +51,21 @@ export async function foreground(given: Pick<DaemonOptions, "dryRun"> = {}): Pro
   hear(signals)
   const ending = await daemon({ signals, ...given })
   if (ending === "reload") {
-    const command = [process.execPath, ...process.execArgv, ...process.argv.slice(1)]
+    const command = again()
     log.info(`↻ restarting: ${command.join(" ")}`)
     // Always there on the systems this runs on: Windows alone has none.
-    process.execve?.(process.execPath, command, process.env)
+    process.execve?.(command[0], command, process.env)
   }
   // The sessions in flight are followed by promises nobody will settle: they are left to be taken back.
   process.exit(0)
+}
+
+/** This same command, by the launcher where there is one: it runs the version now in use, not this one. */
+function again(): [string, ...string[]] {
+  const own = installed()
+  const binary = own && launcher(own.app)
+  if (binary && existsSync(binary)) return [binary, ...process.argv.slice(2)]
+  return [process.execPath, ...process.execArgv, ...process.argv.slice(1)]
 }
 
 /** Serve the board until asked to end; "busy" when another scheduler already does. */

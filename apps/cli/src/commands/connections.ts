@@ -14,8 +14,7 @@ import { isDatabaseFailure, NoSuchClient, OAuth } from "@ponos/db"
 import type { Values } from "../arguments.ts"
 import type { Here } from "../here.ts"
 import { bad, complain, dim, GREEN, ok, RED, RESET, say, title, warn, YELLOW } from "../terminal.ts"
-import { refuseInstalledServices, systemctl } from "./service.ts"
-import { unported } from "./unported.ts"
+import { refuseInstalledServices, systemctl, unitsWritten } from "./service.ts"
 import { isVaultFault } from "./vault.ts"
 
 /** A `ponos://` link: what the desktop calls on a click. */
@@ -193,9 +192,18 @@ export async function tailnet(here: Here, given: Values): Promise<number> {
       return 0
     }
     if (action === "enable") {
-      if (which("systemctl")) return unported("tailscale enable", "PON-879")
-      complain("systemd not available — `ponos tailscale watch` does the same in the foreground")
-      return 1
+      if (!which("systemctl")) {
+        complain("systemd not available — `ponos tailscale watch` does the same in the foreground")
+        return 1
+      }
+      refuseInstalledServices()
+      if (!unitsWritten()) return 1
+      const code = systemctl("enable", "--now", "ponos-tailscale.service")
+      if (code === 0) {
+        ok("ponos-tailscale.service enabled — it waits for the tailnet, then publishes")
+        say(dim("  journalctl --user -u ponos-tailscale -f"))
+      }
+      return code
     }
     if (action === "disable") {
       refuseInstalledServices()

@@ -43,7 +43,7 @@ avec sa raison.
 | Python | TypeScript | Pourquoi |
 | --- | --- | --- |
 | FastAPI | les routes serveur de TanStack Start | décidé pour toute la réécriture ; les adresses et les réponses ne changent pas |
-| uvicorn | `apps/console/server.ts`, un serveur HTTP Node à nous (`srvx`) | la garde doit passer avant toute route, et Start ne sert pas de WebSocket |
+| uvicorn | `apps/console/server.js`, un serveur HTTP Node à nous (`srvx`) | la garde doit passer avant toute route, et Start ne sert pas de WebSocket |
 | wsproto | `ws`, branché sur l'`upgrade` de ce serveur | seuls le bureau et le terminal en ont besoin ; le refus se dit en HTTP, avant l'ouverture |
 | playwright | `playwright-core` | le même navigateur ; il ne télécharge rien à l'installation, et ne se charge que pour s'en servir |
 | pydantic | Zod 4 | une déclaration donne le type, la validation et le JSON Schema (`z.toJSONSchema`), dont `/openapi.json` et les outils MCP ont besoin ; `config.toml` fait exception, voir plus bas |
@@ -84,7 +84,8 @@ Une bibliothèque de ce tableau entre avec le ticket qui s'en sert, pas avant.
 
 **Node 24.15 au minimum** : c'est la version de la CI et de la machine de développement, elle lit
 le TypeScript tel quel et `node:sqlite` y est sans drapeau. Node 26 est la LTS active depuis
-octobre 2026 ; PON-879 choisit celle que l'installation embarque.
+octobre 2026, mais ses binaires veulent `libatomic`, absente d'un Ubuntu nu : l'installation embarque
+**Node 24.24.0** (`packaging/node.txt`), maintenu jusqu'en avril 2028.
 
 **`node:sqlite` plutôt que `better-sqlite3`** : le second est un module natif, à télécharger ou à
 compiler pour chaque version de Node et chaque machine. L'installation de Ponos ne demande aucun
@@ -138,7 +139,7 @@ testé (`apps/daemon/src/control.ts`).
 
 `apps/console/src/server/` tient la porte, `src/routes/` les adresses (PON-871).
 
-- **La garde passe avant tout**, fichiers construits compris : `server.ts` lance notre serveur HTTP,
+- **La garde passe avant tout**, fichiers construits compris : `server.js` lance notre serveur HTTP,
   `guard.ts` décide, puis Start sert la route. Une route est protégée parce qu’elle est une route,
   sans rien avoir à demander. La console, et qui demande, lui arrivent par le `context` de Start.
 - **Le routeur lit l’adresse que la garde a lue.** Elle est décodée une fois, puis rendue écrite
@@ -474,6 +475,19 @@ réécriture qui sert au produit livré.
 - L'exemple (`packages/chat/example`) montre le paquet seul, en français et en anglais ; un test
   le dessine dans les deux langues.
 
+## L'installation et les mises à jour
+
+[passage.md](passage.md) dit le passage depuis le Python, l'image et ce que la bascule déplace.
+
+- **Une version est une archive**, faite par `scripts/pack.mjs`, avec son Node. Une seule pour tous les
+  systèmes, puisque rien n'y est compilé.
+- **`apps/daemon/src/installed/`** la tient à jour : ce qui est sorti (`remote.ts`), le lanceur et les unités, écrits
+  seulement s'ils sont à cette installation (`files.ts`), la mise en service (`update.ts`).
+- **Un seul essai pour tous les chemins** : `apps/cli/src/trial.ts`, sur une copie de l'état, avant `install.sh`, une
+  mise à jour, le passage et le premier démarrage d'une image.
+- `apps/console/server.js` est en JavaScript : Node ne lit pas le TypeScript sous un `node_modules`, où une version
+  installée l'a.
+
 ## Versions, lint, tests, CI
 
 - pnpm est à la version de `package.json` (`packageManager`), avec un seul `pnpm-lock.yaml`. Les
@@ -495,11 +509,12 @@ quelques modules change, et avec lui les empreintes dans les noms de fichiers.
 
 ## Le garde-fou de l'état
 
-Jusqu'à la bascule, `stateDir` (`packages/db/src/state.ts`) refuse `~/.local/state/ponos`, qu'il soit
-sous-entendu ou nommé : il faut un `XDG_STATE_HOME` à part. `refuseInstalled` le refuse aussi à qui
+`stateDir` (`packages/db/src/state.ts`) refuse `~/.local/state/ponos`, qu'il soit sous-entendu ou nommé, à
+tout ce qui n'est pas la version installée : celle dont `release.json` est dans `~/.local/share/ponos`, ou dans
+l'image, et qui n'est pas à l'essai (`isInstalled`, `packages/core/src/agent/release.ts`). Un clone n'en a pas : il faut un `XDG_STATE_HOME` à part. `refuseInstalled` le refuse aussi à qui
 ouvre une base, un coffre ou une configuration par son chemin, liens suivis, `~/.config/ponos`
 compris. `openReadOnly` ouvre une base sans pouvoir y écrire.
 
 Le trousseau du système n'a pas de dossier à lui : quel que soit `XDG_STATE_HOME`, sa clé est celle
 du coffre installé. `installedKeyring` la lit et ne l'écrit jamais ; une clé tirée ici va dans
-`vault.key`. PON-882 lèvera ces refus.
+`vault.key`. La version installée, elle, s'en sert comme le Python.

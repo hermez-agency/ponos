@@ -32,6 +32,7 @@ export {
   installation,
   profilesRoot,
 } from "./paths.ts"
+export { FOLLOW_FILE, isInPlace, isInstalled, type Release, release, RELEASE_FILE, releaseIn, TRIAL_VARIABLE, VERSION_PREFIX, versionsDir } from "./release.ts"
 export { type File, FILE, IGNORED_TABLES, readFile } from "./schema.ts"
 export {
   exposed,

@@ -1,7 +1,9 @@
 /** A line on the screen by `notify-send`, and the words both ways of showing one share. */
 
 import { existsSync } from "node:fs"
-import { resolve } from "node:path"
+import { join, resolve } from "node:path"
+
+import { release } from "@ponos/core/agent"
 
 import { run, which } from "../shell.ts"
 
@@ -9,7 +11,7 @@ export const APP = "Ponos"
 /** What GNOME and Ubuntu read as “replace the one with this tag”. */
 export const SYNCHRONOUS = "x-canonical-private-synchronous"
 /** Ponos's mark on a transparent background: the console's icons are opaque squares. */
-const ICON = resolve(import.meta.dirname, "../../../../src/ponos/icons/ponos-256.png")
+const ICON = join(release()?.root ?? resolve(import.meta.dirname, "../../../../src/ponos"), "icons", "ponos-256.png")
 
 export interface Line {
   title: string
