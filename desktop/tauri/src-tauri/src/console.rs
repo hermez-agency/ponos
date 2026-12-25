@@ -1,7 +1,7 @@
 //! Where the console is, and the token that opens it.
 //!
 //! Read again before every question rather than once at start: the app is
-//! launched with the session, often before `ponos service run` has drawn its
+//! launched with the session, often before the console has drawn its
 //! token, and a console moved to another port is followed without a restart.
 //! The same order as Ponos itself: the environment, then `[web]` in
 //! `config.toml`, then the token the console drew and kept on disk.

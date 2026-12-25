@@ -2,7 +2,7 @@
 //! state in the system tray, by the clock.
 //!
 //! A shell around the console, not a second one: the window loads the page
-//! `ponos service run` serves, and the icon asks the same console one
+//! it serves, whichever program does, and the icon asks the same console one
 //! question every few seconds (`/api/desktop`). Nothing of the board is kept
 //! here — what the icon shows is what the console said last.
 //!

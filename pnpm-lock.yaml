@@ -63,6 +63,9 @@ catalogs:
     '@types/react-dom':
       specifier: 19.2.7
       version: 19.2.7
+    '@types/ws':
+      specifier: 8.18.2
+      version: 8.18.2
     '@vitejs/plugin-react':
       specifier: 6.1.2
       version: 6.1.2
@@ -102,6 +105,9 @@ catalogs:
     oxlint:
       specifier: 1.91.0
       version: 1.91.0
+    playwright-core:
+      specifier: 1.64.1
+      version: 1.64.1
     react:
       specifier: 19.2.9
       version: 19.2.9
@@ -150,6 +156,9 @@ catalogs:
     vitest:
       specifier: 5.0.5
       version: 5.0.5
+    ws:
+      specifier: 8.23.4
+      version: 8.23.4
     zod:
       specifier: 4.6.7
       version: 4.6.7
@@ -283,6 +292,9 @@ importers:
       tw-animate-css:
         specifier: 'catalog:'
         version: 1.4.0
+      ws:
+        specifier: 'catalog:'
+        version: 8.23.4
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -311,6 +323,9 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.2.7(@types/react@19.2.18)
+      '@types/ws':
+        specifier: 'catalog:'
+        version: 8.18.2
       '@vitejs/plugin-react':
         specifier: 'catalog:'
         version: 6.1.2(vite@8.3.8(@types/node@26.6.5)(jiti@2.7.0))
@@ -350,6 +365,9 @@ importers:
       '@ponos/db':
         specifier: workspace:*
         version: link:../../packages/db
+      playwright-core:
+        specifier: 'catalog:'
+        version: 1.64.1
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -1959,6 +1977,9 @@ packages:
 
   '@types/use-sync-external-store@0.0.6':
     resolution: {integrity: sha512-zFDAD+tlpf2r4asuHEj0XH6pY6i0g5NeAHPn+15wk3BV6JA69eERFXC1gyGThDkVa1zCyKr5jox1+2LbV/AMLg==}
+
+  '@types/ws@8.18.2':
+    resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
 
   '@typescript/typescript-aix-ppc64@7.0.2':
     resolution: {integrity: sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ==}
@@ -3733,6 +3754,18 @@ packages:
   wrap-ansi@9.0.2:
     resolution: {integrity: sha512-42AtmgqjV+X1VpdOfyTGOYRi0/zsoLqtXQckTmqTeybT+BDIbM/Guxo7x3pE2vtpr1ok6xRqM9OpBe+Jyoqyww==}
     engines: {node: '>=18'}
+
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
 
   wsl-utils@1.0.1:
     resolution: {integrity: sha512-c16PKLIRxBYpR3jSWsdS7SFp0COm5SOQdiFjY818dYFHJbMGuLBszpF07LBWmOS1uzrHa9VGdynsEgoeKy0oOQ==}
@@ -5590,6 +5623,10 @@ snapshots:
 
   '@types/use-sync-external-store@0.0.6': {}
 
+  '@types/ws@8.18.2':
+    dependencies:
+      '@types/node': 26.6.5
+
   '@typescript/typescript-aix-ppc64@7.0.2':
     optional: true
 
@@ -7234,6 +7271,8 @@ snapshots:
       ansi-styles: 6.2.3
       string-width: 7.2.0
       strip-ansi: 7.2.0
+
+  ws@8.23.4: {}
 
   wsl-utils@1.0.1:
     dependencies:

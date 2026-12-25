@@ -50,16 +50,18 @@ function believed(trusted: readonly string[], address: string): boolean {
   return proxies.check(address, isIP(address) === 6 ? "ipv6" : "ipv4")
 }
 
-/** Who is knocking: the peer, or who a declared proxy says it relays. */
+/** The peer, or who a declared proxy says it relays: "" when it says so and names nobody. */
+export function relayedBy(peer: string, forwarded: string, trusted: readonly string[]): string {
+  const direct = unmapped(peer)
+  if (!isIP(direct)) return peer
+  if (!forwarded || !believed(trusted, direct)) return direct
+  return unmapped(trim(forwarded.split(",").at(-1) ?? ""))
+}
+
+/** Who is knocking, as the attempts count it. */
 export function addressOf(peer: string, forwarded: string, trusted: readonly string[]): string {
-  let address = unmapped(peer)
-  if (!isIP(address)) return peer
-  if (forwarded && believed(trusted, address)) {
-    const relayed = trim(forwarded.split(",").at(-1) ?? "")
-    address = unmapped(relayed)
-    if (!isIP(address)) return relayed || peer
-  }
-  if (isIP(address) === 4) return address
+  const address = relayedBy(peer, forwarded, trusted) || peer
+  if (isIP(address) !== 6) return address
   return network(`${address.split("%")[0]}/64`) ?? address
 }
 

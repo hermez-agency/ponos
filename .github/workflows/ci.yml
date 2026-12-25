@@ -260,6 +260,10 @@ jobs:
           pnpm install --frozen-lockfile
           python3 -m pip install --disable-pip-version-check --require-hashes -r requirements.txt
 
+      # Sans lui, les tests qui ouvrent un vrai navigateur se sautent.
+      - name: Chromium de Playwright
+        run: pnpm --filter @ponos/daemon exec playwright-core install chromium
+
       - name: Lint
         run: pnpm run lint
 

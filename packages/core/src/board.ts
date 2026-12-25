@@ -190,11 +190,11 @@ export function kindNames(kind: Kind): string[] {
   return [TYPES[kind], ...(KIND_ALIASES[kind] ?? [])]
 }
 
-/** The type a board option means, or "" for one that is none of them. */
+/** The type a board option means — or its key, as the database keeps it; "" for one that is none of them. */
 export function kindOf(option: unknown): Kind | "" {
   const wanted = casefold(trim(said(option)))
   if (!wanted) return ""
-  return KINDS.find((kind) => kindNames(kind).some((name) => casefold(name) === wanted)) ?? ""
+  return KINDS.find((kind) => kind === wanted || kindNames(kind).some((name) => casefold(name) === wanted)) ?? ""
 }
 
 /** The state of a pull request's checks, as the board's `CI` column says it. */

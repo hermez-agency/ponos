@@ -30,4 +30,8 @@ export {
   VAULT_KEY_VARIABLE,
 } from "./secrets.ts"
 export * from "./settings.ts"
+export { hostOf, sameSite } from "./sites.ts"
+export * as systemd from "./systemd.ts"
+export * as tailscale from "./tailscale.ts"
 export { ConfigError, lineOf, type Parsed, parsed, section, type Writable, writeLine } from "./toml.ts"
+export { which } from "./which.ts"

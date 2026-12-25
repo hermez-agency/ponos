@@ -1,7 +1,7 @@
 /** What a session is told it holds, and is not to do with it — the `held_*` of `prompt.py`. */
 
 import type { Kind } from "@ponos/core"
-import type { BrowserProfile } from "@ponos/core/agent"
+import { type BrowserProfile, hostOf } from "@ponos/core/agent"
 
 import { fill } from "./fill.ts"
 import { EXTERNAL, PERMISSIONS, PREPARE, WRITING } from "./sections.ts"
@@ -53,14 +53,6 @@ export function heldSecrets(names: readonly string[], addresses: readonly string
     )
   }
   return said.length > 0 ? `# Secrets\n\n${said.join("\n")}` : ""
-}
-
-function hostOf(url: string): string {
-  try {
-    return new URL(url.includes("://") ? url : `https://${url}`).hostname.toLowerCase().replace(/\.+$/, "")
-  } catch {
-    return ""
-  }
 }
 
 /** Ponos's own browser: its tools, and the logins it may use — by name and site, never a value. */

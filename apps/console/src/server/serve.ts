@@ -3,6 +3,8 @@
  * because the guard comes before every route.
  */
 
+import type { Server as HttpServer } from "node:http"
+
 import type { Server } from "srvx"
 import { serve as listen } from "srvx/node"
 
@@ -13,6 +15,7 @@ import type { Let } from "./answers.ts"
 import { builtFiles } from "./built.ts"
 import { type ConsoleOptions, PonosConsole } from "./console.ts"
 import { Guard } from "./guard.ts"
+import { Doors } from "./machine/doors.ts"
 import { LOOPBACK } from "./way-in.ts"
 
 export interface ServeOptions extends ConsoleOptions {
@@ -76,6 +79,7 @@ export async function serve(options: ServeOptions): Promise<Serving | number> {
     const answer = async (one: Request) => draw(one, { console, asking })
     return files(request, () => (behind ? behind(request, answer) : answer(request)))
   })
+  const doors = new Doors(console)
   const server = listen({
     hostname: host.replace(/^\[|\]$/g, ""),
     port,
@@ -97,7 +101,9 @@ export async function serve(options: ServeOptions): Promise<Serving | number> {
     console.close()
     return taken ? 0 : 1
   }
-  const bound = server.node?.server?.address()
+  const http = server.node?.server
+  if (http) doors.watch(http as HttpServer)
+  const bound = http?.address()
   if (typeof bound === "object" && bound) console.bound = { host: bound.address, port: bound.port }
   // Once it listens: a second one that found the port taken says nothing of the first's token.
   rememberToken(console.config, console.state)
@@ -109,6 +115,8 @@ export async function serve(options: ServeOptions): Promise<Serving | number> {
     console,
     address: shown,
     close: async () => {
+      // First: a WebSocket left open is a connection the server would wait for.
+      await doors.close()
       await server.close(true)
       console.close()
     },

@@ -13,10 +13,11 @@
 
 import { hostname } from "node:os"
 
-import { type Agent, type Goal, type Kind, kindOf, splitPage, trim, TYPES, Voice } from "@ponos/core"
-import { type Config, consoleUrl, type Installation } from "@ponos/core/agent"
+import { actsInBrowser, type Agent, type Goal, type Kind, kindOf, splitPage, trim, TYPES, Voice } from "@ponos/core"
+import { type Config, consoleUrl, inContainer, type Installation } from "@ponos/core/agent"
 import {
   agentOf,
+  BrowserHolds,
   type ConfigFile,
   CreditWaits,
   currentPause,
@@ -39,11 +40,14 @@ import {
 import { secondAttempt } from "./attempts.ts"
 import { type BoardDesk, projectOf } from "./board/desk.ts"
 import { momentOf, networkProbe } from "./board/moment.ts"
+import { missingChromium } from "./browser/chromium.ts"
+import { browsing } from "./browser/given.ts"
+import { neededProfiles } from "./browser/profiles.ts"
 import { type CleanupDesk, tidy } from "./cleanup.ts"
 import type { Errand } from "./delivery/desk.ts"
 import { MergeLine } from "./delivery/line.ts"
 import { ciBeforeReview } from "./execution/ci.ts"
-import { type Browsing, type ExecutionDesk, runningJob } from "./execution/desk.ts"
+import { type Browsing, type ExecutionDesk, type RunningJob, runningJob } from "./execution/desk.ts"
 import { runSession } from "./execution/session.ts"
 import { keptCommits } from "./execution/text.ts"
 import { GitHubApps } from "./github/app.ts"
@@ -100,6 +104,9 @@ export class Runner implements ExecutionDesk, BoardDesk, RoomDesk, CleanupDesk, 
   readonly state: string
   readonly vault: Vault
   readonly dryRun: boolean
+  /** Neither Claude in Chrome nor a browser of its own there: only the profiles. */
+  readonly container: boolean
+  readonly holds: BrowserHolds
   readonly settings: ProjectSettings
   readonly notes: Notes
   readonly memories: Memories
@@ -157,6 +164,8 @@ export class Runner implements ExecutionDesk, BoardDesk, RoomDesk, CleanupDesk, 
     this.#file = file
     this.#machine = machine
     this.say = given.say ?? log.info
+    this.container = inContainer(machine)
+    this.holds = new BrowserHolds(board, state)
     this.settings = new ProjectSettings(board)
     this.notes = new Notes(this.settings)
     this.memories = new Memories(board)
@@ -271,12 +280,29 @@ export class Runner implements ExecutionDesk, BoardDesk, RoomDesk, CleanupDesk, 
     return delivered ? trim(`${mission}\n\n---\n\n${delivered}`) : mission
   }
 
-  // -- the browsers, which PON-878 brings ---------------------------------------------
+  // -- the browsers --------------------------------------------------------------------
 
-  readonly takeProfiles: BoardDesk["takeProfiles"] = () => []
-  readonly releaseProfiles: ExecutionDesk["releaseProfiles"] = () => {}
-  browserMissing = (): string => "Ponos's own browser is not in this version yet"
-  browsing = (): Browsing => ({ told: "" })
+  readonly takeProfiles: BoardDesk["takeProfiles"] = (ticket, kind) => {
+    const { browsers } = this.config
+    if (this.dryRun || Object.keys(browsers.profiles).length === 0) return []
+    const asking = {
+      body: this.bodyOf(ticket),
+      acting: actsInBrowser(kind || this.kindOf(ticket)),
+      project: this.settings.browser(ticket.project ?? "") ?? "",
+      container: this.container,
+    }
+    const needed = neededProfiles(browsers, asking)
+    return needed.length > 0 ? this.holds.take(needed, { ticket: ticket.id }) : []
+  }
+  readonly releaseProfiles: ExecutionDesk["releaseProfiles"] = ({ id }) => void this.holds.releaseTicket(id)
+  /** What a daemon killed, or a machine restarted, left held for a ticket nobody is on. */
+  sweepProfiles = (alive: ReadonlySet<string>): void => {
+    if (this.dryRun || Object.keys(this.config.browsers.profiles).length === 0) return
+    const given = this.holds.sweep(alive)
+    if (given.length > 0) this.say(`  ↺ browser profile(s) given back: ${given.join(", ")}`)
+  }
+  browserMissing = missingChromium
+  browsing = (job: RunningJob, path: string): Browsing => browsing(this, job, path)
 
   // -- the sessions -------------------------------------------------------------------
 

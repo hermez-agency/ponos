@@ -12,7 +12,8 @@
   },
   "dependencies": {
     "@ponos/core": "workspace:*",
-    "@ponos/db": "workspace:*"
+    "@ponos/db": "workspace:*",
+    "playwright-core": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",

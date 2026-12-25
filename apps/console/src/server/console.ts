@@ -14,6 +14,7 @@ import { masked, matchProject } from "@ponos/core"
 import { type Config, configDir, installation, type Installation } from "@ponos/core/agent"
 import {
   Accounts,
+  BrowserHolds,
   ConfigFile,
   type Database,
   ensureProjectless,
@@ -36,6 +37,10 @@ import { Board } from "./board.ts"
 import { type Daemon, socketDaemon } from "./daemon.ts"
 import { Hub } from "./hub.ts"
 import { Ideas } from "./ideas.ts"
+import { desktopAddress } from "./machine/desktop.ts"
+import { Factor } from "./machine/factor.ts"
+import { Passes } from "./machine/passes.ts"
+import { Windows } from "./machine/windows.ts"
 import { Outbox } from "./outbox.ts"
 import { Schedules } from "./schedules.ts"
 import { Sessions } from "./sessions.ts"
@@ -75,6 +80,12 @@ export class PonosConsole {
   readonly vaultWrites = new Quota(VAULT_WRITES_PER_MINUTE, 60)
   readonly hookAttempts = new Attempts()
 
+  /** The machine's doors: the codes already spent, the passes not yet, the profiles opened by hand. */
+  readonly factor = new Factor()
+  readonly passes = new Passes()
+  readonly holds: BrowserHolds
+  readonly windows: Windows
+
   readonly daemon: Daemon
   readonly hub = new Hub()
   readonly watch: Watch
@@ -111,6 +122,14 @@ export class PonosConsole {
     this.accounts = new Accounts(this.board)
     this.oauth = new OAuth(this.board)
     this.sessions = new Sessions(this.state)
+    this.holds = new BrowserHolds(this.board, this.state)
+    this.windows = new Windows({
+      holds: this.holds,
+      environment,
+      profiles: () => this.config.browsers.profiles,
+      desktop: () => desktopAddress(this.config.machine.desktop),
+      say: (line) => this.journal(line),
+    })
     ensureProjectless(this.board, this.config.runner.language)
     this.token = consoleToken(this.config, this.state)
     this.entry = signInOf(this.config, this.token)

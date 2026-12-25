@@ -58,6 +58,8 @@ describe("every reading answers what the Python answers", () => {
     [200, "/api/runner"],
     [200, "/api/context"],
     [200, "/api/mcp"],
+    [200, "/api/machine"],
+    [200, "/api/desktop"],
     [200, "/api/accounts"],
     [200, "/api/notifications"],
     [200, "/api/triggers"],

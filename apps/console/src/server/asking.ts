@@ -6,19 +6,15 @@
 import { hostname } from "node:os"
 
 import { trim, understood } from "@ponos/core"
-import { interfaceLanguage } from "@ponos/core/agent"
+import { interfaceLanguage, tailscale } from "@ponos/core/agent"
 import { type Account, accountProof, ownerAccount, type Role, roleMay, sameSecret } from "@ponos/db"
 
-import { addressOf } from "./attempts.ts"
+import { addressOf, relayedBy } from "./attempts.ts"
 import type { PonosConsole } from "./console.ts"
+import { isPrivate } from "./machine/networks.ts"
 import { languageOf, type PageLanguage } from "./pages.ts"
 import { LIFETIME } from "./sessions.ts"
 import { COOKIE, FORWARDED, LOOPBACK } from "./way-in.ts"
-
-/** The header Tailscale Funnel puts on every request that came through it, whatever the caller sent. */
-const FUNNEL_HEADER = "Tailscale-Funnel-Request"
-/** What Funnel, the public Internet, may reach: the console is not among them. */
-const PUBLIC_PATHS = ["/mcp", "/oauth", "/.well-known", "/api/hooks"]
 
 /** How long the token's cookie is kept. A sign-in's is `LIFETIME`. */
 const TOKEN_COOKIE_AGE = 31_536_000
@@ -80,7 +76,12 @@ export class Asking {
 
   /** A request that came through Funnel reaches the MCP's doors only. */
   funnelAllows(route: string): boolean {
-    return !this.header(FUNNEL_HEADER) || PUBLIC_PATHS.some((path) => route === path || route.startsWith(`${path}/`))
+    return !this.throughFunnel() || tailscale.funnelAllowed(route)
+  }
+
+  /** It came by the public Internet, whatever address it says. */
+  throughFunnel(): boolean {
+    return this.header(tailscale.FUNNEL_HEADER) !== ""
   }
 
   /** Not somebody at this machine: another address, or through a proxy. */
@@ -101,6 +102,26 @@ export class Asking {
 
   sessionCookie(session: string): string {
     return this.cookie(session, LIFETIME)
+  }
+
+  /** The address it comes from, whole: checked against networks, where the attempts are counted. */
+  address(): string {
+    return relayedBy(this.peer, this.header("X-Forwarded-For"), this.console.config.web.trusted_proxies)
+  }
+
+  /**
+   * From this machine, the tailnet, or a network `[machine] networks` names — never through
+   * Funnel, whose peer is this machine's own `tailscaled`.
+   */
+  isPrivate(): boolean {
+    return !this.throughFunnel() && isPrivate(this.address(), this.console.config.machine.networks)
+  }
+
+  /** Who it is, as the machine's journal writes it down. */
+  who(): string {
+    if (!this.account) return "token"
+    const { email, id, name } = this.account
+    return email || name || `account ${id}`
   }
 
   /** Who the attempts are counted against. */

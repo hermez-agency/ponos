@@ -17,6 +17,8 @@ export class NotFound extends Error {}
 /** What SQLite answered an error with, 0 for an error that is not its own. */
 function sqliteCode(error: unknown): number {
   const cause = error instanceof DrizzleQueryError ? error.cause : error
+  // Closed under whoever still had a word to write: the daemon is on its way out.
+  if (errorCode(cause) === "ERR_INVALID_STATE") return -1
   if (errorCode(cause) !== "ERR_SQLITE_ERROR") return 0
   return cause instanceof Error && "errcode" in cause ? Number(cause.errcode) & 0xff : -1
 }
