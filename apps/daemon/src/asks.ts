@@ -1,23 +1,30 @@
 /**
  * What the console asks of the daemon because it takes a session, a clone, or an account of
  * GitHub's: finding ideas, scoring them, where a pull request stands, a ticket started now or
- * from a step of an earlier run, a word to a running session, the branch a ticket left, and
- * whether the installation can run a ticket.
+ * from a step of an earlier run, a word to a running session, the branch a ticket left,
+ * where a project is on this machine, what is left of the subscription, whether the
+ * installation can run a ticket, and a newer version looked for and put in place.
  *
  * The Python's console did these itself. Here one process runs every session, so that each
  * counts in the day's spending and none is started behind the runner's back.
  */
 
 import { Invalid, shortId } from "@ponos/core"
-import { getTicket, NotFound } from "@ponos/db"
+import { Busy, getTicket, installing, NotFound, stateDir } from "@ponos/db"
+import { installed, isStale } from "@ponos/db/versions"
 
+import { missingChromium } from "./browser/chromium.ts"
+import { dropFor } from "./cleanup.ts"
 import { type Ask, NotNow } from "./control.ts"
 import { askFork, ForkRefused, NoSuchRun } from "./forks.ts"
-import { ticketBranch } from "./git/repository.ts"
+import { remoteUrl, ticketBranch } from "./git/repository.ts"
 import { checksOf } from "./github/checks.ts"
 import { pullRequestFiles } from "./github/pull-requests.ts"
 import { healthReport, makeFix } from "./health/index.ts"
 import { findIdeas, scoreIdeas } from "./ideas.ts"
+import { leftAlone } from "./installed/files.ts"
+import { check } from "./installed/remote.ts"
+import { install } from "./installed/update.ts"
 import { askLaunch, launchAnswer } from "./launches.ts"
 import { declaredPath, declaredRepository } from "./projects.ts"
 import { pullRequestAt } from "./reviews.ts"
@@ -36,6 +43,27 @@ async function branchOf({ board, config, ledger, resolver }: Runner, id: string)
   const page = ledger.page(ticket.project)
   const path = await resolver.locate({ path: declaredPath(page), github: declaredRepository(page), page: page.id })
   return path ? ticketBranch(path, config.runner.branch_prefix, shortId(ticket.id)) : ""
+}
+
+/**
+ * The newest version of the channel put in use: what it was, and why it was not, "" when it
+ * was. Asked again of the remote under the lock, so nothing the console says chooses it.
+ */
+async function putNewest(state: string, channel: string) {
+  let held: ReturnType<typeof installing>
+  try {
+    held = installing(state)
+  } catch (error) {
+    throw error instanceof Busy ? new NotNow("the daemon is installing an update") : error
+  }
+  try {
+    const own = installed()
+    const found = await check(state, channel, own)
+    const error = found.reason || (own && isStale(found) ? await install(state, found, own) : "")
+    return { ...found, error, left: own && !error ? leftAlone(own.app) : [] }
+  } finally {
+    held.release()
+  }
 }
 
 export function consoleAsks(serving: () => Runner | null, wake: () => void): Record<string, Ask> {
@@ -76,6 +104,20 @@ export function consoleAsks(serving: () => Runner | null, wake: () => void): Rec
       return { reached: routeMessage(runner().board, String(ticket ?? ""), String(text ?? ""), said) !== "" }
     },
     branch: async ({ ticket }) => ({ branch: await branchOf(runner(), String(ticket ?? "")) }),
+    "project/where": async ({ path, github, page }) => {
+      const declared = { path: String(path ?? ""), github: String(github ?? ""), page: String(page ?? "") }
+      return { path: (await runner().resolver.locate(declared)) ?? "" }
+    },
+    "project/origin": async ({ folder }) => ({ origin: await remoteUrl(String(folder ?? "")) }),
+    "project/worktrees": ({ tickets }) => dropFor(runner(), new Set(Array.isArray(tickets) ? tickets.map(String) : [])),
+    browser: () => Promise.resolve({ missing: missingChromium() }),
+    usage: async () => {
+      const { usage } = runner()
+      const reading = await usage.read()
+      return { windows: reading?.windows ?? [], readAt: reading?.readAt ?? 0, lastRead: usage.lastRead() }
+    },
+    "update/look": ({ channel, clock }) => check(stateDir(), String(channel ?? ""), installed(), { clock: clock === true }),
+    "update/install": ({ channel }) => putNewest(stateDir(), String(channel ?? "")),
     health: () => healthReport(runner()),
     "health/fix": async ({ action, by, confirmed, target }) => {
       const asked = { action: String(action ?? ""), target: String(target ?? ""), by: String(by ?? "") }

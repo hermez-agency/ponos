@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import { join } from "node:path"
 import { text } from "node:stream/consumers"
 
-import type { Guards } from "@ponos/core/agent"
+import { combined, type Guards, guardsTable } from "@ponos/core/agent"
 import { expect, onTestFinished, test, vi } from "vitest"
 
 import { entry, journalPath, PREFIX } from "../src/computer.ts"
@@ -11,10 +11,8 @@ import { matches } from "../src/globs.ts"
 import {
   blocks,
   blocksPath,
-  combined,
   hookCommand,
   isActive,
-  projectGuards,
   type Rules,
   RULES,
   rulesFor,
@@ -24,7 +22,10 @@ import { decide, rulesFrom, toolCall } from "../src/guards/decision.ts"
 import { answer } from "../src/guards/hook.ts"
 import { hits } from "../src/guards/pattern.ts"
 import { segments, split } from "../src/guards/shell-words.ts"
+import { projectFile } from "../src/project-file.ts"
 import { commit, folder, machine, repository, sh, write } from "./support.ts"
+
+const projectGuards = (file: string) => guardsTable(projectFile(file))
 
 const CWD = "/work/tree"
 const HELD: Rules = {

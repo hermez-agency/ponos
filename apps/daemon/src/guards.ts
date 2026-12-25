@@ -19,57 +19,23 @@
 import { readFileSync, rmSync } from "node:fs"
 import { dirname } from "node:path"
 
-import type { Guards } from "@ponos/core/agent"
+import { combined, type Guards, guardsTable } from "@ponos/core/agent"
+import { isTable, type Rules } from "@ponos/core/guard-rules"
 import { privateDir, writePrivate } from "@ponos/db"
 
 import { journalPath } from "./computer.ts"
 import { entryCommand } from "./entry.ts"
 import { parsed } from "./github/github.ts"
-import { GIT_KEYS, isTable, listed, type Rules, RULES } from "./guards/decision.ts"
 import { blocksPath } from "./guards/hook.ts"
 import { projectFile, projectFileAt } from "./project-file.ts"
 
-export { isActive, type Rules, RULES } from "./guards/decision.ts"
+export { type Rules, RULES } from "@ponos/core/guard-rules"
+export { isActive } from "./guards/decision.ts"
 export { blocksPath }
-
-/** One `[guards]` as it was written; `allow_git` null in one that does not say. */
-export interface GuardsTable extends Omit<Guards, "allow_git"> {
-  allow_git: readonly string[] | null
-}
-
-/** The `[guards]` of a `.ponos.toml`: a key of the wrong type is a key not said. */
-export function projectGuards(file: string): GuardsTable {
-  const { guards } = projectFile(file)
-  const raw = isTable(guards) ? guards : {}
-  const allowed = raw["allow_git"]
-  const says = Array.isArray(allowed) || typeof allowed === "string"
-  return {
-    read_only: listed(raw["read_only"]),
-    forbidden: listed(raw["forbidden"]),
-    commands: listed(raw["commands"]),
-    allow_git: says ? listed(allowed).filter((one) => GIT_KEYS.some((key) => key === one)) : null,
-  }
-}
-
-/** The rules of a project: both lists, and its own word on which git actions pass. */
-export function combined(everywhere: GuardsTable, own: GuardsTable, defaultBranch = ""): Rules {
-  const allowed = own.allow_git ?? everywhere.allow_git ?? []
-  const both = (key: "read_only" | "forbidden" | "commands") => [...new Set([...everywhere[key], ...own[key]])]
-  return {
-    ...RULES,
-    read_only: both("read_only"),
-    forbidden: both("forbidden"),
-    commands: both("commands"),
-    push_default: !allowed.includes("push_default"),
-    force_push: !allowed.includes("force_push"),
-    delete_branch: !allowed.includes("delete_branch"),
-    default_branch: defaultBranch,
-  }
-}
 
 /** The rules a ticket's session is held to: the installation's, and those its project's base declares. */
 export async function rulesFor(guards: Guards, worktree: string, base: string): Promise<Rules> {
-  const own = projectGuards(await projectFileAt(worktree, base))
+  const own = guardsTable(projectFile(await projectFileAt(worktree, base)))
   return combined(guards, own, base.replace(/^origin\//, "").replace(/^refs\/heads\//, ""))
 }
 

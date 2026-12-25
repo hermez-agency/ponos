@@ -21,13 +21,13 @@ import { setTimeout as sleep } from "node:timers/promises"
 import { firstLine } from "@ponos/core"
 import { FOLLOW_FILE, Http, inContainer, installation, releaseIn, VERSION_PREFIX, which } from "@ponos/core/agent"
 import { Busy, installing } from "@ponos/db"
+import { CONTAINER, describe, type Installed, installed, isStale, type Look, look, remember } from "@ponos/db/versions"
 
 import { missingChromium } from "../browser/chromium.ts"
 import { complaint, git } from "../git/repository.ts"
 import { type Result, run } from "../shell.ts"
 import { launcher, leftAlone, ownsUnits, writeLauncher, writeUnits } from "./files.ts"
 import { check, source } from "./remote.ts"
-import { CONTAINER, describe, type Installed, installed, isStale, type Look, look, remember } from "./version.ts"
 
 /** In seconds: a first build downloads the packages of the console. */
 const BUILDING = 1800

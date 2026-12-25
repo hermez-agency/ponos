@@ -3,8 +3,11 @@
  * environment adds. Needs Node, and is never imported by a page nor by Ponos Chat.
  */
 
+export { chrome } from "./chrome.ts"
 export { type Conversion, converted, RETIRED, RETIRED_TABLES } from "./conversion.ts"
 export { type Address, desktopAddress } from "./desktop.ts"
+export { type Docker, docker } from "./docker.ts"
+export { combined, type GuardsTable, guardsTable } from "./guard-rules.ts"
 export {
   check,
   type CheckDetails,
@@ -33,13 +36,14 @@ export {
   installation,
   profilesRoot,
 } from "./paths.ts"
-export { FOLLOW_FILE, isInPlace, isInstalled, type Release, release, RELEASE_FILE, releaseIn, TRIAL_VARIABLE, VERSION_PREFIX, versionsDir } from "./release.ts"
+export { FOLLOW_FILE, isInPlace, isInstalled, program, type Release, release, RELEASE_FILE, releaseIn, type Running, running, TRIAL_VARIABLE, VERSION_PREFIX, versionsDir } from "./release.ts"
 export { type File, FILE, IGNORED_TABLES, readFile } from "./schema.ts"
 export {
   exposed,
   readSecrets,
   RESERVED_VARIABLES,
   scrubbed,
+  secret,
   type SecretKey,
   SECRETS,
   type Stored,

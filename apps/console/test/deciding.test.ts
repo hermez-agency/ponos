@@ -160,6 +160,31 @@ describe("the discussion of a ticket", () => {
   })
 })
 
+test("a member decides and talks under their name, and the audit says who", async () => {
+  const cookies: string[] = []
+  for (const side of ["python", "built"] as const) {
+    const invited = await ask(twins.address(side), "POST", "/api/invitations", { headers: KEY, body: { role: "member" } })
+    const code = new URL((invited.body as { link: string }).link).searchParams.get("code")
+    const joined = await ask(twins.address(side), "POST", "/api/invite", {
+      body: { code, name: "Léa", email: "lea@example.com", password: "long enough" },
+    })
+    expect(joined.status).toBe(200)
+    cookies.push(joined.headers["set-cookie"]?.split(";")[0] ?? "")
+  }
+  const [python = "", built = ""] = cookies
+  const asLea = (path: string, said: object, status = 200) =>
+    twins.ask("POST", path, (of) => ({ headers: { Authorization: "", Cookie: of({ python, built }) }, body: said }), status)
+  await asLea("/api/settings", {}, 403)
+  await asLea("/api/projects", { name: "x", kind: "document" })
+  await asLea(talkPath("given_up"), { text: "Bonjour." })
+  await asLea(panel("validated_by_lea"), { key: "validate" })
+  expect(commentsOf("validated_by_lea").at(-1)?.["text"]).toContain("Léa")
+  const { entries } = body<{ entries: { who: string; action: string }[] }>(
+    await twins.ask("GET", `/api/tickets/${drawn["validated_by_lea"]}/audit`),
+  )
+  expect(entries).toMatchObject([{ who: "Léa", action: "decided" }])
+})
+
 describe("an idea", () => {
   test("is kept, thrown away, made a ticket, and taken back", async () => {
     await every()
@@ -393,14 +418,15 @@ describe("the schedule of the ideas", () => {
   })
 })
 
-/** The moves alone, unnamed: the drift is the installed console's, which holds a copy of the board and takes the titles there. */
+/** The moves alone, unnamed and unnumbered: the drift is the installed console's, which holds a copy of the board and takes the titles there. */
 const moves = (rows: Record<string, unknown>[]) => {
-  return rows.filter(({ what }) => what === "console→board").map((line) => ({ ...line, title: "" }))
+  return rows.filter(({ what }) => what === "console→board").map((line) => ({ ...line, id: 0, title: "" }))
 }
 
 test("the two boards hold the same rows", () => {
   expect(dirname(twins.homes.built.state)).not.toBe(dirname(twins.homes.python.state))
   const { python, built } = twins.rows("sync_journal")
   twins.expectAlike(moves(built), moves(python), "sync_journal")
-  twins.expectSameTables("images", "sync_journal")
+  // An account's password is salted, and its invitation drawn: `contract.test.ts` compares them.
+  twins.expectSameTables("images", "sync_journal", "accounts", "invitations")
 })

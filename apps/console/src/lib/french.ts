@@ -390,6 +390,8 @@ export const FRENCH: Record<string, string> = {
     "c'est un conteneur : une nouvelle version est une nouvelle image — docker compose pull && docker compose up -d",
   "an update is started from the machine the runner is on":
     "une mise à jour se lance depuis la machine où tourne le runner",
+  "this Ponos was not installed by install.sh: there is nothing here to update":
+    "ce Ponos n'a pas été installé par install.sh : il n'y a rien à mettre à jour ici",
 
   /* -- the board and a ticket ---------------------------------------------- */
   // The columns as the runner names them, for a board that has not named them

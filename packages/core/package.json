@@ -15,6 +15,10 @@
     "./agent": {
       "types": "./dist/agent/index.d.ts",
       "default": "./dist/agent/index.js"
+    },
+    "./guard-rules": {
+      "types": "./dist/agent/guard-rules.d.ts",
+      "default": "./dist/agent/guard-rules.js"
     }
   },
   "files": [

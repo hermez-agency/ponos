@@ -19,6 +19,10 @@
     "./lock": {
       "types": "./dist/lock.d.ts",
       "default": "./dist/lock.js"
+    },
+    "./versions": {
+      "types": "./dist/versions.d.ts",
+      "default": "./dist/versions.js"
     }
   },
   "files": [

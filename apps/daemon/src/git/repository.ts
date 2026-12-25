@@ -12,6 +12,8 @@ import { AsyncLocalStorage } from "node:async_hooks"
 import { existsSync, realpathSync } from "node:fs"
 import { join, resolve } from "node:path"
 
+import { referenceParts } from "@ponos/core"
+
 import { type Result, run, type Running } from "../shell.ts"
 
 export class GitError extends Error {}
@@ -65,21 +67,7 @@ export async function writing<T>(repository: string, work: () => Promise<T>): Pr
 
 // -- names -------------------------------------------------------------------
 
-/**
- * A repository reference cut into its path, the host first when it has one: the `origin`
- * of a clone (`git@github.com:owner/name.git`), the address of a pull request, or what a
- * project declares (`owner/name`).
- */
-export function referenceParts(reference: string): string[] {
-  return reference
-    .trim()
-    .replace(/\.git$/, "")
-    .replace(/^[a-z]+:\/\//, "")
-    .replace(/^[^@/]+@/, "")
-    .replace(":", "/")
-    .split("/")
-    .filter(Boolean)
-}
+export { referenceParts }
 
 /** Who a repository belongs to, lower case, from any of those shapes; "" when it does not say. */
 export function ownerOf(reference: string): string {

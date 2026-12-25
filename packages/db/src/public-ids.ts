@@ -13,7 +13,7 @@
  * the project does not move it.
  */
 
-import { ascii, bare, isProjectless, said, trim } from "@ponos/core"
+import { ascii, bare, Invalid, isProjectless, said, trim } from "@ponos/core"
 import { and, eq, sql } from "drizzle-orm"
 
 import type { Orm } from "./database.ts"
@@ -25,7 +25,7 @@ export const COMMON_PREFIX = "T"
 const ALPHABET = Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 
 /** The prefix is another project's. */
-export class PrefixTaken extends Error {}
+export class PrefixTaken extends Invalid {}
 
 /** The prefix and the number of `pon-142`, or null for anything else. */
 export function parsePublicId(reference: string): { prefix: string; number: number } | null {
@@ -88,10 +88,10 @@ export function takePublicId(orm: Orm, project: string): { prefix: string; numbe
 export function choosePrefix(orm: Orm, project: string, prefix: string): string {
   const wanted = trim(said(prefix)).toUpperCase()
   if (isProjectless(project)) {
-    throw new Error(`the tickets without a project are always numbered ${COMMON_PREFIX}-…`)
+    throw new Invalid(`the tickets without a project are always numbered ${COMMON_PREFIX}-…`)
   }
   if (!/^[A-Z][A-Z0-9]{1,5}$/.test(wanted)) {
-    throw new Error(`'${prefix}' is not a prefix: two to six capitals or digits, a letter first`)
+    throw new Invalid(`'${prefix}' is not a prefix: two to six capitals or digits, a letter first`)
   }
   const owner = orm.select().from(ticketPrefixes).where(eq(ticketPrefixes.prefix, wanted)).get()
   if (owner && owner.project !== bare(project)) throw new PrefixTaken(`${wanted} is already another project's prefix`)

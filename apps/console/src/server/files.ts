@@ -9,7 +9,7 @@ import { NotThere } from "./answers.ts"
 import type { PonosConsole } from "./console.ts"
 
 /** Drawn by an `<img>` and never run: an SVG opened on its own would be a page with a script. */
-const PICTURE_POLICY = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+export const PICTURE_POLICY = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
 
 function contents(path: string, missing: string): Buffer<ArrayBuffer> {
   try {

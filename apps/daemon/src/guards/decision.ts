@@ -8,61 +8,19 @@
 import { readFileSync, statSync } from "node:fs"
 import { dirname, isAbsolute, join, relative, resolve } from "node:path"
 
+import { GIT_KEYS, isTable, listed, type Rules, type Table } from "@ponos/core/guard-rules"
+
 import * as computer from "../computer.ts"
 import { matches } from "../globs.ts"
 import { hits } from "./pattern.ts"
 import { segments } from "./shell-words.ts"
 
-/** The git actions that are refused unless `allow_git` names them. */
-export const GIT_KEYS = ["push_default", "force_push", "delete_branch"] as const
-export type GitKey = (typeof GIT_KEYS)[number]
-
-/** What a session may not do, spelled as the rules file spells it. */
-export interface Rules extends Readonly<Record<GitKey, boolean>> {
-  readonly read_only: readonly string[]
-  readonly forbidden: readonly string[]
-  /** Patterns no shell command may match. */
-  readonly commands: readonly string[]
-  /** The branch a push may not reach, besides `main` and `master`. */
-  readonly default_branch: string
-  /** False for a session that is no code ticket's: no push, no pull request at all. */
-  readonly deliver: boolean
-  /** Whether the session was given `cua-driver`, and the applications it may drive with it. */
-  readonly computer: boolean
-  readonly background: readonly string[]
-  readonly foreground: readonly string[]
-}
-
-export const RULES: Rules = {
-  read_only: [],
-  forbidden: [],
-  commands: [],
-  push_default: true,
-  force_push: true,
-  delete_branch: true,
-  default_branch: "",
-  deliver: true,
-  computer: false,
-  background: [],
-  foreground: [],
-}
+export { isTable }
 
 /** Whether they forbid anything: a session under rules that do not needs no hook. */
 export function isActive(rules: Rules): boolean {
   const named = rules.read_only.length + rules.forbidden.length + rules.commands.length > 0
   return named || GIT_KEYS.some((key) => rules[key]) || !rules.deliver || rules.computer
-}
-
-export type Table = Readonly<Record<string, unknown>>
-
-export function isTable(value: unknown): value is Table {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-}
-
-/** A list of texts that say something; anything else is no rule at all. */
-export function listed(value: unknown): string[] {
-  const items = typeof value === "string" ? [value] : value
-  return Array.isArray(items) ? items.map((one) => String(one).trim()).filter(Boolean) : []
 }
 
 /** The rules a rules file holds: what it does not say is refused, as it is by default. */

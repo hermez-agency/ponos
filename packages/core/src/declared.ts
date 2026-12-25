@@ -7,6 +7,7 @@
  * `checkedAccess` refuses, when somebody saves.
  */
 
+import { Invalid } from "./invalid.ts"
 import { HIGHEST_PRIORITY, LOWEST_PRIORITY } from "./priority.ts"
 import { type Subtype, SUBTYPES } from "./subtypes.ts"
 import { flat, said, trim, trimEnd } from "./text.ts"
@@ -82,7 +83,7 @@ const ENTRY = /^[A-Za-z_][A-Za-z0-9_]*$/
 const SERVER = /^[A-Za-z0-9][A-Za-z0-9 ._:-]{0,63}$/
 
 /** What somebody saves about a project, refused in words they can act on. */
-export class DeclarationRefused extends Error {}
+export class DeclarationRefused extends Invalid {}
 
 function isWebAddress(text: string): boolean {
   return /^https?:\/\/[^\s/]+/.test(text) && !text.includes(" ")

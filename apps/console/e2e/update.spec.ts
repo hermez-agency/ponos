@@ -34,10 +34,16 @@ test("a newer version turns the version into a button that asks before updating"
   const dialog = page.getByRole("dialog")
   await expect(dialog.getByRole("heading", { name: "Update Ponos" })).toBeVisible()
   await expect(dialog).toContainText("→ ffffffff")
-  await expect(dialog.getByRole("button", { name: "Update now" })).toBeVisible()
-
-  // Asking is all a click does: cancelled, nothing has started.
-  await dialog.getByRole("button", { name: "Cancel" }).click()
+  if (process.env.PONOS_E2E_CONSOLE === "python") {
+    await expect(dialog.getByRole("button", { name: "Update now" })).toBeVisible()
+    // Asking is all a click does: cancelled, nothing has started.
+    await dialog.getByRole("button", { name: "Cancel" }).click()
+  } else {
+    // A checkout is no installation the rewritten Ponos replaces: it says what to type instead.
+    await expect(dialog).toContainText("ponos update")
+    await expect(dialog.getByRole("button", { name: "Update now" })).toBeHidden()
+    await dialog.getByRole("button", { name: "Close" }).last().click()
+  }
   await expect(dialog).toBeHidden()
   await expect(badge).toBeVisible()
 })

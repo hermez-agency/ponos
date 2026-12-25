@@ -4,17 +4,18 @@
  * hold the same rows at the end.
  */
 
-import { mkdirSync, writeFileSync } from "node:fs"
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 
+import { scheduling } from "@ponos/db"
 import { beforeAll, describe, expect, test } from "vitest"
 
-import { type Answer, home, seed } from "./support.ts"
-import { type Sides, Twins } from "./twins.ts"
+import { type Answer, ask, type Home, home, seed } from "./support.ts"
+import { type Of, type Sides, Twins } from "./twins.ts"
 
 const TOKEN = "a-token-somebody-chose"
 const at = home('[web]\nurl = "https://ponos.example"\n\n[runner]\nlanguage = "fr"\n', { PONOS_WEB_TOKEN: TOKEN })
-const { project, ticket, second, public: publicId, goal, hook, key, workflow, run, over, entry, files } = seed(at)
+const { project, beta, ticket, second, public: publicId, goal, hook, key, workflow, run, over, entry, files } = seed(at)
 const NOBODY = "0".repeat(32)
 
 // The assistant's own memory files: a workspace that is not said is the home's.
@@ -353,7 +354,252 @@ describe("the workflows", () => {
   })
 })
 
+/** Something of the first project's. */
+const of = (name: string) => `/api/projects/${project}/${name}`
+
+/** A folder of each home, a git repository when it is asked. */
+function foldersOf(name: string, git = true): Sides<string> {
+  const made = ({ state }: Home) => {
+    const root = join(dirname(dirname(state)), name)
+    mkdirSync(join(root, git ? ".git" : "."), { recursive: true })
+    return root
+  }
+  return { python: made(twins.homes.python), built: made(twins.homes.built) }
+}
+
+const prefixed = (side: "python" | "built") =>
+  ask(twins.address(side), "POST", of("settings"), { headers: { Authorization: `Bearer ${TOKEN}` }, body: { prefix: { value: "ABC" } } })
+
+const save = (settings: object, more: object = {}, status = 200) => twins.post("/api/settings", { settings, ...more }, status)
+const file = ({ config }: Home) => readFileSync(join(config, "config.toml"), "utf8")
+
+describe("the projects", () => {
+  const PNG = Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), Buffer.alloc(32)])
+  const png = { headers: { "Content-Type": "image/png" }, body: PNG }
+
+  test("one is created, changed, and its brief rewritten", async () => {
+    const made = idOf(
+      await twins.post("/api/projects", {
+        name: "  Un   projet ",
+        description: "Pour voir",
+        repository: "git@github.com:acme/shop.git",
+        site: "https://shop.example",
+        content: "# Le brief\n\n- un\n- deux",
+      }),
+    )
+    await twins.post("/api/projects", { name: "Des mots", kind: "document", repository: "acme/shop", path: "/x" })
+    await twins.ask("GET", (its: Of) => `/api/projects/${its(made)}/brief`)
+    const { python } = await twins.ask("GET", (its: Of) => `/api/projects/${its(made)}`)
+    const base = said(python, "version")
+    await twins.post((its: Of) => `/api/projects/${its(made)}`, { name: "Renommé", description: "", site: "" })
+    await twins.post((its: Of) => `/api/projects/${its(made)}`, { content: "Autre brief", base })
+    await twins.post((its: Of) => `/api/projects/${its(made)}`, { content: "Trop tard", base: "0".repeat(64) }, 409)
+    await twins.post((its: Of) => `/api/projects/${its(made)}`, { shelved: true })
+    await twins.post((its: Of) => `/api/projects/${its(made)}`, { shelved: false, repository: "https://github.com/acme/other" })
+    await twins.post((its: Of) => `/api/projects/${its(made)}`, {}, 400)
+    await twins.post((its: Of) => `/api/projects/${its(made)}`, { name: " " }, 400)
+    await twins.ask("GET", "/api/projects")
+  })
+
+  test("what is changed goes to the column its page already has", async () => {
+    await twins.post(`/api/projects/${beta}`, { repository: "acme/other", description: "  Le  runner. " })
+    const page = twins.rows("board_pages").built.find(({ id }) => String(id).replaceAll("-", "") === beta)
+    expect(JSON.stringify(page)).toContain("acme/other")
+    expect(JSON.stringify(page)).not.toContain("Repository")
+    await twins.post(`/api/projects/${beta}`, { site: "ponos.dev" }, 400)
+    await twins.post(`/api/projects/${beta}`, { kind: "code", repository: "", path: "" }, 400)
+    await twins.post(`/api/projects/${beta}`, { kind: "document", repository: "acme/other" })
+    await twins.post(`/api/projects/${beta}`, { kind: "code", repository: "acme/beta" })
+    await twins.post(`/api/projects/${NOBODY.replaceAll("0", "a")}`, { name: "x" }, 502)
+  })
+
+  test("a folder of this machine is one only when it is a git repository", async () => {
+    const [kept, bare] = [foldersOf("depot"), foldersOf("vide", false)]
+    await twins.post("/api/projects", (its: Of) => ({ name: "Vide", path: its(bare) }), 400)
+    await twins.ask("GET", (its: Of) => `/api/projects/check?path=${encodeURIComponent(its(bare))}`)
+    // Without `origin`, both say the folder; and only the daemon could have said one.
+    await twins.ask("GET", (its: Of) => `/api/projects/check?path=${encodeURIComponent(its(kept))}`)
+    await twins.post("/api/projects", (its: Of) => ({ name: "Dossier", path: `${its(kept)}/`, repository: "acme/depot" }))
+  })
+
+  test.each<[string, unknown]>([
+    ["no name", {}],
+    ["a name another has", { name: "BETA", repository: "acme/x" }],
+    ["neither a repository nor a folder", { name: "Neuf" }],
+    ["a repository that is not GitHub's", { name: "Neuf", repository: "https://gitlab.com/a/b" }],
+    ["a relative folder", { name: "Neuf", path: "src/x" }],
+    ["a folder that is not there", { name: "Neuf", path: "/nowhere/at-all" }],
+    ["a site that is none", { name: "Neuf", repository: "acme/x", site: "ftp://x" }],
+  ])("one with %s is not created", async (_, body) => {
+    await twins.post("/api/projects", body, 400)
+  })
+
+  test("its pictures: sent, pointed at, an emoji, or none", async () => {
+    for (const slot of ["cover", "icon"]) {
+      await twins.ask("POST", of(`image/${slot}`), png)
+      const { python, built } = await twins.ask("GET", of(`image/${slot}`))
+      expect(built.headers["content-security-policy"]).toBe(python.headers["content-security-policy"])
+    }
+    await twins.post(of("image/icon"), { emoji: "🛒" })
+    await twins.post(of("image/cover"), { url: "https://pictures.invalid/a.png" })
+    await twins.post(of("image/cover"), { remove: true })
+    await twins.post(of("image/cover"), { emoji: "🛒" }, 400)
+    await twins.post(of("image/cover"), { url: "ftp://x/a.png" }, 400)
+    await twins.post(of("image/cover"), {}, 400)
+    await twins.ask("POST", of("image/cover"), { headers: { "Content-Type": "image/png" }, body: "" }, 413)
+    await twins.ask("POST", of("image/cover"), { headers: { "Content-Type": "image/tiff" }, body: "du texte" }, 400)
+  })
+
+  test("what it decides for itself, and hands back", async () => {
+    const saved: object[] = [
+      { validation: { own: true, values: { code: true, writing: false } } },
+      { validation: { own: false } },
+      { ideas: { enabled: false } },
+      { ideas: { enabled: true } },
+      { self_review: { enabled: false } },
+      { setup: { command: "pnpm install" }, preview: { command: "pnpm dev", url: "http://localhost:3000", pages: ["/", "/été"] } },
+      { plan: { priority: 60, subtypes: ["bug"] } },
+      { plan: { priority: null, subtypes: [] } },
+      { diagnostic: { description: "les logs", ready: true } },
+      { path: { value: "/srv/depot" } },
+      { path: { value: "" } },
+      { vault: { entries: { NPM_TOKEN: "npm token", "": "" } } },
+      { browser: { value: "chrome" } },
+      { local_ci: { enabled: false, command: "make test" } },
+      // Beside another: alone, the Python refuses it, see parite.md.
+      { prefix: { value: "abc" }, setup: { command: "" } },
+    ]
+    for (const settings of saved) await twins.post(of("settings"), settings)
+  })
+
+  test("a prefix alone is kept, where the Python refuses it: see parite.md", async () => {
+    const [python, built] = await Promise.all([prefixed("python"), prefixed("built")])
+    expect([python.status, built.status]).toEqual([400, 200])
+    expect(built.body).toMatchObject({ prefix: { value: "ABC" } })
+  })
+
+  test.each<[string, object]>([
+    ["nothing", {}],
+    ["a validation that is no table", { validation: 3 }],
+    ["a validation of no type", { validation: { own: true, values: { poem: true } } }],
+    ["ideas", { ideas: { enabled: "oui" } }],
+    ["a local CI without Docker", { local_ci: { enabled: true, command: "" } }],
+    ["a review", { self_review: {} }],
+    ["a preparation", { setup: { command: 3 } }],
+    ["a preview", { preview: { command: "x" } }],
+    ["a plan", { plan: { priority: 101 } }],
+    ["a plan's types", { plan: { subtypes: ["poem"] } }],
+    ["a folder", { path: {} }],
+    ["a variable", { vault: { entries: { "a-b": "x" } } }],
+    ["a variable of the runner's", { vault: { entries: { PONOS_X: "x" } } }],
+    ["a variable without its entry", { vault: { entries: { TOKEN: "" } } }],
+    ["a browser", { browser: { value: "lynx" } }],
+    ["a prefix", { prefix: { value: "trop long pour un préfixe" }, setup: { command: "jamais" } }],
+    ["a prefix another has", { prefix: { value: "BET" }, setup: { command: "" } }],
+  ])("a setting that does not hold is refused: %s", async (_, body) => {
+    const { python } = await twins.ask("POST", of("settings"), { body }, 400)
+    expect(python.body).toHaveProperty("error")
+  })
+
+  test("its notes are kept, edited and deleted", async () => {
+    await twins.post(of("notes"), { action: "add", text: "Les tests se lancent avec pnpm." })
+    await twins.post(of("notes"), { action: "add", text: "Une seconde." })
+    await twins.post(of("notes"), { action: "edit", index: 1, text: "Une autre." })
+    await twins.post(of("notes"), { action: "delete", index: 0 })
+    await twins.post(of("notes"), { action: "delete", index: 9 }, 400)
+    await twins.post(of("notes"), { action: "keep", text: "jamais proposée" }, 400)
+    await twins.post(of("notes"), { action: "drop", text: "jamais proposée" }, 400)
+    await twins.post(of("notes"), { action: "add", text: " " }, 400)
+    await twins.post(of("notes"), { action: "sing" }, 400)
+    await twins.post(of("notes"), { action: "edit", index: "1" }, 400)
+    await twins.ask("GET", of("notes"))
+  })
+
+  test("one is deleted once its name is typed, and its tickets are blocked or go with it", async () => {
+    for (const trash_tickets of [false, true]) {
+      const made = idOf(await twins.post("/api/projects", { name: "À jeter", repository: "acme/x" }))
+      await twins.post("/api/tickets", (its: Of) => ({ title: "Un ticket", project: its(made), ready: true }))
+      await twins.post((its: Of) => `/api/projects/${its(made)}/delete`, {}, 400)
+      await twins.post((its: Of) => `/api/projects/${its(made)}/delete`, { confirm: "À jeter", trash_tickets })
+      await twins.post((its: Of) => `/api/projects/${its(made)}/delete`, { confirm: "À jeter" }, 404)
+    }
+  })
+})
+
+test("a project whose ticket has a session in flight is not deleted", async () => {
+  const made = idOf(await twins.post("/api/projects", { name: "Au travail", kind: "document" }))
+  const going = idOf(await twins.post("/api/tickets", (its: Of) => ({ title: "En vol", project: its(made) })))
+  const logs = (["python", "built"] as const).map((side) => {
+    return join(twins.homes[side].state, "logs", `20261224-100000-${going[side].replaceAll("-", "").slice(-8)}.jsonl`)
+  })
+  for (const log of logs) writeFileSync(log, `${JSON.stringify({ type: "system", subtype: "init" })}\n`)
+  // Nobody writes a log while no daemon runs: one is played by its lock.
+  const daemons = Object.values(twins.homes).map(({ state }: Home) => scheduling(state))
+  try {
+    await twins.post((its) => `/api/projects/${its(made)}/delete`, { confirm: "Au travail" }, 409)
+  } finally {
+    for (const daemon of daemons) daemon.release()
+  }
+  for (const log of logs) rmSync(log)
+  await twins.post((its) => `/api/projects/${its(made)}/delete`, { confirm: "Au travail" })
+})
+
+describe("the settings", () => {
+  test("a key is written, or its line taken away", async () => {
+    await save({ "runner.model": "opus", "runner.max_concurrent": "3", "runner.wait_for_credits": false })
+    await save({ "runner.model": null, "runner.max_concurrent": 3 })
+    await save({ "runner.credit_stop_percent": 90 })
+    await save({ "runner.force_validated_code": true, "runner.force_validated_writing": false })
+    await save({ "notify.events": ["done", "blocked"], "notify.telegram.chat": " 42 " })
+    await save({ "budget.daily_usd": "12,50" })
+    await save({ "permissions.allowed": [" relancer   une CI ", "", "fusionner"], "permissions.ask": [] })
+    await save({ "permissions.allowed": null })
+    await save({}, { github: [{ name: "Été & Co", value: "/srv/a" }, { name: "beta", value: "acme/beta" }, { name: "", value: "" }] })
+    await save({}, { github: [{ name: "beta", value: "acme/beta" }] })
+    await save({ "notify.telegram.token": "123456:abcdefghijklmnop" })
+    await twins.ask("GET", "/api/settings")
+    await save({ "notify.telegram.token": null })
+    twins.expectAlike(file(twins.homes.built), file(twins.homes.python), "config.toml")
+  })
+
+  test.each<[string, unknown]>([
+    ["no table", { settings: 3 }],
+    ["nothing known", { settings: { "runner.nothing": 1 } }],
+    ["not a number", { settings: { "runner.max_concurrent": "deux" } }],
+    ["too few", { settings: { "runner.max_concurrent": -1 } }],
+    ["too many", { settings: { "runner.credit_stop_percent": 400 } }],
+    ["no choice of it", { settings: { "runner.language": "xx" } }],
+    ["no yes or no", { settings: { "runner.wait_for_credits": "oui" } }],
+    ["no list", { settings: { "notify.events": "done" } }],
+    ["no moment", { settings: { "notify.events": ["lunch"] } }],
+    ["what needs a Docker that is not here", { settings: { "runner.local_ci": true } }],
+    ["no amount", { settings: { "budget.daily_usd": "beaucoup" } }],
+    ["a negative amount", { settings: { "budget.daily_usd": "-1" } }],
+    ["a row with no name", { github: [{ name: "", value: "x" }] }],
+    ["a row of nothing", { github: [{ name: "x", value: "" }] }],
+    ["a row twice", { github: [{ name: "x", value: "a/b" }, { name: "x", value: "a/c" }] }],
+  ])("%s is refused, and the file left as it is", async (_, body) => {
+    const before = file(twins.homes.built)
+    await twins.post("/api/settings", body, 400)
+    expect(file(twins.homes.built)).toBe(before)
+  })
+})
+
+describe("a command, and an update", () => {
+  test.each(["", ">", "nothing", "config", "service stop", "update", 'add "sans fin'])("%j is not run", async (line) => {
+    await twins.post("/api/command", { line, command: line }, 400)
+  })
+
+  test("nothing newer is known: there is nothing to install, nor to call off", async () => {
+    await twins.post("/api/update", {}, 409)
+    await twins.post("/api/update/cancel", {}, 409)
+    const outside = { headers: { "X-Forwarded-For": "203.0.113.9" } }
+    await twins.ask("POST", "/api/update", outside, 403)
+    await twins.ask("POST", "/api/update/cancel", outside, 403)
+  })
+})
+
 test("the two boards hold the same rows", () => {
-  // The Python fetches the pictures of the projects it lists, for a page that is not ported.
+  // Where the Python keeps the copies of the pictures it draws; here the copy is the file alone.
   twins.expectSameTables("images")
 })

@@ -11,7 +11,8 @@ import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-import { beforeAll, describe, expect, test } from "vitest"
+import { beginPause, keepPlaces, openDatabase, scheduling, schema } from "@ponos/db"
+import { beforeAll, describe, expect, onTestFinished, test } from "vitest"
 
 import { alike, both, form, from, holding, type Pair, pair, type Said, session } from "./comparing.ts"
 import { type Answer, ask, type Asked, builtConsole, home, pythonConsole, seed } from "./support.ts"
@@ -146,6 +147,106 @@ describe("every reading answers what the Python answers", () => {
     // Said here too: two consoles that refuse everything answer alike.
     expect((await both(consoles, "GET", path, { headers: KEY })).built.status).toBe(status)
   })
+})
+
+/** An answer whose parts are objects, as a page reads them. */
+type Parts = Record<string, Record<string, unknown>>
+
+describe("the projects, the settings and the runner", () => {
+  const board = home('[web]\nurl = "https://ponos.example"\n\n[runner]\nmodel = "opus"\nlanguage = "fr"\n\n[budget]\ndaily_usd = 20\n', {
+    PONOS_WEB_TOKEN: TOKEN,
+  })
+  const { project: shop, notes: elsewhere, drawn: pictured } = seed(board, "cards")
+  let asked: Pair
+  beforeAll(async () => {
+    asked = await pair(board)
+  }, 60_000)
+
+  test.each([
+    [200, "/api/projects"],
+    [200, "/api/projects/check"],
+    [200, "/api/projects/check?repository=acme/shop&path=/nowhere"],
+    [200, "/api/projects/check?repository=not%20one"],
+    [200, "/api/projects/check?path=relative"],
+    [200, `/api/projects/${shop}`],
+    [200, `/api/projects/${elsewhere}`],
+    [200, `/api/projects/${"0".repeat(31)}1`],
+    [404, `/api/projects/${NOBODY.replaceAll("0", "a")}`],
+    [200, `/api/projects/${shop}/brief`],
+    [200, `/api/projects/${elsewhere}/brief`],
+    [502, `/api/projects/${NOBODY.replaceAll("0", "a")}/brief`],
+    [200, `/api/projects/${shop}/notes`],
+    [200, `/api/projects/${NOBODY.replaceAll("0", "a")}/notes`],
+    [200, `/api/projects/${pictured}/image/icon`],
+    [404, `/api/projects/${pictured}/image/cover`],
+    [404, `/api/projects/${pictured}/image/x`],
+    [404, `/api/projects/${NOBODY.replaceAll("0", "a")}/image/icon`],
+    [200, "/api/settings"],
+    [404, "/api/update"],
+  ])("%i %s", async (status, path) => {
+    expect((await both(asked, "GET", path, { headers: KEY })).built.status).toBe(status)
+  })
+
+  /** What both say but for `own`: what each console is the only one to know of itself, alone and without a daemon. */
+  async function alikeBut(path: string, own: (body: Parts) => unknown) {
+    const [python, built] = await Promise.all([asked.python, asked.built].map((address) => ask(address, "GET", path, { headers: KEY })))
+    expect([python?.status, built?.status]).toEqual([200, 200])
+    const bodies = [python, built].map((answer) => structuredClone(answer?.body) as Parts)
+    const owned = bodies.map(own)
+    expect(bodies[1]).toEqual(bodies[0])
+    return owned
+  }
+
+  test("a project's settings, but for the browser that only the daemon can look for", async () => {
+    for (const id of [shop, elsewhere, NOBODY]) {
+      const missing = await alikeBut(`/api/projects/${id}/settings`, ({ browser }) => {
+        const said = browser?.["missing"]
+        delete browser?.["missing"]
+        return said
+      })
+      expect(missing[1]).toBe("")
+    }
+  })
+
+  test("the state of the runner, but for the program that is running", async () => {
+    await sameState()
+    // A daemon at work, played by this process: its lock, and what it says of its places.
+    const daemon = scheduling(board.state)
+    onTestFinished(daemon.release)
+    const written = openDatabase(join(board.state, "ponos.db"))
+    onTestFinished(() => written.close())
+    const worked = { ticket: "1a2b3c4d", title: "Un ticket", project: "Boutique" }
+    const places = {
+      width: 3,
+      per_project: 2,
+      free: 2,
+      busy: [{ ...worked, kind: "code", since: 1_794_000_000 }],
+      projects: { Notes: { busy: 0, limit: 2 }, Boutique: { busy: 1, limit: 2 } },
+      queue: [{ ...worked, why: "places", detail: "2" }],
+    }
+    keepPlaces(written, { pid: process.pid, ...places })
+    expect(await sameState()).toMatchObject({ running: true, places: { ...places, projects: [{ name: "Boutique" }, { name: "Notes" }] } })
+    // One that died left them there.
+    keepPlaces(written, { pid: 1, ...places })
+    expect(await sameState()).toMatchObject({ places: { busy: [], queue: [] } })
+    written.write((orm) => orm.insert(schema.waits).values({ what: "spent", until: 4_000_000_000 }).run())
+    beginPause(board.state, { mode: "drain" })
+    expect(await sameState()).toMatchObject({ credits: 4_000_000_000, pause: { mode: "drain" } })
+  })
+
+  async function sameState() {
+    let state: Record<string, unknown> = {}
+    const [python, built] = await alikeBut("/api/state", (body) => {
+      const { upgrade, version, commands } = body
+      state = body
+      for (const key of ["upgrade", "version", "commands"]) delete body[key]
+      return { version: String(version).split("+")[1], keys: Object.keys(upgrade ?? {}), commands: Object.values(commands ?? {}) }
+    })
+    const { commands: all, ...same } = python as { commands: unknown[] }
+    // `sync` is a command of the Python alone.
+    expect(built).toEqual({ ...same, commands: all.filter((one) => one !== "sync") })
+    return state
+  }
 })
 
 describe("the door refuses what the Python's refuses", () => {

@@ -7,6 +7,7 @@
  * upwards rather than at a known depth.
  */
 
+import { execFileSync } from "node:child_process"
 import { existsSync, readFileSync, realpathSync } from "node:fs"
 import { homedir } from "node:os"
 import { basename, dirname, join } from "node:path"
@@ -63,10 +64,10 @@ export function releaseIn(root: string): Release | null {
   }
 }
 
-function above(folder: string): string {
-  if (existsSync(join(folder, RELEASE_FILE))) return folder
+function above(folder: string, name: string): string {
+  if (existsSync(join(folder, name))) return folder
   const parent = dirname(folder)
-  return parent === folder ? "" : above(parent)
+  return parent === folder ? "" : above(parent, name)
 }
 
 let found: Release | null | undefined
@@ -74,10 +75,43 @@ let found: Release | null | undefined
 /** This program's own release; null for a checkout. */
 export function release(): Release | null {
   if (found === undefined) {
-    const root = above(import.meta.dirname)
+    const root = above(import.meta.dirname, RELEASE_FILE)
     found = root ? releaseIn(root) : null
   }
   return found
+}
+
+/** The commit this code is, as the header and `ponos --version` say it. */
+export type Running = Pick<Release, "commit" | "date" | "subject" | "version">
+
+/**
+ * The version that runs: the number, and the commit when it is not the number's own —
+ * `0.1.0+1a2b3c4`, since between two releases the number alone says little. A packed version
+ * was told; a checkout asks git, and is `number` alone where git does not answer.
+ */
+export function running(number: string): Running {
+  const own = release()
+  if (own?.version) return { version: own.version, commit: own.commit, date: own.date, subject: own.subject }
+  const root = above(import.meta.dirname, ".git")
+  const git = (...words: string[]) =>
+    execFileSync("git", words, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 10_000 }).trim()
+  try {
+    if (!root) throw new Error("not a checkout")
+    const [short = "", commit = "", date = "", subject = ""] = git("log", "-1", "--format=%h%x1f%H%x1f%cI%x1f%s").split("\x1f")
+    const tagged = git("tag", "--points-at", "HEAD").split("\n").includes(number)
+    return { version: tagged ? number : `${number}+${short}`, commit, date, subject }
+  } catch {
+    // No git, or a copy it will not read: the number alone.
+    return { version: number, commit: "", date: "", subject: "" }
+  }
+}
+
+/** The `ponos` command of this very version, for Node to run; "" where it was not built. */
+export function program(): string {
+  const own = release()
+  const checkout = own ? "" : above(import.meta.dirname, "pnpm-workspace.yaml")
+  const path = own ? join(own.root, "dist", "main.js") : checkout && join(checkout, "apps", "cli", "dist", "main.js")
+  return path && existsSync(path) ? path : ""
 }
 
 /** Where `install.sh` puts the versions, `app` that names the one in use, and the Nodes they run on. */

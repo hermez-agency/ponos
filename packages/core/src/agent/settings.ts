@@ -590,6 +590,12 @@ export interface Claude {
 }
 export const CLAUDE: Claude = { provider: "", api_key: "", attribution: false }
 
+/** The provider in use: the one the file names, else the one it behaved as. */
+export function providerOf({ claude, openrouter }: Pick<Config, "claude" | "openrouter">): (typeof PROVIDERS)[number] {
+  if (claude.provider) return claude.provider as (typeof PROVIDERS)[number]
+  return openrouter.key && openrouter.route_sessions ? "openrouter" : "cli"
+}
+
 /** How many times a red pull request is put back in ready to be repaired; past it, it asks. */
 export interface Review {
   ci_retries: number
