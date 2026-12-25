@@ -672,14 +672,16 @@ const say = async (id: Sides<string>, text: string, more: object = {}) => {
 const begun = async (sessions: number) => {
   await expect.poll(() => Object.values(twins.homes).every((side) => answers(side).length >= sessions), { timeout: 20_000, interval: 20 }).toBe(true)
 }
+const titles = (side: Home) => told(side).filter(isTitle).map(({ prompt }) => prompt)
 /** What the sessions of each side were told, and how they were started. */
-const sameSessions = () => {
+const sameSessions = async () => {
   const [python, built] = (["python", "built"] as const).map((side) =>
     answers(twins.homes[side]).map(({ args, prompt }) => ({ prompt: prompt.replaceAll(twins.address(side), "HERE"), args })),
   )
   twins.expectAlike(built, python, "the sessions")
-  const titles = Object.values(twins.homes).map((side) => told(side).filter(isTitle).map(({ prompt }) => prompt))
-  expect(titles[1]).toEqual(titles[0])
+  // Waited for: asked again for a message said again, it changes nothing `settled` could see.
+  const same = () => JSON.stringify(titles(twins.homes.built)) === JSON.stringify(titles(twins.homes.python))
+  await expect.poll(same, { timeout: 20_000, interval: 50 }).toBe(true)
   return python ?? []
 }
 
@@ -710,7 +712,7 @@ describe("the conversations", () => {
       await say(id, "Et les brouillons ?")
       await settled(id)
       await shown(id)
-      const sessions = sameSessions()
+      const sessions = await sameSessions()
       expect(sessions[0]?.prompt).toMatch(/^You are the assistant of a ponos workspace/)
       expect(sessions[1]?.prompt).toBe("[This conversation is about the project “Été & Co”.]\n\nEt les brouillons ?")
     })
@@ -730,7 +732,7 @@ describe("the conversations", () => {
       await saying("Trois", "three", { forwardedProps: { replaces: "two" } })
       await settled(id)
       await shown(id)
-      expect(sameSessions().at(-1)?.args).toContain("--resume-session-at")
+      expect((await sameSessions()).at(-1)?.args).toContain("--resume-session-at")
       await saying("Un", "one", { threadId: "0123456789ab" }, 409)
       await saying("Un", "one", { messages: [{ role: "assistant", content: "Un" }] }, 400)
       await saying("Un", "one", { messages: 3 }, 400)
@@ -751,7 +753,7 @@ describe("the conversations", () => {
       await twins.post((its) => chat(its(id)), (its: Of) => ({ text: "", attachments: [its(sheet)] }))
       await settled(id)
       await shown(id)
-      expect(sameSessions().at(-1)?.prompt).toContain("Attached to this message")
+      expect((await sameSessions()).at(-1)?.prompt).toContain("Attached to this message")
       await twins.post((its) => chat(its(id), "delete"))
       await twins.ask("GET", (its) => `/api/chat/attachments/${its(sheet)}`, {}, 404)
     })
@@ -785,7 +787,7 @@ describe("the conversations", () => {
       await settled(id)
       letGo(twins, false)
       await shown(id)
-      sameSessions()
+      await sameSessions()
     })
 
     test("a session that fails says why, and may be asked again", async () => {
@@ -794,7 +796,7 @@ describe("the conversations", () => {
       await shown(id)
       await say(id, "Et maintenant ?")
       await shown(id)
-      sameSessions()
+      await sameSessions()
     })
 
     test("a write that names it is a card under its answer", async () => {
