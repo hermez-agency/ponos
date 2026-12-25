@@ -102,7 +102,8 @@ Une liste qui n’est qu’une partie de page est lue par React Resource View et
   coffre-fort (`vault-page.tsx`), mémoire (`memory-list.tsx`), skills et leurs dépôts (`skills-page.tsx`),
   bibliothèque (`library-page.tsx`), GitHub (`github-page.tsx`), clients MCP (`mcp-page.tsx`).
 - **Formulaires passés** : ceux de ces pages, réglages, identité et notes d’un projet
-  (`project-settings.tsx`, `project-identity.tsx`, `project-notes.tsx`), planification des idées
+  (`project-settings.tsx`, `project-identity.tsx`, `project-notes.tsx`), ce qu’un diagnostic peut lire et le
+  navigateur du projet (`project-diagnostic.tsx`, `project-browser.tsx`), planification des idées
   (`ideas-plan.tsx`), export et import (`transfer-page.tsx`), et les étapes de la première connexion où l’on
   écrit : accès, clé du fournisseur, projet, contexte, canaux. Les réglages (`settings-bits.tsx`) et l’entrée
   neuve du coffre-fort l’étaient déjà.
@@ -118,11 +119,14 @@ Restent comme ils sont, chacun pour sa raison :
   secret reste dans son champ, effacé dès l’envoi, là où un formulaire le garderait dans l’état de React ; les
   projets et le site d’une entrée se changent chacun dans sa fenêtre de confirmation, un fait à la fois.
 
-**Un manque de React Resource View (2.8.0)** : sa vue liste dessine toujours un en-tête et son filet, même sans
-titre, disposition ni bouton, et garde l’espace d’une barre d’outils vide. `Listed` les cache en CSS, sur leurs
-`data-slot`. Le remède est une option de la vue liste qui omette l’en-tête (`header: null`, comme
-`pagination: null`) ; les deux sélecteurs de `Listed` partent avec elle. Le ticket est à créer dans le projet
-React Resource View.
+**Deux manques des bibliothèques**, chacun avec son ticket chez elle et, d’ici là, un palliatif au grand jour :
+
+- la vue liste de React Resource View (2.8.0) dessine toujours un en-tête et son filet, même vides, et garde
+  l’espace d’une barre d’outils vide : [react-resource-view#295](https://github.com/hermez-agency/react-resource-view/issues/295).
+  `Listed` les cache en CSS, sur leurs `data-slot` ; ces deux sélecteurs partent avec `header: null` ;
+- react-data-form remonte le champ dont la page change la valeur, qui perd le focus :
+  [react-data-form#104](https://github.com/hermez-agency/react-data-form/issues/104). `HeldForm` le lui rend
+  (`refocus`), et cette fonction part avec le correctif.
 
 ## Ce que PON-887 a pris, et ce qu’il laisse
 

@@ -40,7 +40,7 @@ import { cn } from "@/lib/utils"
  * The package draws a header over every list, a rule under it, even with no
  * title, no layout and no button to put there: it is hidden here, the card
  * around having said what the list is. It is react-resource-view's to leave
- * out (`notes/reecriture-typescript/parite.md`).
+ * out: https://github.com/hermez-agency/react-resource-view/issues/295
  */
 
 export interface Row<T> {

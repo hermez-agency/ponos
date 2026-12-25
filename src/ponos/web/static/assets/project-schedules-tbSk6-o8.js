@@ -1,0 +1,1 @@
+import{Gt as e,lt as t}from"./views-D447C_NN.js";import{w as n}from"./console-CbHFUWwL.js";import{r}from"./react-DSaHhmf3.js";var i=r();function a({project:r}){return(0,i.jsx)(t,{resource:n,resourceAction:e.list,filter:{project:r.id},defaultData:{project_id:r.id}},r.id)}export{a as ProjectSchedules};

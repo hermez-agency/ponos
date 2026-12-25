@@ -48,10 +48,25 @@ const LayoutContext = React.createContext<{
   form: React.ComponentProps<"form">
 } | null>(null)
 
+/* The package draws a field anew when its value is written for it: emptied once
+ * sent, the one being typed in would lose the keyboard, and the next note with
+ * it. Given back to the field that took its place, unless somebody moved on.
+ * The package's to do: https://github.com/hermez-agency/react-data-form/issues/104 */
+function refocus(field: Element | null) {
+  if (!field?.id) return
+  window.setTimeout(() => {
+    if (!field.isConnected && document.activeElement === document.body) document.getElementById(field.id)?.focus()
+  }, 0)
+}
+
 const holding = <D extends object>(context: Pick<FormContextOutput, "form" | "isLoading" | "updateData">) => ({
   data: context.form.data as D,
   busy: context.isLoading.value,
-  set: (patch: Partial<D>) => context.updateData(patch),
+  set: (patch: Partial<D>) => {
+    const field = document.activeElement
+    context.updateData(patch)
+    refocus(field)
+  },
 })
 
 function Laid() {
