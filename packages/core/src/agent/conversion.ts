@@ -5,7 +5,7 @@
  * not know. So yesterday's file needs one gesture, `ponos config`: a migration every
  * start would run is a migration nobody sees. What is here says what the file becomes
  * and what has to move elsewhere; putting the secrets in the vault, the projects'
- * settings in `ponos.db` and the text in place is the command's (PON-877).
+ * settings in `ponos.db` and the text in place is `convertConfig` of `packages/db`.
  *
  * What is removed goes with its lines — a value written over several included — and a
  * table with the comment block right above its header. A key that is neither today's
