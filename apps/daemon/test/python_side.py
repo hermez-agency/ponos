@@ -16,7 +16,19 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from ponos import channels, config, goals, ideas, progress, prompt, schedules, session  # noqa: E402
+from ponos import (  # noqa: E402
+    channels,
+    config,
+    diagnostic,
+    digest,
+    goals,
+    ideas,
+    progress,
+    prompt,
+    schedules,
+    session,
+    voice,
+)
 from ponos.config import BrowserProfile  # noqa: E402
 from ponos.runner import Runner  # noqa: E402
 from ponos.ticket import Job  # noqa: E402
@@ -177,7 +189,57 @@ def proposing(asked: list[dict[str, Any]]) -> list[str]:
     return answers
 
 
+def captured(asked: dict[str, list[Any]]) -> dict[str, list[Any]]:
+    """What a message from a phone is read as: a command, its project, its title."""
+    commands = [channels.capture.parse(text) for text in asked["commands"]]
+    return {
+        "commands": [dataclasses.asdict(one) if one else None for one in commands],
+        "projects": [list(channels.capture.project(*one)) for one in asked["projects"]],
+        "titles": [list(channels.capture.title_of(text)) for text in asked["titles"]],
+    }
+
+
+def digests(asked: dict[str, Any]) -> dict[str, list[Any]]:
+    """The period under way at each moment, and the message its figures make."""
+    periods: list[Any] = []
+    for one in asked["periods"]:
+        settings = config.Notify(**one["settings"])
+        now = datetime.fromisoformat(one["now"])
+        period = digest.period(settings, now)
+        key = period and f"{settings.digest}:{period[1].isoformat(timespec='minutes')}"
+        starts = period and period[0].timestamp()
+        periods.append([key, starts, digest.due(settings, now) is not None])
+    texts = [
+        digest.compose(
+            voice.Voice(one["language"]),
+            digest.count(one["entries"]),
+            [tuple(waiting) for waiting in one["waiting"]],
+            datetime.fromisoformat(one["start"]).astimezone(),
+            datetime.fromisoformat(one["end"]).astimezone(),
+            one["weekly"],
+        )
+        for one in asked["texts"]
+    ]
+    return {"periods": periods, "texts": texts}
+
+
+def diagnostics(asked: dict[str, list[Any]]) -> dict[str, list[Any]]:
+    """What a diagnostic is told with these accesses, and how the fixes it wrote are read."""
+    told = [
+        diagnostic.prompt(diagnostic.parse(one["access"]), one["variables"])
+        for one in asked["prompts"]
+    ]
+    read = []
+    for raw in asked["fixes"]:
+        found, problem = diagnostic.fixes(raw)
+        read.append([[dataclasses.asdict(fix) for fix in found], problem])
+    return {"prompts": told, "fixes": read}
+
+
 COMMANDS = {
+    "captured": captured,
+    "digests": digests,
+    "diagnostics": diagnostics,
     "ideas": proposing,
     "calendar": calendar,
     "constants": constants,

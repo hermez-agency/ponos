@@ -12,7 +12,7 @@ import { comment, edit, fix, move, on, schedule } from "./commands/acting.ts"
 import { diagnose, list, projects, schedules, subtypes } from "./commands/board.ts"
 import { clean } from "./commands/cleaning.ts"
 import { computer, hook, mcpList, mcpRevoke, mcpToken, open, tailnet, totp } from "./commands/connections.ts"
-import { config } from "./commands/diagnosis.ts"
+import { config, notify } from "./commands/diagnosis.ts"
 import { pause, resume, stop } from "./commands/halting.ts"
 import { history } from "./commands/past.ts"
 import { logs, show } from "./commands/reading.ts"
@@ -53,6 +53,7 @@ const DOES: ReadonlyMap<string, Does> = new Map<string, Does>([
   ["status", status],
   ["logs", logs],
   ["config", config],
+  ["notify", notify],
   ["open", open],
   ["service on", service.on],
   ["service off", service.off],

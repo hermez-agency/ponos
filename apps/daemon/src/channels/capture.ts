@@ -25,7 +25,8 @@ export function readCommand(text: string): Command | null {
  * start that way: the word is then part of the text rather than a guess.
  */
 export function projectIn(text: string, names: readonly string[]): { project: string; rest: string } {
-  const [first = ""] = text.split(" ", 1)
+  // A voice message captioned « /ticket ponos » has what to do on the line below.
+  const [first = ""] = text.split(/\s/, 1)
   const word = casefold(first)
   // Under two letters it is a coincidence, not an abbreviation.
   if (Array.from(word).length < 2) return { project: "", rest: text }
