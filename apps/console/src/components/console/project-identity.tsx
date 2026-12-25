@@ -98,9 +98,12 @@ function useWriting(project: ProjectItem) {
 /** An address or a path, in a fixed-width face. */
 const EXACT = { className: "font-mono text-[13px]", autoComplete: "off", spellCheck: false } as const
 
-/** What one field refuses, put under it by the form. */
-const refuse = (propertyPath: string, message: string) => {
-  throw { violations: [{ propertyPath, message }] }
+/** What the fields refuse, each put under its own by the form: all of it at once. */
+const refuse = (problems: Record<string, string>) => {
+  const violations = Object.entries(problems)
+    .filter(([, message]) => message)
+    .map(([propertyPath, message]) => ({ propertyPath, message }))
+  if (violations.length) throw { violations }
 }
 
 const Refused = ({ said }: { said: string }) =>
@@ -192,9 +195,11 @@ export function ProjectCard({
           onSubmit={async (typed) => {
             const changed = changes(typed)
             if (!Object.keys(changed).length) return
-            if (!typed.name.trim()) refuse("name", t("A project needs a name."))
-            if (typed.site.trim() && !SITE.test(typed.site.trim()))
-              refuse("site", t("Write the whole address, from https://."))
+            const site = typed.site.trim()
+            refuse({
+              name: typed.name.trim() ? "" : t("A project needs a name."),
+              site: !site || SITE.test(site) ? "" : t("Write the whole address, from https://."),
+            })
             await write(changed, forgets && Boolean(project.configured))
           }}
         >
@@ -366,7 +371,7 @@ export function CodeCard({ project }: { project: ProjectItem }) {
           onSubmit={async ({ repository, path }) => {
             if (repository.trim() === saved.repository.trim() && path.trim() === saved.path.trim()) return
             const wrong = misspelt(repository)
-            if (wrong) refuse("repository", t(wrong))
+            refuse({ repository: wrong && t(wrong) })
             const values: ProjectWrite = { repository: repository.trim() }
             if (!settled) values.path = path.trim()
             // Said, so that the server refuses a code project left with neither —

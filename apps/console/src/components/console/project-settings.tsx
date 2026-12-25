@@ -766,7 +766,7 @@ function PreviewCard({
           <p className="text-destructive pb-2 text-[13px]">{t("No Chrome is installed here: nothing can be photographed.")}</p>
         )}
         <HeldForm
-          className="space-y-3 py-2"
+          className="flex flex-col gap-3 py-2"
           data-field="project-preview"
           inputs={PREVIEW}
           data={{ command: preview.command, url: preview.url, pages: preview.pages.join(", ") }}

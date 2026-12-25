@@ -212,7 +212,7 @@ export function Listed<T extends { id: string | number }, Answer>({
 }) {
   return (
     <DrawnContext value={{ draw, top, bottom, onReading, waiting } as Drawn}>
-      <div className={cn("min-w-0 [&_[data-slot=list-header]]:hidden", className)}>
+      <div className={cn("min-w-0 [&_:has(>[data-slot=list-toolbar])]:gap-0 [&_[data-slot=list-header]]:hidden", className)}>
         <ViewResourceContextProvider resource={of.resource} resourceAction={ActionList.list} filter={filter} />
       </div>
     </DrawnContext>

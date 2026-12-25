@@ -452,6 +452,8 @@ function GithubTab() {
       </Card>
       {token?.configured ? <HeldToken token={token} onGone={load} /> : null}
       <Listed
+        // With no app there is no room to hold for them between the cards.
+        className="not-has-[[data-card],[role=alert]]:hidden"
         of={github}
         waiting={t("Asking GitHub…")}
         onReading={setReading}
