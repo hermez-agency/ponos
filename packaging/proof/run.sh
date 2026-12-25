@@ -28,6 +28,8 @@ git "${who[@]}" commit --quiet --allow-empty -m "The commit under test"
 git checkout --quiet -B main
 python_tag="v$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' src/ponos/__init__.py)"
 git tag -f "$python_tag" >/dev/null
+# The releases already out on Node would take the numbers of the proof, or pass for the newest.
+git tag --list | { grep -E '^[0-9]+\.[0-9]+\.[0-9]+' || true; } | xargs -r git tag -d >/dev/null
 node "$root/scripts/pack.mjs" --out "$work/packed" --version 2.0.0
 
 # archive <name> <version>: what is in $work/unpacked, under that number and the commit at hand.
