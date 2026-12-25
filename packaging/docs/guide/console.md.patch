@@ -1,0 +1,68 @@
+diff --git a/guide/console.md b/guide/console.md
+index 3097f1c1da61d469a093dcb960611a910bcf56c0..813ba9352c1247bda504890f698e0b291659d8ec 100644
+--- a/guide/console.md
++++ b/guide/console.md
+@@ -99,7 +99,8 @@ answering; deleting one whose turn is running stops it first. The history menu a
+ history button carries a dot when another conversation is answering or unread. Each turn is
+ a Claude session that spends the same subscription, so at most three (`Web.chat_max_turns`, a constant of the code)
+ run at once: past it, a message waits in its own conversation — *Waiting for a free
+-place* — and starts when a turn ends. A `>` command is not a turn and runs whatever the
++place* — and starts when a turn ends. The daemon holds these sessions: while it is stopped,
++the conversations still open and a message is refused, saying so. A `>` command is not a turn and runs whatever the
+ conversations are doing, one command at a time. The API names the conversation:
+ `GET /api/chat/<id>`, `POST /api/chat/<id>` (send), `/api/chat/<id>/agui` (the AG-UI door),
+ `/stop`, `/read`, `/model`, `/queue/…`, `/attachments`; `POST /api/chat/new` makes a blank one
+@@ -706,7 +707,7 @@ review, its model and what it cost this month; then its mission and every settin
+ time it came due, with the ticket it made or why it made none (skipped because the last one
+ was still open, or refused by the board); *Statistics*, its figures and a chart by week. The
+ runner keeps a line per occurrence in `ponos.db` for this; the tickets made before it did are
+-found by its history and by their dated title (`web/lineage.py`), and the times it made none
++found by its history and by their dated title (`packages/core/src/lineage.ts`), and the times it made none
+ before it are not known.
+ 
+ *Open the full page* leads to the schedule's own page, `/?view=console/schedules/read/<id>`:
+@@ -1084,7 +1085,8 @@ saved, behind the form, by `runner.classify_model` (`haiku`) with the same grid;
+ *Score the unscored ideas* on the *Ideas* page: it says first how many there are, on which model,
+ in how many calls (twenty ideas to a call, one scope per call) and the most it may cost — each call
+ is stopped at $0.10 — then scores them in the background, the list filling in as each call ends.
+-The two thresholds are `GREEN` and `ORANGE`, in `ideas.py` and in `apps/console/src/lib/idea-search.ts`.
++The two thresholds are `GREEN` and `ORANGE`, in `packages/core/src/ideas.ts` and in
++`apps/console/src/lib/idea-search.ts`.
+ 
+ Each idea says who wrote it: Ponos, with its mascot, or a person — ideas can be written by hand
+ — by the name and picture of the GitHub account `gh` is signed in as (git's `user.name` when
+@@ -1102,10 +1104,10 @@ idea* on the Ideas page, opens the window that sets it (the same keys are the `r
+ `config.toml`, each documented in `config.example.toml`, and a card of the settings page). Off by default;
+ otherwise every 4 hours, every day at an hour, every week on a day at an hour, every N hours, or a
+ five-field cron line (`0 9 * * 1-5`). The moments come from the engine of the recurrences
+-(`schedules.next_occurrence`, plus `schedules.every` and `schedules.cron`) in this machine's timezone, and
+-follow its rule: the first moment of a new schedule is waited for, and a console that was off for days
+-finds one pass due, not one per missed moment. Passes run in the console (`ponos service run`), which holds
+-what a batch is built from; `ponos doctor` says so. *All projects* covers the ones added later too,
++(`packages/core/src/calendar.ts`) in this machine's timezone, and
++follow its rule: the first moment of a new schedule is waited for, and a daemon that was off for days
++finds one pass due, not one per missed moment. Passes run in the daemon, and one
++due while Ponos is paused is skipped. *All projects* covers the ones added later too,
+ *Selected projects* the ones ticked (`ideas_projects`, by page id or name); the workspace's own ideas are
+ a switch of their own (`ideas_workspace`), and a project's *Settings* tab can turn it off or on for itself
+ (kept in `ponos.db` with its other `project_settings`, and it wins over the file). Guard-rails: ideas per
+@@ -1114,7 +1116,8 @@ pass and per project (`ideas_per_batch`, 10), a project with `ideas_skip_above`
+ once it has spent that much (0: no ceiling), `ideas_model` as before, and `ideas_notify` sends “n new
+ ideas” to Telegram and Slack. The page shows the next pass and the last one (when, how many ideas, the
+ projects skipped), and the recurrences' calendar draws the passes to come, read only
+-(`GET`/`POST /api/ideas/schedule`; `idea_schedule.py` knows when and who, `web/planned.py` does it).
++(`GET`/`POST /api/ideas/schedule`; `packages/core/src/idea-schedule.ts` knows when
++and who, the daemon does it).
+ 
+ A project's *Context* tab (`&tab=context`; the old `&tab=brief` still opens it) holds the project's brief, and under it the
+ memory of that project: the same list as Context › Memory — proposals waiting first, filters, adding, editing —
+@@ -1468,8 +1471,7 @@ steps, drawn by the console itself, one write each:
+ 7. **Channels**, optional — Telegram and Slack. Leave Telegram's chat id empty, say anything
+    to your new bot, and the id is read back from it, the same gesture as `notify --pair`.
+ 8. **First ticket** — a short writing ticket, put on the board in *Ready* under the first
+-   project and **played at once** with `ponos run --ticket`, in a free place of the daemon —
+-   or by a run of its own when no daemon is up yet: the step follows it to *Review*, links it, and says *it works*. One that fails shows
++   project and **played at once**, in a free place of the daemon: the step follows it to *Review*, links it, and says *it works*. One that fails shows
+    what its run printed.
+ 9. **Summary** — whether Ponos is ready, and the way to the board; then what the console runs on, one line per thing that has to work, each `ok`,
+    `missing` or `error`, and each leading to the step that changes it: this machine (git,

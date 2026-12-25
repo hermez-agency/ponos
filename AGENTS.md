@@ -21,6 +21,10 @@ tests de `tests/test_release.py` vérifient que ce que Ponos distribue, ou ce qu
 lie, tombe sur une page et un titre qui existent. Un guide modifié se commite seul : le
 site se reconstruit chez lui.
 
+Ces pages décrivent la version Python, la seule publiée. Ce qui y changera pour la version Node attend dans
+`packaging/docs/`, qu'on ne modifie pas à la main : `node scripts/node-docs.mjs preview <dossier>` écrit la
+documentation complète, on y travaille, `save <dossier>` la range — `notes/reecriture-typescript/passage.md`.
+
 ## Le projet, en deux phrases
 
 `ponos` exécute des tickets avec Claude Code : un ticket passé

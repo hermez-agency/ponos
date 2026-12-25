@@ -1,0 +1,70 @@
+diff --git a/README.md b/README.md
+index 469b2f721bbc630c0fbe5303f0f344d4a0a8bb58..93d30946029c5b0c989dd166c2d77c681b587877 100644
+--- a/README.md
++++ b/README.md
+@@ -37,8 +37,7 @@ curl -LsSf https://raw.githubusercontent.com/hermez-agency/ponos/main/install.sh
+   <a href="https://github.com/hermez-agency/ponos/actions/workflows/ci.yml"><img src="https://github.com/hermez-agency/ponos/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+   <a href="LICENSE"><img src="https://img.shields.io/github/license/hermez-agency/ponos" alt="Licence: MIT"></a>
+   <a href="CHANGELOG.md"><img src="https://img.shields.io/github/v/release/hermez-agency/ponos?include_prereleases&sort=semver&label=version" alt="Version"></a>
+-  <a href="guide/installation.md#installation"><img src="https://img.shields.io/badge/python-3.11%2B-3776ab?logo=python&logoColor=white" alt="Python 3.11+"></a>
+-  <a href="pyproject.toml"><img src="https://img.shields.io/badge/dependencies-4-2ea44f" alt="Four dependencies"></a>
++  <a href="guide/installation.md#installation"><img src="https://img.shields.io/badge/node-24%2C%20included-5fa04e?logo=nodedotjs&logoColor=white" alt="Node 24, included"></a>
+ </p>
+ 
+ <p align="center">
+@@ -62,10 +61,10 @@ in a word, even from your phone, and nothing ships until you say yes. GitHub, Te
+ Slack and OpenRouter plug in when you want them; none of them is required.
+ 
+ The name is a robot's, after the Greek god of toil: he does the tedious part of a ticket in
+-your place, and you keep the decisions. The repository, the `ponos` command, the Python
+-package and every path on your machine carry his name too. An installation from before the
+-rename goes through v0.2.0 first — the [CHANGELOG](CHANGELOG.md) says what 1.0.0 asks of an
+-older one.
++your place, and you keep the decisions. The repository, the `ponos` command and every
++path on your machine carry his name too. Up to its last `v1` release Ponos was written in
++Python: [Moving from Python to Node](guide/python-to-node.md) takes such an installation to this
++one, and back.
+ 
+ ## The loop, in four gestures
+ 
+@@ -148,7 +147,7 @@ and none of them is a requirement.
+ 
+ ## Install it
+ 
+-One command. It checks what your machine has — Python, git, Claude Code and its sign-in, room
++One command. It checks what your machine has — git, Claude Code and its sign-in, room
+ on the disk —, names whatever is missing with the command that installs it, starts Ponos and
+ **opens its console in your browser**. Beyond Claude Code, nothing to sign up for.
+ 
+@@ -156,7 +155,7 @@ on the disk —, names whatever is missing with the command that installs it, st
+ curl -LsSf https://raw.githubusercontent.com/hermez-agency/ponos/main/install.sh | sh
+ ```
+ 
+-It installs the newest release (`vX.Y.Z`), and keeps it on the newest one as they come out —
++It installs the newest release (`X.Y.Z`), and keeps it on the newest one as they come out —
+ `TR_REF=main` installs the tip of `main` and follows every commit instead
+ ([Installation](guide/installation.md#installation)).
+ 
+@@ -170,10 +169,10 @@ The console also has a [desktop app](guide/console.md#the-desktop-app-a-window-a
+ of its own: a window apart from the browser, and Ponos's head by the clock, which says
+ when he is working, when he is blocked and waits for you, and when his daemon is down.
+ 
+-It needs Linux, macOS or Windows through WSL ([three steps](guide/installation.md#on-windows-through-wsl); without systemd, the daemon then runs in the background until WSL restarts), `python3` ≥ 3.11 — what it imports, httpx and pydantic for the
+-runner, cryptography for the pushes to your phone and FastAPI and uvicorn for the console, goes into an environment of its own, made by the installer —,
+-`git` and [Claude Code](https://claude.com/claude-code), which the installer offers to
+-install when it is missing. `gh` is optional: the console connects GitHub itself. What the
++It needs Linux, macOS or Windows through WSL ([three steps](guide/installation.md#on-windows-through-wsl); without systemd, the daemon then runs in the background until WSL restarts), `git`, `curl`
++and [Claude Code](https://claude.com/claude-code), which the installer offers to
++install when it is missing. Ponos runs on Node, and brings its own: the machine needs neither Node nor
++npm. `gh` is optional: the console connects GitHub itself. What the
+ installer arms, how Ponos updates itself and every variable it reads are in
+ [Installation](guide/installation.md#installation); where it stops, and what to do, in
+ [Troubleshooting](guide/troubleshooting.md#while-installing).
+@@ -259,6 +258,7 @@ The guide, one page per subject — [its contents](guide/README.md):
+ | [What protects your code](guide/safety.md) | the worktrees, the permissions, what a session cannot touch |
+ | [When the credits run out](guide/credits.md) | waiting for the window, what a session may do alone, spending limits |
+ | [On a server](guide/server.md) | a server, Docker, Dokploy |
++| [Moving from Python to Node](guide/python-to-node.md) | an installation of the Python version: the move, what changes, the way back |
+ | [Troubleshooting](guide/troubleshooting.md) | while installing, and once it runs: symptoms, journals, `ponos.db` |
+ 
+ Working on Ponos itself — the architecture, the console's code, the tests, the mascot,

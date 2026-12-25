@@ -35,14 +35,14 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 | Liste | Lignes | Portées | Ne se portent pas |
 | --- | --- | --- | --- |
 | modules | 221 | 216 | 1 |
-| scripts | 13 | 1 | 6 |
+| scripts | 13 | 2 | 6 |
 | routes | 223 | 219 | 0 |
 | tools | 33 | 0 | 0 |
 | commands | 55 | 55 | 0 |
 | settings | 90 | 90 | 0 |
 | variables | 31 | 30 | 1 |
 | tables | 74 | 74 | 0 |
-| suites | 135 | 110 | 5 |
+| suites | 135 | 111 | 5 |
 <!-- /parity -->
 
 ## Ce que l'inventaire a corrigé dans le découpage
@@ -242,6 +242,30 @@ donne au Python de quoi passer la main et la reprendre (`src/ponos/crossing.py`)
 - **à PON-883** : `scripts/release.py`.
 
 `crossing.py` et ses tests ne se portent pas : ils partent avec le Python.
+
+## Ce que PON-881 a pris, et ce qu’il laisse
+
+PON-881 écrit la documentation de la version Node : README, guide, `CONTRIBUTING.md`, `AGENTS.md`, `DEPLOY.md`, schéma, et la
+page « Moving from Python to Node ». **Elle attend dans `packaging/docs/`**, pour ne pas décrire une version que personne ne
+peut installer ; le comment est dans [passage.md](passage.md). Python lu : `95e9cf5eb345473025639517c6fa42e6ab49cff0`.
+
+**Lancé** : chaque ligne de `guide/usage.md`, dans un conteneur ; installer, passer, revenir et mettre à jour
+(`packaging/proof/run.sh`, `image.sh`) ; une image à soi ; les commandes de `CONTRIBUTING.md`, la suite e2e par une seule spec.
+**Pas lancé** : macOS, WSL, Tailscale et Dokploy réels, l’import depuis Notion, et ce qui publie (tags, `docker push`, branches).
+
+**Il laisse** :
+
+- **à PON-892** : la documentation du serveur MCP reste celle du Python, ses outils n’étant pas portés. Elle est à relire
+  avec eux ;
+- **à PON-892 aussi**, avec `demo.py` : `film-console.mjs`, `measure-console.mjs` et les `shoot-*.mjs` n’aboutissent pas, sur la
+  console Python de `main` déjà ;
+- **à PON-882** : les lignes ajoutées au tableau de passage.md. Le `Dockerfile` de la racine attendra une archive : Dokploy ne
+  pourra plus construire l’image depuis le dépôt, `DEPLOY.md` passe donc à l’image publiée ;
+- **à PON-883** : `release.py`, qui ne connaît que les `v…`. D’ici là, une version Node se numérote et se tague à la main, et
+  son modèle Dokploy se copie à la main ;
+- **avant que `frontend/` parte** : `vite dev` d’`apps/console` répond 500 sur `/api`, que ses propres routes prennent avant le
+  relais. Les pages se travaillent encore par `frontend/` ;
+- `ponos doctor` nomme encore les versions `vX.Y.Z` (`apps/daemon/src/health/installation.ts`).
 
 ## Ce que PON-880 a pris, et ce qu’il laisse
 
@@ -605,7 +629,7 @@ récurrence supprimée, dont les routes sont venues avec PON-891, y sont.
 | `apps/console/e2e/behind.py` | The Python console behind the TypeScript one, for `bridge.ts`: `ponos`, reading the board each time. | ne se porte pas | PON-883 | | il n’existe que pour les routes pas encore portées, et part avec la console Python |
 | `apps/console/e2e/console.py` | The console the browser tests open: a real `ponos service run`, on a board in a `ponos.db` of its own. | en cours | PON-873, PON-892 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | Il ouvre les deux consoles (`PONOS_E2E_CONSOLE`). Les tableaux d’essai restent écrits par le Python : à réécrire quand il part |
 | `scripts/api_shapes.py` | The shapes of the API, read off the Python that still describes them. | ne se porte pas | PON-883 | | il lit les formes dans `web/answers/`, et part avec le Python |
-| `scripts/check-links.py` | Ask every external link of the README and the guide whether it still answers. | à porter | PON-881 | | |
+| `scripts/check-links.py` | Ask every external link of the README and the guide whether it still answers. | porté | PON-881 | `95e9cf5eb345473025639517c6fa42e6ab49cff0` | `scripts/check-links.mjs`, qui lit aussi un autre dossier. `links.yml` lance encore le Python, jusqu’à la bascule |
 | `scripts/check-static.py` | Refuse a commit that changes the console's build without changing its source. | ne se porte pas | PON-883 | | il garde le build commité de `frontend/`, qui part avec lui |
 | `scripts/db_schema.py` | What the rewrite knows of `ponos.db`, read off the Python that still makes it. | ne se porte pas | PON-883 | | il lit le schéma dans `db.py`, et part avec le Python |
 | `scripts/demo.py` | A console to work on the interface with: a real `ponos service run`, on a board made up. | à porter | PON-892 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | Sert encore la console Python ; la nouvelle n’a pas toutes ses routes |
@@ -1291,7 +1315,7 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_push.py` | 3 cas | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | |
 | `tests/test_question.py` | 16 cas | en cours | PON-869, PON-875, PON-886, PON-876, PON-877, PON-892 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | Portés : poser, relire et répondre, ce que la session suivante en lit, et la réponse venue d’un téléphone. Reste la clôture d’une PR fusionnée |
 | `tests/test_recurrence.py` | 33 cas | porté | PON-876 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | Sans objet : une base sans colonne de type ou sans page de récurrences |
-| `tests/test_release.py` | 60 cas | à porter | PON-873, PON-879 | | |
+| `tests/test_release.py` | 60 cas | en cours | PON-873, PON-879, PON-881, PON-883 | `95e9cf5eb345473025639517c6fa42e6ab49cff0` | Portés par PON-881 : ceux qui lisent la documentation (`apps/cli/test/documentation.test.ts`). Restent ceux de `release.py` |
 | `tests/test_replies.py` | 23 cas | porté | PON-887 | `b5cb2cdf78c40a06e3978a9ce1a3352abf0f004d` | |
 | `tests/test_reports.py` | 31 cas | porté | PON-886 | `b681b0d14c74f74159c61de993e88a7fe32a1e41` | Sans objet : le statut en `select`, la colonne Session en texte, le cache des commentaires, une réclamation sur une page illisible et un tableau sans case « Waiting for credit » |
 | `tests/test_resources.py` | 5 cas | porté | PON-875, PON-878 | `3cf3a2f4c1d283dc7311f65ab9e8c1cf5e750996` | |
@@ -1303,7 +1327,7 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_schedules.py` | 9 cas | porté | PON-876 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | |
 | `tests/test_schema.py` | 14 cas | porté | PON-869, PON-888 | `019ac211d3d321504f4c56cd2d2796bc743e359f` | Les deux d’un Python sans pydantic ne se portent pas |
 | `tests/test_session.py` | 23 cas | porté | PON-875 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | |
-| `tests/test_site_source.py` | 2 cas | à porter | PON-881 | | |
+| `tests/test_site_source.py` | 2 cas | porté | PON-881 | `95e9cf5eb345473025639517c6fa42e6ab49cff0` | Dans `apps/cli/test/documentation.test.ts` |
 | `tests/test_skills.py` | 4 cas | porté | PON-875 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | |
 | `tests/test_spending.py` | 3 cas | porté | PON-876 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | |
 | `tests/test_state.py` | 13 cas | porté | PON-870, PON-877, PON-879, PON-872, PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Les statistiques sont dans `packages/core/test/statistics.test.ts` et `contract.test.ts` |
@@ -1360,7 +1384,7 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | L'image, `compose`, le modèle Dokploy | `Dockerfile`, `compose*.yaml`, `docker/` | porté | PON-879 | `ec49861b1ef833e5412d07c3dddb29a7831e609d` | `packaging/Dockerfile` et `first-start.sh` ; le reste est commun. Ni `pip` ni Python 3.13. Le numéro du modèle change à la bascule |
 | L'application de bureau (Tauri) et le lien `ponos://` | `desktop/` | porté | PON-878, PON-877, PON-879 | `3cf3a2f4c1d283dc7311f65ab9e8c1cf5e750996` | L'application parle aux deux consoles sans changement. Le lien lance `ponos open`, et `packaging/install.sh` le pose |
 | L'exemple de configuration, commenté clé par clé | `config.example.toml` | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Le même fichier, relu par les tests des deux côtés |
-| Le guide, le README, le schéma d'architecture | `guide/`, `README.md`, `diagrams/` | à porter | PON-881 | | |
+| Le guide, le README, le schéma d'architecture | `guide/`, `README.md`, `diagrams/` | porté | PON-881 | `95e9cf5eb345473025639517c6fa42e6ab49cff0` | Attend la bascule dans `packaging/docs/` |
 | La CI, la release, l'audit | `.github/` | en cours | PON-879, PON-883 | `ec49861b1ef833e5412d07c3dddb29a7831e609d` | `install.yml` prouve l'installation, `release-node.yml` est prêt et ne se lance que sur un tag sans `v` |
 
 ## Ce qui ne se porte pas

@@ -1,0 +1,51 @@
+diff --git a/guide/troubleshooting.md b/guide/troubleshooting.md
+index b3b1df3395716880e71813015c4c8a57ee003e22..18c2fcf2c6853695ed9aa64377ca72449bdfe2d1 100644
+--- a/guide/troubleshooting.md
++++ b/guide/troubleshooting.md
+@@ -12,6 +12,9 @@
+ | `ponos: command not found` | `~/.local/bin` is not in your `PATH` — the installer prints the line to add |
+ | the demonstration ticket fails | the console shows what the run said. *Run the full diagnosis* on the summary is `ponos doctor`, and is the text to paste when asking for help |
+ 
++An installation of the Python version that refuses to move:
++[If it refuses](python-to-node.md#if-it-refuses).
++
+ [When it does not work](#when-it-does-not-work) has the rest, once Ponos runs.
+ 
+ ---
+@@ -46,7 +49,7 @@
+ | the console says a page could not be displayed | a part of it did not arrive, even asked for twice — the network changed or dropped — or the tab was left open across an update: **Reload**. If it comes back, unfold *Technical details* and report what it says |
+ | the version never moves | the install directory is a copy, not a clone: an installation older than self-updating, or one made with `TR_SRC`. `doctor` says which — run `install.sh` again |
+ | branch pushed, no pull request | `gh` cannot reach its credentials from a systemd service — locked keyring. Use `gh auth login` with a token, or set `GH_TOKEN` in the unit |
+-| `claude: command not found` in the journal | the PATH baked into the unit predates a node version change: run `install.sh` again |
++| `claude: command not found` in the journal | the PATH written in the unit is from before Claude Code moved — another Node, nvm: run `install.sh` again |
+ 
+ Session logs are in `~/.local/state/ponos/logs/` (one `.jsonl` per ticket, the raw
+ session stream), the history in `ponos.db` (`ponos history`), and the daemon's own journal in
+@@ -96,19 +99,14 @@ the console, remove `ponos.db-wal` and `ponos.db-shm`, copy the `.bak` over `pon
+ point `~/.local/share/ponos/app` at the previous `app-<commit>`. What the runner wrote since
+ the copy is lost.
+ 
+-Launched from a repository rather than from its installation — `PYTHONPATH=src python3 -m
+-ponos …` in a checkout or a worktree — Ponos refuses to touch the real state until
+-`XDG_STATE_HOME` is set: `XDG_STATE_HOME=$(mktemp -d)` for a state of its own, or
+-`XDG_STATE_HOME=~/.local/state` to really work on the installation's. The tests set it.
+-Even then a repository never migrates the installation's `ponos.db`: it opens the file when
+-there is nothing to apply, and refuses it otherwise.
+-
+-It holds what used to be a dozen JSON files beside it — the history, the claims, the replay
+-counts, the conversations, the credit waits, the Markdown mirror's stamps and journal, the
+-index of project pictures. An installation that still has them reads each one in, once,
+-the first time the new version starts, and renames it `<name>.imported`: nothing is
+-deleted, and once you have checked that `ponos history` and the console say what they
+-said, the `.imported` files can go. The session logs stay files, under `logs/`.
++Launched from a repository rather than from its installation — `node apps/cli/dist/main.js …`
++in a checkout or a worktree — Ponos refuses to touch the real state and the real configuration,
++even named outright: give it its own, `XDG_STATE_HOME=$(mktemp -d) XDG_CONFIG_HOME=$(mktemp -d)`. The tests do.
++
++**A database older than the last Python version is refused**, untouched: *open it once with the
++last Python version of Ponos*. `ponos update` there brings it up to date, then
++[`ponos update --node`](python-to-node.md) moves it here. That version also reads in the JSON files
++from before `ponos.db`. The session logs stay files, under `logs/`.
+ 
+ #### The run journal
+ 

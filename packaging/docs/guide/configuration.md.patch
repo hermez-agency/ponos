@@ -1,0 +1,93 @@
+diff --git a/guide/configuration.md b/guide/configuration.md
+index bf4b23b7da14803cbec403206ced24c75350e6a7..f61f1f82289a6dd395dda7637c00b1f3627d28e2 100644
+--- a/guide/configuration.md
++++ b/guide/configuration.md
+@@ -65,8 +65,8 @@ next launch seals every line of it in the vault, those [`[vault]`](#keys-a-ticke
+ `PONOS_SECRETS`. A name the vault already holds is not overwritten. `ponos doctor` checks
+ that neither file still holds a secret.
+ 
+-**The file is checked as it is read.** Each table has its model (`src/ponos/schema.py`,
+-pydantic): what a key may hold, its default, and the rules the runner always applied — a
++**The file is checked as it is read.** Each table has its model
++(`packages/core/src/agent/schema.ts`): what a key may hold, its default, and the rules the runner always applied — a
+ value under a key's floor is the floor (`interval_seconds = 0` is one second), a word that
+ is none of a key's choices is the default (a typo in `update_channel` is `release`, never
+ `main`), and an amount left blank is no limit. A value none of that reads — a port that is
+@@ -137,7 +137,7 @@ is not drawn while everything is green. A warning you accept can be hidden with
+ choice is kept in this browser, the band counts only what is left, and a hidden warning comes
+ back when its message changes (an error cannot be hidden); *Show the hidden* lists them, each
+ with a **Show again**. `ponos doctor` prints the same
+-checks (`src/ponos/health/`) — every one of them, `doctor` asks nothing on its own —
++checks (`apps/daemon/src/health/`) — every one of them, `doctor` asks nothing on its own —
+ grouped as the band groups them (*Board*, *GitHub*, *Claude*, *Projects*, *Machine*,
+ *Settings*), with the settings it only describes in grey, which the band leaves out. The one
+ thing the two do differently: `doctor` asks the remote for the newest version, the Board page
+@@ -166,11 +166,11 @@ key below is a field there; the file itself is `config.example.toml`, under 150
+ | `runner.base_branch` | `""` | empty = each repository's default branch |
+ | `runner.merge_method` | `"squash"` | how a **validated** pull request is merged — `squash`, `merge`, `rebase` |
+ | `runner.force_validated` | `[]` | the types of ticket validated as soon as their session succeeds, among `"code"` (the pull request is merged, then *Done*), `"publication"` (published without waiting in review), `"writing"` and `"external"` (which already end in *Done*, so they change nothing today) — see [*Review*](tickets.md#review-validated-without-waiting-for-you). Replaces the four `force_validated_<type>` booleans (`ponos config` converts them) |
+-| `runner.local_ci` | `false` | run the project's CI on this machine, in Docker, once the session has committed and before the push — the command the project's Settings tab declares, else its workflows through `act`; a red one goes back to the same session to be fixed, and the [self-review](tickets.md#read-once-before-the-pull-request) is told the result. The command runs with the runner's own code taken off `PYTHONPATH`. Needs Docker; a project may say otherwise for itself. GitHub's CI still runs |
++| `runner.local_ci` | `false` | run the project's CI on this machine, in Docker, once the session has committed and before the push — the command the project's Settings tab declares, else its workflows through `act`; a red one goes back to the same session to be fixed, and the [self-review](tickets.md#read-once-before-the-pull-request) is told the result. Needs Docker; a project may say otherwise for itself. GitHub's CI still runs |
+ | `runner.self_review` | `true` | before the push, a session in plan mode reads the diff against the ticket's done criterion and the project's CLAUDE.md; what it finds blocking goes back to the ticket's session once, then the pull request opens and its *Review* section says what was fixed and what was left. A project may say otherwise for itself — see [Read once before the pull request](tickets.md#read-once-before-the-pull-request) |
+ | `runner.unblock` | `false` | look once at a ticket that waits on its own, and answer it when the answer is already written |
+ | `runner.auto_update` | `true` | the daemon keeps the installation on the latest version, and restarts on it — its sessions taken back |
+-| `runner.update_channel` | `"release"` | what "latest" means: the newest `vX.Y.Z` tag, or `"main"` for every commit. No tag, no update; anything unknown reads as `"release"` |
++| `runner.update_channel` | `"release"` | what "latest" means: the newest `X.Y.Z` tag, or `"main"` for every commit. No tag, no update; anything unknown reads as `"release"` |
+ | `runner.ideas_*` | off | the ideas schedule, written by the *Planned* page's dialog rather than by hand: `ideas_schedule`, `ideas_at`, `ideas_day`, `ideas_every_hours`, `ideas_cron`, `ideas_scope`, `ideas_projects`, `ideas_workspace`, `ideas_per_batch`, `ideas_skip_above`, `ideas_budget_usd`, `ideas_notify`, `ideas_model` |
+ | `budget.daily_usd`, `budget.per_ticket_usd` | no limit | the day's and one session's ceilings, also set in Settings — see [Spending limits](credits.md#spending-limits) |
+ | `notify.desktop` | `true` | one desktop notification per finished ticket — `[notify]` carries it to your phone |
+@@ -186,7 +186,7 @@ key below is a field there; the file itself is `config.example.toml`, under 150
+ | `github_access.mode`, `github_access.token_item` | `""` | how GitHub is reached without `gh` — see *Connect GitHub* below |
+ | `[github]` | | `"owner" = "gh account"`, when this machine answers to more than one GitHub — see *Several GitHub accounts* below |
+ | `[vault]` | | what each project's sessions are given — see *Keys a ticket may use* below |
+-| `install.extras` | `[]` | the optional extras every version's environment is built with — `"browser"` (Playwright); `ponos extras add browser` installs it and writes the line, and every update keeps it — see [Optional extras](installation.md#optional-extras-browser) |
++| `install.extras` | `[]` | kept from the Python version, which built each environment with it. A version on Node reads the line and does nothing with it: Playwright is always there — see [Optional extras](installation.md#optional-extras-browser) |
+ | `OPENROUTER_API_KEY` | | not a key of this file: the secret is in Ponos's vault or the environment (see the secrets above) — one key in front of every other provider, see *Every other model* below |
+ 
+ ### What is a constant now
+@@ -609,8 +609,8 @@ token that can do everything your account can.
+    says `//registry.npmjs.org/:_authToken=${NPM_TOKEN}`). Publishing on a public registry
+    is still one of the actions it asks before, whatever key it holds.
+ 
+-Another provider — 1Password's `op read`, say — is one class in `src/ponos/vault.py` with a
+-`read(item)` and an `available()`, and one line in its `PROVIDERS`.
++Another provider — 1Password's `op read`, say — is one provider in `packages/db/src/secrets.ts` with a
++`read(item)` and an `available()`, and its name in `VAULT_PROVIDERS`.
+ 
+ ### Ponos's own vault: Context → Vault
+ 
+@@ -679,7 +679,8 @@ the console's password, typed once, unlocks it — the token, on a console opene
+ alone; each account of a shared console types its own. Signing in counts as unlocking.
+ From then on no form of the vault asks for it again: the proof is kept by the server for
+ this browser, never by the page, and every change made to the vault carries it further —
+-it locks itself again after 15 minutes without one (`UNLOCKED_FOR` in `web/sessions.py`).
++it locks itself again after 15 minutes without one (`UNLOCKED_FOR` in
++`apps/console/src/server/sessions.ts`).
+ *Lock* closes it at once, and so does being signed out (`--sign-out-everywhere`, a new
+ password, an account deleted). A change sent once it has locked itself is not lost: the
+ password is asked over the form, and the change goes on. Unlocking is counted as signing
+@@ -734,12 +735,11 @@ Brevo — used to run in **Claude in Chrome**, your own Chrome: it had to be ope
+ extension connected and the right account active, two sessions in it stepped on each
+ other, and a sign-in form stopped the ticket until somebody typed the password. Ponos now
+ has a browser of its own: **Chromium driven by Playwright**, on the machine Ponos runs on,
+-without a window unless you ask for one. Install it once —
+-`ponos doctor` prints the two commands for yours:
++without a window unless you ask for one. Playwright comes with
++Ponos; its Chromium is downloaded once, and `ponos doctor` says when it is missing:
+ 
+ ```sh
+-ponos extras add browser   # the `browser` extra: Playwright, kept by every update
+-python -m playwright install chromium
++ponos extras add browser
+ ```
+ 
+ Ponos's browser is the default, and runs without a window: both are constants (`[browser]
+@@ -750,7 +750,7 @@ read without them). Claude in Chrome stays one line of a ticket or one setting o
+ own accounts, in your Chrome. A ticket names its browser with a line of its body —
+ `Browser: chrome`, `Navigateur : Ponos` —, else its project's settings say (the
+ **Browser** card of a project's Settings tab), else Ponos's browser. On a machine
+-without Playwright or its Chromium, the ticket runs in Claude in Chrome and the runner
++without that Chromium, the ticket runs in Claude in Chrome and the runner
+ says why.
+ 
+ **What the session gets.** An MCP server, `ponos-browser`, in place of Claude in Chrome,

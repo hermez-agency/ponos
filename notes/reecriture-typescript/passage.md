@@ -1,6 +1,6 @@
 # Réécriture TypeScript : passer une installation de Python à Node
 
-Écrit par PON-879. Rien d'ici n'est publié : la page destinée aux gens est à PON-881, la
+Écrit par PON-879. Rien d'ici n'est publié : la page destinée aux gens attend dans `packaging/docs` (PON-881, plus bas), la
 répétition sur une copie de la vraie base et la bascule à PON-882, la fin du Python à PON-883.
 
 ## En bref
@@ -111,6 +111,29 @@ pas : il n'a été relu que dans le code.
 | `packaging/first-start.sh` | l'entrée de l'image, tant que des volumes Python existent |
 | `.github/workflows/release-node.yml` | `release.yml`, qui publie alors aussi `latest` |
 | `docker/dokploy/docker-compose.yml` | le même, au numéro de la première version Node |
+| `compose.yaml`, `compose.local.yaml` | les mêmes, sans leur ligne `build: .` : le `Dockerfile` attend une archive, que ni compose ni Dokploy ne font |
+| `packaging/docs/` | les pages elles-mêmes, par `node scripts/node-docs.mjs apply` |
+| `python3 scripts/check-links.py`, dans `links.yml` | `node scripts/check-links.mjs` |
+| le script `types` d'`apps/console/package.json` | `node scripts/openapi.ts` à la place de `python3 ../../scripts/openapi.py` : le fichier s'écrit autrement, les mêmes adresses, et les pages compilent avec |
+
+## La documentation de la version Node
+
+Le site publie `guide/` depuis `main` chaque nuit, et le README est lu par n'importe qui : ils décrivent la
+version Python tant qu'elle est la seule publiée. Ce qui change attend donc dans `packaging/docs/` : un
+correctif par page d'aujourd'hui, et entiers les fichiers neufs (`guide/python-to-node.md`) ou générés (le
+schéma). Elle décrit l'état juste après la bascule, le code Python encore dans le dépôt ; ce que PON-883 en
+retire tient dans une section de `CONTRIBUTING.md` et une d'`AGENTS.md`.
+
+```sh
+node scripts/node-docs.mjs preview /tmp/docs   # toute la documentation, telle qu'elle se lira
+node scripts/node-docs.mjs save /tmp/docs      # après y avoir écrit
+node scripts/node-docs.mjs check               # les pages dont un passage ne se pose plus
+node scripts/node-docs.mjs apply               # à la bascule
+```
+
+`apps/cli/test/documentation.test.ts` tient cette documentation : liens, ancres d'aujourd'hui toutes gardées,
+commandes et options. Une page changée sous son correctif y est signalée, jamais refusée. À la bascule, `apply`
+puis le retrait de `node-docs.mjs` et de sa lecture dans ce test.
 
 **Une condition** : le Python qui sait passer (`crossing.py`) doit être sorti dans une version `v…` avant la
 première version Node, sinon une installation n'a pas la commande.

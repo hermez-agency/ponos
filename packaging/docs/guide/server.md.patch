@@ -1,0 +1,104 @@
+diff --git a/guide/server.md b/guide/server.md
+index 5c90ae28df30bf5189fdca3582353cf460a6ce69..ced9009193b0817c184399a03612df69469f02ac 100644
+--- a/guide/server.md
++++ b/guide/server.md
+@@ -98,12 +98,13 @@ installation code then the password are what stand between the Internet and the
+ 
+ ## Docker
+ 
+-The image is another way to install the runner, not another program: the same Python and
+-the same packages — httpx, pydantic, cryptography, the console's FastAPI and uvicorn —, installed from
+-`requirements.txt` when it is built (a container has no per-version `.venv`), with what `install.sh` would have found on the machine — git,
+-`gh`, Node and npm, Claude Code — and what a desktop gave the sessions: Chromium, driven by
++The image is another way to install the runner, not another program: the very archive an
++installation unpacks, on the same Node, with what `install.sh` would have found on the machine — git,
++`gh`, npm, Claude Code — and what a desktop gave the sessions: Chromium, driven by
+ Playwright MCP, on a screen of its own with an XFCE desktop a person can watch and take over
+-(see [The browser and the desktop](#the-browser-and-the-desktop)). The console is not built in it; it is committed, built.
++(see [The browser and the desktop](#the-browser-and-the-desktop)). Nothing is built
++in it. Its one Python is Debian's, for noVNC: a project whose tests need `pip` or another Python
++installs them itself.
+ 
+ ```sh
+ docker compose up -d
+@@ -174,7 +175,7 @@ variables stay a way in of their own: nothing is moved out of the environment.
+ | `PONOS_WEB_EMAIL`, `PONOS_WEB_PASSWORD` | Both set: the console is claimed before anybody opens it, and the first connection starts after the account. |
+ | `PONOS_TELEGRAM_TOKEN`, `PONOS_SLACK_TOKEN` | The bots that reach your phone. |
+ | `PONOS_WEB_TOKEN` | The console's token, for scripts; drawn and kept in the volume when empty. |
+-| `PONOS_VAULT_KEY` | The key of Ponos's own vault (32 bytes, base64: `python3 -c "import secrets, base64; print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())"`). Without it, the image has no keyring and the key is a file on the same volume as `vault.db` — see [Ponos's own vault](configuration.md#ponoss-own-vault-context--vault). |
++| `PONOS_VAULT_KEY` | The key of Ponos's own vault (32 bytes, base64: `openssl rand -base64 32`). Without it, the image has no keyring and the key is a file on the same volume as `vault.db` — see [Ponos's own vault](configuration.md#ponoss-own-vault-context--vault). |
+ | `GH_TOKEN` | The account pull requests are opened as; `git` pushes through `gh` with it. |
+ | `ANTHROPIC_API_KEY` | The key of the `api_key` provider. |
+ | `OPENROUTER_API_KEY` | The OpenRouter key. |
+@@ -271,7 +272,7 @@ on its machine, the container is told.
+ | `~/workspace` | `workspace_root = "/workspace"`, written in the first configuration |
+ | `~/.claude`, `~/.claude.json` | `CLAUDE_CONFIG_DIR=/home/ponos/.claude` — everything Ponos reads of Claude Code follows it |
+ | `~/.config/gh`, `~/.gitconfig` | under `XDG_CONFIG_HOME`, on `/data` |
+-| `~/.local/share/ponos/app-*`, the per-version `.venv`, `~/.local/bin/ponos` | `/app`, the image's own Python; a new version is a new image (`PONOS_CONTAINER`) |
++| `~/.local/share/ponos/app-*` and its `node`, `~/.local/bin/ponos` | `/app`, the image's own Node; a new version is a new image (`PONOS_CONTAINER`) |
+ | `ponos.service`, `ponos-web.service` (systemd) | supervisord; `PONOS_CONTAINER` turns every systemd and update path off |
+ | the desktop's Chrome, Claude in Chrome | Chromium and Playwright MCP, on `/data/profiles` |
+ | desktop notifications, the `ponos://` handler | none: Telegram or Slack, and `session_host` |
+@@ -336,9 +337,8 @@ in the *Environment* tab is read at the next **Deploy**.
+ What the template decides for you, and why:
+ 
+ - **the image is pinned** to a release, `ghcr.io/hermez-agency/ponos:<version>`, never
+-  `latest`, and `meta.json` says the same version: `scripts/release.py bump` moves both in the
+-  same commit as `__version__`, and `release.py check` and the tests refuse a tree where they
+-  lag. A new version is a new pin — see [Updating a Dokploy
++  `latest`, and `meta.json` says the same version: the release moves both in the
++  same commit. A new version is a new pin — see [Updating a Dokploy
+   installation](#updating-a-dokploy-installation);
+ - **four volumes** of [Docker](#docker) — the configuration, the board, the journal and
+   `gh`'s sign-in on `ponos-data`, the clones on `ponos-workspace`, and Claude Code's sign-in
+@@ -361,7 +361,7 @@ newer than the catalogue's copy —, the same thing is one import away: a **Comp
+ *Advanced › Import*, and the Base64 of the two files —
+ 
+ ```sh
+-python3 -c 'import base64, json; print(base64.b64encode(json.dumps({"compose": open("docker/dokploy/docker-compose.yml").read(), "config": open("docker/dokploy/template.toml").read()}, indent=2).encode()).decode())'
++node -p 'const read = (name) => fs.readFileSync("docker/dokploy/" + name, "utf8"); btoa(unescape(encodeURIComponent(JSON.stringify({ compose: read("docker-compose.yml"), config: read("template.toml") }, null, 2))))'
+ ```
+ 
+ — which is what the catalogue's own *Copy Base64* button produces. Then steps 2 and 3 above.
+@@ -381,6 +381,11 @@ one you already run to a new version:
+    sign-in are still there.
+ 4. Check the version at the foot of the console's menu.
+ 
++**The first start of a new image tries it on a copy of the board**, and *Logs* says so. If it
++fails, the container stops there with the volumes as they were: put the old number back and
++deploy. Coming from an image on Python (`1.x`), read
++[Moving from Python to Node](python-to-node.md#with-docker-or-dokploy) first.
++
+ A release can also add a variable or change the compose: compare with the current
+ [`docker/dokploy/`](../docker/dokploy/), and add what is missing — the variables in the
+ *Environment* tab, the rest in the compose — before deploying. The image of a release can be
+@@ -389,13 +394,22 @@ pulled before the catalogue lists it, so this does not wait for the card to chan
+ ### From this repository instead
+ 
+ The template is the short road, on a public domain. The repository's own `compose.yaml`
+-builds the image, and is reached by a tailnet only — no domain at all: that road is
+-[DEPLOY.md](../DEPLOY.md). What follows is the template's single service built from the
+-repository instead — for a fork, or a commit no release carries yet —, still behind a domain.
+-
+-1. **Create a Compose service** from this repository (or from your fork), with a compose
+-   file that keeps the `ponos` service of `compose.yaml` alone. Dokploy builds the image; a
+-   release's `ghcr.io` image works too.
++runs the published image with two services beside it, and is reached by a tailnet only — no domain at all: that road is
++[DEPLOY.md](../DEPLOY.md). What follows is the template's single service on an image
++you built — for a fork, or a commit no release carries yet —, still behind a domain.
++
++1. **Build the image** and push it to a registry your server can read. It is made of the
++   archive, which Dokploy cannot pack by itself — on a machine with Node 24.15 or later and pnpm:
++
++   ```sh
++   pnpm install
++   node scripts/pack.mjs --version 0.0.1-mine     # dist/ponos-0.0.1-mine.tar.gz
++   docker build --build-arg ARCHIVE=dist/ponos-0.0.1-mine.tar.gz -t <registry>/ponos:mine .
++   docker push <registry>/ponos:mine
++   ```
++
++   Then **create a Compose service** with a compose file that keeps the `ponos` service of
++   `compose.yaml` alone, its `image:` naming yours.
+ 2. **Environment** tab: whichever of the variables above you want — at the least
+    `GH_TOKEN`, and the provider's key unless you sign the CLI in. `PONOS_WEB_EMAIL` and
+    `PONOS_WEB_PASSWORD` make the console yours before it is ever reachable. Every secret
