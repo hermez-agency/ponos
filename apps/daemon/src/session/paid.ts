@@ -12,6 +12,7 @@ import { type Ledger, type Masking, type Spending, trackSession, untrackSession 
 
 import type { Desk } from "../desk.ts"
 import { log } from "../log.ts"
+import { leaseDesktop } from "../orca.ts"
 import { drainQueue } from "../steering.ts"
 import { watchStop } from "../stopping.ts"
 import { workersEnvironment } from "./environment.ts"
@@ -48,6 +49,8 @@ export async function paid(desk: PaidDesk, ticket: string, asked: Paying): Promi
   const followed = { onEvent, stop: watch.asked }
   const started = adopted ? [adopted.session] : []
   if (record) desk.following.add(ticket)
+  // Orca is given back once the session is over; one taken back takes its lease again.
+  const desktop = await leaseDesktop(adopted ? adopted.log.replace(/\.jsonl$/, ".guards.json") : (launch.guard ?? ""))
   try {
     const outcome = await (adopted
       ? adoptSession(adopted, masking, followed)
@@ -64,6 +67,7 @@ export async function paid(desk: PaidDesk, ticket: string, asked: Paying): Promi
             ...followed,
             track: (handle) => {
               started.push(handle.session)
+              void desktop.follow(handle.pid)
               if (!dryRun) trackSession(board, { session: handle.session, ticket, handle: handleRecord(handle), job: record })
             },
           },
@@ -71,6 +75,7 @@ export async function paid(desk: PaidDesk, ticket: string, asked: Paying): Promi
     spending.spend(outcome.cost, ticket)
     return outcome
   } finally {
+    await desktop.release()
     watch.end()
     desk.following.delete(ticket)
     for (const session of started) {

@@ -44,7 +44,8 @@ avec sa raison.
 | --- | --- | --- |
 | FastAPI | les routes serveur de TanStack Start | décidé pour toute la réécriture ; les adresses et les réponses ne changent pas |
 | uvicorn | `apps/console/server.ts`, un serveur HTTP Node à nous (`srvx`) | la garde doit passer avant toute route, et Start ne sert pas de WebSocket |
-| wsproto | à choisir par PON-878, branché sur ce serveur | seuls le bureau et le terminal en ont besoin |
+| wsproto | `ws`, branché sur l'`upgrade` de ce serveur | seuls le bureau et le terminal en ont besoin ; le refus se dit en HTTP, avant l'ouverture |
+| playwright | `playwright-core` | le même navigateur ; il ne télécharge rien à l'installation, et ne se charge que pour s'en servir |
 | pydantic | Zod 4 | une déclaration donne le type, la validation et le JSON Schema (`z.toJSONSchema`), dont `/openapi.json` et les outils MCP ont besoin ; `config.toml` fait exception, voir plus bas |
 | httpx | le `fetch` de Node, derrière un seul module | la politique de `http.py` se porte : ce qui se rejoue, et ce qui ne se rejoue jamais |
 | cryptography | `node:crypto` | AES-256-GCM pour le coffre, ECDH, HKDF et ECDSA pour Web Push |
@@ -243,8 +244,9 @@ pèsent pareil.
 - **Les sessions adoptées.** Après un `execve`, Node ne connaît plus les enfants de l'image
   précédente et ne les récoltera pas : `kill(pid, 0)` répond « vivant » pour un zombie. L'adoption
   se fie au fichier `<journal>.code` et à `/proc/<pid>/stat`, pas au seul pid.
-- **Le terminal.** Il n'y a pas d'`openpty` dans Node. `node-pty` est un module natif : s'il est
-  retenu, il ne se charge que pour la page Machine.
+- **Le terminal.** Il n'y a pas d'`openpty` dans Node, et `node-pty` est un module natif, à compiler ou à
+  télécharger pour chaque machine. `script(1)` (`util-linux`, comme `flock`) en ouvre un et le tient ;
+  `stty -F` lui donne sa taille (`apps/console/src/server/machine/shell.ts`).
 
 ## Git, GitHub et la livraison
 
@@ -347,6 +349,31 @@ pèsent pareil.
   du JSON dans les deux sens, un refus avec le statut de sa raison.
 - **Les règles sans disque sont dans `core`** (`decisions.ts`, `ideas.ts`, `idea-schedule.ts`), pour que la
   console les partage.
+
+## La Machine
+
+Écrit par PON-878. Les deux portes sont à la console (`apps/console/src/server/machine/`), les navigateurs des
+sessions au démon (`apps/daemon/src/browser/`), et ce qu'ils partagent à `packages/db` et à `core/agent`.
+
+- **Une porte se passe trois fois.** La garde de la console d'abord (un compte qui administre, jamais par
+  Funnel) ; puis l'adresse, qui doit être celle de la machine, du tailnet ou d'un réseau que le
+  fichier nomme ; puis un passe, tiré par `POST /api/machine/open` après le second facteur, valable une
+  minute, une fois, pour une seule porte. `doors.ts` refuse tout le reste par un 403, avant d'ouvrir.
+- **L'adresse est celle que dit un relais déclaré**, et de lui seul. Un relais qui ne nomme personne ne donne
+  pas la sienne : elle ferait passer n'importe qui pour la machine.
+- **Un profil est à une session ou à une personne** (`browser-holds.ts`), dans la base : le démon et la console
+  sont deux processus. Il est pris avec la place du ticket et rendu avec elle, par `InHand`.
+- **`ponos-browser` est un programme à part** (`browser/main.ts`), lancé par Claude Code, un par session. Il lit
+  lui-même les valeurs du coffre ; ni son environnement, ni ses réponses n'en portent une.
+- **Les tests ouvrent un vrai Chromium**, sur un profil jetable et un site local (`test/site.ts`). Sans Chromium
+  téléchargé ils se sautent ; la CI le télécharge. Le faux Tailscale, le faux systemd et le faux Orca sont
+  des doublures : aucun test ne touche ceux de la machine.
+- **L'application de bureau ne change pas** : même adresse, même jeton, même réponse de `/api/desktop`.
+- **Débloquer un ticket passe par les mêmes serrures que le bureau** (`machine/unblocking.ts`), puisqu'il le
+  montre. Le profil est à la personne, pour ce ticket, tant que son panneau bat ; muet pendant
+  `[machine] unblock_minutes`, il est rendu et le ticket reste bloqué.
+- **Les captures avant/après sont prises par le démon avant le push** (`execution/previews.ts`), jamais une
+  raison d'échouer. Leur dossier est connu de `packages/db`, où la console les lit.
 
 ## Partager `core` et `chat` sans npm
 

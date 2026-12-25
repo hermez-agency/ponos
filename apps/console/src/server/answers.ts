@@ -168,6 +168,12 @@ export class Call {
     return wholeNumber(name, this.param(name))
   }
 
+  /** The name what is written for this request is signed with: alone, it could be nobody else. */
+  signed(): string {
+    const { account } = this.asking
+    return account && this.console.accounts.shared() ? account.name : ""
+  }
+
   /** Write down, in the ticket's audit, what this request just did to it. */
   done(ticket: string, action: string, detail = ""): void {
     this.console.accounts.record(ticket, this.asking.account, action, detail)

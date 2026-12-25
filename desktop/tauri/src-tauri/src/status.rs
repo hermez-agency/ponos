@@ -20,7 +20,8 @@ pub struct Blocked {
     pub why: Words,
 }
 
-/// `answers.Desktop`, as the console writes it.
+/// The answer of `/api/desktop`: a key renamed here or in the console breaks
+/// every app already installed.
 #[derive(Deserialize, Clone, PartialEq, Debug)]
 pub struct Desktop {
     pub state: String,

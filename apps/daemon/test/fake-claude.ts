@@ -33,6 +33,8 @@ export interface Play {
   until?: string
   /** Commit what it wrote, under that message. */
   commits?: string
+  /** The tools of `ponos-browser` it calls, in order, before its answer: what each said joins it. */
+  browses?: readonly (readonly [tool: string, given: object])[]
   /** What it plays instead, by a text its conversation holds: the first that matches. */
   cases?: readonly (Play & { when: string })[]
 }
@@ -46,7 +48,7 @@ export interface Seen {
 
 const SOURCE = String.raw`
 const { existsSync, mkdirSync, appendFileSync, readFileSync, writeFileSync } = require("node:fs")
-const { spawn, execSync } = require("node:child_process")
+const { spawn, execSync, spawnSync } = require("node:child_process")
 const { join } = require("node:path")
 const root = ROOT
 const args = process.argv.slice(2)
@@ -97,6 +99,16 @@ if (play.commits) {
   execSync("git add -A", { stdio: "ignore" })
   execSync("git commit -q -F -", { input: play.commits, stdio: ["pipe", "ignore", "ignore"] })
 }
+let browsed = ""
+if (play.browses) {
+  const { mcpServers } = JSON.parse(readFileSync(after("--mcp-config"), "utf8"))
+  const { command, args, env } = mcpServers["ponos-browser"]
+  const input = play.browses.map(([name, given], at) =>
+    JSON.stringify({ jsonrpc: "2.0", id: at, method: "tools/call", params: { name, arguments: given } }) + "\n").join("")
+  const { stdout } = spawnSync(command, args, { input, encoding: "utf8", env: { ...process.env, ...env } })
+  const answers = stdout.split("\n").filter(Boolean).map((line) => JSON.parse(line).result.content[0])
+  browsed = answers.map((one, at) => play.browses[at][0] + ": " + (one.text ?? "[image]") + "\n\n").join("")
+}
 if (play.stderr) process.stderr.write(play.stderr)
 if (play.waits === "signal") setInterval(() => {}, 1000)
 else {
@@ -106,8 +118,8 @@ else {
     for (let stopped = hook("Stop"); stopped; stopped = hook("Stop")) text("kept going: " + JSON.stringify(stopped))
   }
   if (play.answer !== undefined) {
-    text(play.answer)
-    emit({ type: "result", subtype: "success", result: play.answer, session_id: session, num_turns: 3, total_cost_usd: 0.25 })
+    text(browsed + play.answer)
+    emit({ type: "result", subtype: "success", result: browsed + play.answer, session_id: session, num_turns: 3, total_cost_usd: 0.25 })
   }
   if (play.killed) process.kill(process.pid, play.killed)
   process.exitCode = play.code ?? 0

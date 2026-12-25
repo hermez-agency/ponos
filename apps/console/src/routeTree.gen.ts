@@ -19,6 +19,7 @@ import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as ApiActivityRouteImport } from './routes/api/activity'
 import { Route as ApiBoardRouteImport } from './routes/api/board'
 import { Route as ApiContextRouteImport } from './routes/api/context'
+import { Route as ApiDesktopRouteImport } from './routes/api/desktop'
 import { Route as ApiEstimateRouteImport } from './routes/api/estimate'
 import { Route as ApiEventsRouteImport } from './routes/api/events'
 import { Route as ApiInviteRouteImport } from './routes/api/invite'
@@ -43,6 +44,8 @@ import { Route as ApiIdeasUnscoredRouteImport } from './routes/api/ideas/unscore
 import { Route as ApiInvitationsIndexRouteImport } from './routes/api/invitations/index'
 import { Route as ApiLibraryIndexRouteImport } from './routes/api/library/index'
 import { Route as ApiLibraryUploadRouteImport } from './routes/api/library/upload'
+import { Route as ApiMachineIndexRouteImport } from './routes/api/machine/index'
+import { Route as ApiMachineOpenRouteImport } from './routes/api/machine/open'
 import { Route as ApiMemoriesIndexRouteImport } from './routes/api/memories/index'
 import { Route as ApiMemoriesImportRouteImport } from './routes/api/memories/import'
 import { Route as ApiMemoriesOptionsRouteImport } from './routes/api/memories/options'
@@ -92,6 +95,9 @@ import { Route as ApiWorkflowRunsRunStopRouteImport } from './routes/api/workflo
 import { Route as ApiWorkflowsWorkflowIndexRouteImport } from './routes/api/workflows/$workflow/index'
 import { Route as ApiWorkflowsWorkflowDeleteRouteImport } from './routes/api/workflows/$workflow/delete'
 import { Route as ApiWorkflowsWorkflowLaunchRouteImport } from './routes/api/workflows/$workflow/launch'
+import { Route as ApiMachineProfilesNameReleaseRouteImport } from './routes/api/machine/profiles.$name.release'
+import { Route as ApiMachineUnblockTicketIndexRouteImport } from './routes/api/machine/unblock/$ticket/index'
+import { Route as ApiMachineUnblockTicketActionRouteImport } from './routes/api/machine/unblock/$ticket/$action'
 import { Route as ApiTicketsTicketPreviewsNameRouteImport } from './routes/api/tickets/$ticket.previews.$name'
 
 const IndexRoute = IndexRouteImport.update({
@@ -142,6 +148,11 @@ const ApiBoardRoute = ApiBoardRouteImport.update({
 const ApiContextRoute = ApiContextRouteImport.update({
   id: '/api/context',
   path: '/api/context',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDesktopRoute = ApiDesktopRouteImport.update({
+  id: '/api/desktop',
+  path: '/api/desktop',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiEstimateRoute = ApiEstimateRouteImport.update({
@@ -262,6 +273,16 @@ const ApiLibraryIndexRoute = ApiLibraryIndexRouteImport.update({
 const ApiLibraryUploadRoute = ApiLibraryUploadRouteImport.update({
   id: '/api/library/upload',
   path: '/api/library/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMachineIndexRoute = ApiMachineIndexRouteImport.update({
+  id: '/api/machine/',
+  path: '/api/machine/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMachineOpenRoute = ApiMachineOpenRouteImport.update({
+  id: '/api/machine/open',
+  path: '/api/machine/open',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiMemoriesIndexRoute = ApiMemoriesIndexRouteImport.update({
@@ -523,6 +544,24 @@ const ApiWorkflowsWorkflowLaunchRoute =
     path: '/api/workflows/$workflow/launch',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiMachineProfilesNameReleaseRoute =
+  ApiMachineProfilesNameReleaseRouteImport.update({
+    id: '/api/machine/profiles/$name/release',
+    path: '/api/machine/profiles/$name/release',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMachineUnblockTicketIndexRoute =
+  ApiMachineUnblockTicketIndexRouteImport.update({
+    id: '/api/machine/unblock/$ticket/',
+    path: '/api/machine/unblock/$ticket/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMachineUnblockTicketActionRoute =
+  ApiMachineUnblockTicketActionRouteImport.update({
+    id: '/api/machine/unblock/$ticket/$action',
+    path: '/api/machine/unblock/$ticket/$action',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiTicketsTicketPreviewsNameRoute =
   ApiTicketsTicketPreviewsNameRouteImport.update({
     id: '/api/tickets/$ticket/previews/$name',
@@ -541,6 +580,7 @@ export interface FileRoutesByFullPath {
   '/api/activity': typeof ApiActivityRoute
   '/api/board': typeof ApiBoardRoute
   '/api/context': typeof ApiContextRoute
+  '/api/desktop': typeof ApiDesktopRoute
   '/api/estimate': typeof ApiEstimateRoute
   '/api/events': typeof ApiEventsRoute
   '/api/invite': typeof ApiInviteRoute
@@ -561,6 +601,7 @@ export interface FileRoutesByFullPath {
   '/api/ideas/undo': typeof ApiIdeasUndoRoute
   '/api/ideas/unscored': typeof ApiIdeasUnscoredRoute
   '/api/library/upload': typeof ApiLibraryUploadRoute
+  '/api/machine/open': typeof ApiMachineOpenRoute
   '/api/memories/import': typeof ApiMemoriesImportRoute
   '/api/memories/options': typeof ApiMemoriesOptionsRoute
   '/api/notifications/read': typeof ApiNotificationsReadRoute
@@ -574,6 +615,7 @@ export interface FileRoutesByFullPath {
   '/api/ideas/': typeof ApiIdeasIndexRoute
   '/api/invitations/': typeof ApiInvitationsIndexRoute
   '/api/library/': typeof ApiLibraryIndexRoute
+  '/api/machine/': typeof ApiMachineIndexRoute
   '/api/memories/': typeof ApiMemoriesIndexRoute
   '/api/notifications/': typeof ApiNotificationsIndexRoute
   '/api/runner/': typeof ApiRunnerIndexRoute
@@ -614,7 +656,10 @@ export interface FileRoutesByFullPath {
   '/api/vault/$entry/': typeof ApiVaultEntryIndexRoute
   '/api/workflow-runs/$run/': typeof ApiWorkflowRunsRunIndexRoute
   '/api/workflows/$workflow/': typeof ApiWorkflowsWorkflowIndexRoute
+  '/api/machine/profiles/$name/release': typeof ApiMachineProfilesNameReleaseRoute
+  '/api/machine/unblock/$ticket/$action': typeof ApiMachineUnblockTicketActionRoute
   '/api/tickets/$ticket/previews/$name': typeof ApiTicketsTicketPreviewsNameRoute
+  '/api/machine/unblock/$ticket/': typeof ApiMachineUnblockTicketIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -627,6 +672,7 @@ export interface FileRoutesByTo {
   '/api/activity': typeof ApiActivityRoute
   '/api/board': typeof ApiBoardRoute
   '/api/context': typeof ApiContextRoute
+  '/api/desktop': typeof ApiDesktopRoute
   '/api/estimate': typeof ApiEstimateRoute
   '/api/events': typeof ApiEventsRoute
   '/api/invite': typeof ApiInviteRoute
@@ -647,6 +693,7 @@ export interface FileRoutesByTo {
   '/api/ideas/undo': typeof ApiIdeasUndoRoute
   '/api/ideas/unscored': typeof ApiIdeasUnscoredRoute
   '/api/library/upload': typeof ApiLibraryUploadRoute
+  '/api/machine/open': typeof ApiMachineOpenRoute
   '/api/memories/import': typeof ApiMemoriesImportRoute
   '/api/memories/options': typeof ApiMemoriesOptionsRoute
   '/api/notifications/read': typeof ApiNotificationsReadRoute
@@ -660,6 +707,7 @@ export interface FileRoutesByTo {
   '/api/ideas': typeof ApiIdeasIndexRoute
   '/api/invitations': typeof ApiInvitationsIndexRoute
   '/api/library': typeof ApiLibraryIndexRoute
+  '/api/machine': typeof ApiMachineIndexRoute
   '/api/memories': typeof ApiMemoriesIndexRoute
   '/api/notifications': typeof ApiNotificationsIndexRoute
   '/api/runner': typeof ApiRunnerIndexRoute
@@ -700,7 +748,10 @@ export interface FileRoutesByTo {
   '/api/vault/$entry': typeof ApiVaultEntryIndexRoute
   '/api/workflow-runs/$run': typeof ApiWorkflowRunsRunIndexRoute
   '/api/workflows/$workflow': typeof ApiWorkflowsWorkflowIndexRoute
+  '/api/machine/profiles/$name/release': typeof ApiMachineProfilesNameReleaseRoute
+  '/api/machine/unblock/$ticket/$action': typeof ApiMachineUnblockTicketActionRoute
   '/api/tickets/$ticket/previews/$name': typeof ApiTicketsTicketPreviewsNameRoute
+  '/api/machine/unblock/$ticket': typeof ApiMachineUnblockTicketIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -714,6 +765,7 @@ export interface FileRoutesById {
   '/api/activity': typeof ApiActivityRoute
   '/api/board': typeof ApiBoardRoute
   '/api/context': typeof ApiContextRoute
+  '/api/desktop': typeof ApiDesktopRoute
   '/api/estimate': typeof ApiEstimateRoute
   '/api/events': typeof ApiEventsRoute
   '/api/invite': typeof ApiInviteRoute
@@ -734,6 +786,7 @@ export interface FileRoutesById {
   '/api/ideas/undo': typeof ApiIdeasUndoRoute
   '/api/ideas/unscored': typeof ApiIdeasUnscoredRoute
   '/api/library/upload': typeof ApiLibraryUploadRoute
+  '/api/machine/open': typeof ApiMachineOpenRoute
   '/api/memories/import': typeof ApiMemoriesImportRoute
   '/api/memories/options': typeof ApiMemoriesOptionsRoute
   '/api/notifications/read': typeof ApiNotificationsReadRoute
@@ -747,6 +800,7 @@ export interface FileRoutesById {
   '/api/ideas/': typeof ApiIdeasIndexRoute
   '/api/invitations/': typeof ApiInvitationsIndexRoute
   '/api/library/': typeof ApiLibraryIndexRoute
+  '/api/machine/': typeof ApiMachineIndexRoute
   '/api/memories/': typeof ApiMemoriesIndexRoute
   '/api/notifications/': typeof ApiNotificationsIndexRoute
   '/api/runner/': typeof ApiRunnerIndexRoute
@@ -787,7 +841,10 @@ export interface FileRoutesById {
   '/api/vault/$entry/': typeof ApiVaultEntryIndexRoute
   '/api/workflow-runs/$run/': typeof ApiWorkflowRunsRunIndexRoute
   '/api/workflows/$workflow/': typeof ApiWorkflowsWorkflowIndexRoute
+  '/api/machine/profiles/$name/release': typeof ApiMachineProfilesNameReleaseRoute
+  '/api/machine/unblock/$ticket/$action': typeof ApiMachineUnblockTicketActionRoute
   '/api/tickets/$ticket/previews/$name': typeof ApiTicketsTicketPreviewsNameRoute
+  '/api/machine/unblock/$ticket/': typeof ApiMachineUnblockTicketIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -802,6 +859,7 @@ export interface FileRouteTypes {
     | '/api/activity'
     | '/api/board'
     | '/api/context'
+    | '/api/desktop'
     | '/api/estimate'
     | '/api/events'
     | '/api/invite'
@@ -822,6 +880,7 @@ export interface FileRouteTypes {
     | '/api/ideas/undo'
     | '/api/ideas/unscored'
     | '/api/library/upload'
+    | '/api/machine/open'
     | '/api/memories/import'
     | '/api/memories/options'
     | '/api/notifications/read'
@@ -835,6 +894,7 @@ export interface FileRouteTypes {
     | '/api/ideas/'
     | '/api/invitations/'
     | '/api/library/'
+    | '/api/machine/'
     | '/api/memories/'
     | '/api/notifications/'
     | '/api/runner/'
@@ -875,7 +935,10 @@ export interface FileRouteTypes {
     | '/api/vault/$entry/'
     | '/api/workflow-runs/$run/'
     | '/api/workflows/$workflow/'
+    | '/api/machine/profiles/$name/release'
+    | '/api/machine/unblock/$ticket/$action'
     | '/api/tickets/$ticket/previews/$name'
+    | '/api/machine/unblock/$ticket/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -888,6 +951,7 @@ export interface FileRouteTypes {
     | '/api/activity'
     | '/api/board'
     | '/api/context'
+    | '/api/desktop'
     | '/api/estimate'
     | '/api/events'
     | '/api/invite'
@@ -908,6 +972,7 @@ export interface FileRouteTypes {
     | '/api/ideas/undo'
     | '/api/ideas/unscored'
     | '/api/library/upload'
+    | '/api/machine/open'
     | '/api/memories/import'
     | '/api/memories/options'
     | '/api/notifications/read'
@@ -921,6 +986,7 @@ export interface FileRouteTypes {
     | '/api/ideas'
     | '/api/invitations'
     | '/api/library'
+    | '/api/machine'
     | '/api/memories'
     | '/api/notifications'
     | '/api/runner'
@@ -961,7 +1027,10 @@ export interface FileRouteTypes {
     | '/api/vault/$entry'
     | '/api/workflow-runs/$run'
     | '/api/workflows/$workflow'
+    | '/api/machine/profiles/$name/release'
+    | '/api/machine/unblock/$ticket/$action'
     | '/api/tickets/$ticket/previews/$name'
+    | '/api/machine/unblock/$ticket'
   id:
     | '__root__'
     | '/'
@@ -974,6 +1043,7 @@ export interface FileRouteTypes {
     | '/api/activity'
     | '/api/board'
     | '/api/context'
+    | '/api/desktop'
     | '/api/estimate'
     | '/api/events'
     | '/api/invite'
@@ -994,6 +1064,7 @@ export interface FileRouteTypes {
     | '/api/ideas/undo'
     | '/api/ideas/unscored'
     | '/api/library/upload'
+    | '/api/machine/open'
     | '/api/memories/import'
     | '/api/memories/options'
     | '/api/notifications/read'
@@ -1007,6 +1078,7 @@ export interface FileRouteTypes {
     | '/api/ideas/'
     | '/api/invitations/'
     | '/api/library/'
+    | '/api/machine/'
     | '/api/memories/'
     | '/api/notifications/'
     | '/api/runner/'
@@ -1047,7 +1119,10 @@ export interface FileRouteTypes {
     | '/api/vault/$entry/'
     | '/api/workflow-runs/$run/'
     | '/api/workflows/$workflow/'
+    | '/api/machine/profiles/$name/release'
+    | '/api/machine/unblock/$ticket/$action'
     | '/api/tickets/$ticket/previews/$name'
+    | '/api/machine/unblock/$ticket/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1061,6 +1136,7 @@ export interface RootRouteChildren {
   ApiActivityRoute: typeof ApiActivityRoute
   ApiBoardRoute: typeof ApiBoardRoute
   ApiContextRoute: typeof ApiContextRoute
+  ApiDesktopRoute: typeof ApiDesktopRoute
   ApiEstimateRoute: typeof ApiEstimateRoute
   ApiEventsRoute: typeof ApiEventsRoute
   ApiInviteRoute: typeof ApiInviteRoute
@@ -1081,6 +1157,7 @@ export interface RootRouteChildren {
   ApiIdeasUndoRoute: typeof ApiIdeasUndoRoute
   ApiIdeasUnscoredRoute: typeof ApiIdeasUnscoredRoute
   ApiLibraryUploadRoute: typeof ApiLibraryUploadRoute
+  ApiMachineOpenRoute: typeof ApiMachineOpenRoute
   ApiMemoriesImportRoute: typeof ApiMemoriesImportRoute
   ApiMemoriesOptionsRoute: typeof ApiMemoriesOptionsRoute
   ApiNotificationsReadRoute: typeof ApiNotificationsReadRoute
@@ -1094,6 +1171,7 @@ export interface RootRouteChildren {
   ApiIdeasIndexRoute: typeof ApiIdeasIndexRoute
   ApiInvitationsIndexRoute: typeof ApiInvitationsIndexRoute
   ApiLibraryIndexRoute: typeof ApiLibraryIndexRoute
+  ApiMachineIndexRoute: typeof ApiMachineIndexRoute
   ApiMemoriesIndexRoute: typeof ApiMemoriesIndexRoute
   ApiNotificationsIndexRoute: typeof ApiNotificationsIndexRoute
   ApiRunnerIndexRoute: typeof ApiRunnerIndexRoute
@@ -1134,7 +1212,10 @@ export interface RootRouteChildren {
   ApiVaultEntryIndexRoute: typeof ApiVaultEntryIndexRoute
   ApiWorkflowRunsRunIndexRoute: typeof ApiWorkflowRunsRunIndexRoute
   ApiWorkflowsWorkflowIndexRoute: typeof ApiWorkflowsWorkflowIndexRoute
+  ApiMachineProfilesNameReleaseRoute: typeof ApiMachineProfilesNameReleaseRoute
+  ApiMachineUnblockTicketActionRoute: typeof ApiMachineUnblockTicketActionRoute
   ApiTicketsTicketPreviewsNameRoute: typeof ApiTicketsTicketPreviewsNameRoute
+  ApiMachineUnblockTicketIndexRoute: typeof ApiMachineUnblockTicketIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1207,6 +1288,13 @@ declare module '@tanstack/react-router' {
       path: '/api/context'
       fullPath: '/api/context'
       preLoaderRoute: typeof ApiContextRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/desktop': {
+      id: '/api/desktop'
+      path: '/api/desktop'
+      fullPath: '/api/desktop'
+      preLoaderRoute: typeof ApiDesktopRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/estimate': {
@@ -1375,6 +1463,20 @@ declare module '@tanstack/react-router' {
       path: '/api/library/upload'
       fullPath: '/api/library/upload'
       preLoaderRoute: typeof ApiLibraryUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/machine/': {
+      id: '/api/machine/'
+      path: '/api/machine'
+      fullPath: '/api/machine/'
+      preLoaderRoute: typeof ApiMachineIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/machine/open': {
+      id: '/api/machine/open'
+      path: '/api/machine/open'
+      fullPath: '/api/machine/open'
+      preLoaderRoute: typeof ApiMachineOpenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/memories/': {
@@ -1720,6 +1822,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiWorkflowsWorkflowLaunchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/machine/profiles/$name/release': {
+      id: '/api/machine/profiles/$name/release'
+      path: '/api/machine/profiles/$name/release'
+      fullPath: '/api/machine/profiles/$name/release'
+      preLoaderRoute: typeof ApiMachineProfilesNameReleaseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/machine/unblock/$ticket/': {
+      id: '/api/machine/unblock/$ticket/'
+      path: '/api/machine/unblock/$ticket'
+      fullPath: '/api/machine/unblock/$ticket/'
+      preLoaderRoute: typeof ApiMachineUnblockTicketIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/machine/unblock/$ticket/$action': {
+      id: '/api/machine/unblock/$ticket/$action'
+      path: '/api/machine/unblock/$ticket/$action'
+      fullPath: '/api/machine/unblock/$ticket/$action'
+      preLoaderRoute: typeof ApiMachineUnblockTicketActionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/tickets/$ticket/previews/$name': {
       id: '/api/tickets/$ticket/previews/$name'
       path: '/api/tickets/$ticket/previews/$name'
@@ -1741,6 +1864,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiActivityRoute: ApiActivityRoute,
   ApiBoardRoute: ApiBoardRoute,
   ApiContextRoute: ApiContextRoute,
+  ApiDesktopRoute: ApiDesktopRoute,
   ApiEstimateRoute: ApiEstimateRoute,
   ApiEventsRoute: ApiEventsRoute,
   ApiInviteRoute: ApiInviteRoute,
@@ -1761,6 +1885,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiIdeasUndoRoute: ApiIdeasUndoRoute,
   ApiIdeasUnscoredRoute: ApiIdeasUnscoredRoute,
   ApiLibraryUploadRoute: ApiLibraryUploadRoute,
+  ApiMachineOpenRoute: ApiMachineOpenRoute,
   ApiMemoriesImportRoute: ApiMemoriesImportRoute,
   ApiMemoriesOptionsRoute: ApiMemoriesOptionsRoute,
   ApiNotificationsReadRoute: ApiNotificationsReadRoute,
@@ -1774,6 +1899,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiIdeasIndexRoute: ApiIdeasIndexRoute,
   ApiInvitationsIndexRoute: ApiInvitationsIndexRoute,
   ApiLibraryIndexRoute: ApiLibraryIndexRoute,
+  ApiMachineIndexRoute: ApiMachineIndexRoute,
   ApiMemoriesIndexRoute: ApiMemoriesIndexRoute,
   ApiNotificationsIndexRoute: ApiNotificationsIndexRoute,
   ApiRunnerIndexRoute: ApiRunnerIndexRoute,
@@ -1814,7 +1940,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiVaultEntryIndexRoute: ApiVaultEntryIndexRoute,
   ApiWorkflowRunsRunIndexRoute: ApiWorkflowRunsRunIndexRoute,
   ApiWorkflowsWorkflowIndexRoute: ApiWorkflowsWorkflowIndexRoute,
+  ApiMachineProfilesNameReleaseRoute: ApiMachineProfilesNameReleaseRoute,
+  ApiMachineUnblockTicketActionRoute: ApiMachineUnblockTicketActionRoute,
   ApiTicketsTicketPreviewsNameRoute: ApiTicketsTicketPreviewsNameRoute,
+  ApiMachineUnblockTicketIndexRoute: ApiMachineUnblockTicketIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

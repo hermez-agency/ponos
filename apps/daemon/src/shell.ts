@@ -8,9 +8,10 @@
  */
 
 import { spawn } from "node:child_process"
-import { accessSync, constants, statSync } from "node:fs"
-import { delimiter, isAbsolute, join } from "node:path"
+import { isAbsolute, join } from "node:path"
 import { setTimeout as pause } from "node:timers/promises"
+
+export { which } from "@ponos/core/agent"
 
 export interface Result {
   code: number
@@ -66,21 +67,6 @@ export function run(args: readonly string[], { cwd, timeout = 300, environment }
       answered(result(code ?? -1, ...texts()))
     })
   })
-}
-
-/** Where the command is in the `PATH`, or "". */
-export function which(command: string, path = process.env["PATH"] ?? ""): string {
-  const places = command.includes("/") ? [command] : path.split(delimiter).map((folder) => join(folder || ".", command))
-  return places.find(isExecutable) ?? ""
-}
-
-function isExecutable(path: string): boolean {
-  try {
-    accessSync(path, constants.X_OK)
-    return statSync(path).isFile()
-  } catch {
-    return false
-  }
 }
 
 /** A word as a shell reads it back whole. */

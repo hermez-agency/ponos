@@ -47,6 +47,7 @@ import { execute } from "./execution.ts"
 import { lookForIdeas } from "./ideas.ts"
 import { answerLaunch, type Launch, pendingLaunches } from "./launches.ts"
 import { log } from "./log.ts"
+import { settleOrca } from "./orca.ts"
 import { prepare } from "./preparation.ts"
 import type { PreparedJob } from "./preparation/desk.ts"
 import { bornOfSchedules } from "./recurrence.ts"
@@ -352,6 +353,8 @@ export class Scheduler {
     for (const id of [...this.#hand.tickets, ...held, ...this.#queue.waitingOn.keys()]) runner.claimed.add(id)
     const count = fresh.filter(({ id }) => !known.has(id)).length
     if (count > 0) runner.say(`↺ ${count} ticket(s) ready — ${fresh.length} in the queue`)
+    // The sessions taken back are in hand by now, and keep theirs.
+    runner.sweepProfiles(this.#hand.tickets)
   }
 
   async #release(): Promise<void> {
@@ -522,6 +525,7 @@ export class Scheduler {
         this.#at.rotation = nowSeconds()
         await rotateLogs(runner)
       }
+      await settleOrca()
     }
     // Written in the history where they are made, and born even while paused.
     bornOfSchedules(runner)

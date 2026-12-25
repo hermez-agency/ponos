@@ -17,7 +17,7 @@ import { which } from "./shell.ts"
 type Computer = Config["computer"]
 
 /** `[computer] command` as the words a process is started with. */
-function commandWords({ command }: Computer): [string, ...string[]] {
+export function commandWords({ command }: Computer): [string, ...string[]] {
   const [first = SERVER, ...rest] = split(command) ?? []
   return [first, ...rest]
 }
