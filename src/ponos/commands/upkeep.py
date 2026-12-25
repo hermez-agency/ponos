@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from .. import config as config_module
-from .. import db, environment, pause
+from .. import crossing, db, environment, pause
 from .. import schedules as schedules_module
 from .. import update as update_module
 from .actions import _running
@@ -33,6 +33,8 @@ def command_update(args: argparse.Namespace) -> int:
     """What a run does once an hour, on demand and out loud."""
     if args.environment:
         return _remake_environment()
+    if args.node is not None or args.back:
+        return _cross(args)
     try:
         settings = config_module.load().runner
     except config_module.ConfigError:
@@ -44,6 +46,9 @@ def command_update(args: argparse.Namespace) -> int:
     if not status.stale:
         newest = f"{status.tag}, " if status.tag else ""
         ok(f"already on the newest version ({newest}{status.current[:8]})")
+        tag = crossing.offered()
+        if tag:
+            print(f"  {crossing.describe(tag)}")
         return 0
     print(f"  {update_module.describe(status)}")
     if args.check:
@@ -56,6 +61,31 @@ def command_update(args: argparse.Namespace) -> int:
     for line in update_module.left_alone():
         warn(line)
     ok(f"updated to {status.tag or status.latest[:8]}")
+    return 0
+
+
+def _cross(args: argparse.Namespace) -> int:
+    """`ponos update --node` and `--back`: see crossing.py."""
+
+    def say(line: str) -> None:
+        print(f"  {line}", flush=True)
+
+    try:
+        if args.back:
+            version = crossing.back(say=say)
+            ok(f"back on Python: {version.name}")
+            return 0
+        try:
+            channel = config_module.load().runner.update_channel
+        except config_module.ConfigError as error:
+            # What the other version would refuse to start on.
+            raise crossing.Refused(f"the configuration does not read: {error}") from error
+        archive = Path(args.node).expanduser().resolve() if args.node else None
+        version = crossing.cross(archive, channel, say=say)
+    except crossing.Refused as error:
+        bad(str(error))
+        return 1
+    ok(f"this Ponos runs on Node now: {version.name} — `ponos update --back` returns to Python")
     return 0
 
 

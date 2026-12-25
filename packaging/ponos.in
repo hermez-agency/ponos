@@ -1,0 +1,11 @@
+#!/bin/sh
+# Generated when a version of Ponos is put in use — runs it from its directory.
+set -eu
+
+# `@APP_DIR@` is a link to the version in use, which an update moves in one
+# step. Resolved here, once: every module this process imports comes from the
+# version it started on, even if the link moves while it runs.
+APP_DIR="$(cd -P "@APP_DIR@" && pwd)"
+
+# Its own Node, which setup.sh linked there.
+exec "$APP_DIR/.node/bin/node" "$APP_DIR/dist/main.js" "$@"

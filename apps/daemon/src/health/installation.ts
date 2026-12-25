@@ -3,17 +3,19 @@
  * its database, and the processes a worktree left behind — `health/installation.py`.
  */
 
-import { readFileSync, readlinkSync } from "node:fs"
+import { readlinkSync } from "node:fs"
 import { basename, join } from "node:path"
 
 import { shortId } from "@ponos/core"
 import { ChannelError, type Config } from "@ponos/core/agent"
-import { backups, type Database, disorder, type Drift, drift, going, KNOWN_VERSION, record, TooNew } from "@ponos/db"
+import { backups, type Database, disorder, type Drift, drift, going, KNOWN_VERSION, TooNew } from "@ponos/db"
 
 import type { Channel } from "../channels/channel.ts"
 import { openChannels } from "../channels/open.ts"
 import { namesIn } from "../files.ts"
 import { human } from "../folders.ts"
+import { check as look } from "../installed/remote.ts"
+import { CONTAINER, installed, type Look, remembered } from "../installed/version.ts"
 import { composeProjects, processes, type Process, worktreeOf, worktrees } from "../leftovers.ts"
 import { quoted, which } from "../shell.ts"
 import { check, firstLineOf, fix, type HealthCheck, type HealthDesk, installing, reason } from "./check.ts"
@@ -118,30 +120,17 @@ export function answererChecks(
 
 // -- the version -------------------------------------------------------------------
 
-/** What the last look at the remote found, which `update.py` keeps; "" for what it does not say. */
-function lastLook(state: string): { current: string; latest: string; reason: string; tag: string } {
-  let kept: Record<string, unknown> = {}
-  try {
-    kept = record(readFileSync(join(state, "update.json"), "utf8")) ?? {}
-  } catch {
-    // Never looked: nothing known yet, which reads as “no version check”.
-  }
-  const text = (key: string) => (typeof kept[key] === "string" ? kept[key] : "")
-  return { current: text("current"), latest: text("latest"), reason: text("reason"), tag: text("tag") }
-}
-
 /** This version, the newest one known, and how the one is followed by the other. */
-export function versionChecks(
+export async function versionChecks(
   { config: { runner }, container, state }: Pick<HealthDesk, "config" | "container" | "state">,
   version: string,
-): HealthCheck[] {
+): Promise<HealthCheck[]> {
   const title = "Version"
   const said = "Ponos {{version}}: what changed is in CHANGELOG.md."
   const here = check("machine.version", "info", title, said, { params: { version } })
   // In a container there is nothing to follow: the image is the version.
   if (container) {
-    const evidence = "this is a container: a new version is a new image — docker compose pull && docker compose up -d"
-    return [here, check("machine.version", "info", title, "A container is updated by pulling a new image.", { evidence })]
+    return [here, check("machine.version", "info", title, "A container is updated by pulling a new image.", { evidence: CONTAINER })]
   }
   const channel = runner.update_channel
   const followed =
@@ -153,7 +142,7 @@ export function versionChecks(
     : "runner.auto_update = false: `ponos update` updates by hand."
   return [
     here,
-    newestCheck(lastLook(state)),
+    newestCheck(installed() ? await look(state, channel) : remembered(state)),
     check("machine.update", "info", "Updates", followed, { params: { channel } }),
     check("machine.update", "info", "Updates", updates, { params: { every: String(runner.update_interval_seconds) } }),
   ]
@@ -161,7 +150,7 @@ export function versionChecks(
 
 const short = (commit: string): string => commit.slice(0, 8)
 
-function newestCheck({ current, latest, reason: evidence, tag }: ReturnType<typeof lastLook>): HealthCheck {
+function newestCheck({ current, latest, reason: evidence, tag }: Look): HealthCheck {
   const title = "Version"
   if (evidence) {
     const said = "The newest version could not be compared with this one."

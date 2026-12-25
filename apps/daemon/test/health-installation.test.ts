@@ -81,20 +81,20 @@ test("replies that are not read leave nobody to name", () => {
 
 // -- the version ---------------------------------------------------------------------
 
-test("the version, and what the last look at the remote found", () => {
+test("the version, and what the last look at the remote found", async () => {
   const desk = installationOf()
   const kept = (said: object) => writeFileSync(join(desk.state, "update.json"), JSON.stringify(said))
-  const second = (given = desk) => versionChecks(given, "9.9.9")[1]
-  expect(second()).toMatchObject({ state: "info", said: expect.stringContaining("No version check") })
+  const second = async (given = desk) => (await versionChecks(given, "9.9.9"))[1]
+  expect(await second()).toMatchObject({ state: "info", said: expect.stringContaining("No version check") })
   const [current, newer] = ["a".repeat(40), "b".repeat(40)]
   kept({ current, latest: newer, tag: "v9.9.9" })
-  expect(linesOf(versionChecks(desk, "9.9.8"))).toContain("aaaaaaaa installed, v9.9.9 (bbbbbbbb) available.")
-  expect(second()?.state).toBe("warn")
+  expect(linesOf(await versionChecks(desk, "9.9.8"))).toContain("aaaaaaaa installed, v9.9.9 (bbbbbbbb) available.")
+  expect((await second())?.state).toBe("warn")
   kept({ current, latest: current })
-  expect(second()?.state).toBe("ok")
+  expect((await second())?.state).toBe("ok")
   kept({ reason: "git fetch: no network" })
-  expect(second()).toMatchObject({ state: "warn", evidence: "git fetch: no network" })
-  const image = versionChecks({ ...desk, container: true }, "9.9.9")
+  expect(await second()).toMatchObject({ state: "warn", evidence: "git fetch: no network" })
+  const image = await versionChecks({ ...desk, container: true }, "9.9.9")
   expect(new Set(image.map(({ state }) => state)), "an image is its version").toEqual(new Set(["info"]))
 })
 

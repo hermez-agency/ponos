@@ -4,6 +4,7 @@ import { join } from "node:path"
 
 import { tell } from "@ponos/daemon/control.js"
 import { foreground } from "@ponos/daemon/daemon.js"
+import { installNewer } from "@ponos/daemon/installed/newer.js"
 import { askLaunch, launchAnswer } from "@ponos/daemon/launches.js"
 import { pass } from "@ponos/daemon/pass.js"
 import { Busy, currentPause, type HistoryEntry, scheduler, scheduling, StoreError } from "@ponos/db"
@@ -42,6 +43,7 @@ export async function run(here: Here, given: Values): Promise<number> {
   // `run` is a scheduler too while it lasts: one that asks it to look must not kill it.
   process.on("SIGUSR1", () => {})
   try {
+    if (await installNewer(runner)) say("    updated — the next run uses it")
     results = await pass(runner, { reference, announceIdle: process.stdout.isTTY === true, ...(limit !== undefined && { limit }) })
   } catch (error) {
     if (!(error instanceof StoreError)) throw error

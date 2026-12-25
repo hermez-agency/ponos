@@ -9,14 +9,15 @@ import { fileURLToPath } from "node:url"
 import { Sessions } from "@ponos/console/alone/sessions.js"
 import { consoleToken, tokenOutOfReach } from "@ponos/console/alone/way-in.js"
 import { trim } from "@ponos/core"
-import { which } from "@ponos/core/agent"
+import { isInstalled, which } from "@ponos/core/agent"
+import { leftAlone, writeUnits } from "@ponos/daemon/installed/files.js"
+import { installed } from "@ponos/daemon/installed/version.js"
 import { OAuth } from "@ponos/db"
 
 import type { Values } from "../arguments.ts"
 import type { Here } from "../here.ts"
-import { complain, dim, Exit, ok, refused, say, title } from "../terminal.ts"
+import { bad, complain, dim, Exit, ok, refused, say, title, warn } from "../terminal.ts"
 import { readOr, services } from "./status.ts"
-import { unported } from "./unported.ts"
 
 /** A systemctl that says what it does on this terminal; its code. */
 export function systemctl(...words: string[]): number {
@@ -24,10 +25,11 @@ export function systemctl(...words: string[]): number {
 }
 
 /**
- * Until the switch (PON-882), the units of this account start the installed Ponos: stopping them
- * from here would stop the runner this rewrite is not. Lifted with `stateDir`'s own refusal.
+ * The units of an account start its installed Ponos: stopping them from a checkout would stop a
+ * runner it is not. Refused as `stateDir` refuses its state.
  */
 export function refuseInstalledServices(): void {
+  if (isInstalled()) return
   const units = join(trim(process.env["XDG_CONFIG_HOME"] ?? "") || join(homedir(), ".config"), "systemd", "user")
   const service = join(units, "ponos.service")
   if (existsSync(service)) throw new Exit(2, `ponos: ${service} belongs to the installed Ponos: use its own \`ponos\``)
@@ -52,8 +54,27 @@ export function off(): number {
   return code
 }
 
-/** Writing the units is the installer's, which knows the launcher they start. */
-export const on = (): number => (which("systemctl") ? unported("service on", "PON-879") : withoutSystemd())
+/** The units written again, so that what is started is this installation; whether they were. */
+export function unitsWritten(): boolean {
+  const own = installed()
+  if (own && writeUnits(own.app)) return systemctl("daemon-reload") === 0
+  for (const line of own ? leftAlone(own.app) : ["this Ponos was not installed by install.sh: it has no units"]) bad(line)
+  return false
+}
+
+export function on(here: Here): number {
+  if (!which("systemctl")) return withoutSystemd()
+  refuseInstalledServices()
+  const { runner, web } = here.config
+  if (!unitsWritten()) return 1
+  // Restarted rather than `--now`, which leaves a daemon already running on its old unit. It costs
+  // no session: they are not the daemon's children, and the one that comes up takes them back.
+  const code = systemctl("enable", "ponos.service") || systemctl("restart", "ponos.service")
+  if (code === 0) ok(`daemon enabled — ${runner.max_concurrent} place(s), ${runner.max_concurrent_per_project} per project`)
+  if (systemctl("enable", "--now", "ponos-web.service") === 0) ok(`console enabled — http://${web.host}:${web.port}`)
+  else warn("the console's unit refused to start — journalctl --user -u ponos-web")
+  return code
+}
 
 function withoutSystemd(): 1 {
   complain("systemd not available")
@@ -76,7 +97,7 @@ export function run(here: Here, given: Values): number {
     return 0
   }
   const [host, port] = [given.text("host"), given.number("port")]
-  const server = fileURLToPath(new URL("../../server.ts", import.meta.resolve("@ponos/console/alone/console.js")))
+  const server = fileURLToPath(new URL("../../server.js", import.meta.resolve("@ponos/console/alone/console.js")))
   const command = [process.execPath, server, ...(host ? ["--host", host] : []), ...(port ? ["--port", String(port)] : [])]
   // In this process: its service stops the console itself, not a parent of it.
   process.chdir(dirname(server))

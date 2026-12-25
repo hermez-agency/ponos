@@ -622,6 +622,16 @@ def _add_setup_commands(subparsers: argparse._SubParsersAction[argparse.Argument
         action="store_true",
         help="make the environment of the version in use again, and nothing else",
     )
+    updating.add_argument(
+        "--node",
+        nargs="?",
+        const="",
+        metavar="ARCHIVE",
+        help="move to the version of Ponos that runs on Node: the newest, or this archive",
+    )
+    updating.add_argument(
+        "--back", action="store_true", help="go back from it to the last version that ran on Python"
+    )
     updating.set_defaults(function=command_update)
 
     opener = subparsers.add_parser("open", help="open a ponos:// session link")

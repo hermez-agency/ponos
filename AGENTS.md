@@ -230,6 +230,10 @@ le lundi — CONTRIBUTING.md, « Dependencies ».
 - `apps/` (`console`, `daemon`, `cli`) et `packages/` (`core`, `db`, `chat`) — la
   réécriture. `core` et `chat` sont partagés avec un autre produit : ni disque, ni
   réseau, ni notion de ticket dans `chat` (oxlint le refuse).
+- `packaging/` et `scripts/pack.mjs` — installer, mettre à jour et mettre en image la version Node :
+  rien n'en est distribué avant la bascule. `src/ponos/crossing.py` y passe une installation Python
+  (`ponos update --node`) et l'en ramène ; `packaging/proof/` le prouve dans des conteneurs neufs. Tout est dans
+  `notes/reecriture-typescript/passage.md`.
 - `bin/ponos.in` — gabarit du script installé par `install.sh`
   (`@APP_DIR@` et `@PYTHON@` y sont substitués).
 - `tests/test_<module>.py` — la suite du cœur, un fichier par module, sans

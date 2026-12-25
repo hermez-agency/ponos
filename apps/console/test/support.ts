@@ -58,7 +58,7 @@ export async function pythonConsole(at: Home, code = ""): Promise<string> {
 
 /** The built console on that home, as it will be run — `pnpm run build` first; `hears` what it prints. */
 export async function builtConsole(at: Home, hears?: (said: string) => void): Promise<string> {
-  const { address, said } = await started(process.execPath, ["server.ts"], { ...at.environment, PORT: "0" })
+  const { address, said } = await started(process.execPath, ["server.js"], { ...at.environment, PORT: "0" })
   hears?.(said)
   return address
 }

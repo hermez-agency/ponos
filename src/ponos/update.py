@@ -209,8 +209,15 @@ def _look(app: Path, channel: str = "release") -> Status:
         latest = git.git(["rev-parse", "FETCH_HEAD"], app).out
         if not current or not latest:
             return Status(reason=f"nothing to compare in {app}")
+        if _is_python(app, current) and not _is_python(app, latest):
+            # Installed as an update, it would not start: another road leads there.
+            return Status(reason=f"{latest[:8]} runs on Node: `ponos update --node` moves to it")
         return _between(app, Status(current=current, latest=latest))
     return _release(app)
+
+
+def _is_python(app: Path, commit: str) -> bool:
+    return git.git(["cat-file", "-e", f"{commit}:src/ponos/__main__.py"], app).ok
 
 
 def _release(app: Path) -> Status:
@@ -400,6 +407,9 @@ def install_newer(
     if not settings.auto_update:
         return False
     status = check(channel=settings.update_channel)
+    from . import crossing
+
+    crossing.tell(say, notify)
     if status.reason:
         say(f"  ! version not checked: {status.reason}")
         return False

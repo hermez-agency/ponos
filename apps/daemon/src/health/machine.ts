@@ -315,7 +315,7 @@ export async function diskChecks(runner: Runner, state: string): Promise<HealthC
   }
   found.push(...tidyChecks(runner), freeCheck(runner, freeDiskMb(state)), residueCheck(join(state, "worktrees")))
   const last = tidiedAt()
-  if (last) found.push(check("machine.tidy", "info", "Tidying", "Last tidied {{at}}.", { params: { at: minuteOf(new Date(last * 1000)) } }))
+  if (last) found.push(check("machine.tidy", "info", "Tidying", "Last tidied {{at}}.", { params: { at: minuteOf(new Date(last)) } }))
   return found
 }
 
