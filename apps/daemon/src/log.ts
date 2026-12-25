@@ -9,17 +9,15 @@
  * **Nothing secret reaches either**: a trace carries what failed, and a token is often part of it.
  */
 
-import { closeSync, openSync, readSync, renameSync, statSync, writeSync } from "node:fs"
-import { dirname, join } from "node:path"
+import { closeSync, renameSync, statSync, writeSync } from "node:fs"
+import { dirname } from "node:path"
 
-import { firstLine, lines, masked } from "@ponos/core"
-import { logsDir, openPrivate, privateDir } from "@ponos/db"
+import { firstLine, masked } from "@ponos/core"
+import { journalPath, journalTail, openPrivate, privateDir } from "@ponos/db"
 
 /** A megabyte a file, five kept: a few weeks of a busy runner, and nothing that fills a disk. */
 const SIZE = 1_000_000
 const KEPT = 5
-/** What is read at most of its end. */
-const TAIL_BYTES = 256_000
 
 type Level = "INFO" | "WARNING" | "ERROR"
 
@@ -39,7 +37,8 @@ export function closeJournal(): void {
   opened = null
 }
 
-export const journalPath = (state: string): string => join(logsDir(state), "ponos.log")
+/** Read by the console too, which never loads the daemon. */
+export { journalPath, journalTail }
 
 const two = (value: number) => String(value).padStart(2, "0")
 const stampOf = (now: Date) =>
@@ -87,24 +86,4 @@ export const log = {
   quiet: (message: string): void => {
     if (opened) keep(opened, "INFO", masked(opened.mask(message)))
   },
-}
-
-/** The last lines of `ponos.log`: none when it was never written. */
-export function journalTail(state: string, count = 500): string[] {
-  let file: number
-  try {
-    file = openSync(journalPath(state), "r")
-  } catch {
-    return []
-  }
-  try {
-    const { size } = statSync(journalPath(state))
-    const from = Math.max(0, size - TAIL_BYTES)
-    const read = Buffer.alloc(size - from)
-    readSync(file, read, 0, read.length, from)
-    // The first line was cut in the middle.
-    return lines(read.toString("utf8")).slice(from > 0 ? 1 : 0).slice(-count)
-  } finally {
-    closeSync(file)
-  }
 }

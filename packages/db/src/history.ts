@@ -67,6 +67,13 @@ export function lastOutcomes(board: Database, limit = 20): HistoryEntry[] {
   return entriesOf(rows.toReversed())
 }
 
+/** The lines that say a schedule made this ticket, the latest first: which one, and its name then. */
+export function birthsOf(board: Database, ticket: string): { schedule: string; name: string }[] {
+  const which = and(eq(history.status, "scheduled"), eq(sql`replace(${history.ticket}, '-', '')`, bare(ticket)))
+  const rows = quietly([], () => board.read((orm) => orm.select().from(history).where(which).orderBy(desc(history.id)).all()))
+  return entriesOf(rows).map((entry) => ({ schedule: bare(text(entry["schedule"])), name: text(entry["from"]) }))
+}
+
 function window(after: string, before: string) {
   return and(gte(history.at, after), lt(history.at, before))
 }

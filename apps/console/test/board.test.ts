@@ -75,6 +75,34 @@ describe("the board", () => {
     expect(tickets.filter(({ column }) => column === "done")).toHaveLength(53)
   })
 
+  test("the page of every ticket says what the installed console says of it", async () => {
+    const { tickets } = await boards()
+    const opened = new Map<string, Card>()
+    for (const { id, title } of tickets.filter((ticket) => !/^Fini [1-5]/.test(ticket.title))) {
+      const path = `/api/tickets/${String(id)}`
+      const [python, built] = await Promise.all(
+        [consoles.python, consoles.built].map((address) => ask(address, "GET", path, { headers: KEY })),
+      )
+      expect([python?.status, built?.status], title).toEqual([200, 200])
+      const [theirs, ours] = [python, built].map((said) => still({ tickets: [said?.body] }).tickets[0])
+      expect(ours, title).toEqual(theirs)
+      if (ours) opened.set(title, ours)
+    }
+    expect(opened.get("bug: un titre qui le dit")).toMatchObject({ progress: "", earlier: { said: "fusion refusée", at: "" } })
+    expect(opened.get("Brouillon")).toMatchObject({ estimate: { basis: "type" }, on: "préviens-moi" })
+    expect(opened.get("Relecture")).toMatchObject({ result: expect.stringContaining("Livré"), results: [{ version: 1 }], validation_inherited: "" })
+    expect(opened.get("En cours")).toMatchObject({ model_in_use: { full: "claude-opus-4-8", ran: true }, duration: 2.5 })
+    expect(opened.get("Lancé")).toMatchObject({ workflow_runs: [{ name: "Rédaction", status: "running" }] })
+    const schedules = ["Digest — 2026-11-05", "Né d’une récurrence partie", "Né avant les liens", "Digest — 2026-11-06"].map((title) => opened.get(title)?.["schedule"])
+    expect(schedules).toMatchObject([
+      { name: "Digest", exists: true },
+      { name: "Partie", exists: false },
+      { name: "Digest", exists: true },
+      { name: "Digest", exists: true },
+    ])
+    expect(opened.get("Digest — 2026-12-24")).not.toHaveProperty("schedule")
+  }, 60_000)
+
   test.each([
     `project=${project}&type=code&subtype=bug`,
     `project=${project}&subtype=bug&model=claude-haiku-4-5`,

@@ -9,9 +9,10 @@ import type { Server } from "srvx"
 import { serve as listen } from "srvx/node"
 
 import { inContainer } from "@ponos/core/agent"
+import { maskedPath } from "@ponos/db"
 import { rememberToken } from "./way-in.ts"
 
-import type { Let } from "./answers.ts"
+import { type Let, refused } from "./answers.ts"
 import { builtFiles } from "./built.ts"
 import { type ConsoleOptions, PonosConsole } from "./console.ts"
 import { Guard } from "./guard.ts"
@@ -86,7 +87,15 @@ export async function serve(options: ServeOptions): Promise<Serving | number> {
     manual: true,
     silent: true,
     gracefulShutdown: false,
-    fetch: (request) => guard.answer(request, request.ip ?? ""),
+    fetch: async (request) => {
+      try {
+        return await guard.answer(request, request.ip ?? "")
+      } catch (error) {
+        // Before any route: the server would answer an empty 500, and nobody would know why.
+        console.journal(`${request.method} ${maskedPath(new URL(request.url).pathname)} failed`, error instanceof Error ? error : new Error(String(error)))
+        return refused(500, "the console could not answer — see its journal")
+      }
+    },
   })
   try {
     await listening(server)

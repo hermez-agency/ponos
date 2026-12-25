@@ -18,6 +18,7 @@ import {
   Ledger,
   openDatabase,
   recentNotifications,
+  Run,
   schema,
   scheduling,
   updateTicket,
@@ -364,6 +365,10 @@ async function serving({ alone = false, said = {}, ...options }: Partial<ServeOp
     findIdeas: () => Promise.reject(new Error("no idea was asked for")),
     scoreIdeas: async () => "",
     pullRequest: async () => ({ checks: [], files: [] }),
+    launch: async () => ({ status: "started", message: "" }),
+    fork: async () => {},
+    message: async () => false,
+    branch: async () => "",
     health: async () => ({ checks: [], problems: 0, checked_at: "" }),
     fixHealth: async () => "",
     ...said,
@@ -394,6 +399,71 @@ test.each([
   const { asked, page, post } = await serving()
   expect((await post(`/api/tickets/${page}/status`, { column })).status).toBe(200)
   expect(asked).toContain(action)
+})
+
+test.each([
+  ["started", "", ["launched", "forced"]],
+  ["full", "2 of 2", []],
+])("a ticket run now is what the daemon says: %s", async (status, message, audited) => {
+  const given: [string, boolean][] = []
+  const { address, page, post } = await serving({
+    said: {
+      launch: async (ticket, force) => {
+        given.push([ticket, force])
+        return { status, message }
+      },
+    },
+  })
+  expect((await post(`/api/tickets/${page}/launch`, { force: true })).body).toEqual({ status, message })
+  expect(given).toEqual([[page, true]])
+  const { entries } = (await ask(address, "GET", `/api/tickets/${page}/audit`, { headers: KEY })).body as { entries: { action: string; detail: string }[] }
+  expect(entries.flatMap(({ action, detail }) => [action, detail])).toEqual(audited)
+})
+
+test("nothing is run now while Ponos is paused, nor without a daemon", async () => {
+  const { page, post } = await serving({ alone: true })
+  const launched = async () => (await post(`/api/tickets/${page}/launch`)).body
+  expect(await launched()).toMatchObject({ status: "refused", message: expect.stringContaining("the daemon does not answer") })
+  await post("/api/runner/pause", { mode: "drain" })
+  expect(await launched()).toEqual({ status: "refused", message: "Ponos is paused — resume it first" })
+})
+
+test("a word to a running session reaches it, and is no comment", async () => {
+  const heard: unknown[] = []
+  const { address, page, post } = await serving({
+    said: {
+      message: async (_ticket, said) => {
+        heard.push(said)
+        return true
+      },
+    },
+  })
+  expect((await post(`/api/tickets/${page}/talk`, { text: "Plutôt en bleu.", mode: "follow" })).status).toBe(200)
+  expect(heard).toEqual([{ text: "Plutôt en bleu.", comment: expect.stringMatching(/\nPlutôt en bleu\.$/), mode: "follow" }])
+  const { messages } = (await ask(address, "GET", `/api/tickets/${page}/talk`, { headers: KEY })).body as { messages: unknown[] }
+  expect(messages).toEqual([])
+})
+
+test("a ticket starts again from a step once the daemon wrote it down, and not when it refuses", async () => {
+  const { at, page, post, says, console: open } = await serving({ alone: true })
+  const heard: unknown[] = []
+  let answer: [number, string] = [409, "a new session cannot start from this step"]
+  const daemon = createServer(async (asked, answering) => {
+    if (asked.url === "/fork") heard.push(await json(asked))
+    answering.writeHead(answer[0]).end(answer[1])
+  })
+  await new Promise<void>((ready) => daemon.listen(join(at.state, "daemon.sock"), ready))
+  onTestFinished(() => void daemon.close())
+  const run = Run.start(opened(at.state), { ticket: page }, { describe: () => [] })
+  run.end("failed")
+  open.tickets.ledger.update(page, { [PROPERTIES.status]: STATUS.blocked })
+  const path = `/api/runs/${run.id}/fork`
+  expect(await post(path, { position: 3 })).toMatchObject({ status: 409, body: { error: answer[1] } })
+  expect(says()).toBe(STATUS.blocked)
+  answer = [200, "{}"]
+  expect((await post(path, { position: 3, text: "Autrement." })).body).toEqual({ ticket: page, run: run.id, position: 3, status: STATUS.ready })
+  expect(heard.at(-1)).toEqual({ run: run.id, position: 3, message: "Autrement." })
+  await expect.poll(says).toBe(STATUS.ready)
 })
 
 test("a session is ended by the daemon on its socket, which is waited for", async () => {

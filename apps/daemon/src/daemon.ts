@@ -101,7 +101,7 @@ async function heeding(state: string, signals: Signals, serving: Serving): Promi
       wake: () => signals.nudge(),
       reload: () => signals.end("reload"),
       stop: endSession,
-      asks: consoleAsks(() => serving.runner),
+      asks: consoleAsks(() => serving.runner, () => signals.nudge()),
     })
   } catch (error) {
     log.warning(`no order can be heard on ${socket}: ${firstLine(error)}`)

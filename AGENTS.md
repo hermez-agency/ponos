@@ -115,6 +115,7 @@ La réécriture, depuis la racine :
 pnpm run check  # tout ce que dit la CI : lint (oxlint), build, types, tests (Vitest) — quelques secondes
 python3 scripts/parity.py          # l'inventaire de parite.md, relu dans le code
 python3 scripts/db_schema.py       # après une migration ajoutée à db.py : les mêmes tables pour packages/db (un test le vérifie)
+uv run python scripts/measure-rewrite.py  # mémoire, démarrage et réponses, face au Python (`pnpm run build` d'abord)
 scripts/consume-packages.sh        # core et chat installés par git depuis un projet vide, au dernier commit
 ```
 

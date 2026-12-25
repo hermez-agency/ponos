@@ -39,6 +39,12 @@ export interface PullRequestSaid {
   files: { path: string; additions: number; deletions: number }[]
 }
 
+/** What « Run now » came to: `started`, `full` when every place is taken, or `refused` and why. */
+export interface Launched {
+  status: string
+  message: string
+}
+
 export interface Daemon {
   /** Look at the board now, rather than at the next look. Nothing, when none runs. */
   wake: () => void
@@ -53,6 +59,14 @@ export interface Daemon {
   scoreIdeas: (ids: readonly number[]) => Promise<string>
   /** What GitHub says of a pull request now; empty lists where it says nothing. */
   pullRequest: (url: string) => Promise<PullRequestSaid>
+  /** Give a ticket a free place now; `force`, one past the limit, once. */
+  launch: (ticket: string, force: boolean) => Promise<Launched>
+  /** Write down that a run's ticket starts again from this step of it. */
+  fork: (run: number, position: number, message: string) => Promise<void>
+  /** Hand a word to the ticket's running session; false when none runs that would hear it. */
+  message: (ticket: string, said: { text: string; comment: string; mode: string }) => Promise<boolean>
+  /** The branch a ticket left in its project's clone, "" for none. */
+  branch: (ticket: string) => Promise<string>
   /** Whether the installation can run a ticket, checked now. */
   health: () => Promise<HealthReport>
   /** Make a fix a check offered, confirmed by whoever asked; what was done. */
@@ -88,6 +102,10 @@ export function socketDaemon(state: string): Daemon {
     findIdeas: async (project) => JSON.parse(await asked("/ideas/find", { project })),
     scoreIdeas: async (ids) => (JSON.parse(await asked("/ideas/score", { ids })) as { error: string }).error,
     pullRequest: async (url) => JSON.parse(await asked("/pull-request", { url })),
+    launch: async (ticket, force) => JSON.parse(await asked("/launch", { ticket, force })),
+    fork: async (run, position, message) => void (await asked("/fork", { run, position, message })),
+    message: async (ticket, said) => (JSON.parse(await asked("/message", { ticket, ...said })) as { reached: boolean }).reached,
+    branch: async (ticket) => (JSON.parse(await asked("/branch", { ticket })) as { branch: string }).branch,
     health: async () => JSON.parse(await asked("/health", {})),
     fixHealth: async (fix) => (JSON.parse(await asked("/health/fix", { ...fix, confirmed: true })) as { done: string }).done,
   }

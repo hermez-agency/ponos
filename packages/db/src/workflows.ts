@@ -10,7 +10,7 @@
 
 import { randomUUID } from "node:crypto"
 
-import { casefold, flat, head, Invalid, length, lines, PROJECTLESS_ID, said, trim, trimEnd } from "@ponos/core"
+import { bare, casefold, flat, head, Invalid, length, lines, PROJECTLESS_ID, said, trim, trimEnd } from "@ponos/core"
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm"
 
 import { stamp } from "./clock.ts"
@@ -112,6 +112,15 @@ export function workflowRunsOf(board: Database, workflow: string, limit = 50): W
       .orderBy(desc(workflowRuns.created_at), desc(sql`rowid`))
       .limit(limit)
       .all(),
+  )
+  return rows.map(runOf)
+}
+
+/** The executions launched from a ticket, the latest first. */
+export function workflowRunsFrom(board: Database, ticket: string): WorkflowRun[] {
+  const which = eq(workflowRuns.ticket, bare(ticket))
+  const rows = board.read((orm) =>
+    orm.select().from(workflowRuns).where(which).orderBy(desc(workflowRuns.created_at), desc(sql`rowid`)).limit(50).all(),
   )
   return rows.map(runOf)
 }

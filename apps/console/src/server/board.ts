@@ -50,6 +50,7 @@ import {
   currentPause,
   currentPhases,
   endedRuns,
+  getTicket,
   heldReasons,
   type JournalLine,
   type Page,
@@ -297,43 +298,86 @@ function compared(one: string, other: string): number {
   return one < other ? -1 : 1
 }
 
-function drawn(console: PonosConsole, pages: readonly Page[]): BoardShown & { tickets: BoardTicket[] } {
+/** The tickets a card comes after. One named that is not there any more can never be done: it holds nothing back. */
+function awaited(page: Page, known: (id: string) => Page | undefined): Page[] {
+  const id = bare(page.id)
+  return related(cell(page, "after")).flatMap((one) => (one === id ? [] : (known(one) ?? [])))
+}
+
+/**
+ * How a ticket is read as a card: its row with the move it is making, and what it wears that
+ * is not in the row — asked of the database once here, whether for a whole board or, with
+ * `ticket`, for one.
+ */
+function reading(console: PonosConsole, ticket = "") {
   const { board, config, outbox } = console
   const { ledger } = console.tickets
   const indexes = { projects: projectIndex(ledger.query("projects")), goals: goalIndex(ledger.query("goals")) }
-  const known = new Map(pages.map((page) => [bare(page.id), page]))
-  const [moves, refusals] = [outbox.marks(), new Map(boardConflicts(board, "tickets").map((line) => [bare(line.page), line]))]
-  const [stops, checks, sentBack] = [causes(board), ciRows(board), reworkCounts(board)]
-  const [phases, worked] = [currentPhases(board), spans(board)]
-  const heldBy = holding(console)
+  const [moves, stops, checks, sentBack] = [outbox.marks(), causes(board), ciRows(board), reworkCounts(board)]
+  const [phases, worked] = [currentPhases(board), spans(board, ticket)]
   let paid: ReturnType<typeof paidTickets> | undefined
+  return {
+    goals: indexes.goals,
+    row: (page: Page) => moving(cardOf(page, indexes, config.runner.session_host), moves.get(bare(page.id))),
+    wearing: (page: Page, card: Moving, after: readonly Page[]) => {
+      const { id, column, pull_request } = card
+      const phase = column === "running" ? phases.get(id) : undefined
+      return {
+        ...card,
+        // The last pass's line, on a card nobody has started again, would say two states at once.
+        progress: column === "ready" || column === "draft" ? "" : card.progress,
+        block: column === "blocked" ? describeBlock(knownBlock(cell(page, "block")) || (stops.get(id) ?? "")) : null,
+        ci: ciCard(column === "review" ? checks.get(id) : null, pull_request, {
+          retries: sentBack.get(id)?.count ?? 0,
+          limit: config.review.ci_retries,
+        }),
+        phase: phase ? { key: phase.phase, detail: phase.detail, since: phase.since } : null,
+        worktime: workTime(worked.get(id) ?? [], column),
+        after: after.map((other) => {
+          return { id: bare(other.id), public_id: other.public_id, title: other.title, column: columnOf(statusOf(other)) }
+        }),
+      }
+    },
+    /** What a card not started yet is likely to cost and take. */
+    estimate: (card: Row) => {
+      const asked = { ...card, kind: kindOf(card.type) || card.kind, ticket: card.id }
+      return estimateTicket(asked, (paid ??= paidTickets(endedRuns(board))))
+    },
+  }
+}
+
+/**
+ * One ticket as its page reads it: its card, and the line that card no longer draws. A draft
+ * is estimated too, its page being opened before it is put in Ready.
+ */
+export function ticketCard(console: PonosConsole, id: string) {
+  const { ledger } = console.tickets
+  const page = ledger.page(id)
+  const known = (one: string) => {
+    const found = getTicket(console.board, one)
+    return found ? ledger.page(found.id) : undefined
+  }
+  const { row, wearing, estimate } = reading(console, bare(id))
+  const line = row(page)
+  const card = wearing(page, line, awaited(page, known))
+  const waits = card.column === "ready" || card.column === "draft"
+  return { ...card, ...(waits && { estimate: estimate(line) }), said: card.progress ? "" : line.progress }
+}
+
+function drawn(console: PonosConsole, pages: readonly Page[]): BoardShown & { tickets: BoardTicket[] } {
+  const { board, config } = console
+  const byId = new Map(pages.map((page) => [bare(page.id), page]))
+  const refusals = new Map(boardConflicts(board, "tickets").map((line) => [bare(line.page), line]))
+  const { goals, row, wearing, estimate } = reading(console)
+  const heldBy = holding(console)
 
   const tickets = pages.map((page) => {
-    const id = bare(page.id)
-    const card = settled(moving(cardOf(page, indexes, config.runner.session_host), moves.get(id)), refusals.get(id))
-    const { column, pull_request } = card
-    // A ticket named that is not there any more can never be done: it holds nothing back.
-    const after = related(cell(page, "after")).flatMap((one) => (one === id ? [] : (known.get(one) ?? [])))
-    const phase = column === "running" ? phases.get(id) : undefined
+    const card = settled(row(page), refusals.get(bare(page.id)))
+    const after = awaited(page, (one) => byId.get(one))
     return {
-      ...card,
-      // The last pass's line, on a card nobody has started again, would say two states at once.
-      progress: column === "ready" || column === "draft" ? "" : card.progress,
-      block: column === "blocked" ? describeBlock(knownBlock(cell(page, "block")) || (stops.get(id) ?? "")) : null,
-      ci: ciCard(column === "review" ? checks.get(id) : null, pull_request, {
-        retries: sentBack.get(id)?.count ?? 0,
-        limit: config.review.ci_retries,
-      }),
-      phase: phase ? { key: phase.phase, detail: phase.detail, since: phase.since } : null,
-      worktime: workTime(worked.get(id) ?? [], column),
-      after: after.map((other) => {
-        return { id: bare(other.id), public_id: other.public_id, title: other.title, column: columnOf(statusOf(other)) }
-      }),
-      ...(column === "ready" && {
-        estimate: estimateTicket(
-          { ...card, kind: kindOf(card.type) || card.kind, ticket: id },
-          (paid ??= paidTickets(endedRuns(board))),
-        ),
+      ...wearing(page, card, after),
+      ...(card.column === "ready" && {
+        estimate: estimate(card),
         held: heldBy(card, after.filter((other) => !FINISHED.includes(statusOf(other)))),
       }),
     }
@@ -355,7 +399,7 @@ function drawn(console: PonosConsole, pages: readonly Page[]): BoardShown & { ti
     priority: true,
     plan: true,
     columns: COLUMNS.map((key) => ({ key, name: STATUS[key] })),
-    choices: choices(indexes.goals),
+    choices: choices(goals),
     subtypes: SUBTYPES.map(describeSubtype),
     model: config.runner.model,
     places: config.runner.max_concurrent,
