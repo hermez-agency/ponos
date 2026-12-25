@@ -11,9 +11,10 @@
 
 import { request } from "node:http"
 import { join } from "node:path"
+import { createInterface } from "node:readline"
 import { text } from "node:stream/consumers"
 
-import type { shownIdea } from "@ponos/core"
+import type { shownIdea, StreamEvent } from "@ponos/core"
 import type { Look } from "@ponos/db/versions"
 
 import { Refusal } from "./answers.ts"
@@ -22,6 +23,7 @@ import type { FixAsked, HealthReport } from "./health.ts"
 /** In ms: a session has a minute to go, and a worktree a container filled takes its time to empty. */
 const PATIENCE = 15 * 60_000
 const ABSENT = "the daemon does not answer: it runs every session — start it, then try again"
+const CUT = "the daemon stopped while this was being answered — send the message again"
 
 export type StopAction = "pause" | "abandon"
 
@@ -133,6 +135,37 @@ export interface SetupSaid {
   channels: { state: string; active: string[] }
 }
 
+/** One message of a conversation, and what its session is started with. */
+export interface TurnAsked {
+  chat: string
+  session: string
+  resume: boolean
+  /** Another session, cut after that message of it. */
+  fork: readonly [session: string, message: string] | null
+  model: string
+  project: string
+  message: string
+  /** Where this console answers on this machine, "" where it does not. */
+  address: string
+  /** The file that hands the session its key to this console, "" for none. */
+  servers: string
+}
+
+export interface TurnOutcome {
+  ok: boolean
+  stopped: boolean
+  answer: string
+  error: string
+  /** In dollars. */
+  cost: number
+}
+
+export interface Hearing {
+  heard: (event: StreamEvent) => void
+  /** Aborted, it ends the session; the turn then comes to what it had said. */
+  stop: AbortSignal
+}
+
 export interface Daemon {
   /** Look at the board now, rather than at the next look. Nothing, when none runs. */
   wake: () => void
@@ -213,6 +246,12 @@ export interface Daemon {
   reload: () => Promise<void>
   /** Whether the installation can run a ticket, checked now. */
   health: () => Promise<HealthReport>
+  /** Why a message to the workspace could not be answered, "" when it can. */
+  conversationReady: () => Promise<string>
+  /** Answer one message of a conversation, its session heard as it goes. */
+  converse: (asked: TurnAsked, hearing: Hearing) => Promise<TurnOutcome>
+  /** What a light model answers when asked for a conversation's title; "" when it could not say. */
+  titleFor: (chat: string, prompt: string) => Promise<string>
   /** Make a fix a check offered, confirmed by whoever asked; what was done. */
   fixHealth: (asked: FixAsked) => Promise<string>
 }
@@ -233,6 +272,39 @@ export function socketDaemon(state: string): Daemon {
       asking.on("timeout", () => asking.destroy())
       asking.on("error", () => failed(new Refusal(503, ABSENT)))
       asking.end(given && JSON.stringify(given))
+    })
+  const converse = (turn: TurnAsked, { heard, stop }: Hearing) =>
+    new Promise<TurnOutcome>((done, failed) => {
+      // No limit here: a session may be silent for as long as a command of its own runs.
+      const asking = request({ socketPath, path: "/chat/turn", method: "POST" })
+      const halt = () => void asked("/chat/stop", { session: turn.session }).catch(() => {})
+      const over = () => stop.removeEventListener("abort", halt)
+      asking.on("error", () => failed(new Refusal(503, ABSENT)))
+      asking.on("response", (answer) => {
+        const { statusCode = 500 } = answer
+        if (statusCode >= 300) {
+          text(answer).then((said) => failed(new Refusal(statusCode, said || "the daemon could not do it")), failed)
+          return
+        }
+        // Held from here on: a stop asked for before that would have found nothing to stop.
+        if (stop.aborted) halt()
+        else stop.addEventListener("abort", halt)
+        const lines = createInterface({ input: answer })
+        lines.on("line", (line) => {
+          const said = JSON.parse(line) as { event?: StreamEvent; done?: TurnOutcome; failed?: string }
+          if (said.event) heard(said.event)
+          else if (said.done) done(said.done)
+          else failed(new Error(said.failed))
+        })
+        // A daemon killed as it answers: the reader hands on the error of the connection, and unheard it would end the console.
+        lines.on("error", () => lines.close())
+        // Whatever was said before settled it already.
+        lines.on("close", () => {
+          over()
+          failed(new Refusal(503, CUT))
+        })
+      })
+      asking.end(JSON.stringify(turn))
     })
   return {
     wake: () => {
@@ -285,6 +357,9 @@ export function socketDaemon(state: string): Daemon {
     look: async (channel, clock) => JSON.parse(await asked("/update/look", { channel, clock })),
     install: async (channel) => JSON.parse(await asked("/update/install", { channel })),
     reload: async () => void (await asked("/reload")),
+    conversationReady: async () => (JSON.parse(await asked("/chat/ready", {})) as { missing: string }).missing,
+    converse,
+    titleFor: async (chat, prompt) => (JSON.parse(await asked("/chat/title", { chat, prompt })) as { answer: string }).answer,
     health: async () => JSON.parse(await asked("/health", {})),
     fixHealth: async (fix) => (JSON.parse(await asked("/health/fix", { ...fix, confirmed: true })) as { done: string }).done,
   }

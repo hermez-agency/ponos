@@ -3,7 +3,7 @@
  * `web/overview.py`. Drawn again at every reconnection, so nothing here asks a remote.
  */
 
-import { ACCEPTED, localStamp, round } from "@ponos/core"
+import { localStamp, round } from "@ponos/core"
 import { type Config, which } from "@ponos/core/agent"
 import { currentPause, followedSessions, historyTotals, lastPlaces, scheduler, Spending, waitedUntil } from "@ponos/db"
 
@@ -37,25 +37,9 @@ function placesOf(written: Fields, { runner }: Config) {
   }
 }
 
-/** What holds for every conversation: what a message may carry, the dictation, the places. */
-function chatDefaults({ web, openrouter }: Config, path: string | undefined) {
-  const ready = openrouter.key !== ""
-  return {
-    attachments: { max_mb: web.attachment_max_mb, accepted: Object.keys(ACCEPTED).toSorted(), ffmpeg: which("ffmpeg", path) !== "" },
-    dictation: {
-      ready,
-      why: ready ? "" : "Dictation is transcribed by OpenRouter: add an OpenRouter key in the settings",
-      send: web.send_after_transcription,
-    },
-    // The conversations are not here yet (PON-890): none is ever answering.
-    running: 0,
-    limit: Math.max(1, web.chat_max_turns),
-  }
-}
-
 /** `local`: the page asking is on this machine, where alone an update is started. */
 export async function runnerState(console: PonosConsole, local: boolean) {
-  const { board, commands, config, machine, state, upgrade } = console
+  const { board, chats, commands, config, machine, state, upgrade } = console
   const { runner } = config
   const holder = scheduler(state)
   const written = holder ? lastPlaces(board) : null
@@ -90,7 +74,7 @@ export async function runnerState(console: PonosConsole, local: boolean) {
     upgrade: offer,
     spend: cents(spend),
     handled,
-    chat: chatDefaults(config, machine.environment["PATH"]),
+    chat: chats.defaults(),
     commands: OFFERED,
     busy: commands.busy,
   }

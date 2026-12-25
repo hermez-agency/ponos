@@ -21,6 +21,7 @@ import {
   type StreamEvent,
   titleOf,
 } from "@ponos/core"
+import { isFiled } from "@ponos/core/agent"
 import {
   enter,
   forgetFork,
@@ -46,7 +47,7 @@ import { isConcluded, isLost, isSignalled } from "../session/ending.ts"
 import { newSession } from "../session/launch.ts"
 import type { Outcome } from "../session/outcome.ts"
 import { paid, type Paying } from "../session/paid.ts"
-import { isFiled, relocate } from "../session/transcripts.ts"
+import { relocate } from "../session/transcripts.ts"
 import { stopRequested } from "../stopping.ts"
 import { answerIn } from "./answer.ts"
 import type { Browsing, ExecutionDesk, RunningJob } from "./desk.ts"

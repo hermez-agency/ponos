@@ -255,6 +255,7 @@ export class Upgrade {
   /** What a restart would cut, or who holds the installation; "" when nothing does. */
   #busy(): string {
     if (this.#console.commands.busy) return "a command is running"
+    if (this.#console.chats.running > 0) return "a conversation turn is being answered"
     try {
       installing(this.#console.state).release()
       return ""

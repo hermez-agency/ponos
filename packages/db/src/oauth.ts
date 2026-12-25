@@ -373,6 +373,24 @@ export class OAuth {
     return { client, token }
   }
 
+  /** A key that may write, lent to one turn of a conversation for so many seconds: see `takeBack`. */
+  lend(name: string, seconds: number): { client: string; token: string } {
+    const client = CHAT_PREFIX + randomBytes(8).toString("hex")
+    const token = this.#board.write((orm) => {
+      this.#insert(client, name)
+      return issue(orm, "local", client, SCOPES.join(" "), seconds)
+    })
+    return { client, token }
+  }
+
+  /** The turn is over: its key and its client go. The journal of its writes stays. */
+  takeBack(client: string): void {
+    this.#board.write((orm) => {
+      orm.delete(mcpTokens).where(eq(mcpTokens.client, client)).run()
+      orm.delete(mcpClients).where(eq(mcpClients.id, client)).run()
+    })
+  }
+
   /** Every client, with the scope of its live tokens; a conversation's own key is nobody's to list. */
   clients() {
     const live = sql`${mcpTokens.client} = ${mcpClients.id} AND ${mcpTokens.kind} IN ('access', 'refresh', 'local')

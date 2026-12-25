@@ -22,7 +22,7 @@ import { type Config, ConfigError, configDir, installation } from "@ponos/core/a
 import { Busy, ConfigFile, installedKeyring, openDatabase, scheduling, stateDir, Vault } from "@ponos/db"
 import { installed } from "@ponos/db/versions"
 
-import { consoleAsks } from "./asks.ts"
+import { consoleAsks, consoleStreams } from "./asks.ts"
 import { listen } from "./control.ts"
 import { endSession } from "./ending.ts"
 import { launcher } from "./installed/files.ts"
@@ -102,6 +102,7 @@ async function heeding(state: string, signals: Signals, serving: Serving): Promi
       reload: () => signals.end("reload"),
       stop: endSession,
       asks: consoleAsks(() => serving.runner, () => signals.nudge()),
+      streams: consoleStreams(() => serving.runner),
     })
   } catch (error) {
     log.warning(`no order can be heard on ${socket}: ${firstLine(error)}`)

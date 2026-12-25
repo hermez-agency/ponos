@@ -25,6 +25,7 @@ import { getTicket, NotFound, RUNNER_NAME, stamp } from "@ponos/db"
 
 import type { PonosConsole } from "./console.ts"
 import { threadOf } from "./decisions.ts"
+import { touching } from "./touches.ts"
 
 /** What has been said on a ticket, oldest first; `waiting` when the last word is a question a run asked. */
 export function talkOf({ tickets }: PonosConsole, id: string) {
@@ -56,7 +57,11 @@ function opening({ config }: PonosConsole, who: string): { voice: Voice; relayed
  * Without one — or without a daemon to hand it over — it is a comment, under the question it
  * answers when there is one.
  */
-export async function tell(console: PonosConsole, id: string, { text, who, mode }: Told & { mode: string }) {
+export function tell(console: PonosConsole, id: string, said: Told & { mode: string }) {
+  return touching(console, { kind: "ticket", action: "modified", id }, () => heard(console, id, said))
+}
+
+async function heard(console: PonosConsole, id: string, { text, who, mode }: Told & { mode: string }) {
   const { daemon, hub, tickets, vault } = console
   const said = vault.masking.mask(trim(text))
   if (!said) throw new Invalid("nothing to say")

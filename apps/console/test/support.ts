@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from "node:child_process"
 import { once } from "node:events"
-import { cpSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { request } from "node:http"
 import { dirname, join } from "node:path"
 
@@ -25,7 +25,8 @@ export type Home = ReturnType<typeof home>
 export function twin(at: Home): Home {
   const other = anyHome(afterAll)
   const [from, to] = [at, other].map(({ state }) => dirname(dirname(state)))
-  if (from && to) for (const part of ["state", "config"]) cpSync(join(from, part), join(to, part), { preserveTimestamps: true, recursive: true })
+  // `cp -a` and not `cpSync`, which opens to every account the directories it makes.
+  if (from && to) execFileSync("cp", ["-a", join(from, "state"), join(from, "config"), to])
   return { ...other, environment: { ...at.environment, ...other.environment } }
 }
 

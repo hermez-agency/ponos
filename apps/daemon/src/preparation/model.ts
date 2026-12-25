@@ -7,10 +7,9 @@
  */
 
 import { allowedModel, chooseModel, isCode, isFable, type ModelChoice, subtype, titleOf, TYPES, type Voice } from "@ponos/core"
-import { modelGrid } from "@ponos/core/agent"
+import { isSlug, modelGrid } from "@ponos/core/agent"
 import { chosenRun, type TicketRecord } from "@ponos/db"
 
-import { isSlug } from "../provider.ts"
 import { setColumns } from "../reports/columns.ts"
 import { comment } from "../reports/comments.ts"
 import { isRefusal } from "../reports/desk.ts"

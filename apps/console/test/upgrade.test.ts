@@ -51,6 +51,7 @@ function upgrading({ install = async () => ({ ...NEWER, error: "", left: ["a.ser
   const said: string[] = []
   const hub = new Hub()
   const commands = { busy: false }
+  const chats = { running: 0 }
   const daemon = {
     look: vi.fn(async () => found),
     install: vi.fn(install),
@@ -60,6 +61,7 @@ function upgrading({ install = async () => ({ ...NEWER, error: "", left: ["a.ser
     state,
     hub,
     commands,
+    chats,
     daemon: daemon as Partial<Daemon> as Daemon,
     machine: { environment: container ? { PONOS_CONTAINER: "1" } : {}, home: root },
     config: { runner: { auto_update: automatic, update_channel: "release" } },
@@ -68,21 +70,24 @@ function upgrading({ install = async () => ({ ...NEWER, error: "", left: ["a.ser
   const restart = vi.fn()
   const make = () => new Upgrade(console, { restart, poll: 0.02 })
   const published = vi.spyOn(hub, "publish")
-  return { commands, daemon, make, published, restart, state, upgrade: make() }
+  return { chats, commands, daemon, make, published, restart, state, upgrade: make() }
 }
 
 const phase = (upgrade: Upgrade) => upgrade.progress().phase
 const detail = (upgrade: Upgrade) => upgrade.progress().detail
 
 test("a click waits for what a restart would cut, then the version is put in place and both restart", async () => {
-  const { commands, daemon, make, restart, state, upgrade } = upgrading()
+  const { chats, commands, daemon, make, restart, state, upgrade } = upgrading()
   commands.busy = true
   expect(upgrade.start().phase).toBe("waiting")
   await expect.poll(() => detail(upgrade)).toBe("a command is running")
   expect(() => upgrade.start(), "one at a time").toThrow("already under way")
 
-  const held = installing(state)
+  chats.running = 1
   commands.busy = false
+  await expect.poll(() => detail(upgrade)).toBe("a conversation turn is being answered")
+  const held = installing(state)
+  chats.running = 0
   await expect.poll(() => detail(upgrade)).toBe("the daemon is installing an update")
   expect(daemon.install).not.toHaveBeenCalled()
   held.release()

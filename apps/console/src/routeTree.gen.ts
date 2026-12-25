@@ -43,6 +43,11 @@ import { Route as OauthTokenRouteImport } from './routes/oauth/token'
 import { Route as ApiAccountsIndexRouteImport } from './routes/api/accounts/index'
 import { Route as ApiBrowserIndexRouteImport } from './routes/api/browser/index'
 import { Route as ApiBrowserResetRouteImport } from './routes/api/browser/reset'
+import { Route as ApiChatIndexRouteImport } from './routes/api/chat/index'
+import { Route as ApiChatModelsRouteImport } from './routes/api/chat/models'
+import { Route as ApiChatNewRouteImport } from './routes/api/chat/new'
+import { Route as ApiChatSessionsRouteImport } from './routes/api/chat/sessions'
+import { Route as ApiChatTranscribeRouteImport } from './routes/api/chat/transcribe'
 import { Route as ApiDiskIndexRouteImport } from './routes/api/disk/index'
 import { Route as ApiDiskCleanRouteImport } from './routes/api/disk/clean'
 import { Route as ApiFilesFileRouteImport } from './routes/api/files.$file'
@@ -108,6 +113,15 @@ import { Route as ApiWorkflowsIndexRouteImport } from './routes/api/workflows/in
 import { Route as ApiAccountsNumberDeleteRouteImport } from './routes/api/accounts/$number.delete'
 import { Route as ApiAccountsNumberRoleRouteImport } from './routes/api/accounts/$number.role'
 import { Route as ApiBrowserLiveIndexRouteImport } from './routes/api/browser/live/index'
+import { Route as ApiChatChatIndexRouteImport } from './routes/api/chat/$chat.index'
+import { Route as ApiChatChatAguiRouteImport } from './routes/api/chat/$chat.agui'
+import { Route as ApiChatChatDeleteRouteImport } from './routes/api/chat/$chat.delete'
+import { Route as ApiChatChatModelRouteImport } from './routes/api/chat/$chat.model'
+import { Route as ApiChatChatProjectRouteImport } from './routes/api/chat/$chat.project'
+import { Route as ApiChatChatReadRouteImport } from './routes/api/chat/$chat.read'
+import { Route as ApiChatChatRenameRouteImport } from './routes/api/chat/$chat.rename'
+import { Route as ApiChatChatStopRouteImport } from './routes/api/chat/$chat.stop'
+import { Route as ApiChatAttachmentsFileRouteImport } from './routes/api/chat/attachments.$file'
 import { Route as ApiGithubManifestCallbackRouteImport } from './routes/api/github/manifest.callback'
 import { Route as ApiGithubTokenIndexRouteImport } from './routes/api/github/token.index'
 import { Route as ApiGithubTokenForgetRouteImport } from './routes/api/github/token.forget'
@@ -164,11 +178,18 @@ import { Route as ApiWorkflowsWorkflowDeleteRouteImport } from './routes/api/wor
 import { Route as ApiWorkflowsWorkflowLaunchRouteImport } from './routes/api/workflows/$workflow/launch'
 import { Route as ApiBrowserLiveIdentifierIndexRouteImport } from './routes/api/browser/live/$identifier.index'
 import { Route as ApiBrowserLiveIdentifierScreenRouteImport } from './routes/api/browser/live/$identifier.screen'
+import { Route as ApiChatChatAttachmentsIndexRouteImport } from './routes/api/chat/$chat.attachments.index'
+import { Route as ApiChatChatQueueDiscardRouteImport } from './routes/api/chat/$chat.queue.discard'
+import { Route as ApiChatChatQueueSendRouteImport } from './routes/api/chat/$chat.queue.send'
 import { Route as ApiMachineProfilesNameReleaseRouteImport } from './routes/api/machine/profiles.$name.release'
 import { Route as ApiMachineUnblockTicketIndexRouteImport } from './routes/api/machine/unblock/$ticket/index'
 import { Route as ApiMachineUnblockTicketActionRouteImport } from './routes/api/machine/unblock/$ticket/$action'
 import { Route as ApiProjectsProjectImageSlotRouteImport } from './routes/api/projects/$project.image.$slot'
 import { Route as ApiTicketsTicketPreviewsNameRouteImport } from './routes/api/tickets/$ticket.previews.$name'
+import { Route as ApiChatChatAttachmentsFileKeepRouteImport } from './routes/api/chat/$chat.attachments.$file.keep'
+import { Route as ApiChatChatAttachmentsFileRemoveRouteImport } from './routes/api/chat/$chat.attachments.$file.remove'
+import { Route as ApiChatChatQueueWaitingEditRouteImport } from './routes/api/chat/$chat.queue.$waiting.edit'
+import { Route as ApiChatChatQueueWaitingRemoveRouteImport } from './routes/api/chat/$chat.queue.$waiting.remove'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -338,6 +359,31 @@ const ApiBrowserIndexRoute = ApiBrowserIndexRouteImport.update({
 const ApiBrowserResetRoute = ApiBrowserResetRouteImport.update({
   id: '/api/browser/reset',
   path: '/api/browser/reset',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatIndexRoute = ApiChatIndexRouteImport.update({
+  id: '/api/chat/',
+  path: '/api/chat/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatModelsRoute = ApiChatModelsRouteImport.update({
+  id: '/api/chat/models',
+  path: '/api/chat/models',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatNewRoute = ApiChatNewRouteImport.update({
+  id: '/api/chat/new',
+  path: '/api/chat/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatSessionsRoute = ApiChatSessionsRouteImport.update({
+  id: '/api/chat/sessions',
+  path: '/api/chat/sessions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatTranscribeRoute = ApiChatTranscribeRouteImport.update({
+  id: '/api/chat/transcribe',
+  path: '/api/chat/transcribe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiDiskIndexRoute = ApiDiskIndexRouteImport.update({
@@ -665,6 +711,51 @@ const ApiBrowserLiveIndexRoute = ApiBrowserLiveIndexRouteImport.update({
   path: '/api/browser/live/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiChatChatIndexRoute = ApiChatChatIndexRouteImport.update({
+  id: '/api/chat/$chat/',
+  path: '/api/chat/$chat/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatChatAguiRoute = ApiChatChatAguiRouteImport.update({
+  id: '/api/chat/$chat/agui',
+  path: '/api/chat/$chat/agui',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatChatDeleteRoute = ApiChatChatDeleteRouteImport.update({
+  id: '/api/chat/$chat/delete',
+  path: '/api/chat/$chat/delete',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatChatModelRoute = ApiChatChatModelRouteImport.update({
+  id: '/api/chat/$chat/model',
+  path: '/api/chat/$chat/model',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatChatProjectRoute = ApiChatChatProjectRouteImport.update({
+  id: '/api/chat/$chat/project',
+  path: '/api/chat/$chat/project',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatChatReadRoute = ApiChatChatReadRouteImport.update({
+  id: '/api/chat/$chat/read',
+  path: '/api/chat/$chat/read',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatChatRenameRoute = ApiChatChatRenameRouteImport.update({
+  id: '/api/chat/$chat/rename',
+  path: '/api/chat/$chat/rename',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatChatStopRoute = ApiChatChatStopRouteImport.update({
+  id: '/api/chat/$chat/stop',
+  path: '/api/chat/$chat/stop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatAttachmentsFileRoute = ApiChatAttachmentsFileRouteImport.update({
+  id: '/api/chat/attachments/$file',
+  path: '/api/chat/attachments/$file',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiGithubManifestCallbackRoute =
   ApiGithubManifestCallbackRouteImport.update({
     id: '/api/github/manifest/callback',
@@ -970,6 +1061,22 @@ const ApiBrowserLiveIdentifierScreenRoute =
     path: '/api/browser/live/$identifier/screen',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiChatChatAttachmentsIndexRoute =
+  ApiChatChatAttachmentsIndexRouteImport.update({
+    id: '/api/chat/$chat/attachments/',
+    path: '/api/chat/$chat/attachments/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiChatChatQueueDiscardRoute = ApiChatChatQueueDiscardRouteImport.update({
+  id: '/api/chat/$chat/queue/discard',
+  path: '/api/chat/$chat/queue/discard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatChatQueueSendRoute = ApiChatChatQueueSendRouteImport.update({
+  id: '/api/chat/$chat/queue/send',
+  path: '/api/chat/$chat/queue/send',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMachineProfilesNameReleaseRoute =
   ApiMachineProfilesNameReleaseRouteImport.update({
     id: '/api/machine/profiles/$name/release',
@@ -998,6 +1105,30 @@ const ApiTicketsTicketPreviewsNameRoute =
   ApiTicketsTicketPreviewsNameRouteImport.update({
     id: '/api/tickets/$ticket/previews/$name',
     path: '/api/tickets/$ticket/previews/$name',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiChatChatAttachmentsFileKeepRoute =
+  ApiChatChatAttachmentsFileKeepRouteImport.update({
+    id: '/api/chat/$chat/attachments/$file/keep',
+    path: '/api/chat/$chat/attachments/$file/keep',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiChatChatAttachmentsFileRemoveRoute =
+  ApiChatChatAttachmentsFileRemoveRouteImport.update({
+    id: '/api/chat/$chat/attachments/$file/remove',
+    path: '/api/chat/$chat/attachments/$file/remove',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiChatChatQueueWaitingEditRoute =
+  ApiChatChatQueueWaitingEditRouteImport.update({
+    id: '/api/chat/$chat/queue/$waiting/edit',
+    path: '/api/chat/$chat/queue/$waiting/edit',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiChatChatQueueWaitingRemoveRoute =
+  ApiChatChatQueueWaitingRemoveRouteImport.update({
+    id: '/api/chat/$chat/queue/$waiting/remove',
+    path: '/api/chat/$chat/queue/$waiting/remove',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -1034,6 +1165,10 @@ export interface FileRoutesByFullPath {
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/token': typeof OauthTokenRoute
   '/api/browser/reset': typeof ApiBrowserResetRoute
+  '/api/chat/models': typeof ApiChatModelsRoute
+  '/api/chat/new': typeof ApiChatNewRoute
+  '/api/chat/sessions': typeof ApiChatSessionsRoute
+  '/api/chat/transcribe': typeof ApiChatTranscribeRoute
   '/api/disk/clean': typeof ApiDiskCleanRoute
   '/api/files/$file': typeof ApiFilesFileRoute
   '/api/github/connect': typeof ApiGithubConnectRoute
@@ -1075,6 +1210,7 @@ export interface FileRoutesByFullPath {
   '/api/vault/unlock': typeof ApiVaultUnlockRoute
   '/api/accounts/': typeof ApiAccountsIndexRoute
   '/api/browser/': typeof ApiBrowserIndexRoute
+  '/api/chat/': typeof ApiChatIndexRoute
   '/api/disk/': typeof ApiDiskIndexRoute
   '/api/github/': typeof ApiGithubIndexRoute
   '/api/goals/': typeof ApiGoalsIndexRoute
@@ -1100,6 +1236,14 @@ export interface FileRoutesByFullPath {
   '/api/workflows/': typeof ApiWorkflowsIndexRoute
   '/api/accounts/$number/delete': typeof ApiAccountsNumberDeleteRoute
   '/api/accounts/$number/role': typeof ApiAccountsNumberRoleRoute
+  '/api/chat/$chat/agui': typeof ApiChatChatAguiRoute
+  '/api/chat/$chat/delete': typeof ApiChatChatDeleteRoute
+  '/api/chat/$chat/model': typeof ApiChatChatModelRoute
+  '/api/chat/$chat/project': typeof ApiChatChatProjectRoute
+  '/api/chat/$chat/read': typeof ApiChatChatReadRoute
+  '/api/chat/$chat/rename': typeof ApiChatChatRenameRoute
+  '/api/chat/$chat/stop': typeof ApiChatChatStopRoute
+  '/api/chat/attachments/$file': typeof ApiChatAttachmentsFileRoute
   '/api/github/manifest/callback': typeof ApiGithubManifestCallbackRoute
   '/api/github/token/forget': typeof ApiGithubTokenForgetRoute
   '/api/goals/$goal/delete': typeof ApiGoalsGoalDeleteRoute
@@ -1143,6 +1287,7 @@ export interface FileRoutesByFullPath {
   '/api/workflows/$workflow/delete': typeof ApiWorkflowsWorkflowDeleteRoute
   '/api/workflows/$workflow/launch': typeof ApiWorkflowsWorkflowLaunchRoute
   '/api/browser/live/': typeof ApiBrowserLiveIndexRoute
+  '/api/chat/$chat/': typeof ApiChatChatIndexRoute
   '/api/github/token/': typeof ApiGithubTokenIndexRoute
   '/api/goals/$goal/': typeof ApiGoalsGoalIndexRoute
   '/api/ideas/$number/': typeof ApiIdeasNumberIndexRoute
@@ -1156,12 +1301,19 @@ export interface FileRoutesByFullPath {
   '/api/workflow-runs/$run/': typeof ApiWorkflowRunsRunIndexRoute
   '/api/workflows/$workflow/': typeof ApiWorkflowsWorkflowIndexRoute
   '/api/browser/live/$identifier/screen': typeof ApiBrowserLiveIdentifierScreenRoute
+  '/api/chat/$chat/queue/discard': typeof ApiChatChatQueueDiscardRoute
+  '/api/chat/$chat/queue/send': typeof ApiChatChatQueueSendRoute
   '/api/machine/profiles/$name/release': typeof ApiMachineProfilesNameReleaseRoute
   '/api/machine/unblock/$ticket/$action': typeof ApiMachineUnblockTicketActionRoute
   '/api/projects/$project/image/$slot': typeof ApiProjectsProjectImageSlotRoute
   '/api/tickets/$ticket/previews/$name': typeof ApiTicketsTicketPreviewsNameRoute
   '/api/browser/live/$identifier/': typeof ApiBrowserLiveIdentifierIndexRoute
+  '/api/chat/$chat/attachments/': typeof ApiChatChatAttachmentsIndexRoute
   '/api/machine/unblock/$ticket/': typeof ApiMachineUnblockTicketIndexRoute
+  '/api/chat/$chat/attachments/$file/keep': typeof ApiChatChatAttachmentsFileKeepRoute
+  '/api/chat/$chat/attachments/$file/remove': typeof ApiChatChatAttachmentsFileRemoveRoute
+  '/api/chat/$chat/queue/$waiting/edit': typeof ApiChatChatQueueWaitingEditRoute
+  '/api/chat/$chat/queue/$waiting/remove': typeof ApiChatChatQueueWaitingRemoveRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1196,6 +1348,10 @@ export interface FileRoutesByTo {
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/token': typeof OauthTokenRoute
   '/api/browser/reset': typeof ApiBrowserResetRoute
+  '/api/chat/models': typeof ApiChatModelsRoute
+  '/api/chat/new': typeof ApiChatNewRoute
+  '/api/chat/sessions': typeof ApiChatSessionsRoute
+  '/api/chat/transcribe': typeof ApiChatTranscribeRoute
   '/api/disk/clean': typeof ApiDiskCleanRoute
   '/api/files/$file': typeof ApiFilesFileRoute
   '/api/github/connect': typeof ApiGithubConnectRoute
@@ -1237,6 +1393,7 @@ export interface FileRoutesByTo {
   '/api/vault/unlock': typeof ApiVaultUnlockRoute
   '/api/accounts': typeof ApiAccountsIndexRoute
   '/api/browser': typeof ApiBrowserIndexRoute
+  '/api/chat': typeof ApiChatIndexRoute
   '/api/disk': typeof ApiDiskIndexRoute
   '/api/github': typeof ApiGithubIndexRoute
   '/api/goals': typeof ApiGoalsIndexRoute
@@ -1262,6 +1419,14 @@ export interface FileRoutesByTo {
   '/api/workflows': typeof ApiWorkflowsIndexRoute
   '/api/accounts/$number/delete': typeof ApiAccountsNumberDeleteRoute
   '/api/accounts/$number/role': typeof ApiAccountsNumberRoleRoute
+  '/api/chat/$chat/agui': typeof ApiChatChatAguiRoute
+  '/api/chat/$chat/delete': typeof ApiChatChatDeleteRoute
+  '/api/chat/$chat/model': typeof ApiChatChatModelRoute
+  '/api/chat/$chat/project': typeof ApiChatChatProjectRoute
+  '/api/chat/$chat/read': typeof ApiChatChatReadRoute
+  '/api/chat/$chat/rename': typeof ApiChatChatRenameRoute
+  '/api/chat/$chat/stop': typeof ApiChatChatStopRoute
+  '/api/chat/attachments/$file': typeof ApiChatAttachmentsFileRoute
   '/api/github/manifest/callback': typeof ApiGithubManifestCallbackRoute
   '/api/github/token/forget': typeof ApiGithubTokenForgetRoute
   '/api/goals/$goal/delete': typeof ApiGoalsGoalDeleteRoute
@@ -1305,6 +1470,7 @@ export interface FileRoutesByTo {
   '/api/workflows/$workflow/delete': typeof ApiWorkflowsWorkflowDeleteRoute
   '/api/workflows/$workflow/launch': typeof ApiWorkflowsWorkflowLaunchRoute
   '/api/browser/live': typeof ApiBrowserLiveIndexRoute
+  '/api/chat/$chat': typeof ApiChatChatIndexRoute
   '/api/github/token': typeof ApiGithubTokenIndexRoute
   '/api/goals/$goal': typeof ApiGoalsGoalIndexRoute
   '/api/ideas/$number': typeof ApiIdeasNumberIndexRoute
@@ -1318,12 +1484,19 @@ export interface FileRoutesByTo {
   '/api/workflow-runs/$run': typeof ApiWorkflowRunsRunIndexRoute
   '/api/workflows/$workflow': typeof ApiWorkflowsWorkflowIndexRoute
   '/api/browser/live/$identifier/screen': typeof ApiBrowserLiveIdentifierScreenRoute
+  '/api/chat/$chat/queue/discard': typeof ApiChatChatQueueDiscardRoute
+  '/api/chat/$chat/queue/send': typeof ApiChatChatQueueSendRoute
   '/api/machine/profiles/$name/release': typeof ApiMachineProfilesNameReleaseRoute
   '/api/machine/unblock/$ticket/$action': typeof ApiMachineUnblockTicketActionRoute
   '/api/projects/$project/image/$slot': typeof ApiProjectsProjectImageSlotRoute
   '/api/tickets/$ticket/previews/$name': typeof ApiTicketsTicketPreviewsNameRoute
   '/api/browser/live/$identifier': typeof ApiBrowserLiveIdentifierIndexRoute
+  '/api/chat/$chat/attachments': typeof ApiChatChatAttachmentsIndexRoute
   '/api/machine/unblock/$ticket': typeof ApiMachineUnblockTicketIndexRoute
+  '/api/chat/$chat/attachments/$file/keep': typeof ApiChatChatAttachmentsFileKeepRoute
+  '/api/chat/$chat/attachments/$file/remove': typeof ApiChatChatAttachmentsFileRemoveRoute
+  '/api/chat/$chat/queue/$waiting/edit': typeof ApiChatChatQueueWaitingEditRoute
+  '/api/chat/$chat/queue/$waiting/remove': typeof ApiChatChatQueueWaitingRemoveRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1359,6 +1532,10 @@ export interface FileRoutesById {
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/token': typeof OauthTokenRoute
   '/api/browser/reset': typeof ApiBrowserResetRoute
+  '/api/chat/models': typeof ApiChatModelsRoute
+  '/api/chat/new': typeof ApiChatNewRoute
+  '/api/chat/sessions': typeof ApiChatSessionsRoute
+  '/api/chat/transcribe': typeof ApiChatTranscribeRoute
   '/api/disk/clean': typeof ApiDiskCleanRoute
   '/api/files/$file': typeof ApiFilesFileRoute
   '/api/github/connect': typeof ApiGithubConnectRoute
@@ -1400,6 +1577,7 @@ export interface FileRoutesById {
   '/api/vault/unlock': typeof ApiVaultUnlockRoute
   '/api/accounts/': typeof ApiAccountsIndexRoute
   '/api/browser/': typeof ApiBrowserIndexRoute
+  '/api/chat/': typeof ApiChatIndexRoute
   '/api/disk/': typeof ApiDiskIndexRoute
   '/api/github/': typeof ApiGithubIndexRoute
   '/api/goals/': typeof ApiGoalsIndexRoute
@@ -1425,6 +1603,14 @@ export interface FileRoutesById {
   '/api/workflows/': typeof ApiWorkflowsIndexRoute
   '/api/accounts/$number/delete': typeof ApiAccountsNumberDeleteRoute
   '/api/accounts/$number/role': typeof ApiAccountsNumberRoleRoute
+  '/api/chat/$chat/agui': typeof ApiChatChatAguiRoute
+  '/api/chat/$chat/delete': typeof ApiChatChatDeleteRoute
+  '/api/chat/$chat/model': typeof ApiChatChatModelRoute
+  '/api/chat/$chat/project': typeof ApiChatChatProjectRoute
+  '/api/chat/$chat/read': typeof ApiChatChatReadRoute
+  '/api/chat/$chat/rename': typeof ApiChatChatRenameRoute
+  '/api/chat/$chat/stop': typeof ApiChatChatStopRoute
+  '/api/chat/attachments/$file': typeof ApiChatAttachmentsFileRoute
   '/api/github/manifest/callback': typeof ApiGithubManifestCallbackRoute
   '/api/github/token/forget': typeof ApiGithubTokenForgetRoute
   '/api/goals/$goal/delete': typeof ApiGoalsGoalDeleteRoute
@@ -1468,6 +1654,7 @@ export interface FileRoutesById {
   '/api/workflows/$workflow/delete': typeof ApiWorkflowsWorkflowDeleteRoute
   '/api/workflows/$workflow/launch': typeof ApiWorkflowsWorkflowLaunchRoute
   '/api/browser/live/': typeof ApiBrowserLiveIndexRoute
+  '/api/chat/$chat/': typeof ApiChatChatIndexRoute
   '/api/github/token/': typeof ApiGithubTokenIndexRoute
   '/api/goals/$goal/': typeof ApiGoalsGoalIndexRoute
   '/api/ideas/$number/': typeof ApiIdeasNumberIndexRoute
@@ -1481,12 +1668,19 @@ export interface FileRoutesById {
   '/api/workflow-runs/$run/': typeof ApiWorkflowRunsRunIndexRoute
   '/api/workflows/$workflow/': typeof ApiWorkflowsWorkflowIndexRoute
   '/api/browser/live/$identifier/screen': typeof ApiBrowserLiveIdentifierScreenRoute
+  '/api/chat/$chat/queue/discard': typeof ApiChatChatQueueDiscardRoute
+  '/api/chat/$chat/queue/send': typeof ApiChatChatQueueSendRoute
   '/api/machine/profiles/$name/release': typeof ApiMachineProfilesNameReleaseRoute
   '/api/machine/unblock/$ticket/$action': typeof ApiMachineUnblockTicketActionRoute
   '/api/projects/$project/image/$slot': typeof ApiProjectsProjectImageSlotRoute
   '/api/tickets/$ticket/previews/$name': typeof ApiTicketsTicketPreviewsNameRoute
   '/api/browser/live/$identifier/': typeof ApiBrowserLiveIdentifierIndexRoute
+  '/api/chat/$chat/attachments/': typeof ApiChatChatAttachmentsIndexRoute
   '/api/machine/unblock/$ticket/': typeof ApiMachineUnblockTicketIndexRoute
+  '/api/chat/$chat/attachments/$file/keep': typeof ApiChatChatAttachmentsFileKeepRoute
+  '/api/chat/$chat/attachments/$file/remove': typeof ApiChatChatAttachmentsFileRemoveRoute
+  '/api/chat/$chat/queue/$waiting/edit': typeof ApiChatChatQueueWaitingEditRoute
+  '/api/chat/$chat/queue/$waiting/remove': typeof ApiChatChatQueueWaitingRemoveRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1523,6 +1717,10 @@ export interface FileRouteTypes {
     | '/oauth/register'
     | '/oauth/token'
     | '/api/browser/reset'
+    | '/api/chat/models'
+    | '/api/chat/new'
+    | '/api/chat/sessions'
+    | '/api/chat/transcribe'
     | '/api/disk/clean'
     | '/api/files/$file'
     | '/api/github/connect'
@@ -1564,6 +1762,7 @@ export interface FileRouteTypes {
     | '/api/vault/unlock'
     | '/api/accounts/'
     | '/api/browser/'
+    | '/api/chat/'
     | '/api/disk/'
     | '/api/github/'
     | '/api/goals/'
@@ -1589,6 +1788,14 @@ export interface FileRouteTypes {
     | '/api/workflows/'
     | '/api/accounts/$number/delete'
     | '/api/accounts/$number/role'
+    | '/api/chat/$chat/agui'
+    | '/api/chat/$chat/delete'
+    | '/api/chat/$chat/model'
+    | '/api/chat/$chat/project'
+    | '/api/chat/$chat/read'
+    | '/api/chat/$chat/rename'
+    | '/api/chat/$chat/stop'
+    | '/api/chat/attachments/$file'
     | '/api/github/manifest/callback'
     | '/api/github/token/forget'
     | '/api/goals/$goal/delete'
@@ -1632,6 +1839,7 @@ export interface FileRouteTypes {
     | '/api/workflows/$workflow/delete'
     | '/api/workflows/$workflow/launch'
     | '/api/browser/live/'
+    | '/api/chat/$chat/'
     | '/api/github/token/'
     | '/api/goals/$goal/'
     | '/api/ideas/$number/'
@@ -1645,12 +1853,19 @@ export interface FileRouteTypes {
     | '/api/workflow-runs/$run/'
     | '/api/workflows/$workflow/'
     | '/api/browser/live/$identifier/screen'
+    | '/api/chat/$chat/queue/discard'
+    | '/api/chat/$chat/queue/send'
     | '/api/machine/profiles/$name/release'
     | '/api/machine/unblock/$ticket/$action'
     | '/api/projects/$project/image/$slot'
     | '/api/tickets/$ticket/previews/$name'
     | '/api/browser/live/$identifier/'
+    | '/api/chat/$chat/attachments/'
     | '/api/machine/unblock/$ticket/'
+    | '/api/chat/$chat/attachments/$file/keep'
+    | '/api/chat/$chat/attachments/$file/remove'
+    | '/api/chat/$chat/queue/$waiting/edit'
+    | '/api/chat/$chat/queue/$waiting/remove'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1685,6 +1900,10 @@ export interface FileRouteTypes {
     | '/oauth/register'
     | '/oauth/token'
     | '/api/browser/reset'
+    | '/api/chat/models'
+    | '/api/chat/new'
+    | '/api/chat/sessions'
+    | '/api/chat/transcribe'
     | '/api/disk/clean'
     | '/api/files/$file'
     | '/api/github/connect'
@@ -1726,6 +1945,7 @@ export interface FileRouteTypes {
     | '/api/vault/unlock'
     | '/api/accounts'
     | '/api/browser'
+    | '/api/chat'
     | '/api/disk'
     | '/api/github'
     | '/api/goals'
@@ -1751,6 +1971,14 @@ export interface FileRouteTypes {
     | '/api/workflows'
     | '/api/accounts/$number/delete'
     | '/api/accounts/$number/role'
+    | '/api/chat/$chat/agui'
+    | '/api/chat/$chat/delete'
+    | '/api/chat/$chat/model'
+    | '/api/chat/$chat/project'
+    | '/api/chat/$chat/read'
+    | '/api/chat/$chat/rename'
+    | '/api/chat/$chat/stop'
+    | '/api/chat/attachments/$file'
     | '/api/github/manifest/callback'
     | '/api/github/token/forget'
     | '/api/goals/$goal/delete'
@@ -1794,6 +2022,7 @@ export interface FileRouteTypes {
     | '/api/workflows/$workflow/delete'
     | '/api/workflows/$workflow/launch'
     | '/api/browser/live'
+    | '/api/chat/$chat'
     | '/api/github/token'
     | '/api/goals/$goal'
     | '/api/ideas/$number'
@@ -1807,12 +2036,19 @@ export interface FileRouteTypes {
     | '/api/workflow-runs/$run'
     | '/api/workflows/$workflow'
     | '/api/browser/live/$identifier/screen'
+    | '/api/chat/$chat/queue/discard'
+    | '/api/chat/$chat/queue/send'
     | '/api/machine/profiles/$name/release'
     | '/api/machine/unblock/$ticket/$action'
     | '/api/projects/$project/image/$slot'
     | '/api/tickets/$ticket/previews/$name'
     | '/api/browser/live/$identifier'
+    | '/api/chat/$chat/attachments'
     | '/api/machine/unblock/$ticket'
+    | '/api/chat/$chat/attachments/$file/keep'
+    | '/api/chat/$chat/attachments/$file/remove'
+    | '/api/chat/$chat/queue/$waiting/edit'
+    | '/api/chat/$chat/queue/$waiting/remove'
   id:
     | '__root__'
     | '/'
@@ -1847,6 +2083,10 @@ export interface FileRouteTypes {
     | '/oauth/register'
     | '/oauth/token'
     | '/api/browser/reset'
+    | '/api/chat/models'
+    | '/api/chat/new'
+    | '/api/chat/sessions'
+    | '/api/chat/transcribe'
     | '/api/disk/clean'
     | '/api/files/$file'
     | '/api/github/connect'
@@ -1888,6 +2128,7 @@ export interface FileRouteTypes {
     | '/api/vault/unlock'
     | '/api/accounts/'
     | '/api/browser/'
+    | '/api/chat/'
     | '/api/disk/'
     | '/api/github/'
     | '/api/goals/'
@@ -1913,6 +2154,14 @@ export interface FileRouteTypes {
     | '/api/workflows/'
     | '/api/accounts/$number/delete'
     | '/api/accounts/$number/role'
+    | '/api/chat/$chat/agui'
+    | '/api/chat/$chat/delete'
+    | '/api/chat/$chat/model'
+    | '/api/chat/$chat/project'
+    | '/api/chat/$chat/read'
+    | '/api/chat/$chat/rename'
+    | '/api/chat/$chat/stop'
+    | '/api/chat/attachments/$file'
     | '/api/github/manifest/callback'
     | '/api/github/token/forget'
     | '/api/goals/$goal/delete'
@@ -1956,6 +2205,7 @@ export interface FileRouteTypes {
     | '/api/workflows/$workflow/delete'
     | '/api/workflows/$workflow/launch'
     | '/api/browser/live/'
+    | '/api/chat/$chat/'
     | '/api/github/token/'
     | '/api/goals/$goal/'
     | '/api/ideas/$number/'
@@ -1969,12 +2219,19 @@ export interface FileRouteTypes {
     | '/api/workflow-runs/$run/'
     | '/api/workflows/$workflow/'
     | '/api/browser/live/$identifier/screen'
+    | '/api/chat/$chat/queue/discard'
+    | '/api/chat/$chat/queue/send'
     | '/api/machine/profiles/$name/release'
     | '/api/machine/unblock/$ticket/$action'
     | '/api/projects/$project/image/$slot'
     | '/api/tickets/$ticket/previews/$name'
     | '/api/browser/live/$identifier/'
+    | '/api/chat/$chat/attachments/'
     | '/api/machine/unblock/$ticket/'
+    | '/api/chat/$chat/attachments/$file/keep'
+    | '/api/chat/$chat/attachments/$file/remove'
+    | '/api/chat/$chat/queue/$waiting/edit'
+    | '/api/chat/$chat/queue/$waiting/remove'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -2010,6 +2267,10 @@ export interface RootRouteChildren {
   OauthRegisterRoute: typeof OauthRegisterRoute
   OauthTokenRoute: typeof OauthTokenRoute
   ApiBrowserResetRoute: typeof ApiBrowserResetRoute
+  ApiChatModelsRoute: typeof ApiChatModelsRoute
+  ApiChatNewRoute: typeof ApiChatNewRoute
+  ApiChatSessionsRoute: typeof ApiChatSessionsRoute
+  ApiChatTranscribeRoute: typeof ApiChatTranscribeRoute
   ApiDiskCleanRoute: typeof ApiDiskCleanRoute
   ApiFilesFileRoute: typeof ApiFilesFileRoute
   ApiGithubConnectRoute: typeof ApiGithubConnectRoute
@@ -2051,6 +2312,7 @@ export interface RootRouteChildren {
   ApiVaultUnlockRoute: typeof ApiVaultUnlockRoute
   ApiAccountsIndexRoute: typeof ApiAccountsIndexRoute
   ApiBrowserIndexRoute: typeof ApiBrowserIndexRoute
+  ApiChatIndexRoute: typeof ApiChatIndexRoute
   ApiDiskIndexRoute: typeof ApiDiskIndexRoute
   ApiGithubIndexRoute: typeof ApiGithubIndexRoute
   ApiGoalsIndexRoute: typeof ApiGoalsIndexRoute
@@ -2076,6 +2338,14 @@ export interface RootRouteChildren {
   ApiWorkflowsIndexRoute: typeof ApiWorkflowsIndexRoute
   ApiAccountsNumberDeleteRoute: typeof ApiAccountsNumberDeleteRoute
   ApiAccountsNumberRoleRoute: typeof ApiAccountsNumberRoleRoute
+  ApiChatChatAguiRoute: typeof ApiChatChatAguiRoute
+  ApiChatChatDeleteRoute: typeof ApiChatChatDeleteRoute
+  ApiChatChatModelRoute: typeof ApiChatChatModelRoute
+  ApiChatChatProjectRoute: typeof ApiChatChatProjectRoute
+  ApiChatChatReadRoute: typeof ApiChatChatReadRoute
+  ApiChatChatRenameRoute: typeof ApiChatChatRenameRoute
+  ApiChatChatStopRoute: typeof ApiChatChatStopRoute
+  ApiChatAttachmentsFileRoute: typeof ApiChatAttachmentsFileRoute
   ApiGithubManifestCallbackRoute: typeof ApiGithubManifestCallbackRoute
   ApiGithubTokenForgetRoute: typeof ApiGithubTokenForgetRoute
   ApiGoalsGoalDeleteRoute: typeof ApiGoalsGoalDeleteRoute
@@ -2119,6 +2389,7 @@ export interface RootRouteChildren {
   ApiWorkflowsWorkflowDeleteRoute: typeof ApiWorkflowsWorkflowDeleteRoute
   ApiWorkflowsWorkflowLaunchRoute: typeof ApiWorkflowsWorkflowLaunchRoute
   ApiBrowserLiveIndexRoute: typeof ApiBrowserLiveIndexRoute
+  ApiChatChatIndexRoute: typeof ApiChatChatIndexRoute
   ApiGithubTokenIndexRoute: typeof ApiGithubTokenIndexRoute
   ApiGoalsGoalIndexRoute: typeof ApiGoalsGoalIndexRoute
   ApiIdeasNumberIndexRoute: typeof ApiIdeasNumberIndexRoute
@@ -2132,12 +2403,19 @@ export interface RootRouteChildren {
   ApiWorkflowRunsRunIndexRoute: typeof ApiWorkflowRunsRunIndexRoute
   ApiWorkflowsWorkflowIndexRoute: typeof ApiWorkflowsWorkflowIndexRoute
   ApiBrowserLiveIdentifierScreenRoute: typeof ApiBrowserLiveIdentifierScreenRoute
+  ApiChatChatQueueDiscardRoute: typeof ApiChatChatQueueDiscardRoute
+  ApiChatChatQueueSendRoute: typeof ApiChatChatQueueSendRoute
   ApiMachineProfilesNameReleaseRoute: typeof ApiMachineProfilesNameReleaseRoute
   ApiMachineUnblockTicketActionRoute: typeof ApiMachineUnblockTicketActionRoute
   ApiProjectsProjectImageSlotRoute: typeof ApiProjectsProjectImageSlotRoute
   ApiTicketsTicketPreviewsNameRoute: typeof ApiTicketsTicketPreviewsNameRoute
   ApiBrowserLiveIdentifierIndexRoute: typeof ApiBrowserLiveIdentifierIndexRoute
+  ApiChatChatAttachmentsIndexRoute: typeof ApiChatChatAttachmentsIndexRoute
   ApiMachineUnblockTicketIndexRoute: typeof ApiMachineUnblockTicketIndexRoute
+  ApiChatChatAttachmentsFileKeepRoute: typeof ApiChatChatAttachmentsFileKeepRoute
+  ApiChatChatAttachmentsFileRemoveRoute: typeof ApiChatChatAttachmentsFileRemoveRoute
+  ApiChatChatQueueWaitingEditRoute: typeof ApiChatChatQueueWaitingEditRoute
+  ApiChatChatQueueWaitingRemoveRoute: typeof ApiChatChatQueueWaitingRemoveRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -2378,6 +2656,41 @@ declare module '@tanstack/react-router' {
       path: '/api/browser/reset'
       fullPath: '/api/browser/reset'
       preLoaderRoute: typeof ApiBrowserResetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat/': {
+      id: '/api/chat/'
+      path: '/api/chat'
+      fullPath: '/api/chat/'
+      preLoaderRoute: typeof ApiChatIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat/models': {
+      id: '/api/chat/models'
+      path: '/api/chat/models'
+      fullPath: '/api/chat/models'
+      preLoaderRoute: typeof ApiChatModelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat/new': {
+      id: '/api/chat/new'
+      path: '/api/chat/new'
+      fullPath: '/api/chat/new'
+      preLoaderRoute: typeof ApiChatNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat/sessions': {
+      id: '/api/chat/sessions'
+      path: '/api/chat/sessions'
+      fullPath: '/api/chat/sessions'
+      preLoaderRoute: typeof ApiChatSessionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat/transcribe': {
+      id: '/api/chat/transcribe'
+      path: '/api/chat/transcribe'
+      fullPath: '/api/chat/transcribe'
+      preLoaderRoute: typeof ApiChatTranscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/disk/': {
@@ -2835,6 +3148,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBrowserLiveIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/chat/$chat/': {
+      id: '/api/chat/$chat/'
+      path: '/api/chat/$chat'
+      fullPath: '/api/chat/$chat/'
+      preLoaderRoute: typeof ApiChatChatIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat/$chat/agui': {
+      id: '/api/chat/$chat/agui'
+      path: '/api/chat/$chat/agui'
+      fullPath: '/api/chat/$chat/agui'
+      preLoaderRoute: typeof ApiChatChatAguiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat/$chat/delete': {
+      id: '/api/chat/$chat/delete'
+      path: '/api/chat/$chat/delete'
+      fullPath: '/api/chat/$chat/delete'
+      preLoaderRoute: typeof ApiChatChatDeleteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat/$chat/model': {
+      id: '/api/chat/$chat/model'
+      path: '/api/chat/$chat/model'
+      fullPath: '/api/chat/$chat/model'
+      preLoaderRoute: typeof ApiChatChatModelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat/$chat/project': {
+      id: '/api/chat/$chat/project'
+      path: '/api/chat/$chat/project'
+      fullPath: '/api/chat/$chat/project'
+      preLoaderRoute: typeof ApiChatChatProjectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat/$chat/read': {
+      id: '/api/chat/$chat/read'
+      path: '/api/chat/$chat/read'
+      fullPath: '/api/chat/$chat/read'
+      preLoaderRoute: typeof ApiChatChatReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat/$chat/rename': {
+      id: '/api/chat/$chat/rename'
+      path: '/api/chat/$chat/rename'
+      fullPath: '/api/chat/$chat/rename'
+      preLoaderRoute: typeof ApiChatChatRenameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat/$chat/stop': {
+      id: '/api/chat/$chat/stop'
+      path: '/api/chat/$chat/stop'
+      fullPath: '/api/chat/$chat/stop'
+      preLoaderRoute: typeof ApiChatChatStopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat/attachments/$file': {
+      id: '/api/chat/attachments/$file'
+      path: '/api/chat/attachments/$file'
+      fullPath: '/api/chat/attachments/$file'
+      preLoaderRoute: typeof ApiChatAttachmentsFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/github/manifest/callback': {
       id: '/api/github/manifest/callback'
       path: '/api/github/manifest/callback'
@@ -3227,6 +3603,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBrowserLiveIdentifierScreenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/chat/$chat/attachments/': {
+      id: '/api/chat/$chat/attachments/'
+      path: '/api/chat/$chat/attachments'
+      fullPath: '/api/chat/$chat/attachments/'
+      preLoaderRoute: typeof ApiChatChatAttachmentsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat/$chat/queue/discard': {
+      id: '/api/chat/$chat/queue/discard'
+      path: '/api/chat/$chat/queue/discard'
+      fullPath: '/api/chat/$chat/queue/discard'
+      preLoaderRoute: typeof ApiChatChatQueueDiscardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat/$chat/queue/send': {
+      id: '/api/chat/$chat/queue/send'
+      path: '/api/chat/$chat/queue/send'
+      fullPath: '/api/chat/$chat/queue/send'
+      preLoaderRoute: typeof ApiChatChatQueueSendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/machine/profiles/$name/release': {
       id: '/api/machine/profiles/$name/release'
       path: '/api/machine/profiles/$name/release'
@@ -3260,6 +3657,34 @@ declare module '@tanstack/react-router' {
       path: '/api/tickets/$ticket/previews/$name'
       fullPath: '/api/tickets/$ticket/previews/$name'
       preLoaderRoute: typeof ApiTicketsTicketPreviewsNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat/$chat/attachments/$file/keep': {
+      id: '/api/chat/$chat/attachments/$file/keep'
+      path: '/api/chat/$chat/attachments/$file/keep'
+      fullPath: '/api/chat/$chat/attachments/$file/keep'
+      preLoaderRoute: typeof ApiChatChatAttachmentsFileKeepRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat/$chat/attachments/$file/remove': {
+      id: '/api/chat/$chat/attachments/$file/remove'
+      path: '/api/chat/$chat/attachments/$file/remove'
+      fullPath: '/api/chat/$chat/attachments/$file/remove'
+      preLoaderRoute: typeof ApiChatChatAttachmentsFileRemoveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat/$chat/queue/$waiting/edit': {
+      id: '/api/chat/$chat/queue/$waiting/edit'
+      path: '/api/chat/$chat/queue/$waiting/edit'
+      fullPath: '/api/chat/$chat/queue/$waiting/edit'
+      preLoaderRoute: typeof ApiChatChatQueueWaitingEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat/$chat/queue/$waiting/remove': {
+      id: '/api/chat/$chat/queue/$waiting/remove'
+      path: '/api/chat/$chat/queue/$waiting/remove'
+      fullPath: '/api/chat/$chat/queue/$waiting/remove'
+      preLoaderRoute: typeof ApiChatChatQueueWaitingRemoveRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -3298,6 +3723,10 @@ const rootRouteChildren: RootRouteChildren = {
   OauthRegisterRoute: OauthRegisterRoute,
   OauthTokenRoute: OauthTokenRoute,
   ApiBrowserResetRoute: ApiBrowserResetRoute,
+  ApiChatModelsRoute: ApiChatModelsRoute,
+  ApiChatNewRoute: ApiChatNewRoute,
+  ApiChatSessionsRoute: ApiChatSessionsRoute,
+  ApiChatTranscribeRoute: ApiChatTranscribeRoute,
   ApiDiskCleanRoute: ApiDiskCleanRoute,
   ApiFilesFileRoute: ApiFilesFileRoute,
   ApiGithubConnectRoute: ApiGithubConnectRoute,
@@ -3339,6 +3768,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiVaultUnlockRoute: ApiVaultUnlockRoute,
   ApiAccountsIndexRoute: ApiAccountsIndexRoute,
   ApiBrowserIndexRoute: ApiBrowserIndexRoute,
+  ApiChatIndexRoute: ApiChatIndexRoute,
   ApiDiskIndexRoute: ApiDiskIndexRoute,
   ApiGithubIndexRoute: ApiGithubIndexRoute,
   ApiGoalsIndexRoute: ApiGoalsIndexRoute,
@@ -3364,6 +3794,14 @@ const rootRouteChildren: RootRouteChildren = {
   ApiWorkflowsIndexRoute: ApiWorkflowsIndexRoute,
   ApiAccountsNumberDeleteRoute: ApiAccountsNumberDeleteRoute,
   ApiAccountsNumberRoleRoute: ApiAccountsNumberRoleRoute,
+  ApiChatChatAguiRoute: ApiChatChatAguiRoute,
+  ApiChatChatDeleteRoute: ApiChatChatDeleteRoute,
+  ApiChatChatModelRoute: ApiChatChatModelRoute,
+  ApiChatChatProjectRoute: ApiChatChatProjectRoute,
+  ApiChatChatReadRoute: ApiChatChatReadRoute,
+  ApiChatChatRenameRoute: ApiChatChatRenameRoute,
+  ApiChatChatStopRoute: ApiChatChatStopRoute,
+  ApiChatAttachmentsFileRoute: ApiChatAttachmentsFileRoute,
   ApiGithubManifestCallbackRoute: ApiGithubManifestCallbackRoute,
   ApiGithubTokenForgetRoute: ApiGithubTokenForgetRoute,
   ApiGoalsGoalDeleteRoute: ApiGoalsGoalDeleteRoute,
@@ -3407,6 +3845,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiWorkflowsWorkflowDeleteRoute: ApiWorkflowsWorkflowDeleteRoute,
   ApiWorkflowsWorkflowLaunchRoute: ApiWorkflowsWorkflowLaunchRoute,
   ApiBrowserLiveIndexRoute: ApiBrowserLiveIndexRoute,
+  ApiChatChatIndexRoute: ApiChatChatIndexRoute,
   ApiGithubTokenIndexRoute: ApiGithubTokenIndexRoute,
   ApiGoalsGoalIndexRoute: ApiGoalsGoalIndexRoute,
   ApiIdeasNumberIndexRoute: ApiIdeasNumberIndexRoute,
@@ -3420,12 +3859,19 @@ const rootRouteChildren: RootRouteChildren = {
   ApiWorkflowRunsRunIndexRoute: ApiWorkflowRunsRunIndexRoute,
   ApiWorkflowsWorkflowIndexRoute: ApiWorkflowsWorkflowIndexRoute,
   ApiBrowserLiveIdentifierScreenRoute: ApiBrowserLiveIdentifierScreenRoute,
+  ApiChatChatQueueDiscardRoute: ApiChatChatQueueDiscardRoute,
+  ApiChatChatQueueSendRoute: ApiChatChatQueueSendRoute,
   ApiMachineProfilesNameReleaseRoute: ApiMachineProfilesNameReleaseRoute,
   ApiMachineUnblockTicketActionRoute: ApiMachineUnblockTicketActionRoute,
   ApiProjectsProjectImageSlotRoute: ApiProjectsProjectImageSlotRoute,
   ApiTicketsTicketPreviewsNameRoute: ApiTicketsTicketPreviewsNameRoute,
   ApiBrowserLiveIdentifierIndexRoute: ApiBrowserLiveIdentifierIndexRoute,
+  ApiChatChatAttachmentsIndexRoute: ApiChatChatAttachmentsIndexRoute,
   ApiMachineUnblockTicketIndexRoute: ApiMachineUnblockTicketIndexRoute,
+  ApiChatChatAttachmentsFileKeepRoute: ApiChatChatAttachmentsFileKeepRoute,
+  ApiChatChatAttachmentsFileRemoveRoute: ApiChatChatAttachmentsFileRemoveRoute,
+  ApiChatChatQueueWaitingEditRoute: ApiChatChatQueueWaitingEditRoute,
+  ApiChatChatQueueWaitingRemoveRoute: ApiChatChatQueueWaitingRemoveRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -34,15 +34,15 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 <!-- parity:tally -->
 | Liste | Lignes | Portées | Ne se portent pas |
 | --- | --- | --- | --- |
-| modules | 221 | 207 | 1 |
+| modules | 221 | 216 | 1 |
 | scripts | 13 | 1 | 6 |
-| routes | 223 | 196 | 0 |
+| routes | 223 | 219 | 0 |
 | tools | 33 | 0 | 0 |
 | commands | 55 | 55 | 0 |
 | settings | 90 | 90 | 0 |
 | variables | 31 | 30 | 1 |
 | tables | 74 | 74 | 0 |
-| suites | 135 | 107 | 5 |
+| suites | 135 | 110 | 5 |
 <!-- /parity -->
 
 ## Ce que l'inventaire a corrigé dans le découpage
@@ -66,8 +66,7 @@ MCP : trop pour une seule pull request sûre. Il a livré le tableau, le flux en
 journaux. Le reste a ses tickets, à la suite l’un de l’autre, et **PON-881 les attend tous** :
 
 1. **PON-889, les projets, l’état du runner et les réglages**, fait depuis : voir « Ce que PON-889 a pris ».
-2. **PON-890, les conversations** : `console.py`, `chats.py`, `agui.py`, `titling.py`, `touches.py`, les
-   pièces jointes et la dictée, avec TanStack AI, et Claude Code comme moteur.
+2. **PON-890, les conversations** et la dictée, fait depuis : voir « Ce que PON-890 a pris ».
 3. **PON-891, les autres pages**, fait depuis : voir « Ce que PON-891 a pris ».
 4. **PON-892, le serveur MCP** : ses 33 outils, mêmes noms et mêmes champs, et `mcp_setup.py`. Il appelle les
    règles des trois premiers : il vient après. Il ferme aussi, cas par cas, les suites encore « en cours ».
@@ -262,7 +261,7 @@ essaie le tout, de bout en bout, avec de vraies sessions. Le compte rendu de l�
 - **une erreur survenue avant toute route** répond un 500 en JSON et s’écrit au journal : c’était un 500 vide et muet.
 
 **Il laisse** les quatre tickets de la liste plus haut, avec deux essais à y refaire : la conversation avec dictée
-(PON-890), et la colonne « On » qui crée un ticket (PON-892).
+(PON-890, fait depuis), et la colonne « On » qui crée un ticket (PON-892).
 
 ## Ce que PON-889 a pris, et ce qu’il laisse
 
@@ -286,7 +285,7 @@ est installé ni relancé. Le pont des e2e ne demande plus au Python qu’une ad
 - **dans un dépôt cloné, la page ne propose pas de se mettre à jour** : il n’y a pas de version posée à remplacer ;
 - `ponos sync` n’est plus dans la liste des commandes de la page : la nouvelle ligne de commande ne l’a pas.
 
-**Il laisse** : le nombre de conversations en cours dans l’état (PON-890) ; les statistiques et la dépense de
+**Il laisse** : le nombre de conversations en cours dans l’état (fait depuis par PON-890) ; les statistiques et la dépense de
 `web/overview.py`, et l’abonnement d’un téléphone (PON-891, fait depuis).
 
 ## Ce que PON-891 a pris, et ce qu’il laisse
@@ -299,8 +298,8 @@ sur le disque, Orca, les notifications poussées, et `/openapi.json`. Python lu 
 **La comparaison** : les lectures sont dans `contract.test.ts`, les écritures dans `writes.test.ts`. Ce qui regarde la
 machine est dans `machine-side.test.ts`, où un vrai démon sans boucle est lancé à côté de chaque tableau jetable, avec un
 GitHub, un `gh` et un `claude` de paille. Une clé Anthropic ou OpenRouter ne s’y essaie pas, l’adresse de ces services
-n’étant pas un réglage : `apps/daemon/test/asks-setup.test.ts` le fait. Les e2e de ces pages ne demandent plus au Python que
-la conversation.
+n’étant pas un réglage : `apps/daemon/test/asks-setup.test.ts` le fait. Les e2e de ces pages ne demandaient plus au Python que
+la conversation, portée depuis par PON-890.
 
 **Les écarts qui se voient** :
 
@@ -321,7 +320,7 @@ la conversation.
 - ni `operationId`, ni le 422 de FastAPI, que la console ne répond pas sous cette forme ;
 - un champ qui peut être vide s’écrit `type: [x, "null"]`, et non `anyOf` ;
 - la version est celle du paquet ;
-- les adresses de PON-890 et PON-892 y sont déjà, avant d’être servies.
+- les adresses de PON-892 y sont déjà, avant d’être servies.
 
 **Les formes ne sont pas recopiées à la main** : jusqu’à la bascule, `scripts/api_shapes.py` les écrit depuis
 `web/answers/` et les routes dans `apps/console/src/server/shapes/`, et un test échoue si on l’oublie. Le jour où le Python
@@ -330,7 +329,33 @@ part, elles deviennent la source.
 **Un défaut du Python, à corriger là-bas aussi** : la forme d’une entrée du journal d’un ticket (`AuditEntry.action`)
 n’a ni `validation` ni `project`, que la route rend pourtant. Le schéma des deux consoles est donc incomplet là.
 
-**Il laisse** les conversations (PON-890), et `/api/mcp/servers` et `/api/mcp/test` avec les outils MCP (PON-892).
+**Il laisse** les conversations (PON-890, fait depuis), et `/api/mcp/servers` et `/api/mcp/test` avec les outils MCP (PON-892).
+
+## Ce que PON-890 a pris, et ce qu’il laisse
+
+PON-890 porte les conversations avec l’espace de travail : les 23 routes `/api/chat*`, la file, Stop, le modèle, le projet,
+les pièces jointes, le message redit, le titre, les cartes sous une réponse, la clé prêtée à un tour, et la dictée. Python
+lu : `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa`.
+
+**La comparaison** : chaque lecture est dans `contract.test.ts`, chaque écriture dans `writes.test.ts`. Un même faux `claude`
+répond des deux côtés : ce qu’il reçoit est comparé aussi, le cadre de la conversation et sa ligne de commande compris. Une
+vraie conversation dictée a été menée : voir [essai.md](essai.md).
+
+**Les écarts qui se voient** :
+
+- **il faut le démon pour envoyer un message** : c’est lui qui lance toutes les sessions. Sans lui, l’envoi est refusé (503)
+  avant que rien ne soit écrit, avec la raison ; relire, renommer, chercher et supprimer marchent sans lui ;
+- **un démon qu’on arrête finit les tours en cours**, comme Stop : ce qui était dit est gardé, la file attend. Un
+  redémarrage, lui, attend la réponse. Tué net, il laisse un tour en erreur qui dit de renvoyer le message. La session tuée
+  avec lui, si elle tourne encore, n’est reprise par personne : c’était déjà le cas d’une console Python tuée net ;
+- **une console qu’on arrête interrompt aussi ses tours** : le démon voit la connexion se fermer ;
+- le journal d’un tour porte l’identifiant de sa conversation : deux tours commencés dans la même seconde écrivaient dans le
+  même fichier (défaut à corriger là-bas aussi) ;
+- **`/mcp` n’a pas encore d’outils** (PON-892). La clé est prêtée et reprise, mais l’assistant passe d’ici là par la commande
+  `ponos` et par l’API, comme son cadre le lui dit. L’origine « outil » d’une carte est prête pour ce ticket.
+
+**Il laisse** : les cartes des outils MCP, et la suppression d’un ticket qui s’y fait (PON-892). Celles des objectifs et d’une
+récurrence supprimée, dont les routes sont venues avec PON-891, y sont.
 
 ## Modules
 
@@ -431,7 +456,7 @@ n’a ni `validation` ni `project`, que la route rend pourtant. Le schéma des d
 | `src/ponos/notes.py` | What a project has learned, kept as notes the next tickets read. | porté | PON-875 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | |
 | `src/ponos/notifications.py` | The bell: what asks for your attention, kept until you have seen it. | porté | PON-871, PON-872, PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | |
 | `src/ponos/notify.py` | Desktop notifications, for work that happens while you look elsewhere. | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | Le processus détaché reçoit ce qu’il suit en argument, en JSON : pas de `PONOS_NOTIFY_KEY`. Un `notify-send` qui sort en erreur est dit comme un échec |
-| `src/ponos/openrouter.py` | One key, and every model behind it. | porté | PON-875 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | |
+| `src/ponos/openrouter.py` | One key, and every model behind it. | porté | PON-875, PON-890 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | `packages/core/src/agent/openrouter.ts` : la console y lit le catalogue et y envoie la dictée |
 | `src/ponos/orca.py` | Orca, the GNOME screen reader: given back as it was found after a session that drives the desktop. | porté | PON-878 | `3cf3a2f4c1d283dc7311f65ab9e8c1cf5e750996` | Même `orca.json`, même verrou : les deux démons se comprennent |
 | `src/ponos/page_files.py` | The files the pages carried, kept beside `ponos.db` under `page-files/`. | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | |
 | `src/ponos/pages.py` | The pages that are not tickets, as `ponos.db` keeps them: projects, agents, goals, schedules. | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | Les mêmes valeurs simples que `ledger.py` |
@@ -490,13 +515,13 @@ n’a ni `validation` ni `project`, que la route rend pourtant. Le schéma des d
 | `src/ponos/voice.py` | What the runner says on a ticket, and the language it says it in. | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Un mot que personne n’a rempli lève une erreur ; `network-retry` sans résumé dit « ended » au lieu d’échouer |
 | `src/ponos/web/__init__.py` | The web console: the board, the command line and the workspace chat, in one page. | porté | PON-889 | `88b79a23189fd65b5eee87e80a8a3645ef0698e2` | un nom de paquet |
 | `src/ponos/web/accounts.py` | The people a console is shared with, what each may do, and what each did. | porté | PON-871 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
-| `src/ponos/web/agui.py` | A turn of the workspace, said in AG-UI: the protocol the console's chat reads. | à porter | PON-890 | | |
+| `src/ponos/web/agui.py` | A turn of the workspace, said in AG-UI: the protocol the console's chat reads. | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `apps/console/src/server/chat/agui.ts` |
 | `src/ponos/web/answers/__init__.py` | What the API answers, said once, for the OpenAPI schema the page's types come from. | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `apps/console/src/server/openapi.ts`, et les formes générées par `scripts/api_shapes.py` : voir plus haut |
 | `src/ponos/web/answers/accounts.py` | Signing in, and the people a console is shared with. | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Générée dans `src/server/shapes/` par `scripts/api_shapes.py` |
 | `src/ponos/web/answers/base.py` | What every answer is made of: the base model, `omitted()` and the types several domains share. | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Générée dans `src/server/shapes/` par `scripts/api_shapes.py` |
 | `src/ponos/web/answers/board.py` | The board: its tickets, their columns, and what moving one answers. | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Générée dans `src/server/shapes/` par `scripts/api_shapes.py` |
 | `src/ponos/web/answers/context.py` | What the sessions are given to read: context, memories, library and skills. | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Générée dans `src/server/shapes/` par `scripts/api_shapes.py` |
-| `src/ponos/web/answers/conversation.py` | The conversation with the workspace, its attachments, models and voice. | en cours | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Générée dans `src/server/shapes/` par `scripts/api_shapes.py`. Restent les routes qui y répondent |
+| `src/ponos/web/answers/conversation.py` | The conversation with the workspace, its attachments, models and voice. | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Générée dans `src/server/shapes/` par `scripts/api_shapes.py`, et comparée par `contract.test.ts` et `writes.test.ts` |
 | `src/ponos/web/answers/decisions.py` | The decisions a ticket waits for. | porté | PON-887 | `b5cb2cdf78c40a06e3978a9ce1a3352abf0f004d` | |
 | `src/ponos/web/answers/events.py` | What the stream carries. | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Générée dans `src/server/shapes/` par `scripts/api_shapes.py` |
 | `src/ponos/web/answers/github.py` | The connection to GitHub. | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Générée dans `src/server/shapes/` par `scripts/api_shapes.py` |
@@ -514,17 +539,17 @@ n’a ni `validation` ni `project`, que la route rend pourtant. Le schéma des d
 | `src/ponos/web/answers/transfer.py` | Export and import — see transfer.py. | porté | PON-888 | `019ac211d3d321504f4c56cd2d2796bc743e359f` | |
 | `src/ponos/web/answers/workflows.py` | The workflows and their executions. | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Générée dans `src/server/shapes/` par `scripts/api_shapes.py` |
 | `src/ponos/web/api.py` | What the console can ask for, and what it is allowed to change. | porté | PON-889 | `88b79a23189fd65b5eee87e80a8a3645ef0698e2` | `console.ts`, `PonosConsole` : pas de classe assemblée, chaque chapitre reçoit la console |
-| `src/ponos/web/app.py` | The console as an application: FastAPI, served by uvicorn, behind one guard. | en cours | PON-871, PON-872, PON-873, PON-891, PON-890, PON-892 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Portés : la garde, la connexion, OAuth et ses pages, le flux, l’envoi d’un fichier à la bibliothèque, les déclencheurs, les retours de GitHub, la première connexion et `/openapi.json`. Restent la conversation en AG-UI (PON-890) et les outils MCP (PON-892) |
-| `src/ponos/web/attachments.py` | What a message to the workspace carries besides its words. | en cours | PON-870, PON-872, PON-890 | `2172e513d425405b856198c2bc4cf412888f8eda` | Porté : les types acceptés et le nom d’un fichier |
+| `src/ponos/web/app.py` | The console as an application: FastAPI, served by uvicorn, behind one guard. | en cours | PON-871, PON-872, PON-873, PON-891, PON-890, PON-892 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Portés : la garde, la connexion, OAuth et ses pages, le flux, l’envoi d’un fichier à la bibliothèque, les déclencheurs, les retours de GitHub, la première connexion, `/openapi.json` et la conversation en AG-UI. Restent les outils MCP (PON-892) |
+| `src/ponos/web/attachments.py` | What a message to the workspace carries besides its words. | porté | PON-870, PON-872, PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `chat/attachments.ts` |
 | `src/ponos/web/attempts.py` | How many times an address got the console's door wrong, and how long it waits. | porté | PON-871 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `src/ponos/web/base.py` | What every chapter of the console has under its hand. | porté | PON-889 | `88b79a23189fd65b5eee87e80a8a3645ef0698e2` | `console.ts`, de même |
 | `src/ponos/web/board.py` | The board as the console holds it, between two answers from the board. | porté | PON-872, PON-889 | `88b79a23189fd65b5eee87e80a8a3645ef0698e2` | La file des déplacements est dans `outbox.ts`, la lecture du tableau dans `board.ts`. `ponos.db` est relu en entier : ni fenêtres, ni dérive (`drift` vaut toujours 0), ni copie `web/board.json`, ni lecture derrière la réponse. Les refus définitifs d’une API distante ne se portent pas |
-| `src/ponos/web/chats.py` | The conversations of the console, kept in `ponos.db` and not in a file. | en cours | PON-877, PON-872, PON-890 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | Porté : lister, chercher, retrouver et relire une conversation (`packages/db/src/chats.ts`), que la console reprendra. Restent l’écriture, la suppression et les modèles récents |
+| `src/ponos/web/chats.py` | The conversations of the console, kept in `ponos.db` and not in a file. | porté | PON-877, PON-872, PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `packages/db/src/chats.ts`, que la console et `ponos chats` partagent |
 | `src/ponos/web/configuration.py` | What the console lets you set: the file, a project's own settings, the standing context. | porté | PON-871, PON-872, PON-889 | `88b79a23189fd65b5eee87e80a8a3645ef0698e2` | `settings.ts` pour le fichier, `project-settings.ts` pour un projet. Un préfixe envoyé seul est enregistré : le Python le refuse (défaut à corriger là-bas aussi). Pourquoi le navigateur de Ponos ne démarre pas est demandé au démon, et vide sans lui |
-| `src/ponos/web/console.py` | The two things you can type into the console: a command, or a sentence. | à porter | PON-890 | | |
+| `src/ponos/web/console.py` | The two things you can type into the console: a command, or a sentence. | porté | PON-889, PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | La commande tapée est dans `commands.ts`. La conversation est coupée en deux : `chat/chat.ts` et `chat/chats.ts` la tiennent, `apps/daemon/src/conversation.ts` lance la session. Voir « Ce que PON-890 a pris » |
 | `src/ponos/web/creation.py` | Creating a project from the console, and what is checked before the page exists. | porté | PON-889 | `88b79a23189fd65b5eee87e80a8a3645ef0698e2` | `project-new.ts`. Le clone d’un dépôt et l’`origin` d’un dossier sont demandés au démon. Sans lui, la vérification les laisse vides, et un projet créé d’un dossier sans dire son dépôt est refusé (503) |
 | `src/ponos/web/desktop.py` | What the desktop app's icon says, in one answer: `/api/desktop`. | porté | PON-878 | `3cf3a2f4c1d283dc7311f65ab9e8c1cf5e750996` | |
-| `src/ponos/web/discussion.py` | Talking: the discussion on a ticket, the decisions a card waits on, and the chat's frame. | en cours | PON-872, PON-878, PON-887, PON-880, PON-890 | `abc795dd5b8eefb3f34f31159ce47722035aa362` | Portés : décider, débloquer sur la machine, parler sur un ticket et le relancer avec une consigne (`apps/console/src/server/discussion.ts`). Reste le cadre d’une conversation. Les checks et les fichiers d’une pull request sont demandés au démon : sans lui ils sont inconnus, et le choix marche quand même |
+| `src/ponos/web/discussion.py` | Talking: the discussion on a ticket, the decisions a card waits on, and the chat's frame. | porté | PON-872, PON-878, PON-887, PON-880, PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `apps/console/src/server/discussion.ts` ; le cadre d’une conversation est écrit par le démon (`prompts/conversation.ts`). Les checks et les fichiers d’une pull request sont demandés au démon : sans lui ils sont inconnus, et le choix marche quand même |
 | `src/ponos/web/github.py` | The console's half of « Connect GitHub »: the trip out, and the two ways back. | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `apps/console/src/server/github.ts` et `apps/daemon/src/asks-github.ts` : le démon tient les aller-retour en cours, et les oublie s’il redémarre |
 | `src/ponos/web/goals.py` | The goals: what a ticket is done for, and how far each one has gone. | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Les tickets d’un objectif sont comptés sur le tableau lu maintenant, et non sur le dernier dessiné |
 | `src/ponos/web/halting.py` | Ponos paused and resumed from the console, the CLI and the MCP — one road for the three. | porté | PON-872 | `5ed4d8f695638f7fb75a185e1a88d03e03c6dc73` | Arrêter les sessions en vol passe par l’interface `Daemon`, donc par le démon (PON-887). Sans démon, « maintenant » met en pause, laisse finir ce qui tourne et le dit dans le journal |
@@ -535,8 +560,8 @@ n’a ni `validation` ni `project`, que la route rend pourtant. Le schéma des d
 | `src/ponos/web/live.py` | What the console shows without being asked: the board, and the sessions. | porté | PON-872, PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Le flux, sa reprise, le tableau, ce qui y change, les étapes, les sessions, la cloche et la pause. La dernière lecture n’est plus prêtée aux statistiques ni aux objectifs : ils relisent la base. `state` est nommé par le Python, qui ne l’émet nulle part. Rien n’est regardé quand aucun navigateur n’écoute |
 | `src/ponos/web/mcp.py` | The console as an MCP server: the board, read and written from Claude. | à porter | PON-892 | | |
 | `src/ponos/web/mcp_setup.py` | What the console's *MCP* tab needs to know, and the one thing it checks. | à porter | PON-892 | | |
-| `src/ponos/web/oauth.py` | Who may talk to the MCP server, and with which of its two keys. | en cours | PON-871, PON-872, PON-890 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Reste la clé prêtée à un tour de conversation (PON-890). Les adresses de retour se lisent avec l’analyseur WHATWG, plus strict |
-| `src/ponos/web/overview.py` | What the header and the statistics page say: the machine's state, and the figures. | porté | PON-889, PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `runner-state.ts` et `statistics.ts`. `commands` n’a pas `sync`, que la nouvelle commande n’a plus ; `chat.running` vaut 0 jusqu’à PON-890 |
+| `src/ponos/web/oauth.py` | Who may talk to the MCP server, and with which of its two keys. | porté | PON-871, PON-872, PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Les adresses de retour se lisent avec l’analyseur WHATWG, plus strict |
+| `src/ponos/web/overview.py` | What the header and the statistics page say: the machine's state, and the figures. | porté | PON-889, PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `runner-state.ts` et `statistics.ts`. `commands` n’a pas `sync`, que la nouvelle commande n’a plus |
 | `src/ponos/web/planned.py` | Finding ideas on a schedule, from the console's own process. | porté | PON-887 | `b5cb2cdf78c40a06e3978a9ce1a3352abf0f004d` | Le passage est au démon (`idea_schedule.py`). `running` est toujours faux, et la fin d’un passage planifié n’est pas annoncée aux pages ouvertes : elles la voient en se relisant |
 | `src/ponos/web/projects.py` | The projects: their index, their pages, their pictures. | porté | PON-889 | `88b79a23189fd65b5eee87e80a8a3645ef0698e2` | `projects.ts`. `losses` est toujours vide : un brief est gardé tel qu’il est écrit |
 | `src/ponos/web/removal.py` | Deleting a project from the console, and what that does and does not reach. | porté | PON-889 | `88b79a23189fd65b5eee87e80a8a3645ef0698e2` | `removal.ts`. Les worktrees sont retirés par le démon ; sans lui, ils attendent son ménage et le compte dit 0 |
@@ -548,8 +573,8 @@ n’a ni `validation` ni `project`, que la route rend pourtant. Le schéma des d
 | `src/ponos/web/setup.py` | The first connection: the console asking once for everything it needs. | porté | PON-871, PON-872, PON-888, PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `apps/console/src/server/setup.ts` et `apps/daemon/src/asks-setup.ts`. Le chat Telegram est relu auprès du bot. Un fournisseur qu’on ne peut pas essayer n’est pas gardé ; le ticket d’essai demande une place au démon |
 | `src/ponos/web/statistics.py` | How many tickets came in, how many went out, and when — for the console's statistics. | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `packages/core/src/statistics.ts` compte, `apps/console/src/server/statistics.ts` lit |
 | `src/ponos/web/tickets.py` | The board and its tickets: reading them, opening one, writing one, moving one. | porté | PON-872, PON-880 | `abc795dd5b8eefb3f34f31159ce47722035aa362` | La page d’un ticket est dans `ticket.ts`, sa relance dans `tickets.ts`. L’icône d’un projet n’annonce ni attente ni erreur. Arrêter ou lancer une session est demandé au démon, qui la tient et connaît git. Sans démon c’est refusé (503) et le ticket ne bouge pas : la session peut tourner encore |
-| `src/ponos/web/titling.py` | The title a conversation earns once it has been going for a while. | à porter | PON-890 | | |
-| `src/ponos/web/touches.py` | What a conversation's assistant touched on the board, told by the console and not guessed from its words. | à porter | PON-890 | | |
+| `src/ponos/web/titling.py` | The title a conversation earns once it has been going for a while. | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `chat/titling.ts` ; le modèle léger est interrogé par le démon |
+| `src/ponos/web/touches.py` | What a conversation's assistant touched on the board, told by the console and not guessed from its words. | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `touches.ts` et `origin.ts`. Les cartes d’un outil MCP viennent avec les outils (PON-892) |
 | `src/ponos/web/upgrade.py` | Updating the installation from the console, without cutting anything short. | porté | PON-889 | `88b79a23189fd65b5eee87e80a8a3645ef0698e2` | `upgrade.ts`. Le démon regarde et installe, la console suit et redémarre la dernière. Elle n’attend qu’une commande en cours, ou une autre installation : le démon rend ses sessions à la version suivante. Dans un dépôt cloné, la page donne la commande au lieu du bouton |
 | `src/ponos/web/upkeep.py` | The health of the installation, and the room it takes on this disk. | porté | PON-872, PON-888, PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | La santé (`health.ts`), et la place sur le disque, que le démon mesure et range |
 | `src/ponos/web/workflows.py` | The workflows: written here, advanced by the daemon — see workflows.py and workflow_runs.py. | porté | PON-871, PON-872 | `5ed4d8f695638f7fb75a185e1a88d03e03c6dc73` | |
@@ -601,29 +626,29 @@ sert ont aussi leur réponse (`READABLE`, `/tickets/PON-142`, la page introuvabl
 | `POST /api/browser/live/{identifier}` | web.routes.browser_act → Ok | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
 | `GET /api/browser/live/{identifier}/screen` | web.routes.browser_screen | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
 | `POST /api/browser/reset` | web.routes.browser_reset → Browser | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
-| `GET /api/chat` | web.routes.chat → Chat | à porter | PON-890 | | |
-| `GET /api/chat/attachments/{identifier:attachment}` | web.app.attachment | à porter | PON-890 | | |
-| `GET /api/chat/models` | web.routes.chat_models → ChatModels | à porter | PON-890 | | |
-| `POST /api/chat/new` | web.routes.new_chat → ChatState | à porter | PON-890 | | |
-| `GET /api/chat/sessions` | web.routes.chat_sessions → ChatSessions | à porter | PON-890 | | |
-| `POST /api/chat/transcribe` | web.app.transcribe → Transcribed | à porter | PON-890 | | |
-| `GET /api/chat/{identifier:attachment}` | web.routes.conversation → Chat | à porter | PON-890 | | |
-| `POST /api/chat/{identifier:attachment}` | web.routes.send_chat → ChatState | à porter | PON-890 | | |
-| `GET /api/chat/{identifier:attachment}/agui` | web.routes.chat_thread → ChatThread | à porter | PON-890 | | |
-| `POST /api/chat/{identifier:attachment}/agui` | web.routes.run_chat → ChatState | à porter | PON-890 | | |
-| `POST /api/chat/{identifier:attachment}/attachments` | web.app.upload → Attached | à porter | PON-890 | | |
-| `POST /api/chat/{identifier:attachment}/attachments/{file:attachment}/keep` | web.routes.keep_chat_attachment → LibraryKept | à porter | PON-890 | | |
-| `POST /api/chat/{identifier:attachment}/attachments/{file:attachment}/remove` | web.routes.remove_chat_attachment → Detached | à porter | PON-890 | | |
-| `POST /api/chat/{identifier:attachment}/delete` | web.routes.delete_chat_session → Deleted | à porter | PON-890 | | |
-| `POST /api/chat/{identifier:attachment}/model` | web.routes.choose_chat_model → ChatState | à porter | PON-890 | | |
-| `POST /api/chat/{identifier:attachment}/project` | web.routes.link_chat_session → ChatState | à porter | PON-890 | | |
-| `POST /api/chat/{identifier:attachment}/queue/discard` | web.routes.discard_queue → ChatState | à porter | PON-890 | | |
-| `POST /api/chat/{identifier:attachment}/queue/send` | web.routes.send_queue → ChatState | à porter | PON-890 | | |
-| `POST /api/chat/{identifier:attachment}/queue/{waiting:attachment}/edit` | web.routes.edit_queued → ChatState | à porter | PON-890 | | |
-| `POST /api/chat/{identifier:attachment}/queue/{waiting:attachment}/remove` | web.routes.remove_queued → ChatState | à porter | PON-890 | | |
-| `POST /api/chat/{identifier:attachment}/read` | web.routes.read_chat → ChatState | à porter | PON-890 | | |
-| `POST /api/chat/{identifier:attachment}/rename` | web.routes.rename_chat_session → ChatState | à porter | PON-890 | | |
-| `POST /api/chat/{identifier:attachment}/stop` | web.routes.stop_chat → ChatState | à porter | PON-890 | | |
+| `GET /api/chat` | web.routes.chat → Chat | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `GET /api/chat/attachments/{identifier:attachment}` | web.app.attachment | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `GET /api/chat/models` | web.routes.chat_models → ChatModels | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `POST /api/chat/new` | web.routes.new_chat → ChatState | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `GET /api/chat/sessions` | web.routes.chat_sessions → ChatSessions | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `POST /api/chat/transcribe` | web.app.transcribe → Transcribed | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `GET /api/chat/{identifier:attachment}` | web.routes.conversation → Chat | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `POST /api/chat/{identifier:attachment}` | web.routes.send_chat → ChatState | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Refusé (503) sans démon, avant que rien ne soit gardé |
+| `GET /api/chat/{identifier:attachment}/agui` | web.routes.chat_thread → ChatThread | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `POST /api/chat/{identifier:attachment}/agui` | web.routes.run_chat → ChatState | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Refusé (503) sans démon, avant que rien ne soit gardé |
+| `POST /api/chat/{identifier:attachment}/attachments` | web.app.upload → Attached | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `POST /api/chat/{identifier:attachment}/attachments/{file:attachment}/keep` | web.routes.keep_chat_attachment → LibraryKept | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `POST /api/chat/{identifier:attachment}/attachments/{file:attachment}/remove` | web.routes.remove_chat_attachment → Detached | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `POST /api/chat/{identifier:attachment}/delete` | web.routes.delete_chat_session → Deleted | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `POST /api/chat/{identifier:attachment}/model` | web.routes.choose_chat_model → ChatState | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `POST /api/chat/{identifier:attachment}/project` | web.routes.link_chat_session → ChatState | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `POST /api/chat/{identifier:attachment}/queue/discard` | web.routes.discard_queue → ChatState | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `POST /api/chat/{identifier:attachment}/queue/send` | web.routes.send_queue → ChatState | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `POST /api/chat/{identifier:attachment}/queue/{waiting:attachment}/edit` | web.routes.edit_queued → ChatState | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `POST /api/chat/{identifier:attachment}/queue/{waiting:attachment}/remove` | web.routes.remove_queued → ChatState | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `POST /api/chat/{identifier:attachment}/read` | web.routes.read_chat → ChatState | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `POST /api/chat/{identifier:attachment}/rename` | web.routes.rename_chat_session → ChatState | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
+| `POST /api/chat/{identifier:attachment}/stop` | web.routes.stop_chat → ChatState | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | |
 | `POST /api/command` | web.routes.command → CommandAccepted | porté | PON-889 | `88b79a23189fd65b5eee87e80a8a3645ef0698e2` | |
 | `GET /api/context` | web.routes.context → Context | porté | PON-871 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `POST /api/context` | web.routes.save_context → ContextSaved | porté | PON-872 | `5ed4d8f695638f7fb75a185e1a88d03e03c6dc73` | |
@@ -1290,21 +1315,21 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_vault_store.py` | 21 cas | porté | PON-870, PON-872, PON-877, PON-888, PON-889 | `88b79a23189fd65b5eee87e80a8a3645ef0698e2` | `ponos vault` (`keys.test.ts`), `doctor`, et la console (`contract.test.ts`, `writes.test.ts`, `live.test.ts`) |
 | `tests/test_voice.py` | 9 cas | porté | PON-869, PON-872, PON-875 | `b8271ed5f0b71f03d14d4683d6042c0347d8f224` | |
 | `tests/test_web_accounts.py` | 3 cas | porté | PON-871, PON-872, PON-889, PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Un membre qui décide et parle sous son nom est dans `deciding.test.ts`, un lecteur qui abonne son téléphone dans `contract.test.ts` |
-| `tests/test_web_agui.py` | 5 cas | à porter | PON-890 | | |
+| `tests/test_web_agui.py` | 5 cas | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `chat-parts.test.ts` |
 | `tests/test_web_answers.py` | 6 cas | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `openapi.test.ts`, et `contract.test.ts` pour les objectifs |
 | `tests/test_web_board.py` | 17 cas | en cours | PON-872, PON-875, PON-892 | `5ed4d8f695638f7fb75a185e1a88d03e03c6dc73` | Portés : la file, les conflits, les colonnes closes. Les cas de fenêtres, de dérive et de copie gardée ne se portent pas. Reste le verdict d’un run sur un statut changé à la main |
-| `tests/test_web_console.py` | 54 cas | en cours | PON-872, PON-877, PON-890 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | Porté : `ponos chats` et `ponos chat` (`apps/cli/test/chats.test.ts`). Reste la console |
+| `tests/test_web_console.py` | 54 cas | porté | PON-872, PON-877, PON-889, PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `chat.test.ts`, `chat-parts.test.ts`, `writes.test.ts`, `commands.test.ts`, et côté démon `conversation.test.ts`. La barre de message est celle des pages, communes aux deux : ses cas sont dans `packages/chat/test` |
 | `tests/test_web_desktop.py` | 5 cas | porté | PON-878 | `3cf3a2f4c1d283dc7311f65ab9e8c1cf5e750996` | |
 | `tests/test_web_goals.py` | 6 cas | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `writes.test.ts` et `contract.test.ts` |
 | `tests/test_web_hooks.py` | 6 cas | porté | PON-872 | `5ed4d8f695638f7fb75a185e1a88d03e03c6dc73` | |
 | `tests/test_web_lineage.py` | 7 cas | porté | PON-880, PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `packages/core/test/lineage.test.ts` ; l’origine d’un ticket est dans `board.test.ts` |
 | `tests/test_web_live.py` | 15 cas | porté | PON-872, PON-880, PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Sans objet : la dernière lecture du tableau, rendue aux statistiques, qui relisent la base |
 | `tests/test_web_mcp.py` | 31 cas | en cours | PON-871, PON-872, PON-892 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Portés : OAuth et ses clés. Restent les outils |
-| `tests/test_web_server.py` | 28 cas | en cours | PON-871, PON-872, PON-873, PON-891, PON-892 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Reste une conversation qui crée un projet : elle veut la conversation (PON-890) et les outils MCP (PON-892) |
+| `tests/test_web_server.py` | 28 cas | en cours | PON-871, PON-872, PON-873, PON-891, PON-892 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | Reste une conversation qui crée un projet : elle veut les outils MCP (PON-892) |
 | `tests/test_web_settings.py` | 16 cas | porté | PON-889 | `88b79a23189fd65b5eee87e80a8a3645ef0698e2` | `writes.test.ts`, et `settings.test.ts` pour ce que la page décrit ; écrire à deux et refuser un fichier illisible sont à `ConfigFile` (`config-file.test.ts`) |
 | `tests/test_web_setup.py` | 12 cas | porté | PON-872, PON-888, PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `machine-side.test.ts`, `asks-setup.test.ts` pour une clé essayée contre un service de paille, `live.test.ts` et `prerequisites.test.ts` |
 | `tests/test_web_statistics.py` | 53 cas | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `packages/core/test/statistics.test.ts`, et les réponses comparées dans `contract.test.ts` |
-| `tests/test_web_touches.py` | 4 cas | à porter | PON-890 | | |
+| `tests/test_web_touches.py` | 4 cas | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `chat-parts.test.ts` et `chat.test.ts` |
 | `tests/test_web_upkeep.py` | 2 cas | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `live.test.ts` |
 | `tests/test_workbench.py` | 1 cas | à porter | PON-892 | | |
 | `tests/test_workflows.py` | 5 cas | porté | PON-872, PON-876, PON-887 | `b5cb2cdf78c40a06e3978a9ce1a3352abf0f004d` | |
@@ -1329,6 +1354,6 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 ## Ce qui ne se porte pas
 
 - **Piper et la lecture à voix haute** : retirés du Python (#863), ils ne reviennent pas. La
-  dictée, elle, se porte (PON-872).
+  dictée, elle, est portée (PON-890).
 - **Le harnais des tests** (`tests/support.py`, `run.py`, `conftest.py`) : Vitest le remplace.
   Les cas, eux, se portent tous.

@@ -13,7 +13,7 @@
  */
 
 import { randomBytes } from "node:crypto"
-import { closeSync, createReadStream, rmSync, statSync, writeFileSync } from "node:fs"
+import { createReadStream, rmSync, statSync } from "node:fs"
 import { join } from "node:path"
 
 import { ACCEPTED, accepted, extension, flat, head, length as counted, round, safeName, trim, UNNAMED } from "@ponos/core"
@@ -21,7 +21,7 @@ import { count, desc, eq, sql } from "drizzle-orm"
 
 import { stamp } from "./clock.ts"
 import type { Database } from "./database.ts"
-import { openPrivate, privateDir } from "./disk.ts"
+import { copyPrivate, privateDir } from "./disk.ts"
 import { quietly } from "./errors.ts"
 import { list } from "./json.ts"
 import { projectKey } from "./project-settings.ts"
@@ -160,7 +160,7 @@ export class Library {
     const stored = `${randomBytes(6).toString("hex")}-${kept}`
     const target = join(privateDir(this.#folder), stored)
     try {
-      const size = await written(target, source, length)
+      const size = await copyPrivate(target, source, length)
       if (size < length) throw new FileRefused(`“${name}” arrived cut short (${size} of ${length} bytes)`)
       const now = stamp()
       const row = { name: kept, stored, size, created: now, updated: now, ...detailsOf(details) }
@@ -213,25 +213,4 @@ export class Library {
     const left = files.length - told.length
     return left ? [...told, `(${left} more files were left out to stay short)`] : told
   }
-}
-
-/** Write at most `length` bytes of the source; how many there were. */
-async function written(
-  path: string,
-  source: AsyncIterable<Uint8Array> | Iterable<Uint8Array>,
-  length: number,
-): Promise<number> {
-  const descriptor = openPrivate(path, "w")
-  let size = 0
-  try {
-    for await (const chunk of source) {
-      const part = chunk.subarray(0, length - size)
-      writeFileSync(descriptor, part)
-      size += part.length
-      if (size >= length) break
-    }
-  } finally {
-    closeSync(descriptor)
-  }
-  return size
 }

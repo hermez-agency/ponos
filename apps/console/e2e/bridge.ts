@@ -8,8 +8,9 @@
  * tested here the day it lands, with no list to keep — and the day nothing is left to ask,
  * this file goes. `scripts/workbench.py` starts it, in an environment made for a test.
  *
- * What the console asks of the daemon (find ideas, score them) is answered here by the daemon's
- * own code, on its socket, with no scheduler: no ticket of these boards is ever started.
+ * What the console asks of the daemon (find ideas, score them, answer a conversation) is answered
+ * here by the daemon's own code, on its socket, with no scheduler: no ticket of these boards is
+ * ever started.
  *
  * Both consoles read one state, their sessions included: only the name of the cookie differs,
  * which carries the port.
@@ -43,7 +44,7 @@ process.once("exit", () => rmSync(short, { recursive: true, force: true }))
 const built = new URL("../dist/", import.meta.url)
 const { serve } = (await import(new URL("server/server.js", built).href)) as { serve: typeof Serve }
 const daemon = <T>(name: string) => import(new URL(`../../daemon/dist/${name}.js`, import.meta.url).href) as Promise<T>
-const { consoleAsks } = await daemon<typeof Asks>("asks")
+const { consoleAsks, consoleStreams } = await daemon<typeof Asks>("asks")
 const { listen } = await daemon<typeof Control>("control")
 const { endSession } = await daemon<typeof Ending>("ending")
 const { Runner } = await daemon<typeof Running>("runner")
@@ -118,11 +119,11 @@ async function askPython(request: Request, body: Buffer | null): Promise<Respons
 }
 
 /** What this console tells the page itself, reading the board both of them serve. */
-const MINE = new Set(["board", "changes", "sync", "sessions", "step", "notifications", "pause", "notice", "upgrade", "command"])
+const MINE = new Set(["board", "changes", "sync", "sessions", "step", "notifications", "pause", "notice", "upgrade", "command", "chat", "agui"])
 
 /**
  * The two streams as one: this console's, and what the Python says of the pages it still
- * answers for (a conversation, the ideas' plan). Its events lose their number, which is what
+ * answers for (the ideas' plan). Its events lose their number, which is what
  * a page that reconnects resumes from: that one is this console's.
  */
 function joined(mine: Response, theirs: Response): Response {
@@ -195,9 +196,6 @@ const serving = await serve({
     const body = request.body ? Buffer.from(await request.arrayBuffer()) : null
     const { url, method, headers, signal } = request
     const { pathname } = new URL(url)
-    // A write that names its conversation is a card under that answer (`web/touches.py`): it is
-    // for the console that holds the conversations, the Python one until they are ported.
-    if (headers.has("x-ponos-chat") && pathname.startsWith("/api/")) return askedOfPython(request, body)
     const mine = await draw(new Request(url, { method, headers, signal, body }))
     // The Python reads who may come in as it starts: the first connection is news to it.
     if (method === "POST" && pathname === "/api/setup" && mine.ok) up = startPython()
@@ -223,6 +221,7 @@ const orders = await listen(join(state, "daemon.sock"), {
   reload: () => {},
   stop: endSession,
   asks: consoleAsks(asked, () => {}),
+  streams: consoleStreams(asked),
 })
 // Only a console nobody has claimed has a first connection to come.
 if (serving.console.claimable) next = loaded()

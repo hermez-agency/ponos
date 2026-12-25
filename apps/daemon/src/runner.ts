@@ -44,6 +44,7 @@ import { missingChromium } from "./browser/chromium.ts"
 import { browsing } from "./browser/given.ts"
 import { neededProfiles } from "./browser/profiles.ts"
 import { type CleanupDesk, tidy } from "./cleanup.ts"
+import type { ConversationDesk } from "./conversation.ts"
 import type { Errand } from "./delivery/desk.ts"
 import { MergeLine } from "./delivery/line.ts"
 import { ciBeforeReview } from "./execution/ci.ts"
@@ -97,7 +98,7 @@ interface Configured {
   providers: Providers
 }
 
-export class Runner implements ExecutionDesk, BoardDesk, RoomDesk, CleanupDesk, Reporting {
+export class Runner implements ConversationDesk, ExecutionDesk, BoardDesk, RoomDesk, CleanupDesk, Reporting {
   readonly board: Database
   readonly state: string
   readonly vault: Vault
@@ -127,6 +128,7 @@ export class Runner implements ExecutionDesk, BoardDesk, RoomDesk, CleanupDesk, 
   readonly claimed = new Set<string>()
   readonly following = new Set<string>()
   readonly finding = new Set<string>()
+  readonly conversing = new Map<string, AbortController>()
   readonly journals = new Map<string, OpenRun>()
   readonly line = new MergeLine()
   /** How many places are taken: a daemon that has just filled them has not started their sessions yet. */

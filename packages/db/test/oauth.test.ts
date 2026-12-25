@@ -153,3 +153,16 @@ test("the purge forgets expired keys, and the clients that hold none", () => {
   expect([oauth.check(turned.access_token), oauth.check(local.token)]).not.toContain(null)
   expect(oauth.purge()).toBe(0)
 })
+
+test("a key lent to a turn writes, runs out on its own, and leaves nothing once taken back", () => {
+  vi.useFakeTimers({ now: new Date("2026-11-02T09:00:00Z") })
+  onTestFinished(() => void vi.useRealTimers())
+  const oauth = new OAuth(board())
+  const { client, token } = oauth.lend("Assistant Ponos", 60)
+  expect(oauth.check(token)).toEqual({ client, name: "Assistant Ponos", scopes: ["read", "write"] })
+  const forgotten = oauth.lend("Assistant Ponos", 60)
+  oauth.takeBack(client)
+  expect(oauth.check(token)).toBeNull()
+  vi.setSystemTime(new Date("2026-11-02T09:01:01Z"))
+  expect(oauth.check(forgotten.token), "one nobody took back").toBeNull()
+})

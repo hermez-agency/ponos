@@ -23,13 +23,12 @@ import {
   type Voice,
   waitingOn,
 } from "@ponos/core"
-import { ChannelError, type Config, type Http, reachesAway } from "@ponos/core/agent"
+import { ChannelError, type Config, type Http, reachesAway, transcribe, TranscriptionError, Unavailable } from "@ponos/core/agent"
 import { byCodePoint, type Database, getTicket, type Ledger } from "@ponos/db"
 
 import { type Command, projectIn, readCommand, titled } from "./channels/capture.ts"
 import type { Channel, Reply } from "./channels/channel.ts"
 import { isNews } from "./channels/memory.ts"
-import { TranscriptionError, transcribe, Unavailable } from "./openrouter.ts"
 import { isRefusal, type Outward } from "./reports/desk.ts"
 import { routeMessage } from "./steering.ts"
 

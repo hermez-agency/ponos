@@ -8,14 +8,17 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 
 import { scheduling } from "@ponos/db"
-import { beforeAll, describe, expect, test } from "vitest"
+import { afterAll, beforeAll, describe, expect, test } from "vitest"
 
 import { type Answer, ask, type Home, home, seed } from "./support.ts"
-import { type Of, type Sides, Twins } from "./twins.ts"
+import { answering, letGo, type Of, type Sides, told, type ToldSession, Twins } from "./twins.ts"
 
 const TOKEN = "a-token-somebody-chose"
 const at = home('[web]\nurl = "https://ponos.example"\n\n[runner]\nlanguage = "fr"\n', { PONOS_WEB_TOKEN: TOKEN })
-const { project, beta, ticket, second, public: publicId, goal, hook, key, workflow, run, over, entry, files } = seed(at)
+const { project, beta, ticket, second, public: publicId, goal, hook, key, workflow, run, over, entry, files, dropped } = seed(at)
+/** Said in before either console opened: `conversations` of python_side.py. */
+const [talk, older] = ["a".repeat(12), "b".repeat(12)] as const
+const KEY = { Authorization: `Bearer ${TOKEN}` }
 const NOBODY = "0".repeat(32)
 
 // The assistant's own memory files: a workspace that is not said is the home's.
@@ -24,7 +27,7 @@ mkdirSync(memories, { recursive: true })
 
 let twins: Twins
 beforeAll(async () => {
-  twins = await Twins.of(at, { Authorization: `Bearer ${TOKEN}` })
+  twins = await Twins.of(at, KEY)
 }, 60_000)
 
 const said = ({ body }: Answer, name: string) => String((body as Record<string, unknown>)[name])
@@ -633,6 +636,207 @@ describe("a command, and an update", () => {
     const outside = { headers: { "X-Forwarded-For": "203.0.113.9" } }
     await twins.ask("POST", "/api/update", outside, 403)
     await twins.ask("POST", "/api/update/cancel", outside, 403)
+  })
+})
+
+const chat = (id: string, name = "") => `/api/chat/${id}${name && `/${name}`}`
+const isTitle = ({ prompt }: ToldSession) => prompt.startsWith("Give a title")
+/** The sessions that answer, without those a title is asked of: one of these starts beside the turns, when it can. */
+const answers = (side: Home) => told(side).filter((one) => !isTitle(one))
+/** The name each side gave the message that waits there. */
+function waiting(answered: Sides<Answer>, place: number): Sides<string> {
+  const nameIn = ({ body }: Answer) => (body as { queue: { id: string }[] }).queue[place]?.id ?? ""
+  return { python: nameIn(answered.python), built: nameIn(answered.built) }
+}
+
+/** Both have ended their turn, and been given the title asked for after the second. */
+const settled = async (id: Sides<string>) => {
+  await expect
+    .poll(async () => {
+      const asked = [ask(twins.address("python"), "GET", chat(id.python), { headers: KEY }), ask(twins.address("built"), "GET", chat(id.built), { headers: KEY })]
+      return (await Promise.all(asked)).map(({ body }) => {
+        const { busy, title, turns } = body as { busy: boolean; title: string; turns: number }
+        return !busy && (turns < 2 || title === "Compter les tickets")
+      })
+    }, { timeout: 20_000, interval: 50 })
+    .toEqual([true, true])
+}
+const shown = async (id: Sides<string>) => {
+  await twins.ask("GET", (its) => chat(its(id)))
+  await twins.ask("GET", (its) => chat(its(id), "agui"))
+}
+const say = async (id: Sides<string>, text: string, more: object = {}) => {
+  await twins.post((its) => chat(its(id)), { text, ...more })
+  await settled(id)
+}
+const begun = async (sessions: number) => {
+  await expect.poll(() => Object.values(twins.homes).every((side) => answers(side).length >= sessions), { timeout: 20_000, interval: 20 }).toBe(true)
+}
+const titles = (side: Home) => told(side).filter(isTitle).map(({ prompt }) => prompt)
+/** What the sessions of each side were told, and how they were started. */
+const sameSessions = async () => {
+  const [python, built] = (["python", "built"] as const).map((side) =>
+    answers(twins.homes[side]).map(({ args, prompt }) => ({ prompt: prompt.replaceAll(twins.address(side), "HERE"), args })),
+  )
+  twins.expectAlike(built, python, "the sessions")
+  // Waited for: asked again for a message said again, it changes nothing `settled` could see.
+  const same = () => JSON.stringify(titles(twins.homes.built)) === JSON.stringify(titles(twins.homes.python))
+  await expect.poll(same, { timeout: 20_000, interval: 50 }).toBe(true)
+  return python ?? []
+}
+
+describe("the conversations", () => {
+  test("without a session to answer, a message is refused and nothing is kept", async () => {
+    const id = idOf(await twins.post("/api/chat/new"))
+    // Why is each one's own: here no daemon runs, and there no `claude` is installed.
+    for (const side of ["python", "built"] as const) {
+      expect((await ask(twins.address(side), "POST", chat(id[side]), { headers: KEY, body: { text: "Bonjour" } })).status).toBe(503)
+    }
+    await twins.post((its) => chat(its(id)), { text: " " }, 400)
+    await shown(id)
+  })
+
+  describe("with a session that answers", () => {
+    let playing: Awaited<ReturnType<typeof answering>> | undefined
+    beforeAll(async () => {
+      playing = await answering(twins)
+    }, 30_000)
+    afterAll(() => playing?.over())
+
+    test("is said something, answered, and titled after two exchanges", async () => {
+      const id = idOf(await twins.post("/api/chat/new"))
+      await say(id, "  Combien de tickets ?\nEt lesquels ?")
+      await shown(id)
+      await twins.post((its) => chat(its(id), "project"), { project: "  Été &   Co " })
+      await twins.post((its) => chat(its(id), "read"))
+      await say(id, "Et les brouillons ?")
+      await settled(id)
+      await shown(id)
+      const sessions = await sameSessions()
+      expect(sessions[0]?.prompt).toMatch(/^You are the assistant of a ponos workspace/)
+      expect(sessions[1]?.prompt).toBe("[This conversation is about the project “Été & Co”.]\n\nEt les brouillons ?")
+    })
+
+    test("in AG-UI, its last message is said again, and the session cut before it", async () => {
+      const id = idOf(await twins.post("/api/chat/new", { like: talk }))
+      const saying = (text: string, name: string, more: object = {}, status = 200) =>
+        twins.post((its) => chat(its(id), "agui"), (its: Of) => {
+          const parts = [{ type: "text", content: text }]
+          return { threadId: its(id), runId: `run-${name}`, messages: [{ id: name, role: "user", parts }], ...more }
+        }, status)
+      await saying("Un", "one")
+      await settled(id)
+      await saying("Deux", "two")
+      await settled(id)
+      await saying("Trois", "three", { forwardedProps: { replaces: "one" } }, 400)
+      await saying("Trois", "three", { forwardedProps: { replaces: "two" } })
+      await settled(id)
+      await shown(id)
+      expect((await sameSessions()).at(-1)?.args).toContain("--resume-session-at")
+      await saying("Un", "one", { threadId: "0123456789ab" }, 409)
+      await saying("Un", "one", { messages: [{ role: "assistant", content: "Un" }] }, 400)
+      await saying("Un", "one", { messages: 3 }, 400)
+    })
+
+    test("carries its files, which the library may keep", async () => {
+      const id = idOf(await twins.post("/api/chat/new"))
+      const drop = (name: string, status = 200) =>
+        twins.ask("POST", (its) => `${chat(its(id), "attachments")}?name=${encodeURIComponent(name)}`, { headers: { "Content-Type": "image/png" }, body: Buffer.from("%PDF") }, status)
+      const sheet = idOf(await drop("../devis été (2).pdf"))
+      const gone = idOf(await drop("notes.txt"))
+      await drop("page.html", 400)
+      await twins.post((its) => chat(its(id), `attachments/${its(gone)}/remove`))
+      await twins.post((its) => chat(its(id), `attachments/${its(gone)}/remove`), {}, 404)
+      await twins.post((its) => chat(its(id), `attachments/${its(sheet)}/keep`))
+      await twins.ask("GET", (its) => `/api/chat/attachments/${its(sheet)}`)
+      await twins.post((its) => chat(its(id)), (its: Of) => ({ text: "Lis-le", attachments: [its(gone)] }), 404)
+      await twins.post((its) => chat(its(id)), (its: Of) => ({ text: "", attachments: [its(sheet)] }))
+      await settled(id)
+      await shown(id)
+      expect((await sameSessions()).at(-1)?.prompt).toContain("Attached to this message")
+      await twins.post((its) => chat(its(id), "delete"))
+      await twins.ask("GET", (its) => `/api/chat/attachments/${its(sheet)}`, {}, 404)
+    })
+
+    test("holds what waits behind a turn, and a Stop leaves it there", async () => {
+      const id = idOf(await twins.post("/api/chat/new"))
+      const before = answers(twins.homes.python).length
+      await twins.post((its) => chat(its(id)), { text: "Un moment, attends" })
+      await begun(before + 1)
+      const first = waiting(await twins.post((its) => chat(its(id)), { text: "Puis ceci" }), 0)
+      const next = waiting(await twins.post((its) => chat(its(id)), { text: "Et cela" }), 1)
+      await twins.post((its) => chat(its(id), `queue/${its(first)}/edit`), { text: "Puis ceci, relu" })
+      await twins.post((its) => chat(its(id), `queue/${its(first)}/edit`), { text: "" }, 400)
+      await twins.post((its) => chat(its(id), `queue/${its(next)}/remove`))
+      await twins.post((its) => chat(its(id), `queue/${its(next)}/remove`), {}, 404)
+      // The page is shown what was said so far: the same on both, once both have said it.
+      await twins.post((its) => chat(its(id), "stop"))
+      await settled(id)
+      await shown(id)
+      await twins.post((its) => chat(its(id), "queue/send"))
+      await settled(id)
+      await twins.post((its) => chat(its(id)), { text: "Encore, attends" })
+      await begun(before + 3)
+      await twins.post((its) => chat(its(id)), { text: "Au panier" })
+      await twins.post((its) => chat(its(id), "stop"))
+      await settled(id)
+      await twins.post((its) => chat(its(id), "queue/discard"))
+      await twins.post((its) => chat(its(id), "stop"))
+      await twins.post((its) => chat(its(id)), { text: "Une fois encore, attends" })
+      letGo(twins)
+      await settled(id)
+      letGo(twins, false)
+      await shown(id)
+      await sameSessions()
+    })
+
+    test("a session that fails says why, and may be asked again", async () => {
+      const id = idOf(await twins.post("/api/chat/new"))
+      await say(id, "Ceci échoue")
+      await shown(id)
+      await say(id, "Et maintenant ?")
+      await shown(id)
+      await sameSessions()
+    })
+
+    test("a write that names it is a card under its answer", async () => {
+      const id = idOf(await twins.post("/api/chat/new"))
+      const before = answers(twins.homes.python).length
+      await twins.post((its) => chat(its(id)), { text: "Crée-le, attends" })
+      await begun(before + 1)
+      const naming = (body: object) => (its: Of) => ({ headers: { "X-Ponos-Chat": its(id) }, body })
+      const made = idOf(await twins.ask("POST", "/api/tickets", naming({ title: "Né d’une conversation" })))
+      await twins.ask("POST", (its) => `/api/tickets/${its(made)}/priority`, naming({ priority: 12 }))
+      await twins.ask("POST", "/api/projects", naming({ name: "Né ici", kind: "document" }))
+      letGo(twins)
+      await settled(id)
+      letGo(twins, false)
+      const { built } = await twins.ask("GET", (its) => chat(its(id)))
+      const { messages } = built.body as { messages: { touches?: { action: string }[] }[] }
+      expect(messages.at(-1)?.touches?.map(({ action }) => action)).toEqual(["created", "created"])
+    })
+  })
+
+  test("its model, its name and its project are chosen, whatever was said in it", async () => {
+    await twins.post(chat(talk, "model"), { model: " sonnet " })
+    for (const model of ["a/b", "--dangerous", "a b"]) await twins.post(chat(talk, "model"), { model }, 400)
+    await twins.post(chat(talk, "model"))
+    await twins.post(chat(talk, "rename"), { title: "  Un   autre\nnom " })
+    await twins.post(chat(talk, "rename"), { title: " " }, 400)
+    await twins.post(chat(talk, "project"), { project: "" })
+    await twins.post(chat("0123456789ab", "rename"), { title: "x" }, 404)
+    await twins.post(chat("0123456789ab", "project"), { project: "x" }, 404)
+    await twins.post(chat("0123456789ab", "delete"), {}, 404)
+    await twins.post(chat(talk, `attachments/${dropped}/keep`))
+    await twins.post(chat(older, "delete"))
+    await twins.post(chat(older, "delete"), {}, 404)
+    await twins.post("/api/chat/new", { like: talk })
+    await twins.post("/api/chat/new", { like: "nobody" })
+  })
+
+  test("a recording needs the key that transcribes it, and words", async () => {
+    const audio = { headers: { "Content-Type": "audio/webm" }, body: Buffer.from("audio") }
+    await twins.ask("POST", "/api/chat/transcribe?lang=fr", audio, 503)
   })
 })
 

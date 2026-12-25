@@ -1,34 +1,15 @@
 /**
- * The conversations Claude Code files in its own directory, and what a session's log says it
- * opened. It is somebody else's storage: looked for rather than guessed, and anything
- * unexpected leaves a session where it is, still resumable by its id.
+ * Where a finished session is filed, and what its log says it opened. Claude Code's directory is
+ * somebody else's storage: anything unexpected leaves a session where it is, still resumable.
  */
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync } from "node:fs"
+import { mkdirSync, readFileSync, renameSync, rmdirSync } from "node:fs"
 import { dirname, join } from "node:path"
 
-import { claudeDir, installation } from "@ponos/core/agent"
+import { projectsDir, transcriptPath } from "@ponos/core/agent"
 
 import { isTable } from "../guards/decision.ts"
 import { answeredText, blocksOf, eventOf, textOf } from "./stream.ts"
-
-function projects(): string {
-  return join(claudeDir(installation()), "projects")
-}
-
-function transcript(session: string): string {
-  try {
-    const folders = readdirSync(projects()).map((name) => join(projects(), name, `${session}.jsonl`))
-    return folders.find((path) => existsSync(path)) ?? ""
-  } catch {
-    return ""
-  }
-}
-
-/** Whether that conversation can be resumed: one stopped in its first second may hold no line. */
-export function isFiled(session: string): boolean {
-  return transcript(session) !== ""
-}
 
 /** The folder a session is filed under for a directory: every `/` and `.` is a `-`. */
 export function filedUnder(path: string): string {
@@ -40,9 +21,9 @@ export function filedUnder(path: string): string {
  * worktree is deleted after it. Where it is now, "" when it did not move.
  */
 export function relocate(session: string, directory: string): string {
-  const source = transcript(session)
+  const source = transcriptPath(session)
   if (!source) return ""
-  const folder = join(projects(), filedUnder(directory))
+  const folder = join(projectsDir(), filedUnder(directory))
   const target = join(folder, `${session}.jsonl`)
   if (source === target) return source
   try {

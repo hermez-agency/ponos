@@ -24,6 +24,7 @@ export { load, type Loading, readGithubAccess, readRaw } from "./load.ts"
 export { answered, ChannelError, type Json, object, objects, request, TELEGRAM_API, telegramChats, type Wire, word } from "./messaging.ts"
 export { claudeDefault, type TicketModel, ticketModel } from "./model.ts"
 export { network } from "./networks.ts"
+export * from "./openrouter.ts"
 export {
   cacheDir,
   claudeDir,
@@ -55,4 +56,5 @@ export { hostOf, sameSite } from "./sites.ts"
 export * as systemd from "./systemd.ts"
 export * as tailscale from "./tailscale.ts"
 export { ConfigError, lineOf, type Parsed, parsed, section, type Writable, writeLine } from "./toml.ts"
+export { cutBefore, isFiled, projectsDir, transcriptPath } from "./transcripts.ts"
 export { which } from "./which.ts"

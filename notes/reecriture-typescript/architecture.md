@@ -168,6 +168,12 @@ Toujours dans `apps/console/src/server/` (PON-872).
   un compte GitHub (`findIdeas`, `scoreIdeas`, `pullRequest`), qu’il est seul à lancer ; et `stop`,
   qui ne répond qu’une fois la session arrêtée et son travail gardé ou jeté. Sans démon, `stop` est
   refusé et le ticket reste où il est. Les tests en donnent une doublure à `serve`.
+- **Une conversation est à la console, son tour au démon** (PON-890). La console tient la liste, la file, Stop, les places et
+  l’historique (`server/chat/`) ; le démon lance la session (`conversation.ts`) sans lui donner de place sur le tableau. Il
+  la raconte en répondant à `POST /chat/turn` : une ligne de JSON par événement, puis `done` ou `failed`. L’en-tête part
+  tout de suite, pour que Stop (`/chat/stop`) ne puisse pas arriver avant le tour ; une connexion fermée l’interrompt.
+- **D’où vient une écriture se lit dans la requête** (`origin.ts`, un `AsyncLocalStorage` ouvert par `answers.ts`) : la règle
+  qui écrit n’a pas à le savoir, `touching` en fait une carte sous la réponse qui l’a demandée.
 - **Ce que la machine sait passe aussi par lui** (PON-889) : où est un projet, l’`origin` d’un dossier, les
   worktrees à retirer, le Chromium de Ponos, le reste de l’abonnement. Pour une lecture, `orWithout` laisse le
   champ vide quand il est arrêté : la page s’ouvre. Ce que les deux programmes lisent eux-mêmes est dans les
@@ -232,11 +238,9 @@ sortent, et `bundle.ts` tient ce qu’ils partagent (alias, service worker, déc
 - **Les tests e2e se passent devant les deux** : `PONOS_E2E_CONSOLE=python` pour la livrée, la
   nouvelle sinon. Tant qu’il manque des routes, `e2e/bridge.ts` met la console Python derrière la
   nouvelle : une adresse de l’API pour laquelle celle-ci n’a pas de route est demandée à l’autre, sur le même
-  tableau jetable. Une route portée est donc testée le jour où elle arrive. Une écriture qui nomme sa
-  conversation (`X-Ponos-Chat`) va toujours au Python, qui tient les conversations tant qu’elles ne sont
-  pas portées, et leurs cartes avec elles (`touches.py`). Il joint aussi les deux flux,
+  tableau jetable. Une route portée est donc testée le jour où elle arrive. Il joint aussi les deux flux,
   et `behind.py` fait relire la base à la console Python à chaque fois : elle n’est plus seule à
-  écrire. Ce que la nouvelle console demande au démon (trouver et noter des idées), le pont y répond avec
+  écrire. Ce que la nouvelle console demande au démon (trouver des idées, répondre à une conversation), le pont y répond avec
   le code du démon, sur son socket et sans planificateur : aucun ticket de ces tableaux n’est lancé.
   Ce pont ne sert qu’aux tests, et disparaît avec la dernière route.
 

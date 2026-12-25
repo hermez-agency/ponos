@@ -52,6 +52,7 @@ import {
 import { Refusal } from "./answers.ts"
 import type { PonosConsole } from "./console.ts"
 import type { Launched, StopAction } from "./daemon.ts"
+import { touching } from "./touches.ts"
 
 const COLUMNS = new Map<string, string>(Object.entries(STATUS))
 const FINISHED: readonly string[] = [STATUS.done, STATUS.cancelled]
@@ -185,6 +186,10 @@ export class Tickets {
   }
 
   create(given: NewTicket): { id: string; title: string } {
+    return touching(this.#console, { kind: "ticket", action: "created", id: ({ id }) => id }, () => this.#create(given))
+  }
+
+  #create(given: NewTicket): { id: string; title: string } {
     const { board, watch } = this.#console
     const { byHand = false, ready = true, plan = false, body = "", project = "" } = given
     const title = trim(given.title)
@@ -288,6 +293,10 @@ export class Tickets {
   }
 
   setGoal(id: string, goal: string) {
+    return touching(this.#console, { kind: "ticket", action: "modified", id }, () => this.#setGoal(id, goal))
+  }
+
+  #setGoal(id: string, goal: string) {
     const key = bare(goal)
     const known = this.#console.pages.query("goals").map((page) => bare(page.id))
     if (goal && !known.includes(key)) throw new NotFound(`no goal with id ${goal}`)
@@ -312,6 +321,10 @@ export class Tickets {
    * under it would send its result nowhere.
    */
   update(id: string, fields: TicketFields, { byHand = false } = {}): { id: string; title: string; changed: string[] } {
+    return touching(this.#console, { kind: "ticket", action: "modified", id }, () => this.#update(id, fields, byHand))
+  }
+
+  #update(id: string, fields: TicketFields, byHand: boolean): { id: string; title: string; changed: string[] } {
     const given = (Object.keys(fields) as TicketField[]).filter((name) => fields[name] !== undefined)
     if (given.length === 0) throw new Invalid("nothing to change: say at least one field")
     const record = this.#record(id)
@@ -390,7 +403,11 @@ export class Tickets {
    * Move a ticket: queued now, on the board a moment later. `seen` is the status its card
    * showed: a ticket that says anything else by then was moved meanwhile, and is left as it is.
    */
-  async setStatus(id: string, column: string, seen?: string | null) {
+  setStatus(id: string, column: string, seen?: string | null) {
+    return touching(this.#console, { kind: "ticket", action: "modified", id }, () => this.#setStatus(id, column, seen))
+  }
+
+  async #setStatus(id: string, column: string, seen?: string | null) {
     if (!COLUMNS.has(column)) throw new Invalid(`unknown column “${column}”`)
     const shown = seen ?? getTicket(this.#console.board, id)?.status
     // A ticket in progress has a session: writing the status alone would leave it going on.

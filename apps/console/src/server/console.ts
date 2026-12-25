@@ -35,6 +35,7 @@ import {
 import manifest from "../../package.json" with { type: "json" }
 import { Attempts, Quota } from "./attempts.ts"
 import { Board } from "./board.ts"
+import { Chats } from "./chat/chats.ts"
 import { Commands } from "./commands.ts"
 import { type Daemon, socketDaemon } from "./daemon.ts"
 import { Goals } from "./goals.ts"
@@ -111,6 +112,7 @@ export class PonosConsole {
   readonly goals: Goals
   readonly health: Health
   readonly commands: Commands
+  readonly chats: Chats
   readonly upgrade: Upgrade
 
   /** What became of the demonstration tickets started here, by ticket. */
@@ -183,6 +185,7 @@ export class PonosConsole {
     this.goals = new Goals(this)
     this.health = new Health(this)
     this.commands = new Commands(hub, machine)
+    this.chats = new Chats(this)
     this.upgrade = new Upgrade(this, upgrading)
     this.outbox = new Outbox({
       ...(!alone && { path: join(state, "web", "outbox.json") }),

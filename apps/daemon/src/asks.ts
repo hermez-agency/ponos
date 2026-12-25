@@ -3,7 +3,8 @@
  * GitHub's: finding ideas, scoring them, where a pull request stands, a ticket started now or
  * from a step of an earlier run, a word to a running session, the branch a ticket left,
  * where a project is on this machine, what is left of the subscription, whether the
- * installation can run a ticket, and a newer version looked for and put in place.
+ * installation can run a ticket, a newer version looked for and put in place, and a turn of a
+ * conversation.
  *
  * The Python's console did these itself. Here one process runs every session, so that each
  * counts in the day's spending and none is started behind the runner's back.
@@ -17,7 +18,8 @@ import { githubAsks } from "./asks-github.ts"
 import { machineAsks } from "./asks-machine.ts"
 import { setupAsks } from "./asks-setup.ts"
 import { dropFor } from "./cleanup.ts"
-import { type Ask, NotNow } from "./control.ts"
+import { type Ask, NotNow, type Stream } from "./control.ts"
+import { askTitle, takeTurn } from "./conversation.ts"
 import { askFork, ForkRefused, NoSuchRun } from "./forks.ts"
 import { remoteUrl, ticketBranch } from "./git/repository.ts"
 import { checksOf } from "./github/checks.ts"
@@ -32,6 +34,7 @@ import { declaredPath, declaredRepository } from "./projects.ts"
 import { launchSchedule } from "./recurrence.ts"
 import { pullRequestAt } from "./reviews.ts"
 import type { Runner } from "./runner.ts"
+import { which } from "./shell.ts"
 import { routeMessage } from "./steering.ts"
 
 /** Somebody is looking at the panel: GitHub has this long, in seconds. */
@@ -69,13 +72,51 @@ async function putNewest(state: string, channel: string) {
   }
 }
 
-export function consoleAsks(serving: () => Runner | null, wake: () => void): Record<string, Ask> {
-  const runner = (): Runner => {
-    const found = serving()
-    if (!found) throw new NotNow("the daemon waits for a configuration that reads")
-    return found
-  }
+function runnerOf(serving: () => Runner | null): Runner {
+  const found = serving()
+  if (!found) throw new NotNow("the daemon waits for a configuration that reads")
+  return found
+}
+
+const textIn = (value: unknown): string => (typeof value === "string" ? value : "")
+
+/** What is told as it goes: the turn of a conversation, ended when the console hangs up. */
+export function consoleStreams(serving: () => Runner | null): Record<string, Stream> {
   return {
+    "chat/turn": (given, tell, gone) => {
+      const runner = runnerOf(serving)
+      const { chat, message, model, project, resume, servers, session, address } = given
+      const fork = Array.isArray(given["fork"]) ? given["fork"].map(textIn) : []
+      const asked = {
+        chat: textIn(chat),
+        session: textIn(session),
+        resume: resume === true,
+        fork: fork[0] && fork[1] ? { session: fork[0], anchor: fork[1] } : null,
+        model: textIn(model),
+        project: textIn(project),
+        message: textIn(message),
+        address: textIn(address),
+        servers: textIn(servers),
+      }
+      gone.addEventListener("abort", () => runner.conversing.get(asked.session)?.abort())
+      return takeTurn(runner, asked, tell)
+    },
+  }
+}
+
+export function consoleAsks(serving: () => Runner | null, wake: () => void): Record<string, Ask> {
+  const runner = () => runnerOf(serving)
+  return {
+    /** What a turn would fail for, before the message is taken; "" when it can be answered. */
+    "chat/ready": async () => {
+      runner()
+      return { missing: which("claude") ? "" : "claude not found in PATH" }
+    },
+    "chat/stop": async ({ session }) => {
+      runner().conversing.get(String(session ?? ""))?.abort()
+      return {}
+    },
+    "chat/title": async ({ chat, prompt }) => ({ answer: await askTitle(runner(), String(chat ?? ""), String(prompt ?? "")) }),
     ...machineAsks(runner),
     ...githubAsks(runner),
     ...setupAsks(runner),
