@@ -2,6 +2,7 @@
 
 import { expect } from "vitest"
 
+import { expectShaped } from "./shaped.ts"
 import { type Answer, ask, type Asked, builtConsole, type Home, pythonConsole } from "./support.ts"
 
 /** What the connection says of itself, and not the console of its answer. */
@@ -44,6 +45,7 @@ export async function both({ python, built }: Pair, method: string, path: string
   const asked = (address: string) => ask(address, method, path, typeof said === "function" ? said(address) : said)
   const [theirs, ours] = await Promise.all([asked(python), asked(built)])
   expect(alike(ours, built, drawn), `${method} ${path}`).toEqual(alike(theirs, python, drawn))
+  expectShaped(method, path, ours)
   return { python: theirs, built: ours }
 }
 

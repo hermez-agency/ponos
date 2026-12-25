@@ -53,6 +53,86 @@ export interface UsageRead {
   lastRead: number
 }
 
+/** What the runner holds on the disk, in bytes, and the disk itself, in MB: null where the machine would not say. */
+export interface DiskSaid {
+  sizes: Record<"worktrees" | "logs" | "scratch", number>
+  worktrees: { name: string; size: number }[]
+  total: number
+  free_mb: number | null
+  disk_mb: number | null
+  min_free_disk_mb: number
+  short: boolean
+  stale_worktree_days: number
+  retention_days: number
+  logs_max_mb: number
+  clean_done_worktrees: boolean
+  measured_at: string
+  tidied_at: string
+}
+
+export interface OrcaSaid {
+  state: string
+  service: string
+  startup: string
+  leased: boolean
+}
+
+/** The skills one project's repository brings, and where its clone is. */
+export interface RepositorySkills {
+  project: string
+  root: string
+  skills: { name: string; title: string; description: string }[]
+}
+
+/** The apps connected on this machine and the token it was given: names and counts, never a secret. */
+export interface GitHubSaid {
+  apps: ({ slug: string; install_url: string } & Record<string, unknown>)[]
+  token: Record<string, unknown>
+}
+
+/** A token as GitHub sees it, and whether it was kept. */
+export interface TokenSaid {
+  saved: boolean
+  login: string
+  kind: string
+  repositories: string[]
+  writable: string[]
+  missing: { permission: string; level: string }[]
+  warnings: string[]
+  ok: boolean
+}
+
+/** What the page posts to GitHub to have an App made: where, and with what. */
+export interface TripAsked {
+  /** The address of this console, as the browser reaches it. */
+  console: string
+  organisation: string
+  origin: string
+}
+
+/** What a step of the first connection checked: whether it works, and who, or why not. */
+export interface CheckSaid {
+  ok: boolean
+  said: string
+}
+
+export interface ClaudeSaid extends CheckSaid {
+  /** What signs it in, and what installs it when it is not. */
+  command: string
+  installed: boolean
+  install: string
+}
+
+/** What the first connection comes to, for the part of it this machine answers for. */
+export interface SetupSaid {
+  machine: { state: string; needs: unknown[] }
+  provider: { state: string } & Record<string, unknown>
+  model: { state: string } & Record<string, unknown>
+  github: { state: string } & Record<string, unknown>
+  projects: { state: string; root: string; repositories: number }
+  channels: { state: string; active: string[] }
+}
+
 export interface Daemon {
   /** Look at the board now, rather than at the next look. Nothing, when none runs. */
   wake: () => void
@@ -69,6 +149,8 @@ export interface Daemon {
   pullRequest: (url: string) => Promise<PullRequestSaid>
   /** Give a ticket a free place now; `force`, one past the limit, once. */
   launch: (ticket: string, force: boolean) => Promise<Launched>
+  /** Make one occurrence of a schedule now: its ticket, or the execution of its workflow. */
+  launchSchedule: (id: string) => Promise<{ ticket: string; title: string; run?: string }>
   /** Write down that a run's ticket starts again from this step of it. */
   fork: (run: number, position: number, message: string) => Promise<void>
   /** Hand a word to the ticket's running session; false when none runs that would hear it. */
@@ -81,8 +163,46 @@ export interface Daemon {
   origin: (folder: string) => Promise<string>
   /** Drop the worktrees of those tickets, by short id; the folders gone, and those that hold work kept. */
   dropWorktrees: (tickets: readonly string[]) => Promise<{ removed: string[]; kept: string[] }>
-  /** Why Ponos's own browser cannot start here, "" when it can. */
-  missingBrowser: () => Promise<string>
+  /** Why Ponos's own browser cannot start here, "" when it can, and what installs it. */
+  browser: () => Promise<{ missing: string; install: string[] }>
+  /** Start one on a project's profile for somebody to drive from the console; its id. */
+  openBrowser: (project: string, url: string) => Promise<{ id: string }>
+  /** The skills the repositories of those projects bring, for each that is cloned here. */
+  repositorySkills: (projects: readonly { id: string; path: string; github: string }[]) => Promise<RepositorySkills[]>
+  /** The room the runner takes on this machine's disk, and what keeps it in check. */
+  disk: () => Promise<DiskSaid>
+  /** The daily tidy, now; the worktrees of the tickets in flight are left alone. */
+  cleanDisk: () => Promise<DiskSaid & { removed: number; logs: number; freed: number }>
+  /** The screen reader: whether it is on, and whether a session holds it. */
+  orca: () => Promise<OrcaSaid>
+  switchOrca: (on: boolean) => Promise<OrcaSaid>
+  /** One push to the browser that asked: what its push service answered, 0 for nothing. */
+  tryPush: (endpoint: string) => Promise<{ status: number }>
+  /** What connects this machine to GitHub. */
+  github: () => Promise<GitHubSaid>
+  /** Keep a token a code ticket can work with; one that lacks a permission is said, and not kept. */
+  saveGithubToken: (token: string) => Promise<TokenSaid>
+  forgetGithubToken: () => Promise<void>
+  /** Start a trip to GitHub, which its `state` is checked against on the way back. */
+  connectGithub: (trip: TripAsked) => Promise<{ action: string; manifest: string; state: string }>
+  disconnectGithub: (slug: string) => Promise<{ forgotten: string; settings_url: string }>
+  /** GitHub's return with the app: where it is installed, why there is none, or a trip nobody knows. */
+  githubReturned: (code: string, state: string) => Promise<{ expired: boolean; error: string; install_url: string }>
+  /** Where the apps are installed has just changed. */
+  githubInstalled: () => Promise<void>
+  /** Whether Claude Code is there and signed in. */
+  claude: () => Promise<ClaudeSaid>
+  /** Who would answer the sessions, asked; with a key, that one rather than the one kept. */
+  checkProvider: (provider: string, key: string) => Promise<CheckSaid>
+  /** The account a pull request would be opened as. */
+  githubAccount: () => Promise<Record<string, unknown>>
+  /** The repositories already under the workspace, which is made when it is missing. */
+  repositories: () => Promise<{ root: string; said: string; repositories: { name: string; path: string; remote: string }[] }>
+  /** Each channel of the configuration, asked whether it answers. */
+  channels: () => Promise<{ name: string; ok: boolean; said: string }[]>
+  /** Why no session can start here, "" when nothing says so, and the command that mends it. */
+  cause: () => Promise<{ cause: string; command: string }>
+  setup: () => Promise<SetupSaid>
   /** What is left of the subscription; no window when nobody could say. */
   usage: () => Promise<UsageRead>
   /** Look for a newer version; `clock` when that look counts as the daemon's own. */
@@ -127,13 +247,40 @@ export function socketDaemon(state: string): Daemon {
     scoreIdeas: async (ids) => (JSON.parse(await asked("/ideas/score", { ids })) as { error: string }).error,
     pullRequest: async (url) => JSON.parse(await asked("/pull-request", { url })),
     launch: async (ticket, force) => JSON.parse(await asked("/launch", { ticket, force })),
+    launchSchedule: async (id) => JSON.parse(await asked("/schedule/launch", { id })),
     fork: async (run, position, message) => void (await asked("/fork", { run, position, message })),
     message: async (ticket, said) => (JSON.parse(await asked("/message", { ticket, ...said })) as { reached: boolean }).reached,
     branch: async (ticket) => (JSON.parse(await asked("/branch", { ticket })) as { branch: string }).branch,
     locate: async (declared) => (JSON.parse(await asked("/project/where", declared)) as { path: string }).path,
     origin: async (folder) => (JSON.parse(await asked("/project/origin", { folder })) as { origin: string }).origin,
     dropWorktrees: async (tickets) => JSON.parse(await asked("/project/worktrees", { tickets })),
-    missingBrowser: async () => (JSON.parse(await asked("/browser", {})) as { missing: string }).missing,
+    browser: async () => JSON.parse(await asked("/browser", {})),
+    openBrowser: async (project, url) => JSON.parse(await asked("/browser/open", { project, url })),
+    repositorySkills: async (projects) => {
+      return (JSON.parse(await asked("/project/skills", { projects })) as { found: RepositorySkills[] }).found
+    },
+    disk: async () => JSON.parse(await asked("/disk", {})),
+    cleanDisk: async () => JSON.parse(await asked("/disk/clean", {})),
+    orca: async () => JSON.parse(await asked("/orca", {})),
+    switchOrca: async (on) => JSON.parse(await asked("/orca/switch", { on })),
+    tryPush: async (endpoint) => JSON.parse(await asked("/push/test", { endpoint })),
+    github: async () => JSON.parse(await asked("/github", {})),
+    saveGithubToken: async (token) => JSON.parse(await asked("/github/token", { token })),
+    forgetGithubToken: async () => void (await asked("/github/token/forget", {})),
+    connectGithub: async (trip) => JSON.parse(await asked("/github/connect", trip)),
+    disconnectGithub: async (slug) => JSON.parse(await asked("/github/disconnect", { slug })),
+    githubReturned: async (code, trip) => JSON.parse(await asked("/github/callback", { code, state: trip })),
+    githubInstalled: async () => void (await asked("/github/installed", {})),
+    claude: async () => JSON.parse(await asked("/setup/claude", {})),
+    checkProvider: async (provider, key) => JSON.parse(await asked("/setup/provider", { provider, key })),
+    githubAccount: async () => JSON.parse(await asked("/setup/github", {})),
+    repositories: async () => JSON.parse(await asked("/setup/repositories", {})),
+    channels: async () => {
+      const said = JSON.parse(await asked("/setup/channels", {})) as { channels: { name: string; ok: boolean; said: string }[] }
+      return said.channels
+    },
+    cause: async () => JSON.parse(await asked("/setup/cause", {})),
+    setup: async () => JSON.parse(await asked("/setup/summary", {})),
     usage: async () => JSON.parse(await asked("/usage", {})),
     look: async (channel, clock) => JSON.parse(await asked("/update/look", { channel, clock })),
     install: async (channel) => JSON.parse(await asked("/update/install", { channel })),

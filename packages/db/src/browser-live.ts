@@ -10,6 +10,8 @@
 import { closeSync, existsSync, readdirSync, readFileSync, statSync, utimesSync, writeSync } from "node:fs"
 import { basename, join } from "node:path"
 
+import { Invalid } from "@ponos/core"
+
 import { browserRoot, profileSlug } from "./browser-state.ts"
 import { errorCode, openPrivate, privateDir } from "./disk.ts"
 import { NotFound } from "./errors.ts"
@@ -19,7 +21,8 @@ const LIVE_FRESH = 120
 
 const ACTIONS = ["click", "type", "press", "goto", "scroll", "close"] as const
 export interface BrowserAction {
-  action: (typeof ACTIONS)[number]
+  /** One of `ACTIONS`: anything else is refused as it is sent. */
+  action: string
   x?: number
   y?: number
   text?: string
@@ -96,7 +99,7 @@ export function liveScreen(state: string, identifier: string): string | null {
 
 /** Hand a live browser one action: it plays it at its next breath. */
 export function sendToBrowser(state: string, identifier: string, action: BrowserAction): void {
-  if (!ACTIONS.includes(action.action)) throw new TypeError(`an action is one of ${ACTIONS.join(", ")}`)
+  if (!ACTIONS.some((one) => one === action.action)) throw new Invalid(`an action is one of ${ACTIONS.join(", ")}`)
   const id = liveId(identifier)
   const folder = liveDir(state)
   if (!existsSync(join(folder, `${id}.json`))) throw new NotFound("no such browser")

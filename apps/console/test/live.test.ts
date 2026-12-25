@@ -348,6 +348,9 @@ const built = new URL("../dist/", import.meta.url)
 const { serve } = (await import(/* @vite-ignore */ new URL("server/server.js", built).href)) as { serve: typeof Serve }
 const KEY = { Authorization: "Bearer tok" }
 
+/** What no test expects to be asked. */
+const unasked = (name: string) => () => Promise.reject(new Error(`${name} was asked of the daemon`))
+
 /** The built console on a board with one ticket in progress, and what it asked of the daemon. */
 async function serving({ alone = false, said = {}, ...options }: Partial<ServeOptions> & { alone?: boolean; said?: Partial<Daemon> } = {}) {
   const at = home()
@@ -355,14 +358,13 @@ async function serving({ alone = false, said = {}, ...options }: Partial<ServeOp
   const ledger = new Ledger(opened(at.state), { mask: (text) => text })
   const page = ledger.create("tickets", "Un", { [PROPERTIES.status]: STATUS.running })
   const asked: (StopAction | "wake")[] = []
-  const double: Daemon = {
+  const answers: Partial<Daemon> = {
     wake: () => asked.push("wake"),
     stop: async (_ticket, action) => {
       asked.push(action)
       // What the daemon does: the session ended, the ticket put where it was asked.
       ledger.update(page, { [PROPERTIES.status]: action === "pause" ? STATUS.paused : STATUS.cancelled })
     },
-    findIdeas: () => Promise.reject(new Error("no idea was asked for")),
     scoreIdeas: async () => "",
     pullRequest: async () => ({ checks: [], files: [] }),
     launch: async () => ({ status: "started", message: "" }),
@@ -372,15 +374,14 @@ async function serving({ alone = false, said = {}, ...options }: Partial<ServeOp
     locate: async () => "",
     origin: async () => "",
     dropWorktrees: async () => ({ removed: [], kept: [] }),
-    missingBrowser: async () => "",
+    browser: async () => ({ missing: "", install: [] }),
     usage: async () => ({ windows: [], readAt: 0, lastRead: 0 }),
-    look: () => Promise.reject(new Error("no version was looked for")),
-    install: () => Promise.reject(new Error("no version was installed")),
     reload: async () => {},
     health: async () => ({ checks: [], problems: 0, checked_at: "" }),
     fixHealth: async () => "",
     ...said,
   }
+  const double = new Proxy(answers, { get: (found, name) => Reflect.get(found, name) ?? unasked(String(name)) }) as Daemon
   const machine = installation({ ...at.environment, PONOS_WEB_TOKEN: "tok" })
   const open = await serve({ assets: new URL("client", built).pathname, machine, port: 0, say: () => {}, ...(!alone && { daemon: double }), ...options })
   if (typeof open === "number") throw new Error("the console did not open")
@@ -727,4 +728,95 @@ test("a card moved from the console is drawn where it goes until the board has i
   await expect.poll(() => card()?.["sync"]).toBeUndefined()
   expect(card()).toMatchObject({ column: "review" })
   expect((await post("/api/refresh")).status).toBe(200)
+})
+
+// -- the first connection, and the machine --------------------------------------
+
+test("the demonstration ticket says where it stands, and why a run of it could not start", async () => {
+  const answers: ((said: { status: string; message: string }) => void)[] = []
+  const asked: [string, boolean][] = []
+  const { address, console: served, post } = await serving({
+    said: {
+      launch: (ticket, force) => {
+        asked.push([ticket, force])
+        return new Promise((done) => answers.push(done))
+      },
+      cause: async () => ({ cause: "Claude Code is not signed in", command: "claude auth login" }),
+    },
+  })
+  const { id } = (await post("/api/setup/demo", { language: "fr" })).body as { id: string }
+  const stands = async () => (await ask(address, "GET", `/api/setup/demo?id=${id}`, { headers: KEY })).body
+  expect(asked, "a place taken now, within the limits").toEqual([[id, false]])
+  expect(await stands()).toMatchObject({ id, column: "ready", running: true, code: null, said: "", cause: "" })
+  answers[0]?.({ status: "refused", message: "Ponos is paused" })
+  await expect.poll(stands).toMatchObject({ running: false, code: 1, said: "Ponos is paused", cause: "Claude Code is not signed in", command: "claude auth login" })
+  // One that started is its ticket's to tell, from there on.
+  const { id: next } = (await post("/api/setup/demo")).body as { id: string }
+  answers[1]?.({ status: "started", message: "" })
+  const other = async () => (await ask(address, "GET", `/api/setup/demo?id=${next}`, { headers: KEY })).body
+  await expect.poll(other).toMatchObject({ title: "Say hello — Ponos demonstration ticket", running: false, code: 0, said: "", cause: "" })
+  served.tickets.ledger.update(next, { [PROPERTIES.status]: STATUS.blocked })
+  served.watch.nudge()
+  await expect.poll(other).toMatchObject({ column: "blocked", cause: "Claude Code is not signed in" })
+})
+
+test("a schedule pressed twice makes one ticket", async () => {
+  let launched = 0
+  const releases: (() => void)[] = []
+  const { post } = await serving({
+    said: {
+      launchSchedule: () => {
+        launched += 1
+        return new Promise((done) => releases.push(() => done({ ticket: "a".repeat(32), title: "Le lundi" })))
+      },
+    },
+  })
+  const path = `/api/schedules/${"b".repeat(32)}/launch`
+  const first = post(path)
+  await expect.poll(() => launched).toBe(1)
+  expect(await post(path)).toMatchObject({ status: 409, body: { error: "this schedule is already being launched" } })
+  releases[0]?.()
+  expect((await first).body).toEqual({ ticket: "a".repeat(32), title: "Le lundi" })
+  expect(launched).toBe(1)
+})
+
+test("with no daemon, what only it can look at says so, and the rest is there", async () => {
+  const { address, post } = await serving({ alone: true })
+  const read = (path: string) => ask(address, "GET", path, { headers: KEY })
+  for (const path of ["/api/disk", "/api/orca", "/api/github", "/api/setup/summary", "/api/setup/claude", "/api/setup/projects"]) {
+    expect(await read(path), path).toMatchObject({ status: 503, body: { error: expect.stringContaining("the daemon does not answer") } })
+  }
+  expect((await post(`/api/schedules/${"b".repeat(32)}/launch`)).status).toBe(503)
+  expect(await read("/api/browser")).toMatchObject({ status: 200, body: { missing: "the daemon does not answer", profiles: [] } })
+  expect(await read("/api/skills")).toMatchObject({ status: 200, body: { repositories: [] } })
+  expect(await read("/openapi.json")).toMatchObject({ status: 200, body: { openapi: "3.1.0", info: { title: "Ponos" } } })
+  // A browser reads this one: a page, not JSON.
+  const back = await read("/api/github/manifest/callback?code=a&state=setup.x")
+  expect([back.status, back.body]).toEqual([502, expect.stringContaining("the daemon does not answer")])
+  expect((await read("/api/github/installed")).status).toBe(200)
+  // Nothing half done: a provider that could not be checked is not kept.
+  expect((await post("/api/setup/provider", { provider: "cli" })).status).toBe(503)
+})
+
+test("`ponos doctor` is run as the terminal runs it, and read whole", async () => {
+  const { address } = await serving({ alone: true })
+  const { body } = await ask(address, "GET", "/api/setup/doctor", { headers: KEY })
+  expect(body).toMatchObject({ code: expect.any(Number), text: expect.stringContaining("Configuration") })
+}, 60_000)
+
+test("a key is written once its service took it, and the Test button writes nothing", async () => {
+  const { at, post } = await serving({
+    said: { checkProvider: async (provider, key) => ({ ok: provider !== "cli" && key.endsWith("good"), said: "checked" }) },
+  })
+  const file = () => readFileSync(join(at.config, "config.toml"), "utf8")
+  const step = async (body: object) => (await post("/api/setup/provider", body)).body
+  expect(await step({ provider: "api_key", key: "sk-ant-bad" })).toEqual({ ok: false, said: "checked" })
+  expect(await step({ provider: "api_key", key: "sk-ant-good", save: false })).toEqual({ ok: true, said: "checked" })
+  expect(file()).toBe("")
+  await step({ provider: "openrouter", key: "sk-or-good" })
+  expect(file()).toContain('provider = "openrouter"')
+  expect(file(), "the key is the vault's").not.toContain("sk-or-good")
+  // The CLI at once: what it needs is typed in a terminal.
+  await step({ provider: "cli" })
+  expect(file()).toContain('provider = "cli"')
 })

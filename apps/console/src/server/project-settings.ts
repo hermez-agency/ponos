@@ -105,7 +105,7 @@ export async function projectSettingsView(console: PonosConsole, given: string) 
   const name = row?.name ?? ""
   const everywhere = Object.fromEntries(KINDS.map((kind) => [kind, forcesValidation(runner, kind)]))
   const [validation, ideas, localCi, browser] = [settings.validation(id), settings.ideas(id), settings.localCi(id), settings.browser(id)]
-  const [found, missing] = await Promise.all([docker(), orWithout("", () => daemon.missingBrowser())])
+  const [found, missing] = await Promise.all([docker(), orWithout("", async () => (await daemon.browser()).missing)])
   return {
     id,
     validation: { own: validation !== null, values: validation ?? everywhere, global: everywhere, fields: validationFields() },

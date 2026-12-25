@@ -14,7 +14,7 @@ import {
 import { dirname, join } from "node:path"
 
 import { type Config, RUNNER } from "@ponos/core/agent"
-import { claim, createTicket, trackSession } from "@ponos/db"
+import { claim, createTicket, OAuth, trackSession } from "@ponos/db"
 import { beforeEach, expect, onTestFinished, test, vi } from "vitest"
 
 import {
@@ -420,10 +420,13 @@ test("Docker is pruned once a tidy, unless the key says no", async () => {
 
 // -- rows --------------------------------------------------------------------
 
-test("the console's unfinished sign-ins are counted, whatever the retention says", async () => {
+test("the MCP clients nobody authorised are forgotten, whatever the retention says", async () => {
   runner({ log_retention_days: 0 })
-  run.purgeSignIns = () => 2
-  expect(await tidy(run)).toMatchObject({ records: 2 })
+  const oauth = new OAuth(run.board)
+  const { client_id } = oauth.register({ redirect_uris: ["https://x.example/cb"] })
+  run.board.client.exec("UPDATE mcp_clients SET created_at = '2026-01-01T00:00:00+00:00'")
+  expect(await tidy(run)).toMatchObject({ records: 1 })
+  expect(oauth.client(client_id)).toBeNull()
 })
 
 test("rows that cannot be pruned are said, and stop nothing else", async () => {

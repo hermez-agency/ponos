@@ -89,7 +89,7 @@ def workflow(project: str) -> dict[str, str]:
     written = tickets.create("Écrire", project=project, status="done")
     workflows.keep(gone.id, workflows.Step("a", workflows.DONE, written.id, True, "next"))
     workflows.keep(gone.id, workflows.Step("b", workflows.FAILED, output="yes", reason="non"))
-    workflows.end(gone.id, workflows.FAILED, "step-failed", "b")
+    workflows.end(gone.id, workflows.FAILED, "model-failed", "b")
     running = workflows.launch(kept.id, ticket=written.id, given=(("Brief", "texte"),))
     return {"workflow": kept.id, "run": running.id, "over": gone.id}
 
@@ -294,6 +294,8 @@ def cards() -> dict[str, Any]:
         "notes": words,
         "drawn": ids.bare(drawn),
         "held": held,
+        "goal": ids.bare(goal),
+        "digest": digest,
         "review": review,
     }
 
@@ -373,8 +375,11 @@ def waiting() -> dict[str, Any]:
 
 def serve(code: str = "") -> None:
     """The console, until it is killed: its address on the first line."""
-    from ponos.web import app, server
+    from ponos.web import app, server, setup
     from ponos.web.api import Api
+
+    # The demonstration ticket is written, and its session never started.
+    setup.play = lambda ticket: None  # type: ignore[assignment]
 
     # A score takes a session: asked for, and never started.
     Api.ideas_later = lambda self, work: None  # type: ignore[method-assign]

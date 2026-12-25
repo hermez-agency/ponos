@@ -19,6 +19,7 @@ import {
   bare,
   DEFAULT_PRIORITY,
   firstLine,
+  Invalid,
   localStamp,
   missionOf,
   nextOccurrence,
@@ -124,7 +125,7 @@ function recur(desk: RecurrenceDesk, schedule: Schedule, now: Date): HistoryEntr
 export function launchSchedule(desk: RecurrenceDesk, id: string): HistoryEntry {
   const schedule = schedulesOf(desk).find(({ page }) => bare(page.id) === bare(id))
   if (!schedule) throw new NotFound(`no schedule with id ${bare(id)}`)
-  if (schedule.problem) throw new Error(schedule.problem)
+  if (schedule.problem) throw new Invalid(schedule.problem)
   const entry = give(desk, schedule, true)
   if (!entry) throw new Error(`${schedule.name} made nothing`)
   // After the ticket: a last run that moved for one that was never made would be a lie.

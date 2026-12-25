@@ -12,6 +12,7 @@ import { DatabaseSync } from "node:sqlite"
 
 import { expect } from "vitest"
 
+import { expectShaped } from "./shaped.ts"
 import { type Answer, ask, type Asked, builtConsole, type Home, pythonConsole, twin } from "./support.ts"
 
 const MOMENT = /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d/
@@ -134,8 +135,10 @@ export class Twins extends Pair {
     this.#headers = headers
   }
 
-  static async of(at: Home, headers: Record<string, string>): Promise<Twins> {
+  /** `beside` starts what stands beside the rewritten console, a daemon, on the home it has. */
+  static async of(at: Home, headers: Record<string, string>, beside?: (built: Home) => Promise<unknown>): Promise<Twins> {
     const homes = { python: at, built: twin(at) }
+    await beside?.(homes.built)
     const [python, built] = await Promise.all([pythonConsole(homes.python), builtConsole(homes.built)])
     return new Twins(homes, { python, built }, headers)
   }
@@ -157,6 +160,7 @@ export class Twins extends Pair {
     // Said here too: two consoles that refuse everything answer alike.
     expect(python.status, `${about}: ${JSON.stringify(python.body)}`).toBe(status)
     this.expectAlike(wire(built), wire(python), about)
+    expectShaped(method, typeof path === "function" ? path((sides) => sides.built) : path, built)
     return { python, built }
   }
 

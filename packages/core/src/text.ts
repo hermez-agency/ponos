@@ -93,6 +93,12 @@ export function round(value: number): number {
   return low % 2 === 0 ? low : low + 1
 }
 
+/** `round(value, digits)`: the nearest decimal, a half that is exactly one going to the even digit. */
+export function rounded(value: number, digits: number): number {
+  const isHalf = Math.abs(value * 2 ** (digits + 1)) % 2 === 1
+  return isHalf ? round(value * 10 ** digits) / 10 ** digits : Number(value.toFixed(digits))
+}
+
 /** `f"{value:.2f}"`. Two decimals are only ever halfway for an odd number of eighths. */
 export function cents(value: number): string {
   const eighths = value * 8

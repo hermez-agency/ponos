@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from "node:child_process"
 import { once } from "node:events"
-import { cpSync, writeFileSync } from "node:fs"
+import { cpSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { request } from "node:http"
 import { dirname, join } from "node:path"
 
@@ -61,6 +61,24 @@ export async function builtConsole(at: Home, hears?: (said: string) => void): Pr
   const { address, said } = await started(process.execPath, ["server.js"], { ...at.environment, PORT: "0" })
   hears?.(said)
   return address
+}
+
+/**
+ * The daemon on that home, answering what a console asks and starting no ticket. A socket's
+ * address holds a hundred characters, and a session's temporary folder may be deeper: the
+ * home's state goes by a short link to it, for whatever is started there next.
+ */
+export async function daemonBeside(at: Home): Promise<void> {
+  const short = mkdtempSync("/tmp/ponos-")
+  running.push(() => rmSync(short, { recursive: true, force: true }))
+  symlinkSync(dirname(at.state), join(short, "s"))
+  at.environment["XDG_STATE_HOME"] = join(short, "s")
+  await started(process.execPath, [join(import.meta.dirname, "daemon_side.ts")], at.environment)
+}
+
+/** A program that home finds on its PATH: a few lines of `sh`. */
+export function tool(at: Home, name: string, script: string): void {
+  writeFileSync(join(at.environment["PATH"] ?? "", name), `#!/bin/sh\n${script}\n`, { mode: 0o755 })
 }
 
 export interface Answer {

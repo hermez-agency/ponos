@@ -24,6 +24,7 @@ import {
   going,
   isDatabaseFailure,
   listTickets,
+  OAuth,
   openPrivate,
   privateDir,
   pruneLogs,
@@ -51,8 +52,6 @@ const DAY = 24 * HOUR
 export interface CleanupDesk extends Desk {
   /** The tickets whose session this process is following. */
   live: () => Iterable<string>
-  /** Drop the sign-ins of the console nobody finished; how many rows. The console's, when there is one. */
-  purgeSignIns?: () => number
 }
 
 // -- what is held ----------------------------------------------------------------
@@ -215,7 +214,7 @@ export async function tidy(desk: CleanupDesk, { now = false } = {}): Promise<Tid
   const days = runner.log_retention_days
   const records =
     rows(desk, "ponos.db not pruned", () => pruneRecords(desk.board, days)) +
-    rows(desk, "MCP keys not purged", () => desk.purgeSignIns?.() ?? 0)
+    rows(desk, "MCP keys not purged", () => new OAuth(desk.board).purge())
   const logs = pruneLogs(stateDir(), days)
   const tmp = await tidyTmp(runner.tmp_retention_hours)
   const docker = runner.docker_prune && (await pruneDocker())
