@@ -2,6 +2,7 @@
 
 import { writeFileSync } from "node:fs"
 import { join } from "node:path"
+import { DatabaseSync } from "node:sqlite"
 
 import { describe, expect, test } from "vitest"
 
@@ -32,6 +33,12 @@ describe("the keys", { timeout: 120_000 }, () => {
 
   test("the keys of the MCP server are drawn, listed and taken back", async () => {
     await lines.same(["mcp", "token", "--name", "Un agent", "--read-only"])
+    // Two drawn within one second are listed in no particular order, by either.
+    for (const { state } of Object.values(lines.homes)) {
+      const board = new DatabaseSync(join(state, "ponos.db"))
+      board.exec("UPDATE mcp_clients SET created_at = '2026-01-01T00:00:00+00:00' WHERE name = 'Un agent'")
+      board.close()
+    }
     await lines.same(["mcp", "token"])
     await lines.same(["mcp"])
     await lines.same(["mcp", "revoke", "personne"], { code: 1 })

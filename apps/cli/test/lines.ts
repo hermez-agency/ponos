@@ -56,6 +56,7 @@ const still = (text: string) =>
     .replace(/\blocal-[0-9a-f]{8}\b/g, "local-CLIENT")
     .replace(/(?<![\w-])([\w-]{43}|[A-Z2-7]{32})(?![\w-])/g, "DRAWN")
     .replace(/\bpid \d+/g, "pid N")
+    .replace(/, \d+ s\)/g, ", N s)")
     .split("\n")
 const settled = ({ code, err, out }: Said) => ({ code, out: still(out), err: still(err) })
 
