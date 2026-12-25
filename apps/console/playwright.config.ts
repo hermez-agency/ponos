@@ -1,3 +1,4 @@
+import { once } from "node:events"
 import { existsSync } from "node:fs"
 import { createServer } from "node:net"
 import { defineConfig } from "@playwright/test"
@@ -38,31 +39,34 @@ delete projects get one of their own, with two projects to spare: the others cou
  * file again in every worker, and a worker that drew its own would knock on a
  * port nobody serves.
  */
-async function free(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const server = createServer()
-    server.once("error", reject)
-    server.listen(0, "127.0.0.1", () => {
-      const { port } = server.address() as { port: number }
-      server.close(() => resolve(port))
-    })
-  })
+const PORTS = [
+  "PONOS_E2E_PORT",
+  "PONOS_E2E_CHAT_PORT",
+  "PONOS_E2E_SETUP_PORT",
+  "PONOS_E2E_DELETE_PORT",
+  "PONOS_E2E_IDEAS_PORT",
+  "PONOS_E2E_SESSIONS_PORT",
+  "PONOS_E2E_SERIES_PORT",
+  "PONOS_E2E_FRESH_PORT",
+  "PONOS_E2E_ACCOUNTS_PORT",
+  "PONOS_E2E_ACTIVE_PORT",
+  "PONOS_E2E_GITHUB_PORT",
+  "PONOS_E2E_WORKFLOWS_PORT",
+]
+
+/** Free ports, held together until the last is drawn: one let go before the next may be drawn again. */
+async function free(count: number): Promise<number[]> {
+  const servers = Array.from({ length: count }, () => createServer().listen(0, "127.0.0.1"))
+  await Promise.all(servers.map((server) => once(server, "listening")))
+  const ports = servers.map((server) => (server.address() as { port: number }).port)
+  await Promise.all(servers.map((server) => once(server.close(), "close")))
+  return ports
 }
 
 if (!process.env.PONOS_E2E_CHAT_PORT) {
   const given = Number(process.env.PONOS_E2E_PORT) || 0
-  process.env.PONOS_E2E_PORT = String(given || (await free()))
-  process.env.PONOS_E2E_CHAT_PORT = String(given ? given + 1 : await free())
-  process.env.PONOS_E2E_SETUP_PORT = String(given ? given + 2 : await free())
-  process.env.PONOS_E2E_DELETE_PORT = String(given ? given + 3 : await free())
-  process.env.PONOS_E2E_IDEAS_PORT = String(given ? given + 4 : await free())
-  process.env.PONOS_E2E_SESSIONS_PORT = String(given ? given + 5 : await free())
-  process.env.PONOS_E2E_SERIES_PORT = String(given ? given + 6 : await free())
-  process.env.PONOS_E2E_FRESH_PORT = String(given ? given + 7 : await free())
-  process.env.PONOS_E2E_ACCOUNTS_PORT = String(given ? given + 8 : await free())
-  process.env.PONOS_E2E_ACTIVE_PORT = String(given ? given + 9 : await free())
-  process.env.PONOS_E2E_GITHUB_PORT = String(given ? given + 10 : await free())
-  process.env.PONOS_E2E_WORKFLOWS_PORT = String(given ? given + 11 : await free())
+  const ports = given ? PORTS.map((_, at) => given + at) : await free(PORTS.length)
+  for (const [at, name] of PORTS.entries()) process.env[name] = String(ports[at])
 }
 const PORT = Number(process.env.PONOS_E2E_PORT)
 const CHAT_PORT = Number(process.env.PONOS_E2E_CHAT_PORT)
@@ -164,6 +168,9 @@ export default defineConfig({
     {
       name: "accounts",
       testMatch: "accounts.spec.ts",
+      // One after the other: the server checks one attempt at a time from an address,
+      // and tells a second person who joins in the same instant to wait.
+      fullyParallel: false,
       use: { baseURL: `http://127.0.0.1:${ACCOUNTS_PORT}` },
     },
     {
