@@ -289,9 +289,14 @@ test.describe("on a phone", () => {
     await expect(page.locator('[data-slot="ticket-result"]')).toBeVisible()
     await expect(block(page)).toHaveAttribute("data-state", "closed")
     await expect(block(page)).toBeInViewport({ ratio: 1 })
-    const folded = await block(page).boundingBox()
+    // Once the page has settled: measured as it is still arriving, it stands under the bar.
     const bar = await page.locator("[data-slot=admin-mobile-nav]").boundingBox()
-    expect(folded!.y + folded!.height).toBeLessThanOrEqual(bar!.y + 1)
+    await expect
+      .poll(async () => {
+        const folded = await block(page).boundingBox()
+        return folded!.y + folded!.height
+      })
+      .toBeLessThanOrEqual(bar!.y + 1)
     await page.screenshot({ path: "test-results/decide-phone-folded.png" })
     await cue.tap()
     await expect(block(page)).toHaveAttribute("data-state", "open")
