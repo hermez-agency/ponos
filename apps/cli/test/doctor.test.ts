@@ -32,11 +32,14 @@ function lines(text = QUIET, filled = false): Lines {
  * What the two say otherwise, each written in parite.md: Playwright comes with this one, the
  * versions are two, and there is no Python here to look after.
  */
-const APART = /^ {2}. Ponos's browser:|^ {4}- Install it.*install chromium|^ {2}(?:. )?Version:|^ {4}(?:git fetch|fatal): |Python environment:/
+const APART = /^ {2}. Ponos's browser:|^ {4}- Install it.*install chromium|Python environment:/
+/** The Python asks its own clone, so what it adds under it is of that checkout: no remote, a detached HEAD… */
+const VERSION = /^ {2}(?:. )?Version:.*\n(?: {4}.*\n)*/gm
 
 /** What was read a moment apart, or of the machine these cases run on. */
 function alike({ out }: Said, at: Home): string[] {
   return out
+    .replaceAll(VERSION, "")
     .replaceAll(root(at), "HOME")
     .replaceAll(/\d+ MB (free|available)/g, "N MB $1")
     .replaceAll(/Load [\d.]+ on/g, "Load N on")
