@@ -3,11 +3,12 @@
  * on what fails — `execution.py`.
  */
 
+import { docker } from "@ponos/core/agent"
 import { enter, type HistoryEntry } from "@ponos/db"
 
 import type { Ran } from "../command.ts"
 import { head } from "../git/repository.ts"
-import { ciName, cleanCi, type CiPlan, docker, inCiPlace, planCi, runCi } from "../local-ci.ts"
+import { ciName, cleanCi, type CiPlan, inCiPlace, planCi, runCi } from "../local-ci.ts"
 import { redCi } from "../prompts/reminders.ts"
 import type { CiSaid } from "../review.ts"
 import type { Outcome } from "../session/outcome.ts"

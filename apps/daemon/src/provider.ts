@@ -10,7 +10,7 @@
  */
 
 import { trim } from "@ponos/core"
-import { type Answer, type Config, type Http, OPENROUTER, type PROVIDERS, Unanswered } from "@ponos/core/agent"
+import { type Answer, type Config, type Http, OPENROUTER, providerOf, type PROVIDERS, Unanswered } from "@ponos/core/agent"
 
 import { isTable } from "./guards/decision.ts"
 import { openrouterBase, routed } from "./openrouter.ts"
@@ -20,6 +20,8 @@ import { NOT_FOUND, run, TIMED_OUT, which } from "./shell.ts"
 export type Provider = (typeof PROVIDERS)[number]
 
 type Choice = Pick<Config, "claude" | "openrouter">
+
+export { providerOf }
 
 const ANTHROPIC_MODELS = "https://api.anthropic.com/v1/models"
 
@@ -38,12 +40,6 @@ export const OAUTH_TOKEN_VARIABLE = "CLAUDE_CODE_OAUTH_TOKEN"
 const CHECK_TIMEOUT = 15
 /** In seconds it is the year 5138, in milliseconds March 1973: no sign-in ends on either. */
 const MILLISECONDS = 1e11
-
-/** The provider in use: the one the file names, else the one it behaved as. */
-export function providerOf({ claude, openrouter }: Choice): Provider {
-  if (claude.provider) return claude.provider as Provider
-  return openrouter.key && openrouter.route_sessions ? "openrouter" : "cli"
-}
 
 /** Whether this is an OpenRouter slug, `vendor/model`, and no Claude name. */
 export function isSlug(model: string): boolean {

@@ -116,6 +116,7 @@ export async function serve(options: ServeOptions): Promise<Serving | number> {
   if (typeof bound === "object" && bound) console.bound = { host: bound.address, port: bound.port }
   // Once it listens: a second one that found the port taken says nothing of the first's token.
   rememberToken(console.config, console.state)
+  console.upgrade.watch()
   const shown = `http://${console.bound.host.includes(":") ? `[${console.bound.host}]` : console.bound.host}:${console.bound.port}`
   const code = `  code  ${console.code}  —  asked by the first connection from anywhere but this machine`
   const opened = [`Ponos console on ${shown}`, `  open  ${opening(console, shown)}`, ...(console.code ? [code] : [])]

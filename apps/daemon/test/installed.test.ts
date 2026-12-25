@@ -12,12 +12,12 @@ import { basename, join, resolve } from "node:path"
 
 import { releaseIn, which } from "@ponos/core/agent"
 import { flock, installing, openPrivate } from "@ponos/db"
+import { describe, installed, type Installed, isDue, isStale, look, remember, remembered, waiting } from "@ponos/db/versions"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
 import { launcher, leftAlone, writeLauncher, writeUnits } from "../src/installed/files.ts"
 import { check, newestRelease } from "../src/installed/remote.ts"
 import { prune, restartConsole, update } from "../src/installed/update.ts"
-import { describe, installed, type Installed, isDue, isStale, look, remember, remembered, waiting } from "../src/installed/version.ts"
 
 const ROOT = resolve(import.meta.dirname, "../../..")
 let home: string

@@ -25,22 +25,32 @@ export interface Sides<T> {
 }
 type Side = keyof Sides<unknown>
 /** Something to ask that names what a side drew itself: `of` picks that side's. */
-type Of = <T>(sides: Sides<T>) => T
+export type Of = <T>(sides: Sides<T>) => T
 type Each<T> = T | ((of: Of) => T)
 
 /**
- * The memories by number. They come the latest first, to the second, and two consoles that write
- * a moment apart fall on either side of one: their order is `contract.test.ts`'s, on one board.
+ * The memories and the files by number. They come the latest first, to the second, and two
+ * consoles that write a moment apart fall on either side of one: their order is
+ * `contract.test.ts`'s, on one board.
  */
 function numbered(body: unknown): unknown {
-  if (typeof body !== "object" || body === null || !("memories" in body) || !Array.isArray(body.memories)) return body
-  const memories: { id: number }[] = body.memories
-  return { ...body, memories: memories.toSorted((one, other) => one.id - other.id) }
+  if (typeof body !== "object" || body === null) return body
+  const sorted = Object.entries(body).map(([key, value]) => {
+    const rows: { id: number }[] | null = ["memories", "files"].includes(key) && Array.isArray(value) ? value : null
+    return [key, rows ? rows.toSorted((one, other) => one.id - other.id) : value]
+  })
+  return Array.isArray(body) ? body : Object.fromEntries(sorted)
+}
+
+/** A project's settings without why Ponos's browser cannot start here: only the daemon says it, and none runs. */
+function browsing(body: unknown): unknown {
+  if (typeof body !== "object" || body === null || !("browser" in body) || typeof body.browser !== "object") return body
+  return { ...body, browser: { ...body.browser, missing: "" } }
 }
 
 /** What of an answer has to be the same: a wait is said, and how long is each one's own. */
 function wire({ status, headers, body }: Answer) {
-  return { status, type: headers["content-type"], waits: "retry-after" in headers, body: numbered(body) }
+  return { status, type: headers["content-type"], waits: "retry-after" in headers, body: browsing(numbered(body)) }
 }
 
 /** The two homes, and what tells a difference from a value each drew for itself. */
@@ -65,12 +75,13 @@ export class Pair {
     return Object.fromEntries(Object.entries(value).map(([key, one]) => [key, this.#paired(one, its[key], side)]))
   }
 
-  #text(text: string, other: string, side: Side): string {
+  #text(text: string, other: string, side: Side): unknown {
     if (MOMENT.test(text) && MOMENT.test(other)) return "MOMENT"
     if (/^[[{]/.test(text)) {
       try {
         const [mine, its]: unknown[] = [JSON.parse(text), JSON.parse(other)]
-        return JSON.stringify(this.#paired(mine, its, side))
+        // Compared as what it says: the Python keeps the keys of some in the order of the alphabet.
+        return this.#paired(mine, its, side)
       } catch {
         // Text that only looks like JSON.
       }

@@ -7,20 +7,20 @@
  * fit is refused by name, never silently cut.
  */
 
-import { cleanFact, length, NOTE_LIMIT } from "@ponos/core"
+import { cleanFact, Invalid, length, NOTE_LIMIT } from "@ponos/core"
 
 import { quietly } from "./errors.ts"
 import { fingerprint } from "./fingerprint.ts"
 import { projectKey, type ProjectSettings } from "./project-settings.ts"
 
 /** The kept notes of a project together, in characters. */
-const KEPT_LIMIT = 2000
+export const KEPT_LIMIT = 2000
 /** Past it, the oldest proposal makes room. */
 const PROPOSED_LIMIT = 10
 const DROPPED_LIMIT = 200
 
 /** A note that cannot be kept, said for whoever wrote it. */
-export class NoteRefused extends Error {}
+export class NoteRefused extends Invalid {}
 
 type Held = ReturnType<ProjectSettings["notes"]>
 

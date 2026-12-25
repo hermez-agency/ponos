@@ -3,8 +3,8 @@
  *
  *     node e2e/bridge.ts 8790 python3 service run
  *
- * The pages came over before the last of the API: an address under `/api/` this console
- * answers 404 to, the Python one is asked, on the same throwaway board. So a route ported is
+ * The pages came over before the last of the API: an address under `/api/` this console has no
+ * route for is asked of the Python one, on the same throwaway board. So a route ported is
  * tested here the day it lands, with no list to keep — and the day nothing is left to ask,
  * this file goes. `scripts/workbench.py` starts it, in an environment made for a test.
  *
@@ -118,7 +118,7 @@ async function askPython(request: Request, body: Buffer | null): Promise<Respons
 }
 
 /** What this console tells the page itself, reading the board both of them serve. */
-const MINE = new Set(["board", "changes", "sync", "sessions", "step", "notifications", "pause", "notice"])
+const MINE = new Set(["board", "changes", "sync", "sessions", "step", "notifications", "pause", "notice", "upgrade", "command"])
 
 /**
  * The two streams as one: this console's, and what the Python says of the pages it still
@@ -179,6 +179,13 @@ async function askedOfPython(request: Request, body: Buffer | null): Promise<Res
   return theirs
 }
 
+/** No route of this console's: a page or a project it does not have is a 404 of its own. */
+async function isUnserved(mine: Response): Promise<boolean> {
+  if (mine.status !== 404 || !mine.headers.get("Content-Type")?.startsWith("application/json")) return false
+  const { error = "" } = (await mine.clone().json()) as { error?: string }
+  return error.startsWith("no such route: ")
+}
+
 let up = startPython()
 await up
 const serving = await serve({
@@ -196,7 +203,7 @@ const serving = await serve({
     if (method === "POST" && pathname === "/api/setup" && mine.ok) up = startPython()
     if (!pathname.startsWith("/api/")) return mine
     if (pathname === "/api/events" && mine.ok) return joined(mine, await askPython(request, null))
-    if (mine.status === 404) return askedOfPython(request, body)
+    if (await isUnserved(mine)) return askedOfPython(request, body)
     // A move waits in the queue until its request is answered: the Python reads it from the board.
     if (method !== "GET" && typeof serving !== "number") serving.console.outbox.flush()
     return mine

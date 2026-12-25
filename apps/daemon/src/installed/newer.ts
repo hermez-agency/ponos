@@ -1,8 +1,9 @@
 /** The installation kept on the newest version, with nobody asking for it. */
 
+import { describe, installed, isDue } from "@ponos/db/versions"
+
 import type { Runner } from "../runner.ts"
 import { restartConsole, update } from "./update.ts"
-import { describe, installed, isDue } from "./version.ts"
 
 /**
  * Once an update interval, put the newest version in use; whether one was: the daemon restarts

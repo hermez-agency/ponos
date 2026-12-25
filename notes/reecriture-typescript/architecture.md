@@ -168,6 +168,16 @@ Toujours dans `apps/console/src/server/` (PON-872).
   un compte GitHub (`findIdeas`, `scoreIdeas`, `pullRequest`), qu’il est seul à lancer ; et `stop`,
   qui ne répond qu’une fois la session arrêtée et son travail gardé ou jeté. Sans démon, `stop` est
   refusé et le ticket reste où il est. Les tests en donnent une doublure à `serve`.
+- **Ce que la machine sait passe aussi par lui** (PON-889) : où est un projet, l’`origin` d’un dossier, les
+  worktrees à retirer, le Chromium de Ponos, le reste de l’abonnement. Pour une lecture, `orWithout` laisse le
+  champ vide quand il est arrêté : la page s’ouvre. Ce que les deux programmes lisent eux-mêmes est dans les
+  paquets : Docker et Chrome (`core/src/agent/`), les règles de garde (`@ponos/core/guard-rules`), la version
+  installée et la dernière trouvée (`@ponos/db/versions`).
+- **Une mise à jour lancée de la page** (`upgrade.ts`) : le démon regarde et installe (`update/look`,
+  `update/install`), sous le verrou de ses propres mises à jour ; la console attend, raconte et se relance la
+  dernière. Rien de ce que la page envoie ne choisit ce qui est installé.
+- **Les champs des réglages** (`settings-fields.ts`) sont une description, comme `web/settings.py` : un réglage
+  ajouté à `config.toml` et absent de là fait échouer `test/settings.test.ts`.
 - **Le flux** : `hub.ts` numérote et garde de quoi rattraper une coupure, `watch.ts` regarde les
   journaux, la cloche et la pause chaque seconde tant que quelqu’un écoute, `events.ts` en fait une
   réponse, masquée. Un état (le tableau, les sessions, la pause) est rendu tel qu’il est
@@ -217,7 +227,7 @@ sortent, et `bundle.ts` tient ce qu’ils partagent (alias, service worker, déc
   Sans cela, la feuille livrée perd 680 classes et les icônes viennent en double.
 - **Les tests e2e se passent devant les deux** : `PONOS_E2E_CONSOLE=python` pour la livrée, la
   nouvelle sinon. Tant qu’il manque des routes, `e2e/bridge.ts` met la console Python derrière la
-  nouvelle : une adresse de l’API à laquelle celle-ci répond 404 est demandée à l’autre, sur le même
+  nouvelle : une adresse de l’API pour laquelle celle-ci n’a pas de route est demandée à l’autre, sur le même
   tableau jetable. Une route portée est donc testée le jour où elle arrive. Une écriture qui nomme sa
   conversation (`X-Ponos-Chat`) va toujours au Python, qui tient les conversations tant qu’elles ne sont
   pas portées, et leurs cartes avec elles (`touches.py`). Il joint aussi les deux flux,

@@ -11,7 +11,7 @@ import { statSync } from "node:fs"
 import { join } from "node:path"
 
 import { masked, matchProject } from "@ponos/core"
-import { type Config, configDir, desktopAddress, Http, installation, type Installation } from "@ponos/core/agent"
+import { type Config, configDir, desktopAddress, Http, installation, type Installation, type Running, running } from "@ponos/core/agent"
 import {
   Accounts,
   BrowserHolds,
@@ -32,8 +32,10 @@ import {
   Vault,
 } from "@ponos/db"
 
+import manifest from "../../package.json" with { type: "json" }
 import { Attempts, Quota } from "./attempts.ts"
 import { Board } from "./board.ts"
+import { Commands } from "./commands.ts"
 import { type Daemon, socketDaemon } from "./daemon.ts"
 import { Health } from "./health.ts"
 import { Hub } from "./hub.ts"
@@ -45,8 +47,9 @@ import { Windows } from "./machine/windows.ts"
 import { Outbox } from "./outbox.ts"
 import { Schedules } from "./schedules.ts"
 import { Sessions } from "./sessions.ts"
-import { Tail } from "./tail.ts"
+import { activeSessions, Tail } from "./tail.ts"
 import { Tickets } from "./tickets.ts"
+import { Upgrade, type UpgradeOptions } from "./upgrade.ts"
 import { type BoardSource, Watch } from "./watch.ts"
 import { claimable, consoleToken, COOKIE, installationCode, LOOPBACK, type SignIn, signInOf } from "./way-in.ts"
 
@@ -64,6 +67,8 @@ export interface ConsoleOptions {
   source?: BoardSource
   /** For a command of `ponos`, beside the console that may be running: its moves are its own. */
   alone?: boolean
+  /** How an update puts this console on the version that landed, unless a test says otherwise. */
+  upgrading?: UpgradeOptions
 }
 
 export class PonosConsole {
@@ -102,6 +107,8 @@ export class PonosConsole {
   readonly ideas: Ideas
   readonly schedules: Schedules
   readonly health: Health
+  readonly commands: Commands
+  readonly upgrade: Upgrade
 
   readonly token: string
   entry: SignIn | null
@@ -111,9 +118,12 @@ export class PonosConsole {
   /** Where it listens, known once it does. */
   bound = { host: "127.0.0.1", port: 0 }
 
+  /** The version that runs, asked of git once in a checkout. */
+  #version: Running | undefined
+
   #config: { stamp: string; read: Config } | undefined
 
-  constructor({ machine = installation(), daemon, http = new Http(), source, alone = false }: ConsoleOptions = {}) {
+  constructor({ machine = installation(), daemon, http = new Http(), source, alone = false, upgrading = {} }: ConsoleOptions = {}) {
     const { environment } = machine
     this.machine = machine
     this.http = http
@@ -151,14 +161,12 @@ export class PonosConsole {
     this.code = this.claimable ? installationCode() : ""
     this.daemon = daemon ?? socketDaemon(this.state)
     const { board, hub, state } = this
-    // Something can be writing a session's log: a session written down, or a scheduler.
-    const inFlight = () => followedSessions(board).length > 0 || scheduler(state) !== null
     this.drawing = new Board(this)
     this.watch = new Watch({
       hub,
       board,
       state,
-      tail: new Tail(hub, logsDir(state), inFlight),
+      tail: new Tail(hub, logsDir(state), () => this.#inFlight()),
       source: source ?? this.drawing,
       interval: this.config.web.poll_seconds,
       journal: (line, error) => this.journal(line, error),
@@ -167,6 +175,8 @@ export class PonosConsole {
     this.ideas = new Ideas(this)
     this.schedules = new Schedules(this)
     this.health = new Health(this)
+    this.commands = new Commands(hub, machine)
+    this.upgrade = new Upgrade(this, upgrading)
     this.outbox = new Outbox({
       ...(!alone && { path: join(state, "web", "outbox.json") }),
       board,
@@ -181,6 +191,20 @@ export class PonosConsole {
     const stamp = [file?.mtimeNs, file?.size, this.vault.stamp()].join(" ")
     if (this.#config?.stamp !== stamp) this.#config = { stamp, read: this.configFile.load() }
     return this.#config.read
+  }
+
+  get version(): Running {
+    return (this.#version ??= running(manifest.version))
+  }
+
+  /** Something can be writing a session's log: a session written down, or a scheduler. */
+  #inFlight(): boolean {
+    return followedSessions(this.board).length > 0 || scheduler(this.state) !== null
+  }
+
+  /** The sessions running now, read from their logs. */
+  sessionsNow() {
+    return activeSessions(logsDir(this.state), () => this.#inFlight())
   }
 
   get claimable(): boolean {
@@ -233,6 +257,7 @@ export class PonosConsole {
 
   close(): void {
     this.watch.stop()
+    this.upgrade.stop()
     this.outbox.stop()
     this.panels.stop()
     this.hub.close()

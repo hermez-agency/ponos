@@ -3,6 +3,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs"
 import { delimiter, join } from "node:path"
 
+import { docker } from "@ponos/core/agent"
 import { expect, test, vi } from "vitest"
 
 import {
@@ -10,7 +11,6 @@ import {
   ciName,
   type CiPlan,
   cleanCi,
-  docker,
   inCiPlace,
   LABEL,
   planCi,

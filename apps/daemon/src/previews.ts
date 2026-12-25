@@ -19,11 +19,10 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 
 import type { PreviewSetting } from "@ponos/core"
+import { chrome } from "@ponos/core/agent"
 import { openPrivate, privateDir, type Side, tighten } from "@ponos/db"
 
-import { seconds, which } from "./shell.ts"
-
-const CHROMES = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome"]
+import { seconds } from "./shell.ts"
 
 /** In seconds: how long the server has to answer, a page to draw itself, a group to leave. */
 const READY = 90
@@ -48,8 +47,8 @@ const nothing = (skipped: string): Taken => ({ files: [], skipped })
 
 /** Start the project in `workdir`, photograph each page as `<side>-<n>.png`, kill everything. */
 export async function shoot({ command, pages, url }: PreviewSetting, { folder, log, secrets, side, workdir }: Shooting): Promise<Taken> {
-  const chrome = CHROMES.map((name) => which(name)).find(Boolean)
-  if (!chrome) return nothing("no Chrome found")
+  const browser = chrome()
+  if (!browser) return nothing("no Chrome found")
   if (await answers(url)) return nothing(`${url} already answers before the project is started`)
   privateDir(folder)
   const output = openPrivate(log, "w")
@@ -69,7 +68,7 @@ export async function shoot({ command, pages, url }: PreviewSetting, { folder, l
       const files: string[] = []
       for (const [number, page] of pages.entries()) {
         const target = join(folder, `${side}-${number}.png`)
-        if (await photographed(chrome, `${url}/${page.replace(/^\/+/, "")}`, target)) files.push(target)
+        if (await photographed(browser, `${url}/${page.replace(/^\/+/, "")}`, target)) files.push(target)
       }
       return files.length > 0 ? { files, skipped: "" } : nothing("Chrome took no capture")
     } finally {
@@ -108,7 +107,7 @@ export function answers(url: string): Promise<boolean> {
 }
 
 /** Written by Chrome, on a profile of its own that goes with it. */
-async function photographed(chrome: string, url: string, target: string): Promise<boolean> {
+async function photographed(binary: string, url: string, target: string): Promise<boolean> {
   const profile = mkdtempSync(join(tmpdir(), "ponos-chrome-"))
   const args = [
     "--headless=new",
@@ -123,7 +122,7 @@ async function photographed(chrome: string, url: string, target: string): Promis
     url,
   ]
   try {
-    const browser = spawn(chrome, args, { stdio: "ignore", detached: true })
+    const browser = spawn(binary, args, { stdio: "ignore", detached: true })
     await new Promise<void>((over) => {
       const late = setTimeout(over, PAGE * 1000)
       const settle = () => {

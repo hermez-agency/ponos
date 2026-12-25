@@ -2,9 +2,9 @@
 
 import { DEFAULT_LANGUAGE, understood } from "@ponos/core"
 import { interfaceLanguage } from "@ponos/core/agent"
-import { isStale, remembered } from "@ponos/daemon/installed/version.js"
 import { version } from "@ponos/daemon/version.js"
 import { RealStateRefused } from "@ponos/db"
+import { isStale, remembered } from "@ponos/db/versions"
 
 import { PONOS, TAGLINE } from "./commands.ts"
 import type { Here } from "./here.ts"

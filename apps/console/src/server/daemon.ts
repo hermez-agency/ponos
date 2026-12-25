@@ -14,6 +14,7 @@ import { join } from "node:path"
 import { text } from "node:stream/consumers"
 
 import type { shownIdea } from "@ponos/core"
+import type { Look } from "@ponos/db/versions"
 
 import { Refusal } from "./answers.ts"
 import type { FixAsked, HealthReport } from "./health.ts"
@@ -45,6 +46,13 @@ export interface Launched {
   message: string
 }
 
+/** What is left of the subscription, window by window, and when that was read. */
+export interface UsageRead {
+  windows: { name: string; percent: number; resetsAt: number }[]
+  readAt: number
+  lastRead: number
+}
+
 export interface Daemon {
   /** Look at the board now, rather than at the next look. Nothing, when none runs. */
   wake: () => void
@@ -67,6 +75,22 @@ export interface Daemon {
   message: (ticket: string, said: { text: string; comment: string; mode: string }) => Promise<boolean>
   /** The branch a ticket left in its project's clone, "" for none. */
   branch: (ticket: string) => Promise<string>
+  /** Where a project's clone is on this machine, "" when there is none. */
+  locate: (declared: { path?: string; github?: string; page?: string }) => Promise<string>
+  /** The address of a folder's `origin`, "" when it has none. */
+  origin: (folder: string) => Promise<string>
+  /** Drop the worktrees of those tickets, by short id; the folders gone, and those that hold work kept. */
+  dropWorktrees: (tickets: readonly string[]) => Promise<{ removed: string[]; kept: string[] }>
+  /** Why Ponos's own browser cannot start here, "" when it can. */
+  missingBrowser: () => Promise<string>
+  /** What is left of the subscription; no window when nobody could say. */
+  usage: () => Promise<UsageRead>
+  /** Look for a newer version; `clock` when that look counts as the daemon's own. */
+  look: (channel: string, clock: boolean) => Promise<Look>
+  /** Put the newest version in use; refused with 409 while another is being installed. */
+  install: (channel: string) => Promise<Look & { error: string; left: string[] }>
+  /** Have it start again on the version now in use. */
+  reload: () => Promise<void>
   /** Whether the installation can run a ticket, checked now. */
   health: () => Promise<HealthReport>
   /** Make a fix a check offered, confirmed by whoever asked; what was done. */
@@ -106,6 +130,14 @@ export function socketDaemon(state: string): Daemon {
     fork: async (run, position, message) => void (await asked("/fork", { run, position, message })),
     message: async (ticket, said) => (JSON.parse(await asked("/message", { ticket, ...said })) as { reached: boolean }).reached,
     branch: async (ticket) => (JSON.parse(await asked("/branch", { ticket })) as { branch: string }).branch,
+    locate: async (declared) => (JSON.parse(await asked("/project/where", declared)) as { path: string }).path,
+    origin: async (folder) => (JSON.parse(await asked("/project/origin", { folder })) as { origin: string }).origin,
+    dropWorktrees: async (tickets) => JSON.parse(await asked("/project/worktrees", { tickets })),
+    missingBrowser: async () => (JSON.parse(await asked("/browser", {})) as { missing: string }).missing,
+    usage: async () => JSON.parse(await asked("/usage", {})),
+    look: async (channel, clock) => JSON.parse(await asked("/update/look", { channel, clock })),
+    install: async (channel) => JSON.parse(await asked("/update/install", { channel })),
+    reload: async () => void (await asked("/reload")),
     health: async () => JSON.parse(await asked("/health", {})),
     fixHealth: async (fix) => (JSON.parse(await asked("/health/fix", { ...fix, confirmed: true })) as { done: string }).done,
   }

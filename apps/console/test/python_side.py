@@ -97,7 +97,8 @@ def workflow(project: str) -> dict[str, str]:
 def seed() -> dict[str, Any]:
     board = pages.Pages(config.BoardNames())
     alpha = board.create_row("projects", "Été & Co", {}).replace("-", "")
-    board.create_row("projects", "beta", {})
+    # Its columns as somebody named them, before the console wrote any.
+    beta = board.create_row("projects", "beta", {"github": "acme/beta", "Dossier": ""})
     board.set_context("Réponds en français.\n\n- Des phrases courtes.")
 
     made = [
@@ -187,6 +188,7 @@ def seed() -> dict[str, Any]:
     _, reading = oauth.local("Lecteur", write=False)
     return {
         "project": alpha,
+        "beta": ids.bare(beta),
         "ticket": first.id,
         "public": first.public_id,
         "second": second.id,
@@ -287,7 +289,13 @@ def cards() -> dict[str, Any]:
     prompt = {"id": "a", "type": "prompt", "title": "Écrire", "text": "Écris."}
     kept = workflows.save("", "Rédaction", code, workflows.read_graph([prompt], []))
     workflows.launch(kept.id, ticket=made("Lancé", status="draft"), given=(("Brief", "texte"),))
-    return {"project": code, "notes": words, "held": held, "review": review}
+    return {
+        "project": code,
+        "notes": words,
+        "drawn": ids.bare(drawn),
+        "held": held,
+        "review": review,
+    }
 
 
 def waiting() -> dict[str, Any]:
@@ -358,6 +366,7 @@ def waiting() -> dict[str, Any]:
         "quiet": tickets.create("Mis de côté", status="blocked").id,
         "review": review,
         "accepted": accepted,
+        "validated_by_lea": tickets.create("À valider aussi", project=shop, status="review").id,
         "ready": tickets.create("Prêt", status="ready").id,
     }
 

@@ -8,9 +8,6 @@
  * for all the cards, never per card.
  */
 
-import { createHash } from "node:crypto"
-import { statSync } from "node:fs"
-import { fileURLToPath } from "node:url"
 
 import {
   bare,
@@ -65,6 +62,8 @@ import {
 
 import type { PonosConsole } from "./console.ts"
 import type { Move } from "./outbox.ts"
+import { shownPicture } from "./pictures.ts"
+import { projectRow } from "./projects.ts"
 import type { BoardShown, BoardSource, BoardTicket } from "./watch.ts"
 
 /** The columns in the order they are read. A ticket under none of them is a draft, so it is never hidden. */
@@ -108,32 +107,12 @@ function first(page: Page, ...names: string[]) {
 
 // -- what a card points at ------------------------------------------------------
 
-function modified(url: string): string {
-  try {
-    return String(statSync(fileURLToPath(url), { bigint: true }).mtimeNs)
-  } catch {
-    return ""
-  }
-}
-
-/** A project's icon at the console's own address, whose version changes whenever the picture may have. */
-function iconOf({ id, icon, edited }: Page): Record<string, unknown> {
-  if (!icon) return { kind: "" }
-  if ("emoji" in icon) return { kind: "emoji", emoji: icon.emoji }
-  const { url } = icon
-  const local = url.startsWith("file:")
-  const seen = `${local ? "local" : "external"}:${url}|${edited}|${local ? modified(url) : ""}`
-  const version = createHash("sha256").update(seen).digest("hex").slice(0, 16)
-  return { kind: "image", ...(!local && { url }), src: `/api/projects/${bare(id)}/image/icon?v=${version}` }
-}
-
-/** The projects by bare id, as a card names one. A page that names a repository or a folder is code. */
+/** The projects by bare id, as a card names one. */
 function projectIndex(pages: readonly Page[]) {
   return new Map(
     pages.map((page) => {
-      const code = first(page, "Repository", "repository", "github", "repo", "Path", "path") !== undefined
-      const project = { name: page.title || "(untitled project)", kind: code ? "code" : "document", icon: iconOf(page) }
-      return [bare(page.id), { id: bare(page.id), ...project }]
+      const { id, name, kind } = projectRow(page)
+      return [id, { id, name, kind, icon: shownPicture(page, "icon") }]
     }),
   )
 }

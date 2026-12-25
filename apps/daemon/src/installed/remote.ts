@@ -19,10 +19,10 @@ import { setTimeout as sleep } from "node:timers/promises"
 import { firstLine } from "@ponos/core"
 import { inContainer, installation, type Release } from "@ponos/core/agent"
 import { flock, openPrivate } from "@ponos/db"
+import { CONTAINER, type Installed, installed, isStale, type Look, look, remember } from "@ponos/db/versions"
 
 import { complaint, git } from "../git/repository.ts"
 import type { Result } from "../shell.ts"
-import { CONTAINER, type Installed, installed, isStale, type Look, look, remember } from "./version.ts"
 
 /** The subjects kept for the header: enough to read what is coming, not a log. */
 const LISTED = 30
@@ -107,8 +107,11 @@ async function compared({ versions, current: { commit: current, ...release } }: 
   return { ...found, behind: Number(await said("rev-list", "--count", span)) || 0, commits: subjects ? subjects.split("\n") : [] }
 }
 
-/** Never throws: a remote that hangs is an answer like any other. */
-export async function check(state: string, channel: string, own: Installed | null = installed()): Promise<Look> {
+/**
+ * Never throws: a remote that hangs is an answer like any other. With `clock` off, the
+ * daemon's own next look stays due when it was: a console asks far more often.
+ */
+export async function check(state: string, channel: string, own: Installed | null = installed(), { clock = true } = {}): Promise<Look> {
   if (inContainer(installation())) return look({ reason: CONTAINER })
   if (!own) return look({ reason: "this Ponos was not installed by install.sh — nothing to follow" })
   let found: Look
@@ -117,6 +120,6 @@ export async function check(state: string, channel: string, own: Installed | nul
   } catch (error) {
     found = look({ reason: `version not checked: ${firstLine(error)}` })
   }
-  remember(state, found)
+  remember(state, found, { clock })
   return found
 }

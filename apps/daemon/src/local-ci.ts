@@ -26,35 +26,6 @@ const PREFIX = "ponos-ci-"
 
 const TAIL = { lines: 200, characters: 20_000 }
 
-// -- docker --------------------------------------------------------------------
-
-export interface Docker {
-  installed: boolean
-  /** Whether its daemon answers. */
-  running: boolean
-  version: string
-  error: string
-}
-
-/** The settings page is opened often, and a daemon just started should not wait for a restart. */
-const CACHE_MS = 60_000
-
-let asked: { at: number; found: Promise<Docker> } | null = null
-
-/** Whether Docker is here and answers, asked once a minute. */
-export function docker({ fresh = false } = {}): Promise<Docker> {
-  if (fresh || !asked || performance.now() - asked.at >= CACHE_MS) asked = { at: performance.now(), found: probe() }
-  return asked.found
-}
-
-async function probe(): Promise<Docker> {
-  if (!which("docker")) return { installed: false, running: false, version: "", error: "" }
-  const answered = await run(["docker", "info", "--format", "{{.ServerVersion}}"], { timeout: 10 })
-  if (answered.ok && answered.out) return { installed: true, running: true, version: answered.out, error: "" }
-  const error = spoken(answered.err || answered.out).at(-1) ?? `exit ${answered.code}`
-  return { installed: true, running: false, version: "", error }
-}
-
 // -- what runs -------------------------------------------------------------------
 
 /** What the containers and networks of a ticket's CI are called. */

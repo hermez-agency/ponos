@@ -9,7 +9,7 @@ import { installCommand, missingChromium } from "@ponos/daemon/browser/chromium.
 import { tell } from "@ponos/daemon/control.js"
 import { check } from "@ponos/daemon/installed/remote.js"
 import { restartConsole, update as putNewest } from "@ponos/daemon/installed/update.js"
-import { CONTAINER, describe, installed, isStale } from "@ponos/daemon/installed/version.js"
+import { CONTAINER, describe, installed, isStale } from "@ponos/db/versions"
 
 import type { Values } from "../arguments.ts"
 import type { Here } from "../here.ts"
