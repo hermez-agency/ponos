@@ -1,0 +1,37 @@
+diff --git a/DEPLOY.md b/DEPLOY.md
+index 51134a555fe7f4259134d78d39cdcb12ca26f529..87cbfcad03dc262f14017f7f5d028a48b703a0cb 100644
+--- a/DEPLOY.md
++++ b/DEPLOY.md
+@@ -92,14 +92,14 @@ changed is read at the next start.
+    `./compose.yaml`. Compose type *Docker Compose*.
+ 2. *Environment*: the variables above.
+ 3. *Domains*: **none**. The console is reached by the tailnet.
+-4. **Deploy**. Dokploy builds the image and starts the three services; *Logs* shows each.
++4. **Deploy**. Dokploy pulls the images and starts the three services; *Logs* shows each.
+ 
+ **Without Dokploy**, on any machine with Docker and Compose 2.23 or later:
+ 
+ ```sh
+ git clone https://github.com/hermez-agency/ponos && cd ponos
+ cp .env.example .env               # then fill it in
+-docker compose up -d --build
++docker compose up -d
+ docker compose logs -f tailscale   # "Startup complete", then the serve configuration
+ ```
+ 
+@@ -244,9 +244,12 @@ files of `before-migration-<date>/` back into the state directory (`config.toml`
+ 
+ A new version is a new image; nothing updates itself in a container.
+ 
+-- **Dokploy**: **Deploy** again — it pulls the branch, builds, and recreates what changed.
+-  *Auto Deploy* does it on every push to the branch.
+-- **Without Dokploy**: `git pull && docker compose up -d --build`.
++- **Dokploy**: **Deploy** again — it pulls the branch and the newest image, and recreates what changed.
++- **Without Dokploy**: `git pull && docker compose pull && docker compose up -d`.
++
++The first start of a new image tries it on a copy of the board, and stops there if it fails,
++with the volumes as they were. Coming from an image on Python (`1.x`), read
++[Moving from Python to Node](guide/python-to-node.md#with-docker-or-dokploy) first.
+ 
+ The volumes are kept. Sessions running when `ponos` is recreated are stopped with it;
+ their tickets are taken up again at the next start. To update the `docker` or

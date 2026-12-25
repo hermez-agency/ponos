@@ -1,0 +1,206 @@
+diff --git a/guide/installation.md b/guide/installation.md
+index c9471ac44ad1779bb9e80ef2905863393bb1e2e4..cc38d8b76dfb0960a20d558948fe6b38c40cb830 100644
+--- a/guide/installation.md
++++ b/guide/installation.md
+@@ -2,15 +2,17 @@
+ 
+ [The guide](README.md) · [Ponos](../README.md)
+ 
+-Installing, updating and uninstalling.
++Installing, updating and uninstalling. An installation that still runs on Python moves with
++[Moving from Python to Node](python-to-node.md).
+ 
+ ## Installation
+ 
+ [The install line](../README.md#install-it) runs `install.sh`. The script checks the machine
+ first and says everything that is missing at once, each with
+ the command that installs it here — `apt-get`, `dnf`, `pacman` or `brew`, whichever this
+-machine has — and ends on one line that installs them all (`sudo apt-get install -y python3 python3-venv git`); it picks the newest Python that is recent enough, `python3.12` beside an older
+-`python3` included, and offers to install Claude Code when it is not there. Then it installs
++machine has — and ends on one line that installs them all (`sudo apt-get install -y git curl`);
++it offers to install Claude Code when it is not there. Then it downloads Ponos, which brings
++its own Node — the machine needs neither Node nor npm —, installs
+ the `ponos` command into `~/.local/bin` and starts **the daemon**, `ponos daemon`: one
+ process that holds the places (`max_concurrent`, `max_concurrent_per_project`) and starts
+ the next ready ticket — by priority, a ticket waiting for another left where it is — the
+@@ -70,16 +72,16 @@ is connected — and `doctor` still exits 0.
+ Running the same command again **updates** the installation: the code is replaced, your
+ configuration is kept.
+ 
+-What it installs is **the newest release** — the highest `vX.Y.Z` tag of the repository,
++What it installs is **the newest release** — the highest `X.Y.Z` tag of the repository,
+ the one the updates below follow — and not the tip of `main`: `ponos --version` prints that
+ number, and `ponos doctor` finds nothing newer. `TR_REF=main` installs the tip of `main`
+-instead, and sets `runner.update_channel = "main"`, so that the updates follow every commit
+-rather than wait for the next release; a repository with no release yet is installed from
++instead, built on this machine in a few minutes, and sets `runner.update_channel = "main"`, so
++that the updates follow every commit rather than wait for the next release; a repository with no release yet is installed from
+ `main` the same way.
+ 
+-You will rarely need to. The installer clones the repository into
+-`~/.local/share/ponos/app`, which is what lets the runner answer *"am I still on
+-the latest version"* with one `git fetch`. The daemon asks **once an hour**
++You will rarely need to. The versions are side by side in `~/.local/share/ponos`, and beside
++them `source.git`, the repository's commits without its files, is what lets the runner answer
++*"am I still on the latest version"* with one `git fetch`. The daemon asks **once an hour**
+ (`update_interval_seconds`), and if the answer is no it installs the new version beside the
+ one in use — the launcher and the systemd units included — then restarts itself on it: an
+ `exec`, same process, new code. It waits, to do so, only for what a restart could not carry
+@@ -87,27 +89,23 @@ on (a push, a merge, a reply under way, never more than a few minutes); the Clau
+ flight finish on the code they started with, and are taken back by the new daemon. Everything
+ that starts afterwards runs on the new version.
+ 
+-What it asks about is **the newest release** — the highest `vX.Y.Z` tag on the remote —
++What it asks about is **the newest release** — the highest `X.Y.Z` tag on the remote —
+ and not the tip of `main`. A commit merged into `main` is not something every installation
+ should be running an hour later; a release is somebody having said *this one*. No release
+ tagged yet means no update at all, and the run says so rather than falling back on `main`;
+ an installation already ahead of the newest tag is left where it is rather than taken back.
+-To tell which of the two is ahead, the first check fetches, once, the history that the
+-shallow clone of `install.sh` left out.
+ `runner.update_channel = "main"` is the other answer, for whoever wants every commit as it
+ lands.
+ 
+ ```sh
+ ponos update --check   # what is available, changing nothing
+ ponos update           # apply it now
+-ponos update --environment  # make the version in use its .venv again, nothing else
++ponos update --environment  # give the version in use its Node again, nothing else
+ ```
+ 
+ **From the console**, the version at the top right is the release number followed by the
+-commit it runs — `0.1.0+1a2b3c4`, read from git when the header is drawn, so it changes with
+-every commit without anybody bumping it; outside a git checkout (a copy, the Docker image)
+-it is the number alone. Hovered, it gives the full hash, the date and the subject of that
+-commit. The console also asks the remote itself, when it starts and every 15 minutes (one
++commit it runs when that is not a release — `2.0.0+1a2b3c4`. Hovered, it gives the full hash, the date and the subject of that
++commit. The console also has the daemon ask the remote, when it starts and every 15 minutes (one
+ `git fetch`, whatever the number of pages open, and none with `runner.auto_update = false`)
+ — without counting as the hourly check a run makes, so the runs keep updating on their own.
+ The day a check has found a newer version, an amber *Update* button appears beside the
+@@ -122,9 +120,10 @@ installing, restarting — and the page reloads by itself from the new version:
+   carry on and are taken back. Only another install under way (the daemon's own) is waited
+   for, and a chat turn or a command typed in the console — the update can be called off
+   meanwhile;
+-- **a failure leaves the old version.** The new code is started by a Python of its own
+-  before it is kept; if it does not start, or its launcher and units cannot be written,
+-  the installation goes back to the commit it replaced, the dialog says why, and the log is
++- **a failure leaves the old version.** The archive's SHA-256 is checked, then the new version
++  is tried on a copy of your board, vault and configuration before it is used: the board is
++  read, the vault opened, the console asked for a page. If it fails, or if its launcher and
++  units cannot be written, the installation stays on the version it had, the dialog says why, and the log is
+   there — in the dialog, and in `~/.local/state/ponos/web/update.log`. The same
+   holds for an update made by the daemon or by `ponos update`;
+ - **only its own files are written.** The launcher and the systemd units are rewritten when
+@@ -134,47 +133,22 @@ installing, restarting — and the page reloads by itself from the new version:
+ - **nothing runs on half of two versions.** Each version is installed in a directory of
+   its own, `~/.local/share/ponos/app-<commit>`, and `app` is a link moved onto it
+   in one step once it starts. A process reads the link once, when it starts, and runs whole
+-  on the version it found — the daemon reads it again when it restarts itself; the previous version stays on disk beside the new one, and
++  on the version it found — the daemon reads it again when it restarts itself; the previous
++  version stays on disk beside the new one — as does the last Python version of an installation
++  that [came from it](python-to-node.md#going-back) —, and
+   `ponos.db` as it was before the new one migrated it, as `ponos.db.v<N>.bak`
+   (see [Troubleshooting](troubleshooting.md#when-it-does-not-work));
+-- **each version has its own Python environment.** `app-<commit>/.venv` is made from the
+-  machine's `python3` before `app` points at the version, and holds what
+-  `requirements.txt` lists — httpx and pydantic for the runner, cryptography for the pushes to a phone, the console's FastAPI and uvicorn, and
+-  the few packages they pull in, at the versions of `uv.lock`, hashes checked;
+-  [uv](https://docs.astral.sh/uv/) installs them when the machine has it, pip otherwise (on
+-  Debian and Ubuntu, pip in an environment comes with `python3-venv`). A version whose
+-  environment cannot be made, or whose console does not import in it, is never pointed at,
+-  and the one in use keeps its own. An installation updated by a version from before
+-  environments gets its `.venv` the next time the daemon starts, with nothing to do: until
+-  then, and on a `python3` that cannot make one at all, the launcher runs the machine's
+-  `python3` as it always has — where the daemon, which cannot read `config.toml` without
+-  pydantic, makes the environment and starts again in it —, and the console says what it is
+-  missing and starts again on the environment once it is made;
+-- **no `pip` is needed to install a package.** On Debian or Ubuntu without `python3-venv`,
+-  `python3` cannot give an environment pip. When `requirements.txt` lists a package and the
+-  machine has neither `uv` nor `ensurepip`, `install.sh` and the update fetch
+-  [uv](https://docs.astral.sh/uv/) themselves — the official binary, at the version pinned
+-  in `environment.py`, its SHA-256 checked before it is unpacked — into
+-  `~/.local/share/ponos/uv`, without `sudo`, and install with it. Offline, the new version
+-  is not made, and the one in use carries on; the next check tries again. An environment
+-  whose Python a distribution upgrade took away (`.venv/bin/python` leading nowhere, or
+-  `pyvenv.cfg` naming an interpreter that is gone) is made again by the daemon's next check.
+-  `ponos doctor` has a *Python environment* line under *Machine* — there, its interpreter runs, and each
+-  package of `requirements.txt` imports — and when it is not, the command that mends it:
+-  `ponos update --environment`;
+-- **the optional extras are declared.** The environment of a new version is built from
+-  scratch, so a package added by hand to the one before was gone at the next update.
+-  `[install] extras` in `config.toml` lists the extras of `pyproject.toml` that every
+-  environment gets — `browser` (Playwright) — and each version ships
+-  `requirements-<extra>.txt`, the same export as `requirements.txt` with the extra and its
+-  hashes. The update installs them in the new
+-  environment *before* the daemon switches to it. One that cannot be installed does not
+-  stop the update: `ponos doctor`, the console's health band and a notification say which
+-  is missing and why, and `ponos extras add <extra>` tries again. The first update onto this
+-  code declares the extras already installed in the environment in use or in the version
+-  kept for going back, so an installation that had one keeps it. An extra Ponos no
+-  longer has (`voice`) is passed over, without a word.
+-  See [Optional extras](#optional-extras-browser).
++- **each version names its Node.** `app-<commit>/.node` is a link into
++  `~/.local/share/ponos/node`, where each Node is kept once and shared by the versions that
++  want the same one: it is downloaded, its SHA-256 checked, when Ponos moves to another Node,
++  not at every update. The machine's own `node` is never used, whatever its version — except
++  where Node publishes no build for the machine, Alpine for one: there, a Node 24.15 or newer
++  has to be installed, and is the one that runs. Nothing is compiled, and `sudo` is never
++  asked for. `ponos update --environment` downloads it again if it is gone;
++- **the browser's Chromium is downloaded apart.** An installation that has it gets the one the
++  new version wants during the update. One that cannot be downloaded does not stop the update:
++  `ponos doctor` says so, and `ponos extras add browser` tries again. See
++  [Optional extras](#optional-extras-browser).
+ - **the page chooses nothing.** `POST /api/update` takes no command, no version and no
+   path; it asks the remote again, under the lock, for the newest version of the configured
+   channel. It answers only a request from this machine carrying the console's guard header
+@@ -190,9 +164,9 @@ changes the hour; `runner.update_channel` chooses between releases and `main` 
+ `ponos doctor` says which one is followed. An installation made from a local copy (`TR_SRC=.`) has no remote to
+ compare itself against: it says so once per check and carries on.
+ 
+-> **Requirements** — Linux or macOS, `python3` >= 3.11 (and `uv`, or `python3-venv` on
+-> Debian and Ubuntu: each version installs httpx, pydantic and cryptography, which the runner imports, and the
+-> console's FastAPI and uvicorn in a `.venv` of its own — see above), `git`,
++> **Requirements** — Linux or macOS, on x64 or arm64, `git`, `curl`, `tar`, `flock` and `ps`
++> (a Linux distribution has the last three; on a Mac, the installer gives the `brew` line),
++> 500 MB free,
+ > [Claude Code](https://claude.com/claude-code),
+ > and for pull requests either the GitHub App the console connects or `gh` authenticated.
+ 
+@@ -202,9 +176,10 @@ compare itself against: it says so once per check and carries on.
+ | `TR_NO_SERVICE=1` | no daemon and no console: you run `ponos daemon` (or `ponos run`) yourself |
+ | `TR_NO_WEB=1` | the console's unit is installed, but left stopped |
+ | `TR_NO_OPEN=1` | the console is started, but not opened in the browser |
+-| `TR_SRC=.` | install from a local clone, without the network — and without self-updating |
++| `TR_SRC=.` | install from a local clone, built there, or from an archive, `TR_SRC=ponos-2.0.0.tar.gz` — without self-updating |
+ | `TR_REF=main` | install the tip of `main` rather than the newest release, and follow every commit (`runner.update_channel = "main"`) |
+-| `TR_REF=v1.2` | install that tag rather than the newest release, and stay on it |
++| `TR_REF=2.0.0` | install that tag rather than the newest release, and stay on it |
++| `PONOS_RELEASES=<url>`, `PONOS_NODE_MIRROR=<url>` | take the archives of Ponos, and those of Node, from a mirror rather than from GitHub and nodejs.org |
+ 
+ ---
+ 
+@@ -320,14 +295,16 @@ The whole procedure, from a laptop to the server and back, with its checklist, i
+ 
+ ## Optional extras (browser)
+ 
+-One feature needs a package the base installation does not carry: `browser` (`playwright`,
+-Ponos's own browser).
++One feature needs a download the base installation does not make: `browser`, the Chromium of
++Ponos's own browser. Playwright, which drives it, comes with Ponos.
+ 
+ ```sh
+-ponos extras list            # each extra: installed? declared?
+-ponos extras add browser     # install it in the environment in use and write [install] extras
+-ponos extras remove browser  # stop keeping it, and uninstall it
++ponos extras list            # is it installed?
++ponos extras add browser     # download it
++ponos extras remove browser  # says why it is left there
+ ```
+ 
+-An extra added this way is kept by every update (see above). Do not `pip install` it by
+-hand: the next version's environment would not have it.
++Chromium is kept in Playwright's own folder (`~/.cache/ms-playwright`), shared with whatever else
++on this account uses the same one: that is why `remove` does not delete it. An installation that
++has it keeps it through every update. On a bare Linux server, Chromium may also want system
++libraries, which `ponos doctor` names.

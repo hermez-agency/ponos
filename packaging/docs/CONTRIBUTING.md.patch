@@ -1,0 +1,758 @@
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index 214205ddcc04827f80e21b8b2641ae17612be77e..b72ccb50df9e55c107d6d66788ab5598093edf47 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -5,7 +5,7 @@ tests, the mascot and the releases. Using it is in [the guide](guide/README.md).
+ 
+ - [Architecture](#architecture)
+ - [The console's own code](#the-consoles-own-code)
+-- [The TypeScript rewrite](#the-typescript-rewrite)
++- [What is left of the Python](#what-is-left-of-the-python)
+ - [Ponos, the mascot](#ponos-the-mascot)
+ - [Tests](#tests)
+ - [Releases and versions](#releases-and-versions)
+@@ -22,38 +22,56 @@ sessions, GitHub when a branch becomes a pull request, and the channel you chose
+ questions on. The board itself — the console and `ponos.db` — is inside.
+ 
+ The picture is a still of an interactive diagram. `diagrams/architecture.html` is a single
+-self-contained file — open it in a browser and you can follow the five guided views (one
+-pass, a ticket with code, a ticket without, validated, where it reaches you), focus a
++self-contained file — open it in a browser and you can follow the five guided views (the
++daemon, a ticket with code, a ticket without, validated, where it reaches you), focus a
+ component, or click a node through to the file it is drawn from.
+ 
+ ### Where each piece lives
+ 
+-A run is deliberately one object — one store, one reading of the workspace, one
+-cache of a page's comments — so what is split is the work, not the state. `base.py` holds
+-that state and says why the split is shaped the way it is; `scheduler.py` is the daemon's
+-loop — the places, filled the moment they free — and `runner.py` a run with no daemon
+-behind it. The rest is one chapter per module:
++Ponos is a pnpm workspace, in TypeScript, run by Node as two processes and a command:
++
++| Directory | What it is |
++| --- | --- |
++| `apps/daemon` | `ponos daemon`: the places, the sessions, git, GitHub, the channels |
++| `apps/console` | the console: its pages, and the server that answers them |
++| `apps/cli` | the `ponos` command, and the trial a new version goes through |
++| `packages/core` | the domain without a disk nor a network; beside it (`@ponos/core/agent`), the reading of `config.toml` |
++| `packages/db` | `ponos.db`, `vault.db` and the writing of `config.toml` |
++| `packages/chat` | the conversation, as components: no text, no request, no notion of a ticket |
++
++`packages/core` and `packages/chat` are shared with another product, so oxlint refuses them a disk
++or a board. The console never runs a session, git or `gh` by itself: it asks the daemon, on
++`daemon.sock` in the state directory (`apps/console/src/server/daemon.ts` on one side,
++`apps/daemon/src/control.ts` on the other). Both read and write `ponos.db`.
++
++In `apps/daemon/src`, `scheduler.ts` is the loop — the places, filled the moment they free —, and
++`desk.ts` what every chapter of a run has under its hand. The rest is one chapter per module:
+ 
+ | File | What it holds |
+ | --- | --- |
+-| `scheduler.py` | the daemon's places: the next ready ticket the moment one frees, the upkeep beside them |
+-| `adoption.py` | the sessions a daemon before this one started, taken back after a restart or an update |
+-| `runner.py` | a run with no daemon behind it: what `ponos run` does alone |
+-| `base.py` | the state of a run, and what every chapter has under its hand |
+-| `board.py` | reading the board, and the tidyings done before reading it |
+-| `preparation.py` | locating the project, naming the nameless, telling its type, claiming the ticket |
+-| `execution.py` | the session, and the two ways a ticket comes back from one |
+-| `delivery.py` | the validated column: merging, or publishing what the ticket holds |
+-| `recurrence.py` | what a due schedule becomes — an ordinary ticket |
+-| `replies.py` | answering the comments that are waiting for an answer |
+-| `transitions.py` | the `On` column: the prompt a ticket runs at each change of its status |
+-| `reports.py` | what is written on a ticket, and what reaches your phone |
+-| `ticket.py` | `Ticket` and `Job`, the two nouns everything else passes around |
+-
+-Around them sit the modules a run leans on rather than consists of: `store.py` and the
+-board behind it (`ledger.py`, the tickets of `ponos.db`, and `pages.py`, the other pages kept there), `git.py`, `github_checks.py` (a pull request's checks, and the merge that waits on them), `github_app.py` (the GitHub App and its tokens), `session.py` (and `tether.py`, what holds a session once its daemon is gone), `daemon.py` (the process around the scheduler: its lock, its signals, its `exec`), `launches.py` (« Run now »),
+-`voice.py`, `kinds.py` (the four types of ticket, and what counts as a doubt), `progress.py`, `conversation.py`, `schedules.py`, `credits.py`, `db.py` (the local SQLite
+-memory, `ponos.db`, and its numbered migrations), `journal.py` (every run and its steps, in it), `channels/` and `web/`.
++| `scheduler.ts` | the daemon's places: the next ready ticket the moment one frees, the upkeep beside them |
++| `daemon.ts` | the process around it: its lock, its signals, its restart in place |
++| `adoption.ts` | the sessions a daemon before this one started, taken back after a restart or an update |
++| `pass.ts` | a run with no daemon behind it: what `ponos run` does alone |
++| `board/` | reading the board, and the tidyings done before reading it |
++| `preparation.ts`, `preparation/` | locating the project, naming the nameless, telling its type, claiming the ticket |
++| `execution.ts`, `execution/` | the session, and the two ways a ticket comes back from one |
++| `delivery/` | the validated column: merging, or publishing what the ticket holds |
++| `recurrence.ts` | what a due schedule becomes — an ordinary ticket |
++| `replies.ts` | answering the comments that are waiting for an answer |
++| `transitions.ts` | the `On` column: the prompt a ticket runs at each change of its status |
++| `reports.ts`, `reports/` | what is written on a ticket, and what reaches your phone |
++| `prompts/` | what a session is told: one prompt per kind of ticket |
++| `session/`, `tether/` | starting Claude Code and reading it, and what holds it once its daemon is gone |
++| `git/`, `github/` | the worktrees, the branches, the pull requests and their checks |
++| `channels/`, `notify/` | Telegram and Slack, and the desktop's notifications |
++| `health/` | the checks that `ponos doctor` and the console share |
++| `installed/` | looking for a newer version, and putting it in use |
++
++A header at the top of each module says why it is made that way. Two notes, in French, hold what is
++wider than a module: `notes/reecriture-typescript/architecture.md` — why it is cut this way, how
++the console and the daemon talk — and `notes/reecriture-typescript/passage.md`, how a version is
++packed, installed and tried.
+ 
+ ### Regenerating it
+ 
+@@ -63,7 +81,7 @@ The renderer is installed rather than vendored, and `.gitignore` keeps it out of
+ (`skills-lock.json`, which the installer writes beside it, is not committed either):
+ 
+ ```bash
+-npx skills add tt-a1i/archify --skill archify --agent claude-code --copy   # archify 2.16
++npx skills add tt-a1i/archify --skill archify --agent claude-code --copy   # archify 3.4
+ ARCHIFY=.claude/skills/archify/bin/archify.mjs
+ 
+ # The source declares a pinned revision, so the file links it draws are checked
+@@ -77,7 +95,8 @@ node $ARCHIFY deliver architecture diagrams/ponos.architecture.json \
+ # Recapture the still this page shows, and keep the 2048x1320 light one
+ node $ARCHIFY visual-check diagrams/architecture.html
+ cp diagrams/architecture.visual-check.2048x1320.light.png diagrams/ponos.png
+-rm diagrams/architecture.visual-check.*
++rm diagrams/architecture.visual-check.* diagrams/architecture.delivery.json
++magick diagrams/ponos.png -quality 90 docs/architecture.webp    # the one the README shows
+ ```
+ 
+ `deliver` refuses to write an artefact that fails its own layout and composition checks, so
+@@ -89,93 +108,63 @@ a diagram that lands is a diagram that reads.
+ 
+ The page is a **React** application — TypeScript, [Vite](https://vite.dev),
+ [shadcn/ui](https://ui.shadcn.com) on Tailwind v4, and react-resource-view's admin layout
+-over TanStack Router — and it lives in `apps/console`, with the TypeScript server that will
+-serve it one day. Until then `frontend/`, which holds no page of its own, builds it for Python. What ships in
+-the package is the *build*: `src/ponos/web/static/` holds `index.html` and the
+-files under `assets/` — the console's script and stylesheet, and the chunks loaded only when a
+-page asks for them (the Markdown editor is the largest) — and those are committed. Every
+-name under `assets/` carries a hash of the file, so `serve` lets a browser keep them for a
+-year and gzips them on the way out; `index.html`, which names the current ones, is never
+-kept, and that is how an update reaches a browser that cached the last build.
+-
+-That is the whole arrangement, and it is deliberate. `install.sh` clones this repository
+-onto a machine that has `python3` and `git`, and `ponos service run` is
+-[FastAPI](https://fastapi.tiangolo.com), served by [uvicorn](https://uvicorn.dev), in
+-the version's own `.venv`. **Nothing about the console asks the machine that runs it for Node.**
+-Node is a thing you need to *change* the console, not to use it.
+-
+-The server side is four modules of `src/ponos/web/`. `server.py` is the door — the
+-token, the sign-in, the pages shown before it, `serve` — and stays standard library only,
+-because an installation still on v0.1.0 checks a new version by importing it with the
+-machine's `python3`. `app.py` is the application: one middleware, the guard, in front of
+-every route — the token or the session cookie, the `Host`, the `X-Ponos` header on a write,
+-the headers every answer carries — then the pages, the event stream (a `StreamingResponse`),
+-the first connection, the update and the MCP server. `routes.py` is the API the page reads
+-and writes, its bodies described by pydantic models; `answers/` describes what it answers, one module per domain,
+-the models its routes name — every route that answers JSON names one, and a test holds it;
+-the three that answer bytes (a project's picture, a file of the board, a file of the
+-conversation) say none. The schema of all of it is served at
+-**`/openapi.json`**, behind the same token as the rest — the schema only: the pages that draw
+-one load their scripts from a CDN, which the console's policy refuses.
+-
+-What the routes call is one object, `Api`, built the way a run is: one holder of the
+-state — the configuration reread when its file changes, the project index, the tickets
+-database ID, the tickets held between two readings, the moves queued for the board — in
+-`web/base.py`, and the work split into chapters that add their methods to it. `web/api.py`
+-puts them together and says why:
+-
+-| File | What it holds |
++over TanStack Router — and it lives in `apps/console` with the server that answers it. The pages
++are in `src/{components,hooks,lib,resources}`, and do not know what serves them; the server is in
++`src/server`, and the addresses in `src/routes`, on [TanStack Start](https://tanstack.com/start).
++`pnpm run build` writes both into `dist/`, which is not committed: an installation gets it built,
++in the archive of its version. Every name under `assets/` carries a hash of the file, so the
++server lets a browser keep them for a year; the page that names them is never kept, and that is
++how an update reaches a browser that cached the last build.
++
++`server.js` is the process: one HTTP server of ours in front of what Start built, because the guard
++comes before every route, and because the desktop and the terminal are WebSockets that Start does
++not serve.
++
++| In `apps/console/src/server` | What it holds |
+ | --- | --- |
+-| `web/tickets.py` | the board and its tickets: reading, opening, creating, moving one |
+-| `web/projects.py` | the project index, a project's page and its pictures |
+-| `web/creation.py`, `web/removal.py` | creating a project, deleting one |
+-| `web/goals.py` | the goals, and how far their tickets have gone |
+-| `web/schedules.py` | the schedules, and launching one now |
+-| `web/configuration.py` | the settings, a project's own, the standing context |
+-| `web/overview.py` | the header's state and the statistics |
+-| `web/upkeep.py` | the health checks and their fixes, the disk and the tidy |
+-| `web/journals.py` | the history, the session logs, the runs of a ticket |
+-| `web/discussion.py` | a ticket's discussion, the decisions a card waits on, the chat's frame |
+-| `web/ideas.py` | finding ideas, scoring them, turning the kept ones into tickets |
++| `guard.ts`, `way-in.ts` | the door: the token or the session cookie, the `Host`, the `X-Ponos` header on a write, the headers every answer carries |
++| `console.ts` | the state the routes read: the configuration, the board, the doors |
++| `shapes/` | what the API takes and answers, in Zod, one module per domain, and the list of its addresses |
++| `openapi.ts` | the schema of all of it, served at **`/openapi.json`** behind the same token as the rest |
++| `daemon.ts` | what is asked of the daemon, and nothing else is |
++| `chat/` | the conversations: their turns, their queue, their stream |
++| `machine/` | the desktop and the terminal |
++| `upgrade.ts` | updating the installation from the page |
+ 
+ ```sh
+ curl -H "Authorization: Bearer $(ponos service run --print-token)" http://127.0.0.1:8787/openapi.json
+ ```
+ 
+-Both are projects of the pnpm workspace at the root, with the rest of the TypeScript rewrite
+-([below](#the-typescript-rewrite)): one `pnpm-lock.yaml` for all of them, and pnpm at the version
+-`package.json` names (`corepack enable pnpm` is enough).
++From the root, once: `pnpm install` — pnpm is at the version `package.json` names
++(`corepack enable pnpm` is enough), Node 24.15 or later. Then:
+ 
+ ```sh
+-cd frontend
+-pnpm install
+-pnpm run build      # writes ../src/ponos/web/static — commit what it writes
+-pnpm run dev        # hot reload, proxying /api to a console you started yourself
+-pnpm run dev:demo   # the same, on the made-up console of scripts/demo.py (below)
+-pnpm run lint       # tsc, in the strict configuration the build uses
++pnpm run build      # every package, then the console: what the server and the tests run
+ 
+-cd ../apps/console
++cd apps/console
++pnpm run typecheck  # tsc, on the pages and on the server
+ pnpm run lint:hooks # oxlint: rules-of-hooks and exhaustive-deps, nothing else
+ pnpm run types      # src/lib/api-types.d.ts, from the schema — commit what it writes
+-pnpm run test:e2e:python  # the console Python serves, in your Chrome, on a board of its own
+-pnpm run test:e2e   # the same tests, on the TypeScript console: `pnpm run build` at the root first
++pnpm run test:e2e   # Playwright, in your Chrome, on a board of its own: `pnpm run build` first
+ pnpm test           # node --test on the message bar's decisions — nothing to install
+ pnpm run test:components  # Vitest in jsdom: one component at a time, drawn and clicked
+ ```
+ 
++A shape or an address changes in `shapes/`; `pnpm run types` then writes the page's types again.
++
+ The page reaches that API through one client, `apps/console/src/lib/api.ts`, built with
+ [openapi-fetch](https://openapi-ts.dev/openapi-fetch/) on the same `api-types.d.ts`: a
+ call names its route and its method, and its parameters, its body and what it answers are
+ read off the schema rather than written at the call. A path the server does not have, a
+-body of the wrong shape or an answer taken for something it is not fails `pnpm run lint`.
++body of the wrong shape or an answer taken for something it is not fails `pnpm run typecheck`.
+ What the client adds is the rest — the `X-Ponos` header and the cookie on every request,
+ the way back to the sign-in on a 401, the server's sentence in an `ApiError`, and the raw
+ bodies of a picture, a file or a recording, which the schema does not describe.
+ 
+ `pnpm run test:e2e` is Playwright, driving the Chrome already installed rather than a
+-browser of its own: `e2e/console.py` starts a real `ponos service run` on a
++browser of its own: `e2e/console.py` starts a real console on a
+ throwaway board, so the tests read the build that `pnpm run build` last wrote and nothing of
+-yours. They hold what neither Python suite can see — that a page taller than the screen
++yours. They hold what no other suite can see — that a page taller than the screen
+ scrolls, by the wheel and by the keyboard, and still does once a dialog has come and gone.
+ Two servers are started, on free ports: one for the conversation with the workspace, whose
+ tests run one after another, and one for everything else, in parallel — a console holds a
+@@ -188,7 +177,7 @@ shadows are Hermez's design system, hermez-agency/brand-assets, and come from it
+ into `apps/console/src/theme.css` — a file nobody edits by hand (AGENTS.md, « Le thème
+ Brand Assets », says how to update it). `apps/console/src/tokens.css` holds only what Ponos
+ needs on top — the chart series, the families of blocks, the sub-types of a ticket — each a
+-`var()` of a Brand Assets token, never a value: `tests/run.py` refuses one. A colour the
++`var()` of a Brand Assets token, never a value: a test refuses one. A colour the
+ charter lacks is built from its tokens there, and named in the pull request as a candidate to
+ move up into Brand Assets. `index.css` imports both, and the site takes both too
+ (`site.toml`). The scroll bars are the
+@@ -213,7 +202,7 @@ the tool writes, holds the revision taken and each file's fingerprint. From `app
+ - `pnpm run brand:check` fails on a copy edited without a declared difference; the CI's
+   `console` job runs it. A newer Brand Assets is only announced.
+ - `pnpm run brand:sync` takes the latest version and leaves alone the files declared as
+-  Ponos's. Then `pnpm --filter ponos-console run build`, and commit all of it, the lock
++  Ponos's. Commit all of it, the lock
+   included.
+ 
+ A file under `overrides` is Ponos's as a whole: `check` no longer reads it and `sync` no longer
+@@ -249,8 +238,8 @@ anything else.
+ **Working on the console with nothing real behind it.** Three lines:
+ 
+ ```sh
+-python3 scripts/demo.py            # a console on made-up data, port 8791, token "demo"
+-cd frontend && pnpm run dev:demo    # the page, hot reloaded, proxying /api to it
++uv run python scripts/demo.py      # a console on made-up data, port 8791, token "demo"
++cd frontend && pnpm run dev:demo   # the page, hot reloaded, proxying /api to it
+ # open http://127.0.0.1:8791/?token=demo once (the cookie), then http://127.0.0.1:5173
+ ```
+ 
+@@ -304,7 +293,7 @@ not a resource at all: it is a block at the top of the projects' list, which it
+ The package knows neither this router nor this API. The router is
+ [TanStack Router](https://tanstack.com/router), reached through the adapter the package
+ ships (`react-resource-view/tanstack`), in the package's `query` routing mode — the one
+-page the Python server serves is `/`, so the board is `/?view=console/tickets/list`, a
++page the server serves is `/`, so the board is `/?view=console/tickets/list`, a
+ ticket `/?view=console/tickets/read/<id>`, and the same ticket in its window over the board
+ `/?view=console/tickets/list/tickets/read/<id>` — a reload opens it there again, Back closes
+ it. The *dialect* is twenty lines in
+@@ -325,10 +314,10 @@ drawn (`useFrench`, or `<Worded>` around a part): the first load of a French pag
+ 505 kB, and most pages never say one of those sentences. So do the settings pages, in
+ `settings-french.ts`, and the first connection's steps, in `setup-french.ts` — a sentence the
+ board, or a page that does not fetch them, also says stays in `french.ts`. Two of the
+-sentences the console shows are not written in it — what a setting is called and the line of
+-help under it come from `web/settings.py` — and they are looked up by those very words, in
++sentences the console shows are not written in its pages — what a setting is called and the line of
++help under it come from `src/server/settings-fields.ts` — and they are looked up by those very words, in
+ `settings-french.ts` (the six pages' titles, which the tabs draw first, in `french.ts`), so a
+-sentence reworded on the Python side has to be reworded here too. A test says so by name.
++sentence reworded on the server's side has to be reworded here too. A test says so by name.
+ 
+ Two rules the console keeps, and they predate React:
+ 
+@@ -351,60 +340,34 @@ only a choice of light made with its switch is followed.
+ 
+ ---
+ 
+-## The TypeScript rewrite
++<a id="the-typescript-rewrite"></a>
+ 
+-Ponos is being rewritten in TypeScript, in `apps/` and `packages/`, beside the Python — which stays
+-what is installed, updated and released until the switch. But for the console's pages
+-(`apps/console`) and the conversation (`packages/chat`), which `frontend/` builds for Python, nothing of the rewrite runs on an installation, and a change to the product still goes into `src/ponos/` and those pages.
++## What is left of the Python
+ 
+-| Directory | What it will be |
+-| --- | --- |
+-| `apps/console` | the console's pages — **already the ones that ship** — and its API, on TanStack Start |
+-| `apps/daemon` | `ponos daemon`, on Node |
+-| `apps/cli` | the `ponos` command |
+-| `packages/core` | the domain without a disk nor a network, and beside it (`@ponos/core/agent`) the reading of `config.toml` |
+-| `packages/db` | `ponos.db`, `vault.db` and the writing of `config.toml`, as the Python does them |
+-| `packages/chat` | the conversation, as components — **already the console's**, see below |
++Ponos was in Python until its last `v1` release. Its code, `src/ponos/`, is still here, and its
++tests with it: it is what the port was checked against, and what an installation goes back to with
++`ponos update --back`. **Nothing new goes into it.** It is taken out of the repository as a whole,
++and this section with it.
++
++Some tools still need it, and `uv sync` gives them their Python:
+ 
+ ```sh
+-pnpm install
+-pnpm run check               # lint, build, types and tests, as the CI's `typescript` job
+-python3 scripts/parity.py    # the inventory of what is left to port, read off the Python again
+-python3 scripts/db_schema.py # after a migration added to db.py: the same tables, for packages/db
+-python3 scripts/api_shapes.py # after a shape or a route changed in web/: the same ones, for apps/console
++uv sync                        # .venv: the Python and its tools, at the versions of uv.lock
++uv run python tests/run.py     # its suite
++uv run python tests/functional.py   # and the whole road of a ticket
++python3 scripts/parity.py      # what was ported, by which ticket, read off the Python again
++uv run python scripts/measure-rewrite.py   # the two, weighed on one board: `pnpm run build` first
+ ```
+ 
+-The tests of `packages/db` and `apps/console` run the Python of this repository on a throwaway board,
+-in the `.venv` of `uv sync` (or the interpreter `PONOS_PYTHON` names). Those of the console run what
+-`pnpm run build` last wrote. A route ported adds its line to `apps/console/test/contract.test.ts`:
+-the installed console and the new one, on one board, asked the same thing.
+-
+-The browser tests open the new console with the Python one behind it (`apps/console/e2e/bridge.ts`):
+-an address of the API the TypeScript answers 404 to is asked of the Python. A route ported is
+-therefore tested in the browser as soon as it is there.
+-
+-Two notes, in French, hold the rest: `notes/reecriture-typescript/architecture.md` — why it is cut
+-this way, what replaces each Python library, how the console and the daemon talk — and
+-`notes/reecriture-typescript/parite.md`, every module, route, tool, command, setting, table and
+-suite, with the ticket that ports it. A port keeps the behaviour, brings its tests, and writes down
+-what differs and why.
+-
+-Today's console compiles `packages/chat` from its source, so a change there is a change to the product. Rebuild `frontend/` with it, and
+-run both suites. It holds no text, no request and no notion of a ticket; the console gives it
+-those in `apps/console/src/components/console/chat-kit.tsx`. `pnpm --filter @ponos/chat run example`
+-shows it alone, in English and in French (`packages/chat/example/`), and
+-`pnpm exec vitest run --project chat` runs its tests.
++- The tests of `packages/db`, `apps/daemon` and `apps/console` that hold the two versions to the same
++  answer run it, in the `.venv` of `uv sync` or the interpreter `PONOS_PYTHON` names.
++- `apps/console/e2e/console.py` and `scripts/demo.py` fill their throwaway boards with it.
++- `frontend/` built the console it served, into `src/ponos/web/static/`. Its `pnpm run dev` and
++  `dev:demo` are still how the pages are worked on, hot reloaded.
++- `scripts/release.py` keeps the changelog's sections (*Releases*, below).
+ 
+-The new code refuses to start on the installation's state: give it one of its own,
+-`XDG_STATE_HOME=$(mktemp -d)`. Two daemons on one board would run the same ticket twice.
+-
+-The pages you are reading describe the Python, since it is what anybody can install. What changes in
+-them for the version on Node waits in `packaging/docs/`, a patch per page, never edited by hand:
+-
+-```sh
+-node scripts/node-docs.mjs preview /tmp/docs   # the whole documentation, as it will read
+-node scripts/node-docs.mjs save /tmp/docs      # after an edit there
+-```
++`notes/reecriture-typescript/parite.md`, in French, is the inventory: every module, route, tool,
++command, setting and table, what was ported, and what differs and why.
+ 
+ ---
+ 
+@@ -483,7 +446,7 @@ Assets' `--hermez-orange` (`theme.css`): headings, icons and the logo, never run
+ 
+ ### In the console
+ 
+-The web console bundles the same file — `frontend/` imports it through the `@mascot` alias,
++The web console bundles the same file — `apps/console` imports it through the `@mascot` alias,
+ and its favicon is `mascot/favicon.svg` — so the robot is never drawn twice. It is the
+ mark at the top of the menu — in the bar, on a phone — as the logo itself: the full drawing
+ (`detail`), its clear screen on a dark page too, always smiling, with its name beside it — a mark
+@@ -599,110 +562,78 @@ background:
+ ## Tests
+ 
+ ```sh
+-uv sync                        # httpx, pydantic, cryptography, FastAPI, uvicorn and the tools below
+-uv run python tests/run.py     # one process per core; -j 1 runs the cases one after the other
+-uv run python tests/functional.py
++pnpm install
++pnpm run check      # lint, build, types, tests: what the CI's `typescript` job says
++```
++
++which is four commands, each of which runs alone:
++
++```sh
++pnpm run lint       # oxlint, no warning let through
++pnpm run build      # tsc, then the console
++pnpm run typecheck
++pnpm run test       # Vitest, over packages/ and apps/
++pnpm exec vitest run apps/daemon/test/delivery.test.ts   # one file
++pnpm exec vitest run --project db                        # one package
++```
++
++The tests run what `pnpm run build` last wrote: a change in one package is seen by another's tests
++once it is built. Some of them compare with the Python, and need `uv sync` once
++([above](#what-is-left-of-the-python)).
++
++They are written one file per subject in the `test/` of each package. Two kinds are worth knowing:
++
++- **A ticket's whole road** (`apps/daemon/test/*journey.test.ts`): ready ticket → worktree → session
++  → branch → pull request, and the status written back. Nothing is mocked: a `ponos.db` in a
++  temporary state directory, a repository and a bare remote in place of GitHub, and a `claude` and a
++  `gh` at the head of `PATH` that do what the real ones do, minus the thinking and the network.
++- **The contract** (`apps/console/test/contract.test.ts`): the two consoles, on one board, asked the
++  same thing. A route brings its line there.
++
++Nothing leaves the machine and nothing of yours is read. The code refuses the installation's state
++and configuration when it runs from a checkout, even named outright. Give it its own:
++
++```sh
++export XDG_STATE_HOME=$(mktemp -d) XDG_CONFIG_HOME=$(mktemp -d)
++install -D -m 600 config.example.toml "$XDG_CONFIG_HOME/ponos/config.toml"
++node apps/cli/dist/main.js list
+ ```
+ 
+-No framework, and no dependency beyond the runner's own: a suite that needs more of an
+-install than the runner does is a suite that stops being run. `python3 tests/run.py` works
+-just as well with `requirements.txt` installed in that Python — which is what the CI does —
+-and runs itself again under the checkout's `.venv` when `python3` has no FastAPI, which the
+-console's cases start for real: `uv sync` once, and the command stays the same. The browser
+-tests' `e2e/console.py` does the same.
+-The requests the runner sends go through `ponos/http.py`, and the tests answer them with
+-an `httpx.MockTransport` (`_http_answering` in `tests/support.py`); the functional suite keeps
+-its own `ponos.db`, in a temporary state directory.
+-
+-The pure part is written one file per module — `tests/test_update.py` for `update.py`,
+-`tests/test_web_server.py` for `web/server.py` — so that two tickets touching two modules
+-touch two files; what several of them share, the doubles of a session or of a
+-board, is in `tests/support.py`. A case is a function registered with `@case`, and what it
+-needs set up and taken down around it — a state directory of its own (`state_home`), an
+-installation of this very runner (`installation`), a whole machine for the functional
+-suite (`machine`, with `@runner_settings(...)` for what it changes of `[runner]`) — it
+-names as a parameter: a fixture, written once in `support.py` or `functional.py` with
+-`@fixture`. `tests/run.py` imports every `tests/test_*.py` and runs what they registered,
+-opening each fixture a case names; both scripts share the cases among one process per
+-core, each of them with directories of its own, so that no case leans on another having
+-run first. A case that cannot run where it is — the version's commit, in a copy without
+-`.git` — raises `support.Skip("why")`: both runners report it skipped, with its reason.
+-
+-The same cases also run under **pytest**, with the contributor's tools that
+-`pyproject.toml` declares and `uv.lock` pins — [uv](https://docs.astral.sh/uv/) installs
+-them into `.venv`:
++**Never two daemons on one board**: they would run the same ticket
++twice.
++
++The documentation has its tests too (`apps/cli/test/documentation.test.ts`): every link between these
++pages, and every one Ponos hands out, falls on a page and a heading that exist, and
++[guide/usage.md](guide/usage.md) names every command and every option.
++
++**Installing, updating, crossing from Python** are proved in containers, since no suite sees
++`install.sh` as a stranger runs it, nor two versions taking turns on one board:
+ 
+ ```sh
+-uv sync                              # pytest, pytest-cov, pytest-xdist, ruff and mypy, at the locked versions
+-uv run pytest                        # both suites, one worker per core: -k to pick a case, -x to stop at the first failure
+-uv run pytest tests/test_update.py   # one module
+-uv run pytest -m "not functional"    # the pure part only
+-uv run pytest -n 0                   # in one process and in order, for a debugger
+-uv run pytest --cov=src/ponos        # with the coverage, the CI's floor being 80 %
+-uv run ruff check .                  # the lint the CI runs
+-uv run ruff format .                 # the format the CI checks
+-uv run mypy                          # the types of src/ponos, tests/ and scripts/: strict, every file
++packaging/proof/run.sh                     # every scenario, with and without systemd: some three minutes
++packaging/proof/run.sh crossing:systemd    # one of them: install, crossing, failure or update
++node scripts/pack.mjs --version 2.0.0 && packaging/proof/image.sh   # the same for a container's volumes
+ ```
+ 
+-The same checks can run before each commit rather than minutes after the push, with
+-[pre-commit](https://pre-commit.com), which `uv sync` brings along:
++The lint and the lockfiles can be checked before each commit rather than minutes
++after the push, with [pre-commit](https://pre-commit.com), which `uv sync` brings along:
+ 
+ ```sh
+ uv run pre-commit install                      # once per clone: the hook goes into .git/hooks
+ uv run --frozen pre-commit run --all-files     # every hook, on the whole tree
+ ```
+ 
+-`.pre-commit-config.yaml` runs `ruff check --fix` and `ruff format` on the staged Python,
+-`uv lock --check` when `pyproject.toml` or `uv.lock` changes, rewrites `requirements.txt`
+-from the lockfile with the CI's own command — a diff fails the commit, and the file left
+-behind is the one to stage — and refuses a commit that changes `src/ponos/web/static/`
+-without changing anything in `apps/console/`, `frontend/` or `packages/chat/`, since that directory is what
+-`pnpm run build` writes from them. Where pnpm is installed, it also checks `pnpm-lock.yaml` against the `package.json`
+-files and lints `apps/` and `packages/`. Every hook runs the tools the lockfiles pin, so nothing is fetched and nothing
+-drifts from the CI. Run it by hand with `--frozen`: a plain `uv run` updates `uv.lock`
+-before the hook can see that it lagged. It is a contributor's tool and nothing more: no
+-installation reads the file. `SKIP=static-built-from-frontend git commit` lets through a
+-rebuild that has no source change, a new Node for instance.
+-
+-`tests/conftest.py` hands pytest the very cases the two scripts run, one test each under
+-its own name, and the same fixtures: nothing is written twice. The coverage counts the
+-Python a test starts in a subprocess — `python3 -m ponos`, an update trying its new
+-code — as well (`[tool.coverage.run] patch = ["subprocess"]`); the doubles of
+-`tests/functional.py` (`git`, `gh`, `claude`) start with `python -S`, without the `.pth`
+-that does it, since they hold none of `src/ponos` and `git` alone runs dozens of times a
+-scenario. Ruff checks pyflakes, the pycodestyle errors,
+-warnings, bugbear, the order of imports, the syntax of Python 3.11 and some
+-simplifications, with no exception list: a deviation is fixed, or justified by a `# noqa`
+-on its line. `ruff format` is enforced too; the commit that formatted the whole repository
+-is in `.git-blame-ignore-revs`, which GitHub reads and `git config blame.ignoreRevsFile
+-.git-blame-ignore-revs` makes local `git blame` read. The technical audit of October 2026, with what comes next, is
+-[notes/audit-technique-2026-10.md](notes/audit-technique-2026-10.md).
+-
+-The first covers the pure part — identifier collisions, status mapping, the
+-ticket page in its two parts, deep links, property encoding, which message answers which
+-ticket, who a comment is addressed to — which is to say what has already gone wrong
+-once, or would go wrong silently. It touches neither git nor the network.
+-
+-The second covers the road itself, which is the half that breaks quietly: ready ticket →
+-worktree → session → branch → pull request, and the status written back onto the ticket.
+-Four scenarios — a code ticket that comes back as a pull request, a writing ticket
+-answered in its own page without a single git command, a session that fails without
+-leaving an orphan worktree, and a board with two projects where the ticket has to run in
+-the repository its `Project` relation names. Two more follow a ticket with no `Type`: one
+-classified *Publication*, prepared into *In review* without a worktree and published only
+-once it was moved to *Validated*; one the classification hesitated over,
+-blocked with the question while a ticket typed by hand runs beside it. Nothing is mocked: a **board of its own** —
+-a `ponos.db` in a temporary state directory — keeps a state the assertions read back, a repository and a
+-bare remote stand in for GitHub, and a `claude` and a `gh` at the head of `PATH` do what
+-the real ones do minus the thinking and the network. Nothing leaves the machine, nothing
+-is written outside a temporary directory — `XDG_STATE_HOME` moves with the test — and the
+-four of them take a handful of seconds.
++`.github/workflows/ci.yml` runs all of this on every pull request and every push to `main`, the
++browser tests only when the console or a package changed. `.github/workflows/links.yml`, on Mondays
++and by hand, asks the network whether every external link of the README, this file and the guide
++still answers (`node scripts/check-links.mjs` does the same locally); it gates no pull request, since
++a site down for an hour is no reason to refuse a commit.
+ 
+ How fast the console goes from page to page is a browser's question, so it is
+ not in either suite:
+ 
+ ```sh
+-node scripts/measure-console.mjs --runs 3 --throttle 4
++uv run node scripts/measure-console.mjs --runs 3 --throttle 4
+ ```
+ 
+ writes a throwaway board of 350 tickets, 340 of them Done, serves it from this
+@@ -747,48 +678,6 @@ the first connection offers the theme with, `apps/console/src/assets/theme-{ligh
+ ticket is played by a stand-in `claude`, which calls the console's API as a session would, so
+ the ticket's card is the console's own. `--look` leaves the pictures in the temporary
+ directory instead.
+-`.github/workflows/ci.yml` runs both suites on every pull request and on every push to
+-`main`, on Python 3.11 — the oldest the runner promises — after installing
+-`requirements.txt` as an installation does, and nothing else — the runner opens its
+-own PRs, and none of them was checked before merge until this ran. On 3.13, that job only
+-runs the pure part under `TZ=Australia/Sydney`, a zone with summer time: 3.13 itself is
+-the quality job's, below, and each check runs once per variant that can fail it. A second job builds and
+-lints the console the same way, but only when `apps/console/**`, `frontend/**`, `packages/**`, `src/ponos/web/**` or the pnpm
+-lockfile changed — the browser tests open the console's server as much as its page — and then fails if
+-`src/ponos/web/static` is not exactly what that build produces: the console is
+-served from the committed build, so a change to the console without its build is a change
+-nobody receives. The `typescript` job does as much for the rewrite, when `apps/`, `packages/` or
+-their tools changed, beside the others. The workflow only ever reads the repository (`permissions: contents:
+-read`). A third job runs `uv sync --locked`, ruff,
+-checks that `requirements.txt` is the export of `uv.lock`, and runs both suites under
+-pytest with their coverage, which fails under 80 %. `.github/workflows/release.yml` is separate: it re-runs both suites once more, at
+-the tagged commit, when a version is published. `.github/workflows/links.yml`, on
+-Mondays and by hand, asks the network whether every external link of the README, this
+-file and the guide still answers (`python3 scripts/check-links.py` does the same
+-locally); it gates no pull request, since a site down for an hour is no reason to refuse a
+-commit.
+-
+-`.github/workflows/install.yml` installs Ponos from nothing, the way a stranger does:
+-`install.sh` piped into `sh` by a user who is not root, in an `ubuntu:24.04` with curl, git
+-and python3 only — no systemd session, no python3-venv. Neither suite ever ran
+-`install.sh`, and it took a throwaway container ten minutes to find a fresh installation
+-offered to go back from `main` to v0.2.0, its `workspace_root` missing and `ponos doctor`
+-red. `scripts/fresh-install.sh` is the whole scenario: the commit under test becomes
+-`main` of a bare repository that git is told is github.com/hermez-agency/ponos, and the
+-release its `__version__` names is tagged on it there — moved if that number is already
+-released —, so the installation, which takes the newest release, makes its real
+-`git clone --depth 1` of that commit and its real fetch of the tags, without the network
+-but for PyPI. Then four checks, each said even when another failed: the installation ends
+-and `ponos --version` says the release's number, the console answers `GET /api/setup` unclaimed, `ponos doctor` has no
+-problem but Claude Code missing (the first connection's), and
+-`ponos update --check` answers and never offers a version older than the one installed.
+-It runs on a pull request that touches `install.sh`, `update.py`, `environment.py`,
+-`health/` or the job itself, every night on `main`, and by hand; locally, from a clone
+-with its tags:
+-
+-```sh
+-docker run --rm -v "$PWD:/repo:ro" ubuntu:24.04 sh /repo/scripts/fresh-install.sh
+-```
+ 
+ ---
+ 
+@@ -801,7 +690,7 @@ this repository. Nothing is copied by hand, and nothing is built or tested here.
+ 
+ `site.toml` is the one door between the two: it names every file the site takes from Ponos.
+ A file named there moves with its line; a picture added to the guide or to this file is
+-named there too (`tests/test_site_source.py` refuses one that is not). The site is rebuilt at
++named there too (a test refuses one that is not). The site is rebuilt at
+ each push to its own `main` and every night, so a change merged here is online the next day;
+ to publish it now:
+ 
+@@ -827,31 +716,27 @@ PONOS_SITE=../ponos-website node scripts/shoot-use-cases.mjs  # /use-cases/
+ 
+ Two things watch them, and neither is a check every pull request waits on.
+ 
+-**Dependabot** (`.github/dependabot.yml`) opens its pull requests on Mondays, for three
+-ecosystems: the pnpm workspace (`frontend/`, `apps/`, `packages/`, and `pnpm-lock.yaml` at the
+-root), uv (`pyproject.toml` and `uv.lock`) and the
+-GitHub actions of the workflows. The minor and patch updates of an ecosystem come together,
+-in one pull request per week; a major one comes alone, because it may want code. Look for
+-them in the repository's *Pull requests* tab, by `dependabot[bot]`; its security alerts are
+-in *Security → Dependabot*. Two files no Dependabot pull request rewrites by itself, and the
+-CI refuses it until they are: `requirements.txt`, the export of `uv.lock`, and
+-`src/ponos/web/static`, the console's committed build. On its branch:
++**Dependabot** (`.github/dependabot.yml`) opens its pull requests on Mondays: the pnpm workspace
++(`apps/`, `packages/`, and `pnpm-lock.yaml` at the root), the GitHub actions of the workflows, and
++uv for [what is left of the Python](#what-is-left-of-the-python). The minor and patch updates of an
++ecosystem come together, in one pull request per week; a major one comes alone, because it may want
++code. Look for them in the repository's *Pull requests* tab, by `dependabot[bot]`; its security
++alerts are in *Security → Dependabot*.
+ 
+-```sh
+-uv export --no-dev --no-emit-project --format requirements-txt -o requirements.txt
+-cd frontend && pnpm install --frozen-lockfile && pnpm run build
+-```
++A version is written exact and once, in the `catalog` of `pnpm-workspace.yaml`; a `package.json`
++says `catalog:`. The Node an installation runs is in `packaging/node.txt`, with the sum of each
++system's download, and the image's `FROM` names the same one.
+ 
+ **Two TypeScripts in `apps/console`.** `typescript` is TypeScript 7, the native compiler that
+-`pnpm run lint` and `pnpm run build` run. `typescript-5` (an alias of `typescript@~5.9`) is
++`pnpm run typecheck` and `pnpm run build` run. `typescript-5` (an alias of `typescript@~5.9`) is
+ there for openapi-typescript alone: it writes `api-types.d.ts` with the compiler API that
+ TypeScript 7 no longer ships, and `scripts/typescript-5.mjs` hands it that one during
+ `pnpm run types`. It stays on 5 for as long as openapi-typescript asks for `typescript ^5.x`
+ — a pull request that moves it along with `typescript` breaks `pnpm run types`.
+ 
+ **The audit** (`.github/workflows/audit.yml`) asks whether a published vulnerability touches
+-what an installation runs: `pnpm audit --prod --audit-level=moderate` — the packages that end up
+-in the console's build, and those of the rewrite — and `uvx pip-audit -r requirements.txt`. The
++what an installation runs: `pnpm audit --prod --audit-level=moderate`, and
++`uvx pip-audit -r requirements.txt` for as long as the Python is there. The
+ tooling is left out: it never runs on an installation. It runs every night on `main`, by
+ hand, and on a pull request only when that pull request changes a dependency file — one
+ that brings in a vulnerable version is refused. It is not a step of `ci.yml`: an advisory is
+@@ -873,13 +758,13 @@ hand to keep working, **minor** when the runner gained something, **patch** when
+ stopped getting something wrong.
+ 
+ **A release is what an installation updates to.** By default the runner follows the
+-newest `vX.Y.Z` tag and nothing pushed in between, so tagging a version *is* shipping it to
++newest `X.Y.Z` tag and nothing pushed in between, so tagging a version *is* shipping it to
+ every installation within the hour — and merging into `main` is not. An installation that
+ would rather have every commit as it is merged says `runner.update_channel = "main"`. Tags
+ are also for people: the changelog you read before an update lands, and
+ 
+ ```sh
+-TR_REF=v0.1.0 sh install.sh
++TR_REF=2.0.0 sh install.sh
+ ```
+ 
+ for an installation that would rather sit still. The runner says so itself — a fixed
+@@ -888,58 +773,58 @@ because a version you chose is a choice, not a state to be corrected.
+ 
+ ### Cutting one
+ 
+-The whole thing is four files and one rule: the version lives in `__version__`, the notes
+-live under `## [Unreleased]`, and nothing writes either of them by hand.
++The notes live under `## [Unreleased]` in `CHANGELOG.md` until the release, which gives them a number
++and a date. A tag is that number **without a `v`** — `2.0.0`: the `v…` are the Python's, and an
++installation that still runs on Python reads those alone.
++
++Two files change by hand: in `CHANGELOG.md`, `## [Unreleased]` becomes `## [2.0.0] - <date>` with a new
++empty one above it; in `docker/dokploy/`, the compose file and `meta.json` name the new number. Then:
+ 
+ ```sh
+-python3 scripts/release.py bump minor    # promotes the notes and writes the version
+-python3 tests/run.py
+-python3 scripts/release.py check         # everything that must be true before a tag
+-git commit -am "release: 0.2.0"           # merged into main, and CI green on it
+-python3 scripts/release.py tag           # on main: tags v0.2.0 and pushes it
++python3 scripts/release.py notes 2.0.0      # what the GitHub release will say
++pnpm run check
++git commit -am "release: 2.0.0"             # merged into main, and CI green on it
++git tag 2.0.0 && git push origin 2.0.0      # on main, at that commit
+ ```
+ 
+-Nobody has to run that last line: the `release` job of `ci.yml` does, on every push to `main`,
+-once every other job of the run has passed. `tag` asks GitHub what CI said of the commit and
+-gives none to one that is not green, by hand as in CI — so never `git tag` a version yourself.
+-If CI failed, fix it (or re-run its failed jobs) and the tag follows.
++The tag push is the whole request. `.github/workflows/release.yml` runs the checks and the proofs
++again at that commit, packs the archive, `ponos-2.0.0.tar.gz` and its `.sha256`, creates the GitHub
++release with the `## [2.0.0]` section as its body, and builds the image from that same archive.
+ 
+-The tag push is the whole request. `.github/workflows/release.yml` re-runs both suites at
+-that commit and creates the GitHub release with the `## [0.2.0]` section as its body — so
+-the release notes cannot say something the repository does not.
++`node scripts/pack.mjs` makes that archive here, under the number of `package.json` unless
++`--version` names another. `sh packaging/build.sh <directory>` builds a version straight into a
++directory, with the Node and the pnpm it needs: what an installation that follows `main` does.
+ 
+ And because this is a project whose whole point is that a session does the work: the
+ procedure is a skill, `release`, that Ponos gives the sessions of this project
+ (Contexte › Skills, scoped to Ponos — [guide/console.md](guide/console.md#skills)) rather
+-than a file of the repository, and `/release minor` runs it. It stops before the tag and asks — publishing is visible to everyone who installs
+-the runner, and that stays a decision somebody makes on purpose.
++than a file of the repository. It stops before the tag and asks — publishing is visible to everyone
++who installs the runner, and that stays a decision somebody makes on purpose.
+ 
+ ### Dokploy's catalogue
+ 
+ Ponos's card in Dokploy comes from [`Dokploy/templates`](https://github.com/Dokploy/templates),
+ which only moves when somebody sends it a pull request. So a release has one more gesture,
+-once the `image` job of `release.yml` is green:
++once `release.yml` is green:
+ 
+ ```sh
+-python3 scripts/release.py dokploy 0.2.0  # a branch on hermez-agency/templates, and the link
++gh repo clone hermez-agency/templates && cd templates    # the fork; `upstream` is the catalogue
++git fetch upstream && git switch -c update-ponos-template-2.0.0 --no-track upstream/canary
++git clone --depth 1 --branch 2.0.0 https://github.com/hermez-agency/ponos ../ponos-2.0.0
++cp ../ponos-2.0.0/docker/dokploy/* blueprints/ponos/
++git add blueprints/ponos && git commit -m "fix(ponos): update template to 2.0.0"
++git push -u origin update-ponos-template-2.0.0
+ ```
+ 
+-It copies the tag's `docker/dokploy/` into `blueprints/ponos/`, on top of the catalogue's
+-current `canary`, as `update-ponos-template-0.2.0` on the fork, and prints GitHub's compare
+-page with the title and the body filled in. **Opening the pull request stays yours**: try the
+-PR preview before ticking its box, since the catalogue closes what its author did not test.
+-
+-It prepares nothing while the image of that version is not published — a failed `image` job
+-has to be re-run first — nor when the catalogue already carries that version or a later one.
+-Run twice, it gives the same link; a branch that has been changed since is never
+-overwritten.
++The files are copied unchanged from the tag. **Opening the pull request stays yours**: try the PR
++preview before ticking its box, since the catalogue closes what its author did not test.
+ 
+-`python3 scripts/release.py catalogue` says whether the public catalogue is behind the last
+-release. It warns and never fails: every push to `main` asks it in `ci.yml`, and
+-`release.yml` once the image is out, so the warning sits on the run's summary until the pull
+-request is merged.
++`scripts/release.py` does this in one command for the `v…` tags of the Python, and does not know the
++others yet: `dokploy`, `bump`, `check` and `tag` are not for a version on Node. Its `catalogue` says
++whether the public catalogue is behind the last release. It warns and never fails: every push to
++`main` asks it in `ci.yml`, so the warning sits on the run's summary until the pull request is merged.
+ 
+-**It needs no new token**: it goes through `gh`, signed in as somebody who can write to the
++**It needs no new token**: `gh` is enough, signed in as somebody who can write to the
+ fork (scope `repo`; if GitHub refuses the branch over workflow files, `gh auth refresh -s
+ workflow`). That is also why the release workflow does not do it by itself — its
+ `GITHUB_TOKEN` stops at this repository. Automating it would take a fine-grained token on

@@ -1,0 +1,23 @@
+diff --git a/guide/usage.md b/guide/usage.md
+index d67fc189d0f46b973654a78dab5e165e51f18461..3d78628cac37a66a1ede7279844f5851f94865f8 100644
+--- a/guide/usage.md
++++ b/guide/usage.md
+@@ -50,12 +50,12 @@ ponos clean --force          # remove worktrees, their branches, and scratch dir
+ ponos clean --force --days <n>  # and drop the session logs older than that many days (default 14)
+ ponos update       # move the installation to the newest version
+ ponos update --check         # what is available, changing nothing
+-ponos update --environment   # make the .venv of the version in use again
+-ponos update --node [archive]  # move to the Ponos that runs on Node, tried first on a copy of the board — once one is released
+-ponos update --back          # and back to the last version that ran on Python, with what was done since
+-ponos extras list            # the optional extras (browser): installed and declared?
+-ponos extras add browser     # install one in the environment in use, and keep it through updates
+-ponos extras remove browser  # stop keeping it, and uninstall it
++ponos update --environment   # give the version in use its Node again
++ponos update --node [archive]  # what moves a Python installation here (python-to-node.md): nothing to do once on Node
++ponos update --back          # back to the last version that ran on Python, with what was done since
++ponos extras list            # the optional extras (browser): is its Chromium installed?
++ponos extras add browser     # download the Chromium of Ponos's browser
++ponos extras remove browser  # says that it is part of Ponos: nothing is uninstalled
+ ponos export       # this Ponos in one archive, ponos-export-<date>.zip — never the vault, never a secret (installation.md#export-and-import)
+ ponos export --no-tickets -o <file>  # without the tickets (--tickets: with them, the default), to that file or folder (--output)
+ ponos export --conversations  # also the conversations with the assistant (--skip <category>: leave one out)

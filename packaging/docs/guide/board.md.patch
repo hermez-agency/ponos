@@ -1,0 +1,45 @@
+diff --git a/guide/board.md b/guide/board.md
+index 820ae063a38868dfcd8d235c6c441b34e24ab752..57549baf4b9c6ef7f54141b9f82244e42d7802e6 100644
+--- a/guide/board.md
++++ b/guide/board.md
+@@ -59,7 +59,9 @@ never in a release: it lived on `main` for a while, and 1.0.0 does not have it.
+ workspace is left exactly as it was: the import only reads it.
+ 
+ **To bring a Notion board across**, install the commit that has the importer, import, then
+-come back to the newest release. A copy installed with `TR_SRC` does not update itself, so
++come back to the last Python release — the importer is written in Python, and so is the last
++version that converts its database. [`ponos update --node`](python-to-node.md) then moves the
++board to this one. A copy installed with `TR_SRC` does not update itself, so
+ nothing moves in between:
+ 
+ ```sh
+@@ -69,7 +71,8 @@ TR_SRC=. sh install.sh          # over the installation: its configuration and p
+ ponos service off               # no ticket starts meanwhile
+ ponos import notion             # reads Notion; run again, it only adds what is missing
+ ponos import notion --check     # what Notion has that ponos.db lacks: nothing, normally
+-curl -LsSf https://the-ponos.app/install | sh
++git checkout "$(git tag --list 'v*' --sort=-v:refname | head -1)"   # the last Python release
++TR_SRC=. sh install.sh          # it converts the database
+ ponos config --convert && ponos service on
+ ```
+ 
+@@ -673,7 +676,7 @@ already had, the line a ticket born of a schedule opens with, the answer it rela
+ Telegram or Slack, and the desktop and phone notifications. Only an error is quoted as it
+ came — git's, GitHub's — because it is evidence, not a sentence. The journal on
+ the terminal and the CLI stay in English: they are read by whoever is standing at the
+-machine, and half of what they print is argparse's, git's or GitHub's. Translating only the
++machine, and half of what they print is git's or GitHub's. Translating only the
+ other half would put two languages on the same screen, so `ponos`, typed alone, says it
+ instead — *The CLI speaks English; the console follows runner.language (fr).* — whenever
+ the file names a language other than English.
+@@ -691,8 +694,8 @@ choice made there is kept by the browser and wins over the file. The sign-in and
+ set-up pages follow the same setting.
+ 
+ Two languages are spelled out today, `en` and `fr`; a third is a column in
+-`voice.py` — every phrase in one table, and `tests/run.py` fails if a phrase is missing
+-in one of them.
++`packages/core/src/voice.ts` — every phrase in one table, and the build fails if a phrase is
++missing in one of them.
+ 
+ ### The projects database
+ 

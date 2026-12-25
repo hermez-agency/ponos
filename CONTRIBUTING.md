@@ -398,6 +398,14 @@ shows it alone, in English and in French (`packages/chat/example/`), and
 The new code refuses to start on the installation's state: give it one of its own,
 `XDG_STATE_HOME=$(mktemp -d)`. Two daemons on one board would run the same ticket twice.
 
+The pages you are reading describe the Python, since it is what anybody can install. What changes in
+them for the version on Node waits in `packaging/docs/`, a patch per page, never edited by hand:
+
+```sh
+node scripts/node-docs.mjs preview /tmp/docs   # the whole documentation, as it will read
+node scripts/node-docs.mjs save /tmp/docs      # after an edit there
+```
+
 ---
 
 <a id="mascot"></a>
