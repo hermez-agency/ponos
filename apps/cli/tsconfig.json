@@ -6,5 +6,12 @@
     "tsBuildInfoFile": "node_modules/.tmp/tsbuildinfo",
     "types": ["node"]
   },
-  "include": ["src"]
+  "include": ["src"],
+  "references": [
+    { "path": "../../packages/core" },
+    { "path": "../../packages/core/tsconfig.agent.json" },
+    { "path": "../../packages/db" },
+    { "path": "../daemon" },
+    { "path": "../console/tsconfig.alone.json" }
+  ]
 }

@@ -52,7 +52,7 @@ avec sa raison.
 | `hashlib.scrypt` | `node:crypto` | le même digest, `scrypt:n:r:p:sel:empreinte` |
 | `tomllib` | `smol-toml` | sans dépendance |
 | `sqlite3` | `node:sqlite` et Drizzle | voir plus bas |
-| `argparse` | `parseArgs` de `node:util` | les aides et les codes de sortie se comparent au Python (PON-877) |
+| `argparse` | `apps/cli/src/arguments.ts`, un lecteur à nous | `parseArgs` de Node n'a ni sous-commandes, ni aides, ni abréviations ; des scripts lisent ces mots et ces codes de sortie, comparés un à un au Python |
 | `zoneinfo` | `Intl` | compris dans Node |
 | pytest et nos lanceurs | Vitest | un seul lancement pour tout le nouveau code |
 
@@ -303,8 +303,8 @@ pèsent pareil.
 - **`reports/` est tout ce qui s'écrit autour d'une session** : les colonnes, les commentaires, les fins, les
   attentes de crédit, la connexion, la place qui reste. `reporting()` en donne à la livraison ce que
   `DeliveryDesk` attendait.
-- **Ce qui n'est pas porté se demande** : `CreditDesk` (attentes, usage, dépense du jour), `Outward` (cloche,
-  écran, téléphones), `AccessDesk` et `PreparationDesk`. PON-876, PON-877 et PON-878 les fournissent ; un test
+- **Ce qui vit hors du run se demande** : `CreditDesk` (attentes, usage, dépense du jour), `Outward` (cloche,
+  écran, téléphones : `outside.ts`), `AccessDesk` et `PreparationDesk`. `Runner` les fournit ; un test
   y met des listes (`test/run-support.ts`).
 - **Toute session se paie par `paid`** (`session/paid.ts`) : son coût, sa part des cœurs, son arrêt demandé, et
   les messages qu'elle n'a pas lus. Les deux sessions de la relecture (`review-sessions.ts`) y passent aussi.
@@ -374,6 +374,26 @@ sessions au démon (`apps/daemon/src/browser/`), et ce qu'ils partagent à `pack
   `[machine] unblock_minutes`, il est rendu et le ticket reste bloqué.
 - **Les captures avant/après sont prises par le démon avant le push** (`execution/previews.ts`), jamais une
   raison d'échouer. Leur dossier est connu de `packages/db`, où la console les lit.
+
+## La commande, et ce qui atteint quelqu'un
+
+Écrit par PON-877. La commande est `apps/cli` ; les canaux et les notifications sont au démon.
+
+- **Une commande ne réécrit aucune règle.** Déplacer un ticket est la même fonction que le bouton de la console,
+  servie sans son serveur (`@ponos/console/alone/…`) ; lancer un passage est celle du démon.
+- **`commands.ts` décrit les lignes, `command.ts` les mène à leur code.** Une commande qu'un autre ticket apporte
+  figure dans l'aide, dit lequel et rend 1 ; un test refuse une ligne qui ne mène nulle part.
+- **La comparaison est le test** : `test/lines.ts` tape la même ligne dans les deux `ponos`, sur deux copies d'un
+  tableau, et compare le code, les deux sorties et chaque table.
+- **`outside.ts` est la seule sortie** : la cloche, le bureau, les téléphones, Telegram et Slack. Ce qui part y est
+  mis à la suite et n'attend personne ; `settled()` attend le dernier envoi avant que le processus finisse. Un
+  service en panne coûte un message, jamais un ticket.
+- **`channels/` ne connaît que le service** (dire, lire, qui parle) ; ce qu'une réponse fait d'un ticket est dans
+  `answers.ts`. Seuls la conversation et les gens que la configuration nomme sont lus.
+- **Une notification du bureau est suivie par un processus détaché** (`notify/main.ts`), pour que le clic ouvre le
+  ticket une heure plus tard, le run fini depuis longtemps.
+- **Un diagnostic finit dans `execution/diagnosis.ts`** : ses tickets de correction naissent tous, ou aucun.
+- **Aucun test n'envoie rien** : le réseau est une doublure passée à `Runner`, et le `PATH` n'a pas de bureau.
 
 ## Partager `core` et `chat` sans npm
 

@@ -20,8 +20,11 @@ async function open(page: Page) {
 }
 
 const item = (page: Page, name: string) => page.locator("[data-project-item]", { hasText: name })
-// The list opens on a project already: a click on that one would put it away.
+// The list opens on a project already: a click on that one would put it away. It does so just
+// after its rows are drawn, so it is waited for before looking which one it is — but on a
+// phone, where nothing is opened.
 async function choose(page: Page, name: string) {
+  if (page.viewportSize()!.width >= 1024) await expect(page.locator("[data-project-item][data-selected]")).toHaveCount(1)
   if ((await item(page, name).getAttribute("aria-pressed")) !== "true") await item(page, name).click()
 }
 const panel = (page: Page) => page.locator("[data-project-panel]")

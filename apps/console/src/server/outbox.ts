@@ -56,8 +56,11 @@ function clock(seconds: number): string {
 }
 
 export interface OutboxOptions {
-  /** `web/outbox.json` of the state. */
-  path: string
+  /**
+   * `web/outbox.json` of the state. None for a command: the file is the running console's, and
+   * a command flushes its own moves before it ends.
+   */
+  path?: string
   board: Database
   ledger: () => Ledger
   /** A write went out, or was let go of: the board is worth reading again. */
@@ -74,7 +77,7 @@ export class Outbox {
   constructor(given: OutboxOptions) {
     this.#given = given
     this.#now = given.now ?? (() => Date.now() / 1000)
-    for (const move of kept(given.path)) this.#moves.set(bare(move.page), move)
+    for (const move of given.path ? kept(given.path) : []) this.#moves.set(bare(move.page), move)
     if (this.#moves.size > 0) this.#wake()
   }
 
@@ -122,12 +125,13 @@ export class Outbox {
   /** Once the request that asked is answered. */
   #wake(within = 0): void {
     clearTimeout(this.#timer)
-    this.#timer = setTimeout(() => this.flush(), within)
+    if (!this.#given.path) return
+    this.#timer = setTimeout(() => void this.flush(), within)
     this.#timer.unref()
   }
 
-  /** Send every move that is due, and come back when the next one is. */
-  flush(): void {
+  /** Send every move that is due, and come back when the next one is: in how many seconds, 0 when none waits. */
+  flush(): number {
     const due = [...this.#moves].filter(([, move]) => move.state === "pending" && move.next_at <= this.#now())
     for (const [key, move] of due) {
       const left = this.#attempt(key, { ...move, attempts: move.attempts + 1 })
@@ -137,7 +141,10 @@ export class Outbox {
     }
     if (due.length > 0) this.#given.changed()
     const waiting = [...this.#moves.values()].filter((move) => move.state === "pending").map((move) => move.next_at)
-    if (waiting.length > 0) this.#wake(Math.max(0.5, Math.min(...waiting) - this.#now()) * 1000)
+    if (waiting.length === 0) return 0
+    const within = Math.max(0.5, Math.min(...waiting) - this.#now())
+    this.#wake(within * 1000)
+    return within
   }
 
   /** One try: null once the board has it, else the move, saying why not. */
@@ -187,6 +194,7 @@ export class Outbox {
   /** Whole or not at all, and never a reason for a write to fail. */
   #save(): void {
     const { path } = this.#given
+    if (!path) return
     try {
       privateDir(dirname(path))
       writeAtomic(path, JSON.stringify([...this.#moves.values()]))

@@ -19,7 +19,7 @@ export interface ExecutionDesk extends DeliveryDesk, PreparationDesk, ReviewDesk
   readonly agentLabel: string
   takeProfiles: DeliveryDesk["takeProfiles"]
   /** Which secrets a session was given, and the addresses that go with them. */
-  readonly vault: Pick<Vault, "addresses" | "used">
+  readonly vault: Pick<Vault, "addresses" | "entries" | "used">
   readonly skills: Skills
   readonly notes: Pick<Notes, "read" | "propose">
   readonly memories: Pick<Memories, "forPrompt" | "propose">

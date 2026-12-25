@@ -216,7 +216,7 @@ def cards() -> dict[str, Any]:
         if number < 6:
             ran(closed, (8, 9, "done", "", 1.0 + number / 8))
     made("Annulé", status="cancelled")
-    return {"project": code, "notes": words, "held": held}
+    return {"project": code, "notes": words, "held": held, "review": review}
 
 
 def waiting() -> dict[str, Any]:

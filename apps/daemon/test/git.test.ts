@@ -418,7 +418,7 @@ describe("what a repository says", () => {
     expect(await defaultBranch(repo)).toBe("main")
     await removeWorktree(repo, at)
     sh(repo, "branch", "spent")
-    expect(await deleteBranch(repo, "spent")).toBe(true)
+    expect(await deleteBranch(repo, "spent")).toBe("")
   })
 
   test("a machine without an identity is lent one, and no other", async () => {

@@ -6,6 +6,7 @@
     { "path": "packages/db" },
     { "path": "packages/chat" },
     { "path": "apps/daemon" },
+    { "path": "apps/console/tsconfig.alone.json" },
     { "path": "apps/cli" }
   ]
 }

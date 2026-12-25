@@ -108,7 +108,7 @@ function recur(desk: RecurrenceDesk, schedule: Schedule, now: Date): HistoryEntr
   if (isPutAway(desk, schedule)) {
     return skipped("its project is archived, no ticket made", "its project is archived")
   }
-  if (isGoing(desk, schedule)) {
+  if (isBusy(desk, schedule)) {
     const what = `its last ${schedule.workflow ? "execution" : "ticket"} is still open`
     const reason = schedule.workflow ? what : `${what} (${bare(schedule.lastTicket)})`
     return skipped(`${what}, no second one made`, reason)
@@ -146,7 +146,7 @@ function isPutAway({ board, ledger }: RecurrenceDesk, { project, workflow }: Sch
 }
 
 /** Is the last occurrence still going? A ticket somebody deleted is not, or it would wedge its schedule. */
-function isGoing({ board }: RecurrenceDesk, { lastTicket, page, workflow }: Schedule): boolean {
+export function isBusy({ board }: RecurrenceDesk, { lastTicket, page, workflow }: Schedule): boolean {
   if (!workflow) {
     const last = lastTicket ? getTicket(board, lastTicket) : null
     return last !== null && !OVER.includes(last.status)
@@ -156,6 +156,11 @@ function isGoing({ board }: RecurrenceDesk, { lastTicket, page, workflow }: Sche
     // An execution all of whose nodes wait on a blocked ticket is a blocked ticket.
     return underWay.length === 0 || underWay.some(({ ticket }) => getTicket(board, ticket)?.status !== STATUS.blocked)
   })
+}
+
+/** The start of the hour, or of the day, an occurrence made now belongs to. */
+export function periodStart({ cadence }: Pick<Schedule, "cadence">, now = new Date()): Date {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate(), cadence === "Hourly" ? now.getHours() : 0)
 }
 
 /** What the schedule makes, or null, said, when it could not; thrown instead when somebody `asked`. */

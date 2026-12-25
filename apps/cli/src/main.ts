@@ -1,7 +1,13 @@
 #!/usr/bin/env node
-import { run } from "./command.ts"
+/** `ponos`, as it is launched. */
 
-const { code, out, err } = run(process.argv.slice(2))
-if (out) console.log(out)
-if (err) console.error(err)
-process.exitCode = code
+import { ponos } from "./command.ts"
+
+process.on("SIGINT", () => process.exit(130))
+// `ponos list | head`: the reader left, which is no failure of ours.
+process.stdout.on("error", (error: NodeJS.ErrnoException) => {
+  if (error.code !== "EPIPE") throw error
+  process.exit(0)
+})
+
+process.exitCode = await ponos(process.argv.slice(2))

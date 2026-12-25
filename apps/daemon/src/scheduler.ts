@@ -36,6 +36,7 @@ import {
 } from "@ponos/db"
 
 import { orphans } from "./adoption.ts"
+import { answers } from "./answers.ts"
 import { inRepository } from "./board/desk.ts"
 import { InHand } from "./board/in-hand.ts"
 import { type Dated, Queue } from "./board/queue.ts"
@@ -43,6 +44,7 @@ import { closeMerged, releaseWaiting, sweep } from "./board/upkeep.ts"
 import { rotateLogs } from "./cleanup.ts"
 import type { Errands } from "./delivery/merge.ts"
 import { carryOut, readValidated } from "./delivery/validated.ts"
+import { sendDigest } from "./digest.ts"
 import { execute } from "./execution.ts"
 import { lookForIdeas } from "./ideas.ts"
 import { answerLaunch, type Launch, pendingLaunches } from "./launches.ts"
@@ -514,6 +516,8 @@ export class Scheduler {
   async #round(): Promise<void> {
     const runner = this.#runner
     runner.lookAgain()
+    await answers(runner)
+    await sendDigest(runner)
     runner.allowance.budgetReached()
     // A change made while paused is seen, and run, once resumed.
     if (!runner.isPaused()) await this.#transitions.run()

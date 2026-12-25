@@ -35,6 +35,7 @@ import { type Job, NotStarted, type Outcome } from "../session/outcome.ts"
 import { pullRequestsOpened } from "../session/transcripts.ts"
 import { ANSWER, answerIn } from "./answer.ts"
 import type { ExecutionDesk, RunningJob } from "./desk.ts"
+import { diagnosed } from "./diagnosis.ts"
 import { placeSkills } from "./skills.ts"
 import { answeredAnyway, entry, halted, keptFolder, putBack, questionOf } from "./kept.ts"
 import { runSession } from "./session.ts"
@@ -64,11 +65,15 @@ export async function executeText(desk: ExecutionDesk, job: RunningJob): Promise
   }
   if (!outcome.ok || !content) return textFailed(desk, job, outcome, content)
   const kept = await keptCommits(desk, job, since)
+  if (kind === "diagnostic") {
+    // Beside its report, which its fix tickets are drawn from.
+    if (kept) desk.comment(ticket, kept)
+    return diagnosed(desk, job, outcome, content)
+  }
   const { note, opened } = pullRequestsFound(desk, outcome)
   const prepares = kind === "publication"
   return deliverText(desk, job, outcome, prepares ? content : voice.paragraphs(content, kept), {
-    // Its fix tickets are written by `diagnosis.py`, which is not here yet: somebody reads it.
-    review: anyway || opened !== "" || kind === "diagnostic",
+    review: anyway || opened !== "",
     file: join(workdir, ANSWER),
     note: prepares ? voice.paragraphs(note, kept) : note,
     pullRequest: opened,

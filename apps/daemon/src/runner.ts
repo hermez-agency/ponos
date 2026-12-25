@@ -56,6 +56,7 @@ import { GitHubAccess } from "./github/token.ts"
 import { goalOf } from "./goals.ts"
 import { Http } from "./http.ts"
 import { log } from "./log.ts"
+import { Outside } from "./outside.ts"
 import { Resolver } from "./projects.ts"
 import { template } from "./prompts/fill.ts"
 import { DELIVERY, REPAIR, RESOLVE } from "./prompts/frames.ts"
@@ -87,8 +88,6 @@ export interface RunnerOptions {
   reachable?: () => Promise<boolean>
 }
 
-/** The phone and the screen, which PON-877 brings: until then, what is said is in the log. */
-const NOBODY_TOLD: Outward = { ring: () => {}, screen: () => {}, send: () => {} }
 const NOBODY: Agent = { name: "", brief: "", model: "" }
 
 /** What follows the configuration, made again when it changes. */
@@ -116,6 +115,7 @@ export class Runner implements ExecutionDesk, BoardDesk, RoomDesk, CleanupDesk, 
   readonly waits: CreditWaits<Wait>
   readonly usage: Usage
   readonly outward: Outward
+  readonly http: Http
   readonly resources: RoomDesk["resources"]
   readonly login: ExecutionDesk["login"]
   readonly reachable: () => Promise<boolean>
@@ -174,10 +174,11 @@ export class Runner implements ExecutionDesk, BoardDesk, RoomDesk, CleanupDesk, 
     this.waits = new CreditWaits(board)
     this.spending = new Spending(board, state, (message, error) => log.warning(`${message}: ${String(error)}`))
     const http = new Http()
+    this.http = http
     this.#access = new GitHubAccess({ apps: new GitHubApps({ vault, http }), vault, http })
     this.usage = given.usage ?? new SubscriptionUsage(http)
     this.login = given.login ?? checkLogin
-    this.outward = given.outward ?? NOBODY_TOLD
+    this.outward = given.outward ?? new Outside(this, http)
     this.resources = given.resources ?? RESOURCES
     this.reachable = given.reachable ?? (() => reachable())
     this.#answers = networkProbe(this.reachable)

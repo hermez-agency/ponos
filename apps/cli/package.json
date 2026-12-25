@@ -10,6 +10,12 @@
     "build": "tsc -b",
     "start": "node dist/main.js"
   },
+  "dependencies": {
+    "@ponos/console": "workspace:*",
+    "@ponos/core": "workspace:*",
+    "@ponos/daemon": "workspace:*",
+    "@ponos/db": "workspace:*"
+  },
   "devDependencies": {
     "@types/node": "catalog:",
     "typescript": "catalog:"

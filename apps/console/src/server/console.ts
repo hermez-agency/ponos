@@ -61,6 +61,8 @@ export interface ConsoleOptions {
   daemon?: Daemon
   /** The board the live stream reads: the one of this console, unless a test says otherwise. */
   source?: BoardSource
+  /** For a command of `ponos`, beside the console that may be running: its moves are its own. */
+  alone?: boolean
 }
 
 export class PonosConsole {
@@ -107,7 +109,7 @@ export class PonosConsole {
 
   #config: { stamp: string; read: Config } | undefined
 
-  constructor({ machine = installation(), daemon, source }: ConsoleOptions = {}) {
+  constructor({ machine = installation(), daemon, source, alone = false }: ConsoleOptions = {}) {
     const { environment } = machine
     this.machine = machine
     this.state = stateDir({ ...environment })
@@ -160,7 +162,7 @@ export class PonosConsole {
     this.ideas = new Ideas(this)
     this.schedules = new Schedules(this)
     this.outbox = new Outbox({
-      path: join(state, "web", "outbox.json"),
+      ...(!alone && { path: join(state, "web", "outbox.json") }),
       board,
       ledger: () => this.tickets.ledger,
       changed: () => this.watch.nudge(),

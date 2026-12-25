@@ -29,9 +29,10 @@ const FETCH_EVERY = 3 * 60
 const RETRY_AFTER = 60
 
 /** The session and the week. The others are scoped to a model or a surface our sessions do not spend. */
-const WINDOWS = ["five_hour", "seven_day"]
+const WINDOWS = ["five_hour", "seven_day"] as const
 
 interface Window {
+  name: (typeof WINDOWS)[number]
   percent: number
   /** 0 when it is not said. */
   resetsAt: number
@@ -50,19 +51,19 @@ const isFields = (value: unknown): value is Fields => typeof value === "object" 
  * One window; null when it says nothing usable, which is what lets a payload whose shape
  * changed read as “nobody knows”. A window whose moment has passed is empty now.
  */
-function windowOf(raw: unknown): Window | null {
+function windowOf(name: Window["name"], raw: unknown): Window | null {
   if (!isFields(raw)) return null
   const { utilization: percent, resets_at: stated } = raw
   if (typeof percent !== "number") return null
-  if (typeof stated !== "string" || !trim(stated)) return { percent, resetsAt: 0 }
+  if (typeof stated !== "string" || !trim(stated)) return { name, percent, resetsAt: 0 }
   const moment = Date.parse(stated) / 1000
   if (Number.isNaN(moment)) return null
-  return moment <= nowSeconds() ? { percent: 0, resetsAt: 0 } : { percent, resetsAt: moment }
+  return moment <= nowSeconds() ? { name, percent: 0, resetsAt: 0 } : { name, percent, resetsAt: moment }
 }
 
 function readingOf(raw: unknown, readAt: number): Reading | null {
   if (!isFields(raw)) return null
-  const windows = WINDOWS.map((name) => windowOf(raw[name])).filter((window) => window !== null)
+  const windows = WINDOWS.map((name) => windowOf(name, raw[name])).filter((window) => window !== null)
   return windows.length > 0 ? { windows, readAt } : null
 }
 

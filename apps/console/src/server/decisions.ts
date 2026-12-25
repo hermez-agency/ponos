@@ -22,6 +22,7 @@ import {
   Invalid,
   isOurs,
   PROPERTIES,
+  relayedFrom,
   type Solution,
   STATUS,
   threadsOf,
@@ -46,6 +47,8 @@ export interface Chosen {
   profile?: string
   /** Who chose, once the console is shared. */
   who?: string
+  /** Where it was answered from, when that is not the console: `CLI`. */
+  channel?: string
 }
 
 interface Waiting {
@@ -125,7 +128,7 @@ export function stoppedInBrowser(console: PonosConsole, id: string): Blockage {
 }
 
 /** The one chosen among what the ticket offers now, with what it needs. */
-function chosenOf(found: Waiting, voice: Voice, { key, number, text, model, titles }: Required<Omit<Chosen, "profile" | "who">>): Solution {
+function chosenOf(found: Waiting, voice: Voice, { key, number, text, model, titles }: Required<Omit<Chosen, "profile" | "who" | "channel">>): Solution {
   const offered =
     found.column === "blocked"
       ? unblocking(found)
@@ -143,7 +146,7 @@ function chosenOf(found: Waiting, voice: Voice, { key, number, text, model, titl
 }
 
 /** The thread the runner spoke in last, where an answer to it goes; "" for one of its own. */
-function threadOf(comments: readonly Comment[]): string {
+export function threadOf(comments: readonly Comment[]): string {
   const spoken = threadsOf(comments).findLast((thread) => {
     return thread.last.discussion && thread.comments.some((comment) => isOurs(comment, RUNNER_NAME))
   })
@@ -179,10 +182,10 @@ export async function decide(console: PonosConsole, id: string, given: Chosen) {
         })
       : []
   const who = flat(given.who ?? "")
-  const from = voice.say("relayed", { channel: voice.say("relayed-console") }) + (who && voice.say("relayed-by", { who }))
+  const from = relayedFrom(voice, given.channel || voice.say("relayed-console"), who)
   const told = choiceTold(voice, chosen, text, { model, titles, pullRequest: ticket.pull_request })
   const say = () => {
-    tickets.ledger.comment(ticket.id, [`${from}.`, ...told].join("\n"), threadOf(found.comments))
+    tickets.ledger.comment(ticket.id, [from, ...told].join("\n"), threadOf(found.comments))
     hub.publish("talk", { ticket: ticket.id, role: "you", text: told.join("\n"), at: preciseStamp() })
   }
   const status = STATUS[chosen.column]

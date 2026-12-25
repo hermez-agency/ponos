@@ -61,7 +61,9 @@ export function bench({ files, github, play, runner = {}, text = "", ...given }:
   const outward: Outward = {
     ring: () => {},
     screen: (shown) => void told.shown.push(shown),
-    send: (message) => void told.sent.push(message),
+    send: (message) => Promise.resolve(told.sent.push(message)),
+    channels: () => [],
+    settled: () => Promise.resolve(),
   }
   const usage: Usage = { used: () => Promise.resolve({ percent: 0, resetsAt: 0 }), lastRead: () => 0, tokenExpired: () => false }
   const make = () =>

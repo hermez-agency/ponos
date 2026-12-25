@@ -47,7 +47,7 @@ export async function endSession(ticket: string, action: StopAction): Promise<vo
  * What the runner made for a ticket: found by the short identifier that ends their names, a
  * ticket worked in another project than its own being named after that one.
  */
-function foldersOf(ticket: string): string[] {
+export function foldersOf(ticket: string): string[] {
   return ["worktrees", "scratch"].flatMap((folder) => {
     const root = join(stateDir(), folder)
     if (!existsSync(root)) return []

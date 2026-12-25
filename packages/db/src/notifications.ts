@@ -1,17 +1,21 @@
 /**
- * The bell, as the console reads it: what asks for your attention, kept until you have seen
- * it — the console's half of `notifications.py`: read, marked read, let go of.
+ * The bell: what asks for your attention, kept until you have seen it — `notifications.py`.
+ * The run that lived a moment rings it, the console reads it, marks it read, lets go of it.
+ *
+ * Rare on purpose: a ticket picked up or in progress is routine and never lands here. And one
+ * unread notification per ticket and kind: a ticket that asks twice before you looked is still
+ * one question waiting. A bell that cannot be written is never a reason for a ticket to fail.
  *
  * **One line per ticket**: what it last rang for, and how many times it rang so. A ticket
  * whose four questions were four lines would make the bell a log of the day rather than a
  * list of what waits, so the count is of tickets that wait.
  */
 
-import { parseTimestamp } from "@ponos/core"
+import { causeOf, knownBlock, parseTimestamp } from "@ponos/core"
 import { and, desc, eq, inArray, lt, ne } from "drizzle-orm"
 
 import { stamp } from "./clock.ts"
-import type { Database } from "./database.ts"
+import type { Database, Orm } from "./database.ts"
 import { quietly } from "./errors.ts"
 import { notifications } from "./schema.ts"
 
@@ -50,6 +54,40 @@ const KEPT = 30 * 86_400_000
 
 const unread = eq(notifications.read_at, "")
 
+export type Bell = "question" | "review" | "ci" | "failed" | "blocked"
+
+/**
+ * The bell a moment of a ticket rings, "" for the routine ones. A stop that only an answer
+ * lifts is a session waiting for you; checks that are red are the CI's; any other is a block.
+ */
+export function bellOf(verdict: string, code = ""): Bell | "" {
+  if (verdict === "review" || verdict === "failed") return verdict
+  if (verdict !== "blocked") return ""
+  if (code === "merge.checks-failed" || code === "ci.rework-exhausted") return "ci"
+  const known = knownBlock(code)
+  if (!known) return "question"
+  const { action, family } = causeOf(known)
+  return family === "question" || action === "answer" ? "question" : "blocked"
+}
+
+const forget = (orm: Orm): void => {
+  const oldest = stamp(new Date(Date.now() - KEPT))
+  orm.delete(notifications).where(and(ne(notifications.read_at, ""), lt(notifications.read_at, oldest))).run()
+}
+
+/** Ring it; whether it rang anew, which is what a phone is told about. */
+export function ringBell(board: Database, kind: Bell, ticket: string, title: string): boolean {
+  return quietly(false, () =>
+    board.write((orm) => {
+      const same = and(unread, eq(notifications.ticket, ticket), eq(notifications.kind, kind))
+      if (orm.select().from(notifications).where(same).get()) return false
+      orm.insert(notifications).values({ kind, ticket, title, at: stamp() }).run()
+      forget(orm)
+      return true
+    }),
+  )
+}
+
 /** Mark read the ticket of one notification — or, with no id, all of them. */
 export function readNotifications(board: Database, id?: number): void {
   quietly(undefined, () => {
@@ -57,8 +95,7 @@ export function readNotifications(board: Database, id?: number): void {
       const rung = orm.select({ ticket: notifications.ticket }).from(notifications)
       const which = id === undefined ? unread : and(unread, inArray(notifications.ticket, rung.where(eq(notifications.id, id))))
       orm.update(notifications).set({ read_at: stamp() }).where(which).run()
-      const oldest = stamp(new Date(Date.now() - KEPT))
-      orm.delete(notifications).where(and(ne(notifications.read_at, ""), lt(notifications.read_at, oldest))).run()
+      forget(orm)
     })
   })
 }

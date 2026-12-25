@@ -5,6 +5,12 @@
   "description": "The console and its API: TanStack Start, one Node process.",
   "license": "MIT",
   "type": "module",
+  "exports": {
+    "./alone/*.js": {
+      "types": "./dist/alone/*.d.ts",
+      "default": "./dist/alone/*.js"
+    }
+  },
   "scripts": {
     "dev": "vite dev --host 127.0.0.1 --port 5174",
     "build": "vite build",

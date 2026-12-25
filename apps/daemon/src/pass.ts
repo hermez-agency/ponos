@@ -7,15 +7,17 @@
  */
 
 import { firstLine, STATUS, titleOf } from "@ponos/core"
-import { type HistoryEntry, recordOutcome, resolveTicket, type TicketRecord } from "@ponos/db"
+import { type HistoryEntry, recordOutcome, resolveTicket, StoreError, type TicketRecord } from "@ponos/db"
 
 import { orphans } from "./adoption.ts"
+import { answers } from "./answers.ts"
 import { InHand } from "./board/in-hand.ts"
 import { inRepository } from "./board/desk.ts"
 import { Queue } from "./board/queue.ts"
 import { closeMerged, releaseWaiting, sweep } from "./board/upkeep.ts"
 import type { Errands } from "./delivery/merge.ts"
 import { carryOut, readValidated } from "./delivery/validated.ts"
+import { sendDigest } from "./digest.ts"
 import { execute } from "./execution.ts"
 import { prepare } from "./preparation.ts"
 import { bornOfSchedules } from "./recurrence.ts"
@@ -32,10 +34,20 @@ export interface Passing {
   limit?: number
   /** One ticket, by its id or its public name, and no other. */
   reference?: string
+  /** Say that there was nothing to do: to somebody who looks, not to a journal that repeats. */
+  announceIdle?: boolean
 }
 
-export async function pass(runner: Runner, { limit = Infinity, reference = "" }: Passing = {}): Promise<HistoryEntry[]> {
-  return new Pass(runner, limit).run(reference)
+export async function pass(
+  runner: Runner,
+  { announceIdle = true, limit = Infinity, reference = "" }: Passing = {},
+): Promise<HistoryEntry[]> {
+  try {
+    return await new Pass(runner, limit).run(reference, announceIdle)
+  } finally {
+    // Whoever called may close the board, or end: what was said last would go with it.
+    await runner.outward.settled()
+  }
 }
 
 class Pass {
@@ -55,18 +67,21 @@ class Pass {
     this.#hand = new InHand((id) => runner.releaseProfiles({ id }))
   }
 
-  async run(reference: string): Promise<HistoryEntry[]> {
+  async run(reference: string, announceIdle: boolean): Promise<HistoryEntry[]> {
     const runner = this.#runner
     runner.claimed.clear()
+    await answers(runner)
     let queued: TicketRecord[]
     if (reference) queued = this.#requested(reference)
     else {
       if (!runner.dryRun) for (const { project, ticket, work } of orphans(runner)) this.#take(ticket, project, work)
       await this.#upkeep()
       queued = await this.#read()
-      const later = this.#queue.waitingOn.size
-      runner.say(queued.length > 0 ? `${queued.length} ticket(s) ready.` : `No ticket ready${later ? `, ${later} waiting` : ""}.`)
+      if (queued.length > 0) runner.say(`${queued.length} ticket(s) ready.`)
     }
+    let isIdle = announceIdle && !reference && queued.length === 0
+    // Said here and not as the board is read: a pass with nothing to do would repeat it forever.
+    if (queued.length > 0) for (const warning of runner.ledger.workspace().warnings) runner.say(`  ! ${warning}`)
     const refills = !reference && !runner.dryRun
     let talking: Promise<void> | null = null
     let hasTalked = !refills
@@ -76,11 +91,15 @@ class Pass {
       hasTalked = true
       this.#queue.explain(queued, this.#width, { limited: this.#remaining <= 0, over: this.#flight.size === 0 })
       if (this.#flight.size === 0) {
-        if (!talking) return this.#done
+        if (!talking) {
+          if (isIdle && this.#done.length === 0) this.#announceIdle()
+          return this.#done
+        }
         await talking
         talking = null
         // A blocked ticket may have been put back.
         queued = await this.#read()
+        isIdle &&= queued.length === 0
         continue
       }
       await Promise.race(this.#flight)
@@ -92,6 +111,11 @@ class Pass {
     }
   }
 
+  #announceIdle(): void {
+    const later = this.#queue.waitingOn.size
+    this.#runner.say(`No ticket ready${later ? `, ${later} waiting` : ""}.`)
+  }
+
   get #width(): number {
     return Math.max(1, this.#runner.config.runner.max_concurrent)
   }
@@ -100,6 +124,7 @@ class Pass {
   async #upkeep(): Promise<void> {
     const runner = this.#runner
     runner.lookAgain()
+    await sendDigest(runner)
     if (!runner.isPaused()) this.#done.push(...(await new Transitions(runner).run()))
     if (!runner.dryRun) {
       sweep(runner)
@@ -205,8 +230,8 @@ class Pass {
   #requested(reference: string): TicketRecord[] {
     const { board, say } = this.#runner
     const ticket = resolveTicket(board, reference)
-    if (!ticket) say(`No such ticket: ${reference}`)
-    else if (ticket.status === STATUS.cancelled) say(`Requested ticket is cancelled — not run: ${titleOf(ticket)}`)
+    if (!ticket) throw new StoreError(`no such page: ${reference}`)
+    if (ticket.status === STATUS.cancelled) say(`Requested ticket is cancelled — not run: ${titleOf(ticket)}`)
     else {
       say(`Requested ticket: ${titleOf(ticket)}`)
       return [ticket]

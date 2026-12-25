@@ -4,7 +4,7 @@
  */
 
 import { createHmac, randomBytes, randomInt } from "node:crypto"
-import { readFileSync, rmSync } from "node:fs"
+import { existsSync, readFileSync, rmSync } from "node:fs"
 import { join } from "node:path"
 
 import { trim } from "@ponos/core"
@@ -51,12 +51,19 @@ export function consoleToken({ web }: Config, state: string): string {
   return fresh
 }
 
+const elsewhere = (state: string): string => join(webDir(state), "token.configured")
+
+/** The console runs on a token this process cannot read. */
+export function tokenOutOfReach({ web }: Config, state: string): boolean {
+  return !web.token && existsSync(elsewhere(state))
+}
+
 /**
  * Note whether the console that listens runs on a configured token, not the token: a session
  * asked for it would otherwise draw a fresh one that opens nothing.
  */
 export function rememberToken({ web }: Config, state: string): void {
-  const marker = join(webDir(state), "token.configured")
+  const marker = elsewhere(state)
   if (web.token) writePrivate(marker, "the console runs on a configured token: PONOS_WEB_TOKEN\n")
   else rmSync(marker, { force: true })
 }

@@ -2,13 +2,14 @@
  * What writing on a ticket asks of a run — the half of `base.py` that `reports.py` leans on.
  *
  * What a run says goes to three places, and only the ticket is written from here. The bell,
- * the screen and the phones are `Outward`, the waits for credit are `CreditDesk`: PON-876 and
- * PON-877 answer them, a test with lists.
+ * the screen and the phones are `Outward` (`outside.ts` answers it, a test with lists), the
+ * waits for credit are `CreditDesk`.
  */
 
 import type { Verdict } from "@ponos/core"
 import { isDatabaseFailure, type Ledger, type Masking, type Run, StoreError, type TicketRecord } from "@ponos/db"
 
+import type { Channel } from "../channels/channel.ts"
 import type { Desk } from "../desk.ts"
 import type { LoginCheck } from "../provider.ts"
 import type { Outcome } from "../session/outcome.ts"
@@ -16,11 +17,15 @@ import type { Outcome } from "../session/outcome.ts"
 /** Where a moment of a run is told besides the ticket. Never asked in a dry run. */
 export interface Outward {
   /** The console's bell, and the phones subscribed to it; it knows which moments ring. */
-  ring: (rung: { verdict: Verdict; code: string; ticket: TicketRecord; title: string; text: string }) => void
+  ring: (rung: { verdict: Verdict; code: string; ticket: TicketRecord; title: string; text: string; name: string }) => void
   /** The screen of this machine, when the file wants it. */
   screen: (shown: Shown) => void
-  /** Telegram and Slack; about a ticket, the thread an answer comes back by. */
-  send: (text: string, about?: { ticket: string; title: string; ask: boolean }) => void
+  /** Telegram and Slack, and how many took it; about a ticket, the thread an answer comes back by. */
+  send: (text: string, about?: { ticket: string; title: string; ask: boolean }) => Promise<number>
+  /** Where answers are read. */
+  channels: () => Channel[]
+  /** Once everything said so far has left, or was given up on. */
+  settled: () => Promise<void>
 }
 
 export interface Shown {

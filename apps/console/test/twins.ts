@@ -33,50 +33,17 @@ function wire({ status, headers, body }: Answer) {
   return { status, type: headers["content-type"], waits: "retry-after" in headers, body }
 }
 
-export class Twins {
+/** The two homes, and what tells a difference from a value each drew for itself. */
+export class Pair {
   readonly homes: Sides<Home>
-  readonly #addresses: Sides<string>
-  readonly #headers: Record<string, string>
   readonly #met = new Map<string, string>()
 
-  private constructor(homes: Sides<Home>, addresses: Sides<string>, headers: Record<string, string>) {
+  constructor(homes: Sides<Home>) {
     this.homes = homes
-    this.#addresses = addresses
-    this.#headers = headers
-  }
-
-  static async of(at: Home, headers: Record<string, string>): Promise<Twins> {
-    const homes = { python: at, built: twin(at) }
-    const [python, built] = await Promise.all([pythonConsole(homes.python), builtConsole(homes.built)])
-    return new Twins(homes, { python, built }, headers)
-  }
-
-  address(side: Side): string {
-    return this.#addresses[side]
-  }
-
-  /** The same request to each; the Python's answer is the one expected. */
-  async ask(method: string, path: Each<string>, asked: Each<Asked> = {}, status = 200): Promise<Sides<Answer>> {
-    const one = (side: Side) => {
-      const of: Of = (sides) => sides[side]
-      const said = typeof asked === "function" ? asked(of) : asked
-      const headers = { ...this.#headers, ...said.headers }
-      return ask(this.#addresses[side], method, typeof path === "function" ? path(of) : path, { ...said, headers })
-    }
-    const [python, built] = await Promise.all([one("python"), one("built")])
-    const about = `${method} ${typeof path === "function" ? path((sides) => sides.python) : path}`
-    // Said here too: two consoles that refuse everything answer alike.
-    expect(python.status, `${about}: ${JSON.stringify(python.body)}`).toBe(status)
-    this.expectAlike(wire(built), wire(python), about)
-    return { python, built }
-  }
-
-  post(path: Each<string>, body: Each<unknown> = {}, status = 200): Promise<Sides<Answer>> {
-    return this.ask("POST", path, typeof body === "function" ? (of) => ({ body: body(of) }) : { body }, status)
   }
 
   expectAlike(built: unknown, python: unknown, about: string): void {
-    expect(this.#paired(built, python, "built"), about).toEqual(this.#paired(python, built, "python"))
+    expect.soft(this.#paired(built, python, "built"), about).toEqual(this.#paired(python, built, "python"))
   }
 
   /** `value` with what was drawn named after the Python's, wherever `other` holds its pair. */
@@ -133,5 +100,46 @@ export class Twins {
       const { python, built } = this.rows(table)
       this.expectAlike(built, python, table)
     }
+  }
+}
+
+export class Twins extends Pair {
+  readonly #addresses: Sides<string>
+  readonly #headers: Record<string, string>
+
+  private constructor(homes: Sides<Home>, addresses: Sides<string>, headers: Record<string, string>) {
+    super(homes)
+    this.#addresses = addresses
+    this.#headers = headers
+  }
+
+  static async of(at: Home, headers: Record<string, string>): Promise<Twins> {
+    const homes = { python: at, built: twin(at) }
+    const [python, built] = await Promise.all([pythonConsole(homes.python), builtConsole(homes.built)])
+    return new Twins(homes, { python, built }, headers)
+  }
+
+  address(side: Side): string {
+    return this.#addresses[side]
+  }
+
+  /** The same request to each; the Python's answer is the one expected. */
+  async ask(method: string, path: Each<string>, asked: Each<Asked> = {}, status = 200): Promise<Sides<Answer>> {
+    const one = (side: Side) => {
+      const of: Of = (sides) => sides[side]
+      const said = typeof asked === "function" ? asked(of) : asked
+      const headers = { ...this.#headers, ...said.headers }
+      return ask(this.#addresses[side], method, typeof path === "function" ? path(of) : path, { ...said, headers })
+    }
+    const [python, built] = await Promise.all([one("python"), one("built")])
+    const about = `${method} ${typeof path === "function" ? path((sides) => sides.python) : path}`
+    // Said here too: two consoles that refuse everything answer alike.
+    expect(python.status, `${about}: ${JSON.stringify(python.body)}`).toBe(status)
+    this.expectAlike(wire(built), wire(python), about)
+    return { python, built }
+  }
+
+  post(path: Each<string>, body: Each<unknown> = {}, status = 200): Promise<Sides<Answer>> {
+    return this.ask("POST", path, typeof body === "function" ? (of) => ({ body: body(of) }) : { body }, status)
   }
 }
