@@ -5,13 +5,13 @@
 
 import { execFileSync, spawn } from "node:child_process"
 import { createHash } from "node:crypto"
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { chmodSync, closeSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { createServer } from "node:http"
 import { tmpdir } from "node:os"
 import { basename, join, resolve } from "node:path"
 
 import { releaseIn, which } from "@ponos/core/agent"
-import { installing } from "@ponos/db"
+import { flock, installing, openPrivate } from "@ponos/db"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
 import { launcher, leftAlone, writeLauncher, writeUnits } from "../src/installed/files.ts"
@@ -119,6 +119,18 @@ test("an installation follows the releases, and its branch when told to", async 
   expect(found).toMatchObject({ tag: "2.0.1", behind: 2, reason: "" })
   expect(describe(found)).toMatch(/^[0-9a-f]{8} → 2\.0\.1 \([0-9a-f]{8}\)$/)
   expect(remembered(state), "written down for the header and the next run").toEqual(found)
+})
+
+test("looks at the remote take turns in the repository of commits, and none is refused", async () => {
+  const { land, own } = await installation()
+  land("2.0.1")
+  const held = openPrivate(join(own.versions, "source.lock"), "a")
+  flock(held, { wait: true })
+  const looks = [1, 2, 3].map(() => check(state, "release", own))
+  await new Promise((ready) => setTimeout(ready, 400))
+  expect(existsSync(join(own.versions, "source.git")), "somebody else is fetching").toBe(false)
+  closeSync(held)
+  expect((await Promise.all(looks)).map(({ tag, reason }) => [tag, reason])).toEqual(looks.map(() => ["2.0.1", ""]))
 })
 
 test("an installation whose home is reached through a link is still followed", async () => {

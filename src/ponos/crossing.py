@@ -224,17 +224,12 @@ def _bring(current: Path, archive: Path | None, channel: str, target: Path, say:
         )
     branch = follow.get("branch", "") if channel == "main" else ""
     wanted = ["origin", branch] if branch else ["--tags", "origin"]
-    fetched = git.git(["fetch", "--quiet", *wanted], current, timeout=120)
-    for _ in range(5):
-        # The console and the daemon look on their own, and git does not wait for another git.
-        if fetched.ok or ".lock" not in fetched.err:
-            break
-        time.sleep(3)
+    with update.fetching():
         fetched = git.git(["fetch", "--quiet", *wanted], current, timeout=120)
+        commit = git.git(["rev-parse", "FETCH_HEAD"], current).out if branch else ""
     if not fetched.ok:
         raise Refused(f"git fetch: {fetched.err or fetched.out}")
     if branch:
-        commit = git.git(["rev-parse", "FETCH_HEAD"], current).out
         say(f"building {commit[:8]} of {branch} — a few minutes")
         _build(current, commit, target)
         return

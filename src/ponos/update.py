@@ -55,13 +55,15 @@ it — so every road here stops at `CONTAINER`, said once rather than tried.
 
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import re
 import shutil
 import subprocess
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -191,6 +193,22 @@ def due(interval_seconds: int) -> bool:
     return time.time() - last_check() >= interval_seconds
 
 
+@contextmanager
+def fetching() -> Iterator[None]:
+    """One look at the remote at a time: the daemon's, the console's, a command's.
+
+    They all fetch into the same clone, and git does not wait for another git: while
+    the first look of an installation deepens it, the others found `shallow.lock` and
+    answered that the version could not be checked. Waiting is bounded by the fetch's
+    own timeout, and the kernel drops the lock of a process that dies.
+    """
+    path = state_dir() / "fetch.lock"
+    disk.private_dir(path.parent)
+    with disk.open_private(path, "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
 def _look(app: Path, channel: str = "release") -> Status:
     if not (app / ".git").exists():
         return Status(
@@ -293,7 +311,8 @@ def check(app: Path | None = None, channel: str = "release", *, clock: bool = Tr
     if in_container():
         return Status(reason=CONTAINER)
     try:
-        status = _look(app or app_dir(), channel)
+        with fetching():
+            status = _look(app or app_dir(), channel)
     except (OSError, subprocess.SubprocessError) as error:
         status = Status(reason=f"version not checked: {error}")
     remember(status, clock=clock)

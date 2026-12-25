@@ -39,6 +39,7 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 ### Fixed
 
+- **`ponos update` ne se heurte plus à la recherche de version de la console.** Juste après une installation, la console, le démon et la commande cherchaient la dernière version en même temps, et la commande pouvait répondre « Another git process seems to be running ». Chacun attend maintenant son tour.
 - **Sur un téléphone, le tableau garde ses colonnes quand vous revenez d’un projet.** La page d’un projet y montre ses tickets en liste, et cette liste était retenue comme si vous l’aviez choisie : au retour, le tableau s’ouvrait parfois en liste lui aussi.
 - **La zone de message ne perd plus de caractères en saisie très rapide.** Tapés sans pause (saisie automatisée, par exemple), des caractères s'inséraient puis disparaissaient. Ils restent tous ; le menu des commandes `>` ne change pas.
 - **Un résultat enregistré deux fois dans la même seconde s’affiche à jour.** La page du ticket gardait l’avant-dernière version jusqu’à la prochaine ouverture ; elle est relue après chaque enregistrement.

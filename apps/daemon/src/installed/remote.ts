@@ -12,11 +12,13 @@
  * It only ever goes forward: an installation past the newest tag stays where it is.
  */
 
-import { existsSync } from "node:fs"
+import { closeSync, existsSync } from "node:fs"
 import { join } from "node:path"
+import { setTimeout as sleep } from "node:timers/promises"
 
 import { firstLine } from "@ponos/core"
 import { inContainer, installation, type Release } from "@ponos/core/agent"
+import { flock, openPrivate } from "@ponos/db"
 
 import { complaint, git } from "../git/repository.ts"
 import type { Result } from "../shell.ts"
@@ -43,10 +45,33 @@ function done(said: Result): void {
   if (!said.ok) throw new NoAnswer(`git: ${firstLine(complaint(said))}`)
 }
 
+const FETCH_SECONDS = 300
+
+/**
+ * One fetch at a time in `source.git`, `update.fetching` of the Python: the daemon and a command
+ * look on their own, and git does not wait for another git. Asked for again rather than waited
+ * on: `flock` would hold the whole daemon.
+ */
+async function alone<T>(versions: string, work: () => Promise<T>): Promise<T> {
+  const descriptor = openPrivate(join(versions, "source.lock"), "a")
+  try {
+    for (let left = FETCH_SECONDS * 5; !flock(descriptor, { wait: false }); left -= 1) {
+      if (left <= 0) throw new NoAnswer("another look at the remote does not end")
+      await sleep(200)
+    }
+    return await work()
+  } finally {
+    closeSync(descriptor)
+  }
+}
+
 /** The repository the commits are read in, up to date. */
-export async function source(versions: string, { branch, repository }: Pick<Release, "branch" | "repository">): Promise<string> {
+export const source = (versions: string, from: Pick<Release, "branch" | "repository">): Promise<string> =>
+  alone(versions, () => fetched(versions, from))
+
+async function fetched(versions: string, { branch, repository }: Pick<Release, "branch" | "repository">): Promise<string> {
   const folder = join(versions, "source.git")
-  const quiet = { environment: { GIT_TERMINAL_PROMPT: "0" }, timeout: 300 }
+  const quiet = { environment: { GIT_TERMINAL_PROMPT: "0" }, timeout: FETCH_SECONDS }
   if (!existsSync(join(folder, "HEAD"))) {
     done(await git(["init", "--quiet", "--bare", folder], versions))
     done(await git(["config", "remote.origin.promisor", "true"], folder))

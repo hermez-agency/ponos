@@ -142,8 +142,7 @@ crossing_scenario() {
 
     say "The crossing, to the newest release"
     serving
-    # Not while the daemon looks for the first time, which deepens the clone: see fresh-install.sh.
-    for _ in $(seq 60); do grep -q '"checked_at": [1-9]' "$STATE/update.json" 2>/dev/null && break; sleep 1; done
+    # At once, while the daemon and the console look for the first time: each waits for its turn.
     ponos update | tee /tmp/said
     grep -q "2.0.0 is out and runs on Node" /tmp/said || wrong "ponos update does not say that it exists"
     ponos update --node
