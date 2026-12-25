@@ -104,8 +104,8 @@ export function violation(field: string, message: string) {
   return { propertyPath: field, message }
 }
 
-/** The status of what a route threw, and what is said of it; null when nobody foresaw it. */
-function statusOf(error: Error): number | null {
+/** The status of what a route threw; null when nobody foresaw it. */
+export function statusOf(error: Error): number | null {
   if (error instanceof Refusal) return error.status
   if (NOT_THERE.some((kind) => error instanceof kind)) return 404
   if (error instanceof FileTooLarge) return 413

@@ -216,8 +216,9 @@ export async function localCommits(repository: string, since: Date, skip = ""): 
   if (!listed.ok) return found
   for (const branch of listed.out.split("\n").filter(Boolean)) {
     if (skip && branch.startsWith(skip)) continue
+    // The last `--`: a branch may be named as a folder is.
     const moment = `--since=${since.toISOString().replace(/\.\d+Z$/, "+00:00")}`
-    const log = await git(["log", branch, "--not", "--remotes", moment, "--name-only", "--format="], repository)
+    const log = await git(["log", branch, "--not", "--remotes", moment, "--name-only", "--format=", "--"], repository)
     const files = [...new Set(log.out.split("\n").map((line) => line.trim()))].filter(Boolean)
     if (log.ok && files.length > 0) found.set(branch, files)
   }

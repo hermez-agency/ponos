@@ -17,12 +17,13 @@
 
 import { createHash, randomBytes } from "node:crypto"
 
-import { flat, head, said, words } from "@ponos/core"
+import { flat, head, length, said, words } from "@ponos/core"
 import { and, desc, eq, gte, inArray, isNotNull, isNull, lte, notExists, notLike, sql } from "drizzle-orm"
 
 import { stamp } from "./clock.ts"
 import type { Database, Orm } from "./database.ts"
-import { list, record } from "./json.ts"
+import { jot } from "./flight.ts"
+import { list, record, spelled } from "./json.ts"
 import { sameSecret } from "./passwords.ts"
 import { mcpCalls, mcpClients, mcpTokens } from "./schema.ts"
 
@@ -36,6 +37,9 @@ const ACCESS_SECONDS = 3600
 const REFRESH_DAYS = 90
 /** A code that ran out stays that long, still recognised as spent; so does a client just registered. */
 const KEPT_DAYS = 1
+/** What a line of the journal keeps of each argument, and of how the call ended. */
+const ARGUMENT_LIMIT = 500
+const OUTCOME_LIMIT = 500
 
 /** How the clients registered over the network are told from the ones drawn on this machine. */
 const LOCAL_PREFIX = "local-"
@@ -66,6 +70,11 @@ export class OAuthError extends Error {
   body() {
     return { error: this.error, error_description: this.message }
   }
+}
+
+/** A value as the journal keeps it. */
+function shortened(value: unknown): unknown {
+  return typeof value === "string" && length(value) > ARGUMENT_LIMIT ? `${head(value, ARGUMENT_LIMIT)}…` : value
 }
 
 export class NoSuchClient extends Error {}
@@ -407,6 +416,17 @@ export class OAuth {
         .all(),
     )
     return rows.map(({ scopes: held, ...client }) => ({ ...client, scope: within(held.split(/[ ,]/)).join(" ") }))
+  }
+
+  /**
+   * One write asked for: the tool, when, by which client, and how it ended. The arguments are
+   * shortened, not dropped: this is read to know who did what, not to keep a second copy. One
+   * that cannot be written costs the line, never the call.
+   */
+  record({ client, name }: Grant, tool: string, given: Readonly<Record<string, unknown>>, outcome: string): void {
+    const kept = spelled(Object.fromEntries(Object.entries(given).map(([key, value]) => [key, shortened(value)])))
+    const row = { at: stamp(), client, name, tool, arguments: kept, outcome: head(outcome, OUTCOME_LIMIT) }
+    jot(this.#board, (orm) => orm.insert(mcpCalls).values(row).run())
   }
 
   /** The last writes the clients asked for, newest first. */

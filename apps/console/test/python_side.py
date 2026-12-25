@@ -239,7 +239,6 @@ def seed() -> dict[str, Any]:
     client = oauth.register(
         {"client_name": "claude.ai", "redirect_uris": ["https://claude.ai/api/mcp/auth_callback"]}
     )
-    _, reading = oauth.local("Lecteur", write=False)
     return {
         "project": alpha,
         "beta": ids.bare(beta),
@@ -253,9 +252,17 @@ def seed() -> dict[str, Any]:
         "entry": entry["id"],
         "page_file": page_file,
         "client": client["client_id"],
-        "reading": reading,
+        **mcp_keys(),
         **workflow(alpha),
         **conversations("Été & Co"),
+    }
+
+
+def mcp_keys() -> dict[str, str]:
+    """Two keys of the MCP server: one that reads, one that writes."""
+    return {
+        "reading": oauth.local("Lecteur", write=False)[1],
+        "writing": oauth.local("Auteur", write=True)[1],
     }
 
 
@@ -352,6 +359,7 @@ def cards() -> dict[str, Any]:
         "goal": ids.bare(goal),
         "digest": digest,
         "review": review,
+        **mcp_keys(),
     }
 
 
@@ -425,6 +433,7 @@ def waiting() -> dict[str, Any]:
         "accepted": accepted,
         "validated_by_lea": tickets.create("À valider aussi", project=shop, status="review").id,
         "ready": tickets.create("Prêt", status="ready").id,
+        **mcp_keys(),
     }
 
 

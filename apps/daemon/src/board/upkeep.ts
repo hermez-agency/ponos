@@ -118,7 +118,7 @@ function askAbout(desk: BoardDesk, ticket: TicketRecord, origin: string): void {
   desk.say(`  ↺ ${titleOf(ticket)} — publication interrupted, asking rather than redoing`)
   const code = "worktree.interrupted"
   const summary = voice.say("publication-interrupted", { origin })
-  setColumns(desk, ticket, { status: STATUS.blocked, block: code })
+  setColumns(desk, ticket, { status: STATUS.blocked, block: code, progress: "" })
   const asked = voice.question(Question.parse({ ask: voice.sentence(summary) }))
   comment(desk, ticket, voice.report(voice.verdict("blocked"), ...asked))
   tell(desk, ticket, { event: "blocked", verdict: "blocked", body: asked.join("\n"), ask: true, code, summary })

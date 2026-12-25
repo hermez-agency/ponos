@@ -192,6 +192,7 @@ export class PonosConsole {
       board,
       ledger: () => this.tickets.ledger,
       changed: () => this.watch.nudge(),
+      wrote: (page, status) => this.drawing.wrote(page, status),
     })
   }
 

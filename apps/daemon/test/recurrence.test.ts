@@ -148,10 +148,10 @@ test("a goal still worked toward goes with its tickets, and one that is over doe
 
 test("a ticket asking two attempts gets one sibling, which makes none", () => {
   const { board, run } = bench()
-  const twice = createTicket(board, "Try it", { status: "ready", attempts: 2, mission: "x" })
+  const twice = createTicket(board, "Try it", { status: "ready", attempts: 2, mission: "x", effort: "high" })
   expect(secondAttempt(board, run.ledger, twice)).not.toBe("")
   const twins = listTickets(board).filter(({ id }) => id !== twice.id)
-  expect(twins).toMatchObject([{ status: "ready", mission: "x", twin: twice.id, attempts: 1 }])
+  expect(twins).toMatchObject([{ status: "ready", mission: "x", twin: twice.id, attempts: 1, effort: "high" }])
   expect([twice, ...twins].map((one) => secondAttempt(board, run.ledger, one))).toEqual(["", ""])
   expect(listTickets(board)).toHaveLength(2)
 })

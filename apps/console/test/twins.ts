@@ -15,6 +15,7 @@ import { DatabaseSync } from "node:sqlite"
 
 import { expect } from "vitest"
 
+import type { Tooled } from "./comparing.ts"
 import { expectShaped } from "./shaped.ts"
 import { type Answer, ask, type Asked, builtConsole, type Home, pythonConsole, twin } from "./support.ts"
 
@@ -171,6 +172,18 @@ export class Twins extends Pair {
     this.expectAlike(wire(built), wire(python), about)
     expectShaped(method, typeof path === "function" ? path((sides) => sides.built) : path, built)
     return { python, built }
+  }
+
+  /** A tool of the MCP server, with the key of a client; what each answers, and whether it refuses. */
+  async tool(key: string, name: string, args: Each<Record<string, unknown>> = {}, refused = false): Promise<Sides<Tooled>> {
+    const { python, built } = await this.ask("POST", "/mcp", (of) => {
+      const given = typeof args === "function" ? args(of) : args
+      const body = { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: given } }
+      return { headers: { Authorization: `Bearer ${key}` }, body }
+    })
+    const [theirs, ours] = [python, built].map(({ body }) => (body as { result: Tooled }).result) as [Tooled, Tooled]
+    expect(theirs.isError, `${name}: ${theirs.content[0]?.text}`).toBe(refused)
+    return { python: theirs, built: ours }
   }
 
   post(path: Each<string>, body: Each<unknown> = {}, status = 200): Promise<Sides<Answer>> {

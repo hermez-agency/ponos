@@ -3,6 +3,7 @@
 
     python3 scripts/demo.py [port]        # 8791, and the token is "demo"
     cd frontend && pnpm run dev:demo      # the page, hot reloaded, on that console
+    PONOS_E2E_CONSOLE=typescript python3 scripts/demo.py   # the console of apps/console, once built
 
 Working on the console used to take a real installation — repositories,
 paid sessions — or the server of the browser tests, whose board is cut for them:
@@ -1359,7 +1360,7 @@ def main(argv: list[str]) -> int:
         )
         print("  stop  Ctrl-C — the temporary state is removed\n", flush=True)
         # A child rather than an exec, so that the state is removed when it stops.
-        child = subprocess.Popen([sys.executable, "-m", "ponos", "service", "run", "--port", port])
+        child = subprocess.Popen(workbench.console(port))
         signal.signal(signal.SIGTERM, lambda *_: child.terminate())
         try:
             return child.wait()

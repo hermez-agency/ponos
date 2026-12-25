@@ -48,6 +48,8 @@ describe("the keys", { timeout: 120_000 }, () => {
 
   test("the console's token, its second factor, and a hook", async () => {
     await lines.same(["service", "run", "--print-token"])
+    for (const { state } of Object.values(lines.homes)) writeFileSync(join(state, "web", "token.configured"), "")
+    await lines.same(["service", "run", "--print-token"], { code: 1 })
     await lines.same(["machine", "totp", "--label", "moi"])
     await lines.same(["machine", "totp", "--off"])
     const rules = join(lines.homes.python.config, "rules.json")

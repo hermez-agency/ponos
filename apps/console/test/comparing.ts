@@ -49,6 +49,30 @@ export async function both({ python, built }: Pair, method: string, path: string
   return { python: theirs, built: ours }
 }
 
+export interface Tooled {
+  content: { type: string; text: string }[]
+  structuredContent?: Record<string, unknown>
+  isError: boolean
+}
+
+/**
+ * A tool of the MCP server, called with a key: what it answers, whole. Its text is the JSON
+ * of its data, and compared as what it says: the Python writes `1.0` where Node writes `1`.
+ */
+export async function called({ python, built }: Pair, key: string, name: string, args: Record<string, unknown> = {}): Promise<Tooled> {
+  const asked = async (address: string) => {
+    const body = { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }
+    const answer = await ask(address, "POST", "/mcp", { headers: { Authorization: `Bearer ${key}` }, body })
+    const { content = [], structuredContent, isError } = (answer.body as { result: Tooled }).result
+    const text = content.map((one) => one.text).join("")
+    if (!isError) expect(JSON.parse(text), name).toEqual(structuredContent)
+    return { seen: alike({ ...answer, body: { structuredContent, isError, ...(isError && { text }) } }, address, false), answer }
+  }
+  const [theirs, ours] = await Promise.all([asked(python), asked(built)])
+  expect(ours.seen, `${name} ${JSON.stringify(args)}`).toEqual(theirs.seen)
+  return (ours.answer.body as { result: Tooled }).result
+}
+
 /** An address of its own for every guess: the wait after a wrong one is another case's. */
 let callers = 0
 export function from() {

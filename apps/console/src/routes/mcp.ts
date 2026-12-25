@@ -2,12 +2,13 @@ import { createFileRoute } from "@tanstack/react-router"
 
 import { answered, bodyOf, refused } from "../server/answers.ts"
 import { granted } from "../server/consent.ts"
-
-const failed = (code: number, message: string) => ({ jsonrpc: "2.0", id: null, error: { code, message } })
+import { answerTo, failed } from "../server/mcp/server.ts"
 
 /**
- * The MCP server's door, and its keys: the tools behind it are PON-892's. A key first,
- * whatever is asked: the 401 is what tells a client to connect.
+ * The MCP server's door. A key first, whatever is asked: the 401 is what tells a client to
+ * connect. Never the console's token nor its cookie, which open everything. `Origin` is not
+ * checked: the `Host` check refuses a page that resolves its own name to this machine, and a
+ * page anywhere holds no key to send.
  */
 export const Route = createFileRoute("/mcp")({
   server: {
@@ -19,16 +20,19 @@ export const Route = createFileRoute("/mcp")({
         return new Response("", { status: 405, headers })
       },
       POST: async (call) => {
-        const body = await bodyOf(call.request)
+        const { asking, console, request } = call
+        const body = await bodyOf(request)
         if (body === null) return refused(413, "a message is smaller than that")
         const grant = granted(call)
         if (grant instanceof Response) return grant
+        let message: unknown
         try {
-          JSON.parse(body)
+          message = JSON.parse(body)
         } catch {
-          return call.json(failed(-32700, "not JSON"), 400)
+          return call.json(failed(null, -32700, "not JSON"), 400)
         }
-        return call.json(failed(-32601, "this console serves no tool yet"))
+        const said = await answerTo({ console, grant, address: asking.base() }, message)
+        return said ? call.json(said) : new Response("", { status: 202, headers: { "Content-Type": "application/json" } })
       },
     }),
   },

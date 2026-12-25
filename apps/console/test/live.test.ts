@@ -268,6 +268,7 @@ function moving() {
         return ledger
       },
       changed: () => {},
+      wrote: () => {},
       now: () => now,
     })
     onTestFinished(() => outbox.stop())
@@ -317,6 +318,28 @@ test("a ticket moved elsewhere since is not overwritten", () => {
   expect(says()).toBe(STATUS.review)
   outbox.retry()
   expect(outbox.marks().size, "seen, and let go of").toBe(0)
+})
+
+test("a move to where the ticket already is writes nothing", () => {
+  const { make, says, move, ledger, page } = moving()
+  const outbox = make()
+  ledger.update(page, { [PROPERTIES.status]: STATUS.ready })
+  const update = vi.spyOn(ledger, "update")
+  outbox.put(move)
+  outbox.flush()
+  expect(update).not.toHaveBeenCalled()
+  expect([says(), outbox.marks().size]).toEqual([STATUS.ready, 0])
+})
+
+test("a write is confirmed by reading the page back", () => {
+  const { make, says, move, ledger, page } = moving()
+  const outbox = make()
+  const update = vi.spyOn(ledger, "update").mockImplementationOnce(() => {})
+  outbox.put(move)
+  outbox.flush()
+  expect(outbox.marks().get(page)).toMatchObject({ state: "pending", error: `written, but the page still says ${STATUS.draft}` })
+  expect(says()).toBe(STATUS.draft)
+  expect(update).toHaveBeenCalledOnce()
 })
 
 test("a move outlives the console that took it", () => {

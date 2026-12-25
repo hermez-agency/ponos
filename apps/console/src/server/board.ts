@@ -67,7 +67,7 @@ import { projectRow } from "./projects.ts"
 import type { BoardShown, BoardSource, BoardTicket } from "./watch.ts"
 
 /** The columns in the order they are read. A ticket under none of them is a draft, so it is never hidden. */
-const COLUMNS = [
+export const COLUMNS = [
   "draft",
   "waiting",
   "ready",
@@ -87,7 +87,7 @@ const CLOSED_SHOWN = 50
 
 /** The statuses a ticket waited for counts as finished in: once validated, a merge is all that is left. */
 const FINISHED: readonly string[] = [STATUS.done, STATUS.validated]
-const ACTIVE_GOAL = ["", "actif", "active", "en cours"]
+export const ACTIVE_GOAL = ["", "actif", "active", "en cours"]
 
 const columnOf = (status: string): Column => COLUMNS.find((key) => STATUS[key] === status) ?? "draft"
 
@@ -343,7 +343,7 @@ export function ticketCard(console: PonosConsole, id: string) {
   return { ...card, ...(waits && { estimate: estimate(line) }), said: card.progress ? "" : line.progress }
 }
 
-function drawn(console: PonosConsole, pages: readonly Page[]): BoardShown & { tickets: BoardTicket[] } {
+function drawn(console: PonosConsole, pages: readonly Page[]) {
   const { board, config } = console
   const byId = new Map(pages.map((page) => [bare(page.id), page]))
   const refusals = new Map(boardConflicts(board, "tickets").map((line) => [bare(line.page), line]))
@@ -382,8 +382,10 @@ function drawn(console: PonosConsole, pages: readonly Page[]): BoardShown & { ti
     subtypes: SUBTYPES.map(describeSubtype),
     model: config.runner.model,
     places: config.runner.max_concurrent,
-  }
+  } satisfies BoardShown
 }
+/** A ticket as the board has just drawn it. */
+export type Card = ReturnType<typeof drawn>["tickets"][number]
 
 /** The board with the latest tickets of each closed column; how many are left out, by column. */
 function shortened(board: BoardShown): BoardShown {
@@ -414,7 +416,7 @@ export class Board implements BoardSource {
   }
 
   /** The board read now, and held for whoever asks next. */
-  read(): BoardShown {
+  read(): ReturnType<typeof drawn> {
     const { nudges } = this.#console.watch
     const pages = this.#console.tickets.ledger.query("tickets")
     this.#synced = new Date().toISOString().replace(/\.\d+Z$/, "+00:00")
@@ -450,6 +452,11 @@ export class Board implements BoardSource {
       failed: counted("failed"),
       conflicts: counted("conflict"),
     }
+  }
+
+  /** This console's own move: known, and so not one it will see change. */
+  wrote(id: string, status: string): void {
+    this.#statuses.set(bare(id), status)
   }
 
   /** Write down every status seen to change: when it did, and when this side saw it. */

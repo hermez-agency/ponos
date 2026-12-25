@@ -16,7 +16,7 @@ import { installed } from "@ponos/db/versions"
 
 import type { Values } from "../arguments.ts"
 import type { Here } from "../here.ts"
-import { bad, complain, dim, Exit, ok, refused, say, title, warn } from "../terminal.ts"
+import { bad, complain, dim, Exit, mistaken, ok, say, title, warn } from "../terminal.ts"
 import { readOr, services } from "./status.ts"
 
 /** A systemctl that says what it does on this terminal; its code. */
@@ -88,10 +88,11 @@ export function run(here: Here, given: Values): number {
   const { config, state } = here
   if (given.flag("print_token")) {
     if (tokenOutOfReach(config, state)) {
-      return refused(
+      mistaken(
         "the console runs on a configured token (PONOS_WEB_TOKEN) that is not readable here — a session is " +
           "not given it. Read it where it is set.",
       )
+      return 1
     }
     say(consoleToken(config, state))
     return 0

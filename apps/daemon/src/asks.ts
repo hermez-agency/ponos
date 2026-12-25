@@ -21,7 +21,7 @@ import { dropFor } from "./cleanup.ts"
 import { type Ask, NotNow, type Stream } from "./control.ts"
 import { askTitle, takeTurn } from "./conversation.ts"
 import { askFork, ForkRefused, NoSuchRun } from "./forks.ts"
-import { remoteUrl, ticketBranch } from "./git/repository.ts"
+import { GitError, remoteUrl, ticketBranch } from "./git/repository.ts"
 import { checksOf } from "./github/checks.ts"
 import { pullRequestFiles } from "./github/pull-requests.ts"
 import { healthReport, makeFix } from "./health/index.ts"
@@ -160,6 +160,13 @@ export function consoleAsks(serving: () => Runner | null, wake: () => void): Rec
       return { path: (await runner().resolver.locate(declared)) ?? "" }
     },
     "project/origin": async ({ folder }) => ({ origin: await remoteUrl(String(folder ?? "")) }),
+    "project/bring": async ({ repository }) => {
+      try {
+        return await runner().resolver.bring(String(repository ?? ""))
+      } catch (error) {
+        throw error instanceof GitError ? new Invalid(error.message) : error
+      }
+    },
     "project/worktrees": ({ tickets }) => dropFor(runner(), new Set(Array.isArray(tickets) ? tickets.map(String) : [])),
     usage: async () => {
       const { usage } = runner()

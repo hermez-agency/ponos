@@ -22,8 +22,33 @@ dépensés** (table `spending`).
 | « Lancer maintenant » depuis la console | parti en 0,11 s | passe |
 | Un mot à une session en vol | lu par elle : le mot demandé est dans le document | passe |
 | Pause, reprise, abandon d’une session en vol | session arrêtée en 0,7 s, travail gardé puis repris | passe |
-| Colonne « On » | le prompt se lance, mais n’a pas de quoi créer un ticket sans serveur MCP | **à refaire, PON-892** |
+| Colonne « On » | le prompt se lance, mais n’a pas de quoi créer un ticket sans serveur MCP | refait par PON-892 : passe, voir plus bas |
 | Conversation avec dictée | les conversations n’étaient pas portées | passe, fait depuis par PON-890 : voir la fin |
+
+## La colonne « On », refaite (PON-892, 25/12/2026)
+
+Même montage : état, configuration et port (8899) à part, tableau neuf, `gh` en doublure, vraies sessions, avec le petit
+modèle. **Budget** : au plus 1,50 $ sur la journée et 0,40 $ par ticket ; **0,008 $ dépensés**. Les sessions voyaient un seul
+serveur MCP, celui de l’essai : le `claude` de leur `PATH` leur donnait son adresse et une clé tirée par `ponos mcp token`,
+à la place des serveurs du compte de la machine.
+
+1. Un client MCP crée le projet « Essai », puis le ticket ESS-1, avec un prompt « On » : *quand le nouveau statut est
+   « done », avec l’outil create_task, crée une seule tâche qui applique la recommandation du résultat*. Il demande
+   l’aperçu de `launch_task`, puis le lance.
+2. Une session écrit ESS-1, qui passe à `done` (0,003 $).
+3. Le démon voit le changement et lance le prompt : `⇄ Dire ce qu’est une abeille — « On » : draft → done`, puis
+   `↳ done · 0.2 min · $0.005`.
+4. La session appelle `create_task` sur le nouveau serveur : ESS-2, « Écrire sur le rôle de l'abeille dans la
+   pollinisation des cultures », naît en brouillon dans le même projet.
+
+Ce que la base en garde :
+
+| Table | Ligne |
+| --- | --- |
+| `transitions` | ESS-1, `draft` → `done`, `ok`, 0,0047 $, « Tâche brouillon créée dans le projet Essai pour appliquer la recommandation de ESS-1 » |
+| `mcp_calls` | 17:36:02 UTC, `create_task`, client « Essai On », `ok` |
+| `tickets` | ESS-2, `draft`, `writing`, créé à 17:36:02 UTC |
+| `spending` | 0,0034 $ pour le ticket, 0,0047 $ pour son prompt |
 
 ## Les défauts trouvés
 

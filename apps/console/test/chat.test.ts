@@ -670,6 +670,31 @@ test("the goals and the schedules it writes are its cards too, a deleted one und
   expect(chat.messages.at(-1)?.touches).toMatchObject([{ kind: "goal", id, action: "deleted", title: "Vingt clients" }])
 })
 
+test("the MCP tools a turn calls, with the key it was lent, leave their cards, and the console's token nowhere", async () => {
+  const { address, chat, now, page } = await talking()
+  now.play = async ({ servers }, { heard }) => {
+    const { mcpServers } = JSON.parse(readFileSync(servers, "utf8"))
+    const { headers } = mcpServers["ponos-console"]
+    expect(headers.Authorization).not.toBe(KEY.Authorization)
+    const call = async (name: string, given: object) => {
+      heard({ type: "assistant", message: { content: [{ type: "tool_use", id: name, name: `mcp__ponos-console__${name}`, input: given }] } })
+      const body = { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: given } }
+      const { body: said } = await ask(address, "POST", "/mcp", { headers, body })
+      expect(said, name).toMatchObject({ result: { isError: false } })
+    }
+    await call("create_project", { name: "Depuis la conversation" })
+    await call("move_task", { task: page, status: "draft" })
+    await call("delete_task", { task: page, confirm: true })
+    return SAID
+  }
+  await say(chat, "Crée un projet")
+  expect(chat.messages.at(-1)?.role, chat.messages.at(-1)?.text).toBe("workspace")
+  expect(chat.messages.at(-1)?.touches).toMatchObject([
+    { kind: "project", action: "created", title: "Depuis la conversation" },
+    { kind: "ticket", action: "deleted", title: "Un" },
+  ])
+})
+
 // -- the key of a turn -----------------------------------------------------------------
 
 test("a turn is lent a key to this console, taken back when it ends", async () => {
