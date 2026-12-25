@@ -10,7 +10,7 @@
 import { existsSync } from "node:fs"
 import { join } from "node:path"
 
-import { complaint, GitError, referenceParts, remoteUrl } from "../git/repository.ts"
+import { complaint, defaultBranch, GitError, referenceParts, remoteUrl } from "../git/repository.ts"
 import { seconds, spoken, TIMED_OUT } from "../shell.ts"
 import { fields, type GitHub, parsed, rows, text } from "./github.ts"
 import { unsigned } from "./signature.ts"
@@ -226,6 +226,15 @@ export async function ciAtPush(
   if (!Array.isArray(said)) return ""
   if (said.length === 0) return "none"
   return rows(said).some((one) => one["conclusion"] !== "skipped") ? "ran" : "skipped"
+}
+
+/** Why the base of that repository goes unwatched, or "" when it is watched or cannot be asked. */
+export async function baseWithoutCi(github: GitHub, repository: string): Promise<string> {
+  const base = await defaultBranch(repository)
+  const found = await ciAtPush(github, repository, base)
+  if (found === "none") return `${base} has no CI run at push — a red base would go unseen`
+  if (found === "skipped") return `${base} has only skipped CI runs at push — a red base would go unseen`
+  return ""
 }
 
 // -- the merge ---------------------------------------------------------------

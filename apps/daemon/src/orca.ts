@@ -159,6 +159,9 @@ export async function chooseOrca(on: boolean): Promise<string> {
   return failed
 }
 
+/** Whether a session that drives the desktop is running, or died and has not been settled. */
+export const isDesktopLeased = (): boolean => !isEmpty(read(file()))
+
 /** Whether the rules a session is held against give it the desktop. */
 function isDriving(rules: string): boolean {
   try {

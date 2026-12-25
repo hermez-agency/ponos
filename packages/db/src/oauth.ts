@@ -18,13 +18,13 @@
 import { createHash, randomBytes } from "node:crypto"
 
 import { flat, head, said, words } from "@ponos/core"
-import { and, eq, gte, inArray, isNotNull, isNull, lte, notExists, notLike, sql } from "drizzle-orm"
+import { and, desc, eq, gte, inArray, isNotNull, isNull, lte, notExists, notLike, sql } from "drizzle-orm"
 
 import { stamp } from "./clock.ts"
 import type { Database, Orm } from "./database.ts"
 import { list, record } from "./json.ts"
 import { sameSecret } from "./passwords.ts"
-import { mcpClients, mcpTokens } from "./schema.ts"
+import { mcpCalls, mcpClients, mcpTokens } from "./schema.ts"
 
 /** Read is every reading tool; write adds the few that write. */
 export const SCOPES = ["read", "write"] as const
@@ -389,6 +389,14 @@ export class OAuth {
         .all(),
     )
     return rows.map(({ scopes: held, ...client }) => ({ ...client, scope: within(held.split(/[ ,]/)).join(" ") }))
+  }
+
+  /** The last writes the clients asked for, newest first. */
+  calls(limit: number) {
+    const { arguments: asked, at, client, id, name, outcome, tool } = mcpCalls
+    return this.#board.read((orm) =>
+      orm.select({ arguments: asked, at, client, name, outcome, tool }).from(mcpCalls).orderBy(desc(id)).limit(limit).all(),
+    )
   }
 
   /** Take back every key of one client; how many were still good. */

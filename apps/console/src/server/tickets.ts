@@ -16,6 +16,7 @@ import {
   Invalid,
   KINDS,
   type Kind,
+  kindOf,
   modelLabel,
   pageTemplate,
   PROPERTIES,
@@ -94,6 +95,40 @@ export interface NewTicket {
    */
   byHand?: boolean
 }
+
+/** What of an existing ticket may be changed at once, by the names the MCP and `ponos edit` give them. */
+export interface TicketFields {
+  project?: string
+  title?: string
+  kind?: string
+  subtype?: string
+  body?: string
+  on?: string
+  priority?: unknown
+  model?: string
+  effort?: string
+  validation?: string
+  scheduled?: string
+  after?: readonly string[] | string
+}
+type TicketField = keyof TicketFields
+
+/** The order they are written in, which is the one they are said back in. */
+const WRITTEN_IN_ORDER = [
+  "project",
+  "title",
+  "kind",
+  "subtype",
+  "body",
+  "on",
+  "priority",
+  "model",
+  "effort",
+  "validation",
+  "scheduled",
+  "after",
+] as const satisfies TicketField[]
+const HELD_WHILE_RUNNING = ["title", "body", "kind", "subtype", "project"] as const satisfies TicketField[]
 
 export class Tickets {
   readonly #console: PonosConsole
@@ -266,6 +301,64 @@ export class Tickets {
     const { project } = this.#record(id)
     const status = ready ? this.#queue(id, "ready").status : before.status
     return { id: bare(id), project, project_name: this.#console.projectName(project), status }
+  }
+
+  /**
+   * Change several fields in one gesture: what the MCP's `update_task` and `ponos edit` share. A
+   * field left out is not touched, an empty one is cleared. Everything is checked before
+   * anything is written; and what a session was given is held while it runs — a project changed
+   * under it would send its result nowhere.
+   */
+  update(id: string, fields: TicketFields, { byHand = false } = {}): { id: string; title: string; changed: string[] } {
+    const given = (Object.keys(fields) as TicketField[]).filter((name) => fields[name] !== undefined)
+    if (given.length === 0) throw new Invalid("nothing to change: say at least one field")
+    const record = this.#record(id)
+    const { board, vault } = this.#console
+    const held = HELD_WHILE_RUNNING.filter((name) => given.includes(name))
+    if (record.status === STATUS.running && held.length > 0) {
+      throw new Invalid(
+        `“${record.title}” is in progress: ${held.join(", ")} cannot change while its session runs — ` +
+          "pause it first, or change the other fields",
+      )
+    }
+    const { after, body, on, project, scheduled, validation } = fields
+    if (FINISHED.includes(record.status) && [validation, scheduled, after].some((one) => one !== undefined)) {
+      throw new Invalid("a finished ticket's validation, date and dependencies can no longer change")
+    }
+    const title = trim(fields.title ?? "")
+    if (fields.title !== undefined && !title) throw new Invalid("a ticket needs a title")
+    const kind = fields.kind === undefined ? kindOf(record.kind) : trim(fields.kind)
+    if (kind && !isKind(kind)) throw new Invalid(`unknown type “${kind}”`)
+    const under = trim(fields.subtype ?? "")
+    const subtype = under ? subtypeNamed(under) : null
+    if (under && !subtype) throw new Invalid(`unknown sub-type “${under}”`)
+    if (subtype && kind !== "" && kind !== "code") throw new Invalid("a sub-type belongs to a code ticket")
+    if (fields.priority !== undefined) givenPriority(fields.priority)
+    const effort = givenEffort(fields.effort)
+    if (validation !== undefined) validationOf(validation)
+    if (scheduled !== undefined) writtenLater(scheduled)
+    if (after !== undefined) this.#awaited(after, id)
+
+    if (project !== undefined) this.setProject(id, project, false)
+    const values: Record<string, Writing> = {
+      ...(title && { Name: title }),
+      ...(fields.kind !== undefined && { [PROPERTIES.type]: kind && isKind(kind) ? TYPES[kind] : "" }),
+      ...(fields.subtype !== undefined && { [PROPERTIES.subtype]: subtype?.option ?? "" }),
+    }
+    if (Object.keys(values).length > 0) this.#write(id, values)
+    if (body !== undefined) {
+      updateTicket(board, id, { mission: vault.masking.mask(trim(body)) })
+      this.#console.watch.nudge()
+    }
+    if (on !== undefined) this.setOn(id, on)
+    if (fields.priority !== undefined) this.setPriority(id, fields.priority)
+    const model = trim(fields.model ?? "")
+    if (fields.model !== undefined) this.setModel(id, byHand || !model ? model : allowedModel(model))
+    if (fields.effort !== undefined) this.setEffort(id, byHand ? effort : allowedEffort(effort))
+    if (validation !== undefined) this.setValidation(id, validation)
+    if (scheduled !== undefined) this.setScheduled(id, scheduled)
+    if (after !== undefined) this.setAfter(id, after)
+    return { id: bare(id), title: record.title, changed: WRITTEN_IN_ORDER.filter((name) => given.includes(name)) }
   }
 
   /** Retouch what a session delivered: a new version, the earlier ones kept. */

@@ -297,8 +297,9 @@ export function addBaseWorktree(repository: string, path: string, base: string):
 /**
  * Drop a branch whose worktree has just been removed. Forced: the caller has established
  * that it carries nothing of its own, and `--delete` alone would compare it with whatever
- * the main checkout happens to be sitting on.
+ * the main checkout happens to be sitting on. Why git refused, or "".
  */
-export async function deleteBranch(repository: string, branch: string): Promise<boolean> {
-  return (await writing(repository, () => git(["branch", "--delete", "--force", branch], repository))).ok
+export async function deleteBranch(repository: string, branch: string): Promise<string> {
+  const dropped = await writing(repository, () => git(["branch", "--delete", "--force", branch], repository))
+  return dropped.ok ? "" : complaint(dropped, "git branch failed")
 }

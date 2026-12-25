@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    "./alone/*": {
+    "./alone/*.js": {
       "types": "./dist/alone/*.d.ts",
       "default": "./dist/alone/*.js"
     }

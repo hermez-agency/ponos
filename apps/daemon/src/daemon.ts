@@ -24,7 +24,7 @@ import { Busy, ConfigFile, installedKeyring, openDatabase, scheduling, stateDir,
 import { consoleAsks } from "./asks.ts"
 import { listen } from "./control.ts"
 import { endSession } from "./ending.ts"
-import { log } from "./log.ts"
+import { log, openJournal } from "./log.ts"
 import { Runner, type RunnerOptions } from "./runner.ts"
 import { type Ending, Scheduler, Signals } from "./scheduler.ts"
 
@@ -38,6 +38,24 @@ export interface DaemonOptions extends Pick<RunnerOptions, "dryRun" | "outward" 
 /** The runner, once a configuration reads: orders are heard before there is one. */
 interface Serving {
   runner: Runner | null
+}
+
+/**
+ * The daemon in the foreground, until it is told to end: what its service and the image run. A
+ * restart is an `exec` of this same command, in the same process.
+ */
+export async function foreground(given: Pick<DaemonOptions, "dryRun"> = {}): Promise<never> {
+  const signals = new Signals()
+  hear(signals)
+  const ending = await daemon({ signals, ...given })
+  if (ending === "reload") {
+    const command = [process.execPath, ...process.execArgv, ...process.argv.slice(1)]
+    log.info(`↻ restarting: ${command.join(" ")}`)
+    // Always there on the systems this runs on: Windows alone has none.
+    process.execve?.(process.execPath, command, process.env)
+  }
+  // The sessions in flight are followed by promises nobody will settle: they are left to be taken back.
+  process.exit(0)
 }
 
 /** Serve the board until asked to end; "busy" when another scheduler already does. */
@@ -85,6 +103,7 @@ async function served(state: string, signals: Signals, serving: Serving, given: 
   const machine = installation()
   const { environment } = machine
   const vault = new Vault({ state, config: configDir(machine), environment, keyring: installedKeyring(environment) })
+  openJournal({ state: () => state, mask: (text) => vault.masking.mask(text) })
   const file = new ConfigFile(vault, machine)
   const early = await configured(file, signals)
   if (early) return early

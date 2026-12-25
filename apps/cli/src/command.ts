@@ -1,22 +1,144 @@
-import { parseArgs } from "node:util"
+/** `ponos …`: the line read, the verb found, its exit code — `__main__.main`. */
 
-import manifest from "../package.json" with { type: "json" }
+import { readdirSync } from "node:fs"
+import { join } from "node:path"
 
-/** What a command leaves behind it: its exit code, and what it said on each side. */
-export interface Outcome {
-  code: number
-  out?: string
-  err?: string
+import { closeJournal, openJournal } from "@ponos/daemon/log.js"
+import { DatabaseError, privateDir, RealStateRefused, tighten } from "@ponos/db"
+
+import { parse, type Values } from "./arguments.ts"
+import { PONOS } from "./commands.ts"
+import { comment, edit, fix, move, on, schedule } from "./commands/acting.ts"
+import { diagnose, list, projects, schedules, subtypes } from "./commands/board.ts"
+import { clean } from "./commands/cleaning.ts"
+import { computer, hook, mcpList, mcpRevoke, mcpToken, open, tailnet, totp } from "./commands/connections.ts"
+import { config } from "./commands/diagnosis.ts"
+import { pause, resume, stop } from "./commands/halting.ts"
+import { history } from "./commands/past.ts"
+import { logs, show } from "./commands/reading.ts"
+import { daemon, run } from "./commands/scheduling.ts"
+import * as service from "./commands/service.ts"
+import { status } from "./commands/status.ts"
+import { unported } from "./commands/unported.ts"
+import * as vault from "./commands/vault.ts"
+import { Here } from "./here.ts"
+import { secretsOutOfConfig } from "./secrets.ts"
+import { complain, Exit, say } from "./terminal.ts"
+import { version, welcome } from "./welcome.ts"
+
+type Does = (here: Here, given: Values) => number | Promise<number>
+
+/** The commands that are another ticket's, said rather than left out of the help. */
+const later = (verb: string, ticket: string): [string, Does] => [verb, () => unported(verb, ticket)]
+
+const DOES: ReadonlyMap<string, Does> = new Map<string, Does>([
+  ["run", run],
+  ["daemon", daemon],
+  ["list", list],
+  ["schedules", schedules],
+  ["subtypes", subtypes],
+  ["diagnose", diagnose],
+  ["projects", projects],
+  ["history", history],
+  ["show", show],
+  ["move", move],
+  ["fix", fix],
+  ["stop", stop],
+  ["pause", pause],
+  ["resume", resume],
+  ["schedule", schedule],
+  ["comment", comment],
+  ["on", on],
+  ["edit", edit],
+  ["status", status],
+  ["logs", logs],
+  ["config", config],
+  ["open", open],
+  ["service on", service.on],
+  ["service off", service.off],
+  ["service status", service.status],
+  ["service run", service.run],
+  ["mcp token", mcpToken],
+  ["mcp revoke", mcpRevoke],
+  ["mcp list", mcpList],
+  ["hook", hook],
+  ["vault list", vault.list],
+  ["vault set", vault.set],
+  ["vault rm", vault.remove],
+  ["vault rotate", vault.rotate],
+  ["machine totp", totp],
+  ["computer", computer],
+  ["tailscale", tailnet],
+  ["clean", clean],
+  later("doctor", "its health checks"),
+  later("export", "the archives"),
+  later("import", "the archives"),
+  later("migrate check", "the archives"),
+  later("migrate export", "the archives"),
+  later("migrate import", "the archives"),
+  later("update", "PON-879"),
+  later("extras", "PON-879"),
+  later("chats", "the conversations"),
+  later("chat", "the conversations"),
+])
+
+/** The verbs of the line, the one meant when none is said included. */
+export function verbOf(path: readonly string[]): string {
+  const command = PONOS.verbs?.commands.find(({ name }) => name === path[0])
+  const meant = path.length === 1 ? command?.otherwise : undefined
+  return [...path, ...(meant ? [meant] : [])].join(" ")
 }
 
-/** `ponos …`, on Node: the version and nothing else until PON-877 brings the subcommands. */
-export function run(args: string[]): Outcome {
+/** Every line the command takes, for a test: each one leads somewhere. */
+export const HANDLED: readonly string[] = [...DOES.keys()]
+
+/** One launch: its exit code. What it opened is closed, so that nothing keeps the process alive. */
+export async function ponos(argv: readonly string[]): Promise<number> {
+  // argparse leaves two columns at the edge of the terminal, and so does `help.ts`.
+  const width = Number(process.env["COLUMNS"]) || process.stdout.columns || 80
+  const here = new Here()
   try {
-    const { values } = parseArgs({ args, options: { version: { type: "boolean" } } })
-    if (values.version) return { code: 0, out: `ponos ${manifest.version} (TypeScript)` }
+    // First, as the Python: a checkout never touches the state of the installed Ponos.
+    privateState(here)
+    secretsOutOfConfig(here)
+    const read = parse(PONOS, argv, width)
+    if ("code" in read) {
+      if (read.version) say(`ponos ${version()}`)
+      else (read.code === 0 ? process.stdout : process.stderr).write(read.text)
+      return read.code
+    }
+    if (read.path.length === 0) {
+      welcome(here)
+      return 0
+    }
+    openJournal({ state: () => here.state, mask: (text) => here.vault().masking.mask(text) })
+    const verb = verbOf(read.path)
+    const act = DOES.get(verb)
+    if (!act) throw new Error(`no code for \`ponos ${verb}\``)
+    return await act(here, read.values)
   } catch (error) {
-    // 2, as argparse: scripts tell a mistyped command from one that failed.
-    return { code: 2, err: `ponos: error: ${(error as Error).message}` }
+    if (error instanceof Exit) complain(error.message)
+    else if (error instanceof RealStateRefused) complain(`ponos: ${error.message}`)
+    // Most often a base written by a newer Ponos: a line with what to do, not a trace.
+    else if (error instanceof DatabaseError) complain(`error: ${error.message}`)
+    else throw error
+    if (error instanceof Exit) return error.code
+    return error instanceof RealStateRefused ? 2 : 1
+  } finally {
+    closeJournal()
+    here.close()
   }
-  return { code: 0, out: "usage: ponos [--version]" }
+}
+
+/**
+ * The state directory and the folders at its top closed to other accounts: what is under them
+ * cannot be read then, whatever its mode. One level, cheap enough for each launch.
+ */
+function privateState({ state }: Here): void {
+  try {
+    privateDir(state)
+    for (const entry of readdirSync(state, { withFileTypes: true })) if (entry.isDirectory()) tighten(join(state, entry.name))
+  } catch {
+    // A read-only state: whoever writes to it will say so.
+  }
 }
