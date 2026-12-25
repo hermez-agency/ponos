@@ -7,6 +7,7 @@ import { kindSection } from "../prompts/held.ts"
 import { currentResult, ticketPrompt } from "../prompts/ticket.ts"
 import { isReviewed, openCaptures } from "../review.ts"
 import type { Browsing, ExecutionDesk, RunningJob } from "./desk.ts"
+import { diagnosticTold } from "./diagnosis.ts"
 import { spared } from "./given.ts"
 
 /** The ticket's own work, or an errand around it, which is told neither its sub-type nor its plan. */
@@ -53,6 +54,7 @@ export function toldTo(
     }),
     own ? planned(job) : "",
     browsing.told,
+    diagnosticTold(desk, job),
   ]
   const versions = spared("the result of the ticket was not read", [], () => ticketResultVersions(desk.board, ticket.id))
   const [last] = versions

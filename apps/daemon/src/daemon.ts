@@ -117,6 +117,7 @@ async function served(state: string, signals: Signals, serving: Serving, given: 
   } finally {
     serving.runner = null
     clearInterval(watching)
+    await runner.outward.settled()
     // A session still followed writes in it until this process is gone.
     if (runner.following.size === 0) board.close()
   }

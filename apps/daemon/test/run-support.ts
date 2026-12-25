@@ -111,7 +111,9 @@ export function running(on: Machine, { text = "", secrets, resources, tidy, ...g
     outward: {
       ring: ({ code, verdict }) => void told.rung.push([verdict, code].filter(Boolean).join(" ")),
       screen: (shown) => void told.shown.push(shown),
-      send: (message) => void told.sent.push(message),
+      send: (message) => Promise.resolve(told.sent.push(message)),
+      channels: () => [],
+      settled: () => Promise.resolve(),
     },
     journals: new Map(),
     waits: waitsInMemory(),

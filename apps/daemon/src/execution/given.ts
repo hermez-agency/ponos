@@ -9,6 +9,7 @@ import { blocks, isActive, RULES, rulesFor, writeRules } from "../guards.ts"
 import { ownerOf, remoteUrl } from "../git/repository.ts"
 import { log as journal } from "../log.ts"
 import type { Browsing, ExecutionDesk, RunningJob } from "./desk.ts"
+import { hostVariables } from "./diagnosis.ts"
 
 /** `run-….jsonl` with another ending: what goes beside a session's log. */
 export function beside(log: string, ending: string): string {
@@ -24,7 +25,10 @@ export function secretsFor(desk: ExecutionDesk, job: RunningJob): Record<string,
   if (dryRun) return {}
   const project = job.project.name
   const kept = opened(desk, "the vault of Ponos cannot be read", {}, () => desk.granted(project))
-  const granted = { ...kept, ...settings.vault(job.project.page_id) }
+  // What opens the hosts its project declares for its diagnostics, and for them alone.
+  const hosts = job.kind === "diagnostic" ? [...hostVariables(desk, job).values()].flat() : []
+  const declared = Object.fromEntries(hosts.map((variable) => [variable, `ponos:${variable}`]))
+  const granted = { ...declared, ...kept, ...settings.vault(job.project.page_id) }
   if (Object.keys(granted).length === 0) return {}
   const { values, missing } = readSecretsOf(granted, config.vault.provider, providers, (value) => masking.remember(value))
   const names = Object.keys(values)
@@ -39,7 +43,8 @@ export function secretsFor(desk: ExecutionDesk, job: RunningJob): Record<string,
   return { ...places, ...values }
 }
 
-function opened<T>({ say }: ExecutionDesk, what: string, otherwise: T, read: () => T): T {
+/** What the vault answers, or `otherwise` and the reason said. */
+export function opened<T>({ say }: ExecutionDesk, what: string, otherwise: T, read: () => T): T {
   try {
     return read()
   } catch (error) {

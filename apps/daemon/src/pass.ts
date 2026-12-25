@@ -10,12 +10,14 @@ import { firstLine, STATUS, titleOf } from "@ponos/core"
 import { type HistoryEntry, recordOutcome, resolveTicket, StoreError, type TicketRecord } from "@ponos/db"
 
 import { orphans } from "./adoption.ts"
+import { answers } from "./answers.ts"
 import { InHand } from "./board/in-hand.ts"
 import { inRepository } from "./board/desk.ts"
 import { Queue } from "./board/queue.ts"
 import { closeMerged, releaseWaiting, sweep } from "./board/upkeep.ts"
 import type { Errands } from "./delivery/merge.ts"
 import { carryOut, readValidated } from "./delivery/validated.ts"
+import { sendDigest } from "./digest.ts"
 import { execute } from "./execution.ts"
 import { prepare } from "./preparation.ts"
 import { bornOfSchedules } from "./recurrence.ts"
@@ -40,7 +42,12 @@ export async function pass(
   runner: Runner,
   { announceIdle = true, limit = Infinity, reference = "" }: Passing = {},
 ): Promise<HistoryEntry[]> {
-  return new Pass(runner, limit).run(reference, announceIdle)
+  try {
+    return await new Pass(runner, limit).run(reference, announceIdle)
+  } finally {
+    // Whoever called may close the board, or end: what was said last would go with it.
+    await runner.outward.settled()
+  }
 }
 
 class Pass {
@@ -63,6 +70,7 @@ class Pass {
   async run(reference: string, announceIdle: boolean): Promise<HistoryEntry[]> {
     const runner = this.#runner
     runner.claimed.clear()
+    await answers(runner)
     let queued: TicketRecord[]
     if (reference) queued = this.#requested(reference)
     else {
@@ -116,6 +124,7 @@ class Pass {
   async #upkeep(): Promise<void> {
     const runner = this.#runner
     runner.lookAgain()
+    await sendDigest(runner)
     if (!runner.isPaused()) this.#done.push(...(await new Transitions(runner).run()))
     if (!runner.dryRun) {
       sweep(runner)

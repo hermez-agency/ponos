@@ -40,11 +40,11 @@ export function tell(desk: ReportsDesk, ticket: TicketRecord, told: Telling): vo
   const [title, desktop] = voice.desktop(verdict, name, { project, summary: summary || told.body })
   const text = withResult(desktop)
   const link = linkOf(desk, ticket)
-  outward.ring({ verdict, code, ticket, title, text })
+  outward.ring({ verdict, code, ticket, title, text, name })
   outward.screen({ title, text, urgent: verdict === "blocked", warning: verdict === "failed", link, pullRequest })
   if (!reachesAway(config.notify) || !config.notify.events.includes(event)) return
   const message = `${MARKS[verdict]} ${voice.headline(verdict, name)}\n${withResult(told.body)}\n${link}`
-  outward.send(message, { ticket: ticket.id, title: name, ask })
+  void outward.send(message, { ticket: ticket.id, title: name, ask })
 }
 
 /** Where the ticket is read; a board that does not answer still lets the message go. */
@@ -64,5 +64,5 @@ function linkOf({ ledger }: ReportsDesk, { id }: TicketRecord): string {
 export function announce({ config, dryRun, outward }: ReportsDesk, title: string, body: string): void {
   if (dryRun) return
   outward.screen({ title, text: body })
-  if (reachesAway(config.notify)) outward.send(`${MARKS.waiting} ${title}\n${body}`)
+  if (reachesAway(config.notify)) void outward.send(`${MARKS.waiting} ${title}\n${body}`)
 }

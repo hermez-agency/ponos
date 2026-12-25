@@ -83,6 +83,10 @@ export const log = {
   info: (message: string): void => write("INFO", message),
   warning: (message: string): void => write("WARNING", message),
   error: (message: string): void => write("ERROR", message),
+  /** For the file alone: what the screen has already said, or a step nobody asked to watch. */
+  quiet: (message: string): void => {
+    if (opened) keep(opened, "INFO", masked(opened.mask(message)))
+  },
 }
 
 /** The last lines of `ponos.log`: none when it was never written. */
