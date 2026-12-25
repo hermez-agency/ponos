@@ -1,9 +1,10 @@
 import { existsSync, mkdirSync, utimesSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
+import { ticketOfLog } from "@ponos/db"
 import { expect, test } from "vitest"
 
-import { keepRotation, lastRotation, rotate, ticketOfLog } from "../src/rotation.ts"
+import { keepRotation, lastRotation, rotate } from "../src/rotation.ts"
 import { machine, type Machine } from "./support.ts"
 
 /** A log of `size` bytes last written `age` seconds ago. */

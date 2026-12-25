@@ -215,7 +215,7 @@ const orders = await listen(join(state, "daemon.sock"), {
   wake: () => {},
   reload: () => {},
   stop: endSession,
-  asks: consoleAsks(asked),
+  asks: consoleAsks(asked, () => {}),
 })
 // Only a console nobody has claimed has a first connection to come.
 if (serving.console.claimable) next = loaded()

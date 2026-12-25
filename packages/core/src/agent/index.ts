@@ -19,6 +19,7 @@ export {
 export { Answer, type Fetch, Http, type HttpOptions, type Sending, Unanswered, USER_AGENT } from "./http.ts"
 export { load, type Loading, readGithubAccess, readRaw } from "./load.ts"
 export { answered, ChannelError, type Json, object, objects, request, TELEGRAM_API, telegramChats, type Wire, word } from "./messaging.ts"
+export { claudeDefault, type TicketModel, ticketModel } from "./model.ts"
 export { network } from "./networks.ts"
 export {
   cacheDir,

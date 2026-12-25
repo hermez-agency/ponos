@@ -3,8 +3,9 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-import { modelVersionLabel, trim } from "@ponos/core"
-import { claudeDir, installation } from "@ponos/core/agent"
+import { modelVersionLabel } from "../models.ts"
+import { trim } from "../text.ts"
+import { claudeDir, installation } from "./paths.ts"
 
 /**
  * The model Claude Code runs on when nothing is passed, "" when nothing says: it then picks by

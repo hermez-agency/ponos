@@ -11,7 +11,7 @@ import { lstat, unlink } from "node:fs/promises"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-import { logsDir, privateDir, stateDir, writePrivate } from "@ponos/db"
+import { logsDir, privateDir, stateDir, ticketOfLog, writePrivate } from "@ponos/db"
 
 import { namesIn } from "./files.ts"
 import { weigh } from "./folders.ts"
@@ -32,11 +32,6 @@ export interface Rotation {
   cap: number
   /** Still over the ceiling, and all that is left is protected. */
   blocked: boolean
-}
-
-/** The short id of the ticket a log belongs to, "" for one that is nobody's. */
-export function ticketOfLog(name: string): string {
-  return /^\d{8}-\d{6}-([0-9a-f]{8})(?=[-.]|$)/.exec(name)?.[1] ?? ""
 }
 
 /** Bytes under the logs folder. */

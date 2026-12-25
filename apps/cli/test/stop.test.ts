@@ -14,6 +14,7 @@ function going(count: number) {
   seed(at, "waiting")
   const board = new DatabaseSync(join(at.state, "ponos.db"))
   const ids = board.prepare("SELECT id FROM tickets ORDER BY rowid LIMIT ?").all(count).map(({ id }) => String(id))
+  board.exec("UPDATE tickets SET status = 'draft' WHERE status = 'progress'")
   for (const id of ids) board.prepare("UPDATE tickets SET status = 'progress' WHERE id = ?").run(id)
   board.close()
   const lines = Lines.on(at)

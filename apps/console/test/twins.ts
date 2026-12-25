@@ -28,9 +28,19 @@ type Side = keyof Sides<unknown>
 type Of = <T>(sides: Sides<T>) => T
 type Each<T> = T | ((of: Of) => T)
 
+/**
+ * The memories by number. They come the latest first, to the second, and two consoles that write
+ * a moment apart fall on either side of one: their order is `contract.test.ts`'s, on one board.
+ */
+function numbered(body: unknown): unknown {
+  if (typeof body !== "object" || body === null || !("memories" in body) || !Array.isArray(body.memories)) return body
+  const memories: { id: number }[] = body.memories
+  return { ...body, memories: memories.toSorted((one, other) => one.id - other.id) }
+}
+
 /** What of an answer has to be the same: a wait is said, and how long is each one's own. */
 function wire({ status, headers, body }: Answer) {
-  return { status, type: headers["content-type"], waits: "retry-after" in headers, body }
+  return { status, type: headers["content-type"], waits: "retry-after" in headers, body: numbered(body) }
 }
 
 /** The two homes, and what tells a difference from a value each drew for itself. */

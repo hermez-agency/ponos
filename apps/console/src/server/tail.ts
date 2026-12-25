@@ -6,7 +6,8 @@
 import { closeSync, fstatSync, openSync, readdirSync, readSync, statSync } from "node:fs"
 import { join } from "node:path"
 
-import { describeEvent, trimEnd } from "@ponos/core"
+import { describeEvent, round, trimEnd } from "@ponos/core"
+import { ticketOfLog } from "@ponos/db"
 
 import type { Hub } from "./hub.ts"
 
@@ -43,15 +44,18 @@ function bytesOf(descriptor: number, from: number, to: number): Buffer {
   return bytes.subarray(0, readSync(descriptor, bytes, 0, bytes.length, from))
 }
 
-/** The logs written to recently enough to belong to a session in flight, and when. */
-function liveLogs(folder: string): { name: string; written: number }[] {
-  let names: string[]
+/** The session logs, the oldest first: a name opens on its date. */
+export function logNames(folder: string): string[] {
   try {
-    names = readdirSync(folder).filter((name) => name.endsWith(".jsonl")).toSorted()
+    return readdirSync(folder).filter((name) => name.endsWith(".jsonl")).toSorted()
   } catch {
     return []
   }
-  return names.flatMap((name) => {
+}
+
+/** The logs written to recently enough to belong to a session in flight, and when. */
+function liveLogs(folder: string): { name: string; written: number }[] {
+  return logNames(folder).flatMap((name) => {
     const found = statSync(join(folder, name), { throwIfNoEntry: false })
     return found && Date.now() - found.mtimeMs <= IDLE ? [{ name, written: found.mtimeMs }] : []
   })
@@ -72,7 +76,7 @@ function lastLine(descriptor: number, size: number): string {
   return trimEnd(tail.toString("utf8"), "\r\n")
 }
 
-function eventOf(line: string): Record<string, unknown> | null {
+export function eventOf(line: string): Record<string, unknown> | null {
   try {
     const event: unknown = JSON.parse(line)
     return typeof event === "object" && event !== null ? { ...event } : null
@@ -90,9 +94,13 @@ export function answeredLog(path: string): boolean {
   return event ? event["type"] === "result" : /^\s*\{\s*"type"\s*:\s*"result"/.test(last.slice(0, 256))
 }
 
-/** The ticket a log belongs to: `20260830-120000-1a2b3c4d.jsonl` is `1a2b3c4d`'s. */
-function ticketOf(name: string): string {
-  return name.slice(0, -".jsonl".length).split("-").at(-1) ?? ""
+/** How long a ticket's last finished session took, in minutes: its newest log that said its last word. */
+export function lasted(folder: string, short: string): number | null {
+  for (const name of logNames(folder).filter((one) => one.endsWith(`-${short}.jsonl`)).toReversed()) {
+    const { type, duration_ms: took } = eventOf(reading(join(folder, name), "", lastLine)) ?? {}
+    if (type === "result" && typeof took === "number" && took > 0) return round(took / 6000) / 10
+  }
+  return null
 }
 
 /**
@@ -105,7 +113,7 @@ export function activeSessions(folder: string, held: () => boolean): LiveSession
   if (going.length === 0 || !held()) return []
   return going
     .toSorted((one, other) => other.written - one.written)
-    .map(({ name }) => ({ source: ticketOf(name), log: name }))
+    .map(({ name }) => ({ source: ticketOfLog(name), log: name }))
 }
 
 export class Tail {
@@ -152,7 +160,7 @@ export class Tail {
     })
     for (const line of text.split("\n")) {
       for (const step of describeEvent(eventOf(line) ?? {})) {
-        this.#hub.publish("step", { source: ticketOf(log), log, ...step })
+        this.#hub.publish("step", { source: ticketOfLog(log), log, ...step })
       }
     }
   }

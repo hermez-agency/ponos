@@ -35,6 +35,7 @@ beforeAll(async () => {
     const body = await text(asked)
     heard.push([asked.url ?? "", body && JSON.parse(body)])
     if (asked.url === "/pull-request") answer.end(JSON.stringify({ checks: [], files: [] }))
+    else if (asked.url === "/message") answer.end(JSON.stringify({ reached: false }))
     else if (asked.url === "/wake") answer.writeHead(202).end()
   })
   await new Promise<void>((ready) => daemon.listen(join(twins.homes.built.state, "daemon.sock"), ready))
@@ -117,6 +118,45 @@ describe("a card that waits", () => {
     await again()
     expect(body<Panel>(await shown("conflict")).solutions[0]).toMatchObject({ key: "fix", spent: true })
     await twins.post(path, { key: "fix" }, 400)
+  })
+})
+
+const talkPath = (name: string) => `/api/tickets/${drawn[name]}/talk`
+const discussion = (answer: Sides<Answer>) => body<{ messages: { role: string; text: string }[]; waiting: boolean }>(answer)
+const commentsOf = (name: string) => twins.rows("ticket_comments").built.filter(({ ticket }) => ticket === drawn[name])
+
+describe("the discussion of a ticket", () => {
+  test("an answer goes under the question it answers, spelled out", async () => {
+    expect(discussion(await twins.ask("GET", talkPath("asked")))).toMatchObject({ waiting: true })
+    await twins.post(talkPath("asked"), { text: " 2 " })
+    const [question, answer] = commentsOf("asked")
+    expect(answer?.["discussion"], "in the runner's thread").toBe(question?.["discussion"])
+    expect(answer?.["text"]).toContain("Vercel")
+    const { messages, waiting } = discussion(await twins.ask("GET", talkPath("asked")))
+    expect([messages.at(-1)?.role, waiting]).toEqual(["you", false])
+    await twins.post(talkPath("quiet"), { text: "Une remarque.\nSur deux lignes.", mode: "follow" })
+    await twins.post(talkPath("quiet"), { text: "  " }, 400)
+    await twins.ask("GET", `/api/tickets/${drawn["quiet"]}/audit`)
+  })
+
+  test("a change asked for sends the ticket back to work, once", async () => {
+    const path = `/api/tickets/${drawn["written"]}/revise`
+    await twins.post(path, {}, 400)
+    const { told } = body<Panel>(await twins.post(path, { text: "Plus court.\nMerci." }))
+    expect(told).toHaveLength(1)
+    await expect.poll(() => row("written")?.["status"]).toBe("ready")
+    await expect.poll(() => twins.rows("tickets").python.find(({ id }) => id === drawn["written"])?.["status"]).toBe("ready")
+    await twins.post(path, { text: "Encore." }, 400)
+    // The Python says 502, as though the board were away.
+    expect((await ask(twins.address("built"), "POST", `/api/tickets/${NOBODY}/revise`, { headers: KEY, body: { text: "x" } })).status).toBe(404)
+  })
+
+  test("a run that is not there, or of a ticket at work, starts nothing again", async () => {
+    // The Python knows a ticket's status once it has drawn its board.
+    await ask(twins.address("python"), "GET", "/api/board", { headers: KEY })
+    await twins.post("/api/runs/999/fork", { position: 1 }, 404)
+    await twins.post("/api/runs/1/fork", { position: 1 }, 409)
+    await twins.post("/api/runs/1/fork", { position: "x" }, 400)
   })
 })
 

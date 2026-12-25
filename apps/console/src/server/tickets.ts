@@ -33,6 +33,7 @@ import { consoleUrl } from "@ponos/core/agent"
 import {
   beginWatching,
   checkAfter,
+  currentPause,
   getTicket,
   launchWorkflow,
   Ledger,
@@ -48,8 +49,9 @@ import {
   type Writing,
 } from "@ponos/db"
 
+import { Refusal } from "./answers.ts"
 import type { PonosConsole } from "./console.ts"
-import type { StopAction } from "./daemon.ts"
+import type { Launched, StopAction } from "./daemon.ts"
 
 const COLUMNS = new Map<string, string>(Object.entries(STATUS))
 const FINISHED: readonly string[] = [STATUS.done, STATUS.cancelled]
@@ -370,6 +372,18 @@ export class Tickets {
     watch.nudge()
     const results = ticketResultVersions(board, id).map(({ note: _note, ...version }) => version)
     return { id: bare(id), result: results[0]?.text ?? "", results }
+  }
+
+  /** « Run now »: the daemon gives it a free place, or says there is none. Only it runs sessions. */
+  async launch(id: string, force: boolean): Promise<Launched> {
+    const { daemon, state } = this.#console
+    if (currentPause(state)) return { status: "refused", message: "Ponos is paused — resume it first" }
+    try {
+      return await daemon.launch(bare(id), force)
+    } catch (error) {
+      if (!(error instanceof Refusal)) throw error
+      return { status: "refused", message: error.message }
+    }
   }
 
   /**

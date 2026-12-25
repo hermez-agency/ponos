@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -20,6 +21,7 @@ from ponos import (  # noqa: E402
     board_journal,
     config,
     db,
+    disk,
     ideas,
     ids,
     library,
@@ -46,6 +48,26 @@ PICTURE = b"\x89PNG\r\n\x1a\n" + b"\0" * 32
 
 def at(day: int, hour: int = 12) -> str:
     return f"2026-11-{day:02d}T{hour:02d}:00:00+00:00"
+
+
+def session_log(name: str, *events: dict[str, Any], half: bool = True) -> None:
+    """A session's log: its events, then `half` a line, as one that is killed leaves it."""
+    disk.private_dir(state.logs_dir())
+    lines = [json.dumps(event, ensure_ascii=False) for event in events]
+    log = state.logs_dir() / name
+    written = "\n".join([*lines, *(['{"type": "assi'] if half else [])])
+    with disk.open_private(log, "w") as opened:
+        opened.write(written)
+    # Long over: one just written would be read as a session in flight.
+    os.utime(log, ns=(1_794_000_000_123_456_789, 1_794_000_000_123_456_789))
+
+
+def ended(milliseconds: int) -> dict[str, Any]:
+    return {"type": "result", "subtype": "success", "duration_ms": milliseconds, "result": "Fait."}
+
+
+def assistant(*content: dict[str, Any]) -> dict[str, Any]:
+    return {"type": "assistant", "uuid": "u-1", "message": {"content": list(content)}}
 
 
 def workflow(project: str) -> dict[str, str]:
@@ -95,6 +117,35 @@ def seed() -> dict[str, Any]:
                 " VALUES (?, 'x', ?, ?, ?, ?, 0.5)",
                 (second.id, at(9, 10), at(9, 11), status, reason),
             )
+        connection.execute("UPDATE runs SET reported = 'claude-opus-4-8' WHERE id = 1")
+        for position, kind, tool, text, anchor in (
+            (1, "said", "", "Je lis le dépôt.", "u-1"),
+            (2, "tool", "Bash", "pnpm test", ""),
+            (3, "error", "", "un test échoue", "u-2"),
+            (4, "tool", "Edit", "src/a.ts", "u-3"),
+            (5, "said", "", "Corrigé.", "u-4"),
+        ):
+            connection.execute(
+                "INSERT INTO steps (run, position, at, kind, tool, text, anchor)"
+                " VALUES (1, ?, ?, ?, ?, ?, ?)",
+                (position, at(9, 10), kind, tool, text, anchor),
+            )
+    said = voice.Voice("fr")
+    asked = question.parse("WHY: deux choix\nQUESTION: Où ?\nMODE: free\nRESULT: blocked — x")
+    assert asked is not None
+    report = said.report(said.verdict("blocked", "rien"), *said.question(asked))
+    tickets.comment(second.id, f"{said.say('relayed', channel='Telegram')}.\nOui, vas-y.")
+    tickets.comment(second.id, report, author=board.me())
+    call = {"type": "tool_use", "id": "t", "name": "Bash", "input": {"command": "ls"}}
+    session_log(
+        "20261109-100000-1a2b3c4d.jsonl",
+        {"type": "system", "subtype": "init", "model": "claude-opus-4-8"},
+        assistant({"type": "text", "text": "Je lis.\nPuis j’écris."}, call),
+        ended(90_000),
+    )
+    session_log("20261110-100000-ffffffff.jsonl", ended(1))
+    with disk.open_private(state.logs_dir() / "ponos.log", "w") as opened:
+        opened.write("un\ndeux\n\ntrois é\n")
     notifications.add("review", first.id, "Ticket 1")
     notifications.add("blocked", second.id, "Ticket 2 — « prêt »")
     notifications.read(1)
@@ -188,12 +239,18 @@ def cards() -> dict[str, Any]:
     tickets.update(behind, after=[held, late, "f" * 32])
     noted = made("Noté", priority=90, project="", kind="writing")
     state.hold({noted: ("places", "2")})
-    made("Brouillon", status="draft", progress="une ligne", project=words, kind="writing")
+    made("Brouillon", status="draft", progress="une ligne", on_change="préviens-moi", project=words)
     made("Dessiné", status="draft", project=ids.bare(drawn), kind="")
     link = "ponos://session/abc-1?cwd=/x"
     going = made("En cours", status="progress", session=link, agent="ponos@ici")
     state.enter(going, "rebase", "main")
     ran(going, (8, None, "", "", None))
+    with db.transaction() as connection:
+        connection.execute(
+            "UPDATE runs SET reported = 'claude-opus-4-8' WHERE ticket = ?", (going,)
+        )
+    for name, milliseconds in (("20261108", 90_000), ("20261109", 150_000)):
+        session_log(f"{name}-080000-{going[-8:]}.jsonl", ended(milliseconds), half=False)
     asked = made("Bloqué", status="blocked", block="session.question")
     ran(asked, (8, 9, "blocked", "session.question", 0.5), (10, 11, "blocked", "x", 0.25))
     old = made("Bloqué d'avant", status="blocked", kind="writing")
@@ -216,6 +273,20 @@ def cards() -> dict[str, Any]:
         if number < 6:
             ran(closed, (8, 9, "done", "", 1.0 + number / 8))
     made("Annulé", status="cancelled")
+    digest = ids.bare(board.create_row("schedules", "Digest", {}))
+    born = made("Digest — 2026-11-05", status="draft")
+    state.occurred(digest, "born", ticket=born, title="Digest — 2026-11-05")
+    orphan = made("Né d’une récurrence partie", status="draft")
+    state.occurred("e" * 32, "born", ticket=orphan, title="x")
+    before = made("Né avant les liens", status="draft")
+    for ticket, schedule, name in ((orphan, "e" * 32, "Partie"), (before, "", "Digest")):
+        line = {"id": ticket, "ticket": "x", "status": "scheduled", "from": name}
+        state.record({**line, "schedule": schedule})
+    made("Digest — 2026-11-06", status="draft")
+    made("Digest — 2026-12-24", status="draft")
+    prompt = {"id": "a", "type": "prompt", "title": "Écrire", "text": "Écris."}
+    kept = workflows.save("", "Rédaction", code, workflows.read_graph([prompt], []))
+    workflows.launch(kept.id, ticket=made("Lancé", status="draft"), given=(("Brief", "texte"),))
     return {"project": code, "notes": words, "held": held, "review": review}
 
 
@@ -252,6 +323,13 @@ def waiting() -> dict[str, Any]:
     (kept / "pages.txt").write_text("/accueil\n", encoding="utf-8")
     accepted = tickets.create("À valider", project=shop, status="review").id
 
+    written = tickets.create("Rédigé", project=shop, status="review", kind="writing").id
+    busy = tickets.create("En cours", project=shop, status="progress", kind="code").id
+    with db.transaction() as connection:
+        connection.execute(
+            "INSERT INTO runs (ticket, title, started_at) VALUES (?, 'x', ?)", (busy, at(9))
+        )
+
     def idea(title: str, kind: str = "ticket") -> dict[str, Any]:
         detail = {"where": "src", "done": ["Fait", "Testé"], "out": ["Le reste"]}
         about = {"title": title, "description": "Pour voir.\nVraiment."}
@@ -265,6 +343,8 @@ def waiting() -> dict[str, Any]:
     return {
         "shop": shop,
         "away": away,
+        "asked": blocked("Répondre", ask.format("Où ?", "choice", options)),
+        "written": written,
         "options": blocked("Choisir", ask.format("Où ?", "choice", options)),
         "yes": blocked("Doublon", ask.format("Je ferme ce doublon ?", "yes-no", "")),
         "split": blocked(

@@ -6,7 +6,7 @@ import { granted } from "../server/consent.ts"
 const failed = (code: number, message: string) => ({ jsonrpc: "2.0", id: null, error: { code, message } })
 
 /**
- * The MCP server's door, and its keys: the tools behind it are PON-872's. A key first,
+ * The MCP server's door, and its keys: the tools behind it are PON-892's. A key first,
  * whatever is asked: the 401 is what tells a client to connect.
  */
 export const Route = createFileRoute("/mcp")({

@@ -25,7 +25,7 @@ export type Home = ReturnType<typeof home>
 export function twin(at: Home): Home {
   const other = anyHome(afterAll)
   const [from, to] = [at, other].map(({ state }) => dirname(dirname(state)))
-  if (from && to) for (const part of ["state", "config"]) cpSync(join(from, part), join(to, part), { recursive: true })
+  if (from && to) for (const part of ["state", "config"]) cpSync(join(from, part), join(to, part), { preserveTimestamps: true, recursive: true })
   return { ...other, environment: { ...at.environment, ...other.environment } }
 }
 

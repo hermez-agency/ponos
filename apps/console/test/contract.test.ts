@@ -47,7 +47,7 @@ beforeAll(async () => {
   consoles = await pair(at)
 }, 60_000)
 
-const { project, ticket, public: publicId, workflow, run, over, entry, page_file: pageFile, files } = drawn
+const { project, ticket, second: talked, public: publicId, workflow, run, over, entry, page_file: pageFile, files } = drawn
 const [pdf, notes, logo] = files
 const NOBODY = "0".repeat(32)
 
@@ -101,6 +101,33 @@ describe("every reading answers what the Python answers", () => {
     [200, `/api/tickets/${ticket}/previews/accueil-1.png`],
     [404, `/api/tickets/${ticket}/previews/nothing.png`],
     [404, `/api/tickets/${ticket}/previews/..%2F..%2Fponos.db`],
+    [200, `/api/tickets/${talked}`],
+    [404, `/api/tickets/${NOBODY}`],
+    [404, "/api/tickets/PON-999"],
+    [200, `/api/tickets/${ticket}/runs`],
+    [200, `/api/tickets/${talked}/runs`],
+    [200, `/api/tickets/${talked}/talk`],
+    [200, `/api/tickets/${NOBODY}/talk`],
+    [200, "/api/runs/1/steps"],
+    [200, "/api/runs/1/steps?limit=2"],
+    [200, "/api/runs/1/steps?limit=2&before=4"],
+    [200, "/api/runs/1/steps?after=3&limit=0"],
+    [400, "/api/runs/1/steps?after=x"],
+    [404, "/api/runs/999/steps"],
+    [404, "/api/runs/x/steps"],
+    [200, "/api/logs"],
+    [200, "/api/logs?ticket=1a2b3c4d"],
+    [200, "/api/logs?ticket=nobody"],
+    [200, "/api/logs/20261109-100000-1a2b3c4d.jsonl"],
+    [404, "/api/logs/20261101-100000-1a2b3c4d.jsonl"],
+    [404, "/api/logs/x.jsonl"],
+    [404, "/api/logs/ponos.log"],
+    [404, "/api/logs/..%2Fponos.db"],
+    [200, "/api/history"],
+    [200, "/api/service-log"],
+    [200, "/api/service-log?lines=2"],
+    [200, "/api/service-log?lines=0"],
+    [200, "/api/service-log?lines=-3"],
     [200, `/api/files/${pageFile}`],
     [404, `/api/files/${NOBODY}`],
     [200, "/api/settings/folder"],
