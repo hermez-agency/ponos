@@ -65,7 +65,7 @@ export function bench({ files, github, play, runner = {}, text = "", ...given }:
     channels: () => [],
     settled: () => Promise.resolve(),
   }
-  const usage: Usage = { used: () => Promise.resolve({ percent: 0, resetsAt: 0 }), lastRead: () => 0, tokenExpired: () => false }
+  const usage: Usage = { used: () => Promise.resolve({ percent: 0, resetsAt: 0 }), read: () => Promise.resolve(null), lastRead: () => 0, tokenExpired: () => false }
   const make = () =>
     new Runner({
       board: held,

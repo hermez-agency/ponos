@@ -4,6 +4,7 @@ import { readdirSync } from "node:fs"
 import { join } from "node:path"
 
 import { closeJournal, openJournal } from "@ponos/daemon/log.js"
+import { version } from "@ponos/daemon/version.js"
 import { DatabaseError, privateDir, RealStateRefused, tighten } from "@ponos/db"
 
 import { parse, type Values } from "./arguments.ts"
@@ -12,8 +13,9 @@ import { comment, edit, fix, move, on, schedule } from "./commands/acting.ts"
 import { diagnose, list, projects, schedules, subtypes } from "./commands/board.ts"
 import { clean } from "./commands/cleaning.ts"
 import { computer, hook, mcpList, mcpRevoke, mcpToken, open, tailnet, totp } from "./commands/connections.ts"
-import { config, notify } from "./commands/diagnosis.ts"
+import { config, doctor, notify } from "./commands/diagnosis.ts"
 import { pause, resume, stop } from "./commands/halting.ts"
+import { exported, imported, migrateCheck, migrateExport, migrateImport } from "./commands/moving.ts"
 import { chat, chats, history } from "./commands/past.ts"
 import { logs, show } from "./commands/reading.ts"
 import { daemon, run } from "./commands/scheduling.ts"
@@ -24,7 +26,7 @@ import * as vault from "./commands/vault.ts"
 import { Here } from "./here.ts"
 import { secretsOutOfConfig } from "./secrets.ts"
 import { complain, Exit, say } from "./terminal.ts"
-import { version, welcome } from "./welcome.ts"
+import { welcome } from "./welcome.ts"
 
 type Does = (here: Here, given: Values) => number | Promise<number>
 
@@ -73,12 +75,12 @@ const DOES: ReadonlyMap<string, Does> = new Map<string, Does>([
   ["computer", computer],
   ["tailscale", tailnet],
   ["clean", clean],
-  later("doctor", "PON-888"),
-  later("export", "PON-888"),
-  later("import", "PON-888"),
-  later("migrate check", "PON-888"),
-  later("migrate export", "PON-888"),
-  later("migrate import", "PON-888"),
+  ["doctor", doctor],
+  ["export", exported],
+  ["import", imported],
+  ["migrate check", migrateCheck],
+  ["migrate export", migrateExport],
+  ["migrate import", migrateImport],
   later("update", "PON-879"),
   later("extras", "PON-879"),
 ])

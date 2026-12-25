@@ -10,10 +10,9 @@
  */
 
 import { trim } from "@ponos/core"
-import { type Config, OPENROUTER, type PROVIDERS } from "@ponos/core/agent"
+import { type Answer, type Config, type Http, OPENROUTER, type PROVIDERS, Unanswered } from "@ponos/core/agent"
 
 import { isTable } from "./guards/decision.ts"
-import { type Answer, type Http, Unanswered } from "./http.ts"
 import { openrouterBase, routed } from "./openrouter.ts"
 import { textOf } from "./session/stream.ts"
 import { NOT_FOUND, run, TIMED_OUT, which } from "./shell.ts"

@@ -10,9 +10,8 @@ import { join } from "node:path"
 
 import { PonosConsole } from "@ponos/console/alone/console.js"
 import { socketDaemon } from "@ponos/console/alone/daemon.js"
-import { type Config, configDir, ConfigError, installation, type Installation } from "@ponos/core/agent"
+import { type Config, configDir, ConfigError, Http, installation, type Installation } from "@ponos/core/agent"
 import { endSession } from "@ponos/daemon/ending.js"
-import { Http } from "@ponos/daemon/http.js"
 import { Runner } from "@ponos/daemon/runner.js"
 import { ConfigFile, type Database, installedKeyring, openDatabase, stateDir, Vault } from "@ponos/db"
 

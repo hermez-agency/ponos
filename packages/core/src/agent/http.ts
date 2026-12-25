@@ -14,9 +14,8 @@
  */
 
 import { setGlobalProxyFromEnv, STATUS_CODES } from "node:http"
+import { setTimeout as sleep } from "node:timers/promises"
 import { getCACertificates, setDefaultCACertificates } from "node:tls"
-
-import { seconds } from "./shell.ts"
 
 export const USER_AGENT = "ponos"
 /** In seconds: how long a service may say nothing, not how long an answer may take. */
@@ -167,7 +166,7 @@ export class Http {
   readonly #fetch: Fetch
   readonly #pause: (seconds: number) => Promise<void>
 
-  constructor({ fetch = machineFetch, pause = seconds }: HttpOptions = {}) {
+  constructor({ fetch = machineFetch, pause = (seconds) => sleep(seconds * 1000) }: HttpOptions = {}) {
     this.#fetch = fetch
     this.#pause = pause
   }

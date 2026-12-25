@@ -1,12 +1,11 @@
 import { generateKeyPairSync } from "node:crypto"
 import { join } from "node:path"
 
-import { installation } from "@ponos/core/agent"
+import { Http, installation } from "@ponos/core/agent"
 import { Vault } from "@ponos/db"
 
 import { type App, GitHubApps } from "../src/github/app.ts"
 import { GitHubAccess } from "../src/github/token.ts"
-import { Http } from "../src/http.ts"
 import type { Machine } from "./support.ts"
 
 /** The key of an app GitHub never made. */

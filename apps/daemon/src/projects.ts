@@ -154,6 +154,12 @@ export class Resolver {
     return found
   }
 
+  /** Every clone found under the root that has an `origin`. */
+  async repositories(): Promise<string[]> {
+    this.#index ??= this.#indexed()
+    return [...new Set([...(await this.#index).values()].flat())]
+  }
+
   #several(remote: string, clones: readonly string[]): string {
     const where = clones.toSorted().join(", ")
     return `${remote} is the remote of ${clones.length} repositories under ${this.#root}: ${where}`

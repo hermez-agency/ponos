@@ -16,6 +16,7 @@ import { text } from "node:stream/consumers"
 import type { shownIdea } from "@ponos/core"
 
 import { Refusal } from "./answers.ts"
+import type { FixAsked, HealthReport } from "./health.ts"
 
 /** In ms: a session has a minute to go, and a worktree a container filled takes its time to empty. */
 const PATIENCE = 15 * 60_000
@@ -52,6 +53,10 @@ export interface Daemon {
   scoreIdeas: (ids: readonly number[]) => Promise<string>
   /** What GitHub says of a pull request now; empty lists where it says nothing. */
   pullRequest: (url: string) => Promise<PullRequestSaid>
+  /** Whether the installation can run a ticket, checked now. */
+  health: () => Promise<HealthReport>
+  /** Make a fix a check offered, confirmed by whoever asked; what was done. */
+  fixHealth: (asked: FixAsked) => Promise<string>
 }
 
 /** The daemon of this state directory, on its socket. */
@@ -83,5 +88,7 @@ export function socketDaemon(state: string): Daemon {
     findIdeas: async (project) => JSON.parse(await asked("/ideas/find", { project })),
     scoreIdeas: async (ids) => (JSON.parse(await asked("/ideas/score", { ids })) as { error: string }).error,
     pullRequest: async (url) => JSON.parse(await asked("/pull-request", { url })),
+    health: async () => JSON.parse(await asked("/health", {})),
+    fixHealth: async (fix) => (JSON.parse(await asked("/health/fix", { ...fix, confirmed: true })) as { done: string }).done,
   }
 }

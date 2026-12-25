@@ -4,7 +4,21 @@
  */
 
 export { type Conversion, converted, RETIRED, RETIRED_TABLES } from "./conversion.ts"
+export { type Address, desktopAddress } from "./desktop.ts"
+export {
+  check,
+  type CheckDetails,
+  daemonCheck,
+  type Fix,
+  type FixAction,
+  type HealthCheck,
+  noDaemon,
+  problemsIn,
+  serviceCheck,
+} from "./health.ts"
+export { Answer, type Fetch, Http, type HttpOptions, type Sending, Unanswered, USER_AGENT } from "./http.ts"
 export { load, type Loading, readGithubAccess, readRaw } from "./load.ts"
+export { answered, ChannelError, type Json, object, objects, request, TELEGRAM_API, telegramChats, type Wire, word } from "./messaging.ts"
 export { network } from "./networks.ts"
 export {
   cacheDir,
@@ -28,6 +42,7 @@ export {
   SECRETS,
   type Stored,
   VAULT_KEY_VARIABLE,
+  withoutSecrets,
 } from "./secrets.ts"
 export * from "./settings.ts"
 export { hostOf, sameSite } from "./sites.ts"

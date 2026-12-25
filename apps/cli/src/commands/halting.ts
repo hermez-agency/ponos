@@ -15,7 +15,7 @@ import { complain, dim, mistaken, pausedLine, publicName, RED, refused, RESET, s
 import { findTicket, flushMoves, moveTicket, refusing } from "./acting.ts"
 
 /** The tickets whose session is going, oldest first. */
-function running(here: Here): TicketRecord[] {
+export function running(here: Here): TicketRecord[] {
   return listTickets(here.board(), { status: STATUS.running }).toSorted((one, other) => byCodePoint(one.edited_at, other.edited_at))
 }
 

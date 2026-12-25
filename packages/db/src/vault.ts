@@ -61,7 +61,7 @@ const TAG_BYTES = 16
 const VAULT_TIMEOUT_MS = 10_000
 
 /** How close an expiry is before `ponos doctor` says so. */
-const EXPIRING_DAYS = 14
+export const EXPIRING_DAYS = 14
 
 /**
  * A value nobody reads, that tells a wrong key from a right one. What it is bound to says

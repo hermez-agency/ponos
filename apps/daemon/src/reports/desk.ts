@@ -13,6 +13,7 @@ import type { Channel } from "../channels/channel.ts"
 import type { Desk } from "../desk.ts"
 import type { LoginCheck } from "../provider.ts"
 import type { Outcome } from "../session/outcome.ts"
+import type { Reading } from "../usage.ts"
 
 /** Where a moment of a run is told besides the ticket. Never asked in a dry run. */
 export interface Outward {
@@ -86,6 +87,8 @@ export interface Waits {
 export interface Usage {
   /** The share of the window spent, in percent, and when it opens again; null when nobody could say. */
   used: () => Promise<{ percent: number; resetsAt: number } | null>
+  /** Every window the reserve looks at; null when nobody could say. */
+  read: () => Promise<Reading | null>
   /** When it last was read, 0 for never. */
   lastRead: () => number
   /** Did the sign-in's token run out? Stale is not lost: the CLI renews it when it is used. */

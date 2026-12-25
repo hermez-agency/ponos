@@ -2,10 +2,10 @@ import { createDecipheriv, createECDH, createPublicKey, hkdfSync, randomBytes, v
 import { statSync } from "node:fs"
 import { join } from "node:path"
 
+import { Http } from "@ponos/core/agent"
 import { bellOf, pushKey, pushSubscribed, ringBell, subscribePush } from "@ponos/db"
 import { expect, test } from "vitest"
 
-import { Http } from "../src/http.ts"
 import { ringPhones } from "../src/push.ts"
 import { board, machine } from "./support.ts"
 

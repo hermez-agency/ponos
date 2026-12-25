@@ -1,8 +1,8 @@
 /** Every channel the configuration names. */
 
-import type { Notify } from "@ponos/core/agent"
+import type { Notify, Wire } from "@ponos/core/agent"
 
-import type { Channel, Settings, Wire } from "./channel.ts"
+import type { Channel, Settings } from "./channel.ts"
 import { Slack } from "./slack.ts"
 import { Telegram } from "./telegram.ts"
 

@@ -9,9 +9,9 @@
 import { createCipheriv, createECDH, createHash, hkdfSync, randomBytes, sign } from "node:crypto"
 
 import { head } from "@ponos/core"
+import { type Http, Unanswered } from "@ponos/core/agent"
 import { type Bell, type Database, pointOf, pushSubscribed, signingKey, type Subscription, unsubscribePush } from "@ponos/db"
 
-import { type Http, Unanswered } from "./http.ts"
 import { log } from "./log.ts"
 
 /** Who a push service writes to about us, when the console was given no address. */

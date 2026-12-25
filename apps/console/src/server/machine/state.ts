@@ -1,12 +1,11 @@
 /** What the Machine page is drawn from, and the desktop app's icon — `machine.state`, `web/desktop.py`. */
 
-import { inContainer, systemd, which } from "@ponos/core/agent"
+import { desktopAddress, inContainer, systemd, which } from "@ponos/core/agent"
 import { openings, scheduler } from "@ponos/db"
 
 import type { Asking } from "../asking.ts"
 import type { PonosConsole } from "../console.ts"
 import type { BoardTicket } from "../watch.ts"
-import { desktopAddress } from "./desktop.ts"
 
 export async function machineState(console: PonosConsole, asking: Asking) {
   await console.windows.expire()

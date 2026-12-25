@@ -11,7 +11,7 @@ import { statSync } from "node:fs"
 import { join } from "node:path"
 
 import { masked, matchProject } from "@ponos/core"
-import { type Config, configDir, installation, type Installation } from "@ponos/core/agent"
+import { type Config, configDir, desktopAddress, Http, installation, type Installation } from "@ponos/core/agent"
 import {
   Accounts,
   BrowserHolds,
@@ -35,9 +35,9 @@ import {
 import { Attempts, Quota } from "./attempts.ts"
 import { Board } from "./board.ts"
 import { type Daemon, socketDaemon } from "./daemon.ts"
+import { Health } from "./health.ts"
 import { Hub } from "./hub.ts"
 import { Ideas } from "./ideas.ts"
-import { desktopAddress } from "./machine/desktop.ts"
 import { Factor } from "./machine/factor.ts"
 import { Passes } from "./machine/passes.ts"
 import { Panels } from "./machine/unblocking.ts"
@@ -59,6 +59,7 @@ export interface ConsoleOptions {
   machine?: Installation
   /** What answers for the daemon: the one of this state directory, unless a test says otherwise. */
   daemon?: Daemon
+  http?: Http
   /** The board the live stream reads: the one of this console, unless a test says otherwise. */
   source?: BoardSource
   /** For a command of `ponos`, beside the console that may be running: its moves are its own. */
@@ -91,6 +92,8 @@ export class PonosConsole {
   readonly panels: Panels
 
   readonly daemon: Daemon
+  /** The one service a route asks itself: Telegram, at the first connection. */
+  readonly http: Http
   readonly hub = new Hub()
   readonly watch: Watch
   readonly outbox: Outbox
@@ -98,6 +101,7 @@ export class PonosConsole {
   readonly tickets: Tickets
   readonly ideas: Ideas
   readonly schedules: Schedules
+  readonly health: Health
 
   readonly token: string
   entry: SignIn | null
@@ -109,9 +113,10 @@ export class PonosConsole {
 
   #config: { stamp: string; read: Config } | undefined
 
-  constructor({ machine = installation(), daemon, source, alone = false }: ConsoleOptions = {}) {
+  constructor({ machine = installation(), daemon, http = new Http(), source, alone = false }: ConsoleOptions = {}) {
     const { environment } = machine
     this.machine = machine
+    this.http = http
     this.state = stateDir({ ...environment })
     this.vault = new Vault({
       state: this.state,
@@ -161,6 +166,7 @@ export class PonosConsole {
     this.tickets = new Tickets(this)
     this.ideas = new Ideas(this)
     this.schedules = new Schedules(this)
+    this.health = new Health(this)
     this.outbox = new Outbox({
       ...(!alone && { path: join(state, "web", "outbox.json") }),
       board,

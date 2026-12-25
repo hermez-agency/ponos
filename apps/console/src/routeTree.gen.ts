@@ -22,6 +22,8 @@ import { Route as ApiContextRouteImport } from './routes/api/context'
 import { Route as ApiDesktopRouteImport } from './routes/api/desktop'
 import { Route as ApiEstimateRouteImport } from './routes/api/estimate'
 import { Route as ApiEventsRouteImport } from './routes/api/events'
+import { Route as ApiExportRouteImport } from './routes/api/export'
+import { Route as ApiImportRouteImport } from './routes/api/import'
 import { Route as ApiInviteRouteImport } from './routes/api/invite'
 import { Route as ApiLoginRouteImport } from './routes/api/login'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
@@ -33,6 +35,8 @@ import { Route as OauthRegisterRouteImport } from './routes/oauth/register'
 import { Route as OauthTokenRouteImport } from './routes/oauth/token'
 import { Route as ApiAccountsIndexRouteImport } from './routes/api/accounts/index'
 import { Route as ApiFilesFileRouteImport } from './routes/api/files.$file'
+import { Route as ApiHealthIndexRouteImport } from './routes/api/health/index'
+import { Route as ApiHealthFixRouteImport } from './routes/api/health/fix'
 import { Route as ApiHooksKeyRouteImport } from './routes/api/hooks/$key'
 import { Route as ApiIdeasIndexRouteImport } from './routes/api/ideas/index'
 import { Route as ApiIdeasAllRouteImport } from './routes/api/ideas/all'
@@ -165,6 +169,16 @@ const ApiEventsRoute = ApiEventsRouteImport.update({
   path: '/api/events',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiExportRoute = ApiExportRouteImport.update({
+  id: '/api/export',
+  path: '/api/export',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiImportRoute = ApiImportRouteImport.update({
+  id: '/api/import',
+  path: '/api/import',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiInviteRoute = ApiInviteRouteImport.update({
   id: '/api/invite',
   path: '/api/invite',
@@ -218,6 +232,16 @@ const ApiAccountsIndexRoute = ApiAccountsIndexRouteImport.update({
 const ApiFilesFileRoute = ApiFilesFileRouteImport.update({
   id: '/api/files/$file',
   path: '/api/files/$file',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHealthIndexRoute = ApiHealthIndexRouteImport.update({
+  id: '/api/health/',
+  path: '/api/health/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHealthFixRoute = ApiHealthFixRouteImport.update({
+  id: '/api/health/fix',
+  path: '/api/health/fix',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHooksKeyRoute = ApiHooksKeyRouteImport.update({
@@ -583,6 +607,8 @@ export interface FileRoutesByFullPath {
   '/api/desktop': typeof ApiDesktopRoute
   '/api/estimate': typeof ApiEstimateRoute
   '/api/events': typeof ApiEventsRoute
+  '/api/export': typeof ApiExportRoute
+  '/api/import': typeof ApiImportRoute
   '/api/invite': typeof ApiInviteRoute
   '/api/login': typeof ApiLoginRoute
   '/api/mcp': typeof ApiMcpRoute
@@ -593,6 +619,7 @@ export interface FileRoutesByFullPath {
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/token': typeof OauthTokenRoute
   '/api/files/$file': typeof ApiFilesFileRoute
+  '/api/health/fix': typeof ApiHealthFixRoute
   '/api/hooks/$key': typeof ApiHooksKeyRoute
   '/api/ideas/all': typeof ApiIdeasAllRoute
   '/api/ideas/generate': typeof ApiIdeasGenerateRoute
@@ -612,6 +639,7 @@ export interface FileRoutesByFullPath {
   '/api/vault/lock': typeof ApiVaultLockRoute
   '/api/vault/unlock': typeof ApiVaultUnlockRoute
   '/api/accounts/': typeof ApiAccountsIndexRoute
+  '/api/health/': typeof ApiHealthIndexRoute
   '/api/ideas/': typeof ApiIdeasIndexRoute
   '/api/invitations/': typeof ApiInvitationsIndexRoute
   '/api/library/': typeof ApiLibraryIndexRoute
@@ -675,6 +703,8 @@ export interface FileRoutesByTo {
   '/api/desktop': typeof ApiDesktopRoute
   '/api/estimate': typeof ApiEstimateRoute
   '/api/events': typeof ApiEventsRoute
+  '/api/export': typeof ApiExportRoute
+  '/api/import': typeof ApiImportRoute
   '/api/invite': typeof ApiInviteRoute
   '/api/login': typeof ApiLoginRoute
   '/api/mcp': typeof ApiMcpRoute
@@ -685,6 +715,7 @@ export interface FileRoutesByTo {
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/token': typeof OauthTokenRoute
   '/api/files/$file': typeof ApiFilesFileRoute
+  '/api/health/fix': typeof ApiHealthFixRoute
   '/api/hooks/$key': typeof ApiHooksKeyRoute
   '/api/ideas/all': typeof ApiIdeasAllRoute
   '/api/ideas/generate': typeof ApiIdeasGenerateRoute
@@ -704,6 +735,7 @@ export interface FileRoutesByTo {
   '/api/vault/lock': typeof ApiVaultLockRoute
   '/api/vault/unlock': typeof ApiVaultUnlockRoute
   '/api/accounts': typeof ApiAccountsIndexRoute
+  '/api/health': typeof ApiHealthIndexRoute
   '/api/ideas': typeof ApiIdeasIndexRoute
   '/api/invitations': typeof ApiInvitationsIndexRoute
   '/api/library': typeof ApiLibraryIndexRoute
@@ -768,6 +800,8 @@ export interface FileRoutesById {
   '/api/desktop': typeof ApiDesktopRoute
   '/api/estimate': typeof ApiEstimateRoute
   '/api/events': typeof ApiEventsRoute
+  '/api/export': typeof ApiExportRoute
+  '/api/import': typeof ApiImportRoute
   '/api/invite': typeof ApiInviteRoute
   '/api/login': typeof ApiLoginRoute
   '/api/mcp': typeof ApiMcpRoute
@@ -778,6 +812,7 @@ export interface FileRoutesById {
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/token': typeof OauthTokenRoute
   '/api/files/$file': typeof ApiFilesFileRoute
+  '/api/health/fix': typeof ApiHealthFixRoute
   '/api/hooks/$key': typeof ApiHooksKeyRoute
   '/api/ideas/all': typeof ApiIdeasAllRoute
   '/api/ideas/generate': typeof ApiIdeasGenerateRoute
@@ -797,6 +832,7 @@ export interface FileRoutesById {
   '/api/vault/lock': typeof ApiVaultLockRoute
   '/api/vault/unlock': typeof ApiVaultUnlockRoute
   '/api/accounts/': typeof ApiAccountsIndexRoute
+  '/api/health/': typeof ApiHealthIndexRoute
   '/api/ideas/': typeof ApiIdeasIndexRoute
   '/api/invitations/': typeof ApiInvitationsIndexRoute
   '/api/library/': typeof ApiLibraryIndexRoute
@@ -862,6 +898,8 @@ export interface FileRouteTypes {
     | '/api/desktop'
     | '/api/estimate'
     | '/api/events'
+    | '/api/export'
+    | '/api/import'
     | '/api/invite'
     | '/api/login'
     | '/api/mcp'
@@ -872,6 +910,7 @@ export interface FileRouteTypes {
     | '/oauth/register'
     | '/oauth/token'
     | '/api/files/$file'
+    | '/api/health/fix'
     | '/api/hooks/$key'
     | '/api/ideas/all'
     | '/api/ideas/generate'
@@ -891,6 +930,7 @@ export interface FileRouteTypes {
     | '/api/vault/lock'
     | '/api/vault/unlock'
     | '/api/accounts/'
+    | '/api/health/'
     | '/api/ideas/'
     | '/api/invitations/'
     | '/api/library/'
@@ -954,6 +994,8 @@ export interface FileRouteTypes {
     | '/api/desktop'
     | '/api/estimate'
     | '/api/events'
+    | '/api/export'
+    | '/api/import'
     | '/api/invite'
     | '/api/login'
     | '/api/mcp'
@@ -964,6 +1006,7 @@ export interface FileRouteTypes {
     | '/oauth/register'
     | '/oauth/token'
     | '/api/files/$file'
+    | '/api/health/fix'
     | '/api/hooks/$key'
     | '/api/ideas/all'
     | '/api/ideas/generate'
@@ -983,6 +1026,7 @@ export interface FileRouteTypes {
     | '/api/vault/lock'
     | '/api/vault/unlock'
     | '/api/accounts'
+    | '/api/health'
     | '/api/ideas'
     | '/api/invitations'
     | '/api/library'
@@ -1046,6 +1090,8 @@ export interface FileRouteTypes {
     | '/api/desktop'
     | '/api/estimate'
     | '/api/events'
+    | '/api/export'
+    | '/api/import'
     | '/api/invite'
     | '/api/login'
     | '/api/mcp'
@@ -1056,6 +1102,7 @@ export interface FileRouteTypes {
     | '/oauth/register'
     | '/oauth/token'
     | '/api/files/$file'
+    | '/api/health/fix'
     | '/api/hooks/$key'
     | '/api/ideas/all'
     | '/api/ideas/generate'
@@ -1075,6 +1122,7 @@ export interface FileRouteTypes {
     | '/api/vault/lock'
     | '/api/vault/unlock'
     | '/api/accounts/'
+    | '/api/health/'
     | '/api/ideas/'
     | '/api/invitations/'
     | '/api/library/'
@@ -1139,6 +1187,8 @@ export interface RootRouteChildren {
   ApiDesktopRoute: typeof ApiDesktopRoute
   ApiEstimateRoute: typeof ApiEstimateRoute
   ApiEventsRoute: typeof ApiEventsRoute
+  ApiExportRoute: typeof ApiExportRoute
+  ApiImportRoute: typeof ApiImportRoute
   ApiInviteRoute: typeof ApiInviteRoute
   ApiLoginRoute: typeof ApiLoginRoute
   ApiMcpRoute: typeof ApiMcpRoute
@@ -1149,6 +1199,7 @@ export interface RootRouteChildren {
   OauthRegisterRoute: typeof OauthRegisterRoute
   OauthTokenRoute: typeof OauthTokenRoute
   ApiFilesFileRoute: typeof ApiFilesFileRoute
+  ApiHealthFixRoute: typeof ApiHealthFixRoute
   ApiHooksKeyRoute: typeof ApiHooksKeyRoute
   ApiIdeasAllRoute: typeof ApiIdeasAllRoute
   ApiIdeasGenerateRoute: typeof ApiIdeasGenerateRoute
@@ -1168,6 +1219,7 @@ export interface RootRouteChildren {
   ApiVaultLockRoute: typeof ApiVaultLockRoute
   ApiVaultUnlockRoute: typeof ApiVaultUnlockRoute
   ApiAccountsIndexRoute: typeof ApiAccountsIndexRoute
+  ApiHealthIndexRoute: typeof ApiHealthIndexRoute
   ApiIdeasIndexRoute: typeof ApiIdeasIndexRoute
   ApiInvitationsIndexRoute: typeof ApiInvitationsIndexRoute
   ApiLibraryIndexRoute: typeof ApiLibraryIndexRoute
@@ -1311,6 +1363,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiEventsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/export': {
+      id: '/api/export'
+      path: '/api/export'
+      fullPath: '/api/export'
+      preLoaderRoute: typeof ApiExportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/import': {
+      id: '/api/import'
+      path: '/api/import'
+      fullPath: '/api/import'
+      preLoaderRoute: typeof ApiImportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/invite': {
       id: '/api/invite'
       path: '/api/invite'
@@ -1386,6 +1452,20 @@ declare module '@tanstack/react-router' {
       path: '/api/files/$file'
       fullPath: '/api/files/$file'
       preLoaderRoute: typeof ApiFilesFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/health/': {
+      id: '/api/health/'
+      path: '/api/health'
+      fullPath: '/api/health/'
+      preLoaderRoute: typeof ApiHealthIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/health/fix': {
+      id: '/api/health/fix'
+      path: '/api/health/fix'
+      fullPath: '/api/health/fix'
+      preLoaderRoute: typeof ApiHealthFixRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/hooks/$key': {
@@ -1867,6 +1947,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDesktopRoute: ApiDesktopRoute,
   ApiEstimateRoute: ApiEstimateRoute,
   ApiEventsRoute: ApiEventsRoute,
+  ApiExportRoute: ApiExportRoute,
+  ApiImportRoute: ApiImportRoute,
   ApiInviteRoute: ApiInviteRoute,
   ApiLoginRoute: ApiLoginRoute,
   ApiMcpRoute: ApiMcpRoute,
@@ -1877,6 +1959,7 @@ const rootRouteChildren: RootRouteChildren = {
   OauthRegisterRoute: OauthRegisterRoute,
   OauthTokenRoute: OauthTokenRoute,
   ApiFilesFileRoute: ApiFilesFileRoute,
+  ApiHealthFixRoute: ApiHealthFixRoute,
   ApiHooksKeyRoute: ApiHooksKeyRoute,
   ApiIdeasAllRoute: ApiIdeasAllRoute,
   ApiIdeasGenerateRoute: ApiIdeasGenerateRoute,
@@ -1896,6 +1979,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiVaultLockRoute: ApiVaultLockRoute,
   ApiVaultUnlockRoute: ApiVaultUnlockRoute,
   ApiAccountsIndexRoute: ApiAccountsIndexRoute,
+  ApiHealthIndexRoute: ApiHealthIndexRoute,
   ApiIdeasIndexRoute: ApiIdeasIndexRoute,
   ApiInvitationsIndexRoute: ApiInvitationsIndexRoute,
   ApiLibraryIndexRoute: ApiLibraryIndexRoute,

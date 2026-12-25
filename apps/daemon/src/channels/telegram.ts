@@ -7,11 +7,10 @@
  * has every permission: `allowed_users` narrows it to named people.
  */
 
-import { byCodePoint } from "@ponos/db"
+import { answered, ChannelError, type Json, object, objects, request, TELEGRAM_API, word } from "@ponos/core/agent"
 
-import { answered, Channel, ChannelError, type Incoming, type Json, object, objects, type Reply, request, type Wire, word } from "./channel.ts"
+import { Channel, type Incoming, type Reply } from "./channel.ts"
 
-const API = "https://api.telegram.org"
 /** Past 4096 characters the whole call is refused: a long question would arrive as nothing. */
 const LIMIT = 3900
 /** What a bot may download; a voice message that long is not a ticket. */
@@ -22,7 +21,7 @@ export class Telegram extends Channel {
   protected readonly fallback = true
 
   async #call(method: string, payload: Json): Promise<unknown> {
-    const { description, ok, result } = await request(this.wire, `${API}/bot${this.token}/${method}`, { payload })
+    const { description, ok, result } = await request(this.wire, `${TELEGRAM_API}/bot${this.token}/${method}`, { payload })
     if (!ok) throw new ChannelError(word(description) || `${method} refused`)
     return result
   }
@@ -76,7 +75,7 @@ export class Telegram extends Channel {
     const path = word(object(await this.#call("getFile", { file_id: audio }))["file_path"])
     if (!path) throw new ChannelError("getFile named no file")
     const { body, status } = await answered(() =>
-      this.wire.http.send("GET", `${API}/file/bot${this.token}/${path}`, { timeout: 30, limit: MOST_AUDIO }),
+      this.wire.http.send("GET", `${TELEGRAM_API}/file/bot${this.token}/${path}`, { timeout: 30, limit: MOST_AUDIO }),
     )
     if (status >= 400) throw new ChannelError(`${status} the recording could not be downloaded`)
     return { audio: body, type: /\.og[ag]$/.test(path) ? "audio/ogg" : "" }
@@ -88,21 +87,4 @@ export class Telegram extends Channel {
     const name = word(chat["title"]) || word(chat["first_name"]) || word(chat["username"]) || this.where
     return `@${word(me["username"]) || "bot"} → ${name}`
   }
-}
-
-/**
- * Who has written to this bot lately: a chat's id is nothing anybody knows by heart. The
- * updates are not consumed, so that pairing twice still sees the message.
- */
-export async function telegramChats(wire: Wire, token: string): Promise<{ id: string; name: string }[]> {
-  const { description, ok, result } = await request(wire, `${API}/bot${token}/getUpdates`, { payload: { timeout: 0 } })
-  if (!ok) throw new ChannelError(word(description) || "getUpdates refused")
-  const found = new Map<string, string>()
-  for (const { message } of objects(result)) {
-    const chat = object(object(message)["chat"])
-    const id = word(chat["id"])
-    const person = [chat["first_name"], chat["last_name"]].map(word).filter(Boolean).join(" ")
-    if (id) found.set(id, word(chat["title"]) || person || word(chat["username"]) || "chat")
-  }
-  return [...found].map(([id, name]) => ({ id, name })).toSorted((one, other) => byCodePoint(one.id, other.id))
 }

@@ -42,6 +42,9 @@ export interface Migration {
 /** Appended to, never edited. Empty until the switch: see above. */
 export const MIGRATIONS: readonly Migration[] = []
 
+/** The version of a file this code has brought up to date. */
+export const KNOWN_VERSION = BASELINE.length + MIGRATIONS.length
+
 /** How many copies taken before a migration stay beside the file. */
 const BACKUPS_KEPT = 3
 
@@ -122,8 +125,9 @@ function create(client: DatabaseSync): void {
   for (const name of BASELINE) remember(client, name)
   const now = preciseStamp()
   client
-    .prepare("INSERT INTO board_pages (id, collection, title, created, edited) VALUES (?, 'projects', ?, ?, ?)")
-    .run(PROJECTLESS_ID, PROJECTLESS_NAMES.en, now, now)
+    .prepare("INSERT INTO board_pages (id, collection, title, properties, created, edited) VALUES (?, 'projects', ?, ?, ?, ?)")
+    // Spelled as the Python spells it: an import compares the two as text.
+    .run(PROJECTLESS_ID, PROJECTLESS_NAMES.en, '{"Shelved":false}', now, now)
   client.exec(`PRAGMA user_version = ${BASELINE.length}`)
 }
 

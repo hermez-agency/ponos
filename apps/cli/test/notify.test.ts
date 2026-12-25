@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-import { Http } from "@ponos/daemon/http.js"
+import { Http } from "@ponos/core/agent"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
 import { home } from "../../console/test/support.ts"

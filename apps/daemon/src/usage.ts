@@ -13,9 +13,8 @@ import { homedir } from "node:os"
 import { join } from "node:path"
 
 import { trim } from "@ponos/core"
-import { expanded } from "@ponos/core/agent"
+import { expanded, type Http, Unanswered } from "@ponos/core/agent"
 
-import { type Http, Unanswered } from "./http.ts"
 import type { Usage } from "./reports/desk.ts"
 import { nowSeconds } from "./reports/time.ts"
 

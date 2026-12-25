@@ -6,9 +6,10 @@
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs"
 import { createServer } from "node:http"
 import { join } from "node:path"
+import { json } from "node:stream/consumers"
 
 import { PROPERTIES, shownIdea, STATUS } from "@ponos/core"
-import { installation } from "@ponos/core/agent"
+import { check, type HealthCheck, Http, installation } from "@ponos/core/agent"
 import {
   beginPause,
   currentPause,
@@ -29,6 +30,7 @@ import type { serve as Serve } from "../src/server.ts"
 import type { Call } from "../src/server/answers.ts"
 import type { Daemon, StopAction } from "../src/server/daemon.ts"
 import { eventStream } from "../src/server/events.ts"
+import type { FixAsked } from "../src/server/health.ts"
 import { type Channel, encoded, Hub, type HubEvent } from "../src/server/hub.ts"
 import { ideaCalendar } from "../src/server/idea-plan.ts"
 import { Outbox } from "../src/server/outbox.ts"
@@ -362,6 +364,8 @@ async function serving({ alone = false, said = {}, ...options }: Partial<ServeOp
     findIdeas: () => Promise.reject(new Error("no idea was asked for")),
     scoreIdeas: async () => "",
     pullRequest: async () => ({ checks: [], files: [] }),
+    health: async () => ({ checks: [], problems: 0, checked_at: "" }),
+    fixHealth: async () => "",
     ...said,
   }
   const machine = installation({ ...at.environment, PONOS_WEB_TOKEN: "tok" })
@@ -487,6 +491,117 @@ test("the calendar is given the passes to come, and none once it is off", async 
   expect(calendar.upcoming.length).toBeGreaterThan(100)
   writeFileSync(file, '[runner]\nideas_schedule = "off"\n')
   expect(ideaCalendar(served)).toEqual({ active: false, next: "", last: "", upcoming: [] })
+})
+
+// -- the health ------------------------------------------------------------------
+
+const wrong = (said: string) => check("claude.installed", "error", "Claude Code", said)
+const reported = (...checks: HealthCheck[]) => ({ checks, problems: checks.length, checked_at: "2026-12-25T10:00:00.000Z" })
+
+test("the health held is given at once, checked again behind it once it is old, and told to the pages", async () => {
+  const said = ["first", "second", "third", "fourth"].map((one) => reported(wrong(one)))
+  let asked = 0
+  const health = async () => said[asked++] ?? reported()
+  const { address, at, console: served } = await serving({ said: { health } })
+  const get = async (query = "") => (await ask(address, "GET", `/api/health${query}`, { headers: KEY })).body
+  expect(await get()).toEqual(said[0])
+  expect(await get()).toEqual(said[0])
+  expect(await get("?fresh=true")).toEqual(said[1])
+  const channel = served.hub.subscribe()
+  const now = Date.now()
+  vi.spyOn(Date, "now").mockReturnValue(now + 301_000)
+  expect(await get(), "past its time, still the one given").toEqual(said[1])
+  await expect.poll(() => asked).toBe(3)
+  vi.restoreAllMocks()
+  expect((await sent(channel)).filter(({ kind }) => kind === "health").map(({ payload }) => payload)).toEqual([said[2]])
+  // A setting saved since: what is held is about another configuration.
+  writeFileSync(join(at.config, "config.toml"), "[runner]\nmax_concurrent = 3\n")
+  expect(await get()).toEqual(said[3])
+  expect((await ask(address, "GET", "/api/health?fresh=perhaps", { headers: KEY })).status).toBe(400)
+})
+
+test("a fix is made once confirmed, signed, and what it changed is checked again", async () => {
+  const fixed: FixAsked[] = []
+  const fixHealth = async (one: FixAsked) => {
+    fixed.push(one)
+    return "3 entries tightened"
+  }
+  const { post } = await serving({ said: { fixHealth } })
+  const asked = { action: "state_private", target: "" }
+  expect((await post("/api/health/fix", asked)).status).toBe(400)
+  expect((await post("/api/health/fix", { ...asked, confirmed: "yes" })).status).toBe(400)
+  expect((await post("/api/health/fix", { ...asked, confirmed: true })).body).toMatchObject({ done: "3 entries tightened", problems: 0 })
+  // A write to the vault: this browser has not unlocked it.
+  const everywhere = { action: "vault_every_project", target: "NPM_TOKEN", confirmed: true }
+  expect(await post("/api/health/fix", everywhere)).toMatchObject({ status: 403, body: { locked: true } })
+  expect(fixed).toEqual([{ ...asked, by: "token" }])
+})
+
+test("with no daemon, the one check is the daemon itself, and it is not held", async () => {
+  // No `systemctl` in reach: this machine's own is never asked.
+  const bin = folder()
+  vi.stubEnv("PATH", bin)
+  onTestFinished(() => void vi.unstubAllEnvs())
+  const { at, address, post } = await serving({ alone: true })
+  const get = async () => (await ask(address, "GET", "/api/health", { headers: KEY })).body
+  expect(await get()).toMatchObject({ problems: 0, checks: [{ code: "machine.runner", state: "warn" }] })
+  writeFileSync(join(bin, "systemctl"), '#!/bin/sh\ncase "$*" in *is-enabled*) echo enabled;; *) echo ActiveState=failed;; esac\n', { mode: 0o755 })
+  expect(await get()).toMatchObject({ problems: 1, checks: [{ code: "machine.runner", state: "error", params: { state: "failed" } }] })
+  expect((await post("/api/health/fix", { action: "state_private", confirmed: true })).status).toBe(503)
+
+  const heard: unknown[] = []
+  const daemon = createServer((asking, answering) => {
+    void (asking.url === "/wake" ? Promise.resolve() : json(asking)).then((body) => {
+      if (asking.url !== "/wake") heard.push([asking.url, body])
+      answering.end(JSON.stringify(asking.url === "/health/fix" ? { done: "done" } : reported()))
+    })
+  })
+  await new Promise<void>((ready) => daemon.listen(join(at.state, "daemon.sock"), ready))
+  onTestFinished(() => void daemon.close())
+  expect(await get()).toEqual(reported())
+  await post("/api/health/fix", { action: "state_private", confirmed: true })
+  expect(heard).toEqual([
+    ["/health", {}],
+    ["/health/fix", { action: "state_private", target: "", by: "token", confirmed: true }],
+    ["/health", {}],
+  ])
+})
+
+// -- the first connection ------------------------------------------------------------
+
+test.each<[string, object, string, object]>([
+  ["one chat", { ok: true, result: [{ message: { chat: { id: 42, first_name: "Sal" } } }] }, "", { chat: "42" }],
+  ["nobody", { ok: true, result: [] }, "nobody has written to that bot yet", {}],
+  [
+    "two chats",
+    { ok: true, result: [{ message: { chat: { id: 42 } } }, { message: { chat: { id: -7, title: "Team" } } }] },
+    "several chats have written to that bot",
+    {},
+  ],
+  ["a token refused", { ok: false, description: "Unauthorized" }, "Telegram refused: Unauthorized", {}],
+])("the Telegram chat is read back from the bot at the first connection: %s", async (_, said, problem, saved) => {
+  const at = home()
+  writeFileSync(join(at.config, "config.toml"), "")
+  const asked: string[] = []
+  const http = new Http({
+    pause: () => Promise.resolve(),
+    fetch: ({ url }) => {
+      asked.push(url)
+      return Promise.resolve(Response.json(said))
+    },
+  })
+  const open = await serve({ assets: new URL("client", built).pathname, machine: installation(at.environment), port: 0, say: () => {}, http })
+  if (typeof open === "number") throw new Error("the console did not open")
+  onTestFinished(open.close)
+  const body = { email: "me@example.com", password: "one I remember", telegram_token: "1:abc" }
+  const answer = await ask(open.address, "POST", "/api/setup", { body })
+  expect(answer).toMatchObject({ status: 200, body: { email: "me@example.com", problem: expect.stringContaining(problem) } })
+  expect((answer.body as { steps: string[][] }).steps.slice(1)).toEqual(problem ? [] : [["created", "Telegram is paired with “Sal” (42)"]])
+  if (!problem) expect((answer.body as { problem: string }).problem).toBe("")
+  const { telegram } = open.console.config.notify
+  expect({ ...telegram, token: "" }).toMatchObject(saved)
+  expect(telegram["chat"] ?? "").toBe((saved as { chat?: string }).chat ?? "")
+  expect(asked, "asked once, and only of Telegram").toEqual([expect.stringMatching(/^https:\/\/api\.telegram\.org\/bot1:abc\/getUpdates/)])
 })
 
 test("a console that has a board to draw tells it to its browsers", async () => {
