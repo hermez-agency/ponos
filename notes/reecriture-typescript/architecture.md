@@ -345,10 +345,22 @@ pèsent pareil.
   `workflow-runs.test.ts` tuent le démon pour le vérifier.
 - **`ending.ts` arrête une session pour la console** (`POST /stop/<ticket>/<pause|abandon>`, sur le socket des
   ordres) : la demander, attendre qu'elle rende la main, puis garder son travail ou le jeter.
-- **`asks.ts` est ce que la console demande et attend** (`POST /ideas/find`, `/ideas/score`, `/pull-request`) :
+- **`asks.ts` est ce que la console demande et attend** (`POST /ideas/find`, `/ideas/score`, `/pull-request`,
+  `/health`, `/health/fix`) :
   du JSON dans les deux sens, un refus avec le statut de sa raison.
 - **Les règles sans disque sont dans `core`** (`decisions.ts`, `ideas.ts`, `idea-schedule.ts`), pour que la
   console les partage.
+
+## La santé et les archives
+
+Écrit par PON-888.
+
+- **La santé est au démon** (`apps/daemon/src/health/`, une section par module) : il tient les jetons, les dépôts et les
+  sessions que les vérifications lisent. La console la demande par le socket, `ponos doctor` la fait dans son propre
+  processus. La forme d'une vérification, et celle qui dit que le démon ne tourne pas, sont dans `core/agent`, où la console
+  les prend sans importer le démon ; `http.ts` et `messaging.ts` (le chat Telegram) y sont pour la même raison.
+- **Une archive est à la base** (`packages/db/src/transfer.ts`, `zip.ts`) : la console et la commande l'écrivent et la
+  relisent. **Un déménagement est au démon** (`migration.ts`, `tar.ts`) : il emporte l'état, le coffre et les profils.
 
 ## La Machine
 

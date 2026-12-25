@@ -117,7 +117,7 @@ export function running(on: Machine, { text = "", secrets, resources, tidy, ...g
     },
     journals: new Map(),
     waits: waitsInMemory(),
-    usage: { used: () => Promise.resolve({ percent: 0, resetsAt: 0 }), lastRead: () => 0, tokenExpired: () => false },
+    usage: { used: () => Promise.resolve({ percent: 0, resetsAt: 0 }), read: () => Promise.resolve(null), lastRead: () => 0, tokenExpired: () => false },
     login: () => Promise.resolve({ ok: true, said: "", endsAt: 0, answered: true }),
     spentToday: () => new Spending(held, on.state, () => {}).today(),
     spending: new Spending(held, on.state, (message) => void told.said.push(message)),

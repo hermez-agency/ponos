@@ -61,7 +61,7 @@ test("one that stays says why once, and an answer nobody can read says nothing",
 })
 
 test("not asked for, dry, under the reserve or just read: nothing is spent", async () => {
-  const usage = { used: () => Promise.resolve({ percent: 99, resetsAt: Date.now() / 1000 + 3600 }), lastRead: () => Date.now() / 1000, tokenExpired: () => false }
+  const usage = { used: () => Promise.resolve({ percent: 99, resetsAt: Date.now() / 1000 + 3600 }), read: () => Promise.resolve(null), lastRead: () => Date.now() / 1000, tokenExpired: () => false }
   const gates: BenchOptions[] = [
     { runner: { unblock: false } },
     { dryRun: true },

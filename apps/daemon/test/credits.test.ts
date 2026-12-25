@@ -99,7 +99,7 @@ describe("what stops a pass from starting anything", () => {
     let percent = 96
     const resetsAt = nowSeconds() + HOUR
     const { desk, allowance } = scene({
-      usage: { used: () => Promise.resolve({ percent, resetsAt }), lastRead: () => 0, tokenExpired: () => false },
+      usage: { used: () => Promise.resolve({ percent, resetsAt }), read: () => Promise.resolve(null), lastRead: () => 0, tokenExpired: () => false },
     })
     set(desk, { credit_reserve_percent: 5 })
     expect([await allowance.underReserve(), await allowance.underReserve()]).toEqual([resetsAt, resetsAt])
@@ -110,7 +110,7 @@ describe("what stops a pass from starting anything", () => {
   })
 
   it("says once that nobody could read the usage, and stops nothing", async () => {
-    const usage = { used: () => Promise.resolve(null), lastRead: () => 0, tokenExpired: () => false }
+    const usage = { used: () => Promise.resolve(null), read: () => Promise.resolve(null), lastRead: () => 0, tokenExpired: () => false }
     const { desk, allowance } = scene({ usage })
     expect([await allowance.reserve(), await allowance.reserve()]).toEqual([0, 0])
     expect(desk.said.filter((line) => line.includes("usage unknown"))).toHaveLength(1)
@@ -119,7 +119,7 @@ describe("what stops a pass from starting anything", () => {
   })
 
   it("blames the sign-in when the usage went unread because it is gone", async () => {
-    const usage = { used: () => Promise.resolve(null), lastRead: () => 0, tokenExpired: () => true }
+    const usage = { used: () => Promise.resolve(null), read: () => Promise.resolve(null), lastRead: () => 0, tokenExpired: () => true }
     const { desk, allowance } = scene({ usage, login: () => Promise.resolve({ ...LOGIN, ok: false }) })
     expect(await allowance.reserve()).toBe(desk.waits.held("login"))
     expect(desk.said.join()).not.toContain("usage unknown")

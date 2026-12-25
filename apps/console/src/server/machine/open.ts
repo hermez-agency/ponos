@@ -1,11 +1,11 @@
 /** A door of the machine, confirmed: the locks of `machine_open` in `web/app.py`, in their order. */
 
+import { desktopAddress } from "@ponos/core/agent"
 import { recordOpening } from "@ponos/db"
 
 import { Refusal } from "../answers.ts"
 import type { Asking } from "../asking.ts"
 import type { PonosConsole } from "../console.ts"
-import { desktopAddress } from "./desktop.ts"
 import { type Door, DOORS } from "./passes.ts"
 
 export interface Confirmed {

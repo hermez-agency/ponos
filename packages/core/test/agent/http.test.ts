@@ -3,7 +3,7 @@ import { type AddressInfo, createServer as listen, type Server } from "node:net"
 
 import { expect, onTestFinished, test } from "vitest"
 
-import { Http, type Sending, Unanswered } from "../src/http.ts"
+import { Http, type Sending, Unanswered } from "../../src/agent/http.ts"
 
 const URL = "https://example.test/x"
 

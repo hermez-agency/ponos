@@ -8,12 +8,11 @@
  */
 
 import type { Voice } from "@ponos/core"
-import type { Config } from "@ponos/core/agent"
+import type { Config, Http, Wire } from "@ponos/core/agent"
 import { bellOf, type Database, type Masking, ringBell } from "@ponos/db"
 
-import { type Channel, type Wire } from "./channels/channel.ts"
+import type { Channel } from "./channels/channel.ts"
 import { openChannels } from "./channels/open.ts"
-import type { Http } from "./http.ts"
 import { log } from "./log.ts"
 import { notify } from "./notify.ts"
 import { ringPhones } from "./push.ts"

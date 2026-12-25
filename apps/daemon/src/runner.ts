@@ -14,7 +14,7 @@
 import { hostname } from "node:os"
 
 import { actsInBrowser, type Agent, type Goal, type Kind, kindOf, splitPage, trim, TYPES, Voice } from "@ponos/core"
-import { type Config, consoleUrl, inContainer, type Installation } from "@ponos/core/agent"
+import { type Config, consoleUrl, Http, inContainer, type Installation } from "@ponos/core/agent"
 import {
   agentOf,
   BrowserHolds,
@@ -54,7 +54,6 @@ import { GitHubApps } from "./github/app.ts"
 import { GitHub } from "./github/github.ts"
 import { GitHubAccess } from "./github/token.ts"
 import { goalOf } from "./goals.ts"
-import { Http } from "./http.ts"
 import { log } from "./log.ts"
 import { Outside } from "./outside.ts"
 import { Resolver } from "./projects.ts"
@@ -116,6 +115,9 @@ export class Runner implements ExecutionDesk, BoardDesk, RoomDesk, CleanupDesk, 
   readonly usage: Usage
   readonly outward: Outward
   readonly http: Http
+  readonly machine: Installation
+  readonly apps: GitHubApps
+  readonly access: GitHubAccess
   readonly resources: RoomDesk["resources"]
   readonly login: ExecutionDesk["login"]
   readonly reachable: () => Promise<boolean>
@@ -150,8 +152,6 @@ export class Runner implements ExecutionDesk, BoardDesk, RoomDesk, CleanupDesk, 
   readonly guarded: Reporting["guarded"]
 
   readonly #file: RunnerOptions["file"]
-  readonly #machine: Installation
-  readonly #access: GitHubAccess
   readonly #answers: () => Promise<boolean>
   #configured: Configured
   #resolver: Resolver | null = null
@@ -162,7 +162,7 @@ export class Runner implements ExecutionDesk, BoardDesk, RoomDesk, CleanupDesk, 
     this.state = state
     this.vault = vault
     this.#file = file
-    this.#machine = machine
+    this.machine = machine
     this.say = given.say ?? log.info
     this.container = inContainer(machine)
     this.holds = new BrowserHolds(board, state)
@@ -175,7 +175,8 @@ export class Runner implements ExecutionDesk, BoardDesk, RoomDesk, CleanupDesk, 
     this.spending = new Spending(board, state, (message, error) => log.warning(`${message}: ${String(error)}`))
     const http = new Http()
     this.http = http
-    this.#access = new GitHubAccess({ apps: new GitHubApps({ vault, http }), vault, http })
+    this.apps = new GitHubApps({ vault, http })
+    this.access = new GitHubAccess({ apps: this.apps, vault, http })
     this.usage = given.usage ?? new SubscriptionUsage(http)
     this.login = given.login ?? checkLogin
     this.outward = given.outward ?? new Outside(this, http)
@@ -215,8 +216,8 @@ export class Runner implements ExecutionDesk, BoardDesk, RoomDesk, CleanupDesk, 
     return {
       config,
       ledger: new Ledger(this.board, { mask, language: config.runner.language, console: consoleUrl(config) }),
-      github: new GitHub({ accounts: config.github, mask, grants: this.#access }),
-      providers: providers(this.vault, this.#machine.environment, this.#file.keptSecrets()),
+      github: new GitHub({ accounts: config.github, mask, grants: this.access }),
+      providers: providers(this.vault, this.machine.environment, this.#file.keptSecrets()),
     }
   }
 
@@ -308,7 +309,7 @@ export class Runner implements ExecutionDesk, BoardDesk, RoomDesk, CleanupDesk, 
   // -- the sessions -------------------------------------------------------------------
 
   granted = (project: string): Record<string, string> => this.vault.granted(project)
-  githubEnvironment = (owner: string) => this.#access.sessionEnvironment(owner, this.state)
+  githubEnvironment = (owner: string) => this.access.sessionEnvironment(owner, this.state)
   spentToday = (): number => this.spending.today()
 
   /** Counted at each launch: the sessions written down, this process's and any other's, and this one. */

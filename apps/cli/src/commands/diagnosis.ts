@@ -1,21 +1,103 @@
 /**
- * `ponos config`, the file brought to today's format and opened; `ponos notify`, the channels
+ * `ponos doctor`, whether the installation works; `ponos config`, the file brought to today's format and opened; `ponos notify`, the channels
  * tried — `commands/diagnosis.py`.
  */
 
 import { spawnSync } from "node:child_process"
 import { existsSync } from "node:fs"
+import { join } from "node:path"
 
-import { ConfigError } from "@ponos/core/agent"
-import { ChannelError, type Wire } from "@ponos/daemon/channels/channel.js"
+import { ChannelError, ConfigError, type HealthCheck, telegramChats, type Wire } from "@ponos/core/agent"
 import { openChannels } from "@ponos/daemon/channels/open.js"
-import { telegramChats } from "@ponos/daemon/channels/telegram.js"
 import { sendDigest } from "@ponos/daemon/digest.js"
-import { convertConfig } from "@ponos/db"
+import { filled, problemsIn, runHealth, tightenState, unopened } from "@ponos/daemon/health/index.js"
+import { version } from "@ponos/daemon/version.js"
+import { convertConfig, DatabaseError, isDatabaseFailure } from "@ponos/db"
 
 import type { Values } from "../arguments.ts"
 import type { Here } from "../here.ts"
-import { bad, complain, dim, mistaken, ok, RESET, say, warn, YELLOW } from "../terminal.ts"
+import { bad, complain, dim, GREEN, mistaken, ok, RED, RESET, say, title, warn, YELLOW } from "../terminal.ts"
+
+/** What a group of checks is called on a terminal. */
+const GROUP_TITLES: Readonly<Record<string, string>> = {
+  board: "Board",
+  github: "GitHub",
+  claude: "Claude",
+  projects: "Projects",
+  machine: "Machine",
+  settings: "Settings",
+}
+
+/** The checks of `health/`, every one of them, said on a terminal. */
+export async function doctor(here: Here, given: Values): Promise<number> {
+  if (given.flag("tighten")) return tightened(here.state)
+  title("Configuration")
+  try {
+    ok(here.read().path)
+  } catch (error) {
+    if (!(error instanceof ConfigError)) throw error
+    bad(error.message)
+    return 2
+  }
+  const checks = await everyCheck(here)
+  let group = ""
+  for (const check of checks) {
+    if (check.group !== group) title(GROUP_TITLES[check.group] ?? check.group)
+    group = check.group
+    sayCheck(check)
+  }
+  const problems = problemsIn(checks)
+  if (problems > 0) {
+    say(`\n${RED}${problems} problem(s) to fix.${RESET}`)
+    return 1
+  }
+  say(`\n${GREEN}Everything is in place.${RESET}`)
+  return 0
+}
+
+/** Every check reads the board: one that does not open is the only thing to say, with how to go back. */
+async function everyCheck(here: Here): Promise<HealthCheck[]> {
+  try {
+    here.board()
+  } catch (error) {
+    if (!(error instanceof DatabaseError || isDatabaseFailure(error))) throw error
+    return [unopened(join(here.state, "ponos.db"), error)]
+  }
+  return runHealth(here.runner(), version())
+}
+
+/** `ponos doctor --tighten`: the state directory closed to other accounts, and only that. */
+function tightened(state: string): number {
+  const { refused, tightened: closed } = tightenState(state)
+  ok(`${state}: ${closed} entries tightened — modes only, nothing removed`)
+  if (refused > 0) {
+    warn(
+      `${refused} entries could not be changed: another account owns them (a container's` +
+        " files, most often) — the folder they are in is closed",
+    )
+  }
+  return 0
+}
+
+const under = (line: string): void => say(`    ${dim(line)}`)
+
+/** One check: its verdict, and under one that is not green, why and what to do. */
+function sayCheck(check: HealthCheck): void {
+  const read = (template: string) => filled(check, template)
+  const { cause, evidence, notes, state, steps, url } = check
+  const line = `${read(check.title)}: ${read(check.said)}`
+  if (state === "info") say(`  ${dim(line)}`)
+  else if (state === "ok") ok(line)
+  else {
+    if (state === "error") bad(line)
+    else warn(line)
+    if (cause) under(read(cause))
+    for (const step of steps) under(`- ${read(step)}`)
+    if (url) under(url)
+  }
+  for (const { name, said } of notes) under(`“${name}”: ${said.join("; ")}`)
+  if (evidence) for (const each of evidence.trimEnd().split("\n")) under(each)
+}
 
 /** A file just converted is not opened: an editor would cover what is said of it. The next time opens it. */
 export function config(here: Here, given: Values): number {

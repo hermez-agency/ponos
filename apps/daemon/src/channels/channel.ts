@@ -9,19 +9,10 @@
  * that is down are no reason for a ticket to fail. The comment stays the record.
  */
 
+import { ChannelError, type Wire } from "@ponos/core/agent"
 import { stamp } from "@ponos/db"
 
-import { type Http, Unanswered } from "../http.ts"
 import { type Ask, remember, remembered } from "./memory.ts"
-
-/** The service refused, or could not be reached. */
-export class ChannelError extends Error {}
-
-/** What a channel sends through; what leaves carries no key of the vault. */
-export interface Wire {
-  http: Pick<Http, "send">
-  mask: (text: string) => string
-}
 
 /** One message read from a channel, before it is known what it answers. */
 export interface Incoming {
@@ -52,61 +43,6 @@ export interface Settings {
 
 /** How many questions are remembered: a reply arriving tomorrow still knows its ticket. */
 const ASKS = 10
-const TIMEOUT = 20
-
-export type Json = Record<string, unknown>
-export const object = (value: unknown): Json =>
-  typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Json) : {}
-export const objects = (value: unknown): Json[] => (Array.isArray(value) ? value.map(object) : [])
-/** An id is a number on one service and a word on the other. */
-export const word = (value: unknown): string => (typeof value === "string" || typeof value === "number" ? String(value) : "")
-
-function maskedDeep(value: unknown, mask: Wire["mask"]): unknown {
-  if (typeof value === "string") return mask(value)
-  if (Array.isArray(value)) return value.map((one) => maskedDeep(one, mask))
-  if (typeof value !== "object" || value === null) return value
-  return Object.fromEntries(Object.entries(value).map(([key, one]) => [key, maskedDeep(one, mask)]))
-}
-
-/** One JSON call. A refusal says the service's own sentence, which is the whole diagnosis. */
-export async function request(
-  { http, mask }: Wire,
-  url: string,
-  { headers = {}, payload }: { headers?: Record<string, string>; payload?: Json } = {},
-): Promise<Json> {
-  const { body, status } = await answered(() =>
-    http.send(payload ? "POST" : "GET", url, {
-      headers: { "Content-Type": "application/json; charset=utf-8", ...headers },
-      ...(payload && { body: JSON.stringify(maskedDeep(payload, mask)) }),
-      timeout: TIMEOUT,
-    }),
-  )
-  const said = body.toString()
-  if (status >= 400) {
-    const { description } = object(parsed(said))
-    throw new ChannelError(`${status} ${word(description) || said.slice(0, 400)}`)
-  }
-  const read = parsed(said || "{}")
-  if (read === undefined) throw new ChannelError("the answer was not JSON")
-  return object(read)
-}
-
-function parsed(text: string): unknown {
-  try {
-    return JSON.parse(text)
-  } catch {
-    return undefined
-  }
-}
-
-export async function answered<T>(asking: () => Promise<T>): Promise<T> {
-  try {
-    return await asking()
-  } catch (error) {
-    if (error instanceof Unanswered) throw new ChannelError(error.message)
-    throw error
-  }
-}
 
 /** Send a message, remember what it was about, read what came back. Each service gives the two ends. */
 export abstract class Channel {

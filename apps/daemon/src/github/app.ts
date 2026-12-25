@@ -15,10 +15,9 @@
 
 import { createPrivateKey, type KeyObject, sign } from "node:crypto"
 
-import type { Environment } from "@ponos/core/agent"
+import { type Answer, type Environment, Http } from "@ponos/core/agent"
 import type { Vault } from "@ponos/db"
 
-import { type Answer, Http } from "../http.ts"
 import { RENEW_MS } from "./credential.ts"
 import { fields, rows, text } from "./github.ts"
 

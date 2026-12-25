@@ -10,10 +10,10 @@
 import { type ChildProcess, spawn } from "node:child_process"
 import { mkdirSync } from "node:fs"
 
-import { type Browsers, type Environment, which } from "@ponos/core/agent"
+import { type Address, type Browsers, type Environment, which } from "@ponos/core/agent"
 import type { BrowserHolds } from "@ponos/db"
 
-import { type Address, onScreen } from "./desktop.ts"
+import { onScreen } from "./desktop.ts"
 
 const PERSON_HOURS = 4
 /** How long Chromium is given to close and write its cookies, in milliseconds. */

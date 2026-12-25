@@ -33,6 +33,7 @@ from ponos import (  # noqa: E402
     state,
     store,
     tickets,
+    transfer,
     vault_store,
 )
 from ponos.ledger import Ledger  # noqa: E402
@@ -237,7 +238,20 @@ def remembered(ticket: str) -> dict[str, Any]:
     }
 
 
+def transfer_export(path: str) -> dict[str, Any]:
+    _, blob, manifest = transfer.export(transfer.KEYS)
+    Path(path).write_bytes(blob)
+    return manifest
+
+
+def transfer_import(path: str, mode: str) -> dict[str, Any]:
+    archive = transfer.read(Path(path).read_bytes())
+    return transfer.run(archive, mode=mode, apply=True, confirmed=True)
+
+
 COMMANDS = {
+    "transfer-export": transfer_export,
+    "transfer-import": transfer_import,
     "remembered": remembered,
     "settings-fill": settings_fill,
     "settings-dump": settings_dump,

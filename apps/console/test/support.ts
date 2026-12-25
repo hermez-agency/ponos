@@ -72,7 +72,7 @@ export interface Answer {
 
 export interface Asked {
   headers?: Record<string, string>
-  /** Sent as JSON, or as it is when it is text. */
+  /** Sent as JSON, or as it is when it is text or bytes. */
   body?: unknown
 }
 
@@ -82,7 +82,7 @@ export interface Asked {
  */
 export function ask(address: string, method: string, path: string, { headers = {}, body }: Asked = {}): Promise<Answer> {
   const { hostname, port } = new URL(address)
-  const sent = typeof body === "string" ? body : JSON.stringify(body)
+  const sent = typeof body === "string" || body instanceof Uint8Array ? body : JSON.stringify(body)
   const own = method === "GET" || method === "HEAD" ? {} : { "X-Ponos": "1", "Content-Type": "application/json" }
   return new Promise((answered, failed) => {
     const asking = request({ hostname, port, path, method, headers: { ...own, ...headers }, agent: false }, (answer) => {

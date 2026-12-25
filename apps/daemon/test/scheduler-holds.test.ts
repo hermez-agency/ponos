@@ -19,7 +19,7 @@ import { becomes, held, opened, ran, statusOf, writing } from "./scheduler-suppo
 
 test("nothing is started past the reserve, and what waited starts when the window rolls over", async () => {
   let percent = 99
-  const usage = { used: () => Promise.resolve({ percent, resetsAt: Date.now() / 1000 + 3600 }), lastRead: () => Date.now() / 1000, tokenExpired: () => false }
+  const usage = { used: () => Promise.resolve({ percent, resetsAt: Date.now() / 1000 + 3600 }), read: () => Promise.resolve(null), lastRead: () => Date.now() / 1000, tokenExpired: () => false }
   const at = opened({ play: held("Spend"), usage, runner: { credit_reserve_percent: 10, wait_for_credits: true } })
   const spend = writing(at, "Spend")
   const { scheduler } = serving(at)

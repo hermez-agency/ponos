@@ -16,10 +16,12 @@
  */
 
 import {
+  type Answer,
   configPath,
   type GithubAccess,
-  type Installation as Machine,
+  Http,
   installation,
+  type Installation as Machine,
   readGithubAccess,
   readRaw,
   SECRETS,
@@ -27,7 +29,6 @@ import {
 } from "@ponos/core/agent"
 import { type ProviderName, providers, type SecretProvider, type Vault, VaultError, whereIs } from "@ponos/db"
 
-import { type Answer, Http } from "../http.ts"
 import { apiHeaders, apiOf, type GitHubApps, said } from "./app.ts"
 import { fields, gitCredentials, type Grants, rows, text } from "./github.ts"
 import { appEnvironment } from "./session.ts"

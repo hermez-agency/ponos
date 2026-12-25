@@ -1,15 +1,15 @@
 import { Voice } from "@ponos/core"
+import { ChannelError, Http, telegramChats, type Wire } from "@ponos/core/agent"
 import { createTicket, getTicket, Ledger, listTickets } from "@ponos/db"
 import { expect, test } from "vitest"
 
 import { answers, type AnswersDesk } from "../src/answers.ts"
 import { projectIn, readCommand, titled } from "../src/channels/capture.ts"
-import { ChannelError, type Reply, type Wire } from "../src/channels/channel.ts"
+import type { Reply } from "../src/channels/channel.ts"
 import { isNews, remembered } from "../src/channels/memory.ts"
 import { openChannels } from "../src/channels/open.ts"
 import { Slack } from "../src/channels/slack.ts"
-import { Telegram, telegramChats } from "../src/channels/telegram.ts"
-import { Http } from "../src/http.ts"
+import { Telegram } from "../src/channels/telegram.ts"
 import { python } from "./python.ts"
 import { board, config, machine } from "./support.ts"
 

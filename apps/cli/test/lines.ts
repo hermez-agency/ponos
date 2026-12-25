@@ -7,7 +7,7 @@
  */
 
 import { spawn } from "node:child_process"
-import { join, resolve } from "node:path"
+import { dirname, join, resolve } from "node:path"
 
 import { expect } from "vitest"
 
@@ -51,6 +51,10 @@ const still = (text: string) =>
   text
     // The Python looks at the reserve at every run, this one once a session is about to start.
     .replace(/^ {2}! subscription usage unknown .*\n/m, "")
+    // The same missing file, in the words of each language.
+    .replace(/(?:\[Errno 2\] No such file or directory: |ENOENT: no such file or directory, \w+ )/g, "MISSING ")
+    .replace(/\b(Ponos|ponos) \d+\.\d+\.\d+\S*/g, "$1 VERSION")
+    .replace(/\b(ponos-(?:export|migration)|before-(?:migration|import))-[\d-]+\d/g, "$1-WHEN")
     .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(\+\d\d:\d\d|Z)?/g, "MOMENT")
     .replace(/\d\d:\d\d/g, "CLOCK")
     .replace(/\blocal-[0-9a-f]{8}\b/g, "local-CLIENT")
@@ -65,12 +69,20 @@ export class Lines extends Pair {
     return new Lines({ python: at, built: twin(at) })
   }
 
-  /** The same on both sides; the Python's answer is the one expected. `code` says it did what was meant. */
+  /** What each says of it, compared by nobody. */
+  async both(line: readonly string[], stdin?: string): Promise<Sides<Said>> {
+    const at = ({ state }: Home) => line.map((word) => word.replace(/^HOME(?=\/)/, dirname(dirname(state))))
+    const { built: ours, python: theirs } = this.homes
+    const [python, built] = await Promise.all([installed(theirs, at(theirs), stdin), typed(ours, at(ours), stdin)])
+    return { python, built }
+  }
+
+  /**
+   * The same on both sides; the Python's answer is the one expected. `code` says it did what
+   * was meant, and `HOME/…` in a line is a path under the home of each.
+   */
   async same(line: readonly string[], { code = 0, stdin }: { code?: number; stdin?: string } = {}): Promise<Sides<Said>> {
-    const [python, built] = await Promise.all([
-      installed(this.homes.python, line, stdin),
-      typed(this.homes.built, line, stdin),
-    ])
+    const { python, built } = await this.both(line, stdin)
     const about = `ponos ${line.join(" ")}`
     this.expectAlike(settled(built), settled(python), about)
     expect.soft(python.code, `${about} answered: ${python.err || python.out}`).toBe(code)

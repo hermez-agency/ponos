@@ -2,9 +2,9 @@
 
 import { join } from "node:path"
 
+import { Http } from "@ponos/core/agent"
 import { expect, test } from "vitest"
 
-import { Http } from "../src/http.ts"
 import { SubscriptionUsage } from "../src/usage.ts"
 import { machine, write } from "./support.ts"
 

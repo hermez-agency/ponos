@@ -9,13 +9,13 @@
  * the ticket stays blocked. Watched in the console, which opened the window and can close it.
  */
 
+import { desktopAddress } from "@ponos/core/agent"
 import type { Hold } from "@ponos/db"
 
 import { NotThere, Refusal } from "../answers.ts"
 import type { Asking } from "../asking.ts"
 import type { PonosConsole } from "../console.ts"
 import { decide, stoppedInBrowser } from "../decisions.ts"
-import { desktopAddress } from "./desktop.ts"
 import { fromHere, secondFactor, writeDown } from "./open.ts"
 import type { Windows } from "./windows.ts"
 

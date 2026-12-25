@@ -8,7 +8,7 @@ import { existsSync } from "node:fs"
 import { join } from "node:path"
 
 import { LANGUAGES, length, lines, trim } from "@ponos/core"
-import { inContainer } from "@ponos/core/agent"
+import { ChannelError, inContainer, telegramChats } from "@ponos/core/agent"
 import { AccountRefused, type ConfigChange, SHORTEST_PASSWORD, StoreError } from "@ponos/db"
 
 import type { PonosConsole } from "./console.ts"
@@ -32,8 +32,29 @@ function check({ email, password, confirm }: FirstConnection): void {
   if (password !== confirm) throw new AccountRefused("the two passwords are not the same")
 }
 
+/**
+ * The chat's id, read back from the bot while its token is still in front of you: nobody can
+ * look it up, and pasting the token in somebody else's bot hands them the channel. What went
+ * wrong, "" when it is paired.
+ */
+async function pair({ configFile, http, vault }: PonosConsole, token: string, steps: string[][]): Promise<string> {
+  let found: Awaited<ReturnType<typeof telegramChats>>
+  try {
+    found = await telegramChats({ http, mask: (said) => vault.masking.mask(said) }, token)
+  } catch (error) {
+    if (!(error instanceof ChannelError)) throw error
+    return `Telegram refused: ${error.message}`
+  }
+  const [chat, ...others] = found
+  if (!chat) return "nobody has written to that bot yet: say anything to it, then fill in the chat id"
+  if (others.length > 0) return "several chats have written to that bot — pick one in the settings"
+  configFile.edit([{ table: "notify.telegram", key: "chat", value: chat.id }])
+  steps.push(["created", `Telegram is paired with “${chat.name}” (${chat.id})`])
+  return ""
+}
+
 /** What was done, step by step, and the `problem` of what was not. */
-export function firstConnection(console: PonosConsole, given: FirstConnection) {
+export async function firstConnection(console: PonosConsole, given: FirstConnection) {
   check(given)
   const { email, password, language, telegramToken, telegramChat } = given
   const spoken = LANGUAGES.some((known) => known === language)
@@ -46,8 +67,7 @@ export function firstConnection(console: PonosConsole, given: FirstConnection) {
   ]
   console.configFile.edit(changes)
   const steps = [["created", `this console opens as ${email} from now on`]]
-  // The chat's id is read back from the bot, and the channels are not here yet.
-  let problem = telegramToken && !telegramChat ? "the Telegram chat id is not filled in: put it in the settings" : ""
+  let problem = ""
   if (trim(given.rules)) {
     try {
       console.pages.setContext(given.rules)
@@ -57,7 +77,9 @@ export function firstConnection(console: PonosConsole, given: FirstConnection) {
       problem = `the rules: ${lines(error.message)[0] ?? ""}`
     }
   }
-  return { steps, problem, email }
+  // Rules that were refused are no reason to leave the bot unpaired.
+  const paired = telegramToken && !telegramChat ? await pair(console, telegramToken, steps) : ""
+  return { steps, problem: problem || paired, email }
 }
 
 /**

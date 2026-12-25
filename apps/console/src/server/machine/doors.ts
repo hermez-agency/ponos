@@ -17,11 +17,11 @@ import type { IncomingMessage, Server } from "node:http"
 import { connect, type Socket } from "node:net"
 import type { Duplex } from "node:stream"
 
+import { desktopAddress } from "@ponos/core/agent"
 import { WebSocket, WebSocketServer } from "ws"
 
 import { Asking } from "../asking.ts"
 import type { PonosConsole } from "../console.ts"
-import { desktopAddress } from "./desktop.ts"
 import type { Door } from "./passes.ts"
 import { Shell } from "./shell.ts"
 

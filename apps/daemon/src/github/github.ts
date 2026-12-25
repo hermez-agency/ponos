@@ -91,6 +91,11 @@ export class GitHub {
     return token
   }
 
+  /** Whether `gh` has a token for that account. */
+  async isSignedIn(account: string): Promise<boolean> {
+    return (await this.#accountToken(account)) !== ""
+  }
+
   /**
    * What a command on that repository runs with; {} for whoever `gh` is signed in as. That
    * is also the answer for an account nobody logged in: `doctor`'s to report, not a ticket's

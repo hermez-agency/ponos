@@ -7,11 +7,12 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 import { Question, Voice } from "@ponos/core"
+import { desktopAddress } from "@ponos/core/agent"
 import { digest, getTicket, openings } from "@ponos/db"
 import { describe, expect, onTestFinished, test, vi } from "vitest"
 
 import { addressOf, relayedBy } from "../src/server/attempts.ts"
-import { desktopAddress, onScreen } from "../src/server/machine/desktop.ts"
+import { onScreen } from "../src/server/machine/desktop.ts"
 import { codeAt, Factor, factorAddress, newSecret } from "../src/server/machine/factor.ts"
 import { isPrivate } from "../src/server/machine/networks.ts"
 import { Passes } from "../src/server/machine/passes.ts"

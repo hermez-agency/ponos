@@ -6,9 +6,10 @@
  * tickets wait at once without their answers being confused.
  */
 
+import { ChannelError, type Json, object, objects, request, word } from "@ponos/core/agent"
 import { byCodePoint } from "@ponos/db"
 
-import { Channel, ChannelError, type Incoming, type Json, object, objects, type Reply, request, word } from "./channel.ts"
+import { Channel, type Incoming, type Reply } from "./channel.ts"
 import { type Ask, remember, remembered } from "./memory.ts"
 
 const API = "https://slack.com/api"

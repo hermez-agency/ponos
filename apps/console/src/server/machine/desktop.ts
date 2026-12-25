@@ -1,17 +1,8 @@
-/** The desktop's screen: where its VNC server is, and which display that makes it. */
+/** Which display the desktop's screen is. */
+
+import type { Address } from "@ponos/core/agent"
 
 import { isPrivate } from "./networks.ts"
-
-export interface Address {
-  host: string
-  port: number
-}
-
-/** `[machine] desktop` as a host and a port, null when there is no desktop. */
-export function desktopAddress(written: string): Address | null {
-  const [, host = "", port = ""] = /^(.+):(\d+)$/.exec(written.trim()) ?? []
-  return host && Number(port) < 65_536 ? { host: host.replace(/^\[|\]$/g, ""), port: Number(port) } : null
-}
 
 /**
  * What a window is started with to show there. Xvnc serves display N of this machine on port

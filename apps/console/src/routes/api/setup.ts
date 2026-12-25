@@ -35,7 +35,7 @@ export const Route = createFileRoute("/api/setup")({
           console.attempts.forgive(knocker)
         }
         const field = (name: string) => text(given[name]).trim()
-        const done = firstConnection(console, {
+        const done = await firstConnection(console, {
           email: field("email"),
           password: text(given["password"]),
           confirm: text(given["confirm"] ?? given["password"]),

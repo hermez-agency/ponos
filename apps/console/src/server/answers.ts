@@ -24,6 +24,7 @@ import {
   NotFound,
   resolveTicket,
   StoreError,
+  TransferError,
 } from "@ponos/db"
 import { z } from "zod"
 
@@ -93,7 +94,7 @@ export function withCookie(answer: Response, cookie: string): Response {
 }
 
 const NOT_THERE = [NotFound, NoSuchAccount, NoSuchClient, NoSuchEntry, NoSuchFile]
-const REFUSED = [Invalid, ConfigError, AccountRefused, FileRefused, MemoryRefused]
+const REFUSED = [Invalid, ConfigError, AccountRefused, FileRefused, MemoryRefused, TransferError]
 
 /** What a form reads under the field it is about. */
 export function violation(field: string, message: string) {
@@ -182,6 +183,13 @@ export class Call {
   /** A parameter of the query; the last one wins, as in every form. */
   query(name: string): string {
     return this.asking.url.searchParams.getAll(name).at(-1) ?? ""
+  }
+
+  /** Whether the query turns this on, as a form says it; off when it is not there. */
+  flag(name: string): boolean {
+    const read = flag(false).safeParse(this.query(name) || undefined)
+    if (!read.success) throw new Refusal(400, `${name}: Input should be a valid boolean, unable to interpret input`)
+    return read.data
   }
 
   /** A whole number of the query, `otherwise` when it is not there. */
@@ -278,14 +286,14 @@ export async function bodyOf(request: Request): Promise<string | null> {
   return bytes && new TextDecoder().decode(bytes)
 }
 
-export async function bytesOf(request: Request): Promise<Buffer | null> {
-  if (Number(request.headers.get("Content-Length") ?? 0) > MAX_BODY) return null
+export async function bytesOf(request: Request, most = MAX_BODY): Promise<Buffer | null> {
+  if (Number(request.headers.get("Content-Length") ?? 0) > most) return null
   const chunks: Uint8Array[] = []
   let size = 0
   // Counted as it comes too: a length may lie, or not be said.
   for await (const chunk of request.body ?? []) {
     size += chunk.length
-    if (size > MAX_BODY) return null
+    if (size > most) return null
     chunks.push(chunk)
   }
   return Buffer.concat(chunks)

@@ -11,10 +11,9 @@
  */
 
 import { trim, trimEnd } from "@ponos/core"
-import { OPENROUTER, type OpenRouter } from "@ponos/core/agent"
+import { type Answer, type Http, OPENROUTER, type OpenRouter, Unanswered } from "@ponos/core/agent"
 
 import { isTable } from "./guards/decision.ts"
-import { type Answer, type Http, Unanswered } from "./http.ts"
 import { textOf } from "./session/stream.ts"
 
 /** What a browser records in, as the endpoint names it; anything else goes as it came. */
