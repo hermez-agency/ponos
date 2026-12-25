@@ -1,13 +1,13 @@
 import { inContainer } from "@ponos/core/agent"
 import { createFileRoute } from "@tanstack/react-router"
 
-import { version } from "../../../package.json"
-import { answered, FIELDS, refused, text, tooMany, withCookie } from "../../server/answers.ts"
-import { firstConnection } from "../../server/setup.ts"
-import { sameCode, signInOf } from "../../server/way-in.ts"
+import { version } from "../../../../package.json"
+import { answered, FIELDS, refused, text, tooMany, withCookie } from "../../../server/answers.ts"
+import { firstConnection } from "../../../server/setup.ts"
+import { sameCode, signInOf } from "../../../server/way-in.ts"
 
 /** The first connection: what its page needs to draw, and the write that gives the console a way in. */
-export const Route = createFileRoute("/api/setup")({
+export const Route = createFileRoute("/api/setup/")({
   server: {
     handlers: answered({
       GET: (call) => {

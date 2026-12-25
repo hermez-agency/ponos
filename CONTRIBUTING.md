@@ -371,6 +371,7 @@ pnpm install
 pnpm run check               # lint, build, types and tests, as the CI's `typescript` job
 python3 scripts/parity.py    # the inventory of what is left to port, read off the Python again
 python3 scripts/db_schema.py # after a migration added to db.py: the same tables, for packages/db
+python3 scripts/api_shapes.py # after a shape or a route changed in web/: the same ones, for apps/console
 ```
 
 The tests of `packages/db` and `apps/console` run the Python of this repository on a throwaway board,

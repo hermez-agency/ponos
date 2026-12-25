@@ -30,8 +30,7 @@ const OPEN_READS = [
   "/mcp",
   "/oauth/authorize",
   "/invite",
-  // GitHub's two ways back, which come from its site and so without the cookie. The routes are to
-  // be ported: each will check the state its trip left with.
+  // GitHub's two ways back, which come from its site and so without the cookie: see `github.ts`.
   "/api/github/manifest/callback",
   "/api/github/installed",
   // What makes the console installable, which the browser fetches for itself: no secret in them.

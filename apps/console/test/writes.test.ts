@@ -354,6 +354,43 @@ describe("the workflows", () => {
   })
 })
 
+describe("the goals", () => {
+  test("one is written, given its tickets, and deleted", async () => {
+    await twins.ask("GET", "/api/board")
+    const form = { description: "Pourquoi", criterion: "Dix clients", due: "2040-01-02", status: "En cours", priority: "70" }
+    const made = idOf(await twins.post("/api/goals", { name: "  Dix clients  ", ...form, projects: [project], tickets: [ticket] }))
+    await twins.post((of) => `/api/goals/${of(made)}`, { tickets: [second] })
+    await twins.post((of) => `/api/goals/${of(made)}`, { tickets: [second, NOBODY] })
+    await twins.post((of) => `/api/goals/${of(made)}`, { name: "Vingt", priority: "", projects: [], due: "" })
+    await twins.ask("GET", "/api/goals")
+    await twins.post(`/api/goals/${goal}`, { tickets: [second], status: "Atteint" })
+    await twins.post(`/api/goals/${goal}`, { tickets: [] })
+    await twins.post((of) => `/api/goals/${of(made)}/delete`)
+    await twins.post((of) => `/api/goals/${of(made)}/delete`, {}, 404)
+    await twins.ask("GET", "/api/goals")
+  })
+
+  test("one that does not hold is refused, and leaves nothing behind", async () => {
+    await twins.post("/api/goals", { name: " " }, 400)
+    await twins.post("/api/goals", { name: "Refusé", priority: 300 }, 400)
+    await twins.post(`/api/goals/${goal}`, {}, 400)
+    await twins.post(`/api/goals/${goal}`, { name: "" }, 400)
+    await twins.post(`/api/goals/${NOBODY}`, { tickets: [ticket] }, 404)
+    await twins.post(`/api/goals/${NOBODY}`, { description: "x" }, 502)
+    await twins.post(`/api/goals/${NOBODY}/delete`, {}, 404)
+    await twins.ask("GET", "/api/goals")
+  })
+})
+
+test("a schedule deleted is off the board, and nothing is born of it", async () => {
+  const made = idOf(await twins.post("/api/schedules", { name: "Le lundi", cadence: "Weekly", day: "Monday", at: "09:00" }))
+  await twins.ask("GET", (of) => `/api/schedules/${of(made)}/activity`)
+  await twins.post((of) => `/api/schedules/${of(made)}/delete`)
+  await twins.post((of) => `/api/schedules/${of(made)}/delete`, {}, 404)
+  await twins.ask("GET", (of) => `/api/schedules/${of(made)}/activity`, {}, 404)
+  await twins.post(`/api/schedules/${NOBODY}/delete`, {}, 404)
+})
+
 /** Something of the first project's. */
 const of = (name: string) => `/api/projects/${project}/${name}`
 

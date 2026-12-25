@@ -21,8 +21,10 @@ import {
   NoSuchClient,
   NoSuchEntry,
   NoSuchFile,
+  NoSuchSkill,
   NotFound,
   resolveTicket,
+  SkillRefused,
   StoreError,
   TransferError,
 } from "@ponos/db"
@@ -93,8 +95,8 @@ export function withCookie(answer: Response, cookie: string): Response {
   return answer
 }
 
-const NOT_THERE = [NotFound, NoSuchAccount, NoSuchClient, NoSuchEntry, NoSuchFile]
-const REFUSED = [Invalid, ConfigError, AccountRefused, FileRefused, MemoryRefused, TransferError]
+const NOT_THERE = [NotFound, NoSuchAccount, NoSuchClient, NoSuchEntry, NoSuchFile, NoSuchSkill]
+const REFUSED = [Invalid, ConfigError, AccountRefused, FileRefused, MemoryRefused, SkillRefused, TransferError]
 
 /** What a form reads under the field it is about. */
 export function violation(field: string, message: string) {
@@ -248,13 +250,23 @@ export const TEXTS = z.array(z.string(NO_TEXT), "Input should be a valid list")
 export const TICKETS = z.union([TEXTS, z.string(NO_TEXT)]).default([])
 
 /** A field that is on or off, as JSON says it or as a form does. */
-export function flag(otherwise: boolean) {
+export const flag = (otherwise: boolean) => onOrOff(z.boolean(NO_BOOLEAN).default(otherwise))
+/** The same, refused when it is not said. */
+export const boolean = () => onOrOff(z.boolean(NO_BOOLEAN))
+
+const NO_BOOLEAN = {
+  error: ({ input }: { input?: unknown }) => {
+    if (input === undefined) return "Field required"
+    return `Input should be a valid boolean${typeof input === "string" ? ", unable to interpret input" : ""}`
+  },
+}
+
+function onOrOff<Shape extends z.ZodType>(shape: Shape) {
   const said = new Map<unknown, boolean>([
     ...["true", "1", "on", "yes", "y", "t", 1].map((word) => [word, true] as const),
     ...["false", "0", "off", "no", "n", "f", 0].map((word) => [word, false] as const),
   ])
-  const read = z.boolean("Input should be a valid boolean").default(otherwise)
-  return z.preprocess((value) => said.get(typeof value === "string" ? value.toLowerCase() : value) ?? value, read)
+  return z.preprocess((value) => said.get(typeof value === "string" ? value.toLowerCase() : value) ?? value, shape)
 }
 
 /** A field declared as text: a number is one too, anything else is refused. */
@@ -269,6 +281,15 @@ const isWhole = (given: string) => /^[+-]?\d+$/.test(trim(given))
 export function wholeNumber(name: string, given: string): number {
   if (isWhole(given)) return Number(given)
   throw new Refusal(400, `${name}: ${NO_NUMBER}`)
+}
+
+const numbered = (value: unknown) => (typeof value === "string" && trim(value) && !Number.isNaN(Number(value)) ? Number(value) : value)
+
+/** A field declared as a number, as JSON says it or as text. */
+export function decimal(otherwise: number) {
+  const no = "Input should be a valid number"
+  const error = ({ input }: { input?: unknown }) => (typeof input === "string" ? `${no}, unable to parse string as a number` : no)
+  return z.preprocess(numbered, z.number({ error }).default(otherwise))
 }
 
 /** A field declared as a whole number, as JSON says it or as text. */

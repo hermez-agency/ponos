@@ -176,6 +176,10 @@ Toujours dans `apps/console/src/server/` (PON-872).
 - **Une mise à jour lancée de la page** (`upgrade.ts`) : le démon regarde et installe (`update/look`,
   `update/install`), sous le verrou de ses propres mises à jour ; la console attend, raconte et se relance la
   dernière. Rien de ce que la page envoie ne choisit ce qui est installé.
+- **GitHub, le disque, Orca, les notifications et la première connexion** (PON-891) lui demandent de même :
+  `asks-github.ts`, `asks-machine.ts` et `asks-setup.ts`, réunis par `asks.ts`. Les clés et les comptes restent chez lui.
+- **Les formes de l’API** (`shapes/`, en Zod) font `/openapi.json` (`openapi.ts`). Jusqu’à la bascule, une forme
+  change dans `web/answers/`, et `python3 scripts/api_shapes.py` les réécrit ; un test échoue si on l’oublie.
 - **Les champs des réglages** (`settings-fields.ts`) sont une description, comme `web/settings.py` : un réglage
   ajouté à `config.toml` et absent de là fait échouer `test/settings.test.ts`.
 - **Le flux** : `hub.ts` numérote et garde de quoi rattraper une coupure, `watch.ts` regarde les

@@ -13,7 +13,9 @@ import { Invalid, shortId } from "@ponos/core"
 import { Busy, getTicket, installing, NotFound, stateDir } from "@ponos/db"
 import { installed, isStale } from "@ponos/db/versions"
 
-import { missingChromium } from "./browser/chromium.ts"
+import { githubAsks } from "./asks-github.ts"
+import { machineAsks } from "./asks-machine.ts"
+import { setupAsks } from "./asks-setup.ts"
 import { dropFor } from "./cleanup.ts"
 import { type Ask, NotNow } from "./control.ts"
 import { askFork, ForkRefused, NoSuchRun } from "./forks.ts"
@@ -27,6 +29,7 @@ import { check } from "./installed/remote.ts"
 import { install } from "./installed/update.ts"
 import { askLaunch, launchAnswer } from "./launches.ts"
 import { declaredPath, declaredRepository } from "./projects.ts"
+import { launchSchedule } from "./recurrence.ts"
 import { pullRequestAt } from "./reviews.ts"
 import type { Runner } from "./runner.ts"
 import { routeMessage } from "./steering.ts"
@@ -73,6 +76,9 @@ export function consoleAsks(serving: () => Runner | null, wake: () => void): Rec
     return found
   }
   return {
+    ...machineAsks(runner),
+    ...githubAsks(runner),
+    ...setupAsks(runner),
     "ideas/find": async ({ project }) => findIdeas(runner(), String(project ?? "")),
     "ideas/score": async ({ ids }) => {
       return { error: await scoreIdeas(runner(), Array.isArray(ids) ? ids.map(Number) : []) }
@@ -88,6 +94,10 @@ export function consoleAsks(serving: () => Runner | null, wake: () => void): Rec
       const id = askLaunch(String(ticket ?? ""), { force: force === true })
       wake()
       return (await launchAnswer(id, LAUNCHED_WITHIN)) ?? { status: "refused", message: "the daemon did not answer" }
+    },
+    "schedule/launch": ({ id }) => {
+      const { id: ticket, ticket: title, run } = launchSchedule(runner(), String(id ?? ""))
+      return Promise.resolve({ ticket, title, ...(run ? { run } : {}) })
     },
     fork: async ({ run, position, message }) => {
       const asked = { run: Number(run), position: Number(position), message: String(message ?? "") }
@@ -110,7 +120,6 @@ export function consoleAsks(serving: () => Runner | null, wake: () => void): Rec
     },
     "project/origin": async ({ folder }) => ({ origin: await remoteUrl(String(folder ?? "")) }),
     "project/worktrees": ({ tickets }) => dropFor(runner(), new Set(Array.isArray(tickets) ? tickets.map(String) : [])),
-    browser: () => Promise.resolve({ missing: missingChromium() }),
     usage: async () => {
       const { usage } = runner()
       const reading = await usage.read()

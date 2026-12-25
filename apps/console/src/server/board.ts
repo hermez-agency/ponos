@@ -108,7 +108,7 @@ function first(page: Page, ...names: string[]) {
 // -- what a card points at ------------------------------------------------------
 
 /** The projects by bare id, as a card names one. */
-function projectIndex(pages: readonly Page[]) {
+export function projectIndex(pages: readonly Page[]) {
   return new Map(
     pages.map((page) => {
       const { id, name, kind } = projectRow(page)

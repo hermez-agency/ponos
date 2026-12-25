@@ -89,6 +89,9 @@ describe("every reading answers what the Python answers", () => {
     [200, `/api/library/${logo}/file`],
     [404, "/api/library/999/file"],
     [400, "/api/library/x/file"],
+    [200, "/api/goals"],
+    [200, "/api/statistics?from=2026-11-01&to=2026-11-30"],
+    [200, "/api/spending.csv?from=2026-11-01&to=2027-02-01"],
     [200, "/api/workflows"],
     [200, `/api/workflows/${workflow}`],
     [404, `/api/workflows/${NOBODY}`],
@@ -156,7 +159,7 @@ describe("the projects, the settings and the runner", () => {
   const board = home('[web]\nurl = "https://ponos.example"\n\n[runner]\nmodel = "opus"\nlanguage = "fr"\n\n[budget]\ndaily_usd = 20\n', {
     PONOS_WEB_TOKEN: TOKEN,
   })
-  const { project: shop, notes: elsewhere, drawn: pictured } = seed(board, "cards")
+  const { project: shop, notes: elsewhere, drawn: pictured, digest } = seed(board, "cards")
   let asked: Pair
   beforeAll(async () => {
     asked = await pair(board)
@@ -183,8 +186,33 @@ describe("the projects, the settings and the runner", () => {
     [404, `/api/projects/${NOBODY.replaceAll("0", "a")}/image/icon`],
     [200, "/api/settings"],
     [404, "/api/update"],
+    [200, `/api/schedules/${digest}/activity`],
+    [404, `/api/schedules/${NOBODY}/activity`],
+    [200, "/api/statistics"],
+    [200, "/api/statistics?from=2026-11-01&to=2026-11-30"],
+    [200, "/api/statistics?from=2026-09-15&to=2026-12-31&project=Boutique"],
+    [200, "/api/statistics?from=2026-11-01&to=2026-11-30&project=nobody"],
+    [400, "/api/statistics?from=2026-11-30&to=2026-11-01"],
+    [400, "/api/statistics?from=2020-11-30&to=2026-11-01"],
+    [400, "/api/statistics?from=hier"],
+    [200, "/api/spending.csv"],
+    [200, "/api/spending.csv?month=2026-11"],
+    [200, "/api/spending.csv?from=2020-01-01&to=2020-02-01"],
+    [200, "/api/spending.csv?from=2026-11-01&to=2027-02-01&project=BOUTIQUE"],
+    [200, `/api/spending.csv?from=2026-11-01&to=2027-02-01&project=${elsewhere}`],
+    [404, "/api/spending.csv?project=nobody"],
+    [400, "/api/spending.csv?month=2026-13"],
+    [400, "/api/spending.csv?month=novembre"],
   ])("%i %s", async (status, path) => {
     expect((await both(asked, "GET", path, { headers: KEY })).built.status).toBe(status)
+  })
+
+  test("the goals, and how far their tickets have gone", async () => {
+    // The Python counts the tickets of the board it last read, and reads none for this page.
+    await ask(asked.python, "GET", "/api/board", { headers: KEY })
+    const { built } = await both(asked, "GET", "/api/goals", { headers: KEY })
+    const [goal] = (built.body as { goals: Record<string, unknown>[] }).goals
+    expect(goal).toMatchObject({ name: "Vendre", projects: ["Boutique"], tickets: { ready: 1 } })
   })
 
   /** What both say but for `own`: what each console is the only one to know of itself, alone and without a daemon. */
@@ -494,12 +522,22 @@ describe("a console opened by an email, and shared", () => {
         ["POST", "/api/invitations"],
         ["POST", "/api/tickets"],
         ["POST", "/api/settings"],
+        ["GET", "/api/browser"],
+        ["POST", "/api/browser/reset"],
+        ["POST", "/api/browser/live/s1"],
+        ["GET", "/api/setup/summary"],
+        ["POST", "/api/github/connect"],
+        ["POST", "/api/disk/clean"],
         ["GET", "/api/%61ccounts"],
         ["GET", "/api/accounts/"],
       ] as const) {
         const refused = await both(signed, method, path, holding(cookie, method === "POST" ? {} : undefined))
         expect(refused.built.status, `${method} ${path}`).toBe(403)
       }
+      // The bell is a reader's too.
+      const phone = { endpoint: "https://push.example.test/send/a", keys: { p256dh: `B${"A".repeat(86)}`, auth: "A".repeat(22) }, label: "iPhone" }
+      const { built: rung } = await both(signed, "POST", "/api/push/subscribe", holding(cookie, phone), true)
+      expect(rung.body).toMatchObject({ devices: [{ label: "iPhone", who: cookie === session(theirs) ? "tom@example.com" : "lea@example.com" }] })
     }
 
     const listed = await both(signed, "GET", "/api/accounts", holding(owner))

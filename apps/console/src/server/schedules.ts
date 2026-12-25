@@ -21,10 +21,12 @@ import {
   localDay,
   localStamp,
   madeBySchedule,
+  type MadeTicket,
   nextOccurrence,
   type Property,
   PROPERTIES,
   round,
+  scheduleActivity,
   sortableTimestamp,
   subtype as subtypeNamed,
   subtypeOf,
@@ -33,6 +35,7 @@ import {
   TYPES,
 } from "@ponos/core"
 import {
+  birthsBySchedule,
   getWorkflow,
   lastRunOf,
   NotFound,
@@ -48,7 +51,7 @@ import {
   type Writing,
 } from "@ponos/db"
 
-import { text } from "./answers.ts"
+import { Refusal, text } from "./answers.ts"
 import { goalIndex } from "./board.ts"
 import type { PonosConsole } from "./console.ts"
 import { ideaCalendar } from "./idea-plan.ts"
@@ -83,8 +86,29 @@ function seen({ id, column, block, cost, ...said }: BoardTicket) {
   return { id, title, created, asks, cost: Number(cost ?? 0), brief }
 }
 
+const number = (value: unknown) => (typeof value === "number" ? value : null)
+
+/** The same, as the page of the schedule that made it lists it. */
+function made({ id, column, cost, duration, ...said }: BoardTicket): MadeTicket {
+  const word = (key: string) => text(said[key])
+  return {
+    id,
+    short: word("short"),
+    public_id: word("public_id"),
+    title: word("title"),
+    url: word("url"),
+    status: word("status"),
+    column,
+    created: word("created"),
+    cost: number(cost),
+    duration: number(duration),
+    pull_request: word("pull_request"),
+  }
+}
+
 export class Schedules {
   readonly #console: PonosConsole
+  readonly #launching = new Set<string>()
 
   constructor(console: PonosConsole) {
     this.#console = console
@@ -92,7 +116,7 @@ export class Schedules {
 
   // -- reading ---------------------------------------------------------------
 
-  #rows(): ReturnType<Schedules["row"]>[] {
+  rows(): ReturnType<Schedules["row"]>[] {
     const { board, drawing, pages } = this.#console
     const around = {
       projects: new Map(this.#console.projects().map(({ id, name }) => [id, name])),
@@ -115,7 +139,7 @@ export class Schedules {
       enabled: this.#console.config.runner.schedule,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       database: true,
-      schedules: this.#rows(),
+      schedules: this.rows(),
       ideas_pass: ideaCalendar(this.#console),
       choices: {
         type: KINDS.map((kind) => ({ value: kind, label: TYPES[kind] })),
@@ -126,9 +150,31 @@ export class Schedules {
 
   /** One, with the brief that is copied under every ticket it makes: twenty rows do not read twenty pages. */
   one(id: string) {
-    const row = this.#rows().find((one) => one.id === bare(id))
+    return { ...this.#row(id), body: this.#console.pages.text(id) }
+  }
+
+  #row(id: string) {
+    const row = this.rows().find((one) => one.id === bare(id))
     if (!row) throw new NotFound(`no schedule with id ${bare(id)}`)
-    return { ...row, body: this.#console.pages.text(id) }
+    return row
+  }
+
+  /**
+   * What one made: its tickets, its passes, and their figures. A birth from before the lines
+   * were kept is one the history says, under the schedule's page or the name it had.
+   */
+  activity(id: string) {
+    const { board, drawing } = this.#console
+    const row = this.#row(id)
+    const occurrences = occurrencesOf(board, id)
+    const born = birthsBySchedule(board).filter(({ schedule, name }) => (schedule ? schedule === row.id : name === row.name))
+    return scheduleActivity({
+      name: row.name,
+      tickets: drawing.served(true).tickets.map(made),
+      recorded: [...born, ...occurrences].map(({ ticket }) => ticket).concat(row.ticket).filter(Boolean),
+      occurrences,
+      launched: ticketsOfSchedule(board, id),
+    })
   }
 
   row(schedule: Schedule, around: Around) {
@@ -210,6 +256,33 @@ export class Schedules {
       month_cost: round(costs.reduce((sum, cost) => sum + cost, 0) * 100) / 100,
       ...(latest && { latest: latest.brief }),
       ...(waits && { waiting: waits.brief }),
+    }
+  }
+
+  // -- its life ----------------------------------------------------------------
+
+  /** Off the board and into its trash: no pass reads it any more, and what it made is not touched. */
+  delete(id: string): { id: string; name: string } {
+    const { board, hub, pages } = this.#console
+    const { name } = this.#row(id)
+    pages.trash(id)
+    reviewed(board, id)
+    hub.publish("schedules", { deleted: bare(id) })
+    return { id: bare(id), name }
+  }
+
+  /** Run one now, once however many times the button is pressed: a double click makes no second ticket. */
+  async launch(id: string) {
+    const { daemon, hub } = this.#console
+    const wanted = bare(id)
+    if (this.#launching.has(wanted)) throw new Refusal(409, "this schedule is already being launched")
+    this.#launching.add(wanted)
+    try {
+      const launched = await daemon.launchSchedule(wanted)
+      hub.publish("schedules", { launched: wanted })
+      return launched
+    } finally {
+      this.#launching.delete(wanted)
     }
   }
 

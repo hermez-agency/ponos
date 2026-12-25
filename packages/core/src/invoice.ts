@@ -10,6 +10,7 @@
  */
 
 import { bare } from "./ids.ts"
+import { Invalid } from "./invalid.ts"
 import { round, trim } from "./text.ts"
 import { parseTimestamp } from "./timestamps.ts"
 
@@ -58,7 +59,7 @@ const dayOf = (moment: Date) => `${moment.getFullYear()}-${two(moment.getMonth()
 export function monthSpan(month: string): { first: string; last: string } {
   const [, year, number] = /^(\d{4})-(\d{1,2})$/.exec(trim(month)) ?? []
   const index = Number(number)
-  if (!year || !(index >= 1 && index <= 12)) throw new Error(`a month is written 2026-10, not '${month}'`)
+  if (!year || !(index >= 1 && index <= 12)) throw new Invalid(`a month is written 2026-10, not '${month}'`)
   const days = new Date(Date.UTC(Number(year), index, 0)).getUTCDate()
   return { first: `${year}-${two(index)}-01`, last: `${year}-${two(index)}-${days}` }
 }

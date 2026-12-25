@@ -88,7 +88,7 @@ async function isDirectory(path: string): Promise<boolean> {
 }
 
 /** The repositories under a folder, dependencies left out; none is looked for inside another. */
-async function repositoriesUnder(folder: string, depth = 0): Promise<string[]> {
+export async function repositoriesUnder(folder: string, deepest = DEEPEST, depth = 0): Promise<string[]> {
   let names: string[]
   try {
     names = await readdir(folder)
@@ -96,12 +96,12 @@ async function repositoriesUnder(folder: string, depth = 0): Promise<string[]> {
     return []
   }
   if (names.includes(".git")) return [folder]
-  if (depth === DEEPEST) return []
+  if (depth === deepest) return []
   const found: string[] = []
   for (const name of names) {
     if (name.startsWith(".") || SKIPPED.has(name)) continue
     const path = join(folder, name)
-    if (await isDirectory(path)) found.push(...(await repositoriesUnder(path, depth + 1)))
+    if (await isDirectory(path)) found.push(...(await repositoriesUnder(path, deepest, depth + 1)))
   }
   return found
 }

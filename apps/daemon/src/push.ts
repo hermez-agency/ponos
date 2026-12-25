@@ -8,7 +8,7 @@
 
 import { createCipheriv, createECDH, createHash, hkdfSync, randomBytes, sign } from "node:crypto"
 
-import { head } from "@ponos/core"
+import { head, type Voice } from "@ponos/core"
 import { type Http, Unanswered } from "@ponos/core/agent"
 import { type Bell, type Database, pointOf, pushSubscribed, signingKey, type Subscription, unsubscribePush } from "@ponos/db"
 
@@ -62,52 +62,74 @@ export interface PushDesk {
   contact: string
 }
 
+interface Message {
+  title: string
+  body: string
+  /** One waiting message per tag: a ticket's. */
+  tag: string
+  kind: string
+  /** Where a tap opens the console. */
+  url: string
+}
+
+/** Post one message to one browser: the push service's status, 0 without an answer. */
+async function post(desk: PushDesk, subscription: Subscription, message: Message, urgent = false): Promise<number> {
+  const { endpoint } = subscription
+  const host = URL.parse(endpoint)?.host ?? "?"
+  const key = signingKey(desk.state)
+  if (!key) return 0
+  const payload = JSON.stringify({ ...message, title: desk.mask(message.title), body: desk.mask(message.body) })
+  const answer = await quietAbout(host, () =>
+    desk.http.send("POST", endpoint, {
+      headers: {
+        Authorization: authorization(key, endpoint, desk.contact ? `mailto:${desk.contact}` : SUBJECT),
+        "Content-Encoding": "aes128gcm",
+        "Content-Type": "application/octet-stream",
+        TTL: String(TTL),
+        Urgency: urgent ? "high" : "normal",
+        // An id is not always of the alphabet a topic takes.
+        Topic: createHash("sha256").update(message.tag).digest("hex").slice(0, 32),
+      },
+      body: new Uint8Array(encrypt(Buffer.from(payload), subscription)),
+      timeout: 15,
+      attempts: 2,
+    }),
+  )
+  if (!answer) return 0
+  const { status } = answer
+  // Unsubscribed, or the phone was reset: the address is dead for good.
+  if (status === 404 || status === 410) unsubscribePush(desk.board, endpoint)
+  else if (status >= 400) log.warning(`push to ${host} refused: ${status} ${answer.body.toString().slice(0, 200)}`)
+  return status
+}
+
+/** A phone that could not be told never fails a ticket. */
+async function quietAbout<T>(host: string, sending: () => Promise<T>): Promise<T | null> {
+  try {
+    return await sending()
+  } catch (error) {
+    if (error instanceof Unanswered) log.warning(`push to ${host}: ${error.message}`)
+    else log.error(`push to ${host}: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`)
+    return null
+  }
+}
+
 /** Tell every subscribed browser what the bell just rang for: how many took it. */
 export async function ringPhones(
   desk: PushDesk,
   { body, kind, ticket, title }: { kind: Bell; ticket: string; title: string; body: string },
 ): Promise<number> {
-  const subscribed = pushSubscribed(desk.board)
-  const key = subscribed.length > 0 ? signingKey(desk.state) : null
-  if (!key) return 0
   const tab = kind === "review" ? "decide" : "discussion"
-  const payload = JSON.stringify({
-    title: desk.mask(title),
-    body: desk.mask(head(body, LONGEST_BODY)),
-    tag: ticket,
-    kind,
-    url: `/?view=console/tickets/read/${ticket}&tab=${tab}`,
-  })
-  const subject = desk.contact ? `mailto:${desk.contact}` : SUBJECT
-  const headers = {
-    "Content-Encoding": "aes128gcm",
-    "Content-Type": "application/octet-stream",
-    TTL: String(TTL),
-    Urgency: kind === "question" ? "high" : "normal",
-    // One waiting message per ticket; an id is not always of the alphabet a topic takes.
-    Topic: createHash("sha256").update(ticket).digest("hex").slice(0, 32),
-  }
-  const send = async (subscription: Subscription): Promise<boolean> => {
-    const { endpoint } = subscription
-    const host = URL.parse(endpoint)?.host ?? "?"
-    try {
-      const answer = await desk.http.send("POST", endpoint, {
-        headers: { Authorization: authorization(key, endpoint, subject), ...headers },
-        body: new Uint8Array(encrypt(Buffer.from(payload), subscription)),
-        timeout: 15,
-        attempts: 2,
-      })
-      const { status } = answer
-      // Unsubscribed, or the phone was reset: the address is dead for good.
-      if (status === 404 || status === 410) unsubscribePush(desk.board, endpoint)
-      else if (status >= 400) log.warning(`push to ${host} refused: ${status} ${answer.body.toString().slice(0, 200)}`)
-      return status >= 200 && status < 300
-    } catch (error) {
-      // A phone that could not be told never fails a ticket.
-      if (error instanceof Unanswered) log.warning(`push to ${host}: ${error.message}`)
-      else log.error(`push to ${host}: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`)
-      return false
-    }
-  }
-  return (await Promise.all(subscribed.map(send))).filter(Boolean).length
+  const url = `/?view=console/tickets/read/${ticket}&tab=${tab}`
+  const message = { title, body: head(body, LONGEST_BODY), tag: ticket, kind, url }
+  const sent = pushSubscribed(desk.board).map((subscription) => post(desk, subscription, message, kind === "question"))
+  return (await Promise.all(sent)).filter((status) => status >= 200 && status < 300).length
+}
+
+/** One push to the browser that asked, in the words of a real one; null when it never subscribed. */
+export async function tryPhone(desk: PushDesk, endpoint: string, voice: Voice): Promise<number | null> {
+  const subscription = pushSubscribed(desk.board).find((one) => one.endpoint === endpoint)
+  if (!subscription) return null
+  const said = { title: voice.say("push-test-title"), body: voice.say("push-test-body") }
+  return post(desk, subscription, { ...said, tag: "ponos-test", kind: "test", url: "/" })
 }

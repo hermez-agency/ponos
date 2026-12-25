@@ -38,17 +38,20 @@ export function availableMb(meminfo = "/proc/meminfo"): number | null {
   }
 }
 
-/** Free space where `folder` is, asked of the nearest directory that exists: the first ticket makes it. */
-export function freeDiskMb(folder: string): number | null {
+/** The disk where `folder` is, asked of the nearest directory that exists: the first ticket makes it. */
+export function diskMb(folder: string): { free: number; total: number } | null {
   let probe = folder
   while (!existsSync(probe) && dirname(probe) !== probe) probe = dirname(probe)
   try {
-    const { bavail, bsize } = statfsSync(probe)
-    return Math.floor((bavail * bsize) / 1_000_000)
+    const { bavail, blocks, bsize } = statfsSync(probe)
+    const [free, total] = [bavail, blocks].map((count) => Math.floor((count * bsize) / 1_000_000))
+    return { free: free ?? 0, total: total ?? 0 }
   } catch {
     return null
   }
 }
+
+export const freeDiskMb = (folder: string): number | null => diskMb(folder)?.free ?? null
 
 const under = (minimum: number, free: number | null) => (free !== null && free < minimum ? free : null)
 

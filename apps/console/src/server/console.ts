@@ -37,6 +37,7 @@ import { Attempts, Quota } from "./attempts.ts"
 import { Board } from "./board.ts"
 import { Commands } from "./commands.ts"
 import { type Daemon, socketDaemon } from "./daemon.ts"
+import { Goals } from "./goals.ts"
 import { Health } from "./health.ts"
 import { Hub } from "./hub.ts"
 import { Ideas } from "./ideas.ts"
@@ -47,6 +48,7 @@ import { Windows } from "./machine/windows.ts"
 import { Outbox } from "./outbox.ts"
 import { Schedules } from "./schedules.ts"
 import { Sessions } from "./sessions.ts"
+import type { Played } from "./setup.ts"
 import { activeSessions, Tail } from "./tail.ts"
 import { Tickets } from "./tickets.ts"
 import { Upgrade, type UpgradeOptions } from "./upgrade.ts"
@@ -106,9 +108,13 @@ export class PonosConsole {
   readonly tickets: Tickets
   readonly ideas: Ideas
   readonly schedules: Schedules
+  readonly goals: Goals
   readonly health: Health
   readonly commands: Commands
   readonly upgrade: Upgrade
+
+  /** What became of the demonstration tickets started here, by ticket. */
+  readonly demos = new Map<string, Played>()
 
   readonly token: string
   entry: SignIn | null
@@ -174,6 +180,7 @@ export class PonosConsole {
     this.tickets = new Tickets(this)
     this.ideas = new Ideas(this)
     this.schedules = new Schedules(this)
+    this.goals = new Goals(this)
     this.health = new Health(this)
     this.commands = new Commands(hub, machine)
     this.upgrade = new Upgrade(this, upgrading)

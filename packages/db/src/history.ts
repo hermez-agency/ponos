@@ -74,6 +74,15 @@ export function birthsOf(board: Database, ticket: string): { schedule: string; n
   return entriesOf(rows).map((entry) => ({ schedule: bare(text(entry["schedule"])), name: text(entry["from"]) }))
 }
 
+/** Every ticket the history says a schedule made: by its page, or by the name it had before that was kept. */
+export function birthsBySchedule(board: Database): { ticket: string; schedule: string; name: string }[] {
+  const which = eq(history.status, "scheduled")
+  const rows = quietly([], () => board.read((orm) => orm.select().from(history).where(which).orderBy(asc(history.id)).all()))
+  return entriesOf(rows).map((entry) => {
+    return { ticket: bare(text(entry["id"])), schedule: bare(text(entry["schedule"])), name: text(entry["from"]) }
+  })
+}
+
 function window(after: string, before: string) {
   return and(gte(history.at, after), lt(history.at, before))
 }

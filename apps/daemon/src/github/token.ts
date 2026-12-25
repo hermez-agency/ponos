@@ -154,6 +154,11 @@ export class GitHubAccess implements Grants {
     return this.#read().token
   }
 
+  /** Which of the two answers first, as the file says it now: "app", "token", or "" for the App's turn. */
+  mode(): string {
+    return this.#access().mode
+  }
+
   /** Where it comes from: the vault, a variable or an item — a name, never the value. */
   source(): string {
     return this.#read().source
