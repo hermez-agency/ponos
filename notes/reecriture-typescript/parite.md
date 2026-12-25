@@ -83,18 +83,8 @@ Une lecture entre avec sa ligne dans `apps/console/test/contract.test.ts`, une �
 
 ## Ce que PON-873 laisse
 
-Toutes les pages sont passées, et les e2e avec elles. Une partie reste, trop grande pour la même pull
-request, dans le ticket T-88 : **les listes et formulaires faits à la main, à passer à React Resource View et
-react-data-form**. Les pages principales (tableau, projets, objectifs, idées, récurrences, workflows,
-activité, conversations, contexte, réglages) l’utilisent déjà. Restent :
-
-- **des listes** : comptes et invitations (`accounts-page.tsx`), déclencheurs (`triggers-page.tsx`),
-  coffre-fort (`vault-page.tsx`), mémoire (`memory-list.tsx`), skills (`skills-page.tsx`), bibliothèque
-  (`library-page.tsx`), GitHub (`github-page.tsx`), clients MCP (`mcp-page.tsx`) ;
-- **des formulaires** : réglages (`settings-bits.tsx`), réglages, identité et notes d’un projet
-  (`project-settings.tsx`, `project-identity.tsx`, `project-notes.tsx`), réglages d’un ticket
-  (`ticket-settings.tsx`), planification des idées (`ideas-plan.tsx`), export et import
-  (`transfer-page.tsx`), étapes de la première connexion (`setup/`).
+Toutes les pages sont passées, et les e2e avec elles. Les listes et formulaires encore faits à la main ont
+suivi dans le ticket T-88 : voir juste après.
 
 TanStack Query et TanStack Form n’entrent pas : React Resource View lit et garde déjà ce qu’une page
 montre, le flux le tient à jour, et react-data-form tient les formulaires. Une bibliothèque de plus
@@ -102,6 +92,37 @@ ferait deux caches pour les mêmes données.
 
 L’écart écrit ici vaut pour les deux consoles : sur un téléphone, la liste sous laquelle un projet montre
 ses tickets n’est plus retenue comme un choix, et le tableau auquel on revient garde ses colonnes.
+
+## Ce que T-88 a passé, et ce qu’il laisse à la main
+
+Une liste qui n’est qu’une partie de page est lue par React Resource View et dessinée par sa page
+(`listed.tsx`) ; un petit formulaire est tenu par react-data-form et mis en page par elle (`held-form.tsx`).
+
+- **Listes passées** : comptes et invitations (`accounts-page.tsx`), déclencheurs (`triggers-page.tsx`),
+  coffre-fort (`vault-page.tsx`), mémoire (`memory-list.tsx`), skills et leurs dépôts (`skills-page.tsx`),
+  bibliothèque (`library-page.tsx`), GitHub (`github-page.tsx`), clients MCP (`mcp-page.tsx`).
+- **Formulaires passés** : ceux de ces pages, réglages, identité et notes d’un projet
+  (`project-settings.tsx`, `project-identity.tsx`, `project-notes.tsx`), planification des idées
+  (`ideas-plan.tsx`), export et import (`transfer-page.tsx`), et les étapes de la première connexion où l’on
+  écrit : accès, clé du fournisseur, projet, contexte, canaux. Les réglages (`settings-bits.tsx`) et l’entrée
+  neuve du coffre-fort l’étaient déjà.
+
+Restent comme ils sont, chacun pour sa raison :
+
+- **les réglages d’un ticket** (`ticket-settings.tsx`) : six faits écrits chacun par le geste qui le change et
+  dessinés avant la réponse du serveur ; aucun n’en attend un autre pour partir ;
+- **la langue, le choix du fournisseur, GitHub, la démonstration et le récapitulatif** de la première connexion :
+  une carte ou un bouton qui agit aussitôt, rien à envoyer ensuite ;
+- **le rôle d’une invitation** (`accounts-page.tsx`) : un choix et un bouton, que le serveur ne refuse pas ;
+- **le mot de passe qui ouvre le coffre-fort, et ce que change une entrée déjà gardée** (`vault-page.tsx`) : un
+  secret reste dans son champ, effacé dès l’envoi, là où un formulaire le garderait dans l’état de React ; les
+  projets et le site d’une entrée se changent chacun dans sa fenêtre de confirmation, un fait à la fois.
+
+**Un manque de React Resource View (2.8.0)** : sa vue liste dessine toujours un en-tête et son filet, même sans
+titre, disposition ni bouton, et garde l’espace d’une barre d’outils vide. `Listed` les cache en CSS, sur leurs
+`data-slot`. Le remède est une option de la vue liste qui omette l’en-tête (`header: null`, comme
+`pagination: null`) ; les deux sélecteurs de `Listed` partent avec elle. Le ticket est à créer dans le projet
+React Resource View.
 
 ## Ce que PON-887 a pris, et ce qu’il laisse
 
@@ -1104,7 +1125,7 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | Quoi | Où | État | Ticket | Commit | Écart |
 | --- | --- | --- | --- | --- | --- |
 | La conversation : messages, Markdown, étapes, barre de message, fichiers, historique, modèles | `packages/chat`, d'où `apps/console/src` la tire | porté | PON-868 | `7fc2f6ae42e53f258a42661d58ad0c73780a0be5` | sans commandes `>` (la discussion d'un ticket), une ligne qui commence par `>` est une phrase comme une autre : un `>` seul s'envoie, et les fichiers partent avec. C'est une citation Markdown, pas une commande que rien n'exécutera |
-| La console : pages, ressources, traductions, hors ligne | `apps/console/src`, `apps/console/pwa` | porté | PON-867, PON-873 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | Les pages sont les mêmes pour les deux consoles. Reste à passer à React Resource View les listes et formulaires faits à la main : voir « Ce que PON-873 laisse » |
+| La console : pages, ressources, traductions, hors ligne | `apps/console/src`, `apps/console/pwa` | porté | PON-867, PON-873 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | Les pages sont les mêmes pour les deux consoles. Ce qui reste fait à la main, et pourquoi : « Ce que T-88 a passé » |
 | Ses tests : `node --test`, Vitest, Playwright | `apps/console/src/**/*.test.ts(x)`, `apps/console/e2e` | porté | PON-868, PON-873 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | Ceux de la conversation sont dans `packages/chat/test`. Les e2e passent devant les deux consoles ; devant la nouvelle, une route pas encore portée est demandée au Python |
 | L'installeur, le lanceur, la désinstallation | `install.sh`, `bin/ponos.in`, `uninstall.sh` | à porter | PON-879 | | |
 | Les services | `systemd/` | à porter | PON-879 | | |

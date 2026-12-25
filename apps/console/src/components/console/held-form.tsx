@@ -252,6 +252,9 @@ export function choice({ said, className, ...props }: Named & React.ComponentPro
   }
 }
 
+/** Told while words are typed and not asked for yet: the list they are for holds its rows meanwhile. */
+export const TypingContext = React.createContext<(typing: boolean) => void>(() => {})
+
 /** The words a list is searched by: asked a moment after the last key, not at each. */
 export function searched({ said, ...props }: { said: string } & React.ComponentProps<typeof Input>): InputControllerComponentInterface {
   return function Searched({ formInput, onChange }) {
@@ -260,6 +263,8 @@ export function searched({ said, ...props }: { said: string } & React.ComponentP
     const [typed, setTyped] = React.useState(value)
     const latest = React.useRef({ formInput, onChange })
     latest.current = { formInput, onChange }
+    const tell = React.use(TypingContext)
+    React.useEffect(() => tell(typed !== value), [tell, typed, value])
     // Emptied from elsewhere ("Clear the search"): the box follows.
     React.useEffect(() => setTyped(value), [value])
     React.useEffect(() => {

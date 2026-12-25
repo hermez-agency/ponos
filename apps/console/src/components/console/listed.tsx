@@ -12,6 +12,7 @@ import {
   type ViewResource,
 } from "react-resource-view"
 
+import { TypingContext } from "@/components/console/held-form"
 import { Button } from "@/components/ui/button"
 import { why } from "@/lib/api"
 import { useT } from "@/lib/i18n"
@@ -63,6 +64,8 @@ export interface Reading<Answer> {
 }
 
 interface Drawn {
+  /** Whether a search is being typed. */
+  typing: boolean
   onReading?: (reading: Reading<never>) => void
   waiting?: string
   draw: (rows: never[], answer: never) => React.ReactNode
@@ -79,12 +82,19 @@ export function useAnswerOf<T extends { id: string | number }, Answer>(_: Listin
   return useAnswer()
 }
 
+/* While a search is typed, then asked for, the rows stay those it was typed
+ * over. The answer to an earlier filter may still land in between: drawn, it
+ * would put another row under a click for the time the search takes. */
 function Rows() {
   const { rows } = useListViewContext()
   const answer = useAnswer()
+  const { isLoading: asking } = useCurrentViewResourceContext()
   const drawn = React.use(DrawnContext)
+  const settled = React.useRef<{ rows: never[]; answer: never } | null>(null)
   if (!drawn || !answer) return null
-  return <>{drawn.draw(rows.map((one) => (one.data as unknown as Row<never>).row), answer)}</>
+  const read = { rows: rows.map((one) => (one.data as unknown as Row<never>).row), answer }
+  if (!settled.current || !(drawn.typing || asking)) settled.current = read
+  return <>{drawn.draw(settled.current.rows, settled.current.answer)}</>
 }
 
 function Top() {
@@ -210,11 +220,14 @@ export function Listed<T extends { id: string | number }, Answer>({
   waiting?: string
   className?: string
 }) {
+  const [typing, setTyping] = React.useState(false)
   return (
-    <DrawnContext value={{ draw, top, bottom, onReading, waiting } as Drawn}>
-      <div className={cn("min-w-0 [&_:has(>[data-slot=list-toolbar])]:gap-0 [&_[data-slot=list-header]]:hidden", className)}>
-        <ViewResourceContextProvider resource={of.resource} resourceAction={ActionList.list} filter={filter} />
-      </div>
+    <DrawnContext value={{ draw, top, bottom, onReading, waiting, typing } as Drawn}>
+      <TypingContext value={setTyping}>
+        <div className={cn("min-w-0 [&_:has(>[data-slot=list-toolbar])]:gap-0 [&_[data-slot=list-header]]:hidden", className)}>
+          <ViewResourceContextProvider resource={of.resource} resourceAction={ActionList.list} filter={filter} />
+        </div>
+      </TypingContext>
     </DrawnContext>
   )
 }
