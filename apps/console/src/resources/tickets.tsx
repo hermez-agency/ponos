@@ -85,6 +85,7 @@ import { Input } from "@/components/ui/input"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { ApiError, api } from "@/lib/api"
 import { optimistic } from "@/lib/optimistic"
+import { useBoardReread } from "@/hooks/use-board-reread"
 import {
   addTicket,
   boardOnce,
@@ -852,7 +853,7 @@ function useLongPress(id: string) {
  * over the dots, says the same thing with the runner's own face.
  */
 function BoardTop() {
-  const { fetchData, isLoading, resourceAction, parentResource } = useCurrentViewResourceContext()
+  const { fetchData, isLoading, resourceAction, parentResource, viewResource } = useCurrentViewResourceContext()
   const embedded = Boolean(parentResource) && resourceAction === ActionList.list
   // Asked of the store, not read once: nothing above this draws again when the
   // first board arrives.
@@ -862,6 +863,7 @@ function BoardTop() {
   ) : (
     <DashboardTop
       fetchData={fetchData}
+      drawn={Boolean(viewResource.data)}
       loading={isLoading && !held}
       listing={resourceAction === ActionList.list}
     />
@@ -872,11 +874,10 @@ function BoardTop() {
  *
  * Under a project, its own head instead of the package's (see `ProjectTicketsHead`). */
 function EmbeddedTop() {
-  const { fetchData, resource } = useCurrentViewResourceContext()
+  const { fetchData, resource, viewResource } = useCurrentViewResourceContext()
+  const drawn = Boolean(viewResource.data)
   useRememberedLayout(TICKETS)
-  const latest = React.useRef(fetchData)
-  latest.current = fetchData
-  React.useEffect(() => subscribeBoard(() => latest.current()), [])
+  useBoardReread(fetchData, drawn)
   return resource["@id"] === PROJECT_TICKETS ? (
     <React.Suspense fallback={null}>
       <LazyProjectTicketsHead />
@@ -886,17 +887,17 @@ function EmbeddedTop() {
 
 function DashboardTop({
   fetchData,
+  drawn,
   loading,
   listing,
 }: {
   fetchData: () => void
+  drawn: boolean
   loading: boolean
   listing: boolean
 }) {
   useLayoutInTheAddress(TICKETS)
-  const latest = React.useRef(fetchData)
-  latest.current = fetchData
-  React.useEffect(() => subscribeBoard(() => latest.current()), [])
+  useBoardReread(fetchData, drawn)
   // The figures are the board's: a ticket's page is drawn under the same
   // `top`, and has its own column to say what it is doing.
   if (!loading) return listing ? <DashboardBands /> : null

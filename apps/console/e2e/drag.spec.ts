@@ -32,6 +32,11 @@ const together = (card: Locator, other: string) =>
     other
   )
 
+// One after the other: both cards stand in the same column, and the one carried
+// away lifts those below it under the other's pointer, which then picks up its
+// neighbour — and moves a ticket another file counts on.
+test.describe.configure({ mode: "default" })
+
 test.use({ viewport: { width: 1440, height: 900 } })
 
 for (const [id, title, grip] of [

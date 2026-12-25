@@ -61,11 +61,11 @@ export async function checkedProject(console: PonosConsole, given: { repository:
   return answer
 }
 
-/** The name as it will be kept, refused when empty or another project's. */
-function freeName(console: PonosConsole, given: unknown): string {
+/** The name as it will be kept, refused when empty or another project's; `keep` is the page being renamed. */
+export function freeName(console: PonosConsole, given: unknown, keep = ""): string {
   const [name, voice] = [spoken(given), voiceOf(console)]
   if (!name) throw new Invalid(voice.say("project-needs-name"), "name")
-  const taken = projectRows(console).find((row) => casefold(trim(row.name)) === casefold(name))
+  const taken = projectRows(console).find((row) => row.id !== keep && casefold(trim(row.name)) === casefold(name))
   if (taken) throw new Invalid(voice.say("project-name-taken", { name: taken.name }), "name")
   return name
 }

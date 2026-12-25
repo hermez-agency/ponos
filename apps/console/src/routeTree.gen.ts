@@ -29,7 +29,6 @@ import { Route as ApiHistoryRouteImport } from './routes/api/history'
 import { Route as ApiImportRouteImport } from './routes/api/import'
 import { Route as ApiInviteRouteImport } from './routes/api/invite'
 import { Route as ApiLoginRouteImport } from './routes/api/login'
-import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApiMeRouteImport } from './routes/api/me'
 import { Route as ApiOrcaRouteImport } from './routes/api/orca'
 import { Route as ApiRefreshRouteImport } from './routes/api/refresh'
@@ -73,6 +72,9 @@ import { Route as ApiLogsIndexRouteImport } from './routes/api/logs/index'
 import { Route as ApiLogsNameRouteImport } from './routes/api/logs/$name'
 import { Route as ApiMachineIndexRouteImport } from './routes/api/machine/index'
 import { Route as ApiMachineOpenRouteImport } from './routes/api/machine/open'
+import { Route as ApiMcpIndexRouteImport } from './routes/api/mcp/index'
+import { Route as ApiMcpServersRouteImport } from './routes/api/mcp/servers'
+import { Route as ApiMcpTestRouteImport } from './routes/api/mcp/test'
 import { Route as ApiMemoriesIndexRouteImport } from './routes/api/memories/index'
 import { Route as ApiMemoriesImportRouteImport } from './routes/api/memories/import'
 import { Route as ApiMemoriesOptionsRouteImport } from './routes/api/memories/options'
@@ -291,11 +293,6 @@ const ApiLoginRoute = ApiLoginRouteImport.update({
   path: '/api/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiMcpRoute = ApiMcpRouteImport.update({
-  id: '/api/mcp',
-  path: '/api/mcp',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiMeRoute = ApiMeRouteImport.update({
   id: '/api/me',
   path: '/api/me',
@@ -509,6 +506,21 @@ const ApiMachineIndexRoute = ApiMachineIndexRouteImport.update({
 const ApiMachineOpenRoute = ApiMachineOpenRouteImport.update({
   id: '/api/machine/open',
   path: '/api/machine/open',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMcpIndexRoute = ApiMcpIndexRouteImport.update({
+  id: '/api/mcp/',
+  path: '/api/mcp/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMcpServersRoute = ApiMcpServersRouteImport.update({
+  id: '/api/mcp/servers',
+  path: '/api/mcp/servers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMcpTestRoute = ApiMcpTestRouteImport.update({
+  id: '/api/mcp/test',
+  path: '/api/mcp/test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiMemoriesIndexRoute = ApiMemoriesIndexRouteImport.update({
@@ -1153,7 +1165,6 @@ export interface FileRoutesByFullPath {
   '/api/import': typeof ApiImportRoute
   '/api/invite': typeof ApiInviteRoute
   '/api/login': typeof ApiLoginRoute
-  '/api/mcp': typeof ApiMcpRoute
   '/api/me': typeof ApiMeRoute
   '/api/orca': typeof ApiOrcaRoute
   '/api/refresh': typeof ApiRefreshRoute
@@ -1185,6 +1196,8 @@ export interface FileRoutesByFullPath {
   '/api/library/upload': typeof ApiLibraryUploadRoute
   '/api/logs/$name': typeof ApiLogsNameRoute
   '/api/machine/open': typeof ApiMachineOpenRoute
+  '/api/mcp/servers': typeof ApiMcpServersRoute
+  '/api/mcp/test': typeof ApiMcpTestRoute
   '/api/memories/import': typeof ApiMemoriesImportRoute
   '/api/memories/options': typeof ApiMemoriesOptionsRoute
   '/api/notifications/read': typeof ApiNotificationsReadRoute
@@ -1220,6 +1233,7 @@ export interface FileRoutesByFullPath {
   '/api/library/': typeof ApiLibraryIndexRoute
   '/api/logs/': typeof ApiLogsIndexRoute
   '/api/machine/': typeof ApiMachineIndexRoute
+  '/api/mcp/': typeof ApiMcpIndexRoute
   '/api/memories/': typeof ApiMemoriesIndexRoute
   '/api/notifications/': typeof ApiNotificationsIndexRoute
   '/api/projects/': typeof ApiProjectsIndexRoute
@@ -1336,7 +1350,6 @@ export interface FileRoutesByTo {
   '/api/import': typeof ApiImportRoute
   '/api/invite': typeof ApiInviteRoute
   '/api/login': typeof ApiLoginRoute
-  '/api/mcp': typeof ApiMcpRoute
   '/api/me': typeof ApiMeRoute
   '/api/orca': typeof ApiOrcaRoute
   '/api/refresh': typeof ApiRefreshRoute
@@ -1368,6 +1381,8 @@ export interface FileRoutesByTo {
   '/api/library/upload': typeof ApiLibraryUploadRoute
   '/api/logs/$name': typeof ApiLogsNameRoute
   '/api/machine/open': typeof ApiMachineOpenRoute
+  '/api/mcp/servers': typeof ApiMcpServersRoute
+  '/api/mcp/test': typeof ApiMcpTestRoute
   '/api/memories/import': typeof ApiMemoriesImportRoute
   '/api/memories/options': typeof ApiMemoriesOptionsRoute
   '/api/notifications/read': typeof ApiNotificationsReadRoute
@@ -1403,6 +1418,7 @@ export interface FileRoutesByTo {
   '/api/library': typeof ApiLibraryIndexRoute
   '/api/logs': typeof ApiLogsIndexRoute
   '/api/machine': typeof ApiMachineIndexRoute
+  '/api/mcp': typeof ApiMcpIndexRoute
   '/api/memories': typeof ApiMemoriesIndexRoute
   '/api/notifications': typeof ApiNotificationsIndexRoute
   '/api/projects': typeof ApiProjectsIndexRoute
@@ -1520,7 +1536,6 @@ export interface FileRoutesById {
   '/api/import': typeof ApiImportRoute
   '/api/invite': typeof ApiInviteRoute
   '/api/login': typeof ApiLoginRoute
-  '/api/mcp': typeof ApiMcpRoute
   '/api/me': typeof ApiMeRoute
   '/api/orca': typeof ApiOrcaRoute
   '/api/refresh': typeof ApiRefreshRoute
@@ -1552,6 +1567,8 @@ export interface FileRoutesById {
   '/api/library/upload': typeof ApiLibraryUploadRoute
   '/api/logs/$name': typeof ApiLogsNameRoute
   '/api/machine/open': typeof ApiMachineOpenRoute
+  '/api/mcp/servers': typeof ApiMcpServersRoute
+  '/api/mcp/test': typeof ApiMcpTestRoute
   '/api/memories/import': typeof ApiMemoriesImportRoute
   '/api/memories/options': typeof ApiMemoriesOptionsRoute
   '/api/notifications/read': typeof ApiNotificationsReadRoute
@@ -1587,6 +1604,7 @@ export interface FileRoutesById {
   '/api/library/': typeof ApiLibraryIndexRoute
   '/api/logs/': typeof ApiLogsIndexRoute
   '/api/machine/': typeof ApiMachineIndexRoute
+  '/api/mcp/': typeof ApiMcpIndexRoute
   '/api/memories/': typeof ApiMemoriesIndexRoute
   '/api/notifications/': typeof ApiNotificationsIndexRoute
   '/api/projects/': typeof ApiProjectsIndexRoute
@@ -1705,7 +1723,6 @@ export interface FileRouteTypes {
     | '/api/import'
     | '/api/invite'
     | '/api/login'
-    | '/api/mcp'
     | '/api/me'
     | '/api/orca'
     | '/api/refresh'
@@ -1737,6 +1754,8 @@ export interface FileRouteTypes {
     | '/api/library/upload'
     | '/api/logs/$name'
     | '/api/machine/open'
+    | '/api/mcp/servers'
+    | '/api/mcp/test'
     | '/api/memories/import'
     | '/api/memories/options'
     | '/api/notifications/read'
@@ -1772,6 +1791,7 @@ export interface FileRouteTypes {
     | '/api/library/'
     | '/api/logs/'
     | '/api/machine/'
+    | '/api/mcp/'
     | '/api/memories/'
     | '/api/notifications/'
     | '/api/projects/'
@@ -1888,7 +1908,6 @@ export interface FileRouteTypes {
     | '/api/import'
     | '/api/invite'
     | '/api/login'
-    | '/api/mcp'
     | '/api/me'
     | '/api/orca'
     | '/api/refresh'
@@ -1920,6 +1939,8 @@ export interface FileRouteTypes {
     | '/api/library/upload'
     | '/api/logs/$name'
     | '/api/machine/open'
+    | '/api/mcp/servers'
+    | '/api/mcp/test'
     | '/api/memories/import'
     | '/api/memories/options'
     | '/api/notifications/read'
@@ -1955,6 +1976,7 @@ export interface FileRouteTypes {
     | '/api/library'
     | '/api/logs'
     | '/api/machine'
+    | '/api/mcp'
     | '/api/memories'
     | '/api/notifications'
     | '/api/projects'
@@ -2071,7 +2093,6 @@ export interface FileRouteTypes {
     | '/api/import'
     | '/api/invite'
     | '/api/login'
-    | '/api/mcp'
     | '/api/me'
     | '/api/orca'
     | '/api/refresh'
@@ -2103,6 +2124,8 @@ export interface FileRouteTypes {
     | '/api/library/upload'
     | '/api/logs/$name'
     | '/api/machine/open'
+    | '/api/mcp/servers'
+    | '/api/mcp/test'
     | '/api/memories/import'
     | '/api/memories/options'
     | '/api/notifications/read'
@@ -2138,6 +2161,7 @@ export interface FileRouteTypes {
     | '/api/library/'
     | '/api/logs/'
     | '/api/machine/'
+    | '/api/mcp/'
     | '/api/memories/'
     | '/api/notifications/'
     | '/api/projects/'
@@ -2255,7 +2279,6 @@ export interface RootRouteChildren {
   ApiImportRoute: typeof ApiImportRoute
   ApiInviteRoute: typeof ApiInviteRoute
   ApiLoginRoute: typeof ApiLoginRoute
-  ApiMcpRoute: typeof ApiMcpRoute
   ApiMeRoute: typeof ApiMeRoute
   ApiOrcaRoute: typeof ApiOrcaRoute
   ApiRefreshRoute: typeof ApiRefreshRoute
@@ -2287,6 +2310,8 @@ export interface RootRouteChildren {
   ApiLibraryUploadRoute: typeof ApiLibraryUploadRoute
   ApiLogsNameRoute: typeof ApiLogsNameRoute
   ApiMachineOpenRoute: typeof ApiMachineOpenRoute
+  ApiMcpServersRoute: typeof ApiMcpServersRoute
+  ApiMcpTestRoute: typeof ApiMcpTestRoute
   ApiMemoriesImportRoute: typeof ApiMemoriesImportRoute
   ApiMemoriesOptionsRoute: typeof ApiMemoriesOptionsRoute
   ApiNotificationsReadRoute: typeof ApiNotificationsReadRoute
@@ -2322,6 +2347,7 @@ export interface RootRouteChildren {
   ApiLibraryIndexRoute: typeof ApiLibraryIndexRoute
   ApiLogsIndexRoute: typeof ApiLogsIndexRoute
   ApiMachineIndexRoute: typeof ApiMachineIndexRoute
+  ApiMcpIndexRoute: typeof ApiMcpIndexRoute
   ApiMemoriesIndexRoute: typeof ApiMemoriesIndexRoute
   ApiNotificationsIndexRoute: typeof ApiNotificationsIndexRoute
   ApiProjectsIndexRoute: typeof ApiProjectsIndexRoute
@@ -2558,13 +2584,6 @@ declare module '@tanstack/react-router' {
       path: '/api/login'
       fullPath: '/api/login'
       preLoaderRoute: typeof ApiLoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/mcp': {
-      id: '/api/mcp'
-      path: '/api/mcp'
-      fullPath: '/api/mcp'
-      preLoaderRoute: typeof ApiMcpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/me': {
@@ -2866,6 +2885,27 @@ declare module '@tanstack/react-router' {
       path: '/api/machine/open'
       fullPath: '/api/machine/open'
       preLoaderRoute: typeof ApiMachineOpenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mcp/': {
+      id: '/api/mcp/'
+      path: '/api/mcp'
+      fullPath: '/api/mcp/'
+      preLoaderRoute: typeof ApiMcpIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mcp/servers': {
+      id: '/api/mcp/servers'
+      path: '/api/mcp/servers'
+      fullPath: '/api/mcp/servers'
+      preLoaderRoute: typeof ApiMcpServersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mcp/test': {
+      id: '/api/mcp/test'
+      path: '/api/mcp/test'
+      fullPath: '/api/mcp/test'
+      preLoaderRoute: typeof ApiMcpTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/memories/': {
@@ -3711,7 +3751,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiImportRoute: ApiImportRoute,
   ApiInviteRoute: ApiInviteRoute,
   ApiLoginRoute: ApiLoginRoute,
-  ApiMcpRoute: ApiMcpRoute,
   ApiMeRoute: ApiMeRoute,
   ApiOrcaRoute: ApiOrcaRoute,
   ApiRefreshRoute: ApiRefreshRoute,
@@ -3743,6 +3782,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiLibraryUploadRoute: ApiLibraryUploadRoute,
   ApiLogsNameRoute: ApiLogsNameRoute,
   ApiMachineOpenRoute: ApiMachineOpenRoute,
+  ApiMcpServersRoute: ApiMcpServersRoute,
+  ApiMcpTestRoute: ApiMcpTestRoute,
   ApiMemoriesImportRoute: ApiMemoriesImportRoute,
   ApiMemoriesOptionsRoute: ApiMemoriesOptionsRoute,
   ApiNotificationsReadRoute: ApiNotificationsReadRoute,
@@ -3778,6 +3819,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiLibraryIndexRoute: ApiLibraryIndexRoute,
   ApiLogsIndexRoute: ApiLogsIndexRoute,
   ApiMachineIndexRoute: ApiMachineIndexRoute,
+  ApiMcpIndexRoute: ApiMcpIndexRoute,
   ApiMemoriesIndexRoute: ApiMemoriesIndexRoute,
   ApiNotificationsIndexRoute: ApiNotificationsIndexRoute,
   ApiProjectsIndexRoute: ApiProjectsIndexRoute,

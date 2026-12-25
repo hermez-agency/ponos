@@ -139,7 +139,8 @@ export function fakeClaude(on: Machine, first: Play = { answer: "RESULT: ok — 
   const seen = () =>
     (existsSync(log) ? readFileSync(log, "utf8") : "")
       .split("\n")
-      .filter(Boolean)
+      // What follows the last line break is empty, or a line a session is still writing.
+      .slice(0, -1)
       .map((line): Seen => JSON.parse(line))
   return { play, seen }
 }

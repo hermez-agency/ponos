@@ -71,7 +71,8 @@ const at = home('[runner]\nlanguage = "fr"\n', {
   PONOS_GITHUB_API: GITHUB,
   PONOS_GITHUB_WEB: GITHUB,
 })
-const { project } = seed(at)
+const seeded = seed(at)
+const { project } = seeded
 const HEADERS = { Authorization: `Bearer ${TOKEN}` }
 
 const SIGNED_IN = `echo '{"loggedIn": true, "email": "salva@example.com", "subscriptionType": "max"}'`
@@ -439,4 +440,80 @@ test("a schedule launched now makes its ticket, and one nobody has makes none", 
 
 test("the two boards hold the same rows", () => {
   twins.expectSameTables("images", "push_subscriptions")
+})
+
+/** Whether the workspace of each holds that folder. */
+const cloned = (name: string) => {
+  return Object.values(twins.homes).map(({ environment }) => existsSync(join(environment["HOME"] ?? "", "workspace", name)))
+}
+
+/** What the MCP tab checks, and the tools that need a clone: the cases of `test_web_mcp.py` that touch the machine. */
+describe("the MCP server and the machine", () => {
+  const CLONING = `if [ "$1 $2" != "repo clone" ]; then echo salva-gh; exit; fi
+[ "$4" = acme/gone ] && { echo "GraphQL: not found" >&2; exit 1; }
+git init -q "$5" && git -C "$5" remote add origin "https://github.com/$4.git"`
+  const key = seeded["writing"] ?? ""
+
+  test("the servers Claude Code holds, without what could be a key in them", async () => {
+    tools(
+      "claude",
+      `[ "$1 $2" = "mcp list" ] || exit 3
+echo 'Checking MCP server health...
+
+linear: https://user:SECRET@mcp.linear.app/mcp?key=SECRET (HTTP) - ✓ Connected
+github: https://api.example.com:8443 - ⚠ Needs authentication
+local: npx -y @x/server --token=SECRET - ✗ Failed to connect'`,
+    )
+    const { built } = await get("/api/mcp/servers")
+    expect(built.body).toEqual({
+      available: true,
+      servers: [
+        { name: "linear", target: "https://mcp.linear.app/mcp", state: "ok" },
+        { name: "github", target: "https://api.example.com:8443", state: "auth" },
+        { name: "local", target: "npx", state: "error" },
+      ],
+      failed: false,
+    })
+    tools("claude", "exit 2")
+    expect((await get("/api/mcp/servers")).built.body).toEqual({ available: true, servers: [], failed: true })
+  })
+
+  test("the address of this machine answers as a client expects, and there is no public one", async () => {
+    expect((await twins.post("/api/mcp/test")).built.body).toEqual({ ok: true, code: "ok", status: 401 })
+    expect((await twins.post("/api/mcp/test", { target: "public" })).built.body).toMatchObject({ ok: false, code: "no-address" })
+  })
+
+  test("a repository nobody has here is cloned, and its clone goes with a refusal", async () => {
+    tools("gh", CLONING)
+    const made = await twins.tool(key, "create_project", { name: "Neuf", repository: "github.com/acme/neuf" })
+    expect(made.built.structuredContent).toMatchObject({ kind: "code", repository: "https://github.com/acme/neuf" })
+    expect(cloned("neuf")).toEqual([true, true])
+    await twins.tool(key, "create_project", { name: "Perdu", repository: "acme/gone" }, true)
+    // Refused before anything is fetched: a name taken, whatever its case.
+    await twins.tool(key, "create_project", { name: "neuf", repository: "acme/autre" }, true)
+    expect([...cloned("gone"), ...cloned("autre")]).toEqual([false, false, false, false])
+    // « Sans projet » takes no repository: the clone just made for it is taken back.
+    await twins.tool(key, "update_project", { project: "Sans projet", repository: "acme/refuse" }, true)
+    expect(cloned("refuse")).toEqual([false, false])
+  })
+
+  test("a project moves to a folder of this machine, or to another repository", async () => {
+    tools("gh", CLONING)
+    await twins.tool(key, "update_project", { project: "Neuf", repository: "acme/suite" })
+    const folder = (side: Of) => join(side(twins.homes).environment["HOME"] ?? "", "workspace", "neuf")
+    const moved = await twins.tool(key, "update_project", (of) => ({ project: "Neuf", path: `${folder(of)}/` }))
+    expect(moved.built.structuredContent).toMatchObject({ repository: "https://github.com/acme/neuf" })
+    const placed = await twins.tool(key, "create_project", (of) => ({ name: "Dossier", path: folder(of) }))
+    expect(placed.built.structuredContent).toMatchObject({ kind: "code", repository: "https://github.com/acme/neuf" })
+    await twins.tool(key, "list_projects")
+    await twins.tool(key, "list_skills", { project: "Dossier" })
+  })
+
+  test("a task is deleted with the worktrees it left", async () => {
+    const task = seeded["second"]
+    const left = Object.values(twins.homes).map(({ state }) => join(state, "worktrees", `x-${task?.slice(-8)}`))
+    for (const path of left) mkdirSync(path, { recursive: true })
+    await twins.tool(key, "delete_task", { task, confirm: true })
+    expect(left.map((path) => existsSync(path))).toEqual([false, false])
+  })
 })

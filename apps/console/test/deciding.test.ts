@@ -8,14 +8,12 @@
  */
 
 import { readFileSync, writeFileSync } from "node:fs"
-import { createServer, type Server } from "node:http"
 import { dirname, join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
-import { text } from "node:stream/consumers"
 
-import { afterAll, beforeAll, describe, expect, test } from "vitest"
+import { beforeAll, describe, expect, test } from "vitest"
 
-import { type Answer, ask, home, seed } from "./support.ts"
+import { type Answer, ask, deafDaemon, home, seed } from "./support.ts"
 import { type Sides, Twins } from "./twins.ts"
 
 const TOKEN = "a-token-somebody-chose"
@@ -26,24 +24,11 @@ const { shop, away } = drawn
 const NOBODY = "0".repeat(32)
 
 let twins: Twins
-let daemon: Server
-/** What GitHub says of a pull request, as the daemon hands it on. */
+/** What the console asked of its daemon. */
 const heard: [string, unknown][] = []
 beforeAll(async () => {
-  twins = await Twins.of(at, KEY)
-  daemon = createServer(async (asked, answer) => {
-    const body = await text(asked)
-    heard.push([asked.url ?? "", body && JSON.parse(body)])
-    if (asked.url === "/pull-request") answer.end(JSON.stringify({ checks: [], files: [] }))
-    else if (asked.url === "/message") answer.end(JSON.stringify({ reached: false }))
-    else if (asked.url === "/wake") answer.writeHead(202).end()
-  })
-  await new Promise<void>((ready) => daemon.listen(join(twins.homes.built.state, "daemon.sock"), ready))
+  twins = await Twins.of(at, KEY, (built) => deafDaemon(built, heard))
 }, 60_000)
-afterAll(() => {
-  daemon.closeAllConnections()
-  daemon.close()
-})
 
 const panel = (name: string) => `/api/tickets/${drawn[name]}/decision`
 const shown = (name: string, status = 200) => twins.ask("GET", panel(name), {}, status)

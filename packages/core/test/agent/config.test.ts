@@ -237,6 +237,7 @@ test("what is no key of the file is the constant it was", () => {
     interval_seconds: 10,
     update_interval_seconds: 3600,
     credit_reserve_percent: 5,
+    max_concurrent_per_project: 2,
     push: true,
     unblock_interval_seconds: 21_600,
   })

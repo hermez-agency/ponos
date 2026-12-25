@@ -194,6 +194,8 @@ export interface Daemon {
   locate: (declared: { path?: string; github?: string; page?: string }) => Promise<string>
   /** The address of a folder's `origin`, "" when it has none. */
   origin: (folder: string) => Promise<string>
+  /** Where the clone of `owner/name` is, made under the workspace when there is none; refused with why it could not be. */
+  bring: (repository: string) => Promise<{ path: string; made: boolean }>
   /** Drop the worktrees of those tickets, by short id; the folders gone, and those that hold work kept. */
   dropWorktrees: (tickets: readonly string[]) => Promise<{ removed: string[]; kept: string[] }>
   /** Why Ponos's own browser cannot start here, "" when it can, and what installs it. */
@@ -325,6 +327,7 @@ export function socketDaemon(state: string): Daemon {
     branch: async (ticket) => (JSON.parse(await asked("/branch", { ticket })) as { branch: string }).branch,
     locate: async (declared) => (JSON.parse(await asked("/project/where", declared)) as { path: string }).path,
     origin: async (folder) => (JSON.parse(await asked("/project/origin", { folder })) as { origin: string }).origin,
+    bring: async (repository) => JSON.parse(await asked("/project/bring", { repository })),
     dropWorktrees: async (tickets) => JSON.parse(await asked("/project/worktrees", { tickets })),
     browser: async () => JSON.parse(await asked("/browser", {})),
     openBrowser: async (project, url) => JSON.parse(await asked("/browser/open", { project, url })),

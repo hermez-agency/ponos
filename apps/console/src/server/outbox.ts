@@ -65,6 +65,8 @@ export interface OutboxOptions {
   ledger: () => Ledger
   /** A write went out, or was let go of: the board is worth reading again. */
   changed: () => void
+  /** What a ticket says, now that this console wrote it. */
+  wrote: (page: string, status: string) => void
   now?: () => number
 }
 
@@ -184,6 +186,7 @@ export class Outbox {
     if (now !== status && !(status === STATUS.ready && now === STATUS.waiting)) {
       throw new StoreError(`written, but the page still says ${now || "no status"}`)
     }
+    this.#given.wrote(page, now)
   }
 
   #note(what: JournalKind, page: string, { title }: Move, detail: string): void {

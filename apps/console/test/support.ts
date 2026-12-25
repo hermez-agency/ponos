@@ -1,8 +1,9 @@
 import { execFileSync, spawn } from "node:child_process"
 import { once } from "node:events"
 import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
-import { request } from "node:http"
+import { createServer, request } from "node:http"
 import { dirname, join } from "node:path"
+import { text as whole } from "node:stream/consumers"
 
 import { afterAll } from "vitest"
 
@@ -75,6 +76,27 @@ export async function daemonBeside(at: Home): Promise<void> {
   symlinkSync(dirname(at.state), join(short, "s"))
   at.environment["XDG_STATE_HOME"] = join(short, "s")
   await started(process.execPath, [join(import.meta.dirname, "daemon_side.ts")], at.environment)
+}
+
+/**
+ * A daemon that hears what a console asks and does none of it: a score never comes, no
+ * session is there to be told, and the rest is answered as when none runs.
+ */
+export async function deafDaemon(at: Home, heard: [string, unknown][] = []): Promise<void> {
+  const daemon = createServer(async (asked, answer) => {
+    const { url = "" } = asked
+    const body = await whole(asked)
+    heard.push([url, body && JSON.parse(body)])
+    if (url === "/ideas/score") return
+    if (url === "/pull-request") answer.end(JSON.stringify({ checks: [], files: [] }))
+    else if (url === "/message") answer.end(JSON.stringify({ reached: false }))
+    else answer.writeHead(url === "/wake" ? 202 : 503).end()
+  })
+  running.push(() => {
+    daemon.closeAllConnections()
+    daemon.close()
+  })
+  await new Promise<void>((ready) => daemon.listen(join(at.state, "daemon.sock"), ready))
 }
 
 /** A program that home finds on its PATH: a few lines of `sh`. */

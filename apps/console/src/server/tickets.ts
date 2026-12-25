@@ -21,6 +21,7 @@ import {
   pageTemplate,
   PROPERTIES,
   publicId,
+  shortId,
   STATUS,
   subtype as subtypeNamed,
   trim,
@@ -52,6 +53,7 @@ import {
 import { Refusal } from "./answers.ts"
 import type { PonosConsole } from "./console.ts"
 import type { Launched, StopAction } from "./daemon.ts"
+import { orWithout } from "./projects.ts"
 import { touching } from "./touches.ts"
 
 const COLUMNS = new Map<string, string>(Object.entries(STATUS))
@@ -374,6 +376,32 @@ export class Tickets {
     if (scheduled !== undefined) this.setScheduled(id, scheduled)
     if (after !== undefined) this.setAfter(id, after)
     return { id: bare(id), title: record.title, changed: WRITTEN_IN_ORDER.filter((name) => given.includes(name)) }
+  }
+
+  /**
+   * Delete a ticket for good, its throwaway worktrees with it; refused while a session runs.
+   * Its pull request, its branch and its repository are not ours to remove. Abandoning one
+   * keeps its history on the board: `cancelled` is the move to prefer.
+   */
+  delete(id: string): Promise<{ id: string; title: string; worktrees: number }> {
+    return touching(this.#console, { kind: "ticket", action: "deleted", id }, () => this.#delete(id))
+  }
+
+  async #delete(id: string) {
+    const { board, daemon, watch } = this.#console
+    const { id: ticket, status, title } = this.#record(id)
+    const short = shortId(ticket)
+    if (status === STATUS.running || this.#console.sessionsNow().some(({ source }) => source === short)) {
+      throw new Invalid(
+        `a session is running on “${title}”: stop it (move it to paused or cancelled) or wait for it to end, then delete it`,
+      )
+    }
+    release(board, ticket)
+    this.ledger.trash(ticket)
+    // With no daemon they stay until its own tidying, which takes what no ticket needs.
+    const { removed } = await orWithout({ removed: [], kept: [] }, () => daemon.dropWorktrees([short]))
+    watch.nudge()
+    return { id: ticket, title, worktrees: removed.length }
   }
 
   /** Retouch what a session delivered: a new version, the earlier ones kept. */

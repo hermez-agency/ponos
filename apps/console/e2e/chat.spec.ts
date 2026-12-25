@@ -48,6 +48,8 @@ async function ask(page: Page, text: string) {
 
 test("a turn streams what Ponos says and does, then the answer, and is kept that way", async ({ page }) => {
   await openConsole(page)
+  // Tried again after a failure further down, the server still holds what the first try said.
+  await startOver(page)
   await ask(page, "what is on the board?")
 
   // Ponos at work, and what it does as it does it: each tool a card, its state on it.

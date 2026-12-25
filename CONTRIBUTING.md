@@ -254,6 +254,9 @@ cd frontend && pnpm run dev:demo    # the page, hot reloaded, proxying /api to i
 # open http://127.0.0.1:8791/?token=demo once (the cookie), then http://127.0.0.1:5173
 ```
 
+With `PONOS_E2E_CONSOLE=typescript` before `python3 scripts/demo.py` — and `pnpm run build` at the root first —
+the same board is served by the console being rewritten.
+
 `scripts/demo.py` is a real `ponos service run` on a throwaway board in `ponos.db`, under a temporary
 `XDG_STATE_HOME` and `HOME`, with a stand-in `claude`, `gh` and `systemctl` first in the
 `PATH` — no network, nothing of yours read or written, and the directory removed

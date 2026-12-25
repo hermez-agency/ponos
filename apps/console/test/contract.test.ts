@@ -14,7 +14,7 @@ import { join } from "node:path"
 import { beginPause, keepPlaces, openDatabase, scheduling, schema } from "@ponos/db"
 import { beforeAll, describe, expect, onTestFinished, test } from "vitest"
 
-import { alike, both, form, from, holding, type Pair, pair, type Said, session } from "./comparing.ts"
+import { alike, both, called, form, from, holding, type Pair, pair, type Said, session } from "./comparing.ts"
 import { type Answer, ask, type Asked, builtConsole, home, pythonConsole, seed } from "./support.ts"
 
 const TOKEN = "a-token-somebody-chose"
@@ -317,6 +317,8 @@ describe("the door refuses what the Python's refuses", () => {
     [303, "GET", `/?token=${TOKEN}`, {}],
     [303, "GET", `/?view=console/projects/list&token=${TOKEN}&variant=table`, { "X-Forwarded-Proto": "https" }],
     [200, "GET", "/api/me", { Cookie: `ponos_token=${TOKEN}` }],
+    [200, "HEAD", "/api/setup", { Cookie: `ponos_token=${TOKEN}` }],
+    [404, "GET", "/docs", { Cookie: `ponos_token=${TOKEN}` }],
     [200, "GET", "/api/me", { ...KEY, "X-Forwarded-Proto": "https" }],
     [200, "GET", "/api/me/", KEY],
     [404, "GET", "/api/inconnu", { ...KEY, ...HTML }],
@@ -625,5 +627,184 @@ describe("the first connection", () => {
     expect((await both(fresh, "GET", "/")).built.status).toBe(401)
     expect((await both(fresh, "POST", "/api/login", { body: CLAIM }, true)).built.status).toBe(200)
     expect(readFileSync(join(ours.config, "config.toml"), "utf8")).toBe(readFileSync(join(theirs.config, "config.toml"), "utf8"))
+  })
+})
+
+const message = (method: string, params?: unknown) => ({ jsonrpc: "2.0", id: "a", method, ...(params !== undefined && { params }) })
+
+const told = (name: string, args: Record<string, unknown> = {}) => called(consoles, drawn["reading"] ?? "", name, args)
+
+describe("the MCP server says what the Python's says", () => {
+  const board = home('[web]\nurl = "https://ponos.example"\nemail = "salva@example.com"\npassword = "long enough"\n\n[runner]\nmodel = "opus"\nlanguage = "fr"\n\n[budget]\ndaily_usd = 20\n', {
+    PONOS_WEB_TOKEN: TOKEN,
+  })
+  const its = seed(board, "cards")
+  const sorted = home('[runner]\nlanguage = "fr"\n', { PONOS_WEB_TOKEN: TOKEN })
+  const waits = seed(sorted, "waiting")
+  let asked: Pair
+  let waited: Pair
+  beforeAll(async () => {
+    ;[asked, waited] = await Promise.all([pair(board), pair(sorted)])
+  }, 60_000)
+
+  const headers = { Authorization: `Bearer ${its["writing"]}` }
+  const say = (body: unknown) => both(asked, "POST", "/mcp", { headers, body })
+
+  const introduced = async (version: string) => {
+    const said = message("initialize", { protocolVersion: version })
+    const answers = await Promise.all([asked.python, asked.built].map((address) => ask(address, "POST", "/mcp", { headers, body: said })))
+    const [theirs, ours] = answers.map(({ body }) => {
+      const { serverInfo, ...rest } = (body as { result: { serverInfo: Record<string, unknown> } }).result
+      expect(serverInfo["version"]).toMatch(/^\d+\.\d+/)
+      return { ...rest, serverInfo: { ...serverInfo, version: "" } }
+    })
+    expect(ours).toEqual(theirs)
+    return ours as { protocolVersion?: string } | undefined
+  }
+
+  test("who it is, but for the version that runs", async () => {
+    expect((await introduced("2025-03-26"))?.protocolVersion).toBe("2025-03-26")
+    expect((await introduced("1999-01-01"))?.protocolVersion).toBe("2025-11-25")
+  })
+
+  const listed = async (key = "") => {
+    const { built } = await both(asked, "POST", "/mcp", { headers: { Authorization: `Bearer ${key}` }, body: message("tools/list") })
+    return (built.body as { result: { tools: { name: string; annotations: { readOnlyHint: boolean } }[] } }).result.tools
+  }
+
+  test("its 33 tools, with their words and their fields, in their order; a reader is shown those that read", async () => {
+    const [all, read] = [await listed(its["writing"]), await listed(its["reading"])]
+    expect(all).toHaveLength(33)
+    expect(read).toEqual(all.filter(({ annotations }) => annotations.readOnlyHint))
+  })
+
+  const status = async (body: unknown) => (await say(body)).built.status
+
+  test("the protocol, and what it makes of what is no part of it", async () => {
+    expect(await status(message("ping"))).toBe(200)
+    expect(await status({ jsonrpc: "2.0", method: "notifications/initialized" })).toBe(202)
+    expect(await status({ jsonrpc: "2.0", id: 4, result: {} })).toBe(202)
+    expect(await status([])).toBe(202)
+    for (const body of [
+      [message("ping"), { jsonrpc: "2.0", method: "x" }, 3, message("nothing")],
+      3,
+      null,
+      { id: 1, method: "ping" },
+      message("nothing"),
+      message("ping", "x"),
+      message("ping", [1]),
+      message("ping", []),
+      message("tools/call"),
+      message("tools/call", { name: "drop_everything" }),
+      message("tools/call", { name: "whoami", arguments: [1] }),
+    ]) {
+      expect(await status(body), JSON.stringify(body)).toBe(200)
+    }
+    expect((await both(asked, "POST", "/mcp", { headers, body: "x".repeat(300_000) })).built.status).toBe(413)
+  })
+
+  test("whose console it is, but for the version", async () => {
+    for (const key of ["reading", "writing"]) {
+      const said = await Promise.all(
+        [asked.python, asked.built].map(async (address) => {
+          const call = message("tools/call", { name: "whoami" })
+          const { body } = await ask(address, "POST", "/mcp", { headers: { Authorization: `Bearer ${its[key]}` }, body: call })
+          const { version: _version, console: reached, ...rest } = (body as { result: { structuredContent: Record<string, unknown> } }).result.structuredContent
+          expect(reached).toBe(address)
+          return rest
+        }),
+      )
+      expect(said[1]).toEqual(said[0])
+      expect(said[1]).toMatchObject({ email: "salva@example.com", waiting_for_you: 2, client: key === "reading" ? "Lecteur" : "Auteur" })
+    }
+  })
+
+  test.each<[string, Record<string, unknown>?]>([
+    ["list_projects"],
+    ["list_tasks"],
+    ["list_tasks", { limit: 200 }],
+    ["list_tasks", { project: "boutique", status: "done", limit: 3 }],
+    ["list_tasks", { project: its["notes"] }],
+    ["list_tasks", { waiting_for_you: true }],
+    ["get_task", { task: its["held"] }],
+    ["get_task", { task: its["review"] }],
+    ["get_task", { task: its["review"]?.slice(-8) }],
+    ["get_task", { task: its["held"]?.toUpperCase() }],
+    ["runner_status"],
+    ["runner_status", { days: 366 }],
+    ["list_ideas"],
+    ["list_goals"],
+    ["list_schedules"],
+    ["list_schedules", { project: "Boutique" }],
+    ["list_schedules", { project: "Notes" }],
+    ["list_memories"],
+    ["list_library"],
+    ["list_skills"],
+    ["list_skills", { project: "Boutique" }],
+  ])("%s %j", async (name, args) => {
+    expect((await called(asked, its["reading"] ?? "", name, args)).isError).toBe(false)
+  })
+
+  const decided = (name: string, args: Record<string, unknown> = {}) => called(waited, waits["reading"] ?? "", name, args)
+
+  test("the memories, the library and a ticket that talked", async () => {
+    const found = async (name: string, list: string, args?: Record<string, unknown>) => {
+      const { structuredContent = {} } = await told(name, args)
+      return (structuredContent[list] as unknown[]).length
+    }
+    expect(await found("list_memories", "memories")).toBe(2)
+    expect(await found("list_memories", "memories", { project: "ete & CO", kind: "project" })).toBe(1)
+    expect(await found("list_memories", "memories", { status: "accepted", search: "PHRASES" })).toBe(1)
+    expect(await found("list_library", "files")).toBe(3)
+    expect(await found("list_library", "files", { tag: "zoo", search: "notes" })).toBe(1)
+    expect(await found("list_library", "files", { project: "beta" })).toBe(2)
+    await told("get_library_file", { id: pdf })
+    expect((await told("get_library_file", { id: 999 })).isError).toBe(true)
+    const blocked = await told("get_task", { task: publicId?.toLowerCase().replace(/\d+$/, "2") })
+    expect(blocked.structuredContent).toMatchObject({ question: expect.stringContaining("Où ?"), runs: [{}, {}] })
+  })
+
+  test("what unblocks a task, and the ideas by their state", async () => {
+    for (const name of ["asked", "split", "conflict", "crashed", "quiet", "review", "accepted"]) {
+      expect((await decided("list_solutions", { task: waits[name] })).isError, name).toBe(false)
+    }
+    expect((await decided("list_solutions", { task: waits["ready"] })).isError).toBe(true)
+    expect((await decided("list_ideas", { project: "boutique" })).structuredContent?.["ideas"]).toHaveLength(4)
+    expect((await decided("list_ideas")).structuredContent?.["ideas"]).toHaveLength(2)
+    expect((await decided("list_ideas", { status: "discarded" })).structuredContent?.["ideas"]).toEqual([])
+  })
+
+  test.each<[string, Record<string, unknown>]>([
+    ["get_task", {}],
+    ["get_task", { task: "" }],
+    ["get_task", { task: "???" }],
+    ["get_task", { task: "PON-9999" }],
+    ["get_task", { task: "ffffffff" }],
+    ["get_task", { task: "abc" }],
+    ["list_tasks", { nothing: 1, also: 2 }],
+    ["list_tasks", { project: "Nulle part" }],
+    ["list_tasks", { project: 3 }],
+    ["list_tasks", { status: "lost" }],
+    ["list_tasks", { limit: 0 }],
+    ["list_tasks", { limit: 201 }],
+    ["list_tasks", { limit: "3" }],
+    ["list_tasks", { limit: 1.5 }],
+    ["list_tasks", { limit: true }],
+    ["list_tasks", { waiting_for_you: "yes" }],
+    ["set_task_goal", { tasks: ["a", 1] }],
+    ["set_task_goal", { tasks: "a" }],
+    ["create_task", { title: "x" }],
+  ])("%s refuses %j", async (name, args) => {
+    expect((await called(asked, its["reading"] ?? "", name, args)).isError).toBe(true)
+  })
+
+  test("a value of the vault is masked in one message as in a batch", async () => {
+    const secret = "npm-façade-123456"
+    const call = message("tools/call", { name: "get_task", arguments: { task: secret } })
+    const key = { Authorization: `Bearer ${drawn["reading"]}` }
+    for (const body of [call, [call]]) {
+      const { built } = await both(consoles, "POST", "/mcp", { headers: key, body })
+      expect(JSON.stringify(built.body)).not.toContain(secret)
+    }
   })
 })

@@ -10,7 +10,7 @@ import { dirname, join } from "node:path"
 import { scheduling } from "@ponos/db"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
 
-import { type Answer, ask, type Home, home, seed } from "./support.ts"
+import { type Answer, ask, deafDaemon, type Home, home, seed } from "./support.ts"
 import { answering, letGo, type Of, type Sides, told, type ToldSession, Twins } from "./twins.ts"
 
 const TOKEN = "a-token-somebody-chose"
@@ -843,4 +843,272 @@ describe("the conversations", () => {
 test("the two boards hold the same rows", () => {
   // Where the Python keeps the copies of the pictures it draws; here the copy is the file alone.
   twins.expectSameTables("images")
+})
+
+/** The tools that write, on a board of tickets that wait: the same rows, the journal of the calls included. */
+describe("the tools of the MCP server", () => {
+  const board = home('[runner]\nlanguage = "fr"\n\n[web]\npassword = "long enough"\nemail = "salva@example.com"\n', { PONOS_WEB_TOKEN: TOKEN })
+  const waits = seed(board, "waiting")
+  const writer = waits["writing"] ?? ""
+  let both: Twins
+  beforeAll(async () => {
+    both = await Twins.of(board, { Authorization: `Bearer ${TOKEN}` }, deafDaemon)
+  }, 60_000)
+
+  type Args = Record<string, unknown>
+  const tool = async (name: string, args: Args | ((its: Of) => Args) = {}) => both.tool(writer, name, args)
+  const refused = async (name: string, args: Args | ((its: Of) => Args) = {}) => both.tool(writer, name, args, true)
+  const data = ({ python, built }: Awaited<ReturnType<typeof tool>>) => {
+    const drawn = ({ structuredContent }: typeof python) => String(structuredContent?.["id"])
+    return { python: drawn(python), built: drawn(built) }
+  }
+  const status = (id: string) => both.rows("tickets").built.find((row) => row["id"] === id)?.["status"]
+
+  test("a task is created as a draft, whatever is said of it", async () => {
+    const made = await tool("create_task", {
+      title: "  Boutique — Ranger  ",
+      description: "Le brief.",
+      project: "BOUTIQUE",
+      type: "code",
+      priority: 80,
+      goal: "vendre",
+      model: "fable",
+      effort: "max",
+      on: "Quand c'est fait, préviens.",
+      validation: "forced",
+      scheduled: "2040-01-02 09:00",
+      after: [waits["ready"]],
+    })
+    expect(made.built.structuredContent).toMatchObject({ status: "draft", project: "Boutique", goal: "Vendre", scheduled: expect.stringContaining("2040-01-02T09:00") })
+    const nude = data(await tool("create_task", { title: "Nu" }))
+    await tool("create_task", (its) => ({ title: "Ensuite", after: [its(nude)], project: null }))
+    await tool("get_task", (its) => ({ task: its(data(made)) }))
+    for (const args of [
+      { title: "  " },
+      { title: "x", project: "Nulle part" },
+      { title: "x", goal: "Nulle part" },
+      { title: "x", scheduled: "bientôt" },
+      { title: "x", after: ["PON-9999"] },
+      { title: "x", priority: 101 },
+      { title: "x", type: "poem" },
+      { description: "sans titre" },
+    ]) {
+      await refused("create_task", args)
+    }
+  })
+
+  test("a task is corrected after the fact, by any form of its id", async () => {
+    const { built } = await tool("update_task", {
+      task: waits["ready"]?.toUpperCase(),
+      title: "Prêt, corrigé",
+      description: "Une mission **réécrite**.",
+      on: "Quand elle passe à review, dis-le.",
+      priority: 81,
+      model: "fable",
+      effort: "max",
+      type: "code",
+      subtype: "bug",
+      validation: "forced",
+      project: "boutique",
+      scheduled: "",
+      after: [],
+    })
+    expect(built.structuredContent?.["changed"]).toHaveLength(12)
+    const task = waits["ready"]?.slice(-8)
+    await tool("update_task", { task, on: "", model: "", effort: "", validation: "", subtype: "", project: "" })
+    await refused("update_task", { task })
+    await refused("update_task", { task, title: " " })
+    await refused("update_task", { task, project: "Nulle part" })
+    await refused("update_task", { task, after: [task] })
+    await refused("update_task", { task: waits["review"], type: "writing", subtype: "bug" })
+    await both.ask("GET", `/api/tickets/${waits["ready"]}/transitions`)
+  })
+
+  test("a task in progress keeps what its session was given", async () => {
+    const going = both.rows("tickets").built.find((row) => row["status"] === "progress")?.["id"]
+    await refused("update_task", { task: going, title: "Autre" })
+    await tool("update_task", { task: going, priority: 12 })
+    await refused("delete_task", { task: going })
+    await refused("delete_task", { task: going, confirm: true })
+  })
+
+  test("a task moves, but never to what starts a session or merges", async () => {
+    const task = waits["quiet"]
+    await tool("move_task", { task, status: "paused", from: "blocked" })
+    await expect.poll(() => status(task ?? "")).toBe("paused")
+    await refused("move_task", { task, status: "draft", from: "blocked" })
+    await tool("move_task", { task, status: "paused" })
+    for (const column of ["ready", "running", "validated", "done"]) await refused("move_task", { task, status: column })
+    await refused("move_task", { task })
+  })
+
+  test("a comment, and an answer that starts the session again", async () => {
+    await tool("comment_task", { task: waits["review"], text: "À relire demain." })
+    await refused("comment_task", { task: waits["review"], text: "  " })
+    await refused("answer_question", { task: waits["review"], answer: "oui" })
+    await refused("answer_question", { task: waits["asked"], answer: "  " })
+    await tool("answer_question", { task: waits["asked"], answer: "2" })
+    expect(status(waits["asked"] ?? "")).toBe("blocked")
+    const { built } = await tool("answer_question", { task: waits["asked"], answer: "Dokploy", ready: true })
+    expect(built.structuredContent).toMatchObject({ status: "ready" })
+    await expect.poll(() => status(waits["asked"] ?? "")).toBe("ready")
+    await both.ask("GET", `/api/tickets/${waits["asked"]}/talk`)
+  })
+
+  test("a solution applied, said on the ticket as coming from the MCP", async () => {
+    await tool("apply_solution", { task: waits["options"], solution: "option", number: 2 })
+    await tool("apply_solution", { task: waits["split"], solution: "split", titles: ["Un", "Deux"] })
+    await tool("apply_solution", { task: waits["accepted"], solution: "validate" })
+    await refused("apply_solution", { task: waits["review"], solution: "nothing" })
+    await refused("apply_solution", { task: waits["crashed"], solution: "instruct", text: " " })
+    await expect.poll(() => status(waits["accepted"] ?? "")).toBe("validated")
+    await refused("apply_solution", { task: waits["accepted"], solution: "validate" })
+    await both.ask("GET", `/api/tickets/${waits["options"]}/talk`)
+  })
+
+  test("a launch is a preview, until it is confirmed", async () => {
+    const tasks = [waits["quiet"], waits["quiet"]?.slice(-8), waits["review"], "PON-9999", " "]
+    const { built } = await tool("launch_task", { tasks })
+    expect(built.structuredContent).toMatchObject({ launched: false, tasks: [{ title: "Mis de côté" }], refused: [{ status: "review" }, { title: "" }] })
+    expect(status(waits["quiet"] ?? "")).toBe("paused")
+    await tool("launch_task", { tasks, confirm: true })
+    await expect.poll(() => status(waits["quiet"] ?? "")).toBe("ready")
+    await both.ask("GET", `/api/tickets/${waits["quiet"]}/audit`)
+    await tool("launch_task", { tasks: [waits["review"]] })
+    await refused("launch_task", { tasks: [waits["review"]], confirm: true })
+    await refused("launch_task", { tasks: [" "] })
+    await refused("launch_task", { tasks: Array.from({ length: 51 }, (_, index) => `T-${index}`) })
+    await both.post("/api/settings", { settings: { "web.assistant_launches": false } })
+    await refused("launch_task", { tasks: [waits["quiet"]] })
+    await both.post("/api/settings", { settings: { "web.assistant_launches": null } })
+  })
+
+  test("a task is deleted once confirmed, and is gone", async () => {
+    const task = waits["given_up"]
+    expect((await tool("delete_task", { task })).built.structuredContent).toMatchObject({ deleted: false, preview: true })
+    expect(status(task ?? "")).toBe("blocked")
+    expect((await tool("delete_task", { task, confirm: true })).built.structuredContent).toMatchObject({ deleted: true })
+    expect(status(task ?? "")).toBeUndefined()
+    await refused("delete_task", { task })
+  })
+
+  test("a goal is written, let go, and ties tasks", async () => {
+    const seen = data(await tool("create_goal", { name: " Hermez se voit ", criterion: "On en parle", due: "2027-06-01", priority: 70, projects: ["boutique"] }))
+    await tool("update_goal", (its) => ({ goal: its(seen), description: "Partout", due: "", projects: [] }))
+    await tool("update_goal", { goal: "hermez se VOIT", name: "Hermez se voit partout" })
+    const tasks = [waits["ready"], waits["review"]]
+    await tool("set_task_goal", { tasks, goal: "Hermez se voit partout" })
+    await refused("set_task_goal", { tasks: [waits["ready"], "PON-9999"], goal: "" })
+    await tool("set_task_goal", { tasks: [waits["ready"]], goal: "" })
+    await tool("list_goals")
+    expect((await tool("update_goal", (its) => ({ goal: its(seen), active: false }))).built.structuredContent).toMatchObject({ active: false })
+    await tool("update_goal", (its) => ({ goal: its(seen), active: true }))
+    await tool("create_goal", { name: "Éteint", active: false })
+    for (const args of [{ name: " " }, { name: "x", due: "demain" }, { name: "x", due: "2027-02-31" }, { name: "x", projects: ["Nulle part"] }]) {
+      await refused("create_goal", args)
+    }
+    await refused("update_goal", { goal: "Vendre" })
+    await refused("update_goal", { goal: "Vendre", name: "" })
+    await refused("update_goal", { goal: "Nulle part", name: "x" })
+    await refused("set_task_goal", { tasks: [] , goal: "Vendre" })
+    await refused("set_task_goal", { tasks })
+  })
+
+  test("a schedule is born turned off and to be reviewed, and serves a goal by its name", async () => {
+    const made = await tool("create_schedule", {
+      name: "Blog",
+      cadence: "Weekly",
+      day: "Monday",
+      at: "09:00",
+      project: "Boutique",
+      goal: "vendre",
+      description: "Écris l'article.",
+      type: "writing",
+      model: "opus",
+      effort: "max",
+      priority: 30,
+      on: "Préviens-moi.",
+    })
+    expect(made.built.structuredContent).toMatchObject({ active: false, problem: "" })
+    const schedule = data(made)
+    const { built } = await tool("list_schedules")
+    expect(built.structuredContent?.["schedules"]).toMatchObject([{ active: false, to_review: true, goal: "Vendre", description: "Écris l'article." }])
+    await tool("update_schedule", (its) => ({ schedule: its(schedule), cadence: "Daily", at: "10:30", goal: "", project: "", name: "Journal", description: "Autre" }))
+    await refused("update_schedule", (its) => ({ schedule: its(schedule) }))
+    await refused("update_schedule", (its) => ({ schedule: its(schedule), active: true }))
+    await refused("update_schedule", (its) => ({ schedule: its(schedule), goal: "Nulle part" }))
+    await refused("update_schedule", { schedule: NOBODY, name: "x" })
+    await refused("create_schedule", { name: " ", cadence: "Daily" })
+    await refused("create_schedule", { name: "x", cadence: "Yearly" })
+    await tool("create_schedule", { name: "Sans heure", cadence: "Monthly", day: "31" })
+    // A goal deleted since is said, and the schedule stays.
+    await tool("update_schedule", (its) => ({ schedule: its(schedule), goal: "Éteint" }))
+    expect((await tool("list_schedules")).built.structuredContent?.["schedules"]).toMatchObject([{ goal_lost: true }, {}])
+  })
+
+  test("an idea is written and sorted, and none is deleted", async () => {
+    const written = data(await tool("create_idea", { title: "Un thème", description: "Sombre.", project: "Boutique", category: "ux" }))
+    await tool("create_idea", { title: "Un outil", kind: "project" })
+    for (const state of ["keep", "discard", "new", "ticket", "ticket"]) await tool("set_idea_state", (its) => ({ idea: Number(its(written)), state }))
+    await refused("set_idea_state", (its) => ({ idea: Number(its(written)), state: "discard" }))
+    await refused("set_idea_state", { idea: 9999, state: "keep" })
+    await refused("set_idea_state", { idea: 1, state: "delete" })
+    await refused("create_idea", { title: " " })
+  })
+
+  test("a memory waits to be accepted, and one known is not proposed twice", async () => {
+    const text = "Les captures sont en sombre."
+    expect((await tool("propose_memory", { text })).built.structuredContent).toMatchObject({ status: "proposed" })
+    await refused("propose_memory", { text })
+    await refused("propose_memory", { text: " " })
+    await tool("propose_memory", { text: "Le dépôt se teste avec pnpm.", kind: "project", project: "boutique" })
+  })
+
+  test("a project of writing is created and changed, field by field", async () => {
+    const made = await tool("create_project", { name: " Carnet ", icon: "📓", description: "Des notes", site: "https://carnet.example", brief: "Sois bref." })
+    expect(made.built.structuredContent).toMatchObject({ name: "Carnet", kind: "document", archived: false })
+    const notebook = data(made)
+    await tool("update_project", (its) => ({ project: its(notebook), name: "Carnets", brief: "Sois clair." }))
+    await tool("update_project", { project: "carnets", name: "Carnets", site: "", icon: "https://pictures.example/a.png" })
+    await tool("update_project", { project: "carnets", archived: true })
+    await tool("update_project", { project: "carnets", archived: false, description: "" })
+    await tool("list_projects")
+    for (const args of [
+      { name: "" },
+      { name: "boutique" },
+      { name: "x", site: "pas un site" },
+      { name: "x", icon: "abc" },
+      { name: "x", icon: "http://" },
+      { name: "x", path: "/a", repository: "a/b" },
+      { name: "x", path: "relative" },
+      { name: "x", path: "/nowhere" },
+      { name: "x", repository: "pas un dépôt" },
+    ]) {
+      await refused("create_project", args)
+    }
+    for (const args of [{}, { name: "Boutique" }, { icon: "" }, { path: "" }, { repository: " " }, { path: "/a", repository: "a/b" }, { path: "/nowhere" }, { site: "x" }]) {
+      await refused("update_project", { project: "Carnets", ...args })
+    }
+  })
+
+  test("Ponos is paused in the client's name, and resumed", async () => {
+    expect((await tool("pause_runner", { until: "2040-01-02 09:00" })).built.structuredContent).toMatchObject({ pause: { by: "Auteur", mode: "drain" } })
+    await tool("runner_status")
+    await refused("pause_runner", { until: "hier" })
+    await tool("resume_runner")
+    await tool("resume_runner")
+  })
+
+  test("a client that reads writes nothing, and that it tried is written down", async () => {
+    const { built } = await both.tool(waits["reading"] ?? "", "create_task", { title: "x".repeat(600) }, true)
+    expect(built.content[0]?.text).toContain("lecture")
+    const last = both.rows("mcp_calls").built.at(-1)
+    expect(last).toMatchObject({ name: "Lecteur", tool: "create_task", outcome: "refused: no write scope" })
+    expect(JSON.parse(String(last?.["arguments"]))).toEqual({ title: `${"x".repeat(500)}…` })
+  })
+
+  test("the two boards hold the same rows, and the same journal of the calls", () => {
+    expect(both.rows("mcp_calls").built.length).toBeGreaterThan(100)
+    both.expectSameTables("images")
+  })
 })

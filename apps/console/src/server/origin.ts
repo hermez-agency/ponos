@@ -1,4 +1,4 @@
-/** Which conversation a request writes for, when it says so: read by `touches.ts`, set by every route. */
+/** Which conversation a request writes for, when it says so: read by `touches.ts`, set by every route and by the MCP server. */
 
 import { AsyncLocalStorage } from "node:async_hooks"
 
@@ -16,6 +16,11 @@ const origins = new AsyncLocalStorage<Origin>()
 export function onBehalf<T>(request: Request, work: () => T): T {
   const chat = (request.headers.get(CHAT_HEADER) ?? "").trim()
   return chat && request.method !== "GET" ? origins.run({ chat }, work) : work()
+}
+
+/** Do what an MCP tool does: the conversation that called it is found by the tool's name. */
+export function byTool<T>(tool: string, work: () => T): T {
+  return origins.run({ tool }, work)
 }
 
 export function originNow(): Origin | undefined {
