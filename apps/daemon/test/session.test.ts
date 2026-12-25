@@ -1,6 +1,7 @@
 /** The cases of `test_session.py`, on a `claude` of their own: started, followed, stopped, resumed. */
 
 import { spawn } from "node:child_process"
+import { once } from "node:events"
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { constants } from "node:os"
 import { join } from "node:path"
@@ -139,6 +140,19 @@ test("a session outlives the runner that started it, and the next one reads its 
   // Its first step is in the journal already.
   expect(JSON.stringify(events)).not.toContain("before")
   expect(isAlive(started)).toBe(false)
+})
+
+test("a process just started, whose arguments are not there yet, is a session that begins", async () => {
+  const beginning = spawn(process.execPath, [], { argv0: "", stdio: ["pipe", "ignore", "ignore"] })
+  const pid = beginning.pid ?? 0
+  expect(isAlive({ pid, session: SESSION })).toBe(true)
+  const gone = once(beginning, "exit")
+  beginning.kill("SIGKILL")
+  // Not reaped yet: a zombie, with no arguments either.
+  while (processState(pid) !== "Z" && processState(pid) !== "") continue
+  expect(isAlive({ pid, session: SESSION })).toBe(false)
+  await gone
+  expect(isAlive({ pid, session: SESSION })).toBe(false)
 })
 
 test("a pid somebody else took is no session, nor is a record that says nothing", () => {

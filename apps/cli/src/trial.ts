@@ -21,7 +21,7 @@
 
 import { type ChildProcess, spawn, spawnSync } from "node:child_process"
 import { once } from "node:events"
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync } from "node:fs"
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs"
 import { createServer } from "node:net"
 import { homedir } from "node:os"
 import { dirname, join } from "node:path"
@@ -98,8 +98,11 @@ const lastLine = (text: string): string => text.trim().split("\n").at(-1) ?? ""
 class Trial {
   readonly #main = join(import.meta.dirname, "main.js")
   readonly #environment: NodeJS.ProcessEnv
+  /** Where the console on the copy writes the token it draws. */
+  readonly #token: string
 
   constructor(folder: string) {
+    this.#token = join(folder, "state", "ponos", "web", "token")
     this.#environment = {
       ...process.env,
       XDG_STATE_HOME: join(folder, "state"),
@@ -129,8 +132,11 @@ class Trial {
       if (!(await answers(`http://127.0.0.1:${port}/healthz`, console))) {
         throw new Failed(`its console does not answer: ${lastLine(said) || "it said nothing"}`)
       }
-      const page = await fetch(`http://127.0.0.1:${port}/`)
-      if (!page.ok || !(await page.text()).includes("<html")) throw new Failed(`its console has no page (${page.status})`)
+      const token = existsSync(this.#token) ? readFileSync(this.#token, "utf8").trim() : ""
+      const page = await fetch(`http://127.0.0.1:${port}/`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      // A token set by its owner is not read here: the page that asks for it, a 401, is a page.
+      const drawn = page.ok || (!token && page.status === 401)
+      if (!drawn || !(await page.text()).includes("<html")) throw new Failed(`its console has no page (${page.status})`)
     } finally {
       if (console.exitCode === null) {
         console.kill()

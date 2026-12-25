@@ -263,6 +263,18 @@ essaie le tout, de bout en bout, avec de vraies sessions. Le compte rendu de l�
 **Il laisse** les quatre tickets de la liste plus haut, avec deux essais à y refaire : la conversation avec dictée
 (PON-890, fait depuis), et la colonne « On » qui crée un ticket (PON-892).
 
+## Ce que PON-882 a rattrapé
+
+PON-882 prépare la bascule. Python lu : `95e9cf5eb345473025639517c6fa42e6ab49cff0`, avec les pull requests de PON-892 et de
+PON-881 : `--moved` ne dit rien, et il ne reste à porter que l’outillage de PON-883. La vraie base a fait l’aller et le retour
+sur une copie ; le compte rendu et le mode d’emploi sont dans [bascule.md](bascule.md).
+
+**Les écarts qui se voient** :
+
+- **une session dont la ligne de commande n’est pas encore posée est une session qui commence**. Le Python la croit finie ;
+  il est exposé au même hasard (défaut à corriger là-bas aussi, tant qu’il sert) ;
+- les tickets de même rang dans la fiche d’un objectif ne sont pas toujours dans le même ordre.
+
 ## Ce que PON-889 a pris, et ce qu’il laisse
 
 PON-889 porte les projets (liste, création, fiche, brief, images, notes, réglages, suppression), l’état du runner, une

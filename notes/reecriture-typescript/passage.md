@@ -86,6 +86,7 @@ les sessions en ont besoin l'installe lui-même.
 packaging/proof/run.sh              # quatre scénarios, avec et sans systemd, dans des conteneurs neufs
 packaging/proof/run.sh crossing:systemd
 node scripts/pack.mjs --version 2.0.0 && packaging/proof/image.sh   # les deux images, sur les mêmes volumes
+packaging/proof/rehearsal.sh        # l'aller et le retour, sur une copie du tableau de ce compte
 ```
 
 - `install` : sur un Ubuntu sans Python ni Node, installer, réinstaller, arrêter et relancer, désinstaller ;
@@ -94,6 +95,8 @@ node scripts/pack.mjs --version 2.0.0 && packaging/proof/image.sh   # les deux i
   un changement, le retour, l'aller encore ;
 - `failure` : une archive abîmée, une version qui échoue à l'essai, une dont le démon meurt une fois en service ;
 - `image.sh` : l'image défectueuse, la bonne, puis le retour à l'image Python.
+- `rehearsal.sh` : la vraie base, copiée dans un conteneur coupé du réseau. Son dernier résultat, et le mode d'emploi de la
+  bascule de cette machine, sont dans [bascule.md](bascule.md).
 
 `.github/workflows/install.yml` les lance quand ces fichiers changent, et chaque nuit. Le Mac (launchd) n'y est
 pas : il n'a été relu que dans le code.
