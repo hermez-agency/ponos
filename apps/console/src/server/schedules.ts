@@ -264,6 +264,10 @@ export class Schedules {
 
   /** Off the board and into its trash: no pass reads it any more, and what it made is not touched. */
   delete(id: string): { id: string; name: string } {
+    return touching(this.#console, { kind: "schedule", action: "deleted", id }, () => this.#delete(id))
+  }
+
+  #delete(id: string): { id: string; name: string } {
     const { board, hub, pages } = this.#console
     const { name } = this.#row(id)
     pages.trash(id)

@@ -354,8 +354,8 @@ vraie conversation dictée a été menée : voir [essai.md](essai.md).
 - **`/mcp` n’a pas encore d’outils** (PON-892). La clé est prêtée et reprise, mais l’assistant passe d’ici là par la commande
   `ponos` et par l’API, comme son cadre le lui dit. L’origine « outil » d’une carte est prête pour ce ticket.
 
-**Il laisse** : les cartes des objectifs, avec leurs routes (PON-891) ; celles des outils MCP, et la suppression d’un ticket ou
-d’une récurrence qui s’y fait (PON-892).
+**Il laisse** : les cartes des outils MCP, et la suppression d’un ticket qui s’y fait (PON-892). Celles des objectifs et d’une
+récurrence supprimée, dont les routes sont venues avec PON-891, y sont.
 
 ## Modules
 
@@ -574,7 +574,7 @@ d’une récurrence qui s’y fait (PON-892).
 | `src/ponos/web/statistics.py` | How many tickets came in, how many went out, and when — for the console's statistics. | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `packages/core/src/statistics.ts` compte, `apps/console/src/server/statistics.ts` lit |
 | `src/ponos/web/tickets.py` | The board and its tickets: reading them, opening one, writing one, moving one. | porté | PON-872, PON-880 | `abc795dd5b8eefb3f34f31159ce47722035aa362` | La page d’un ticket est dans `ticket.ts`, sa relance dans `tickets.ts`. L’icône d’un projet n’annonce ni attente ni erreur. Arrêter ou lancer une session est demandé au démon, qui la tient et connaît git. Sans démon c’est refusé (503) et le ticket ne bouge pas : la session peut tourner encore |
 | `src/ponos/web/titling.py` | The title a conversation earns once it has been going for a while. | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `chat/titling.ts` ; le modèle léger est interrogé par le démon |
-| `src/ponos/web/touches.py` | What a conversation's assistant touched on the board, told by the console and not guessed from its words. | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `touches.ts` et `origin.ts`. Les cartes d’un objectif viennent avec ses routes (PON-891), celles d’un outil MCP avec les outils (PON-892) |
+| `src/ponos/web/touches.py` | What a conversation's assistant touched on the board, told by the console and not guessed from its words. | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `touches.ts` et `origin.ts`. Les cartes d’un outil MCP viennent avec les outils (PON-892) |
 | `src/ponos/web/upgrade.py` | Updating the installation from the console, without cutting anything short. | porté | PON-889 | `88b79a23189fd65b5eee87e80a8a3645ef0698e2` | `upgrade.ts`. Le démon regarde et installe, la console suit et redémarre la dernière. Elle n’attend qu’une commande en cours, ou une autre installation : le démon rend ses sessions à la version suivante. Dans un dépôt cloné, la page donne la commande au lieu du bouton |
 | `src/ponos/web/upkeep.py` | The health of the installation, and the room it takes on this disk. | porté | PON-872, PON-888, PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | La santé (`health.ts`), et la place sur le disque, que le démon mesure et range |
 | `src/ponos/web/workflows.py` | The workflows: written here, advanced by the daemon — see workflows.py and workflow_runs.py. | porté | PON-871, PON-872 | `5ed4d8f695638f7fb75a185e1a88d03e03c6dc73` | |

@@ -636,6 +636,40 @@ test("a write of the API that names the conversation is its card, kept with the 
   expect(JSON.parse(loadChat(held.board, chat.id)?.messages ?? "[]").at(-1).touches).toEqual(touches)
 })
 
+test("the goals and the schedules it writes are its cards too, a deleted one under the name it had", async () => {
+  const { address, chat, now } = await talking()
+  const write = async (path: string, body: object = {}) => {
+    const { body: said, status } = await ask(address, "POST", path, { headers: { ...KEY, "X-Ponos-Chat": chat.id }, body })
+    expect(status, path).toBe(200)
+    return (said as { id: string }).id
+  }
+  now.play = async () => {
+    const goal = await write("/api/goals", { name: "Dix clients" })
+    await write(`/api/goals/${goal}`, { name: "Vingt clients" })
+    const schedule = await write("/api/schedules", { name: "Le lundi" })
+    await write(`/api/schedules/${schedule}/delete`)
+    return SAID
+  }
+  await say(chat, "write them")
+  expect(chat.messages.at(-1)?.touches).toMatchObject([
+    { kind: "goal", action: "created", title: "Vingt clients" },
+    { kind: "schedule", action: "deleted", title: "Le lundi" },
+  ])
+  const [{ id = "" } = {}] = chat.messages.at(-1)?.touches ?? []
+  now.play = async () => {
+    await write(`/api/goals/${id}`, { description: "Pourquoi" })
+    return SAID
+  }
+  await say(chat, "say why")
+  expect(chat.messages.at(-1)?.touches).toMatchObject([{ kind: "goal", id, action: "modified" }])
+  now.play = async () => {
+    await write(`/api/goals/${id}/delete`)
+    return SAID
+  }
+  await say(chat, "drop it")
+  expect(chat.messages.at(-1)?.touches).toMatchObject([{ kind: "goal", id, action: "deleted", title: "Vingt clients" }])
+})
+
 // -- the key of a turn -----------------------------------------------------------------
 
 test("a turn is lent a key to this console, taken back when it ends", async () => {

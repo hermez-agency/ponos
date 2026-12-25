@@ -12,6 +12,7 @@ import { NotFound, type Page, read, StoreError, type Writing } from "@ponos/db"
 import { text } from "./answers.ts"
 import { goalIndex, projectIndex } from "./board.ts"
 import type { PonosConsole } from "./console.ts"
+import { touching } from "./touches.ts"
 
 type Fields = Readonly<Record<string, unknown>>
 
@@ -88,12 +89,16 @@ export class Goals {
 
   /** A new one, written with the rest of its form: one whose form is refused leaves nothing behind. */
   create(given: Fields) {
+    return touching(this.#console, { kind: "goal", action: "created", id: ({ id }) => id }, () => this.#create(given))
+  }
+
+  #create(given: Fields) {
     const name = trim(text(given["name"]))
     if (!name) throw new Invalid("a goal needs a name")
     const { pages } = this.#console
     const id = pages.create("goals", name)
     try {
-      return { ...this.save(id, { ...given, name }), name }
+      return { ...this.#save(id, { ...given, name }), name }
     } catch (error) {
       pages.trash(id)
       throw error
@@ -101,6 +106,10 @@ export class Goals {
   }
 
   save(id: string, given: Fields) {
+    return touching(this.#console, { kind: "goal", action: "modified", id }, () => this.#save(id, given))
+  }
+
+  #save(id: string, given: Fields) {
     const { hub, pages, watch } = this.#console
     const written = this.#written(given)
     if (Object.keys(written).length === 0 && !("tickets" in given)) throw new Invalid("nothing to change")
@@ -114,6 +123,10 @@ export class Goals {
 
   /** In the trash, where it can be brought back; the tickets that served it read as serving none. */
   delete(id: string) {
+    return touching(this.#console, { kind: "goal", action: "deleted", id }, () => this.#delete(id))
+  }
+
+  #delete(id: string) {
     const { hub, pages, watch } = this.#console
     const goal = pages.query("goals").find((page) => page.title && bare(page.id) === bare(id))
     if (!goal) throw new NotFound(`no goal with id ${bare(id)}`)
