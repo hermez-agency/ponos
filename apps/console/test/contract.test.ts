@@ -48,7 +48,7 @@ beforeAll(async () => {
   consoles = await pair(at)
 }, 60_000)
 
-const { project, ticket, second: talked, public: publicId, workflow, run, over, entry, page_file: pageFile, files } = drawn
+const { project, ticket, second: talked, public: publicId, workflow, run, over, entry, page_file: pageFile, files, talk, older, dropped } = drawn
 const [pdf, notes, logo] = files
 const NOBODY = "0".repeat(32)
 
@@ -134,6 +134,25 @@ describe("every reading answers what the Python answers", () => {
     [200, "/api/service-log?lines=-3"],
     [200, `/api/files/${pageFile}`],
     [404, `/api/files/${NOBODY}`],
+    [200, "/api/chat"],
+    [200, "/api/chat/sessions"],
+    [200, `/api/chat/sessions?q=${encodeURIComponent("L’ÉTÉ")}`],
+    [200, "/api/chat/sessions?q=treize"],
+    [200, "/api/chat/sessions?q=co"],
+    [200, "/api/chat/sessions?q=100%25"],
+    [200, "/api/chat/models"],
+    [200, `/api/chat/models?id=${talk}`],
+    [404, "/api/chat/models?id=nobody"],
+    [200, `/api/chat/${talk}`],
+    [200, `/api/chat/${older}`],
+    [200, "/api/chat/0123456789ab"],
+    [404, "/api/chat/not-a-name"],
+    [200, `/api/chat/${talk}/agui`],
+    [200, `/api/chat/${older}/agui`],
+    [200, "/api/chat/0123456789ab/agui"],
+    [200, `/api/chat/attachments/${dropped}`],
+    [404, "/api/chat/attachments/0123456789ab"],
+    [404, "/api/chat/attachments/x"],
     [200, "/api/settings/folder"],
     [200, "/api/settings/folder?path=/"],
     [200, "/api/settings/folder?path=/usr/b"],

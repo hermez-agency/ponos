@@ -17,6 +17,7 @@ import type { Page } from "@ponos/db"
 import { text } from "./answers.ts"
 import type { PonosConsole } from "./console.ts"
 import { COLUMNS, orWithout, type ProjectColumn, projectRow, projectRows, spoken } from "./projects.ts"
+import { touching } from "./touches.ts"
 
 type Fields = Readonly<Record<string, unknown>>
 
@@ -96,7 +97,11 @@ function columnIn(pages: readonly Page[], column: ProjectColumn): string {
 }
 
 /** Create one project's page, and hand it back as the list draws it. */
-export async function createProject(console: PonosConsole, given: Fields) {
+export function createProject(console: PonosConsole, given: Fields) {
+  return touching(console, { kind: "project", action: "created", id: ({ id }) => id }, () => created(console, given))
+}
+
+async function created(console: PonosConsole, given: Fields) {
   const { hub, pages } = console
   const name = freeName(console, given["name"])
   const { repository, path } = await placed(console, given)

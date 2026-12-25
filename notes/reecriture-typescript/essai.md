@@ -23,7 +23,7 @@ dépensés** (table `spending`).
 | Un mot à une session en vol | lu par elle : le mot demandé est dans le document | passe |
 | Pause, reprise, abandon d’une session en vol | session arrêtée en 0,7 s, travail gardé puis repris | passe |
 | Colonne « On » | le prompt se lance, mais n’a pas de quoi créer un ticket sans serveur MCP | **à refaire, PON-892** |
-| Conversation avec dictée | les conversations ne sont pas portées | **pas essayé, PON-890** |
+| Conversation avec dictée | les conversations n’étaient pas portées | passe, fait depuis par PON-890 : voir la fin |
 
 ## Les défauts trouvés
 
@@ -61,3 +61,32 @@ inventé, 600 tickets, 900 runs, 27 000 étapes. Médianes, sur la machine de d�
 La console démarre trois fois plus vite et répond aussi vite. Le démon prend 30 Mo de plus, la commande 0,1 s de plus :
 c’est le chargement de ses modules, que `NODE_COMPILE_CACHE` réduit (`ponos --version` passe de 0,48 à 0,36 s). Rien
 de bloquant ; à reprendre avant la bascule si l’on veut.
+
+# La conversation avec dictée (PON-890, 25/12/2026)
+
+Même principe : la version construite depuis ce dépôt, son état et sa configuration à elle, le port 8893, un tableau neuf de
+deux projets et un ticket. `gh` et `systemctl` y sont des doublures ; **les sessions Claude et la transcription d’OpenRouter
+sont vraies**. Une phrase de synthèse est passée dans le micro d’un vrai Chrome, qui a enregistré, transcrit et envoyé.
+
+**Budget** : 1 $ annoncé, modèle Haiku ; **0,45 $ dépensés** en sessions suivies, plus la transcription (une phrase de six secondes) et le
+classement d’un ticket, non relevés.
+
+| Parcours | Ce qui s’est passé | Verdict |
+| --- | --- | --- |
+| Dicter | enregistré dans la page, transcrit en français (`whisper-1`) ; un mot mal entendu, « Répose-en » | passe |
+| Répondre | la réponse nomme les projets du tableau, en 3 s et 0,01 $ | passe |
+| Écrire depuis la conversation | un ticket créé par l’API, sa carte sous la réponse | passe |
+| Joindre une note et une image | le mot de la note et le contenu de l’image sont lus | passe |
+| Stop pendant une commande | arrêtée en 0,3 s, aucune commande laissée derrière, la file attend puis part | passe |
+| Redire son dernier message | la session a oublié l’échange remplacé, et se souvient du premier | passe |
+| Le titre après deux échanges | « Lister les projets de mon espace de travail » | passe |
+| Démon arrêté pendant une réponse | ce qui était dit est gardé ; envoyer ensuite est refusé avec la raison | passe |
+| Démon tué net (`kill -9`) pendant une réponse | **la console tombait avec lui** ; corrigé, le tour finit en erreur et la conversation reprend | passe, voir plus bas |
+| Console relancée | toutes les conversations sont là | passe |
+
+**Corrigé** : l’erreur d’une connexion coupée par un démon tué n’était entendue par personne, et arrêtait la console
+(`apps/console/src/server/daemon.ts`). `chat.test.ts` le rejoue.
+
+**Comme le Python, laissé tel quel** : un titre coûte environ 0,13 $, dix fois la réponse qu’il résume. Il est demandé à Haiku
+en mode `plan` (`runner.reply_permission_mode`), et Claude Code y prend Sonnet à la place, avec tous les outils de la machine.
+Le classement d’un ticket est lancé de la même façon. À revoir des deux côtés dans un ticket à part.

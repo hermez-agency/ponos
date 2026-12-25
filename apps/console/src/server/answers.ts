@@ -32,6 +32,7 @@ import { z } from "zod"
 
 import type { Asking } from "./asking.ts"
 import type { PonosConsole } from "./console.ts"
+import { onBehalf } from "./origin.ts"
 import { pagePolicy } from "./policy.ts"
 
 /** Bodies are small, a ticket, a message, a command: anything larger is a mistake. */
@@ -201,8 +202,8 @@ export class Call {
   }
 
   /** The body as the route reads it: JSON whatever its label, and nothing at all an empty object. */
-  async body<Shape extends z.ZodType>(shape: Shape): Promise<z.output<Shape>> {
-    const sent = await bodyOf(this.request)
+  async body<Shape extends z.ZodType>(shape: Shape, most = MAX_BODY): Promise<z.output<Shape>> {
+    const sent = await bodyOf(this.request, most)
     if (sent === null) throw new Refusal(413, TOO_LARGE)
     let given: unknown
     try {
@@ -301,9 +302,9 @@ function noSuchRoute(request: Request): NotThere {
   return new NotThere(`no such route: ${decodeURIComponent(new URL(request.url).pathname)}`)
 }
 
-/** The body of a request, null when it is larger than any of ours. */
-export async function bodyOf(request: Request): Promise<string | null> {
-  const bytes = await bytesOf(request)
+/** The body of a request, null when it is larger than `most`. */
+export async function bodyOf(request: Request, most = MAX_BODY): Promise<string | null> {
+  const bytes = await bytesOf(request, most)
   return bytes && new TextDecoder().decode(bytes)
 }
 
@@ -345,7 +346,8 @@ export function answered(handlers: Partial<Record<Method, Handler>>) {
       // Only `vite dev`, which has no console behind it.
       if (!context) return refused(503, "no console is open behind this server")
       try {
-        return await handler(new Call(context, request, { ...(params as Record<string, string>) }))
+        const call = new Call(context, request, { ...(params as Record<string, string>) })
+        return await onBehalf(request, () => handler(call))
       } catch (error) {
         return failure(context.console, request, error)
       }

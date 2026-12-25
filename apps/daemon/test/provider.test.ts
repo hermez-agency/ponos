@@ -3,10 +3,20 @@
 import { mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
-import { claudeDefault, Http, installation, load, ticketModel } from "@ponos/core/agent"
+import {
+  audioFormat,
+  Catalogue,
+  claudeDefault,
+  Http,
+  installation,
+  load,
+  ticketModel,
+  transcribe,
+  TranscriptionError,
+  Unavailable,
+} from "@ponos/core/agent"
 import { expect, test, vi } from "vitest"
 
-import { audioFormat, Catalogue, TranscriptionError, transcribe, Unavailable } from "../src/openrouter.ts"
 import {
   checkAnthropicKey,
   checkLogin,

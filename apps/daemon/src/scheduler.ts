@@ -563,7 +563,10 @@ export class Scheduler {
           : "■ stopping — the sessions in flight carry on, and are taken back later",
       )
     }
-    const quiet = this.#beside.size === 0 && [...this.#places].every(({ ticket }) => this.#runner.following.has(ticket))
+    const { conversing } = this.#runner
+    // Whoever stops the service wants it stopped; a restart waits for the answer being written.
+    if (ending === "stop") for (const turn of conversing.values()) turn.abort()
+    const quiet = this.#beside.size === 0 && conversing.size === 0 && [...this.#places].every(({ ticket }) => this.#runner.following.has(ticket))
     return quiet || (ending === "stop" && nowSeconds() - this.#at.ending > TIMES.grace)
   }
 

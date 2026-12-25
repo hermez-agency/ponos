@@ -28,9 +28,9 @@ export function encoded({ id, kind, at, payload }: HubEvent): string {
   return `id: ${id}\nevent: ${kind}\ndata: ${JSON.stringify({ kind, at, ...payload })}\n\n`
 }
 
-/** What one browser has still to be sent. */
-export class Channel {
-  readonly #waiting: HubEvent[] = []
+/** What one browser, or one client of a conversation, has still to be sent. */
+export class Channel<Event = HubEvent> {
+  readonly #waiting: Event[] = []
   #closed = false
   #wake: (() => void) | undefined
 
@@ -39,14 +39,14 @@ export class Channel {
   }
 
   /** A browser that stopped reading went away: dropping the event beats keeping it for nobody. */
-  put(event: HubEvent): void {
+  put(event: Event): void {
     if (this.#closed || this.#waiting.length >= QUEUED) return
     this.#waiting.push(event)
     this.#wake?.()
   }
 
   /** The next event, or null after `within` milliseconds without one. */
-  async next(within: number): Promise<HubEvent | null> {
+  async next(within: number): Promise<Event | null> {
     if (this.#waiting.length === 0 && !this.#closed) {
       await new Promise<void>((resolve) => {
         const timer = setTimeout(resolve, within)

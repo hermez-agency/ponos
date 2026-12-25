@@ -18,6 +18,7 @@ import { isShelved, type Page, projectKey, ProjectSettings, read, SHELVED, Store
 import { NotThere, Refusal, text } from "./answers.ts"
 import type { PonosConsole } from "./console.ts"
 import { shownPicture } from "./pictures.ts"
+import { touching } from "./touches.ts"
 
 /** The names a value is found under, the first being the one a page made here is given. */
 export const COLUMNS = {
@@ -171,7 +172,11 @@ function written(page: Page, given: Fields, voice: Voice): Record<string, Writin
  * and the folder, "code" is refused with neither. A brief written over another than the one
  * it was opened from (`base`) is refused.
  */
-export async function saveProject(console: PonosConsole, id: string, given: Fields) {
+export function saveProject(console: PonosConsole, id: string, given: Fields) {
+  return touching(console, { kind: "project", action: "modified", id }, () => saved(console, id, given))
+}
+
+async function saved(console: PonosConsole, id: string, given: Fields) {
   const { config, hub, pages } = console
   const values = written(pages.page(id), given, new Voice(config.runner.language))
   const rewritten = "content" in given

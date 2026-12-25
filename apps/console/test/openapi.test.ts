@@ -83,8 +83,8 @@ test("every address that answers JSON names its shape, and only bytes have none"
   for (const path of Object.keys(own.paths)) expect(path).toMatch(/^\/api\//)
 })
 
-/** Described before they are served here: the conversation, and the servers a session is handed. */
-const TO_COME = /^\/api\/(chats?|command\/sessions|mcp\/(servers|test))(\/|$)/
+/** Described before they are served here: the servers a session is handed. */
+const TO_COME = /^\/api\/(command\/sessions|mcp\/(servers|test))(\/|$)/
 
 test("each address it describes is served here, by the same methods", () => {
   const files = globSync("**/*.ts", { cwd: ROUTES }).map((file) => readFileSync(join(ROUTES, file), "utf8"))

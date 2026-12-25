@@ -10,10 +10,20 @@
  */
 
 import { trim } from "@ponos/core"
-import { type Answer, type Config, type Http, OPENROUTER, providerOf, type PROVIDERS, Unanswered } from "@ponos/core/agent"
+import {
+  type Answer,
+  type Config,
+  type Http,
+  isSlug,
+  OPENROUTER,
+  openrouterBase,
+  providerOf,
+  type PROVIDERS,
+  routed,
+  Unanswered,
+} from "@ponos/core/agent"
 
 import { isTable } from "./guards/decision.ts"
-import { openrouterBase, routed } from "./openrouter.ts"
 import { textOf } from "./session/stream.ts"
 import { NOT_FOUND, run, TIMED_OUT, which } from "./shell.ts"
 
@@ -40,11 +50,6 @@ export const OAUTH_TOKEN_VARIABLE = "CLAUDE_CODE_OAUTH_TOKEN"
 const CHECK_TIMEOUT = 15
 /** In seconds it is the year 5138, in milliseconds March 1973: no sign-in ends on either. */
 const MILLISECONDS = 1e11
-
-/** Whether this is an OpenRouter slug, `vendor/model`, and no Claude name. */
-export function isSlug(model: string): boolean {
-  return trim(model).includes("/")
-}
 
 /**
  * What a session is started with, on top of what it inherits.

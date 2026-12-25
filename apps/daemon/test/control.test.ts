@@ -25,6 +25,7 @@ test("the daemon hears an order, on a socket nobody else can open", async () => 
     reload: () => heard.push("reload"),
     stop: async () => {},
     asks: {},
+    streams: {},
   })
   expect(statSync(socket).mode & 0o777).toBe(0o600)
   expect(await tell(socket, "wake")).toBe(true)
@@ -64,6 +65,7 @@ test("a session to end is answered once it is gone, or with what went wrong", as
       heard.push(asked)
     },
     asks: {},
+    streams: {},
   })
   const pausing = posted(socket, `/stop/${ticket}/pause`)
   expect(heard).toEqual([])
@@ -89,6 +91,7 @@ test("what is asked is answered in JSON, or refused with the status of its reaso
       later: refusing(new NotNow("already")),
       broken: refusing(new Error("a bug")),
     },
+    streams: {},
   })
   expect(await posted(socket, "/echo", { a: 1 })).toEqual([200, '{"given":{"a":1}}'])
   const said = await Promise.all(["wrong", "gone", "later", "broken", "constructor"].map((path) => posted(socket, `/${path}`, {})))

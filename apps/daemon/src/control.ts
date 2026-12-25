@@ -26,10 +26,21 @@ export interface Orders {
   stop: (ticket: string, action: StopAction) => Promise<void>
   /** By the path each is asked at. */
   asks: Readonly<Record<string, Ask>>
+  /** Those that say what happens while they are answered. */
+  streams: Readonly<Record<string, Stream>>
 }
 
 /** Something asked that is answered: its body and its answer are JSON. */
 export type Ask = (given: Readonly<Record<string, unknown>>) => Promise<unknown>
+
+/**
+ * Something that takes minutes, told as it goes: what it tells, then what it came to. `gone` is
+ * aborted when whoever asked hung up.
+ */
+export type Stream = (given: Readonly<Record<string, unknown>>, tell: (event: unknown) => void, gone: AbortSignal) => Promise<unknown>
+
+/** A line of a stream's answer: an event, and at the end what it came to or why it did not. */
+export type StreamLine = { event: unknown } | { done: unknown } | { failed: string }
 
 /** Asked at the wrong moment: already being done, or out of credit. */
 export class NotNow extends Error {}
@@ -61,6 +72,11 @@ export async function listen(socket: string, orders: Orders): Promise<Server> {
       text(asked).then((body) => ask(JSON.parse(body))).then(said, refuse(answer, order))
       return
     }
+    const stream = Object.hasOwn(orders.streams, order) ? orders.streams[order] : undefined
+    if (stream) {
+      text(asked).then((body) => streamed(answer, stream, JSON.parse(body))).catch(refuse(answer, order))
+      return
+    }
     const known = order === "wake" || order === "reload"
     if (known) orders[order]()
     answer.writeHead(known ? 202 : 404).end()
@@ -71,6 +87,25 @@ export async function listen(socket: string, orders: Orders): Promise<Server> {
   })
   chmodSync(socket, 0o600)
   return server
+}
+
+/**
+ * Answer line by line. The head goes at once: whoever asked then knows the work is held, and
+ * that it can be stopped.
+ */
+async function streamed(answer: ServerResponse, stream: Stream, given: Readonly<Record<string, unknown>>): Promise<void> {
+  const gone = new AbortController()
+  answer.on("close", () => gone.abort())
+  const write = (line: StreamLine) => void answer.write(`${JSON.stringify(line)}\n`)
+  const work = stream(given, (event) => write({ event }), gone.signal)
+  answer.writeHead(200, { "Content-Type": "application/x-ndjson" }).flushHeaders()
+  try {
+    write({ done: await work })
+  } catch (error) {
+    log.error(`a conversation's turn failed: ${firstLine(error)}`)
+    write({ failed: firstLine(error) })
+  }
+  answer.end()
 }
 
 /** Say why, with the status the console hands on. */

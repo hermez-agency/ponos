@@ -41,7 +41,7 @@ from ponos import (  # noqa: E402
     voice,
     workflows,
 )
-from ponos.web import accounts, oauth  # noqa: E402
+from ponos.web import accounts, attachments, chats, console, oauth  # noqa: E402
 
 PICTURE = b"\x89PNG\r\n\x1a\n" + b"\0" * 32
 
@@ -92,6 +92,60 @@ def workflow(project: str) -> dict[str, str]:
     workflows.end(gone.id, workflows.FAILED, "model-failed", "b")
     running = workflows.launch(kept.id, ticket=written.id, given=(("Brief", "texte"),))
     return {"workflow": kept.id, "run": running.id, "over": gone.id}
+
+
+def conversations(project: str) -> dict[str, str]:
+    """Three of them: one with all a message can hold, one from before parts, one stopped."""
+    kept = attachments.Folder(console.attachments_dir(), "f" * 16).save(
+        "écran 1.png", io.BytesIO(PICTURE), len(PICTURE), 99
+    )
+    call = {
+        "type": "tool-call",
+        "id": "toolu_1",
+        "name": "Bash",
+        "arguments": '{"command": "ls"}',
+        "input": {"command": "ls"},
+        "state": "input-complete",
+        "metadata": {"providerExecuted": True},
+    }
+    card = {
+        "kind": "ticket",
+        "id": "a" * 32,
+        "action": "created",
+        "ref": "PON-1",
+        "title": "Né ici",
+    }
+    asked = {
+        "role": "you",
+        "text": "Où en est « l’été » à 100 % ?",
+        "at": at(8, 9),
+        "id": "msg-1",
+        "attachments": [kept.as_dict()],
+    }
+    answered = {
+        "role": "workspace",
+        "text": "Treize tickets.",
+        "at": at(8, 10),
+        "id": "ponos-1",
+        "parts": [call, {"type": "text", "content": "Treize tickets."}],
+        "seconds": 12.5,
+        "cost": 0.0123,
+        "touches": [{**card, "project": "", "icon": {"kind": ""}, "status": "draft"}],
+    }
+    row = {"folder": "f" * 16, "model": "opus", "claude": "s-1", "turns": 1, "renamed": True}
+    talk = {"id": "aaaaaaaaaaaa", "title": "L’été", "project": project, "created": at(8), **row}
+    chats.save({**talk, "messages": [asked, answered]})
+    old = [("you", "Combien ?"), ("error", "claude not found in PATH"), ("stopped", ""), ("", "x")]
+    before = [{"role": role, "text": text, "at": at(7)} for role, text in old]
+    blank = {"folder": "", "claude": "", "turns": 2, "project": "", "created": at(7)}
+    chats.save(
+        {"id": "bbbbbbbbbbbb", "title": "Combien ?", "model": "a/b", **blank, "messages": before}
+    )
+    chats.save({"id": "cccccccccccc", "title": "Sans rien", "model": "", **blank, "messages": []})
+    with db.transaction() as connection:
+        for day, letter in ((8, "a"), (7, "b"), (6, "c")):
+            connection.execute("UPDATE chats SET updated = ? WHERE id = ?", (at(day), letter * 12))
+    return {"talk": talk["id"], "older": "b" * 12, "dropped": kept.id}
 
 
 def seed() -> dict[str, Any]:
@@ -201,6 +255,7 @@ def seed() -> dict[str, Any]:
         "client": client["client_id"],
         "reading": reading,
         **workflow(alpha),
+        **conversations("Été & Co"),
     }
 
 

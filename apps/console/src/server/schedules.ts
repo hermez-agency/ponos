@@ -56,6 +56,7 @@ import { goalIndex } from "./board.ts"
 import type { PonosConsole } from "./console.ts"
 import { ideaCalendar } from "./idea-plan.ts"
 import { validationOf } from "./tickets.ts"
+import { touching } from "./touches.ts"
 import type { BoardTicket } from "./watch.ts"
 
 type Fields = Readonly<Record<string, unknown>>
@@ -290,6 +291,10 @@ export class Schedules {
 
   /** A new one, unticked whatever the form said: you look at it, then you turn it on. */
   create(given: Fields): { id: string; name: string } {
+    return touching(this.#console, { kind: "schedule", action: "created", id: ({ id }) => id }, () => this.#create(given))
+  }
+
+  #create(given: Fields): { id: string; name: string } {
     const name = trim(text(given["name"]))
     if (!name) throw new Invalid("a schedule needs a name")
     const written = this.#written({ ...given, active: false })
@@ -299,6 +304,10 @@ export class Schedules {
   }
 
   save(id: string, given: Fields): { id: string } {
+    return touching(this.#console, { kind: "schedule", action: "modified", id }, () => this.#save(id, given))
+  }
+
+  #save(id: string, given: Fields): { id: string } {
     const written = this.#written(given)
     if (Object.keys(written).length === 0 && !("body" in given)) throw new Invalid("nothing to change")
     this.#write(id, given, { ...written, ...this.#moved(id, given) })

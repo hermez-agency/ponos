@@ -15,11 +15,16 @@ import { forgetIdeas, listTickets, release } from "@ponos/db"
 import { Refusal, text } from "./answers.ts"
 import type { PonosConsole } from "./console.ts"
 import { orWithout, projectNamed } from "./projects.ts"
+import { touching } from "./touches.ts"
 
 /** The statuses the runner could still work a ticket from. */
 const TAKEN: readonly string[] = [STATUS.ready, STATUS.running]
 
-export async function deleteProject(console: PonosConsole, id: string, given: Readonly<Record<string, unknown>>) {
+export function deleteProject(console: PonosConsole, id: string, given: Readonly<Record<string, unknown>>) {
+  return touching(console, { kind: "project", action: "deleted", id }, () => taken(console, id, given))
+}
+
+async function taken(console: PonosConsole, id: string, given: Readonly<Record<string, unknown>>) {
   const { board, config, daemon, hub, pages, tickets, watch } = console
   const project = bare(id)
   const voice = new Voice(config.runner.language)

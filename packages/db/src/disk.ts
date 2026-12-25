@@ -129,6 +129,27 @@ export function writePrivate(path: string, data: string | Uint8Array, mode = PRI
   }
 }
 
+/** Write at most `length` bytes of the source, into a file nobody else could read at any point; how many there were. */
+export async function copyPrivate(
+  path: string,
+  source: AsyncIterable<Uint8Array> | Iterable<Uint8Array>,
+  length: number,
+): Promise<number> {
+  const descriptor = openPrivate(path, "w")
+  let size = 0
+  try {
+    for await (const chunk of source) {
+      const part = chunk.subarray(0, length - size)
+      writeFileSync(descriptor, part)
+      size += part.length
+      if (size >= length) break
+    }
+  } finally {
+    closeSync(descriptor)
+  }
+  return size
+}
+
 /** Beside `path`, a name no other process nor thread writes under. */
 export function besideIt(path: string, why: string): string {
   return join(dirname(path), `.${basename(path)}.${process.pid}.${threadId}.${why}`)

@@ -6,10 +6,14 @@ import { basename, extname, join } from "node:path"
 import { findPageFile, type LibraryFile, previewsDir, servedAs } from "@ponos/db"
 
 import { NotThere } from "./answers.ts"
+import { servedType } from "./chat/attachments.ts"
 import type { PonosConsole } from "./console.ts"
 
 /** Drawn by an `<img>` and never run: an SVG opened on its own would be a page with a script. */
 export const PICTURE_POLICY = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+
+/** It shows itself, and runs nothing. */
+const SANDBOXED = "sandbox; default-src 'none'; img-src 'self'; media-src 'self'"
 
 function contents(path: string, missing: string): Buffer<ArrayBuffer> {
   try {
@@ -36,7 +40,7 @@ export function pageFile({ state }: PonosConsole, id: string): Response {
 
 function libraryPolicy({ type }: LibraryFile, download: boolean): Record<string, string> {
   if (type !== "application/pdf") {
-    return { "Content-Security-Policy": "sandbox; default-src 'none'; img-src 'self'; media-src 'self'" }
+    return { "Content-Security-Policy": SANDBOXED }
   }
   // The one file the preview frames: a PDF cannot be read from inside a sandbox.
   if (download) return {}
@@ -58,6 +62,20 @@ export function libraryFile({ library }: PonosConsole, id: number, download: boo
   const disposition = `${download ? "attachment" : "inline"}; filename*=UTF-8''${spelled(found.name)}`
   return new Response(body, {
     headers: { "Content-Type": type, "Content-Disposition": disposition, ...libraryPolicy(found, download) },
+  })
+}
+
+/** A file of a conversation, under the type of its extension and never the one it was sent with. */
+export function chatFile({ chats }: PonosConsole, id: string): Response {
+  const found = chats.file(id)
+  const type = servedType(found)
+  return new Response(contents(found.path, "this file is not on the disk any more"), {
+    headers: {
+      "Content-Type": type,
+      "Content-Disposition": `inline; filename*=UTF-8''${spelled(found.name)}`,
+      // Chrome opens no PDF in a sandbox, and its viewer is one.
+      ...(type !== "application/pdf" && { "Content-Security-Policy": SANDBOXED }),
+    },
   })
 }
 
