@@ -96,6 +96,8 @@ import { Route as ApiWorkflowsWorkflowIndexRouteImport } from './routes/api/work
 import { Route as ApiWorkflowsWorkflowDeleteRouteImport } from './routes/api/workflows/$workflow/delete'
 import { Route as ApiWorkflowsWorkflowLaunchRouteImport } from './routes/api/workflows/$workflow/launch'
 import { Route as ApiMachineProfilesNameReleaseRouteImport } from './routes/api/machine/profiles.$name.release'
+import { Route as ApiMachineUnblockTicketIndexRouteImport } from './routes/api/machine/unblock/$ticket/index'
+import { Route as ApiMachineUnblockTicketActionRouteImport } from './routes/api/machine/unblock/$ticket/$action'
 import { Route as ApiTicketsTicketPreviewsNameRouteImport } from './routes/api/tickets/$ticket.previews.$name'
 
 const IndexRoute = IndexRouteImport.update({
@@ -548,6 +550,18 @@ const ApiMachineProfilesNameReleaseRoute =
     path: '/api/machine/profiles/$name/release',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiMachineUnblockTicketIndexRoute =
+  ApiMachineUnblockTicketIndexRouteImport.update({
+    id: '/api/machine/unblock/$ticket/',
+    path: '/api/machine/unblock/$ticket/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMachineUnblockTicketActionRoute =
+  ApiMachineUnblockTicketActionRouteImport.update({
+    id: '/api/machine/unblock/$ticket/$action',
+    path: '/api/machine/unblock/$ticket/$action',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiTicketsTicketPreviewsNameRoute =
   ApiTicketsTicketPreviewsNameRouteImport.update({
     id: '/api/tickets/$ticket/previews/$name',
@@ -643,7 +657,9 @@ export interface FileRoutesByFullPath {
   '/api/workflow-runs/$run/': typeof ApiWorkflowRunsRunIndexRoute
   '/api/workflows/$workflow/': typeof ApiWorkflowsWorkflowIndexRoute
   '/api/machine/profiles/$name/release': typeof ApiMachineProfilesNameReleaseRoute
+  '/api/machine/unblock/$ticket/$action': typeof ApiMachineUnblockTicketActionRoute
   '/api/tickets/$ticket/previews/$name': typeof ApiTicketsTicketPreviewsNameRoute
+  '/api/machine/unblock/$ticket/': typeof ApiMachineUnblockTicketIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -733,7 +749,9 @@ export interface FileRoutesByTo {
   '/api/workflow-runs/$run': typeof ApiWorkflowRunsRunIndexRoute
   '/api/workflows/$workflow': typeof ApiWorkflowsWorkflowIndexRoute
   '/api/machine/profiles/$name/release': typeof ApiMachineProfilesNameReleaseRoute
+  '/api/machine/unblock/$ticket/$action': typeof ApiMachineUnblockTicketActionRoute
   '/api/tickets/$ticket/previews/$name': typeof ApiTicketsTicketPreviewsNameRoute
+  '/api/machine/unblock/$ticket': typeof ApiMachineUnblockTicketIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -824,7 +842,9 @@ export interface FileRoutesById {
   '/api/workflow-runs/$run/': typeof ApiWorkflowRunsRunIndexRoute
   '/api/workflows/$workflow/': typeof ApiWorkflowsWorkflowIndexRoute
   '/api/machine/profiles/$name/release': typeof ApiMachineProfilesNameReleaseRoute
+  '/api/machine/unblock/$ticket/$action': typeof ApiMachineUnblockTicketActionRoute
   '/api/tickets/$ticket/previews/$name': typeof ApiTicketsTicketPreviewsNameRoute
+  '/api/machine/unblock/$ticket/': typeof ApiMachineUnblockTicketIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -916,7 +936,9 @@ export interface FileRouteTypes {
     | '/api/workflow-runs/$run/'
     | '/api/workflows/$workflow/'
     | '/api/machine/profiles/$name/release'
+    | '/api/machine/unblock/$ticket/$action'
     | '/api/tickets/$ticket/previews/$name'
+    | '/api/machine/unblock/$ticket/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1006,7 +1028,9 @@ export interface FileRouteTypes {
     | '/api/workflow-runs/$run'
     | '/api/workflows/$workflow'
     | '/api/machine/profiles/$name/release'
+    | '/api/machine/unblock/$ticket/$action'
     | '/api/tickets/$ticket/previews/$name'
+    | '/api/machine/unblock/$ticket'
   id:
     | '__root__'
     | '/'
@@ -1096,7 +1120,9 @@ export interface FileRouteTypes {
     | '/api/workflow-runs/$run/'
     | '/api/workflows/$workflow/'
     | '/api/machine/profiles/$name/release'
+    | '/api/machine/unblock/$ticket/$action'
     | '/api/tickets/$ticket/previews/$name'
+    | '/api/machine/unblock/$ticket/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1187,7 +1213,9 @@ export interface RootRouteChildren {
   ApiWorkflowRunsRunIndexRoute: typeof ApiWorkflowRunsRunIndexRoute
   ApiWorkflowsWorkflowIndexRoute: typeof ApiWorkflowsWorkflowIndexRoute
   ApiMachineProfilesNameReleaseRoute: typeof ApiMachineProfilesNameReleaseRoute
+  ApiMachineUnblockTicketActionRoute: typeof ApiMachineUnblockTicketActionRoute
   ApiTicketsTicketPreviewsNameRoute: typeof ApiTicketsTicketPreviewsNameRoute
+  ApiMachineUnblockTicketIndexRoute: typeof ApiMachineUnblockTicketIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1801,6 +1829,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMachineProfilesNameReleaseRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/machine/unblock/$ticket/': {
+      id: '/api/machine/unblock/$ticket/'
+      path: '/api/machine/unblock/$ticket'
+      fullPath: '/api/machine/unblock/$ticket/'
+      preLoaderRoute: typeof ApiMachineUnblockTicketIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/machine/unblock/$ticket/$action': {
+      id: '/api/machine/unblock/$ticket/$action'
+      path: '/api/machine/unblock/$ticket/$action'
+      fullPath: '/api/machine/unblock/$ticket/$action'
+      preLoaderRoute: typeof ApiMachineUnblockTicketActionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/tickets/$ticket/previews/$name': {
       id: '/api/tickets/$ticket/previews/$name'
       path: '/api/tickets/$ticket/previews/$name'
@@ -1899,7 +1941,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiWorkflowRunsRunIndexRoute: ApiWorkflowRunsRunIndexRoute,
   ApiWorkflowsWorkflowIndexRoute: ApiWorkflowsWorkflowIndexRoute,
   ApiMachineProfilesNameReleaseRoute: ApiMachineProfilesNameReleaseRoute,
+  ApiMachineUnblockTicketActionRoute: ApiMachineUnblockTicketActionRoute,
   ApiTicketsTicketPreviewsNameRoute: ApiTicketsTicketPreviewsNameRoute,
+  ApiMachineUnblockTicketIndexRoute: ApiMachineUnblockTicketIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

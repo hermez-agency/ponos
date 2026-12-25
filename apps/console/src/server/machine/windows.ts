@@ -39,6 +39,12 @@ export interface WindowsDesk {
   say: (line: string) => void
 }
 
+/** The ticket a person takes a profile for, and the page that stopped it. */
+interface Stopped {
+  ticket?: string
+  url?: string
+}
+
 const isOpen = (window: ChildProcess | undefined): window is ChildProcess =>
   window !== undefined && window.exitCode === null && window.signalCode === null
 
@@ -53,9 +59,10 @@ export class Windows {
   /**
    * Take a profile for `who` and open it on the desktop: "" once it is, else why not. On the
    * folder Playwright MCP opens and with its password store, so that what is signed in here is
-   * signed in for the sessions.
+   * signed in for the sessions. At `url`, the page that stopped `ticket`, when one is given:
+   * in a new tab of the window already open, if there is one.
    */
-  async open(name: string, who: string): Promise<string> {
+  async open(name: string, who: string, { ticket = "", url = "" }: Stopped = {}): Promise<string> {
     const { desktop, environment, holds, profiles } = this.#desk
     const profile = Object.hasOwn(profiles(), name) ? profiles()[name] : undefined
     const address = desktop()
@@ -63,27 +70,35 @@ export class Windows {
     if (!address) return "there is no desktop to open it on"
     const program = CHROMIUMS.map((one) => which(one, environment["PATH"])).find(Boolean)
     if (!program) return "Chromium is not installed"
-    if (isOpen(this.#open.get(name))) return ""
-    if (holds.take([name], { who }).length > 0) {
+    if (url && !/^https?:\/\//.test(url)) return "the page's address is not a web address"
+    const already = isOpen(this.#open.get(name))
+    if (already && !ticket) return ""
+    if (holds.take([name], { ticket, who }).length > 0) {
       const hold = holds.all().get(name)
       return hold?.holder === "session" ? `a session holds it, for ${hold.ticket}` : `${hold?.who || "somebody"} holds it`
     }
+    const args = [
+      `--user-data-dir=${profile.folder}`,
+      "--password-store=basic",
+      "--no-sandbox",
+      "--test-type",
+      "--start-maximized",
+      "--no-first-run",
+      "--no-default-browser-check",
+      ...proxied(environment),
+      ...(url ? [url] : []),
+    ]
+    const start = (temporary: Record<string, string>) =>
+      spawn(program, args, { env: { ...environment, ...onScreen(address), ...temporary }, stdio: "ignore", detached: true })
+    if (already) {
+      // Chromium hands the address to the window open on that folder, and exits.
+      const failed = (error: Error) => this.#desk.say(`machine: Chromium did not take the address: ${error.message}`)
+      if (url) start(holds.shortEnvironment(name)).once("error", failed)
+      return ""
+    }
     try {
       mkdirSync(profile.folder, { recursive: true })
-      const window = spawn(
-        program,
-        [
-          `--user-data-dir=${profile.folder}`,
-          "--password-store=basic",
-          "--no-sandbox",
-          "--test-type",
-          "--start-maximized",
-          "--no-first-run",
-          "--no-default-browser-check",
-          ...proxied(environment),
-        ],
-        { env: { ...environment, ...onScreen(address), ...holds.makeShortTmp(name) }, stdio: "ignore", detached: true },
-      )
+      const window = start(holds.makeShortTmp(name))
       await new Promise<void>((started, failed) => {
         window.once("spawn", started)
         window.once("error", failed)

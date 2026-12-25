@@ -40,6 +40,7 @@ import { Ideas } from "./ideas.ts"
 import { desktopAddress } from "./machine/desktop.ts"
 import { Factor } from "./machine/factor.ts"
 import { Passes } from "./machine/passes.ts"
+import { Panels } from "./machine/unblocking.ts"
 import { Windows } from "./machine/windows.ts"
 import { Outbox } from "./outbox.ts"
 import { Schedules } from "./schedules.ts"
@@ -85,6 +86,7 @@ export class PonosConsole {
   readonly passes = new Passes()
   readonly holds: BrowserHolds
   readonly windows: Windows
+  readonly panels: Panels
 
   readonly daemon: Daemon
   readonly hub = new Hub()
@@ -128,6 +130,12 @@ export class PonosConsole {
       environment,
       profiles: () => this.config.browsers.profiles,
       desktop: () => desktopAddress(this.config.machine.desktop),
+      say: (line) => this.journal(line),
+    })
+    this.panels = new Panels({
+      held: () => this.holds.all(),
+      giveBack: (name) => this.windows.giveBack(name),
+      minutes: () => this.config.machine.unblock_minutes,
       say: (line) => this.journal(line),
     })
     ensureProjectless(this.board, this.config.runner.language)
@@ -218,6 +226,7 @@ export class PonosConsole {
   close(): void {
     this.watch.stop()
     this.outbox.stop()
+    this.panels.stop()
     this.hub.close()
     this.board.close()
   }

@@ -41,6 +41,7 @@ import { throughCi } from "./ci.ts"
 import type { ExecutionDesk, RunningJob } from "./desk.ts"
 import { beside, secretsFor } from "./given.ts"
 import { answeredAnyway, codeStopped, dropWorktree, entry, halted, keptWorktree, putBack } from "./kept.ts"
+import { attachPreviews, takePreviews } from "./previews.ts"
 import { logOf, runSession } from "./session.ts"
 import { placeSkills } from "./skills.ts"
 import { deliverText } from "./text.ts"
@@ -223,11 +224,14 @@ async function checkedAndSent(desk: ExecutionDesk, job: RunningJob, given: Outco
   const { ended, outcome } = await throughCi(desk, job, reviewed)
   if (ended) return ended
   const commits = await commitsAhead(job.workdir, job.base)
+  const pictured = await takePreviews(desk, job)
   if (!push) return delivered(desk, job, outcome, commits, "")
   const refused =
     (await agentFilesRefused(desk, job, outcome)) ?? (await pushed(desk, job, outcome, job.reused || replayed))
   if (refused) return refused
-  return delivered(desk, job, outcome, commits, opens ? await pullRequestFor(desk, job, outcome, commits) : "")
+  const url = opens ? await pullRequestFor(desk, job, outcome, commits) : ""
+  if (url && pictured) await attachPreviews(desk, job, url)
+  return delivered(desk, job, outcome, commits, url)
 }
 
 async function replayedOnBase(desk: ExecutionDesk, job: RunningJob): Promise<boolean> {

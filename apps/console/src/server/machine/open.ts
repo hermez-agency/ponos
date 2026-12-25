@@ -19,16 +19,10 @@ export async function openDoor(console: PonosConsole, asking: Asking, given: Con
   const door = DOORS.find((one) => one === given.door.trim())
   const profile = given.profile.trim().toLowerCase()
   if (!door || (profile && door !== "desktop")) throw new Refusal(400, "say which door: desktop or terminal")
-  if (!asking.isPrivate()) {
-    throw new Refusal(403, `the machine opens from this machine or the tailnet only, not from ${asking.address()}`)
-  }
-  const { attempts, config, factor, passes, windows } = console
-  const { desktop, second_factor: secret } = config.machine
-  if (door === "desktop" && !desktopAddress(desktop)) throw new Refusal(409, "there is no desktop here")
-  if (secret && !factor.check(secret, given.code)) {
-    attempts.failed(asking.knocker())
-    throw new Refusal(403, "the code is wrong, or already used")
-  }
+  fromHere(asking)
+  const { config, passes, windows } = console
+  if (door === "desktop" && !desktopAddress(config.machine.desktop)) throw new Refusal(409, "there is no desktop here")
+  secondFactor(console, asking, given.code)
   const who = asking.who()
   const refused = profile ? await windows.open(profile, who) : ""
   if (refused) throw new Refusal(409, refused)
@@ -36,8 +30,21 @@ export async function openDoor(console: PonosConsole, asking: Asking, given: Con
   return passes.issue(door)
 }
 
+export function fromHere(asking: Asking): void {
+  if (asking.isPrivate()) return
+  throw new Refusal(403, `the machine opens from this machine or the tailnet only, not from ${asking.address()}`)
+}
+
+/** Taken once, and a wrong one counted; nothing is asked where there is no second factor. */
+export function secondFactor({ attempts, config, factor }: PonosConsole, asking: Asking, code: string): void {
+  const secret = config.machine.second_factor
+  if (!secret || factor.check(secret, code)) return
+  attempts.failed(asking.knocker())
+  throw new Refusal(403, "the code is wrong, or already used")
+}
+
 /** In the log and in `ponos.db`: a board that cannot be written does not hide the opening. */
-function writeDown(console: PonosConsole, opening: { door: Door; who: string; address: string; profile: string }): void {
+export function writeDown(console: PonosConsole, opening: { door: Door; who: string; address: string; profile: string }): void {
   const { address, door, profile, who } = opening
   console.journal(`machine: ${door} opened by ${who} from ${address}${profile && ` (${profile})`}`)
   try {

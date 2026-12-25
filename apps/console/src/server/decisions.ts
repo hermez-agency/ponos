@@ -9,6 +9,7 @@
 
 import {
   bare,
+  type Blockage,
   blockageOf,
   type Choice,
   choiceLabel,
@@ -28,11 +29,10 @@ import {
   unblockingChoices,
   Voice,
 } from "@ponos/core"
-import { type Comment, getTicket, NotFound, preciseStamp, RUNNER_NAME, type TicketRecord } from "@ponos/db"
+import { type Comment, getTicket, NotFound, preciseStamp, previewShots, RUNNER_NAME, type TicketRecord } from "@ponos/db"
 
 import type { PonosConsole } from "./console.ts"
 import type { PullRequestSaid } from "./daemon.ts"
-import { ticketPreviews } from "./files.ts"
 
 export interface Chosen {
   key: string
@@ -42,6 +42,8 @@ export interface Chosen {
   model?: string
   /** The sub-tickets of a split. */
   titles?: readonly string[]
+  /** The browser profile it was unblocked in, on the machine: said in place of `text`. */
+  profile?: string
   /** Who chose, once the console is shared. */
   who?: string
 }
@@ -106,14 +108,24 @@ export async function decisionView(console: PonosConsole, id: string) {
     pull_request: url,
     checks: { state, link: failing?.link || (url && `${url}/checks`), listed: checks },
     files,
-    previews: ticketPreviews(console, ticket.id),
+    previews: previewShots(console.state, ticket.id),
     caveats,
     solutions: offered(decidingChoices({ caveats, facts, summary, pullRequest: named }, voice, { checks: state, cancel: true })),
   }
 }
 
+/** A ticket a page stopped in a browser profile: what « Unblock on the machine » opens. */
+export function stoppedInBrowser(console: PonosConsole, id: string): Blockage {
+  const { column, said } = waiting(console, id)
+  if (column !== "blocked") throw new Invalid("only a blocked ticket is unblocked on the machine")
+  const stopped = blockageOf(said)
+  if (stopped.category !== "browser") throw new Invalid("this ticket was not stopped by a page in a browser")
+  if (!stopped.profile) throw new Invalid("the block names no browser profile")
+  return stopped
+}
+
 /** The one chosen among what the ticket offers now, with what it needs. */
-function chosenOf(found: Waiting, voice: Voice, { key, number, text, model, titles }: Required<Omit<Chosen, "who">>): Solution {
+function chosenOf(found: Waiting, voice: Voice, { key, number, text, model, titles }: Required<Omit<Chosen, "profile" | "who">>): Solution {
   const offered =
     found.column === "blocked"
       ? unblocking(found)
@@ -150,7 +162,8 @@ export async function decide(console: PonosConsole, id: string, given: Chosen) {
   const found = waiting(console, id)
   const { ticket, column } = found
   const voice = new Voice(config.runner.language)
-  const text = vault.masking.mask(trim(given.text ?? ""))
+  const where = given.profile && voice.say("told-unblocked-on-machine", { profile: given.profile })
+  const text = vault.masking.mask(trim(where || (given.text ?? "")))
   const model = trim(given.model ?? "")
   const titles = (given.titles ?? []).map((title) => trim(title)).filter(Boolean)
   const chosen = chosenOf(found, voice, { key: given.key, number: given.number ?? 0, text, model, titles })

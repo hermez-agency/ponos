@@ -3,11 +3,12 @@
  * whole machine, and everything that keeps them shut. The built console, in this process.
  */
 
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
-import { digest, openings } from "@ponos/db"
-import { describe, expect, test, vi } from "vitest"
+import { Question, Voice } from "@ponos/core"
+import { digest, getTicket, openings } from "@ponos/db"
+import { describe, expect, onTestFinished, test, vi } from "vitest"
 
 import { addressOf, relayedBy } from "../src/server/attempts.ts"
 import { desktopAddress, onScreen } from "../src/server/machine/desktop.ts"
@@ -15,6 +16,7 @@ import { codeAt, Factor, factorAddress, newSecret } from "../src/server/machine/
 import { isPrivate } from "../src/server/machine/networks.ts"
 import { Passes } from "../src/server/machine/passes.ts"
 import { iconState } from "../src/server/machine/state.ts"
+import { Panels } from "../src/server/machine/unblocking.ts"
 import { proxied } from "../src/server/machine/windows.ts"
 import { heard, KEY, knock, type Machine, machine, opened, passFor, program, screen, TOKEN } from "./machine-support.ts"
 import { ask } from "./support.ts"
@@ -330,7 +332,6 @@ describe("a profile opened on the desktop", () => {
     const at = await machine("", { PLAYWRIGHT_MCP_PROXY_SERVER: "socks5://home:1055" })
     const root = at.at.environment["HOME"] ?? ""
     const folder = join(root, "profile")
-    const { writeFileSync } = await import("node:fs")
     writeFileSync(join(at.at.config, "config.toml"), FILE(folder))
     program(join(root, "bin"), "chromium", WINDOW)
     const state = async () => {
@@ -393,6 +394,146 @@ describe("a profile opened on the desktop", () => {
     expect(await open(at, { door: "desktop", profile: "nobody" })).toMatchObject({ status: 409, body: { error: "no such profile" } })
     const bare = await machine(FILE(at.folder), { PATH: join(at.folder, "nothing") })
     expect(await open(bare, { door: "desktop", profile: "hermez" })).toMatchObject({ status: 409, body: { error: "Chromium is not installed" } })
+  })
+})
+
+describe("a ticket a page stopped, unblocked on the machine", () => {
+  const PAGE = "https://www.linkedin.com/checkpoint/x"
+  const ASKED = Question.parse({
+    ask: "Pass the CAPTCHA on the machine.",
+    mode: "free",
+    why: "LinkedIn wants a CAPTCHA",
+    category: "browser",
+    profile: "hermez",
+    url: PAGE,
+  })
+  /** A Chromium that keeps every start, and says when it was closed as its window's × does. */
+  const CHROMIUM = `#!/bin/sh
+printf '%s\\n' "$*" >> "$HOME/started"
+if [ -e "$HOME/running" ]; then exit 0; fi
+trap 'rm -f "$HOME/running"; echo closed > "$HOME/closed"; exit 0' TERM
+touch "$HOME/running"
+echo ready > "$HOME/ready"
+while :; do sleep 0.1; done
+`
+
+  async function stopped(keys: Record<string, string> = {}) {
+    const web = '[web]\nemail = "me@example.com"\n'
+    const at = await machine(web, keys)
+    const root = at.at.environment["HOME"] ?? ""
+    writeFileSync(join(at.at.config, "config.toml"), FILE(join(root, "profile")) + web)
+    program(join(root, "bin"), "chromium", CHROMIUM)
+    onTestFinished(() => at.console.windows.giveBack("hermez"))
+    const { tickets } = at.console
+    const voice = new Voice("en")
+    const blocked = (title: string, ...told: string[]) => {
+      const { id } = tickets.create({ title, body: "", project: "", ready: false })
+      tickets.ledger.update(id, { statut: "blocked" })
+      tickets.ledger.comment(id, voice.report(voice.verdict("blocked", "nothing"), ...told))
+      return id
+    }
+    const id = blocked("Comment on LinkedIn", ...voice.question(ASKED))
+    const post = (path: string, body: unknown = {}, headers: Record<string, string> = {}) =>
+      ask(at.address, "POST", `/api/machine/unblock/${path}`, { headers: { ...KEY, ...headers }, body })
+    const file = (name: string) => join(root, name)
+    const comments = () => tickets.ledger.comments(id).map(({ text }) => text)
+    return { ...at, id, post, file, comments, blocked, hold: () => at.console.holds.all().get("hermez") }
+  }
+
+  test("its profile opens at the page, and « done » gives it back and makes the ticket ready", async () => {
+    const at = await stopped()
+    const first = await at.post(at.id)
+    expect(first).toMatchObject({
+      status: 200,
+      body: { profile: "hermez", url: PAGE, reason: "LinkedIn wants a CAPTCHA", ask: "Pass the CAPTCHA on the machine.", minutes: 15, keep_seconds: 60 },
+    })
+    const { pass } = first.body as { pass: string }
+    expect(at.console.passes.redeem(pass, "desktop")).toBe(true)
+    await vi.waitFor(() => expect(existsSync(at.file("ready"))).toBe(true))
+    expect(readFileSync(at.file("started"), "utf8").trim()).toMatch(new RegExp(`--user-data-dir=.* ${PAGE}$`))
+    expect(at.hold()).toMatchObject({ holder: "person", ticket: at.id })
+    expect(at.console.holds.take(["hermez"], { ticket: at.id })).toEqual(["hermez"])
+    expect(openings(at.console.board)[0]).toMatchObject({ door: "desktop", profile: "hermez" })
+    expect(await at.post(`${at.id}/keep`)).toMatchObject({ status: 200, body: { ok: true } })
+    // The panel opened again: the page once more, in the window that is there.
+    expect(await at.post(at.id)).toMatchObject({ status: 200 })
+    await vi.waitFor(() => expect(readFileSync(at.file("started"), "utf8").trim().split("\n")).toHaveLength(2))
+
+    expect(await at.post(`${at.id}/done`)).toMatchObject({ status: 200, body: { id: at.id, column: "ready" } })
+    expect(readFileSync(at.file("closed"), "utf8")).toBe("closed\n")
+    expect(existsSync(at.console.holds.shortTmp("hermez"))).toBe(false)
+    expect(at.hold()).toBeUndefined()
+    expect(at.comments().at(-1)).toContain("Unblocked on the machine, in the browser profile `hermez`")
+    await vi.waitFor(() => expect(getTicket(at.console.board, at.id)?.status).toBe("ready"))
+    for (const action of ["keep", "done", "cancel"]) expect(await at.post(`${at.id}/${action}`)).toMatchObject({ status: 404 })
+  })
+
+  test("cancelled, the profile is given back and the ticket stays as it was", async () => {
+    const at = await stopped()
+    const before = at.comments()
+    await at.post(at.id)
+    await vi.waitFor(() => expect(existsSync(at.file("ready"))).toBe(true))
+    expect(await at.post(`${at.id}/cancel`)).toMatchObject({ status: 200, body: { ok: true } })
+    expect(existsSync(at.file("closed"))).toBe(true)
+    expect(at.hold()).toBeUndefined()
+    expect(at.comments()).toEqual(before)
+    expect(getTicket(at.console.board, at.id)?.status).toBe("blocked")
+  })
+
+  test("it is refused from outside, without the code, to a member, and for any other ticket", async () => {
+    const at = await stopped({ PONOS_MACHINE_TOTP: SECRET, PONOS_WEB_PASSWORD: digest("one I remember") })
+    const outside = { "X-Forwarded-For": "203.0.113.9" }
+    expect(await at.post(at.id, { code: codeAt(SECRET, Math.floor(Date.now() / 30_000)) }, outside)).toMatchObject({ status: 403 })
+    const { code } = at.console.accounts.invite("member")
+    const member = { code, name: "Tom", email: "tom@example.com", password: "long enough" }
+    const joined = await ask(at.address, "POST", "/api/invite", { body: member })
+    const Cookie = joined.headers["set-cookie"]?.split(";")[0] ?? ""
+    expect((await ask(at.address, "GET", "/api/me", { headers: { Cookie } })).status).toBe(200)
+    for (const action of ["", "/keep", "/done", "/cancel"]) {
+      const path = `${at.id}${action}`
+      expect((await at.post(path, {}, { Authorization: "" })).status, `signed out${action}`).toBe(401)
+      expect((await at.post(path, {}, { Authorization: "", Cookie })).status, `a member${action}`).toBe(403)
+    }
+    // Last from here: a guess is counted, and slows down whoever made it.
+    expect(await at.post(at.id, { code: "000000" })).toMatchObject({ status: 403, body: { error: "the code is wrong, or already used" } })
+    const other = at.blocked("Install Tailscale", "Somebody has to install it")
+    const refused = await at.post(other, {}, { "X-Forwarded-For": "100.64.0.9" })
+    expect(refused).toMatchObject({ status: 400, body: { error: "this ticket was not stopped by a page in a browser" } })
+    expect(await at.post("0".repeat(32), {}, { "X-Forwarded-For": "100.64.0.9" })).toMatchObject({ status: 404 })
+    expect([at.hold(), existsSync(at.file("started")), openings(at.console.board)]).toEqual([undefined, false, []])
+  })
+
+  test("a session's profile, and an address that is no web page, are refused", async () => {
+    const at = await stopped()
+    at.console.holds.take(["hermez"], { ticket: "T-1" })
+    expect(await at.post(at.id)).toMatchObject({ status: 409, body: { error: "a session holds it, for T-1" } })
+    at.console.holds.releaseTicket("T-1")
+    expect(await at.console.windows.open("hermez", "me", { ticket: at.id, url: "file:///etc/passwd" })).toBe("the page's address is not a web address")
+    expect(at.hold()).toBeUndefined()
+  })
+
+  test("a panel gone quiet gives its profile back, and only its own", async () => {
+    let now = 0
+    const held = new Map<string, { profile: string; holder: string; ticket: string; who: string; since: string }>()
+    const hold = (profile: string, holder: string, ticket: string) => held.set(profile, { profile, holder, ticket, who: "me", since: "" })
+    const given: string[] = []
+    const giveBack = async (name: string) => void given.push(name)
+    const panels = new Panels({ held: () => held, giveBack, minutes: () => 15, say: () => {} }, () => now)
+    onTestFinished(() => panels.stop())
+    for (const name of ["quiet", "open", "taken", "reopened"]) {
+      hold(name, "person", "T-1")
+      panels.keep(name)
+    }
+    now = 14 * 60
+    expect(await panels.lapsed()).toEqual([])
+    panels.keep("open")
+    // Given back some other way meanwhile, then a session's, or somebody's from the Machine page.
+    hold("taken", "session", "T-1")
+    hold("reopened", "person", "")
+    now = 16 * 60
+    expect(await panels.lapsed()).toEqual(["quiet"])
+    expect(given).toEqual(["quiet"])
+    expect(await panels.lapsed()).toEqual([])
   })
 })
 

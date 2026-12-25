@@ -27,9 +27,7 @@ export const Route = createFileRoute("/api/tickets/$ticket/decision")({
       POST: async (call) => {
         const id = call.ticket()
         const { key, number, text, model, titles } = await call.body(Choice)
-        const { account } = call.asking
-        // Alone, it could be nobody else: only a shared console says who.
-        const who = account && call.console.accounts.shared() ? account.name : ""
+        const who = call.signed()
         const decided = await decide(call.console, id, { key, number: number ?? 0, text, model, titles: titles ?? [], who })
         call.done(id, "decided", key)
         return call.json(decided)

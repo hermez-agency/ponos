@@ -369,7 +369,11 @@ sessions au démon (`apps/daemon/src/browser/`), et ce qu'ils partagent à `pack
   téléchargé ils se sautent ; la CI le télécharge. Le faux Tailscale, le faux systemd et le faux Orca sont
   des doublures : aucun test ne touche ceux de la machine.
 - **L'application de bureau ne change pas** : même adresse, même jeton, même réponse de `/api/desktop`.
-- **Reste à écrire** : débloquer un ticket sur la machine, et les captures avant/après (13 bis, dans `parite.md`).
+- **Débloquer un ticket passe par les mêmes serrures que le bureau** (`machine/unblocking.ts`), puisqu'il le
+  montre. Le profil est à la personne, pour ce ticket, tant que son panneau bat ; muet pendant
+  `[machine] unblock_minutes`, il est rendu et le ticket reste bloqué.
+- **Les captures avant/après sont prises par le démon avant le push** (`execution/previews.ts`), jamais une
+  raison d'échouer. Leur dossier est connu de `packages/db`, où la console les lit.
 
 ## Partager `core` et `chat` sans npm
 
