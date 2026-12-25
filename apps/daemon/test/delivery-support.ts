@@ -12,6 +12,7 @@ import { MergeLine } from "../src/delivery/line.ts"
 import { PATIENCE } from "../src/github/checks.ts"
 import { type Job, OUTCOME, type Outcome } from "../src/session/outcome.ts"
 import type { Hub, Pull } from "./fake-gh.ts"
+import { changing } from "./locked.ts"
 import { commit, desk as plainDesk, executable, machine, type Machine, newTicket, repository, sh, type Told } from "./support.ts"
 
 export type { Hub } from "./fake-gh.ts"
@@ -36,11 +37,7 @@ export function hub(on: Machine, given: Partial<Hub> = {}) {
   const script = join(import.meta.dirname, "fake-gh.ts")
   executable(join(on.bin, "gh"), `#!/bin/sh\nexport NODE_COMPILE_CACHE="${join(import.meta.dirname, "../node_modules/.cache/fake-gh")}"\nexec "${process.execPath}" "${script}" "${file}" "$@"\n`)
   Object.assign(PATIENCE, { appear: 0, between: 0, rerun: 0 })
-  const change = (work: (hub: Hub) => void) => {
-    const now = read()
-    work(now)
-    writeFileSync(file, JSON.stringify(now))
-  }
+  const change = (work: (hub: Hub) => void) => changing(file, work)
   /** How many times `gh` was asked something that starts so. */
   const asked = (what: string) => read().calls.filter((args) => args.join(" ").startsWith(what)).length
   return { read, change, asked }

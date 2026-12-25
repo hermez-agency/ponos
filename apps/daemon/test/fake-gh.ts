@@ -4,7 +4,8 @@
  */
 
 import { execFileSync } from "node:child_process"
-import { readFileSync, writeFileSync } from "node:fs"
+
+import { changing } from "./locked.ts"
 
 export interface Pull {
   state: "OPEN" | "MERGED" | "CLOSED"
@@ -49,10 +50,10 @@ export interface Hub {
 }
 
 function main([file = "", ...args]: string[]): void {
-  const hub: Hub = JSON.parse(readFileSync(file, "utf8"))
-  hub.calls.push(args)
-  const answer = hub.offline ? { code: 1, err: "error connecting to api.github.com" } : answered(hub, args)
-  writeFileSync(file, JSON.stringify(hub))
+  const answer = changing(file, (hub: Hub): Answer => {
+    hub.calls.push(args)
+    return hub.offline ? { code: 1, err: "error connecting to api.github.com" } : answered(hub, args)
+  })
   process.stdout.write(answer.out ?? "")
   process.stderr.write(answer.err ?? "")
   process.exitCode = answer.code ?? 0
