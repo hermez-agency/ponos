@@ -6,7 +6,7 @@
  * the session or starting it over.
  */
 
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readFileSync, readlinkSync } from "node:fs"
 
 export interface Handle {
   session: string
@@ -76,10 +76,16 @@ function answers(pid: number): boolean {
  * Whether the tether is still there, and is this session's: a pid reused by an unrelated
  * process is no session going, and one that ended under a runner that replaced itself is a
  * zombie nobody reaps, which `kill` calls alive.
+ *
+ * One just started has a program before it has arguments: `spawn` returns in between, one time
+ * in some thousands. Taken for gone, it would be killed at birth, or its answer never read.
  */
 export function isAlive({ pid, session }: Pick<Handle, "pid" | "session">): boolean {
   try {
-    const args = readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0")
+    const line = readFileSync(`/proc/${pid}/cmdline`, "utf8")
+    // Neither a zombie nor a kernel thread has a program to name.
+    if (/^\0*$/.test(line)) return readlinkSync(`/proc/${pid}/exe`) !== ""
+    const args = line.split("\0")
     return args.includes(session) && processState(pid) !== "Z"
   } catch {
     return !existsSync("/proc/self") && answers(pid)

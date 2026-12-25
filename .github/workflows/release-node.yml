@@ -53,11 +53,14 @@ jobs:
       - name: L'archive et sa somme
         run: node scripts/pack.mjs --version "$GITHUB_REF_NAME"
 
-      - name: La release GitHub, d'après le changelog
+      # Les notes d'une version Node attendent dans packaging/notes : le changelog, que le site
+      # publie, ne parle que des versions Python tant qu'elles sont celles qu'on installe.
+      - name: La release GitHub, d'après ses notes
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 scripts/release.py notes "$GITHUB_REF_NAME" > notes.md
+          notes="packaging/notes/$GITHUB_REF_NAME.md"
+          if [ -f "$notes" ]; then cp "$notes" notes.md; else python3 scripts/release.py notes "$GITHUB_REF_NAME" > notes.md; fi
           gh release create "$GITHUB_REF_NAME" --verify-tag --latest=false --title "$GITHUB_REF_NAME" --notes-file notes.md \
             "dist/ponos-$GITHUB_REF_NAME.tar.gz" "dist/ponos-$GITHUB_REF_NAME.tar.gz.sha256"
 

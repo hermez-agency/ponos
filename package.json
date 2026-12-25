@@ -1,6 +1,6 @@
 {
   "name": "ponos-workspace",
-  "version": "0.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "The TypeScript rewrite of Ponos, beside the Python one it will replace. Nothing here is installed yet.",
   "license": "MIT",

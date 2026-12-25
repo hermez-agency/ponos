@@ -51,6 +51,8 @@ const still = (text: string) =>
   text
     // The Python looks at the reserve at every run, this one once a session is about to start.
     .replace(/^ {2}! subscription usage unknown .*\n/m, "")
+    // The load of whatever runs the tests, asked by the two a moment apart.
+    .replace(/^.*Charge de [\d.]+ sur la dernière minute.*\n/m, "")
     // The same missing file, in the words of each language.
     .replace(/(?:\[Errno 2\] No such file or directory: |ENOENT: no such file or directory, \w+ )/g, "MISSING ")
     .replace(/\b(Ponos|ponos) \d+\.\d+\.\d+\S*/g, "$1 VERSION")
