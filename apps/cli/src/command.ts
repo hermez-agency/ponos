@@ -14,7 +14,7 @@ import { clean } from "./commands/cleaning.ts"
 import { computer, hook, mcpList, mcpRevoke, mcpToken, open, tailnet, totp } from "./commands/connections.ts"
 import { config, notify } from "./commands/diagnosis.ts"
 import { pause, resume, stop } from "./commands/halting.ts"
-import { history } from "./commands/past.ts"
+import { chat, chats, history } from "./commands/past.ts"
 import { logs, show } from "./commands/reading.ts"
 import { daemon, run } from "./commands/scheduling.ts"
 import * as service from "./commands/service.ts"
@@ -40,6 +40,8 @@ const DOES: ReadonlyMap<string, Does> = new Map<string, Does>([
   ["diagnose", diagnose],
   ["projects", projects],
   ["history", history],
+  ["chats", chats],
+  ["chat", chat],
   ["show", show],
   ["move", move],
   ["fix", fix],
@@ -79,8 +81,6 @@ const DOES: ReadonlyMap<string, Does> = new Map<string, Does>([
   later("migrate import", "PON-888"),
   later("update", "PON-879"),
   later("extras", "PON-879"),
-  later("chats", "the conversations"),
-  later("chat", "the conversations"),
 ])
 
 /** The verbs of the line, the one meant when none is said included. */

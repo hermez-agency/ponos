@@ -1,12 +1,12 @@
-/** What was done: `history` — `commands/past.py`. */
+/** What was done and said: `history` and the console's conversations — `commands/past.py`. */
 
 import { cents, invoiceCsv, invoiceRows, invoiceWindow, monthSpan, publicId, round } from "@ponos/core"
 import { ConfigError, consoleUrl } from "@ponos/core/agent"
-import { getTicket, type HistoryEntry, historyLines, lastOutcomes, sessionModels } from "@ponos/db"
+import { chatTranscript, findChat, getTicket, type HistoryEntry, historyLines, lastOutcomes, listChats, sessionModels } from "@ponos/db"
 
 import { repr, type Values } from "../arguments.ts"
 import type { Here } from "../here.ts"
-import { bad, colourOf, day, dim, RESET, say } from "../terminal.ts"
+import { bad, BOLD, colourOf, day, dim, RESET, say } from "../terminal.ts"
 
 /** A line's ticket: its title, behind its public id when the line knows the ticket. */
 export function entryName(here: Here, entry: HistoryEntry): string {
@@ -88,4 +88,29 @@ function consoleOf(here: Here): string {
     if (!(error instanceof ConfigError)) throw error
     return ""
   }
+}
+
+/** The latest conversations of the console: the id to hand to `ponos chat`. */
+export function chats(here: Here, given: Values): number {
+  const search = given.text("search") ?? ""
+  const found = listChats(here.board(), search).slice(0, Math.max(given.number("number") ?? 20, 1))
+  if (found.length === 0) say(search ? "No conversation matches." : "No conversation yet.")
+  for (const { id, project, title, updated } of found) {
+    const about = project ? ` ${dim(`[${project}]`)}` : ""
+    say(`  ${BOLD}${id}${RESET}  ${dim(updated.slice(0, 16).replace("T", " "))}  ${title || "Untitled conversation"}${about}`)
+  }
+  return 0
+}
+
+/** One conversation, as text: what the user and the assistant said, in order. */
+export function chat(here: Here, given: Values): number {
+  const asked = given.text("conversation") ?? ""
+  const { chat: found, several } = findChat(here.board(), asked)
+  if (!found) {
+    if (several.length > 0) bad(`${asked} names several conversations: ${several.join(", ")}`)
+    else bad(`no conversation ${asked} — \`ponos chats\` lists them`)
+    return 1
+  }
+  say(chatTranscript(found, { tools: given.flag("tools") }))
+  return 0
 }

@@ -34,11 +34,11 @@ rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 <!-- parity:tally -->
 | Liste | Lignes | Portées | Ne se portent pas |
 | --- | --- | --- | --- |
-| modules | 220 | 144 | 0 |
+| modules | 220 | 145 | 0 |
 | scripts | 11 | 0 | 4 |
 | routes | 223 | 113 | 0 |
 | tools | 33 | 0 | 0 |
-| commands | 55 | 44 | 0 |
+| commands | 55 | 46 | 0 |
 | settings | 90 | 90 | 0 |
 | variables | 30 | 29 | 1 |
 | tables | 74 | 74 | 0 |
@@ -194,7 +194,6 @@ et `service run` une fois lancés, que `daemon.test.ts` et les tests de la conso
   déménagement (`migrate`), et le chat Telegram relu auprès du bot à la première connexion ;
 - **PON-879** : `update`, `extras`, les unités systemd (`service on`, `tailscale enable`), la version vérifiée au
   départ d’un run et la ligne « mise à jour en attente » ;
-- **avec les conversations de la console** (2, ci-dessus) : `chats` et `chat` ;
 - **avec les autres pages** (4, ci-dessus) : les routes `/api/push`, où un téléphone s’abonne.
 
 L’icône des notifications est encore lue dans `src/ponos/icons/` : elle se déplace à la bascule.
@@ -232,7 +231,7 @@ L’icône des notifications est encore lue dans `src/ponos/icons/` : elle se d�
 | `src/ponos/commands/cleaning.py` | `ponos clean`: what failures left behind. | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | |
 | `src/ponos/commands/connections.py` | What the machine is connected to: extras, links, MCP, vault, Tailscale and the rest. | en cours | PON-877, PON-879 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | Reste `ponos extras` (PON-879). Ce qui toucherait aux services de l’installation est refusé, voir plus haut |
 | `src/ponos/commands/diagnosis.py` | `doctor`, `config` and `notify`: whether the installation works. | en cours | PON-877, PON-888 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | Reste `ponos doctor` (PON-888) |
-| `src/ponos/commands/past.py` | What was done and said: `history` and the console's conversations. | en cours | PON-877, PON-872 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | Porté : `history`. Restent `chats` et `chat`, avec les conversations de la console |
+| `src/ponos/commands/past.py` | What was done and said: `history` and the console's conversations. | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | |
 | `src/ponos/commands/reading.py` | What a ticket's sessions left: `logs` and `show`. | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | |
 | `src/ponos/commands/scheduling.py` | `ponos run` and `ponos daemon`: what starts sessions. | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | « subscription usage unknown » ne se dit que lorsqu’une session va partir. Un ticket inconnu est refusé sans la ligne d’usage avant. La vérification de version au départ est à PON-879 |
 | `src/ponos/commands/service.py` | `ponos service`: the daemon and the console, under systemd or in the foreground. | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | `service on` renvoie à PON-879 ; `service off` est refusé là où les unités du Python sont posées |
@@ -385,7 +384,7 @@ L’icône des notifications est encore lue dans `src/ponos/icons/` : elle se d�
 | `src/ponos/web/attempts.py` | How many times an address got the console's door wrong, and how long it waits. | porté | PON-871 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | |
 | `src/ponos/web/base.py` | What every chapter of the console has under its hand. | à porter | PON-872 | | |
 | `src/ponos/web/board.py` | The board as the console holds it, between two answers from the board. | en cours | PON-872 | `5ed4d8f695638f7fb75a185e1a88d03e03c6dc73` | Portés : la file des déplacements (`outbox.ts`) et la lecture du tableau (`board.ts`). `ponos.db` est relu en entier : ni fenêtres, ni dérive (`drift` vaut toujours 0), ni copie `web/board.json`, ni lecture derrière la réponse. Les refus définitifs d’une API distante ne se portent pas |
-| `src/ponos/web/chats.py` | The conversations of the console, kept in `ponos.db` and not in a file. | à porter | PON-872 | | |
+| `src/ponos/web/chats.py` | The conversations of the console, kept in `ponos.db` and not in a file. | en cours | PON-877, PON-872 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | Porté : lister, chercher, retrouver et relire une conversation (`packages/db/src/chats.ts`), que la console reprendra. Restent l’écriture, la suppression et les modèles récents |
 | `src/ponos/web/configuration.py` | What the console lets you set: the file, a project's own settings, the standing context. | en cours | PON-871, PON-872 | `5ed4d8f695638f7fb75a185e1a88d03e03c6dc73` | Portés : le contexte, les mémoires, la bibliothèque et le coffre, écritures comprises, et le sélecteur de dossier. Restent le fichier de configuration et les réglages d’un projet |
 | `src/ponos/web/console.py` | The two things you can type into the console: a command, or a sentence. | à porter | PON-872 | | |
 | `src/ponos/web/creation.py` | Creating a project from the console, and what is checked before the page exists. | à porter | PON-872 | | |
@@ -724,8 +723,8 @@ sert ont aussi leur réponse (`READABLE`, `/tickets/PON-142`, la page introuvabl
 | Commande | Arguments | État | Ticket | Commit | Écart |
 | --- | --- | --- | --- | --- | --- |
 | `ponos` | --version | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | La version s’écrit sans le numéro du Python |
-| `ponos chat` | <conversation>, --tools | à porter | PON-872 | | Avec les conversations de la console |
-| `ponos chats` | -n/--number, --search | à porter | PON-872 | | Avec les conversations de la console |
+| `ponos chat` | <conversation>, --tools | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | |
+| `ponos chats` | -n/--number, --search | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | |
 | `ponos clean` | --force, --days | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | |
 | `ponos comment` | <ticket>, <text> | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | |
 | `ponos computer` | <action>, <setting> | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | `install` est refusé là où les unités du Python sont posées |
@@ -1155,7 +1154,7 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_web_agui.py` | 5 cas | à porter | PON-872 | | |
 | `tests/test_web_answers.py` | 6 cas | à porter | PON-872 | | |
 | `tests/test_web_board.py` | 17 cas | en cours | PON-872, PON-875 | `5ed4d8f695638f7fb75a185e1a88d03e03c6dc73` | Portés : la file, les conflits, les colonnes closes. Les cas de fenêtres, de dérive et de copie gardée ne se portent pas. Reste le verdict d’un run sur un statut changé à la main |
-| `tests/test_web_console.py` | 54 cas | à porter | PON-872 | | |
+| `tests/test_web_console.py` | 54 cas | en cours | PON-872, PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | Porté : `ponos chats` et `ponos chat` (`apps/cli/test/chats.test.ts`). Reste la console |
 | `tests/test_web_desktop.py` | 5 cas | porté | PON-878 | `3cf3a2f4c1d283dc7311f65ab9e8c1cf5e750996` | |
 | `tests/test_web_goals.py` | 6 cas | à porter | PON-872 | | |
 | `tests/test_web_hooks.py` | 6 cas | porté | PON-872 | `5ed4d8f695638f7fb75a185e1a88d03e03c6dc73` | |
