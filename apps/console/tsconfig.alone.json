@@ -1,0 +1,16 @@
+{
+  // The server's own half, without a page nor a route: what `ponos` acts on a ticket through (`apps/cli`).
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src/server",
+    "outDir": "dist/alone",
+    "tsBuildInfoFile": "node_modules/.tmp/alone.tsbuildinfo",
+    "types": ["node"]
+  },
+  "include": ["src/server"],
+  "references": [
+    { "path": "../../packages/core" },
+    { "path": "../../packages/core/tsconfig.agent.json" },
+    { "path": "../../packages/db" }
+  ]
+}
