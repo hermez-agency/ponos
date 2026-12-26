@@ -96,7 +96,7 @@ class Slack(Channel):
             self._id = self._channel
             return self._id
         name = self._channel.lstrip("#").strip().lower()
-        known = dict(_memory().get(self.name, {}).get("ids", {}))
+        known: dict[str, str] = dict(_memory().get(self.name, {}).get("ids", {}))
         if name not in known:
             cursor = ""
             while True:

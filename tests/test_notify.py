@@ -1411,7 +1411,7 @@ def _png_pixels(data: bytes) -> list[tuple[int, int, int, int]]:
         rows.append(line)
         previous = line
     return [
-        (*row[x : x + 3], row[x + 3] if step == 4 else 255)
+        (row[x], row[x + 1], row[x + 2], row[x + 3] if step == 4 else 255)
         for row in rows
         for x in range(0, stride, step)
     ]

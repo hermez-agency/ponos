@@ -35,7 +35,10 @@ test("a goal is created from the list, then changed, and both show", async ({ pa
   await page.keyboard.press("Escape")
   await expect(form.locator('[data-slot="goal-tickets"]')).toContainText("Ticket 3")
   await form.getByRole("button", { name: "Enregistrer" }).click()
-  await expect(page.getByText("Objectif créé")).toBeVisible()
+  // The toast, not the sentence alone: the form writes it too, under its fields, while
+  // the dialog is still closing — and `getByText` refuses two.
+  await expect(page.locator("[data-sonner-toast]", { hasText: "Objectif créé" })).toBeVisible()
+  await expect(form).toBeHidden()
 
   const card = page.locator('[data-slot="goals-item"]', { hasText: "Lancer la v1" })
   await expect(card).toBeVisible()
