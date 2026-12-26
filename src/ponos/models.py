@@ -330,8 +330,8 @@ def _found(stems: tuple[str, ...], text: str) -> list[str]:
 
 def _word(text: str, stem: str) -> str:
     """The word a stem was found as, accents and all, for the reason to quote it."""
-    word: str
-    for word in re.findall(r"[\w-]+", text.lower()):
+    words: list[str] = re.findall(r"[\w-]+", text.lower())
+    for word in words:
         if _fold(word).startswith(stem):
             return word
     return stem
