@@ -84,7 +84,7 @@ test("a file that stopped before the Python's last migration is refused, untouch
   const client = new DatabaseSync(location)
   client.exec(`DELETE FROM migrations WHERE name = '${BASELINE.at(-1)}'; PRAGMA user_version = ${BASELINE.length - 1}`)
   expect(() => openDatabase(location)).toThrow(TooOld)
-  expect(() => openDatabase(location)).toThrow(/open it once with the last Python version/)
+  expect(() => openDatabase(location)).toThrow(/open it once with the last Python version of Ponos \(1\.1\.0\)/)
   expect(client.prepare("PRAGMA user_version").get()).toEqual({ user_version: BASELINE.length - 1 })
   client.close()
 })

@@ -2,7 +2,6 @@ import { exportPonos } from "@ponos/db"
 import { createFileRoute } from "@tanstack/react-router"
 import { z } from "zod"
 
-import { version } from "../../../package.json"
 import { answered, TEXTS } from "../../server/answers.ts"
 import { transferDesk } from "../../server/transfer.ts"
 
@@ -15,7 +14,7 @@ export const Route = createFileRoute("/api/export")({
     handlers: answered({
       POST: async (call) => {
         const { categories } = await call.body(ASKED)
-        const { archive, name } = exportPonos(transferDesk(call.console, version), categories)
+        const { archive, name } = exportPonos(transferDesk(call.console), categories)
         return new Response(new Uint8Array(archive), {
           headers: { "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="${name}"` },
         })

@@ -13,7 +13,6 @@ import { check, type HealthCheck, type HealthDesk, installing, PROBE_TIMEOUT } f
  */
 const MINIMUM = [2, 0, 0]
 const INSTALL = "https://docs.claude.com/en/docs/claude-code/setup"
-const CLAUDE_MODELS = new Set(["haiku", "sonnet", "opus", "fable"])
 const CLI_DEFAULT = "the CLI's default model"
 
 type Asked = Pick<HealthDesk, "config" | "login" | "usage">
@@ -123,8 +122,7 @@ async function usageCheck(usage: Asked["usage"]): Promise<HealthCheck> {
 }
 
 /** Which model a ticket runs on when it names none, and who finds the ideas. */
-export function modelChecks({ openrouter, runner }: Pick<Config, "openrouter" | "runner">): HealthCheck[] {
-  const routed = Boolean(openrouter.key && openrouter.route_sessions)
+export function modelChecks({ runner }: Pick<Config, "runner">): HealthCheck[] {
   const found: HealthCheck[] = []
   if (runner.auto_model) {
     const grid = modelGrid(runner)
@@ -134,10 +132,6 @@ export function modelChecks({ openrouter, runner }: Pick<Config, "openrouter" | 
       const said = "runner.auto_model_escalate = false: a failed run comes back on the same model."
       found.push(check("claude.model", "info", "Models", said))
     }
-    if (routed && LEVELS.some((level) => CLAUDE_MODELS.has(modelOf(grid, level)))) {
-      const said = "Sessions go through OpenRouter: name its slugs in runner.auto_model_*."
-      found.push(check("claude.model", "warn", "Models", said))
-    }
   } else {
     const params = { model: runner.model || CLI_DEFAULT }
     found.push(check("claude.model", "info", "Models", "runner.auto_model = false: an empty Model runs on {{model}}.", { params }))
@@ -145,10 +139,6 @@ export function modelChecks({ openrouter, runner }: Pick<Config, "openrouter" | 
   const params = { model: runner.ideas_model || CLI_DEFAULT }
   const ideas = "Ideas are found by {{model}}, ten at a batch (runner.ideas_model)."
   found.push(check("claude.ideas", "ok", "Ideas model", ideas, { params }))
-  if (routed && CLAUDE_MODELS.has(runner.ideas_model)) {
-    const said = "Sessions go through OpenRouter: name its slug in runner.ideas_model."
-    found.push(check("claude.ideas", "warn", "Ideas model", said))
-  }
   // Fable is a choice of a person on a ticket, never a setting.
   const fable =
     "Claude Fable only runs when a ticket's Model is set to it by hand; everything else, {{instead}} at most."

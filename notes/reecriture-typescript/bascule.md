@@ -67,10 +67,7 @@ Ce qui a été fait sous Node est gardé. La sauvegarde de l'étape 2 ne sert qu
 
 - **Garde PON-883 (supprimer le code Python) en brouillon** tant que tu n'es pas sûr : quelques jours d'usage, au moins.
 - **Cette machine suit `main`** : une fois sur Node, elle construit et installe chaque commit fusionné, comme avant.
-- **Publier pour les autres est une autre décision**, dans cet ordre :
-  1. une dernière version Python, `v1.1.0` : la `v1.0.1`, la dernière publiée, ne connaît pas `--node` ;
-  2. le tag `2.0.0`. `release-node.yml` publie l'archive et l'image, avec les notes de `packaging/notes/2.0.0.md` ;
-  3. l'installation par défaut et `latest` passent à Node : le tableau « Ce que la bascule déplace » de passage.md.
+- **Publier pour les autres est une autre décision** : les étapes, dans l'ordre, sont dans [publication.md](publication.md).
 
 ## La répétition
 

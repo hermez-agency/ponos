@@ -54,6 +54,8 @@ install_scenario() {
     on_node "$GOOD"
     curl -fsS "$CONSOLE/api/setup" | grep -q '"claimed": *false' || wrong "a fresh console is claimed already"
     good "nobody has claimed it"
+    curl -fsS "$CONSOLE/api/setup" | grep -q '"version": *"2.0.0"' || wrong "the console names another version"
+    good "the console names the version installed"
     ponos doctor || true
     ponos update --check
     say "The same again, over it"

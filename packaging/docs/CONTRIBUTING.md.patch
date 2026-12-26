@@ -1,5 +1,5 @@
 diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
-index 214205ddcc04827f80e21b8b2641ae17612be77e..b72ccb50df9e55c107d6d66788ab5598093edf47 100644
+index 1e970029dc4b7a9e6b5980110693db88e81b5f68..79a580865c2686111bbe9836ee4d0b279f325413 100644
 --- a/CONTRIBUTING.md
 +++ b/CONTRIBUTING.md
 @@ -5,7 +5,7 @@ tests, the mascot and the releases. Using it is in [the guide](guide/README.md).
@@ -267,7 +267,7 @@ index 214205ddcc04827f80e21b8b2641ae17612be77e..b72ccb50df9e55c107d6d66788ab5598
  # open http://127.0.0.1:8791/?token=demo once (the cookie), then http://127.0.0.1:5173
  ```
  
-@@ -304,7 +293,7 @@ not a resource at all: it is a block at the top of the projects' list, which it
+@@ -307,7 +296,7 @@ not a resource at all: it is a block at the top of the projects' list, which it
  The package knows neither this router nor this API. The router is
  [TanStack Router](https://tanstack.com/router), reached through the adapter the package
  ships (`react-resource-view/tanstack`), in the package's `query` routing mode — the one
@@ -276,7 +276,7 @@ index 214205ddcc04827f80e21b8b2641ae17612be77e..b72ccb50df9e55c107d6d66788ab5598
  ticket `/?view=console/tickets/read/<id>`, and the same ticket in its window over the board
  `/?view=console/tickets/list/tickets/read/<id>` — a reload opens it there again, Back closes
  it. The *dialect* is twenty lines in
-@@ -325,10 +314,10 @@ drawn (`useFrench`, or `<Worded>` around a part): the first load of a French pag
+@@ -328,10 +317,10 @@ drawn (`useFrench`, or `<Worded>` around a part): the first load of a French pag
  505 kB, and most pages never say one of those sentences. So do the settings pages, in
  `settings-french.ts`, and the first connection's steps, in `setup-french.ts` — a sentence the
  board, or a page that does not fetch them, also says stays in `french.ts`. Two of the
@@ -290,7 +290,7 @@ index 214205ddcc04827f80e21b8b2641ae17612be77e..b72ccb50df9e55c107d6d66788ab5598
  
  Two rules the console keeps, and they predate React:
  
-@@ -351,60 +340,34 @@ only a choice of light made with its switch is followed.
+@@ -354,60 +343,34 @@ only a choice of light made with its switch is followed.
  
  ---
  
@@ -372,7 +372,7 @@ index 214205ddcc04827f80e21b8b2641ae17612be77e..b72ccb50df9e55c107d6d66788ab5598
  
  ---
  
-@@ -483,7 +446,7 @@ Assets' `--hermez-orange` (`theme.css`): headings, icons and the logo, never run
+@@ -486,7 +449,7 @@ Assets' `--hermez-orange` (`theme.css`): headings, icons and the logo, never run
  
  ### In the console
  
@@ -381,7 +381,7 @@ index 214205ddcc04827f80e21b8b2641ae17612be77e..b72ccb50df9e55c107d6d66788ab5598
  and its favicon is `mascot/favicon.svg` — so the robot is never drawn twice. It is the
  mark at the top of the menu — in the bar, on a phone — as the logo itself: the full drawing
  (`detail`), its clear screen on a dark page too, always smiling, with its name beside it — a mark
-@@ -599,110 +562,78 @@ background:
+@@ -602,110 +565,78 @@ background:
  ## Tests
  
  ```sh
@@ -547,7 +547,7 @@ index 214205ddcc04827f80e21b8b2641ae17612be77e..b72ccb50df9e55c107d6d66788ab5598
  ```
  
  writes a throwaway board of 350 tickets, 340 of them Done, serves it from this
-@@ -747,48 +678,6 @@ the first connection offers the theme with, `apps/console/src/assets/theme-{ligh
+@@ -750,48 +681,6 @@ the first connection offers the theme with, `apps/console/src/assets/theme-{ligh
  ticket is played by a stand-in `claude`, which calls the console's API as a session would, so
  the ticket's card is the console's own. `--look` leaves the pictures in the temporary
  directory instead.
@@ -596,7 +596,7 @@ index 214205ddcc04827f80e21b8b2641ae17612be77e..b72ccb50df9e55c107d6d66788ab5598
  
  ---
  
-@@ -801,7 +690,7 @@ this repository. Nothing is copied by hand, and nothing is built or tested here.
+@@ -804,7 +693,7 @@ this repository. Nothing is copied by hand, and nothing is built or tested here.
  
  `site.toml` is the one door between the two: it names every file the site takes from Ponos.
  A file named there moves with its line; a picture added to the guide or to this file is
@@ -605,7 +605,7 @@ index 214205ddcc04827f80e21b8b2641ae17612be77e..b72ccb50df9e55c107d6d66788ab5598
  each push to its own `main` and every night, so a change merged here is online the next day;
  to publish it now:
  
-@@ -827,31 +716,27 @@ PONOS_SITE=../ponos-website node scripts/shoot-use-cases.mjs  # /use-cases/
+@@ -830,31 +719,27 @@ PONOS_SITE=../ponos-website node scripts/shoot-use-cases.mjs  # /use-cases/
  
  Two things watch them, and neither is a check every pull request waits on.
  
@@ -649,7 +649,7 @@ index 214205ddcc04827f80e21b8b2641ae17612be77e..b72ccb50df9e55c107d6d66788ab5598
  tooling is left out: it never runs on an installation. It runs every night on `main`, by
  hand, and on a pull request only when that pull request changes a dependency file — one
  that brings in a vulnerable version is refused. It is not a step of `ci.yml`: an advisory is
-@@ -873,13 +758,13 @@ hand to keep working, **minor** when the runner gained something, **patch** when
+@@ -876,13 +761,13 @@ hand to keep working, **minor** when the runner gained something, **patch** when
  stopped getting something wrong.
  
  **A release is what an installation updates to.** By default the runner follows the
@@ -665,11 +665,11 @@ index 214205ddcc04827f80e21b8b2641ae17612be77e..b72ccb50df9e55c107d6d66788ab5598
  ```
  
  for an installation that would rather sit still. The runner says so itself — a fixed
-@@ -888,58 +773,58 @@ because a version you chose is a choice, not a state to be corrected.
+@@ -891,58 +776,58 @@ because a version you chose is a choice, not a state to be corrected.
  
  ### Cutting one
  
--The whole thing is four files and one rule: the version lives in `__version__`, the notes
+-The whole thing is five files and one rule: the version lives in `__version__`, the notes
 -live under `## [Unreleased]`, and nothing writes either of them by hand.
 +The notes live under `## [Unreleased]` in `CHANGELOG.md` until the release, which gives them a number
 +and a date. A tag is that number **without a `v`** — `2.0.0`: the `v…` are the Python's, and an

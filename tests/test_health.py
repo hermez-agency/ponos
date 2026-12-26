@@ -234,7 +234,8 @@ def health_says_which_model_runs_an_empty_ticket_and_that_fable_is_a_ticket_choi
         ideas_model="sonnet",
     )
     found = health._models(routed)
-    assert ("claude.ideas", "warn") in _verdicts(found), "a Claude name OpenRouter cannot route"
+    # OpenRouter serves Claude's own names: nothing to warn about.
+    assert not [verdict for verdict in _verdicts(found) if verdict[1] == "warn"]
 
 
 @case

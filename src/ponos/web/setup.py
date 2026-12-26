@@ -511,12 +511,16 @@ def _github() -> dict[str, Any]:
     return {"state": "missing", "account": "", "via": via, "said": said, "command": "gh auth login"}
 
 
-def _machine(minimum_disk_mb: int) -> dict[str, Any]:
-    """What this machine lacks — gh aside: optional, and said on the GitHub line."""
+def _machine(minimum_disk_mb: int, keyed: bool) -> dict[str, Any]:
+    """What this machine lacks — gh aside: optional, and said on the GitHub line.
+
+    `keyed` when a key answers the sessions: the CLI has no account to be signed into.
+    """
+    aside = {"gh", "claude login"} if keyed else {"gh"}
     needs = [
         need
         for need in prerequisites.check(config_module.state_dir(), minimum_disk_mb)
-        if need.name != "gh"
+        if need.name not in aside
     ]
     return {
         "state": "error"
@@ -694,17 +698,10 @@ def summary(api: Api) -> dict[str, Any]:
         "auto": runner.auto_model,
         "said": "",
     }
-    if which == "openrouter" and configuration.openrouter.route_sessions:
-        names = {"haiku", "sonnet", "opus", "fable"}
-        grid = runner.model_grid()
-        if runner.model in names or (
-            runner.auto_model and any(grid.model(level) in names for level in grid.models)
-        ):
-            model.update(state="error", said="the sessions run on OpenRouter: name its slugs")
 
     active = [channel.name for channel in channels.open(configuration.notify)]
     return {
-        "machine": _machine(runner.min_free_disk_mb),
+        "machine": _machine(runner.min_free_disk_mb, keyed=which != "cli"),
         "provider": claude,
         "model": model,
         "board": _board(api),

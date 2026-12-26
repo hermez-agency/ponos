@@ -16,7 +16,6 @@ import { bare, Invalid, LANGUAGES, length, lines, trim } from "@ponos/core"
 import { ChannelError, inContainer, program, PROVIDERS, telegramChats } from "@ponos/core/agent"
 import { AccountRefused, type ConfigChange, privateDir, SHORTEST_PASSWORD, StoreError, writePrivate } from "@ponos/db"
 
-import manifest from "../../package.json" with { type: "json" }
 import { NotThere, text } from "./answers.ts"
 import type { PonosConsole } from "./console.ts"
 import { orWithout, projectRows } from "./projects.ts"
@@ -259,7 +258,7 @@ export async function summary(console: PonosConsole) {
     projects: { ...found.projects, known },
     // Nobody has to write it: never "missing".
     context: { written: orSaid(console, "the context", () => false, () => trim(pages.context()) !== "") },
-    environment: { state: "ok", container: inContainer(machine), version: manifest.version },
+    environment: { state: "ok", container: inContainer(machine), version: console.version.version },
   }
 }
 
@@ -268,9 +267,9 @@ export async function summary(console: PonosConsole) {
 const seen = ({ state }: PonosConsole): string => join(state, "first-connection")
 const departed = ({ state }: PonosConsole): string => join(state, "first-connection-github")
 
-function mark({ state }: PonosConsole, path: string): void {
+function mark({ state, version }: PonosConsole, path: string): void {
   privateDir(state)
-  writePrivate(path, `${manifest.version}\n`)
+  writePrivate(path, `${version.version}\n`)
 }
 
 /** Remember that the steps were gone through: they are not offered again. */

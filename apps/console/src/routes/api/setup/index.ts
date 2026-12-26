@@ -1,7 +1,6 @@
 import { inContainer } from "@ponos/core/agent"
 import { createFileRoute } from "@tanstack/react-router"
 
-import { version } from "../../../../package.json"
 import { answered, FIELDS, refused, text, tooMany, withCookie } from "../../../server/answers.ts"
 import { firstConnection } from "../../../server/setup.ts"
 import { sameCode, signInOf } from "../../../server/way-in.ts"
@@ -18,7 +17,7 @@ export const Route = createFileRoute("/api/setup/")({
           code: console.claimable && asking.outside(),
           code_drawn: console.code !== "",
           container: inContainer(console.machine),
-          version,
+          version: console.version.version,
         })
       },
       POST: async (call) => {

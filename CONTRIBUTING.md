@@ -899,7 +899,7 @@ because a version you chose is a choice, not a state to be corrected.
 
 ### Cutting one
 
-The whole thing is four files and one rule: the version lives in `__version__`, the notes
+The whole thing is five files and one rule: the version lives in `__version__`, the notes
 live under `## [Unreleased]`, and nothing writes either of them by hand.
 
 ```sh

@@ -8,7 +8,7 @@ répétition sur une copie de la vraie base et la bascule à PON-882, la fin du 
 | Installation | Aller | Revenir |
 | --- | --- | --- |
 | `install.sh`, avec ou sans systemd, Mac | `ponos update --node` | `ponos update --back` |
-| Docker, Dokploy | le numéro de l'image, puis un redéploiement | l'ancien numéro, puis un redéploiement |
+| Docker, Dokploy | l'image `1.1.0`, puis le numéro de la version Node | l'image `1.1.0`, puis un redéploiement |
 
 Personne ne passe sans l'avoir demandé. Le démon Python dit une fois, par version, qu'une version
 Node est sortie ; `ponos update` le dit aussi. Une installation qui suit `main` s'arrête au dernier
@@ -67,11 +67,14 @@ Un conteneur n'a pas de version à côté de l'autre : l'image remplace la préc
 3. **un échec arrête là**, le volume intact, et le journal dit de remettre l'ancien numéro ;
 4. sinon le conteneur démarre comme avant : mêmes volumes, mêmes variables, même port, même `compose.yaml`.
 
+**Depuis la 1.0.1 ou avant, l'image `1.1.0` d'abord** : la version Node refuse une base à qui il manque une migration du
+Python, et la 1.0.1 ne relit pas une base que la 1.1.0 a ouverte ([publication.md](publication.md)).
+
 **Docker, avec `compose.yaml`** : `image: ghcr.io/hermez-agency/ponos:<version>`, puis
-`docker compose pull && docker compose up -d`. Pour revenir, le numéro d'avant et les mêmes commandes.
+`docker compose pull && docker compose up -d`. Pour revenir, `1.1.0` et les mêmes commandes.
 
 **Dokploy** : dans l'onglet *General* du service, le numéro de l'image dans le compose, puis **Deploy**.
-*Logs* dit l'essai. Pour revenir, l'ancien numéro, puis **Deploy**. Un service qui construit l'image
+*Logs* dit l'essai. Pour revenir, `1.1.0`, puis **Deploy**. Un service qui construit l'image
 depuis le dépôt (`build: .`) change quand le `Dockerfile` de la racine change, à la bascule.
 
 `latest` reste à la version Python jusqu'à la bascule : `compose.yaml` le suit, et un `docker compose pull`

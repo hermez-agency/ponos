@@ -104,7 +104,8 @@ test("an empty ticket's model is said, and that Fable is a ticket's choice", () 
   expect(verdicts(found)).toContain("claude.model ok")
   const text = '[claude]\nprovider = "openrouter"\n[runner]\nideas_model = "sonnet"\n'
   const routed = modelChecks(installationOf({ text, secrets: { OPENROUTER_API_KEY: "sk-or-1234567890" } }).config)
-  expect(verdicts(routed), "a Claude name OpenRouter cannot route").toContain("claude.ideas warn")
+  // OpenRouter serves Claude's own names: nothing to warn about.
+  expect(verdicts(routed).filter((verdict) => verdict.endsWith("warn"))).toEqual([])
 })
 
 // -- GitHub ---------------------------------------------------------------------

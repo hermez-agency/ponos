@@ -5,12 +5,12 @@ import { MAX_ARCHIVE, type TransferDesk } from "@ponos/db"
 import { bytesOf, Refusal } from "./answers.ts"
 import type { PonosConsole } from "./console.ts"
 
-export const transferDesk = ({ board, configFile, machine, vault }: PonosConsole, version: string): TransferDesk => ({
+export const transferDesk = ({ board, configFile, machine, vault, version }: PonosConsole): TransferDesk => ({
   board,
   file: configFile,
   vault,
   environment: machine.environment,
-  version,
+  version: version.version,
 })
 
 /** The archive a request carries, whole or not at all. */

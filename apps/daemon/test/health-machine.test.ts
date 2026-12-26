@@ -318,7 +318,12 @@ test("a daemon that does not run, and the places it holds", async () => {
   expect(alone).toMatchObject({ code: "machine.runner", state: "warn", said: expect.stringContaining("ponos daemon") })
   expect((await runnerChecks({ ...desk, container: true }))[0]).toMatchObject({ code: "machine.runner", state: "ok" })
 
+  // The command with no user session behind it, as under WSL: the background daemon is what there is.
+  fake(on, "systemctl", [{ when: "show-environment", err: "Failed to connect to bus", code: 1 }])
+  expect((await runnerChecks(desk))[0]).toMatchObject({ code: "machine.runner", state: "warn" })
+
   fake(on, "systemctl", [
+    { when: "show-environment", out: "" },
     { when: "is-enabled", out: "enabled\n" },
     { when: "ActiveState", out: "ActiveState=active\nSubState=running\nNRestarts=0\n" },
     { when: "Nice", out: "Nice=10\nIOSchedulingClass=3\n" },

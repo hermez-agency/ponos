@@ -257,7 +257,9 @@ describe("the steps of the first connection", () => {
       expect((await summed()).provider).toMatchObject({ provider })
     }
     await settings({ "openrouter.key": "sk-or-0123456789abcdef", "claude.provider": "openrouter", "runner.model": "opus" })
-    expect(await summed()).toMatchObject({ provider: { key: "sk-or-…cdef" }, model: { state: "error" } })
+    const keyed = await summed()
+    expect(keyed).toMatchObject({ provider: { key: "sk-or-…cdef" }, model: { state: "ok" } })
+    expect(JSON.stringify(keyed.machine), "a key needs no sign-in").not.toContain("claude login")
     await settings({ "openrouter.key": null, "claude.provider": null, "runner.model": null })
   })
 
