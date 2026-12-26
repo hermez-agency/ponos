@@ -387,8 +387,9 @@ provider = "openrouter"
 ```
 
 The sessions themselves then run on it. Claude Code speaks to OpenRouter instead of to
-Anthropic, and every model named — a ticket's **Model** column, an agent's, `runner.model`
-— becomes an OpenRouter slug rather than `"opus"`:
+Anthropic. A model named `"haiku"`, `"sonnet"` or `"opus"` — what an empty **Model** is given —
+is Anthropic's, served by OpenRouter; any other one — a ticket's **Model** column, an agent's,
+`runner.model` — is named by its OpenRouter slug:
 
 ```toml
 model = "openai/gpt-5"     # or "anthropic/claude-sonnet-4.5", or anything on the list

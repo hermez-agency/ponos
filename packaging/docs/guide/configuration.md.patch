@@ -1,5 +1,5 @@
 diff --git a/guide/configuration.md b/guide/configuration.md
-index bf4b23b7da14803cbec403206ced24c75350e6a7..f61f1f82289a6dd395dda7637c00b1f3627d28e2 100644
+index e8f6cb369cd22f76cfb31c0e1cfb1737996fbe93..8f2a1d4ad1b7c174d2918c5e1d140b01771a23e7 100644
 --- a/guide/configuration.md
 +++ b/guide/configuration.md
 @@ -65,8 +65,8 @@ next launch seals every line of it in the vault, those [`[vault]`](#keys-a-ticke
@@ -45,7 +45,7 @@ index bf4b23b7da14803cbec403206ced24c75350e6a7..f61f1f82289a6dd395dda7637c00b1f3
  | `OPENROUTER_API_KEY` | | not a key of this file: the secret is in Ponos's vault or the environment (see the secrets above) — one key in front of every other provider, see *Every other model* below |
  
  ### What is a constant now
-@@ -609,8 +609,8 @@ token that can do everything your account can.
+@@ -610,8 +610,8 @@ token that can do everything your account can.
     says `//registry.npmjs.org/:_authToken=${NPM_TOKEN}`). Publishing on a public registry
     is still one of the actions it asks before, whatever key it holds.
  
@@ -56,7 +56,7 @@ index bf4b23b7da14803cbec403206ced24c75350e6a7..f61f1f82289a6dd395dda7637c00b1f3
  
  ### Ponos's own vault: Context → Vault
  
-@@ -679,7 +679,8 @@ the console's password, typed once, unlocks it — the token, on a console opene
+@@ -680,7 +680,8 @@ the console's password, typed once, unlocks it — the token, on a console opene
  alone; each account of a shared console types its own. Signing in counts as unlocking.
  From then on no form of the vault asks for it again: the proof is kept by the server for
  this browser, never by the page, and every change made to the vault carries it further —
@@ -66,7 +66,7 @@ index bf4b23b7da14803cbec403206ced24c75350e6a7..f61f1f82289a6dd395dda7637c00b1f3
  *Lock* closes it at once, and so does being signed out (`--sign-out-everywhere`, a new
  password, an account deleted). A change sent once it has locked itself is not lost: the
  password is asked over the form, and the change goes on. Unlocking is counted as signing
-@@ -734,12 +735,11 @@ Brevo — used to run in **Claude in Chrome**, your own Chrome: it had to be ope
+@@ -735,12 +736,11 @@ Brevo — used to run in **Claude in Chrome**, your own Chrome: it had to be ope
  extension connected and the right account active, two sessions in it stepped on each
  other, and a sign-in form stopped the ticket until somebody typed the password. Ponos now
  has a browser of its own: **Chromium driven by Playwright**, on the machine Ponos runs on,
@@ -82,7 +82,7 @@ index bf4b23b7da14803cbec403206ced24c75350e6a7..f61f1f82289a6dd395dda7637c00b1f3
  ```
  
  Ponos's browser is the default, and runs without a window: both are constants (`[browser]
-@@ -750,7 +750,7 @@ read without them). Claude in Chrome stays one line of a ticket or one setting o
+@@ -751,7 +751,7 @@ read without them). Claude in Chrome stays one line of a ticket or one setting o
  own accounts, in your Chrome. A ticket names its browser with a line of its body —
  `Browser: chrome`, `Navigateur : Ponos` —, else its project's settings say (the
  **Browser** card of a project's Settings tab), else Ponos's browser. On a machine
