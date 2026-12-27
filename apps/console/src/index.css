@@ -425,6 +425,29 @@
     }
   }
 
+  /* The Conversations page's title on a phone, where the messages want the room:
+     kept for a screen reader. The body says which page it is, as for the
+     Context page above. */
+  @media (width < 48rem) {
+    body[data-conversations-page] [data-slot="list-header-title"] {
+      @apply sr-only;
+    }
+  }
+
+  /* A panel's header keeps the room of the full-screen button laid over it. */
+  body[data-conversations-page] [data-tile] > header > button {
+    margin-inline-start: 2.25rem;
+  }
+
+  /* The page under it holds still. The bottom bar, drawn as high and later, is
+     hidden rather than gone: the panels are measured down to it. */
+  :root[data-chat-full-page] {
+    overflow: hidden;
+    [data-slot="admin-mobile-nav"] {
+      visibility: hidden;
+    }
+  }
+
   /* A board's columns whole on a phone. The package lets each column scroll
      inside a box a screen high less 14rem, so its last cards stay where the
      page's end cannot lift them out from under the bottom bar; left to grow,
@@ -639,4 +662,24 @@
 :is([data-slot="admin-top-bar"], [data-slot="sidebar-inset"] > header),
 .dark :is(.bg-card, .bg-popover) {
   backdrop-filter: blur(20px) saturate(140%);
+}
+
+/* A conversation over the whole window (see `use-full-chat.ts`): its bar, its
+   messages, its field, within the phone's safe area and above its keyboard.
+   Opaque, where a panel is glass in the dark: the page is right behind it. Not
+   in a layer, for that glass is not. */
+[data-tile][data-chat-full] {
+  @apply bg-window;
+  position: fixed;
+  inset: var(--chat-top, 0px) 0 auto;
+  z-index: 50;
+  height: var(--chat-height, 100dvh);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  > header {
+    display: none;
+  }
 }

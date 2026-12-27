@@ -267,3 +267,177 @@ test("the panels reach the bottom of the window, laptop, tall screen or phone, l
     }
   }
 })
+
+/* -- full screen ----------------------------------------------------------- */
+
+/** The page of the conversations with `count` new ones open in panels. */
+async function openPanels(page: Page, count: number) {
+  await page.context().addCookies([{ name: "ponos_token", value: "e2e", url: test.info().project.use.baseURL }])
+  await page.goto("/")
+  await page.evaluate(() => {
+    for (const key of Object.keys(localStorage))
+      if (key.startsWith("react-resource-view:tiles:")) localStorage.removeItem(key)
+  })
+  await page.goto("/?view=console/sessions/list")
+  for (let opened = 1; opened <= count; opened++) {
+    await page.getByRole("link", { name: "New conversation" }).click()
+    await expect(page.locator("[data-session-tile]")).toHaveCount(opened)
+  }
+}
+
+const enter = (page: Page, index = 0) => panel(page, index).getByRole("button", { name: "Full screen", exact: true }).click()
+const exit = (page: Page) => page.getByRole("button", { name: "Leave full screen", exact: true })
+/** How many fields, links and buttons of the page can be reached outside of the panel in full screen. */
+const reachable = (page: Page) =>
+  page.evaluate(
+    () =>
+      [...document.querySelectorAll("#root :is(a, button, input, textarea)")].filter(
+        (one) => one.checkVisibility() && !one.closest("[inert], [data-chat-full]")
+      ).length
+  )
+const boxOf = async (page: Page, index: number) => (await panel(page, index).boundingBox())!
+
+test("on a phone the page's title is left to the screen readers, on a laptop it is drawn", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openPanels(page, 1)
+  const title = page.getByRole("heading", { name: "Conversations" })
+  await expect(title).toHaveCount(1)
+  const head = page.locator("[data-slot=list-header-title]")
+  await expect.poll(async () => (await head.boundingBox())!.height).toBeLessThanOrEqual(1)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect.poll(async () => (await head.boundingBox())!.height).toBeGreaterThan(20)
+})
+
+test("one panel of two goes full screen, comes back by the button, Escape and Back, and keeps its draft", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await openPanels(page, 2)
+  const field = panel(page, 1).getByRole("textbox", { name: FIELD })
+  await field.fill("half a thought")
+  await panel(page, 1).locator("input[type=file]").first().setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("kept") })
+  await expect(panel(page, 1).getByText("notes.txt")).toBeVisible()
+  await panel(page, 0).getByRole("textbox", { name: FIELD }).fill("the other one")
+  const before = [await boxOf(page, 0), await boxOf(page, 1)]
+  const address = page.url()
+
+  const leave = [
+    () => exit(page).click(),
+    () => page.keyboard.press("Escape"),
+    () => page.goBack(),
+  ]
+  for (const out of leave) {
+    await enter(page, 1)
+    await expect(exit(page)).toBeVisible()
+    expect(await boxOf(page, 1)).toEqual({ x: 0, y: 0, width: 1440, height: 900 })
+    // Nothing else is reached: neither the other panel, nor the menu, nor the search.
+    expect(await reachable(page)).toBe(0)
+    await expect(field).toHaveValue("half a thought")
+
+    await out()
+    await expect(exit(page)).toHaveCount(0)
+    await expect.poll(async () => [await boxOf(page, 0), await boxOf(page, 1)]).toEqual(before)
+    expect(page.url()).toBe(address)
+    await expect(field).toHaveValue("half a thought")
+    await expect(panel(page, 1).getByText("notes.txt")).toBeVisible()
+    await expect(panel(page, 0).getByRole("textbox", { name: FIELD })).toHaveValue("the other one")
+    expect(await reachable(page)).toBeGreaterThan(10)
+    // The entry of the history is gone with it: the next way in starts from the same place.
+    await expect.poll(() => page.evaluate(() => "chatFull" in (window.history.state ?? {}))).toBe(false)
+  }
+})
+
+test("in full screen Escape closes the open menu first, then leaves without stopping the answer", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await openPanels(page, 1)
+  const tile = panel(page, 0)
+  const field = tile.getByRole("textbox", { name: FIELD })
+  await field.fill("take it slowly in full screen")
+  await field.press("Enter")
+  await expect(tile.getByRole("button", { name: "Stop" })).toBeVisible()
+  await enter(page)
+
+  await tile.locator("[data-model-picker]").click()
+  await expect(page.locator("[data-model-list]")).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(page.locator("[data-model-list]")).toHaveCount(0)
+  await expect(exit(page)).toBeVisible()
+
+  // From the empty field, where Escape stops the answer once out of full screen.
+  await field.focus()
+  await page.keyboard.press("Escape")
+  await expect(exit(page)).toHaveCount(0)
+  await expect(tile.getByRole("button", { name: "Stop" })).toBeVisible()
+  await expect(tile.getByText("stopped by you")).toHaveCount(0)
+  await field.focus()
+  await page.keyboard.press("Escape")
+  await expect(tile.getByText("stopped by you")).toBeVisible()
+})
+
+test("on a phone, full screen covers the bars, stays above the keyboard, and Back stays on the conversation", async ({ page }) => {
+  for (const size of [{ width: 360, height: 800 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(size)
+    await openPanels(page, 1)
+    const field = page.getByRole("textbox", { name: FIELD })
+    await field.fill("from my phone")
+    await enter(page)
+    await expect(exit(page)).toBeVisible()
+    expect(await boxOf(page, 0)).toEqual({ x: 0, y: 0, ...size })
+    await expect(page.locator("[data-slot=admin-mobile-nav]")).toBeHidden()
+    await expect(page.locator("[data-model-picker]")).toBeInViewport()
+
+    // A keyboard makes what is seen shorter, not the window.
+    await page.evaluate(() => {
+      Object.defineProperty(window.visualViewport, "height", { value: 420, configurable: true })
+      window.visualViewport!.dispatchEvent(new Event("resize"))
+    })
+    await expect.poll(async () => (await boxOf(page, 0)).height).toBe(420)
+    const box = (await field.boundingBox())!
+    expect(box.y + box.height).toBeLessThan(420)
+
+    await page.goBack()
+    await expect(exit(page)).toHaveCount(0)
+    await expect(field).toHaveValue("from my phone")
+    await expect(page.locator("[data-slot=admin-mobile-nav]")).toBeVisible()
+  }
+})
+
+test("what is being read stays under the eyes, in full screen and back", async ({ page }) => {
+  const start = Date.parse("2026-11-01T09:00:00Z")
+  const messages = Array.from({ length: 40 }, (_, index) => ({
+    id: `read-${index}`,
+    role: index % 2 ? "assistant" : "user",
+    parts: [{ type: "text", content: `Message ${index}. ${"A sentence long enough to wrap in a narrow panel. ".repeat(6)}` }],
+    createdAt: new Date(start + index * 60_000).toISOString(),
+  }))
+  await page.route(/\/api\/chat\/[^/]+\/agui$/, (route) =>
+    route.request().method() === "GET"
+      ? route.fulfill({ json: { messages, activeRun: null, interrupts: null } })
+      : route.fallback()
+  )
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await openPanels(page, 2)
+  const log = panel(page, 0).getByRole("log")
+  await expect(log.getByText("Message 39.")).toBeInViewport()
+
+  // At the end, it stays at the end.
+  const left = () => log.evaluate((node) => node.scrollHeight - node.scrollTop - node.clientHeight)
+  await enter(page)
+  await expect.poll(left).toBeLessThan(2)
+  await exit(page).click()
+  await expect.poll(left).toBeLessThan(2)
+
+  // Higher up, the message at the top is still the one at the top.
+  const reading = () =>
+    log.evaluate((node) => {
+      const top = node.getBoundingClientRect().top
+      return [...node.querySelectorAll("[data-slot=said]")].find((one) => one.getBoundingClientRect().bottom > top)?.textContent?.match(/Message \d+/)?.[0]
+    })
+  await log.getByText("Message 20.").evaluate((node) => node.scrollIntoView({ block: "start" }))
+  await page.waitForTimeout(200)
+  const read = await reading()
+  await enter(page)
+  await expect(exit(page)).toBeVisible()
+  await expect.poll(reading).toBe(read)
+  await exit(page).click()
+  await expect(exit(page)).toHaveCount(0)
+  await expect.poll(reading).toBe(read)
+})
