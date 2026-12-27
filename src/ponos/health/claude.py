@@ -213,6 +213,16 @@ def _models(config: config_module.Config) -> list[Check]:
                     "runner.auto_model_escalate = false: a failed run comes back on the same model.",
                 )
             )
+    else:
+        found.append(
+            _check(
+                "claude.model",
+                INFO,
+                "Models",
+                "runner.auto_model = false: an empty Model runs on {{model}}.",
+                params={"model": runner.model or "the CLI's default model"},
+            )
+        )
     found.append(
         _check(
             "claude.ideas",

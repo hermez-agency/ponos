@@ -228,6 +228,10 @@ def health_says_which_model_runs_an_empty_ticket_and_that_fable_is_a_ticket_choi
     assert fable.state == "info" and fable.params["instead"] == "opus"
     assert ("claude.model", "ok") in _verdicts(found), "the rules choose an empty model"
 
+    found = health._models(_config(auto_model=False, model="sonnet"))
+    fixed = next(check for check in found if check.code == "claude.model")
+    assert fixed.state == "info" and fixed.params == {"model": "sonnet"}
+
     routed = _config(
         '[openrouter]\nkey = "sk-or-1234567890"\n',
         openrouter={"route_sessions": True},
