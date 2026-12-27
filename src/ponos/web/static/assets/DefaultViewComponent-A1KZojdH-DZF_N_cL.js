@@ -1,1 +1,0 @@
-export{F as DefaultViewComponent}from"./views-D447C_NN.js";

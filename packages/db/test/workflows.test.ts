@@ -8,9 +8,11 @@ import {
   decisionPrompt,
   deleteWorkflow,
   endWorkflowRun,
+  getWorkflow,
   getWorkflowRun,
   keepWorkflowStep,
   launchWorkflow,
+  nodeSettings,
   quotedResult,
   readGraph,
   saveWorkflow,
@@ -38,6 +40,37 @@ test("a saved graph keeps no status, no link to nowhere and no other type of nod
     edges: [],
   })
   expect(() => readGraph([node("a", { type: "http" })], [])).toThrow()
+})
+
+const SETTINGS = { kind: "external", model: "sonnet", effort: "high", validation: "forced" }
+const NO_SETTINGS = { kind: "", model: "", effort: "", validation: "" }
+
+test("a prompt keeps its type, model, effort and validation, and an execution keeps them as they were", () => {
+  const on = board()
+  const saved = saveWorkflow(on, "", { name: "Letter", nodes: [node("a", SETTINGS), node("b", NO_SETTINGS)], edges: [link("a", "b")] })
+  saveWorkflow(on, saved, { name: "Renamed" })
+  const [first, second] = getWorkflow(on, saved)?.graph.nodes ?? []
+  expect(first).toMatchObject(SETTINGS)
+  expect(second, "empty is not written").toEqual({ id: "b", type: "prompt", text: "Do it.", title: "" })
+  const run = launchWorkflow(on, saved)
+  saveWorkflow(on, saved, { nodes: [node("a", { model: "haiku" })], edges: [] })
+  expect(getWorkflowRun(on, run.id)?.graph.nodes[0]).toMatchObject(SETTINGS)
+})
+
+test("a setting nobody knows is refused, and only a prompt has any", () => {
+  const reading = (more: object) => () => readGraph([node("a", more)], [])
+  expect(reading({ kind: "poem" })).toThrow("unknown type “poem”")
+  expect(reading({ effort: "huge" })).toThrow("unknown effort “huge”")
+  expect(reading({ validation: "maybe" })).toThrow("unknown validation “maybe”")
+  expect(readGraph([node("a", { type: "if", ...SETTINGS })], []).nodes[0]).toEqual({ id: "a", type: "if", text: "Do it." })
+})
+
+test("neither Fable nor the max effort is a workflow's to give, and an older graph gives nothing", () => {
+  const [capped] = readGraph([node("a", { model: "fable", effort: "max", validation: "off" })], []).nodes
+  if (!capped) throw new Error("no node")
+  expect(capped).toMatchObject({ model: "fable", effort: "xhigh", validation: "free" })
+  expect(nodeSettings(capped)).toEqual({ kind: "", model: "opus", effort: "xhigh", validation: "free" })
+  expect(nodeSettings({ id: "a", type: "prompt", text: "Do it.", title: "" })).toEqual(NO_SETTINGS)
 })
 
 test("an execution ends once, and keeps the graph it was launched with", () => {

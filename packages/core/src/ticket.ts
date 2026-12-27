@@ -12,10 +12,20 @@ import { z } from "zod"
 
 import { KINDS, STATUS } from "./board.ts"
 import { EFFORTS } from "./effort.ts"
+import { Invalid } from "./invalid.ts"
 import { ascii, head, lines, trim, trimEnd } from "./text.ts"
 
 /** `""` inherits the project's or the file's « Force validated »; the two others overrule them. */
 export const VALIDATIONS = ["", "forced", "free"] as const
+
+/** What a ticket may say of its validation, or what makes one: "" to inherit, "forced" or "free". */
+export function givenValidation(given: string): (typeof VALIDATIONS)[number] {
+  const word = trim(given).toLowerCase()
+  const meant = new Map([["inherit", ""], ["inherited", ""], ["on", "forced"], ["off", "free"]]).get(word) ?? word
+  const known = VALIDATIONS.find((one) => one === meant)
+  if (known === undefined) throw new Invalid(`unknown validation “${given}”: inherit, forced or free`)
+  return known
+}
 
 export const Ticket = z.object({
   id: z.string().min(1),

@@ -6902,6 +6902,23 @@ export interface components {
             /** @description The text of a prompt, the condition of an if, the question of a switch. */
             text: string;
             title?: string;
+            /**
+             * @description The type a prompt's ticket is born with, never classified again; absent, it is guessed.
+             * @enum {string}
+             */
+            kind?: "code" | "writing" | "external" | "publication" | "diagnostic";
+            /** @description The model of a prompt's ticket; absent, the runner's. Fable gives way to Opus. */
+            model?: string;
+            /**
+             * @description The effort of a prompt's ticket, absent for the default: `max` is written as `xhigh`.
+             * @enum {string}
+             */
+            effort?: "low" | "medium" | "high" | "xhigh";
+            /**
+             * @description The Force validated of a prompt's ticket; absent, the project's.
+             * @enum {string}
+             */
+            validation?: "forced" | "free";
             outputs?: components["schemas"]["WorkflowOutput"][];
             position?: components["schemas"]["WorkflowPosition"];
             /**

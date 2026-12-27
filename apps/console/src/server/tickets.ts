@@ -13,6 +13,7 @@ import {
   bare,
   givenEffort,
   givenPriority,
+  givenValidation,
   Invalid,
   KINDS,
   type Kind,
@@ -63,16 +64,6 @@ const FINISHED: readonly string[] = [STATUS.done, STATUS.cancelled]
 function attemptsOf(given: unknown): number {
   const said = trim(String(given ?? ""))
   return /^[+-]?\d+$/.test(said) ? Math.min(Math.max(Number(said), 1), 2) : 1
-}
-
-/** What a ticket may say of its validation: "" to inherit, "forced" or "free". */
-export function validationOf(given: string): string {
-  const word = trim(given).toLowerCase()
-  const meant = new Map([["inherit", ""], ["inherited", ""], ["on", "forced"], ["off", "free"]]).get(word) ?? word
-  if (meant && meant !== "forced" && meant !== "free") {
-    throw new Invalid(`unknown validation “${given}”: inherit, forced or free`)
-  }
-  return meant
 }
 
 const isKind = (kind: string): kind is Kind => KINDS.some((known) => known === kind)
@@ -203,7 +194,7 @@ export class Tickets {
     const subtype = under ? subtypeNamed(under) : null
     if (under && !subtype) throw new Invalid(`unknown sub-type “${under}”`)
     const effort = givenEffort(given.effort)
-    const validation = validationOf(given.validation ?? "")
+    const validation = givenValidation(given.validation ?? "")
     const scheduled = writtenLater(given.scheduled ?? "")
     const after = this.#awaited(given.after ?? [])
     const [goal, model, on] = [trim(given.goal ?? ""), trim(given.model ?? ""), trim(given.on ?? "")]
@@ -235,7 +226,7 @@ export class Tickets {
 
   /** Until the ticket is done: read when the validation is decided, one written during its session counts. */
   setValidation(id: string, given: string) {
-    const validation = validationOf(given)
+    const validation = givenValidation(given)
     this.#open(id, "a finished ticket's validation can no longer change")
     updateTicket(this.#console.board, id, { validation })
     this.#console.watch.nudge()
@@ -352,7 +343,7 @@ export class Tickets {
     if (subtype && kind !== "" && kind !== "code") throw new Invalid("a sub-type belongs to a code ticket")
     if (fields.priority !== undefined) givenPriority(fields.priority)
     const effort = givenEffort(fields.effort)
-    if (validation !== undefined) validationOf(validation)
+    if (validation !== undefined) givenValidation(validation)
     if (scheduled !== undefined) writtenLater(scheduled)
     if (after !== undefined) this.#awaited(after, id)
 

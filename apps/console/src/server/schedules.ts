@@ -13,6 +13,7 @@ import {
   describeSubtype,
   givenEffort,
   givenPriority,
+  givenValidation,
   Invalid,
   isProjectless,
   KINDS,
@@ -38,6 +39,7 @@ import {
   birthsBySchedule,
   getWorkflow,
   lastRunOf,
+  nodeSettings,
   NotFound,
   occurrencesOf,
   ProjectSettings,
@@ -55,7 +57,6 @@ import { Refusal, text } from "./answers.ts"
 import { goalIndex } from "./board.ts"
 import type { PonosConsole } from "./console.ts"
 import { ideaCalendar } from "./idea-plan.ts"
-import { validationOf } from "./tickets.ts"
 import { touching } from "./touches.ts"
 import type { BoardTicket } from "./watch.ts"
 
@@ -228,8 +229,14 @@ export class Schedules {
   /** Whether its tickets are validated unread: its own word first, then the project's or the file's. */
   #unreviewed(schedule: Schedule, workflow: Workflow | null, settings: ProjectSettings): boolean {
     const { runner } = this.#console.config
-    // The tickets are the workflow's, born with no word of the schedule's.
-    if (schedule.workflow) return settings.forcedValidation(runner, "code", workflow?.project ?? "") !== ""
+    // The tickets are the workflow's, each born with the word of its step: one of them unread is enough.
+    if (schedule.workflow) {
+      const steps = workflow?.graph.nodes.filter(({ type }) => type === "prompt").map(nodeSettings) ?? []
+      return steps.some(({ kind, validation }) => {
+        if (validation) return validation === "forced"
+        return settings.forcedValidation(runner, kind || "code", workflow?.project ?? "") !== ""
+      })
+    }
     if (schedule.validation === "forced") return true
     if (schedule.validation === "free") return false
     return settings.forcedValidation(runner, kindOf(schedule.kind) || "code", schedule.project) !== ""
@@ -360,7 +367,7 @@ export class Schedules {
         if (wanted && !getWorkflow(board, wanted)) throw new Invalid("this workflow no longer exists")
         return wanted
       },
-      validation: () => validationOf(said("validation").toLowerCase()),
+      validation: () => givenValidation(said("validation").toLowerCase()),
       project: () => (given["project"] ? [text(given["project"])] : []),
       goal: () => (given["goal"] ? [text(given["goal"])] : []),
     }

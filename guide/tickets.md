@@ -1197,7 +1197,8 @@ nothing else of the console. A wrong key is waited for by address, apart from th
 launch as often as you like. A workflow has a name, a project and a graph made of three
 kinds of nodes, and nothing else:
 
-- **Prompt** — a title and a text: the mission of one ticket;
+- **Prompt** — a title and a text: the mission of one ticket — and, when you choose them,
+  [what that ticket is born with](#what-a-steps-ticket-is-born-with);
 - **If** — a condition, with a *Yes* and a *No* output;
 - **Switch** — a question, with the outputs you name and a *Default* one.
 
@@ -1213,6 +1214,21 @@ with the same permissions, is validated and retried like any other. The next nod
 it to be **Done** — a code ticket, once its pull request is merged. The result of the
 ticket is handed to the next one in its mission, quoted and announced as data to use, not as
 instructions.
+
+<a id="what-a-steps-ticket-is-born-with"></a>**What a step's ticket is born with.** Under
+its text, a prompt has four settings, the ones of [a schedule](#what-comes-back-on-its-own).
+All are optional: left empty, the ticket is born as any other.
+
+- **Type** — empty, it is guessed before the ticket runs, which may block it on a question
+  when the guess is unsure; chosen, it is never classified again;
+- **Model** — empty, the runner's;
+- **Effort** — empty, the default;
+- **Review** — *Never* validates the ticket as soon as its session succeeds, *Always* waits
+  for your review, *As the project* follows the project's setting.
+
+As with a schedule, a workflow gives neither Fable (its ticket runs on Opus) nor the maximum
+effort (it is written as very high): those are chosen on a ticket, by a person. A schedule
+that launches a workflow lends it none of its own settings: each step says its own.
 
 An **If** or a **Switch** is no ticket: the light model (the one that classifies) is asked,
 with no tool at all, which of the declared outputs applies, and why. The reason is kept and

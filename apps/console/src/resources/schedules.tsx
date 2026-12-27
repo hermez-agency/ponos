@@ -433,8 +433,11 @@ const choicesOf = (key: "type" | "subtype") => read.drawn?.choices?.[key] ?? []
  * given. Those are read from the dictionary as the field is drawn, which is
  * what the getters are for: the declaration is built once, and the language
  * can change after it.
+ *
+ * A step of a workflow borrows its type, its model, its effort and its review
+ * from here (see `workflow-node-settings.tsx`).
  */
-const fields: FormInterface["inputs"] = {
+export const fields = {
   name: {
     label: "Ticket title",
     required: true,
@@ -553,7 +556,7 @@ const fields: FormInterface["inputs"] = {
   // although drawn nowhere — a hidden field is left out of what react-data-form
   // 0.4 submits unless it is kept.
   active: { hidden: () => true, keepHiddenValue: true },
-}
+} satisfies FormInterface["inputs"]
 
 /* A new row starts weekly, on Monday at nine — the example the summary under
  * the cadence then reads back — and unticked: the server writes it so

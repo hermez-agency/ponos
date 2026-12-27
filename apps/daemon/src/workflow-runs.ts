@@ -33,6 +33,7 @@ import {
   keepWorkflowStep,
   logFile,
   type NodeResult,
+  nodeSettings,
   nodeTitle,
   orderedNodes,
   privateDir,
@@ -179,6 +180,7 @@ class Advance {
       project: this.#run.project,
       status: STATUS.ready,
       mission: masking.mask([trim(String(node["text"])), ...context].join("\n\n")),
+      ...nodeSettings(node),
     })
     say(`  ✳ ${publicId(ticket)} — created by the workflow ${this.#run.name}, ready`)
     return ticket

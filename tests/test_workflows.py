@@ -56,6 +56,47 @@ def a_saved_graph_keeps_no_status_and_no_fourth_type_of_node() -> None:
         raise AssertionError("a node of another type was kept")
 
 
+SETTINGS = {"kind": "external", "model": "sonnet", "effort": "high", "validation": "forced"}
+
+
+@case
+def a_prompt_keeps_its_settings_and_an_execution_keeps_them_as_they_were(
+    state_home: object,
+) -> None:
+    empty = dict.fromkeys(SETTINGS, "")
+    graph = workflows.read_graph([_node("a") | SETTINGS, _node("b") | empty], [_link("a", "b")])
+    saved = workflows.save("", "Letter", "", graph)
+    held = workflows.get(saved.id)
+    assert held is not None
+    first, second = held.graph["nodes"]
+    assert {**first, **SETTINGS} == first
+    assert second == {"id": "b", "type": "prompt", "text": "Do it.", "title": ""}
+    run = workflows.launch(saved.id)
+    workflows.save(saved.id, "Letter", "", workflows.read_graph([_node("a", model="haiku")], []))
+    going = workflows.get_run(run.id)
+    assert going is not None and workflows.settings_of(going.graph["nodes"][0]) == SETTINGS
+
+
+@case
+def an_unknown_setting_of_a_node_is_refused() -> None:
+    for key, sentence in (
+        ("kind", "unknown type “poem”"),
+        ("effort", "unknown effort “poem”"),
+        ("validation", "unknown validation “poem”"),
+    ):
+        said = _refused([_node("a") | {key: "poem"}], [])
+        assert sentence in said, said
+
+
+@case
+def a_workflow_gives_neither_fable_nor_max_and_an_older_graph_gives_nothing() -> None:
+    (node,) = workflows.read_graph([_node("a", model="fable", effort="max")], [])["nodes"]
+    assert node["effort"] == "xhigh"
+    given = {"kind": "", "model": "opus", "effort": "xhigh", "validation": ""}
+    assert workflows.settings_of(node) == given
+    assert workflows.settings_of(_node("a", title="")) == dict.fromkeys(SETTINGS, "")
+
+
 @case
 def a_choice_is_read_strictly_or_not_at_all() -> None:
     node = _node("i", "if")

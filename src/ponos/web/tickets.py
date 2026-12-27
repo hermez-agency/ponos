@@ -764,7 +764,7 @@ class Tickets(Base):
         if subtype and subtype not in subtypes.KEYS:
             raise ValueError(f"unknown sub-type “{subtype}”")
         level = effort_module.given(effort)
-        word = self._validation_word(validation)
+        word = project_settings.override(validation)
         moment = later.written(scheduled)
         awaited = self._resolve_after(after)
         settings = self.config.board
@@ -831,15 +831,6 @@ class Tickets(Base):
         found = projectless.match(given, ((key, row["name"]) for key, row in index.items()))
         return next((str(row["name"]) for key, row in index.items() if ids.bare(key) == found), "")
 
-    @staticmethod
-    def _validation_word(value: object) -> str:
-        """What a ticket may say of its validation: "" (inherit), "forced" or "free"."""
-        word = str(value or "").strip().lower()
-        word = {"inherit": "", "inherited": "", "on": "forced", "off": "free"}.get(word, word)
-        if word not in project_settings.OVERRIDES:
-            raise ValueError(f"unknown validation “{value}”: inherit, forced or free")
-        return word
-
     def set_validation(self, page_id: str, validation: str) -> dict[str, Any]:
         """Give a ticket its own Force validated, or hand it back to the project's.
 
@@ -847,7 +838,7 @@ class Tickets(Base):
         decided, so one written during its session counts. In the ledger only,
         like the attempts: the board has no column for it.
         """
-        word = self._validation_word(validation)
+        word = project_settings.override(validation)
         record = tickets_module.get(page_id)
         if record is None:
             raise LookupError(f"no ticket with id {page_id}")
@@ -1126,7 +1117,7 @@ class Tickets(Base):
             priority_module.given(fields["priority"])
         level = effort_module.given(fields.get("effort"))
         if "validation" in fields:
-            self._validation_word(fields["validation"])
+            project_settings.override(fields["validation"])
         if "scheduled" in fields:
             later.written(fields["scheduled"])
         if "after" in fields:
