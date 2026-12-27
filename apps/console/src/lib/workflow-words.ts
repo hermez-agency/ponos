@@ -26,6 +26,9 @@ const REFUSED = refusals([
   "an execution of this workflow is running: stop it first",
   "this execution is already over",
   "its workflow was deleted",
+  "unknown type “{{kind}}”",
+  "unknown effort “{{level}}”: {{levels}}, or empty for the default",
+  "unknown validation “{{word}}”: inherit, forced or free",
 ])
 
 export function toldWorkflow(error: unknown): string {

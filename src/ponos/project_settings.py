@@ -487,6 +487,15 @@ FREE = "free"
 OVERRIDES = ("", FORCED, FREE)
 
 
+def override(value: object) -> str:
+    """What a ticket, or what makes one, says of its validation: "" (inherit), "forced" or "free"."""
+    word = str(value or "").strip().lower()
+    word = {"inherit": "", "inherited": "", "on": FORCED, "off": FREE}.get(word, word)
+    if word not in OVERRIDES:
+        raise ValueError(f"unknown validation “{value}”: inherit, forced or free")
+    return word
+
+
 def forced_validation(config: Config, kind: str, project: str, ticket: str = "") -> str:
     """Whose decision it is to validate a ticket of that type on that project.
 

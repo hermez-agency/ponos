@@ -97,11 +97,7 @@ class Schedules(Base):
                 raise ValueError("this workflow no longer exists")
             written[settings.prop("workflow")] = wanted
         if "validation" in values:
-            word = str(values["validation"] or "").strip().lower()
-            word = {"inherit": "", "inherited": "", "on": "forced", "off": "free"}.get(word, word)
-            if word not in project_settings.OVERRIDES:
-                raise ValueError(f"unknown validation “{word}”: inherit, forced or free")
-            written[settings.prop("validation")] = word
+            written[settings.prop("validation")] = project_settings.override(values["validation"])
         if "project" in values:
             written[settings.prop("project")] = [values["project"]] if values["project"] else []
         # The goal its tickets serve, by its page: empty lets it go.
@@ -443,14 +439,25 @@ class Schedules(Base):
         project = schedule.project
         kind = self.config.board.kind_of(schedule.kind)
         if schedule.workflow:
-            # The tickets are the workflow's, born with no word of the schedule's.
+            # The tickets are the workflow's, each born with the word of its
+            # step: one of them unread is enough.
             found = workflows_module.get(schedule.workflow)
-            project, kind = (found.project if found else ""), "code"
+            return found is not None and any(
+                self._step_unreviewed(workflows_module.settings_of(node), found.project)
+                for node in found.graph["nodes"]
+                if node["type"] == "prompt"
+            )
         elif schedule.validation == project_settings.FORCED:
             return True
         elif schedule.validation == project_settings.FREE:
             return False
         kind = kind if kind in VALIDATED else "code"
+        return bool(project_settings.forced_validation(self.config, kind, project))
+
+    def _step_unreviewed(self, settings: dict[str, Any], project: str) -> bool:
+        if settings["validation"]:
+            return bool(settings["validation"] == project_settings.FORCED)
+        kind = settings["kind"] if settings["kind"] in VALIDATED else "code"
         return bool(project_settings.forced_validation(self.config, kind, project))
 
     def _goal_of(self, schedule: schedules_module.Schedule) -> dict[str, Any]:

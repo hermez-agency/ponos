@@ -42,6 +42,10 @@ export const WORKFLOW_FRENCH: Record<string, string> = {
   "Points to check: {{count}}": "Points à vérifier : {{count}}",
 
   // The console's pages.
+  "Its ticket": "Son ticket",
+  "Empty, the runner deduces it. Chosen, it is never changed.": "Vide, le runner le déduit. Choisi, il n’est jamais changé.",
+  "Never: the ticket is validated as soon as its session succeeds; always: it waits for your review; as the project: its setting.":
+    "Jamais : le ticket est validé dès que sa session réussit ; toujours : il attend votre relecture ; selon le projet : son réglage.",
   "Prompts chained into tickets, each handed the result of the one before.":
     "Des prompts enchaînés en tickets, chacun recevant le résultat du précédent.",
   "New workflow": "Nouveau workflow",
@@ -106,6 +110,8 @@ export const WORKFLOW_FRENCH: Record<string, string> = {
   "Launched by the recurrence": "Lancé par la récurrence",
   // A recurrence that launches one.
   "its workflow was deleted": "son workflow a été supprimé",
+  "unknown effort “{{level}}”: {{levels}}, or empty for the default":
+    "Effort inconnu : « {{level}} ». Choisissez {{levels}}, ou laissez vide pour l’effort par défaut.",
   "Launches": "Lance",
   "A ticket": "Un ticket",
   "A workflow": "Un workflow",

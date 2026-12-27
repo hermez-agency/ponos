@@ -72,6 +72,48 @@ test("a recurrence is told to launch a workflow, and launches it", async ({ page
   if (process.env.PONOS_CAPTURES) await page.screenshot({ path: `${process.env.PONOS_CAPTURES}/schedule-page.png`, fullPage: true })
 })
 
+test("a step is given its ticket's settings, which moving and renaming it keep", async ({ page }) => {
+  await page.goto("/?view=console/workflows/list")
+  await page.getByRole("link", { name: "New workflow" }).or(page.getByRole("button", { name: "New workflow" })).first().click()
+  await page.getByRole("textbox", { name: "Name" }).fill("Invitations")
+  await page.getByRole("button", { name: "Add a node: Prompt" }).click()
+  await page.getByRole("textbox", { name: "Text" }).fill("Invite six people.")
+  const settings = page.locator('[data-slot="workflow-node-settings"]')
+  await settings.getByRole("button", { name: "External action" }).click()
+  await settings.getByRole("combobox", { name: "Effort" }).click()
+  await page.getByRole("option", { name: "High effort", exact: true }).click()
+  await settings.getByRole("button", { name: "Never" }).click()
+  if (process.env.PONOS_CAPTURES) await page.screenshot({ path: `${process.env.PONOS_CAPTURES}/workflow-settings.png`, fullPage: true })
+  const saved = page.waitForResponse((response) => response.request().method() === "POST" && response.url().endsWith("/api/workflows"))
+  await page.getByRole("button", { name: "Save" }).click()
+  const { id, nodes } = await (await saved).json()
+  const chosen = { kind: "external", effort: "high", validation: "forced" }
+  expect(nodes[0]).toMatchObject(chosen)
+
+  await page.goto(`/?view=console/workflows/update/${id}`)
+  const step = page.locator("[data-node-id]").getByRole("button", { name: /Invite six people/ })
+  await step.click()
+  await expect(settings.getByRole("button", { name: "Never" })).toHaveAttribute("aria-pressed", "true")
+  await step.press("ArrowDown")
+  await page.getByRole("textbox", { name: "Title" }).fill("Six invitations")
+  // Undone with the rest of the graph, and done again.
+  await settings.getByRole("button", { name: "Always" }).click()
+  await page.getByRole("button", { name: "Undo" }).click()
+  await expect(settings.getByRole("button", { name: "Never" })).toHaveAttribute("aria-pressed", "true")
+  const changed = page.waitForResponse((response) => response.request().method() === "POST" && response.url().endsWith(`/api/workflows/${id}`))
+  await page.getByRole("button", { name: "Save" }).click()
+  const [after] = (await (await changed).json()).nodes
+  expect(after).toMatchObject({ ...chosen, title: "Six invitations" })
+  expect(after.position.y).not.toBe(nodes[0].position.y)
+
+  // Read, without a control to change them.
+  await page.goto(`/?view=console/workflows/read/${id}`)
+  await page.locator("[data-node-id]").getByRole("button", { name: /Six invitations/ }).click()
+  await expect(settings).toContainText("External action")
+  await expect(settings.getByRole("button")).toHaveCount(0)
+  if (process.env.PONOS_CAPTURES) await page.screenshot({ path: `${process.env.PONOS_CAPTURES}/workflow-settings-read.png`, fullPage: true })
+})
+
 test("a workflow is drawn, saved, refused at the launch while unfinished, and deleted", async ({ page }) => {
   await page.goto("/?view=console/workflows/list")
   await page.getByRole("link", { name: "New workflow" }).or(page.getByRole("button", { name: "New workflow" })).first().click()

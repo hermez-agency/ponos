@@ -28,10 +28,11 @@ import { workflowHref, workflowRunHref, type WorkflowItem, type WorkflowRunItem 
 
 import { ConfirmDialog } from "./confirm-dialog"
 import { EmptyState } from "./empty-state"
+import { WorkflowNodeSettings } from "./workflow-node-settings"
 
 /* The pages of the workflows and of their executions — see `resources/workflows.tsx`. */
 
-const Graph = workflowView<WorkflowItem>()
+const Graph = workflowView<WorkflowItem>({ extraNodeFields: WorkflowNodeSettings })
 
 /** The package's graph, once its French is in: not drawn in English first. */
 export function WorkflowForm() {

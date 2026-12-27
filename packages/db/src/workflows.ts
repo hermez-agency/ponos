@@ -10,7 +10,27 @@
 
 import { randomUUID } from "node:crypto"
 
-import { bare, casefold, flat, head, Invalid, length, lines, PROJECTLESS_ID, said, trim, trimEnd } from "@ponos/core"
+import {
+  allowedEffort,
+  allowedModel,
+  bare,
+  casefold,
+  type Effort,
+  flat,
+  givenEffort,
+  givenValidation,
+  head,
+  Invalid,
+  type Kind,
+  KINDS,
+  knownEffort,
+  length,
+  lines,
+  PROJECTLESS_ID,
+  said,
+  trim,
+  trimEnd,
+} from "@ponos/core"
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm"
 
 import { stamp } from "./clock.ts"
@@ -61,6 +81,43 @@ function graphOf(text: string): Graph {
 export function nodeTitle(node: WorkflowNode): string {
   const title = node.type === "prompt" ? trim(said(node["title"])) : ""
   return head(title || (lines(trim(said(node["text"])))[0] ?? "") || "Untitled", LONGEST_NAME)
+}
+
+/** What the ticket of a prompt node is told at its birth; "" is what the runner or the project decides. */
+export interface NodeSettings {
+  kind: Kind | ""
+  model: string
+  effort: Effort | ""
+  validation: "" | "forced" | "free"
+}
+
+const kindNamed = (word: string): Kind | "" => KINDS.find((kind) => kind === word) ?? ""
+
+/**
+ * Those of a node, capped as a schedule's are: a workflow is no person at the console, and
+ * neither Fable nor the `max` effort is its to give. A graph from before them has none.
+ */
+export function nodeSettings(node: WorkflowNode): NodeSettings {
+  const { validation } = node
+  return {
+    kind: kindNamed(said(node["kind"])),
+    model: allowedModel(trim(said(node["model"]))),
+    effort: allowedEffort(knownEffort(node["effort"])),
+    validation: validation === "forced" || validation === "free" ? validation : "",
+  }
+}
+
+/** The same, as they are written: refused when unknown, and left out of the node when empty. */
+function writtenSettings(given: Readonly<Record<string, unknown>>): Partial<NodeSettings> {
+  const kind = trim(said(given["kind"]))
+  if (kind && !kindNamed(kind)) throw new Invalid(`unknown type “${kind}”`)
+  const settings = {
+    kind: kindNamed(kind),
+    model: trim(said(given["model"])),
+    effort: allowedEffort(givenEffort(given["effort"])),
+    validation: givenValidation(said(given["validation"])),
+  }
+  return Object.fromEntries(Object.entries(settings).filter(([, value]) => value !== ""))
 }
 
 /** The name a switch gives one of its outputs, the output itself when it has none. */
@@ -217,7 +274,10 @@ function writtenNode(raw: unknown, seen: Set<string>): WorkflowNode {
   if (!id || seen.has(id)) throw new Invalid("every node needs an id of its own")
   seen.add(id)
   const node: WorkflowNode = { id, type, text: head(said(given["text"]), LONGEST_TEXT) }
-  if (type === "prompt") node["title"] = head(said(given["title"]), LONGEST_NAME)
+  if (type === "prompt") {
+    node["title"] = head(said(given["title"]), LONGEST_NAME)
+    Object.assign(node, writtenSettings(given))
+  }
   if (type === "switch") {
     node["outputs"] = objects(given["outputs"])
       .map((one) => ({ id: said(one["id"]), label: head(said(one["label"]), LONGEST_NAME) }))

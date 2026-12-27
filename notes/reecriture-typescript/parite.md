@@ -1268,7 +1268,7 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | Suite | Taille | État | Ticket | Commit | Écart |
 | --- | --- | --- | --- | --- | --- |
 | `tests/conftest.py` | le harnais | ne se porte pas | | | remplacé par Vitest |
-| `tests/functional.py` | 101 cas | porté | PON-874, PON-875, PON-876, PON-877, PON-878, PON-879, PON-887, PON-892 | `19add86dd417068e8887f545dffe8370cbef685a` | Portés : livraison, conflits, réparations, publication (`delivery*.test.ts`, `journey.test.ts`) ; places, priorités, dates, enchaînements, récurrences, quotas, plan, setup, CI locale, relecture, démon tué ou relancé, verrou (`pass*.test.ts`, `scheduler*.test.ts`, `daemon.test.ts`). « On », les workflows et les relectures GitHub (`on`, `workflow-runs`, `review-journey.test.ts`, PON-887), les captures (`previews.test.ts`, PON-878). Les diagnostics : `diagnostic.test.ts` (PON-877). La mise à jour et le navigateur du conteneur : `packaging/proof/` (PON-879). Le reste, relu cas par cas (PON-892) : `pass-endings`, `pass-texts`, `pass-checks`, `delivery-moving` et `loop.test.ts` |
+| `tests/functional.py` | 102 cas | porté | PON-874, PON-875, PON-876, PON-877, PON-878, PON-879, PON-887, PON-892 | `19add86dd417068e8887f545dffe8370cbef685a` | Portés : livraison, conflits, réparations, publication (`delivery*.test.ts`, `journey.test.ts`) ; places, priorités, dates, enchaînements, récurrences, quotas, plan, setup, CI locale, relecture, démon tué ou relancé, verrou (`pass*.test.ts`, `scheduler*.test.ts`, `daemon.test.ts`). « On », les workflows et les relectures GitHub (`on`, `workflow-runs`, `review-journey.test.ts`, PON-887), les captures (`previews.test.ts`, PON-878). Les diagnostics : `diagnostic.test.ts` (PON-877). La mise à jour et le navigateur du conteneur : `packaging/proof/` (PON-879). Le reste, relu cas par cas (PON-892) : `pass-endings`, `pass-texts`, `pass-checks`, `delivery-moving` et `loop.test.ts` |
 | `tests/run.py` | le harnais | ne se porte pas | | | remplacé par Vitest |
 | `tests/support.py` | le harnais | ne se porte pas | | | remplacé par Vitest |
 | `tests/test_access.py` | 7 cas | porté | PON-886 | `b681b0d14c74f74159c61de993e88a7fe32a1e41` | |
@@ -1400,7 +1400,7 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_web_touches.py` | 4 cas | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `chat-parts.test.ts` et `chat.test.ts` |
 | `tests/test_web_upkeep.py` | 2 cas | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `live.test.ts` |
 | `tests/test_workbench.py` | 1 cas | à porter | PON-883 | | Avec `scripts/workbench.py` |
-| `tests/test_workflows.py` | 5 cas | porté | PON-872, PON-876, PON-887 | `b5cb2cdf78c40a06e3978a9ce1a3352abf0f004d` | |
+| `tests/test_workflows.py` | 8 cas | porté | PON-872, PON-876, PON-887 | `b5cb2cdf78c40a06e3978a9ce1a3352abf0f004d` | |
 | `tests/test_worktime.py` | 5 cas | porté | PON-872 | `5ed4d8f695638f7fb75a185e1a88d03e03c6dc73` | |
 <!-- /parity -->
 

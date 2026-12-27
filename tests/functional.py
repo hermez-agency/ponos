@@ -1371,6 +1371,31 @@ def a_workflow_stops_on_an_answer_it_cannot_read_and_on_a_cancelled_ticket(machi
 
 
 @case
+def a_step_gives_its_ticket_its_type_its_model_its_effort_and_its_validation(
+    machine: Bench,
+) -> None:
+    settings = {"kind": "writing", "model": "sonnet", "effort": "high", "validation": "forced"}
+    graph = workflows.read_graph(
+        [
+            {"id": "a", "type": "prompt", "text": "Rédige l'édito.", **settings},
+            {"id": "b", "type": "prompt", "text": "Relis-le."},
+        ],
+        [{"source": "a", "target": "b", "output": "next"}],
+    )
+    saved = workflows.save("", "Édito", machine.project("Lettre"), graph)
+    run = workflows.launch(saved.id)
+    Runner(machine.load(), quiet=True).advance_workflows()
+    born = tickets.get(workflows.steps(run.id)["a"].ticket)
+    assert born is not None
+    assert {key: getattr(born, key) for key in settings} == settings
+    tickets.update(born.id, status="done")
+    Runner(machine.load(), quiet=True).advance_workflows()
+    plain = tickets.get(workflows.steps(run.id)["b"].ticket)
+    assert plain is not None
+    assert {key: getattr(plain, key) for key in settings} == dict.fromkeys(settings, "")
+
+
+@case
 def a_workflow_launched_from_a_ticket_hands_it_to_the_first_node_only(machine: Bench) -> None:
     """Its mission and its result, quoted, and the execution and the ticket linked."""
     project = machine.project("Lettre")

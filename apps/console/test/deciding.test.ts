@@ -335,7 +335,11 @@ describe("a schedule", () => {
     const flow = { python: (made.python.body as Row).id, built: body<Row>(made).id }
     const { each, opened } = await born("Le workflow", { cadence: "Daily", at: "09:00" })
     await twins.ask("POST", (of) => `${RECURRING}/${of(each)}`, (of) => ({ body: { workflow: of(flow) } }))
-    expect(await opened()).toMatchObject({ workflow_name: "Rédaction", workflow_lost: false, project_id: shop })
+    expect(await opened()).toMatchObject({ workflow_name: "Rédaction", workflow_lost: false, project_id: shop, unreviewed: false })
+    for (const [validation, unreviewed] of [["forced", true], ["free", false]] as const) {
+      await twins.post((of) => `/api/workflows/${of(flow)}`, { nodes: [{ ...graph.nodes[0], validation }] })
+      expect(await opened()).toMatchObject({ unreviewed })
+    }
     await twins.post((of) => `/api/workflows/${of(flow)}/launch`)
     passed(each, "UPDATE workflow_runs SET schedule = ?")
     expect(await opened()).toMatchObject({ last_run: { status: "running" } })

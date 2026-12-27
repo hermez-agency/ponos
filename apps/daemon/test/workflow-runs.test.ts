@@ -68,6 +68,29 @@ test("an execution follows the branch its if chose, and skips the other", async 
   expect(listTickets(at.board).map(({ title }) => title).toSorted()).toEqual(["Announcement", "Leader"])
 })
 
+test("a ticket is born with the settings of its step, and its type is not classified again", async () => {
+  const at = bench({ play: { ...WRITTEN, cases: [{ when: "say what kind of ticket it is", answer: "nothing" }] } })
+  at.run.ledger.update(at.site, { Repository: "" })
+  const { run } = launched(at, [
+    { ...node("a", "prompt", "Write the leader."), kind: "writing", model: "sonnet", effort: "high", validation: "forced" },
+  ])
+  await advanceWorkflows(at.run)
+  const settings = { kind: "writing", model: "sonnet", effort: "high", validation: "forced" }
+  expect(ticketOf(at, run, "a")).toMatchObject(settings)
+  await pass(at.make())
+  expect(ticketOf(at, run, "a")).toMatchObject({ ...settings, status: "done" })
+  expect(at.claude.seen().filter(({ prompt }) => prompt.includes("say what kind of ticket it is"))).toEqual([])
+})
+
+test("without settings, a ticket is born as before; a stored Fable or max is capped", async () => {
+  const at = bench()
+  const { run } = launched(at, [node("a", "prompt", "Write the leader.")])
+  const { run: capped } = launched(at, [{ ...node("a", "prompt", "Write it."), model: "claude-fable-5", effort: "max" }])
+  await advanceWorkflows(at.run)
+  expect(ticketOf(at, run, "a")).toMatchObject({ kind: "", model: "", effort: "", validation: "", status: "ready" })
+  expect(ticketOf(at, capped, "a")).toMatchObject({ model: "opus", effort: "xhigh" })
+})
+
 test("an answer nobody can read stops it, and it says why", async () => {
   const at = bench({ play: choosing("Yes, no doubt.") })
   const { run } = launched(at, [node("b", "if", "Is it ready?"), node("c", "prompt", "Publish it.")], [link("b", "c", "yes")])

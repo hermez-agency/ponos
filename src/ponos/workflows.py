@@ -33,7 +33,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
-from . import db, projectless
+from . import db, effort, kinds, models, project_settings, projectless
 
 MAX_NODES = 20
 # A node's text is a ticket's mission; past this it is a pasted file.
@@ -124,6 +124,36 @@ def title_of(node: dict[str, Any]) -> str:
     return (title or (lines[0] if lines else "") or "Untitled")[:MAX_NAME]
 
 
+def settings_of(node: dict[str, Any]) -> dict[str, Any]:
+    """What the ticket of a prompt node is told at its birth, by its column; "" where nobody said.
+
+    Capped as a schedule's are: a workflow is no person at the console, and
+    neither Fable nor the `max` effort is its to give (models.py, effort.py). A
+    graph from before these settings has none.
+    """
+    kind, validation = str(node.get("kind") or ""), str(node.get("validation") or "")
+    return {
+        "kind": kind if kind in kinds.KINDS else "",
+        "model": models.allowed(str(node.get("model") or "").strip()),
+        "effort": effort.allowed(effort.known(node.get("effort"))),
+        "validation": validation if validation in project_settings.OVERRIDES else "",
+    }
+
+
+def _written_settings(raw: dict[str, Any]) -> dict[str, str]:
+    """The same, as they are written: `ValueError` on one unknown, left out when empty."""
+    kind = str(raw.get("kind") or "").strip()
+    if kind and kind not in kinds.KINDS:
+        raise ValueError(f"unknown type “{kind}”")
+    written = {
+        "kind": kind,
+        "model": str(raw.get("model") or "").strip(),
+        "effort": effort.allowed(effort.given(raw.get("effort"))),
+        "validation": project_settings.override(raw.get("validation")),
+    }
+    return {key: value for key, value in written.items() if value}
+
+
 def read_graph(nodes: object, edges: object) -> Graph:
     """The graph as it is kept: only what the view writes, and never a status.
 
@@ -151,6 +181,7 @@ def read_graph(nodes: object, edges: object) -> Graph:
         }
         if raw["type"] == "prompt":
             node["title"] = str(raw.get("title") or "")[:MAX_NAME]
+            node.update(_written_settings(raw))
         if raw["type"] == "switch":
             node["outputs"] = [
                 {"id": str(one.get("id") or ""), "label": str(one.get("label") or "")[:MAX_NAME]}

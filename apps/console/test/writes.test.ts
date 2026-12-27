@@ -334,7 +334,27 @@ describe("the workflows", () => {
     for (const what of ["", "/delete", "/launch"]) await twins.post(`/api/workflows/${NOBODY}${what}`, {}, 404)
   })
 
+  test("a prompt's settings are kept, read back, and shown on its execution", async () => {
+    const settings = { kind: "external", model: "sonnet", effort: "high", validation: "forced" }
+    const drawn = [{ ...nodes[0], ...settings }, { ...nodes[1], ...settings }, { ...nodes[2], kind: "", effort: "max", validation: "inherit" }]
+    const made = idOf(await twins.post("/api/workflows", { name: "Réglé", project, nodes: drawn, edges }))
+    const read = await twins.ask("GET", (of) => `/api/workflows/${of(made)}`)
+    const [first, which, last] = (read.built.body as { nodes: object[] }).nodes
+    expect(first).toMatchObject(settings)
+    expect(which).not.toHaveProperty("kind")
+    expect(last).toMatchObject({ effort: "xhigh" })
+    expect(last).not.toHaveProperty("validation")
+    const launched = idOf(await twins.post((of) => `/api/workflows/${of(made)}/launch`))
+    const going = await twins.ask("GET", (of) => `/api/workflow-runs/${of(launched)}`)
+    expect((going.built.body as { nodes: object[] }).nodes[0]).toMatchObject(settings)
+    await twins.post((of) => `/api/workflow-runs/${of(launched)}/stop`)
+    await twins.post((of) => `/api/workflows/${of(made)}/delete`)
+  })
+
   test.each<[string, unknown]>([
+    ["an unknown type", { name: "x", nodes: [{ ...nodes[0], kind: "poem" }] }],
+    ["an unknown effort", { name: "x", nodes: [{ ...nodes[0], effort: "huge" }] }],
+    ["an unknown validation", { name: "x", nodes: [{ ...nodes[0], validation: "maybe" }] }],
     ["no name", { nodes, edges }],
     ["no list", { name: "x", nodes: 3 }],
     ["a fourth type", { name: "x", nodes: [{ id: "a", type: "http" }] }],

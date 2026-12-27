@@ -146,6 +146,7 @@ class WorkflowRuns(Base):
             project=run.project,
             status="ready",
             mission=vault.mask(body),
+            **workflows.settings_of(node),
         )
         self.say(f"  ✳ {record.public_id} — created by the workflow {run.name}, ready")
         return record
