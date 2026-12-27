@@ -1,7 +1,7 @@
 # Publier la 2.0.0 : les étapes, dans l'ordre
 
-Écrit par PON-894 le 26/12/2026. **Rien n'est publié** : chaque étape ci-dessous attend l'accord de Salvador. La bascule de
-la machine de Salvador, elle, est faite ([bascule.md](bascule.md)).
+Écrit par PON-894 le 26/12/2026. **Salvador a donné son accord le 27/12/2026** à la suite : fusion, 1.1.0, puis tag
+`2.0.0`. La bascule de sa machine est faite ([bascule.md](bascule.md)).
 
 ## Par où passe une installation 1.0.1
 
@@ -22,42 +22,16 @@ Pourquoi :
 
 La 1.1.0 doit donc sortir **avant le tag `2.0.0`**, et avant que PON-883 retire le Python.
 
-## 1. Fusionner la pull request de PON-894
+## 1. Fusionner la pull request de PON-894 : elle publie la 1.1.0
 
-Elle corrige entre autres `scripts/release.py`, sans quoi le commit de la 1.1.0 aurait été rouge (`uv.lock` en retard) et
-jamais tagué.
-
-## 2. Publier la 1.1.0
-
-Dans le changelog, sous `## [Unreleased]`, ajouter d'abord ce qui dit le passage et ce que PON-894 a corrigé :
-
-```markdown
-### Added
-
-- **Ponos peut passer sur Node, sans Python : `ponos update --node`, et `ponos update --back` pour revenir.** La
-  commande ne fait quelque chose qu'une fois la version Node publiée ; elle essaie la nouvelle version sur une copie de
-  votre tableau et défait tout si elle ne tient pas. La 1.1.0 est la dernière version Python, et le passage obligé.
-
-### Fixed
-
-- **Avec OpenRouter ou une clé API, la console ne dit plus qu'il manque quelque chose.** La première connexion et le
-  diagnostic demandaient des identifiants de modèle qu'on ne pouvait pas donner, et un `claude auth login` inutile.
-- **`ponos doctor` voit le démon lancé en arrière-plan là où systemd ne répond pas** (WSL, conteneur, session SSH).
-```
-
-Puis, sur une branche partie de `main` :
-
-```sh
-python3 scripts/release.py bump minor      # 1.0.1 → 1.1.0 : version, uv.lock, changelog, modèle Dokploy
-uv run python tests/run.py
-git commit -am "release: 1.1.0"            # pull request, CI verte, fusion
-```
+Elle porte la version 1.1.0 (`release.py bump minor`, le changelog compris) et corrige `scripts/release.py`, sans quoi ce
+commit aurait été rouge (`uv.lock` en retard) et jamais tagué.
 
 **La fusion publie** : le job `release` de `ci.yml` pose `v1.1.0`, et `release.yml` crée la release GitHub et pousse les
 images `ghcr.io/hermez-agency/ponos:1.1.0` et `:latest`. Il n'y a ni tag à taper ni retour en arrière : une installation qui
 suit les releases la prend seule dans l'heure.
 
-À vérifier avant de continuer :
+## 2. Vérifier la 1.1.0 avant de continuer
 
 ```sh
 gh release view v1.1.0
@@ -65,6 +39,8 @@ docker pull ghcr.io/hermez-agency/ponos:1.1.0
 ```
 
 ## 3. Publier la 2.0.0
+
+Une fois la 1.1.0 sortie, jamais avant :
 
 ```sh
 git fetch origin
@@ -91,7 +67,7 @@ curl -LsSf https://raw.githubusercontent.com/hermez-agency/ponos/main/packaging/
 
 - **La bascule** : l'installation par défaut et `latest` passent à Node — le tableau « Ce que la bascule déplace » de
   [passage.md](passage.md). Jusque-là, `install.sh` à la racine et `latest` donnent la 1.1.0.
-- **Le modèle Dokploy** : `bump` l'a mis à 1.1.0. Le passer à 2.0.0 se fait à la main tant que `release.py` ne connaît que
+- **Le modèle Dokploy** : il est à 1.1.0. Le passer à 2.0.0 se fait à la main tant que `release.py` ne connaît que
   les `v…`. La pull request vers le catalogue de Dokploy (`python3 scripts/release.py dokploy 1.1.0`) va sur un dépôt tiers.
 - **PON-883** (retirer le Python) : après la 1.1.0, et quelques jours d'usage de la 2.0.
 
