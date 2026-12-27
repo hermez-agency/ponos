@@ -74,7 +74,11 @@ the handles between them, moved by their header and closed by their ×. Each pan
 conversation — transcript, model, message bar, files, streaming — and a message typed in one is
 said in that one alone, so two can answer at once. A conversation is never in two panels: dropped
 on a second one, it says where it already is. The layout is kept in the browser, so the panels are
-where you left them after a reload; on a phone, one panel at a time, behind tabs. A panel
+where you left them after a reload; on a phone, one panel at a time, behind tabs. **Full screen**, the
+button beside a panel's ×, gives that conversation the whole window, on a phone as on a computer: its title,
+its model, the messages and the message bar, nothing else. The same button, Escape or the phone's back
+button puts it back in its panel, with what you were typing, attaching or dictating, and the answer goes
+on: Escape there leaves full screen, and stops the answer only when pressed again, from the empty field. A panel
 reopens the conversation with its whole transcript and carries on where it stopped — it is the
 same Claude Code session, resumed. A long one opens on its last 60 messages, so that typing in it stays
 instant: *Show earlier messages*, above them, adds 60 more without moving what you were reading,

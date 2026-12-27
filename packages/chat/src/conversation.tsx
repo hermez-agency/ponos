@@ -47,12 +47,15 @@ function ChatConversation({
   }, [])
 
   React.useEffect(() => {
+    const list = scroller.current
     const element = content.current
-    if (!element || typeof ResizeObserver === "undefined") return
+    if (!list || !element || typeof ResizeObserver === "undefined") return
     const observer = new ResizeObserver(() => {
       if (stuck.current) toBottom(false)
     })
     observer.observe(element)
+    // The list itself, too: made shorter — a keyboard, a panel put back — its end would go out of sight.
+    observer.observe(list)
     return () => observer.disconnect()
   }, [toBottom])
 

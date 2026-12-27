@@ -64,7 +64,12 @@ const transcribe = async (audio: Blob) => (await api.transcribe(audio, currentLa
 
 const carriesFiles = (event: React.DragEvent) => event.dataTransfer.types.includes("Files")
 
-export function ConsolePane() {
+export function ConsolePane({
+  full = false,
+}: {
+  /** A panel over the whole window: the bar is all the header there is. */
+  full?: boolean
+}) {
   const { reloadState } = useConsole()
   // The tab's conversation, or the one of the panel it is drawn in (`use-conversation.tsx`).
   const { newChat, chat, inPanel } = useConversation()
@@ -110,15 +115,15 @@ export function ConsolePane() {
           is. Room at the right for the drawer's own close and its full-screen
           switch, which float over this corner. Creating a ticket is the
           board's job; here Ponos makes one when asked. */}
-      <div className={cn("flex items-center gap-2 border-b py-2 pl-3.5", inPanel ? "pr-2" : "pr-12 sm:pr-20")}>
-        {/* A panel says its conversation's title in its own header. */}
+      <div className={cn("flex items-center gap-2 border-b py-2 pl-3.5", full ? "pr-12" : inPanel ? "pr-2" : "pr-12 sm:pr-20")}>
+        {/* A panel says its conversation's title in its own header, gone in full screen. */}
         <span
           className="text-muted-foreground min-w-0 flex-1 truncate text-sm font-medium"
           title={chat?.title || undefined}
         >
-          {inPanel ? null : chat?.title || "Ponos"}
+          {full ? chat?.title || t("Untitled conversation") : inPanel ? null : chat?.title || "Ponos"}
         </span>
-        {chat?.session_id ? <ChatId id={chat.id ?? ""} label /> : null}
+        {chat?.session_id && !full ? <ChatId id={chat.id ?? ""} label /> : null}
         <ModelPicker
           chat={chat?.id ?? ""}
           model={chat?.model_in_use ?? ""}

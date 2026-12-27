@@ -1,5 +1,5 @@
 import * as React from "react"
-import { MessageSquare, MoreHorizontal, Pencil, Plus, SearchX, Trash2, X } from "lucide-react"
+import { Maximize2, MessageSquare, Minimize2, MoreHorizontal, Pencil, Plus, SearchX, Trash2, X } from "lucide-react"
 import { ActionList } from "react-data-form"
 import {
   useCurrentViewResourceContext,
@@ -24,13 +24,16 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useConsole } from "@/hooks/use-console"
 import { ConversationScope } from "@/hooks/use-conversation"
+import { useFullChat } from "@/hooks/use-full-chat"
 import { hearChats } from "@/hooks/use-transcript"
 import { api, why } from "@/lib/api"
 import { openChatId } from "@/lib/open-chat"
 import { counted, currentLanguage, t as translate, useT } from "@/lib/i18n"
 import type { ChatSession } from "@/lib/types"
+import { cn } from "@/lib/utils"
 import { keepStarted, sessions, sessionItem, type SessionItem } from "@/resources/sessions"
 
 import { ChatId } from "./chat-id"
@@ -91,6 +94,11 @@ function useTilesToTheBottom() {
  * on a phone. Drawn over the list, and nothing of it shows. */
 export function SessionsLive() {
   useTilesToTheBottom()
+  // What `index.css` knows the page by: its title is not drawn on a phone.
+  React.useLayoutEffect(() => {
+    document.body.setAttribute("data-conversations-page", "")
+    return () => document.body.removeAttribute("data-conversations-page")
+  }, [])
   const { fetchData } = useCurrentViewResourceContext()
   const again = React.useRef(fetchData)
   React.useLayoutEffect(() => {
@@ -230,6 +238,8 @@ export function SessionTile({ id, tileId, close }: TileComponentProps<SessionIte
   const chat = bare(id)
   const t = useT()
   const [twice, setTwice] = React.useState(false)
+  const inside = React.useRef<HTMLDivElement>(null)
+  const { full, toggle } = useFullChat(inside)
   React.useLayoutEffect(() => {
     const holder = shown.get(chat)
     if (holder && holder !== tileId) {
@@ -248,10 +258,38 @@ export function SessionTile({ id, tileId, close }: TileComponentProps<SessionIte
   }, [twice, close, t])
 
   if (twice) return null
+  const label = full ? t("Leave full screen") : t("Full screen")
   return (
-    <div data-session-tile={chat} className="flex min-h-0 flex-1 flex-col">
+    <div ref={inside} data-session-tile={chat} className="flex min-h-0 flex-1 flex-col">
+      {/* Beside the cross of the panel's header, which is the package's and takes
+          no button: laid over the room `index.css` keeps there. The same button
+          in full screen, in the bar of the conversation, so that it keeps the focus. */}
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className={cn(
+                "absolute z-10",
+                full
+                  ? "top-[calc(0.5rem+env(safe-area-inset-top))] right-[calc(0.5rem+env(safe-area-inset-right))]"
+                  : "top-1.5 right-11 size-7"
+              )}
+              aria-label={label}
+              // The field keeps the focus, and a phone its keyboard.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={toggle}
+              data-full-chat
+            >
+              {full ? <Minimize2 /> : <Maximize2 />}
+            </Button>
+          }
+        />
+        <TooltipContent side="bottom">{label}</TooltipContent>
+      </Tooltip>
       <ConversationScope id={chat} onDeleted={close}>
-        <ConsolePane />
+        <ConsolePane full={full} />
       </ConversationScope>
     </div>
   )
