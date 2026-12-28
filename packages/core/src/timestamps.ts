@@ -116,9 +116,49 @@ function here(wall: number): number {
   return moment.getTime()
 }
 
+/** The two digits written there, or NaN: no comparison holds for it. */
+function pair(text: string, at: number): number {
+  const [tens, ones] = [text.charCodeAt(at) - 48, text.charCodeAt(at + 1) - 48]
+  return tens >= 0 && tens <= 9 && ones >= 0 && ones <= 9 ? tens * 10 + ones : Number.NaN
+}
+
+/**
+ * The moment of `2026-12-28T10:01:26Z`, its milliseconds or not, `+00:00` or `Z`: what the
+ * runner and the board write, read tens of thousands of times for one page, and `STAMP` is
+ * many times slower. It only answers for what it is sure of: anything else, a day the
+ * calendar does not have included, is undefined and left to the whole reading.
+ */
+function plainUtc(text: string): number | undefined {
+  const { length } = text
+  const end = text.endsWith("Z") ? length - 1 : text.endsWith("+00:00") ? length - 6 : 0
+  if (end !== 19 && end !== 23) return undefined
+  if (text[4] !== "-" || text[7] !== "-" || text[10] !== "T" || text[13] !== ":" || text[16] !== ":") return undefined
+  const year = pair(text, 0) * 100 + pair(text, 2)
+  const [month, date] = [pair(text, 5), pair(text, 8)]
+  const [hour, minute, second] = [pair(text, 11), pair(text, 14), pair(text, 17)]
+  // `Date.UTC` reads a year under 100 as one of the last century.
+  if (!(year >= 100 && month >= 1 && month <= 12 && date >= 1 && date <= 31)) return undefined
+  if (!(hour <= 23 && minute <= 59 && second <= 59)) return undefined
+  let fraction = 0
+  if (end === 23) {
+    // Three digits, read as two pairs that share the middle one.
+    fraction = pair(text, 20) * 10 + (pair(text, 21) % 10)
+    if (text[19] !== "." || Number.isNaN(fraction)) return undefined
+  }
+  const moment = Date.UTC(year, month - 1, date, hour, minute, second, fraction)
+  return date > 28 && new Date(moment).getUTCDate() !== date ? undefined : moment
+}
+
 /** An ISO timestamp as a moment, or null for an empty or broken one. */
 export function parseTimestamp(stamp: unknown, naive: Naive = "utc"): Date | null {
-  const found = STAMP.exec(String(stamp ?? ""))?.groups
+  const text = String(stamp ?? "")
+  const plain = plainUtc(text)
+  return plain === undefined ? parseWhole(text, naive) : new Date(plain)
+}
+
+/** Every form there is, by `STAMP`: what the short way must agree with. */
+export function parseWhole(text: string, naive: Naive = "utc"): Date | null {
+  const found = STAMP.exec(text)?.groups
   if (!found) return null
   const number = (...names: string[]) => {
     for (const name of names) if (found[name] !== undefined) return Number(found[name])

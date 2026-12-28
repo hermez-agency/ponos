@@ -19,6 +19,7 @@ import {
   type Naive,
   NEVER,
   parseTimestamp,
+  parseWhole,
   priorityCell,
   priorityScore,
   priorityWord,
@@ -143,6 +144,30 @@ test("a broken timestamp is null, or the oldest there is", () => {
     expect(sortableTimestamp(broken)).toEqual(NEVER)
   }
   expect(sortableTimestamp("2026-09-14").getTime()).toBeGreaterThan(NEVER.getTime())
+})
+
+test("the short way and the whole reading agree on every date", () => {
+  const days = [
+    "2026-12-28", "2024-02-29", "2000-02-29", "2026-01-31", "2026-04-30", "0001-01-01", "0099-12-31", "0100-01-01", "9999-12-31",
+    "2026-02-29", "2026-02-31", "1900-02-29", "2026-04-31", "2026-00-10", "2026-13-01", "2026-01-00", "2026-01-32", "0000-01-01",
+    "2026-1-010", "20261228", "2026-W53-1", "2026/12/28", "+026-12-28", "２026-12-28",
+  ]
+  const hours = [
+    "T10:01:26", "T00:00:00", "T23:59:59", "T24:00:00", "T10:60:00", "T10:01:60", "T10:01", "T10", "T100126", " 10:01:26", "t10:01:26",
+    "T10:01:26.000", "T10:01:26.007", "T10:01:26.999", "T10:01:26,123", "T10:01:26.1", "T10:01:26.123456", "T10:01:26.1a3", "T1a:01:26", "T10:01:2 ", "",
+  ]
+  const offsets = ["Z", "+00:00", "-00:00", "+02:00", "+0000", "+00", "z", " Z", "Z\n", ""]
+  let valid = 0
+  for (const stamp of days.flatMap((day) => hours.flatMap((hour) => offsets.map((offset) => day + hour + offset)))) {
+    for (const naive of ["utc", "local", { zone: "Asia/Tokyo" }] as const) {
+      const whole = parseWhole(stamp, naive)
+      expect(parseTimestamp(stamp, naive)?.getTime(), stamp).toBe(whole?.getTime())
+      if (whole) valid += 1
+    }
+  }
+  expect(valid).toBeGreaterThan(1000)
+  expect(read("2026-12-28T10:01:26.007+00:00")).toBe("2026-12-28T10:01:26.007Z")
+  for (const none of ["2026-02-31T10:01:26Z", "2026-12-28T24:00:00Z"]) expect(parseTimestamp(none)).toBeNull()
 })
 
 // -- tests/test_projectless.py

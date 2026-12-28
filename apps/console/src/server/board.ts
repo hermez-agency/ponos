@@ -388,13 +388,15 @@ function drawn(console: PonosConsole, pages: readonly Page[]) {
 export type Card = ReturnType<typeof drawn>["tickets"][number]
 
 /** The board with the latest tickets of each closed column; how many are left out, by column. */
-function shortened(board: BoardShown): BoardShown {
+export function shortened(board: BoardShown): BoardShown {
   const hidden: Record<string, number> = {}
   const dropped = new Set<string>()
   for (const column of CLOSED) {
     const past = board.tickets
       .filter((ticket) => ticket.column === column)
-      .toSorted((one, other) => sortableTimestamp(other.edited).getTime() - sortableTimestamp(one.edited).getTime())
+      // Read once each, not at every comparison: this is done at every request.
+      .map(({ id, edited }) => ({ id, at: sortableTimestamp(edited).getTime() }))
+      .toSorted((one, other) => other.at - one.at)
       .slice(CLOSED_SHOWN)
     if (past.length === 0) continue
     hidden[column] = past.length
