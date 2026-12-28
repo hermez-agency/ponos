@@ -14,7 +14,7 @@
 
 import { classifyBlock, describeBlock, knownBlock } from "./blocks.ts"
 import { kindOf } from "./board.ts"
-import { dayAfter, daysBetween, isDay, localDay, mondayOf, weeksOf } from "./days.ts"
+import { dayAfter, dayOf, daysBetween, isDay, localDay, mondayOf, weeksOf } from "./days.ts"
 import { bare } from "./ids.ts"
 import { Invalid } from "./invalid.ts"
 import { modelVersionLabel } from "./models.ts"
@@ -150,12 +150,40 @@ function byTicket(history: readonly CountedLine[], of: (line: CountedLine) => un
 
 // -- when each ticket closed -----------------------------------------------------
 
+/** When something happened: its moment, NaN for a date nobody can read, and the day it fell on here, "" for that one. */
+interface When {
+  moment: number
+  day: string
+}
+
+/** A line with its date read. */
+type DatedLine = CountedLine & { when: When }
+/** A run with both of its dates read. */
+type DatedRun = CountedRun & { started: number; ended: When }
+
+function whenOf(stamp: string | null): When {
+  const moment = parseTimestamp(stamp, "local")
+  return moment ? { moment: moment.getTime(), day: dayOf(moment) } : { moment: Number.NaN, day: "" }
+}
+
+/**
+ * Every date of the history and of the journal, read once: each figure asks for them again,
+ * and there are tens of thousands. Kept for one computation and no longer, as the day a
+ * moment falls on changes with the zone of the machine.
+ */
+function reading(history: readonly CountedLine[], runs: readonly CountedRun[]) {
+  return {
+    history: history.map((line): DatedLine => ({ ...line, when: whenOf(line.at) })),
+    runs: runs.map((run): DatedRun => ({ ...run, started: parseTimestamp(run.started_at, "local")?.getTime() ?? Number.NaN, ended: whenOf(run.ended_at) })),
+  }
+}
+
 /** The last day the runner itself moved each ticket to done. */
-function closings(history: readonly CountedLine[]): Map<string, string> {
+function closings(history: readonly DatedLine[]): Map<string, string> {
   const closed = new Map<string, string>()
-  for (const { id, at, kind = "", merged, status } of history) {
+  for (const { id, when, kind = "", merged, status } of history) {
     if (status !== "done" || !(merged || CLOSING_KINDS.includes(kind))) continue
-    const [ticket, day] = [bare(id), localDay(at)]
+    const [ticket, day] = [bare(id), when.day]
     if (day && ticket && day > (closed.get(ticket) ?? "")) closed.set(ticket, day)
   }
   return closed
@@ -215,7 +243,8 @@ function ofProject({ tickets, history, runs = [], project }: Figured) {
  */
 export function statistics(counted: Figured, period: Period) {
   const { first, last } = period
-  const { tickets, history, runs } = ofProject(counted)
+  const { tickets, ...undated } = ofProject(counted)
+  const { history, runs } = reading(undated.history, undated.runs)
   const known = closings(history)
   const all = [...new Map(tickets.map((ticket) => [ticket.id, dated(ticket, known)])).values()]
 
@@ -225,7 +254,7 @@ export function statistics(counted: Figured, period: Period) {
     if (closed) closedOn.add(closed)
     if (dropped) droppedOn.add(dropped)
   }
-  for (const { at, cost_usd } of history) spentOn.add(localDay(at), cost_usd ?? 0)
+  for (const { when, cost_usd } of history) spentOn.add(when.day, cost_usd ?? 0)
 
   // The curve starts from the board as it stood the evening before, not from zero.
   const eve = dayAfter(first, -1)
@@ -337,12 +366,11 @@ function bySubtype(shut: readonly Dated[], { costs, seconds }: Record<"costs" | 
 }
 
 /** The stops, by cause. A line from before the codes is read back from its sentence. */
-function stopped(history: readonly CountedLine[], period: Period) {
+function stopped(history: readonly DatedLine[], period: Period) {
   const { add, shown, total } = byWeek(period)
-  for (const { at, status = "", code, reason } of history) {
-    const day = localDay(at)
-    if (!STOPS.includes(status) || !within(period, day)) continue
-    add(day, knownBlock(code) || classifyBlock(typeof reason === "string" ? reason : ""))
+  for (const { when, status = "", code, reason } of history) {
+    if (!STOPS.includes(status) || !within(period, when.day)) continue
+    add(when.day, knownBlock(code) || classifyBlock(typeof reason === "string" ? reason : ""))
   }
   return {
     total: total.total(),
@@ -351,24 +379,22 @@ function stopped(history: readonly CountedLine[], period: Period) {
   }
 }
 
-const momentOf = (stamp: string | null | undefined): number => parseTimestamp(stamp, "local")?.getTime() ?? Number.NaN
-
 /**
  * The runs that came to a verdict, by ticket, oldest first. One the journal says was cut may
  * be of a ticket still being delivered then: it takes the outcome the history wrote of a
  * session of that ticket, after the run's last step and before the next run.
  */
-function judged(runs: readonly CountedRun[], history: readonly CountedLine[]): (CountedRun & { status: string })[][] {
+function judged(runs: readonly DatedRun[], history: readonly DatedLine[]): (DatedRun & { status: string })[][] {
   const outcomes = Map.groupBy(
-    history.filter(({ at, seconds }) => typeof seconds === "number" && !Number.isNaN(momentOf(at))),
+    history.filter(({ when, seconds }) => typeof seconds === "number" && !Number.isNaN(when.moment)),
     ({ id }) => bare(id),
   )
   return [...Map.groupBy(runs, ({ ticket }) => ticket)].map(([ticket, passes]) =>
     passes.flatMap((run, index) => {
       let { status } = run
       if (CUT.includes(run.code ?? "")) {
-        const [ended, until] = [momentOf(run.ended_at), momentOf(passes[index + 1]?.started_at)]
-        const line = outcomes.get(bare(ticket))?.find(({ at }) => ended <= momentOf(at) && !(momentOf(at) > until))
+        const [ended, until] = [run.ended.moment, passes[index + 1]?.started ?? Number.NaN]
+        const line = outcomes.get(bare(ticket))?.find(({ when: { moment } }) => ended <= moment && !(moment > until))
         status = line?.status ?? ""
       }
       return status && VERDICTS.includes(status) ? [{ ...run, status }] : []
@@ -382,11 +408,11 @@ function judged(runs: readonly CountedRun[], history: readonly CountedLine[]): (
  * run of that version was followed by another, or ended blocked or failed. A run whose model
  * nobody recorded is a row of its own.
  */
-function byVersion(runs: readonly CountedRun[], history: readonly CountedLine[], period: Period) {
+function byVersion(runs: readonly DatedRun[], history: readonly DatedLine[], period: Period) {
   const versions = new Map<string, { runs: number; costs: number[]; minutes: number[]; tickets: Set<string>; retaken: Set<string>; blocked: Set<string> }>()
   for (const passes of judged(runs, history)) {
-    for (const [index, { ticket, model, status, started_at, ended_at, cost_usd }] of passes.entries()) {
-      if (!within(period, localDay(ended_at ?? ""))) continue
+    for (const [index, { ticket, model, status, started, ended, cost_usd }] of passes.entries()) {
+      if (!within(period, ended.day)) continue
       const version = modelVersionLabel(model)
       const row = versions.get(version) ?? { runs: 0, costs: [], minutes: [], tickets: new Set(), retaken: new Set(), blocked: new Set() }
       versions.set(version, row)
@@ -395,7 +421,7 @@ function byVersion(runs: readonly CountedRun[], history: readonly CountedLine[],
       if (index < passes.length - 1) row.retaken.add(ticket)
       if (STOPS.includes(status)) row.blocked.add(ticket)
       if (typeof cost_usd === "number") row.costs.push(cost_usd)
-      const lasted = momentOf(ended_at) - momentOf(started_at)
+      const lasted = ended.moment - started
       if (!Number.isNaN(lasted)) row.minutes.push(Math.max(lasted, 0) / 60_000)
     }
   }

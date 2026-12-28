@@ -5,6 +5,7 @@ import { DatabaseSync } from "node:sqlite"
 
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
 
+import { shortened } from "../src/server/board.ts"
 import { asked } from "./asking.ts"
 import { expectKept } from "./kept.ts"
 import { listen, type Listening } from "./listening.ts"
@@ -141,4 +142,30 @@ describe("the board in the stream", () => {
     expectKept({ ...rest, cards }, "what moved", [at], KNOWN)
     expect(cards).toHaveLength(1)
   }, 40_000)
+})
+
+test("the date of a closed ticket is read once, however many there are to sort", () => {
+  const reads = new Map<string, number>()
+  const card = (column: string, index: number) => {
+    const id = `${column}-${index}`
+    return {
+      id,
+      column,
+      get edited() {
+        reads.set(id, (reads.get(id) ?? 0) + 1)
+        // Spread over the month, in no order.
+        return new Date(Date.UTC(2026, 10, 1) + ((index * 97) % 400) * 3_600_000).toISOString()
+      },
+    }
+  }
+  const closed = Array.from({ length: 400 }, (_, index) => card("done", index))
+  const shown = shortened({ tickets: [...closed, card("ready", 0)] })
+  expect(shown["hidden"]).toEqual({ done: 350 })
+  // The fifty latest are left, where they were.
+  expect(shown.tickets.map(({ id }) => id)).toEqual([
+    ...closed.flatMap(({ id }, index) => ((index * 97) % 400 >= 350 ? [id] : [])),
+    "ready-0",
+  ])
+  expect(reads.size).toBe(400)
+  expect(new Set(reads.values())).toEqual(new Set([1]))
 })

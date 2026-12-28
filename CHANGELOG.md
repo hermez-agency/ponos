@@ -31,6 +31,10 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 - **`ponos doctor` dit quand une clé OpenRouter se termine et ce qu’il reste à dépenser dessus.** La console prévient sept jours avant la date de fin, et en rouge quand la clé est refusée ou épuisée.
 - **Le guide décrit une installation avec OpenRouter seul, du début à la fin.** Sans compte Claude ni clé Anthropic : « With OpenRouter alone », dans la page des serveurs.
 
+### Changed
+
+- **Le tableau, l’application de bureau et les statistiques répondent bien plus vite quand vous avez beaucoup de tickets.** Sur 3 000 tickets, le tableau passe de 61 à 7 ms, l’icône du bureau de 67 à 11 ms et les statistiques de 885 à 284 ms. Pendant ces calculs la console ne répondait à personne d’autre : elle attend donc moins partout. Ce qui s’affiche ne change pas.
+
 ### Fixed
 
 - **Choisir Claude Code CLI sans y être connecté n’arrête plus Ponos.** Si une clé OpenRouter ou Anthropic répond déjà, elle reste en place tant que Claude Code n’est pas connecté : la première connexion le dit, et les réglages préviennent avant l’enregistrement, puis le refusent. Une installation neuve sans clé se comporte comme avant.

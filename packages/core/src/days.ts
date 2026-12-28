@@ -11,7 +11,12 @@ const DAY = 24 * 3_600_000
 /** The day a moment falls on here, "" for none. */
 export function localDay(stamp: string): string {
   const moment = parseTimestamp(stamp, "local")
-  return moment ? localStamp(moment).slice(0, 10) : ""
+  return moment ? dayOf(moment) : ""
+}
+
+/** The same, of a moment already read. */
+export function dayOf(moment: Date): string {
+  return localStamp(moment).slice(0, 10)
 }
 
 /** Whether this is a day of the calendar: the 31st of February is none. */
