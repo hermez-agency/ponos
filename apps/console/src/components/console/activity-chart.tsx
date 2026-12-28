@@ -25,9 +25,21 @@ import { cn } from "@/lib/utils"
  * Still an SVG drawn in the pixels it is given and nothing a chart library
  * would add: a few quiet rules, a legend, the day's three numbers under the
  * pointer, and the same numbers in a table a screen reader reads instead.
+ *
+ * What the axes say is HTML laid over the SVG, never `<text>` in it: WebKitGTK,
+ * the engine of the desktop application, paints SVG text again at every frame
+ * of whatever moves above it, and the chart stays behind a ticket's window —
+ * which opened in half a second and scrolled at six frames a second.
  */
 
 const MARGIN = { top: 12, bottom: 24, side: 34 }
+
+/** A figure or a date of the axes: one line, as tall as its letters. */
+const AXIS = "absolute font-mono text-[0.65rem] leading-none whitespace-nowrap"
+/** From the top of such a line to its baseline, and from a rule to the baseline of its figure. */
+const [ASCENT, DROP] = [0.85, 0.32]
+/** Where the line starts for its text to be centred on a rule. */
+const centred = (rule: number) => `calc(${rule}px - ${ASCENT - DROP}em)`
 
 /** A step for the rules that lands on a round number: 1, 2, 5, 10, 20… */
 function niceStep(rough: number): number {
@@ -165,65 +177,15 @@ export function ActivityChart({
             data-slot="activity-chart"
           >
             {rules.map((value) => (
-              <g key={value}>
-                <line
-                  x1={margin.left}
-                  x2={width - margin.right}
-                  y1={y(value, left)}
-                  y2={y(value, left)}
-                  className="stroke-border"
-                  strokeDasharray={value === 0 ? undefined : "2 4"}
-                />
-                <text
-                  x={margin.left - 8}
-                  y={y(value, left)}
-                  dy="0.32em"
-                  textAnchor="end"
-                  className="fill-muted-foreground font-mono text-[0.65rem]"
-                >
-                  {number(value)}
-                </text>
-              </g>
-            ))}
-
-            {others.map((value) => (
-              <text
+              <line
                 key={value}
-                x={width - margin.right + 8}
-                y={y(value, right)}
-                dy="0.32em"
-                textAnchor="start"
-                className="font-mono text-[0.65rem]"
-                style={{ fill: "var(--series-3)" }}
-              >
-                {number(value)}
-              </text>
-            ))}
-
-            {dollars.map((value) => (
-              <text
-                key={value}
-                x={width - margin.right + 8 + (apart ? MARGIN.side : 0)}
-                y={y(value, dear)}
-                dy="0.32em"
-                textAnchor="start"
-                className="font-mono text-[0.65rem]"
-                style={{ fill: "var(--series-4)" }}
-              >
-                {money(value, 0)}
-              </text>
-            ))}
-
-            {ticks.map((index) => (
-              <text
-                key={index}
-                x={x(index)}
-                y={height - 6}
-                textAnchor={points.length > 1 && index === points.length - 1 ? "end" : "middle"}
-                className="fill-muted-foreground font-mono text-[0.65rem]"
-              >
-                {day(points[index])}
-              </text>
+                x1={margin.left}
+                x2={width - margin.right}
+                y1={y(value, left)}
+                y2={y(value, left)}
+                className="stroke-border"
+                strokeDasharray={value === 0 ? undefined : "2 4"}
+              />
             ))}
 
             {hovered !== null ? (
@@ -299,6 +261,58 @@ export function ActivityChart({
               </>
             ) : null}
           </svg>
+        ) : null}
+
+        {/* Cut at the chart's box, as the SVG cuts what it draws, and out of the pointer's way. */}
+        {width > 0 ? (
+          <div className="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden data-slot="activity-axes">
+            {rules.map((value) => (
+              <span
+                key={`left-${value}`}
+                className={cn(AXIS, "text-muted-foreground")}
+                style={{ right: width - margin.left + 8, top: centred(y(value, left)) }}
+              >
+                {number(value)}
+              </span>
+            ))}
+
+            {others.map((value) => (
+              <span
+                key={`right-${value}`}
+                className={AXIS}
+                style={{ left: width - margin.right + 8, top: centred(y(value, right)), color: "var(--series-3)" }}
+              >
+                {number(value)}
+              </span>
+            ))}
+
+            {dollars.map((value) => (
+              <span
+                key={`dollars-${value}`}
+                className={AXIS}
+                style={{
+                  left: width - margin.right + 8 + (apart ? MARGIN.side : 0),
+                  top: centred(y(value, dear)),
+                  color: "var(--series-4)",
+                }}
+              >
+                {money(value, 0)}
+              </span>
+            ))}
+
+            {ticks.map((index) => {
+              const last = points.length > 1 && index === points.length - 1
+              return (
+                <span
+                  key={`day-${index}`}
+                  className={cn(AXIS, "text-muted-foreground", !last && "-translate-x-1/2")}
+                  style={{ top: `calc(${height - 6}px - ${ASCENT}em)`, ...(last ? { right: width - x(index) } : { left: x(index) }) }}
+                >
+                  {day(points[index])}
+                </span>
+              )
+            })}
+          </div>
         ) : null}
 
         {hovered !== null && at ? (
