@@ -118,7 +118,6 @@ export const SETUP_FRENCH: Record<string, string> = {
   "claude is not installed": "Claude Code n'est pas installé",
   "Claude Code is not installed": "Claude Code n'est pas installé",
   "not signed in": "pas connecté",
-  "the sessions run on OpenRouter: name its slugs": "les sessions passent par OpenRouter : nomme ses modèles par leur slug",
   "No Anthropic API key is set.": "Aucune clé API Anthropic n'est renseignée.",
   "No OpenRouter key is set.": "Aucune clé OpenRouter n'est renseignée.",
   "{{name}} is not installed": "{{name}} n'est pas installé",

@@ -98,7 +98,7 @@ function pending(client: DatabaseSync, migrations: readonly Migration[]): string
   if (before.length > 0 || done === null) {
     throw new TooOld(
       `${path} is at schema version ${found} and has not been through ${before.join(", ") || "the naming of its migrations"}: ` +
-        "open it once with the last Python version of Ponos, which brings it up to date",
+        "open it once with the last Python version of Ponos (1.1.0), which brings it up to date",
     )
   }
   return missing

@@ -238,7 +238,7 @@ def the_summary_does_not_count_gh_among_what_this_machine_lacks() -> None:
         original = prerequisites.check
         prerequisites.check = lambda state, minimum: needs  # type: ignore[assignment]
         try:
-            return web_setup._machine(0)
+            return web_setup._machine(0, keyed=False)
         finally:
             prerequisites.check = original
 

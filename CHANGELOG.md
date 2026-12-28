@@ -16,8 +16,11 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-28
+
 ### Added
 
+- **Ponos peut passer sur Node, sans Python : `ponos update --node`, et `ponos update --back` pour revenir.** La commande ne fait quelque chose qu’une fois la version Node publiée ; elle essaie la nouvelle version sur une copie de votre tableau et défait tout si elle ne tient pas. La 1.1.0 est la dernière version Python, et le passage obligé.
 - **Chaque étape d’un workflow choisit le type, le modèle, l’effort et la relecture de son ticket.** Sous le texte d’un prompt, les mêmes choix que dans une récurrence. Un type choisi n’est plus deviné, donc le ticket ne se bloque plus sur cette question ; **Relecture : Jamais** le valide dès que sa session réussit. Vides, rien ne change, et vos workflows déjà enregistrés se lancent comme avant. Comme une récurrence, un workflow ne donne ni Fable ni l’effort maximum.
 - **Un workflow se lance aussi depuis une récurrence ou depuis un ticket.** Une récurrence choisit ce qu’elle lance : un ticket (par défaut, comme avant) ou un workflow, qui n’est pas relancé tant que son exécution précédente est ouverte. Sur la page d’un ticket, **Lancer un workflow** donne sa mission et son résultat au premier nœud ; le ticket liste ses exécutions, et chacune renvoie vers lui.
 - **Une page Workflows : des prompts enchaînés, lancés d’un bouton.** Vous dessinez un schéma de prompts, de conditions (si) et d’aiguillages pour un projet, puis **Lancer** : chaque prompt devient un ticket ordinaire au moment de son tour et reçoit le résultat du précédent. Le schéma de l’exécution montre où l’on en est, la branche suivie, la branche ignorée et un lien vers chaque ticket.
@@ -42,6 +45,8 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 ### Fixed
 
+- **Avec OpenRouter ou une clé API, la console ne dit plus qu’il manque quelque chose.** La première connexion et le diagnostic demandaient des identifiants de modèle qu’on ne pouvait pas donner, et un `claude auth login` inutile.
+- **`ponos doctor` voit le démon lancé en arrière-plan là où systemd ne répond pas** (WSL, conteneur, session SSH).
 - **`ponos update` ne se heurte plus à la recherche de version de la console.** Juste après une installation, la console, le démon et la commande cherchaient la dernière version en même temps, et la commande pouvait répondre « Another git process seems to be running ». Chacun attend maintenant son tour.
 - **Sur un téléphone, le tableau garde ses colonnes quand vous revenez d’un projet.** La page d’un projet y montre ses tickets en liste, et cette liste était retenue comme si vous l’aviez choisie : au retour, le tableau s’ouvrait parfois en liste lui aussi.
 - **La zone de message ne perd plus de caractères en saisie très rapide.** Tapés sans pause (saisie automatisée, par exemple), des caractères s'inséraient puis disparaissaient. Ils restent tous ; le menu des commandes `>` ne change pas.

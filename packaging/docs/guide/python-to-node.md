@@ -13,15 +13,17 @@ goes on working. You choose the moment.
 | Your installation | Move | Go back |
 | --- | --- | --- |
 | made by `install.sh`: Linux, a Mac, WSL | `ponos update --node` | `ponos update --back` |
-| Docker or Dokploy | the image's new number, then a redeploy | the old number, then a redeploy |
+| Docker or Dokploy | `1.1.0`, then `2.0.0`: two redeploys | `1.1.0`, then a redeploy |
 
 A new installation has nothing to do here: [the install line](../README.md#install-it) installs
 the version on Node.
 
 ## Before
 
-- **Update first**: `ponos update` brings the last Python version, the one that knows the way.
-  `ponos update --help` then lists `--node`.
+- **Go through 1.1.0, the last Python version.** It is the one that knows the way, and that brings
+  the board up to date: the version on Node refuses a board that 1.0.1 or an earlier version left.
+  `ponos update` takes it — `ponos update --help` then lists `--node`. Just after an installation,
+  an update may answer « Another git process seems to be running »: try again a minute later.
 - **Let the tickets in progress finish**, or save them with `ponos pause --now`: the move refuses
   to start while one is running. If you paused, type `ponos resume` once it is done.
 - **Open a terminal on the machine itself.** The console's own terminal and command bar stop with
@@ -58,7 +60,11 @@ keep its `.sha256` beside it and the sum is checked too. An installation that fo
 
 ## With Docker or Dokploy
 
-The volumes, the variables and the port stay the same. Only the number of the image changes.
+The volumes, the variables and the port stay the same. Only the number of the image changes, twice:
+**first `1.1.0`**, the last Python image, started once and seen to work, **then `2.0.0`**. An image
+on Node given the volumes of 1.0.1 or earlier stops at its trial, with the volumes as they were.
+A compose file that follows `latest` has had 1.1.0 once it has been pulled since its release:
+check with `docker compose exec ponos ponos --version`.
 
 - **Docker**: in `compose.yaml`, `image: ghcr.io/hermez-agency/ponos:<version>`, then
   `docker compose pull && docker compose up -d`.
@@ -104,7 +110,9 @@ entries, since both versions read the same files. The copy of `before-node-<date
 the Python version can no longer read the board; the command says what it puts back, and sets the
 newer file aside in that same folder without deleting it.
 
-With Docker or Dokploy, put the old number back and redeploy.
+With Docker or Dokploy, put `1.1.0` and redeploy. Not an earlier number: 1.0.1 does not read a board
+that 1.1.0 or a version on Node has been through. It starts, then refuses every request, and leaves
+the board as it is — put `1.1.0` and it works again.
 
 You can cross again later with `ponos update --node`.
 

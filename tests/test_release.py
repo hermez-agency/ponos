@@ -2057,6 +2057,23 @@ def the_version_is_rewritten_where_the_product_reads_it() -> None:
 
 
 @case
+def the_lock_says_the_version_too() -> None:
+    """`uv.lock` repeats the project's version, and CI runs `uv sync --locked`."""
+    assert release.read_lock_version() == release.read_version(), "uv.lock lags"
+    with tempfile.TemporaryDirectory() as directory:
+        lock = Path(directory) / "uv.lock"
+        original = release.LOCK.read_text(encoding="utf-8")
+        lock.write_text(original, encoding="utf-8")
+        release.write_lock_version("9.9.9", lock)
+        assert release.read_lock_version(lock) == "9.9.9"
+        before = f'name = "ponos"\nversion = "{release.read_version()}"'
+        assert (
+            lock.read_text(encoding="utf-8").replace('name = "ponos"\nversion = "9.9.9"', before)
+            == original
+        )
+
+
+@case
 def the_project_file_says_the_version_the_product_says() -> None:
     """`pyproject.toml` must name a version, and it is a copy of `__version__`.
 

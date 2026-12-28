@@ -88,7 +88,6 @@ from .check import _first_line as _first_line
 from .check import _fix as _fix
 from .check import _installing as _installing
 from .claude import CLAUDE_INSTALL as CLAUDE_INSTALL
-from .claude import CLAUDE_MODELS as CLAUDE_MODELS
 from .claude import MINIMUM_CLAUDE as MINIMUM_CLAUDE
 from .claude import _claude as _claude
 from .claude import _claude_version as _claude_version

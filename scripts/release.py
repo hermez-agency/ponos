@@ -11,8 +11,8 @@
     python3 scripts/release.py catalogue         whether that catalogue is behind the last release
 
 The version lives in `__version__`, in `src/ponos/__init__.py` — and is copied
-into `pyproject.toml`, which the Python tools require to say one; `bump` writes
-both and `check` refuses a tree where they differ. The notes live in exactly one
+into `pyproject.toml`, which the Python tools require to say one, and `uv.lock`,
+which repeats it; `bump` writes all three and `check` refuses a tree where they differ. The notes live in exactly one
 place, `CHANGELOG.md`. Everything else is derived: the tag is `v` and the version, the
 release title is the name and the version, the release body is the changelog
 section. Nothing here invents a number or writes prose; it moves what a human
@@ -61,6 +61,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 INIT = ROOT / "src" / "ponos" / "__init__.py"
 PYPROJECT = ROOT / "pyproject.toml"
+LOCK = ROOT / "uv.lock"
 CHANGELOG = ROOT / "CHANGELOG.md"
 BLUEPRINT = ROOT / "docker" / "dokploy"
 
@@ -177,6 +178,28 @@ def write_project_version(version: str, pyproject: Path | None = None) -> None:
     )
     if count != 1:
         raise Problem(f"no version to rewrite in {path}")
+    path.write_text(text, encoding="utf-8")
+
+
+# uv writes the project's own version in its lock too, and `uv sync --locked`, which CI
+# runs, refuses a lock that lags: the commit of a release would be red, and never tagged.
+LOCKED_VERSION = re.compile(rf'^(name = "{NAME}"\nversion = ")([^"]+)(")', re.MULTILINE)
+
+
+def read_lock_version(lock: Path | None = None) -> str:
+    match = LOCKED_VERSION.search((lock or LOCK).read_text(encoding="utf-8"))
+    return match.group(2) if match else ""
+
+
+def write_lock_version(version: str, lock: Path | None = None) -> None:
+    path = lock or LOCK
+    text, count = LOCKED_VERSION.subn(
+        lambda match: match.group(1) + version + match.group(3),
+        path.read_text(encoding="utf-8"),
+        count=1,
+    )
+    if count != 1:
+        raise Problem(f"no version of {NAME} to rewrite in {path}")
     path.write_text(text, encoding="utf-8")
 
 
@@ -480,10 +503,12 @@ def command_bump(arguments: argparse.Namespace) -> int:
     CHANGELOG.write_text(text, encoding="utf-8")
     write_version(version)
     write_project_version(version)
+    write_lock_version(version)
     write_pins(version)
     print(f"{current} → {version}  ({date})")
     print(f"  {INIT.relative_to(ROOT)}")
     print(f"  {PYPROJECT.relative_to(ROOT)}")
+    print(f"  {LOCK.relative_to(ROOT)}")
     print(f"  {CHANGELOG.relative_to(ROOT)}")
     print(f"  {BLUEPRINT.relative_to(ROOT)}/")
     print("\nthe site's /changelog/ follows overnight, once this is on main; now:")
@@ -509,6 +534,9 @@ def command_check(arguments: argparse.Namespace) -> int:
         problems.append(
             f"pyproject.toml says {read_project_version() or 'no version'}, not {version}"
         )
+
+    if read_lock_version() != version:
+        problems.append(f"uv.lock says {read_lock_version() or 'no version'}, not {version}")
 
     for name, pinned in read_pins().items():
         if pinned != version:

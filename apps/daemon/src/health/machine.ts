@@ -464,7 +464,9 @@ async function holderChecks(
       "The daemon starts with the container (`ponos daemon`): {{places}} place(s), the board looked at again every {{interval}}s at the latest."
     return [check("machine.runner", "ok", "Runner", said, { params })]
   }
-  if (!which("systemctl")) {
+  // The command alone says nothing: WSL, a container or an SSH session often have it
+  // and no user session behind it, and `install.sh` then runs the daemon in the background.
+  if (!which("systemctl") || !(await run(["systemctl", "--user", "show-environment"], { timeout: 5 })).ok) {
     if (scheduler(state)) {
       const said = "No systemd here: `ponos daemon` runs in the background, {{places}} place(s)."
       return [check("machine.runner", "ok", "Runner", said, { params })]

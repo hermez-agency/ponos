@@ -263,8 +263,6 @@ export const HEALTH_FRENCH: Record<string, string> = {
   "Run `{{repair}}` to make it again.": "Lancez `{{repair}}` pour le refaire.",
   "Schedule “{{schedule}}”": "Récurrence « {{schedule}} »",
   "Secrets": "Secrets",
-  "Sessions go through OpenRouter: name its slug in runner.ideas_model.": "Les sessions passent par OpenRouter : nommez son identifiant dans runner.ideas_model.",
-  "Sessions go through OpenRouter: name its slugs in runner.auto_model_*.": "Les sessions passent par OpenRouter : nommez ses identifiants dans runner.auto_model_*.",
   "Set both web.email and web.password, or neither.": "Renseignez web.email et web.password, ou aucun des deux.",
   "Start Ponos once (`ponos run`, or the console) to move them.": "Lancez Ponos une fois (`ponos run`, ou la console) pour les déplacer.",
   "Stop the runner and the console.": "Arrêtez le runner et la console.",

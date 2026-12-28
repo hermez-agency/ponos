@@ -18,9 +18,6 @@ MINIMUM_CLAUDE = (2, 0, 0)
 CLAUDE_INSTALL = "https://docs.claude.com/en/docs/claude-code/setup"
 
 
-CLAUDE_MODELS = {"haiku", "sonnet", "opus", "fable"}
-
-
 def _claude(config: config_module.Config) -> list[Check]:
     binary = session.available()
     found: list[Check] = []
@@ -191,7 +188,6 @@ def _provider(config: config_module.Config, *, installed: bool) -> list[Check]:
 def _models(config: config_module.Config) -> list[Check]:
     """Which model a ticket runs on when it names none, and who finds the ideas."""
     runner = config.runner
-    routed = bool(config.openrouter.key and config.openrouter.route_sessions)
     found: list[Check] = []
     if runner.auto_model:
         grid = runner.model_grid()
@@ -217,15 +213,6 @@ def _models(config: config_module.Config) -> list[Check]:
                     "runner.auto_model_escalate = false: a failed run comes back on the same model.",
                 )
             )
-        if routed and any(grid.model(level) in CLAUDE_MODELS for level in models.LEVELS):
-            found.append(
-                _check(
-                    "claude.model",
-                    WARN,
-                    "Models",
-                    "Sessions go through OpenRouter: name its slugs in runner.auto_model_*.",
-                )
-            )
     else:
         found.append(
             _check(
@@ -245,15 +232,6 @@ def _models(config: config_module.Config) -> list[Check]:
             params={"model": runner.ideas_model or "the CLI's default model"},
         )
     )
-    if routed and runner.ideas_model in CLAUDE_MODELS:
-        found.append(
-            _check(
-                "claude.ideas",
-                WARN,
-                "Ideas model",
-                "Sessions go through OpenRouter: name its slug in runner.ideas_model.",
-            )
-        )
     # Fable is a choice of a person on a ticket, never a setting.
     found.append(
         _check(

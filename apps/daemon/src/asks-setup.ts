@@ -11,7 +11,7 @@ import { mkdirSync, statSync } from "node:fs"
 import { basename } from "node:path"
 
 import { Invalid, trim } from "@ponos/core"
-import { ChannelError, type Config, type Http, modelGrid, PROVIDERS } from "@ponos/core/agent"
+import { ChannelError, type Config, type Http, PROVIDERS } from "@ponos/core/agent"
 
 import { openChannels } from "./channels/open.ts"
 import type { Ask } from "./control.ts"
@@ -38,7 +38,6 @@ const NEAR = 2
 const GH_TIMEOUT = 15
 const GH_LOGIN = "gh auth login"
 /** Claude's own names, which OpenRouter does not know. */
-const CLAUDE_NAMES = new Set(["haiku", "sonnet", "opus", "fable"])
 
 const said = (value: unknown) => String(value ?? "")
 const isProvider = (one: string): one is Provider => PROVIDERS.some((known) => known === one)
@@ -118,7 +117,11 @@ async function githubAccount({ access, apps, machine }: Runner) {
 
 /** What this machine lacks — `gh` aside: optional, and said on GitHub's line. */
 async function machineNeeds({ config, state }: Runner) {
-  const needs = (await prerequisites(state, config.runner.min_free_disk_mb)).filter(({ name }) => name !== "gh")
+  // A key answers the sessions on its own: no account to sign the CLI into.
+  const keyed = providerOf(config) !== "cli"
+  const needs = (await prerequisites(state, config.runner.min_free_disk_mb)).filter(
+    ({ name }) => name !== "gh" && !(keyed && name === "claude login"),
+  )
   const lacking = needs.filter(({ ok }) => !ok)
   const worst = lacking.some(({ required }) => required) ? "error" : "missing"
   return { state: lacking.length > 0 ? worst : "ok", needs }
@@ -145,14 +148,7 @@ async function shownProvider(config: Config) {
   return { ...shown, state: "missing", said: login.said.replace(/^not signed in — /, "") }
 }
 
-function shownModel({ openrouter, runner, ...config }: Config) {
-  const { auto_model: auto, model } = runner
-  const shown = { state: "ok", model, auto, said: "" }
-  if (providerOf({ ...config, openrouter }) !== "openrouter" || !openrouter.route_sessions) return shown
-  const chosen = auto ? Object.values(modelGrid(runner).models) : []
-  if (![model, ...chosen].some((name) => CLAUDE_NAMES.has(said(name)))) return shown
-  return { ...shown, state: "error", said: "the sessions run on OpenRouter: name its slugs" }
-}
+const shownModel = ({ runner }: Config) => ({ state: "ok", model: runner.model, auto: runner.auto_model, said: "" })
 
 async function workspaceShown(root: string) {
   makeWorkspace(root)

@@ -11,6 +11,7 @@ import os
 import shlex
 import shutil
 import socket
+import subprocess
 import sys
 from datetime import datetime
 
@@ -767,6 +768,20 @@ def _load(config: config_module.Config) -> list[Check]:
     ]
 
 
+def _user_systemd() -> bool:
+    """Whether systemd's user session answers."""
+    try:
+        said = subprocess.run(
+            ["systemctl", "--user", "show-environment"],
+            capture_output=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return said.returncode == 0
+
+
 def _runner(config: config_module.Config) -> list[Check]:
     """What holds the places, how many there are, and how a session is let loose."""
     runner = config.runner
@@ -786,7 +801,9 @@ def _runner(config: config_module.Config) -> list[Check]:
                 params=every,
             )
         )
-    elif not shutil.which("systemctl"):
+    # The command alone says nothing: WSL, a container or an SSH session often have it
+    # and no user session behind it, and `install.sh` then runs the daemon in the background.
+    elif not shutil.which("systemctl") or not _user_systemd():
         if state.scheduler():
             found.append(
                 _check(

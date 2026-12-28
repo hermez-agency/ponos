@@ -1,5 +1,5 @@
 diff --git a/guide/server.md b/guide/server.md
-index 5c90ae28df30bf5189fdca3582353cf460a6ce69..ced9009193b0817c184399a03612df69469f02ac 100644
+index 5c90ae28df30bf5189fdca3582353cf460a6ce69..8a143b30efe1b7ef79965c2816328861853a86f7 100644
 --- a/guide/server.md
 +++ b/guide/server.md
 @@ -98,12 +98,13 @@ installation code then the password are what stand between the Internet and the
@@ -65,7 +65,7 @@ index 5c90ae28df30bf5189fdca3582353cf460a6ce69..ced9009193b0817c184399a03612df69
  4. Check the version at the foot of the console's menu.
  
 +**The first start of a new image tries it on a copy of the board**, and *Logs* says so. If it
-+fails, the container stops there with the volumes as they were: put the old number back and
++fails, the container stops there with the volumes as they were: put the number that ran before back (`1.1.0`, the last Python image) and
 +deploy. Coming from an image on Python (`1.x`), read
 +[Moving from Python to Node](python-to-node.md#with-docker-or-dokploy) first.
 +

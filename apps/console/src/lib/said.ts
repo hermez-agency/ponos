@@ -27,7 +27,6 @@ export const PLAIN: readonly string[] = [
   "gh is not installed",
   "claude is not installed",
   "not signed in",
-  "the sessions run on OpenRouter: name its slugs",
   "Claude Code is not installed",
 ]
 

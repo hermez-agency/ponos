@@ -120,6 +120,17 @@ test.describe("where the page was scrolled to", () => {
 
   const scrollY = (page: Page) => page.evaluate(() => window.scrollY)
 
+  /* What arrives above the board after its cards — the figures, then the health band (the
+   * test's workspace does not exist) — moves the scroll with it, and would be read as the
+   * window having moved the page.
+   */
+  async function bands(page: Page) {
+    await expect(page.getByTestId("health-band")).toBeVisible()
+    const figures = page.locator('[data-slot="statistics-band"]')
+    await expect(figures).toBeVisible()
+    await expect(figures).not.toContainText("Counting the tickets")
+  }
+
   /** The page scrolled until `target` is near the top of the screen; how far that is. */
   // Until the page has settled: a click on what still slides in is preceded by a scroll of Playwright's own.
   async function scrollTo(page: Page, target: Locator) {
@@ -141,6 +152,7 @@ test.describe("where the page was scrolled to", () => {
   ]) {
     test(`a ticket opened and closed over ${name} leaves it there`, async ({ page }) => {
       await open(page, path)
+      await bands(page)
       const before = await scrollTo(page, page.getByRole("link", { name: "A long ticket" }))
       await openLong(page)
       expect(await scrollY(page)).toBe(before)
@@ -165,6 +177,7 @@ test.describe("where the page was scrolled to", () => {
 
     await page.goto("/?view=console/tickets/list&variant=calendar")
     const event = page.locator('[data-slot="ticket-agenda"] button', { hasText: title })
+    await bands(page)
     const before = await scrollTo(page, event)
     await event.click()
     await expect(window_(page)).toBeVisible()
