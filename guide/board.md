@@ -499,7 +499,7 @@ as a model somebody chose:
 when it comes back, and its comment says so (`runner.auto_model_escalate`). Once: the next
 attempt keeps that model rather than climbing to the top of the price list. A ticket
 stopped by the quota carries its session on with the model it began on. What a run was
-chosen and how it ended is kept in the local journal. Through OpenRouter, name its slugs in the four levels.
+chosen and how it ended is kept in the local journal. Through OpenRouter, the Claude names of the four levels are served as they are.
 
 **Fable only when you choose it.** It costs far more than Opus, so it runs only when a person
 sets a ticket's `Model` to `fable` — in *New ticket* (never preselected), in the console's API
