@@ -1,11 +1,12 @@
 /** The Claude Code group: the binary, its version, who answers the sessions, the models — `health/claude.py`. */
 
 import { INSTEAD_OF_FABLE, LEVELS, modelOf } from "@ponos/core"
-import { type Config, modelGrid } from "@ponos/core/agent"
+import { type Config, modelGrid, spareProvider } from "@ponos/core/agent"
+import { localMoment } from "@ponos/db"
 
-import { describeProvider, PROVIDER_NAMES, providerOf, providerProblem } from "../provider.ts"
+import { checkOpenrouterKey, describeProvider, PROVIDER_NAMES, providerOf, providerProblem } from "../provider.ts"
 import { run, which } from "../shell.ts"
-import { check, type HealthCheck, type HealthDesk, installing, PROBE_TIMEOUT } from "./check.ts"
+import { check, fix, type HealthCheck, type HealthDesk, installing, PROBE_TIMEOUT } from "./check.ts"
 
 /**
  * A floor, not a measurement: a Claude Code older than this is reported before a ticket finds
@@ -14,6 +15,21 @@ import { check, type HealthCheck, type HealthDesk, installing, PROBE_TIMEOUT } f
 const MINIMUM = [2, 0, 0]
 const INSTALL = "https://docs.claude.com/en/docs/claude-code/setup"
 const CLI_DEFAULT = "the CLI's default model"
+
+/**
+ * Said and offered when the CLI is signed out and a key could answer in its place. Never done
+ * unasked: it changes who is billed.
+ */
+const SPARE_SAID =
+  "Claude Code is not signed in: no ticket starts. The {{name}} key saved here can answer instead."
+export const SPARE_NAMES = { openrouter: "OpenRouter", api_key: "Anthropic" } as const
+const SPARE_LABELS = { openrouter: "Use OpenRouter", api_key: "Use the Anthropic key" } as const
+const SPARE_CONFIRM =
+  "The sessions run on {{name}} from now on, billed there as they are used rather than on your Claude subscription. You can change it back in Settings › Models and costs."
+
+const OPENROUTER_KEYS = "https://openrouter.ai/settings/keys"
+/** How long before an OpenRouter key ends the health page starts to say it, in seconds. */
+const KEY_ENDING = 7 * 24 * 3600
 
 type Asked = Pick<HealthDesk, "config" | "login" | "usage">
 
@@ -49,8 +65,8 @@ async function installedVersion(path: string): Promise<HealthCheck> {
 
 /**
  * Which account the sessions run on, and whether it would answer. No key leaves this machine
- * here: a key is said to be there or not, and whether Anthropic or OpenRouter accept it is the
- * first connection's question, asked while somebody is there to fix it.
+ * here: a key is said to be there or not. OpenRouter is asked about its own in `openrouterChecks`;
+ * whether Anthropic accepts one is the first connection's question, asked while somebody is there.
  */
 export async function providerChecks({ config, login, usage }: Asked, installed: boolean): Promise<HealthCheck[]> {
   const answering = providerOf(config)
@@ -78,7 +94,12 @@ export async function providerChecks({ config, login, usage }: Asked, installed:
   if (!installed) return [chosen]
   const { ok, said } = await login()
   if (!ok) {
-    const out = check("claude.login", "error", title, "Claude Code is not signed in.", {
+    const spare = spareProvider(config)
+    const out = check("claude.login", "error", title, spare ? SPARE_SAID : "Claude Code is not signed in.", {
+      ...(spare && {
+        params: { name: SPARE_NAMES[spare] },
+        fix: fix("use_provider", SPARE_LABELS[spare], SPARE_CONFIRM, [], spare),
+      }),
       cause: "No account was connected to the CLI on this machine.",
       steps: ["In a terminal on this machine, run `claude auth login` and follow the link."],
       evidence: said,
@@ -119,6 +140,39 @@ async function usageCheck(usage: Asked["usage"]): Promise<HealthCheck> {
       steps: ["Run a session of Claude Code once so that it refreshes its sign-in."],
     },
   )
+}
+
+/**
+ * When the OpenRouter key ends and what is left on it, asked of OpenRouter. An error only when
+ * the sessions run there: a key that is merely available to them stops no ticket.
+ */
+export async function openrouterChecks({ config, http }: Pick<HealthDesk, "config" | "http">): Promise<HealthCheck[]> {
+  const { base_url, key } = config.openrouter
+  if (!key) return []
+  const bad = providerOf(config) === "openrouter" ? "error" : "warn"
+  const title = "OpenRouter key"
+  const renew = "Create a key on OpenRouter, then put it in Settings › Models and costs › OpenRouter key."
+  const { endsAt, left, ok, said } = await checkOpenrouterKey(http, key, base_url)
+  if (said === "OpenRouter refused this key") {
+    const details = { cause: "The key has ended, or was deleted.", steps: [renew], url: OPENROUTER_KEYS }
+    return [check("claude.openrouter", bad, title, "OpenRouter refuses this key.", details)]
+  }
+  if (!ok) return [check("claude.openrouter", "warn", title, "OpenRouter could not say how this key stands.", { evidence: said })]
+  const remains = endsAt - Date.now() / 1000
+  const ending = endsAt > 0 && remains < KEY_ENDING
+  const spent = left !== null && left <= 0
+  const steps = [...(spent ? ["Raise the limit of this key on OpenRouter."] : []), ...(ending ? [renew] : [])]
+  const params = {
+    ...(endsAt && { end: localMoment(new Date(endsAt * 1000)).slice(0, 10) }),
+    ...(left !== null && { left: `$${Math.max(left, 0).toFixed(2)}` }),
+  }
+  const state = spent || (ending && remains <= 0) ? bad : ending ? "warn" : "ok"
+  return [check("claude.openrouter", state, title, standing(endsAt > 0, left !== null), { params, steps, url: steps.length > 0 ? OPENROUTER_KEYS : "" })]
+}
+
+function standing(ends: boolean, limited: boolean): string {
+  if (ends) return limited ? "Ends on {{end}}, {{left}} left to spend." : "Ends on {{end}}, with no spending limit."
+  return limited ? "No end date, {{left}} left to spend." : "No end date and no spending limit."
 }
 
 /** Which model a ticket runs on when it names none, and who finds the ideas. */

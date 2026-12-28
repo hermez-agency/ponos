@@ -2207,6 +2207,8 @@ export const FRENCH: Record<string, string> = {
     "« {{name}} » ne correspond à rien — remplissez-la, ou retirez la ligne.",
   "“{{name}}” is named twice": "« {{name}} » apparaît deux fois.",
   "no such setting: {{name}}": "Ce réglage n'existe pas : {{name}}",
+  "Claude Code is not signed in: the sessions stay on {{name}}, which answers them. Sign in first, then choose it again.":
+    "Claude Code n'est pas connecté : les sessions restent sur {{name}}, qui leur répond. Connectez-le d'abord, puis choisissez-le à nouveau.",
   "no such session": "Cette conversation n'existe pas.",
   "a session needs a title": "Une conversation a besoin d'un titre.",
   "no such attachment: {{identifier}} — it was removed, or the conversation is over": "Ce fichier n'existe pas : {{identifier}} — il a été retiré, ou la conversation est terminée.",

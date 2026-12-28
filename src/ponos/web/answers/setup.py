@@ -53,6 +53,8 @@ class ProviderChecked(Checked):
     """For the CLI only: is `claude` on the PATH at all."""
     install: str = omitted()
     """For the CLI only: what to run in a terminal to install it."""
+    kept: str = omitted()
+    """For the CLI only: the provider left in use while nobody is signed in, empty for none."""
 
 
 class ClaudeLogin(Checked):

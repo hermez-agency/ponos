@@ -187,10 +187,11 @@ def _telegram(api: Api, report: Report, token: str) -> str:
 def save_provider(api: Api, payload: dict[str, Any]) -> dict[str, Any]:
     """The provider step: checked first, written only once it answers.
 
-    The CLI is the exception, because what it needs is not typed here: it is
-    written at once, and the page asks again — `claude_login` — once somebody
-    has run the command in a terminal. A key that is refused is not written: a
-    key that does not work, saved, is a ticket that fails on it in the night.
+    A key that is refused is not written: a key that does not work, saved, is
+    a ticket that fails on it in the night. Nor is the CLI while nobody is
+    signed in to it and another provider answers: that one stays, named in
+    `kept`, and the page asks again — `claude_login` — once somebody has run
+    the command in a terminal. With no other, the CLI is written at once.
 
     `save: false` is the Test button of the settings: the same check — of the
     key just typed, else of the one the runner would hand a session — and
@@ -203,9 +204,11 @@ def save_provider(api: Api, payload: dict[str, Any]) -> dict[str, Any]:
     values: dict[str, object] = {"claude.provider": which}
     keep = payload.get("save", True) is not False
     if which == "cli":
-        if keep:
+        login = claude_login()
+        standing = "" if login["ok"] else provider.standing(api.config)
+        if keep and not standing:
             api.save_settings({"settings": values})
-        return claude_login()
+        return {**login, "kept": provider.NAMES[standing] if standing else ""}
     if which == "api_key":
         check = provider.api_key(key or api.config.claude.api_key)
         if key:

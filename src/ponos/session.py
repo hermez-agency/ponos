@@ -349,6 +349,10 @@ def launch(
     # A queue for the messages a person sends while it runs, and the hooks that
     # read it: only a session of a ticket's work, which is what one corrects.
     steered = steering.prepare(session_id) if steerable else None
+    if not model and (resume or fork):
+        model = resumed_model(
+            fork[0] if fork else session_id, {**inheritable(os.environ), **(environment or {})}
+        )
     command = _command(
         binary,
         session_id,
@@ -908,6 +912,37 @@ def reap(target: subprocess.Popen[str] | int) -> None:
 
 
 PROJECTS = config.claude_dir() / "projects"
+
+
+def resumed_model(session_id: str, environment: dict[str, str]) -> str:
+    """The model to name for a session resumed without one: "default", or "" to name none.
+
+    Claude Code resumes a session on the model it last used. When that is an
+    OpenRouter slug and OpenRouter does not answer this session — the provider
+    was changed since — nobody knows the name: it goes back to the default of
+    whoever answers now, rather than to the bill of a provider left behind.
+    """
+    if "ANTHROPIC_BASE_URL" in environment:
+        return ""
+    last = ""
+    try:
+        for path in PROJECTS.glob(f"*/{session_id}.jsonl"):
+            with path.open(encoding="utf-8", errors="replace") as handle:
+                for line in handle:
+                    # A transcript is megabytes of tool results: only its answers are parsed.
+                    if '"assistant"' not in line:
+                        continue
+                    try:
+                        message = json.loads(line).get("message")
+                    except (ValueError, AttributeError):
+                        continue
+                    model = message.get("model") if isinstance(message, dict) else None
+                    # `<synthetic>` is what the CLI says itself: « Not logged in ».
+                    if isinstance(model, str) and not model.startswith("<"):
+                        last = model
+    except OSError:
+        return ""
+    return "default" if "/" in last else ""
 
 
 def exists(session_id: str) -> bool:

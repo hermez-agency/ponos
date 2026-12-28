@@ -1011,6 +1011,11 @@ export const SAID = {
     en: "Sign Claude in again ({command}): work resumes by itself. Signed out since {since} — {waiting} waiting.",
     fr: "Reconnecte Claude ({command}) : le travail reprend tout seul. Déconnecté depuis {since} — {waiting} en attente.",
   },
+  // A key is there that could answer: offered, since it changes who is billed.
+  "signed-out-spare": {
+    en: "The {name} key saved in Ponos can answer instead: the console offers it.",
+    fr: "La clé {name} enregistrée dans Ponos peut répondre à la place : la console le propose.",
+  },
   "signed-out-still": {
     en: "Ponos is still signed out of Claude",
     fr: "Ponos est toujours déconnecté de Claude",

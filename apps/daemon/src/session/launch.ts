@@ -6,6 +6,7 @@ import { closeSync, rmSync } from "node:fs"
 import { dirname, extname } from "node:path"
 
 import { EFFORT_VARIABLE } from "@ponos/core"
+import { resumedModel } from "@ponos/core/agent"
 import { type Masking, openPrivate, privateDir } from "@ponos/db"
 
 import { entryArguments } from "../entry.ts"
@@ -40,6 +41,12 @@ export function stderrPath(log: string): string {
   return `${log.slice(0, log.length - extname(log).length)}.err`
 }
 
+/** The model asked for, or what a conversation begun with another provider needs named. */
+function modelNamed({ environment, fork, model = "", resume }: Launch, session: string, ours: NodeJS.ProcessEnv): string {
+  if (model || !(resume || fork)) return model
+  return resumedModel(fork?.session ?? session, { ...ours, ...environment })
+}
+
 export function launch(asked: Launch): Handle {
   const binary = which("claude")
   if (!binary) throw new NotStarted("claude not found in PATH")
@@ -56,7 +63,7 @@ export function launch(asked: Launch): Handle {
   // Private from their first byte, and there for whoever follows before the tether opens them.
   for (const path of [log, stderr]) closeSync(openPrivate(path, "w"))
   const specification = {
-    command: sessionCommand(binary, session, asked, queue),
+    command: sessionCommand(binary, session, { ...asked, model: modelNamed(asked, session, ours) }, queue),
     cwd,
     log,
     stderr,

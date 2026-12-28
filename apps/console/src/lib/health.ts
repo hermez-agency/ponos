@@ -43,7 +43,8 @@ export function failing(checks: HealthCheck[]): HealthCheck[] {
 /** The errors that stop the runner from taking tickets: these keep the band at the top of the dashboard.
  *
  * Chosen among the doctor's checks (`health/`): the board cannot be read
- * (`board.tickets`), `claude` is missing or signed out, `git` or the database
+ * (`board.tickets`), `claude` is missing or signed out, the OpenRouter key the sessions
+ * run on is refused or spent (`claude.openrouter`), `git` or the database
  * or the version's environment is unusable, the disk is too full to start a
  * ticket (`machine.disk`), the daemon is off (`machine.runner`), a project's
  * repository or the workspace folder is not found. What only loses an output —
@@ -55,6 +56,7 @@ const STOPPING = new Set([
   "board.tickets",
   "claude.installed",
   "claude.login",
+  "claude.openrouter",
   "machine.git",
   "machine.database",
   "machine.environment",

@@ -596,6 +596,23 @@ export function providerOf({ claude, openrouter }: Pick<Config, "claude" | "open
   return openrouter.key && openrouter.route_sessions ? "openrouter" : "cli"
 }
 
+/**
+ * The provider in use when it is a key that is there, "" otherwise: what a `cli` nobody signed
+ * in to must not take the place of, or every ticket stops.
+ */
+export function standingProvider(choice: Pick<Config, "claude" | "openrouter">): "" | "api_key" | "openrouter" {
+  const provider = providerOf(choice)
+  if (provider === "openrouter" && choice.openrouter.key) return provider
+  return provider === "api_key" && choice.claude.api_key ? provider : ""
+}
+
+/** The key that could answer while the CLI is signed out, "" for none. Offered, never taken: it changes who is billed. */
+export function spareProvider(choice: Pick<Config, "claude" | "openrouter">): "" | "api_key" | "openrouter" {
+  if (providerOf(choice) !== "cli") return ""
+  if (choice.openrouter.key) return "openrouter"
+  return choice.claude.api_key ? "api_key" : ""
+}
+
 /** How many times a red pull request is put back in ready to be repaired; past it, it asks. */
 export interface Review {
   ci_retries: number

@@ -358,9 +358,22 @@ the key works — the one just typed, or with an empty field the one the runner 
 saves nothing. On a server, `ANTHROPIC_API_KEY` in the environment (a Dokploy variable)
 does the same job; the page says when the environment is where the key comes from.
 
+**A provider that works is never left for one that does not.** Choosing the CLI while nobody is
+signed in to Claude Code changes nothing when a key answers the sessions: the first connection
+keeps that provider and says which, and Settings warn as you choose, then refuse to save. Sign
+in, choose it again, and it is written. A new installation with no key writes `cli` at once.
+
+The other way round is offered, never done for you, since it changes who is billed: when Claude
+Code is signed out and an OpenRouter or Anthropic key is saved, the band over the board, the
+conversation and the notification say so, and a **Use OpenRouter** (or **Use the Anthropic key**)
+button makes the change once you confirm it. A conversation begun with one provider goes on with
+the next: a model only OpenRouter knows gives way to the default one.
+
 The [first connection](console.md#the-first-connection) asks this in its third step and tries the
 key before writing it; `ponos doctor` says which provider is in use, where the choice
-came from, and — for the CLI — whether `claude auth status` finds an account signed in.
+came from, and — for the CLI — whether `claude auth status` finds an account signed in. Of an
+OpenRouter key, it says the date it ends and what is left to spend on it; the console warns seven
+days before the end, and once the key is refused or spent.
 
 ### Every other model
 

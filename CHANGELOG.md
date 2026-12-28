@@ -16,6 +16,18 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 ## [Unreleased]
 
+### Added
+
+- **`ponos doctor` dit quand une clé OpenRouter se termine et ce qu’il reste à dépenser dessus.** La console prévient sept jours avant la date de fin, et en rouge quand la clé est refusée ou épuisée.
+- **Le guide décrit une installation avec OpenRouter seul, du début à la fin.** Sans compte Claude ni clé Anthropic : « With OpenRouter alone », dans la page des serveurs.
+
+### Fixed
+
+- **Choisir Claude Code CLI sans y être connecté n’arrête plus Ponos.** Si une clé OpenRouter ou Anthropic répond déjà, elle reste en place tant que Claude Code n’est pas connecté : la première connexion le dit, et les réglages préviennent avant l’enregistrement, puis le refusent. Une installation neuve sans clé se comporte comme avant.
+- **Quand Claude Code est déconnecté et qu’une clé est enregistrée, Ponos propose de s’en servir.** Le bandeau du tableau, la conversation et la notification le disent, avec un bouton **Utiliser OpenRouter** (ou la clé Anthropic). Rien ne change sans votre accord, puisque la facture change de main.
+- **Une conversation sans réponse le dit dans votre langue.** « Not logged in · Please run /login » laisse la place à une phrase claire et à un lien vers le réglage, y compris dans les conversations déjà enregistrées.
+- **Une conversation commencée avec OpenRouter reprend après un changement de fournisseur.** Elle redemandait un modèle que Claude ne connaît pas ; elle repart sur le modèle par défaut.
+
 ## [1.1.0] - 2026-12-28
 
 ### Added

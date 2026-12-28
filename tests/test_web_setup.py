@@ -14,6 +14,7 @@ from ponos import vault_store
 from ponos.web import answers
 from ponos.web import api as web_api
 from ponos.web import base as web_base
+from ponos.web import settings as settings_module
 
 # -- what a message to the workspace carries ----------------------------------
 
@@ -47,10 +48,26 @@ def the_first_connection_writes_the_provider_only_once_it_answers() -> None:
             said = web_setup.save_provider(api, {"provider": "openrouter", "key": "sk-or-good"})
             assert said["ok"] and provider.chosen(api.config) == "openrouter"
             assert api.config.openrouter.route_sessions is True
-            # The CLI is written at once: what it needs is typed in a terminal.
+            # Signed in as nobody, the CLI does not take the place of a provider that works.
             said = web_setup.save_provider(api, {"provider": "cli"})
             assert said["ok"] is False and said["command"] == "claude auth login"
-            assert api.config.claude.provider == "cli"
+            assert said["kept"] == "OpenRouter", said
+            assert api.config.claude.provider == "openrouter"
+            answers.ProviderChecked.model_validate(said)
+            for refused in ("cli", ""):
+                try:
+                    settings_module.save(api.config, {"settings": {"claude.provider": refused}})
+                except ValueError as error:
+                    assert "stay on OpenRouter" in str(error), error
+                else:
+                    raise AssertionError("the settings keep a provider that works too")
+            # Nothing else is held back, and neither is another key.
+            settings_module.save(api.config, {"settings": {"runner.model": "opus"}})
+            settings_module.save(api.config, {"settings": {"claude.provider": "api_key"}})
+            # Signed in, it is written.
+            provider.cli_login = lambda: provider.Check(True, "me@example.com (max)")
+            said = web_setup.save_provider(api, {"provider": "cli"})
+            assert said["ok"] and said["kept"] == "" and api.config.claude.provider == "cli"
             try:
                 web_setup.save_provider(api, {"provider": "bedrock"})
             except ValueError:
@@ -59,6 +76,26 @@ def the_first_connection_writes_the_provider_only_once_it_answers() -> None:
                 raise AssertionError("an unknown provider is refused")
     finally:
         provider.api_key, provider.openrouter_key, provider.cli_login = original
+
+
+@case
+def a_fresh_installation_writes_the_cli_at_once() -> None:
+    """Nothing else answers: what the CLI needs is typed in a terminal, and the step asks again."""
+    from ponos import provider
+    from ponos.web import setup as web_setup
+
+    original = provider.cli_login
+    provider.cli_login = lambda: provider.Check(False, "not signed in — claude auth login")
+    try:
+        with _environment(ANTHROPIC_API_KEY=None, OPENROUTER_API_KEY=None):
+            # The second names a provider that has lost its key: it answers nobody.
+            for body in ("", '[claude]\nprovider = "openrouter"\n'):
+                api = _api(_saved(body)[0])
+                said = web_setup.save_provider(api, {"provider": "cli"})
+                assert said["ok"] is False and said["kept"] == "", said
+                assert api.config.claude.provider == "cli"
+    finally:
+        provider.cli_login = original
 
 
 @case

@@ -23,6 +23,7 @@ export type HealthDesk = Pick<
   | "board"
   | "claimed"
   | "config"
+  | "configure"
   | "container"
   | "github"
   | "holds"

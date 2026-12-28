@@ -92,6 +92,7 @@ from .claude import MINIMUM_CLAUDE as MINIMUM_CLAUDE
 from .claude import _claude as _claude
 from .claude import _claude_version as _claude_version
 from .claude import _models as _models
+from .claude import _openrouter as _openrouter
 from .claude import _provider as _provider
 from .fixing import fix as fix
 from .fixing import tighten_state as tighten_state
@@ -158,6 +159,7 @@ def run(
     client = client or store.open(config)
     jobs: list[tuple[str, Callable[[], list[Check]]]] = [
         ("claude", lambda: _claude(config)),
+        ("claude", lambda: _openrouter(config)),
         ("claude", lambda: _models(config)),
         ("github", _github_token),
         ("github", _github_billing),

@@ -33,7 +33,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from .. import budget, credits, db, local_ci, voice
+from .. import budget, credits, db, local_ci, provider, voice
 from .. import config as config_module
 from ..config import (
     DIGESTS,
@@ -1383,6 +1383,17 @@ def _pairs(raw: dict[str, Any], table: str, offered: object) -> list[tuple[str, 
     return changes
 
 
+def _keep_answering(config: Config, given: object) -> None:
+    """Refuse the CLI, or the empty choice that means it, while only another provider answers."""
+    standing = provider.standing(config)
+    if given in (None, "cli") and standing and not provider.cli_login().ok:
+        name = provider.NAMES[standing]
+        raise ValueError(
+            f"Claude Code is not signed in: the sessions stay on {name}, which answers them. "
+            "Sign in first, then choose it again."
+        )
+
+
 def save(config: Config, payload: dict[str, Any]) -> dict[str, Any]:
     """Apply what the console sent. Nothing, or all of it — see `config.edit`.
 
@@ -1417,6 +1428,8 @@ def save(config: Config, payload: dict[str, Any]) -> dict[str, Any]:
         if entry.key.startswith(FORCED):
             forced[entry.key.removeprefix(FORCED)] = given
             continue
+        if entry.name == "claude.provider":
+            _keep_answering(config, given)
         changes.append((entry.table, entry.key, given))
 
     raw = config_module.read_raw(config.path)

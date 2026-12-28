@@ -6,7 +6,7 @@ import { join } from "node:path"
 
 import { beforeEach, expect, onTestFinished, test } from "vitest"
 
-import { cutBefore, installation, isFiled } from "../../src/agent/index.ts"
+import { cutBefore, installation, isFiled, resumedModel } from "../../src/agent/index.ts"
 
 let home: string
 beforeEach(() => {
@@ -42,4 +42,16 @@ test("a session nobody filed has nothing to cut", () => {
   expect([cut("one"), isFiled("s", installation({ HOME: home }))]).toEqual([null, false])
   file(...FIRST)
   expect(isFiled("s", installation({ HOME: home }))).toBe(true)
+})
+
+const model = (environment = {}) => resumedModel("s", environment, installation({ HOME: home }))
+const answered = (name: string) => ({ type: "assistant", uuid: name, message: { model: name } })
+
+test("a conversation left by OpenRouter goes back to the default model, and any other keeps its own", () => {
+  expect(model(), "nobody filed it").toBe("")
+  file(...FIRST, answered("anthropic/claude-opus-5.6"), answered("<synthetic>"))
+  expect(model()).toBe("default")
+  expect(model({ ANTHROPIC_BASE_URL: "https://openrouter.ai/api" }), "OpenRouter still answers").toBe("")
+  file(...FIRST, answered("anthropic/claude-opus-5.6"), answered("claude-opus-5-6"))
+  expect(model()).toBe("")
 })

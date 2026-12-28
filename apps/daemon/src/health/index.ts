@@ -18,7 +18,7 @@ import { log } from "../log.ts"
 import { version } from "../version.ts"
 import { boardChecks, declaredProjects } from "./board.ts"
 import { check, firstLineOf, type Group, GROUPS, type HealthCheck, type HealthDesk, reason } from "./check.ts"
-import { claudeChecks, modelChecks } from "./claude.ts"
+import { claudeChecks, modelChecks, openrouterChecks } from "./claude.ts"
 import { billingChecks, githubAccess, tokenChecks } from "./github.ts"
 import { databaseChecks, notificationChecks, strayChecks, versionChecks } from "./installation.ts"
 import { machineChecks } from "./machine.ts"
@@ -49,6 +49,7 @@ export async function runHealth(desk: HealthDesk, running: string): Promise<Heal
     Promise.all([
       guarded("github", () => githubAccess(desk, projects.length > 0)),
       guarded("claude", () => claudeChecks(desk)),
+      guarded("claude", () => openrouterChecks(desk)),
       guarded("claude", () => modelChecks(desk.config)),
       guarded("github", () => tokenChecks(desk)),
       guarded("github", () => billingChecks(desk)),

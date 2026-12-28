@@ -356,6 +356,45 @@ const SecretController = ({ formInput, onChange }: InputControllerInterface) => 
   )
 }
 
+/* Who answers the sessions, as the select it is, and the one warning that has to
+ * come before Save: the CLI chosen while a key answers and nobody is signed in
+ * to Claude Code. The server refuses it (`web/settings.py`), so that a click
+ * here never stops Ponos; this says so while the choice is still being made. */
+const ProviderController = (props: InputControllerInterface) => {
+  const t = useT()
+  const { formInput } = props
+  const field = settingOf(formInput)
+  const answering = field.value === "openrouter" ? "OpenRouter" : field.value === "api_key" ? "Anthropic" : ""
+  const leaving = Boolean(answering) && (formInput.value === "cli" || formInput.value === UNSET)
+  const [out, setOut] = React.useState(false)
+  React.useEffect(() => {
+    if (!leaving) return
+    let gone = false
+    api.claudeLogin().then(
+      (login) => !gone && setOut(!login.ok),
+      () => {} // Nothing to warn with: the server still answers at the save.
+    )
+    return () => {
+      gone = true
+      setOut(false)
+    }
+  }, [leaving])
+  return (
+    <>
+      <SelectInputController {...props} />
+      {leaving && out ? (
+        <p role="alert" className="text-warning mt-2 flex gap-1.5 text-[13px]" data-testid="provider-warning">
+          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {t(
+            "Claude Code is not signed in on this machine: saving this will be refused, and the sessions stay on {{provider}}. Sign in first — the first connection gives the command.",
+            { provider: answering }
+          )}
+        </p>
+      ) : null}
+    </>
+  )
+}
+
 /** A path inside a folder, without doubling the slash a root ends on. */
 const inside = (folder: string, name: string) => `${folder.replace(/\/+$/, "")}/${name}`
 
@@ -978,7 +1017,7 @@ function input(field: SettingField): SettingInput {
   if (field.kind === "choice")
     return {
       ...shared,
-      controller: SelectInputController,
+      controller: field.name === "claude.provider" ? ProviderController : SelectInputController,
       valueOptions: [
         {
           // A default nobody wrote is still a line in the list, and an empty

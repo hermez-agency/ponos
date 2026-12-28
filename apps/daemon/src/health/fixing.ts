@@ -7,10 +7,12 @@
 import { basename, dirname, join } from "node:path"
 
 import { Invalid } from "@ponos/core"
+import { spareProvider } from "@ponos/core/agent"
 import { EVERY, NotFound, openToOthers, tighten } from "@ponos/db"
 
 import { defaultBranch, git } from "../git/repository.ts"
 import { end, processes, worktrees } from "../leftovers.ts"
+import { checkAnthropicKey, checkOpenrouterKey, PROVIDER_NAMES } from "../provider.ts"
 import { declaredProjects } from "./board.ts"
 import { firstLineOf, type HealthDesk, PROBE_TIMEOUT } from "./check.ts"
 import { sparedWorktrees } from "./installation.ts"
@@ -30,7 +32,10 @@ export function tightenState(state: string): { tightened: number; refused: numbe
   return { tightened, refused: loose.length - tightened }
 }
 
-type Asked = Pick<HealthDesk, "board" | "claimed" | "ledger" | "live" | "resolver" | "state" | "vault">
+type Asked = Pick<
+  HealthDesk,
+  "board" | "claimed" | "config" | "configure" | "http" | "ledger" | "live" | "login" | "resolver" | "state" | "vault"
+>
 
 /** What is asked of a fix; `by` signs what it writes in the vault's journal. */
 export interface FixAsked {
@@ -55,6 +60,8 @@ export async function makeFix(desk: Asked, { action, by = "", confirmed, target 
       return askBranch(desk, target)
     case "vault_every_project":
       return grantEverywhere(desk, target, by)
+    case "use_provider":
+      return runOnSpare(desk, target)
     default:
       throw new Invalid(`unknown fix: ${action}`)
   }
@@ -87,4 +94,21 @@ function grantEverywhere({ vault }: Asked, target: string, by: string): string {
   const alone = vault.entries().filter(({ name, projects }) => projects.length === 0 && asked.has(name))
   for (const { name } of alone) vault.change(name, { projects: [EVERY] }, by)
   return `${alone.length} entr${alone.length === 1 ? "y" : "ies"} given to every project`
+}
+
+async function runOnSpare(desk: Asked, target: string): Promise<string> {
+  const { config, http } = desk
+  const spare = spareProvider(config)
+  // Asked again: signed in since the band was drawn, the subscription stays.
+  if (!spare || target !== spare || (await desk.login()).ok) {
+    throw new NotFound("Claude Code answers the sessions: there is nothing to change")
+  }
+  const { claude, openrouter } = config
+  const { ok, said } =
+    spare === "openrouter"
+      ? await checkOpenrouterKey(http, openrouter.key, openrouter.base_url)
+      : await checkAnthropicKey(http, claude.api_key)
+  if (!ok) throw new Invalid(said)
+  desk.configure([{ table: "claude", key: "provider", value: spare }])
+  return `the sessions run on ${PROVIDER_NAMES[spare]}`
 }

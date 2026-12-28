@@ -244,4 +244,6 @@ export const SETUP_FRENCH: Record<string, string> = {
   "Ponos is checking what it needs to work.": "Ponos vérifie ce qu'il lui faut pour travailler.",
   "Your tickets cannot run yet: something below is still missing. You can finish now, or come back here from the settings.": "Tes tickets ne peuvent pas encore tourner : il manque quelque chose ci-dessous. Tu peux finir maintenant, ou revenir ici depuis les réglages.",
   "Open the board": "Ouvrir le tableau",
+  "The sessions stay on {{provider}}, which works, until Claude Code is signed in. Sign in, then continue.":
+    "Les sessions restent sur {{provider}}, qui fonctionne, tant que Claude Code n'est pas connecté. Connecte-toi, puis continue.",
 }

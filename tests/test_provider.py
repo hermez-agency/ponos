@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import json
 import subprocess
+import tempfile
 from dataclasses import replace
+from pathlib import Path
 
+import httpx
 from support import _environment, _saved, case
 
 from ponos.runner import Runner
@@ -104,3 +107,49 @@ def a_slug_session_reaches_claude_code_without_the_v1_it_adds_itself() -> None:
         )
         given = provider.environment(own, model="deepseek/deepseek-v3.1-terminus")
         assert given["ANTHROPIC_BASE_URL"] == "https://gw.example/anthropic"
+
+
+@case
+def a_session_begun_on_openrouter_goes_back_to_the_model_of_the_provider_chosen_since() -> None:
+    """Resumed with no model, Claude Code keeps the last one: a slug nobody but OpenRouter knows."""
+    from ponos import session
+
+    def begun(name: str, *models: str) -> None:
+        lines = [{"type": "assistant", "message": {"model": model}} for model in models]
+        path = Path(tempfile.mkdtemp()) / "a-project" / f"{name}.jsonl"
+        path.parent.mkdir()
+        path.write_text("not json\n" + "\n".join(json.dumps(line) for line in lines))
+        session.PROJECTS = path.parent.parent
+
+    routed = {"ANTHROPIC_BASE_URL": "https://openrouter.ai/api"}
+    original = session.PROJECTS
+    try:
+        # The last answer may be the CLI's own words, « Not logged in ».
+        begun("a", "claude-opus-5-6", "anthropic/claude-opus-5.6", "<synthetic>")
+        assert session.resumed_model("a", {}) == "default"
+        assert session.resumed_model("a", routed) == "", "OpenRouter still answers it"
+        assert session.resumed_model("nobody", {}) == ""
+        begun("b", "anthropic/claude-opus-5.6", "claude-opus-5-6")
+        assert session.resumed_model("b", {}) == "", "Claude's own name needs nothing"
+    finally:
+        session.PROJECTS = original
+
+
+@case
+def an_openrouter_key_says_when_it_ends_and_what_is_left_on_it() -> None:
+    from ponos import http, provider
+
+    data: dict[str, object] = {"label": "sk-or-v1-abc…def", "limit_remaining": 17.396}
+    data["expires_at"] = "2027-12-21T16:31:00.016Z"
+    original = http.send
+    http.send = lambda *_, **__: http.Answer(
+        200, httpx.Headers(), json.dumps({"data": data}).encode()
+    )
+    try:
+        check = provider.openrouter_key("sk-or-1234567890")
+        assert check.ok and check.left == 17.396 and check.ends_at == 1829406660.016, check
+        data.update(limit_remaining=None, expires_at=None)
+        check = provider.openrouter_key("sk-or-1234567890")
+        assert check.ok and check.left is None and check.ends_at == 0.0, check
+    finally:
+        http.send = original

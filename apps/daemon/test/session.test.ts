@@ -2,11 +2,11 @@
 
 import { spawn } from "node:child_process"
 import { once } from "node:events"
-import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs"
+import { appendFileSync, existsSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { constants } from "node:os"
 import { join } from "node:path"
 
-import { isFiled } from "@ponos/core/agent"
+import { isFiled, transcriptPath } from "@ponos/core/agent"
 import { VAULT_MASK } from "@ponos/db"
 import { expect, test, vi } from "vitest"
 
@@ -98,6 +98,23 @@ test("a session stopped on purpose ends with all it had started, and keeps what 
   const { args = [], prompt } = claude.seen().at(-1) ?? {}
   expect(args[args.indexOf("--resume") + 1]).toBe(SESSION)
   expect(prompt).toBe("carry on")
+})
+
+test("a conversation begun on OpenRouter resumes on the default model once OpenRouter no longer answers", async () => {
+  const on = machine()
+  const claude = fakeClaude(on, { answer: "RESULT: ok — begun" })
+  await start(on)
+  const path = transcriptPath(SESSION)
+  if (!path) throw new Error("the session was not filed")
+  appendFileSync(path, `\n${JSON.stringify({ type: "assistant", message: { model: "anthropic/claude-opus-5.6" } })}\n`)
+  const modelOf = async (asked: Parameters<typeof start>[1]) => {
+    await start(on, { resume: true, ...asked })
+    const { args = [] } = claude.seen().at(-1) ?? {}
+    return args.includes("--model") ? args[args.indexOf("--model") + 1] : ""
+  }
+  expect(await modelOf({})).toBe("default")
+  expect(await modelOf({ model: "sonnet" }), "what is asked for wins").toBe("sonnet")
+  expect(await modelOf({ environment: { ANTHROPIC_BASE_URL: "https://openrouter.ai/api" } })).toBe("")
 })
 
 test("a session with no conversation left to resume is told from one that failed", async () => {

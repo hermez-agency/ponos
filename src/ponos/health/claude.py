@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import re
 import subprocess
+import time
+from datetime import datetime
 
 from .. import config as config_module
 from .. import credits, models, provider, session
-from .check import ERROR, INFO, OK, PROBE_TIMEOUT, WARN, Check, _check, _installing
+from .check import ERROR, INFO, OK, PROBE_TIMEOUT, WARN, Check, _check, _fix, _installing
 
 # A floor, not a measurement: Claude Code older than this is reported as too
 # old before a ticket finds out. Raise it the day a flag the runner passes
@@ -16,6 +18,24 @@ MINIMUM_CLAUDE = (2, 0, 0)
 
 
 CLAUDE_INSTALL = "https://docs.claude.com/en/docs/claude-code/setup"
+
+
+# Said and offered when the CLI is signed out and a key could answer in its
+# place. Never done unasked: it changes who is billed.
+SPARE_SAID = (
+    "Claude Code is not signed in: no ticket starts. "
+    "The {{name}} key saved here can answer instead."
+)
+SPARE_NAMES = {"openrouter": "OpenRouter", "api_key": "Anthropic"}
+SPARE_LABELS = {"openrouter": "Use OpenRouter", "api_key": "Use the Anthropic key"}
+SPARE_CONFIRM = (
+    "The sessions run on {{name}} from now on, billed there as they are used rather than "
+    "on your Claude subscription. You can change it back in Settings › Models and costs."
+)
+
+OPENROUTER_KEYS = "https://openrouter.ai/settings/keys"
+# How long before an OpenRouter key ends the health page starts to say it.
+KEY_ENDING_DAYS = 7
 
 
 def _claude(config: config_module.Config) -> list[Check]:
@@ -111,8 +131,9 @@ def _provider(config: config_module.Config, *, installed: bool) -> list[Check]:
     """Which account the sessions run on, and whether it would answer — see provider.py.
 
     No key leaves this machine here: the CLI's sign-in is asked of the CLI, and
-    a key is said to be there or not. Whether Anthropic or OpenRouter accept it
-    is the first connection's question, asked while somebody is there to fix it.
+    a key is said to be there or not. OpenRouter is asked about its own in
+    `_openrouter`; whether Anthropic accepts one is the first connection's
+    question, asked while somebody is there to fix it.
     """
     which = provider.chosen(config)
     name, detail = provider.describe(config)
@@ -159,12 +180,17 @@ def _provider(config: config_module.Config, *, installed: bool) -> list[Check]:
             if config.runner.wait_for_credits:
                 found.append(_usage())
         else:
+            spare = provider.spare(config)
             found.append(
                 _check(
                     "claude.login",
                     ERROR,
                     "Claude connection",
-                    "Claude Code is not signed in.",
+                    SPARE_SAID if spare else "Claude Code is not signed in.",
+                    params={"name": SPARE_NAMES[spare]} if spare else {},
+                    fix=_fix("use_provider", SPARE_LABELS[spare], SPARE_CONFIRM, [], spare)
+                    if spare
+                    else None,
                     cause="No account was connected to the CLI on this machine.",
                     steps=[
                         "In a terminal on this machine, run `claude auth login` and follow the link."
@@ -183,6 +209,68 @@ def _provider(config: config_module.Config, *, installed: bool) -> list[Check]:
             )
         )
     return found
+
+
+def _openrouter(config: config_module.Config) -> list[Check]:
+    """When the OpenRouter key ends and what is left on it, asked of OpenRouter.
+
+    An error only when the sessions run there: a key that is merely available
+    to them stops no ticket.
+    """
+    if not config.openrouter.key:
+        return []
+    bad = ERROR if provider.chosen(config) == "openrouter" else WARN
+    title = "OpenRouter key"
+    key = provider.openrouter_key(config.openrouter.key, config.openrouter.base_url)
+    renew = [
+        "Create a key on OpenRouter, then put it in Settings › Models and costs › OpenRouter key."
+    ]
+    now = time.time()
+    if not key.ok:
+        refused = key.said == "OpenRouter refused this key"
+        return [
+            _check(
+                "claude.openrouter",
+                bad if refused else WARN,
+                title,
+                "OpenRouter refuses this key."
+                if refused
+                else "OpenRouter could not say how this key stands.",
+                cause="The key has ended, or was deleted." if refused else "",
+                steps=renew if refused else [],
+                url=OPENROUTER_KEYS if refused else "",
+                evidence="" if refused else key.said,
+            )
+        ]
+    params = {}
+    if key.ends_at:
+        params["end"] = datetime.fromtimestamp(key.ends_at).strftime("%Y-%m-%d")
+    if key.left is not None:
+        params["left"] = f"${max(key.left, 0):.2f}"
+    said = {
+        (True, True): "Ends on {{end}}, {{left}} left to spend.",
+        (True, False): "Ends on {{end}}, with no spending limit.",
+        (False, True): "No end date, {{left}} left to spend.",
+        (False, False): "No end date and no spending limit.",
+    }[("end" in params, "left" in params)]
+    spent = key.left is not None and key.left <= 0
+    ending = bool(key.ends_at) and key.ends_at - now < KEY_ENDING_DAYS * 24 * 3600
+    ended = bool(key.ends_at) and key.ends_at <= now
+    steps = [
+        *(["Raise the limit of this key on OpenRouter."] if spent else []),
+        *(renew if ending else []),
+    ]
+    return [
+        _check(
+            "claude.openrouter",
+            bad if spent or ended else WARN if ending else OK,
+            title,
+            said,
+            params=params,
+            steps=steps,
+            url=OPENROUTER_KEYS if steps else "",
+        )
+    ]
 
 
 def _models(config: config_module.Config) -> list[Check]:

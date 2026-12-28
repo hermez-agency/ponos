@@ -25,7 +25,10 @@ import { useHealth } from "./use-health"
  * Folded or not, the band takes its place in the page's flow, above the
  * runner's line. It is one line while folded — a count, "Recheck" — and, unfolded,
  * each check is a line of its own (what is wrong, and the button that mends
- * it). The choice is kept with the browser, like the CI block's of a ticket. */
+ * it). The choice is kept with the browser, like the CI block's of a ticket;
+ * until there is one, the band is folded — except when a key saved here could
+ * answer in the place of a Claude Code signed out: one button away from
+ * working again is not something to unfold first. */
 
 /* The lines are behind a `lazy()`: they are drawn only once somebody opens the band. */
 const Problems = React.lazy(() => import("./health-list").then((module) => ({ default: module.Problems })))
@@ -38,32 +41,34 @@ const words = () => import("@/lib/health-french").then((module) => module.HEALTH
 /* Whether the list is unfolded: folded until chosen otherwise, and the choice
  * outlives the page. */
 function useOpen() {
-  const [open, setOpen] = React.useState(() => {
+  const [chosen, setChosen] = React.useState<boolean | null>(() => {
     try {
-      return localStorage.getItem(OPEN_KEY) === "open"
+      const kept = localStorage.getItem(OPEN_KEY)
+      return kept === null ? null : kept === "open"
     } catch {
-      return false
+      return null
     }
   })
   const choose = React.useCallback((next: boolean) => {
-    setOpen(next)
+    setChosen(next)
     try {
       localStorage.setItem(OPEN_KEY, next ? "open" : "folded")
     } catch {
       // Storage off: the choice lasts as long as the tab.
     }
   }, [])
-  return [open, choose] as const
+  return [chosen, choose] as const
 }
 
 export function HealthBand() {
   const t = useT()
   const { report, checking, failing, fix, recheck } = useHealth()
-  const [open, choose] = useOpen()
+  const [chosen, choose] = useOpen()
   const worded = useFrench(words)
 
   const checks = failing.filter(stopping)
   if (!report || !worded || checks.length === 0) return null
+  const open = chosen ?? checks.some((check) => check.fix?.action === "use_provider")
 
   return (
     <section className="py-3" data-testid="health-band">

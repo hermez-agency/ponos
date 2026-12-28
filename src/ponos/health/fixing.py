@@ -8,7 +8,7 @@ that changes anything.
 from __future__ import annotations
 
 from .. import config as config_module
-from .. import disk, git, leftovers, projects, store, vault_store
+from .. import disk, git, leftovers, projects, provider, store, vault_store
 from .. import workspace as workspace_module
 from .board import _project_rows
 from .check import PROBE_TIMEOUT, _first_line
@@ -82,4 +82,17 @@ def fix(
         for name in sorted(alone):
             vault_store.change(name, projects=[vault_store.EVERY], by=by)
         return f"{len(alone)} entr{'y' if len(alone) == 1 else 'ies'} given to every project"
+    if action == "use_provider":
+        # Asked again: signed in since the band was drawn, the subscription stays.
+        if target != provider.spare(config) or provider.cli_login().ok:
+            raise LookupError("Claude Code answers the sessions: there is nothing to change")
+        check = (
+            provider.openrouter_key(config.openrouter.key, config.openrouter.base_url)
+            if target == "openrouter"
+            else provider.api_key(config.claude.api_key)
+        )
+        if not check.ok:
+            raise ValueError(check.said)
+        config_module.edit(config.path, [("claude", "provider", target)])
+        return f"the sessions run on {provider.NAMES[target]}"
     raise ValueError(f"unknown fix: {action}")

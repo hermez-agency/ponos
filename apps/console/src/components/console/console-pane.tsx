@@ -15,6 +15,7 @@ import { api, why } from "@/lib/api"
 import { dayName, dayStarts, hourOf, momentOf } from "@/lib/days"
 import { currentLanguage, useFrench, useT } from "@/lib/i18n"
 import { cents, money } from "@/lib/numbers"
+import { signedOut } from "@/lib/signed-out"
 import { askedBefore, attachedTo, conversationLink, endsOf, markdownOf, ticketFrom } from "@/lib/said-actions"
 import { closeTalk } from "@/lib/talk"
 import type { Attached } from "@/lib/types"
@@ -35,6 +36,9 @@ import { TouchedCards } from "./touched-cards"
 import { TalkHistory } from "./talk-history"
 import { Turn } from "./turn"
 import { underWay, Working } from "./working"
+
+/* Only drawn under a message nobody was signed in to answer. */
+const SignedOut = React.lazy(() => import("./signed-out"))
 
 /* A sentence talks to your workspace; a line that starts with `>` runs a
  * ponos command. Both land in the same transcript, because both are
@@ -497,6 +501,8 @@ const Said = React.memo(function Said({
   // A span says what it measures — a bare « 8:34 » reads as the time of day —
   // and the cost stops at the cent, the exact figure a hover away.
   const stopped = ponos.role === "stopped"
+  const unsaid = !streaming && signedOut(markdown)
+  const unsigned = unsaid || signedOut(ponos.error)
   const took = ponos.seconds !== undefined ? clock(ponos.seconds) : undefined
   const footer = [
     stopped ? t("stopped by you") : "",
@@ -520,16 +526,21 @@ const Said = React.memo(function Said({
         </span>
         Ponos
       </div>
-      {words ? <ChatMessage message={message} streaming={streaming} /> : null}
+      {words && !unsaid ? <ChatMessage message={message} streaming={streaming} /> : null}
       {!streaming && ponos.touches?.length ? <TouchedCards touches={ponos.touches} /> : null}
-      {ponos.error ? (
+      {unsigned ? (
+        <React.Suspense fallback={null}>
+          <SignedOut at={at} />
+        </React.Suspense>
+      ) : null}
+      {ponos.error && !signedOut(ponos.error) ? (
         <p role="alert" className="border-destructive/40 bg-destructive/10 text-destructive rounded-xl border px-3 py-2 text-sm">
           {ponos.error}
         </p>
       ) : null}
       {onRetry ? <RetryButton onClick={() => onRetry(message)} /> : null}
       {!streaming ? (
-        <SaidActions text={markdown} onTicket={onTicket && markdown ? () => onTicket(message) : undefined} />
+        <SaidActions text={unsaid ? "" : markdown} onTicket={onTicket && markdown ? () => onTicket(message) : undefined} />
       ) : null}
       {footer.length || cost || (at > 0 && !streaming) ? (
         <p data-slot="said-footer" className="text-muted-foreground font-mono text-xs">

@@ -1454,7 +1454,8 @@ steps, drawn by the console itself, one write each:
    card is chosen, as `ponos doctor` asks it: not installed, the step gives both commands —
    `curl -fsSL https://claude.ai/install.sh | bash`, then `claude auth login`; installed but
    not signed in, the second one; signed in, a green tick and the account. *Check again* asks
-   once more after you have typed them, and a link moves to an Anthropic key for whoever would
+   once more after you have typed them — until then, a key that already answered goes on
+   answering —, and a link moves to an Anthropic key for whoever would
    rather not install the CLI.
 4. **GitHub** — the GitHub App in one click, or whether `gh` is signed in, or has a
    `GH_TOKEN`, and as whom. An access token and `gh auth login` are under *Other ways to do

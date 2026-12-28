@@ -6,8 +6,10 @@
  * the one place the answer is kept.
  */
 
+import { spareProvider } from "@ponos/core/agent"
 import { listTickets } from "@ponos/db"
 
+import { SPARE_NAMES } from "../health/claude.ts"
 import { LOGIN, providerOf } from "../provider.ts"
 import { type CreditDesk, isRefusal } from "./desk.ts"
 import { announce } from "./tell.ts"
@@ -86,7 +88,9 @@ export function signedOut(desk: CreditDesk): void {
 
 function waitingDetail(desk: CreditDesk, began: number): string {
   const waiting = desk.voice.count(ticketsWaiting(desk), "ticket")
-  return desk.voice.say("signed-out-waiting", { command: LOGIN, since: dayAndClock(began), waiting })
+  const said = desk.voice.say("signed-out-waiting", { command: LOGIN, since: dayAndClock(began), waiting })
+  const spare = spareProvider(desk.config)
+  return spare ? `${said} ${desk.voice.say("signed-out-spare", { name: SPARE_NAMES[spare] })}` : said
 }
 
 /** Ready, or waiting for credit: what a sign-in that is gone holds up. */

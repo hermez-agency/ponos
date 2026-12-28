@@ -22,6 +22,8 @@ export function ProviderStep({ container, onNext }: { container: boolean; onNext
   const [busy, setBusy] = React.useState(false)
   // Each answer is about one provider: another card clicked meanwhile does not show it.
   const [said, setSaid] = React.useState<{ of: Provider; ok: boolean; text: string } | null>(null)
+  // The provider that keeps answering, when the CLI was asked for and nobody is signed in to it.
+  const [kept, setKept] = React.useState("")
   // What `claude` answered last: installed or not, and the commands that follow.
   const [login, setLogin] = React.useState<Login | null>(null)
   const { summary, reread } = useKnown()
@@ -67,6 +69,7 @@ export function ProviderStep({ container, onNext }: { container: boolean; onNext
     }
     setBusy(true)
     setSaid(null)
+    setKept("")
     try {
       const saved = await api.saveProvider({ provider: chosen, key: key.trim() })
       if (saved.command)
@@ -74,7 +77,10 @@ export function ProviderStep({ container, onNext }: { container: boolean; onNext
       if (saved.ok) forgetPicked()
       reread()
       if (saved.ok) onNext()
-      else setSaid({ of: chosen, ok: false, text: saved.said })
+      else {
+        setSaid({ of: chosen, ok: false, text: saved.said })
+        setKept(saved.kept ?? "")
+      }
     } catch (error) {
       setSaid({ of: chosen, ok: false, text: why(error) })
     } finally {
@@ -85,6 +91,7 @@ export function ProviderStep({ container, onNext }: { container: boolean; onNext
   const choose = (choice: Provider) => {
     setPicked(choice)
     setSaid(null)
+    setKept("")
     setKey("")
   }
 
@@ -101,6 +108,13 @@ export function ProviderStep({ container, onNext }: { container: boolean; onNext
     >
       <ProviderChoices chosen={chosen} onChoose={choose} />
       {answer ? <Said ok={answer.ok} text={answer.text} /> : null}
+      {kept && !answer?.ok ? (
+        <p className="text-base font-medium" data-testid="provider-kept">
+          {t("The sessions stay on {{provider}}, which works, until Claude Code is signed in. Sign in, then continue.", {
+            provider: kept,
+          })}
+        </p>
+      ) : null}
       {chosen === "cli" ? (
         <CliLogin
           container={container}

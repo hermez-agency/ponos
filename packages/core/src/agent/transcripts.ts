@@ -8,6 +8,7 @@ import { join } from "node:path"
 
 import { trim } from "../text.ts"
 import { isTable, type Table } from "./guard-rules.ts"
+import { isSlug } from "./openrouter.ts"
 import { claudeDir, type Installation, installation } from "./paths.ts"
 
 export function projectsDir(machine: Installation = installation()): string {
@@ -28,6 +29,22 @@ export function transcriptPath(session: string, machine?: Installation): string 
 /** Whether that conversation can be resumed: one stopped in its first second may hold no line. */
 export function isFiled(session: string, machine?: Installation): boolean {
   return transcriptPath(session, machine) !== ""
+}
+
+/**
+ * The model to name for a session resumed without one: "default", or "" to name none.
+ *
+ * Claude Code resumes a session on the model it last used. When that is an OpenRouter slug and
+ * OpenRouter does not answer this session — the provider was changed since — nobody knows the
+ * name: it goes back to the default of whoever answers now, rather than to the bill of a
+ * provider left behind.
+ */
+export function resumedModel(session: string, environment: Readonly<Record<string, string | undefined>>, machine?: Installation): string {
+  if (environment["ANTHROPIC_BASE_URL"] !== undefined) return ""
+  const models = entriesOf(transcriptPath(session, machine)).map(({ message }) => (isTable(message) ? said(message["model"]) : ""))
+  // `<synthetic>` is what the CLI says itself: « Not logged in ».
+  const last = models.findLast((model) => model && !model.startsWith("<")) ?? ""
+  return isSlug(last) ? "default" : ""
 }
 
 const said = (value: unknown): string => (typeof value === "string" ? value : "")
