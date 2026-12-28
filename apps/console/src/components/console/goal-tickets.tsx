@@ -1,5 +1,4 @@
 import * as React from "react"
-import { useLocation } from "@tanstack/react-router"
 import { Plus, X } from "lucide-react"
 import { useFormContext, type InputControllerComponentInterface } from "react-data-form"
 
@@ -9,6 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { titleOf, useBoard } from "@/lib/board-store"
 import { ticketsFor } from "@/lib/goal-search"
 import { t, useFrench } from "@/lib/i18n"
+import { useLocation } from "@/lib/router"
 import { ON_TICKETS } from "@/resources/goals"
 
 /* The tickets a goal is tied to: the ones chosen, a line each, and a search
@@ -39,7 +39,7 @@ export const GoalTicketsInputController: InputControllerComponentInterface = ({ 
   const write = (value: string[]) => onChange({ ...formInput, value })
   const ready = useFrench(words)
   // Sent here by a card no ticket serves: the field is what the form was opened for.
-  const asked = useLocation({ select: (location) => location.searchStr.includes(ON_TICKETS) })
+  const asked = useLocation((location) => location.searchStr.includes(ON_TICKETS))
   const field = React.useRef<HTMLButtonElement>(null)
   React.useEffect(() => {
     if (!asked || !ready) return

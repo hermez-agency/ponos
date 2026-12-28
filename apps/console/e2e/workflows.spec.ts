@@ -505,6 +505,8 @@ test("what keeps a workflow from being launched is said first, and leads to its 
   await expect(launch).toBeDisabled()
   await expect(launch).toHaveCSS("opacity", "0.5")
   await page.getByRole("link", { name: "Edit" }).click()
+  // The page read stays until the editor is made, and its bar says the same.
+  await expect(page.getByRole("link", { name: "Edit" })).toHaveCount(0)
   await expect(problems).toHaveText("1 problem")
   // It looks it too, and stays so under the pointer, which is told why.
   await expect(launch).toBeDisabled()

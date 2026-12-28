@@ -2,10 +2,10 @@ import * as React from "react"
 import { useRouter } from "@tanstack/react-router"
 import { ActionList } from "react-data-form"
 import {
-  Navigate,
   ScopeProvider,
   ViewResourceContextProvider,
   findResource,
+  useNavigate,
   useResolvedViewParams,
   useScopeContext,
   type ViewResourceContextParams,
@@ -19,13 +19,14 @@ import { useBoardWith } from "@/lib/board-store"
 import { useLanguage } from "@/lib/i18n"
 import { ticketNamed } from "@/lib/ticket-reference"
 import { SCOPE } from "@/lib/resource-view"
-import { useRoute } from "@/lib/router"
+import { ShownPage, useRoute, useShownPage } from "@/lib/router"
 import { canAct } from "@/lib/role"
 import { scopes } from "@/resources/scope"
 import { CONTEXT, contextHref, VAULT_TAB } from "@/resources/context"
+import { PROJECTS, projectsHeld } from "@/resources/projects"
 import { SESSIONS, sessionsHref } from "@/resources/sessions"
 import { SETTINGS, settingsHref } from "@/resources/settings"
-import { TICKETS, boardHref, ticketHref } from "@/resources/tickets"
+import { TICKETS, boardHref, ticketHref, ticketsHeld } from "@/resources/tickets"
 import { WORKFLOW_RUNS, workflowsHref } from "@/resources/workflows"
 
 /* The shape of the page.
@@ -41,6 +42,15 @@ import { WORKFLOW_RUNS, workflowsHref } from "@/resources/workflows"
  * for it, and a trip through the menu does not close it.
  */
 
+/** Leads elsewhere, once: the page it stands for stays until the one it leads to is made. */
+function Redirect({ to }: { to: string }) {
+  const navigate = useNavigate()
+  const latest = React.useRef(navigate)
+  latest.current = navigate
+  React.useLayoutEffect(() => void latest.current({ to, replace: true }), [to])
+  return null
+}
+
 const ACTIONS = new Set<string>(Object.values(ActionList))
 
 /** The page the address names, drawn in the scope's layout. */
@@ -54,31 +64,37 @@ function Page({ params }: { params: ViewResourceContextParams }) {
   const resourceId = params.resourceId ?? TICKETS
   const resource = findResource({ scope: SCOPE, resourceId })
   const resolved = useResolvedViewParams({ ...params, resource, resourceAction: action })
+  // The two lists gone to and fro between open on what the console already holds,
+  // rather than on an empty page first: read once, as the page's context is born.
+  const held =
+    action !== ActionList.list ? undefined : resourceId === TICKETS ? ticketsHeld : resourceId === PROJECTS ? projectsHeld : undefined
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const data = React.useMemo(() => held?.(resolved.filter), [held, language])
   // An address naming a page this console does not have lands on the board,
   // rather than on an error thrown from inside the package — the live page's
   // `/?view=console/live/list` among them, now that sessions are read on their
   // tickets, and the statistics' `/?view=console/statistics/list`, now that
   // they are drawn at the top of the dashboard.
-  if (!resource) return <Navigate to={boardHref()} replace />
+  if (!resource) return <Redirect to={boardHref()} />
   // The settings are one file, so they have no list: the package still links
   // to one — the breadcrumb in the bar does — and a list asked for is the file.
   if (resourceId === SETTINGS && action === ActionList.list)
-    return <Navigate to={settingsHref()} replace />
+    return <Redirect to={settingsHref()} />
   // The vault was a tab of the settings: it is a tab of the context now, and an
   // address written before leads there. The context is one page too, so its
   // list is the page.
   if (resourceId === SETTINGS && params.subResource === VAULT_TAB)
-    return <Navigate to={contextHref(VAULT_TAB)} replace />
+    return <Redirect to={contextHref(VAULT_TAB)} />
   if (resourceId === CONTEXT && action === ActionList.list)
-    return <Navigate to={contextHref()} replace />
+    return <Redirect to={contextHref()} />
   // An execution is read from its workflow: they have no list of their own.
   if (resourceId === WORKFLOW_RUNS && action !== ActionList.read)
-    return <Navigate to={workflowsHref()} replace />
+    return <Redirect to={workflowsHref()} />
   // The sessions the other way round: a list now, whose page draws it, and
   // the one record they used to be read as is a bookmarked address that leads
   // there.
   if (resourceId === SESSIONS && action !== ActionList.list)
-    return <Navigate to={sessionsHref()} replace />
+    return <Redirect to={sessionsHref()} />
   return (
     // The language is part of the key: what the package draws — the view's
     // name, a column header, the words on a form — it reads from the
@@ -88,6 +104,7 @@ function Page({ params }: { params: ViewResourceContextParams }) {
       key={`${language}:${resourceId}:${action}:${String(resolved.id ?? "")}`}
       decoratorComponent={scope?.decoratorComponent}
       {...resolved}
+      data={data}
     />
   )
 }
@@ -146,17 +163,26 @@ const TicketSeries = React.lazy(() =>
 /** The page the address names, and what is drawn over every one of them. Inside a router. */
 export function Console() {
   const { params, moved } = useRoute()
+  const { params: drawn, shown } = useShownPage()
 
-  if (moved) return <Navigate to={moved} replace />
+  // The same page, not drawn again, while the address already names the next.
+  const page = React.useMemo(
+    () => (
+      <ScopeProvider scopeName={SCOPE} configScope={scopes}>
+        <ShownPage value={shown}>
+          <Page params={drawn} />
+        </ShownPage>
+      </ScopeProvider>
+    ),
+    [drawn, shown]
+  )
+
+  if (moved) return <Redirect to={moved} />
 
   return (
     <>
       <OpenTicket params={params} />
-      <React.Suspense fallback={null}>
-        <ScopeProvider scopeName={SCOPE} configScope={scopes}>
-          <Page params={params} />
-        </ScopeProvider>
-      </React.Suspense>
+      <React.Suspense fallback={null}>{page}</React.Suspense>
 
       {/* Over everything, at every width: the conversation is never a page you
           navigate to and lose your place for. */}

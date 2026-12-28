@@ -43,7 +43,6 @@ vi.mock("react-resource-view", async (original) => ({
 
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),
-  useLocation: () => ({ pathname: "/", searchStr: world.searchStr }),
   Link: ({ to, children, ...rest }: { to: string; children: React.ReactNode }) => (
     <a href={to} {...rest}>
       {children}
@@ -52,7 +51,11 @@ vi.mock("@tanstack/react-router", async (original) => ({
   useRouter: () => ({ navigate: ({ to }: { to: string }) => world.replace(to) }),
 }))
 
-vi.mock("@/lib/router", () => ({ useRoute: () => ({ params: world.params }) }))
+vi.mock("@/lib/router", async (original) => ({
+  ...(await original<typeof import("@/lib/router")>()),
+  useLocation: () => ({ pathname: "/", searchStr: world.searchStr }),
+  useRoute: () => ({ params: world.params }),
+}))
 
 vi.mock("@/hooks/use-console", () => ({
   useConsole: () => ({

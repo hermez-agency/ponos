@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useLocation, useRouter } from "@tanstack/react-router"
+import { useRouter } from "@tanstack/react-router"
 import {
   ArrowLeft,
   CalendarClock,
@@ -22,6 +22,7 @@ import { api, why } from "@/lib/api"
 import { useFrench, useT } from "@/lib/i18n"
 import { money, number } from "@/lib/numbers"
 import { locale } from "@/lib/recurrence"
+import { useLocation } from "@/lib/router"
 import { beside, grouped, walked } from "@/lib/schedule-groups"
 import type {
   Schedule,

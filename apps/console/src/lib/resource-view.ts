@@ -8,7 +8,6 @@ import {
   parseLink,
   setCurrentScope,
   useCurrentViewResourceContext,
-  useLocation,
   useNavigate,
   type ApiDialectInterface,
   type LinkPropsInterface,
@@ -17,6 +16,7 @@ import { tanstackAdapter } from "react-resource-view/tanstack"
 
 import { Pagination } from "@/components/console/pagination"
 
+import { pageAt, useLocation } from "./router"
 import { readQuery, writeQuery } from "./ticket-search"
 
 // The dictionary has to be in place before a resource is declared: the words
@@ -73,7 +73,7 @@ export function configureConsoleViews() {
   setCurrentScope(SCOPE)
 
   configurePorts({
-    navigation: { ...tanstackAdapter, Link: CarryingLink },
+    navigation: { ...tanstackAdapter, Link: CarryingLink, useLocation: usePageLocation },
     // The one page the Python server serves is `/`; the rest is the query
     // string, so a deep link survives a reload.
     routing: { mode: "query", param: "view", basePath: "/" },
@@ -132,13 +132,22 @@ export function carrying(to: string, data: object | undefined): string {
   return `${to}${to.includes("?") ? "&" : "?"}defaultData=${encodeURIComponent(JSON.stringify(data))}`
 }
 
-/** The router's link, for the views: see `carrying`. */
+/** The router's link, for the views: see `carrying`. One that leads to another page leaves the scroll to it (see `router.tsx`). */
 function CarryingLink(props: LinkPropsInterface) {
   const context = useCurrentViewResourceContext()
+  const page = useLocation(({ pathname, searchStr }) => pageAt(pathname + searchStr))
+  const to = carrying(props.to, context?.defaultData)
   return React.createElement(tanstackAdapter.Link, {
     ...props,
-    to: carrying(props.to, context?.defaultData),
+    to,
+    resetScroll: props.resetScroll ?? (pageAt(to) === page ? undefined : false),
   })
+}
+
+/** The address as the page asking knows it, for the views (see `router.tsx`). */
+function usePageLocation() {
+  const { pathname, searchStr } = useLocation()
+  return { pathname, searchStr }
 }
 
 /* -- the layout a list is drawn in ---------------------------------------- */

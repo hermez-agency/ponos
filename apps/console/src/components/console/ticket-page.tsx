@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useLocation, useRouter } from "@tanstack/react-router"
+import { useRouter } from "@tanstack/react-router"
 import {
   ArrowLeft,
   CircleAlert,
@@ -22,7 +22,7 @@ import type { DecisionTab } from "@/lib/decision"
 import { useFrench, useT } from "@/lib/i18n"
 import { isFinished } from "@/lib/result"
 import type { Solution, TicketDetail } from "@/lib/types"
-import { useRoute } from "@/lib/router"
+import { useLocation, useRoute } from "@/lib/router"
 import { useMedia } from "@/lib/phone"
 import { cn } from "@/lib/utils"
 import { canAct } from "@/lib/role"

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useLocation, useRouter } from "@tanstack/react-router"
+import { useRouter } from "@tanstack/react-router"
 import { Search, SearchX, SlidersHorizontal, X } from "lucide-react"
 
 import { blockSaid, capital, choiceWord, columnTitle, SubtypeDot } from "@/components/console/ticket-bits"
@@ -24,6 +24,7 @@ import { PRIMARY_EDGE, PRIMARY_FILL } from "@/lib/primary-tint"
 import { useBoardWith } from "@/lib/board-store"
 import { useT } from "@/lib/i18n"
 import { money } from "@/lib/numbers"
+import { useLocation } from "@/lib/router"
 import {
   COSTS,
   EMPTY,
@@ -90,7 +91,7 @@ export function useTicketQuery(): [TicketQuery, (change: (query: TicketQuery) =>
  * written in the address too, and a card is drawn again only when what it is
  * handed changes (see `TicketCard`). */
 export function useSearchWords(): string[] {
-  const text = useLocation({ select: (location) => readQuery(location.searchStr).text })
+  const text = useLocation((location) => readQuery(location.searchStr).text)
   return React.useMemo(() => marked(text), [text])
 }
 

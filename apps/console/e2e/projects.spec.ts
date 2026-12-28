@@ -724,6 +724,8 @@ test.describe("the first screen of a project", () => {
     // Under the tabs, one line, the list's search, then the tickets: no block of figures between.
     await expect(page.locator('[data-slot="statistics-band"]')).toHaveCount(0)
     await expect(page.locator('[data-slot="project-cover"]')).toHaveCount(0)
+    // Once the page has slid in: its cards are there before the end of it.
+    await page.waitForFunction(() => !document.getAnimations().some((one) => one.playState === "running" && Number.isFinite(one.effect?.getComputedTiming().endTime)))
     const where = (await title.boundingBox())!.y
     const figures = page.locator('[data-slot="project-report-figures"]')
     await expect(figures).toHaveCount(0)
