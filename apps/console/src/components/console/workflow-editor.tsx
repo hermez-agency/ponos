@@ -273,11 +273,19 @@ export function WorkflowEditor({ below }: { below?: React.ReactNode }) {
 
 /* -- the bar ---------------------------------------------------------------------- */
 
+/* A button reached while it is disabled is `aria-disabled` and not `disabled`, which is all the button's own
+ * classes know: without these it looks ready, and does nothing. */
+const BLOCKED = "cursor-not-allowed opacity-50 active:not-aria-[haspopup]:translate-y-0"
+const BLOCKED_HOVER = {
+  default: "hover:bg-primary dark:hover:bg-primary/45",
+  outline: "hover:bg-background dark:hover:bg-transparent",
+}
+
 /** « Launch »: an execution asked for, and its page opened. `before` has the workflow saved first, and says its id. */
 export function LaunchButton({
   id,
   size,
-  variant,
+  variant = "default",
   className,
   blocked,
   before,
@@ -313,9 +321,9 @@ export function LaunchButton({
     <Button
       size={size}
       variant={variant}
-      className={className}
+      className={cn(className, blocked && [BLOCKED, BLOCKED_HOVER[variant]])}
       disabled={busy || Boolean(blocked)}
-      // Still reached by the keyboard, to be told why.
+      // Still reached by the keyboard and the pointer, to be told why.
       focusableWhenDisabled={Boolean(blocked)}
       title={blocked}
       onClick={() => void launch()}

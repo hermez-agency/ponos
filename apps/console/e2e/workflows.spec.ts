@@ -299,9 +299,18 @@ test("what keeps a workflow from being launched is said first, and leads to its 
   const launch = page.locator('[data-slot="workflow-launch"]')
   await expect(problems).toHaveText("1 problem")
   await expect(launch).toBeDisabled()
+  await expect(launch).toHaveCSS("opacity", "0.5")
   await page.getByRole("link", { name: "Edit" }).click()
   await expect(problems).toHaveText("1 problem")
+  // It looks it too, and stays so under the pointer, which is told why.
   await expect(launch).toBeDisabled()
+  await expect(launch).toHaveCSS("opacity", "0.5")
+  await expect(launch).toHaveCSS("cursor", "not-allowed")
+  await expect(launch).toHaveAttribute("title", "Fix what keeps it from being launched first.")
+  const idle = await launch.evaluate((button) => getComputedStyle(button).backgroundColor)
+  await launch.hover()
+  await page.waitForTimeout(300)
+  expect(await launch.evaluate((button) => getComputedStyle(button).backgroundColor)).toBe(idle)
   await problems.click()
   await capture(page, "workflow-problems")
   await page.getByRole("button", { name: /3\. Write the post/ }).click()
@@ -317,6 +326,7 @@ test("what keeps a workflow from being launched is said first, and leads to its 
   await expect(problems).toHaveText("1 problem")
   await window.getByRole("button", { name: "Delete this node" }).click()
   await expect(problems).toHaveCount(0)
+  await expect(launch).toHaveCSS("opacity", "1")
 
   // Launched as it is on the page: saved first.
   await launch.click()
