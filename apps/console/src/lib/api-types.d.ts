@@ -11183,6 +11183,11 @@ export interface components {
             edges: components["schemas"]["WorkflowEdge"][];
             last_run?: components["schemas"]["WorkflowRunSummary"];
         };
+        /**
+         * @description The colour of a node's icon, by its name: the theme says what each is.
+         * @enum {string}
+         */
+        WorkflowColor: "orange" | "yellow" | "green" | "blue" | "purple" | "red" | "gray";
         WorkflowDetail: {
             id: string;
             name: string;
@@ -11200,6 +11205,11 @@ export interface components {
             target: string;
             output: string;
         };
+        /**
+         * @description The icons a node may wear, by their Lucide names.
+         * @enum {string}
+         */
+        WorkflowIcon: "file-text" | "pen-line" | "notebook-pen" | "book-open" | "newspaper" | "quote" | "languages" | "spell-check" | "clipboard-list" | "sticky-note" | "signature" | "paperclip" | "folder" | "code" | "terminal" | "bug" | "git-branch" | "git-merge" | "git-pull-request" | "database" | "server" | "cloud" | "cpu" | "package" | "wrench" | "test-tube" | "webhook" | "plug" | "bot" | "message-square-text" | "messages-square" | "mail" | "send" | "megaphone" | "phone" | "bell" | "at-sign" | "share-2" | "rss" | "inbox" | "globe" | "user" | "users" | "user-plus" | "handshake" | "graduation-cap" | "heart" | "smile" | "thumbs-up" | "hand" | "stethoscope" | "euro" | "credit-card" | "receipt" | "wallet" | "piggy-bank" | "shopping-cart" | "store" | "tag" | "percent" | "gift" | "truck" | "briefcase" | "search" | "chart-column" | "chart-line" | "chart-pie" | "trending-up" | "table" | "calculator" | "filter" | "gauge" | "scale" | "microscope" | "binoculars" | "image" | "camera" | "video" | "mic" | "music" | "palette" | "brush" | "shapes" | "layout-template" | "wand-sparkles" | "sparkles" | "lightbulb" | "calendar" | "clock" | "timer" | "hourglass" | "repeat" | "target" | "flag" | "list-checks" | "kanban" | "map" | "archive" | "split" | "circle-help" | "circle-check" | "triangle-alert" | "siren" | "shield-check" | "lock" | "key-round" | "eye" | "gavel" | "trash-2" | "house" | "building-2" | "factory" | "map-pin" | "plane" | "car" | "rocket" | "trophy" | "star" | "zap" | "flame" | "leaf" | "sun" | "coffee" | "utensils" | "puzzle";
         WorkflowLaunched: {
             /** @description The execution's id. */
             id: string;
@@ -11233,6 +11243,10 @@ export interface components {
              * @enum {string}
              */
             validation?: "forced" | "free";
+            /** @description One of the named icons, or one emoji; any other word is refused. Absent, the icon of the ticket's type, or of the node's. */
+            icon?: components["schemas"]["WorkflowIcon"] | string;
+            /** @description Absent, the colour of the node's type. */
+            color?: components["schemas"]["WorkflowColor"];
             outputs?: components["schemas"]["WorkflowOutput"][];
             position?: components["schemas"]["WorkflowPosition"];
             /**

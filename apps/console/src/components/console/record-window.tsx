@@ -44,6 +44,8 @@ import { cn } from "@/lib/utils"
 
 /** What the header says about the record on screen. */
 export interface RecordWindowHead {
+  /** What the record is recognised by, before its title: the icon of a workflow's node. */
+  icon?: React.ReactNode
   /** The small line over the title: a ticket's short id. */
   eyebrow?: string
   title: string
@@ -159,6 +161,7 @@ interface ShellProps extends RecordWindowHead {
 const useDrawn = () => React.useDeferredValue(true, false)
 
 function RecordHeader({
+  icon,
   eyebrow,
   title,
   description,
@@ -170,6 +173,7 @@ function RecordHeader({
   const t = useT()
   return (
     <DialogHeader className="flex-row items-start gap-2 border-b px-5 py-3 text-left sm:text-left">
+      {icon}
       <div className="min-w-0 flex-1">
         {eyebrow ? <p className="text-muted-foreground font-mono text-xs">{eyebrow}</p> : null}
         <DialogTitle className="line-clamp-2 text-base leading-snug break-words" title={title}>
@@ -235,6 +239,7 @@ function RecordWindow({ onClose, className, children, ...head }: ShellProps & { 
  */
 export function SidePanel({
   onClose,
+  icon,
   eyebrow,
   title,
   description,
@@ -245,6 +250,7 @@ export function SidePanel({
   width,
   modal = true,
   bodyRef,
+  frameRef,
   children,
   ...content
 }: ShellProps &
@@ -254,9 +260,18 @@ export function SidePanel({
     modal?: boolean
     /** What scrolls, under the header. */
     bodyRef?: React.Ref<HTMLDivElement>
+    /** The panel itself, for a page that makes room beside it. */
+    frameRef?: React.RefCallback<HTMLElement>
   }) {
   const drawn = useDrawn()
   const frame = React.useRef<HTMLDivElement>(null)
+  const held = React.useCallback(
+    (panel: HTMLDivElement | null) => {
+      frame.current = panel
+      frameRef?.(panel)
+    },
+    [frameRef]
+  )
   return (
     <Sheet
       open
@@ -267,7 +282,7 @@ export function SidePanel({
       <SheetContent
         showCloseButton={false}
         aria-modal={modal ? "true" : undefined}
-        ref={frame}
+        ref={held}
         // As the window's: the focus is the frame's.
         initialFocus={frame}
         {...content}
@@ -276,6 +291,7 @@ export function SidePanel({
         style={width ? { width: `min(${width}, calc(100vw - 3rem))` } : undefined}
       >
         <RecordHeader
+          icon={icon}
           eyebrow={eyebrow}
           title={title}
           description={description}

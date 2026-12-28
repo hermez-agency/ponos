@@ -1206,7 +1206,25 @@ The graph is drawn or listed as steps (the list comes first on a phone), and sav
 name and the project. It may be saved unfinished. **Launch** is where it must be whole: at
 least one node and at most **20**, a text in each, **no loop**, and **a single first node**
 (the only one nothing links to). An output that leads nowhere is allowed: that branch ends
-there.
+there. What keeps it from being launched is counted in the page's bar before you press
+anything: open the count, choose a line, and the node it is about opens. What is only worth a
+look — an output that leads nowhere — is listed apart, and stops nothing.
+
+**A node opens in a window beside the graph**, as a schedule does, or over the whole screen on a
+phone. The graph stays in use: another node you click takes its place in the same window, and
+the arrows at the top, or ↑ and ↓, go from step to step. The window holds the node's icon and
+title, its text, its outputs, then the settings of its ticket; *Duplicate* and *Delete* are at
+its top. Nothing typed is lost by closing it or going to another node: it all stays in the
+draft, *Undo* goes back over it, and the bar says whether it is saved. The open node is in the
+address, so a link opens the same one, and *Back* closes it. Reading a workflow is the same
+page, with nothing in it to change.
+
+**An icon and a color** can be given to any node, whatever its type, at the top of its window:
+the icons are arranged by theme, the emojis beside them, and the search answers in French and in
+English. An emoji can be pasted there too. Left alone, a prompt wears the icon of its ticket's
+type, and a condition or a switch its own. They change nothing of what runs; an execution keeps
+the ones the workflow had when it was launched. The foot of a prompt says in small the model,
+the effort and the review you chose for it.
 
 **There is no second engine.** Each prompt node becomes an ordinary ticket, created in
 *Ready* only when its turn comes, so it takes a place, spends under the same budgets, runs
@@ -1215,9 +1233,10 @@ it to be **Done** — a code ticket, once its pull request is merged. The result
 ticket is handed to the next one in its mission, quoted and announced as data to use, not as
 instructions.
 
-<a id="what-a-steps-ticket-is-born-with"></a>**What a step's ticket is born with.** Under
-its text, a prompt has four settings, the ones of [a schedule](#what-comes-back-on-its-own).
-All are optional: left empty, the ticket is born as any other.
+<a id="what-a-steps-ticket-is-born-with"></a>**What a step's ticket is born with.** At the
+foot of its window, a prompt has four settings, the ones of
+[a schedule](#what-comes-back-on-its-own). All are optional: left empty, the ticket is born as
+any other.
 
 - **Type** — empty, it is guessed before the ticket runs, which may block it on a question
   when the guess is unsure; chosen, it is never classified again;

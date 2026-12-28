@@ -1,12 +1,11 @@
 import * as React from "react"
-import { Play, Square, Workflow as WorkflowIcon } from "lucide-react"
+import { Square, Workflow as WorkflowIcon } from "lucide-react"
 import { toast } from "sonner"
 import { ActionList } from "react-data-form"
 import {
   Link,
   ResourceViewButton,
   useCurrentViewResourceContext,
-  useNavigate,
   workflowView,
   type ListComponentPropsInterface,
 } from "react-resource-view"
@@ -28,15 +27,25 @@ import { workflowHref, workflowRunHref, type WorkflowItem, type WorkflowRunItem 
 
 import { ConfirmDialog } from "./confirm-dialog"
 import { EmptyState } from "./empty-state"
+import { EditorBar, LaunchButton, WorkflowEditor } from "./workflow-editor"
+import { NodeIcon, nodeAccent, nodeFooter } from "./workflow-look"
 import { WorkflowNodeSettings } from "./workflow-node-settings"
+
+export { EditorBar }
 
 /* The pages of the workflows and of their executions — see `resources/workflows.tsx`. */
 
-const Graph = workflowView<WorkflowItem>({ extraNodeFields: WorkflowNodeSettings })
+/** The graph an execution was launched with: each node wears where it stands, beside its icon. */
+const RunGraph = workflowView<WorkflowItem>({
+  nodeIcon: (node) => <NodeIcon node={node} />,
+  nodeAccent,
+  nodeFooter,
+  extraNodeFields: WorkflowNodeSettings,
+})
 
-/** The package's graph, once its French is in: not drawn in English first. */
+/** A workflow being written, once its French is in: not drawn in English first. */
 export function WorkflowForm() {
-  return useFrench(workflowFrench) ? <Graph /> : null
+  return useFrench(workflowFrench) ? <WorkflowEditor /> : null
 }
 
 const RunBadge = ({ status }: { status: WorkflowRun["status"] }) => {
@@ -46,32 +55,6 @@ const RunBadge = ({ status }: { status: WorkflowRun["status"] }) => {
 
 const moment = (value: string) =>
   value ? new Date(value).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" }) : ""
-
-/** « Launch »: an execution asked for, and its page opened. */
-function LaunchButton({ id, size }: { id: string; size?: "sm" }) {
-  const t = useT()
-  const navigate = useNavigate()
-  const [busy, setBusy] = React.useState(false)
-  if (!canAct()) return null
-  const launch = async () => {
-    setBusy(true)
-    try {
-      const run = await api.launchWorkflow(id)
-      toast.success(t("Workflow launched"))
-      void navigate({ to: workflowRunHref(run.id) })
-    } catch (error) {
-      toast.error(toldWorkflow(error))
-    } finally {
-      setBusy(false)
-    }
-  }
-  return (
-    <Button size={size} disabled={busy} onClick={() => void launch()} data-slot="workflow-launch">
-      <Play />
-      {t("Launch")}
-    </Button>
-  )
-}
 
 /* -- the list ---------------------------------------------------------------- */
 
@@ -126,41 +109,38 @@ export function NoWorkflow() {
 
 /* -- one workflow ------------------------------------------------------------ */
 
+/** The same page as the one it is written on, nothing in it to change, and its executions below. */
 export function WorkflowPage() {
   const t = useT()
   const ready = useFrench(workflowFrench)
   const view = useCurrentViewResourceContext()
   const workflow = view.data as (WorkflowItem & { runs: WorkflowDetail["runs"] }) | undefined
   if (!ready) return null
-  if (!workflow) return <Graph />
-  const runs: WorkflowRunSummary[] = workflow.runs ?? []
+  const runs: WorkflowRunSummary[] = workflow?.runs ?? []
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-muted-foreground mr-auto text-sm">{workflow.project_name}</span>
-        <LaunchButton id={workflow.id} />
-        <ResourceViewButton action={ActionList.update} id={workflow.id} />
-        <ResourceViewButton action={ActionList.delete} id={workflow.id} />
-      </div>
-      <Graph />
-      <section className="flex flex-col gap-2" data-slot="workflow-runs">
-        <h2 className="text-sm font-medium">{t("Executions")}</h2>
-        {runs.length === 0 ? (
-          <p className="text-muted-foreground text-sm">{t("No execution yet.")}</p>
-        ) : (
-          <ul className="flex flex-col divide-y rounded-xl border">
-            {runs.map((run) => (
-              <li key={run.id}>
-                <Link to={workflowRunHref(run.id)} className="hover:bg-muted/50 flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
-                  <span>{moment(run.created)}</span>
-                  <RunBadge status={run.status} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </div>
+    <WorkflowEditor
+      below={
+        workflow ? (
+          <section className="flex flex-col gap-2" data-slot="workflow-runs">
+            <h2 className="text-sm font-medium">{t("Executions")}</h2>
+            {runs.length === 0 ? (
+              <p className="text-muted-foreground text-sm">{t("No execution yet.")}</p>
+            ) : (
+              <ul className="flex flex-col divide-y rounded-xl border">
+                {runs.map((run) => (
+                  <li key={run.id}>
+                    <Link to={workflowRunHref(run.id)} className="hover:bg-muted/50 flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+                      <span>{moment(run.created)}</span>
+                      <RunBadge status={run.status} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ) : null
+      }
+    />
   )
 }
 
@@ -228,7 +208,7 @@ export function WorkflowRunPage() {
     return () => clearInterval(timer)
   }, [running])
   if (!ready) return null
-  if (!run) return <Graph />
+  if (!run) return <RunGraph />
   const stop = async () => {
     setAsked(false)
     try {
@@ -280,7 +260,7 @@ export function WorkflowRunPage() {
           <AlertDescription>{t(NOTES[run.note], { detail: run.detail })}</AlertDescription>
         </Alert>
       ) : null}
-      <Graph />
+      <RunGraph />
       <ul className="flex flex-col divide-y rounded-xl border" data-slot="workflow-steps">
         {run.steps.map((step) => (
           <StepRow key={step.node} step={step} over={!running} />

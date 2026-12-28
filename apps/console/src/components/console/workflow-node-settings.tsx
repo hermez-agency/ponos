@@ -11,14 +11,13 @@ import { effortChoice } from "@/lib/effort"
 import { useFrench, useT } from "@/lib/i18n"
 import { fields } from "@/resources/schedules"
 
-/* What the ticket of a prompt is born with, under the text of its step: its type,
+/* What the ticket of a prompt is born with, at the foot of its window: its type,
  * its model, its effort and its review, chosen with the controls of a recurrence's
  * form and under the same names. Each is empty until somebody chooses, and the
  * runner or the project then decides, as for a ticket.
  *
  * They are the node's own fields, which react-resource-view keeps without knowing
- * them; the slot they are drawn in is the patch of `patches/` (CONTRIBUTING.md,
- * « A patched dependency »). */
+ * them (its `extraNodeFields`). */
 
 type Props = React.ComponentProps<NonNullable<WorkflowViewOptions["extraNodeFields"]>>
 type Setting = "kind" | "model" | "effort" | "validation"

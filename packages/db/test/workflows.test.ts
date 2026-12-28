@@ -73,6 +73,28 @@ test("neither Fable nor the max effort is a workflow's to give, and an older gra
   expect(nodeSettings({ id: "a", type: "prompt", text: "Do it.", title: "" })).toEqual(NO_SETTINGS)
 })
 
+test("any node keeps its icon and its colour, and an execution keeps them as they were", () => {
+  const on = board()
+  const look = { icon: "rocket", color: "green" }
+  const nodes = [node("a", look), node("b", { type: "if", icon: "🧑‍🚀", color: "" }), node("c", { icon: "" })]
+  const edges = [link("a", "b"), { source: "b", target: "c", output: "yes" }]
+  const saved = saveWorkflow(on, "", { name: "Launch", nodes, edges })
+  const [first, second, third] = getWorkflow(on, saved)?.graph.nodes ?? []
+  expect(first).toMatchObject(look)
+  expect(second).toEqual({ id: "b", type: "if", text: "Do it.", icon: "🧑‍🚀" })
+  expect(third, "empty is not written").not.toHaveProperty("icon")
+  const run = launchWorkflow(on, saved)
+  saveWorkflow(on, saved, { nodes: [node("a", { icon: "bug" })], edges: [] })
+  expect(getWorkflowRun(on, run.id)?.graph.nodes[0]).toMatchObject(look)
+})
+
+test("an icon or a colour nobody knows is refused, by its name", () => {
+  expect(() => readGraph([node("a", { icon: "unicorn" })], [])).toThrow("unknown icon “unicorn”")
+  expect(() => readGraph([node("a", { icon: "🚀🚀" })], []), "one emoji, not two").toThrow("unknown icon")
+  expect(() => readGraph([node("a", { icon: "<svg>" })], [])).toThrow("unknown icon")
+  expect(() => readGraph([node("a", { color: "#ff0000" })], [])).toThrow("unknown color “#ff0000”: orange, yellow")
+})
+
 test("an execution ends once, and keeps the graph it was launched with", () => {
   const on = board()
   const saved = saveWorkflow(on, "", { name: "Once", nodes: [node("a")], edges: [] })

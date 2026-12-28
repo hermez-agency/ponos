@@ -49,6 +49,9 @@ test("the first load of a French page stays under its budget", async () => {
   const first = [...new Set(Array.from(page.matchAll(/\/static\/([\w./-]+)/g), ([, name = ""]) => name))].filter((name) => name.startsWith("assets/"))
   expect(first.some((name) => name.endsWith(".css")) && first.some((name) => name.endsWith(".js"))).toBe(true)
   expect(first).not.toContain(`assets/${french[0]}`)
+  // The hundred icons a workflow's node may be given come with its page (`bundle.ts`).
+  expect(built.some((name) => name.startsWith("workflow-icons-"))).toBe(true)
+  expect(first.filter((name) => name.includes("workflow"))).toEqual([])
   const files = [...first, `assets/${french[0]}`].map((name) => readFileSync(join(CLIENT, name)))
   const weight = [Buffer.from(page), ...files].reduce((sum, bytes) => sum + gzipSync(bytes, { level: 9 }).length, 0)
   expect(weight).toBeLessThan(BUDGET)

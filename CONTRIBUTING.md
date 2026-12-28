@@ -715,14 +715,6 @@ an advisory published on a Sunday would turn every Monday pull request red for a
 none of them touched. A red night shows in the *Actions* tab, under *audit*; the same
 command says the same thing locally.
 
-**A patched dependency.** `patches/react-resource-view@2.8.0.patch` gives `workflowView()` an
-option it does not have, `extraNodeFields`: a component drawn under the text of the selected
-node, handed the node and an `onChange` that writes fields into it. The view already kept the
-fields it does not know; it had no place to edit them. pnpm applies the patch at the install,
-and refuses to install another version while the patch names this one: on the pull request
-that moves react-resource-view, drop the patch if the package has taken the option, or
-carry it over with `pnpm patch`.
-
 ## Releases and versions
 
 `ponos` typed alone presents the product and the version it is running — as do
