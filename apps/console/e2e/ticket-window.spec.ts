@@ -19,6 +19,22 @@ async function open(page: Page, path = BOARD) {
   await expect(page.getByRole("link", { name: "A long ticket" })).toBeVisible()
 }
 
+/** What stops the tickets on a machine whose workspace folder is missing: enough for the band to be drawn. */
+const NO_WORKSPACE = {
+  code: "projects.workspace",
+  group: "projects",
+  state: "error",
+  title: "Workspace folder",
+  said: "{{root}} does not exist (runner.workspace_root).",
+  params: { root: "~/workspace" },
+  cause: "",
+  steps: [],
+  url: "",
+  evidence: "",
+  notes: [],
+  fix: null,
+}
+
 const window_ = (page: Page) => page.getByRole("dialog")
 
 async function openLong(page: Page) {
@@ -120,9 +136,18 @@ test.describe("where the page was scrolled to", () => {
 
   const scrollY = (page: Page) => page.evaluate(() => window.scrollY)
 
-  /* What arrives above the board after its cards — the figures, then the health band (the
-   * test's workspace does not exist) — moves the scroll with it, and would be read as the
-   * window having moved the page.
+  /* The health band is given rather than read: the server's own report says the workspace folder
+   * is missing only until the settings' summary, opened by another file, has made it. Dated far
+   * ahead, so that a report of the server's arriving on the stream does not take its place.
+   */
+  test.beforeEach(({ page }) =>
+    page.route("**/api/health", (route) =>
+      route.fulfill({ json: { checks: [NO_WORKSPACE], problems: 1, checked_at: "2999-01-01T00:00:00Z" } })
+    )
+  )
+
+  /* What arrives above the board after its cards — the figures, then the health band — moves
+   * the scroll with it, and would be read as the window having moved the page.
    */
   async function bands(page: Page) {
     await expect(page.getByTestId("health-band")).toBeVisible()
