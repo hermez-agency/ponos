@@ -2,7 +2,7 @@ import { z } from "zod"
 
 import { Account, Accounts, Audit, Invited, Me, Ok } from "./accounts.ts"
 import { Board, Estimated, Moved, TicketAfter, TicketCreated, TicketDetail, TicketEffort, TicketModel, TicketOn, TicketPriority, TicketResult, TicketScheduled, TicketValidation, Transitions } from "./board.ts"
-import { After, Branch, BrowserAction, BrowserOpen, BrowserReset, Chosen, Endpoint, ExportAsked, Halting, Invite, Launch, Line, MachineOpen, MachineUnblock, Model, Move, NewChat, NewTicket, On, OrcaSwitch, Organisation, Probe, ProjectLink, Read, Role, RunAgentInput, Scheduled, Scope, Sent, Slug, Spoken, Subscribed, Text, Title, VaultChange, VaultNew, VaultRevoke, VaultUnlock } from "./bodies.ts"
+import { After, Branch, BrowserAction, BrowserOpen, BrowserReset, Chosen, Endpoint, ExportAsked, Halting, Invite, Launch, Line, MachineOpen, MachineUnblock, Model, Move, NewChat, NewTicket, On, OrcaSwitch, Organisation, Probe, ProjectLink, Read, Resumed, Role, RunAgentInput, Scheduled, Scope, Sent, Slug, Spoken, Subscribed, Text, Title, VaultChange, VaultNew, VaultRevoke, VaultUnlock } from "./bodies.ts"
 import { Context, ContextSaved, Library, LibraryKept, Memories, MemoriesImported, SkillOpened, Skills } from "./context.ts"
 import { Attached, Chat, ChatModels, ChatSessions, ChatState, ChatThread, CommandAccepted, Deleted, Detached, Message, Talk, Transcribed } from "./conversation.ts"
 import { Decided, Decision } from "./decisions.ts"
@@ -20,7 +20,7 @@ import { Browser, BrowserOpened, Cleaned, Disk, Folder, McpOverview, Saved, Sett
 import { ChannelsProvisioned, Claimed, ClaudeLogin, Demo, Doctor, ProjectChoices, ProviderChecked, SetupGithub, SetupState, SetupSummary } from "./setup.ts"
 import { Statistics } from "./statistics.ts"
 import { Imported } from "./transfer.ts"
-import { WorkflowDetail, WorkflowLaunched, WorkflowNamed, WorkflowRun, Workflows } from "./workflows.ts"
+import { WorkflowDetail, WorkflowLaunched, WorkflowNamed, WorkflowRun, Workflows, WorkflowStepTexts } from "./workflows.ts"
 
 /** One address by one method, as `/openapi.json` tells it. A `query` with a default may be left out. */
 export interface Described {
@@ -314,6 +314,22 @@ export const ROUTES: readonly Described[] = [
     path: "/api/workflow-runs/{run_id}/stop",
     summary: "Stop Workflow Run",
     answer: WorkflowRun,
+  },
+  {
+    method: "get",
+    path: "/api/workflow-runs/{run_id}/steps/{node_id}",
+    summary: "Workflow Run Step",
+    description: "What the step was asked, what the earlier ones handed it, and what it gave.",
+    answer: WorkflowStepTexts,
+  },
+  {
+    method: "post",
+    path: "/api/workflow-runs/{run_id}/resume",
+    summary: "Resume Workflow Run",
+    description: "A new execution on the same frozen graph, from that node on: what came before keeps its results. Only one stopped or failed, at a node it had reached.",
+    body: Resumed,
+    needed: true,
+    answer: WorkflowLaunched,
   },
   {
     method: "get",

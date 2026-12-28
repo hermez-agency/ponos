@@ -1505,6 +1505,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workflow-runs/{run_id}/steps/{node_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Workflow Run Step
+         * @description What the step was asked, what the earlier ones handed it, and what it gave.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    run_id: string;
+                    node_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkflowStepTexts"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/workflow-runs/{run_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resume Workflow Run
+         * @description A new execution on the same frozen graph, from that node on: what came before keeps its results. Only one stopped or failed, at a node it had reached.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    run_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["Resumed"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkflowLaunched"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ideas": {
         parameters: {
             query?: never;
@@ -8410,6 +8497,15 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        Resumed: {
+            /**
+             * @description The step it begins again at.
+             * @default
+             */
+            node: string;
+        } & {
+            [key: string]: unknown;
+        };
         Role: {
             /** @default  */
             role: string;
@@ -9110,6 +9206,7 @@ export interface components {
             upgrade: components["schemas"]["UpgradeProgress"];
             /** @description Checked again behind an answer past its time — see `Upkeep.health`. */
             health: components["schemas"]["HealthReport"];
+            workflows: components["schemas"]["WorkflowsEvent"];
             notice: components["schemas"]["NoticeEvent"];
         };
         /** @description When the console last read the whole board, and what does not agree. `board.describe`. */
@@ -9143,6 +9240,10 @@ export interface components {
             /** @description In dollars, what the turn cost. */
             cost?: number;
             ticket: string;
+        };
+        /** @description The executions of workflows that moved: a step, its ticket, their beginning or their end. */
+        WorkflowsEvent: {
+            runs: string[];
         };
         /** @description The GitHub Apps this console created, and the token beside them. */
         Github: {
@@ -11279,6 +11380,10 @@ export interface components {
             detail: string;
             created: string;
             ended: string;
+            /** @description From its launch to its end, or to this answer. */
+            seconds: number;
+            /** @description In dollars, what its own steps cost: not those it kept from another. */
+            cost: number;
             /** @description The graph as it was at the launch, each node with where it stands. */
             nodes: components["schemas"]["WorkflowNode"][];
             edges: components["schemas"]["WorkflowEdge"][];
@@ -11288,6 +11393,10 @@ export interface components {
             ticket?: components["schemas"]["WorkflowSourceTicket"];
             /** @description Only when a schedule launched it. */
             schedule?: components["schemas"]["WorkflowSourceSchedule"];
+            /** @description Only when it takes another up again. */
+            resumed_from?: components["schemas"]["WorkflowTied"];
+            /** @description Those that took it up again, the latest first; absent when there is none. */
+            resumed_by?: components["schemas"]["WorkflowTied"][];
         };
         WorkflowRunSummary: {
             id: string;
@@ -11314,16 +11423,57 @@ export interface components {
             title: string;
             /** @enum {string} */
             type: "prompt" | "if" | "switch";
-            /** @enum {string} */
-            status: "pending" | "running" | "done" | "failed" | "skipped";
+            /** @description The type of its ticket, or the one it is to be born with; empty while nobody knows. */
+            kind: string;
+            /**
+             * @description `stopped`: under way when its execution was stopped.
+             * @enum {string}
+             */
+            status: "pending" | "running" | "done" | "failed" | "skipped" | "stopped";
             /** @description The id of the ticket a prompt node became; empty before its turn. */
             ticket: string;
             public_id: string;
             /** @description The ticket's status, as the board keys it: what a running node waits on. */
             ticket_status: string;
+            /**
+             * @description What a running node waits for: an answer to its question, a ticket blocked otherwise, a review, a ticket set aside, or only its turn. Empty while it works.
+             * @enum {string}
+             */
+            waits: "" | "answer" | "unblock" | "review" | "paused" | "turn";
+            /** @description How long it took, or has taken by this answer; null when nobody kept it. */
+            seconds: number | null;
+            /** @description In dollars: its ticket's, or what asking its condition cost. */
+            cost: number;
             /** @description The output an if or a switch went by: "yes", "no", an output's name or "default". */
             chosen: string;
             reason: string;
+            /** @description Its result was kept from the execution this one takes up again. */
+            kept: boolean;
+            /** @description The nodes that would run again, itself first, if the execution were taken up at this one; absent when it cannot be. */
+            replays?: string[];
+        };
+        /** @description What one step of an execution was sent, and gave. */
+        WorkflowStepTexts: {
+            /** @description What the node was asked: the mission of its ticket, without what was handed to it. */
+            brief: string;
+            /** @description What it was handed, by the name of what it comes from. */
+            context: {
+                name: string;
+                text: string;
+            }[];
+            /** @description The result of its ticket, or its pull request; empty for a condition. */
+            result: string;
+        };
+        /** @description An execution this one takes up again, or that took it up. */
+        WorkflowTied: {
+            id: string;
+            /** @enum {string} */
+            status: "running" | "done" | "failed" | "stopped";
+            created: string;
+            ended: string;
+            /** @description The node the later of the two began again at. */
+            node: string;
+            title: string;
         };
         Workflows: {
             workflows: components["schemas"]["Workflow"][];

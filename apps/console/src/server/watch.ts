@@ -7,7 +7,7 @@
  * stream, and everything stops with the last browser.
  */
 
-import { currentPause, type Database, recentNotifications, settleNotifications } from "@ponos/db"
+import { currentPause, type Database, goingStandings, recentNotifications, settleNotifications } from "@ponos/db"
 
 import type { Hub, Payload } from "./hub.ts"
 import type { Tail } from "./tail.ts"
@@ -96,6 +96,8 @@ export class Watch {
   /** The bell and the pause last published. */
   #bell = ""
   #pause: string | undefined
+  /** Where the executions of the workflows stood at the last look, null before the first. */
+  #going: ReadonlyMap<string, string> | null = null
 
   constructor(given: WatchOptions) {
     this.#given = given
@@ -142,6 +144,7 @@ export class Watch {
       tail.pass()
       this.ring()
       this.halted()
+      this.advanced()
     } catch (thrown) {
       const error = thrown instanceof Error ? thrown : new Error(String(thrown))
       journal("live: the session logs could not be followed", error)
@@ -165,6 +168,18 @@ export class Watch {
     if (said === this.#pause) return
     this.#pause = said
     this.#given.hub.publish("pause", { pause })
+  }
+
+  /**
+   * Publish which executions of workflows moved, began or ended since the last look: the page of
+   * one reads it again, and none has to ask every few seconds.
+   */
+  advanced(): void {
+    const [before, now] = [this.#going, goingStandings(this.#given.board)]
+    this.#going = now
+    if (!before) return
+    const runs = [...new Set([...before.keys(), ...now.keys()])].filter((id) => before.get(id) !== now.get(id))
+    if (runs.length > 0) this.#given.hub.publish("workflows", { runs })
   }
 
   /**

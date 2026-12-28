@@ -744,6 +744,11 @@ export const api = {
   workflowRun: (id: string) => answer(client.GET("/api/workflow-runs/{run_id}", { params: { path: { run_id: id } } })),
   stopWorkflowRun: (id: string) =>
     answer(client.POST("/api/workflow-runs/{run_id}/stop", { params: { path: { run_id: id } } })),
+  workflowStepTexts: (run: string, node: string) =>
+    answer(client.GET("/api/workflow-runs/{run_id}/steps/{node_id}", { params: { path: { run_id: run, node_id: node } } })),
+  /** A new execution, from that step on. */
+  resumeWorkflowRun: (run: string, node: string) =>
+    answer(client.POST("/api/workflow-runs/{run_id}/resume", { params: { path: { run_id: run } }, body: { node } })),
   triggers: () => answer(client.GET("/api/triggers")),
   /* The answer holds the key: the only time it is said. */
   createTrigger: (values: Record<string, unknown>) => answer(client.POST("/api/triggers", { body: values })),

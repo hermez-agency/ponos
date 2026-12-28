@@ -13,11 +13,14 @@ import { check, type HealthCheck, Http, installation } from "@ponos/core/agent"
 import {
   beginPause,
   currentPause,
+  endWorkflowRun,
   getIdea,
   hold,
+  launchWorkflow,
   Ledger,
   recentNotifications,
   Run,
+  saveWorkflow,
   schema,
   scheduling,
   updateTicket,
@@ -152,6 +155,23 @@ test("the board is published only when it has moved, and then as what moved", as
   expect(kindsOf(published)).toEqual(["board", "changes"])
   const ticket = { id: "a", column: "ready", title: "two", steps: 0 }
   expect(published[1]?.payload).toEqual({ changed: [{ after: "", ticket }], removed: [], base: 1, version: 2 })
+})
+
+test("an execution of a workflow that moved is said, by its id, and one that stands still is not", async () => {
+  const { on, watch, news } = watching(drawn())
+  const workflow = saveWorkflow(on, "", { name: "Letter", nodes: [{ id: "a", type: "prompt", text: "Write it." }], edges: [] })
+  const { id: held } = launchWorkflow(on, workflow)
+  const said = async () => (await news()).map(({ kind, payload }) => [kind, payload["runs"]])
+  watch.advanced()
+  watch.advanced()
+  expect(await said(), "what was there before anybody looked is no news").toEqual([])
+  const { id } = launchWorkflow(on, workflow)
+  watch.advanced()
+  expect(await said()).toEqual([["workflows", [id]]])
+  endWorkflowRun(on, held, "stopped")
+  watch.advanced()
+  watch.advanced()
+  expect(await said()).toEqual([["workflows", [held]]])
 })
 
 test("a ticket in flight costs the stream its own card, not the board", async () => {

@@ -1258,14 +1258,43 @@ so is what only it led to; where two branches meet, the node runs once, with the
 the one taken.
 
 Launching takes **a frozen copy of the graph**: editing the workflow changes nothing of what
-runs. The execution's page shows where each node stands on the graph, with a link to each
-ticket:
+runs.
 
-- a ticket **blocked** (a question, a failure), **in review** or set aside: the execution
-  waits, and says on what;
-- a ticket **cancelled** or **deleted**: the execution stops, and says which;
+**The page of an execution** is that graph, over the whole page. Each node says where it stands,
+how long it took and what it cost; the way followed stands out, the branch left aside is dimmed,
+and the node at work has a halo that beats softly. Above it: how many steps are done, the total
+time and cost, and what launched it — a person, a ticket or a schedule. On a phone, the same
+steps are one list. It all moves by itself, as the board does, with nothing to reload.
+
+- A ticket **blocked** (a question, a failure), **in review** or set aside: the execution
+  waits for you. Its node turns the color of a warning and stops beating, and a line under the
+  title says what is expected of you, with **Open the step**.
+- A ticket that is only waiting for a free place is *In line*: nobody has anything to do.
+- A ticket **cancelled** or **deleted**: the execution stops, and says which.
 - **Stop the execution** creates no further ticket. A ticket already made goes on — cancel it
   from its own page if it should not.
+
+**A step opens in the same window as in the editor**, from its node. A prompt shows what it was
+asked, what the steps before handed to it, the result of its ticket, and a link to that ticket;
+when it waits for you, a button leads to where you answer or review. An *If* or a *Switch* shows
+the output it chose, and why. The time and the cost of the steps of an execution launched before
+this page existed are partly unknown: nobody had kept them.
+
+<a id="resuming-an-execution"></a>**Resuming an execution.** When an execution failed or was
+stopped, **Resume** takes it up again where it ended, and **Resume at this step**, in the window
+of any step it reached, from further back. A new execution starts on the frozen graph of the old
+one: it keeps the results of the steps before, and runs again the step you chose and what follows
+it. The old one stays as it ended, and each links to the other. Three things to know:
+
+- **a step that runs again does it all again.** A message it already sent is sent a second time, a
+  publication is published twice. The page lists the steps that will run again before you confirm,
+  and names those whose ticket is an external action or a publication;
+- it is the frozen graph that runs: to change a text first, edit the workflow and launch it anew;
+- after a stop, the ticket that was under way goes on by itself. If it has ended well since, its
+  result is kept, and the execution resumes at the step after it.
+
+An execution still going is not resumed: stop it first. One that went to its end is launched
+again instead. The kept steps are marked *Kept*, and their cost is not counted a second time.
 
 Executions are kept in `ponos.db`: the daemon picks them up where they were after a restart,
 and nothing moves while it is off. Deleting a workflow removes its executions, not their

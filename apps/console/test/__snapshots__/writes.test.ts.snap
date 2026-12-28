@@ -25184,6 +25184,7 @@ exports[`the workflows > a graph with too many nodes is not kept > POST /api/wor
 exports[`the workflows > a prompt's settings are kept, read back, and shown on its execution > GET /api/workflow-runs/DRAWN-1 1`] = `
 {
   "body": {
+    "cost": 0,
     "created": "MOMENT",
     "detail": "",
     "edges": [
@@ -25243,40 +25244,56 @@ exports[`the workflows > a prompt's settings are kept, read back, and shown on i
     "note": "",
     "project": "8accf913836c4659a9a79903d3fa4cf5",
     "project_name": "Été & Co",
+    "seconds": "SECONDS",
     "status": "running",
     "steps": [
       {
         "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "external",
         "node": "a",
         "public_id": "",
         "reason": "",
+        "seconds": null,
         "status": "pending",
         "ticket": "",
         "ticket_status": "",
         "title": "Écrire",
         "type": "prompt",
+        "waits": "",
       },
       {
         "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
         "node": "s",
         "public_id": "",
         "reason": "",
+        "seconds": null,
         "status": "pending",
         "ticket": "",
         "ticket_status": "",
         "title": "Où ?",
         "type": "switch",
+        "waits": "",
       },
       {
         "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
         "node": "b",
         "public_id": "",
         "reason": "",
+        "seconds": null,
         "status": "pending",
         "ticket": "",
         "ticket_status": "",
         "title": "Publie",
         "type": "prompt",
+        "waits": "",
       },
     ],
     "workflow": "DRAWN-2",
@@ -25353,6 +25370,7 @@ exports[`the workflows > a prompt's settings are kept, read back, and shown on i
 exports[`the workflows > a prompt's settings are kept, read back, and shown on its execution > POST /api/workflow-runs/DRAWN-1/stop 1`] = `
 {
   "body": {
+    "cost": 0,
     "created": "MOMENT",
     "detail": "",
     "edges": [
@@ -25409,40 +25427,61 @@ exports[`the workflows > a prompt's settings are kept, read back, and shown on i
     "note": "",
     "project": "8accf913836c4659a9a79903d3fa4cf5",
     "project_name": "Été & Co",
+    "seconds": "SECONDS",
     "status": "stopped",
     "steps": [
       {
         "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "external",
         "node": "a",
         "public_id": "",
         "reason": "",
+        "replays": [
+          "a",
+          "s",
+          "b",
+        ],
+        "seconds": null,
         "status": "pending",
         "ticket": "",
         "ticket_status": "",
         "title": "Écrire",
         "type": "prompt",
+        "waits": "",
       },
       {
         "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
         "node": "s",
         "public_id": "",
         "reason": "",
+        "seconds": null,
         "status": "pending",
         "ticket": "",
         "ticket_status": "",
         "title": "Où ?",
         "type": "switch",
+        "waits": "",
       },
       {
         "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
         "node": "b",
         "public_id": "",
         "reason": "",
+        "seconds": null,
         "status": "pending",
         "ticket": "",
         "ticket_status": "",
         "title": "Publie",
         "type": "prompt",
+        "waits": "",
       },
     ],
     "workflow": "DRAWN-2",
@@ -25800,6 +25839,7 @@ exports[`the workflows > a workflow with two starts is kept, and not launched > 
 exports[`the workflows > one is drawn, launched, stopped and deleted > GET /api/workflow-runs/DRAWN-1 1`] = `
 {
   "body": {
+    "cost": 0,
     "created": "MOMENT",
     "detail": "",
     "edges": [
@@ -25845,40 +25885,56 @@ la page",
     "note": "",
     "project": "8accf913836c4659a9a79903d3fa4cf5",
     "project_name": "Été & Co",
+    "seconds": "SECONDS",
     "status": "running",
     "steps": [
       {
         "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
         "node": "a",
         "public_id": "",
         "reason": "",
+        "seconds": null,
         "status": "pending",
         "ticket": "",
         "ticket_status": "",
         "title": "Écrire",
         "type": "prompt",
+        "waits": "",
       },
       {
         "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
         "node": "b",
         "public_id": "",
         "reason": "",
+        "seconds": null,
         "status": "pending",
         "ticket": "",
         "ticket_status": "",
         "title": "Est-ce bon ?",
         "type": "if",
+        "waits": "",
       },
       {
         "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
         "node": "c",
         "public_id": "",
         "reason": "",
+        "seconds": null,
         "status": "pending",
         "ticket": "",
         "ticket_status": "",
         "title": "Publie",
         "type": "prompt",
+        "waits": "",
       },
     ],
     "ticket": {
@@ -25920,6 +25976,7 @@ exports[`the workflows > one is drawn, launched, stopped and deleted > POST /api
 exports[`the workflows > one is drawn, launched, stopped and deleted > POST /api/workflow-runs/DRAWN-1/stop 1`] = `
 {
   "body": {
+    "cost": 0,
     "created": "MOMENT",
     "detail": "",
     "edges": [
@@ -25971,40 +26028,61 @@ exports[`the workflows > one is drawn, launched, stopped and deleted > POST /api
     "note": "",
     "project": "8accf913836c4659a9a79903d3fa4cf5",
     "project_name": "Été & Co",
+    "seconds": "SECONDS",
     "status": "stopped",
     "steps": [
       {
         "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
         "node": "a",
         "public_id": "",
         "reason": "",
+        "replays": [
+          "a",
+          "s",
+          "b",
+        ],
+        "seconds": null,
         "status": "pending",
         "ticket": "",
         "ticket_status": "",
         "title": "Écrire",
         "type": "prompt",
+        "waits": "",
       },
       {
         "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
         "node": "s",
         "public_id": "",
         "reason": "",
+        "seconds": null,
         "status": "pending",
         "ticket": "",
         "ticket_status": "",
         "title": "Où ?",
         "type": "switch",
+        "waits": "",
       },
       {
         "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
         "node": "b",
         "public_id": "",
         "reason": "",
+        "seconds": null,
         "status": "pending",
         "ticket": "",
         "ticket_status": "",
         "title": "Publie",
         "type": "prompt",
+        "waits": "",
       },
     ],
     "workflow": "DRAWN-2",
@@ -26040,6 +26118,7 @@ exports[`the workflows > one is drawn, launched, stopped and deleted > POST /api
 exports[`the workflows > one is drawn, launched, stopped and deleted > POST /api/workflow-runs/a10a174687cf4b3880b080b30627a2f7/stop 1`] = `
 {
   "body": {
+    "cost": 0,
     "created": "MOMENT",
     "detail": "",
     "edges": [
@@ -26082,40 +26161,61 @@ la page",
     "note": "",
     "project": "8accf913836c4659a9a79903d3fa4cf5",
     "project_name": "Été & Co",
+    "seconds": "SECONDS",
     "status": "stopped",
     "steps": [
       {
         "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
         "node": "a",
         "public_id": "",
         "reason": "",
+        "replays": [
+          "a",
+          "b",
+          "c",
+        ],
+        "seconds": null,
         "status": "pending",
         "ticket": "",
         "ticket_status": "",
         "title": "Écrire",
         "type": "prompt",
+        "waits": "",
       },
       {
         "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
         "node": "b",
         "public_id": "",
         "reason": "",
+        "seconds": null,
         "status": "pending",
         "ticket": "",
         "ticket_status": "",
         "title": "Est-ce bon ?",
         "type": "if",
+        "waits": "",
       },
       {
         "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
         "node": "c",
         "public_id": "",
         "reason": "",
+        "seconds": null,
         "status": "pending",
         "ticket": "",
         "ticket_status": "",
         "title": "Publie",
         "type": "prompt",
+        "waits": "",
       },
     ],
     "ticket": {
@@ -26309,6 +26409,908 @@ exports[`the workflows > one is drawn, launched, stopped and deleted > POST /api
     "error": "no workflow with id DRAWN-1",
   },
   "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one that was stopped is taken up again at a step it had reached, and each names the other > GET /api/workflow-runs/DRAWN-1 1`] = `
+{
+  "body": {
+    "cost": 0,
+    "created": "MOMENT",
+    "detail": "",
+    "edges": [
+      {
+        "id": "e1",
+        "output": "next",
+        "source": "a",
+        "target": "s",
+      },
+      {
+        "id": "e2",
+        "output": "o1",
+        "source": "s",
+        "target": "b",
+      },
+    ],
+    "ended": "",
+    "id": "DRAWN-1",
+    "name": "Repris",
+    "nodes": [
+      {
+        "id": "a",
+        "position": {
+          "x": 1.5,
+          "y": 2,
+        },
+        "status": "pending",
+        "text": "Écris.",
+        "title": "Écrire",
+        "type": "prompt",
+      },
+      {
+        "id": "s",
+        "outputs": [
+          {
+            "id": "o1",
+            "label": "Ici",
+          },
+        ],
+        "status": "pending",
+        "text": "Où ?",
+        "type": "switch",
+      },
+      {
+        "id": "b",
+        "status": "pending",
+        "text": "Publie",
+        "title": "",
+        "type": "prompt",
+      },
+    ],
+    "note": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "project_name": "Été & Co",
+    "seconds": "SECONDS",
+    "status": "running",
+    "steps": [
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "a",
+        "public_id": "",
+        "reason": "",
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Écrire",
+        "type": "prompt",
+        "waits": "",
+      },
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "s",
+        "public_id": "",
+        "reason": "",
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Où ?",
+        "type": "switch",
+        "waits": "",
+      },
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "b",
+        "public_id": "",
+        "reason": "",
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Publie",
+        "type": "prompt",
+        "waits": "",
+      },
+    ],
+    "workflow": "DRAWN-2",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one that was stopped is taken up again at a step it had reached, and each names the other > GET /api/workflow-runs/DRAWN-1 2`] = `
+{
+  "body": {
+    "cost": 0,
+    "created": "MOMENT",
+    "detail": "",
+    "edges": [
+      {
+        "id": "e1",
+        "output": "next",
+        "source": "a",
+        "target": "s",
+      },
+      {
+        "id": "e2",
+        "output": "o1",
+        "source": "s",
+        "target": "b",
+      },
+    ],
+    "ended": "MOMENT",
+    "id": "DRAWN-1",
+    "name": "Repris",
+    "nodes": [
+      {
+        "id": "a",
+        "position": {
+          "x": 1.5,
+          "y": 2,
+        },
+        "text": "Écris.",
+        "title": "Écrire",
+        "type": "prompt",
+      },
+      {
+        "id": "s",
+        "outputs": [
+          {
+            "id": "o1",
+            "label": "Ici",
+          },
+        ],
+        "text": "Où ?",
+        "type": "switch",
+      },
+      {
+        "id": "b",
+        "text": "Publie",
+        "title": "",
+        "type": "prompt",
+      },
+    ],
+    "note": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "project_name": "Été & Co",
+    "seconds": "SECONDS",
+    "status": "stopped",
+    "steps": [
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "a",
+        "public_id": "",
+        "reason": "",
+        "replays": [
+          "a",
+          "s",
+          "b",
+        ],
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Écrire",
+        "type": "prompt",
+        "waits": "",
+      },
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "s",
+        "public_id": "",
+        "reason": "",
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Où ?",
+        "type": "switch",
+        "waits": "",
+      },
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "b",
+        "public_id": "",
+        "reason": "",
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Publie",
+        "type": "prompt",
+        "waits": "",
+      },
+    ],
+    "workflow": "DRAWN-2",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one that was stopped is taken up again at a step it had reached, and each names the other > GET /api/workflow-runs/DRAWN-1 3`] = `
+{
+  "body": {
+    "cost": 0,
+    "created": "MOMENT",
+    "detail": "",
+    "edges": [
+      {
+        "id": "e1",
+        "output": "next",
+        "source": "a",
+        "target": "s",
+      },
+      {
+        "id": "e2",
+        "output": "o1",
+        "source": "s",
+        "target": "b",
+      },
+    ],
+    "ended": "",
+    "id": "DRAWN-1",
+    "name": "Repris",
+    "nodes": [
+      {
+        "id": "a",
+        "position": {
+          "x": 1.5,
+          "y": 2,
+        },
+        "status": "pending",
+        "text": "Écris.",
+        "title": "Écrire",
+        "type": "prompt",
+      },
+      {
+        "id": "s",
+        "outputs": [
+          {
+            "id": "o1",
+            "label": "Ici",
+          },
+        ],
+        "status": "pending",
+        "text": "Où ?",
+        "type": "switch",
+      },
+      {
+        "id": "b",
+        "status": "pending",
+        "text": "Publie",
+        "title": "",
+        "type": "prompt",
+      },
+    ],
+    "note": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "project_name": "Été & Co",
+    "resumed_from": {
+      "created": "MOMENT",
+      "ended": "MOMENT",
+      "id": "DRAWN-3",
+      "node": "a",
+      "status": "stopped",
+      "title": "Écrire",
+    },
+    "seconds": "SECONDS",
+    "status": "running",
+    "steps": [
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "a",
+        "public_id": "",
+        "reason": "",
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Écrire",
+        "type": "prompt",
+        "waits": "",
+      },
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "s",
+        "public_id": "",
+        "reason": "",
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Où ?",
+        "type": "switch",
+        "waits": "",
+      },
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "b",
+        "public_id": "",
+        "reason": "",
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Publie",
+        "type": "prompt",
+        "waits": "",
+      },
+    ],
+    "workflow": "DRAWN-2",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one that was stopped is taken up again at a step it had reached, and each names the other > GET /api/workflow-runs/DRAWN-1 4`] = `
+{
+  "body": {
+    "cost": 0,
+    "created": "MOMENT",
+    "detail": "",
+    "edges": [
+      {
+        "id": "e1",
+        "output": "next",
+        "source": "a",
+        "target": "s",
+      },
+      {
+        "id": "e2",
+        "output": "o1",
+        "source": "s",
+        "target": "b",
+      },
+    ],
+    "ended": "MOMENT",
+    "id": "DRAWN-1",
+    "name": "Repris",
+    "nodes": [
+      {
+        "id": "a",
+        "position": {
+          "x": 1.5,
+          "y": 2,
+        },
+        "text": "Écris.",
+        "title": "Écrire",
+        "type": "prompt",
+      },
+      {
+        "id": "s",
+        "outputs": [
+          {
+            "id": "o1",
+            "label": "Ici",
+          },
+        ],
+        "text": "Où ?",
+        "type": "switch",
+      },
+      {
+        "id": "b",
+        "text": "Publie",
+        "title": "",
+        "type": "prompt",
+      },
+    ],
+    "note": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "project_name": "Été & Co",
+    "resumed_by": [
+      {
+        "created": "MOMENT",
+        "ended": "",
+        "id": "DRAWN-3",
+        "node": "a",
+        "status": "running",
+        "title": "Écrire",
+      },
+    ],
+    "seconds": "SECONDS",
+    "status": "stopped",
+    "steps": [
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "a",
+        "public_id": "",
+        "reason": "",
+        "replays": [
+          "a",
+          "s",
+          "b",
+        ],
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Écrire",
+        "type": "prompt",
+        "waits": "",
+      },
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "s",
+        "public_id": "",
+        "reason": "",
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Où ?",
+        "type": "switch",
+        "waits": "",
+      },
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "b",
+        "public_id": "",
+        "reason": "",
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Publie",
+        "type": "prompt",
+        "waits": "",
+      },
+    ],
+    "workflow": "DRAWN-2",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one that was stopped is taken up again at a step it had reached, and each names the other > GET /api/workflow-runs/DRAWN-1/steps/a 1`] = `
+{
+  "body": {
+    "brief": "Écris.",
+    "context": [],
+    "result": "",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one that was stopped is taken up again at a step it had reached, and each names the other > GET /api/workflow-runs/DRAWN-1/steps/z 1`] = `
+{
+  "body": {
+    "error": "no such step in this execution",
+  },
+  "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one that was stopped is taken up again at a step it had reached, and each names the other > POST /api/workflow-runs/DRAWN-1/resume 1`] = `
+{
+  "body": {
+    "error": "this execution is still going: stop it first",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one that was stopped is taken up again at a step it had reached, and each names the other > POST /api/workflow-runs/DRAWN-1/resume 2`] = `
+{
+  "body": {
+    "error": "this execution never reached the step “Publie”",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one that was stopped is taken up again at a step it had reached, and each names the other > POST /api/workflow-runs/DRAWN-1/resume 3`] = `
+{
+  "body": {
+    "error": "this execution has no such step",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one that was stopped is taken up again at a step it had reached, and each names the other > POST /api/workflow-runs/DRAWN-1/resume 4`] = `
+{
+  "body": {
+    "error": "no workflow execution with id DRAWN-1",
+  },
+  "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one that was stopped is taken up again at a step it had reached, and each names the other > POST /api/workflow-runs/DRAWN-1/resume 5`] = `
+{
+  "body": {
+    "id": "DRAWN-1",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one that was stopped is taken up again at a step it had reached, and each names the other > POST /api/workflow-runs/DRAWN-1/stop 1`] = `
+{
+  "body": {
+    "cost": 0,
+    "created": "MOMENT",
+    "detail": "",
+    "edges": [
+      {
+        "id": "e1",
+        "output": "next",
+        "source": "a",
+        "target": "s",
+      },
+      {
+        "id": "e2",
+        "output": "o1",
+        "source": "s",
+        "target": "b",
+      },
+    ],
+    "ended": "MOMENT",
+    "id": "DRAWN-1",
+    "name": "Repris",
+    "nodes": [
+      {
+        "id": "a",
+        "position": {
+          "x": 1.5,
+          "y": 2,
+        },
+        "text": "Écris.",
+        "title": "Écrire",
+        "type": "prompt",
+      },
+      {
+        "id": "s",
+        "outputs": [
+          {
+            "id": "o1",
+            "label": "Ici",
+          },
+        ],
+        "text": "Où ?",
+        "type": "switch",
+      },
+      {
+        "id": "b",
+        "text": "Publie",
+        "title": "",
+        "type": "prompt",
+      },
+    ],
+    "note": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "project_name": "Été & Co",
+    "seconds": "SECONDS",
+    "status": "stopped",
+    "steps": [
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "a",
+        "public_id": "",
+        "reason": "",
+        "replays": [
+          "a",
+          "s",
+          "b",
+        ],
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Écrire",
+        "type": "prompt",
+        "waits": "",
+      },
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "s",
+        "public_id": "",
+        "reason": "",
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Où ?",
+        "type": "switch",
+        "waits": "",
+      },
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "b",
+        "public_id": "",
+        "reason": "",
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Publie",
+        "type": "prompt",
+        "waits": "",
+      },
+    ],
+    "workflow": "DRAWN-2",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one that was stopped is taken up again at a step it had reached, and each names the other > POST /api/workflow-runs/DRAWN-1/stop 2`] = `
+{
+  "body": {
+    "cost": 0,
+    "created": "MOMENT",
+    "detail": "",
+    "edges": [
+      {
+        "id": "e1",
+        "output": "next",
+        "source": "a",
+        "target": "s",
+      },
+      {
+        "id": "e2",
+        "output": "o1",
+        "source": "s",
+        "target": "b",
+      },
+    ],
+    "ended": "MOMENT",
+    "id": "DRAWN-1",
+    "name": "Repris",
+    "nodes": [
+      {
+        "id": "a",
+        "position": {
+          "x": 1.5,
+          "y": 2,
+        },
+        "text": "Écris.",
+        "title": "Écrire",
+        "type": "prompt",
+      },
+      {
+        "id": "s",
+        "outputs": [
+          {
+            "id": "o1",
+            "label": "Ici",
+          },
+        ],
+        "text": "Où ?",
+        "type": "switch",
+      },
+      {
+        "id": "b",
+        "text": "Publie",
+        "title": "",
+        "type": "prompt",
+      },
+    ],
+    "note": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "project_name": "Été & Co",
+    "resumed_from": {
+      "created": "MOMENT",
+      "ended": "MOMENT",
+      "id": "DRAWN-3",
+      "node": "a",
+      "status": "stopped",
+      "title": "Écrire",
+    },
+    "seconds": "SECONDS",
+    "status": "stopped",
+    "steps": [
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "a",
+        "public_id": "",
+        "reason": "",
+        "replays": [
+          "a",
+          "s",
+          "b",
+        ],
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Écrire",
+        "type": "prompt",
+        "waits": "",
+      },
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "s",
+        "public_id": "",
+        "reason": "",
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Où ?",
+        "type": "switch",
+        "waits": "",
+      },
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "b",
+        "public_id": "",
+        "reason": "",
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Publie",
+        "type": "prompt",
+        "waits": "",
+      },
+    ],
+    "workflow": "DRAWN-2",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one that was stopped is taken up again at a step it had reached, and each names the other > POST /api/workflows 1`] = `
+{
+  "body": {
+    "edges": [
+      {
+        "id": "e1",
+        "output": "next",
+        "source": "a",
+        "target": "s",
+      },
+      {
+        "id": "e2",
+        "output": "o1",
+        "source": "s",
+        "target": "b",
+      },
+    ],
+    "id": "DRAWN-1",
+    "name": "Repris",
+    "nodes": [
+      {
+        "id": "a",
+        "position": {
+          "x": 1.5,
+          "y": 2,
+        },
+        "text": "Écris.",
+        "title": "Écrire",
+        "type": "prompt",
+      },
+      {
+        "id": "s",
+        "outputs": [
+          {
+            "id": "o1",
+            "label": "Ici",
+          },
+        ],
+        "text": "Où ?",
+        "type": "switch",
+      },
+      {
+        "id": "b",
+        "text": "Publie",
+        "title": "",
+        "type": "prompt",
+      },
+    ],
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "project_name": "Été & Co",
+    "runs": [],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one that was stopped is taken up again at a step it had reached, and each names the other > POST /api/workflows/DRAWN-1/delete 1`] = `
+{
+  "body": {
+    "id": "DRAWN-1",
+    "name": "Repris",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one that was stopped is taken up again at a step it had reached, and each names the other > POST /api/workflows/DRAWN-1/launch 1`] = `
+{
+  "body": {
+    "id": "DRAWN-1",
+  },
+  "status": 200,
   "type": "application/json",
   "waits": false,
 }

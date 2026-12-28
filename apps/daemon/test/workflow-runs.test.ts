@@ -1,6 +1,16 @@
 /** The executions of the workflows, advanced: their cases of `tests/functional.py`. */
 
-import { getWorkflowRun, launchWorkflow, listTickets, saveWorkflow, workflowStepsOf } from "@ponos/db"
+import {
+  endWorkflowRun,
+  getWorkflowRun,
+  launchWorkflow,
+  listTickets,
+  resumableAt,
+  resumeWorkflowRun,
+  resumptionsOf,
+  saveWorkflow,
+  workflowStepsOf,
+} from "@ponos/db"
 import { expect, test, vi } from "vitest"
 
 import { pass } from "../src/pass.ts"
@@ -143,7 +153,7 @@ test("a quota spent under a condition is a wait, not one of its tries; a model t
   const { run } = launched(spent, [node("a", "if", "Is it Monday?")])
   await advanceWorkflows(spent.run)
   expect(getWorkflowRun(spent.board, run)?.status).toBe("running")
-  expect(stepsOf(spent, run)["a"]).toMatchObject({ status: "pending", tries: 0 })
+  expect(stepsOf(spent, run)["a"]).toMatchObject({ status: "pending", tries: 0, started: "" })
   expect(spent.run.waits.held("spent")).toBeGreaterThan(0)
 
   const at = bench({ play: { cases: [{ when: "You choose the way", stderr: "no such model", code: 1 }] } })
@@ -187,4 +197,104 @@ test("the pass and the loop take an execution to its end", async () => {
     await until(() => getWorkflowRun(at.board, id)?.status === "done")
     expect(listTickets(at.board)).toHaveLength(2)
   }
+})
+
+/** `Leader → is it new? → (yes) Announcement → Post`, `(no) Summary`. */
+const LETTER = {
+  nodes: [
+    node("a", "prompt", "Write the leader.", "Leader"),
+    node("b", "if", "Does it announce something new?"),
+    node("c", "prompt", "Write the announcement.", "Announcement"),
+    node("d", "prompt", "Write the summary.", "Summary"),
+    node("e", "prompt", "Post it.", "Post"),
+  ],
+  edges: [link("a", "b"), link("b", "c", "yes"), link("b", "d", "no"), link("c", "e")],
+}
+const standsOf = (at: Bench, run: string) => LETTER.nodes.map(({ id }) => stepsOf(at, run)[id]?.status)
+
+/** An execution of it whose leader is done, and whose announcement is a ticket under way. */
+async function announcing() {
+  const at = bench({ play: choosing(YES) })
+  const { run } = launched(at, LETTER.nodes, LETTER.edges)
+  await advanceWorkflows(at.run)
+  at.set(ticketOf(at, run, "a"), { kind: "writing", status: "done", result: "A version 2." })
+  await advanceWorkflows(at.make())
+  expect(standsOf(at, run)).toEqual(["done", "done", "running", "skipped", "pending"])
+  return { at, run }
+}
+
+test("a step says when it began, when it ended, and what asking a condition cost", async () => {
+  const { at, run } = await announcing()
+  const { a, b, c, d } = stepsOf(at, run)
+  const moment = /^\d{4}-\d\d-\d\dT[\d:]{8}\+00:00$/
+  for (const step of [a, b]) expect(step).toMatchObject({ started: expect.stringMatching(moment), ended: expect.stringMatching(moment) })
+  expect(b?.cost).toBe(0.25)
+  expect(c).toMatchObject({ started: expect.stringMatching(moment), ended: "" })
+  expect(d).toMatchObject({ started: "", ended: "" })
+})
+
+test("after a failure, behind an if: the resumption keeps the choice and the results, and goes to the end", async () => {
+  const { at, run } = await announcing()
+  at.set(ticketOf(at, run, "c"), { status: "cancelled" })
+  await advanceWorkflows(at.make())
+  const failed = getWorkflowRun(at.board, run)
+  if (!failed) throw new Error("no execution")
+  expect(failed).toMatchObject({ status: "failed", note: "ticket-cancelled" })
+  expect(resumableAt(at.board, failed)).toEqual(["a", "b", "c"])
+  const before = at.claude.seen().length
+
+  const { id: again } = resumeWorkflowRun(at.board, run, "c")
+  // A daemon that starts just then finds it as any other: nothing of it is held in memory.
+  await advanceWorkflows(at.make())
+  expect(standsOf(at, again)).toEqual(["done", "done", "running", "skipped", "pending"])
+  expect(at.claude.seen(), "the condition is not asked again").toHaveLength(before)
+  expect(ticketOf(at, again, "a").id).toBe(ticketOf(at, run, "a").id)
+  const retried = ticketOf(at, again, "c")
+  expect(retried.id).not.toBe(ticketOf(at, run, "c").id)
+  expect(retried.mission).toContain("> A version 2.")
+
+  at.set(retried, { status: "done", result: "Out now." })
+  await advanceWorkflows(at.make())
+  expect(ticketOf(at, again, "e").mission).toContain("> Out now.")
+  at.set(ticketOf(at, again, "e"), { status: "done", result: "Posted." })
+  await advanceWorkflows(at.make())
+  expect(getWorkflowRun(at.board, again)).toMatchObject({ status: "done", resumed: { run, node: "c" } })
+  expect(resumptionsOf(at.board, failed).map(({ id }) => id)).toEqual([again])
+  expect(getWorkflowRun(at.board, run), "the old one stays as it ended").toMatchObject({ status: "failed" })
+  expect(standsOf(at, run)).toEqual(["done", "done", "failed", "skipped", "pending"])
+})
+
+test("after a stop: from the condition it is asked again, and from what its ticket gave since", async () => {
+  const { at, run } = await announcing()
+  expect(() => resumeWorkflowRun(at.board, run, "c"), "one still going is not taken up").toThrow("still going")
+  expect(listTickets(at.board)).toHaveLength(2)
+  expect(endWorkflowRun(at.board, run, "stopped")).toBe(true)
+  const asked = at.claude.seen().length
+
+  const { id: other } = resumeWorkflowRun(at.board, run, "b")
+  expect(standsOf(at, other)).toEqual(["done", "pending", "pending", "pending", "pending"])
+  await advanceWorkflows(at.make())
+  expect(at.claude.seen()).toHaveLength(asked + 1)
+  expect(standsOf(at, other)).toEqual(["done", "done", "running", "skipped", "pending"])
+
+  // The ticket of the stopped execution went on without it: its result is there to go on from.
+  at.set(ticketOf(at, run, "c"), { status: "done", result: "Out now." })
+  const { id: next } = resumeWorkflowRun(at.board, run, "e")
+  await advanceWorkflows(at.make())
+  expect(standsOf(at, next)).toEqual(["done", "done", "done", "skipped", "running"])
+  expect(ticketOf(at, next, "e").mission).toContain("> Out now.")
+})
+
+test("a condition that failed is asked again with all its tries, and the first step can be the one", async () => {
+  const at = bench({ play: choosing("Yes, no doubt.") })
+  const { run } = launched(at, [node("b", "if", "Is it ready?"), node("c", "prompt", "Publish it.")], [link("b", "c", "yes")], {
+    given: [["PON-1", "Summer comes."]],
+  })
+  await advanceWorkflows(at.run)
+  expect(getWorkflowRun(at.board, run)).toMatchObject({ status: "failed", note: "answer-invalid" })
+  at.claude.play(choosing(YES))
+  const { id: again } = resumeWorkflowRun(at.board, run, "b")
+  expect(stepsOf(at, again)["b"]).toMatchObject({ status: "pending", tries: 0, retry_at: 0, cost: 0 })
+  await advanceWorkflows(at.make())
+  expect(ticketOf(at, again, "c").mission, "what the launch was given is given again").toContain("> Summer comes.")
 })

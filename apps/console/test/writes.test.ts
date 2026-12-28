@@ -330,6 +330,28 @@ describe("the workflows", () => {
     for (const what of ["", "/delete", "/launch"]) await served.post(`/api/workflows/${NOBODY}${what}`, {}, 404)
   })
 
+  test("one that was stopped is taken up again at a step it had reached, and each names the other", async () => {
+    const made = idOf(await served.post("/api/workflows", { name: "Repris", project, nodes, edges }))
+    const first = idOf(await served.post(`/api/workflows/${made}/launch`))
+    const its = `/api/workflow-runs/${first}`
+    const read = async (id: string) => (await served.ask("GET", `/api/workflow-runs/${id}`)).body as Record<string, unknown> & { steps: object[] }
+    expect((await read(first)).steps[0], "not while it goes").not.toHaveProperty("replays")
+    await served.post(`${its}/resume`, { node: "a" }, 400)
+    await served.post(`${its}/stop`)
+    expect((await read(first)).steps[0]).toMatchObject({ node: "a", status: "pending", kept: false, replays: ["a", "s", "b"] })
+    await served.post(`${its}/resume`, { node: "b" }, 400)
+    await served.post(`${its}/resume`, {}, 400)
+    await served.post(`/api/workflow-runs/${NOBODY}/resume`, { node: "a" }, 404)
+    const again = idOf(await served.post(`${its}/resume`, { node: "a" }))
+    expect(await read(again)).toMatchObject({ status: "running", resumed_from: { id: first, status: "stopped", node: "a", title: "Écrire" } })
+    expect(await read(first)).toMatchObject({ status: "stopped", resumed_by: [{ id: again, status: "running", node: "a" }] })
+    const { body } = await served.ask("GET", `/api/workflow-runs/${again}/steps/a`)
+    expect(body).toEqual({ brief: "Écris.", context: [], result: "" })
+    await served.ask("GET", `/api/workflow-runs/${again}/steps/z`, {}, 404)
+    await served.post(`/api/workflow-runs/${again}/stop`)
+    await served.post(`/api/workflows/${made}/delete`)
+  })
+
   test("a prompt's settings are kept, read back, and shown on its execution", async () => {
     const settings = { kind: "external", model: "sonnet", effort: "high", validation: "forced" }
     const drawn = [{ ...nodes[0], ...settings }, { ...nodes[1], ...settings }, { ...nodes[2], kind: "", effort: "max", validation: "inherit" }]

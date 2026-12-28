@@ -2135,6 +2135,7 @@ export const FRENCH: Record<string, string> = {
   "Tickets made each week, how many of them are done or still open, and what they cost":
     "Les tickets créés chaque semaine, combien sont terminés ou encore ouverts, et ce qu'ils ont coûté",
   "Week of {{day}}": "Semaine du {{day}}",
+  Executions: "Exécutions",
   Runs: "Exécutions",
   "No ticket yet": "Aucun ticket pour l'instant",
   "The first one is born at the next run, or now with “Run now”.":

@@ -95,3 +95,30 @@ const PAIR = Object.values(ACTIONS)
   .join("")
 export const pressIn = (fields: Element | null, action: keyof typeof ACTIONS) =>
   fields?.querySelector<HTMLButtonElement>(`div${PAIR} > button:has(> .${ACTIONS[action]})`)?.click()
+
+/**
+ * What the package draws of the node under way, corrected by what holds it: it knows « running » and nothing else,
+ * which is a blue node, a halo that beats, a spinner and a blue link to it. By its own classes, on an element
+ * around the graph; `workflow-run.test.tsx` fails on the version that has others. Whole classes, for Tailwind to
+ * read them.
+ */
+export const UNDER_WAY = {
+  working: "",
+  // Still, and in the colour of what waits for you: nothing beats but what works.
+  person:
+    "[&_.border-info]:border-warning [&_.text-info]:text-warning [&_.animate-pulse]:animate-none [&_.animate-pulse]:border-warning/70 [&_[data-status=running]]:hidden",
+  queued:
+    "[&_.border-info]:border-muted-foreground/60 [&_.text-info]:text-muted-foreground [&_.animate-pulse]:hidden [&_[data-status=running]]:hidden",
+  stopped: "[&_.border-info]:border-foreground/60 [&_.text-info]:text-success [&_.animate-pulse]:hidden [&_[data-status=running]]:hidden",
+} as const
+
+/** « Graph » and « Steps », which the package puts on a line above the graph: over its corner, from a tablet up. */
+export const OVER_CORNER = [
+  "relative sm:[&>[role=group]]:gap-0",
+  "sm:[&>[role=group]>div:has(>div>[role=group])]:absolute sm:[&>[role=group]>div:has(>div>[role=group])]:z-10",
+  "sm:[&>[role=group]>div:has(>div>[role=group])]:top-2 sm:[&>[role=group]>div:has(>div>[role=group])]:right-2",
+  "sm:[&>[role=group]>div:has(>div>[role=group])]:bg-popover sm:[&>[role=group]>div:has(>div>[role=group])]:rounded-lg sm:[&>[role=group]>div:has(>div>[role=group])]:border sm:[&>[role=group]>div:has(>div>[role=group])]:p-1",
+]
+
+/** The step opened in the list without the package's own fields, but for ours: they say what the workflow asks. */
+export const STEP_ALONE = "[&_[data-step]>.p-3>*>:not([data-step-body])]:hidden"

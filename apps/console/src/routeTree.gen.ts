@@ -174,6 +174,7 @@ import { Route as ApiTriggersHookRevokeRouteImport } from './routes/api/triggers
 import { Route as ApiVaultEntryIndexRouteImport } from './routes/api/vault/$entry/index'
 import { Route as ApiVaultEntryHistoryRouteImport } from './routes/api/vault/$entry/history'
 import { Route as ApiWorkflowRunsRunIndexRouteImport } from './routes/api/workflow-runs/$run/index'
+import { Route as ApiWorkflowRunsRunResumeRouteImport } from './routes/api/workflow-runs/$run/resume'
 import { Route as ApiWorkflowRunsRunStopRouteImport } from './routes/api/workflow-runs/$run/stop'
 import { Route as ApiWorkflowsWorkflowIndexRouteImport } from './routes/api/workflows/$workflow/index'
 import { Route as ApiWorkflowsWorkflowDeleteRouteImport } from './routes/api/workflows/$workflow/delete'
@@ -188,6 +189,7 @@ import { Route as ApiMachineUnblockTicketIndexRouteImport } from './routes/api/m
 import { Route as ApiMachineUnblockTicketActionRouteImport } from './routes/api/machine/unblock/$ticket/$action'
 import { Route as ApiProjectsProjectImageSlotRouteImport } from './routes/api/projects/$project.image.$slot'
 import { Route as ApiTicketsTicketPreviewsNameRouteImport } from './routes/api/tickets/$ticket.previews.$name'
+import { Route as ApiWorkflowRunsRunStepsNodeRouteImport } from './routes/api/workflow-runs/$run/steps/$node'
 import { Route as ApiChatChatAttachmentsFileKeepRouteImport } from './routes/api/chat/$chat.attachments.$file.keep'
 import { Route as ApiChatChatAttachmentsFileRemoveRouteImport } from './routes/api/chat/$chat.attachments.$file.remove'
 import { Route as ApiChatChatQueueWaitingEditRouteImport } from './routes/api/chat/$chat.queue.$waiting.edit'
@@ -1038,6 +1040,12 @@ const ApiWorkflowRunsRunIndexRoute = ApiWorkflowRunsRunIndexRouteImport.update({
   path: '/api/workflow-runs/$run/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWorkflowRunsRunResumeRoute =
+  ApiWorkflowRunsRunResumeRouteImport.update({
+    id: '/api/workflow-runs/$run/resume',
+    path: '/api/workflow-runs/$run/resume',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiWorkflowRunsRunStopRoute = ApiWorkflowRunsRunStopRouteImport.update({
   id: '/api/workflow-runs/$run/stop',
   path: '/api/workflow-runs/$run/stop',
@@ -1117,6 +1125,12 @@ const ApiTicketsTicketPreviewsNameRoute =
   ApiTicketsTicketPreviewsNameRouteImport.update({
     id: '/api/tickets/$ticket/previews/$name',
     path: '/api/tickets/$ticket/previews/$name',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiWorkflowRunsRunStepsNodeRoute =
+  ApiWorkflowRunsRunStepsNodeRouteImport.update({
+    id: '/api/workflow-runs/$run/steps/$node',
+    path: '/api/workflow-runs/$run/steps/$node',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiChatChatAttachmentsFileKeepRoute =
@@ -1297,6 +1311,7 @@ export interface FileRoutesByFullPath {
   '/api/tickets/$ticket/workflows': typeof ApiTicketsTicketWorkflowsRoute
   '/api/triggers/$hook/revoke': typeof ApiTriggersHookRevokeRoute
   '/api/vault/$entry/history': typeof ApiVaultEntryHistoryRoute
+  '/api/workflow-runs/$run/resume': typeof ApiWorkflowRunsRunResumeRoute
   '/api/workflow-runs/$run/stop': typeof ApiWorkflowRunsRunStopRoute
   '/api/workflows/$workflow/delete': typeof ApiWorkflowsWorkflowDeleteRoute
   '/api/workflows/$workflow/launch': typeof ApiWorkflowsWorkflowLaunchRoute
@@ -1321,6 +1336,7 @@ export interface FileRoutesByFullPath {
   '/api/machine/unblock/$ticket/$action': typeof ApiMachineUnblockTicketActionRoute
   '/api/projects/$project/image/$slot': typeof ApiProjectsProjectImageSlotRoute
   '/api/tickets/$ticket/previews/$name': typeof ApiTicketsTicketPreviewsNameRoute
+  '/api/workflow-runs/$run/steps/$node': typeof ApiWorkflowRunsRunStepsNodeRoute
   '/api/browser/live/$identifier/': typeof ApiBrowserLiveIdentifierIndexRoute
   '/api/chat/$chat/attachments/': typeof ApiChatChatAttachmentsIndexRoute
   '/api/machine/unblock/$ticket/': typeof ApiMachineUnblockTicketIndexRoute
@@ -1482,6 +1498,7 @@ export interface FileRoutesByTo {
   '/api/tickets/$ticket/workflows': typeof ApiTicketsTicketWorkflowsRoute
   '/api/triggers/$hook/revoke': typeof ApiTriggersHookRevokeRoute
   '/api/vault/$entry/history': typeof ApiVaultEntryHistoryRoute
+  '/api/workflow-runs/$run/resume': typeof ApiWorkflowRunsRunResumeRoute
   '/api/workflow-runs/$run/stop': typeof ApiWorkflowRunsRunStopRoute
   '/api/workflows/$workflow/delete': typeof ApiWorkflowsWorkflowDeleteRoute
   '/api/workflows/$workflow/launch': typeof ApiWorkflowsWorkflowLaunchRoute
@@ -1506,6 +1523,7 @@ export interface FileRoutesByTo {
   '/api/machine/unblock/$ticket/$action': typeof ApiMachineUnblockTicketActionRoute
   '/api/projects/$project/image/$slot': typeof ApiProjectsProjectImageSlotRoute
   '/api/tickets/$ticket/previews/$name': typeof ApiTicketsTicketPreviewsNameRoute
+  '/api/workflow-runs/$run/steps/$node': typeof ApiWorkflowRunsRunStepsNodeRoute
   '/api/browser/live/$identifier': typeof ApiBrowserLiveIdentifierIndexRoute
   '/api/chat/$chat/attachments': typeof ApiChatChatAttachmentsIndexRoute
   '/api/machine/unblock/$ticket': typeof ApiMachineUnblockTicketIndexRoute
@@ -1668,6 +1686,7 @@ export interface FileRoutesById {
   '/api/tickets/$ticket/workflows': typeof ApiTicketsTicketWorkflowsRoute
   '/api/triggers/$hook/revoke': typeof ApiTriggersHookRevokeRoute
   '/api/vault/$entry/history': typeof ApiVaultEntryHistoryRoute
+  '/api/workflow-runs/$run/resume': typeof ApiWorkflowRunsRunResumeRoute
   '/api/workflow-runs/$run/stop': typeof ApiWorkflowRunsRunStopRoute
   '/api/workflows/$workflow/delete': typeof ApiWorkflowsWorkflowDeleteRoute
   '/api/workflows/$workflow/launch': typeof ApiWorkflowsWorkflowLaunchRoute
@@ -1692,6 +1711,7 @@ export interface FileRoutesById {
   '/api/machine/unblock/$ticket/$action': typeof ApiMachineUnblockTicketActionRoute
   '/api/projects/$project/image/$slot': typeof ApiProjectsProjectImageSlotRoute
   '/api/tickets/$ticket/previews/$name': typeof ApiTicketsTicketPreviewsNameRoute
+  '/api/workflow-runs/$run/steps/$node': typeof ApiWorkflowRunsRunStepsNodeRoute
   '/api/browser/live/$identifier/': typeof ApiBrowserLiveIdentifierIndexRoute
   '/api/chat/$chat/attachments/': typeof ApiChatChatAttachmentsIndexRoute
   '/api/machine/unblock/$ticket/': typeof ApiMachineUnblockTicketIndexRoute
@@ -1855,6 +1875,7 @@ export interface FileRouteTypes {
     | '/api/tickets/$ticket/workflows'
     | '/api/triggers/$hook/revoke'
     | '/api/vault/$entry/history'
+    | '/api/workflow-runs/$run/resume'
     | '/api/workflow-runs/$run/stop'
     | '/api/workflows/$workflow/delete'
     | '/api/workflows/$workflow/launch'
@@ -1879,6 +1900,7 @@ export interface FileRouteTypes {
     | '/api/machine/unblock/$ticket/$action'
     | '/api/projects/$project/image/$slot'
     | '/api/tickets/$ticket/previews/$name'
+    | '/api/workflow-runs/$run/steps/$node'
     | '/api/browser/live/$identifier/'
     | '/api/chat/$chat/attachments/'
     | '/api/machine/unblock/$ticket/'
@@ -2040,6 +2062,7 @@ export interface FileRouteTypes {
     | '/api/tickets/$ticket/workflows'
     | '/api/triggers/$hook/revoke'
     | '/api/vault/$entry/history'
+    | '/api/workflow-runs/$run/resume'
     | '/api/workflow-runs/$run/stop'
     | '/api/workflows/$workflow/delete'
     | '/api/workflows/$workflow/launch'
@@ -2064,6 +2087,7 @@ export interface FileRouteTypes {
     | '/api/machine/unblock/$ticket/$action'
     | '/api/projects/$project/image/$slot'
     | '/api/tickets/$ticket/previews/$name'
+    | '/api/workflow-runs/$run/steps/$node'
     | '/api/browser/live/$identifier'
     | '/api/chat/$chat/attachments'
     | '/api/machine/unblock/$ticket'
@@ -2225,6 +2249,7 @@ export interface FileRouteTypes {
     | '/api/tickets/$ticket/workflows'
     | '/api/triggers/$hook/revoke'
     | '/api/vault/$entry/history'
+    | '/api/workflow-runs/$run/resume'
     | '/api/workflow-runs/$run/stop'
     | '/api/workflows/$workflow/delete'
     | '/api/workflows/$workflow/launch'
@@ -2249,6 +2274,7 @@ export interface FileRouteTypes {
     | '/api/machine/unblock/$ticket/$action'
     | '/api/projects/$project/image/$slot'
     | '/api/tickets/$ticket/previews/$name'
+    | '/api/workflow-runs/$run/steps/$node'
     | '/api/browser/live/$identifier/'
     | '/api/chat/$chat/attachments/'
     | '/api/machine/unblock/$ticket/'
@@ -2411,6 +2437,7 @@ export interface RootRouteChildren {
   ApiTicketsTicketWorkflowsRoute: typeof ApiTicketsTicketWorkflowsRoute
   ApiTriggersHookRevokeRoute: typeof ApiTriggersHookRevokeRoute
   ApiVaultEntryHistoryRoute: typeof ApiVaultEntryHistoryRoute
+  ApiWorkflowRunsRunResumeRoute: typeof ApiWorkflowRunsRunResumeRoute
   ApiWorkflowRunsRunStopRoute: typeof ApiWorkflowRunsRunStopRoute
   ApiWorkflowsWorkflowDeleteRoute: typeof ApiWorkflowsWorkflowDeleteRoute
   ApiWorkflowsWorkflowLaunchRoute: typeof ApiWorkflowsWorkflowLaunchRoute
@@ -2435,6 +2462,7 @@ export interface RootRouteChildren {
   ApiMachineUnblockTicketActionRoute: typeof ApiMachineUnblockTicketActionRoute
   ApiProjectsProjectImageSlotRoute: typeof ApiProjectsProjectImageSlotRoute
   ApiTicketsTicketPreviewsNameRoute: typeof ApiTicketsTicketPreviewsNameRoute
+  ApiWorkflowRunsRunStepsNodeRoute: typeof ApiWorkflowRunsRunStepsNodeRoute
   ApiBrowserLiveIdentifierIndexRoute: typeof ApiBrowserLiveIdentifierIndexRoute
   ApiChatChatAttachmentsIndexRoute: typeof ApiChatChatAttachmentsIndexRoute
   ApiMachineUnblockTicketIndexRoute: typeof ApiMachineUnblockTicketIndexRoute
@@ -3601,6 +3629,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiWorkflowRunsRunIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/workflow-runs/$run/resume': {
+      id: '/api/workflow-runs/$run/resume'
+      path: '/api/workflow-runs/$run/resume'
+      fullPath: '/api/workflow-runs/$run/resume'
+      preLoaderRoute: typeof ApiWorkflowRunsRunResumeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/workflow-runs/$run/stop': {
       id: '/api/workflow-runs/$run/stop'
       path: '/api/workflow-runs/$run/stop'
@@ -3697,6 +3732,13 @@ declare module '@tanstack/react-router' {
       path: '/api/tickets/$ticket/previews/$name'
       fullPath: '/api/tickets/$ticket/previews/$name'
       preLoaderRoute: typeof ApiTicketsTicketPreviewsNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/workflow-runs/$run/steps/$node': {
+      id: '/api/workflow-runs/$run/steps/$node'
+      path: '/api/workflow-runs/$run/steps/$node'
+      fullPath: '/api/workflow-runs/$run/steps/$node'
+      preLoaderRoute: typeof ApiWorkflowRunsRunStepsNodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/chat/$chat/attachments/$file/keep': {
@@ -3883,6 +3925,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTicketsTicketWorkflowsRoute: ApiTicketsTicketWorkflowsRoute,
   ApiTriggersHookRevokeRoute: ApiTriggersHookRevokeRoute,
   ApiVaultEntryHistoryRoute: ApiVaultEntryHistoryRoute,
+  ApiWorkflowRunsRunResumeRoute: ApiWorkflowRunsRunResumeRoute,
   ApiWorkflowRunsRunStopRoute: ApiWorkflowRunsRunStopRoute,
   ApiWorkflowsWorkflowDeleteRoute: ApiWorkflowsWorkflowDeleteRoute,
   ApiWorkflowsWorkflowLaunchRoute: ApiWorkflowsWorkflowLaunchRoute,
@@ -3907,6 +3950,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMachineUnblockTicketActionRoute: ApiMachineUnblockTicketActionRoute,
   ApiProjectsProjectImageSlotRoute: ApiProjectsProjectImageSlotRoute,
   ApiTicketsTicketPreviewsNameRoute: ApiTicketsTicketPreviewsNameRoute,
+  ApiWorkflowRunsRunStepsNodeRoute: ApiWorkflowRunsRunStepsNodeRoute,
   ApiBrowserLiveIdentifierIndexRoute: ApiBrowserLiveIdentifierIndexRoute,
   ApiChatChatAttachmentsIndexRoute: ApiChatChatAttachmentsIndexRoute,
   ApiMachineUnblockTicketIndexRoute: ApiMachineUnblockTicketIndexRoute,

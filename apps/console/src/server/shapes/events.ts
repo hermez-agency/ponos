@@ -134,6 +134,10 @@ export const SyncEvent = z.object({
   error: z.string().describe("Why the last read failed, empty when it did not."),
 }).describe("When the console last read the whole board, and what does not agree. `board.describe`.")
 
+export const WorkflowsEvent = z.object({
+  runs: z.array(z.string()),
+}).describe("The executions of workflows that moved: a step, its ticket, their beginning or their end.")
+
 export const Stream = z.object({
   board: Board.describe("Whole: on connecting, and when the columns changed."),
   changes: BoardChanges,
@@ -147,5 +151,6 @@ export const Stream = z.object({
   sync: SyncEvent,
   upgrade: UpgradeProgress,
   health: HealthReport.describe("Checked again behind an answer past its time — see `Upkeep.health`."),
+  workflows: WorkflowsEvent,
   notice: NoticeEvent,
 }).describe("What `/api/events` sends: each event's data, under the event's name.")
