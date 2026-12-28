@@ -1,10 +1,19 @@
 import tailwindcss from "@tailwindcss/vite"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+
 import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import react from "@vitejs/plugin-react"
 import { visualizer } from "rollup-plugin-visualizer"
-import { defineConfig, searchForWorkspaceRoot } from "vite"
+import { defineConfig, minifySync, searchForWorkspaceRoot } from "vite"
 
 import { ALIASES, DEDUPE, MASCOT, OUTPUT, retryImports, serviceWorker } from "./bundle.ts"
+
+/** The robot's module as `src/server/robot.ts` writes it into a page: without its comments, and nothing in it that ends a script. */
+function robotModule(): string {
+  const { code } = minifySync("ponos-robot.js", readFileSync(join(MASCOT, "ponos-robot.js"), "utf8"), { module: true })
+  return code.replaceAll("</script", "<\\/script")
+}
 
 export default defineConfig({
   // Where the Python console serves the same files: an installed app, its
@@ -25,6 +34,7 @@ export default defineConfig({
       applyToEnvironment: (environment: { name: string }) => environment.name === "client",
     },
   ],
+  define: { "globalThis.PONOS_ROBOT": JSON.stringify(robotModule()) },
   resolve: { alias: ALIASES, dedupe: DEDUPE },
   environments: {
     client: { build: { rollupOptions: { output: OUTPUT } } },

@@ -17,8 +17,31 @@ const DRAWN: [RegExp, string][] = [
   [/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[^"]*/g, "MOMENT"],
 ]
 
+/**
+ * A page of the door, as what it says and asks: the two are dressed apart since the robot came
+ * to this one's (PON-897). Its words, its fields and the messages of its script stay the same.
+ */
+function undressed({ status, headers: given, body }: Answer): Answer {
+  // `door.test.ts` holds the hashes to the page they come with; a HEAD has them and no page.
+  const policy = given["content-security-policy"]?.replace(/ 'sha256-[^']+'/g, "")
+  const headers = { ...given, ...(policy && { "content-security-policy": policy }) }
+  const answer = { status, headers, body }
+  if (typeof body !== "string" || !body.includes("· Ponos</title>") || !body.includes("<form")) return answer
+  const all = (pattern: RegExp, text = body) => Array.from(text.matchAll(pattern), ([found]) => found)
+  const page = {
+    language: all(/<html[^>]*>/g),
+    fields: all(/<(form|input|button)\b[^>]*>/g),
+    messages: all(/^const [A-Z_]+ = .*$/gm),
+    alerts: all(/role="alert"/g).length,
+    // Sorted: what went wrong is said above the button here, and under it there.
+    words: body.replace(/<(style|script)\b.*?<\/\1>/gs, "").split(/<[^>]*>/).map((one) => one.trim()).filter(Boolean).toSorted(),
+  }
+  return { ...answer, body: page }
+}
+
 /** An answer without the port it came from; `drawn`, without what was drawn for it either. */
-export function alike({ status, headers, body }: Answer, address: string, drawn: boolean): Answer {
+export function alike(answer: Answer, address: string, drawn: boolean): Answer {
+  const { status, headers, body } = undressed(answer)
   const { port } = new URL(address)
   const kept = Object.entries(headers).filter(([name]) => !OF_THE_WIRE.includes(name))
   const said = JSON.stringify({ status, headers: Object.fromEntries(kept), body })

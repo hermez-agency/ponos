@@ -223,14 +223,16 @@ export const STATES = {
 /*
  * A film: every frame is a group, hidden but the first, and each is shown in
  * its turn by one keyframe rule per length of film (`show-<n>`), delayed by
- * its place. A pixel on the light screen casts a shadow on the back of it —
- * the frame drawn again, a little lower — which the dark palette switches off.
+ * its place — `f<k>`, a class rather than a style attribute, which a page whose
+ * policy allows no inline style would refuse. A pixel on the light screen casts
+ * a shadow on the back of it — the frame drawn again, a little lower — which the
+ * dark palette switches off.
  */
 function film(frames, grid, extra = '') {
   return frames.map((frame, k) => {
     const d = pixels(frame, grid);
     const cast = grid === FULL ? `<path class="cast" transform="translate(1.3 1.6)" d="${d}"/>` : '';
-    return `<g class="f${k ? '' : ' f0'}" style="--k:${k}">${cast}<path class="ink" d="${d}"/></g>`;
+    return `<g class="f f${k}">${cast}<path class="ink" d="${d}"/></g>`;
   }).join('') + extra;
 }
 
@@ -344,6 +346,7 @@ function stateStyle(animate) {
     }
   }
   if (animate) {
+    for (let k = 0; k < Math.max(...lengths); k += 1) rules.push(`.f${k} { --k: ${k}; }`);
     for (const n of lengths) rules.push(`@keyframes robot-show-${n} { 0% { visibility: visible } ${Number((100 / n).toFixed(3))}%, 100% { visibility: hidden } }`);
     for (const [name, frames] of Object.entries(KEYFRAMES)) rules.push(`@keyframes robot-${name} { ${frames} }`);
     rules.push('@media (prefers-reduced-motion: reduce) { svg, svg * { animation: none !important; transition: none !important; } }');
