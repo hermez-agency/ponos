@@ -1,3 +1,4 @@
+import * as React from "react"
 import { ActionList } from "react-data-form"
 import { Link, ViewResourceContextProvider } from "react-resource-view"
 
@@ -5,7 +6,7 @@ import { useT } from "@/lib/i18n"
 import { usePhone } from "@/lib/phone"
 import { pickedLayout } from "@/lib/picked-layout"
 import { carrying, layoutOf } from "@/lib/resource-view"
-import { TICKETS, projectTickets } from "@/resources/tickets"
+import { TICKETS, projectTickets, ticketsHeld } from "@/resources/tickets"
 import { newProjectHref, type ProjectItem } from "@/resources/projects"
 
 /* The first tab of a project: its tickets, as the dashboard draws them.
@@ -41,6 +42,7 @@ export function ProjectTickets({ project }: { project: ProjectItem }) {
   // swipe from the title of the ticket running now. A layout somebody picked
   // is kept over that default, here and at every width.
   const layout = pickedLayout(TICKETS) ?? (phone ? "table" : layoutOf(TICKETS))
+  const data = React.useMemo(() => ticketsHeld({ project: project.name }), [project.name])
   return (
     <section
       data-slot="project-ticket-list"
@@ -66,6 +68,7 @@ export function ProjectTickets({ project }: { project: ProjectItem }) {
         resource={projectTickets}
         resourceAction={ActionList.list}
         filter={{ project: project.name }}
+        data={data}
         defaultData={{ project: project.id }}
         viewVariantId={layout}
         // The header's "New ticket" is the one: the list's button is hidden.

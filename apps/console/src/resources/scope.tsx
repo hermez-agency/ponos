@@ -1,4 +1,4 @@
-import type * as React from "react"
+import * as React from "react"
 import { rootRouteId, useMatch } from "@tanstack/react-router"
 import { ActionList } from "react-data-form"
 import {
@@ -12,6 +12,7 @@ import { Guarded } from "@/components/console/error-screen"
 import { BoardCount, Mark, MarkCollapsed, PauseSlot, SidebarFooter, TopBarEnd } from "@/components/console/shell"
 import { t } from "@/lib/i18n"
 import { SCOPE } from "@/lib/resource-view"
+import { ShownPage } from "@/lib/router"
 import { canAct, isAdmin } from "@/lib/role"
 
 import { activity } from "./activity"
@@ -120,14 +121,22 @@ const AdminLayout = createAdminLayout({
  * Ponos paused as a whole (`pause.tsx`). A page that fails is replaced inside
  * it: the menu stays, and leads elsewhere. Tried again when a navigation lands,
  * as the router's own boundary is, not when it is asked for: an address changes
- * a moment before its page, and an error thrown in between would stay. */
+ * a moment before its page, and an error thrown in between would stay.
+ *
+ * The menu follows the address itself, what it frames the address of its own
+ * page: a link followed is lit before its page is there (`lib/router.tsx`). */
 function Layout({ children }: React.PropsWithChildren) {
   const landed = useMatch({ from: rootRouteId })
+  const shown = React.use(ShownPage)
   return (
-    <AdminLayout>
-      <PauseSlot />
-      <Guarded resetKey={landed}>{children}</Guarded>
-    </AdminLayout>
+    <ShownPage value={null}>
+      <AdminLayout>
+        <ShownPage value={shown}>
+          <PauseSlot />
+          <Guarded resetKey={landed}>{children}</Guarded>
+        </ShownPage>
+      </AdminLayout>
+    </ShownPage>
   )
 }
 

@@ -1025,7 +1025,10 @@ function useNamedLayoutSwitch() {
 function ProjectsTop() {
   useLayoutInTheAddress(PROJECTS)
   useNamedLayoutSwitch()
-  const { viewVariant } = useCurrentViewResourceContext()
+  const { viewVariant, fetchData } = useCurrentViewResourceContext()
+  // Drawn from what was last read (`projectsHeld`): asked again as it opens.
+  const read = React.useRef(fetchData)
+  React.useEffect(() => void read.current?.(), [])
   if (viewVariant !== SPLIT) return null
   return (
     <React.Suspense fallback={null}>
@@ -1347,6 +1350,27 @@ const ProjectHead = () => (
     <LazyProjectHead />
   </React.Suspense>
 )
+
+/** The projects a filter keeps, in the order it asks for. */
+function collected(read: Projects, filter?: Record<string, unknown>) {
+  const tallies = currentTallies()
+  const items = read.projects
+    .map((project) => projectItem(project))
+    .filter((row) => keeps(row, filter))
+  const placed = ordered(
+    items.map((item) => {
+      const tally = tallies?.get(item.name)
+      return { item, name: item.name, created: tally?.created ?? "", count: tally?.count ?? 0, running: tally?.running ?? 0 }
+    }),
+    filter
+  ).map((one) => one.item)
+  return createResourceCollection({ id: "/api/projects", items: createdFirst(placed) })
+}
+
+/** The list as it was last read, for the page to be drawn with it at once; it is read again behind it (`ProjectsTop`). */
+export const projectsHeld = (filter?: Record<string, unknown>) =>
+  drawn && currentTallies() ? collected(drawn, filter) : undefined
+
 export const projects = createViewResource<ProjectItem, ProjectWrite>(PROJECTS, {
   name: "Projects",
   path: "/api/projects",
@@ -1361,23 +1385,7 @@ export const projects = createViewResource<ProjectItem, ProjectWrite>(PROJECTS, 
       // The order reads the tickets' dates, which the board holds: waited for
       // once, and a board that cannot be read leaves every project without one.
       await boardOnce().catch(() => undefined)
-      const tallies = currentTallies()
-      const items = read.projects
-        .map((project) => projectItem(project))
-        .filter((row) => keeps(row, filter))
-      const placed = ordered(
-        items.map((item) => {
-          const tally = tallies?.get(item.name)
-          return { item, name: item.name, created: tally?.created ?? "", count: tally?.count ?? 0, running: tally?.running ?? 0 }
-        }),
-        filter
-      ).map((one) => one.item)
-      return {
-        data: createResourceCollection({
-          id: "/api/projects",
-          items: createdFirst(placed),
-        }),
-      } as never
+      return { data: collected(read, filter) } as never
     },
     // What the server says when it fails is the page's to say (`loadError`):
     // "no such route" and "no project with id …" are two different afternoons.

@@ -98,6 +98,7 @@ import {
   useBoardWith,
 } from "@/lib/board-store"
 import { counted, currentLanguage, t, useT } from "@/lib/i18n"
+import { inSight, overflows, useFirstDrawn } from "@/lib/first-drawn"
 import { money } from "@/lib/numbers"
 import { DEFAULT_SCORE, readScore } from "@/lib/priority"
 import { agendaIcon, type Recurrence } from "@/lib/agenda-marks"
@@ -1085,7 +1086,7 @@ function BoardColumn({
   column,
   label,
   mine,
-  drawn,
+  page,
   carried,
   onMore,
   onDropped,
@@ -1100,8 +1101,8 @@ function BoardColumn({
   label: string
   /** Every row of the column, in its order. */
   mine: RowInterface[]
-  /** The rows it draws: its first pages, and the cards dropped on it. */
-  drawn: RowInterface[]
+  /** The rows it draws once complete: its first pages, and the cards dropped on it. */
+  page: RowInterface[]
   /** The cards drawn in every column, its own among them (see `BoardColumns`). */
   carried: RowInterface[]
   /** Draws one more page. */
@@ -1119,8 +1120,8 @@ function BoardColumn({
   dragging: boolean
   onDragging: (dragging: boolean) => void
 }) {
-  const left = mine.length - drawn.length
-  const ids = drawn.map((row) => String(row.data?.id))
+  const left = mine.length - page.length
+  const ids = page.map((row) => String(row.data?.id))
   const selection = useSelection()
   const state = columnState(ids, selection)
   // The column's box picks every card it draws — those a search kept, and no
@@ -1398,21 +1399,14 @@ function BoardColumns({ rows: all = [] }: ListComponentPropsInterface) {
   const [, opening] = React.useReducer((count: number) => count + 1, 0)
   const [dropped, setDropped] = React.useState<ReadonlyMap<string, ReadonlySet<string>>>(() => new Map())
   const grouped = React.useMemo(() => byColumn(rows), [rows])
-  const drawnOf = (key: string) => {
+  const pageRows = (key: string) => {
     const shown = opened.get(key) ?? pageOf(key)
     const kept = dropped.get(key)
     return (grouped.get(key) ?? []).filter(
       (row, index) => index < shown || Boolean(kept?.has(String(row.data?.id)))
     )
   }
-  const drawnBy = new Map(columns.map((column) => [column.key, drawnOf(column.key)]))
-  // The package's column finds the card dropped on it among the rows it is
-  // handed, and draws only those of its own column: handed the cards the other
-  // columns draw too, a card carried from one of them is one it knows. Only
-  // those: a card is carried from where it is drawn, and handing each column
-  // the whole history of Done had the package index 2 000 rows per column at
-  // every move of the board.
-  const carried = [...drawnBy.values()].flat()
+  const pages = new Map(columns.map((column) => [column.key, pageRows(column.key)]))
   const openMore = (key: string) => {
     opened.set(key, (opened.get(key) ?? pageOf(key)) + pageOf(key))
     opening()
@@ -1431,6 +1425,29 @@ function BoardColumns({ rows: all = [] }: ListComponentPropsInterface) {
   const lit = (key: string) =>
     project && isActive(key) && (grouped.get(key)?.length ?? 0) > 0
   const firstLit = columns.find((column) => lit(column.key))?.key
+  // What the screen shows of them first, the rest right after (`first-drawn.ts`).
+  const longest = Math.max(0, ...[...pages.values()].map((page) => page.length))
+  const first = useFirstDrawn(longest)
+  const laid = columns.map((column) => column.key).filter((key) => emptyShown || !empty.has(key))
+  const sight = inSight(laid.length, firstLit ? laid.indexOf(firstLit) : 0, window.innerWidth)
+  // The package's column finds the card dropped on it among the rows it is
+  // handed, and draws only those of its own column: handed the cards the other
+  // columns draw too, a card carried from one of them is one it knows. Only
+  // those: a card is carried from where it is drawn, and handing each column
+  // the whole history of Done had the package index 2 000 rows per column at
+  // every move of the board.
+  const carried = [...pages].flatMap(([key, page]) => {
+    const at = laid.indexOf(key)
+    const count = at >= sight[0] && at < sight[1] ? first.near : first.far
+    return page.length > count ? page.slice(0, count) : page
+  })
+  // As tall meanwhile as it will be, or going back would not find the place it
+  // was left at: a column longer than the screen is the package's 14rem less
+  // than it, then its header, its borders and the button under it.
+  const tall = columns.filter(({ key }) => (pages.get(key)?.length ?? 0) > first.far && overflows(pages.get(key)?.length ?? 0))
+  const cut = tall.some(({ key }) => (grouped.get(key)?.length ?? 0) > (pages.get(key)?.length ?? 0))
+  const height = tall.length ? `calc(100dvh - ${cut ? 8.125 : 10.625}rem)` : undefined
+
   /** The column aimed at: not yet chosen, chosen, or let go of (`null`). */
   const aimed = React.useRef<string | null | undefined>(undefined)
   const align = React.useCallback(() => {
@@ -1515,6 +1532,7 @@ function BoardColumns({ rows: all = [] }: ListComponentPropsInterface) {
         <div
           ref={strip}
           onScroll={measure}
+          style={{ minHeight: height }}
           className="flex snap-x snap-mandatory items-start gap-3 overflow-x-auto scroll-smooth pb-2"
         >
           {columns.map((column) => {
@@ -1537,7 +1555,7 @@ function BoardColumns({ rows: all = [] }: ListComponentPropsInterface) {
                 column={column.key}
                 label={name}
                 mine={grouped.get(column.key) ?? []}
-                drawn={drawnBy.get(column.key) ?? []}
+                page={pages.get(column.key) ?? []}
                 carried={carried}
                 onMore={() => openMore(column.key)}
                 onDropped={(id) => keepDropped(column.key, id)}
@@ -1773,6 +1791,19 @@ function matches(ticket: Ticket, filter: Record<string, unknown> = {}): boolean 
   return !project || ticket.project === project
 }
 
+const collected = (board: Board, filter?: Record<string, unknown>) =>
+  createResourceCollection({
+    id: "/api/board",
+    items: board.tickets.filter((ticket) => matches(ticket, filter)).map(item),
+  })
+
+/** A list of tickets as the console already holds it, for the page to be drawn with its cards at once
+ *  rather than empty first; the list reads itself again as it is drawn (`useBoardReread`). */
+export const ticketsHeld = (filter?: Record<string, unknown>) => {
+  const board = currentBoard()
+  return board ? collected(board, filter) : undefined
+}
+
 /* -- the declaration ------------------------------------------------------ */
 
 /* What the board's list is, apart from which tickets it holds and how its
@@ -1916,15 +1947,7 @@ const options: ResourceDefinition<TicketItem, TicketWrite> = {
   repository: {
     // The rows are the stream's; reading the board again here would be asking
     // for what every open tab already holds.
-    getCollection: async (filter) => {
-      const board = await boardOnce()
-      return {
-        data: createResourceCollection({
-          id: "/api/board",
-          items: board.tickets.filter((ticket) => matches(ticket, filter)).map(item),
-        }),
-      } as never
-    },
+    getCollection: async (filter) => ({ data: collected(await boardOnce(), filter) }) as never,
     // What the board already knows, at once: the title, the column, the
     // project and the cost are on the card, and the page draws them without
     // waiting for the server. The brief is the page's to read (see `readTicket`).

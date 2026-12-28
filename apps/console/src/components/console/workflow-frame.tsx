@@ -1,7 +1,8 @@
 import * as React from "react"
-import { useLocation, useRouter } from "@tanstack/react-router"
+import { useRouter } from "@tanstack/react-router"
 
 import { addressWith } from "@/lib/address"
+import { useLocation } from "@/lib/router"
 import { hearDrawn, nodeButton, NOTHING, readDrawn, showAs, type Drawn } from "@/lib/workflow-package"
 import { OPENED_NODE } from "@/resources/workflows"
 

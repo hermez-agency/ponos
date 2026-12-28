@@ -112,7 +112,7 @@ export default defineConfig({
   projects: [
     {
       name: "console",
-      testIgnore: ["chat.spec.ts", "ideas.spec.ts", "ideas-page.spec.ts", "ideas-schedule.spec.ts", "sessions.spec.ts", "setup.spec.ts", "setup-fresh.spec.ts", "project-delete.spec.ts", "project-archive.spec.ts", "project-new.spec.ts", "goals.spec.ts", "series.spec.ts", "accounts.spec.ts", "project-active.spec.ts", "workflows.spec.ts"],
+      testIgnore: ["chat.spec.ts", "ideas.spec.ts", "ideas-page.spec.ts", "ideas-schedule.spec.ts", "sessions.spec.ts", "setup.spec.ts", "setup-fresh.spec.ts", "project-delete.spec.ts", "project-archive.spec.ts", "project-new.spec.ts", "goals.spec.ts", "series.spec.ts", "accounts.spec.ts", "project-active.spec.ts", "page-change.spec.ts", "workflows.spec.ts"],
       use: { baseURL: `http://127.0.0.1:${PORT}` },
     },
     {
@@ -169,7 +169,7 @@ export default defineConfig({
     },
     {
       name: "active",
-      testMatch: "project-active.spec.ts",
+      testMatch: ["project-active.spec.ts", "page-change.spec.ts"],
       fullyParallel: false,
       use: { baseURL: `http://127.0.0.1:${ACTIVE_PORT}` },
     },
