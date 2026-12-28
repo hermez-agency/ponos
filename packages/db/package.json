@@ -2,7 +2,7 @@
   "name": "@ponos/db",
   "version": "0.0.0",
   "private": true,
-  "description": "ponos.db, as the Python runner writes it: the board, opened by the console and the daemon.",
+  "description": "ponos.db, the board, opened by the console and the daemon.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",

@@ -17,7 +17,6 @@
 services:
   ponos:
     image: ghcr.io/hermez-agency/ponos:latest
-    build: .
     restart: unless-stopped
     ports:
       - "${PONOS_BIND:-127.0.0.1}:${PONOS_PORT:-8787}:8787"

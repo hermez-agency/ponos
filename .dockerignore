@@ -1,12 +1,6 @@
-# The image is the runner and nothing else: the console is already built into
-# src/ponos/web/static, and the tests are mounted by the CI job that runs them.
-.git
-**/__pycache__
-**/node_modules
-frontend
-apps
-packages
-docs
-mascot
-diagrams
-tests
+# The image is made of an archive, in dist/, and of the scripts that start it: nothing else
+# of the repository is read (see the Dockerfile).
+*
+!dist/*.tar.gz
+!docker
+!packaging/first-start.sh

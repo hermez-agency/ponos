@@ -1,9 +1,9 @@
 # Les liens externes du README, de CONTRIBUTING.md et du guide, une
 # fois par semaine : un hôte qui disparaît (www.uvicorn.org, parti pour
-# uvicorn.dev) ne se voit qu'en le demandant au réseau, et les deux suites n'y
+# uvicorn.dev) ne se voit qu'en le demandant au réseau, et les tests n'y
 # touchent jamais. Ce n'est pas un check de pull request : un site tombé une
 # heure ne doit refuser aucun commit. Un lien mort met ce job en rouge, dans
-# l'onglet Actions ; `python3 scripts/check-links.py` dit la même chose en local.
+# l'onglet Actions ; `node scripts/check-links.mjs` dit la même chose en local.
 
 name: links
 
@@ -21,9 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v7
         with:
-          python-version: "3.13"
+          node-version: 24
 
       - name: Les liens externes
-        run: python3 scripts/check-links.py
+        run: node scripts/check-links.mjs

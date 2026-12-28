@@ -68,7 +68,7 @@ export const awaitingDaemon = (board: Board) =>
 
 /* No daemon running, said once over the columns rather than on every ready
  * card (see `daemon-band.tsx`). Fetched when it is drawn: the first load is
- * held to a budget (tests/test_release.py), and a running daemon needs none of it. */
+ * held to a budget (test/pages.test.ts), and a running daemon needs none of it. */
 const DaemonBand = React.lazy(() => import("./daemon-band"))
 
 /* Pause and Resume, beside the places they empty (`pause.tsx`): fetched with

@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test"
  *
  * `e2e/console.ts` leaves a check behind that found a commit newer than this
  * checkout, so the badge offers it. What is tested stops at the dialog: the
- * update itself is `web/upgrade.py`'s, held by `tests/run.py` — and clicking
+ * update itself is `server/upgrade.ts`'s, held by `test/upgrade.test.ts` — and clicking
  * it here would point `git reset` at the checkout running the tests.
  */
 

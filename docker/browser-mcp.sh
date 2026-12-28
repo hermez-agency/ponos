@@ -22,7 +22,7 @@ esac
 
 # A temporary folder of its own, short, whatever TMPDIR it was started with: a
 # session's is too long for Chromium's socket and for Playwright's, and neither
-# starts (profiles.py). Removed on the way out, hence no `exec`: the server is
+# starts (`browser/`, in the daemon). Removed on the way out, hence no `exec`: the server is
 # waited for, reads this script's input, and is told of its signals.
 short=$(mktemp -d /tmp/ponos-browser.XXXXXX)
 trap 'rm -rf "$short"' EXIT

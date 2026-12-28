@@ -1,7 +1,7 @@
 /* The French of the checks the dashboard's health band draws (`health.py`).
 
    Apart from `french.ts`, and fetched by the band when it is drawn in French:
-   the first load of a French page is held to a budget (tests/test_release.py),
+   the first load of a French page is held to a budget (test/pages.test.ts),
    and these are sentences most pages never say — a band that is not drawn
    needs none of them. The words of the band itself (Recheck, Details…) stay in
    `french.ts`. Same rule as there: the English sentence is the key. */

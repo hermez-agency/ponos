@@ -3,8 +3,7 @@
  * `tickets.Record` and `ticket.py`.
  *
  * The keys are the ones of `ponos.db` and of the console's API, snake case included:
- * the same row is written by the Python runner until the switch, and a second
- * spelling of each column would be one more table to keep right. What a ticket
+ * a second spelling of each column would be one more table to keep right. What a ticket
  * becomes once a run has taken it on (`Job`) comes with the runs (PON-876).
  */
 

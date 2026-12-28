@@ -9,7 +9,7 @@
  * `.ponos.toml` declares — the one of the base: the branch that rewrites the rules is not
  * the one to apply them.
  *
- *     generated = ["src/ponos/web/static/**"]
+ *     generated = ["dist/**"]
  *     build = "cd frontend && npm ci && npm run build"
  *
  * `rewritten` names what a build changes in a file written by hand: committed with the rest,

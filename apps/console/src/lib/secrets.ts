@@ -7,7 +7,7 @@
  * press sends it — masked.
  *
  * The patterns are `redaction.py`'s, written again here: a test in
- * `tests/run.py` keeps the two lists of tokens identical. This module
+ * `packages/core/test/vocabulary.test.ts` keeps the two lists of tokens identical. This module
  * imports nothing, so that `node --test` reads it as it is.
  */
 

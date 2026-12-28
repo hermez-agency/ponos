@@ -471,7 +471,7 @@ The board has these ten:
 | `cancelled` | **Cancelled** | you gave up on it. **Terminal**, like *Done*, and not *Done*: the runner never runs it — not from *Ready*, not woken by a comment, not even named with `ponos run --ticket` — and the statistics count it neither closed nor open, though what its sessions spent stays in the spending. |
 
 <a id="why-a-ticket-stopped"></a>**Why a ticket stopped** is a code, not only a sentence. Every
-stop the runner decides has its cause in a catalogue, `src/ponos/blocks.py`: a code
+stop the runner decides has its cause in a catalogue, `packages/core/src/blocks.ts`: a code
 `domain.cause` — `merge.checks-failed`, `merge.base-moving`, `merge.conflict-decision`,
 `session.question`, `session.no-commit`, `worktree.residue`… — a
 family (merge, session, infrastructure, question, access), who has to move (Ponos, you,
@@ -640,7 +640,7 @@ Accès requis : npm, github, coffre NPM_TOKEN, navigateur hermez
 | `npm` | `npm whoami`, with the project's keys (`NPM_TOKEN`, `NODE_AUTH_TOKEN`) | it says nobody is signed in, or refuses the token |
 | `github` | `gh auth token`, with the session's GitHub token — no network | `gh` has no account at all |
 | `coffre NAME` / `vault NAME` | the key [the project is granted](configuration.md#keys-a-ticket-may-use-the-vault), and its provider | it is not granted, or the provider holds no value |
-| `navigateur ponos` | Playwright and its Chromium | one is missing |
+| `navigateur ponos` | the Chromium of Ponos's browser | it is not installed |
 | `navigateur <profile>` | the Playwright MCP command of `[browsers]` | it is not installed |
 
 The ticket goes to *Blocked* (`access.credentials`) without a session, with what is missing
@@ -939,7 +939,7 @@ Set `rebase = false` and all of it goes away: the branch is pushed as it was wri
 a merge refused is a question, as before.
 
 **Generated files and the changelog never reach a session.** Nearly every conflict of a
-busy repository is in a bundle a build writes (`src/ponos/web/static/**`) or in
+busy repository is in a bundle a build writes (`dist/**`) or in
 `CHANGELOG.md`, and neither is a decision. A replay settles them itself, wherever it runs —
 before a pull request opens, when a merge is refused for being behind, and at step 1 above:
 
@@ -949,9 +949,9 @@ before a pull request opens, when a merge is refused for being behind, and at st
   (read from the base, not from the branch):
 
   ```toml
-  generated = ["src/ponos/web/static/**", "apps/console/src/lib/api-types.d.ts"]
+  generated = ["public/build/**", "src/lib/api-types.d.ts"]
   rewritten = ["README.md"]
-  build = "cd frontend && pnpm install --frozen-lockfile && pnpm run types && pnpm run build"
+  build = "pnpm install --frozen-lockfile && pnpm run types && pnpm run build"
   ```
 
   A conflict on one of those paths takes the base's version. When the replay reaches its

@@ -11,11 +11,11 @@ import { startServiceWorker } from "./lib/service-worker"
 startServiceWorker()
 
 /* The server marks the page `data-setup` when what it serves is the first
- * connection rather than the console — see `web/server.py`, `server/marks.ts`
+ * connection rather than the console — see `server/marks.ts`
  * and `setup.tsx`. */
 const setup = Boolean(document.documentElement.dataset.setup)
 /* And `data-missing` when the address is one the console does not have — see
- * `web/app.py` and `not-found.tsx`. */
+ * `server/marks.ts` and `not-found.tsx`. */
 const missing = document.documentElement.dataset.missing !== undefined
 
 const NotFound = lazy(() =>

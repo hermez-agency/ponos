@@ -25,7 +25,7 @@ import { when } from "./ticket-bits"
  *
  * Apart from `session-log.tsx`, which the board's cards carry into the first
  * load (`CardLive`): only an opened ticket draws this, and its page is fetched
- * when it is (tests/test_release.py holds the first load to a budget). The
+ * when it is (test/pages.test.ts holds the first load to a budget). The
  * lines themselves are `SessionLog`'s; what ends a step's line here — starting
  * a new session from it, the runs that did (`forks.py`) — is this file's.
  */

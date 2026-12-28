@@ -14,7 +14,7 @@ import { counted, useFrench, useT } from "@/lib/i18n"
  * holds the places.
  *
  * A module of its own, with its French beside it: the first load of a French
- * page is held to a budget (tests/test_release.py), and a machine whose daemon
+ * page is held to a budget (test/pages.test.ts), and a machine whose daemon
  * runs never draws this band — the same reasoning as `health-french.ts`. */
 
 export const DAEMON_FRENCH: Record<string, string> = {

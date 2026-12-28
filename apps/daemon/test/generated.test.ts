@@ -87,9 +87,9 @@ test("the rules of a file say what they can, and a key of the wrong type nothing
   expect(["a/b/c.js", "b.html", "c.html"].map((name) => isBuilt(rules, name))).toEqual([true, true, false])
 })
 
-test("this repository says how its own bundle and its API types are made again", () => {
+test("this repository says how the tree of its routes and its API types are made again", () => {
   const rules = generatedRules(readFileSync(join(import.meta.dirname, "../../../.ponos.toml"), "utf8"))
-  for (const made of ["src/ponos/web/static/index.html", "apps/console/src/lib/api-types.d.ts"]) {
+  for (const made of ["apps/console/src/routeTree.gen.ts", "apps/console/src/lib/api-types.d.ts"]) {
     expect(rules.paths.some((glob) => matches(glob, made)), made).toBe(true)
   }
   expect(rules.build).toContain("types")

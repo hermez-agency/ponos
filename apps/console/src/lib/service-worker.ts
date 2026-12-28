@@ -112,7 +112,7 @@ export async function install() {
   await asked.prompt()
 }
 
-/* -- the bell, pushed (`src/ponos/push.py`) --------------------------------- */
+/* -- the bell, pushed (`src/server/push.ts`) --------------------------------- */
 
 /** Whether this page can subscribe at all: a build's worker, and a browser with Web Push. */
 export const pushSupported = () =>

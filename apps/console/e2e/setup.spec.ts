@@ -8,7 +8,7 @@ import { expect, test } from "@playwright/test"
  * account closes the door behind it, every step after it is reachable, and the
  * summary says what the console runs on — a board of files here, a `claude`
  * that is signed in as nobody. From this machine the installation code is not
- * asked; from outside it is, which `tests/run.py` holds the server to.
+ * asked; from outside it is, which `test/door.test.ts` holds the server to.
  */
 
 test.use({ viewport: { width: 1280, height: 900 }, locale: "en-GB", timezoneId: "UTC" })

@@ -2,7 +2,7 @@ import * as React from "react"
 import type { InputControllerComponentInterface } from "react-data-form"
 
 /* The schedule's form is opened now and then: kept out of the first load,
- * which has a budget (tests/run.py, `the_console_is_downloaded_once_and_compressed`).
+ * which has a budget (`test/pages.test.ts`).
  * `resources/schedules` declares the form with these, and `recurrence-dialog`
  * — what draws it — arrives when the window is first opened. */
 

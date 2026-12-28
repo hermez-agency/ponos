@@ -147,10 +147,9 @@ mode = ""
 [vault]
 provider = "env"
 
-# The optional extras of pyproject.toml every version's environment is built
-# with — "browser" (Playwright). An update makes a new environment for each
-# version: an extra installed by hand in the old one would be lost, so it is
-# declared here. `ponos extras add browser` installs it and
+# The optional extras every version is given — "browser" (Playwright). An
+# update brings a new version: an extra installed by hand in the old one would
+# be lost, so it is declared here. `ponos extras add browser` installs it and
 # writes this line; `ponos extras list` shows where it stands.
 [install]
 extras = []

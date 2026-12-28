@@ -50,7 +50,9 @@ ls -lh "$work/copy/state" | awk 'NR > 1 { print "  " $9, $5 }'
 echo "==> The version: $(git -C "$root" log -1 --format='%h %s')"
 [ -z "$(git -C "$root" status --porcelain --untracked-files=no)" ] || echo "  ! what is not committed is left out"
 git clone --quiet --bare "$root" "$work/proof/repo.git"
-git -C "$work/proof/repo.git" update-ref refs/heads/main "$(git -C "$root" rev-parse HEAD)"
+# The branch this installation follows, before and after: the last Python, then this commit.
+git -C "$work/proof/repo.git" update-ref refs/heads/main "$(git -C "$root" rev-parse 'v1.1.0^{commit}')"
+git -C "$work/proof/repo.git" update-ref refs/heads/next "$(git -C "$root" rev-parse HEAD)"
 git -C "$work/proof/repo.git" symbolic-ref HEAD refs/heads/main
 cp "$root/packaging/proof/rehearse.sh" "$root/packaging/proof/compare.py" "$work/proof/"
 chmod 755 "$work" && chmod -R a+rX "$work/proof" && chmod 700 "$work/copy"
@@ -67,6 +69,8 @@ zone="$(readlink -f /etc/localtime)"
 docker exec "$name" mkdir -p "$(dirname "$zone")"
 docker cp --quiet "$zone" "$name:$zone" && docker exec "$name" ln -sf "$zone" /etc/localtime
 inside install
+git -C "$work/proof/repo.git" update-ref refs/heads/main refs/heads/next
+chmod -R a+rX "$work/proof"
 
 docker network disconnect bridge "$name"
 ! docker exec "$name" curl -sS -m 5 -o /dev/null https://github.com 2>/dev/null || { echo "the container still reaches the network" >&2; exit 1; }

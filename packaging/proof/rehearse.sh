@@ -37,10 +37,10 @@ newest() { ls -d "$STATE/backups/$1"-* | tail -n 1; }
 
 install() {
     printf '\n==> The Python version, following main\n'
-    git -C /proof/repo.git show HEAD:install.sh | TR_REF=main sh >"$HOME/install.log" 2>&1 || { tail -n 20 "$HOME/install.log" >&2; exit 1; }
+    git -C /proof/repo.git show v1.1.0:install.sh | TR_REF=main sh >"$HOME/install.log" 2>&1 || { tail -n 20 "$HOME/install.log" >&2; exit 1; }
     python_runs
     # Built once and thrown away: the Node, the pnpm and the packages stay in their caches.
-    git clone --quiet /proof/repo.git "$HOME/warm"
+    git clone --quiet --branch next /proof/repo.git "$HOME/warm"
     sh "$HOME/warm/packaging/build.sh" "$APP_ROOT/warm" >"$HOME/build.log" 2>&1 || { tail -n 20 "$HOME/build.log" >&2; exit 1; }
     rm -rf "$HOME/warm" "$APP_ROOT/warm"
     systemctl --user stop ponos ponos-web

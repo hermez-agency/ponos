@@ -10,7 +10,7 @@ import { expect, test } from "@playwright/test"
  * to the worker by DevTools (`ServiceWorker.deliverPushMessage`), as the push
  * service would hand it: what the worker then shows is the notification, with
  * the ticket as its tag and the decision as where it leads. The encryption and
- * the signature are `tests/test_push.py`'s.
+ * the signature are the server's own tests'.
  */
 
 test.use({ viewport: { width: 1440, height: 900 } })

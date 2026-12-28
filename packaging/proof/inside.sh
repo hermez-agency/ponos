@@ -49,7 +49,7 @@ install_scenario() {
     say "An installation from nothing: no Python, no Node"
     ! command -v python3 >/dev/null || wrong "this machine has a python3"
     ! command -v node >/dev/null || wrong "this machine has a node"
-    sh </proof/repo/packaging/install.sh
+    sh </proof/repo/install.sh
     is "$(ponos --version)" "ponos 2.0.0" "the newest release is installed"
     on_node "$GOOD"
     curl -fsS "$CONSOLE/api/setup" | grep -q '"claimed": *false' || wrong "a fresh console is claimed already"
@@ -59,7 +59,7 @@ install_scenario() {
     ponos doctor || true
     ponos update --check
     say "The same again, over it"
-    sh </proof/repo/packaging/install.sh >/dev/null
+    sh </proof/repo/install.sh >/dev/null
     is "$(ponos --version)" "ponos 2.0.0" "installed twice, it still starts"
     healthy
     say "ponos extras, service, uninstall"
@@ -107,7 +107,7 @@ print([one["name"] for one in vault_store.listing()])'
 
 python_installed() {
     say "The last Python version, installed as it is published"
-    sh </proof/repo/install.sh
+    sh </proof/python-install.sh
     PYTHON_APP=$(readlink "$APP_ROOT/app")
     on_python
     seed
@@ -193,7 +193,7 @@ createServer((asked, answer) => {
 
 update_scenario() {
     say "The Node version, then a newer release"
-    sh </proof/repo/packaging/install.sh >/dev/null
+    sh </proof/repo/install.sh >/dev/null
     on_node "$GOOD"
     ponos config --convert || true
     serving

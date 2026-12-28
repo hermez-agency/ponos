@@ -1,49 +1,52 @@
 # Parité : ce que le TypeScript doit savoir faire
 
-L'inventaire de tout le Python de Ponos, et où en est son portage. Les listes sont lues dans
-le code par `scripts/parity.py` ; ce qui s'écrit à la main, ce sont les quatre dernières
-colonnes de chaque ligne et le texte autour.
+L'inventaire de tout le Python de Ponos, et ce qu'est devenue chaque ligne. **Le portage est fini, et la page ne
+bouge plus** : PON-883 a retiré le Python du dépôt, avec `scripts/parity.py`, qui la relisait dans le code.
 
-**Commit de référence de l'inventaire** : `01a0b70ed855073d620c5946ea14898dae2f0a0c`
-(24/12/2026, PON-866). Le Python continue de changer : c'est toujours celui de `main` au
-moment du ticket qu'on porte, jamais cette liste.
+**Le dernier commit Python** : `2509c964a0ee6d90d64f9944e6abdebe39511d96` (28/12/2026), le tag `v1.1.0`. Un chemin
+de cette page s'y lit : `git show v1.1.0:src/ponos/<module>.py`. L'inventaire de départ était celui de
+`01a0b70ed855073d620c5946ea14898dae2f0a0c` (24/12/2026, PON-866).
 
-## Tenir la page à jour
-
-```sh
-python3 scripts/parity.py            # ajoute ce que le code a gagné, retire ce qu'il a perdu
-python3 scripts/parity.py --check    # dit seulement ce qui diffère
-python3 scripts/parity.py --moved    # ce qui est porté, et dont le Python a changé depuis
-```
-
-En portant une ligne, un ticket y écrit :
-
-- **État** : `à porter`, `en cours`, `porté`, ou la raison en deux mots quand elle ne se porte
-  pas (`ne se porte pas`) ;
-- **Ticket** : celui qui la porte. Deux tickets, c'est un module partagé en deux — la lecture
+- **État** : `porté`, ou `ne se porte pas` ;
+- **Ticket** : celui qui l'a portée. Deux tickets, c'est un module partagé en deux — la lecture
   dans l'un, l'écriture dans l'autre ;
-- **Commit** : le commit Python lu pour la porter. `--moved` part de lui ;
+- **Commit** : le commit Python lu pour la porter ;
 - **Écart** : ce qui ne se comporte pas pareil, et pourquoi. Vide veut dire « pareil ».
-
-Une ligne sans ticket est apparue dans le Python depuis le dernier passage : le ticket qui la
-trouve l'attribue. La CI ne lance pas `--check`, pour qu'une route ajoutée au produit livré ne
-rougisse pas sur un fichier que son ticket n'a aucune raison de connaître.
 
 ## Où on en est
 
-<!-- parity:tally -->
 | Liste | Lignes | Portées | Ne se portent pas |
 | --- | --- | --- | --- |
 | modules | 221 | 220 | 1 |
-| scripts | 13 | 2 | 6 |
+| scripts | 13 | 7 | 6 |
 | routes | 223 | 223 | 0 |
 | tools | 33 | 33 | 0 |
 | commands | 55 | 55 | 0 |
 | settings | 90 | 90 | 0 |
 | variables | 31 | 30 | 1 |
 | tables | 74 | 74 | 0 |
-| suites | 135 | 126 | 5 |
-<!-- /parity -->
+| suites | 135 | 128 | 7 |
+
+## Ce que PON-883 a fait
+
+**Retirés** : `src/ponos/`, `tests/`, `frontend/`, `pyproject.toml`, `uv.lock`, les scripts Python, leurs jobs de CI, le
+pre-commit et `scripts/node-docs.mjs`. La bascule de [passage.md](passage.md) est faite dans le même mouvement :
+l'installeur, le lanceur, l'image et la documentation de la version Node ont pris la place des autres.
+
+**Gardé pour les installations qui tournent encore en Python** : `packaging/build.sh`, `setup.sh` et `node.txt`, que la
+1.1.0 appelle à ces chemins ; `first-start.sh`, l'essai de l'image sur un volume du Python ; `ponos update --back` et
+`crossing.json` ; les preuves de `packaging/proof/`, qui installent la vraie 1.1.0 depuis son tag et son image.
+
+**Les tests qui lançaient le Python** pour comparer lisent maintenant ses réponses, gardées en instantanés
+(`__snapshots__`) et en tableaux d'essai pendant que les deux versions disaient la même chose. Le contrat, les e2e et la
+démo écrivent leurs tableaux en TypeScript.
+
+**Les cas qui partaient avec lui** : `release.test.ts` (la release, le tag, le catalogue et le modèle Dokploy),
+`pages.test.ts` (le poids du premier chargement, le thème, le français, les refus), `scripts.test.ts` (le coût d'un ticket).
+
+**Ce qui n'a pas de cas à lui** : ceux de `test_release.py` qui lisaient le source d'un composant à la recherche d'un mot
+(la bulle de conversation, le menu, le sélecteur de langue) — les tests de composant et les e2e regardent ce qui est
+dessiné —, et ceux de la démo, dont les captures ouvrent le même tableau.
 
 ## Ce que l'inventaire a corrigé dans le découpage
 
@@ -427,7 +430,6 @@ avec le Python.
 
 ## Modules
 
-<!-- parity:modules -->
 | Module | Ce qu'il fait, dit par lui-même | État | Ticket | Commit | Écart |
 | --- | --- | --- | --- | --- | --- |
 | `src/ponos/__init__.py` | ponos — tickets turned into Claude Code sessions. | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | La version s’écrit sans le numéro du Python, qui reste celui du produit livré |
@@ -651,27 +653,24 @@ avec le Python.
 | `src/ponos/workspace.py` | What the runner needs from the board: its collections, and the standing context. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Rien à écrire : `Workspace` et `Ledger` de `@ponos/db` le font déjà |
 | `src/ponos/worktime.py` | How long Ponos worked on a ticket, with the clock stopped while it waited. | porté | PON-872 | `5ed4d8f695638f7fb75a185e1a88d03e03c6dc73` | Même règle, y compris son défaut : la colonne est comparée à `progress`, que le tableau appelle `running`, et un run en cours n’est donc jamais montré comme tel |
 | `src/ponos/worktree_setup.py` | The project's preparation of a fresh worktree, run before the session starts. | porté | PON-874 | `d2c27165535b761d3a9a82871a96c00c2a399a5e` | Seule la fin du journal est relue |
-<!-- /parity -->
 
 ## Scripts et Python hors du paquet
 
-<!-- parity:scripts -->
 | Script | Ce qu'il fait, dit par lui-même | État | Ticket | Commit | Écart |
 | --- | --- | --- | --- | --- | --- |
 | `apps/console/e2e/behind.py` | The Python console behind the TypeScript one, for `bridge.ts`: `ponos`, reading the board each time. | ne se porte pas | PON-883 | | il n’existe que pour les routes pas encore portées, et part avec la console Python |
-| `apps/console/e2e/console.py` | The console the browser tests open: a real `ponos service run`, on a board in a `ponos.db` of its own. | en cours | PON-873, PON-892, PON-883 | `19add86dd417068e8887f545dffe8370cbef685a` | Il ouvre les deux consoles (`PONOS_E2E_CONSOLE`). Les tableaux d’essai restent écrits par le Python : à réécrire quand il part |
+| `apps/console/e2e/console.py` | The console the browser tests open: a real `ponos service run`, on a board in a `ponos.db` of its own. | porté | PON-873, PON-892, PON-883 | `2509c964a0ee6d90d64f9944e6abdebe39511d96` | `apps/console/e2e/console.ts` : la console construite, sur un tableau écrit en TypeScript |
 | `scripts/api_shapes.py` | The shapes of the API, read off the Python that still describes them. | ne se porte pas | PON-883 | | il lit les formes dans `web/answers/`, et part avec le Python |
 | `scripts/check-links.py` | Ask every external link of the README and the guide whether it still answers. | porté | PON-881 | `95e9cf5eb345473025639517c6fa42e6ab49cff0` | `scripts/check-links.mjs`, qui lit aussi un autre dossier. `links.yml` lance encore le Python, jusqu’à la bascule |
 | `scripts/check-static.py` | Refuse a commit that changes the console's build without changing its source. | ne se porte pas | PON-883 | | il garde le build commité de `frontend/`, qui part avec lui |
 | `scripts/db_schema.py` | What the rewrite knows of `ponos.db`, read off the Python that still makes it. | ne se porte pas | PON-883 | | il lit le schéma dans `db.py`, et part avec le Python |
-| `scripts/demo.py` | A console to work on the interface with: a real `ponos service run`, on a board made up. | en cours | PON-892, PON-883 | `19add86dd417068e8887f545dffe8370cbef685a` | Ouvre l’une ou l’autre console (`PONOS_E2E_CONSOLE`). Son tableau reste écrit par le Python : à réécrire quand il part |
+| `scripts/demo.py` | A console to work on the interface with: a real `ponos service run`, on a board made up. | porté | PON-892, PON-883 | `2509c964a0ee6d90d64f9944e6abdebe39511d96` | `apps/console/demo/demo.ts`, `pnpm run demo` : le même tableau, ticket par ticket ; les identifiants et les tirages diffèrent |
 | `scripts/measure-rewrite.py` | The installed Ponos and the rewritten one, weighed on the same board: start, memory, answers. | ne se porte pas | PON-880, PON-883 | | il compare aux deux, et part avec le Python |
 | `scripts/openapi.py` | Print the console's OpenAPI schema, without starting a console. | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `apps/console/scripts/openapi.ts`. `pnpm run types` lit encore celui-ci : les types de la page viennent du produit livré jusqu’à la bascule |
 | `scripts/parity.py` | What the TypeScript rewrite has to match, read off the Python rather than remembered. | ne se porte pas | PON-883 | | l'outil de cette page, retiré avec le Python |
-| `scripts/release.py` | Cutting a release, one gesture at a time. | en cours | PON-879, PON-883 | `ec49861b1ef833e5412d07c3dddb29a7831e609d` | `scripts/pack.mjs` et `release-node.yml`. Restent le changelog, le tag et le catalogue Dokploy, toujours faits par le script Python |
-| `scripts/ticket_costs.py` | What a ticket costs in Claude, read off a `ponos.db` — the figure the site quotes. | à porter | PON-883 | | |
-| `scripts/workbench.py` | What the two consoles made of fixtures have in common: a real `ponos service run`, on nothing real. | en cours | PON-873, PON-892, PON-883 | `19add86dd417068e8887f545dffe8370cbef685a` | Lance l’une ou l’autre console sur le même tableau jetable, la Python derrière la nouvelle pour les seules routes des conversations. À réécrire quand le Python part |
-<!-- /parity -->
+| `scripts/release.py` | Cutting a release, one gesture at a time. | porté | PON-879, PON-883 | `2509c964a0ee6d90d64f9944e6abdebe39511d96` | `scripts/release.mjs`. La version est celle du `package.json` de la racine, le tag n’a pas de `v`, et `publish` joint l’archive |
+| `scripts/ticket_costs.py` | What a ticket costs in Claude, read off a `ponos.db` — the figure the site quotes. | porté | PON-883 | `2509c964a0ee6d90d64f9944e6abdebe39511d96` | `scripts/ticket-costs.mjs` |
+| `scripts/workbench.py` | What the two consoles made of fixtures have in common: a real `ponos service run`, on nothing real. | porté | PON-873, PON-892, PON-883 | `2509c964a0ee6d90d64f9944e6abdebe39511d96` | `apps/console/e2e/workbench.ts` |
 
 ## Routes HTTP
 
@@ -679,7 +678,6 @@ avec le Python.
 sert ont aussi leur réponse (`READABLE`, `/tickets/PON-142`, la page introuvable) : voir
 `unrouted` dans `web/app.py`.
 
-<!-- parity:routes -->
 | Route | Fonction → réponse | État | Ticket | Commit | Écart |
 | --- | --- | --- | --- | --- | --- |
 | `GET /` | web.app.index | porté | PON-873 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | Une console que personne n’a prise dessine la première connexion à `/` et à `/setup`, et y ramène les autres adresses ; le Python la dessine partout |
@@ -905,11 +903,9 @@ sert ont aussi leur réponse (`READABLE`, `/tickets/PON-142`, la page introuvabl
 | `GET /setup` | web.app.first_steps | porté | PON-873 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | |
 | `GET /static/{name:path}` | web.app.static | porté | PON-873 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | |
 | `GET /sw.js` | web.app.worker | porté | PON-873 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | |
-<!-- /parity -->
 
 ## Outils MCP
 
-<!-- parity:tools -->
 | Outil | Champs (* : requis) | État | Ticket | Commit | Écart |
 | --- | --- | --- | --- | --- | --- |
 | `whoami` | | porté | PON-892 | `19add86dd417068e8887f545dffe8370cbef685a` | |
@@ -945,11 +941,9 @@ sert ont aussi leur réponse (`READABLE`, `/tickets/PON-142`, la page introuvabl
 | `get_library_file` | id* | porté | PON-892 | `19add86dd417068e8887f545dffe8370cbef685a` | |
 | `list_skills` | project | porté | PON-892 | `19add86dd417068e8887f545dffe8370cbef685a` | |
 | `set_idea_state` | idea*, state* | porté | PON-892 | `19add86dd417068e8887f545dffe8370cbef685a` | |
-<!-- /parity -->
 
 ## Commandes
 
-<!-- parity:commands -->
 | Commande | Arguments | État | Ticket | Commit | Écart |
 | --- | --- | --- | --- | --- | --- |
 | `ponos` | --version | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | La version s’écrit sans le numéro du Python |
@@ -1007,14 +1001,12 @@ sert ont aussi leur réponse (`READABLE`, `/tickets/PON-142`, la page introuvabl
 | `ponos vault rm` | <name>, --yes | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | |
 | `ponos vault rotate` | | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | |
 | `ponos vault set` | <name>, --project, --all-projects, --kind, --description, --expires, --url | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | |
-<!-- /parity -->
 
 ## Réglages
 
 Les clés de `config.toml`, puis ce qu'un projet décide pour lui-même. `[notion]` est refusée
 et `[speech]` (Piper, retiré) est ignorée : les deux comportements se portent, pas les tables.
 
-<!-- parity:settings -->
 | Clé | Type | État | Ticket | Commit | Écart |
 | --- | --- | --- | --- | --- | --- |
 | `runner.workspace_root` | str | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
@@ -1107,11 +1099,9 @@ et `[speech]` (Piper, retiré) est ignorée : les deux comportements se portent,
 | `projet : preview` | `project_settings`, dans ponos.db | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | |
 | `projet : plan` | `project_settings`, dans ponos.db | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | |
 | `projet : diagnostic` | `project_settings`, dans ponos.db | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | |
-<!-- /parity -->
 
 ## Variables d'environnement
 
-<!-- parity:variables -->
 | Variable | Lue par | État | Ticket | Commit | Écart |
 | --- | --- | --- | --- | --- | --- |
 | `PONOS_BROWSER_DOWNLOADS` | src/ponos/browser.py | porté | PON-878 | `3cf3a2f4c1d283dc7311f65ab9e8c1cf5e750996` | |
@@ -1145,7 +1135,6 @@ et `[speech]` (Piper, retiré) est ignorée : les deux comportements se portent,
 | `PONOS_WEB_PASSWORD` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
 | `PONOS_WEB_TOKEN` | src/ponos/commands/service.py | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | |
 | `PONOS_WEB_TRUSTED_PROXIES` | src/ponos/config.py | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
-<!-- /parity -->
 
 ## Tables
 
@@ -1170,7 +1159,6 @@ chiffre ni contenu n'en est gardé ici.
 Deux limites : la bibliothèque de cette base est vide, et le vrai `vault.db` n'a pas été essayé, sa
 clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là.
 
-<!-- parity:tables -->
 | Table | Colonnes | État | Ticket | Commit | Écart |
 | --- | --- | --- | --- | --- | --- |
 | `ponos.db : accounts` | id, email, name, digest, role, created | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | |
@@ -1247,7 +1235,6 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `vault.db : journal` | id, entry, name, action, by, ticket, project, detail, at | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | |
 | `vault.db : meta` | key, nonce, sealed | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | |
 | `vault.db : own` | name, updated, nonce, sealed | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | |
-<!-- /parity -->
 
 ## Canaux et notifications
 
@@ -1264,7 +1251,6 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 
 ## Suites de tests
 
-<!-- parity:suites -->
 | Suite | Taille | État | Ticket | Commit | Écart |
 | --- | --- | --- | --- | --- | --- |
 | `tests/conftest.py` | le harnais | ne se porte pas | | | remplacé par Vitest |
@@ -1293,7 +1279,7 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_db.py` | 21 cas | porté | PON-870, PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | Les cas des migrations passées ne se portent pas |
 | `tests/test_decisions.py` | 11 cas | porté | PON-887 | `b5cb2cdf78c40a06e3978a9ce1a3352abf0f004d` | Le panneau et ses choix sont joués sur les deux consoles, tables comparées (`deciding.test.ts`) |
 | `tests/test_delivery.py` | 49 cas | porté | PON-874, PON-876, PON-892 | `19add86dd417068e8887f545dffe8370cbef685a` | `delivery*.test.ts`, `ci.test.ts`, `upkeep.test.ts` (l’arrêt brutal), `resources.test.ts` (la mémoire), `pass-endings.test.ts` (la relance et son coût). Sans objet : un tableau sans colonne validée, ou sans colonne du runner |
-| `tests/test_demo.py` | 4 cas | à porter | PON-883 | | `scripts/demo.py` sert les deux consoles ; ses tests le suivent |
+| `tests/test_demo.py` | 4 cas | ne se porte pas | PON-883 |  | La démo est ouverte par les scripts de capture ; aucun test ne la relit |
 | `tests/test_dependencies.py` | 3 cas | porté | PON-876 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | |
 | `tests/test_diagnostic.py` | 9 cas | porté | PON-870, PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | |
 | `tests/test_digest.py` | 8 cas | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | |
@@ -1347,7 +1333,7 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_push.py` | 3 cas | porté | PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | |
 | `tests/test_question.py` | 16 cas | porté | PON-869, PON-875, PON-886, PON-876, PON-877, PON-892 | `19add86dd417068e8887f545dffe8370cbef685a` | Poser, relire, répondre, et la réponse d’un téléphone (`relay.test.ts`) ; une PR n’est fermée que sur une réponse de GitHub (`delivery.test.ts`). Sans objet : un tableau sans colonne de relecture |
 | `tests/test_recurrence.py` | 33 cas | porté | PON-876 | `feb2d8c2c3cc94edef588fc58eca9d91793b73c9` | Sans objet : une base sans colonne de type ou sans page de récurrences |
-| `tests/test_release.py` | 60 cas | en cours | PON-873, PON-879, PON-881, PON-883 | `95e9cf5eb345473025639517c6fa42e6ab49cff0` | Portés par PON-881 : ceux qui lisent la documentation (`apps/cli/test/documentation.test.ts`). Restent ceux de `release.py` |
+| `tests/test_release.py` | 60 cas | porté | PON-873, PON-879, PON-881, PON-883 | `2509c964a0ee6d90d64f9944e6abdebe39511d96` | `release.test.ts`, `documentation.test.ts`, `pages.test.ts` et `door.test.ts`. Les cas qui cherchaient un mot dans le source d’un composant ne se portent pas : les tests de composant et les e2e regardent la page |
 | `tests/test_replies.py` | 23 cas | porté | PON-887 | `b5cb2cdf78c40a06e3978a9ce1a3352abf0f004d` | |
 | `tests/test_reports.py` | 31 cas | porté | PON-886 | `b681b0d14c74f74159c61de993e88a7fe32a1e41` | Sans objet : le statut en `select`, la colonne Session en texte, le cache des commentaires, une réclamation sur une page illisible et un tableau sans case « Waiting for credit » |
 | `tests/test_resources.py` | 5 cas | porté | PON-875, PON-878 | `3cf3a2f4c1d283dc7311f65ab9e8c1cf5e750996` | |
@@ -1370,7 +1356,7 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_subtypes.py` | 11 cas | porté | PON-869, PON-870, PON-872, PON-886, PON-892 | `19add86dd417068e8887f545dffe8370cbef685a` | `ponos subtypes --backfill` est comparé dans `apps/cli/test/writing.test.ts` |
 | `tests/test_tailscale.py` | 5 cas | porté | PON-878 | `3cf3a2f4c1d283dc7311f65ab9e8c1cf5e750996` | |
 | `tests/test_ticket.py` | 3 cas | porté | PON-869, PON-877 | `9ae28dcdfd43187acbce65c39c6ef8265c525f34` | |
-| `tests/test_ticket_costs.py` | 1 cas | à porter | PON-883 | | |
+| `tests/test_ticket_costs.py` | 1 cas | porté | PON-883 | `2509c964a0ee6d90d64f9944e6abdebe39511d96` | `apps/cli/test/scripts.test.ts` |
 | `tests/test_ticket_page.py` | 10 cas | porté | PON-869, PON-870, PON-892 | `19add86dd417068e8887f545dffe8370cbef685a` | La page réécrite et ses trois lignes d’historique : `pass-endings.test.ts` |
 | `tests/test_tickets.py` | 8 cas | porté | PON-870 | `2172e513d425405b856198c2bc4cf412888f8eda` | |
 | `tests/test_timestamps.py` | 3 cas | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | |
@@ -1399,10 +1385,9 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | `tests/test_web_statistics.py` | 53 cas | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `packages/core/test/statistics.test.ts`, et les réponses comparées dans `contract.test.ts` |
 | `tests/test_web_touches.py` | 4 cas | porté | PON-890 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `chat-parts.test.ts` et `chat.test.ts` |
 | `tests/test_web_upkeep.py` | 2 cas | porté | PON-891 | `a7d98c0f0b8e4ac51918be3d5825a69d571cbafa` | `live.test.ts` |
-| `tests/test_workbench.py` | 1 cas | à porter | PON-883 | | Avec `scripts/workbench.py` |
+| `tests/test_workbench.py` | 1 cas | ne se porte pas | PON-883 |  | Son cas gardait la console Python du bureau de la machine : le banc TypeScript n’en lance pas |
 | `tests/test_workflows.py` | 8 cas | porté | PON-872, PON-876, PON-887 | `b5cb2cdf78c40a06e3978a9ce1a3352abf0f004d` | |
 | `tests/test_worktime.py` | 5 cas | porté | PON-872 | `5ed4d8f695638f7fb75a185e1a88d03e03c6dc73` | |
-<!-- /parity -->
 
 ## Ce qui n'est pas du Python, et qui en dépend
 
@@ -1417,7 +1402,7 @@ clé étant dans le trousseau du système. Seuls les tests couvrent ces deux-là
 | L'application de bureau (Tauri) et le lien `ponos://` | `desktop/` | porté | PON-878, PON-877, PON-879 | `3cf3a2f4c1d283dc7311f65ab9e8c1cf5e750996` | L'application parle aux deux consoles sans changement. Le lien lance `ponos open`, et `packaging/install.sh` le pose |
 | L'exemple de configuration, commenté clé par clé | `config.example.toml` | porté | PON-869 | `13409f1e372e099f6c2d74e5426756eb7bb37df6` | Le même fichier, relu par les tests des deux côtés |
 | Le guide, le README, le schéma d'architecture | `guide/`, `README.md`, `diagrams/` | porté | PON-881 | `95e9cf5eb345473025639517c6fa42e6ab49cff0` | Attend la bascule dans `packaging/docs/` |
-| La CI, la release, l'audit | `.github/` | en cours | PON-879, PON-883 | `ec49861b1ef833e5412d07c3dddb29a7831e609d` | `install.yml` prouve l'installation, `release-node.yml` est prêt et ne se lance que sur un tag sans `v` |
+| La CI, la release, l'audit | `.github/` | porté | PON-879, PON-883 | `2509c964a0ee6d90d64f9944e6abdebe39511d96` | `ci.yml` pose le tag de la version, `release.yml` publie l’archive, l’image et `latest`, `install.yml` prouve le passage depuis la 1.1.0 |
 
 ## Ce qui ne se porte pas
 

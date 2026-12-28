@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * Ask every external link of the README, CONTRIBUTING.md and the guide whether it still
- * answers — `check-links.py`.
+ * answers.
  *
  *     node scripts/check-links.mjs               # the pages of this repository
- *     node scripts/check-links.mjs <directory>   # those of another one: `node-docs.mjs preview`
+ *     node scripts/check-links.mjs <directory>   # those of another copy of it
  *
  * `apps/cli/test/documentation.test.ts` holds the links that point into this repository to a
  * page and a heading that exist; only the network can say that a host went away. No suite

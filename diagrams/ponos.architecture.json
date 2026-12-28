@@ -5,23 +5,23 @@
     "title": "ponos",
     "subtitle": "Your tickets, played by Claude Code",
     "locale": "en",
-    "output": "../diagrams/architecture.html",
+    "output": "diagrams/architecture.html",
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/hermez-agency/ponos",
-      "revision": "0a429a2642d5032a992bb8dbbd58e5e144851b0e"
+      "revision": "95e9cf5eb345473025639517c6fa42e6ab49cff0"
     },
     "views": [
       {
         "id": "pass",
-        "label": "One pass",
+        "label": "The daemon",
         "focus": [
           "timer",
           "board",
           "runner",
           "state"
         ],
-        "note": "A timer wakes the runner, it reads the board, and one file lock keeps two passes from overlapping."
+        "note": "systemd keeps the daemon up, a Ready ticket starts the moment a place frees, and one file lock keeps two daemons off the same board."
       },
       {
         "id": "code",
@@ -86,8 +86,8 @@
     {
       "id": "timer",
       "type": "backend",
-      "label": "systemd timer",
-      "sublabel": "every interval_seconds",
+      "label": "systemd",
+      "sublabel": "keeps the daemon up",
       "row": 0,
       "col": 1,
       "size": [
@@ -96,7 +96,7 @@
       ],
       "sources": [
         {
-          "path": "systemd/ponos.timer.in",
+          "path": "systemd/ponos.service.in",
           "label": "the unit install.sh lays down"
         }
       ]
@@ -104,8 +104,8 @@
     {
       "id": "prompt",
       "type": "backend",
-      "label": "prompt.py",
-      "sublabel": "one prompt, four frames",
+      "label": "prompts",
+      "sublabel": "one prompt per kind",
       "tag": "widest frame first",
       "row": 0,
       "col": 2,
@@ -115,8 +115,8 @@
       ],
       "sources": [
         {
-          "path": "src/ponos/prompt.py",
-          "label": "four templates"
+          "path": "apps/daemon/src/prompts/ticket.ts",
+          "label": "what a session is told"
         }
       ]
     },
@@ -133,7 +133,7 @@
       ],
       "sources": [
         {
-          "path": "src/ponos/projects.py",
+          "path": "apps/daemon/src/preparation/project.ts",
           "label": "matching a project to a repo"
         }
       ]
@@ -151,17 +151,17 @@
       ],
       "sources": [
         {
-          "path": "src/ponos/store.py",
-          "label": "the board's shape"
+          "path": "packages/db/src/ledger.ts",
+          "label": "tickets and pages"
         }
       ]
     },
     {
       "id": "runner",
       "type": "backend",
-      "label": "runner.py",
-      "sublabel": "sweep · deliver · queue",
-      "tag": "one pass",
+      "label": "ponos daemon",
+      "sublabel": "fill places · deliver · tidy",
+      "tag": "Node, always on",
       "row": 1,
       "col": 1,
       "size": [
@@ -170,9 +170,8 @@
       ],
       "sources": [
         {
-          "path": "src/ponos/runner.py",
-          "line": 84,
-          "label": "tick()"
+          "path": "apps/daemon/src/scheduler.ts",
+          "label": "the loop that never ends"
         }
       ]
     },
@@ -190,7 +189,7 @@
       ],
       "sources": [
         {
-          "path": "src/ponos/session.py",
+          "path": "apps/daemon/src/session/run.ts",
           "label": "starting and reading it"
         }
       ]
@@ -208,8 +207,8 @@
       ],
       "sources": [
         {
-          "path": "src/ponos/git.py",
-          "label": "worktree, push, pull request"
+          "path": "apps/daemon/src/git/worktrees.ts",
+          "label": "one worktree per ticket"
         }
       ]
     },
@@ -240,7 +239,7 @@
       ],
       "sources": [
         {
-          "path": "src/ponos/web/server.py",
+          "path": "apps/console/src/server/serve.ts",
           "label": "the loopback server"
         }
       ]
@@ -258,8 +257,8 @@
       ],
       "sources": [
         {
-          "path": "src/ponos/channels/__init__.py",
-          "label": "two channels, four methods"
+          "path": "apps/daemon/src/channels/channel.ts",
+          "label": "what each channel gives"
         }
       ]
     },
@@ -276,8 +275,8 @@
       ],
       "sources": [
         {
-          "path": "src/ponos/state.py",
-          "label": "what survives a run"
+          "path": "packages/db/src/state.ts",
+          "label": "where it is kept"
         }
       ]
     }
@@ -301,10 +300,10 @@
   ],
   "connections": [
     {
-      "id": "timer-wakes-runner",
+      "id": "systemd-keeps-daemon",
       "from": "timer",
       "to": "runner",
-      "label": "wakes a pass",
+      "label": "starts, restarts",
       "variant": "dashed",
       "fromSide": "bottom",
       "toSide": "top",
@@ -393,7 +392,7 @@
       "id": "console-steers",
       "from": "console",
       "to": "runner",
-      "label": "the same board, live",
+      "label": "asks it, live",
       "variant": "dashed",
       "fromSide": "top",
       "toSide": "bottom"

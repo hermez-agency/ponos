@@ -202,7 +202,7 @@ export function TicketStatus({ ticket }: { ticket: TicketDetail }) {
  * tabs (`rail`) — it is a column, every row under its name, and its settings
  * are fields. Which of the two
  * is decided here, by the page, and not by a breakpoint in the stylesheet:
- * the first load's stylesheet is held to a budget (tests/test_release.py) and
+ * the first load's stylesheet is held to a budget (test/pages.test.ts) and
  * two dozen rules for one list of a ticket's page had no room in it.
  */
 const Unfolded = React.createContext(false)

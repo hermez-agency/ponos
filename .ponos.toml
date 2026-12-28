@@ -1,10 +1,8 @@
-# What `ponos` settles by itself when it replays a branch: see src/ponos/generated.py.
+# What `ponos` settles by itself when it replays a branch: see apps/daemon/src/generated.ts.
 # A path of `generated` takes the base's version on a conflict: only what a build writes
 # whole belongs there.
 generated = [
-    "src/ponos/web/static/**",
     "apps/console/src/lib/api-types.d.ts",
+    "apps/console/src/routeTree.gen.ts",
 ]
-# `pnpm run types` reads the schema with FastAPI, which a fresh worktree has only once
-# `uv sync` has made its `.venv`.
-build = "uv sync --frozen --no-dev && pnpm install --frozen-lockfile --filter ponos-console... && pnpm --filter @ponos/console run types && pnpm --filter ponos-console run build"
+build = "pnpm install --frozen-lockfile && pnpm exec tsc -b && pnpm --filter @ponos/console run build && pnpm --filter @ponos/console run types"

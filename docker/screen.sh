@@ -3,7 +3,7 @@
 # once — one process instead of Xvfb plus x11vnc scraping it. It listens to
 # localhost only and asks no password: nobody reaches it but what runs beside
 # it — websockify, and the console, which relays it to whoever its Machine page
-# lets in (machine.py) —, never a published VNC port. -AcceptSetDesktopSize lets
+# lets in (`server/machine/`) —, never a published VNC port. -AcceptSetDesktopSize lets
 # noVNC's `resize=remote` give the screen the size of the tab.
 set -eu
 

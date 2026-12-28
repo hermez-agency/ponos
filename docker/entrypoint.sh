@@ -4,7 +4,7 @@
 # A configuration when the volume has none yet: the example, with the three
 # lines a container answers differently — the projects under /workspace, the
 # console listening to the network Docker gives it (the installation code
-# guards it until somebody claims it, see web/setup.py), and the board looked at
+# guards it until somebody claims it, see `server/setup`), and the board looked at
 # again every minute by the daemon's safety net, which costs one request. And a fourth:
 # the provider, when the only way to Claude given is an Anthropic key: the
 # sessions are billed to it rather than waiting for a sign-in nobody will type.

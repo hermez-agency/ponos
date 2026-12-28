@@ -1,25 +1,15 @@
-# L'installation de zéro, telle qu'un inconnu la fait : install.sh passé à
-# `sh`, par un utilisateur qui n'est pas root, dans un ubuntu:24.04 où il n'y a
-# que curl, git et python3 — ni systemd, ni python3-venv. Les deux suites
-# testent le runner depuis un checkout, et le job image l'installe à sa façon :
-# aucun ne lançait install.sh, et c'est en dix minutes de conteneur jetable que
-# l'audit du 02/11/2026 a trouvé un main proposé en retour vers v0.2.0, un
-# workspace_root absent, des fichiers d'état en 0644 et un doctor rouge sur une
-# installation neuve. `scripts/fresh-install.sh` dit le scénario et ses quatre
-# vérifications ; on le lance en local avec la même commande `docker run`.
+# L'installation telle qu'un inconnu la fait, et ce qu'elle devient ensuite, dans des
+# conteneurs neufs : ce qu'aucune suite ne voit depuis un checkout.
 #
-# Sur une pull request, seulement quand ce qu'une installation neuve exécute a
-# changé — install.sh, la mise à jour, l'environnement de la version, les
-# vérifications de doctor, ou ce job lui-même —, et chaque nuit sur main : le
-# reste de la CI ne dit pas qu'un autre changement l'a cassée. Il a besoin de
-# toute l'histoire et des tags (`fetch-depth: 0`) : la mise à jour se juge
-# contre les releases, et un retour en arrière contre l'histoire complète.
+# - `install` : `packaging/proof/run.sh`, avec et sans systemd — install.sh passé à `sh` par
+#   un utilisateur ordinaire, sur un Ubuntu sans Python ni Node ; la mise à jour ; le passage
+#   depuis la dernière version Python (le tag `v1.1.0`, installé comme il a été publié), et le
+#   retour en arrière ;
+# - `image` : les volumes que l'image `1.1.0` a remplis, repris par l'image de ce commit.
 #
-# Les deux autres jobs prouvent la version Node, que personne n'installe encore
-# (notes/reecriture-typescript/passage.md) : `node`, son installation, sa mise à
-# jour, le passage depuis la version Python et le retour en arrière, avec et sans
-# systemd ; `node-image`, les volumes de l'image Python repris par l'image Node.
-# Ils changent avec ce que ces chemins exécutent de part et d'autre.
+# Sur une pull request, seulement quand ce que ces chemins exécutent a changé, et chaque nuit
+# sur main : le reste de la CI ne dit pas qu'un autre changement les a cassés. Il faut toute
+# l'histoire et les tags (`fetch-depth: 0`) : c'est de là que vient la version Python.
 
 name: install
 
@@ -27,18 +17,14 @@ on:
   pull_request:
     paths:
       - install.sh
-      - src/ponos/update.py
-      - src/ponos/environment.py
-      - src/ponos/health/**
-      - scripts/fresh-install.sh
-      - src/ponos/crossing.py
-      - src/ponos/db.py
+      - uninstall.sh
+      - bin/**
       - packaging/**
       - scripts/pack.mjs
       - systemd/**
       - docker/**
       - Dockerfile
-      - uninstall.sh
+      - package.json
       - apps/cli/src/trial.ts
       - apps/cli/src/commands/upkeep.ts
       - apps/daemon/src/daemon.ts
@@ -53,28 +39,7 @@ permissions:
   contents: read
 
 jobs:
-  fresh-install:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      # Le même miroir que le job image de ci.yml : un 429 de Docker Hub sur
-      # ubuntu:24.04 ne dit rien de l'installation.
-      - name: Les images de base, par le miroir de Docker Hub
-        run: |
-          sudo mkdir -p /etc/docker
-          [ -s /etc/docker/daemon.json ] || echo '{}' | sudo tee /etc/docker/daemon.json >/dev/null
-          sudo jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' /etc/docker/daemon.json | sudo tee /etc/docker/daemon.json.new >/dev/null
-          sudo mv /etc/docker/daemon.json.new /etc/docker/daemon.json
-          sudo systemctl restart docker
-
-      - name: install.sh, doctor, la console et la mise à jour, dans un Ubuntu nu
-        run: docker run --rm -v "$PWD:/repo:ro" ubuntu:24.04 sh /repo/scripts/fresh-install.sh
-
-  node:
+  install:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -91,6 +56,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # Un 429 de Docker Hub sur ubuntu:24.04 ne dit rien de l'installation.
       - name: Les images de base, par le miroir de Docker Hub
         run: |
           sudo mkdir -p /etc/docker
@@ -102,7 +68,7 @@ jobs:
       - name: Installer, mettre à jour, passer de Python à Node et revenir
         run: packaging/proof/run.sh
 
-  node-image:
+  image:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -126,7 +92,7 @@ jobs:
           sudo systemctl restart docker
 
       - name: L'archive
-        run: node scripts/pack.mjs --version 2.0.0
+        run: node scripts/pack.mjs --version "$(node scripts/release.mjs current)"
 
       - name: Les volumes de l'image Python, donnés à l'image Node
         run: packaging/proof/image.sh

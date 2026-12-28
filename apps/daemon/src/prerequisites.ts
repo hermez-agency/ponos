@@ -18,10 +18,10 @@ export const CLAUDE_INSTALL = "curl -fsSL https://claude.ai/install.sh | bash"
 
 /** In the order they are looked for, with the package a tool comes in. */
 const MANAGERS: Readonly<Record<string, { install: string; packages: Readonly<Record<string, string>> }>> = {
-  "apt-get": { install: "sudo apt-get install -y", packages: { python3: "python3 python3-venv", git: "git", gh: "gh" } },
-  dnf: { install: "sudo dnf install -y", packages: { python3: "python3", git: "git", gh: "gh" } },
-  pacman: { install: "sudo pacman -S --noconfirm", packages: { python3: "python", git: "git", gh: "github-cli" } },
-  brew: { install: "brew install", packages: { python3: "python@3.12", git: "git", gh: "gh" } },
+  "apt-get": { install: "sudo apt-get install -y", packages: { git: "git", gh: "gh" } },
+  dnf: { install: "sudo dnf install -y", packages: { git: "git", gh: "gh" } },
+  pacman: { install: "sudo pacman -S --noconfirm", packages: { git: "git", gh: "github-cli" } },
+  brew: { install: "brew install", packages: { git: "git", gh: "gh" } },
 }
 
 /** The command that installs that tool here, "" when no manager can be named. */

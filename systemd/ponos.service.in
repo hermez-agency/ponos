@@ -15,12 +15,12 @@ Restart=always
 RestartSec=5
 
 # Only the daemon itself is stopped with the unit: the Claude sessions it
-# started are not its children (see tether.py) and must outlive a restart — the
+# started are not its children (see tether/) and must outlive a restart — the
 # daemon that comes back adopts them. Without this line, `systemctl restart`
 # would kill an hour of work in every session in flight.
 KillMode=process
 # A stop waits for the work a restart cannot carry on — a push, a merge — for
-# up to a minute (see scheduler.py), under systemd's own limit.
+# up to a minute (see scheduler.ts), under systemd's own limit.
 TimeoutStopSec=90
 
 # A service's PATH is not a login shell's: without this line, neither claude,
