@@ -1,10 +1,11 @@
 /** `test_tickets.py`, `test_public_ids.py`, `test_pages.py`, `test_ledger.py`, `test_projectless.py`. */
 
+import { spawnSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
 import { PROJECTLESS_ID, PROPERTIES, publicId, TYPES } from "@ponos/core"
-import { expect, test } from "vitest"
+import { expect, test, vi } from "vitest"
 
 import {
   boardConflicts,
@@ -18,6 +19,7 @@ import {
   ensureProjectless,
   fingerprint,
   getTicket,
+  listResults,
   listTickets,
   Missing,
   PrefixTaken,
@@ -79,6 +81,45 @@ test("tickets are listed by priority within a status", () => {
   }
   createTicket(on, "brouillon")
   expect(listTickets(on, { status: "ready" }).map((one) => one.title)).toEqual(["haut", "moyen", "bas"])
+})
+
+test("a list leaves the long texts in the database, and does not name them", () => {
+  const on = board()
+  const texts = { mission: "la mission", result: "le résultat", journal: "le journal" }
+  // Its priority puts it first: made in the same second, two equals come in the order of their ids.
+  const made = createTicket(on, "un", { status: "ready", priority: 90, ...texts })
+  createTicket(on, "deux", { status: "blocked" })
+  createTicket(on, "trois", { status: "done" })
+  const asked = vi.spyOn(on.client, "prepare")
+  const [first] = listTickets(on, { status: ["ready", "blocked"] })
+  const said = asked.mock.calls.map(([sql]) => sql).join("\n")
+  expect(said).toContain('from "tickets"')
+  expect(said).not.toMatch(/mission|result|journal|\*/)
+  const { mission: _mission, result: _result, journal: _journal, ...listed } = made
+  expect(first).toEqual(listed)
+  expect(getTicket(on, made.id)).toMatchObject(texts)
+})
+
+test("its type does not offer them either, which only the compiler can say", { timeout: 60_000 }, () => {
+  const [tsc, folder] = ["../../../node_modules/.bin/tsc", "types"].map((path) => fileURLToPath(new URL(path, import.meta.url)))
+  const { status, stdout } = spawnSync(tsc ?? "", ["-p", folder ?? ""], { encoding: "utf8" })
+  expect(stdout).toBe("")
+  expect(status).toBe(0)
+})
+
+test("several statuses are asked at once, and none of them is no ticket", () => {
+  const on = board()
+  for (const status of ["ready", "blocked", "done"]) createTicket(on, status, { status })
+  const titles = (status: string[]) => listTickets(on, { status }).map(({ title }) => title).toSorted()
+  expect([titles(["ready", "blocked"]), titles([])]).toEqual([["blocked", "ready"], []])
+})
+
+test("the results come with the list, in its order, when they are what is asked", () => {
+  const on = board()
+  createTicket(on, "bas", { priority: 10, result: "fait" })
+  createTicket(on, "haut", { priority: 90 })
+  expect(listResults(on).map(({ title, result }) => [title, result])).toEqual([["haut", ""], ["bas", "fait"]])
+  expect(ledger(on).query("tickets").map(({ result }) => result)).toEqual(["", "fait"])
 })
 
 test("a ticket cannot come after itself, even through others", () => {

@@ -4,10 +4,10 @@
  * links them is `twin`, which the console compares them by.
  */
 
-import { type Database, type Ledger, type TicketRecord, createTicket, getTicket } from "@ponos/db"
+import { createTicket, type Database, getTicket, type Ledger, type ListedTicket } from "@ponos/db"
 
 /** The title of the twin just made, "" when none was asked for or it exists already. */
-export function secondAttempt(board: Database, ledger: Pick<Ledger, "change">, { id }: Pick<TicketRecord, "id">): string {
+export function secondAttempt(board: Database, ledger: Pick<Ledger, "change">, { id }: Pick<ListedTicket, "id">): string {
   const ticket = getTicket(board, id)
   if (!ticket || ticket.attempts < 2 || ticket.twin) return ""
   const { after, effort, goal, kind, mission, model, on_change, plan_first, priority } = ticket

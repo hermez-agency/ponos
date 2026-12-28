@@ -36,6 +36,7 @@ import {
   adoptStatus,
   endTransition,
   type HistoryEntry,
+  type ListedTicket,
   listTickets,
   logFile,
   observeStatus,
@@ -44,7 +45,6 @@ import {
   requeueTransition,
   startTransition,
   stateDir,
-  type TicketRecord,
   type Transition,
   watchOnly,
 } from "@ponos/db"
@@ -218,7 +218,7 @@ function guardOf({ say }: AsideDesk, log: string, prompt: string): string {
 }
 
 /** What the session is shown of the change: the facts, then the prompt. */
-function described({ ledger }: AsideDesk, ticket: TicketRecord, { depth, new: next, old }: Transition, project: string): string {
+function described({ ledger }: AsideDesk, ticket: ListedTicket, { depth, new: next, old }: Transition, project: string): string {
   const { cost, duration, pull_request } = ticket
   const [url, id] = [ledger.page(ticket.id).url, publicId(ticket)]
   const facts = [

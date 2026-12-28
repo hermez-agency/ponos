@@ -6,9 +6,9 @@ import {
   forgetBillingWait,
   forgetRebases,
   type HistoryEntry,
+  type ListedTicket,
   rebased,
   reviewing,
-  type TicketRecord,
   type TicketValues,
 } from "@ponos/db"
 
@@ -31,7 +31,7 @@ export function quoted(names: readonly string[]): string {
 }
 
 /** The card's line emptied, when a forced merge left its refusal there. */
-export function cleared(ticket: TicketRecord): TicketValues {
+export function cleared(ticket: ListedTicket): TicketValues {
   return ticket.progress ? { progress: "" } : {}
 }
 
@@ -48,25 +48,25 @@ export async function refusalOf(desk: DeliveryDesk, url: string): Promise<GitErr
 }
 
 /** The runner pushed to the branch itself: that commit is the one reviewed now. */
-export async function reviewedAgain(desk: DeliveryDesk, ticket: TicketRecord, url: string): Promise<void> {
+export async function reviewedAgain(desk: DeliveryDesk, ticket: ListedTicket, url: string): Promise<void> {
   reviewing(desk.board, ticket.id, await pullRequestHead(desk.github, url))
 }
 
 /** One more replay of that ticket; how many that makes. */
-export function countReplay(desk: DeliveryDesk, ticket: TicketRecord, url: string): number {
+export function countReplay(desk: DeliveryDesk, ticket: ListedTicket, url: string): number {
   desk.line.replayed(ticket, url)
   return rebased(desk.board, ticket.id)
 }
 
 /** Strike off the replays this runner's own merges made necessary. */
-export function forgiveReplays(desk: DeliveryDesk, ticket: TicketRecord, url: string): void {
+export function forgiveReplays(desk: DeliveryDesk, ticket: ListedTicket, url: string): void {
   if (desk.line.movedByUs(ticket, url)) forgetRebases(desk.board, ticket.id)
 }
 
 /** Done, and said so: the pull request is in. */
 export function merged(
   desk: DeliveryDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   url: string,
   { facts, notes = [] }: { facts: readonly string[]; notes?: readonly string[] },
 ): HistoryEntry {
@@ -87,7 +87,7 @@ export function merged(
  */
 export async function refused(
   desk: DeliveryDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   url: string,
   { refusal, notes = [] }: { refusal: GitError | string; notes?: readonly string[] },
 ): Promise<HistoryEntry | null> {
@@ -125,7 +125,7 @@ export async function refused(
 }
 
 /** A base that moves faster than the replays: asked about, rather than chased. */
-export function movingBase(desk: DeliveryDesk, ticket: TicketRecord, url: string, base: string): HistoryEntry {
+export function movingBase(desk: DeliveryDesk, ticket: ListedTicket, url: string, base: string): HistoryEntry {
   forgetRebases(desk.board, ticket.id)
   return desk.fail(ticket, {
     code: "merge.base-moving",

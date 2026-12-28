@@ -52,10 +52,12 @@ import {
 import { Pages, RUNNER_NAME, withSection } from "./pages.ts"
 import {
   commentTicket,
+  countTickets,
   createTicket,
   deleteTicket,
   getTicket,
-  listTickets,
+  type ListedTicket,
+  listResults,
   ticketDiscussion,
   type TicketRecord,
   type TicketValues,
@@ -65,18 +67,21 @@ import {
 /** The ticket's column each column of the board is kept in, where the two names differ. */
 const RENAMED = { type: "kind", on: "on_change", due: "scheduled", plan: "plan_first" } as const
 
+/** No column of the board is one of the long texts: those are the parts of a ticket's page. */
+type Column = keyof TicketValues & keyof ListedTicket
+
 /** (column of the board, column of the ticket), by the board's name. */
 const COLUMNS = new Map(
   (Object.keys(PROPERTIES) as Property[])
     .filter((key) => PROPERTIES[key] in SHAPE.tickets)
     .map((key) => {
       const column = key in RENAMED ? RENAMED[key as keyof typeof RENAMED] : key
-      return [PROPERTIES[key], column as keyof TicketValues]
+      return [PROPERTIES[key], column as Column]
     }),
 )
 
 /** Whether a ticket has a moment still ahead of it, or one it comes after unfinished. One gone holds nothing. */
-export function waits(board: Database, record: TicketRecord, now = new Date()): boolean {
+export function waits(board: Database, record: ListedTicket, now = new Date()): boolean {
   const moment = parseTimestamp(record.scheduled, "local")
   if (moment && moment > now) return true
   return unmet(record, (key) => getTicket(board, key)).length > 0
@@ -118,9 +123,14 @@ export class Ledger {
 
   query(collection: Collection, where: (page: Page) => boolean = () => true): Page[] {
     if (collection !== "tickets") return this.pages.query(collection, where)
-    return listTickets(this.#board)
+    return listResults(this.#board)
       .map((record) => this.#page(record))
       .filter(where)
+  }
+
+  /** How many tickets there are, none of them read. */
+  count(): number {
+    return countTickets(this.#board)
   }
 
   page(id: string): Page {
@@ -217,7 +227,7 @@ export class Ledger {
 
   // -- tickets as pages ----------------------------------------------------
 
-  #page(record: TicketRecord): Page {
+  #page(record: ListedTicket & Pick<TicketRecord, "result">): Page {
     const properties: Record<string, PropertyValue> = { Name: record.title }
     for (const [name, column] of COLUMNS) {
       const kind = SHAPE.tickets[name] ?? "rich_text"

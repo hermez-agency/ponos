@@ -5,11 +5,12 @@
  * answered since. Once a ticket is to be run, what put it there changes nothing.
  */
 
-import { isAddressed, isOurs, isReport, kindOf, runnerNames, STATUS, titleOf } from "@ponos/core"
+import { isAddressed, isOurs, isReport, kindOf, runnerNames, STATUS, STATUSES, titleOf } from "@ponos/core"
 import {
   getTicket,
   type HeldReason,
   hold,
+  type ListedTicket,
   listTickets,
   namedTickets,
   RUNNER_NAME,
@@ -37,8 +38,11 @@ const SETTLED: ReadonlySet<string> = new Set([
   STATUS.paused,
 ])
 
+/** All a pass has to read: the ready column, and those an answer may wake. */
+const READ = STATUSES.filter((status) => status === STATUS.ready || !SETTLED.has(status))
+
 export interface Dated {
-  ticket: TicketRecord
+  ticket: ListedTicket
   until: Date
 }
 
@@ -46,7 +50,7 @@ export interface Dated {
 export type Why = "running" | "places" | "limit" | "project" | "browser"
 
 interface Waiting {
-  ticket: TicketRecord
+  ticket: ListedTicket
   why: Why
 }
 
@@ -54,7 +58,7 @@ interface Waiting {
 export class Queue {
   readonly #desk: BoardDesk
   /** The tickets held for one they come after, and the names of those. */
-  waitingOn = new Map<string, { ticket: TicketRecord; named: string }>()
+  waitingOn = new Map<string, { ticket: ListedTicket; named: string }>()
   /** Why each ticket the last reading did not take was left there. */
   #holding = new Map<string, Waiting>()
   /** The browser profiles somebody else held when a ticket was passed over for them. */
@@ -71,14 +75,14 @@ export class Queue {
    * *scheduled*, not merely deadlined: one without starts within seconds, so a date can only
    * be there to say “not yet”.
    */
-  async read(): Promise<{ tickets: TicketRecord[]; dated: Dated[] }> {
+  async read(): Promise<{ tickets: ListedTicket[]; dated: Dated[] }> {
     const { board } = this.#desk
-    const all = listTickets(board)
+    const all = listTickets(board, { status: READ })
     const found = this.#free([...all.filter(({ status }) => status === STATUS.ready), ...this.#woken(all)])
     await this.#sayInterrupted(found)
     const now = new Date()
     const dated: Dated[] = []
-    const eligible: { ticket: TicketRecord; moment: number }[] = []
+    const eligible: { ticket: ListedTicket; moment: number }[] = []
     for (const ticket of found) {
       const moment = await this.#desk.momentOf(ticket)
       if (moment && moment > now) dated.push({ ticket, until: moment })
@@ -91,7 +95,7 @@ export class Queue {
   }
 
   /** Those whose « Après » are all finished; the others are kept, and said when what they wait for changes. */
-  #free(tickets: readonly TicketRecord[]): TicketRecord[] {
+  #free(tickets: readonly ListedTicket[]): ListedTicket[] {
     const { board, say } = this.#desk
     const waiting: typeof this.waitingOn = new Map()
     const free = tickets.filter((ticket) => {
@@ -107,21 +111,21 @@ export class Queue {
   }
 
   /** Said only by a pass that can act on it: a wait lasts hours, and this would be all the journal says. */
-  async #sayInterrupted(tickets: readonly TicketRecord[]): Promise<void> {
+  async #sayInterrupted(tickets: readonly ListedTicket[]): Promise<void> {
     const count = tickets.filter(({ waiting }) => waiting).length
     if (count > 0 && !(await this.#desk.underReserve())) {
       this.#desk.say(`  ▶ ${count} ticket(s) waiting for credit — picked up first`)
     }
   }
 
-  #woken(all: readonly TicketRecord[]): TicketRecord[] {
+  #woken(all: readonly ListedTicket[]): ListedTicket[] {
     const woken = all.filter((ticket) => !SETTLED.has(ticket.status) && isAnswered(this.#desk, ticket))
     for (const ticket of woken) this.#desk.say(`  ↻ ${titleOf(ticket)} — answered in a comment, picked up again`)
     return woken
   }
 
   /** In the column and in a session of this pass at once: run again once that session is over. */
-  holdRunning(tickets: readonly TicketRecord[], hand: InHand): void {
+  holdRunning(tickets: readonly ListedTicket[], hand: InHand): void {
     const running = tickets.filter(({ id }) => hand.has(id))
     this.#holding = new Map(running.map((ticket) => [ticket.id, { ticket, why: "running" }]))
   }
@@ -129,8 +133,11 @@ export class Queue {
   /**
    * Take the first queued ticket whose project has a place left and whose browser profiles are
    * free, and put it in hand; those passed over stay queued. One already in hand is dropped.
+   *
+   * The queue holds tickets without their texts: the one taken is read again, whole. It keeps the
+   * status it was queued with, which is what tells its claim that somebody moved it since.
    */
-  async pick(queued: TicketRecord[], hand: InHand): Promise<TicketRecord | null> {
+  async pick(queued: ListedTicket[], hand: InHand): Promise<TicketRecord | null> {
     const limit = Math.max(1, this.#desk.config.runner.max_concurrent_per_project)
     for (const ticket of queued.slice()) {
       const drop = () => void queued.splice(queued.indexOf(ticket), 1)
@@ -143,6 +150,11 @@ export class Queue {
         if (!this.#holding.has(ticket.id)) this.#holding.set(ticket.id, { ticket, why: "project" })
         continue
       }
+      const whole = getTicket(this.#desk.board, ticket.id)
+      if (!whole) {
+        drop()
+        continue
+      }
       const busy = this.#desk.takeProfiles(ticket, kindOf(ticket.kind))
       if (busy.length > 0) {
         this.#holding.set(ticket.id, { ticket, why: "browser" })
@@ -153,7 +165,7 @@ export class Queue {
       this.#holding.delete(ticket.id)
       this.#busy.delete(ticket.id)
       hand.take(ticket.id, project)
-      return ticket
+      return { ...whole, status: ticket.status }
     }
     return null
   }
@@ -163,7 +175,7 @@ export class Queue {
    * full while nothing says why reads as a broken runner. When it changes, and not at every
    * look. `over` is the pass ending: nothing it held is held any more.
    */
-  explain(queued: readonly TicketRecord[], width: number, { limited = false, over = false } = {}): void {
+  explain(queued: readonly ListedTicket[], width: number, { limited = false, over = false } = {}): void {
     if (over) this.#holding.clear()
     const reasons = new Map(this.#holding)
     for (const ticket of queued) {
@@ -208,7 +220,7 @@ function told(why: Why, detail: string): string {
  * What the credit interrupted first, since it is half done; then the highest priority, the one
  * whose date passed longest ago, and age last, so that newer work starves nothing.
  */
-function byRank(one: { ticket: TicketRecord; moment: number }, other: typeof one): number {
+function byRank(one: { ticket: ListedTicket; moment: number }, other: typeof one): number {
   const [a, b] = [one.ticket, other.ticket]
   return (
     Number(b.waiting) - Number(a.waiting) ||
@@ -223,7 +235,7 @@ function byRank(one: { ticket: TicketRecord; moment: number }, other: typeof one
  * since is no answer, and a comment that *names* it asks it to speak rather than to work. The
  * report the next run posts is what closes the ticket again.
  */
-export function isAnswered(desk: Pick<BoardDesk, "agentLabel" | "ledger">, ticket: TicketRecord): boolean {
+export function isAnswered(desk: Pick<BoardDesk, "agentLabel" | "ledger">, ticket: ListedTicket): boolean {
   if (ticket.agent && ticket.agent !== desk.agentLabel) return false
   const comments = commentsOf(desk, ticket.id)
   const reported = comments.findLastIndex(({ text }) => isReport(text))

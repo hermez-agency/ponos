@@ -5,7 +5,7 @@ import { join } from "node:path"
 
 import type { Agent } from "@ponos/core"
 import type { Runner } from "@ponos/core/agent"
-import type { HistoryEntry, TicketRecord, TicketValues } from "@ponos/db"
+import { getTicket, type HistoryEntry, type TicketRecord, type TicketValues } from "@ponos/db"
 
 import type { DeliveryDesk, Errand } from "../src/delivery/desk.ts"
 import { MergeLine } from "../src/delivery/line.ts"
@@ -97,7 +97,7 @@ export function deliveryDesk(on: Machine, { work = () => ({}), runner, retries, 
       const moment = new Date(scheduled)
       return Promise.resolve(scheduled && !Number.isNaN(moment.getTime()) ? moment : null)
     },
-    bodyOf: (ticket) => ticket.mission,
+    bodyOf: ({ id }) => getTicket(base.board, id)?.mission ?? "",
     agentOf: () => NOBODY,
     discussionOf: () => [],
     kindOf: ({ kind }) => (kind === "publication" || kind === "code" ? kind : ""),

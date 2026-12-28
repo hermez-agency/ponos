@@ -30,7 +30,7 @@ import {
   trim,
   workedIn,
 } from "@ponos/core"
-import { agentOf, logFile, pendingFork, stateDir, type TicketRecord } from "@ponos/db"
+import { agentOf, type ListedTicket, logFile, pendingFork, stateDir } from "@ponos/db"
 
 import { checkAccess } from "./access.ts"
 import { defaultBranch, ticketBranch } from "./git/repository.ts"
@@ -49,7 +49,7 @@ import { reviewBrief } from "./reviews.ts"
 import { newSession } from "./session/launch.ts"
 
 /** The ticket ready to be worked on, and taken; null when it is not to be. */
-export async function prepare(desk: PreparationDesk, ticket: TicketRecord): Promise<PreparedJob | null> {
+export async function prepare(desk: PreparationDesk, ticket: ListedTicket): Promise<PreparedJob | null> {
   const project = await locate(desk, ticket)
   if (!project) return null
   const body = await readBody(desk, ticket)
@@ -79,7 +79,7 @@ export async function prepare(desk: PreparationDesk, ticket: TicketRecord): Prom
 }
 
 /** The ticket's mission, its page named when it had no title; null, failed, when unusable. */
-async function readBody(desk: PreparationDesk, ticket: TicketRecord): Promise<string | null> {
+async function readBody(desk: PreparationDesk, ticket: ListedTicket): Promise<string | null> {
   const { voice } = desk
   let body: string
   try {
@@ -110,7 +110,7 @@ interface Sorted extends Pick<PreparedJob, "kind" | "project" | "reference" | "s
 /** The type, the sub-type, and the project the type is worked in; null to stop here. */
 async function sort(
   desk: PreparationDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   body: string,
   given: Project,
 ): Promise<Sorted | null> {
@@ -129,7 +129,7 @@ async function sort(
 /** Where it runs, as whom, for what, in which session. */
 async function drawJob(
   desk: PreparationDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   body: string,
   { kind, note, project, reference, subtype }: Sorted,
 ): Promise<PreparedJob> {

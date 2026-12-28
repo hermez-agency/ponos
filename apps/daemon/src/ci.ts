@@ -13,15 +13,15 @@
 import { Question } from "@ponos/core"
 import {
   ciCard,
-  ciRows,
   type CiRow,
+  ciRows,
   type CiState,
   dropCi,
   keepCi,
   keepRework,
+  type ListedTicket,
   reworkCounts,
   StoreError,
-  type TicketRecord,
 } from "@ponos/db"
 
 import type { Desk } from "./desk.ts"
@@ -76,7 +76,7 @@ export function isDue(row: Pick<CiRow, "url" | "state" | "asked"> | null | undef
 }
 
 /** Read the checks of the tickets in review, and of no other. How many cards changed state. */
-export async function followCi(desk: Desk, reviewed: readonly TicketRecord[]): Promise<number> {
+export async function followCi(desk: Desk, reviewed: readonly ListedTicket[]): Promise<number> {
   const { board, github } = desk
   const rows = ciRows(board)
   const following = new Set<string>()
@@ -116,7 +116,7 @@ export async function followCi(desk: Desk, reviewed: readonly TicketRecord[]): P
  * was. Only on checks that have all stopped, so that a push is never answered by a second
  * rework before its own CI has spoken.
  */
-async function rework(desk: Desk, ticket: TicketRecord, checks: readonly Check[]): Promise<boolean> {
+async function rework(desk: Desk, ticket: ListedTicket, checks: readonly Check[]): Promise<boolean> {
   const { board, github, voice } = desk
   const url = ticket.pull_request
   const limit = desk.config.review.ci_retries
@@ -168,7 +168,7 @@ async function rework(desk: Desk, ticket: TicketRecord, checks: readonly Check[]
 }
 
 /** Every retry spent: a question, and the counter starts again for whoever answers it. */
-function exhausted({ board, config, voice, say, fail }: Desk, ticket: TicketRecord, count: number): void {
+function exhausted({ board, config, voice, say, fail }: Desk, ticket: ListedTicket, count: number): void {
   const [url, limit] = [ticket.pull_request, config.review.ci_retries]
   say(`  ✗ ${ticket.title} — CI retries spent (${count}/${limit})`)
   keepRework(board, ticket.id, { count: 0, baseSaid: false })

@@ -32,7 +32,7 @@ import {
   transcript,
   withoutMention,
 } from "@ponos/core"
-import { type Comment, type HistoryEntry, logFile, recordOutcome, Replies, RUNNER_NAME, stateDir, type TicketRecord } from "@ponos/db"
+import { type Comment, type HistoryEntry, type ListedTicket, logFile, recordOutcome, Replies, RUNNER_NAME, stateDir } from "@ponos/db"
 
 import { type About, aboutTicket, type AsideDesk, isMishap, ticketNow } from "./aside.ts"
 import { CONVERSATION } from "./prompts/frames.ts"
@@ -117,7 +117,7 @@ function liftIfAsked(desk: AsideDesk, replies: Replies, id: string, comments: re
  * The cap is reached: written down first, then said once, on the ticket and to you. In a thread
  * of its own, so that the question left unanswered still waits when the stop is lifted.
  */
-function stopReplies(desk: AsideDesk, replies: Replies, ticket: TicketRecord, count: number): void {
+function stopReplies(desk: AsideDesk, replies: Replies, ticket: ListedTicket, count: number): void {
   replies.stop(ticket.id, Math.max(0, ...commentsOf(desk, ticket.id).map(commentNumber)))
   desk.say(`    ✋ ${count} answers in 24 h — no more on this ticket until it is lifted`)
   const body = desk.voice.say("reply-cap", { count })
@@ -128,7 +128,7 @@ function stopReplies(desk: AsideDesk, replies: Replies, ticket: TicketRecord, co
 async function answer(
   desk: AsideDesk,
   replies: Replies,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   thread: Thread<Comment>,
 ): Promise<HistoryEntry | null> {
   const { config, say, voice } = desk
@@ -187,7 +187,7 @@ async function answer(
  * guardrail, the prompt only explains it. A resumed session has the frame, and is told the
  * message alone.
  */
-async function turn(desk: AsideDesk, ticket: TicketRecord, { agent, cwd, prompt }: About, resumed = ""): Promise<Outcome> {
+async function turn(desk: AsideDesk, ticket: ListedTicket, { agent, cwd, prompt }: About, resumed = ""): Promise<Outcome> {
   const { config, voice } = desk
   const model = sessionModel(ticket.model, agent.model, config.runner.model)
   const outcome = await paid(desk, ticket.id, {

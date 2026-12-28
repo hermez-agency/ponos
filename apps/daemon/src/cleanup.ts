@@ -23,6 +23,7 @@ import { cacheDir, installation } from "@ponos/core/agent"
 import {
   going,
   isDatabaseFailure,
+  type ListedTicket,
   listTickets,
   OAuth,
   openPrivate,
@@ -30,7 +31,6 @@ import {
   pruneLogs,
   pruneRecords,
   stateDir,
-  type TicketRecord,
 } from "@ponos/db"
 
 import type { Desk } from "./desk.ts"
@@ -143,9 +143,9 @@ export async function rotateLogs(desk: CleanupDesk): Promise<Rotation | null> {
     keepRotation(found)
     return found
   }
-  const tickets = readBoard(desk, "logs not rotated")
+  const tickets = readBoard(desk, "logs not rotated", IN_USE)
   if (!tickets) return null
-  const using = tickets.filter((ticket) => IN_USE.includes(ticket.status)).map((ticket) => shortId(ticket.id))
+  const using = tickets.map((ticket) => shortId(ticket.id))
   const found = await rotate(cap, new Set([...inFlight(desk), ...using]))
   keepRotation(found)
   const [left, ceiling] = [human(found.size), human(cap)]
@@ -162,9 +162,9 @@ export async function rotateLogs(desk: CleanupDesk): Promise<Rotation | null> {
   return found
 }
 
-function readBoard(desk: CleanupDesk, otherwise: string): TicketRecord[] | null {
+function readBoard(desk: CleanupDesk, otherwise: string, status: string | readonly string[] = ""): ListedTicket[] | null {
   try {
-    return listTickets(desk.board)
+    return listTickets(desk.board, { status })
   } catch (error) {
     if (!isDatabaseFailure(error)) throw error
     desk.say(`  ! ${otherwise}: the board could not be read — ${String(error)}`)
@@ -286,10 +286,10 @@ interface Terms {
  * What the board says of a folder: `condemned` by its ticket being closed, or gone from a
  * board nobody can ask it back from; `forgotten`, a worktree only its age is against.
  */
-function judge(tickets: readonly TicketRecord[], { retention, stale, doneToo }: Terms) {
+function judge(tickets: readonly ListedTicket[], { retention, stale, doneToo }: Terms) {
   const now = Date.now()
   const byShort = Map.groupBy(tickets, (ticket) => shortId(ticket.id))
-  const isClosed = ({ status, edited_at }: TicketRecord) =>
+  const isClosed = ({ status, edited_at }: ListedTicket) =>
     (status === STATUS.done || status === STATUS.cancelled) && (Date.parse(edited_at) || now) < now - retention
   return (place: "worktrees" | "scratch", folder: string): "condemned" | "forgotten" | "kept" => {
     const owners = byShort.get(ownerOf(folder)) ?? []

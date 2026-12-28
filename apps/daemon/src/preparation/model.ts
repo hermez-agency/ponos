@@ -8,7 +8,7 @@
 
 import { allowedModel, chooseModel, isCode, isFable, type ModelChoice, subtype, titleOf, TYPES, type Voice } from "@ponos/core"
 import { isSlug, modelGrid } from "@ponos/core/agent"
-import { chosenRun, type TicketRecord } from "@ponos/db"
+import { chosenRun, type ListedTicket } from "@ponos/db"
 
 import { setColumns } from "../reports/columns.ts"
 import { comment } from "../reports/comments.ts"
@@ -17,7 +17,7 @@ import { fail } from "../reports/endings.ts"
 import type { PreparationDesk, PreparedJob } from "./desk.ts"
 
 /** The model somebody wrote on the ticket. The runner's own last pick is none, or a run that failed could never climb. */
-export function writtenModel({ board }: Pick<PreparationDesk, "board">, { id, model }: TicketRecord): string {
+export function writtenModel({ board }: Pick<PreparationDesk, "board">, { id, model }: ListedTicket): string {
   return model && chosenRun(board, id)?.model === model ? "" : model
 }
 

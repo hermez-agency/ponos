@@ -16,12 +16,12 @@ import {
   forgetRebases,
   type HistoryEntry,
   keepRework,
+  type ListedTicket,
   mended,
   rebaseCount,
   reviewedHead,
   reviewing,
   stateDir,
-  type TicketRecord,
 } from "@ponos/db"
 
 import { settle } from "../generated.ts"
@@ -54,7 +54,7 @@ import { waitsForBase } from "./red-base.ts"
 
 /** A validated ticket that needs a session of its own. */
 export interface Errands {
-  ticket: TicketRecord
+  ticket: ListedTicket
   project: Project
 }
 
@@ -70,7 +70,7 @@ const REFUSALS: Readonly<Record<Blocker, string>> = {
  */
 export async function merge(
   desk: DeliveryDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   url: string,
   errands: Errands[],
 ): Promise<HistoryEntry | null> {
@@ -117,7 +117,7 @@ export async function merge(
  * that was read. The new head becomes the one to read; a head nobody recorded, or GitHub did
  * not give, is no reason to refuse.
  */
-async function movedSinceReview(desk: DeliveryDesk, ticket: TicketRecord, url: string): Promise<HistoryEntry | null> {
+async function movedSinceReview(desk: DeliveryDesk, ticket: ListedTicket, url: string): Promise<HistoryEntry | null> {
   const { board, voice } = desk
   const reviewed = reviewedHead(board, ticket.id)
   const head = reviewed ? await pullRequestHead(desk.github, url) : ""
@@ -146,7 +146,7 @@ interface Refusal<Said = GitError | string> {
  */
 async function handedOver(
   desk: DeliveryDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   url: string,
   { refusal, errands }: Refusal,
 ): Promise<boolean> {
@@ -171,7 +171,7 @@ async function handedOver(
  */
 async function catchUp(
   desk: DeliveryDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   url: string,
   { refusal, errands }: Refusal,
 ): Promise<HistoryEntry | null> {
@@ -209,7 +209,7 @@ async function catchUp(
 /** The merge asked again at once, on a replay no CI will test. */
 async function mergeReplayed(
   desk: DeliveryDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   url: string,
   { branch, base, count }: { branch: string; base: string; count: number },
 ): Promise<HistoryEntry | null> {

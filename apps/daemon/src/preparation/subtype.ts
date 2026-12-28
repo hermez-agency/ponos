@@ -20,7 +20,7 @@ import {
   SUBTYPES,
   titleOf,
 } from "@ponos/core"
-import type { TicketRecord } from "@ponos/db"
+import type { ListedTicket } from "@ponos/db"
 
 import { askShortly, writeColumn } from "./asking.ts"
 import type { PreparationDesk } from "./desk.ts"
@@ -38,7 +38,7 @@ const wordOf = (key: Subtype): string => subtype(key)?.option ?? key
 
 export async function subtypeFor(
   desk: PreparationDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   body: string,
   classified = "",
 ): Promise<Refined> {
@@ -74,13 +74,13 @@ export async function subtypeFor(
   return { subtype: key, note: voice.say("subtype-guessed", { subtype: wordOf(key), level, reason }) }
 }
 
-function writeSubtype(desk: PreparationDesk, ticket: TicketRecord, key: Subtype): void {
+function writeSubtype(desk: PreparationDesk, ticket: ListedTicket, key: Subtype): void {
   if (writeColumn(desk, "the sub-type", () => desk.ledger.change(ticket.id, { subtype: wordOf(key) }))) {
     ticket.subtype = wordOf(key)
   }
 }
 
-async function askSubtype(desk: PreparationDesk, ticket: TicketRecord, body: string): Promise<string> {
+async function askSubtype(desk: PreparationDesk, ticket: ListedTicket, body: string): Promise<string> {
   const outcome = await askShortly(desk, ticket, {
     about: "subtype",
     prompt: subtypePrompt(titleOf(ticket), body),

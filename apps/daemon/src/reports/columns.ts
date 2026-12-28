@@ -13,9 +13,9 @@ import {
   enter,
   getTicket,
   leave,
+  type ListedTicket,
   quietly,
   setResult,
-  type TicketRecord,
   type TicketValues,
   writeBoardJournal,
 } from "@ponos/db"
@@ -30,7 +30,7 @@ const SESSION = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
  * Write columns of a ticket, and on `ticket` too. When somebody moved it meanwhile the status
  * is left out and the rest still written: it describes work that was done.
  */
-export function setColumns(desk: ReportsDesk, ticket: TicketRecord, values: TicketValues): void {
+export function setColumns(desk: ReportsDesk, ticket: ListedTicket, values: TicketValues): void {
   if (desk.dryRun) return
   if (values.status === undefined || isStill(desk, ticket, values.status)) return write(desk, ticket, values)
   const rest = Object.fromEntries(Object.entries(values).filter(([name]) => name !== "status"))
@@ -44,7 +44,7 @@ export function setColumns(desk: ReportsDesk, ticket: TicketRecord, values: Tick
  */
 export function claimTicket(
   desk: ReportsDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   values: TicketValues & { status: string },
 ): boolean {
   if (desk.dryRun) return true
@@ -53,7 +53,7 @@ export function claimTicket(
   return true
 }
 
-function write({ board, ledger, say }: ReportsDesk, ticket: TicketRecord, given: TicketValues): void {
+function write({ board, ledger, say }: ReportsDesk, ticket: ListedTicket, given: TicketValues): void {
   const { status } = given
   // On whatever write moves it, so that no road out of blocked has to remember its cause.
   const unblocked = status !== undefined && status !== STATUS.blocked && ticket.block !== ""
@@ -73,7 +73,7 @@ function write({ board, ledger, say }: ReportsDesk, ticket: TicketRecord, given:
 }
 
 /** Is the ticket still in the column this run last saw it in? One that cannot be read is written as ever. */
-function isStill({ board, say }: ReportsDesk, ticket: TicketRecord, target: string): boolean {
+function isStill({ board, say }: ReportsDesk, ticket: ListedTicket, target: string): boolean {
   const known = ticket.status
   const found = quietly(null, () => getTicket(board, ticket.id))?.status
   if (found === undefined || found === known || found === target) return true
@@ -89,7 +89,7 @@ function isStill({ board, say }: ReportsDesk, ticket: TicketRecord, target: stri
 /** A new version of the ticket's result, written by its session; whether one was kept. */
 export function writeResult(
   { board, dryRun, masking, say }: ReportsDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   text: string,
   { strict = false } = {},
 ): boolean {
@@ -114,7 +114,7 @@ export function sessionValue({ config }: Pick<ReportsDesk, "config">, session: s
  * any: everywhere else the column holds a conversation that ended and was reported on, and
  * resuming it would have the agent argue with its own verdict.
  */
-export function carriedSession(ticket: TicketRecord): string {
+export function carriedSession(ticket: ListedTicket): string {
   if (!ticket.waiting) return ""
   const written = trim(ticket.session)
   const link = written.includes("://")

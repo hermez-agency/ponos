@@ -1,7 +1,7 @@
 /** A nameless ticket given a title, on its page first — `preparation.py`. */
 
 import { allowedModel, firstWords, NAMING_TIMEOUT_MINUTES, namedTitle, namingPrompt } from "@ponos/core"
-import type { TicketRecord } from "@ponos/db"
+import type { ListedTicket } from "@ponos/db"
 
 import { askShortly, writeColumn } from "./asking.ts"
 import type { PreparationDesk } from "./desk.ts"
@@ -11,7 +11,7 @@ import type { PreparationDesk } from "./desk.ts"
  * leaves its first words as the title. Kept only once the board has taken it, since a branch
  * named after what the board does not show is worse than a ticket with no name.
  */
-export async function nameTicket(desk: PreparationDesk, ticket: TicketRecord, body: string): Promise<void> {
+export async function nameTicket(desk: PreparationDesk, ticket: ListedTicket, body: string): Promise<void> {
   const outcome = await askShortly(desk, ticket, {
     about: "name",
     prompt: namingPrompt(body),

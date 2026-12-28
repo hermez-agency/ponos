@@ -7,7 +7,7 @@
  */
 
 import type { Verdict } from "@ponos/core"
-import { isDatabaseFailure, type Ledger, type Masking, type Run, StoreError, type TicketRecord } from "@ponos/db"
+import { isDatabaseFailure, type Ledger, type ListedTicket, type Masking, type Run, StoreError } from "@ponos/db"
 
 import type { Channel } from "../channels/channel.ts"
 import type { Desk } from "../desk.ts"
@@ -18,7 +18,7 @@ import type { Reading } from "../usage.ts"
 /** Where a moment of a run is told besides the ticket. Never asked in a dry run. */
 export interface Outward {
   /** The console's bell, and the phones subscribed to it; it knows which moments ring. */
-  ring: (rung: { verdict: Verdict; code: string; ticket: TicketRecord; title: string; text: string; name: string }) => void
+  ring: (rung: { verdict: Verdict; code: string; ticket: ListedTicket; title: string; text: string; name: string }) => void
   /** The screen of this machine, when the file wants it. */
   screen: (shown: Shown) => void
   /** Telegram and Slack, and how many took it; about a ticket, the thread an answer comes back by. */

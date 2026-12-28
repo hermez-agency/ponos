@@ -12,7 +12,7 @@
  */
 
 import { firstLine, flat, knownEffort, publicId, sessionModel, shortId, STATUS, titleOf, trim } from "@ponos/core"
-import { type HistoryEntry, listTickets, logFile, recordOutcome, stateDir, type TicketRecord } from "@ponos/db"
+import { type HistoryEntry, type ListedTicket, listTickets, logFile, recordOutcome, stateDir } from "@ponos/db"
 
 import { aboutTicket, type AsideDesk, isMishap } from "./aside.ts"
 import type { BoardDesk } from "./board/desk.ts"
@@ -50,7 +50,7 @@ export function readDecision(answer: string): { decision: "unblock" | "keep"; re
   return { decision: decided, reason }
 }
 
-const clockOf = ({ id }: TicketRecord): Wait => `unblock:${id}`
+const clockOf = ({ id }: ListedTicket): Wait => `unblock:${id}`
 
 /** Examine a few blocked tickets, and put back those that can go; each written into the history. */
 export async function unblock(desk: UnblockDesk): Promise<HistoryEntry[]> {
@@ -83,7 +83,7 @@ export async function unblock(desk: UnblockDesk): Promise<HistoryEntry[]> {
 }
 
 /** Nobody has it in hand, it has not just stopped, and it was not seen lately. */
-function isWorthALook(desk: UnblockDesk, ticket: TicketRecord): boolean {
+function isWorthALook(desk: UnblockDesk, ticket: ListedTicket): boolean {
   if (desk.claimed.has(ticket.id) || ticket.waiting || desk.waits.held(clockOf(ticket))) return false
   // An unreadable date hides no ticket.
   if (Date.now() - Date.parse(ticket.edited_at) < GRACE * 1000) return false
@@ -92,7 +92,7 @@ function isWorthALook(desk: UnblockDesk, ticket: TicketRecord): boolean {
 }
 
 /** Every ticket of the board, a line each: the dependencies are in there. */
-function overviewOf(tickets: readonly TicketRecord[]): string {
+function overviewOf(tickets: readonly ListedTicket[]): string {
   const listed = tickets.slice(0, OVERVIEW).map((ticket) => {
     return `- [${ticket.status || "?"}] ${titleOf(ticket)} (${publicId(ticket) || shortId(ticket.id)})`
   })
@@ -100,7 +100,7 @@ function overviewOf(tickets: readonly TicketRecord[]): string {
   return listed.join("\n") + (more > 0 ? `\n(and ${more} more)` : "")
 }
 
-async function examine(desk: UnblockDesk, ticket: TicketRecord, overview: string): Promise<HistoryEntry | null> {
+async function examine(desk: UnblockDesk, ticket: ListedTicket, overview: string): Promise<HistoryEntry | null> {
   const { config, say, voice, waits } = desk
   const { agent, cwd, project, prompt } = await aboutTicket(desk, ticket, {
     template: UNBLOCK,

@@ -7,7 +7,7 @@ import { rmSync } from "node:fs"
 import { join } from "node:path"
 
 import { firstLine, shortId } from "@ponos/core"
-import { logFile, privateDir, stateDir, type TicketRecord } from "@ponos/db"
+import { type ListedTicket, logFile, privateDir, stateDir } from "@ponos/db"
 
 import { providerEnvironment } from "../provider.ts"
 import { isRefusal } from "../reports/desk.ts"
@@ -26,7 +26,7 @@ export interface Asking {
 }
 
 /** What it came to; null, and said, when it could not run. */
-export async function askShortly(desk: PreparationDesk, ticket: TicketRecord, asking: Asking): Promise<Outcome | null> {
+export async function askShortly(desk: PreparationDesk, ticket: ListedTicket, asking: Asking): Promise<Outcome | null> {
   const { about, prompt, model, timeoutMinutes, failed } = asking
   const short = shortId(ticket.id)
   const cwd = join(stateDir(), "scratch", `${about}-${short}`)

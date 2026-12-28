@@ -48,6 +48,7 @@ import {
   shownIdea,
   type State,
   STATUS,
+  STATUSES,
 } from "@ponos/core"
 import {
   getIdea,
@@ -374,8 +375,8 @@ function ofWorkspace({ ledger, standing }: IdeasDesk): IdeaSources {
  */
 function latestTickets({ board, ledger }: IdeasDesk, project: string): [title: string, column: string][] {
   const names = new Map(ledger.query("projects").map((page) => [bare(page.id), nameOf(page)]))
-  return listTickets(board, { project })
-    .filter(({ status, title }) => title && status !== STATUS.draft)
+  return listTickets(board, { project, status: STATUSES.filter((status) => status !== STATUS.draft) })
+    .filter(({ title }) => title)
     .toSorted((one, other) => (one.edited_at < other.edited_at ? 1 : -1))
     .slice(0, IDEA_TICKETS)
     .map(({ project: its, status, title }) => {

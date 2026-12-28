@@ -16,7 +16,7 @@
  */
 
 import { lines, STATUS, trim, trimStart, WORD } from "@ponos/core"
-import { getTicket, keepReview, type ReviewRow, reviewRow, StoreError, type TicketRecord } from "@ponos/db"
+import { getTicket, keepReview, type ListedTicket, type ReviewRow, reviewRow, StoreError } from "@ponos/db"
 
 import type { Desk } from "./desk.ts"
 import { fields, type GitHub, rows, text } from "./github/github.ts"
@@ -210,14 +210,14 @@ const highest = (items: readonly Item[], from = 0): number =>
   items.reduce((most, item) => Math.max(most, number(item["id"])), from)
 
 /** Hand back the tickets in review whose pull request was reviewed; how many went to ready. */
-export async function followReviews(desk: Desk, tickets: readonly TicketRecord[]): Promise<number> {
+export async function followReviews(desk: Desk, tickets: readonly ListedTicket[]): Promise<number> {
   if (desk.dryRun || !desk.config.runner.pr_review_comments) return 0
   let handed = 0
   for (const ticket of tickets) if (await followOne(desk, ticket)) handed += 1
   return handed
 }
 
-async function followOne(desk: Desk, ticket: TicketRecord): Promise<boolean> {
+async function followOne(desk: Desk, ticket: ListedTicket): Promise<boolean> {
   const { board, github } = desk
   const url = ticket.pull_request
   if (!url.startsWith("http") || desk.claimed.has(ticket.id)) return false
@@ -261,7 +261,7 @@ interface Handed {
 }
 
 /** Put the ticket back in ready, these threads kept for its next session. */
-function handBack(desk: Desk, ticket: TicketRecord, { before, read, threads, pending }: Handed): boolean {
+function handBack(desk: Desk, ticket: ListedTicket, { before, read, threads, pending }: Handed): boolean {
   const url = read.url
   const brief = desk.voice.say("pr-review-brief", { url, threads: describeThreads(pending) })
   const who = [...new Set(threads.map(({ author }) => `@${author}`))].toSorted().join(", ")
@@ -281,7 +281,7 @@ function handBack(desk: Desk, ticket: TicketRecord, { before, read, threads, pen
 }
 
 /** The review comments a session of that ticket is to address, or "". */
-export function reviewBrief({ board }: Pick<Desk, "board">, ticket: Pick<TicketRecord, "id">): string {
+export function reviewBrief({ board }: Pick<Desk, "board">, ticket: Pick<ListedTicket, "id">): string {
   const row = reviewRow(board, ticket.id)
   return row && row.pending.length > 0 ? row.brief : ""
 }
@@ -293,7 +293,7 @@ export function reviewBrief({ board }: Pick<Desk, "board">, ticket: Pick<TicketR
  */
 export async function answerReviews(
   desk: Desk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   { answer, changed, why = "" }: { answer: string; changed: boolean; why?: string },
 ): Promise<number> {
   const row = reviewRow(desk.board, ticket.id)

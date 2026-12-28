@@ -8,7 +8,7 @@
  */
 
 import { DONE_HEADINGS, doneSection, firstLine, historyLine, pageReport, titleOf } from "@ponos/core"
-import { endedRunsOf, type HistoryEntry, release, type TicketRecord } from "@ponos/db"
+import { endedRunsOf, type HistoryEntry, type ListedTicket, release } from "@ponos/db"
 
 import { log } from "../log.ts"
 import { isRefusal, type ReportsDesk } from "./desk.ts"
@@ -26,7 +26,7 @@ const describe = (error: unknown): string =>
 
 export async function guarded<T>(
   desk: ReportsDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   work: () => Promise<T>,
 ): Promise<T | HistoryEntry | null> {
   let result: T | HistoryEntry | null
@@ -45,7 +45,7 @@ export async function guarded<T>(
  * and its branch is picked up. Its claim is kept, since a publication found half-way has to
  * be asked about rather than sent again.
  */
-function interrupted(desk: ReportsDesk, ticket: TicketRecord, error: Unreachable): null {
+function interrupted(desk: ReportsDesk, ticket: ListedTicket, error: Unreachable): null {
   desk.say(
     `    ⏸ ${titleOf(ticket)} — unreachable (${firstLine(error)}); not marked failed, the next pass carries on`,
   )
@@ -53,7 +53,7 @@ function interrupted(desk: ReportsDesk, ticket: TicketRecord, error: Unreachable
   return null
 }
 
-function crashed(desk: ReportsDesk, ticket: TicketRecord, error: unknown): HistoryEntry {
+function crashed(desk: ReportsDesk, ticket: ListedTicket, error: unknown): HistoryEntry {
   log.error(`${titleOf(ticket)} crashed: ${stackOf(error)}`)
   const detail = describe(error)
   release(desk.board, ticket.id)
@@ -77,7 +77,7 @@ const UNWORKED = ["waiting", "requeued", "interrupted", "network-retry"]
  * ended well and committed nothing is a blocked ticket, and its run says so. A piece of work
  * that ran no session has no run to close.
  */
-export function endJournal(desk: ReportsDesk, ticket: TicketRecord, result: HistoryEntry | null): void {
+export function endJournal(desk: ReportsDesk, ticket: ListedTicket, result: HistoryEntry | null): void {
   const { board, dryRun, journals, voice } = desk
   const open = journals.get(ticket.id)
   if (!open) return
@@ -107,7 +107,7 @@ export function endJournal(desk: ReportsDesk, ticket: TicketRecord, result: Hist
  */
 export function writeDone(
   { board, config, ledger, say, voice }: ReportsDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   report: string,
   { strict = false } = {},
 ): number {

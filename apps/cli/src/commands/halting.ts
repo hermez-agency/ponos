@@ -4,7 +4,7 @@ import { createInterface } from "node:readline/promises"
 
 import type { PonosConsole } from "@ponos/console/alone/console.js"
 import { pauseRunner, resumeRunner } from "@ponos/console/alone/halting.js"
-import { byCodePoint, currentPause, getTicket, listTickets, StoreError, type TicketRecord } from "@ponos/db"
+import { byCodePoint, currentPause, getTicket, type ListedTicket, listTickets, StoreError } from "@ponos/db"
 import { parseTimestamp, STATUS, trim, writtenLater } from "@ponos/core"
 import { foldersOf } from "@ponos/daemon/ending.js"
 import { currentBranch } from "@ponos/daemon/git/repository.js"
@@ -15,12 +15,12 @@ import { complain, dim, mistaken, pausedLine, publicName, RED, refused, RESET, s
 import { findTicket, flushMoves, moveTicket, refusing } from "./acting.ts"
 
 /** The tickets whose session is going, oldest first. */
-export function running(here: Here): TicketRecord[] {
+export function running(here: Here): ListedTicket[] {
   return listTickets(here.board(), { status: STATUS.running }).toSorted((one, other) => byCodePoint(one.edited_at, other.edited_at))
 }
 
 /** `PON-142  Title  (project, 12 min)`. */
-function lineOf({ board, pages }: PonosConsole, { edited_at, id, project, title: name }: TicketRecord): string {
+function lineOf({ board, pages }: PonosConsole, { edited_at, id, project, title: name }: ListedTicket): string {
   const since = parseTimestamp(edited_at)
   let where = "no project"
   try {
@@ -112,7 +112,7 @@ export async function stop(here: Here, given: Values): Promise<number> {
   return stopOne(here.console(), record.id, abandon)
 }
 
-async function stopAll(here: Here, going: readonly TicketRecord[], yes: boolean): Promise<number> {
+async function stopAll(here: Here, going: readonly ListedTicket[], yes: boolean): Promise<number> {
   if (going.length === 0) {
     say("No ticket in progress, nothing to stop.")
     return 0

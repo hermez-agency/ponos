@@ -7,7 +7,7 @@
  */
 
 import { causeOf, knownBlock, Question, STATUS, titleOf, trim } from "@ponos/core"
-import type { HistoryEntry, TicketRecord, TicketValues } from "@ponos/db"
+import type { HistoryEntry, ListedTicket, TicketValues } from "@ponos/db"
 
 import { measures } from "../delivery/cost.ts"
 import type { Stop } from "../desk.ts"
@@ -48,7 +48,7 @@ export function whyStopped(
  * End a ticket that did not get there, and say so everywhere. Throws for a cause the
  * catalogue does not know, before anything is written: a sentence is read, never counted.
  */
-export function fail(desk: ReportsDesk, ticket: TicketRecord, stop: Stop): HistoryEntry {
+export function fail(desk: ReportsDesk, ticket: ListedTicket, stop: Stop): HistoryEntry {
   const code = codeOf(stop)
   causeOf(code)
   const { reason, outcome, blocked = false } = stop
@@ -77,7 +77,7 @@ function codeOf({ code, blocked, question }: Stop): string {
   return knownBlock(question.code) || code
 }
 
-function failed(desk: ReportsDesk, ticket: TicketRecord, { reason, detail, note }: Stop, values: TicketValues): void {
+function failed(desk: ReportsDesk, ticket: ListedTicket, { reason, detail, note }: Stop, values: TicketValues): void {
   const { voice } = desk
   const brief = voice.brief(voice.sentence(reason))
   tell(desk, ticket, { event: "failed", verdict: "failed", body: brief })
@@ -90,7 +90,7 @@ function failed(desk: ReportsDesk, ticket: TicketRecord, { reason, detail, note 
  * a detail the question does not already say, go under a blank line, where `askedIn` does not
  * look.
  */
-function block(desk: ReportsDesk, ticket: TicketRecord, stop: Stop, code: string, values: TicketValues): void {
+function block(desk: ReportsDesk, ticket: ListedTicket, stop: Stop, code: string, values: TicketValues): void {
   const { voice } = desk
   const { reason, detail, note } = stop
   const laidOut = typeof stop.question === "object" ? stop.question : null

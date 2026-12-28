@@ -27,14 +27,14 @@ import {
   followedSessions,
   Ledger,
   Library,
+  type ListedTicket,
   Memories,
   Notes,
-  type Providers,
-  providers,
   ProjectSettings,
+  providers,
+  type Providers,
   Skills,
   Spending,
-  type TicketRecord,
   type Vault,
 } from "@ponos/db"
 
@@ -267,17 +267,17 @@ export class Runner implements ConversationDesk, ExecutionDesk, BoardDesk, RoomD
     this.#resolver = null
   }
 
-  projectOf = (ticket: TicketRecord) => projectOf(this.resolver, ticket)
-  momentOf = (ticket: TicketRecord) => momentOf(this.board, ticket, this.#answers)
-  goalOf = ({ goal }: TicketRecord): Goal => goalOf(this.ledger, goal)
-  agentOf = ({ role }: TicketRecord): Agent => (role ? agentOf(this.ledger, role) : NOBODY)
-  secondAttempt = (ticket: TicketRecord): string => secondAttempt(this.board, this.ledger, ticket)
-  kindOf = ({ kind }: TicketRecord): Kind | "" => kindOf(kind)
+  projectOf = (ticket: ListedTicket) => projectOf(this.resolver, ticket)
+  momentOf = (ticket: ListedTicket) => momentOf(this.board, ticket, this.#answers)
+  goalOf = ({ goal }: ListedTicket): Goal => goalOf(this.ledger, goal)
+  agentOf = ({ role }: ListedTicket): Agent => (role ? agentOf(this.ledger, role) : NOBODY)
+  secondAttempt = (ticket: ListedTicket): string => secondAttempt(this.board, this.ledger, ticket)
+  kindOf = ({ kind }: ListedTicket): Kind | "" => kindOf(kind)
   kindName = (kind: Kind): string => TYPES[kind]
   standing = (): string => this.ledger.workspace().context
   isPaused = (): boolean => currentPause(this.state) !== null
 
-  bodyOf = ({ id }: TicketRecord, { done } = { done: false }): string => {
+  bodyOf = ({ id }: ListedTicket, { done } = { done: false }): string => {
     let text: string
     try {
       text = this.ledger.text(id)
