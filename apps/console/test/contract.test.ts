@@ -646,9 +646,9 @@ describe("the MCP server says what it said", () => {
     return (built.body as { result: { tools: { name: string; annotations: { readOnlyHint: boolean } }[] } }).result.tools
   }
 
-  test("its 33 tools, with their words and their fields, in their order; a reader is shown those that read", async () => {
+  test("its 40 tools, with their words and their fields, in their order; a reader is shown those that read", async () => {
     const [all, read] = [await listed(its["writing"]), await listed(its["reading"])]
-    expect(all).toHaveLength(33)
+    expect(all).toHaveLength(40)
     expect(read).toEqual(all.filter(({ annotations }) => annotations.readOnlyHint))
   })
 
@@ -706,6 +706,7 @@ describe("the MCP server says what it said", () => {
     ["list_schedules"],
     ["list_schedules", { project: "Boutique" }],
     ["list_schedules", { project: "Notes" }],
+    ["list_workflows"],
     ["list_memories"],
     ["list_library"],
     ["list_skills"],

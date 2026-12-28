@@ -1,9 +1,10 @@
-/** What starts a paid session: a task launched, a blocked one answered, one of its solutions applied. */
+/** What starts a paid session: a task launched (a workflow is `workflows.ts`'s), a blocked one answered, one of its solutions applied. */
 
 import { estimateTicket, kindOf, paidTickets, rounded, trim, Voice } from "@ponos/core"
 import { endedRuns, StoreError } from "@ponos/db"
 
 import type { Card } from "../board.ts"
+import type { PonosConsole } from "../console.ts"
 import { decide, decisionView } from "../decisions.ts"
 import { tell } from "../discussion.ts"
 import { cardOf, titleOf } from "./lookups.ts"
@@ -42,6 +43,27 @@ interface Refused {
 }
 
 const total = (costs: readonly number[]) => rounded(costs.reduce((sum, cost) => sum + cost, 0), 2)
+
+/** What is launched from here starts paid sessions: refused, tasks and workflows alike, when the person took it back. */
+export function checkMayLaunch({ config }: PonosConsole, what: string): void {
+  if (config.web.assistant_launches) return
+  throw new ToolError(
+    "Le lancement depuis l'assistant est désactivé dans les réglages de Ponos " +
+      "(Console web › « L'assistant peut lancer des tickets ») : la personne lance " +
+      `${what} depuis la console, ou réactive le réglage.`,
+  )
+}
+
+/** What a preview says of the money: the sum of the estimates, and how many have none. */
+export function costOf(shown: readonly { estimate_usd: number | null; estimate_high_usd: number | null }[]) {
+  const [low, high] = [shown.flatMap((one) => one.estimate_usd ?? []), shown.flatMap((one) => one.estimate_high_usd ?? [])]
+  return {
+    estimate_usd: total(low),
+    estimate_high_usd: total(high),
+    estimated: low.length,
+    without_estimate: shown.length - low.length,
+  }
+}
 
 /**
  * Tasks put in Ready, as the console's « Launch » puts them — after a preview.
@@ -83,13 +105,7 @@ export const launchTask = tool({
   required: ["tasks"],
   run: async ({ console, grant }, { tasks, confirm = false }) => {
     const { accounts, board, config, tickets } = console
-    if (!config.web.assistant_launches) {
-      throw new ToolError(
-        "Le lancement depuis l'assistant est désactivé dans les réglages de Ponos " +
-          "(Console web › « L'assistant peut lancer des tickets ») : la personne lance " +
-          "la tâche depuis la console, ou réactive le réglage.",
-      )
-    }
+    checkMayLaunch(console, "la tâche")
     const wanted = [...new Set(tasks.map((one) => trim(one)).filter(Boolean))]
     if (wanted.length === 0) throw new ToolError("Donner au moins une tâche à lancer, telle que list_tasks la renvoie.")
     if (wanted.length > LAUNCHED_MOST) throw new ToolError(`${LAUNCHED_MOST} tâches au plus à la fois.`)
@@ -122,13 +138,7 @@ export const launchTask = tool({
         estimate_high_usd: guess && rounded(guess.cost_high, 2),
       }
     })
-    const [low, high] = [shown.flatMap((one) => one.estimate_usd ?? []), shown.flatMap((one) => one.estimate_high_usd ?? [])]
-    const cost = {
-      estimate_usd: total(low),
-      estimate_high_usd: total(high),
-      estimated: low.length,
-      without_estimate: shown.length - low.length,
-    }
+    const cost = costOf(shown)
     if (!confirm) {
       const next =
         shown.length > 0

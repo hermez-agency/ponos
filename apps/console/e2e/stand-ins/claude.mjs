@@ -129,6 +129,31 @@ if (prompt.includes("make-a-ticket")) {
   await answered("toolu_post", await written.text())
   await finish("Done. I created the ticket.", 0.01, { num_turns: 2 })
 }
+const step = (id, title) => ({ id, type: "prompt", kind: "writing", title, text: `${title}.` })
+if (prompt.includes("draw-a-workflow")) {
+  // The assistant writing through the MCP server it was handed, with the key of its turn. No node is given a place.
+  const { mcpServers } = JSON.parse(readFileSync(args[args.indexOf("--mcp-config") + 1], "utf8"))
+  const { url, headers } = mcpServers["ponos-console"]
+  const nodes = [
+    step("read", "Read the request"),
+    { id: "sort", type: "switch", text: "What is it about?", outputs: [{ id: "bug", label: "A bug" }, { id: "idea", label: "An idea" }] },
+    step("fix", "Fix it"),
+    step("spec", "Specify it"),
+    { id: "long", type: "if", text: "Is the specification long?" },
+    step("cut", "Cut it"),
+    step("answer", "Answer"),
+  ]
+  const edges = [
+    ["read", "sort", "next"], ["sort", "fix", "bug"], ["sort", "spec", "idea"], ["sort", "answer", "default"],
+    ["spec", "long", "next"], ["long", "cut", "yes"], ["long", "answer", "no"], ["fix", "answer", "next"], ["cut", "answer", "next"],
+  ].map(([source, target, output]) => ({ source, target, output }))
+  const given = { name: "Drawn by the assistant", nodes, edges }
+  await called("mcp__ponos-console__create_workflow", "toolu_draw", given)
+  const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "create_workflow", arguments: given } })
+  const written = await fetch(url, { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body })
+  await answered("toolu_draw", await written.text())
+  await finish("Done. I drew the workflow.", 0.01, { num_turns: 2 })
+}
 if (prompt.includes("slowly")) {
   await called("Bash", "toolu_sleep", { command: "sleep 600", description: "Waits ten minutes" })
   await sleep(600_000)

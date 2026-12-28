@@ -2292,6 +2292,7 @@ export const FRENCH: Record<string, string> = {
   "kept from before": "reprise d'avant",
   "by a session": "par une session",
   "Journal": "Journal",
+  "Workflow": "Workflow",
   "Workflows": "Workflows",
   // Said by the header, which is drawn before the page has fetched its own French.
   "Prompts chained into tickets, each handed the result of the one before.":

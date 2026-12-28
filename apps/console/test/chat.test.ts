@@ -695,6 +695,32 @@ test("the MCP tools a turn calls, with the key it was lent, leave their cards, a
   ])
 })
 
+test("a workflow the assistant wrote is a card, whichever way it wrote it", async () => {
+  const { address, chat, now } = await talking()
+  now.play = async ({ servers }, { heard }) => {
+    const { headers } = JSON.parse(readFileSync(servers, "utf8")).mcpServers["ponos-console"]
+    const call = async (name: string, given: object) => {
+      heard({ type: "assistant", message: { content: [{ type: "tool_use", id: name, name: `mcp__ponos-console__${name}`, input: given }] } })
+      const body = { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: given } }
+      const { body: said } = await ask(address, "POST", "/mcp", { headers, body })
+      expect(said, name).toMatchObject({ result: { isError: false } })
+      return (said as { result: { structuredContent: { id: string } } }).result.structuredContent.id
+    }
+    const workflow = await call("create_workflow", { name: "Billet" })
+    await call("update_workflow", { workflow, name: "Billet du lundi" })
+    // Reading it, or looking at what a launch would do, is no change.
+    await call("get_workflow", { workflow })
+    const its = { ...KEY, "X-Ponos-Chat": chat.id }
+    await ask(address, "POST", `/api/workflows/${workflow}/duplicate`, { headers: its, body: { name: "Sa copie" } })
+    return SAID
+  }
+  await say(chat, "Crée un workflow")
+  expect(chat.messages.at(-1)?.touches).toMatchObject([
+    { kind: "workflow", action: "created", title: "Billet du lundi" },
+    { kind: "workflow", action: "created", title: "Sa copie" },
+  ])
+})
+
 // -- the key of a turn -----------------------------------------------------------------
 
 test("a turn is lent a key to this console, taken back when it ends", async () => {

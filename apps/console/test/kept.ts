@@ -43,7 +43,7 @@ export function keptOf(value: unknown, homes: readonly Home[] = [], known: Reado
       .replace(VERSION, "VERSION")
       .replace(PORT, "PORT")
       .replace(MOMENT, (found) => (recent(Date.parse(found.replace(" ", "T")) / 1000) ? "MOMENT" : found))
-      .replace(/(?<="seconds":)[\d.]+/g, "SECONDS")
+      .replace(/(?<="seconds":|^ +"seconds": )[\d.]+/gm, "SECONDS")
       .replace(CLOCK, (found, at: number, whole: string) => (/\d{4}-\d\d-\d\d[T ]$/.test(whole.slice(0, at)) ? found : "CLOCK"))
       .replace(DRAWN, named)
   const look = (one: unknown, key = ""): unknown => {
