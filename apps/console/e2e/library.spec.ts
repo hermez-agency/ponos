@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test"
 /* The Context page's Library tab: reference files kept for the sessions.
  *
  * What is tested is the way a person goes: the two seeded files are listed
- * (`e2e/console.py`, `library_of`), filtered by project, by tag and by search,
+ * (`e2e/console.ts`, `libraryOf`), filtered by project, by tag and by search,
  * previewed, renamed and moved to another scope, added by the picker or a drop,
  * deleted — and a file of a conversation is kept in one call. The files are
  * one library for the whole console: the tests that write it do not run side

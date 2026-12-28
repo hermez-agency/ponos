@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test"
 
 /* A code ticket's sub-type, on its card and in the search.
  *
- * `e2e/console.py` writes two code tickets in review with a sub-type — a
+ * `e2e/console.ts` writes two code tickets in review with a sub-type — a
  * Security and a Bug — and two without: the badge says the one, and none on the
  * others. The sub-type is the developers' word in every language: in French
  * the card says « Security », never « Sécurité », which is only how the board

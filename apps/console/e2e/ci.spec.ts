@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test"
 
 /* The state of a review's checks, on its card and in its window.
  *
- * `e2e/console.py` writes four pull requests in review and what the runner last
+ * `e2e/console.ts` writes four pull requests in review and what the runner last
  * read of their checks: one red, one running, one green, and one with no check
  * at all, which must say nothing — never a green nobody earned.
  */

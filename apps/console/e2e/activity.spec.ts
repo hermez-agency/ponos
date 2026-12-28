@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test"
 
 /* The journal of activities: what happened in Ponos, newest first, by day.
  *
- * The events are read from what `e2e/console.py` wrote — its tickets, its runs
+ * The events are read from what `e2e/console.ts` wrote — its tickets, its runs
  * and its history — so the page is tested on the data the server really keeps,
  * not on a list made for it.
  */

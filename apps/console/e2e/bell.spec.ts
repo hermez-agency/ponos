@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test"
 
 /* The bell in the header.
  *
- * `e2e/console.py` leaves four tickets on the bell: two questions the blocked
+ * `e2e/console.ts` leaves four tickets on the bell: two questions the blocked
  * ticket asked in turn, a pull request to read, and two rung for tickets that
  * have moved on since — a failure on a ticket now Ready, a pull request on one now
  * Done. One test goes through all of it, in order — reading is kept by the

@@ -1,0 +1,8 @@
+#!/bin/sh
+# The daemon's systemd unit, which the dashboard's health band reads: a board of fixtures runs
+# none, and on a machine with systemd but no daemon (GitHub's runners) the band would push the
+# charts down and fail the tests that point at them.
+case " $* " in
+  *" is-enabled "*) echo enabled ;;
+  *" show "*) printf 'ActiveState=active\nSubState=running\nNRestarts=0\n' ;;
+esac

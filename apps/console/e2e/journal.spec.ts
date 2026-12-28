@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test"
 
 /* A ticket's session tab, read from the local journal.
  *
- * `e2e/console.py` writes two runs of the blocked ticket: a short one that
+ * `e2e/console.ts` writes two runs of the blocked ticket: a short one that
  * failed, and a long one that asked a question. The tab opens on the newest,
  * from its end — the question it ended on — with the steps before it one
  * click away; the first run is a choice away, and reads as what it was: what

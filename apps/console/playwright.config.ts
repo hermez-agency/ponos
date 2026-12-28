@@ -1,16 +1,13 @@
 import { once } from "node:events"
-import { existsSync } from "node:fs"
 import { createServer } from "node:net"
 import { defineConfig } from "@playwright/test"
 
 /* The console in a browser, against a real server and a real board.
  *
- * `e2e/console.py` starts it on a `ponos.db` it fills itself, so
- * the tests need python3 with what the runner imports (`requirements.txt`) and
- * nothing of yours: the repository's `.venv` when `uv sync` has made one, the
- * `python3` on the PATH otherwise — the CI installs the requirements there. The browser is the Chrome
- * already on the machine — GitHub's runners have one too — rather than one
- * Playwright downloads: `pnpm install` stays an install of packages, not of browsers.
+ * `e2e/console.ts` starts the built console (`pnpm run build` first) on a `ponos.db` it fills
+ * itself: nothing of yours is read. The browser is the Chrome already on the machine — GitHub's
+ * runners have one too — rather than one Playwright downloads: `pnpm install` stays an install of
+ * packages, not of browsers.
  *
  * Three servers, not one. A console holds a single conversation with the
  * workspace, so a turn `chat.spec.ts` leaves running is a turn every other test
@@ -83,22 +80,14 @@ const ACTIVE_PORT = Number(process.env.PONOS_E2E_ACTIVE_PORT)
 const GITHUB_PORT = Number(process.env.PONOS_E2E_GITHUB_PORT)
 const WORKFLOWS_PORT = Number(process.env.PONOS_E2E_WORKFLOWS_PORT)
 
-const PYTHON = existsSync("../../.venv/bin/python") ? "../../.venv/bin/python" : "python3"
-
-/* Which console is opened: the TypeScript one, built (`pnpm run build` first), or
- * with `PONOS_E2E_CONSOLE=python` the one Python serves, from `web/static`. The
- * same pages in both, so the same tests: what differs is the server in front. */
-const CONSOLE = process.env.PONOS_E2E_CONSOLE || "typescript"
-
 const serve = (port: number, mode = "", env: Record<string, string> = {}) => ({
-  command: `${PYTHON} e2e/console.py ${port} ${mode}`.trim(),
+  command: `node e2e/console.ts ${port} ${mode}`.trim(),
   url: `http://127.0.0.1:${port}/?token=e2e`,
   reuseExistingServer: false,
-  // Two consoles to start, where the TypeScript one stands in front.
-  timeout: 120_000,
-  // Asked to stop rather than killed: the console in front has the other to stop.
+  timeout: 60_000,
+  // Asked to stop rather than killed: it has a daemon to stop, and its board to remove.
   gracefulShutdown: { signal: "SIGTERM" as const, timeout: 5_000 },
-  env: { PONOS_E2E_CONSOLE: CONSOLE, ...env },
+  env,
 })
 
 export default defineConfig({
