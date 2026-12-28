@@ -10,7 +10,6 @@ import { isNews, remembered } from "../src/channels/memory.ts"
 import { openChannels } from "../src/channels/open.ts"
 import { Slack } from "../src/channels/slack.ts"
 import { Telegram } from "../src/channels/telegram.ts"
-import { python } from "./python.ts"
 import { board, config, machine } from "./support.ts"
 
 const TICKET = "0af4aaaabbbbccccddddeeeeffff0001"
@@ -160,7 +159,7 @@ test("a channel exists once both its values are there, and a failure is news onc
   expect(["down", "down", "", ""].map((error) => isNews("slack", error))).toEqual([true, false, true, false])
 })
 
-test("a command, its project and its title are read as the Python reads them", () => {
+test("a command, its project and its title are read", () => {
   const names = ["Ponos", "Leadz", "Portfolio"]
   const asked = {
     commands: ["/ticket ponos fix it", "/ticket! x", "/ticket@my_bot ponos", "Ticket: a\nb", "ticket!: a", "oui", "/tickets x", "the ticket: is open", "/ticket", "ticket :x", "ticket : x"],
@@ -171,7 +170,7 @@ test("a command, its project and its title are read as the Python reads them", (
     commands: asked.commands.map(readCommand),
     projects: asked.projects.map(([text, known]) => Object.values(projectIn(String(text), known as string[]))),
     titles: asked.titles.map((text) => Object.values(titled(text))),
-  }).toEqual(python("captured", asked))
+  }).toMatchSnapshot()
 })
 
 /** A board, and a phone on which was just written what the case says. */

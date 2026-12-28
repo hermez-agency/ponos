@@ -1,8 +1,8 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`a Ponos is moved whole, by either program from the other's archive > accounts 1`] = `[]`;
+exports[`a Ponos is moved whole > accounts 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > audit 1`] = `
+exports[`a Ponos is moved whole > audit 1`] = `
 [
   {
     "action": "moved",
@@ -16,17 +16,17 @@ exports[`a Ponos is moved whole, by either program from the other's archive > au
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > base_repairs 1`] = `[]`;
+exports[`a Ponos is moved whole > base_repairs 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > base_waits 1`] = `[]`;
+exports[`a Ponos is moved whole > base_waits 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > billing_holds 1`] = `[]`;
+exports[`a Ponos is moved whole > billing_holds 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > billing_waits 1`] = `[]`;
+exports[`a Ponos is moved whole > billing_waits 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > board_comments 1`] = `[]`;
+exports[`a Ponos is moved whole > board_comments 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > board_pages 1`] = `
+exports[`a Ponos is moved whole > board_pages 1`] = `
 [
   {
     "body": "",
@@ -93,9 +93,9 @@ exports[`a Ponos is moved whole, by either program from the other's archive > bo
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > browser_holds 1`] = `[]`;
+exports[`a Ponos is moved whole > browser_holds 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > chats 1`] = `
+exports[`a Ponos is moved whole > chats 1`] = `
 [
   {
     "claude": "s-1",
@@ -139,17 +139,17 @@ exports[`a Ponos is moved whole, by either program from the other's archive > ch
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > ci 1`] = `[]`;
+exports[`a Ponos is moved whole > ci 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > claims 1`] = `[]`;
+exports[`a Ponos is moved whole > claims 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > digests 1`] = `[]`;
+exports[`a Ponos is moved whole > digests 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > forks 1`] = `[]`;
+exports[`a Ponos is moved whole > forks 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > held 1`] = `[]`;
+exports[`a Ponos is moved whole > held 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > history 1`] = `
+exports[`a Ponos is moved whole > history 1`] = `
 [
   {
     "at": "MOMENT",
@@ -166,9 +166,9 @@ exports[`a Ponos is moved whole, by either program from the other's archive > hi
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > hook_events 1`] = `[]`;
+exports[`a Ponos is moved whole > hook_events 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > hooks 1`] = `
+exports[`a Ponos is moved whole > hooks 1`] = `
 [
   {
     "brief": "Sentry a ouvert une issue.
@@ -217,21 +217,21 @@ Retrouve la cause dans le code, corrige-la et ajoute le test qui l'aurait vue.",
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > idea_batches 1`] = `[]`;
+exports[`a Ponos is moved whole > idea_batches 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > idea_passes 1`] = `[]`;
+exports[`a Ponos is moved whole > idea_passes 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > idea_plan 1`] = `[]`;
+exports[`a Ponos is moved whole > idea_plan 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > ideas 1`] = `[]`;
+exports[`a Ponos is moved whole > ideas 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > images 1`] = `[]`;
+exports[`a Ponos is moved whole > images 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > invitations 1`] = `[]`;
+exports[`a Ponos is moved whole > invitations 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > kind_switches 1`] = `[]`;
+exports[`a Ponos is moved whole > kind_switches 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > library_files 1`] = `
+exports[`a Ponos is moved whole > library_files 1`] = `
 [
   {
     "created": "MOMENT",
@@ -269,11 +269,11 @@ exports[`a Ponos is moved whole, by either program from the other's archive > li
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > machine_openings 1`] = `[]`;
+exports[`a Ponos is moved whole > machine_openings 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > mcp_calls 1`] = `[]`;
+exports[`a Ponos is moved whole > mcp_calls 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > mcp_clients 1`] = `
+exports[`a Ponos is moved whole > mcp_clients 1`] = `
 [
   {
     "created_at": "MOMENT",
@@ -299,7 +299,7 @@ exports[`a Ponos is moved whole, by either program from the other's archive > mc
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > mcp_tokens 1`] = `
+exports[`a Ponos is moved whole > mcp_tokens 1`] = `
 [
   {
     "client": "local-9280c459",
@@ -326,7 +326,7 @@ exports[`a Ponos is moved whole, by either program from the other's archive > mc
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > memories 1`] = `
+exports[`a Ponos is moved whole > memories 1`] = `
 [
   {
     "created": "MOMENT",
@@ -355,11 +355,11 @@ exports[`a Ponos is moved whole, by either program from the other's archive > me
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > memory_options 1`] = `[]`;
+exports[`a Ponos is moved whole > memory_options 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > mends 1`] = `[]`;
+exports[`a Ponos is moved whole > mends 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > migrations 1`] = `
+exports[`a Ponos is moved whole > migrations 1`] = `
 [
   {
     "at": "MOMENT",
@@ -652,9 +652,9 @@ exports[`a Ponos is moved whole, by either program from the other's archive > mi
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > network_retries 1`] = `[]`;
+exports[`a Ponos is moved whole > network_retries 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > notifications 1`] = `
+exports[`a Ponos is moved whole > notifications 1`] = `
 [
   {
     "at": "MOMENT",
@@ -675,13 +675,13 @@ exports[`a Ponos is moved whole, by either program from the other's archive > no
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > occurrences 1`] = `[]`;
+exports[`a Ponos is moved whole > occurrences 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > phases 1`] = `[]`;
+exports[`a Ponos is moved whole > phases 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > places 1`] = `[]`;
+exports[`a Ponos is moved whole > places 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > ponos migrate 1`] = `
+exports[`a Ponos is moved whole > ponos migrate 1`] = `
 {
   "code": 0,
   "err": [
@@ -699,7 +699,7 @@ exports[`a Ponos is moved whole, by either program from the other's archive > po
 }
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > ponos migrate check 1`] = `
+exports[`a Ponos is moved whole > ponos migrate check 1`] = `
 {
   "code": 0,
   "err": [
@@ -717,7 +717,7 @@ exports[`a Ponos is moved whole, by either program from the other's archive > po
 }
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > ponos migrate export -o HOME/move.tar.gz 1`] = `
+exports[`a Ponos is moved whole > ponos migrate export -o HOME/move.tar.gz 1`] = `
 {
   "code": 0,
   "err": [
@@ -731,7 +731,7 @@ exports[`a Ponos is moved whole, by either program from the other's archive > po
 }
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > ponos migrate import HOME/move.tar.gz --dry-run 1`] = `
+exports[`a Ponos is moved whole > ponos migrate import HOME/move.tar.gz --dry-run 1`] = `
 {
   "code": 0,
   "err": [
@@ -746,7 +746,7 @@ exports[`a Ponos is moved whole, by either program from the other's archive > po
 }
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > ponos migrate import HOME/move.tar.gz --yes 1`] = `
+exports[`a Ponos is moved whole > ponos migrate import HOME/move.tar.gz --yes 1`] = `
 {
   "code": 0,
   "err": [
@@ -763,7 +763,7 @@ exports[`a Ponos is moved whole, by either program from the other's archive > po
 }
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > ponos migrate import HOME/move.tar.gz 1`] = `
+exports[`a Ponos is moved whole > ponos migrate import HOME/move.tar.gz 1`] = `
 {
   "code": 1,
   "err": [
@@ -776,7 +776,7 @@ exports[`a Ponos is moved whole, by either program from the other's archive > po
 }
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > ponos migrate import HOME/none.tar.gz --yes 1`] = `
+exports[`a Ponos is moved whole > ponos migrate import HOME/none.tar.gz --yes 1`] = `
 {
   "code": 1,
   "err": [
@@ -789,7 +789,7 @@ exports[`a Ponos is moved whole, by either program from the other's archive > po
 }
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > ponos vault list 1`] = `
+exports[`a Ponos is moved whole > ponos vault list 1`] = `
 {
   "code": 0,
   "err": [
@@ -806,7 +806,7 @@ exports[`a Ponos is moved whole, by either program from the other's archive > po
 }
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > ponos vault set DEPLOY_KEY --all-projects 1`] = `
+exports[`a Ponos is moved whole > ponos vault set DEPLOY_KEY --all-projects 1`] = `
 {
   "code": 0,
   "err": [
@@ -820,23 +820,23 @@ exports[`a Ponos is moved whole, by either program from the other's archive > po
 }
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > pr_reviews 1`] = `[]`;
+exports[`a Ponos is moved whole > pr_reviews 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > project_settings 1`] = `[]`;
+exports[`a Ponos is moved whole > project_settings 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > push_subscriptions 1`] = `[]`;
+exports[`a Ponos is moved whole > push_subscriptions 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > rebases 1`] = `[]`;
+exports[`a Ponos is moved whole > rebases 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > reply_log 1`] = `[]`;
+exports[`a Ponos is moved whole > reply_log 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > reply_stops 1`] = `[]`;
+exports[`a Ponos is moved whole > reply_stops 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > reviewed_heads 1`] = `[]`;
+exports[`a Ponos is moved whole > reviewed_heads 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > reworks 1`] = `[]`;
+exports[`a Ponos is moved whole > reworks 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > runs 1`] = `
+exports[`a Ponos is moved whole > runs 1`] = `
 [
   {
     "agent": "",
@@ -891,19 +891,19 @@ exports[`a Ponos is moved whole, by either program from the other's archive > ru
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > schedule_slots 1`] = `[]`;
+exports[`a Ponos is moved whole > schedule_slots 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > schedules_to_review 1`] = `[]`;
+exports[`a Ponos is moved whole > schedules_to_review 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > sessions 1`] = `[]`;
+exports[`a Ponos is moved whole > sessions 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > skill_files 1`] = `[]`;
+exports[`a Ponos is moved whole > skill_files 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > skills 1`] = `[]`;
+exports[`a Ponos is moved whole > skills 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > spending 1`] = `[]`;
+exports[`a Ponos is moved whole > spending 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > steps 1`] = `
+exports[`a Ponos is moved whole > steps 1`] = `
 [
   {
     "anchor": "u-1",
@@ -963,11 +963,11 @@ exports[`a Ponos is moved whole, by either program from the other's archive > st
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > sync_journal 1`] = `[]`;
+exports[`a Ponos is moved whole > sync_journal 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > ticket_after 1`] = `[]`;
+exports[`a Ponos is moved whole > ticket_after 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > ticket_comments 1`] = `
+exports[`a Ponos is moved whole > ticket_comments 1`] = `
 [
   {
     "at": "MOMENT",
@@ -1002,7 +1002,7 @@ Où ?",
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > ticket_counters 1`] = `
+exports[`a Ponos is moved whole > ticket_counters 1`] = `
 [
   {
     "last": 8,
@@ -1011,7 +1011,7 @@ exports[`a Ponos is moved whole, by either program from the other's archive > ti
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > ticket_moves 1`] = `
+exports[`a Ponos is moved whole > ticket_moves 1`] = `
 [
   {
     "at": "MOMENT",
@@ -1023,7 +1023,7 @@ exports[`a Ponos is moved whole, by either program from the other's archive > ti
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > ticket_prefixes 1`] = `
+exports[`a Ponos is moved whole > ticket_prefixes 1`] = `
 [
   {
     "prefix": "EC",
@@ -1032,9 +1032,9 @@ exports[`a Ponos is moved whole, by either program from the other's archive > ti
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > ticket_results 1`] = `[]`;
+exports[`a Ponos is moved whole > ticket_results 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > tickets 1`] = `
+exports[`a Ponos is moved whole > tickets 1`] = `
 [
   {
     "agent": "",
@@ -1327,13 +1327,13 @@ exports[`a Ponos is moved whole, by either program from the other's archive > ti
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > transitions 1`] = `[]`;
+exports[`a Ponos is moved whole > transitions 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > waits 1`] = `[]`;
+exports[`a Ponos is moved whole > waits 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > watched 1`] = `[]`;
+exports[`a Ponos is moved whole > watched 1`] = `[]`;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > workflow_runs 1`] = `
+exports[`a Ponos is moved whole > workflow_runs 1`] = `
 [
   {
     "created_at": "MOMENT",
@@ -1368,7 +1368,7 @@ exports[`a Ponos is moved whole, by either program from the other's archive > wo
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > workflow_steps 1`] = `
+exports[`a Ponos is moved whole > workflow_steps 1`] = `
 [
   {
     "made": 1,
@@ -1439,7 +1439,7 @@ exports[`a Ponos is moved whole, by either program from the other's archive > wo
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > workflows 1`] = `
+exports[`a Ponos is moved whole > workflows 1`] = `
 [
   {
     "created_at": "MOMENT",
@@ -1460,11 +1460,11 @@ exports[`a Ponos is moved whole, by either program from the other's archive > wo
 ]
 `;
 
-exports[`a Ponos is moved whole, by either program from the other's archive > write_ups 1`] = `[]`;
+exports[`a Ponos is moved whole > write_ups 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > accounts 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > accounts 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > audit 1`] = `
+exports[`an archive is written, previewed, merged and refused > audit 1`] = `
 [
   {
     "action": "moved",
@@ -1478,17 +1478,17 @@ exports[`an archive is written, previewed, merged and refused alike > audit 1`] 
 ]
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > base_repairs 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > base_repairs 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > base_waits 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > base_waits 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > billing_holds 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > billing_holds 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > billing_waits 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > billing_waits 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > board_comments 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > board_comments 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > board_pages 1`] = `
+exports[`an archive is written, previewed, merged and refused > board_pages 1`] = `
 [
   {
     "body": "",
@@ -1555,9 +1555,9 @@ exports[`an archive is written, previewed, merged and refused alike > board_page
 ]
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > browser_holds 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > browser_holds 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > chats 1`] = `
+exports[`an archive is written, previewed, merged and refused > chats 1`] = `
 [
   {
     "claude": "",
@@ -1601,17 +1601,17 @@ exports[`an archive is written, previewed, merged and refused alike > chats 1`] 
 ]
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > ci 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > ci 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > claims 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > claims 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > digests 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > digests 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > forks 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > forks 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > held 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > held 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > history 1`] = `
+exports[`an archive is written, previewed, merged and refused > history 1`] = `
 [
   {
     "at": "MOMENT",
@@ -1628,35 +1628,35 @@ exports[`an archive is written, previewed, merged and refused alike > history 1`
 ]
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > hook_events 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > hook_events 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > hooks 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > hooks 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > idea_batches 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > idea_batches 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > idea_passes 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > idea_passes 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > idea_plan 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > idea_plan 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > ideas 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > ideas 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > images 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > images 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > invitations 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > invitations 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > kind_switches 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > kind_switches 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > library_files 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > library_files 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > machine_openings 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > machine_openings 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > mcp_calls 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > mcp_calls 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > mcp_clients 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > mcp_clients 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > mcp_tokens 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > mcp_tokens 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > memories 1`] = `
+exports[`an archive is written, previewed, merged and refused > memories 1`] = `
 [
   {
     "created": "MOMENT",
@@ -1685,11 +1685,11 @@ exports[`an archive is written, previewed, merged and refused alike > memories 1
 ]
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > memory_options 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > memory_options 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > mends 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > mends 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > migrations 1`] = `
+exports[`an archive is written, previewed, merged and refused > migrations 1`] = `
 [
   {
     "at": "MOMENT",
@@ -1982,17 +1982,17 @@ exports[`an archive is written, previewed, merged and refused alike > migrations
 ]
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > network_retries 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > network_retries 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > notifications 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > notifications 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > occurrences 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > occurrences 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > phases 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > phases 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > places 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > places 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > ponos export -o HOME/all.zip --conversations 1`] = `
+exports[`an archive is written, previewed, merged and refused > ponos export -o HOME/all.zip --conversations 1`] = `
 {
   "code": 0,
   "err": [
@@ -2006,7 +2006,7 @@ exports[`an archive is written, previewed, merged and refused alike > ponos expo
 }
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > ponos export -o HOME/folder 1`] = `
+exports[`an archive is written, previewed, merged and refused > ponos export -o HOME/folder 1`] = `
 {
   "code": 0,
   "err": [
@@ -2020,7 +2020,7 @@ exports[`an archive is written, previewed, merged and refused alike > ponos expo
 }
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > ponos export -o HOME/nowhere/all.zip 1`] = `
+exports[`an archive is written, previewed, merged and refused > ponos export -o HOME/nowhere/all.zip 1`] = `
 {
   "code": 1,
   "err": [
@@ -2033,7 +2033,7 @@ exports[`an archive is written, previewed, merged and refused alike > ponos expo
 }
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > ponos export -o HOME/some.zip --no-tickets --skip memories 1`] = `
+exports[`an archive is written, previewed, merged and refused > ponos export -o HOME/some.zip --no-tickets --skip memories 1`] = `
 {
   "code": 0,
   "err": [
@@ -2047,7 +2047,7 @@ exports[`an archive is written, previewed, merged and refused alike > ponos expo
 }
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > ponos import HOME/all.zip --replace --dry-run 1`] = `
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/all.zip --replace --dry-run 1`] = `
 {
   "code": 0,
   "err": [
@@ -2071,7 +2071,7 @@ exports[`an archive is written, previewed, merged and refused alike > ponos impo
 }
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > ponos import HOME/all.zip --replace --yes 1`] = `
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/all.zip --replace --yes 1`] = `
 {
   "code": 0,
   "err": [
@@ -2096,7 +2096,7 @@ exports[`an archive is written, previewed, merged and refused alike > ponos impo
 }
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > ponos import HOME/all.zip --replace 1`] = `
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/all.zip --replace 1`] = `
 {
   "code": 1,
   "err": [
@@ -2109,7 +2109,7 @@ exports[`an archive is written, previewed, merged and refused alike > ponos impo
 }
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > ponos import HOME/all.zip 1`] = `
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/all.zip 1`] = `
 {
   "code": 0,
   "err": [
@@ -2133,7 +2133,7 @@ exports[`an archive is written, previewed, merged and refused alike > ponos impo
 }
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > ponos import HOME/all.zip 2`] = `
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/all.zip 2`] = `
 {
   "code": 0,
   "err": [
@@ -2157,7 +2157,7 @@ exports[`an archive is written, previewed, merged and refused alike > ponos impo
 }
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > ponos import HOME/config/ponos/config.toml 1`] = `
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/config/ponos/config.toml 1`] = `
 {
   "code": 1,
   "err": [
@@ -2170,7 +2170,7 @@ exports[`an archive is written, previewed, merged and refused alike > ponos impo
 }
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > ponos import HOME/none.zip 1`] = `
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/none.zip 1`] = `
 {
   "code": 1,
   "err": [
@@ -2183,7 +2183,7 @@ exports[`an archive is written, previewed, merged and refused alike > ponos impo
 }
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > ponos import HOME/some.zip --dry-run 1`] = `
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/some.zip --dry-run 1`] = `
 {
   "code": 0,
   "err": [
@@ -2204,7 +2204,7 @@ exports[`an archive is written, previewed, merged and refused alike > ponos impo
 }
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > ponos import HOME/some.zip --only projects 1`] = `
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/some.zip --only projects 1`] = `
 {
   "code": 0,
   "err": [
@@ -2219,7 +2219,7 @@ exports[`an archive is written, previewed, merged and refused alike > ponos impo
 }
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > ponos import HOME/some.zip --only tickets 1`] = `
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/some.zip --only tickets 1`] = `
 {
   "code": 0,
   "err": [
@@ -2233,7 +2233,7 @@ exports[`an archive is written, previewed, merged and refused alike > ponos impo
 }
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > ponos vault set DEPLOY_KEY --all-projects 1`] = `
+exports[`an archive is written, previewed, merged and refused > ponos vault set DEPLOY_KEY --all-projects 1`] = `
 {
   "code": 0,
   "err": [
@@ -2247,43 +2247,43 @@ exports[`an archive is written, previewed, merged and refused alike > ponos vaul
 }
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > pr_reviews 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > pr_reviews 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > project_settings 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > project_settings 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > push_subscriptions 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > push_subscriptions 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > rebases 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > rebases 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > reply_log 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > reply_log 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > reply_stops 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > reply_stops 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > reviewed_heads 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > reviewed_heads 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > reworks 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > reworks 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > runs 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > runs 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > schedule_slots 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > schedule_slots 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > schedules_to_review 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > schedules_to_review 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > sessions 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > sessions 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > skill_files 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > skill_files 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > skills 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > skills 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > spending 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > spending 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > steps 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > steps 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > sync_journal 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > sync_journal 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > ticket_after 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > ticket_after 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > ticket_comments 1`] = `
+exports[`an archive is written, previewed, merged and refused > ticket_comments 1`] = `
 [
   {
     "at": "MOMENT",
@@ -2318,7 +2318,7 @@ Où ?",
 ]
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > ticket_counters 1`] = `
+exports[`an archive is written, previewed, merged and refused > ticket_counters 1`] = `
 [
   {
     "last": 16,
@@ -2327,9 +2327,9 @@ exports[`an archive is written, previewed, merged and refused alike > ticket_cou
 ]
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > ticket_moves 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > ticket_moves 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > ticket_prefixes 1`] = `
+exports[`an archive is written, previewed, merged and refused > ticket_prefixes 1`] = `
 [
   {
     "prefix": "EC",
@@ -2338,9 +2338,9 @@ exports[`an archive is written, previewed, merged and refused alike > ticket_pre
 ]
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > ticket_results 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > ticket_results 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > tickets 1`] = `
+exports[`an archive is written, previewed, merged and refused > tickets 1`] = `
 [
   {
     "agent": "",
@@ -2633,11 +2633,11 @@ exports[`an archive is written, previewed, merged and refused alike > tickets 1`
 ]
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > transitions 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > transitions 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > waits 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > waits 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > watched 1`] = `
+exports[`an archive is written, previewed, merged and refused > watched 1`] = `
 [
   {
     "at": "MOMENT",
@@ -2690,10 +2690,10 @@ exports[`an archive is written, previewed, merged and refused alike > watched 1`
 ]
 `;
 
-exports[`an archive is written, previewed, merged and refused alike > workflow_runs 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > workflow_runs 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > workflow_steps 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > workflow_steps 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > workflows 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > workflows 1`] = `[]`;
 
-exports[`an archive is written, previewed, merged and refused alike > write_ups 1`] = `[]`;
+exports[`an archive is written, previewed, merged and refused > write_ups 1`] = `[]`;

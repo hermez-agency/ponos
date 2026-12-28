@@ -9,14 +9,13 @@
  * and dark: the ticket's window as it stands once Ponos has handed it back, on a
  * demonstration board whose every word is made up (Acme, acme.example).
  *
- * The same stage as scripts/film-console.mjs: the console this checkout builds
- * (`PYTHONPATH=src`, `src/ponos/web/static` as the last `npm run build` left it),
- * served by `ponos service run` on a throwaway `ponos.db`, with the `claude`, `gh`
- * and `systemctl` of scripts/workbench.py first in the PATH, and driven by headless
- * Chrome ($CHROME, or google-chrome) over the DevTools protocol. No session runs:
- * each ticket is written as a pass leaves it — its status, its result, its journal,
- * its cost — through `ponos`'s own `tickets` module. Nothing of yours is read or
- * written; the temporary directory is removed at the end (`--keep` leaves it).
+ * The stage is apps/console/demo/stage.ts, as for the other scripts: the console
+ * this checkout builds (`pnpm run build` first), on a throwaway `ponos.db`, with
+ * a `claude`, a `gh`, a `systemctl` and a `secret-tool` of its own first in the
+ * PATH, and driven by headless Chrome ($CHROME, or google-chrome) over the
+ * DevTools protocol. No session runs: each ticket is written as a pass leaves
+ * it — its status, its result, its journal, its cost. Nothing of yours is read
+ * or written; the temporary directory is removed at the end (`--keep` leaves it).
  *
  * What a ticket says lives in TICKETS below, beside the page that shows it
  * (use-cases/content/<lang>/<kind>.md quotes its mission): change one, shoot
@@ -24,11 +23,13 @@
  */
 
 import { spawn, execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { writeHandedBack } from '../apps/console/demo/boards.ts';
+import { openStage } from '../apps/console/demo/stage.ts';
 import { siteClone } from './site-clone.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -128,55 +129,6 @@ const TICKETS = {
   },
 };
 
-// Written through `ponos`'s own modules, as a pass leaves a ticket: its row, its
-// result (a version of `ticket_results`), its journal, and the status it ends in.
-const SEED = `
-import datetime, json, sys
-from ponos import config, db, ledger, pages, tickets
-
-settings = config.BoardNames()
-board = ledger.Ledger(pages.Pages(settings), settings)
-board.workspace(settings)
-prop = settings.prop
-given = json.loads(sys.argv[1])
-projects = {}
-now = datetime.datetime.now(datetime.timezone.utc)
-found = {}
-for n, (kind, t) in enumerate(given.items()):
-    name, repository = t["project"]
-    if name not in projects:
-        projects[name] = board.create_row("projects", name, {"Repository": repository} if repository else {})
-    values = {prop("status"): "ready", prop("project"): [projects[name]], prop("type"): t["type"], prop("priority"): 50}
-    if t.get("subtype"):
-        values[prop("subtype")] = t["subtype"]
-    page = board.create_row("tickets", t["title"], values)
-    board.replace_markdown(page, t["mission"])
-    tickets.update(page, status="progress")
-    tickets.set_result(page, t["result"])
-    fields = dict(status=t["status"], journal=t["journal"], cost=t["cost"], duration=t["minutes"], model="sonnet")
-    if t.get("pull"):
-        fields["pull_request"] = t["pull"]
-    tickets.update(page, **fields)
-    moment = (now - datetime.timedelta(hours=2 + n)).isoformat(timespec="seconds")
-    with db.transaction() as connection:
-        connection.execute("UPDATE tickets SET created_at = ? WHERE id = ?", (moment, page))
-    found[kind] = page
-print(json.dumps(found))
-`;
-
-/* -- the stage -------------------------------------------------------------------- */
-
-const venv = join(root, '.venv', 'bin', 'python');
-const python = existsSync(venv) ? venv : 'python3';
-const STAGE = `
-import json, os, sys
-from pathlib import Path
-sys.path.insert(0, sys.argv[1])
-import workbench
-workbench.stage(Path(sys.argv[2]), token=sys.argv[3])
-print(json.dumps({k: os.environ[k] for k in ("PATH", "HOME", "PONOS_CONFIG", "XDG_STATE_HOME", "PYTHONPATH")}))
-`;
-
 async function until(check, what, timeout = 20_000) {
   const start = Date.now();
   for (;;) {
@@ -192,25 +144,11 @@ async function until(check, what, timeout = 20_000) {
 }
 
 async function stage(lang) {
-  const here = join(scratch, lang);
   const port = 8890 + Math.floor(Math.random() * 100);
-  mkdirSync(here, { recursive: true });
-  const env = {
-    ...process.env,
-    ...JSON.parse(execFileSync(python, ['-c', STAGE, join(root, 'scripts'), here, TOKEN], { encoding: 'utf-8' })),
-  };
-  mkdirSync(join(env.HOME, 'workspace'));
-  execFileSync('chmod', ['-R', 'go-rwx', join(env.XDG_STATE_HOME, 'ponos')]);
-  const ids = JSON.parse(execFileSync(python, ['-c', SEED, JSON.stringify(TICKETS[lang])], { env, encoding: 'utf-8' }));
-  const server = spawn(python, ['-m', 'ponos', 'service', 'run', '--port', String(port)], {
-    cwd: root,
-    env,
-    stdio: 'ignore',
-  });
+  const write = (seed) => writeHandedBack(seed, TICKETS[lang]);
+  const { base, written, server } = await openStage(join(scratch, lang), { port, token: TOKEN, write });
   children.push(server);
-  const base = `http://127.0.0.1:${port}`;
-  await until(() => fetch(`${base}/`).then((answer) => answer.status < 500), 'the console');
-  return { base, ids, close: () => server.kill('SIGTERM') };
+  return { base, ids: written, close: () => server.kill('SIGTERM') };
 }
 
 /* -- the browser ------------------------------------------------------------------ */

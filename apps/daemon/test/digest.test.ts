@@ -3,7 +3,6 @@ import { createTicket, recordOutcome } from "@ponos/db"
 import { expect, test } from "vitest"
 
 import { composeDigest, countOutcomes, type DigestDesk, periodDue, periodOver, sendDigest } from "../src/digest.ts"
-import { python } from "./python.ts"
 import { machine } from "./support.ts"
 import { running } from "./run-support.ts"
 
@@ -11,6 +10,9 @@ const WEEKLY = { digest: "weekly", digest_day: "monday", digest_hour: 9 }
 const DAILY = { ...WEEKLY, digest: "daily" }
 /** On this machine's clock; the 26th of October 2026 is a Monday, the 25th changes the hour in Europe. */
 const on = (month: number, day: number, hour = 9, minute = 0) => new Date(2026, month - 1, day, hour, minute)
+
+/** The hour it is here, whatever the zone. */
+const onTheClock = (at: Date) => at.toString().slice(0, 21)
 
 const WEEK = [
   { id: "a1", status: "done", project: "Ponos", pull_request: "u1", cost_usd: 2.5 },
@@ -21,7 +23,7 @@ const WEEK = [
   { id: "e5", status: "failed", project: "Leadz", reason: "No answer from the session" },
 ]
 
-test("the periods and the message are the Python's, on the same week", () => {
+test("the periods, and the message of one week", () => {
   const moments = [on(11, 2, 9, 30), on(11, 2, 8), on(11, 4, 15), on(10, 26), on(10, 25, 12), on(11, 1, 23, 59)]
   const settings = [WEEKLY, DAILY, { ...WEEKLY, digest: "off" }, { ...WEEKLY, digest_day: "sunday", digest_hour: 0 }]
   const periods = settings.flatMap((one) => moments.map((now) => ({ settings: one, now })))
@@ -33,20 +35,15 @@ test("the periods and the message are the Python's, on the same week", () => {
     { entries: [], waiting: many, weekly: true, language: "fr" },
     { entries: [], waiting: [], weekly: true, language: "en" },
   ]
-  const theirs = python("digests", {
-    periods,
-    texts: cases.map((one) => ({ ...one, start, end, waiting: one.waiting.map(Object.values) })),
-  }) as { periods: unknown[][]; texts: string[] }
-  const ours = periods.map(({ now, settings: one }) => {
+  const seen = periods.map(({ now, settings: one }) => {
     const period = periodOver(one, now)
-    return [period && period.end.getTime() / 1000, period && period.start.getTime() / 1000, periodDue(one, now) !== null]
+    return [period && onTheClock(period.start), period && onTheClock(period.end), periodDue(one, now) !== null]
   })
-  const said = theirs.periods.map(([key, ...rest]) => [typeof key === "string" ? Date.parse(key.slice(key.indexOf(":") + 1)) / 1000 : null, ...rest])
-  expect(ours).toEqual(said)
+  expect(seen).toMatchSnapshot()
   const texts = cases.map(({ entries, language, waiting, weekly }) =>
     composeDigest(new Voice(language), countOutcomes(entries), waiting, { start, end, weekly }),
   )
-  expect(texts).toEqual(theirs.texts)
+  expect(texts).toMatchSnapshot()
 })
 
 const FILE = '[runner]\nlanguage = "en"\n[notify]\ndigest = "weekly"\n[notify.telegram]\nchat = "42"\n'

@@ -1,11 +1,12 @@
 import tailwindcss from "@tailwindcss/vite"
 import { readFileSync } from "node:fs"
+import { request } from "node:http"
 import { join } from "node:path"
 
 import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import react from "@vitejs/plugin-react"
 import { visualizer } from "rollup-plugin-visualizer"
-import { defineConfig, minifySync, searchForWorkspaceRoot } from "vite"
+import { defineConfig, minifySync, type Plugin, searchForWorkspaceRoot } from "vite"
 
 import { ALIASES, DEDUPE, MASCOT, OUTPUT, retryImports, serviceWorker } from "./bundle.ts"
 
@@ -15,11 +16,36 @@ function robotModule(): string {
   return code.replaceAll("</script", "<\\/script")
 }
 
+/** The console whose board `pnpm run dev` shows: one you started yourself, `pnpm demo` say. */
+const ORIGIN = process.env["PONOS_ORIGIN"] ?? "http://127.0.0.1:8787"
+
+/**
+ * The pages hot reloaded, and that console behind them. TanStack Start answers `/api` itself
+ * before Vite's own proxy is asked, on a server that has no board here: what is asked of the
+ * API leaves first. Open that console once before, its cookie is what lets this one in.
+ */
+const consoleFirst: Plugin = {
+  name: "ponos-console-first",
+  configureServer({ middlewares }) {
+    middlewares.use((asked, answer, next) => {
+      if (!asked.url?.startsWith("/api/")) return next()
+      const passed = request(new URL(asked.url, ORIGIN), { method: asked.method, headers: asked.headers }, (given) => {
+        answer.writeHead(given.statusCode ?? 502, given.headers)
+        given.pipe(answer)
+      })
+      passed.on("error", (error) => answer.writeHead(502).end(`no console on ${ORIGIN}: ${error.message}`))
+      // The stream of the board is open for as long as the page is.
+      answer.on("close", () => passed.destroy())
+      asked.pipe(passed)
+    })
+  },
+}
+
 export default defineConfig({
-  // Where the Python console serves the same files: an installed app, its
-  // worker and its manifest find them where they were.
+  // An installed app, its worker and its manifest find them where they have always been.
   base: "/static/",
   plugins: [
+    consoleFirst,
     // The pages stay at `/`: only the built files are under `/static/`.
     tanstackStart({ router: { basepath: "/" } }),
     react(),
@@ -43,11 +69,7 @@ export default defineConfig({
   },
   server: {
     fs: { allow: [searchForWorkspaceRoot(process.cwd()), MASCOT] },
-    // `pnpm run dev` draws the pages and has no board: the API is a console you
-    // started yourself — `python3 scripts/demo.py` and `PONOS_ORIGIN`, say. Open
-    // that one once first, its cookie is what lets this one in.
-    proxy: {
-      "/api": { target: process.env["PONOS_ORIGIN"] || "http://127.0.0.1:8787", changeOrigin: false, ws: true },
-    },
+    // The desktop and the terminal of the Machine page: WebSockets, which no middleware sees.
+    proxy: { "/api": { target: ORIGIN, changeOrigin: false, ws: true } },
   },
 })

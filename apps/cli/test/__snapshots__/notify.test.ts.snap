@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`without a channel, or a token to pair, it says the same as the installed one > ponos notify --digest 1`] = `
+exports[`without a channel, or a token to pair, it says so > ponos notify --digest 1`] = `
 {
   "code": 1,
   "err": [
@@ -16,7 +16,7 @@ exports[`without a channel, or a token to pair, it says the same as the installe
 }
 `;
 
-exports[`without a channel, or a token to pair, it says the same as the installed one > ponos notify --pair 1`] = `
+exports[`without a channel, or a token to pair, it says so > ponos notify --pair 1`] = `
 {
   "code": 1,
   "err": [
@@ -30,7 +30,7 @@ exports[`without a channel, or a token to pair, it says the same as the installe
 }
 `;
 
-exports[`without a channel, or a token to pair, it says the same as the installed one > ponos notify 1`] = `
+exports[`without a channel, or a token to pair, it says so > ponos notify 1`] = `
 {
   "code": 1,
   "err": [
@@ -46,7 +46,7 @@ exports[`without a channel, or a token to pair, it says the same as the installe
 }
 `;
 
-exports[`without a channel, or a token to pair, it says the same as the installed one > ponos notify bonjour 1`] = `
+exports[`without a channel, or a token to pair, it says so > ponos notify bonjour 1`] = `
 {
   "code": 1,
   "err": [

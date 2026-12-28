@@ -2,8 +2,8 @@
  * What an answer keeps from one run to the next, for a snapshot: the ids and the keys it
  * drew are numbered, its own moments are named, its home and its port are left out.
  *
- * These snapshots were written while the Python Ponos still ran beside this one and gave the
- * same answers: they are its contract. One that changes is a change somebody will see —
+ * These snapshots were written while the Ponos of before 2.0, in Python, still ran beside this
+ * one and gave the same answers: they are its contract. One that changes is a change somebody will see —
  * `vitest run -u` once it is meant, and the diff read before it is committed.
  */
 
@@ -15,8 +15,10 @@ import type { Home } from "./support.ts"
 
 /** An id, a digest or a key, alone or within a sentence. */
 const DRAWN =
-  /\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b|\b[0-9a-f]{12,64}\b|^[0-9a-f]{8}$|(?<![\w-])[\w-]{43}(?![\w-])|^[\w-]{32}$/g
+  /\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b|\b[0-9a-f]{12,64}\b|^[0-9a-f]{8}$|(?<![\w-])[\w-]{43}(?![\w-])|(?<![\w-])[\w-]{87}(?![\w-])|(?<="(?:short": |id":)")[0-9a-f]{8}(?=")|^[\w-]{32}$|(?<=[=/.])[\w-]{32}(?![\w-])/g
 const MOMENT = /\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:[+-]\d\d:\d\d|Z)?/g
+/** The port a stand-in was given by the system. */
+const PORT = /(?<=127\.0\.0\.1:)[3-6]\d{4}\b/g
 const CLOCK = /\b\d\d:\d\d:\d\d\b/g
 /** The day every test lives — see clock.mjs —, in seconds: a number near it is a moment of the run. */
 const [FROM, UNTIL] = [Date.UTC(2026, 11, 27) / 1000, Date.UTC(2026, 11, 30) / 1000]
@@ -33,13 +35,16 @@ export function keptOf(value: unknown, homes: readonly Home[] = [], known: Reado
   }
   const text = (said: string): string =>
     homes
-      .reduce((left, { state }) => left.replaceAll(dirname(dirname(state)), "HOME"), said)
+      .map(({ state }) => dirname(dirname(state)))
+      .reduce((left, at) => left.replaceAll(at, "HOME").replaceAll(encodeURIComponent(at), "HOME"), said)
+      .replace(PORT, "PORT")
       .replace(MOMENT, (found) => (recent(Date.parse(found.replace(" ", "T")) / 1000) ? "MOMENT" : found))
+      .replace(/(?<="seconds":)[\d.]+/g, "SECONDS")
       .replace(CLOCK, (found, at: number, whole: string) => (/\d{4}-\d\d-\d\d[T ]$/.test(whole.slice(0, at)) ? found : "CLOCK"))
       .replace(DRAWN, named)
   const look = (one: unknown, key = ""): unknown => {
     if (typeof one === "string") return text(one)
-    if (typeof one === "number") return recent(one) || recent(one / 1000) || recent(one / 1e9) ? "MOMENT" : key === "seconds" ? "SECONDS" : one
+    if (typeof one === "number") return recent(one) || recent(one / 1000) || recent(one / 1e9) ? "MOMENT" : key === "seconds" || (key === "paused" && one > 0) ? "SECONDS" : one
     if (one instanceof Uint8Array) return `${one.length} bytes`
     if (Array.isArray(one)) return one.map((each) => look(each))
     if (typeof one !== "object" || one === null) return one

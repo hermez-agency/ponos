@@ -23,23 +23,21 @@
  * `--look` writes them into the temporary directory instead (with `--keep`),
  * and `--only` takes a comma-separated list of names.
  *
- * The board is scripts/demo.py's, built by its own `build`: eight projects,
- * sixty-odd tickets in every column, weeks of sessions, recurrences, ideas,
- * goals, conversations — every word of it made up. The same stage as
- * scripts/shoot-console.mjs: the console this checkout builds (`PYTHONPATH=src`,
- * `src/ponos/web/static` as the last `pnpm run build` left it), served by
- * `ponos service run` on a throwaway `ponos.db`, with the `claude`, `gh`,
- * `systemctl` and `secret-tool` of scripts/workbench.py first in the PATH, and
- * driven by headless Chrome ($CHROME, or google-chrome) over the DevTools
- * protocol. ffmpeg writes the WebP, the MP4 and the GIF.
+ * The board is apps/console/demo/demo.ts's: eight projects, sixty-odd tickets in
+ * every column, weeks of sessions, recurrences, ideas, goals, conversations —
+ * every word of it made up. The stage is apps/console/demo/stage.ts, as for the
+ * other scripts: the console this checkout builds (`pnpm run build` first), on a
+ * throwaway `ponos.db`, with a `claude`, a `gh`, a `systemctl` and a
+ * `secret-tool` of its own first in the PATH, and driven by headless Chrome
+ * ($CHROME, or google-chrome) over the DevTools protocol. ffmpeg writes the
+ * WebP, the MP4 and the GIF.
  *
- * No session runs, and nothing is paid for. A film's run is played by a
- * stand-in (RUN below, the one of scripts/film-console.mjs) that writes what a
- * pass leaves behind it with the runner's own pieces: the session's log in
- * Claude Code's stream-json, the ticket's status, its cost and its report. The
- * terminal's commands are real ones — install.sh from a clone of this checkout
- * served as github.com/hermez-agency/ponos, then `ponos` on the demonstration
- * board — and only their timing is replayed.
+ * No session runs, and nothing is paid for. A film's run is played by
+ * the stage's `Player`, which writes what a pass leaves behind it with the
+ * runner's own pieces: the session's log in Claude Code's stream-json, the
+ * ticket's status, its cost and its report. The terminal's commands are real
+ * ones — install.sh on this machine's build of this checkout, then `ponos` on
+ * the demonstration board — and only their timing is replayed.
  *
  * Nothing of yours is read or written, and nothing of the machine is shown:
  * HOME, the configuration, the state and the board live in a temporary
@@ -50,11 +48,13 @@
  */
 
 import { spawn, spawnSync, execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir, userInfo } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { demoStage } from '../apps/console/demo/demo.ts';
+import { Player } from '../apps/console/demo/stage.ts';
 import { siteClone } from './site-clone.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -114,127 +114,7 @@ for (const file of readdirSync(join(root, 'apps/console/src/lib')).filter((f) =>
 let lang = 'en';
 const say = (english) => (lang === 'fr' ? (FRENCH[english] ?? english) : english);
 
-/* -- the board ---------------------------------------------------------------------- */
-
-const venv = join(root, '.venv', 'bin', 'python');
-const python = existsSync(venv) ? venv : 'python3';
-const STAGE = `
-import json, os, sys
-from pathlib import Path
-sys.path.insert(0, sys.argv[1])
-import demo
-demo.build(Path(sys.argv[2]))
-print(json.dumps({"token": demo.TOKEN, **{k: os.environ[k] for k in ("PATH", "HOME", "PONOS_CONFIG", "XDG_STATE_HOME", "PYTHONPATH")}}))
-`;
-
-// The session a message to the workspace starts, played (scripts/shoot-console.mjs):
-// it reads a file, writes a ticket through the console's HTTP API with the
-// conversation's id — the card under the answer — and says what it did.
-const CLAUDE = `#!${python}
-import json, os, pathlib, re, sys, time, urllib.request
-
-args = sys.argv[1:]
-if args == ["--version"]:
-    print("2.1.0 (Claude Code)")
-    sys.exit(0)
-if args[:2] == ["auth", "status"]:
-    print(json.dumps({"loggedIn": True, "authMethod": "claude.ai", "email": "ada@example.com"}))
-    sys.exit(0)
-resumed = "--resume" in args
-session = args[args.index("--resume" if resumed else "--session-id") + 1]
-filed = pathlib.Path.home() / ".claude" / "projects" / "-shots" / f"{session}.jsonl"
-filed.parent.mkdir(parents=True, exist_ok=True)
-filed.touch()
-prompt = sys.stdin.read()
-
-def say(event):
-    print(json.dumps(event), flush=True)
-    time.sleep(0.5)
-
-if prompt.startswith("Give a title to the conversation"):
-    say({"type": "result", "result": "A dark mode for the pricing page", "session_id": session, "total_cost_usd": 0.001, "num_turns": 1})
-    sys.exit(0)
-
-def use(name, call, **given):
-    say({"type": "assistant", "message": {"content": [{"type": "tool_use", "id": call, "name": name, "input": given}]}})
-
-def answered(call, content):
-    say({"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": call, "content": content}]}})
-
-chat = re.search(r"conversation's id is (\\w+)", prompt)
-use("Read", "toolu_read", file_path="src/pages/pricing.astro")
-answered("toolu_read", "---\\nimport Layout from '../layouts/Layout.astro'\\n---")
-request = urllib.request.Request(
-    os.environ["PONOS_SHOTS_URL"] + "/api/tickets",
-    data=json.dumps({
-        "title": "Add a dark mode to the pricing page",
-        "body": "Follow the system's setting, with a toggle in the footer.",
-        "project": "Acme Website",
-        "ready": True,
-    }).encode(),
-    headers={"Authorization": "Bearer " + os.environ["PONOS_SHOTS_TOKEN"], "X-Ponos": "1",
-             "X-Ponos-Chat": chat.group(1) if chat else "", "Content-Type": "application/json"},
-)
-use("Bash", "toolu_post", command="curl -X POST $PONOS_URL/api/tickets", description="Writes the ticket")
-answered("toolu_post", urllib.request.urlopen(request).read().decode())
-say({"type": "assistant", "message": {"content": [{"type": "text", "text": "Done: the ticket is on the board, in **Ready**. "
-     "The pricing page follows the system's setting, with a toggle in the footer — Ponos takes it as soon as a place is free."}]}})
-say({"type": "result", "result": "Done: the ticket is on the board, in **Ready**. The pricing page follows the system's setting, "
-     "with a toggle in the footer — Ponos takes it as soon as a place is free.", "session_id": session, "total_cost_usd": 0.04, "num_turns": 3})
-`;
-
-// A pass, played (scripts/film-console.mjs): one line on stdin, one thing it does.
-// \`claim\` takes the place and moves the ticket to In progress; \`use\` is a tool
-// call in the session's log; \`deliver\` ends the session with its cost, moves the
-// ticket to In review with its pull request and its report; \`merge\` is what
-// Validated sets off — the pull request merged, the ticket Done.
-const RUN = `
-import json, sys, urllib.request
-from ponos import config, ledger, pages, state
-from ponos.ticket import short_id
-
-settings = config.BoardNames()
-board = ledger.Ledger(pages.Pages(settings), settings)
-board.workspace(settings)
-prop = settings.prop
-base, token = sys.argv[1], sys.argv[2]
-lock = None
-log = None
-page = ""
-
-def refresh():
-    request = urllib.request.Request(base + "/api/refresh", data=b"{}", method="POST", headers={
-        "Content-Type": "application/json", "X-Ponos": "1", "Cookie": "ponos_token=" + token})
-    urllib.request.urlopen(request).read()
-
-def write(event):
-    with log.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(event) + "\\n")
-
-for line in sys.stdin:
-    command, _, rest = line.strip().partition(" ")
-    if command == "claim":
-        page = next(row.id for row in board.query("tickets") if row.title == rest)
-        lock = state.scheduling()
-        lock.__enter__()
-        log = state.log_file(short_id(page))
-        write({"type": "system", "subtype": "init"})
-        board.update("tickets", page, {prop("status"): "progress"})
-        refresh()
-    elif command == "say":
-        write({"type": "assistant", "message": {"content": [{"type": "text", "text": json.loads(rest)}]}})
-    elif command == "use":
-        name, given = json.loads(rest)
-        write({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": name, "input": given}]}})
-    elif command == "deliver":
-        cost = float(rest)
-        write({"type": "result", "result": "Done.", "total_cost_usd": cost, "duration_ms": 372000, "num_turns": 27})
-        board.update("tickets", page, {prop("status"): "review", prop("cost"): cost})
-        board.comment(page, "\\u2705 Done \\u2014 6 min, $%.2f\\nAdds a dark mode to the pricing page: the system's setting, and a toggle in the footer.\\nhttps://github.com/acme/website/pull/128" % cost)
-        lock.__exit__(None, None, None)
-        refresh()
-    print("ok", flush=True)
-`;
+/* -- the stage ---------------------------------------------------------------------- */
 
 async function until(check, what, timeout = 20_000) {
   const start = Date.now();
@@ -253,39 +133,15 @@ async function until(check, what, timeout = 20_000) {
 async function stage(name) {
   const here = join(scratch, name);
   const port = 8890 + Math.floor(Math.random() * 100);
-  mkdirSync(here, { recursive: true });
-  const { token, ...staged } = JSON.parse(
-    execFileSync(python, ['-c', STAGE, join(root, 'scripts'), here], { encoding: 'utf-8' }),
-  );
-  const base = `http://127.0.0.1:${port}`;
-  const env = { ...process.env, ...staged, PONOS_SHOTS_URL: base, PONOS_SHOTS_TOKEN: token };
-  // The workspace folder the health band looks for, and a state nobody else may read.
-  mkdirSync(join(env.HOME, 'workspace'), { recursive: true });
-  execFileSync('chmod', ['-R', 'go-rwx', join(env.XDG_STATE_HOME, 'ponos')]);
-  writeFileSync(join(here, 'bin', 'claude'), CLAUDE, { mode: 0o755 });
-  const server = spawn(python, ['-m', 'ponos', 'service', 'run', '--port', String(port)], { cwd: root, env, stdio: 'ignore' });
+  const { base, token, env, written, server } = await demoStage(here, { port });
   children.push(server);
-  await until(() => fetch(`${base}/`).then((answer) => answer.status < 500), 'the console');
-  const board = await fetch(`${base}/api/board`, { headers: { Cookie: `ponos_token=${token}`, 'X-Ponos': '1' } }).then((a) => a.json());
-  const ids = Object.fromEntries(board.tickets.map((ticket) => [ticket.title, ticket.id]));
-  let run = null;
-  let answered = () => {};
-  const play = (line) => {
-    if (!run) {
-      run = spawn(python, ['-c', RUN, base, token], { env, stdio: ['pipe', 'pipe', 'inherit'] });
-      children.push(run);
-      run.stdout.on('data', () => answered());
-    }
-    return new Promise((resolve) => {
-      answered = resolve;
-      run.stdin.write(`${line}\n`);
-    });
-  };
+  let player = null;
   const close = () => {
-    run?.kill('SIGTERM');
+    player?.close();
     server.kill('SIGTERM');
   };
-  return { base, token, env, here, ids, play, close };
+  // Opened by the films that play a run, and by them alone.
+  return { base, token, env, here, ids: written.ids, play: () => (player ??= new Player(here, { base, token })), close };
 }
 
 /* -- the browser and its protocol --------------------------------------------------- */
@@ -739,6 +595,7 @@ for (const [name, { from, ...card }] of Object.entries(CARDS)) SHOTS[`card-${nam
 /* -- the gestures ------------------------------------------------------------------- */
 
 const TITLE = 'Add a dark mode to the pricing page';
+const REPORT = "Adds a dark mode to the pricing page: the system's setting, and a toggle in the footer.";
 const STEPS = [
   ['say', "I'll read the pricing page and the theme tokens first."],
   ['use', ['Read', { file_path: 'src/pages/pricing.astro' }]],
@@ -788,14 +645,14 @@ const FILMS = {
       await writeTicket('Acme Website');
       await until(() => evaluate(`${card(TITLE)}?.getBoundingClientRect().bottom < innerHeight`), 'the new card');
       await sleep(600);
-      await play(`claim ${TITLE}`);
+      await play().claim(TITLE);
       await follow(TITLE, 'ready', 'running', 'In progress');
       for (const [kind, given] of STEPS.slice(0, 6)) {
         await sleep(700);
-        await play(`${kind} ${JSON.stringify(given)}`);
+        play()[kind](given);
       }
       await sleep(800);
-      await play('deliver 1.12');
+      await play().deliver({ cost: 1.12, report: REPORT, pull: 'https://github.com/acme/website/pull/128' });
       await follow(TITLE, 'running', 'review', 'In review');
       await sleep(1500);
       await click(named('button', 'Decide', card(TITLE)), 'Decide');
@@ -813,14 +670,14 @@ const FILMS = {
     url: (ids) => `/?view=console/tickets/read/${ids['Rewrite the onboarding copy']}`,
     ready: () => `document.querySelectorAll('[role="tab"]').length > 1`,
     prepare: async ({ play }) => {
-      await play('claim Rewrite the onboarding copy');
+      await play().claim('Rewrite the onboarding copy');
       await sleep(1200);
       await click(starting('[role="tab"]', 'Activity'), 'the Activity tab');
       await sleep(800);
     },
     play: async ({ play }) => {
       for (const [kind, given] of STEPS) {
-        await play(`${kind} ${JSON.stringify(given)}`);
+        play()[kind](given);
         await sleep(1100);
         const unfold = named('button', 'Unfold everything');
         if (await evaluate(`!!(${unfold})`)) await click(unfold, 'Unfold everything');
@@ -1043,9 +900,9 @@ function encode(stem, shot, end, width) {
 /* -- the terminal ------------------------------------------------------------------- */
 
 // What was typed and what came back, each line with the second it came at:
-// install.sh as `curl … | sh` runs it, on a clone of this checkout that git is
-// told is github.com/hermez-agency/ponos (as scripts/fresh-install.sh does),
-// in a HOME of its own; then the command line on the demonstration board.
+// install.sh as `curl … | sh` runs it, in a HOME of its own, git told that a bare
+// clone of this checkout is github.com/hermez-agency/ponos and the archive of its
+// release packed from this build; then the command line on the demonstration board.
 function record(command, env, cwd, home = null) {
   const started = Date.now();
   const lines = [];
@@ -1067,17 +924,18 @@ function installTranscript() {
   mkdirSync(home, { recursive: true });
   const bare = join(here, 'ponos.git');
   const commit = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf-8' }).trim();
-  const version = readFileSync(join(root, 'src', 'ponos', '__init__.py'), 'utf-8').match(/__version__ = "(.+)"/)[1];
+  const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf-8'));
+  execFileSync(process.execPath, [join(root, 'scripts', 'pack.mjs'), '--no-build', '--version', version, '--out', join(here, 'releases', version)], { stdio: 'ignore' });
   execFileSync('git', ['clone', '--quiet', '--bare', '--no-local', root, bare]);
   execFileSync('git', ['-C', bare, 'update-ref', 'refs/heads/main', commit]);
   execFileSync('git', ['-C', bare, 'symbolic-ref', 'HEAD', 'refs/heads/main']);
-  execFileSync('git', ['-C', bare, 'tag', '--force', `v${version}`, commit], { stdio: 'ignore' });
+  execFileSync('git', ['-C', bare, 'tag', '--force', version, commit], { stdio: 'ignore' });
   writeFileSync(join(here, 'gitconfig'), `[url "file://${bare}"]\n\tinsteadOf = https://github.com/hermez-agency/ponos.git\n`);
   // The stand-ins of the demonstration's PATH: a Claude Code that is there, a gh signed in.
   const bin = join(scratch, 'terminal', 'bin');
   const env = {
     PATH: `${join(home, '.local', 'bin')}:${bin}:/usr/local/bin:/usr/bin:/bin`,
-    HOME: home, LANG: 'C.UTF-8', GIT_CONFIG_GLOBAL: join(here, 'gitconfig'), TR_NO_SERVICE: '1', TR_NO_OPEN: '1',
+    HOME: home, LANG: 'C.UTF-8', GIT_CONFIG_GLOBAL: join(here, 'gitconfig'), PONOS_RELEASES: `file://${join(here, 'releases')}`, TR_NO_SERVICE: '1', TR_NO_OPEN: '1',
   };
   // TR_NO_SERVICE keeps the installer off this machine's systemd: the one line saying so is
   // not what an installation prints, where the units are installed.
@@ -1087,7 +945,7 @@ function installTranscript() {
 
 function cliTranscript(staged) {
   const env = { ...staged.env, LANG: 'C.UTF-8', COLUMNS: '96' };
-  const ponos = `${python} -m ponos`;
+  const ponos = `${process.execPath} ${join(root, 'apps/cli/dist/main.js')}`;
   const pick = (title) => staged.ids[title].slice(0, 8);
   const steps = [
     ['ponos status', `${ponos} status`],

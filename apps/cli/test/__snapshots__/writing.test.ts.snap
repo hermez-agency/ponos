@@ -1,20 +1,20 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > accounts 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > accounts 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > audit 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > audit 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > base_repairs 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > base_repairs 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > base_waits 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > base_waits 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > billing_holds 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > billing_holds 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > billing_waits 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > billing_waits 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > board_comments 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > board_comments 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > board_pages 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > board_pages 1`] = `
 [
   {
     "body": "",
@@ -67,27 +67,27 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 ]
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > browser_holds 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > browser_holds 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > chats 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > chats 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ci 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ci 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > claims 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > claims 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > digests 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > digests 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > forks 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > forks 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > held 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > held 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > history 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > history 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > hook_events 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > hook_events 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > hooks 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > hooks 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > idea_batches 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > idea_batches 1`] = `
 [
   {
     "cost_usd": 0.03,
@@ -112,11 +112,11 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 ]
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > idea_passes 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > idea_passes 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > idea_plan 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > idea_plan 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ideas 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ideas 1`] = `
 [
   {
     "author": "",
@@ -276,19 +276,19 @@ Vraiment.",
 ]
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > images 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > images 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > invitations 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > invitations 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > kind_switches 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > kind_switches 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > library_files 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > library_files 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > machine_openings 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > machine_openings 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > mcp_calls 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > mcp_calls 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > mcp_clients 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > mcp_clients 1`] = `
 [
   {
     "created_at": "MOMENT",
@@ -307,7 +307,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 ]
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > mcp_tokens 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > mcp_tokens 1`] = `
 [
   {
     "client": "local-a8ef3e0c",
@@ -334,13 +334,13 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 ]
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > memories 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > memories 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > memory_options 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > memory_options 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > mends 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > mends 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > migrations 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > migrations 1`] = `
 [
   {
     "at": "MOMENT",
@@ -633,17 +633,17 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 ]
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > network_retries 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > network_retries 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > notifications 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > notifications 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > occurrences 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > occurrences 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > phases 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > phases 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > places 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > places 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos comment d87b09ced6c146ba89ec100c9432485d - 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos comment d87b09ced6c146ba89ec100c9432485d - 1`] = `
 {
   "code": 0,
   "err": [
@@ -656,7 +656,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos comment d87b09ced6c146ba89ec100c9432485d - 2`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos comment d87b09ced6c146ba89ec100c9432485d - 2`] = `
 {
   "code": 0,
   "err": [
@@ -669,7 +669,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos comment d87b09ced6c146ba89ec100c9432485d Une remarque. En deux morceaux. 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos comment d87b09ced6c146ba89ec100c9432485d Une remarque. En deux morceaux. 1`] = `
 {
   "code": 0,
   "err": [
@@ -682,7 +682,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos diagnose --draft Un ticket de plus --project Boutique 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos diagnose --draft Un ticket de plus --project Boutique 1`] = `
 {
   "code": 0,
   "err": [
@@ -695,7 +695,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos diagnose Le bouton ne répond plus. 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos diagnose Le bouton ne répond plus. 1`] = `
 {
   "code": 0,
   "err": [
@@ -708,7 +708,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos edit d87b09ced6c146ba89ec100c9432485d --after ceff8dd7a4a4463b9445a94dab80d55c 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos edit d87b09ced6c146ba89ec100c9432485d --after ceff8dd7a4a4463b9445a94dab80d55c 1`] = `
 {
   "code": 0,
   "err": [
@@ -721,7 +721,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos edit d87b09ced6c146ba89ec100c9432485d --body - 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos edit d87b09ced6c146ba89ec100c9432485d --body - 1`] = `
 {
   "code": 0,
   "err": [
@@ -734,7 +734,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos edit d87b09ced6c146ba89ec100c9432485d --priority 900 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos edit d87b09ced6c146ba89ec100c9432485d --priority 900 1`] = `
 {
   "code": 1,
   "err": [
@@ -747,7 +747,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos edit d87b09ced6c146ba89ec100c9432485d --title Un autre titre --priority 80 --type code --subtype bug 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos edit d87b09ced6c146ba89ec100c9432485d --title Un autre titre --priority 80 --type code --subtype bug 1`] = `
 {
   "code": 0,
   "err": [
@@ -760,7 +760,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos edit d87b09ced6c146ba89ec100c9432485d --title feat: Une chose --type code --subtype  1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos edit d87b09ced6c146ba89ec100c9432485d --title feat: Une chose --type code --subtype  1`] = `
 {
   "code": 0,
   "err": [
@@ -773,7 +773,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos edit d87b09ced6c146ba89ec100c9432485d 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos edit d87b09ced6c146ba89ec100c9432485d 1`] = `
 {
   "code": 2,
   "err": [
@@ -786,7 +786,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos fix 8b86ca451693416db00ce4c1fc4cf9dc --choice garde la version de main 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos fix 8b86ca451693416db00ce4c1fc4cf9dc --choice garde la version de main 1`] = `
 {
   "code": 0,
   "err": [
@@ -799,7 +799,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos fix d87b09ced6c146ba89ec100c9432485d 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos fix d87b09ced6c146ba89ec100c9432485d 1`] = `
 {
   "code": 1,
   "err": [
@@ -812,7 +812,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos move d87b09ced6c146ba89ec100c9432485d draft 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos move d87b09ced6c146ba89ec100c9432485d draft 1`] = `
 {
   "code": 0,
   "err": [
@@ -825,7 +825,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos move d87b09ced6c146ba89ec100c9432485d nowhere 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos move d87b09ced6c146ba89ec100c9432485d nowhere 1`] = `
 {
   "code": 2,
   "err": [
@@ -838,7 +838,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos move d87b09ced6c146ba89ec100c9432485d paused 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos move d87b09ced6c146ba89ec100c9432485d paused 1`] = `
 {
   "code": 0,
   "err": [
@@ -851,7 +851,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos move d87b09ced6c146ba89ec100c9432485d ready --from draft --at 2040-01-02 09:00 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos move d87b09ced6c146ba89ec100c9432485d ready --from draft --at 2040-01-02 09:00 1`] = `
 {
   "code": 0,
   "err": [
@@ -864,7 +864,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos move d87b09ced6c146ba89ec100c9432485d ready --from review 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos move d87b09ced6c146ba89ec100c9432485d ready --from review 1`] = `
 {
   "code": 1,
   "err": [
@@ -877,7 +877,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos move d87b09ced6c146ba89ec100c9432485d review --at bientôt 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos move d87b09ced6c146ba89ec100c9432485d review --at bientôt 1`] = `
 {
   "code": 1,
   "err": [
@@ -890,7 +890,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos move fbd824d853be46edb959bf022e3f71b2 done 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos move fbd824d853be46edb959bf022e3f71b2 done 1`] = `
 {
   "code": 0,
   "err": [
@@ -903,7 +903,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos on d87b09ced6c146ba89ec100c9432485d 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos on d87b09ced6c146ba89ec100c9432485d 1`] = `
 {
   "code": 0,
   "err": [
@@ -916,7 +916,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos on d87b09ced6c146ba89ec100c9432485d done Dis-le à l'équipe. 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos on d87b09ced6c146ba89ec100c9432485d done Dis-le à l'équipe. 1`] = `
 {
   "code": 0,
   "err": [
@@ -929,7 +929,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos pause --until +2h 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos pause --until +2h 1`] = `
 {
   "code": 0,
   "err": [
@@ -943,7 +943,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos pause --until bientôt 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos pause --until bientôt 1`] = `
 {
   "code": 1,
   "err": [
@@ -956,7 +956,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos resume 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos resume 1`] = `
 {
   "code": 0,
   "err": [
@@ -969,7 +969,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos resume 2`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos resume 2`] = `
 {
   "code": 0,
   "err": [
@@ -982,7 +982,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos resume d87b09ced6c146ba89ec100c9432485d 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos resume d87b09ced6c146ba89ec100c9432485d 1`] = `
 {
   "code": 0,
   "err": [
@@ -995,7 +995,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos resume d87b09ced6c146ba89ec100c9432485d 2`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos resume d87b09ced6c146ba89ec100c9432485d 2`] = `
 {
   "code": 1,
   "err": [
@@ -1008,7 +1008,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos run 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos run 1`] = `
 {
   "code": 1,
   "err": [
@@ -1021,7 +1021,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos schedule d87b09ced6c146ba89ec100c9432485d --clear 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos schedule d87b09ced6c146ba89ec100c9432485d --clear 1`] = `
 {
   "code": 2,
   "err": [
@@ -1035,7 +1035,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos schedule d87b09ced6c146ba89ec100c9432485d 2041-01-02 09:00 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos schedule d87b09ced6c146ba89ec100c9432485d 2041-01-02 09:00 1`] = `
 {
   "code": 0,
   "err": [
@@ -1048,7 +1048,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos schedule d87b09ced6c146ba89ec100c9432485d un jour 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos schedule d87b09ced6c146ba89ec100c9432485d un jour 1`] = `
 {
   "code": 1,
   "err": [
@@ -1061,7 +1061,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos show d87b09ced6c146ba89ec100c9432485d 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos show d87b09ced6c146ba89ec100c9432485d 1`] = `
 {
   "code": 0,
   "err": [
@@ -1082,7 +1082,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos status 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos status 1`] = `
 {
   "code": 0,
   "err": [
@@ -1092,6 +1092,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
     "Services",
     "  ! no systemd and no daemon — no ticket is taken until \`ponos daemon\` is started",
     "  ! no daemon holds the places — \`ponos run\` starts what is ready, alone",
+    "  ! subscription usage unknown — never read — the reserve cannot hold",
     "  ✓ « On » prompts: 1.00 $ each, 3 generation(s) of chained tickets",
     "  ✓ permissions: 4 done alone, 6 always asked",
     "Board",
@@ -1108,7 +1109,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos stop --all --abandon 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos stop --all --abandon 1`] = `
 {
   "code": 2,
   "err": [
@@ -1121,7 +1122,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos stop d87b09ced6c146ba89ec100c9432485d 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos stop d87b09ced6c146ba89ec100c9432485d 1`] = `
 {
   "code": 1,
   "err": [
@@ -1134,7 +1135,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos subtypes --backfill --all 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos subtypes --backfill --all 1`] = `
 {
   "code": 0,
   "err": [
@@ -1147,7 +1148,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos subtypes --backfill --dry-run 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos subtypes --backfill --dry-run 1`] = `
 {
   "code": 0,
   "err": [
@@ -1160,7 +1161,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos subtypes --backfill 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ponos subtypes --backfill 1`] = `
 {
   "code": 0,
   "err": [
@@ -1173,9 +1174,9 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 }
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > pr_reviews 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > pr_reviews 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > project_settings 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > project_settings 1`] = `
 [
   {
     "name": "Boutique",
@@ -1190,19 +1191,19 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 ]
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > push_subscriptions 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > push_subscriptions 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > rebases 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > rebases 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > reply_log 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > reply_log 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > reply_stops 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > reply_stops 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > reviewed_heads 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > reviewed_heads 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > reworks 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > reworks 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > runs 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > runs 1`] = `
 [
   {
     "agent": "",
@@ -1232,21 +1233,21 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 ]
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > schedule_slots 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > schedule_slots 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > schedules_to_review 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > schedules_to_review 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > sessions 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > sessions 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > skill_files 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > skill_files 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > skills 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > skills 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > spending 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > spending 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > steps 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > steps 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ticket_after 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ticket_after 1`] = `
 [
   {
     "after": "ceff8dd7a4a4463b9445a94dab80d55c",
@@ -1255,7 +1256,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 ]
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ticket_comments 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ticket_comments 1`] = `
 [
   {
     "at": "MOMENT",
@@ -1396,7 +1397,7 @@ Pour le conflit : garde la version de main",
 ]
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ticket_counters 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ticket_counters 1`] = `
 [
   {
     "last": 13,
@@ -1409,7 +1410,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 ]
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ticket_moves 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ticket_moves 1`] = `
 [
   {
     "at": "MOMENT",
@@ -1470,7 +1471,7 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 ]
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ticket_prefixes 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ticket_prefixes 1`] = `
 [
   {
     "prefix": "BOU",
@@ -1479,9 +1480,9 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 ]
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > ticket_results 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > ticket_results 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > tickets 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > tickets 1`] = `
 [
   {
     "agent": "",
@@ -2068,11 +2069,11 @@ Un ticket de plus",
 ]
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > transitions 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > transitions 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > waits 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > waits 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > watched 1`] = `
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > watched 1`] = `
 [
   {
     "at": "MOMENT",
@@ -2083,10 +2084,10 @@ exports[`on a board that is worked on > what writes says the same, and leaves th
 ]
 `;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > workflow_runs 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > workflow_runs 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > workflow_steps 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > workflow_steps 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > workflows 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > workflows 1`] = `[]`;
 
-exports[`on a board that is worked on > what writes says the same, and leaves the same board > write_ups 1`] = `[]`;
+exports[`on a board that is worked on > what writes says what it said, and leaves the board it left > write_ups 1`] = `[]`;

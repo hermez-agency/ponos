@@ -1,20 +1,19 @@
 /**
  * What somebody decides on: the cards that wait and the ideas proposed. The panel's cases of
  * `test_decisions.py`, and those of `test_ideas.py` and `test_idea_schedule.py` the console
- * plays, asked of both consoles: the answers, the tables and `config.toml` are the same.
+ * plays: the answers, the tables and `config.toml`.
  *
- * The daemon is played by a socket: it hears a score asked for and never gives it, as the
- * Python's here.
+ * The daemon is played by a socket: it hears a score asked for and never gives it.
  */
 
 import { readFileSync, writeFileSync } from "node:fs"
-import { dirname, join } from "node:path"
+import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 
 import { beforeAll, describe, expect, test } from "vitest"
 
 import { type Answer, ask, deafDaemon, home, seed } from "./support.ts"
-import { type Sides, Twins } from "./twins.ts"
+import { Served } from "./desk.ts"
 
 const TOKEN = "a-token-somebody-chose"
 const KEY = { Authorization: `Bearer ${TOKEN}` }
@@ -23,33 +22,28 @@ const drawn = seed(at, "waiting")
 const { shop, away } = drawn
 const NOBODY = "0".repeat(32)
 
-let twins: Twins
+let served: Served
 /** What the console asked of its daemon. */
 const heard: [string, unknown][] = []
 beforeAll(async () => {
-  twins = await Twins.of(at, KEY, (built) => deafDaemon(built, heard))
+  served = await Served.on(at, KEY, (built) => deafDaemon(built, heard))
 }, 60_000)
 
 const panel = (name: string) => `/api/tickets/${drawn[name]}/decision`
-const shown = (name: string, status = 200) => twins.ask("GET", panel(name), {}, status)
-const body = <T>({ built }: Sides<Answer>) => built.body as T
+const shown = (name: string, status = 200) => served.ask("GET", panel(name), {}, status)
+const body = <T>({ body: said }: Answer) => said as T
 type Panel = { solutions: { key: string; spent?: boolean; label: string }[]; created: string[]; told: string[] }
-const keys = (answer: Sides<Answer>) => body<Panel>(answer).solutions.map(({ key }) => key)
-const row = (name: string) => twins.rows("tickets").built.find(({ id }) => id === drawn[name])
+const keys = (answer: Answer) => body<Panel>(answer).solutions.map(({ key }) => key)
+const row = (name: string) => served.rows("tickets").find(({ id }) => id === drawn[name])
 
-const act = (id: number, action: string, status = 200) => twins.post(`/api/ideas/${id}/${action}`, {}, status)
+const act = (id: number, action: string, status = 200) => served.post(`/api/ideas/${id}/${action}`, {}, status)
 const every = async () => {
-  await twins.ask("GET", `/api/ideas?project=${shop}`)
-  await twins.ask("GET", "/api/ideas")
-  await twins.ask("GET", `/api/ideas/all?project=${shop}`)
-  await twins.ask("GET", "/api/ideas/all?scope=all")
+  await served.ask("GET", `/api/ideas?project=${shop}`)
+  await served.ask("GET", "/api/ideas")
+  await served.ask("GET", `/api/ideas/all?project=${shop}`)
+  await served.ask("GET", "/api/ideas/all?scope=all")
 }
-/** `config.toml`, the same on both sides. */
-const files = () => {
-  const [python, built] = [twins.homes.python, twins.homes.built].map(({ config }) => readFileSync(join(config, "config.toml"), "utf8"))
-  expect(built).toBe(python)
-  return built ?? ""
-}
+const file = () => readFileSync(join(served.home.config, "config.toml"), "utf8")
 
 describe("a card that waits", () => {
   test("offers what fits how it stopped", async () => {
@@ -60,29 +54,29 @@ describe("a card that waits", () => {
   })
 
   test("one sent back to work reads the choice first, then goes to ready", async () => {
-    await twins.post(panel("options"), { key: "option", number: 2 })
+    await served.post(panel("options"), { key: "option", number: 2 })
     await expect.poll(() => row("options")?.["status"]).toBe("ready")
-    await twins.post(panel("crashed"), { key: "model" }, 400)
-    await twins.post(panel("crashed"), { key: "other" }, 400)
-    await twins.post(panel("crashed"), { key: "option", number: 1 }, 400)
-    await twins.post(panel("crashed"), { key: "model", model: " opus " })
-    await twins.post(panel("review"), { key: "screenshots", text: "Sur mobile aussi.\nMerci." })
-    await twins.post(panel("ready"), { key: "retry" }, 400)
+    await served.post(panel("crashed"), { key: "model" }, 400)
+    await served.post(panel("crashed"), { key: "other" }, 400)
+    await served.post(panel("crashed"), { key: "option", number: 1 }, 400)
+    await served.post(panel("crashed"), { key: "model", model: " opus " })
+    await served.post(panel("review"), { key: "screenshots", text: "Sur mobile aussi.\nMerci." })
+    await served.post(panel("ready"), { key: "retry" }, 400)
   })
 
   test("one filed away is moved at once, then told", async () => {
-    await twins.post(panel("given_up"), { key: "abandon", text: "Plus besoin." })
+    await served.post(panel("given_up"), { key: "abandon", text: "Plus besoin." })
     expect(row("given_up")?.["status"], "not a moment later").toBe("cancelled")
-    await twins.post(panel("yes"), { key: "close" })
+    await served.post(panel("yes"), { key: "close" })
     expect(row("yes")?.["status"]).toBe("done")
-    await twins.post(panel("accepted"), { key: "validate" })
+    await served.post(panel("accepted"), { key: "validate" })
     await expect.poll(() => row("accepted")?.["status"]).toBe("validated")
   })
 
   test("a split makes drafts that serve what the whole served", async () => {
-    await twins.post(panel("split"), { key: "split", titles: ["  "] }, 400)
-    const { created } = body<Panel>(await twins.post(panel("split"), { key: "split", titles: ["L’API", " ", "La page"] }))
-    const parts = twins.rows("tickets").built.filter(({ id }) => created.includes(String(id)))
+    await served.post(panel("split"), { key: "split", titles: ["  "] }, 400)
+    const { created } = body<Panel>(await served.post(panel("split"), { key: "split", titles: ["L’API", " ", "La page"] }))
+    const parts = served.rows("tickets").filter(({ id }) => created.includes(String(id)))
     expect(parts).toHaveLength(2)
     for (const part of parts) expect(part).toMatchObject({ status: "draft", project: shop, goal: row("split")?.["goal"] })
   })
@@ -91,81 +85,71 @@ describe("a card that waits", () => {
     const path = panel("conflict")
     const again = async () => {
       await expect.poll(() => row("conflict")?.["status"]).toBe("ready")
-      await expect.poll(() => twins.rows("tickets").python.find(({ id }) => id === drawn["conflict"])?.["status"]).toBe("ready")
-      await twins.post(`/api/tickets/${drawn["conflict"]}/status`, { column: "blocked" })
+      await served.post(`/api/tickets/${drawn["conflict"]}/status`, { column: "blocked" })
       await expect.poll(() => row("conflict")?.["status"]).toBe("blocked")
-      await expect.poll(() => twins.rows("tickets").python.find(({ id }) => id === drawn["conflict"])?.["status"]).toBe("blocked")
     }
-    const { told } = body<Panel>(await twins.post(path, { key: "fix", text: "garde main" }))
+    const { told } = body<Panel>(await served.post(path, { key: "fix", text: "garde main" }))
     expect(told.at(-1)).toBe("Pour le conflit : garde main")
     await again()
-    await twins.post(path, { key: "fix" })
+    await served.post(path, { key: "fix" })
     await again()
     expect(body<Panel>(await shown("conflict")).solutions[0]).toMatchObject({ key: "fix", spent: true })
-    await twins.post(path, { key: "fix" }, 400)
+    await served.post(path, { key: "fix" }, 400)
   })
 })
 
 const talkPath = (name: string) => `/api/tickets/${drawn[name]}/talk`
-const discussion = (answer: Sides<Answer>) => body<{ messages: { role: string; text: string }[]; waiting: boolean }>(answer)
-const commentsOf = (name: string) => twins.rows("ticket_comments").built.filter(({ ticket }) => ticket === drawn[name])
+const discussion = (answer: Answer) => body<{ messages: { role: string; text: string }[]; waiting: boolean }>(answer)
+const commentsOf = (name: string) => served.rows("ticket_comments").filter(({ ticket }) => ticket === drawn[name])
 
 describe("the discussion of a ticket", () => {
   test("an answer goes under the question it answers, spelled out", async () => {
-    expect(discussion(await twins.ask("GET", talkPath("asked")))).toMatchObject({ waiting: true })
-    await twins.post(talkPath("asked"), { text: " 2 " })
+    expect(discussion(await served.ask("GET", talkPath("asked")))).toMatchObject({ waiting: true })
+    await served.post(talkPath("asked"), { text: " 2 " })
     const [question, answer] = commentsOf("asked")
     expect(answer?.["discussion"], "in the runner's thread").toBe(question?.["discussion"])
     expect(answer?.["text"]).toContain("Vercel")
-    const { messages, waiting } = discussion(await twins.ask("GET", talkPath("asked")))
+    const { messages, waiting } = discussion(await served.ask("GET", talkPath("asked")))
     expect([messages.at(-1)?.role, waiting]).toEqual(["you", false])
-    await twins.post(talkPath("quiet"), { text: "Une remarque.\nSur deux lignes.", mode: "follow" })
-    await twins.post(talkPath("quiet"), { text: "  " }, 400)
-    await twins.ask("GET", `/api/tickets/${drawn["quiet"]}/audit`)
+    await served.post(talkPath("quiet"), { text: "Une remarque.\nSur deux lignes.", mode: "follow" })
+    await served.post(talkPath("quiet"), { text: "  " }, 400)
+    await served.ask("GET", `/api/tickets/${drawn["quiet"]}/audit`)
   })
 
   test("a change asked for sends the ticket back to work, once", async () => {
     const path = `/api/tickets/${drawn["written"]}/revise`
-    await twins.post(path, {}, 400)
-    const { told } = body<Panel>(await twins.post(path, { text: "Plus court.\nMerci." }))
+    await served.post(path, {}, 400)
+    const { told } = body<Panel>(await served.post(path, { text: "Plus court.\nMerci." }))
     expect(told).toHaveLength(1)
     await expect.poll(() => row("written")?.["status"]).toBe("ready")
-    await expect.poll(() => twins.rows("tickets").python.find(({ id }) => id === drawn["written"])?.["status"]).toBe("ready")
-    await twins.post(path, { text: "Encore." }, 400)
-    // The Python says 502, as though the board were away.
-    expect((await ask(twins.address("built"), "POST", `/api/tickets/${NOBODY}/revise`, { headers: KEY, body: { text: "x" } })).status).toBe(404)
+    await served.post(path, { text: "Encore." }, 400)
+    expect((await ask(served.address, "POST", `/api/tickets/${NOBODY}/revise`, { headers: KEY, body: { text: "x" } })).status).toBe(404)
   })
 
   test("a run that is not there, or of a ticket at work, starts nothing again", async () => {
-    // The Python knows a ticket's status once it has drawn its board.
-    await ask(twins.address("python"), "GET", "/api/board", { headers: KEY })
-    await twins.post("/api/runs/999/fork", { position: 1 }, 404)
-    await twins.post("/api/runs/1/fork", { position: 1 }, 409)
-    await twins.post("/api/runs/1/fork", { position: "x" }, 400)
+    await served.post("/api/runs/999/fork", { position: 1 }, 404)
+    await served.post("/api/runs/1/fork", { position: 1 }, 409)
+    await served.post("/api/runs/1/fork", { position: "x" }, 400)
   })
 })
 
 test("a member decides and talks under their name, and the audit says who", async () => {
-  const cookies: string[] = []
-  for (const side of ["python", "built"] as const) {
-    const invited = await ask(twins.address(side), "POST", "/api/invitations", { headers: KEY, body: { role: "member" } })
-    const code = new URL((invited.body as { link: string }).link).searchParams.get("code")
-    const joined = await ask(twins.address(side), "POST", "/api/invite", {
-      body: { code, name: "Léa", email: "lea@example.com", password: "long enough" },
-    })
-    expect(joined.status).toBe(200)
-    cookies.push(joined.headers["set-cookie"]?.split(";")[0] ?? "")
-  }
-  const [python = "", built = ""] = cookies
+  const invited = await ask(served.address, "POST", "/api/invitations", { headers: KEY, body: { role: "member" } })
+  const code = new URL((invited.body as { link: string }).link).searchParams.get("code")
+  const joined = await ask(served.address, "POST", "/api/invite", {
+    body: { code, name: "Léa", email: "lea@example.com", password: "long enough" },
+  })
+  expect(joined.status).toBe(200)
+  const Cookie = joined.headers["set-cookie"]?.split(";")[0] ?? ""
   const asLea = (path: string, said: object, status = 200) =>
-    twins.ask("POST", path, (of) => ({ headers: { Authorization: "", Cookie: of({ python, built }) }, body: said }), status)
+    served.ask("POST", path, { headers: { Authorization: "", Cookie }, body: said }, status)
   await asLea("/api/settings", {}, 403)
   await asLea("/api/projects", { name: "x", kind: "document" })
   await asLea(talkPath("given_up"), { text: "Bonjour." })
   await asLea(panel("validated_by_lea"), { key: "validate" })
   expect(commentsOf("validated_by_lea").at(-1)?.["text"]).toContain("Léa")
   const { entries } = body<{ entries: { who: string; action: string }[] }>(
-    await twins.ask("GET", `/api/tickets/${drawn["validated_by_lea"]}/audit`),
+    await served.ask("GET", `/api/tickets/${drawn["validated_by_lea"]}/audit`),
   )
   expect(entries).toMatchObject([{ who: "Léa", action: "decided" }])
 })
@@ -175,74 +159,71 @@ describe("an idea", () => {
     await every()
     await act(1, "keep")
     await act(2, "discard")
-    const tickets = twins.rows("tickets").built.length
+    const tickets = served.rows("tickets").length
     const { ticket } = body<{ ticket: string }>(await act(3, "ticket"))
-    expect(twins.rows("tickets").built.find(({ id }) => id === ticket)).toMatchObject({ status: "draft", model: "", project: shop })
+    expect(served.rows("tickets").find(({ id }) => id === ticket)).toMatchObject({ status: "draft", model: "", project: shop })
     await act(3, "discard", 400)
     await act(3, "reopen")
     const again = body<{ ticket: string }>(await act(3, "ticket"))
-    expect([again.ticket, twins.rows("tickets").built.length], "written once").toEqual([ticket, tickets + 1])
+    expect([again.ticket, served.rows("tickets").length], "written once").toEqual([ticket, tickets + 1])
     // A project, its brief, and the ticket that frames it.
     const made = body<{ created: string; ticket: string }>(await act(4, "ticket"))
-    expect(twins.rows("tickets").built.find(({ id }) => id === made.ticket)).toMatchObject({ project: made.created })
+    expect(served.rows("tickets").find(({ id }) => id === made.ticket)).toMatchObject({ project: made.created })
     await every()
-    await twins.post("/api/ideas/undo", { project: "" })
-    await twins.post("/api/ideas/undo", { project: "" }, 404)
-    await twins.post("/api/ideas/undo")
+    await served.post("/api/ideas/undo", { project: "" })
+    await served.post("/api/ideas/undo", { project: "" }, 404)
+    await served.post("/api/ideas/undo")
     await act(99, "keep", 404)
     await act(1, "burn", 404)
     await every()
   })
 
   test("is written and reworded by hand, and scored behind the answer", async () => {
-    const written = await twins.post("/api/ideas", { project: shop, title: "  Une carte  des usines ", description: "Pour voir.\n\nOù.", category: "feature" })
+    const written = await served.post("/api/ideas", { project: shop, title: "  Une carte  des usines ", description: "Pour voir.\n\nOù.", category: "feature" })
     expect(body(written)).toMatchObject({ title: "Une carte des usines", scoring: true, origin: "manual" })
     const { id } = body<{ id: number }>(written)
     await expect.poll(() => heard).toContainEqual(["/ideas/score", { ids: [id] }])
-    await twins.post("/api/ideas", { title: "Un club", kind: "project" })
-    await twins.post("/api/ideas", { project: shop, title: "  " }, 400)
-    await twins.post("/api/ideas", { project: NOBODY, title: "Rien" }, 404)
-    await twins.post(`/api/ideas/${id}`, { title: "Une carte", description: "Oui." })
-    await twins.post(`/api/ideas/${id}`, { title: "Une carte", category: "poem" })
-    await twins.post("/api/ideas/99", { title: "x" }, 404)
+    await served.post("/api/ideas", { title: "Un club", kind: "project" })
+    await served.post("/api/ideas", { project: shop, title: "  " }, 400)
+    await served.post("/api/ideas", { project: NOBODY, title: "Rien" }, 404)
+    await served.post(`/api/ideas/${id}`, { title: "Une carte", description: "Oui." })
+    await served.post(`/api/ideas/${id}`, { title: "Une carte", category: "poem" })
+    await served.post("/api/ideas/99", { title: "x" }, 404)
   })
 
   test("those with no score are scored once asked, the ceiling said first", async () => {
-    await twins.ask("GET", `/api/ideas/unscored?project=${shop}`)
-    await twins.ask("GET", "/api/ideas/unscored?scope=all")
-    expect(body(await twins.post("/api/ideas/score"))).toMatchObject({ running: true, model: "haiku", calls: 2 })
-    await twins.post("/api/ideas/score", {}, 409)
+    await served.ask("GET", `/api/ideas/unscored?project=${shop}`)
+    await served.ask("GET", "/api/ideas/unscored?scope=all")
+    expect(body(await served.post("/api/ideas/score"))).toMatchObject({ running: true, model: "haiku", calls: 2 })
+    await served.post("/api/ideas/score", {}, 409)
   })
 })
 
 const RECURRING = "/api/schedules"
 type Row = Record<string, unknown> & { id: string; next: string }
-const SIDES = ["python", "built"] as const
 
-/** Written in both databases as a pass would, which the console has no way to. */
-const passed = (each: Sides<string>, statement: string, ...values: (string | number)[]) => {
-  for (const side of SIDES) {
-    const board = new DatabaseSync(join(twins.homes[side].state, "ponos.db"))
-    board.prepare(statement).run(...values, each[side])
-    board.close()
-  }
+/** Written in the database as a pass would, which the console has no way to. */
+const passed = (id: string, statement: string, ...values: (string | number)[]) => {
+  const board = new DatabaseSync(join(served.home.state, "ponos.db"))
+  board.prepare(statement).run(...values, id)
+  board.close()
 }
-/** The two boards drawn again: the list says what a schedule's tickets came to from there. */
+/** The board drawn again: the list says what a schedule's tickets came to from there. */
 const redrawn = async () => {
   for (const [method, path] of [["POST", "/api/refresh"], ["GET", "/api/board"]] as const) {
-    await Promise.all(SIDES.map((side) => ask(twins.address(side), method, path, { headers: KEY })))
+    await ask(served.address, method, path, { headers: KEY })
   }
 }
 const recurring = async () => {
   await redrawn()
-  return body<{ schedules: Row[]; choices: { type: { value: string }[] } }>(await twins.ask("GET", RECURRING))
+  return body<{ schedules: Row[]; choices: { type: { value: string }[] } }>(await served.ask("GET", RECURRING))
 }
 const born = async (name: string, given: object) => {
   await redrawn()
-  const made = await twins.post(RECURRING, { name, ...given })
-  const each = { python: (made.python.body as Row).id, built: body<Row>(made).id }
-  const save = (values: object, status = 200) => twins.post((of) => `${RECURRING}/${of(each)}`, values, status)
-  const opened = async () => body<Row>(await twins.ask("GET", (of) => `${RECURRING}/${of(each)}`))
+  const made = await served.post(RECURRING, { name, ...given })
+  const { id: each } = body<Row>(made)
+  const save = (values: object, status = 200) => served.post(`${RECURRING}/${each}`, values, status)
+  const opened = async () => body<Row>(await served.ask("GET", `${RECURRING}/${each}`))
   return { each, save, opened }
 }
 
@@ -259,14 +240,14 @@ describe("a schedule", () => {
 
   test("says in the list what its tickets came to, and which waits for an answer", async () => {
     const { each } = await born("Revue", { cadence: "Daily", at: "09:00" })
-    const listed = async () => (await recurring()).schedules.find(({ id }) => id === each.built)
+    const listed = async () => (await recurring()).schedules.find(({ id }) => id === each)
     expect(await listed()).toMatchObject({ month_cost: 0 })
     expect(await listed()).not.toHaveProperty("latest")
     const ticket = async (title: string, cost: number) => {
-      const made = await twins.post("/api/tickets", { title, ready: false })
-      const ids = { python: (made.python.body as Row).id, built: body<Row>(made).id }
-      passed(ids, "UPDATE tickets SET cost = ? WHERE id = ?", cost)
-      return ids
+      const made = await served.post("/api/tickets", { title, ready: false })
+      const { id } = body<Row>(made)
+      passed(id, "UPDATE tickets SET cost = ? WHERE id = ?", cost)
+      return id
     }
     const old = await ticket("Revue — 2020-01-01", 9)
     passed(old, "UPDATE tickets SET status = 'done', created_at = '2020-01-01T09:00:00+00:00' WHERE id = ?")
@@ -277,8 +258,8 @@ describe("a schedule", () => {
     passed(last, "UPDATE tickets SET status = 'blocked', block = 'session.question' WHERE id = ?")
     expect(await listed()).toMatchObject({
       month_cost: 1.5,
-      latest: { id: last.built, outcome: "blocked" },
-      waiting: { id: last.built },
+      latest: { id: last, outcome: "blocked" },
+      waiting: { id: last },
     })
     passed(last, "UPDATE tickets SET block = 'runner.crashed' WHERE id = ?")
     expect(await listed()).toMatchObject({ latest: { outcome: "failed" } })
@@ -287,7 +268,7 @@ describe("a schedule", () => {
 
   test("moves its next occurrence with its hour, and makes no ticket", async () => {
     const { each, save, opened } = await born("À neuf heures", { cadence: "Daily", at: "09:00" })
-    const tickets = twins.rows("tickets").built.length
+    const tickets = served.rows("tickets").length
     await save({ active: true })
     expect((await opened()).next, "the pass gives the first one").toBe("")
     passed(each, "UPDATE board_pages SET properties = json_set(properties, '$.Next', '2030-01-01T09:00') WHERE id = ?")
@@ -301,7 +282,7 @@ describe("a schedule", () => {
     await save({ at: "00:00" })
     const { next, last } = await opened()
     expect(new Date(next).getTime()).toBeGreaterThan(Date.now())
-    expect([last, twins.rows("tickets").built.length]).toEqual(["", tickets])
+    expect([last, served.rows("tickets").length]).toEqual(["", tickets])
   })
 
   test("is written without touching what a pass writes back", async () => {
@@ -311,14 +292,14 @@ describe("a schedule", () => {
     expect(await opened()).toMatchObject({ active: true, at: "07:30", priority: 80, next: "", last: "", project: "Boutique" })
     await save({ type: "code", subtype: "bug", goal: row("split")?.["goal"] })
     const { schedules, choices } = await recurring()
-    expect(schedules.find(({ id }) => id === each.built)).toMatchObject({ type: "code", subtype: "bug", goal: "Vendre", goal_lost: false })
+    expect(schedules.find(({ id }) => id === each)).toMatchObject({ type: "code", subtype: "bug", goal: "Vendre", goal_lost: false })
     expect(choices.type.map(({ value }) => value)).toContain("code")
     await save({ type: "", goal: NOBODY, name: " Autrement " })
     expect(await opened()).toMatchObject({ type: "", goal_lost: true, name: "Autrement" })
     for (const wrong of [{ type: "poem" }, { subtype: "poem" }, { priority: 101 }, { effort: "huge" }, { workflow: NOBODY }]) await save(wrong, 400)
     await save({ next: "2030-01-01", last: "2030-01-01" }, 400)
     expect(await opened()).toMatchObject({ next: "", last: "" })
-    await twins.post(RECURRING, { name: "  " }, 400)
+    await served.post(RECURRING, { name: "  " }, 400)
   })
 
   test("opens on the brief its tickets are born with, replaced and not stacked", async () => {
@@ -326,21 +307,21 @@ describe("a schedule", () => {
     expect(await opened()).toMatchObject({ name: "Un brief", body: "Première version." })
     for (let time = 0; time < 2; time++) await save({ body: "## Deuxième\n\n- une liste" })
     expect((await opened())["body"]).toBe("## Deuxième\n\n- une liste")
-    await twins.ask("GET", `${RECURRING}/${"f".repeat(32)}`, {}, 404)
+    await served.ask("GET", `${RECURRING}/${"f".repeat(32)}`, {}, 404)
   })
 
   test("that launches a workflow says the last execution, and its loss", async () => {
     const graph = { nodes: [{ id: "a", type: "prompt", title: "Écrire", text: "Écris." }], edges: [] }
-    const made = await twins.post("/api/workflows", { name: "Rédaction", project: shop, ...graph })
-    const flow = { python: (made.python.body as Row).id, built: body<Row>(made).id }
+    const made = await served.post("/api/workflows", { name: "Rédaction", project: shop, ...graph })
+    const { id: flow } = body<Row>(made)
     const { each, opened } = await born("Le workflow", { cadence: "Daily", at: "09:00" })
-    await twins.ask("POST", (of) => `${RECURRING}/${of(each)}`, (of) => ({ body: { workflow: of(flow) } }))
+    await served.ask("POST", `${RECURRING}/${each}`, { body: { workflow: flow } })
     expect(await opened()).toMatchObject({ workflow_name: "Rédaction", workflow_lost: false, project_id: shop, unreviewed: false })
     for (const [validation, unreviewed] of [["forced", true], ["free", false]] as const) {
-      await twins.post((of) => `/api/workflows/${of(flow)}`, { nodes: [{ ...graph.nodes[0], validation }] })
+      await served.post(`/api/workflows/${flow}`, { nodes: [{ ...graph.nodes[0], validation }] })
       expect(await opened()).toMatchObject({ unreviewed })
     }
-    await twins.post((of) => `/api/workflows/${of(flow)}/launch`)
+    await served.post(`/api/workflows/${flow}/launch`)
     passed(each, "UPDATE workflow_runs SET schedule = ?")
     expect(await opened()).toMatchObject({ last_run: { status: "running" } })
     // The console refuses to delete one a schedule launches.
@@ -353,17 +334,15 @@ describe("the schedule of the ideas", () => {
   const plan = "/api/ideas/schedule"
 
   test("is read with the projects it covers, one put away aside", async () => {
-    const { projects } = body<{ projects: { id: string; enabled: boolean }[] }>(await twins.ask("GET", plan))
+    const { projects } = body<{ projects: { id: string; enabled: boolean }[] }>(await served.ask("GET", plan))
     expect(projects.map(({ id }) => id)).not.toContain(away)
     expect(projects.find(({ id }) => id === shop)).toMatchObject({ enabled: false, own: false })
   })
 
   test("is saved whole into the file, and the projects ticked replace what each said", async () => {
     // One put away is in the selection, by its name: the dialog cannot show it, and does not lose it.
-    for (const { config } of [twins.homes.python, twins.homes.built]) {
-      writeFileSync(join(config, "config.toml"), '[runner]\nlanguage = "fr" # la mienne\nideas_projects = "Archivé, Gone"\n')
-    }
-    const saved = await twins.post(plan, {
+    writeFileSync(join(served.home.config, "config.toml"), '[runner]\nlanguage = "fr" # la mienne\nideas_projects = "Archivé, Gone"\n')
+    const saved = await served.post(plan, {
       schedule: "cron",
       cron: "0 9 * * 1-5",
       scope: "selected",
@@ -377,12 +356,12 @@ describe("the schedule of the ideas", () => {
       day: "friday",
     })
     expect(body<{ next: string }>(saved).next).toMatch(/T09:00/)
-    expect(files()).toContain(`ideas_projects = "${shop}, ${away}"`)
-    expect(files()).toContain('language = "fr" # la mienne')
-    expect(twins.rows("project_settings").built.map(({ project }) => project), "its own word is kept too").toEqual([away])
-    await twins.post(plan, { schedule: "off", budget_usd: 0, projects: [] })
-    await twins.post(plan, {})
-    files()
+    expect(file()).toContain(`ideas_projects = "${shop}, ${away}"`)
+    expect(file()).toContain('language = "fr" # la mienne')
+    expect(served.rows("project_settings").map(({ project }) => project), "its own word is kept too").toEqual([away])
+    await served.post(plan, { schedule: "off", budget_usd: 0, projects: [] })
+    await served.post(plan, {})
+    served.expectKept(file(), "config.toml")
   })
 
   test.each([
@@ -401,21 +380,15 @@ describe("the schedule of the ideas", () => {
     { budget_usd: null },
     { projects: shop },
   ])("refuses %j, and writes nothing", async (given) => {
-    const before = files()
-    await twins.post(plan, given, 400)
-    expect(files()).toBe(before)
+    const before = file()
+    await served.post(plan, given, 400)
+    expect(file()).toBe(before)
   })
 })
 
-/** The moves alone, unnamed and unnumbered: the drift is the installed console's, which holds a copy of the board and takes the titles there. */
-const moves = (rows: Record<string, unknown>[]) => {
-  return rows.filter(({ what }) => what === "console→board").map((line) => ({ ...line, id: 0, title: "" }))
-}
-
-test("the two boards hold the same rows", () => {
-  expect(dirname(twins.homes.built.state)).not.toBe(dirname(twins.homes.python.state))
-  const { python, built } = twins.rows("sync_journal")
-  twins.expectAlike(moves(built), moves(python), "sync_journal")
-  // An account's password is salted, and its invitation drawn: `contract.test.ts` compares them.
-  twins.expectSameTables("images", "sync_journal", "accounts", "invitations")
+test("the board holds the rows it held", () => {
+  const moves = served.rows("sync_journal").filter(({ what }) => what === "console→board")
+  served.expectKept(moves.map((line) => ({ ...line, id: 0, title: "" })), "sync_journal")
+  // An account's password is salted, and its invitation drawn: `contract.test.ts` has them.
+  served.expectKeptTables("images", "sync_journal", "accounts", "invitations")
 })

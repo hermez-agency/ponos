@@ -1,0 +1,2857 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a line is read, or refused in its own words > clean --force --days 3 1`] = `
+{
+  "path": [
+    "clean",
+  ],
+  "said": {
+    "days": 3,
+    "force": true,
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > clean -h 1`] = `
+{
+  "code": 0,
+  "text": "usage: ponos clean [-h] [--force] [--days DAYS]
+
+options:
+  -h, --help   show this help message and exit
+  --force      remove the worktrees and scratch directories listed —
+               uncommitted changes go with them — their branches and the logs
+               older than --days, and stop the containers and processes they
+               left running; keeps a branch pushed with an open pull request,
+               or whose worktree held commits absent from the base or
+               uncommitted changes
+  --days DAYS  also drop logs older than this
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > comment 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos comment [-h] ticket text [text ...]
+ponos comment: error: the following arguments are required: ticket, text
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > comment PON-1 - une liste 1`] = `
+{
+  "path": [
+    "comment",
+  ],
+  "said": {
+    "text": [
+      "- une liste",
+    ],
+    "ticket": "PON-1",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > comment PON-1 -- --force 1`] = `
+{
+  "path": [
+    "comment",
+  ],
+  "said": {
+    "text": [
+      "--force",
+    ],
+    "ticket": "PON-1",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > comment PON-1 fais ça 1`] = `
+{
+  "path": [
+    "comment",
+  ],
+  "said": {
+    "text": [
+      "fais",
+      "ça",
+    ],
+    "ticket": "PON-1",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > computer 1`] = `
+{
+  "path": [
+    "computer",
+  ],
+  "said": {},
+}
+`;
+
+exports[`a line is read, or refused in its own words > computer bad 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos computer [-h] [{install,status,orca}] [{on,off,status}]
+ponos computer: error: argument action: invalid choice: 'bad' (choose from install, status, orca)
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > computer orca on 1`] = `
+{
+  "path": [
+    "computer",
+  ],
+  "said": {
+    "action": "orca",
+    "setting": "on",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > diagnose les mails --draft 1`] = `
+{
+  "path": [
+    "diagnose",
+  ],
+  "said": {
+    "draft": true,
+    "symptom": [
+      "les",
+      "mails",
+    ],
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > edit PON-1 --t x 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos edit [-h] [--title TITLE] [--body BODY] [--on ON]
+                  [--priority PRIORITY] [--model MODEL] [--effort EFFORT]
+                  [--validation VALIDATION] [--project PROJECT] [--type KIND]
+                  [--subtype SUBTYPE] [--at SCHEDULED] [--after AFTER]
+                  ticket
+ponos edit: error: ambiguous option: --t could match --title, --type
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > edit PON-1 --title  1`] = `
+{
+  "path": [
+    "edit",
+  ],
+  "said": {
+    "ticket": "PON-1",
+    "title": "",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > edit PON-1 --type code --at +2d --body - --priority -5 1`] = `
+{
+  "path": [
+    "edit",
+  ],
+  "said": {
+    "body": "-",
+    "kind": "code",
+    "priority": "-5",
+    "scheduled": "+2d",
+    "ticket": "PON-1",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > export --no-tickets --skip goals --skip ideas -o there 1`] = `
+{
+  "path": [
+    "export",
+  ],
+  "said": {
+    "output": "there",
+    "skip": [
+      "goals",
+      "ideas",
+    ],
+    "tickets": false,
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > export --skip tickets 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos export [-h] [--tickets | --no-tickets] [--conversations]
+                    [--skip {settings,projects,context,memories,goals,schedules,ideas,skills}]
+                    [-o OUTPUT]
+ponos export: error: argument --skip: invalid choice: 'tickets' (choose from settings, projects, context, memories, goals, schedules, ideas, skills)
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > export --tickets 1`] = `
+{
+  "path": [
+    "export",
+  ],
+  "said": {
+    "tickets": true,
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > extras 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos extras [-h] {list,add,remove} [extra]
+ponos extras: error: the following arguments are required: action
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > extras add browser 1`] = `
+{
+  "path": [
+    "extras",
+  ],
+  "said": {
+    "action": "add",
+    "extra": "browser",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > extras foo 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos extras [-h] {list,add,remove} [extra]
+ponos extras: error: argument action: invalid choice: 'foo' (choose from list, add, remove)
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > history -5 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos [-h] [--version]
+             {run,daemon,list,schedules,subtypes,diagnose,projects,status,history,show,move,fix,stop,pause,resume,schedule,comment,on,edit,logs,doctor,config,extras,chats,chat,export,import,migrate,update,open,service,mcp,hook,vault,machine,computer,tailscale,notify,clean} ...
+ponos: error: unrecognized arguments: -5
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > history -n 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos history [-h] [-n NUMBER] [--csv] [--project PROJECT]
+                     [--month MONTH] [--since SINCE] [--to TO]
+ponos history: error: argument -n/--number: expected one argument
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > history -n 5 --csv 1`] = `
+{
+  "path": [
+    "history",
+  ],
+  "said": {
+    "csv": true,
+    "number": 5,
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > history -n5 1`] = `
+{
+  "path": [
+    "history",
+  ],
+  "said": {
+    "number": 5,
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > hook other --rules x 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos hook [-h] --rules RULES {pre-tool-use}
+ponos hook: error: argument event: invalid choice: 'other' (choose from pre-tool-use)
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > hook pre-tool-use 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos hook [-h] --rules RULES {pre-tool-use}
+ponos hook: error: the following arguments are required: --rules
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > import one.zip --only tickets 1`] = `
+{
+  "path": [
+    "import",
+  ],
+  "said": {
+    "archive": "one.zip",
+    "only": [
+      "tickets",
+    ],
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > launch 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos [-h] [--version]
+             {run,daemon,list,schedules,subtypes,diagnose,projects,status,history,show,move,fix,stop,pause,resume,schedule,comment,on,edit,logs,doctor,config,extras,chats,chat,export,import,migrate,update,open,service,mcp,hook,vault,machine,computer,tailscale,notify,clean} ...
+ponos: error: argument command: invalid choice: 'launch' (choose from run, daemon, list, schedules, subtypes, diagnose, projects, status, history, show, move, fix, stop, pause, resume, schedule, comment, on, edit, logs, doctor, config, extras, chats, chat, export, import, migrate, update, open, service, mcp, hook, vault, machine, computer, tailscale, notify, clean)
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > list one two --three 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos [-h] [--version]
+             {run,daemon,list,schedules,subtypes,diagnose,projects,status,history,show,move,fix,stop,pause,resume,schedule,comment,on,edit,logs,doctor,config,extras,chats,chat,export,import,migrate,update,open,service,mcp,hook,vault,machine,computer,tailscale,notify,clean} ...
+ponos: error: unrecognized arguments: one two --three
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > logs -f 1`] = `
+{
+  "path": [
+    "logs",
+  ],
+  "said": {
+    "follow": true,
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > logs -fx 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos [-h] [--version]
+             {run,daemon,list,schedules,subtypes,diagnose,projects,status,history,show,move,fix,stop,pause,resume,schedule,comment,on,edit,logs,doctor,config,extras,chats,chat,export,import,migrate,update,open,service,mcp,hook,vault,machine,computer,tailscale,notify,clean} ...
+ponos: error: unrecognized arguments: -x
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > logs PON-1 -f --raw 1`] = `
+{
+  "path": [
+    "logs",
+  ],
+  "said": {
+    "follow": true,
+    "raw": true,
+    "ticket": "PON-1",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > machine 1`] = `
+{
+  "path": [
+    "machine",
+  ],
+  "said": {},
+}
+`;
+
+exports[`a line is read, or refused in its own words > machine totp --off 1`] = `
+{
+  "path": [
+    "machine",
+    "totp",
+  ],
+  "said": {
+    "off": true,
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > mcp list -n 3 1`] = `
+{
+  "path": [
+    "mcp",
+    "list",
+  ],
+  "said": {
+    "number": 3,
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > mcp revoke 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos mcp revoke [-h] client
+ponos mcp revoke: error: the following arguments are required: client
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > migrate 1`] = `
+{
+  "path": [
+    "migrate",
+  ],
+  "said": {},
+}
+`;
+
+exports[`a line is read, or refused in its own words > migrate export -othere 1`] = `
+{
+  "path": [
+    "migrate",
+    "export",
+  ],
+  "said": {
+    "output": "there",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > migrate import 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos migrate import [-h] [--dry-run] [--yes] archive
+ponos migrate import: error: the following arguments are required: archive
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > move --from draft PON-1 ready 1`] = `
+{
+  "path": [
+    "move",
+  ],
+  "said": {
+    "source": "draft",
+    "status": "ready",
+    "ticket": "PON-1",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > move PON-1 --from=draft ready 1`] = `
+{
+  "path": [
+    "move",
+  ],
+  "said": {
+    "source": "draft",
+    "status": "ready",
+    "ticket": "PON-1",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > move PON-1 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos move [-h] [--from STATUS] [--at WHEN] ticket status
+ponos move: error: the following arguments are required: status
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > move PON-1 ready --from draft --at demain 9h 1`] = `
+{
+  "path": [
+    "move",
+  ],
+  "said": {
+    "at": "demain 9h",
+    "source": "draft",
+    "status": "ready",
+    "ticket": "PON-1",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > move PON-1 ready 1`] = `
+{
+  "path": [
+    "move",
+  ],
+  "said": {
+    "status": "ready",
+    "ticket": "PON-1",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > notify --pair 1`] = `
+{
+  "path": [
+    "notify",
+  ],
+  "said": {
+    "pair": true,
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > notify bonjour à tous --digest 1`] = `
+{
+  "path": [
+    "notify",
+  ],
+  "said": {
+    "digest": true,
+    "message": "bonjour à tous",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > on PON-1 1`] = `
+{
+  "path": [
+    "on",
+  ],
+  "said": {
+    "ticket": "PON-1",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > on PON-1 quand c'est fini 1`] = `
+{
+  "path": [
+    "on",
+  ],
+  "said": {
+    "prompt": [
+      "quand",
+      "c'est",
+      "fini",
+    ],
+    "ticket": "PON-1",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > pause --until +1h 1`] = `
+{
+  "path": [
+    "pause",
+  ],
+  "said": {
+    "until": [
+      "+1h",
+    ],
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > pause --until 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos pause [-h] [--now] [--until WHEN [WHEN ...]] [--yes]
+ponos pause: error: argument --until: expected at least one argument
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > pause --until demain 9h --now 1`] = `
+{
+  "path": [
+    "pause",
+  ],
+  "said": {
+    "now": true,
+    "until": [
+      "demain",
+      "9h",
+    ],
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > resume 1`] = `
+{
+  "path": [
+    "resume",
+  ],
+  "said": {},
+}
+`;
+
+exports[`a line is read, or refused in its own words > resume PON-1 1`] = `
+{
+  "path": [
+    "resume",
+  ],
+  "said": {
+    "ticket": "PON-1",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > run --bad 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos [-h] [--version]
+             {run,daemon,list,schedules,subtypes,diagnose,projects,status,history,show,move,fix,stop,pause,resume,schedule,comment,on,edit,logs,doctor,config,extras,chats,chat,export,import,migrate,update,open,service,mcp,hook,vault,machine,computer,tailscale,notify,clean} ...
+ponos: error: unrecognized arguments: --bad
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > run --force=yes 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos run [-h] [--ticket TICKET] [--force] [--limit LIMIT] [--dry-run]
+ponos run: error: argument --force: ignored explicit argument 'yes'
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > run --lim 3 --dry 1`] = `
+{
+  "path": [
+    "run",
+  ],
+  "said": {
+    "dry_run": true,
+    "limit": 3,
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > run --limit +3 1`] = `
+{
+  "path": [
+    "run",
+  ],
+  "said": {
+    "limit": 3,
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > run --limit -3 1`] = `
+{
+  "path": [
+    "run",
+  ],
+  "said": {
+    "limit": -3,
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > run --limit 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos run [-h] [--ticket TICKET] [--force] [--limit LIMIT] [--dry-run]
+ponos run: error: argument --limit: expected one argument
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > run --limit x 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos run [-h] [--ticket TICKET] [--force] [--limit LIMIT] [--dry-run]
+ponos run: error: argument --limit: invalid int value: 'x'
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > run --limit=3 1`] = `
+{
+  "path": [
+    "run",
+  ],
+  "said": {
+    "limit": 3,
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > run --ticket --force 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos run [-h] [--ticket TICKET] [--force] [--limit LIMIT] [--dry-run]
+ponos run: error: argument --ticket: expected one argument
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > run --ticket PON-1 --force --limit 3 1`] = `
+{
+  "path": [
+    "run",
+  ],
+  "said": {
+    "force": true,
+    "limit": 3,
+    "ticket": "PON-1",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > run 1`] = `
+{
+  "path": [
+    "run",
+  ],
+  "said": {},
+}
+`;
+
+exports[`a line is read, or refused in its own words > run extra 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos [-h] [--version]
+             {run,daemon,list,schedules,subtypes,diagnose,projects,status,history,show,move,fix,stop,pause,resume,schedule,comment,on,edit,logs,doctor,config,extras,chats,chat,export,import,migrate,update,open,service,mcp,hook,vault,machine,computer,tailscale,notify,clean} ...
+ponos: error: unrecognized arguments: extra
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > schedule PON-1 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos schedule [-h] ticket when [when ...]
+ponos schedule: error: the following arguments are required: when
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > schedule PON-1 lundi 9h 1`] = `
+{
+  "path": [
+    "schedule",
+  ],
+  "said": {
+    "ticket": "PON-1",
+    "when": [
+      "lundi",
+      "9h",
+    ],
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > service 1`] = `
+{
+  "path": [
+    "service",
+  ],
+  "said": {},
+}
+`;
+
+exports[`a line is read, or refused in its own words > service restart 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos service [-h] {on,off,status,run} ...
+ponos service: error: argument action: invalid choice: 'restart' (choose from on, off, status, run)
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > service run --port 80a 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos service run [-h] [--host HOST] [--port PORT] [--print-token]
+                         [--sign-out-everywhere]
+ponos service run: error: argument --port: invalid int value: '80a'
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > show --result PON-1 1`] = `
+{
+  "path": [
+    "show",
+  ],
+  "said": {
+    "result": true,
+    "ticket": "PON-1",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > show 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos show [-h] [--result] ticket
+ponos show: error: the following arguments are required: ticket
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > show PON-1 --result 1`] = `
+{
+  "path": [
+    "show",
+  ],
+  "said": {
+    "result": true,
+    "ticket": "PON-1",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > stop --yes PON-1 1`] = `
+{
+  "path": [
+    "stop",
+  ],
+  "said": {
+    "ticket": "PON-1",
+    "yes": true,
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > stop 1`] = `
+{
+  "path": [
+    "stop",
+  ],
+  "said": {},
+}
+`;
+
+exports[`a line is read, or refused in its own words > stop PON-1 --abandon 1`] = `
+{
+  "path": [
+    "stop",
+  ],
+  "said": {
+    "abandon": true,
+    "ticket": "PON-1",
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > stop PON-1 PON-2 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos [-h] [--version]
+             {run,daemon,list,schedules,subtypes,diagnose,projects,status,history,show,move,fix,stop,pause,resume,schedule,comment,on,edit,logs,doctor,config,extras,chats,chat,export,import,migrate,update,open,service,mcp,hook,vault,machine,computer,tailscale,notify,clean} ...
+ponos: error: unrecognized arguments: PON-2
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > tailscale watch --interval 5 1`] = `
+{
+  "path": [
+    "tailscale",
+  ],
+  "said": {
+    "action": "watch",
+    "interval": 5,
+  },
+}
+`;
+
+exports[`a line is read, or refused in its own words > vault rm 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos vault rm [-h] [--yes] name
+ponos vault rm: error: the following arguments are required: name
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > vault set --help 1`] = `
+{
+  "code": 0,
+  "text": "usage: ponos vault set [-h] [--project PROJECT] [--all-projects]
+                       [--kind {token,login,note}] [--description DESCRIPTION]
+                       [--expires EXPIRES] [--url URL]
+                       name
+
+positional arguments:
+  name                  the variable a session sees, NPM_TOKEN
+
+options:
+  -h, --help            show this help message and exit
+  --project PROJECT     a project whose sessions are given it (again for
+                        another one)
+  --all-projects        given to the sessions of every project, those added
+                        later too
+  --kind {token,login,note}
+                        token (default), login (<NAME>_USER and
+                        <NAME>_PASSWORD) or note
+  --description DESCRIPTION
+                        what it is for
+  --expires EXPIRES     when it expires, YYYY-MM-DD
+  --url URL             its site (https://…): where a login signs in, where a
+                        key is managed — given to sessions as <NAME>_URL
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > vault set NPM --kind poem 1`] = `
+{
+  "code": 2,
+  "text": "usage: ponos vault set [-h] [--project PROJECT] [--all-projects]
+                       [--kind {token,login,note}] [--description DESCRIPTION]
+                       [--expires EXPIRES] [--url URL]
+                       name
+ponos vault set: error: argument --kind: invalid choice: 'poem' (choose from token, login, note)
+",
+}
+`;
+
+exports[`a line is read, or refused in its own words > vault set NPM --project a --project b --kind login 1`] = `
+{
+  "path": [
+    "vault",
+    "set",
+  ],
+  "said": {
+    "kind": "login",
+    "name": "NPM",
+    "project": [
+      "a",
+      "b",
+    ],
+  },
+}
+`;
+
+exports[`the help of every command, narrow or wide 1`] = `
+{
+  "200": "usage: ponos [-h] [--version]
+             {run,daemon,list,schedules,subtypes,diagnose,projects,status,history,show,move,fix,stop,pause,resume,schedule,comment,on,edit,logs,doctor,config,extras,chats,chat,export,import,migrate,update,open,service,mcp,hook,vault,machine,computer,tailscale,notify,clean} ...
+
+Runs your tickets with Claude Code, on its own board.
+
+positional arguments:
+  {run,daemon,list,schedules,subtypes,diagnose,projects,status,history,show,move,fix,stop,pause,resume,schedule,comment,on,edit,logs,doctor,config,extras,chats,chat,export,import,migrate,update,open,service,mcp,hook,vault,machine,computer,tailscale,notify,clean}
+                        the command to run
+    run                 start now what can start (the daemon is asked, or this runs alone)
+    daemon              hold the places and fill each one as it frees (what ponos.service runs)
+    list                list the ready tickets
+    schedules           what comes back on its own, and when
+    subtypes            the sub-types of the code tickets
+    diagnose            a diagnostic ticket: find why something does not work, then the fixes
+    projects            check the project → repository mapping
+    status              daemon, console, places and queue, recent tickets
+    history             tickets already handled
+    show                a ticket's mission, result and journal (--result: the result alone)
+    move                move a ticket to another status, as the console does (for an « On » prompt); to stop a session in progress, see ponos stop
+    fix                 rebase, resolve and fix a ticket blocked on its merge: red job, conflict, base moved
+    stop                pause (or --abandon) a session in progress, one ticket or --all; none: list them
+    pause               pause Ponos as a whole: nothing new starts, nothing is merged or published
+    resume              resume Ponos after \`ponos pause\`; with a ticket, put that paused ticket back in Ready
+    schedule            hold a ticket back until a moment (\`now\` removes the date)
+    comment             comment on a ticket, as a reply from the console does
+    on                  write a ticket's « On » prompt, run at each change of its status (empty clears)
+    edit                change fields of a ticket, as the console does (an empty value clears the field)
+    logs                show a session's log (-f to follow)
+    doctor              full diagnostics
+    config              convert a configuration from an older version, or open it
+    extras              the optional extras of the environment (browser): list, add, remove
+    chats               the latest conversations of the console: id, date, title, project
+    chat                a conversation of the console as text (--tools: with the tool calls)
+    export              write this Ponos to one archive — never the vault, never a secret
+    import              read an archive of ponos export into this Ponos, merged by default
+    migrate             this Ponos moved whole to another machine — its vault included — and back
+    update              move the installation to the newest version
+    open                open a ponos:// session link
+    service             the daemon and the console: on, off, status, or run in the foreground
+    mcp                 the MCP server's keys: draw, list, revoke (default: list)
+    hook                what Claude Code runs before each tool: \`hook pre-tool-use --rules FILE\`
+    vault               Ponos's own vault: the keys sessions are given (default: list)
+    machine             the console's Machine page: \`machine totp\` draws its second factor
+    computer            computer use: the user service of Cua Driver (\`install\`, \`status\`)
+    tailscale           the console on your tailnet, the MCP connector through Funnel
+    notify              send yourself a test message, or pair a Telegram chat
+    clean               remove worktrees left by failures
+
+options:
+  -h, --help            show this help message and exit
+  --version             show program's version number and exit
+",
+  "200 chat": "usage: ponos chat [-h] [--tools] conversation
+
+positional arguments:
+  conversation  its id, as \`ponos chats\` or the console shows it
+
+options:
+  -h, --help    show this help message and exit
+  --tools       also the tool calls and what they answered
+",
+  "200 chats": "usage: ponos chats [-h] [-n NUMBER] [--search SEARCH]
+
+options:
+  -h, --help           show this help message and exit
+  -n, --number NUMBER  how many conversations (default: 20)
+  --search SEARCH      only those whose title or content mention this
+",
+  "200 clean": "usage: ponos clean [-h] [--force] [--days DAYS]
+
+options:
+  -h, --help   show this help message and exit
+  --force      remove the worktrees and scratch directories listed — uncommitted changes go with them — their branches and the logs older than --days, and stop the containers and processes they left
+               running; keeps a branch pushed with an open pull request, or whose worktree held commits absent from the base or uncommitted changes
+  --days DAYS  also drop logs older than this
+",
+  "200 comment": "usage: ponos comment [-h] ticket text [text ...]
+
+positional arguments:
+  ticket      the ticket's ID, in any form
+  text        what to say
+
+options:
+  -h, --help  show this help message and exit
+",
+  "200 computer": "usage: ponos computer [-h] [{install,status,orca}] [{on,off,status}]
+
+positional arguments:
+  {install,status,orca}
+                        \`install\` writes and starts the user service of Cua Driver; \`status\` says if it runs; \`orca on|off|status\` turns the GNOME screen reader on or off, and says if it is on
+  {on,off,status}       with \`orca\`: what to do
+
+options:
+  -h, --help            show this help message and exit
+",
+  "200 config": "usage: ponos config [-h] [--convert]
+
+options:
+  -h, --help  show this help message and exit
+  --convert   convert the file if it needs it, never open it
+",
+  "200 daemon": "usage: ponos daemon [-h] [--dry-run]
+
+options:
+  -h, --help  show this help message and exit
+  --dry-run   show without changing anything
+",
+  "200 diagnose": "usage: ponos diagnose [-h] [--project PROJECT] [--draft] symptom [symptom ...]
+
+positional arguments:
+  symptom            what does not work, as you would say it
+
+options:
+  -h, --help         show this help message and exit
+  --project PROJECT  the project it is about, by name or id
+  --draft            leave it in the drafts rather than ready
+",
+  "200 doctor": "usage: ponos doctor [-h] [--tighten]
+
+options:
+  -h, --help  show this help message and exit
+  --tighten   only close the state directory to other accounts: modes change, nothing is removed
+",
+  "200 edit": "usage: ponos edit [-h] [--title TITLE] [--body BODY] [--on ON] [--priority PRIORITY] [--model MODEL] [--effort EFFORT] [--validation VALIDATION] [--project PROJECT] [--type KIND] [--subtype SUBTYPE]
+                  [--at SCHEDULED] [--after AFTER]
+                  ticket
+
+positional arguments:
+  ticket                the ticket's ID, in any form
+
+options:
+  -h, --help            show this help message and exit
+  --title TITLE         the title
+  --body BODY           the mission, replaced whole (\`-\` reads it from stdin)
+  --on ON               the « On » prompt
+  --priority PRIORITY   a score from 0 to 100
+  --model MODEL         the model of the next session
+  --effort EFFORT       how hard the next session thinks: low, medium, high, xhigh (max is written xhigh: only the console chooses it)
+  --validation VALIDATION
+                        inherit, forced or free
+  --project PROJECT     a project's name or id
+  --type KIND           code, writing, external, publication…
+  --subtype SUBTYPE     a code ticket's sub-type
+  --at SCHEDULED        hold it back until then: "demain 9h", "+2d"
+  --after AFTER         the tickets it waits for, all of them, separated by commas: PON-36,PON-35 (empty: none) — a ready ticket waits until they are done or validated
+",
+  "200 export": "usage: ponos export [-h] [--tickets | --no-tickets] [--conversations] [--skip {settings,projects,context,memories,goals,schedules,ideas,skills}] [-o OUTPUT]
+
+options:
+  -h, --help            show this help message and exit
+  --tickets, --no-tickets
+                        with the tickets, their comments and history (the default), or without
+  --conversations       also the conversations with the assistant
+  --skip {settings,projects,context,memories,goals,schedules,ideas,skills}
+                        leave a category out; may be given more than once
+  -o, --output OUTPUT   the file, or the folder, to write
+",
+  "200 extras": "usage: ponos extras [-h] {list,add,remove} [extra]
+
+positional arguments:
+  {list,add,remove}  what to do
+  extra              browser
+
+options:
+  -h, --help         show this help message and exit
+",
+  "200 fix": "usage: ponos fix [-h] [--choice TEXT] ticket
+
+The console's « Rebase, resolve and fix »: a session takes the pull request's branch up again, rebases it, resolves its conflicts and fixes its red jobs, then the ticket goes the usual way,
+validation then merge. Twice at most per ticket.
+
+positional arguments:
+  ticket         the ticket's ID, in any form
+
+options:
+  -h, --help     show this help message and exit
+  --choice TEXT  for a conflict that needs a choice: what to keep, "keep main's version"
+",
+  "200 history": "usage: ponos history [-h] [-n NUMBER] [--csv] [--project PROJECT] [--month MONTH] [--since SINCE] [--to TO]
+
+options:
+  -h, --help           show this help message and exit
+  -n, --number NUMBER  how many tickets to show (default: 20)
+  --csv                every session of a period as CSV, to re-bill a project (see --project, --month)
+  --project PROJECT    with --csv: only this project's sessions
+  --month MONTH        with --csv: a month, 2026-10
+  --since SINCE        with --csv: first day, 2026-10-01 (default: 30 days ago)
+  --to TO              with --csv: last day (default: today)
+",
+  "200 hook": "usage: ponos hook [-h] --rules RULES {pre-tool-use}
+
+positional arguments:
+  {pre-tool-use}  the hook's event
+
+options:
+  -h, --help      show this help message and exit
+  --rules RULES   the session's rules file (guards.py)
+",
+  "200 import": "usage: ponos import [-h] [--dry-run] [--replace] [--yes] [--only {settings,projects,context,memories,goals,schedules,ideas,skills,tickets,conversations}] archive
+
+positional arguments:
+  archive               the .zip ponos export wrote
+
+options:
+  -h, --help            show this help message and exit
+  --dry-run             say what would be imported, write nothing
+  --replace             empty the chosen categories first (ponos.db is copied beside itself before)
+  --yes                 confirm --replace without asking
+  --only {settings,projects,context,memories,goals,schedules,ideas,skills,tickets,conversations}
+                        import this category only; may be given more than once
+",
+  "200 list": "usage: ponos list [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "200 logs": "usage: ponos logs [-h] [-f] [--raw] [--runs] [--service] [ticket]
+
+positional arguments:
+  ticket        the ticket's ID, in any form
+
+options:
+  -h, --help    show this help message and exit
+  -f, --follow  keep printing what is written, until Ctrl-C
+  --raw         the raw JSON stream
+  --runs        list the ticket's runs from the local journal
+  --service     the runner's and the console's own log, ponos.log, instead of a session
+",
+  "200 machine": "usage: ponos machine [-h] {totp} ...
+
+positional arguments:
+  {totp}      what to do
+    totp      draw a TOTP secret, asked before the desktop or the shell opens
+
+options:
+  -h, --help  show this help message and exit
+",
+  "200 machine totp": "usage: ponos machine totp [-h] [--label LABEL] [--off]
+
+options:
+  -h, --help     show this help message and exit
+  --label LABEL  the name the authenticator app shows
+  --off          remove it: no second factor
+",
+  "200 mcp": "usage: ponos mcp [-h] {token,revoke,list} ...
+
+positional arguments:
+  {token,revoke,list}  what to do (default: list)
+    token              draw a token for Claude Code
+    revoke             take back every key of one client
+    list               the clients, and the last writes they asked for
+
+options:
+  -h, --help           show this help message and exit
+",
+  "200 mcp list": "usage: ponos mcp list [-h] [-n NUMBER]
+
+options:
+  -h, --help           show this help message and exit
+  -n, --number NUMBER  how many writes to show (default: 20)
+",
+  "200 mcp revoke": "usage: ponos mcp revoke [-h] client
+
+positional arguments:
+  client      the client's id, as \`ponos mcp list\` shows it
+
+options:
+  -h, --help  show this help message and exit
+",
+  "200 mcp token": "usage: ponos mcp token [-h] [--name NAME] [--read-only]
+
+options:
+  -h, --help   show this help message and exit
+  --name NAME  who it is for, as the journal will say it
+  --read-only  read, never write
+",
+  "200 migrate": "usage: ponos migrate [-h] {check,export,import} ...
+
+positional arguments:
+  {check,export,import}
+                        what to do (default: check)
+    check               what stands in the way, the worktrees, the recurrences to look at again
+    export              write this Ponos, secrets included, to one .tar.gz — sessions stopped
+    import              replace this Ponos with an archive of migrate export; left paused
+
+options:
+  -h, --help            show this help message and exit
+",
+  "200 migrate check": "usage: ponos migrate check [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "200 migrate export": "usage: ponos migrate export [-h] [-o OUTPUT]
+
+options:
+  -h, --help           show this help message and exit
+  -o, --output OUTPUT  the file, or the folder, to write
+",
+  "200 migrate import": "usage: ponos migrate import [-h] [--dry-run] [--yes] archive
+
+positional arguments:
+  archive     the .tar.gz ponos migrate export wrote
+
+options:
+  -h, --help  show this help message and exit
+  --dry-run   say what the import would do, write nothing
+  --yes       confirm without asking
+",
+  "200 move": "usage: ponos move [-h] [--from STATUS] [--at WHEN] ticket status
+
+positional arguments:
+  ticket         the ticket's ID, in any form
+  status         draft, ready, paused, cancelled, review, done…
+
+options:
+  -h, --help     show this help message and exit
+  --from STATUS  refuse unless the ticket is still in this status
+  --at WHEN      hold it back until then: "2026-11-21 09:00", "demain 9h", "+2d"
+",
+  "200 notify": "usage: ponos notify [-h] [--pair] [--digest] [message]
+
+positional arguments:
+  message     what to send (default: a test line)
+
+options:
+  -h, --help  show this help message and exit
+  --pair      find the Telegram chat id and save it
+  --digest    send the digest of the period under way now
+",
+  "200 on": "usage: ponos on [-h] ticket [prompt ...]
+
+positional arguments:
+  ticket      the ticket's ID, in any form
+  prompt      what to run at each change; none clears it
+
+options:
+  -h, --help  show this help message and exit
+",
+  "200 open": "usage: ponos open [-h] uri
+
+positional arguments:
+  uri         ponos://session/<id>?cwd=<path>
+
+options:
+  -h, --help  show this help message and exit
+",
+  "200 pause": "usage: ponos pause [-h] [--now] [--until WHEN [WHEN ...]] [--yes]
+
+Pause Ponos as the console's Pause button does: the sessions in flight finish (or, with --now, are paused too, their work saved), nothing new starts, nothing is merged or published; recurring
+tickets are still born and wait. The console and the chat stay up. \`ponos resume\` starts again.
+
+options:
+  -h, --help            show this help message and exit
+  --now                 pause the sessions in flight too, their work saved
+  --until WHEN [WHEN ...]
+                        resume on its own then: "+1h", "demain 9h", "2026-12-01 09:00" — none: by hand
+  --yes                 do not ask to confirm --now
+",
+  "200 projects": "usage: ponos projects [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "200 resume": "usage: ponos resume [-h] [ticket]
+
+positional arguments:
+  ticket      a paused ticket's ID, in any form — none: Ponos itself
+
+options:
+  -h, --help  show this help message and exit
+",
+  "200 run": "usage: ponos run [-h] [--ticket TICKET] [--force] [--limit LIMIT] [--dry-run]
+
+options:
+  -h, --help       show this help message and exit
+  --ticket TICKET  URL or ID of one ticket, whatever its status
+  --force          with --ticket: take a place past the limit when none is free, once
+  --limit LIMIT    maximum number of tickets for this run
+  --dry-run        show without changing anything
+",
+  "200 schedule": "usage: ponos schedule [-h] ticket when [when ...]
+
+positional arguments:
+  ticket      the ticket's ID, in any form
+  when        "2026-11-21 09:00", "demain 9h", "lundi 9h", "+2h", "+2d", or now
+
+options:
+  -h, --help  show this help message and exit
+",
+  "200 schedules": "usage: ponos schedules [-h] [--run NAME] [--force]
+
+options:
+  -h, --help  show this help message and exit
+  --run NAME  make its ticket now, without waiting
+  --force     with --run: even if the last one is still open
+",
+  "200 service": "usage: ponos service [-h] {on,off,status,run} ...
+
+positional arguments:
+  {on,off,status,run}  what to do (default: status)
+    on                 write the units, (re)start the daemon and the console
+    off                stop the daemon, the console and the Tailscale doors
+    status             the state of the systemd units
+    run                the web console in this terminal: board, command line and chat
+
+options:
+  -h, --help           show this help message and exit
+",
+  "200 service off": "usage: ponos service off [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "200 service on": "usage: ponos service on [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "200 service run": "usage: ponos service run [-h] [--host HOST] [--port PORT] [--print-token] [--sign-out-everywhere]
+
+options:
+  -h, --help            show this help message and exit
+  --host HOST           what to bind (default: web.host, 127.0.0.1)
+  --port PORT           what port to listen on (default: web.port)
+  --print-token         print the console's token and exit
+  --sign-out-everywhere
+                        end every browser's and every OAuth connector's sign-in to the console, and exit
+",
+  "200 service status": "usage: ponos service status [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "200 show": "usage: ponos show [-h] [--result] ticket
+
+positional arguments:
+  ticket      the ticket's ID, in any form
+
+options:
+  -h, --help  show this help message and exit
+  --result    print the result alone, as it is
+",
+  "200 status": "usage: ponos status [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "200 stop": "usage: ponos stop [-h] [--abandon] [--all] [--yes] [ticket]
+
+Stop a session the way the console's buttons do: the session ends, the worktree is saved on its branch (or removed with --abandon), the ticket says so. Without a ticket nor --all, lists what is in
+progress and stops nothing.
+
+positional arguments:
+  ticket      the ticket's ID, in any form
+
+options:
+  -h, --help  show this help message and exit
+  --abandon   abandon the ticket and remove its worktree
+  --all       pause every session in progress
+  --yes       do not ask to confirm
+",
+  "200 subtypes": "usage: ponos subtypes [-h] [--backfill] [--dry-run] [--all]
+
+options:
+  -h, --help  show this help message and exit
+  --backfill  fill the empty ones from the title's prefix
+  --dry-run   with --backfill: write nothing
+  --all       with --backfill: done and cancelled tickets too — their closing date in the statistics becomes today
+",
+  "200 tailscale": "usage: ponos tailscale [-h] [--interval INTERVAL] [{status,apply,enable,disable,watch}]
+
+positional arguments:
+  {status,apply,enable,disable,watch}
+                        status (default), apply once, enable the unit, disable and withdraw, or watch
+
+options:
+  -h, --help            show this help message and exit
+  --interval INTERVAL   seconds between two looks (watch)
+",
+  "200 update": "usage: ponos update [-h] [--check] [--environment] [--node [ARCHIVE]] [--back]
+
+options:
+  -h, --help        show this help message and exit
+  --check           say what is available, change nothing
+  --environment     make the environment of the version in use again, and nothing else
+  --node [ARCHIVE]  move to the version of Ponos that runs on Node: the newest, or this archive
+  --back            go back from it to the last version that ran on Python
+",
+  "200 vault": "usage: ponos vault [-h] {list,set,rm,rotate} ...
+
+positional arguments:
+  {list,set,rm,rotate}  what to do (default: list)
+    list                the entries, without their values
+    set                 keep a value, read from stdin or asked without echo — never an argument
+    rm                  remove an entry, for good
+    rotate              seal every entry again under a new key
+
+options:
+  -h, --help            show this help message and exit
+",
+  "200 vault list": "usage: ponos vault list [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "200 vault rm": "usage: ponos vault rm [-h] [--yes] name
+
+positional arguments:
+  name        the entry's name
+
+options:
+  -h, --help  show this help message and exit
+  --yes       without asking
+",
+  "200 vault rotate": "usage: ponos vault rotate [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "200 vault set": "usage: ponos vault set [-h] [--project PROJECT] [--all-projects] [--kind {token,login,note}] [--description DESCRIPTION] [--expires EXPIRES] [--url URL] name
+
+positional arguments:
+  name                  the variable a session sees, NPM_TOKEN
+
+options:
+  -h, --help            show this help message and exit
+  --project PROJECT     a project whose sessions are given it (again for another one)
+  --all-projects        given to the sessions of every project, those added later too
+  --kind {token,login,note}
+                        token (default), login (<NAME>_USER and <NAME>_PASSWORD) or note
+  --description DESCRIPTION
+                        what it is for
+  --expires EXPIRES     when it expires, YYYY-MM-DD
+  --url URL             its site (https://…): where a login signs in, where a key is managed — given to sessions as <NAME>_URL
+",
+  "60": "usage: ponos [-h] [--version]
+             {run,daemon,list,schedules,subtypes,diagnose,projects,status,history,show,move,fix,stop,pause,resume,schedule,comment,on,edit,logs,doctor,config,extras,chats,chat,export,import,migrate,update,open,service,mcp,hook,vault,machine,computer,tailscale,notify,clean} ...
+
+Runs your tickets with Claude Code, on its own board.
+
+positional arguments:
+  {run,daemon,list,schedules,subtypes,diagnose,projects,status,history,show,move,fix,stop,pause,resume,schedule,comment,on,edit,logs,doctor,config,extras,chats,chat,export,import,migrate,update,open,service,mcp,hook,vault,machine,computer,tailscale,notify,clean}
+                        the command to run
+    run                 start now what can start (the
+                        daemon is asked, or this runs
+                        alone)
+    daemon              hold the places and fill each one
+                        as it frees (what ponos.service
+                        runs)
+    list                list the ready tickets
+    schedules           what comes back on its own, and
+                        when
+    subtypes            the sub-types of the code tickets
+    diagnose            a diagnostic ticket: find why
+                        something does not work, then the
+                        fixes
+    projects            check the project → repository
+                        mapping
+    status              daemon, console, places and queue,
+                        recent tickets
+    history             tickets already handled
+    show                a ticket's mission, result and
+                        journal (--result: the result
+                        alone)
+    move                move a ticket to another status,
+                        as the console does (for an « On »
+                        prompt); to stop a session in
+                        progress, see ponos stop
+    fix                 rebase, resolve and fix a ticket
+                        blocked on its merge: red job,
+                        conflict, base moved
+    stop                pause (or --abandon) a session in
+                        progress, one ticket or --all;
+                        none: list them
+    pause               pause Ponos as a whole: nothing
+                        new starts, nothing is merged or
+                        published
+    resume              resume Ponos after \`ponos pause\`;
+                        with a ticket, put that paused
+                        ticket back in Ready
+    schedule            hold a ticket back until a moment
+                        (\`now\` removes the date)
+    comment             comment on a ticket, as a reply
+                        from the console does
+    on                  write a ticket's « On » prompt,
+                        run at each change of its status
+                        (empty clears)
+    edit                change fields of a ticket, as the
+                        console does (an empty value
+                        clears the field)
+    logs                show a session's log (-f to
+                        follow)
+    doctor              full diagnostics
+    config              convert a configuration from an
+                        older version, or open it
+    extras              the optional extras of the
+                        environment (browser): list, add,
+                        remove
+    chats               the latest conversations of the
+                        console: id, date, title, project
+    chat                a conversation of the console as
+                        text (--tools: with the tool
+                        calls)
+    export              write this Ponos to one archive —
+                        never the vault, never a secret
+    import              read an archive of ponos export
+                        into this Ponos, merged by default
+    migrate             this Ponos moved whole to another
+                        machine — its vault included — and
+                        back
+    update              move the installation to the
+                        newest version
+    open                open a ponos:// session link
+    service             the daemon and the console: on,
+                        off, status, or run in the
+                        foreground
+    mcp                 the MCP server's keys: draw, list,
+                        revoke (default: list)
+    hook                what Claude Code runs before each
+                        tool: \`hook pre-tool-use --rules
+                        FILE\`
+    vault               Ponos's own vault: the keys
+                        sessions are given (default: list)
+    machine             the console's Machine page:
+                        \`machine totp\` draws its second
+                        factor
+    computer            computer use: the user service of
+                        Cua Driver (\`install\`, \`status\`)
+    tailscale           the console on your tailnet, the
+                        MCP connector through Funnel
+    notify              send yourself a test message, or
+                        pair a Telegram chat
+    clean               remove worktrees left by failures
+
+options:
+  -h, --help            show this help message and exit
+  --version             show program's version number and
+                        exit
+",
+  "60 chat": "usage: ponos chat [-h] [--tools] conversation
+
+positional arguments:
+  conversation  its id, as \`ponos chats\` or the console
+                shows it
+
+options:
+  -h, --help    show this help message and exit
+  --tools       also the tool calls and what they answered
+",
+  "60 chats": "usage: ponos chats [-h] [-n NUMBER] [--search SEARCH]
+
+options:
+  -h, --help           show this help message and exit
+  -n, --number NUMBER  how many conversations (default:
+                       20)
+  --search SEARCH      only those whose title or content
+                       mention this
+",
+  "60 clean": "usage: ponos clean [-h] [--force] [--days DAYS]
+
+options:
+  -h, --help   show this help message and exit
+  --force      remove the worktrees and scratch
+               directories listed — uncommitted changes go
+               with them — their branches and the logs
+               older than --days, and stop the containers
+               and processes they left running; keeps a
+               branch pushed with an open pull request, or
+               whose worktree held commits absent from the
+               base or uncommitted changes
+  --days DAYS  also drop logs older than this
+",
+  "60 comment": "usage: ponos comment [-h] ticket text [text ...]
+
+positional arguments:
+  ticket      the ticket's ID, in any form
+  text        what to say
+
+options:
+  -h, --help  show this help message and exit
+",
+  "60 computer": "usage: ponos computer [-h]
+                      [{install,status,orca}]
+                      [{on,off,status}]
+
+positional arguments:
+  {install,status,orca}
+                        \`install\` writes and starts the
+                        user service of Cua Driver;
+                        \`status\` says if it runs; \`orca
+                        on|off|status\` turns the GNOME
+                        screen reader on or off, and says
+                        if it is on
+  {on,off,status}       with \`orca\`: what to do
+
+options:
+  -h, --help            show this help message and exit
+",
+  "60 config": "usage: ponos config [-h] [--convert]
+
+options:
+  -h, --help  show this help message and exit
+  --convert   convert the file if it needs it, never open
+              it
+",
+  "60 daemon": "usage: ponos daemon [-h] [--dry-run]
+
+options:
+  -h, --help  show this help message and exit
+  --dry-run   show without changing anything
+",
+  "60 diagnose": "usage: ponos diagnose [-h] [--project PROJECT] [--draft]
+                      symptom [symptom ...]
+
+positional arguments:
+  symptom            what does not work, as you would say
+                     it
+
+options:
+  -h, --help         show this help message and exit
+  --project PROJECT  the project it is about, by name or
+                     id
+  --draft            leave it in the drafts rather than
+                     ready
+",
+  "60 doctor": "usage: ponos doctor [-h] [--tighten]
+
+options:
+  -h, --help  show this help message and exit
+  --tighten   only close the state directory to other
+              accounts: modes change, nothing is removed
+",
+  "60 edit": "usage: ponos edit [-h] [--title TITLE] [--body BODY]
+                  [--on ON] [--priority PRIORITY]
+                  [--model MODEL] [--effort EFFORT]
+                  [--validation VALIDATION]
+                  [--project PROJECT] [--type KIND]
+                  [--subtype SUBTYPE] [--at SCHEDULED]
+                  [--after AFTER]
+                  ticket
+
+positional arguments:
+  ticket                the ticket's ID, in any form
+
+options:
+  -h, --help            show this help message and exit
+  --title TITLE         the title
+  --body BODY           the mission, replaced whole (\`-\`
+                        reads it from stdin)
+  --on ON               the « On » prompt
+  --priority PRIORITY   a score from 0 to 100
+  --model MODEL         the model of the next session
+  --effort EFFORT       how hard the next session thinks:
+                        low, medium, high, xhigh (max is
+                        written xhigh: only the console
+                        chooses it)
+  --validation VALIDATION
+                        inherit, forced or free
+  --project PROJECT     a project's name or id
+  --type KIND           code, writing, external,
+                        publication…
+  --subtype SUBTYPE     a code ticket's sub-type
+  --at SCHEDULED        hold it back until then: "demain
+                        9h", "+2d"
+  --after AFTER         the tickets it waits for, all of
+                        them, separated by commas:
+                        PON-36,PON-35 (empty: none) — a
+                        ready ticket waits until they are
+                        done or validated
+",
+  "60 export": "usage: ponos export [-h] [--tickets | --no-tickets]
+                    [--conversations]
+                    [--skip {settings,projects,context,memories,goals,schedules,ideas,skills}]
+                    [-o OUTPUT]
+
+options:
+  -h, --help            show this help message and exit
+  --tickets, --no-tickets
+                        with the tickets, their comments
+                        and history (the default), or
+                        without
+  --conversations       also the conversations with the
+                        assistant
+  --skip {settings,projects,context,memories,goals,schedules,ideas,skills}
+                        leave a category out; may be given
+                        more than once
+  -o, --output OUTPUT   the file, or the folder, to write
+",
+  "60 extras": "usage: ponos extras [-h] {list,add,remove} [extra]
+
+positional arguments:
+  {list,add,remove}  what to do
+  extra              browser
+
+options:
+  -h, --help         show this help message and exit
+",
+  "60 fix": "usage: ponos fix [-h] [--choice TEXT] ticket
+
+The console's « Rebase, resolve and fix »: a session takes
+the pull request's branch up again, rebases it, resolves
+its conflicts and fixes its red jobs, then the ticket goes
+the usual way, validation then merge. Twice at most per
+ticket.
+
+positional arguments:
+  ticket         the ticket's ID, in any form
+
+options:
+  -h, --help     show this help message and exit
+  --choice TEXT  for a conflict that needs a choice: what
+                 to keep, "keep main's version"
+",
+  "60 history": "usage: ponos history [-h] [-n NUMBER] [--csv]
+                     [--project PROJECT] [--month MONTH]
+                     [--since SINCE] [--to TO]
+
+options:
+  -h, --help           show this help message and exit
+  -n, --number NUMBER  how many tickets to show (default:
+                       20)
+  --csv                every session of a period as CSV,
+                       to re-bill a project (see
+                       --project, --month)
+  --project PROJECT    with --csv: only this project's
+                       sessions
+  --month MONTH        with --csv: a month, 2026-10
+  --since SINCE        with --csv: first day, 2026-10-01
+                       (default: 30 days ago)
+  --to TO              with --csv: last day (default:
+                       today)
+",
+  "60 hook": "usage: ponos hook [-h] --rules RULES {pre-tool-use}
+
+positional arguments:
+  {pre-tool-use}  the hook's event
+
+options:
+  -h, --help      show this help message and exit
+  --rules RULES   the session's rules file (guards.py)
+",
+  "60 import": "usage: ponos import [-h] [--dry-run] [--replace] [--yes]
+                    [--only {settings,projects,context,memories,goals,schedules,ideas,skills,tickets,conversations}]
+                    archive
+
+positional arguments:
+  archive               the .zip ponos export wrote
+
+options:
+  -h, --help            show this help message and exit
+  --dry-run             say what would be imported, write
+                        nothing
+  --replace             empty the chosen categories first
+                        (ponos.db is copied beside itself
+                        before)
+  --yes                 confirm --replace without asking
+  --only {settings,projects,context,memories,goals,schedules,ideas,skills,tickets,conversations}
+                        import this category only; may be
+                        given more than once
+",
+  "60 list": "usage: ponos list [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "60 logs": "usage: ponos logs [-h] [-f] [--raw] [--runs] [--service]
+                  [ticket]
+
+positional arguments:
+  ticket        the ticket's ID, in any form
+
+options:
+  -h, --help    show this help message and exit
+  -f, --follow  keep printing what is written, until
+                Ctrl-C
+  --raw         the raw JSON stream
+  --runs        list the ticket's runs from the local
+                journal
+  --service     the runner's and the console's own log,
+                ponos.log, instead of a session
+",
+  "60 machine": "usage: ponos machine [-h] {totp} ...
+
+positional arguments:
+  {totp}      what to do
+    totp      draw a TOTP secret, asked before the desktop
+              or the shell opens
+
+options:
+  -h, --help  show this help message and exit
+",
+  "60 machine totp": "usage: ponos machine totp [-h] [--label LABEL] [--off]
+
+options:
+  -h, --help     show this help message and exit
+  --label LABEL  the name the authenticator app shows
+  --off          remove it: no second factor
+",
+  "60 mcp": "usage: ponos mcp [-h] {token,revoke,list} ...
+
+positional arguments:
+  {token,revoke,list}  what to do (default: list)
+    token              draw a token for Claude Code
+    revoke             take back every key of one client
+    list               the clients, and the last writes
+                       they asked for
+
+options:
+  -h, --help           show this help message and exit
+",
+  "60 mcp list": "usage: ponos mcp list [-h] [-n NUMBER]
+
+options:
+  -h, --help           show this help message and exit
+  -n, --number NUMBER  how many writes to show (default:
+                       20)
+",
+  "60 mcp revoke": "usage: ponos mcp revoke [-h] client
+
+positional arguments:
+  client      the client's id, as \`ponos mcp list\` shows
+              it
+
+options:
+  -h, --help  show this help message and exit
+",
+  "60 mcp token": "usage: ponos mcp token [-h] [--name NAME] [--read-only]
+
+options:
+  -h, --help   show this help message and exit
+  --name NAME  who it is for, as the journal will say it
+  --read-only  read, never write
+",
+  "60 migrate": "usage: ponos migrate [-h] {check,export,import} ...
+
+positional arguments:
+  {check,export,import}
+                        what to do (default: check)
+    check               what stands in the way, the
+                        worktrees, the recurrences to look
+                        at again
+    export              write this Ponos, secrets
+                        included, to one .tar.gz —
+                        sessions stopped
+    import              replace this Ponos with an archive
+                        of migrate export; left paused
+
+options:
+  -h, --help            show this help message and exit
+",
+  "60 migrate check": "usage: ponos migrate check [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "60 migrate export": "usage: ponos migrate export [-h] [-o OUTPUT]
+
+options:
+  -h, --help           show this help message and exit
+  -o, --output OUTPUT  the file, or the folder, to write
+",
+  "60 migrate import": "usage: ponos migrate import [-h] [--dry-run] [--yes]
+                            archive
+
+positional arguments:
+  archive     the .tar.gz ponos migrate export wrote
+
+options:
+  -h, --help  show this help message and exit
+  --dry-run   say what the import would do, write nothing
+  --yes       confirm without asking
+",
+  "60 move": "usage: ponos move [-h] [--from STATUS] [--at WHEN]
+                  ticket status
+
+positional arguments:
+  ticket         the ticket's ID, in any form
+  status         draft, ready, paused, cancelled, review,
+                 done…
+
+options:
+  -h, --help     show this help message and exit
+  --from STATUS  refuse unless the ticket is still in this
+                 status
+  --at WHEN      hold it back until then: "2026-11-21
+                 09:00", "demain 9h", "+2d"
+",
+  "60 notify": "usage: ponos notify [-h] [--pair] [--digest] [message]
+
+positional arguments:
+  message     what to send (default: a test line)
+
+options:
+  -h, --help  show this help message and exit
+  --pair      find the Telegram chat id and save it
+  --digest    send the digest of the period under way now
+",
+  "60 on": "usage: ponos on [-h] ticket [prompt ...]
+
+positional arguments:
+  ticket      the ticket's ID, in any form
+  prompt      what to run at each change; none clears it
+
+options:
+  -h, --help  show this help message and exit
+",
+  "60 open": "usage: ponos open [-h] uri
+
+positional arguments:
+  uri         ponos://session/<id>?cwd=<path>
+
+options:
+  -h, --help  show this help message and exit
+",
+  "60 pause": "usage: ponos pause [-h] [--now] [--until WHEN [WHEN ...]]
+                   [--yes]
+
+Pause Ponos as the console's Pause button does: the
+sessions in flight finish (or, with --now, are paused too,
+their work saved), nothing new starts, nothing is merged
+or published; recurring tickets are still born and wait.
+The console and the chat stay up. \`ponos resume\` starts
+again.
+
+options:
+  -h, --help            show this help message and exit
+  --now                 pause the sessions in flight too,
+                        their work saved
+  --until WHEN [WHEN ...]
+                        resume on its own then: "+1h",
+                        "demain 9h", "2026-12-01 09:00" —
+                        none: by hand
+  --yes                 do not ask to confirm --now
+",
+  "60 projects": "usage: ponos projects [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "60 resume": "usage: ponos resume [-h] [ticket]
+
+positional arguments:
+  ticket      a paused ticket's ID, in any form — none:
+              Ponos itself
+
+options:
+  -h, --help  show this help message and exit
+",
+  "60 run": "usage: ponos run [-h] [--ticket TICKET] [--force]
+                 [--limit LIMIT] [--dry-run]
+
+options:
+  -h, --help       show this help message and exit
+  --ticket TICKET  URL or ID of one ticket, whatever its
+                   status
+  --force          with --ticket: take a place past the
+                   limit when none is free, once
+  --limit LIMIT    maximum number of tickets for this run
+  --dry-run        show without changing anything
+",
+  "60 schedule": "usage: ponos schedule [-h] ticket when [when ...]
+
+positional arguments:
+  ticket      the ticket's ID, in any form
+  when        "2026-11-21 09:00", "demain 9h", "lundi 9h",
+              "+2h", "+2d", or now
+
+options:
+  -h, --help  show this help message and exit
+",
+  "60 schedules": "usage: ponos schedules [-h] [--run NAME] [--force]
+
+options:
+  -h, --help  show this help message and exit
+  --run NAME  make its ticket now, without waiting
+  --force     with --run: even if the last one is still
+              open
+",
+  "60 service": "usage: ponos service [-h] {on,off,status,run} ...
+
+positional arguments:
+  {on,off,status,run}  what to do (default: status)
+    on                 write the units, (re)start the
+                       daemon and the console
+    off                stop the daemon, the console and
+                       the Tailscale doors
+    status             the state of the systemd units
+    run                the web console in this terminal:
+                       board, command line and chat
+
+options:
+  -h, --help           show this help message and exit
+",
+  "60 service off": "usage: ponos service off [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "60 service on": "usage: ponos service on [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "60 service run": "usage: ponos service run [-h] [--host HOST] [--port PORT]
+                         [--print-token]
+                         [--sign-out-everywhere]
+
+options:
+  -h, --help            show this help message and exit
+  --host HOST           what to bind (default: web.host,
+                        127.0.0.1)
+  --port PORT           what port to listen on (default:
+                        web.port)
+  --print-token         print the console's token and exit
+  --sign-out-everywhere
+                        end every browser's and every
+                        OAuth connector's sign-in to the
+                        console, and exit
+",
+  "60 service status": "usage: ponos service status [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "60 show": "usage: ponos show [-h] [--result] ticket
+
+positional arguments:
+  ticket      the ticket's ID, in any form
+
+options:
+  -h, --help  show this help message and exit
+  --result    print the result alone, as it is
+",
+  "60 status": "usage: ponos status [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "60 stop": "usage: ponos stop [-h] [--abandon] [--all] [--yes]
+                  [ticket]
+
+Stop a session the way the console's buttons do: the
+session ends, the worktree is saved on its branch (or
+removed with --abandon), the ticket says so. Without a
+ticket nor --all, lists what is in progress and stops
+nothing.
+
+positional arguments:
+  ticket      the ticket's ID, in any form
+
+options:
+  -h, --help  show this help message and exit
+  --abandon   abandon the ticket and remove its worktree
+  --all       pause every session in progress
+  --yes       do not ask to confirm
+",
+  "60 subtypes": "usage: ponos subtypes [-h] [--backfill] [--dry-run]
+                      [--all]
+
+options:
+  -h, --help  show this help message and exit
+  --backfill  fill the empty ones from the title's prefix
+  --dry-run   with --backfill: write nothing
+  --all       with --backfill: done and cancelled tickets
+              too — their closing date in the statistics
+              becomes today
+",
+  "60 tailscale": "usage: ponos tailscale [-h] [--interval INTERVAL]
+                       [{status,apply,enable,disable,watch}]
+
+positional arguments:
+  {status,apply,enable,disable,watch}
+                        status (default), apply once,
+                        enable the unit, disable and
+                        withdraw, or watch
+
+options:
+  -h, --help            show this help message and exit
+  --interval INTERVAL   seconds between two looks (watch)
+",
+  "60 update": "usage: ponos update [-h] [--check] [--environment]
+                    [--node [ARCHIVE]] [--back]
+
+options:
+  -h, --help        show this help message and exit
+  --check           say what is available, change nothing
+  --environment     make the environment of the version in
+                    use again, and nothing else
+  --node [ARCHIVE]  move to the version of Ponos that runs
+                    on Node: the newest, or this archive
+  --back            go back from it to the last version
+                    that ran on Python
+",
+  "60 vault": "usage: ponos vault [-h] {list,set,rm,rotate} ...
+
+positional arguments:
+  {list,set,rm,rotate}  what to do (default: list)
+    list                the entries, without their values
+    set                 keep a value, read from stdin or
+                        asked without echo — never an
+                        argument
+    rm                  remove an entry, for good
+    rotate              seal every entry again under a new
+                        key
+
+options:
+  -h, --help            show this help message and exit
+",
+  "60 vault list": "usage: ponos vault list [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "60 vault rm": "usage: ponos vault rm [-h] [--yes] name
+
+positional arguments:
+  name        the entry's name
+
+options:
+  -h, --help  show this help message and exit
+  --yes       without asking
+",
+  "60 vault rotate": "usage: ponos vault rotate [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "60 vault set": "usage: ponos vault set [-h] [--project PROJECT]
+                       [--all-projects]
+                       [--kind {token,login,note}]
+                       [--description DESCRIPTION]
+                       [--expires EXPIRES] [--url URL]
+                       name
+
+positional arguments:
+  name                  the variable a session sees,
+                        NPM_TOKEN
+
+options:
+  -h, --help            show this help message and exit
+  --project PROJECT     a project whose sessions are given
+                        it (again for another one)
+  --all-projects        given to the sessions of every
+                        project, those added later too
+  --kind {token,login,note}
+                        token (default), login
+                        (<NAME>_USER and <NAME>_PASSWORD)
+                        or note
+  --description DESCRIPTION
+                        what it is for
+  --expires EXPIRES     when it expires, YYYY-MM-DD
+  --url URL             its site (https://…): where a
+                        login signs in, where a key is
+                        managed — given to sessions as
+                        <NAME>_URL
+",
+  "80": "usage: ponos [-h] [--version]
+             {run,daemon,list,schedules,subtypes,diagnose,projects,status,history,show,move,fix,stop,pause,resume,schedule,comment,on,edit,logs,doctor,config,extras,chats,chat,export,import,migrate,update,open,service,mcp,hook,vault,machine,computer,tailscale,notify,clean} ...
+
+Runs your tickets with Claude Code, on its own board.
+
+positional arguments:
+  {run,daemon,list,schedules,subtypes,diagnose,projects,status,history,show,move,fix,stop,pause,resume,schedule,comment,on,edit,logs,doctor,config,extras,chats,chat,export,import,migrate,update,open,service,mcp,hook,vault,machine,computer,tailscale,notify,clean}
+                        the command to run
+    run                 start now what can start (the daemon is asked, or this
+                        runs alone)
+    daemon              hold the places and fill each one as it frees (what
+                        ponos.service runs)
+    list                list the ready tickets
+    schedules           what comes back on its own, and when
+    subtypes            the sub-types of the code tickets
+    diagnose            a diagnostic ticket: find why something does not work,
+                        then the fixes
+    projects            check the project → repository mapping
+    status              daemon, console, places and queue, recent tickets
+    history             tickets already handled
+    show                a ticket's mission, result and journal (--result: the
+                        result alone)
+    move                move a ticket to another status, as the console does
+                        (for an « On » prompt); to stop a session in progress,
+                        see ponos stop
+    fix                 rebase, resolve and fix a ticket blocked on its merge:
+                        red job, conflict, base moved
+    stop                pause (or --abandon) a session in progress, one ticket
+                        or --all; none: list them
+    pause               pause Ponos as a whole: nothing new starts, nothing is
+                        merged or published
+    resume              resume Ponos after \`ponos pause\`; with a ticket, put
+                        that paused ticket back in Ready
+    schedule            hold a ticket back until a moment (\`now\` removes the
+                        date)
+    comment             comment on a ticket, as a reply from the console does
+    on                  write a ticket's « On » prompt, run at each change of
+                        its status (empty clears)
+    edit                change fields of a ticket, as the console does (an
+                        empty value clears the field)
+    logs                show a session's log (-f to follow)
+    doctor              full diagnostics
+    config              convert a configuration from an older version, or open
+                        it
+    extras              the optional extras of the environment (browser):
+                        list, add, remove
+    chats               the latest conversations of the console: id, date,
+                        title, project
+    chat                a conversation of the console as text (--tools: with
+                        the tool calls)
+    export              write this Ponos to one archive — never the vault,
+                        never a secret
+    import              read an archive of ponos export into this Ponos,
+                        merged by default
+    migrate             this Ponos moved whole to another machine — its vault
+                        included — and back
+    update              move the installation to the newest version
+    open                open a ponos:// session link
+    service             the daemon and the console: on, off, status, or run in
+                        the foreground
+    mcp                 the MCP server's keys: draw, list, revoke (default:
+                        list)
+    hook                what Claude Code runs before each tool: \`hook pre-
+                        tool-use --rules FILE\`
+    vault               Ponos's own vault: the keys sessions are given
+                        (default: list)
+    machine             the console's Machine page: \`machine totp\` draws its
+                        second factor
+    computer            computer use: the user service of Cua Driver
+                        (\`install\`, \`status\`)
+    tailscale           the console on your tailnet, the MCP connector through
+                        Funnel
+    notify              send yourself a test message, or pair a Telegram chat
+    clean               remove worktrees left by failures
+
+options:
+  -h, --help            show this help message and exit
+  --version             show program's version number and exit
+",
+  "80 chat": "usage: ponos chat [-h] [--tools] conversation
+
+positional arguments:
+  conversation  its id, as \`ponos chats\` or the console shows it
+
+options:
+  -h, --help    show this help message and exit
+  --tools       also the tool calls and what they answered
+",
+  "80 chats": "usage: ponos chats [-h] [-n NUMBER] [--search SEARCH]
+
+options:
+  -h, --help           show this help message and exit
+  -n, --number NUMBER  how many conversations (default: 20)
+  --search SEARCH      only those whose title or content mention this
+",
+  "80 clean": "usage: ponos clean [-h] [--force] [--days DAYS]
+
+options:
+  -h, --help   show this help message and exit
+  --force      remove the worktrees and scratch directories listed —
+               uncommitted changes go with them — their branches and the logs
+               older than --days, and stop the containers and processes they
+               left running; keeps a branch pushed with an open pull request,
+               or whose worktree held commits absent from the base or
+               uncommitted changes
+  --days DAYS  also drop logs older than this
+",
+  "80 comment": "usage: ponos comment [-h] ticket text [text ...]
+
+positional arguments:
+  ticket      the ticket's ID, in any form
+  text        what to say
+
+options:
+  -h, --help  show this help message and exit
+",
+  "80 computer": "usage: ponos computer [-h] [{install,status,orca}] [{on,off,status}]
+
+positional arguments:
+  {install,status,orca}
+                        \`install\` writes and starts the user service of Cua
+                        Driver; \`status\` says if it runs; \`orca on|off|status\`
+                        turns the GNOME screen reader on or off, and says if
+                        it is on
+  {on,off,status}       with \`orca\`: what to do
+
+options:
+  -h, --help            show this help message and exit
+",
+  "80 config": "usage: ponos config [-h] [--convert]
+
+options:
+  -h, --help  show this help message and exit
+  --convert   convert the file if it needs it, never open it
+",
+  "80 daemon": "usage: ponos daemon [-h] [--dry-run]
+
+options:
+  -h, --help  show this help message and exit
+  --dry-run   show without changing anything
+",
+  "80 diagnose": "usage: ponos diagnose [-h] [--project PROJECT] [--draft] symptom [symptom ...]
+
+positional arguments:
+  symptom            what does not work, as you would say it
+
+options:
+  -h, --help         show this help message and exit
+  --project PROJECT  the project it is about, by name or id
+  --draft            leave it in the drafts rather than ready
+",
+  "80 doctor": "usage: ponos doctor [-h] [--tighten]
+
+options:
+  -h, --help  show this help message and exit
+  --tighten   only close the state directory to other accounts: modes change,
+              nothing is removed
+",
+  "80 edit": "usage: ponos edit [-h] [--title TITLE] [--body BODY] [--on ON]
+                  [--priority PRIORITY] [--model MODEL] [--effort EFFORT]
+                  [--validation VALIDATION] [--project PROJECT] [--type KIND]
+                  [--subtype SUBTYPE] [--at SCHEDULED] [--after AFTER]
+                  ticket
+
+positional arguments:
+  ticket                the ticket's ID, in any form
+
+options:
+  -h, --help            show this help message and exit
+  --title TITLE         the title
+  --body BODY           the mission, replaced whole (\`-\` reads it from stdin)
+  --on ON               the « On » prompt
+  --priority PRIORITY   a score from 0 to 100
+  --model MODEL         the model of the next session
+  --effort EFFORT       how hard the next session thinks: low, medium, high,
+                        xhigh (max is written xhigh: only the console chooses
+                        it)
+  --validation VALIDATION
+                        inherit, forced or free
+  --project PROJECT     a project's name or id
+  --type KIND           code, writing, external, publication…
+  --subtype SUBTYPE     a code ticket's sub-type
+  --at SCHEDULED        hold it back until then: "demain 9h", "+2d"
+  --after AFTER         the tickets it waits for, all of them, separated by
+                        commas: PON-36,PON-35 (empty: none) — a ready ticket
+                        waits until they are done or validated
+",
+  "80 export": "usage: ponos export [-h] [--tickets | --no-tickets] [--conversations]
+                    [--skip {settings,projects,context,memories,goals,schedules,ideas,skills}]
+                    [-o OUTPUT]
+
+options:
+  -h, --help            show this help message and exit
+  --tickets, --no-tickets
+                        with the tickets, their comments and history (the
+                        default), or without
+  --conversations       also the conversations with the assistant
+  --skip {settings,projects,context,memories,goals,schedules,ideas,skills}
+                        leave a category out; may be given more than once
+  -o, --output OUTPUT   the file, or the folder, to write
+",
+  "80 extras": "usage: ponos extras [-h] {list,add,remove} [extra]
+
+positional arguments:
+  {list,add,remove}  what to do
+  extra              browser
+
+options:
+  -h, --help         show this help message and exit
+",
+  "80 fix": "usage: ponos fix [-h] [--choice TEXT] ticket
+
+The console's « Rebase, resolve and fix »: a session takes the pull request's
+branch up again, rebases it, resolves its conflicts and fixes its red jobs,
+then the ticket goes the usual way, validation then merge. Twice at most per
+ticket.
+
+positional arguments:
+  ticket         the ticket's ID, in any form
+
+options:
+  -h, --help     show this help message and exit
+  --choice TEXT  for a conflict that needs a choice: what to keep, "keep
+                 main's version"
+",
+  "80 history": "usage: ponos history [-h] [-n NUMBER] [--csv] [--project PROJECT]
+                     [--month MONTH] [--since SINCE] [--to TO]
+
+options:
+  -h, --help           show this help message and exit
+  -n, --number NUMBER  how many tickets to show (default: 20)
+  --csv                every session of a period as CSV, to re-bill a project
+                       (see --project, --month)
+  --project PROJECT    with --csv: only this project's sessions
+  --month MONTH        with --csv: a month, 2026-10
+  --since SINCE        with --csv: first day, 2026-10-01 (default: 30 days
+                       ago)
+  --to TO              with --csv: last day (default: today)
+",
+  "80 hook": "usage: ponos hook [-h] --rules RULES {pre-tool-use}
+
+positional arguments:
+  {pre-tool-use}  the hook's event
+
+options:
+  -h, --help      show this help message and exit
+  --rules RULES   the session's rules file (guards.py)
+",
+  "80 import": "usage: ponos import [-h] [--dry-run] [--replace] [--yes]
+                    [--only {settings,projects,context,memories,goals,schedules,ideas,skills,tickets,conversations}]
+                    archive
+
+positional arguments:
+  archive               the .zip ponos export wrote
+
+options:
+  -h, --help            show this help message and exit
+  --dry-run             say what would be imported, write nothing
+  --replace             empty the chosen categories first (ponos.db is copied
+                        beside itself before)
+  --yes                 confirm --replace without asking
+  --only {settings,projects,context,memories,goals,schedules,ideas,skills,tickets,conversations}
+                        import this category only; may be given more than once
+",
+  "80 list": "usage: ponos list [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "80 logs": "usage: ponos logs [-h] [-f] [--raw] [--runs] [--service] [ticket]
+
+positional arguments:
+  ticket        the ticket's ID, in any form
+
+options:
+  -h, --help    show this help message and exit
+  -f, --follow  keep printing what is written, until Ctrl-C
+  --raw         the raw JSON stream
+  --runs        list the ticket's runs from the local journal
+  --service     the runner's and the console's own log, ponos.log, instead of
+                a session
+",
+  "80 machine": "usage: ponos machine [-h] {totp} ...
+
+positional arguments:
+  {totp}      what to do
+    totp      draw a TOTP secret, asked before the desktop or the shell opens
+
+options:
+  -h, --help  show this help message and exit
+",
+  "80 machine totp": "usage: ponos machine totp [-h] [--label LABEL] [--off]
+
+options:
+  -h, --help     show this help message and exit
+  --label LABEL  the name the authenticator app shows
+  --off          remove it: no second factor
+",
+  "80 mcp": "usage: ponos mcp [-h] {token,revoke,list} ...
+
+positional arguments:
+  {token,revoke,list}  what to do (default: list)
+    token              draw a token for Claude Code
+    revoke             take back every key of one client
+    list               the clients, and the last writes they asked for
+
+options:
+  -h, --help           show this help message and exit
+",
+  "80 mcp list": "usage: ponos mcp list [-h] [-n NUMBER]
+
+options:
+  -h, --help           show this help message and exit
+  -n, --number NUMBER  how many writes to show (default: 20)
+",
+  "80 mcp revoke": "usage: ponos mcp revoke [-h] client
+
+positional arguments:
+  client      the client's id, as \`ponos mcp list\` shows it
+
+options:
+  -h, --help  show this help message and exit
+",
+  "80 mcp token": "usage: ponos mcp token [-h] [--name NAME] [--read-only]
+
+options:
+  -h, --help   show this help message and exit
+  --name NAME  who it is for, as the journal will say it
+  --read-only  read, never write
+",
+  "80 migrate": "usage: ponos migrate [-h] {check,export,import} ...
+
+positional arguments:
+  {check,export,import}
+                        what to do (default: check)
+    check               what stands in the way, the worktrees, the recurrences
+                        to look at again
+    export              write this Ponos, secrets included, to one .tar.gz —
+                        sessions stopped
+    import              replace this Ponos with an archive of migrate export;
+                        left paused
+
+options:
+  -h, --help            show this help message and exit
+",
+  "80 migrate check": "usage: ponos migrate check [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "80 migrate export": "usage: ponos migrate export [-h] [-o OUTPUT]
+
+options:
+  -h, --help           show this help message and exit
+  -o, --output OUTPUT  the file, or the folder, to write
+",
+  "80 migrate import": "usage: ponos migrate import [-h] [--dry-run] [--yes] archive
+
+positional arguments:
+  archive     the .tar.gz ponos migrate export wrote
+
+options:
+  -h, --help  show this help message and exit
+  --dry-run   say what the import would do, write nothing
+  --yes       confirm without asking
+",
+  "80 move": "usage: ponos move [-h] [--from STATUS] [--at WHEN] ticket status
+
+positional arguments:
+  ticket         the ticket's ID, in any form
+  status         draft, ready, paused, cancelled, review, done…
+
+options:
+  -h, --help     show this help message and exit
+  --from STATUS  refuse unless the ticket is still in this status
+  --at WHEN      hold it back until then: "2026-11-21 09:00", "demain 9h",
+                 "+2d"
+",
+  "80 notify": "usage: ponos notify [-h] [--pair] [--digest] [message]
+
+positional arguments:
+  message     what to send (default: a test line)
+
+options:
+  -h, --help  show this help message and exit
+  --pair      find the Telegram chat id and save it
+  --digest    send the digest of the period under way now
+",
+  "80 on": "usage: ponos on [-h] ticket [prompt ...]
+
+positional arguments:
+  ticket      the ticket's ID, in any form
+  prompt      what to run at each change; none clears it
+
+options:
+  -h, --help  show this help message and exit
+",
+  "80 open": "usage: ponos open [-h] uri
+
+positional arguments:
+  uri         ponos://session/<id>?cwd=<path>
+
+options:
+  -h, --help  show this help message and exit
+",
+  "80 pause": "usage: ponos pause [-h] [--now] [--until WHEN [WHEN ...]] [--yes]
+
+Pause Ponos as the console's Pause button does: the sessions in flight finish
+(or, with --now, are paused too, their work saved), nothing new starts,
+nothing is merged or published; recurring tickets are still born and wait. The
+console and the chat stay up. \`ponos resume\` starts again.
+
+options:
+  -h, --help            show this help message and exit
+  --now                 pause the sessions in flight too, their work saved
+  --until WHEN [WHEN ...]
+                        resume on its own then: "+1h", "demain 9h",
+                        "2026-12-01 09:00" — none: by hand
+  --yes                 do not ask to confirm --now
+",
+  "80 projects": "usage: ponos projects [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "80 resume": "usage: ponos resume [-h] [ticket]
+
+positional arguments:
+  ticket      a paused ticket's ID, in any form — none: Ponos itself
+
+options:
+  -h, --help  show this help message and exit
+",
+  "80 run": "usage: ponos run [-h] [--ticket TICKET] [--force] [--limit LIMIT] [--dry-run]
+
+options:
+  -h, --help       show this help message and exit
+  --ticket TICKET  URL or ID of one ticket, whatever its status
+  --force          with --ticket: take a place past the limit when none is
+                   free, once
+  --limit LIMIT    maximum number of tickets for this run
+  --dry-run        show without changing anything
+",
+  "80 schedule": "usage: ponos schedule [-h] ticket when [when ...]
+
+positional arguments:
+  ticket      the ticket's ID, in any form
+  when        "2026-11-21 09:00", "demain 9h", "lundi 9h", "+2h", "+2d", or
+              now
+
+options:
+  -h, --help  show this help message and exit
+",
+  "80 schedules": "usage: ponos schedules [-h] [--run NAME] [--force]
+
+options:
+  -h, --help  show this help message and exit
+  --run NAME  make its ticket now, without waiting
+  --force     with --run: even if the last one is still open
+",
+  "80 service": "usage: ponos service [-h] {on,off,status,run} ...
+
+positional arguments:
+  {on,off,status,run}  what to do (default: status)
+    on                 write the units, (re)start the daemon and the console
+    off                stop the daemon, the console and the Tailscale doors
+    status             the state of the systemd units
+    run                the web console in this terminal: board, command line
+                       and chat
+
+options:
+  -h, --help           show this help message and exit
+",
+  "80 service off": "usage: ponos service off [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "80 service on": "usage: ponos service on [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "80 service run": "usage: ponos service run [-h] [--host HOST] [--port PORT] [--print-token]
+                         [--sign-out-everywhere]
+
+options:
+  -h, --help            show this help message and exit
+  --host HOST           what to bind (default: web.host, 127.0.0.1)
+  --port PORT           what port to listen on (default: web.port)
+  --print-token         print the console's token and exit
+  --sign-out-everywhere
+                        end every browser's and every OAuth connector's sign-
+                        in to the console, and exit
+",
+  "80 service status": "usage: ponos service status [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "80 show": "usage: ponos show [-h] [--result] ticket
+
+positional arguments:
+  ticket      the ticket's ID, in any form
+
+options:
+  -h, --help  show this help message and exit
+  --result    print the result alone, as it is
+",
+  "80 status": "usage: ponos status [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "80 stop": "usage: ponos stop [-h] [--abandon] [--all] [--yes] [ticket]
+
+Stop a session the way the console's buttons do: the session ends, the
+worktree is saved on its branch (or removed with --abandon), the ticket says
+so. Without a ticket nor --all, lists what is in progress and stops nothing.
+
+positional arguments:
+  ticket      the ticket's ID, in any form
+
+options:
+  -h, --help  show this help message and exit
+  --abandon   abandon the ticket and remove its worktree
+  --all       pause every session in progress
+  --yes       do not ask to confirm
+",
+  "80 subtypes": "usage: ponos subtypes [-h] [--backfill] [--dry-run] [--all]
+
+options:
+  -h, --help  show this help message and exit
+  --backfill  fill the empty ones from the title's prefix
+  --dry-run   with --backfill: write nothing
+  --all       with --backfill: done and cancelled tickets too — their closing
+              date in the statistics becomes today
+",
+  "80 tailscale": "usage: ponos tailscale [-h] [--interval INTERVAL]
+                       [{status,apply,enable,disable,watch}]
+
+positional arguments:
+  {status,apply,enable,disable,watch}
+                        status (default), apply once, enable the unit, disable
+                        and withdraw, or watch
+
+options:
+  -h, --help            show this help message and exit
+  --interval INTERVAL   seconds between two looks (watch)
+",
+  "80 update": "usage: ponos update [-h] [--check] [--environment] [--node [ARCHIVE]] [--back]
+
+options:
+  -h, --help        show this help message and exit
+  --check           say what is available, change nothing
+  --environment     make the environment of the version in use again, and
+                    nothing else
+  --node [ARCHIVE]  move to the version of Ponos that runs on Node: the
+                    newest, or this archive
+  --back            go back from it to the last version that ran on Python
+",
+  "80 vault": "usage: ponos vault [-h] {list,set,rm,rotate} ...
+
+positional arguments:
+  {list,set,rm,rotate}  what to do (default: list)
+    list                the entries, without their values
+    set                 keep a value, read from stdin or asked without echo —
+                        never an argument
+    rm                  remove an entry, for good
+    rotate              seal every entry again under a new key
+
+options:
+  -h, --help            show this help message and exit
+",
+  "80 vault list": "usage: ponos vault list [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "80 vault rm": "usage: ponos vault rm [-h] [--yes] name
+
+positional arguments:
+  name        the entry's name
+
+options:
+  -h, --help  show this help message and exit
+  --yes       without asking
+",
+  "80 vault rotate": "usage: ponos vault rotate [-h]
+
+options:
+  -h, --help  show this help message and exit
+",
+  "80 vault set": "usage: ponos vault set [-h] [--project PROJECT] [--all-projects]
+                       [--kind {token,login,note}] [--description DESCRIPTION]
+                       [--expires EXPIRES] [--url URL]
+                       name
+
+positional arguments:
+  name                  the variable a session sees, NPM_TOKEN
+
+options:
+  -h, --help            show this help message and exit
+  --project PROJECT     a project whose sessions are given it (again for
+                        another one)
+  --all-projects        given to the sessions of every project, those added
+                        later too
+  --kind {token,login,note}
+                        token (default), login (<NAME>_USER and
+                        <NAME>_PASSWORD) or note
+  --description DESCRIPTION
+                        what it is for
+  --expires EXPIRES     when it expires, YYYY-MM-DD
+  --url URL             its site (https://…): where a login signs in, where a
+                        key is managed — given to sessions as <NAME>_URL
+",
+}
+`;
+
+exports[`the verbs, in the order the console's command bar shows them 1`] = `
+[
+  "chat",
+  "chats",
+  "clean",
+  "comment",
+  "computer",
+  "config",
+  "daemon",
+  "diagnose",
+  "doctor",
+  "edit",
+  "export",
+  "extras",
+  "fix",
+  "history",
+  "hook",
+  "import",
+  "list",
+  "logs",
+  "machine",
+  "mcp",
+  "migrate",
+  "move",
+  "notify",
+  "on",
+  "open",
+  "pause",
+  "projects",
+  "resume",
+  "run",
+  "schedule",
+  "schedules",
+  "service",
+  "show",
+  "status",
+  "stop",
+  "subtypes",
+  "tailscale",
+  "update",
+  "vault",
+]
+`;

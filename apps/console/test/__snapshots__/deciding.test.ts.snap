@@ -5860,582 +5860,7 @@ exports[`an idea > those with no score are scored once asked, the ceiling said f
 }
 `;
 
-exports[`the discussion of a ticket > a change asked for sends the ticket back to work, once > POST /api/tickets/e95dc56026ff481e838b39617bd73c43/revise 1`] = `
-{
-  "body": {
-    "error": "say what to change",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the discussion of a ticket > a change asked for sends the ticket back to work, once > POST /api/tickets/e95dc56026ff481e838b39617bd73c43/revise 2`] = `
-{
-  "body": {
-    "column": "ready",
-    "created": [],
-    "id": "e95dc56026ff481e838b39617bd73c43",
-    "status": "ready",
-    "sync": "pending",
-    "told": [
-      "Modification demandée sur le résultat — Plus court.
-Merci. Garde ce qui n'est pas demandé ; le résultat rendu en est une nouvelle version.",
-    ],
-  },
-  "status": 200,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the discussion of a ticket > a change asked for sends the ticket back to work, once > POST /api/tickets/e95dc56026ff481e838b39617bd73c43/revise 3`] = `
-{
-  "body": {
-    "error": "the ticket is ready: ask for the change once it is back",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the discussion of a ticket > a run that is not there, or of a ticket at work, starts nothing again > POST /api/runs/1/fork 1`] = `
-{
-  "body": {
-    "error": "this ticket is in progress: stop it before starting again from one of its steps",
-  },
-  "status": 409,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the discussion of a ticket > a run that is not there, or of a ticket at work, starts nothing again > POST /api/runs/1/fork 2`] = `
-{
-  "body": {
-    "error": "position: Input should be a valid integer, unable to parse string as an integer",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the discussion of a ticket > a run that is not there, or of a ticket at work, starts nothing again > POST /api/runs/999/fork 1`] = `
-{
-  "body": {
-    "error": "no such run: 999",
-  },
-  "status": 404,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the discussion of a ticket > an answer goes under the question it answers, spelled out > GET /api/tickets/4b673dad6def471fb3cb264f8784af08/audit 1`] = `
-{
-  "body": {
-    "entries": [
-      {
-        "action": "told",
-        "at": "MOMENT",
-        "detail": "",
-        "email": "",
-        "who": "",
-      },
-    ],
-  },
-  "status": 200,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the discussion of a ticket > an answer goes under the question it answers, spelled out > GET /api/tickets/b094568600b84d89a68dbc455301dde0/talk 1`] = `
-{
-  "body": {
-    "id": "b094568600b84d89a68dbc455301dde0",
-    "mention": "@claude",
-    "messages": [
-      {
-        "at": "MOMENT",
-        "role": "runner",
-        "text": "🙋 Bloqué
-deux choix
-Où ?
-1. Dokploy · 2. Vercel",
-      },
-    ],
-    "waiting": true,
-  },
-  "status": 200,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the discussion of a ticket > an answer goes under the question it answers, spelled out > GET /api/tickets/b094568600b84d89a68dbc455301dde0/talk 2`] = `
-{
-  "body": {
-    "id": "b094568600b84d89a68dbc455301dde0",
-    "mention": "@claude",
-    "messages": [
-      {
-        "at": "MOMENT",
-        "role": "runner",
-        "text": "🙋 Bloqué
-deux choix
-Où ?
-1. Dokploy · 2. Vercel",
-      },
-      {
-        "at": "MOMENT",
-        "role": "you",
-        "text": "Option 2 : Vercel.",
-      },
-    ],
-    "waiting": false,
-  },
-  "status": 200,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the discussion of a ticket > an answer goes under the question it answers, spelled out > POST /api/tickets/4b673dad6def471fb3cb264f8784af08/talk 1`] = `
-{
-  "body": {
-    "at": "MOMENT",
-    "role": "you",
-    "text": "Une remarque.
-Sur deux lignes.",
-  },
-  "status": 200,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the discussion of a ticket > an answer goes under the question it answers, spelled out > POST /api/tickets/4b673dad6def471fb3cb264f8784af08/talk 2`] = `
-{
-  "body": {
-    "error": "nothing to say",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the discussion of a ticket > an answer goes under the question it answers, spelled out > POST /api/tickets/b094568600b84d89a68dbc455301dde0/talk 1`] = `
-{
-  "body": {
-    "at": "MOMENT",
-    "role": "you",
-    "text": "2",
-  },
-  "status": 200,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the schedule of the ideas > is read with the projects it covers, one put away aside > GET /api/ideas/schedule 1`] = `
-{
-  "body": {
-    "last": null,
-    "next": "",
-    "problem": "",
-    "projects": [
-      {
-        "enabled": false,
-        "id": "4aa818b6e2f14c7ba59097ba48f84a73",
-        "name": "Boutique",
-        "own": false,
-      },
-      {
-        "enabled": true,
-        "id": "00000000000000000000000000000001",
-        "name": "Sans projet",
-        "own": null,
-      },
-      {
-        "enabled": true,
-        "id": "DRAWN-1",
-        "name": "Un site",
-        "own": null,
-      },
-      {
-        "enabled": true,
-        "id": "DRAWN-2",
-        "name": "x",
-        "own": null,
-      },
-    ],
-    "running": false,
-    "settings": {
-      "at": "09:00",
-      "budget_usd": 0,
-      "cron": "",
-      "day": "Monday",
-      "every_hours": 6,
-      "model": "haiku",
-      "notify": false,
-      "per_batch": 10,
-      "schedule": "off",
-      "scope": "all",
-      "skip_above": 20,
-      "workspace": false,
-    },
-    "timezone": "Europe/Paris",
-  },
-  "status": 200,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the schedule of the ideas > is saved whole into the file, and the projects ticked replace what each said > POST /api/ideas/schedule 1`] = `
-{
-  "body": {
-    "last": null,
-    "next": "MOMENT",
-    "problem": "",
-    "projects": [
-      {
-        "enabled": true,
-        "id": "4aa818b6e2f14c7ba59097ba48f84a73",
-        "name": "Boutique",
-        "own": null,
-      },
-      {
-        "enabled": false,
-        "id": "00000000000000000000000000000001",
-        "name": "Sans projet",
-        "own": null,
-      },
-      {
-        "enabled": false,
-        "id": "DRAWN-1",
-        "name": "Un site",
-        "own": null,
-      },
-      {
-        "enabled": false,
-        "id": "DRAWN-2",
-        "name": "x",
-        "own": null,
-      },
-    ],
-    "running": false,
-    "saved": [
-      "runner.ideas_schedule",
-      "runner.ideas_day",
-      "runner.ideas_cron",
-      "runner.ideas_scope",
-      "runner.ideas_workspace",
-      "runner.ideas_per_batch",
-      "runner.ideas_skip_above",
-      "runner.ideas_notify",
-      "runner.ideas_model",
-      "runner.ideas_budget_usd",
-      "runner.ideas_projects",
-    ],
-    "settings": {
-      "at": "09:00",
-      "budget_usd": 1.5,
-      "cron": "0 9 * * 1-5",
-      "day": "Friday",
-      "every_hours": 6,
-      "model": "sonnet",
-      "notify": true,
-      "per_batch": 5,
-      "schedule": "cron",
-      "scope": "selected",
-      "skip_above": 8,
-      "workspace": true,
-    },
-    "timezone": "Europe/Paris",
-  },
-  "status": 200,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the schedule of the ideas > is saved whole into the file, and the projects ticked replace what each said > POST /api/ideas/schedule 2`] = `
-{
-  "body": {
-    "last": null,
-    "next": "",
-    "problem": "",
-    "projects": [
-      {
-        "enabled": false,
-        "id": "4aa818b6e2f14c7ba59097ba48f84a73",
-        "name": "Boutique",
-        "own": null,
-      },
-      {
-        "enabled": false,
-        "id": "00000000000000000000000000000001",
-        "name": "Sans projet",
-        "own": null,
-      },
-      {
-        "enabled": false,
-        "id": "DRAWN-1",
-        "name": "Un site",
-        "own": null,
-      },
-      {
-        "enabled": false,
-        "id": "DRAWN-2",
-        "name": "x",
-        "own": null,
-      },
-    ],
-    "running": false,
-    "saved": [
-      "runner.ideas_schedule",
-      "runner.ideas_budget_usd",
-      "runner.ideas_projects",
-    ],
-    "settings": {
-      "at": "09:00",
-      "budget_usd": 0,
-      "cron": "0 9 * * 1-5",
-      "day": "Friday",
-      "every_hours": 6,
-      "model": "sonnet",
-      "notify": true,
-      "per_batch": 5,
-      "schedule": "off",
-      "scope": "selected",
-      "skip_above": 8,
-      "workspace": true,
-    },
-    "timezone": "Europe/Paris",
-  },
-  "status": 200,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the schedule of the ideas > is saved whole into the file, and the projects ticked replace what each said > POST /api/ideas/schedule 3`] = `
-{
-  "body": {
-    "last": null,
-    "next": "",
-    "problem": "",
-    "projects": [
-      {
-        "enabled": false,
-        "id": "4aa818b6e2f14c7ba59097ba48f84a73",
-        "name": "Boutique",
-        "own": null,
-      },
-      {
-        "enabled": false,
-        "id": "00000000000000000000000000000001",
-        "name": "Sans projet",
-        "own": null,
-      },
-      {
-        "enabled": false,
-        "id": "DRAWN-1",
-        "name": "Un site",
-        "own": null,
-      },
-      {
-        "enabled": false,
-        "id": "DRAWN-2",
-        "name": "x",
-        "own": null,
-      },
-    ],
-    "running": false,
-    "saved": [],
-    "settings": {
-      "at": "09:00",
-      "budget_usd": 0,
-      "cron": "0 9 * * 1-5",
-      "day": "Friday",
-      "every_hours": 6,
-      "model": "sonnet",
-      "notify": true,
-      "per_batch": 5,
-      "schedule": "off",
-      "scope": "selected",
-      "skip_above": 8,
-      "workspace": true,
-    },
-    "timezone": "Europe/Paris",
-  },
-  "status": 200,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the schedule of the ideas > refuses {"budget_usd":"lots"}, and writes nothing > POST /api/ideas/schedule 1`] = `
-{
-  "body": {
-    "error": "The budget: “lots” is not an amount",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the schedule of the ideas > refuses {"budget_usd":-1}, and writes nothing > POST /api/ideas/schedule 1`] = `
-{
-  "body": {
-    "error": "The budget: 0 or more",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the schedule of the ideas > refuses {"budget_usd":null}, and writes nothing > POST /api/ideas/schedule 1`] = `
-{
-  "body": {
-    "error": "The budget: “None” is not an amount",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the schedule of the ideas > refuses {"cron":"nope","schedule":"cron"}, and writes nothing > POST /api/ideas/schedule 1`] = `
-{
-  "body": {
-    "error": "“nope” is not a cron line — five fields: minute hour day month weekday",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the schedule of the ideas > refuses {"day":"Someday"}, and writes nothing > POST /api/ideas/schedule 1`] = `
-{
-  "body": {
-    "error": "On which day: one of Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the schedule of the ideas > refuses {"every_hours":1.5}, and writes nothing > POST /api/ideas/schedule 1`] = `
-{
-  "body": {
-    "error": "Every: a number",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the schedule of the ideas > refuses {"notify":"yes"}, and writes nothing > POST /api/ideas/schedule 1`] = `
-{
-  "body": {
-    "error": "Tell me about new ideas: yes or no",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the schedule of the ideas > refuses {"per_batch":0}, and writes nothing > POST /api/ideas/schedule 1`] = `
-{
-  "body": {
-    "error": "Ideas per pass and per project: 1 at the least",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the schedule of the ideas > refuses {"per_batch":99}, and writes nothing > POST /api/ideas/schedule 1`] = `
-{
-  "body": {
-    "error": "Ideas per pass and per project: 20 at the most",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the schedule of the ideas > refuses {"projects":"4aa818b6e2f14c7ba59097ba48f84a73"}, and writes nothing > POST /api/ideas/schedule 1`] = `
-{
-  "body": {
-    "error": "The projects: a list",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the schedule of the ideas > refuses {"schedule":"daily","at":"tôt"}, and writes nothing > POST /api/ideas/schedule 1`] = `
-{
-  "body": {
-    "error": "“tôt” is not an hour — write it as 09:00",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the schedule of the ideas > refuses {"schedule":"sometimes"}, and writes nothing > POST /api/ideas/schedule 1`] = `
-{
-  "body": {
-    "error": "How often: one of off, every_4h, daily, weekly, hours, cron",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the schedule of the ideas > refuses {"scope":"some"}, and writes nothing > POST /api/ideas/schedule 1`] = `
-{
-  "body": {
-    "error": "Which projects: one of all, selected",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the schedule of the ideas > refuses {"skip_above":"beaucoup"}, and writes nothing > POST /api/ideas/schedule 1`] = `
-{
-  "body": {
-    "error": "Skip a project that has this many new ideas: “beaucoup” is not a number",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the two boards hold the same rows > audit 1`] = `
+exports[`the board holds the rows it held > audit 1`] = `
 [
   {
     "action": "decided",
@@ -6611,17 +6036,17 @@ exports[`the two boards hold the same rows > audit 1`] = `
 ]
 `;
 
-exports[`the two boards hold the same rows > base_repairs 1`] = `[]`;
+exports[`the board holds the rows it held > base_repairs 1`] = `[]`;
 
-exports[`the two boards hold the same rows > base_waits 1`] = `[]`;
+exports[`the board holds the rows it held > base_waits 1`] = `[]`;
 
-exports[`the two boards hold the same rows > billing_holds 1`] = `[]`;
+exports[`the board holds the rows it held > billing_holds 1`] = `[]`;
 
-exports[`the two boards hold the same rows > billing_waits 1`] = `[]`;
+exports[`the board holds the rows it held > billing_waits 1`] = `[]`;
 
-exports[`the two boards hold the same rows > board_comments 1`] = `[]`;
+exports[`the board holds the rows it held > board_comments 1`] = `[]`;
 
-exports[`the two boards hold the same rows > board_pages 1`] = `
+exports[`the board holds the rows it held > board_pages 1`] = `
 [
   {
     "body": "",
@@ -6773,27 +6198,27 @@ Vraiment.",
 ]
 `;
 
-exports[`the two boards hold the same rows > browser_holds 1`] = `[]`;
+exports[`the board holds the rows it held > browser_holds 1`] = `[]`;
 
-exports[`the two boards hold the same rows > chats 1`] = `[]`;
+exports[`the board holds the rows it held > chats 1`] = `[]`;
 
-exports[`the two boards hold the same rows > ci 1`] = `[]`;
+exports[`the board holds the rows it held > ci 1`] = `[]`;
 
-exports[`the two boards hold the same rows > claims 1`] = `[]`;
+exports[`the board holds the rows it held > claims 1`] = `[]`;
 
-exports[`the two boards hold the same rows > digests 1`] = `[]`;
+exports[`the board holds the rows it held > digests 1`] = `[]`;
 
-exports[`the two boards hold the same rows > forks 1`] = `[]`;
+exports[`the board holds the rows it held > forks 1`] = `[]`;
 
-exports[`the two boards hold the same rows > held 1`] = `[]`;
+exports[`the board holds the rows it held > held 1`] = `[]`;
 
-exports[`the two boards hold the same rows > history 1`] = `[]`;
+exports[`the board holds the rows it held > history 1`] = `[]`;
 
-exports[`the two boards hold the same rows > hook_events 1`] = `[]`;
+exports[`the board holds the rows it held > hook_events 1`] = `[]`;
 
-exports[`the two boards hold the same rows > hooks 1`] = `[]`;
+exports[`the board holds the rows it held > hooks 1`] = `[]`;
 
-exports[`the two boards hold the same rows > idea_batches 1`] = `
+exports[`the board holds the rows it held > idea_batches 1`] = `
 [
   {
     "cost_usd": 0.03,
@@ -6818,11 +6243,11 @@ exports[`the two boards hold the same rows > idea_batches 1`] = `
 ]
 `;
 
-exports[`the two boards hold the same rows > idea_passes 1`] = `[]`;
+exports[`the board holds the rows it held > idea_passes 1`] = `[]`;
 
-exports[`the two boards hold the same rows > idea_plan 1`] = `[]`;
+exports[`the board holds the rows it held > idea_plan 1`] = `[]`;
 
-exports[`the two boards hold the same rows > ideas 1`] = `
+exports[`the board holds the rows it held > ideas 1`] = `
 [
   {
     "author": "",
@@ -7032,15 +6457,15 @@ Vraiment.",
 ]
 `;
 
-exports[`the two boards hold the same rows > kind_switches 1`] = `[]`;
+exports[`the board holds the rows it held > kind_switches 1`] = `[]`;
 
-exports[`the two boards hold the same rows > library_files 1`] = `[]`;
+exports[`the board holds the rows it held > library_files 1`] = `[]`;
 
-exports[`the two boards hold the same rows > machine_openings 1`] = `[]`;
+exports[`the board holds the rows it held > machine_openings 1`] = `[]`;
 
-exports[`the two boards hold the same rows > mcp_calls 1`] = `[]`;
+exports[`the board holds the rows it held > mcp_calls 1`] = `[]`;
 
-exports[`the two boards hold the same rows > mcp_clients 1`] = `
+exports[`the board holds the rows it held > mcp_clients 1`] = `
 [
   {
     "created_at": "MOMENT",
@@ -7059,7 +6484,7 @@ exports[`the two boards hold the same rows > mcp_clients 1`] = `
 ]
 `;
 
-exports[`the two boards hold the same rows > mcp_tokens 1`] = `
+exports[`the board holds the rows it held > mcp_tokens 1`] = `
 [
   {
     "client": "local-a8ef3e0c",
@@ -7086,13 +6511,13 @@ exports[`the two boards hold the same rows > mcp_tokens 1`] = `
 ]
 `;
 
-exports[`the two boards hold the same rows > memories 1`] = `[]`;
+exports[`the board holds the rows it held > memories 1`] = `[]`;
 
-exports[`the two boards hold the same rows > memory_options 1`] = `[]`;
+exports[`the board holds the rows it held > memory_options 1`] = `[]`;
 
-exports[`the two boards hold the same rows > mends 1`] = `[]`;
+exports[`the board holds the rows it held > mends 1`] = `[]`;
 
-exports[`the two boards hold the same rows > migrations 1`] = `
+exports[`the board holds the rows it held > migrations 1`] = `
 [
   {
     "at": "MOMENT",
@@ -7385,19 +6810,19 @@ exports[`the two boards hold the same rows > migrations 1`] = `
 ]
 `;
 
-exports[`the two boards hold the same rows > network_retries 1`] = `[]`;
+exports[`the board holds the rows it held > network_retries 1`] = `[]`;
 
-exports[`the two boards hold the same rows > notifications 1`] = `[]`;
+exports[`the board holds the rows it held > notifications 1`] = `[]`;
 
-exports[`the two boards hold the same rows > occurrences 1`] = `[]`;
+exports[`the board holds the rows it held > occurrences 1`] = `[]`;
 
-exports[`the two boards hold the same rows > phases 1`] = `[]`;
+exports[`the board holds the rows it held > phases 1`] = `[]`;
 
-exports[`the two boards hold the same rows > places 1`] = `[]`;
+exports[`the board holds the rows it held > places 1`] = `[]`;
 
-exports[`the two boards hold the same rows > pr_reviews 1`] = `[]`;
+exports[`the board holds the rows it held > pr_reviews 1`] = `[]`;
 
-exports[`the two boards hold the same rows > project_settings 1`] = `
+exports[`the board holds the rows it held > project_settings 1`] = `
 [
   {
     "name": "Archivé",
@@ -7407,19 +6832,19 @@ exports[`the two boards hold the same rows > project_settings 1`] = `
 ]
 `;
 
-exports[`the two boards hold the same rows > push_subscriptions 1`] = `[]`;
+exports[`the board holds the rows it held > push_subscriptions 1`] = `[]`;
 
-exports[`the two boards hold the same rows > rebases 1`] = `[]`;
+exports[`the board holds the rows it held > rebases 1`] = `[]`;
 
-exports[`the two boards hold the same rows > reply_log 1`] = `[]`;
+exports[`the board holds the rows it held > reply_log 1`] = `[]`;
 
-exports[`the two boards hold the same rows > reply_stops 1`] = `[]`;
+exports[`the board holds the rows it held > reply_stops 1`] = `[]`;
 
-exports[`the two boards hold the same rows > reviewed_heads 1`] = `[]`;
+exports[`the board holds the rows it held > reviewed_heads 1`] = `[]`;
 
-exports[`the two boards hold the same rows > reworks 1`] = `[]`;
+exports[`the board holds the rows it held > reworks 1`] = `[]`;
 
-exports[`the two boards hold the same rows > runs 1`] = `
+exports[`the board holds the rows it held > runs 1`] = `
 [
   {
     "agent": "",
@@ -7449,21 +6874,21 @@ exports[`the two boards hold the same rows > runs 1`] = `
 ]
 `;
 
-exports[`the two boards hold the same rows > schedule_slots 1`] = `[]`;
+exports[`the board holds the rows it held > schedule_slots 1`] = `[]`;
 
-exports[`the two boards hold the same rows > schedules_to_review 1`] = `[]`;
+exports[`the board holds the rows it held > schedules_to_review 1`] = `[]`;
 
-exports[`the two boards hold the same rows > sessions 1`] = `[]`;
+exports[`the board holds the rows it held > sessions 1`] = `[]`;
 
-exports[`the two boards hold the same rows > skill_files 1`] = `[]`;
+exports[`the board holds the rows it held > skill_files 1`] = `[]`;
 
-exports[`the two boards hold the same rows > skills 1`] = `[]`;
+exports[`the board holds the rows it held > skills 1`] = `[]`;
 
-exports[`the two boards hold the same rows > spending 1`] = `[]`;
+exports[`the board holds the rows it held > spending 1`] = `[]`;
 
-exports[`the two boards hold the same rows > steps 1`] = `[]`;
+exports[`the board holds the rows it held > steps 1`] = `[]`;
 
-exports[`the two boards hold the same rows > sync_journal 1`] = `
+exports[`the board holds the rows it held > sync_journal 1`] = `
 [
   {
     "at": "MOMENT",
@@ -7558,9 +6983,9 @@ exports[`the two boards hold the same rows > sync_journal 1`] = `
 ]
 `;
 
-exports[`the two boards hold the same rows > ticket_after 1`] = `[]`;
+exports[`the board holds the rows it held > ticket_after 1`] = `[]`;
 
-exports[`the two boards hold the same rows > ticket_comments 1`] = `
+exports[`the board holds the rows it held > ticket_comments 1`] = `
 [
   {
     "at": "MOMENT",
@@ -7813,7 +7238,7 @@ Décision : validé.",
 ]
 `;
 
-exports[`the two boards hold the same rows > ticket_counters 1`] = `
+exports[`the board holds the rows it held > ticket_counters 1`] = `
 [
   {
     "last": 15,
@@ -7830,7 +7255,7 @@ exports[`the two boards hold the same rows > ticket_counters 1`] = `
 ]
 `;
 
-exports[`the two boards hold the same rows > ticket_moves 1`] = `
+exports[`the board holds the rows it held > ticket_moves 1`] = `
 [
   {
     "at": "MOMENT",
@@ -7926,7 +7351,7 @@ exports[`the two boards hold the same rows > ticket_moves 1`] = `
 ]
 `;
 
-exports[`the two boards hold the same rows > ticket_prefixes 1`] = `
+exports[`the board holds the rows it held > ticket_prefixes 1`] = `
 [
   {
     "prefix": "BOU",
@@ -7939,9 +7364,9 @@ exports[`the two boards hold the same rows > ticket_prefixes 1`] = `
 ]
 `;
 
-exports[`the two boards hold the same rows > ticket_results 1`] = `[]`;
+exports[`the board holds the rows it held > ticket_results 1`] = `[]`;
 
-exports[`the two boards hold the same rows > tickets 1`] = `
+exports[`the board holds the rows it held > tickets 1`] = `
 [
   {
     "agent": "",
@@ -8743,13 +8168,13 @@ La page du projet, dont ce ticket écrit le brief.
 ]
 `;
 
-exports[`the two boards hold the same rows > transitions 1`] = `[]`;
+exports[`the board holds the rows it held > transitions 1`] = `[]`;
 
-exports[`the two boards hold the same rows > waits 1`] = `[]`;
+exports[`the board holds the rows it held > waits 1`] = `[]`;
 
-exports[`the two boards hold the same rows > watched 1`] = `[]`;
+exports[`the board holds the rows it held > watched 1`] = `[]`;
 
-exports[`the two boards hold the same rows > workflow_runs 1`] = `
+exports[`the board holds the rows it held > workflow_runs 1`] = `
 [
   {
     "created_at": "MOMENT",
@@ -8769,7 +8194,7 @@ exports[`the two boards hold the same rows > workflow_runs 1`] = `
 ]
 `;
 
-exports[`the two boards hold the same rows > workflow_steps 1`] = `
+exports[`the board holds the rows it held > workflow_steps 1`] = `
 [
   {
     "made": 0,
@@ -8785,6 +8210,597 @@ exports[`the two boards hold the same rows > workflow_steps 1`] = `
 ]
 `;
 
-exports[`the two boards hold the same rows > workflows 1`] = `[]`;
+exports[`the board holds the rows it held > workflows 1`] = `[]`;
 
-exports[`the two boards hold the same rows > write_ups 1`] = `[]`;
+exports[`the board holds the rows it held > write_ups 1`] = `[]`;
+
+exports[`the discussion of a ticket > a change asked for sends the ticket back to work, once > POST /api/tickets/e95dc56026ff481e838b39617bd73c43/revise 1`] = `
+{
+  "body": {
+    "error": "say what to change",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the discussion of a ticket > a change asked for sends the ticket back to work, once > POST /api/tickets/e95dc56026ff481e838b39617bd73c43/revise 2`] = `
+{
+  "body": {
+    "column": "ready",
+    "created": [],
+    "id": "e95dc56026ff481e838b39617bd73c43",
+    "status": "ready",
+    "sync": "pending",
+    "told": [
+      "Modification demandée sur le résultat — Plus court.
+Merci. Garde ce qui n'est pas demandé ; le résultat rendu en est une nouvelle version.",
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the discussion of a ticket > a change asked for sends the ticket back to work, once > POST /api/tickets/e95dc56026ff481e838b39617bd73c43/revise 3`] = `
+{
+  "body": {
+    "error": "the ticket is ready: ask for the change once it is back",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the discussion of a ticket > a run that is not there, or of a ticket at work, starts nothing again > POST /api/runs/1/fork 1`] = `
+{
+  "body": {
+    "error": "this ticket is in progress: stop it before starting again from one of its steps",
+  },
+  "status": 409,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the discussion of a ticket > a run that is not there, or of a ticket at work, starts nothing again > POST /api/runs/1/fork 2`] = `
+{
+  "body": {
+    "error": "position: Input should be a valid integer, unable to parse string as an integer",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the discussion of a ticket > a run that is not there, or of a ticket at work, starts nothing again > POST /api/runs/999/fork 1`] = `
+{
+  "body": {
+    "error": "no such run: 999",
+  },
+  "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the discussion of a ticket > an answer goes under the question it answers, spelled out > GET /api/tickets/4b673dad6def471fb3cb264f8784af08/audit 1`] = `
+{
+  "body": {
+    "entries": [
+      {
+        "action": "told",
+        "at": "MOMENT",
+        "detail": "",
+        "email": "",
+        "who": "",
+      },
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the discussion of a ticket > an answer goes under the question it answers, spelled out > GET /api/tickets/b094568600b84d89a68dbc455301dde0/talk 1`] = `
+{
+  "body": {
+    "id": "b094568600b84d89a68dbc455301dde0",
+    "mention": "@claude",
+    "messages": [
+      {
+        "at": "MOMENT",
+        "role": "runner",
+        "text": "🙋 Bloqué
+deux choix
+Où ?
+1. Dokploy · 2. Vercel",
+      },
+    ],
+    "waiting": true,
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the discussion of a ticket > an answer goes under the question it answers, spelled out > GET /api/tickets/b094568600b84d89a68dbc455301dde0/talk 2`] = `
+{
+  "body": {
+    "id": "b094568600b84d89a68dbc455301dde0",
+    "mention": "@claude",
+    "messages": [
+      {
+        "at": "MOMENT",
+        "role": "runner",
+        "text": "🙋 Bloqué
+deux choix
+Où ?
+1. Dokploy · 2. Vercel",
+      },
+      {
+        "at": "MOMENT",
+        "role": "you",
+        "text": "Option 2 : Vercel.",
+      },
+    ],
+    "waiting": false,
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the discussion of a ticket > an answer goes under the question it answers, spelled out > POST /api/tickets/4b673dad6def471fb3cb264f8784af08/talk 1`] = `
+{
+  "body": {
+    "at": "MOMENT",
+    "role": "you",
+    "text": "Une remarque.
+Sur deux lignes.",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the discussion of a ticket > an answer goes under the question it answers, spelled out > POST /api/tickets/4b673dad6def471fb3cb264f8784af08/talk 2`] = `
+{
+  "body": {
+    "error": "nothing to say",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the discussion of a ticket > an answer goes under the question it answers, spelled out > POST /api/tickets/b094568600b84d89a68dbc455301dde0/talk 1`] = `
+{
+  "body": {
+    "at": "MOMENT",
+    "role": "you",
+    "text": "2",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the schedule of the ideas > is read with the projects it covers, one put away aside > GET /api/ideas/schedule 1`] = `
+{
+  "body": {
+    "last": null,
+    "next": "",
+    "problem": "",
+    "projects": [
+      {
+        "enabled": false,
+        "id": "4aa818b6e2f14c7ba59097ba48f84a73",
+        "name": "Boutique",
+        "own": false,
+      },
+      {
+        "enabled": true,
+        "id": "00000000000000000000000000000001",
+        "name": "Sans projet",
+        "own": null,
+      },
+      {
+        "enabled": true,
+        "id": "DRAWN-1",
+        "name": "Un site",
+        "own": null,
+      },
+      {
+        "enabled": true,
+        "id": "DRAWN-2",
+        "name": "x",
+        "own": null,
+      },
+    ],
+    "running": false,
+    "settings": {
+      "at": "09:00",
+      "budget_usd": 0,
+      "cron": "",
+      "day": "Monday",
+      "every_hours": 6,
+      "model": "haiku",
+      "notify": false,
+      "per_batch": 10,
+      "schedule": "off",
+      "scope": "all",
+      "skip_above": 20,
+      "workspace": false,
+    },
+    "timezone": "Europe/Paris",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the schedule of the ideas > is saved whole into the file, and the projects ticked replace what each said > POST /api/ideas/schedule 1`] = `
+{
+  "body": {
+    "last": null,
+    "next": "MOMENT",
+    "problem": "",
+    "projects": [
+      {
+        "enabled": true,
+        "id": "4aa818b6e2f14c7ba59097ba48f84a73",
+        "name": "Boutique",
+        "own": null,
+      },
+      {
+        "enabled": false,
+        "id": "00000000000000000000000000000001",
+        "name": "Sans projet",
+        "own": null,
+      },
+      {
+        "enabled": false,
+        "id": "DRAWN-1",
+        "name": "Un site",
+        "own": null,
+      },
+      {
+        "enabled": false,
+        "id": "DRAWN-2",
+        "name": "x",
+        "own": null,
+      },
+    ],
+    "running": false,
+    "saved": [
+      "runner.ideas_schedule",
+      "runner.ideas_day",
+      "runner.ideas_cron",
+      "runner.ideas_scope",
+      "runner.ideas_workspace",
+      "runner.ideas_per_batch",
+      "runner.ideas_skip_above",
+      "runner.ideas_notify",
+      "runner.ideas_model",
+      "runner.ideas_budget_usd",
+      "runner.ideas_projects",
+    ],
+    "settings": {
+      "at": "09:00",
+      "budget_usd": 1.5,
+      "cron": "0 9 * * 1-5",
+      "day": "Friday",
+      "every_hours": 6,
+      "model": "sonnet",
+      "notify": true,
+      "per_batch": 5,
+      "schedule": "cron",
+      "scope": "selected",
+      "skip_above": 8,
+      "workspace": true,
+    },
+    "timezone": "Europe/Paris",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the schedule of the ideas > is saved whole into the file, and the projects ticked replace what each said > POST /api/ideas/schedule 2`] = `
+{
+  "body": {
+    "last": null,
+    "next": "",
+    "problem": "",
+    "projects": [
+      {
+        "enabled": false,
+        "id": "4aa818b6e2f14c7ba59097ba48f84a73",
+        "name": "Boutique",
+        "own": null,
+      },
+      {
+        "enabled": false,
+        "id": "00000000000000000000000000000001",
+        "name": "Sans projet",
+        "own": null,
+      },
+      {
+        "enabled": false,
+        "id": "DRAWN-1",
+        "name": "Un site",
+        "own": null,
+      },
+      {
+        "enabled": false,
+        "id": "DRAWN-2",
+        "name": "x",
+        "own": null,
+      },
+    ],
+    "running": false,
+    "saved": [
+      "runner.ideas_schedule",
+      "runner.ideas_budget_usd",
+      "runner.ideas_projects",
+    ],
+    "settings": {
+      "at": "09:00",
+      "budget_usd": 0,
+      "cron": "0 9 * * 1-5",
+      "day": "Friday",
+      "every_hours": 6,
+      "model": "sonnet",
+      "notify": true,
+      "per_batch": 5,
+      "schedule": "off",
+      "scope": "selected",
+      "skip_above": 8,
+      "workspace": true,
+    },
+    "timezone": "Europe/Paris",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the schedule of the ideas > is saved whole into the file, and the projects ticked replace what each said > POST /api/ideas/schedule 3`] = `
+{
+  "body": {
+    "last": null,
+    "next": "",
+    "problem": "",
+    "projects": [
+      {
+        "enabled": false,
+        "id": "4aa818b6e2f14c7ba59097ba48f84a73",
+        "name": "Boutique",
+        "own": null,
+      },
+      {
+        "enabled": false,
+        "id": "00000000000000000000000000000001",
+        "name": "Sans projet",
+        "own": null,
+      },
+      {
+        "enabled": false,
+        "id": "DRAWN-1",
+        "name": "Un site",
+        "own": null,
+      },
+      {
+        "enabled": false,
+        "id": "DRAWN-2",
+        "name": "x",
+        "own": null,
+      },
+    ],
+    "running": false,
+    "saved": [],
+    "settings": {
+      "at": "09:00",
+      "budget_usd": 0,
+      "cron": "0 9 * * 1-5",
+      "day": "Friday",
+      "every_hours": 6,
+      "model": "sonnet",
+      "notify": true,
+      "per_batch": 5,
+      "schedule": "off",
+      "scope": "selected",
+      "skip_above": 8,
+      "workspace": true,
+    },
+    "timezone": "Europe/Paris",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the schedule of the ideas > is saved whole into the file, and the projects ticked replace what each said > config.toml 1`] = `
+"[runner]
+ideas_model = "sonnet"
+ideas_notify = true
+ideas_skip_above = 8
+ideas_per_batch = 5
+ideas_workspace = true
+ideas_scope = "selected"
+ideas_cron = "0 9 * * 1-5"
+ideas_day = "Friday"
+ideas_schedule = "off"
+language = "fr" # la mienne
+ideas_projects = "ab558b132f614675b9e5eac712ec877b"
+"
+`;
+
+exports[`the schedule of the ideas > refuses {"budget_usd":"lots"}, and writes nothing > POST /api/ideas/schedule 1`] = `
+{
+  "body": {
+    "error": "The budget: “lots” is not an amount",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the schedule of the ideas > refuses {"budget_usd":-1}, and writes nothing > POST /api/ideas/schedule 1`] = `
+{
+  "body": {
+    "error": "The budget: 0 or more",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the schedule of the ideas > refuses {"budget_usd":null}, and writes nothing > POST /api/ideas/schedule 1`] = `
+{
+  "body": {
+    "error": "The budget: “None” is not an amount",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the schedule of the ideas > refuses {"cron":"nope","schedule":"cron"}, and writes nothing > POST /api/ideas/schedule 1`] = `
+{
+  "body": {
+    "error": "“nope” is not a cron line — five fields: minute hour day month weekday",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the schedule of the ideas > refuses {"day":"Someday"}, and writes nothing > POST /api/ideas/schedule 1`] = `
+{
+  "body": {
+    "error": "On which day: one of Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the schedule of the ideas > refuses {"every_hours":1.5}, and writes nothing > POST /api/ideas/schedule 1`] = `
+{
+  "body": {
+    "error": "Every: a number",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the schedule of the ideas > refuses {"notify":"yes"}, and writes nothing > POST /api/ideas/schedule 1`] = `
+{
+  "body": {
+    "error": "Tell me about new ideas: yes or no",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the schedule of the ideas > refuses {"per_batch":0}, and writes nothing > POST /api/ideas/schedule 1`] = `
+{
+  "body": {
+    "error": "Ideas per pass and per project: 1 at the least",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the schedule of the ideas > refuses {"per_batch":99}, and writes nothing > POST /api/ideas/schedule 1`] = `
+{
+  "body": {
+    "error": "Ideas per pass and per project: 20 at the most",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the schedule of the ideas > refuses {"projects":"4aa818b6e2f14c7ba59097ba48f84a73"}, and writes nothing > POST /api/ideas/schedule 1`] = `
+{
+  "body": {
+    "error": "The projects: a list",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the schedule of the ideas > refuses {"schedule":"daily","at":"tôt"}, and writes nothing > POST /api/ideas/schedule 1`] = `
+{
+  "body": {
+    "error": "“tôt” is not an hour — write it as 09:00",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the schedule of the ideas > refuses {"schedule":"sometimes"}, and writes nothing > POST /api/ideas/schedule 1`] = `
+{
+  "body": {
+    "error": "How often: one of off, every_4h, daily, weekly, hours, cron",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the schedule of the ideas > refuses {"scope":"some"}, and writes nothing > POST /api/ideas/schedule 1`] = `
+{
+  "body": {
+    "error": "Which projects: one of all, selected",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the schedule of the ideas > refuses {"skip_above":"beaucoup"}, and writes nothing > POST /api/ideas/schedule 1`] = `
+{
+  "body": {
+    "error": "Skip a project that has this many new ideas: “beaucoup” is not a number",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;

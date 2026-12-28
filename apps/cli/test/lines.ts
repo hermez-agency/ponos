@@ -1,8 +1,8 @@
 /**
- * The same line typed twice: to the installed `ponos` on one home, to this one on its twin.
+ * A line typed to `ponos` on a home of its own, and what is kept of it: what it said on both
+ * outputs, its exit code, and at the end every table of the board — see kept.ts of the console.
  *
- * What each said on both outputs, its exit code, and at the end every table of the two
- * boards. The `PATH` of these homes holds git and flock alone: no systemd, no desktop, no
+ * The `PATH` of these homes holds git and flock alone: no systemd, no desktop, no
  * terminal, so that nothing typed here reaches anybody.
  */
 
@@ -11,9 +11,8 @@ import { dirname, join, resolve } from "node:path"
 
 import { expect } from "vitest"
 
-import { type Home, twin } from "../../console/test/support.ts"
-import { Pair, type Sides } from "../../console/test/twins.ts"
-import { PYTHON_PATH } from "../../../packages/db/test/support.ts"
+import type { Home } from "../../console/test/support.ts"
+import { Desk } from "../../console/test/desk.ts"
 
 const ROOT = resolve(import.meta.dirname, "../../..")
 const MAIN = join(ROOT, "apps/cli/dist/main.js")
@@ -43,18 +42,12 @@ export function launched(command: string, args: readonly string[], environment: 
 export const typed = (at: Home, line: readonly string[], stdin?: string): Promise<Said> =>
   launched(process.execPath, [MAIN, ...line], at.environment, stdin)
 
-const installed = (at: Home, line: readonly string[], stdin?: string): Promise<Said> =>
-  launched(PYTHON_PATH, ["-m", "ponos", ...line], { ...at.environment, PYTHONPATH: join(ROOT, "src") }, stdin)
-
-/** What a minute changes between two launches, and what each draws for itself: a client, a token, a factor. */
+/** What a minute changes between two launches, and what each draws: a client, a token, a factor. */
 const still = (text: string) =>
   text
-    // The Python looks at the reserve at every run, this one once a session is about to start.
-    .replace(/^ {2}! subscription usage unknown .*\n/m, "")
-    // The load of whatever runs the tests, asked by the two a moment apart.
+    // The load of whatever runs the tests.
     .replace(/^.*Charge de [\d.]+ sur la dernière minute.*\n/m, "")
-    // The same missing file, in the words of each language.
-    .replace(/(?:\[Errno 2\] No such file or directory: |ENOENT: no such file or directory, \w+ )/g, "MISSING ")
+    .replace(/ENOENT: no such file or directory, \w+ /g, "MISSING ")
     .replace(/\b(Ponos|ponos) \d+\.\d+\.\d+\S*/g, "$1 VERSION")
     .replace(/\b(ponos-(?:export|migration)|before-(?:migration|import))-[\d-]+\d/g, "$1-WHEN")
     .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(\+\d\d:\d\d|Z)?/g, "MOMENT")
@@ -66,28 +59,19 @@ const still = (text: string) =>
     .split("\n")
 const settled = ({ code, err, out }: Said) => ({ code, out: still(out), err: still(err) })
 
-export class Lines extends Pair {
-  static on(at: Home): Lines {
-    return new Lines({ python: at, built: twin(at) })
+export class Lines extends Desk {
+  /** What it says of a line, kept by nobody. `HOME/…` in a line is a path under this home. */
+  type(line: readonly string[], stdin?: string): Promise<Said> {
+    const at = dirname(dirname(this.home.state))
+    return typed(this.home, line.map((word) => word.replace(/^HOME(?=\/)/, at)), stdin)
   }
 
-  /** What each says of it, compared by nobody. */
-  async both(line: readonly string[], stdin?: string): Promise<Sides<Said>> {
-    const at = ({ state }: Home) => line.map((word) => word.replace(/^HOME(?=\/)/, dirname(dirname(state))))
-    const { built: ours, python: theirs } = this.homes
-    const [python, built] = await Promise.all([installed(theirs, at(theirs), stdin), typed(ours, at(ours), stdin)])
-    return { python, built }
-  }
-
-  /**
-   * The same on both sides; the Python's answer is the one expected. `code` says it did what
-   * was meant, and `HOME/…` in a line is a path under the home of each.
-   */
-  async same(line: readonly string[], { code = 0, stdin }: { code?: number; stdin?: string } = {}): Promise<Sides<Said>> {
-    const { python, built } = await this.both(line, stdin)
+  /** What it says of a line, kept; `code` says it did what was meant. */
+  async say(line: readonly string[], { code = 0, stdin }: { code?: number; stdin?: string } = {}): Promise<Said> {
+    const said = await this.type(line, stdin)
     const about = `ponos ${line.join(" ")}`
-    this.expectAlike(settled(built), settled(python), about)
-    expect.soft(python.code, `${about} answered: ${python.err || python.out}`).toBe(code)
-    return { python, built }
+    this.expectKept(settled(said), about)
+    expect.soft(said.code, `${about} answered: ${said.err || said.out}`).toBe(code)
+    return said
   }
 }

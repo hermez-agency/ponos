@@ -1,16 +1,14 @@
-/**
- * The contract of the board: one ticket of each sort, read by the installed console and the
- * rewritten one from the same database, on `/api/board` and in the live stream.
- */
+/** The contract of the board: one ticket of each sort, on `/api/board` and in the live stream. */
 
 import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
 
-import { both, type Pair, pair } from "./comparing.ts"
+import { asked } from "./asking.ts"
+import { expectKept } from "./kept.ts"
 import { listen, type Listening } from "./listening.ts"
-import { ask, home, seed } from "./support.ts"
+import { ask, builtConsole, home, KNOWN, seed } from "./support.ts"
 
 const TOKEN = "a-token-somebody-chose"
 const KEY = { Authorization: `Bearer ${TOKEN}` }
@@ -19,9 +17,9 @@ const at = home('[web]\nurl = "https://ponos.example"\n\n[runner]\nmodel = "opus
 })
 const { project, notes, held } = seed(at, "cards")
 
-let consoles: Pair
+let address = ""
 beforeAll(async () => {
-  consoles = await pair(at)
+  address = await builtConsole(at)
 }, 60_000)
 
 type Card = Record<string, unknown> & { title: string; column: string }
@@ -43,20 +41,18 @@ function still(board: unknown): Shown {
 }
 
 async function boards(query = ""): Promise<Shown> {
-  const [python, built] = await Promise.all(
-    [consoles.python, consoles.built].map((address) => ask(address, "GET", `/api/board${query}`, { headers: KEY })),
-  )
-  expect([python?.status, built?.status]).toEqual([200, 200])
-  expect(still(built?.body)).toEqual(still(python?.body))
-  return still(built?.body)
+  const { body, status } = await ask(address, "GET", `/api/board${query}`, { headers: KEY })
+  expect(status).toBe(200)
+  const board = still(body)
+  expectKept(board, `the board${query}`, [at], KNOWN)
+  return board
 }
 
 describe("the board", () => {
-  test("every card says what the installed console says, in the same order", async () => {
+  test("every card says what it said, in the same order", async () => {
     const { tickets, hidden } = await boards()
     const card = (title: string) => tickets.find((one) => one.title === title)
     expect(hidden).toEqual({ done: 3 })
-    // Said here too: two boards that say nothing are alike.
     expect(tickets.filter(({ column }) => column === "ready").map(({ title }) => title)[0]).toBe("Noté")
     expect(card("Prêt")).toMatchObject({ project: "Boutique", goal: "Vendre", estimate: { basis: "subtype", tickets: 7 } })
     expect(card("Après")).toMatchObject({ after: expect.arrayContaining([expect.objectContaining({ title: "Prêt" })]), held: { reason: "after" } })
@@ -75,18 +71,15 @@ describe("the board", () => {
     expect(tickets.filter(({ column }) => column === "done")).toHaveLength(53)
   })
 
-  test("the page of every ticket says what the installed console says of it", async () => {
+  test("the page of every ticket says what it said of it", async () => {
     const { tickets } = await boards()
     const opened = new Map<string, Card>()
     for (const { id, title } of tickets.filter((ticket) => !/^Fini [1-5]/.test(ticket.title))) {
-      const path = `/api/tickets/${String(id)}`
-      const [python, built] = await Promise.all(
-        [consoles.python, consoles.built].map((address) => ask(address, "GET", path, { headers: KEY })),
-      )
-      expect([python?.status, built?.status], title).toEqual([200, 200])
-      const [theirs, ours] = [python, built].map((said) => still({ tickets: [said?.body] }).tickets[0])
-      expect(ours, title).toEqual(theirs)
-      if (ours) opened.set(title, ours)
+      const { body, status } = await ask(address, "GET", `/api/tickets/${String(id)}`, { headers: KEY })
+      expect(status, title).toBe(200)
+      const [page] = still({ tickets: [body] }).tickets
+      expectKept(page, title, [at], KNOWN)
+      if (page) opened.set(title, page)
     }
     expect(opened.get("bug: un titre qui le dit")).toMatchObject({ progress: "", earlier: { said: "fusion refusée", at: "" } })
     expect(opened.get("Brouillon")).toMatchObject({ estimate: { basis: "type" }, on: "préviens-moi" })
@@ -110,8 +103,8 @@ describe("the board", () => {
     `project=${notes}`,
     "type=code",
     "",
-  ])("a ticket being written is estimated alike: %s", async (query) => {
-    await both(consoles, "GET", `/api/estimate?${query}`, { headers: KEY })
+  ])("a ticket being written is estimated: %s", async (query) => {
+    await asked(address, "GET", `/api/estimate?${query}`, { headers: KEY })
   })
 })
 
@@ -123,38 +116,29 @@ describe("the board in the stream", () => {
     for (const one of open) one.cut()
   })
   test("it is sent whole, then as what moved, with the moment it was read", async () => {
-    const streams = await Promise.all(
-      [consoles.python, consoles.built].map((address) => listen(address, "/api/events", KEY)),
-    )
-    open.push(...streams)
-    const heard = (kind: string) =>
-      expect.poll(() => streams.every((stream) => kind in Object.groupBy(stream.heard(), ({ event }) => event)), { timeout: 15_000 }).toBe(true)
+    const stream = await listen(address, "/api/events", KEY)
+    open.push(stream)
+    const heard = (kind: string) => expect.poll(() => stream.heard().some(({ event }) => event === kind), { timeout: 15_000 }).toBe(true)
     await heard("board")
     await heard("sync")
-    const drawn = (kind: string) =>
-      streams.map((stream) => {
-        const { at: _at, kind: _kind, ...said } = last(stream, kind)
-        return said
-      })
-    const [theirs, ours] = drawn("board")
-    expect(still(ours)).toEqual(still(theirs))
-    const [synced, read] = drawn("sync")
-    expect(Object.keys(read ?? {}).toSorted()).toEqual(Object.keys(synced ?? {}).toSorted())
-    expect(read).toMatchObject({ pending: 0, failed: 0, conflicts: 1, drift: 0, error: "" })
-    expect(synced).toMatchObject({ pending: 0, failed: 0, conflicts: 1, drift: 0, error: "" })
+    const drawn = (kind: string) => {
+      const { at: _at, kind: _kind, ...said } = last(stream, kind)
+      return said
+    }
+    expectKept(still(drawn("board")), "the board sent whole", [at], KNOWN)
+    expect(Object.keys(drawn("sync")).toSorted()).toMatchSnapshot()
+    expect(drawn("sync")).toMatchObject({ pending: 0, failed: 0, conflicts: 1, drift: 0, error: "" })
 
-    // Written by another process, as the daemon does; both read it when they look again.
+    // Written by another process, as the daemon does; read when the console looks again.
     const board = new DatabaseSync(join(at.state, "ponos.db"))
     board.prepare("UPDATE tickets SET title = 'Prêt, renommé', edited_at = ? WHERE id = ?").run(new Date().toISOString().replace(/\.\d+Z/, "+00:00"), held ?? "")
     board.close()
-    await Promise.all([consoles.python, consoles.built].map((address) => ask(address, "POST", "/api/refresh", { headers: KEY, body: {} })))
+    await ask(address, "POST", "/api/refresh", { headers: KEY, body: {} })
     await heard("changes")
-    const changed = drawn("changes").map((changes) => {
-      const { changed: cards, ...rest } = changes as { changed: { after: string; ticket: Card }[] }
-      // The clocks of the stopped tickets moved too: a card of theirs may be told again.
-      return { ...rest, cards: cards.filter(({ ticket }) => ticket.title.startsWith("Prêt,")) }
-    })
-    expect(changed[1]).toEqual(changed[0])
-    expect(changed[1]?.cards).toHaveLength(1)
+    const { changed, ...rest } = drawn("changes") as unknown as { changed: { after: string; ticket: Card }[] }
+    // The clocks of the stopped tickets moved too: a card of theirs may be told again.
+    const cards = changed.filter(({ ticket }) => ticket.title.startsWith("Prêt,"))
+    expectKept({ ...rest, cards }, "what moved", [at], KNOWN)
+    expect(cards).toHaveLength(1)
   }, 40_000)
 })

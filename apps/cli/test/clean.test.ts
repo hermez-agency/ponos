@@ -1,4 +1,4 @@
-/** `ponos clean` on real worktrees of a throwaway repository, compared with the installed one. */
+/** `ponos clean` on real worktrees of a throwaway repository. */
 
 import { execFileSync } from "node:child_process"
 import { appendFileSync, existsSync, mkdirSync, readdirSync, utimesSync, writeFileSync } from "node:fs"
@@ -58,17 +58,15 @@ function leftovers(at: Home, going: string) {
 test("what failures left is listed, then removed, and nothing somebody could still want", { timeout: 120_000 }, async () => {
   const at = home(CONFIGURATION)
   const { held = "" } = seed(at, "cards")
-  const lines = Lines.on(at)
-  const { built, python } = lines.homes
-  const [ours, theirs] = [built, python].map((one) => leftovers(one, held.slice(-8)))
+  const lines = new Lines(at)
+  const inside = leftovers(at, held.slice(-8))
   for (const line of [["clean"], ["clean", "--force", "--days", "3"], ["clean"], ["clean", "--force"]]) {
-    await lines.same(line)
-    expect([line, ours?.()]).toEqual([line, theirs?.()])
+    await lines.say(line)
+    expect(inside()).toMatchSnapshot(line.join(" "))
   }
-  const left = ours?.()
-  expect(left?.branches).toContain("ticket/committed")
-  expect(left?.branches).not.toContain("ticket/nothing")
-  expect(left?.logs).toEqual([])
-  // The twin copied the path of a project's icon with its board, and `clean` writes on no page.
-  lines.expectSameTables("board_pages")
+  const left = inside()
+  expect(left.branches).toContain("ticket/committed")
+  expect(left.branches).not.toContain("ticket/nothing")
+  expect(left.logs).toEqual([])
+  lines.expectKeptTables()
 })

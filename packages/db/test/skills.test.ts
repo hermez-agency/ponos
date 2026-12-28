@@ -31,7 +31,7 @@ function archive(files: Record<string, string>): Uint8Array {
     mkdirSync(dirname(join(root, "in", name)), { recursive: true })
     writeFileSync(join(root, "in", name), text)
   }
-  execFileSync("python3", ["-I", "-c", "import shutil, sys; shutil.make_archive(sys.argv[1], 'zip', sys.argv[2])", join(root, "out"), join(root, "in")])
+  execFileSync("zip", ["-qr", join(root, "out.zip"), "."], { cwd: join(root, "in") })
   return readFileSync(join(root, "out.zip"))
 }
 

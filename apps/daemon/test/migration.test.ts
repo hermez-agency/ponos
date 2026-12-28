@@ -5,7 +5,7 @@ import { randomBytes } from "node:crypto"
 import { createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, statSync, writeFileSync } from "node:fs"
 import { createServer } from "node:net"
 import type { AddressInfo } from "node:net"
-import { join, resolve } from "node:path"
+import { join } from "node:path"
 import { pipeline } from "node:stream/promises"
 
 import { installation, readRaw } from "@ponos/core/agent"
@@ -15,7 +15,6 @@ import { expect, onTestFinished, test } from "vitest"
 import { fakeKeyring, folder, type Home, home } from "../../../packages/db/test/support.ts"
 import { keptWorktrees, machineChanges, type MigrationDesk, MigrationError, outdatedWords, pack, timezoneName, unpack } from "../src/migration.ts"
 import { tarred, type TarFile, untarred } from "../src/tar.ts"
-import { PYTHON } from "./python.ts"
 
 const [PROJECT, LOCAL, SCHEDULE, TICKET] = ["c", "d", "e", "a"].map((one) => one.repeat(32)) as [string, string, string, string]
 const ENTRY = "entry-SECRET-value-42"
@@ -283,12 +282,10 @@ test("a worktree with work only this machine has is told from a clean one", asyn
   ])
 })
 
-// -- the two programs ----------------------------------------------------------------
+// -- the archive of a version before 2.0 -------------------------------------------
 
-const everyRow = (one: Ponos) =>
-  onBoard(one, ({ client }) =>
-    ["board_pages", "tickets", "project_settings", "migrations"].map((table) => client.prepare(`SELECT * FROM ${table}`).all()),
-  )
+/** What `ponos migrate export` of the 1.0.1 made of that laptop. */
+const BEFORE = join(import.meta.dirname, "archives", "python.tar.gz")
 
 const names = async (path: string) => {
   const found: string[] = []
@@ -296,27 +293,10 @@ const names = async (path: string) => {
   return found.toSorted()
 }
 
-const installed = ({ at }: Ponos, ...line: string[]) =>
-  execFileSync(PYTHON, ["-m", "ponos", "migrate", ...line], {
-    env: { ...at.environment, PYTHONPATH: resolve(import.meta.dirname, "../../../src") },
-    encoding: "utf8",
-  })
-
-test("each program brings in the other's archive, whole", { timeout: 60_000 }, async () => {
-  const desk = laptop(folder())
-  const [here, theirs] = [await packed(desk), join(folder(), "python.tar.gz")]
-  installed(desk, "export", "-o", theirs)
-
-  expect(await names(here)).toEqual(await names(theirs))
-
-  // A port of its own: a console may well answer on the usual one here.
-  const free = SERVER.replace("[web]\n", "[web]\nport = 9\n")
-  const [server, other] = [arrivedOn(SERVER), arrivedOn(free)]
-  const said = await unpack(server, theirs, { apply: true })
+test("an archive made by a version before 2.0 is brought in whole, and holds what ours does", async () => {
+  expect(await names(await packed(laptop("/home/me/site")))).toEqual(await names(BEFORE))
+  const server = arrivedOn(SERVER)
+  const said = await unpack(server, BEFORE, { apply: true })
   expect(said.dropped).toEqual(["Site"])
   expectMoved(server)
-  expect(installed(other, "import", here, "--yes")).toContain("cloned again from GitHub at their first ticket: Site")
-  writeFileSync(other.file.path, readFileSync(other.file.path, "utf8").replace("port = 9\n", ""))
-  expectMoved(other)
-  expect(everyRow(other)).toEqual(everyRow(server))
 })

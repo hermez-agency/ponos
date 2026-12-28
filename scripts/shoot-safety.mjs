@@ -11,25 +11,26 @@
  * waiting for its yes, an external action's log of before and after — are the
  * use cases' own (scripts/shoot-use-cases.mjs): the same screen, shot once.
  *
- * The same stage as scripts/shoot-use-cases.mjs: the console this checkout
- * builds (`PYTHONPATH=src`, `src/ponos/web/static` as the last `npm run build`
- * left it), served by `ponos service run` on a throwaway `ponos.db`, with the
- * `claude`, `gh`, `systemctl` and `secret-tool` of scripts/workbench.py first in
- * the PATH, and driven by headless Chrome ($CHROME, or google-chrome) over the
+ * The stage is apps/console/demo/stage.ts, as for the other scripts: the console
+ * this checkout builds (`pnpm run build` first), on a throwaway `ponos.db`, with
+ * a `claude`, a `gh`, a `systemctl` and a `secret-tool` of its own first in the
+ * PATH, and driven by headless Chrome ($CHROME, or google-chrome) over the
  * DevTools protocol. No session runs: the guards are a `[guards]` table of the
  * throwaway `config.toml`, their refusals are `Guard` steps written into the
- * journal the way `Execution._blocked` writes them — the reasons in the hook's
- * own words (guards.py) —, and the vault's entries are sealed by `vault_store`
- * itself, with values nobody reads. Nothing of yours is read or written; the
- * temporary directory is removed at the end (`--keep` leaves it).
+ * journal as a session's guards write them — the reasons in the hook's own
+ * words —, and the vault's entries are sealed by the vault itself, with values
+ * nobody reads. Nothing of yours is read or written; the temporary directory is
+ * removed at the end (`--keep` leaves it).
  */
 
 import { spawn, execFileSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdtempSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { writeGuarded } from '../apps/console/demo/boards.ts';
+import { openStage } from '../apps/console/demo/stage.ts';
 import { siteClone } from './site-clone.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -106,47 +107,6 @@ const BOARD = {
   },
 };
 
-// Written through `ponos`'s own modules: the projects, the tickets the refusals
-// belong to, their runs and `Guard` steps, the project's own vault keys, and the
-// vault's entries — each value a made-up string, sealed and never shown.
-const SEED = `
-import json, secrets, sys
-from ponos import config, journal, ledger, pages, progress, project_settings, tickets, vault_store
-
-settings = config.BoardNames()
-board = ledger.Ledger(pages.Pages(settings), settings)
-board.workspace(settings)
-prop = settings.prop
-given = json.loads(sys.argv[1])
-project = board.create_row("projects", given["project"], {"Repository": "acme/landing"})
-board.create_row("projects", given["other"], {})
-for title, refusals in given["tickets"]:
-    page = board.create_row("tickets", title, {prop("status"): "ready", prop("project"): [project], prop("type"): "Code"})
-    tickets.update(page, status="review")
-    run = journal.Run.start(ticket=page, title=title, kind="code", project=given["project"])
-    for tool, detail, reason in refusals:
-        run.note(progress.Step("Guard", f"{tool} {detail} — {reason}"))
-    run.end("success")
-project_settings.set_vault(project, given["project"], {"NPM_TOKEN": "ponos:NPM_TOKEN"})
-for name, kind, granted, description, expires, url in given["vault"]:
-    values = {"user": "ops@acme.example", "password": secrets.token_urlsafe(18)} if kind == "login" else {"value": secrets.token_urlsafe(24)}
-    vault_store.create(name, kind, values, granted, description=description, expires=expires, url=url)
-print(json.dumps({"project": project}))
-`;
-
-/* -- the stage -------------------------------------------------------------------- */
-
-const venv = join(root, '.venv', 'bin', 'python');
-const python = existsSync(venv) ? venv : 'python3';
-const STAGE = `
-import json, os, sys
-from pathlib import Path
-sys.path.insert(0, sys.argv[1])
-import workbench
-workbench.stage(Path(sys.argv[2]), token=sys.argv[3])
-print(json.dumps({k: os.environ[k] for k in ("PATH", "HOME", "PONOS_CONFIG", "XDG_STATE_HOME", "PYTHONPATH")}))
-`;
-
 async function until(check, what, timeout = 20_000) {
   const start = Date.now();
   for (;;) {
@@ -162,26 +122,11 @@ async function until(check, what, timeout = 20_000) {
 }
 
 async function stage(lang) {
-  const here = join(scratch, lang);
   const port = 8890 + Math.floor(Math.random() * 100);
-  mkdirSync(here, { recursive: true });
-  const env = {
-    ...process.env,
-    ...JSON.parse(execFileSync(python, ['-c', STAGE, join(root, 'scripts'), here, TOKEN], { encoding: 'utf-8' })),
-  };
-  appendFileSync(env.PONOS_CONFIG, GUARDS);
-  mkdirSync(join(env.HOME, 'workspace'));
-  execFileSync('chmod', ['-R', 'go-rwx', join(env.XDG_STATE_HOME, 'ponos')]);
-  const ids = JSON.parse(execFileSync(python, ['-c', SEED, JSON.stringify(BOARD[lang])], { env, encoding: 'utf-8' }));
-  const server = spawn(python, ['-m', 'ponos', 'service', 'run', '--port', String(port)], {
-    cwd: root,
-    env,
-    stdio: 'ignore',
-  });
+  const write = (seed) => writeGuarded(seed, BOARD[lang]);
+  const { base, written, server } = await openStage(join(scratch, lang), { port, token: TOKEN, write, config: GUARDS });
   children.push(server);
-  const base = `http://127.0.0.1:${port}`;
-  await until(() => fetch(`${base}/`).then((answer) => answer.status < 500), 'the console');
-  return { base, ids, close: () => server.kill('SIGTERM') };
+  return { base, ids: written, close: () => server.kill('SIGTERM') };
 }
 
 /* -- the browser ------------------------------------------------------------------ */

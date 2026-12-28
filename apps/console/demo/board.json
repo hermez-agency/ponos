@@ -1,0 +1,1127 @@
+{
+  "projects": {
+    "website": {
+      "name": "Acme Website",
+      "icon": "🌐",
+      "repository": "acme/website",
+      "about": "The marketing site: Astro, MDX, a blog and the pricing pages."
+    },
+    "ponos": {
+      "name": "Ponos",
+      "icon": "🤖",
+      "repository": "acme/ponos",
+      "about": "The runner that works the tickets, and its console."
+    },
+    "app": {
+      "name": "Northwind App",
+      "icon": "🐾",
+      "repository": "acme/northwind-app",
+      "about": "The mobile app for pet owners: React Native, a Node API, Postgres."
+    },
+    "leadz": {
+      "name": "Leadz",
+      "icon": "🎯",
+      "repository": "acme/leadz",
+      "about": "Prospecting: find companies, write to them, follow the replies."
+    },
+    "brand": {
+      "name": "Brand Assets",
+      "icon": "🎨",
+      "repository": "acme/brand-assets",
+      "about": "Logos, tokens and the scripts that export them for every product."
+    },
+    "trader": {
+      "name": "Trader IA",
+      "icon": "📈",
+      "repository": "acme/trader-ia",
+      "about": "Backtests and alerts for a handful of strategies."
+    },
+    "newsletter": {
+      "name": "Newsletter",
+      "icon": "✉️",
+      "repository": "",
+      "about": "The monthly letter: written on the board, published from the console."
+    },
+    "handbook": {
+      "name": "Team Handbook",
+      "icon": "",
+      "repository": "",
+      "about": "How the team works — policies, checklists, the release process."
+    }
+  },
+  "agents": {
+    "reviewer": {
+      "name": "Reviewer",
+      "model": "opus",
+      "role": "Reads a diff the way a maintainer would: what breaks, what is missing."
+    },
+    "writer": {
+      "name": "Technical writer",
+      "model": "sonnet",
+      "role": "Writes for the person who has never seen the code."
+    },
+    "release": {
+      "name": "Release manager",
+      "model": "haiku",
+      "role": "Prepares the changelog, the tag and the notes."
+    }
+  },
+  "tickets": [
+    {
+      "project": "website",
+      "title": "Add a FAQ to the pricing page",
+      "kind": "Code",
+      "subtype": "Feature",
+      "status": "done",
+      "flag": ""
+    },
+    {
+      "project": "website",
+      "title": "Fix the contact form on Safari",
+      "kind": "Code",
+      "subtype": "Bug",
+      "status": "done",
+      "flag": ""
+    },
+    {
+      "project": "website",
+      "title": "Speed up the hero image on mobile",
+      "kind": "Code",
+      "subtype": "Perf",
+      "status": "review",
+      "flag": "ci:passed"
+    },
+    {
+      "project": "website",
+      "title": "Migrate the blog to MDX",
+      "kind": "Code",
+      "subtype": "Refactor",
+      "status": "progress",
+      "flag": ""
+    },
+    {
+      "project": "website",
+      "title": "The cookie banner is shown twice",
+      "kind": "Code",
+      "subtype": "Bug",
+      "status": "blocked",
+      "flag": "merge.checks-failed"
+    },
+    {
+      "project": "website",
+      "title": "Translate the legal pages into Spanish",
+      "kind": "Rédaction",
+      "subtype": "",
+      "status": "ready",
+      "flag": ""
+    },
+    {
+      "project": "website",
+      "title": "Add structured data to the product pages",
+      "kind": "Code",
+      "subtype": "Feature",
+      "status": "draft",
+      "flag": ""
+    },
+    {
+      "project": "website",
+      "title": "Upgrade Astro to the next major",
+      "kind": "Code",
+      "subtype": "Chore",
+      "status": "done",
+      "flag": ""
+    },
+    {
+      "project": "website",
+      "title": "Case study: the Northwind launch",
+      "kind": "Rédaction",
+      "subtype": "",
+      "status": "review",
+      "flag": ""
+    },
+    {
+      "project": "ponos",
+      "title": "Show the cost of a ticket on its card",
+      "kind": "Code",
+      "subtype": "Feature",
+      "status": "done",
+      "flag": ""
+    },
+    {
+      "project": "ponos",
+      "title": "Retry a failed merge from the card",
+      "kind": "Code",
+      "subtype": "Amélioration",
+      "status": "validated",
+      "flag": ""
+    },
+    {
+      "project": "ponos",
+      "title": "Redact tokens in the session log",
+      "kind": "Code",
+      "subtype": "Sécurité",
+      "status": "done",
+      "flag": ""
+    },
+    {
+      "project": "ponos",
+      "title": "Split runner.py by chapter",
+      "kind": "Code",
+      "subtype": "Refactor",
+      "status": "done",
+      "flag": ""
+    },
+    {
+      "project": "ponos",
+      "title": "Document the vault in the README",
+      "kind": "Code",
+      "subtype": "Docs",
+      "status": "done",
+      "flag": ""
+    },
+    {
+      "project": "ponos",
+      "title": "Merge conflict on the config schema",
+      "kind": "Code",
+      "subtype": "Bug",
+      "status": "blocked",
+      "flag": "merge.conflict-decision"
+    },
+    {
+      "project": "ponos",
+      "title": "Ring the bell when a session asks a question",
+      "kind": "Code",
+      "subtype": "Feature",
+      "status": "review",
+      "flag": "ci:failed"
+    },
+    {
+      "project": "ponos",
+      "title": "Dark mode for the statistics page",
+      "kind": "Code",
+      "subtype": "Feature",
+      "status": "ready",
+      "flag": ""
+    },
+    {
+      "project": "ponos",
+      "title": "Keep the project index between two passes",
+      "kind": "Code",
+      "subtype": "Perf",
+      "status": "draft",
+      "flag": ""
+    },
+    {
+      "project": "ponos",
+      "title": "Release 0.9: changelog and tag",
+      "kind": "Publication",
+      "subtype": "",
+      "status": "draft",
+      "flag": ""
+    },
+    {
+      "project": "app",
+      "title": "Add the vaccination calendar",
+      "kind": "Code",
+      "subtype": "Feature",
+      "status": "progress",
+      "flag": ""
+    },
+    {
+      "project": "app",
+      "title": "Push notifications for lost pets",
+      "kind": "Code",
+      "subtype": "Feature",
+      "status": "blocked",
+      "flag": "session.question"
+    },
+    {
+      "project": "app",
+      "title": "Crash when uploading a PNG over 10 MB",
+      "kind": "Code",
+      "subtype": "Bug",
+      "status": "done",
+      "flag": ""
+    },
+    {
+      "project": "app",
+      "title": "Rewrite the onboarding copy",
+      "kind": "Rédaction",
+      "subtype": "",
+      "status": "ready",
+      "flag": ""
+    },
+    {
+      "project": "app",
+      "title": "Remove the legacy API v1 endpoints",
+      "kind": "Code",
+      "subtype": "Chore",
+      "status": "draft",
+      "flag": ""
+    },
+    {
+      "project": "app",
+      "title": "Audit the vulnerable dependencies",
+      "kind": "Code",
+      "subtype": "Sécurité",
+      "status": "blocked",
+      "flag": "session.over-budget"
+    },
+    {
+      "project": "app",
+      "title": "The dashboard is slow with 10 000 pets",
+      "kind": "Code",
+      "subtype": "Perf",
+      "status": "blocked",
+      "flag": "runner.crashed"
+    },
+    {
+      "project": "app",
+      "title": "Open the Play Store beta",
+      "kind": "Action externe",
+      "subtype": "",
+      "status": "blocked",
+      "flag": "access.credentials"
+    },
+    {
+      "project": "leadz",
+      "title": "Export the contacts as CSV",
+      "kind": "Code",
+      "subtype": "Feature",
+      "status": "done",
+      "flag": ""
+    },
+    {
+      "project": "leadz",
+      "title": "Deduplicate the companies by domain",
+      "kind": "Code",
+      "subtype": "Amélioration",
+      "status": "done",
+      "flag": ""
+    },
+    {
+      "project": "leadz",
+      "title": "Rate limit the search endpoint",
+      "kind": "Code",
+      "subtype": "Sécurité",
+      "status": "review",
+      "flag": "ci:pending"
+    },
+    {
+      "project": "leadz",
+      "title": "A health score for each folder",
+      "kind": "Code",
+      "subtype": "Feature",
+      "status": "ready",
+      "flag": ""
+    },
+    {
+      "project": "leadz",
+      "title": "Fix the SMS campaign preview",
+      "kind": "Code",
+      "subtype": "Bug",
+      "status": "done",
+      "flag": ""
+    },
+    {
+      "project": "leadz",
+      "title": "Replies are missed when the mail was forwarded",
+      "kind": "Code",
+      "subtype": "Bug",
+      "status": "blocked",
+      "flag": "session.no-commit"
+    },
+    {
+      "project": "leadz",
+      "title": "Install the Brevo webhook on the server",
+      "kind": "Action externe",
+      "subtype": "",
+      "status": "blocked",
+      "flag": "access.sudo"
+    },
+    {
+      "project": "leadz",
+      "title": "Archive the old campaigns",
+      "kind": "Code",
+      "subtype": "Chore",
+      "status": "draft",
+      "flag": ""
+    },
+    {
+      "project": "brand",
+      "title": "Generate the favicons of every product",
+      "kind": "Code",
+      "subtype": "Feature",
+      "status": "done",
+      "flag": ""
+    },
+    {
+      "project": "brand",
+      "title": "Document the colour tokens",
+      "kind": "Code",
+      "subtype": "Docs",
+      "status": "done",
+      "flag": ""
+    },
+    {
+      "project": "brand",
+      "title": "Dark variants of the logos",
+      "kind": "Code",
+      "subtype": "Feature",
+      "status": "review",
+      "flag": "ci:none"
+    },
+    {
+      "project": "brand",
+      "title": "Speed up the SVG export script",
+      "kind": "Code",
+      "subtype": "Perf",
+      "status": "cancelled",
+      "flag": ""
+    },
+    {
+      "project": "brand",
+      "title": "Clean up a worktree left behind",
+      "kind": "Code",
+      "subtype": "Chore",
+      "status": "blocked",
+      "flag": "worktree.residue"
+    },
+    {
+      "project": "trader",
+      "title": "Backtest the momentum strategy",
+      "kind": "Code",
+      "subtype": "Feature",
+      "status": "done",
+      "flag": ""
+    },
+    {
+      "project": "trader",
+      "title": "Fix the timezone of the daily candles",
+      "kind": "Code",
+      "subtype": "Bug",
+      "status": "done",
+      "flag": ""
+    },
+    {
+      "project": "trader",
+      "title": "Alert when the API quota reaches 80 %",
+      "kind": "Code",
+      "subtype": "Amélioration",
+      "status": "ready",
+      "flag": ""
+    },
+    {
+      "project": "trader",
+      "title": "Refactor the broker adapters",
+      "kind": "Code",
+      "subtype": "Refactor",
+      "status": "draft",
+      "flag": ""
+    },
+    {
+      "project": "trader",
+      "title": "Write the weekly report to the wiki",
+      "kind": "Rédaction",
+      "subtype": "",
+      "status": "blocked",
+      "flag": "board.write-failed"
+    },
+    {
+      "project": "newsletter",
+      "title": "Issue 41: autumn product news",
+      "kind": "Rédaction",
+      "subtype": "",
+      "status": "done",
+      "flag": ""
+    },
+    {
+      "project": "newsletter",
+      "title": "Issue 42: customer stories",
+      "kind": "Rédaction",
+      "subtype": "",
+      "status": "progress",
+      "flag": ""
+    },
+    {
+      "project": "newsletter",
+      "title": "Subject lines to test for issue 43",
+      "kind": "Rédaction",
+      "subtype": "",
+      "status": "ready",
+      "flag": ""
+    },
+    {
+      "project": "newsletter",
+      "title": "Publish issue 42 on the blog",
+      "kind": "Publication",
+      "subtype": "",
+      "status": "draft",
+      "flag": ""
+    },
+    {
+      "project": "newsletter",
+      "title": "Ask the guest author of issue 44",
+      "kind": "Action externe",
+      "subtype": "",
+      "status": "draft",
+      "flag": ""
+    },
+    {
+      "project": "handbook",
+      "title": "Write the onboarding checklist",
+      "kind": "Rédaction",
+      "subtype": "",
+      "status": "done",
+      "flag": ""
+    },
+    {
+      "project": "handbook",
+      "title": "Update the holiday policy",
+      "kind": "Rédaction",
+      "subtype": "",
+      "status": "review",
+      "flag": ""
+    },
+    {
+      "project": "handbook",
+      "title": "Describe the release process",
+      "kind": "Rédaction",
+      "subtype": "",
+      "status": "done",
+      "flag": ""
+    },
+    {
+      "project": "handbook",
+      "title": "Which tools do we pay for?",
+      "kind": "Rédaction",
+      "subtype": "",
+      "status": "blocked",
+      "flag": "ticket.empty"
+    },
+    {
+      "project": "handbook",
+      "title": "Plan the quarterly retrospective",
+      "kind": "Rédaction",
+      "subtype": "",
+      "status": "cancelled",
+      "flag": ""
+    }
+  ],
+  "goals": [
+    {
+      "key": "launch",
+      "name": "Launch the Northwind App v2",
+      "status": "actif",
+      "due": 21,
+      "priority": 90,
+      "projects": [
+        "app",
+        "website"
+      ],
+      "criterion": "The v2 is on both stores and the site announces it.",
+      "about": "The release that brings the vaccination calendar and the notifications.",
+      "tickets": [
+        "Add the vaccination calendar",
+        "Push notifications for lost pets",
+        "Crash when uploading a PNG over 10 MB",
+        "Rewrite the onboarding copy",
+        "Remove the legacy API v1 endpoints",
+        "Open the Play Store beta",
+        "Case study: the Northwind launch"
+      ]
+    },
+    {
+      "key": "security",
+      "name": "Pass the security review",
+      "status": "actif",
+      "due": -4,
+      "priority": 75,
+      "projects": [
+        "app",
+        "leadz",
+        "ponos"
+      ],
+      "criterion": "No high finding left open in the audit.",
+      "about": "The client's auditors come back next week; what they found must be closed.",
+      "tickets": [
+        "Redact tokens in the session log",
+        "Audit the vulnerable dependencies",
+        "Rate limit the search endpoint",
+        "The cookie banner is shown twice"
+      ]
+    },
+    {
+      "key": "console",
+      "name": "A console the team uses every day",
+      "status": "actif",
+      "due": null,
+      "priority": 60,
+      "projects": [
+        "ponos"
+      ],
+      "criterion": "Nobody opens another tool to follow a ticket any more.",
+      "about": "The console as the one place the work is followed and answered.",
+      "tickets": [
+        "Show the cost of a ticket on its card",
+        "Retry a failed merge from the card",
+        "Ring the bell when a session asks a question",
+        "Dark mode for the statistics page",
+        "Keep the project index between two passes",
+        "Merge conflict on the config schema"
+      ]
+    },
+    {
+      "key": "outbound",
+      "name": "Double the replies to the campaigns",
+      "status": "en pause",
+      "due": 45,
+      "priority": 40,
+      "projects": [
+        "leadz"
+      ],
+      "criterion": "A reply rate of 6 % over a month.",
+      "about": "On hold until the new mailboxes are warmed up.",
+      "tickets": [
+        "Export the contacts as CSV",
+        "Replies are missed when the mail was forwarded",
+        "A health score for each folder",
+        "Archive the old campaigns"
+      ]
+    },
+    {
+      "key": "brand",
+      "name": "One brand across every product",
+      "status": "atteint",
+      "due": -10,
+      "priority": 25,
+      "projects": [
+        "brand",
+        "website"
+      ],
+      "criterion": "Every product ships the shared logos, favicons and colours.",
+      "about": "The brand assets, used the same way everywhere.",
+      "tickets": [
+        "Generate the favicons of every product",
+        "Document the colour tokens",
+        "Upgrade Astro to the next major"
+      ]
+    }
+  ],
+  "recurring": [
+    {
+      "name": "Weekly dependency review",
+      "project": "ponos",
+      "kind": "Code",
+      "subtype": "Chore",
+      "count": 6
+    },
+    {
+      "name": "Weekly digest",
+      "project": "newsletter",
+      "kind": "Rédaction",
+      "subtype": "",
+      "count": 4
+    },
+    {
+      "name": "Monthly cost report",
+      "project": "handbook",
+      "kind": "Rédaction",
+      "subtype": "",
+      "count": 1
+    }
+  ],
+  "stops": {
+    "merge.checks-failed": {
+      "category": "Failing checks",
+      "why": "the checks still fail once the conflicts are resolved: `lint` is red on the rebased branch",
+      "ask": "Should I fix the lint errors, or is this one for you?",
+      "options": "1. Fix them and push again · 2. I will look at it myself"
+    },
+    "merge.conflict-decision": {
+      "category": "Conflict",
+      "why": "the base changed the same function in two different ways, and both are plausible",
+      "ask": "Which of the two behaviours should win?",
+      "options": "1. Keep the base's version · 2. Keep the ticket's version · 3. Merge both options"
+    },
+    "session.question": {
+      "category": "A decision to make",
+      "why": "the brief does not say which pets get a notification",
+      "ask": "Notify only the owner, or everybody within five kilometres?",
+      "options": "1. Only the owner · 2. Everybody nearby"
+    },
+    "session.over-budget": {
+      "category": "Out of credit",
+      "why": "the session spent its $8 ceiling reading the dependency tree before finding anything",
+      "ask": "Raise the ceiling for this ticket?",
+      "options": "1. Raise it to $15 · 2. Narrow the audit to the API package"
+    },
+    "session.no-commit": {
+      "category": "Stuck",
+      "why": "the session ended well and committed nothing: the forwarded mails use a header it could not reproduce",
+      "ask": "Can you forward me one such mail as a sample?",
+      "options": ""
+    },
+    "worktree.residue": {
+      "category": "Stuck",
+      "why": "a worktree of an earlier run is still there, with files nobody committed",
+      "ask": "Clean it up, or do you want to look at what is in it first?",
+      "options": "1. Clean it up · 2. Leave it, I will look"
+    },
+    "board.write-failed": {
+      "category": "Stuck",
+      "why": "the board refused the report: ponos.db was locked by another process",
+      "ask": "Stop the other process holding ponos.db, then say done.",
+      "options": ""
+    },
+    "access.sudo": {
+      "category": "Something to do by hand",
+      "why": "installing the webhook needs root on the server, which a session never has",
+      "ask": "Run the command below on the server, then answer done.",
+      "options": ""
+    },
+    "access.credentials": {
+      "category": "Missing access",
+      "why": "the Play Console asks for a sign-in with a code sent by e-mail",
+      "ask": "Sign in to the Play Console, then answer done.",
+      "options": ""
+    },
+    "ticket.empty": {
+      "category": "A decision to make",
+      "why": "the ticket has a title and no brief",
+      "ask": "What do you want the list to contain: the subscriptions, the tools, or both?",
+      "options": "1. Subscriptions only · 2. Tools and subscriptions"
+    },
+    "runner.crashed": {
+      "category": "Stuck",
+      "why": "the runner stopped while the session was working: the machine went to sleep",
+      "ask": "",
+      "options": ""
+    }
+  },
+  "pastStops": [
+    "merge.checks-failed",
+    "session.question",
+    "merge.conflict-decision",
+    "session.no-answer",
+    "session.question",
+    "worktree.interrupted",
+    "merge.base-red",
+    "session.over-budget",
+    "access.credentials",
+    "session.killed",
+    "merge.pushed-over",
+    "session.question",
+    "board.read-failed",
+    "merge.checks-failed"
+  ],
+  "caveats": [
+    "not tried on Safari",
+    "the screenshots on mobile are missing",
+    "the migration was run on an empty database only",
+    "I could not run the end-to-end tests here",
+    "the French translation was not proofread",
+    "no one has measured it on a slow connection"
+  ],
+  "summaries": [
+    "Adds the page and its tests; the old route redirects to it.",
+    "The fix is a one-line change in the parser, with a test that fails without it.",
+    "Moves the logic out of the component, and keeps its public props as they were.",
+    "Updates the dependency and the three call sites its release notes warn about.",
+    "Writes the section, with an example for each case the brief lists.",
+    "Adds the option behind a setting that is off by default."
+  ],
+  "context": [
+    "People have been asking for this for a few weeks, and support answers by hand each time.",
+    "The current behaviour is a quick fix from last quarter that nobody has looked at since.",
+    "It is in the way of the next release, so a small change that can be reviewed beats a perfect one.",
+    "A customer reported it twice this month, and the second time they were not kind about it.",
+    "It is a good moment: the module was touched last week and is fresh in everybody's mind."
+  ],
+  "tasks": [
+    "Read the code around the feature before changing anything, and say what you found.",
+    "Write the test first, and check that it fails for the reason you expect.",
+    "Keep the change inside the module: no drive-by cleanups.",
+    "Update the documentation where it describes the old behaviour.",
+    "Handle the empty case and the case with a very long value.",
+    "Check the mobile layout at 375 px and the desktop one at 1440 px.",
+    "Leave the public names alone; other projects import them.",
+    "Mention in the report anything you could not verify."
+  ],
+  "doneWhen": [
+    "The new behaviour is covered by a test that was red before.",
+    "The existing suite is green, and the linter has nothing to say.",
+    "The pull request explains what changed and why, in a few lines.",
+    "Nothing outside the scope of the ticket is modified."
+  ],
+  "notes": "```sh\n# to reproduce\ngit checkout main && make setup\nmake test -- -k regression\n```\n\n| Case | Today | Expected |\n| --- | --- | --- |\n| empty value | error 500 | a clear message |\n| very long value | cut silently | cut with an ellipsis |\n| unknown option | ignored | refused, with the list of options |\n",
+  "files": {
+    "website": [
+      "src/pages/pricing.astro",
+      "src/components/Faq.astro",
+      "src/content/blog/index.mdx"
+    ],
+    "ponos": [
+      "packages/db/src/ledger.ts",
+      "apps/console/src/server/board.ts",
+      "apps/console/src/components/console/card.tsx"
+    ],
+    "app": [
+      "app/screens/Calendar.tsx",
+      "api/src/pets/routes.ts",
+      "api/src/db/queries.ts"
+    ],
+    "leadz": [
+      "backend/search/service.py",
+      "backend/campaigns/preview.py",
+      "web/src/folders.tsx"
+    ],
+    "brand": [
+      "scripts/export.mjs",
+      "tokens/colors.json",
+      "logos/dark/index.svg"
+    ],
+    "trader": [
+      "strategies/momentum.py",
+      "data/candles.py",
+      "brokers/adapter.py"
+    ],
+    "newsletter": [
+      "issues/41.md",
+      "issues/42.md"
+    ],
+    "handbook": [
+      "handbook/onboarding.md",
+      "handbook/release.md"
+    ]
+  },
+  "commands": {
+    "website": "npm test",
+    "ponos": "pnpm test",
+    "app": "npm run test -- --watchAll=false",
+    "leadz": "pytest -q",
+    "brand": "node scripts/export.mjs --check",
+    "trader": "pytest -q tests/",
+    "newsletter": "grep -c '' issues/*.md",
+    "handbook": "markdownlint handbook/"
+  },
+  "models": {
+    "opus": "claude-opus-4-1-20250805",
+    "sonnet": "claude-sonnet-4-5-20250929",
+    "haiku": "claude-haiku-4-5-20251001"
+  },
+  "schedules": [
+    {
+      "name": "Weekly dependency review",
+      "project": "ponos",
+      "cadence": "Weekly",
+      "at": "09:00",
+      "day": "Monday",
+      "active": true,
+      "kind": "Code",
+      "subtype": "Chore",
+      "model": "haiku",
+      "brief": "List the outdated dependencies, update the safe ones, and open one pull request."
+    },
+    {
+      "name": "Weekly digest",
+      "project": "newsletter",
+      "cadence": "Weekly",
+      "at": "17:00",
+      "day": "Friday",
+      "active": true,
+      "kind": "Rédaction",
+      "subtype": "",
+      "model": "sonnet",
+      "brief": "Write the digest of what shipped this week, from the merged pull requests."
+    },
+    {
+      "name": "Monthly cost report",
+      "project": "handbook",
+      "cadence": "Monthly",
+      "at": "08:30",
+      "day": "1",
+      "active": true,
+      "kind": "Rédaction",
+      "subtype": "",
+      "model": "sonnet",
+      "brief": "Add up what the sessions cost last month, per project, and say what stands out."
+    },
+    {
+      "name": "Nightly backup check",
+      "project": "app",
+      "cadence": "Daily",
+      "at": "03:00",
+      "day": "",
+      "active": true,
+      "kind": "Code",
+      "subtype": "Chore",
+      "model": "haiku",
+      "brief": "Check that last night's database backup exists, is not empty, and restores."
+    },
+    {
+      "name": "Hourly uptime probe",
+      "project": "website",
+      "cadence": "Hourly",
+      "at": "00:00",
+      "day": "",
+      "active": false,
+      "kind": "Code",
+      "subtype": "Bug",
+      "model": "haiku",
+      "brief": "Fetch the ten main pages and report the ones that answer slowly or not at all."
+    }
+  ],
+  "ideas": [
+    {
+      "project": "",
+      "days": 12,
+      "rows": [
+        {
+          "kind": "project",
+          "category": "feature",
+          "score": 91,
+          "title": "A public status page for every product",
+          "description": "Customers ask whether it is down before they write to support."
+        },
+        {
+          "kind": "project",
+          "category": "feature",
+          "score": 78,
+          "title": "A shared library of prompts",
+          "description": "The same instructions are retyped in six projects."
+        },
+        {
+          "kind": "project",
+          "category": "technical",
+          "score": 64,
+          "title": "A staging environment that sleeps",
+          "description": "Cheap to keep, and it ends the tests made on production."
+        },
+        {
+          "kind": "project",
+          "category": "ux",
+          "score": 52,
+          "title": "A one-page client portal",
+          "description": "Invoices, files and the state of the work, without an e-mail."
+        },
+        {
+          "kind": "project",
+          "category": "feature",
+          "score": 33,
+          "title": "A marketplace for templates",
+          "description": "Interesting, but nobody asked for it yet."
+        },
+        {
+          "kind": "ticket",
+          "category": "security",
+          "score": 88,
+          "title": "Rotate every API key from one place",
+          "description": "Today it takes an afternoon and a checklist."
+        }
+      ]
+    },
+    {
+      "project": "",
+      "days": 2,
+      "rows": [
+        {
+          "kind": "ticket",
+          "category": "technical",
+          "score": 73,
+          "title": "One logging format across the products",
+          "description": "Searching the logs would stop needing four different greps."
+        },
+        {
+          "kind": "ticket",
+          "category": "ux",
+          "score": 69,
+          "title": "Keyboard shortcuts on every list",
+          "description": "The people who use the tools all day ask for them."
+        },
+        {
+          "kind": "ticket",
+          "category": "feature",
+          "score": 45,
+          "title": "Export a project as a zip",
+          "description": "Useful for hand-overs, rarely needed."
+        },
+        {
+          "kind": "ticket",
+          "category": "technical",
+          "score": 22,
+          "title": "Move the CI to self-hosted runners",
+          "description": "Saves little at the current volume."
+        },
+        {
+          "kind": "ticket",
+          "category": "ux",
+          "score": 81,
+          "title": "Show the cost of the day in the header",
+          "description": "The number people look for first."
+        },
+        {
+          "kind": "ticket",
+          "category": "security",
+          "score": 58,
+          "title": "Expire the sign-in sessions after thirty days",
+          "description": "A long-lived cookie is a long-lived risk."
+        }
+      ]
+    },
+    {
+      "project": "website",
+      "days": 5,
+      "rows": [
+        {
+          "kind": "ticket",
+          "category": "feature",
+          "score": 84,
+          "title": "A comparison table on the pricing page",
+          "description": "Visitors ask what the plans do not include."
+        },
+        {
+          "kind": "ticket",
+          "category": "ux",
+          "score": 71,
+          "title": "Lazy-load the testimonials",
+          "description": "They are below the fold and weigh 400 kB."
+        },
+        {
+          "kind": "ticket",
+          "category": "technical",
+          "score": 57,
+          "title": "Generate the sitemap at build time",
+          "description": "The hand-written one is two months behind."
+        },
+        {
+          "kind": "ticket",
+          "category": "security",
+          "score": 37,
+          "title": "Add a Content-Security-Policy header",
+          "description": "Needs a pass over the inline scripts first."
+        }
+      ]
+    },
+    {
+      "project": "app",
+      "days": 5,
+      "rows": [
+        {
+          "kind": "ticket",
+          "category": "feature",
+          "score": 90,
+          "title": "Remind the owner of the next vaccine",
+          "description": "The single feature the reviews mention most."
+        },
+        {
+          "kind": "ticket",
+          "category": "ux",
+          "score": 76,
+          "title": "Offline mode for the pet's record",
+          "description": "Vets have bad reception."
+        },
+        {
+          "kind": "ticket",
+          "category": "technical",
+          "score": 49,
+          "title": "Replace the hand-made date helpers",
+          "description": "Three of them disagree about time zones."
+        }
+      ]
+    },
+    {
+      "project": "ponos",
+      "days": 5,
+      "rows": [
+        {
+          "kind": "ticket",
+          "category": "ux",
+          "score": 86,
+          "title": "Group the notifications by ticket",
+          "description": "Three bells for the same card are one too many."
+        },
+        {
+          "kind": "ticket",
+          "category": "technical",
+          "score": 62,
+          "title": "Show the steps of a run as a timeline",
+          "description": "Easier to read than a long list."
+        },
+        {
+          "kind": "ticket",
+          "category": "feature",
+          "score": 41,
+          "title": "Export the statistics as CSV",
+          "description": "Asked for once, for an invoice."
+        }
+      ]
+    }
+  ],
+  "chats": [
+    {
+      "title": "What is waiting for me?",
+      "model": "",
+      "project": "",
+      "days": 0,
+      "turns": [
+        {
+          "said": "What is waiting for me?",
+          "answer": "Three tickets are waiting on you:\n\n- **Push notifications for lost pets** asks who should be notified.\n- **Merge conflict on the config schema** needs a choice between two behaviours.\n- **Add the share button** has two points to check before it is merged.\n\nThe others are working or ready."
+        }
+      ]
+    },
+    {
+      "title": "Why did the dashboard ticket fail?",
+      "model": "opus",
+      "project": "Northwind App",
+      "days": 1,
+      "turns": [
+        {
+          "said": "Why did the dashboard ticket fail?",
+          "answer": "The runner stopped while the session was reading the query plans: the machine went to sleep at 02:14. Nothing was lost; the branch has two commits. Move the ticket back to Ready and it will start from them."
+        },
+        {
+          "said": "Do that, and raise its priority.",
+          "answer": "Done: it is Ready again, at priority 80."
+        }
+      ]
+    },
+    {
+      "title": "Summarise last week's merged work",
+      "model": "sonnet",
+      "project": "",
+      "days": 4,
+      "turns": [
+        {
+          "said": "Summarise last week's merged work",
+          "answer": "Eleven pull requests were merged, nine of them code:\n\n1. The FAQ on the pricing page\n2. The Safari fix of the contact form\n3. CSV export of the contacts\n\nThe most expensive was the Astro upgrade, at $7.40."
+        }
+      ]
+    },
+    {
+      "title": "Draft the brief for the client portal",
+      "model": "opus",
+      "project": "",
+      "days": 9,
+      "turns": [
+        {
+          "said": "Draft the brief for the client portal",
+          "answer": "# Client portal\n\nOne page per client, no account to create: a signed link.\n\n## It shows\n\n- the invoices, newest first\n- the files they sent and received\n- the state of each piece of work\n\n## It does not\n\nChat, comments, or notifications."
+        }
+      ]
+    },
+    {
+      "title": "How much did Leadz cost this month?",
+      "model": "haiku",
+      "project": "Leadz",
+      "days": 15,
+      "turns": [
+        {
+          "said": "How much did Leadz cost this month?",
+          "answer": "$41.20 over nineteen sessions, which is $2.17 on average. The CSV export is the most expensive ticket, at $6.80."
+        }
+      ]
+    }
+  ]
+}

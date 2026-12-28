@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`the keys > the console's token, its second factor, and a hook > ponos hook pre-tool-use --rules /home/salva/.cache/ponos/tmp/06b23653-17b6-448a-bd71-97f36b18acc8/ponos-db-DWGDU1/config/ponos/rules.json 1`] = `
+exports[`the keys > the console's token, its second factor, and a hook > ponos hook pre-tool-use --rules HOME/config/ponos/rules.json 1`] = `
 {
   "code": 0,
   "err": [
@@ -12,7 +12,7 @@ exports[`the keys > the console's token, its second factor, and a hook > ponos h
 }
 `;
 
-exports[`the keys > the console's token, its second factor, and a hook > ponos hook pre-tool-use --rules /home/salva/.cache/ponos/tmp/06b23653-17b6-448a-bd71-97f36b18acc8/ponos-db-DWGDU1/config/ponos/rules.json 2`] = `
+exports[`the keys > the console's token, its second factor, and a hook > ponos hook pre-tool-use --rules HOME/config/ponos/rules.json 2`] = `
 {
   "code": 0,
   "err": [
@@ -199,7 +199,7 @@ exports[`the keys > the keys of the MCP server are drawn, listed and taken back 
 }
 `;
 
-exports[`the keys > the vault is told the same, and a value is never said back > ponos vault 1`] = `
+exports[`the keys > the vault is told, and a value is never said back > ponos vault 1`] = `
 {
   "code": 0,
   "err": [
@@ -215,7 +215,7 @@ exports[`the keys > the vault is told the same, and a value is never said back >
 }
 `;
 
-exports[`the keys > the vault is told the same, and a value is never said back > ponos vault list 1`] = `
+exports[`the keys > the vault is told, and a value is never said back > ponos vault list 1`] = `
 {
   "code": 0,
   "err": [
@@ -233,7 +233,7 @@ exports[`the keys > the vault is told the same, and a value is never said back >
 }
 `;
 
-exports[`the keys > the vault is told the same, and a value is never said back > ponos vault rm SITE --yes 1`] = `
+exports[`the keys > the vault is told, and a value is never said back > ponos vault rm SITE --yes 1`] = `
 {
   "code": 0,
   "err": [
@@ -246,7 +246,7 @@ exports[`the keys > the vault is told the same, and a value is never said back >
 }
 `;
 
-exports[`the keys > the vault is told the same, and a value is never said back > ponos vault rm SITE --yes 2`] = `
+exports[`the keys > the vault is told, and a value is never said back > ponos vault rm SITE --yes 2`] = `
 {
   "code": 1,
   "err": [
@@ -259,7 +259,7 @@ exports[`the keys > the vault is told the same, and a value is never said back >
 }
 `;
 
-exports[`the keys > the vault is told the same, and a value is never said back > ponos vault rm SITE 1`] = `
+exports[`the keys > the vault is told, and a value is never said back > ponos vault rm SITE 1`] = `
 {
   "code": 1,
   "err": [
@@ -272,7 +272,7 @@ exports[`the keys > the vault is told the same, and a value is never said back >
 }
 `;
 
-exports[`the keys > the vault is told the same, and a value is never said back > ponos vault rotate 1`] = `
+exports[`the keys > the vault is told, and a value is never said back > ponos vault rotate 1`] = `
 {
   "code": 0,
   "err": [
@@ -286,7 +286,7 @@ exports[`the keys > the vault is told the same, and a value is never said back >
 }
 `;
 
-exports[`the keys > the vault is told the same, and a value is never said back > ponos vault set COURT 1`] = `
+exports[`the keys > the vault is told, and a value is never said back > ponos vault set COURT 1`] = `
 {
   "code": 1,
   "err": [
@@ -299,7 +299,7 @@ exports[`the keys > the vault is told the same, and a value is never said back >
 }
 `;
 
-exports[`the keys > the vault is told the same, and a value is never said back > ponos vault set PONOS_WEB_TOKEN 1`] = `
+exports[`the keys > the vault is told, and a value is never said back > ponos vault set PONOS_WEB_TOKEN 1`] = `
 {
   "code": 1,
   "err": [
@@ -312,7 +312,7 @@ exports[`the keys > the vault is told the same, and a value is never said back >
 }
 `;
 
-exports[`the keys > the vault is told the same, and a value is never said back > ponos vault set STRIPE_KEY 1`] = `
+exports[`the keys > the vault is told, and a value is never said back > ponos vault set STRIPE_KEY 1`] = `
 {
   "code": 0,
   "err": [
@@ -325,7 +325,7 @@ exports[`the keys > the vault is told the same, and a value is never said back >
 }
 `;
 
-exports[`the keys > the vault is told the same, and a value is never said back > ponos vault set TARD --expires demain 1`] = `
+exports[`the keys > the vault is told, and a value is never said back > ponos vault set TARD --expires demain 1`] = `
 {
   "code": 1,
   "err": [
@@ -338,7 +338,7 @@ exports[`the keys > the vault is told the same, and a value is never said back >
 }
 `;
 
-exports[`the keys > the vault is told the same, and a value is never said back > ponos vault set site --kind login --all-projects 1`] = `
+exports[`the keys > the vault is told, and a value is never said back > ponos vault set site --kind login --all-projects 1`] = `
 {
   "code": 0,
   "err": [
@@ -352,7 +352,7 @@ exports[`the keys > the vault is told the same, and a value is never said back >
 }
 `;
 
-exports[`the keys > the vault is told the same, and a value is never said back > ponos vault set stripe key --project Été & Co --description Payer --url https://stripe.com 1`] = `
+exports[`the keys > the vault is told, and a value is never said back > ponos vault set stripe key --project Été & Co --description Payer --url https://stripe.com 1`] = `
 {
   "code": 0,
   "err": [

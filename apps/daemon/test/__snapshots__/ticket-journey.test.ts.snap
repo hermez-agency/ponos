@@ -1,0 +1,418 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a failure, told everywhere it is told 1`] = `
+{
+  "job": {
+    "body": "Dire ce que coûte le shader.",
+    "branch": "",
+    "chosen": true,
+    "comments": [],
+    "delivers": false,
+    "kind": "writing",
+    "model": "haiku",
+    "notes": [],
+    "workdir": "/home/state/ponos/scratch/ticket-7c7c7c7c",
+  },
+  "result": {
+    "code": "session.no-answer",
+    "cost_usd": 0,
+    "id": "7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c",
+    "reason": "la session s'est arrêtée sans écrire de réponse",
+    "seconds": 0,
+    "status": "blocked",
+    "ticket": "Le coût du shader",
+  },
+  "row": {
+    "after": [],
+    "attempts": 1,
+    "block": "session.no-answer",
+    "ci": "",
+    "claimed": true,
+    "cost": 0,
+    "due": "",
+    "effort": "",
+    "goal": "",
+    "id": "7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c",
+    "journal": "**Résultat** : 🙋 la session s'est arrêtée sans écrire de réponse
+
+*La question posée est dans les commentaires : c'est là qu'on y répond.*
+
+### Historique
+
+- <date> · moins d'une minute · 🙋 la session s'est arrêtée sans écrire de réponse",
+    "kind": "writing",
+    "mission": "Dire ce que coûte le shader.",
+    "model": "haiku",
+    "number": 1,
+    "on_change": "",
+    "plan_first": false,
+    "prefix": "T",
+    "priority": 50,
+    "progress": "",
+    "project": "00000000000000000000000000000001",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "ponos://session/<session>?cwd=/home/workspace",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Le coût du shader",
+    "twin": "",
+    "validation": "",
+    "waiting": false,
+  },
+  "runs": [
+    {
+      "reason": "la session s'est arrêtée sans écrire de réponse",
+      "report": "**Résultat** : 🙋 la session s'est arrêtée sans écrire de réponse
+
+*La question posée est dans les commentaires : c'est là qu'on y répond.*",
+      "status": "blocked",
+    },
+  ],
+  "sent": [
+    "🙋 Bloqué · Le coût du shader (T-1)
+boom
+http://127.0.0.1:8787/tickets/7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c",
+  ],
+  "shown": [
+    {
+      "link": "http://127.0.0.1:8787/tickets/7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c",
+      "pull_request": "",
+      "text": "Le coût du shader (T-1)
+boom
+Réponds dans le ticket",
+      "title": "Ponos a une question",
+      "urgent": true,
+      "warning": false,
+    },
+  ],
+  "spoken": [
+    [
+      "ponos",
+      "🧠 Modèle choisi automatiquement — haiku
+Ticket Rédaction, demande courte.",
+    ],
+    [
+      "ponos",
+      "🙋 Bloqué
+boom
+
+Pour reprendre la session : \`claude --resume <session>\`, ou depuis \`claude\` dans \`/home/workspace\`. Son journal est \`/home/state/ponos/logs/<date>-7c7c7c7c.jsonl\`.
+
+Le répertoire de travail est conservé tel quel : \`/home/state/ponos/scratch/ticket-7c7c7c7c\`.",
+    ],
+  ],
+}
+`;
+
+exports[`a missing access, told everywhere it is told 1`] = `
+{
+  "job": null,
+  "result": null,
+  "row": {
+    "after": [],
+    "attempts": 1,
+    "block": "access.credentials",
+    "ci": "",
+    "claimed": false,
+    "cost": 0,
+    "due": "",
+    "effort": "",
+    "goal": "",
+    "id": "7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c",
+    "journal": "",
+    "kind": "writing",
+    "mission": "Publier.
+
+Accès requis : npm",
+    "model": "",
+    "number": 1,
+    "on_change": "",
+    "plan_first": false,
+    "prefix": "T",
+    "priority": 50,
+    "progress": "",
+    "project": "00000000000000000000000000000001",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Le coût du shader",
+    "twin": "",
+    "validation": "",
+    "waiting": false,
+  },
+  "runs": [],
+  "sent": [
+    "🙋 Bloqué · Le coût du shader (T-1)
+Accès manquant : un accès qu'il demande manque : npm
+\`access.credentials\`
+\`npm login\`
+Une fois réglé, réponds « done » pour revérifier — ou retire la ligne « Accès requis ».
+http://127.0.0.1:8787/tickets/7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c",
+  ],
+  "shown": [
+    {
+      "link": "http://127.0.0.1:8787/tickets/7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c",
+      "pull_request": "",
+      "text": "Le coût du shader (T-1)
+Une fois réglé, réponds « done » pour revérifier — ou retire la ligne « Accès requis ».
+Réponds dans le ticket",
+      "title": "Ponos a une question",
+      "urgent": true,
+      "warning": false,
+    },
+  ],
+  "spoken": [
+    [
+      "ponos",
+      "🙋 Bloqué
+Accès manquant : un accès qu'il demande manque : npm
+\`access.credentials\`
+\`npm login\`
+Une fois réglé, réponds « done » pour revérifier — ou retire la ligne « Accès requis ».
+
+- npm : \`npm whoami\` ne trouve personne de connecté, et aucun jeton utilisable.",
+    ],
+  ],
+}
+`;
+
+exports[`a question, told everywhere it is told 1`] = `
+{
+  "job": {
+    "body": "Dire ce que coûte le shader.",
+    "branch": "",
+    "chosen": true,
+    "comments": [],
+    "delivers": false,
+    "kind": "writing",
+    "model": "haiku",
+    "notes": [],
+    "workdir": "/home/state/ponos/scratch/ticket-7c7c7c7c",
+  },
+  "result": {
+    "code": "session.question",
+    "cost_usd": 0.25,
+    "id": "7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c",
+    "reason": "la session s'est arrêtée pour poser une question",
+    "seconds": 0,
+    "status": "blocked",
+    "ticket": "Le coût du shader",
+  },
+  "row": {
+    "after": [],
+    "attempts": 1,
+    "block": "session.question",
+    "ci": "",
+    "claimed": true,
+    "cost": 0.25,
+    "due": "",
+    "effort": "",
+    "goal": "",
+    "id": "7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c",
+    "journal": "**Résultat** : 🙋 la session s'est arrêtée pour poser une question
+
+*La question posée est dans les commentaires : c'est là qu'on y répond.*
+
+### Historique
+
+- <date> · moins d'une minute · 0,25 $ · 🙋 la session s'est arrêtée pour poser une question",
+    "kind": "writing",
+    "mission": "Dire ce que coûte le shader.",
+    "model": "haiku",
+    "number": 1,
+    "on_change": "",
+    "plan_first": false,
+    "prefix": "T",
+    "priority": 50,
+    "progress": "",
+    "project": "00000000000000000000000000000001",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "ponos://session/<session>?cwd=/home/workspace",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Le coût du shader",
+    "twin": "",
+    "validation": "",
+    "waiting": false,
+  },
+  "runs": [
+    {
+      "reason": "la session s'est arrêtée pour poser une question",
+      "report": "**Résultat** : 🙋 la session s'est arrêtée pour poser une question
+
+*La question posée est dans les commentaires : c'est là qu'on y répond.*",
+      "status": "blocked",
+    },
+  ],
+  "sent": [
+    "🙋 Bloqué · Le coût du shader (T-1)
+mesuré
+Une décision à prendre : deux pages l'emploient
+Laquelle garder ?
+1. L'accueil · 2. Les réglages
+http://127.0.0.1:8787/tickets/7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c",
+  ],
+  "shown": [
+    {
+      "link": "http://127.0.0.1:8787/tickets/7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c",
+      "pull_request": "",
+      "text": "Le coût du shader (T-1)
+Laquelle garder ?
+Réponds dans le ticket",
+      "title": "Ponos a une question",
+      "urgent": true,
+      "warning": false,
+    },
+  ],
+  "spoken": [
+    [
+      "ponos",
+      "🧠 Modèle choisi automatiquement — haiku
+Ticket Rédaction, demande courte.",
+    ],
+    [
+      "ponos",
+      "🙋 Bloqué — mesuré
+Une décision à prendre : deux pages l'emploient
+Laquelle garder ?
+1. L'accueil · 2. Les réglages
+
+Pour reprendre la session : \`claude --resume <session>\`, ou depuis \`claude\` dans \`/home/workspace\`. Son journal est \`/home/state/ponos/logs/<date>-7c7c7c7c.jsonl\`.
+
+Le répertoire de travail est conservé tel quel : \`/home/state/ponos/scratch/ticket-7c7c7c7c\`.",
+    ],
+  ],
+}
+`;
+
+exports[`a success, told everywhere it is told 1`] = `
+{
+  "job": {
+    "body": "Dire ce que coûte le shader.",
+    "branch": "",
+    "chosen": true,
+    "comments": [],
+    "delivers": false,
+    "kind": "writing",
+    "model": "haiku",
+    "notes": [],
+    "workdir": "/home/state/ponos/scratch/ticket-7c7c7c7c",
+  },
+  "result": {
+    "blocks": 2,
+    "cost_usd": 0.25,
+    "id": "7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c",
+    "kind": "document",
+    "project": "",
+    "seconds": 0,
+    "session": "<session>",
+    "status": "done",
+    "ticket": "Le coût du shader",
+  },
+  "row": {
+    "after": [],
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "claimed": true,
+    "cost": 0.25,
+    "due": "",
+    "effort": "",
+    "goal": "",
+    "id": "7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c",
+    "journal": "**Résultat** : ✅ le shader coûte 12 % d'un cœur
+
+Voilà.
+
+**Reste à vérifier**
+
+- mesuré une fois
+
+### Historique
+
+- <date> · moins d'une minute · 0,25 $ · ✅ le shader coûte 12 % d'un cœur",
+    "kind": "writing",
+    "mission": "Dire ce que coûte le shader.",
+    "model": "haiku",
+    "number": 1,
+    "on_change": "",
+    "plan_first": false,
+    "prefix": "T",
+    "priority": 50,
+    "progress": "",
+    "project": "00000000000000000000000000000001",
+    "pull_request": "",
+    "result": "Il coûte 12 % d'un cœur.
+
+Le retirer.",
+    "role": "",
+    "scheduled": "",
+    "session": "ponos://session/<session>?cwd=/home/workspace",
+    "status": "done",
+    "subtype": "",
+    "title": "Le coût du shader",
+    "twin": "",
+    "validation": "",
+    "waiting": false,
+  },
+  "runs": [
+    {
+      "reason": "le shader coûte 12 % d'un cœur",
+      "report": "**Résultat** : ✅ le shader coûte 12 % d'un cœur
+
+Voilà.
+
+**Reste à vérifier**
+
+- mesuré une fois",
+      "status": "done",
+    },
+  ],
+  "sent": [
+    "✅ À lire · Le coût du shader (T-1)
+réponse dans la page · 2 blocs · moins d'une minute · 0,25 $
+le shader coûte 12 % d'un cœur
+
+Il coûte 12 % d'un cœur.
+Le retirer.
+http://127.0.0.1:8787/tickets/7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c",
+  ],
+  "shown": [
+    {
+      "link": "http://127.0.0.1:8787/tickets/7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c",
+      "pull_request": "",
+      "text": "Le coût du shader (T-1)
+le shader coûte 12 % d'un cœur
+
+Il coûte 12 % d'un cœur.
+Le retirer.",
+      "title": "À lire",
+      "urgent": false,
+      "warning": false,
+    },
+  ],
+  "spoken": [
+    [
+      "ponos",
+      "🧠 Modèle choisi automatiquement — haiku
+Ticket Rédaction, demande courte.",
+    ],
+    [
+      "ponos",
+      "✅ À lire — réponse dans la page · 2 blocs · moins d'une minute · 0,25 $
+le shader coûte 12 % d'un cœur
+À vérifier : mesuré une fois",
+    ],
+  ],
+}
+`;

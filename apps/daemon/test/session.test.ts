@@ -20,7 +20,6 @@ import { NotStarted } from "../src/session/outcome.ts"
 import { adoptSession, runSession } from "../src/session/run.ts"
 import type { StreamEvent } from "../src/session/stream.ts"
 import { fakeClaude, isThere, masking, SESSION, start, until } from "./fake-claude.ts"
-import { python } from "./python.ts"
 import { machine } from "./support.ts"
 
 const text = (said: string) => ({ type: "assistant", message: { content: [{ type: "text", text: said }] } })
@@ -270,23 +269,15 @@ test("the CLI that cannot be started leaves its reason and its code", async () =
   expect(await start(on)).toMatchObject({ ok: false, code: 127 })
 })
 
-test("the command line is the one the Python writes", () => {
+test("the command line of a session", () => {
   machine()
-  const plain = { permission_mode: "bypassPermissions", resume: false, model: "", max_budget_usd: 0 }
-  const cases: [Asked, Record<string, unknown>][] = [
-    [{}, plain],
-    [{ resume: true, permissionMode: "plan" }, { ...plain, resume: true, permission_mode: "plan" }],
-    [
-      { chrome: false, tools: false, model: "opus", effort: "high", maxBudget: 2.5, mcpConfig: "/m.json", signed: true },
-      { ...plain, chrome: false, tools: false, model: "opus", effort: "high", max_budget_usd: 2.5, mcp_config: "/m.json", attribution: true },
-    ],
-    [{ fork: { session: "p", anchor: "a" } }, { ...plain, fork: ["p", "a"] }],
+  const cases: Asked[] = [
+    {},
+    { resume: true, permissionMode: "plan" },
+    { chrome: false, tools: false, model: "opus", effort: "high", maxBudget: 2.5, mcpConfig: "/m.json", signed: true },
+    { fork: { session: "p", anchor: "a" } },
   ]
-  const theirs = python(
-    "commands",
-    cases.map(([, asked]) => asked),
-  ) as string[][]
-  expect(cases.map(([asked]) => settled(sessionCommand("/bin/claude", "s", asked)))).toEqual(theirs.map(settled))
+  expect(cases.map((asked) => settled(sessionCommand("/bin/claude", "s", asked)))).toMatchSnapshot()
 })
 
 test("a guarded session asks its hook before every tool", () => {

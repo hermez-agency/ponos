@@ -5,18 +5,16 @@
  *   node scripts/measure-console.mjs [--runs 3] [--throttle 4] [--keep]
  *
  * Writes a throwaway board in a `ponos.db` — 350 tickets, 340 of them Done, six
- * projects, three schedules —, starts `ponos service run` on it from this
- * checkout (`PYTHONPATH=src`, so what is measured is `src/ponos/web/
- * static` as the last `pnpm run build` left it), and drives headless Chrome
+ * projects, three schedules —, starts `ponos service run` on it as the last
+ * `pnpm run build` of this checkout left it, and drives headless Chrome
  * ($CHROME, or google-chrome on the PATH) over the DevTools protocol. Nothing
  * of yours is read or written: the configuration, the state directory and the
  * board all live in a temporary directory, removed at the end (`--keep` leaves
  * it, and prints where).
  *
- * Node, not a test in tests/run.py: what is measured is a browser, and the
- * suites promise never to need one. No Playwright either — the project installs
- * nothing to be tested, and Node 22+ speaks WebSocket on its own, which is all
- * the protocol asks for.
+ * Not a test: a figure depends on the machine it is taken on. No Playwright
+ * either — Node speaks WebSocket on its own, which is all the protocol asks
+ * for.
  *
  * What a line says:
  *   arrive / leave   the board, reached from the projects page by the menu, and
@@ -29,12 +27,14 @@
  * Each figure is the median of the runs.
  */
 
-import { spawn, execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { writeMany } from '../apps/console/demo/boards.ts';
+import { openStage } from '../apps/console/demo/stage.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -51,41 +51,20 @@ const CHROME_PORT = 9290 + Math.floor(Math.random() * 100);
 const TOKEN = 'measure-console';
 
 const scratch = mkdtempSync(join(tmpdir(), 'ponos-measure-'));
-const config = join(scratch, 'config.toml');
-mkdirSync(join(scratch, 'workspace'));
-writeFileSync(
-  config,
-  `[runner]\nworkspace_root = "${join(scratch, 'workspace')}"\n\n[web]\nport = ${SERVER_PORT}\ntoken = "${TOKEN}"\n`,
-);
 
 /* -- the board -------------------------------------------------------------- */
 
 // Written through the board's own store, so the rows are the ones a real board
 // holds; `edited` spread over the last months, one ticket an
 // hour, so "the most recent Done" means something.
-const seed = `
-import datetime
-from ponos import config, db, ledger, pages
-
-settings = config.BoardNames()
-board = ledger.Ledger(pages.Pages(settings), settings)
-board.workspace(settings)
-prop = settings.prop
-projects = [board.create_row("projects", f"Projet {i}", {"Repository": f"user/repo-{i}"}) for i in range(6)]
-others = ["ready", "progress", "review", "blocked"]
-now = datetime.datetime.now(datetime.timezone.utc)
-for i in range(${TOTAL}):
-    status = "done" if i < ${DONE} else others[i % len(others)]
-    page = board.create_row("tickets", f"Ticket numéro {i}", {prop("status"): status, prop("project"): [projects[i % 6]]})
-    board.replace_markdown(page, "Un ticket de mesure.")
-    with db.transaction() as connection:
-        connection.execute("UPDATE tickets SET edited_at = ? WHERE id = ?", ((now - datetime.timedelta(hours=i)).isoformat(timespec="seconds"), page))
-for i, cadence in enumerate(["Daily", "Weekly", "Monthly"]):
-    board.create_row("schedules", f"Revue {cadence}", {prop("cadence"): cadence, prop("at"): "09:00", prop("active"): True, prop("project"): [projects[i]]})
-`;
-execFileSync('python3', ['-c', seed], {
-  env: { ...process.env, PYTHONPATH: join(root, 'src'), XDG_STATE_HOME: join(scratch, 'state') },
-});
+const others = ['ready', 'progress', 'review', 'blocked'];
+const write = (seed) => {
+  const projects = writeMany(seed, Array.from({ length: TOTAL }, (_, i) => (i < DONE ? 'done' : others[i % others.length])));
+  for (const [i, Cadence] of ['Daily', 'Weekly', 'Monthly'].entries()) {
+    seed.ledger.pages.create('schedules', `Revue ${Cadence}`, { Cadence, At: '09:00', Active: true, Project: [projects[i]] });
+  }
+};
+const { base, server } = await openStage(join(scratch, 'stage'), { port: SERVER_PORT, token: TOKEN, write });
 
 /* -- the server and the browser --------------------------------------------- */
 
@@ -96,16 +75,6 @@ const stop = () => {
 };
 process.on('exit', stop);
 
-const server = spawn('python3', ['-m', 'ponos', 'service', 'run', '--port', String(SERVER_PORT)], {
-  cwd: root,
-  env: {
-    ...process.env,
-    PYTHONPATH: join(root, 'src'),
-    PONOS_CONFIG: config,
-    XDG_STATE_HOME: join(scratch, 'state'),
-  },
-  stdio: 'ignore',
-});
 children.push(server);
 
 const chrome = spawn(
@@ -136,8 +105,6 @@ async function until(check, what, timeout = 20_000) {
   }
 }
 
-const base = `http://127.0.0.1:${SERVER_PORT}`;
-await until(() => fetch(`${base}/`).then((answer) => answer.status < 500), 'the console');
 const target = await until(
   () =>
     fetch(`http://127.0.0.1:${CHROME_PORT}/json/list`)

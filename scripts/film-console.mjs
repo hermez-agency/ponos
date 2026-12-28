@@ -21,35 +21,32 @@
  * and only the 400 × 250 around the card is kept: its text stays readable in
  * the hero, on a laptop as on a phone, with no zooming left to the page.
  *
- * What is filmed is the console as this checkout builds it (`PYTHONPATH=src`,
- * `src/ponos/web/static` as the last `pnpm run build` left it), served
- * by `ponos service run` on a throwaway board in a `ponos.db` holding one
- * invented ticket, and driven by headless Chrome ($CHROME, or google-chrome)
+ * What is filmed is the console as this checkout builds it (`pnpm run build`
+ * first), on the stage of apps/console/demo/stage.ts: a throwaway board holding
+ * one invented ticket, driven by headless Chrome ($CHROME, or google-chrome)
  * over the DevTools protocol, as scripts/measure-console.mjs does. Nothing of
  * yours is read or written: the configuration, the state directory, HOME and
  * the board all live in a temporary directory, removed at the end (`--keep`
  * leaves it, and prints where). ffmpeg turns the frames into the videos.
  *
- * No Claude Code session runs, and nothing is paid for. The run is played by a
- * stand-in (RUN below) that does what a pass leaves behind it, with the
- * runner's own pieces: it holds the scheduler's place (`state.scheduling`), writes the session
- * log where a session writes it (`state.log_file`), in Claude Code's
- * stream-json — the console tails it into the card's live line and Ponos's
- * face, as it does for a real session — and moves the ticket and writes its
- * cost with the board's own writer. Then it asks the console to read the board
- * again (`/api/refresh`, the bar's "Resynchronise now") rather
- * than wait the fifteen seconds of its poll. What the visitor sees of the
+ * No Claude Code session runs, and nothing is paid for. The run is played by
+ * the stage's `Player`, which does what a pass leaves behind it with the
+ * runner's own pieces: the scheduler's place, the session's log — the console
+ * tails it into the card's live line and Ponos's face, as it does for a real
+ * session —, the ticket's status, its result and its cost. What the visitor sees of the
  * console is the console, untouched. The one thing laid over it is a pointer,
  * since a headless browser draws none, and a click nobody sees made is a panel
  * that opens on its own.
  */
 
 import { spawn, execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { openStage, Player } from '../apps/console/demo/stage.ts';
 import { siteClone } from './site-clone.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -102,104 +99,11 @@ const stop = () => {
 process.on('exit', stop);
 process.on('SIGINT', () => process.exit(130));
 
-/* -- the board -------------------------------------------------------------- */
-
-// One ticket, Ready, written through the board's own store — invented, as is
-// its project: nothing of a real board is in the picture.
-const SEED = `
-import sys
-from ponos import config, ledger, pages
-
-settings = config.BoardNames()
-board = ledger.Ledger(pages.Pages(settings), settings)
-board.workspace(settings)
-prop = settings.prop
-project, title = sys.argv[1], sys.argv[2]
-row = board.create_row("projects", project, {"Repository": "acme/landing"})
-page = board.create_row("tickets", title, {
-    prop("status"): "ready", prop("project"): [row], prop("type"): "Code",
-    prop("subtype"): "Feature", prop("priority"): 75,
-})
-board.replace_markdown(page, title)
-`;
-
-/* -- the run, played ---------------------------------------------------------- */
-
-// One line on stdin, one thing a pass does. `claim` takes the lock and moves
-// the ticket to In progress; `use` is a tool call in the session's log;
-// `deliver` ends the session — its result, with its cost —, writes the cost
-// and moves the ticket to In review, and lets the lock go.
-const RUN = `
-import json, sys, time, urllib.request
-from ponos import config, ledger, pages, state, tickets
-from ponos.ticket import short_id
-
-settings = config.BoardNames()
-board = ledger.Ledger(pages.Pages(settings), settings)
-board.workspace(settings)
-prop = settings.prop
-base, token, done, report = sys.argv[1:5]
-lock = None
-log = None
-page = ""
-
-def refresh():
-    request = urllib.request.Request(base + "/api/refresh", data=b"{}", method="POST", headers={
-        "Content-Type": "application/json", "X-Ponos": "1", "Cookie": "ponos_token=" + token})
-    urllib.request.urlopen(request).read()
-
-def write(event):
-    with log.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(event) + "\\n")
-
-for line in sys.stdin:
-    command, _, rest = line.strip().partition(" ")
-    if command == "claim":
-        page = next(row.id for row in board.query("tickets") if row.title == rest)
-        lock = state.scheduling()
-        lock.__enter__()
-        log = state.log_file(short_id(page))
-        write({"type": "system", "subtype": "init"})
-        board.update("tickets", page, {prop("status"): "progress"})
-        refresh()
-    elif command == "use":
-        name, given = json.loads(rest)
-        write({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": name, "input": given}]}})
-    elif command == "deliver":
-        cost = float(rest)
-        write({"type": "result", "result": "Done.", "total_cost_usd": cost, "duration_ms": 372000, "num_turns": 27})
-        # The result and the pull request, kept on the ticket as a run keeps
-        # them: without them its window says nothing has come back yet.
-        pull_request = "https://github.com/acme/landing/pull/42"
-        tickets.set_result(page, report, source="session")
-        board.update("tickets", page, {prop("status"): "review", prop("cost"): cost, prop("pull_request"): pull_request})
-        # The report a run leaves on the page, which the Decide tab reads back.
-        board.comment(page, "\u2705 %s \u2014 6 min, $%.2f\\n%s\\n%s" % (done, cost, report, pull_request))
-        lock.__exit__(None, None, None)
-        refresh()
-    print("ok", flush=True)
-`;
-
 /* -- a stage per film ------------------------------------------------------------ */
 
 // Each theme is filmed on a board of its own, fresh: the ticket the first
 // film validated is not on the second one's board.
 const CHROME_PORT = 9390 + Math.floor(Math.random() * 100);
-// The console's own checks need a `claude`, a `gh` and a `systemctl` that
-// answer for themselves, or the health band opens the dashboard on a thing to
-// fix: scripts/workbench.py writes them, with a configuration, a state
-// directory and a HOME of their own, and says which environment points there.
-// The `python3` of the machine may not have FastAPI: the checkout's `.venv` does.
-const venv = join(root, '.venv', 'bin', 'python');
-const python = existsSync(venv) ? venv : 'python3';
-const STAGE = `
-import json, os, sys
-from pathlib import Path
-sys.path.insert(0, sys.argv[1])
-import workbench
-workbench.stage(Path(sys.argv[2]), token=sys.argv[3])
-print(json.dumps({k: os.environ[k] for k in ("PATH", "HOME", "PONOS_CONFIG", "XDG_STATE_HOME", "PYTHONPATH")}))
-`;
 
 async function until(check, what, timeout = 20_000) {
   const start = Date.now();
@@ -217,40 +121,21 @@ async function until(check, what, timeout = 20_000) {
 
 async function stage(shot, words) {
   const here = join(scratch, shot);
-  const config = join(here, 'config.toml');
   const port = 8890 + Math.floor(Math.random() * 100);
-  mkdirSync(here, { recursive: true });
-  const env = {
-    ...process.env,
-    ...JSON.parse(execFileSync(python, ['-c', STAGE, join(root, 'scripts'), here, TOKEN], { encoding: 'utf-8' })),
+  // One ticket, Ready — invented, as is its project: nothing of a real board is in the picture.
+  const write = (seed) => {
+    const project = seed.ledger.pages.create('projects', words.project, { Repository: 'acme/landing' });
+    const columns = { statut: 'ready', Project: [project], Type: 'Code', 'Sous-type': 'Feature', Priorité: 75 };
+    seed.write('tickets', { id: randomUUID().replaceAll('-', ''), title: words.title, ...columns }, words.title);
   };
-  // The workspace folder the health band looks for, and a state nobody else may read.
-  mkdirSync(join(env.HOME, 'workspace'));
-  execFileSync('chmod', ['-R', 'go-rwx', join(env.XDG_STATE_HOME, 'ponos')]);
-  execFileSync(python, ['-c', SEED, words.project, words.title], { env });
-  const server = spawn(python, ['-m', 'ponos', 'service', 'run', '--port', String(port)], {
-    cwd: root,
-    env,
-    stdio: 'ignore',
-  });
-  children.push(server);
-  const base = `http://127.0.0.1:${port}`;
-  await until(() => fetch(`${base}/`).then((answer) => answer.status < 500), 'the console');
-
-  const run = spawn(python, ['-c', RUN, base, TOKEN, words.done, words.report], { env, stdio: ['pipe', 'pipe', 'inherit'] });
-  children.push(run);
-  let answered = () => {};
-  run.stdout.on('data', () => answered());
-  const play = (line) =>
-    new Promise((resolve) => {
-      answered = resolve;
-      run.stdin.write(`${line}\n`);
-    });
+  const opened = await openStage(here, { port, token: TOKEN, write });
+  children.push(opened.server);
+  const player = new Player(here, opened);
   const close = () => {
-    run.kill('SIGTERM');
-    server.kill('SIGTERM');
+    player.close();
+    opened.server.kill('SIGTERM');
   };
-  return { base, play, close };
+  return { base: opened.base, player, close };
 }
 
 /* -- the browser and its protocol ------------------------------------------------- */
@@ -400,7 +285,7 @@ listeners.set('Page.screencastFrame', ({ data, metadata, sessionId }) => {
 async function film(language, theme) {
   const shot = `${language}-${theme}`;
   const words = WORDS[language];
-  const { base, play, close } = await stage(shot, words);
+  const { base, player, close } = await stage(shot, words);
   await send('Emulation.setLocaleOverride', {});
   await send('Emulation.setLocaleOverride', { locale: language === 'fr' ? 'fr-FR' : 'en-US' });
   await send('Network.setCookie', { name: 'ponos_token', value: TOKEN, url: base });
@@ -452,7 +337,7 @@ async function film(language, theme) {
 
   // At work.
   cue();
-  await play(`claim ${words.title}`);
+  await player.claim(words.title);
   await follow(words.title, 'ready', 'running');
   for (const [name, given] of [
     ['Read', { file_path: 'src/pages/pricing.tsx' }],
@@ -461,13 +346,13 @@ async function film(language, theme) {
     ['Bash', { command: 'npm test' }],
   ]) {
     await sleep(800);
-    await play(`use ${JSON.stringify([name, given])}`);
+    player.use([name, given]);
   }
   await sleep(1000);
 
   // Back for your yes: In review, with what it cost, and then its decision.
   cue();
-  await play('deliver 0.84');
+  await player.deliver({ cost: 0.84, report: words.report, done: words.done, pull: 'https://github.com/acme/landing/pull/42' });
   await follow(words.title, 'running', 'review');
   await sleep(2200);
   const posterAt = Date.now() / 1000 - 0.2;

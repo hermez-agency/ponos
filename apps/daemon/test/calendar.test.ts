@@ -1,9 +1,7 @@
-/** What recurs falls at the same moment on both sides, the days the clocks change included. */
+/** When what recurs falls next, the days the clocks change included. */
 
 import { cadenceProblem, cronProblem, nextCron, nextOccurrence } from "@ponos/core"
 import { expect, test, vi } from "vitest"
-
-import { python } from "./python.ts"
 
 /** Around a change of the clocks, the end of a short month, and an ordinary day. */
 const DAYS = {
@@ -24,16 +22,12 @@ test.each(Object.entries(DAYS))("every cadence and every cron line, in %s", (zon
   vi.stubEnv("TZ", zone)
   try {
     const moments = days.flatMap((day) => HOURS.map((hour) => new Date(`${day}T${hour}:00Z`)))
-    const cases = moments.flatMap((after) => [...CADENCES.map((one) => ({ ...one, after })), ...LINES.map((cron) => ({ cron, after }))])
-    const ours = cases.map((one) => ("cron" in one ? nextCron(one.cron, one.after) : nextOccurrence(one, one.after)))
-    const asked = cases.map((one) => ({ ...one, after: one.after.toISOString().replace("Z", "+00:00") }))
-    const theirs = python("calendar", asked) as (number | null)[]
-    const apart = asked.flatMap((one, index) => {
-      const mine = ours[index]?.toISOString() ?? null
-      const other = theirs[index] ? new Date(theirs[index] * 1000).toISOString() : null
-      return mine === other ? [] : [{ ...one, mine, other }]
-    })
-    expect(apart).toEqual([])
+    const next = (after: Date) => [
+      ...CADENCES.map((one) => [Object.values(one).join(" ").trim(), nextOccurrence(one, after)] as const),
+      ...LINES.map((cron) => [cron, nextCron(cron, after)] as const),
+    ]
+    const said = (after: Date) => next(after).map(([one, at]) => `${one} → ${at?.toISOString() ?? "never"}`)
+    expect(Object.fromEntries(moments.map((after) => [after.toISOString(), said(after)]))).toMatchSnapshot()
   } finally {
     vi.unstubAllEnvs()
   }

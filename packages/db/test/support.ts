@@ -1,7 +1,7 @@
-import { type ChildProcessWithoutNullStreams, execFileSync, spawn } from "node:child_process"
+import { execFileSync } from "node:child_process"
 import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { delimiter, join, resolve } from "node:path"
+import { delimiter, join } from "node:path"
 
 import { onTestFinished } from "vitest"
 
@@ -14,8 +14,6 @@ import {
   openDatabase,
   Vault,
 } from "../src/index.ts"
-
-const ROOT = resolve(import.meta.dirname, "../../..")
 
 /** When what a case was given goes: with the case, or with the whole file for `afterAll`. */
 type AtTheEnd = (over: () => void) => void
@@ -48,9 +46,6 @@ export function home(atTheEnd?: AtTheEnd): Home {
     PATH: bin,
     XDG_STATE_HOME: join(root, "state"),
     XDG_CONFIG_HOME: join(root, "config"),
-    PYTHONDONTWRITEBYTECODE: "1",
-    // Where the CI's Python finds its own library.
-    ...(process.env["LD_LIBRARY_PATH"] && { LD_LIBRARY_PATH: process.env["LD_LIBRARY_PATH"] }),
   }
   return { state, config, environment }
 }
@@ -86,41 +81,11 @@ export function vault({ state, config, environment }: Home, keyring: Keyring = f
   return new Vault({ state, config, environment, keyring })
 }
 
-const VENV = join(ROOT, ".venv", "bin", "python")
-const PYTHON = process.env["PONOS_PYTHON"] ?? (existsSync(VENV) ? VENV : "python3")
-export const PYTHON_PATH = PYTHON.includes("/")
-  ? PYTHON
-  : execFileSync("sh", ["-c", 'command -v "$0"', PYTHON], { encoding: "utf8" }).trim()
-const SCRIPT = join(import.meta.dirname, "python_side.py")
-
-/** Ask the Python, on that home's board. */
-export function python(at: Home, command: string, ...args: string[]): unknown {
-  const said = execFileSync(PYTHON_PATH, [SCRIPT, command, ...args], { env: at.environment, encoding: "utf8" })
-  return JSON.parse(said)
-}
-
-/** The Python holding something, until it is let go. */
-export async function pythonHolding(at: Home, command: string): Promise<{ pid: number; letGo: () => Promise<void> }> {
-  const child: ChildProcessWithoutNullStreams = spawn(PYTHON_PATH, [SCRIPT, command], { env: at.environment })
-  onTestFinished(() => {
-    child.kill()
-  })
-  const ended = new Promise<void>((done) => {
-    child.once("exit", () => done())
-  })
-  await new Promise<void>((held, failed) => {
-    let complaint = ""
-    child.stderr.on("data", (text) => {
-      complaint += String(text)
-    })
-    child.stdout.once("data", () => held())
-    child.once("exit", () => failed(new Error(complaint)))
-  })
-  return {
-    pid: child.pid ?? 0,
-    letGo: () => {
-      child.stdin.end("\n")
-      return ended
-    },
-  }
+/** What a Ponos of before 2.0 left on a machine: `tables` a row or two in every table, `vault`, `settings`. */
+export function before(what: "tables" | "vault" | "settings"): Home {
+  const at = home()
+  const archive = join(import.meta.dirname, "boards", `${what}.tar.gz`)
+  const root = at.environment["HOME"] ?? ""
+  execFileSync("tar", ["-xzf", archive, "-C", root])
+  return at
 }

@@ -1,4 +1,4 @@
-/** The cases of `tests/test_transfer.py`, and an archive of each program read by the other. */
+/** An export and what it brings in, an archive of a version before 2.0 included. */
 
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
@@ -24,7 +24,7 @@ import {
   TransferError,
 } from "../src/index.ts"
 import { zipEntries, zipped } from "../src/zip.ts"
-import { board, type Home, home, python, vault } from "./support.ts"
+import { board, type Home, home, vault } from "./support.ts"
 
 const [TICKET, OTHER, PROJECT, GOAL, SCHEDULE] = ["a", "b", "c", "d", "e"].map((one) => one.repeat(32)) as [
   string,
@@ -38,6 +38,8 @@ const OPENROUTER = "sk-or-v1-SECRETSECRETSECRET"
 const ENTRY = "entry-SECRET-value-42"
 const STAMP = "2026-11-01T09:00:00+00:00"
 const VERSION = "0.0.0-test"
+/** Every clock but the rows' own. */
+const NOT_THEN = /\d{4}-\d\d-\d\dT(?!09:00:00\+00:00)[\d:.]+\+00:00/g
 
 /** An empty Ponos of its own, state and configuration. */
 function ponos(at: Home = home()): TransferDesk & { at: Home } {
@@ -211,37 +213,30 @@ test("an archive of a newer format, or none at all, is refused in words", () => 
   for (const [blob, said] of refusals) expect(() => readExport(blob, VERSION)).toThrow(said)
 })
 
-// -- the two programs ----------------------------------------------------------------
+// -- the archive of a version before 2.0 -------------------------------------------
 
 /** What an import leaves on a board, each clock apart: `watched`, « Sans projet », the counters included. */
-function tablesOf(at: Home): unknown {
-  const kept = JSON.stringify(python(at, "dump"))
-  return JSON.parse(kept.replaceAll(/\d{4}-\d\d-\d\dT(?!09:00:00\+00:00)[\d:.]+\+00:00/g, "NOW"))
+function tablesOf({ board: { client } }: { board: Database }): unknown {
+  const names = client.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != 'migrations' ORDER BY name")
+  const rows = names.all().map(({ name }) => [name, client.prepare(`SELECT * FROM "${String(name)}" ORDER BY rowid`).all()])
+  const held = rows.filter(([, found]) => Array.isArray(found) && found.length > 0)
+  const kept = JSON.stringify(Object.fromEntries(held))
+  return JSON.parse(kept.replaceAll(NOT_THEN, "NOW"))
 }
 
-test("each program writes the same archive, and reads the other's without losing anything", { timeout: 60_000 }, () => {
-  const desk = filled()
-  const path = (name: string) => join(desk.at.state, name)
-  const manifest = python(desk.at, "transfer-export", path("python.zip")) as Record<string, unknown>
-  const mine = everything(desk)
-  writeFileSync(path("here.zip"), mine.archive)
-  const [theirs, ours] = ["python.zip", "here.zip"].map((name) => readExport(readFileSync(path(name)), VERSION))
-  if (!theirs || !ours) throw new Error("two archives")
-  expect([...ours.data]).toEqual([...theirs.data])
-  expect({ ...mine.manifest, created: "", ponos: "" }).toEqual({ ...manifest, created: "", ponos: "" })
+const settled = (archive: Archive) => JSON.parse(JSON.stringify([...archive.data]).replaceAll(NOT_THEN, "NOW"))
 
-  // Each archive, imported by each program into a Ponos of its own; then again, replacing it.
-  const [readHere, readThere, pythonAlone] = [ponos(), home(), home()]
-  const said = brought(readHere, theirs)
-  const answers = [python(readThere, "transfer-import", path("here.zip"), "merge"), python(pythonAlone, "transfer-import", path("python.zip"), "merge")]
-  for (const answer of answers) expect(answer).toMatchObject({ categories: said.categories, chosen: said.chosen, secrets: said.secrets })
-  const expected = tablesOf(pythonAlone)
-  expect(tablesOf(readHere.at)).toEqual(expected)
-  expect(tablesOf(readThere)).toEqual(expected)
-  expect(readFileSync(readHere.file.path, "utf8")).toBe(readFileSync(join(readThere.config, "config.toml"), "utf8"))
+test("an archive made by the 1.0.1 holds what ours does, and is brought in whole", () => {
+  const theirs = readExport(readFileSync(join(import.meta.dirname, "boards", "export.zip")), VERSION)
+  const ours = readFrom(filled())
+  expect(settled(ours)).toEqual(settled(theirs))
+  expect({ ...ours.manifest, created: "", ponos: "" }).toEqual({ ...theirs.manifest, created: "", ponos: "" })
 
-  expect(brought(readHere, theirs, { mode: "replace", confirmed: true }).categories).toEqual(
-    (python(pythonAlone, "transfer-import", path("python.zip"), "replace") as { categories: unknown }).categories,
-  )
-  expect(tablesOf(readHere.at)).toEqual(tablesOf(pythonAlone))
+  const there = ponos()
+  expect(brought(there, theirs)).toMatchSnapshot()
+  expect(tablesOf(there)).toMatchSnapshot()
+  expect(readFileSync(there.file.path, "utf8")).toMatchSnapshot()
+  const { backup: _, ...again } = brought(there, theirs, { mode: "replace", confirmed: true })
+  expect(again).toMatchSnapshot()
+  expect(tablesOf(there)).toMatchSnapshot()
 })

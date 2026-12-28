@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`conversations are listed, searched and read the same > ponos chat  ABCD1 1`] = `
+exports[`conversations are listed, searched and read > ponos chat  ABCD1 1`] = `
 {
   "code": 0,
   "err": [
@@ -41,7 +41,7 @@ exports[`conversations are listed, searched and read the same > ponos chat  ABCD
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chat %%%% 1`] = `
+exports[`conversations are listed, searched and read > ponos chat %%%% 1`] = `
 {
   "code": 1,
   "err": [
@@ -54,7 +54,7 @@ exports[`conversations are listed, searched and read the same > ponos chat %%%% 
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chat DRAWN-1 1`] = `
+exports[`conversations are listed, searched and read > ponos chat DRAWN-1 1`] = `
 {
   "code": 0,
   "err": [
@@ -95,7 +95,7 @@ exports[`conversations are listed, searched and read the same > ponos chat DRAWN
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chat DRAWN-1 2`] = `
+exports[`conversations are listed, searched and read > ponos chat DRAWN-1 2`] = `
 {
   "code": 0,
   "err": [
@@ -109,7 +109,7 @@ exports[`conversations are listed, searched and read the same > ponos chat DRAWN
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chat abc 1`] = `
+exports[`conversations are listed, searched and read > ponos chat abc 1`] = `
 {
   "code": 1,
   "err": [
@@ -122,7 +122,7 @@ exports[`conversations are listed, searched and read the same > ponos chat abc 1
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chat abcd 1`] = `
+exports[`conversations are listed, searched and read > ponos chat abcd 1`] = `
 {
   "code": 1,
   "err": [
@@ -135,7 +135,7 @@ exports[`conversations are listed, searched and read the same > ponos chat abcd 
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chat abcd1 --tools 1`] = `
+exports[`conversations are listed, searched and read > ponos chat abcd1 --tools 1`] = `
 {
   "code": 0,
   "err": [
@@ -184,7 +184,7 @@ exports[`conversations are listed, searched and read the same > ponos chat abcd1
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chat ef_0 1`] = `
+exports[`conversations are listed, searched and read > ponos chat ef_0 1`] = `
 {
   "code": 0,
   "err": [
@@ -198,7 +198,7 @@ exports[`conversations are listed, searched and read the same > ponos chat ef_0 
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chat efa0 1`] = `
+exports[`conversations are listed, searched and read > ponos chat efa0 1`] = `
 {
   "code": 0,
   "err": [
@@ -212,7 +212,7 @@ exports[`conversations are listed, searched and read the same > ponos chat efa0 
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chat nope 1`] = `
+exports[`conversations are listed, searched and read > ponos chat nope 1`] = `
 {
   "code": 1,
   "err": [
@@ -225,7 +225,7 @@ exports[`conversations are listed, searched and read the same > ponos chat nope 
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chats --search    1`] = `
+exports[`conversations are listed, searched and read > ponos chats --search    1`] = `
 {
   "code": 0,
   "err": [
@@ -241,7 +241,7 @@ exports[`conversations are listed, searched and read the same > ponos chats --se
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chats --search 50_50 1`] = `
+exports[`conversations are listed, searched and read > ponos chats --search 50_50 1`] = `
 {
   "code": 0,
   "err": [
@@ -254,7 +254,7 @@ exports[`conversations are listed, searched and read the same > ponos chats --se
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chats --search 100% 1`] = `
+exports[`conversations are listed, searched and read > ponos chats --search 100% 1`] = `
 {
   "code": 0,
   "err": [
@@ -267,7 +267,7 @@ exports[`conversations are listed, searched and read the same > ponos chats --se
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chats --search BOUTIQUE 1`] = `
+exports[`conversations are listed, searched and read > ponos chats --search BOUTIQUE 1`] = `
 {
   "code": 0,
   "err": [
@@ -280,7 +280,7 @@ exports[`conversations are listed, searched and read the same > ponos chats --se
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chats --search a\\b 1`] = `
+exports[`conversations are listed, searched and read > ponos chats --search a\\b 1`] = `
 {
   "code": 0,
   "err": [
@@ -293,7 +293,7 @@ exports[`conversations are listed, searched and read the same > ponos chats --se
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chats --search introuvable 1`] = `
+exports[`conversations are listed, searched and read > ponos chats --search introuvable 1`] = `
 {
   "code": 0,
   "err": [
@@ -306,7 +306,7 @@ exports[`conversations are listed, searched and read the same > ponos chats --se
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chats --search list_tickets 1`] = `
+exports[`conversations are listed, searched and read > ponos chats --search list_tickets 1`] = `
 {
   "code": 0,
   "err": [
@@ -319,7 +319,7 @@ exports[`conversations are listed, searched and read the same > ponos chats --se
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chats --search menu 1`] = `
+exports[`conversations are listed, searched and read > ponos chats --search menu 1`] = `
 {
   "code": 0,
   "err": [
@@ -332,7 +332,7 @@ exports[`conversations are listed, searched and read the same > ponos chats --se
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chats -n 0 1`] = `
+exports[`conversations are listed, searched and read > ponos chats -n 0 1`] = `
 {
   "code": 0,
   "err": [
@@ -345,7 +345,7 @@ exports[`conversations are listed, searched and read the same > ponos chats -n 0
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chats -n 2 1`] = `
+exports[`conversations are listed, searched and read > ponos chats -n 2 1`] = `
 {
   "code": 0,
   "err": [
@@ -359,7 +359,7 @@ exports[`conversations are listed, searched and read the same > ponos chats -n 2
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chats 1`] = `
+exports[`conversations are listed, searched and read > ponos chats 1`] = `
 {
   "code": 0,
   "err": [
@@ -372,7 +372,7 @@ exports[`conversations are listed, searched and read the same > ponos chats 1`] 
 }
 `;
 
-exports[`conversations are listed, searched and read the same > ponos chats 2`] = `
+exports[`conversations are listed, searched and read > ponos chats 2`] = `
 {
   "code": 0,
   "err": [

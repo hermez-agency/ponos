@@ -494,6 +494,2531 @@ exports[`a schedule deleted is off the board, and nothing is born of it > POST /
 }
 `;
 
+exports[`the board holds the rows it held > accounts 1`] = `[]`;
+
+exports[`the board holds the rows it held > audit 1`] = `
+[
+  {
+    "action": "moved",
+    "at": "MOMENT",
+    "detail": "ready",
+    "email": "salva@example.com",
+    "id": 1,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "salva",
+  },
+  {
+    "action": "created",
+    "at": "MOMENT",
+    "detail": "draft",
+    "email": "",
+    "id": 2,
+    "ticket": "DRAWN-1",
+    "who": "",
+  },
+  {
+    "action": "created",
+    "at": "MOMENT",
+    "detail": "ready",
+    "email": "",
+    "id": 3,
+    "ticket": "DRAWN-2",
+    "who": "",
+  },
+  {
+    "action": "created",
+    "at": "MOMENT",
+    "detail": "ready",
+    "email": "",
+    "id": 4,
+    "ticket": "DRAWN-3",
+    "who": "",
+  },
+  {
+    "action": "created",
+    "at": "MOMENT",
+    "detail": "ready",
+    "email": "",
+    "id": 5,
+    "ticket": "DRAWN-4",
+    "who": "",
+  },
+  {
+    "action": "priority",
+    "at": "MOMENT",
+    "detail": "12",
+    "email": "",
+    "id": 6,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "priority",
+    "at": "MOMENT",
+    "detail": "",
+    "email": "",
+    "id": 7,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "model",
+    "at": "MOMENT",
+    "detail": "opus",
+    "email": "",
+    "id": 8,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "effort",
+    "at": "MOMENT",
+    "detail": "high",
+    "email": "",
+    "id": 9,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "validation",
+    "at": "MOMENT",
+    "detail": "free",
+    "email": "",
+    "id": 10,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "goal",
+    "at": "MOMENT",
+    "detail": "e0119f3b30c14c6b8493ff17f45cda53",
+    "email": "",
+    "id": 11,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "goal",
+    "at": "MOMENT",
+    "detail": "",
+    "email": "",
+    "id": 12,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "on",
+    "at": "MOMENT",
+    "detail": " Crée la suite. ",
+    "email": "",
+    "id": 13,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "result",
+    "at": "MOMENT",
+    "detail": "",
+    "email": "",
+    "id": 14,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "result",
+    "at": "MOMENT",
+    "detail": "",
+    "email": "",
+    "id": 15,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "project",
+    "at": "MOMENT",
+    "detail": "beta",
+    "email": "",
+    "id": 16,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "project",
+    "at": "MOMENT",
+    "detail": "Sans projet",
+    "email": "",
+    "id": 17,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "project",
+    "at": "MOMENT",
+    "detail": "Été & Co",
+    "email": "",
+    "id": 18,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "scheduled",
+    "at": "MOMENT",
+    "detail": "2040-01-02T09:00+01:00",
+    "email": "",
+    "id": 19,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "scheduled",
+    "at": "MOMENT",
+    "detail": "now",
+    "email": "",
+    "id": 20,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "after",
+    "at": "MOMENT",
+    "detail": "EC-2",
+    "email": "",
+    "id": 21,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "after",
+    "at": "MOMENT",
+    "detail": "none",
+    "email": "",
+    "id": 22,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "moved",
+    "at": "MOMENT",
+    "detail": "review",
+    "email": "",
+    "id": 23,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "moved",
+    "at": "MOMENT",
+    "detail": "done",
+    "email": "",
+    "id": 24,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "moved",
+    "at": "MOMENT",
+    "detail": "done",
+    "email": "",
+    "id": 25,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "workflow",
+    "at": "MOMENT",
+    "detail": "Rédaction",
+    "email": "",
+    "id": 26,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "",
+  },
+  {
+    "action": "created",
+    "at": "MOMENT",
+    "detail": "ready",
+    "email": "",
+    "id": 27,
+    "ticket": "DRAWN-5",
+    "who": "",
+  },
+  {
+    "action": "created",
+    "at": "MOMENT",
+    "detail": "ready",
+    "email": "",
+    "id": 28,
+    "ticket": "DRAWN-6",
+    "who": "",
+  },
+  {
+    "action": "created",
+    "at": "MOMENT",
+    "detail": "ready",
+    "email": "",
+    "id": 29,
+    "ticket": "DRAWN-7",
+    "who": "",
+  },
+  {
+    "action": "created",
+    "at": "MOMENT",
+    "detail": "ready",
+    "email": "",
+    "id": 30,
+    "ticket": "DRAWN-8",
+    "who": "",
+  },
+  {
+    "action": "priority",
+    "at": "MOMENT",
+    "detail": "12",
+    "email": "",
+    "id": 31,
+    "ticket": "DRAWN-8",
+    "who": "",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > base_repairs 1`] = `[]`;
+
+exports[`the board holds the rows it held > base_waits 1`] = `[]`;
+
+exports[`the board holds the rows it held > billing_holds 1`] = `[]`;
+
+exports[`the board holds the rows it held > billing_waits 1`] = `[]`;
+
+exports[`the board holds the rows it held > board_comments 1`] = `[]`;
+
+exports[`the board holds the rows it held > board_pages 1`] = `
+[
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "00000000000000000000000000000001",
+    "properties": "{"Shelved":false}",
+    "title": "Sans projet",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "🛒",
+    "id": "8accf913836c4659a9a79903d3fa4cf5",
+    "properties": "{}",
+    "title": "Été & Co",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "afb3b365a4a74e05b7ac47553381da40",
+    "properties": "{"github":"acme/beta","Dossier":"","Description":"Le runner.","Path":""}",
+    "title": "beta",
+    "trashed": 0,
+  },
+  {
+    "body": "Réponds en français.
+
+Jamais ••••.",
+    "collection": "context",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "context",
+    "properties": "{}",
+    "title": "Context",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "goals",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "e0119f3b30c14c6b8493ff17f45cda53",
+    "properties": "{"Statut":"Atteint"}",
+    "title": "Vendre",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "goals",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "DRAWN-1",
+    "properties": "{"Description":"Pourquoi","Critère":"Dix clients","Échéance":"","Statut":"En cours","Priorité":70,"Projets":[]}",
+    "title": "Vingt",
+    "trashed": 1,
+  },
+  {
+    "body": "",
+    "collection": "goals",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "DRAWN-2",
+    "properties": "{}",
+    "title": "Refusé",
+    "trashed": 1,
+  },
+  {
+    "body": "",
+    "collection": "schedules",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "DRAWN-3",
+    "properties": "{"Active":false,"Cadence":"Weekly","At":"09:00","Day":"Monday"}",
+    "title": "Le lundi",
+    "trashed": 1,
+  },
+  {
+    "body": "Autre brief",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "DRAWN-4",
+    "properties": "{"Description":"","github":"https://github.com/acme/other","URL":"","Shelved":false}",
+    "title": "Renommé",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "DRAWN-5",
+    "properties": "{}",
+    "title": "Des mots",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "DRAWN-6",
+    "properties": "{"github":"https://github.com/acme/depot","Path":"HOME/depot"}",
+    "title": "Dossier",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "DRAWN-7",
+    "properties": "{"github":"https://github.com/acme/x"}",
+    "title": "À jeter",
+    "trashed": 1,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "DRAWN-8",
+    "properties": "{"github":"https://github.com/acme/x"}",
+    "title": "À jeter",
+    "trashed": 1,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "DRAWN-9",
+    "properties": "{}",
+    "title": "Au travail",
+    "trashed": 1,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "DRAWN-10",
+    "properties": "{}",
+    "title": "Né ici",
+    "trashed": 0,
+  },
+]
+`;
+
+exports[`the board holds the rows it held > browser_holds 1`] = `[]`;
+
+exports[`the board holds the rows it held > chats 1`] = `
+[
+  {
+    "claude": "s-1",
+    "created": "2026-11-08T12:00:00+00:00",
+    "folder": "DRAWN-1",
+    "id": "aaaaaaaaaaaa",
+    "messages": "[{"role":"you","text":"Où en est « l’été » à 100 % ?","at":"2026-11-08T09:00:00+00:00","attachments":[{"id":"9874d57aae2f","name":"écran 1.png","kind":"image","type":"image/png","size":40}],"id":"msg-1"},{"role":"workspace","text":"Treize tickets.","at":"2026-11-08T10:00:00+00:00","id":"ponos-1","parts":[{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ls\\"}","input":{"command":"ls"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"text","content":"Treize tickets."}],"seconds":SECONDS,"cost":0.0123,"touches":[{"kind":"ticket","id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","action":"created","ref":"PON-1","title":"Né ici","project":"","icon":{"kind":""},"status":"draft"}]}]",
+    "model": "",
+    "project": "",
+    "renamed": 1,
+    "title": "Un autre nom",
+    "turns": 1,
+    "updated": "MOMENT",
+  },
+  {
+    "claude": "",
+    "created": "2026-11-07T12:00:00+00:00",
+    "folder": "",
+    "id": "cccccccccccc",
+    "messages": "[]",
+    "model": "",
+    "project": "",
+    "renamed": 0,
+    "title": "Sans rien",
+    "turns": 2,
+    "updated": "2026-11-06T12:00:00+00:00",
+  },
+  {
+    "claude": "DRAWN-3",
+    "created": "MOMENT",
+    "folder": "",
+    "id": "DRAWN-2",
+    "messages": "[{"role":"you","text":"Combien de tickets ?\\nEt lesquels ?","at":"MOMENT","id":"you-DRAWN-4"},{"role":"workspace","text":"Treize.","at":"MOMENT","id":"ponos-DRAWN-5","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"},{"type":"text","content":"Treize."}],"seconds":SECONDS,"cost":0.0123},{"role":"you","text":"Et les brouillons ?","at":"MOMENT","id":"you-DRAWN-6"},{"role":"workspace","text":"Treize.","at":"MOMENT","id":"ponos-DRAWN-7","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"},{"type":"text","content":"Treize."}],"seconds":SECONDS,"cost":0.0123}]",
+    "model": "",
+    "project": "Été & Co",
+    "renamed": 0,
+    "title": "Compter les tickets",
+    "turns": 2,
+    "updated": "MOMENT",
+  },
+  {
+    "claude": "DRAWN-9",
+    "created": "MOMENT",
+    "folder": "",
+    "id": "DRAWN-8",
+    "messages": "[{"role":"you","text":"Un","at":"MOMENT","id":"one"},{"role":"workspace","text":"Treize.","at":"MOMENT","id":"ponos-DRAWN-10","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"},{"type":"text","content":"Treize."}],"seconds":SECONDS,"cost":0.0123},{"role":"you","text":"Trois","at":"MOMENT","id":"three"},{"role":"workspace","text":"Treize.","at":"MOMENT","id":"ponos-DRAWN-11","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"},{"type":"text","content":"Treize."}],"seconds":SECONDS,"cost":0.0123}]",
+    "model": "opus",
+    "project": "",
+    "renamed": 0,
+    "title": "Compter les tickets",
+    "turns": 2,
+    "updated": "MOMENT",
+  },
+  {
+    "claude": "DRAWN-13",
+    "created": "MOMENT",
+    "folder": "",
+    "id": "DRAWN-12",
+    "messages": "[{"role":"you","text":"Un moment, attends","at":"MOMENT","id":"you-DRAWN-14"},{"role":"stopped","text":"Je lis le tableau.","at":"MOMENT","id":"ponos-DRAWN-15","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"}],"seconds":SECONDS},{"role":"you","text":"Puis ceci, relu","at":"MOMENT","id":"you-DRAWN-16"},{"role":"workspace","text":"Treize.","at":"MOMENT","id":"ponos-DRAWN-17","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"},{"type":"text","content":"Treize."}],"seconds":SECONDS,"cost":0.0123},{"role":"you","text":"Encore, attends","at":"MOMENT","id":"you-DRAWN-18"},{"role":"stopped","text":"Je lis le tableau.","at":"MOMENT","id":"ponos-DRAWN-19","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"}],"seconds":SECONDS},{"role":"you","text":"Une fois encore, attends","at":"MOMENT","id":"you-DRAWN-20"},{"role":"workspace","text":"Treize.","at":"MOMENT","id":"ponos-DRAWN-21","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"},{"type":"text","content":"Treize."}],"seconds":SECONDS,"cost":0.0123}]",
+    "model": "",
+    "project": "",
+    "renamed": 0,
+    "title": "Compter les tickets",
+    "turns": 4,
+    "updated": "MOMENT",
+  },
+  {
+    "claude": "DRAWN-23",
+    "created": "MOMENT",
+    "folder": "",
+    "id": "DRAWN-22",
+    "messages": "[{"role":"you","text":"Ceci échoue","at":"MOMENT","id":"you-DRAWN-24"},{"role":"error","text":"Je lis le tableau.","at":"MOMENT","id":"ponos-DRAWN-25","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"}],"seconds":SECONDS,"cost":0},{"role":"you","text":"Et maintenant ?","at":"MOMENT","id":"you-DRAWN-26"},{"role":"workspace","text":"Treize.","at":"MOMENT","id":"ponos-DRAWN-27","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"},{"type":"text","content":"Treize."}],"seconds":SECONDS,"cost":0.0123}]",
+    "model": "",
+    "project": "",
+    "renamed": 0,
+    "title": "Compter les tickets",
+    "turns": 2,
+    "updated": "MOMENT",
+  },
+  {
+    "claude": "DRAWN-29",
+    "created": "MOMENT",
+    "folder": "",
+    "id": "DRAWN-28",
+    "messages": "[{"role":"you","text":"Crée-le, attends","at":"MOMENT","id":"you-DRAWN-30"},{"role":"workspace","text":"Treize.","at":"MOMENT","id":"ponos-DRAWN-31","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"},{"type":"text","content":"Treize."}],"seconds":SECONDS,"cost":0.0123,"touches":[{"kind":"ticket","id":"DRAWN-32","action":"created","ref":"T-3","title":"Né d’une conversation","project":"Sans projet","icon":{"kind":""},"status":"ready"},{"kind":"project","id":"DRAWN-33","action":"created","ref":"","title":"Né ici","project":"","icon":{"kind":""},"status":""}]}]",
+    "model": "",
+    "project": "",
+    "renamed": 0,
+    "title": "Crée-le, attends",
+    "turns": 1,
+    "updated": "MOMENT",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > ci 1`] = `[]`;
+
+exports[`the board holds the rows it held > claims 1`] = `[]`;
+
+exports[`the board holds the rows it held > digests 1`] = `[]`;
+
+exports[`the board holds the rows it held > forks 1`] = `[]`;
+
+exports[`the board holds the rows it held > held 1`] = `[]`;
+
+exports[`the board holds the rows it held > history 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "code": "",
+    "cost_usd": null,
+    "entry": "{"at": "MOMENT", "id": "131dff62720b46d194a47d2813d2e212", "ticket": "Ticket 1", "status": "done", "pull_request": "https://x/pull/1"}",
+    "id": 1,
+    "kind": "",
+    "project": "",
+    "seconds": null,
+    "status": "done",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > hook_events 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "event": "i1",
+    "hook": "c167e6d30d18",
+    "ticket": "DRAWN-1",
+  },
+  {
+    "at": "MOMENT",
+    "event": "sha256:DRAWN-3",
+    "hook": "DRAWN-2",
+    "ticket": "DRAWN-4",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > hooks 1`] = `
+[
+  {
+    "brief": "Sentry a ouvert une issue.
+
+- Projet : {{ event.data.issue.project.slug | event.project_name }}
+- Erreur : {{ event.data.issue.title | event.message }}
+- Où : {{ event.data.issue.culprit | event.culprit }}
+- Niveau : {{ event.data.issue.level | event.level }}
+- Lien : {{ event.data.issue.web_url | event.data.issue.permalink | event.url }}
+
+Retrouve la cause dans le code, corrige-la et ajoute le test qui l'aurait vue.",
+    "created_at": "MOMENT",
+    "digest": "074d8c4138ef731c443c3d4b2383416844efc4a3d1799401eac55ea44695b4aa",
+    "event": "",
+    "id": "c167e6d30d18",
+    "kind": "code",
+    "name": "Sentry",
+    "per_hour": 10,
+    "preset": "sentry",
+    "priority": 50,
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "revoked_at": "MOMENT",
+    "status": "draft",
+    "subtype": "bug",
+    "title": "[Sentry] {{ event.data.issue.title }}",
+  },
+  {
+    "brief": "{{ event.body | event.description | event.message }}
+
+- Lien : {{ event.url | event.link | event.html_url }}",
+    "created_at": "MOMENT",
+    "digest": "f5ac462277cd5d76801f4d870fb580ad4990282f04f56e40c125bd04169dc5d5",
+    "event": "",
+    "id": "d9778e83e72a",
+    "kind": "code",
+    "name": "Autre",
+    "per_hour": 10,
+    "preset": "generic",
+    "priority": 50,
+    "project": "",
+    "revoked_at": null,
+    "status": "draft",
+    "subtype": "bug",
+    "title": "{{ event.title | event.message | event.name }}",
+  },
+  {
+    "brief": "- Qui : {{ qui }}
+- Quoi : {{ quoi.0.nom }}
+- Rien : {{ rien }}
+
+
+
+Fin {{ vrai }}",
+    "created_at": "MOMENT",
+    "digest": "DRAWN-2",
+    "event": "",
+    "id": "DRAWN-1",
+    "kind": "code",
+    "name": "Le mien",
+    "per_hour": 1,
+    "preset": "generic",
+    "priority": 80,
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "revoked_at": null,
+    "status": "ready",
+    "subtype": "",
+    "title": "{{ event.nom | sujet }} {{ liste }}",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > idea_batches 1`] = `[]`;
+
+exports[`the board holds the rows it held > idea_passes 1`] = `[]`;
+
+exports[`the board holds the rows it held > idea_plan 1`] = `[]`;
+
+exports[`the board holds the rows it held > ideas 1`] = `[]`;
+
+exports[`the board holds the rows it held > invitations 1`] = `[]`;
+
+exports[`the board holds the rows it held > kind_switches 1`] = `[]`;
+
+exports[`the board holds the rows it held > library_files 1`] = `
+[
+  {
+    "created": "MOMENT",
+    "description": "",
+    "id": 1,
+    "name": "devis été -1-.pdf",
+    "projects": "["8accf913836c4659a9a79903d3fa4cf5"]",
+    "size": 5,
+    "stored": "DRAWN-1-devis été -1-.pdf",
+    "tags": "[]",
+    "updated": "MOMENT",
+  },
+  {
+    "created": "MOMENT",
+    "description": "Le logo",
+    "id": 3,
+    "name": "logo.png",
+    "projects": "[]",
+    "size": 40,
+    "stored": "DRAWN-2-logo.png",
+    "tags": "[]",
+    "updated": "MOMENT",
+  },
+  {
+    "created": "MOMENT",
+    "description": "Un plan",
+    "id": 4,
+    "name": "plan été.txt",
+    "projects": "["8accf913836c4659a9a79903d3fa4cf5"]",
+    "size": 7,
+    "stored": "DRAWN-3-plan été.txt",
+    "tags": "["zoo","été"]",
+    "updated": "MOMENT",
+  },
+  {
+    "created": "MOMENT",
+    "description": "",
+    "id": 5,
+    "name": "devis été -2-.pdf",
+    "projects": "[]",
+    "size": 4,
+    "stored": "DRAWN-4-devis été -2-.pdf",
+    "tags": "[]",
+    "updated": "MOMENT",
+  },
+  {
+    "created": "MOMENT",
+    "description": "",
+    "id": 6,
+    "name": "écran 1.png",
+    "projects": "[]",
+    "size": 40,
+    "stored": "DRAWN-5-écran 1.png",
+    "tags": "[]",
+    "updated": "MOMENT",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > machine_openings 1`] = `[]`;
+
+exports[`the board holds the rows it held > mcp_calls 1`] = `[]`;
+
+exports[`the board holds the rows it held > mcp_clients 1`] = `
+[
+  {
+    "created_at": "MOMENT",
+    "id": "44HFmRL-n3Fr6_jauEG7X4_z",
+    "name": "claude.ai",
+    "redirect_uris": "["https://claude.ai/api/mcp/auth_callback"]",
+    "secret": "",
+  },
+  {
+    "created_at": "MOMENT",
+    "id": "local-9280c459",
+    "name": "Lecteur",
+    "redirect_uris": "[]",
+    "secret": "",
+  },
+  {
+    "created_at": "MOMENT",
+    "id": "local-4a9930d6",
+    "name": "Auteur",
+    "redirect_uris": "[]",
+    "secret": "",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > mcp_tokens 1`] = `
+[
+  {
+    "client": "local-9280c459",
+    "created_at": "MOMENT",
+    "detail": "{}",
+    "expires_at": null,
+    "hash": "DRAWN-1",
+    "id": 1,
+    "kind": "local",
+    "revoked_at": null,
+    "scope": "read",
+  },
+  {
+    "client": "local-4a9930d6",
+    "created_at": "MOMENT",
+    "detail": "{}",
+    "expires_at": null,
+    "hash": "0e6247e6810533e15b6787a64a6d8013b86a47c587687a251e51ad664bc45e83",
+    "id": 2,
+    "kind": "local",
+    "revoked_at": null,
+    "scope": "read write",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > memories 1`] = `
+[
+  {
+    "created": "MOMENT",
+    "id": 1,
+    "kind": "reference",
+    "mark": "DRAWN-1",
+    "scope": "",
+    "source": "manual",
+    "source_ref": "",
+    "status": "accepted",
+    "text": "Le dépôt se teste avec pnpm 10.",
+    "updated": "MOMENT",
+  },
+  {
+    "created": "MOMENT",
+    "id": 3,
+    "kind": "project",
+    "mark": "DRAWN-2",
+    "scope": "8accf913836c4659a9a79903d3fa4cf5",
+    "source": "manual",
+    "source_ref": "",
+    "status": "refused",
+    "text": "Un fait neuf",
+    "updated": "MOMENT",
+  },
+  {
+    "created": "MOMENT",
+    "id": 4,
+    "kind": "preference",
+    "mark": "DRAWN-3",
+    "scope": "",
+    "source": "manual",
+    "source_ref": "",
+    "status": "accepted",
+    "text": "Partout.",
+    "updated": "MOMENT",
+  },
+  {
+    "created": "MOMENT",
+    "id": 5,
+    "kind": "person",
+    "mark": "DRAWN-4",
+    "scope": "",
+    "source": "chat",
+    "source_ref": "file:rog.md",
+    "status": "accepted",
+    "text": "Une ROG Ally X",
+    "updated": "MOMENT",
+  },
+  {
+    "created": "MOMENT",
+    "id": 6,
+    "kind": "preference",
+    "mark": "DRAWN-5",
+    "scope": "",
+    "source": "chat",
+    "source_ref": "file:style.md",
+    "status": "accepted",
+    "text": "Des rapports courts",
+    "updated": "MOMENT",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > memory_options 1`] = `
+[
+  {
+    "name": "auto_accept",
+    "value": "0",
+  },
+  {
+    "name": "file:rog.md",
+    "value": "1",
+  },
+  {
+    "name": "file:style.md",
+    "value": "1",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > mends 1`] = `[]`;
+
+exports[`the board holds the rows it held > migrations 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "name": "runs_and_steps",
+  },
+  {
+    "at": "MOMENT",
+    "name": "steps_name_their_tool",
+  },
+  {
+    "at": "MOMENT",
+    "name": "history",
+  },
+  {
+    "at": "MOMENT",
+    "name": "claims",
+  },
+  {
+    "at": "MOMENT",
+    "name": "rebases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "conversations",
+  },
+  {
+    "at": "MOMENT",
+    "name": "waits",
+  },
+  {
+    "at": "MOMENT",
+    "name": "sync",
+  },
+  {
+    "at": "MOMENT",
+    "name": "images",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_their_model",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_the_model_they_ran",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas",
+  },
+  {
+    "at": "MOMENT",
+    "name": "mcp",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_say_who_wrote_them",
+  },
+  {
+    "at": "MOMENT",
+    "name": "held",
+  },
+  {
+    "at": "MOMENT",
+    "name": "project_settings",
+  },
+  {
+    "at": "MOMENT",
+    "name": "red_bases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "stops_have_a_cause",
+  },
+  {
+    "at": "MOMENT",
+    "name": "write_ups",
+  },
+  {
+    "at": "MOMENT",
+    "name": "mends",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_have_a_category",
+  },
+  {
+    "at": "MOMENT",
+    "name": "notifications",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ci",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_have_a_score",
+  },
+  {
+    "at": "MOMENT",
+    "name": "chats",
+  },
+  {
+    "at": "MOMENT",
+    "name": "transitions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "idea_passes",
+  },
+  {
+    "at": "MOMENT",
+    "name": "spending",
+  },
+  {
+    "at": "MOMENT",
+    "name": "stamps_print_the_file",
+  },
+  {
+    "at": "MOMENT",
+    "name": "occurrences",
+  },
+  {
+    "at": "MOMENT",
+    "name": "phases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "indexes_for_what_is_asked",
+  },
+  {
+    "at": "MOMENT",
+    "name": "sync_conflicts_by_page",
+  },
+  {
+    "at": "MOMENT",
+    "name": "billing_holds",
+  },
+  {
+    "at": "MOMENT",
+    "name": "digests",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_their_subtype",
+  },
+  {
+    "at": "MOMENT",
+    "name": "reworks",
+  },
+  {
+    "at": "MOMENT",
+    "name": "kind_switches",
+  },
+  {
+    "at": "MOMENT",
+    "name": "accounts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "push_subscriptions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "hooks",
+  },
+  {
+    "at": "MOMENT",
+    "name": "pr_reviews",
+  },
+  {
+    "at": "MOMENT",
+    "name": "pages_in_two_parts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_role_and_a_goal",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_attempts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "board_pages",
+  },
+  {
+    "at": "MOMENT",
+    "name": "markdown_board_is_gone",
+  },
+  {
+    "at": "MOMENT",
+    "name": "detached_sessions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "memories",
+  },
+  {
+    "at": "MOMENT",
+    "name": "library",
+  },
+  {
+    "at": "MOMENT",
+    "name": "notion_is_gone",
+  },
+  {
+    "at": "MOMENT",
+    "name": "skills",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_result",
+  },
+  {
+    "at": "MOMENT",
+    "name": "schedules_to_review",
+  },
+  {
+    "at": "MOMENT",
+    "name": "projectless",
+  },
+  {
+    "at": "MOMENT",
+    "name": "one_ticket_per_due_moment",
+  },
+  {
+    "at": "MOMENT",
+    "name": "network_retries",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_validation",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_branch_off",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_public_id",
+  },
+  {
+    "at": "MOMENT",
+    "name": "projects_can_be_shelved",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_wait",
+  },
+  {
+    "at": "MOMENT",
+    "name": "reviewed_heads",
+  },
+  {
+    "at": "MOMENT",
+    "name": "browser_holds",
+  },
+  {
+    "at": "MOMENT",
+    "name": "machine_openings",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ticket_moves",
+  },
+  {
+    "at": "MOMENT",
+    "name": "chats_can_be_renamed_by_hand",
+  },
+  {
+    "at": "MOMENT",
+    "name": "replies_are_capped",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_an_effort",
+  },
+  {
+    "at": "MOMENT",
+    "name": "workflows",
+  },
+  {
+    "at": "MOMENT",
+    "name": "workflows_are_launched_from_somewhere",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > network_retries 1`] = `[]`;
+
+exports[`the board holds the rows it held > notifications 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "id": 1,
+    "kind": "review",
+    "read_at": "MOMENT",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "title": "Ticket 1",
+  },
+  {
+    "at": "MOMENT",
+    "id": 2,
+    "kind": "blocked",
+    "read_at": "MOMENT",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+    "title": "Ticket 2 — « prêt »",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > occurrences 1`] = `[]`;
+
+exports[`the board holds the rows it held > phases 1`] = `[]`;
+
+exports[`the board holds the rows it held > places 1`] = `[]`;
+
+exports[`the board holds the rows it held > pr_reviews 1`] = `[]`;
+
+exports[`the board holds the rows it held > project_settings 1`] = `
+[
+  {
+    "name": "Été & Co",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "settings": "{"self_review":false,"preview":{"command":"pnpm dev","url":"http://localhost:3000","pages":["/","/été"]},"diagnostic":{"mcp":[],"hosts":[],"urls":[],"ready":true},"vault":{"NPM_TOKEN":"npm token"},"browser":"chrome","local_ci":{"command":"make test"},"notes":{"kept":["Une autre."]}}",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > push_subscriptions 1`] = `[]`;
+
+exports[`the board holds the rows it held > rebases 1`] = `[]`;
+
+exports[`the board holds the rows it held > reply_log 1`] = `[]`;
+
+exports[`the board holds the rows it held > reply_stops 1`] = `[]`;
+
+exports[`the board holds the rows it held > reviewed_heads 1`] = `[]`;
+
+exports[`the board holds the rows it held > reworks 1`] = `[]`;
+
+exports[`the board holds the rows it held > runs 1`] = `
+[
+  {
+    "agent": "",
+    "chosen": 0,
+    "code": "",
+    "cost_usd": 0.5,
+    "effort": "",
+    "ended_at": "2026-11-09T11:00:00+00:00",
+    "escalated": 0,
+    "id": 1,
+    "kind": "",
+    "log": "",
+    "model": "",
+    "parent": null,
+    "parent_position": null,
+    "project": "",
+    "reason": "",
+    "report": "",
+    "reported": "claude-opus-4-8",
+    "session": "",
+    "started_at": "2026-11-09T10:00:00+00:00",
+    "status": "done",
+    "subtype": "",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+    "title": "x",
+  },
+  {
+    "agent": "",
+    "chosen": 0,
+    "code": "",
+    "cost_usd": 0.5,
+    "effort": "",
+    "ended_at": "2026-11-09T11:00:00+00:00",
+    "escalated": 0,
+    "id": 2,
+    "kind": "",
+    "log": "",
+    "model": "",
+    "parent": null,
+    "parent_position": null,
+    "project": "",
+    "reason": "il manque une clé",
+    "report": "",
+    "reported": "",
+    "session": "",
+    "started_at": "2026-11-09T10:00:00+00:00",
+    "status": "blocked",
+    "subtype": "",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+    "title": "x",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > schedule_slots 1`] = `[]`;
+
+exports[`the board holds the rows it held > schedules_to_review 1`] = `[]`;
+
+exports[`the board holds the rows it held > sessions 1`] = `[]`;
+
+exports[`the board holds the rows it held > skill_files 1`] = `[]`;
+
+exports[`the board holds the rows it held > skills 1`] = `[]`;
+
+exports[`the board holds the rows it held > spending 1`] = `[]`;
+
+exports[`the board holds the rows it held > steps 1`] = `
+[
+  {
+    "anchor": "u-1",
+    "at": "2026-11-09T10:00:00+00:00",
+    "cost_usd": null,
+    "id": 1,
+    "kind": "said",
+    "position": 1,
+    "run": 1,
+    "text": "Je lis le dépôt.",
+    "tool": "",
+  },
+  {
+    "anchor": "",
+    "at": "2026-11-09T10:00:00+00:00",
+    "cost_usd": null,
+    "id": 2,
+    "kind": "tool",
+    "position": 2,
+    "run": 1,
+    "text": "pnpm test",
+    "tool": "Bash",
+  },
+  {
+    "anchor": "u-2",
+    "at": "2026-11-09T10:00:00+00:00",
+    "cost_usd": null,
+    "id": 3,
+    "kind": "error",
+    "position": 3,
+    "run": 1,
+    "text": "un test échoue",
+    "tool": "",
+  },
+  {
+    "anchor": "u-3",
+    "at": "2026-11-09T10:00:00+00:00",
+    "cost_usd": null,
+    "id": 4,
+    "kind": "tool",
+    "position": 4,
+    "run": 1,
+    "text": "src/a.ts",
+    "tool": "Edit",
+  },
+  {
+    "anchor": "u-4",
+    "at": "2026-11-09T10:00:00+00:00",
+    "cost_usd": null,
+    "id": 5,
+    "kind": "said",
+    "position": 5,
+    "run": 1,
+    "text": "Corrigé.",
+    "tool": "",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > sync_journal 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "collection": "tickets",
+    "detail": "ready → review · asked CLOCK · confirmed CLOCK · 1 attempt(s)",
+    "id": 1,
+    "page": "131dff62720b46d194a47d2813d2e212",
+    "title": "Ticket 1",
+    "what": "console→board",
+  },
+  {
+    "at": "MOMENT",
+    "collection": "tickets",
+    "detail": "moved to done from the console, but the board already says review (the console showed ready); not overwritten",
+    "id": 2,
+    "page": "131dff62720b46d194a47d2813d2e212",
+    "title": "Ticket 1",
+    "what": "conflict",
+  },
+  {
+    "at": "MOMENT",
+    "collection": "tickets",
+    "detail": "review → done · asked CLOCK · confirmed CLOCK · 1 attempt(s)",
+    "id": 3,
+    "page": "131dff62720b46d194a47d2813d2e212",
+    "title": "Ticket 1",
+    "what": "console→board",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > ticket_after 1`] = `
+[
+  {
+    "after": "131dff62720b46d194a47d2813d2e212",
+    "ticket": "DRAWN-1",
+  },
+  {
+    "after": "131dff62720b46d194a47d2813d2e212",
+    "ticket": "DRAWN-2",
+  },
+  {
+    "after": "6dd0f167a0f442e58dbcc9d3e8174e02",
+    "ticket": "DRAWN-2",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > ticket_comments 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "author": "Salva",
+    "discussion": "",
+    "id": 1,
+    "session": "",
+    "text": "une remarque",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+  },
+  {
+    "at": "MOMENT",
+    "author": "",
+    "discussion": "",
+    "id": 2,
+    "session": "",
+    "text": "Répondu depuis Telegram.
+Oui, vas-y.",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 3,
+    "session": "",
+    "text": "🙋 Bloqué — rien
+deux choix
+Où ?",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 4,
+    "session": "",
+    "text": "Bloqué : son projet, « À jeter », a été supprimé depuis la console, donc rien ne sera exécuté sur ce ticket. Remets-le en prêt une fois relié à un autre projet.",
+    "ticket": "DRAWN-1",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 5,
+    "session": "",
+    "text": "Bloqué : son projet, « Au travail », a été supprimé depuis la console, donc rien ne sera exécuté sur ce ticket. Remets-le en prêt une fois relié à un autre projet.",
+    "ticket": "DRAWN-2",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > ticket_counters 1`] = `
+[
+  {
+    "last": 11,
+    "prefix": "EC",
+  },
+  {
+    "last": 3,
+    "prefix": "T",
+  },
+  {
+    "last": 1,
+    "prefix": "BET",
+  },
+  {
+    "last": 1,
+    "prefix": "AJ",
+  },
+  {
+    "last": 1,
+    "prefix": "AJE",
+  },
+  {
+    "last": 1,
+    "prefix": "AT",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > ticket_moves 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "id": 1,
+    "new": "ready",
+    "old": "draft",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+  },
+  {
+    "at": "MOMENT",
+    "id": 2,
+    "new": "waiting",
+    "old": "ready",
+    "ticket": "DRAWN-1",
+  },
+  {
+    "at": "MOMENT",
+    "id": 3,
+    "new": "waiting",
+    "old": "ready",
+    "ticket": "DRAWN-2",
+  },
+  {
+    "at": "MOMENT",
+    "id": 4,
+    "new": "waiting",
+    "old": "ready",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+  },
+  {
+    "at": "MOMENT",
+    "id": 5,
+    "new": "ready",
+    "old": "waiting",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+  },
+  {
+    "at": "MOMENT",
+    "id": 6,
+    "new": "waiting",
+    "old": "ready",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+  },
+  {
+    "at": "MOMENT",
+    "id": 7,
+    "new": "ready",
+    "old": "waiting",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+  },
+  {
+    "at": "MOMENT",
+    "id": 8,
+    "new": "review",
+    "old": "ready",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+  },
+  {
+    "at": "MOMENT",
+    "id": 9,
+    "new": "done",
+    "old": "review",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+  },
+  {
+    "at": "MOMENT",
+    "id": 10,
+    "new": "blocked",
+    "old": "ready",
+    "ticket": "DRAWN-3",
+  },
+  {
+    "at": "MOMENT",
+    "id": 11,
+    "new": "blocked",
+    "old": "ready",
+    "ticket": "DRAWN-4",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > ticket_prefixes 1`] = `
+[
+  {
+    "prefix": "ABC",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+  },
+  {
+    "prefix": "BET",
+    "project": "afb3b365a4a74e05b7ac47553381da40",
+  },
+  {
+    "prefix": "AJ",
+    "project": "DRAWN-1",
+  },
+  {
+    "prefix": "AJE",
+    "project": "DRAWN-2",
+  },
+  {
+    "prefix": "AT",
+    "project": "DRAWN-3",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > ticket_results 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "author": "",
+    "id": 1,
+    "note": "",
+    "source": "edit",
+    "text": "Livré, avec ••••.",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "version": 1,
+  },
+  {
+    "at": "MOMENT",
+    "author": "",
+    "id": 2,
+    "note": "",
+    "source": "edit",
+    "text": "Livré, relu.",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "version": 2,
+  },
+]
+`;
+
+exports[`the board holds the rows it held > tickets 1`] = `
+[
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-01T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "high",
+    "goal": "",
+    "id": "131dff62720b46d194a47d2813d2e212",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "opus",
+    "number": 1,
+    "on_change": "Crée la suite.",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "Livré, relu.",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "done",
+    "subtype": "",
+    "title": "Ticket 1",
+    "twin": "",
+    "validation": "free",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-02T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "6dd0f167a0f442e58dbcc9d3e8174e02",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 2,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 2",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-03T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-03T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "bf84a6cc61ff4dbb9c9f5753ede2ffcc",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 3,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 3",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-04T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-04T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "dc896fc9d64246aaa5de2ddc27d4e7ec",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 4,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 4",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-05T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-05T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "c5b8b5490beb491b98e7170f266d13ab",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 5,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 5",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-06T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-06T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "8c2d9ff787af4ea6910f8812e34c7117",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 6,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 6",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-07T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-07T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "fa50c7309d404c9a9cc696d1c5653854",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 7,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 7",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "70218b10684e453883a3a410dcd27a15",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 8,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "done",
+    "subtype": "",
+    "title": "Écrire",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 2,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "max",
+    "goal": "",
+    "id": "DRAWN-1",
+    "journal": "",
+    "kind": "code",
+    "mission": "## Mission
+
+Relis •••• avant.
+
+## Fait
+
+Rien.",
+    "model": "fable",
+    "number": 9,
+    "on_change": "quand c'est validé, préviens",
+    "plan_first": 1,
+    "prefix": "EC",
+    "priority": 70,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "Bug",
+    "title": "Ranger la page",
+    "twin": "",
+    "validation": "forced",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "DRAWN-2",
+    "journal": "",
+    "kind": "",
+    "mission": "## Mission",
+    "model": "",
+    "number": 1,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "T",
+    "priority": 50,
+    "progress": "",
+    "project": "00000000000000000000000000000001",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "ready",
+    "subtype": "",
+    "title": "Nu",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "DRAWN-3",
+    "journal": "",
+    "kind": "writing",
+    "mission": "## Mission",
+    "model": "",
+    "number": 2,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "T",
+    "priority": 50,
+    "progress": "",
+    "project": "00000000000000000000000000000001",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "2040-01-02T09:00+01:00",
+    "session": "",
+    "status": "waiting",
+    "subtype": "",
+    "title": "12",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "DRAWN-4",
+    "journal": "",
+    "kind": "",
+    "mission": "## Mission",
+    "model": "",
+    "number": 1,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BET",
+    "priority": 50,
+    "progress": "",
+    "project": "afb3b365a4a74e05b7ac47553381da40",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "waiting",
+    "subtype": "",
+    "title": "Après",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "DRAWN-5",
+    "journal": "",
+    "kind": "code",
+    "mission": "## Mission
+
+Sentry a ouvert une issue.
+
+- Projet : web
+- Erreur : Boom — npm-façade-123456
+- Niveau : error
+
+Retrouve la cause dans le code, corrige-la et ajoute le test qui l'aurait vue.
+
+_Créé par le déclencheur « Sentry »._",
+    "model": "",
+    "number": 10,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "Bug",
+    "title": "[Sentry] Boom — npm-façade-123456",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "DRAWN-6",
+    "journal": "",
+    "kind": "code",
+    "mission": "## Mission
+
+- Quoi : ça
+
+Fin oui
+
+_Créé par le déclencheur « Le mien »._",
+    "model": "",
+    "number": 11,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 80,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "ready",
+    "subtype": "",
+    "title": "Bonjour [1, {"a": "é"}]",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "DRAWN-7",
+    "journal": "",
+    "kind": "",
+    "mission": "## Mission",
+    "model": "",
+    "number": 1,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "AJ",
+    "priority": 50,
+    "progress": "",
+    "project": "DRAWN-8",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Un ticket",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "DRAWN-9",
+    "journal": "",
+    "kind": "",
+    "mission": "## Mission",
+    "model": "",
+    "number": 1,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "AT",
+    "priority": 50,
+    "progress": "",
+    "project": "DRAWN-10",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "En vol",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "DRAWN-11",
+    "journal": "",
+    "kind": "",
+    "mission": "## Mission",
+    "model": "",
+    "number": 3,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "T",
+    "priority": 12,
+    "progress": "",
+    "project": "00000000000000000000000000000001",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "ready",
+    "subtype": "",
+    "title": "Né d’une conversation",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+]
+`;
+
+exports[`the board holds the rows it held > transitions 1`] = `[]`;
+
+exports[`the board holds the rows it held > waits 1`] = `[]`;
+
+exports[`the board holds the rows it held > watched 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "depth": 0,
+    "status": "ready",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > workflow_runs 1`] = `
+[
+  {
+    "created_at": "MOMENT",
+    "detail": "b",
+    "ended_at": "MOMENT",
+    "given": "[]",
+    "graph": "{"nodes": [{"id": "a", "type": "prompt", "text": "Écris.", "title": "Écrire"}, {"id": "b", "type": "if", "text": "Est-ce bon ?"}, {"id": "c", "type": "prompt", "text": "Publie\\nla page", "title": ""}], "edges": [{"id": "89bd5d8b", "source": "a", "target": "b", "output": "next"}, {"id": "39a252f6", "source": "b", "target": "c", "output": "yes"}]}",
+    "id": "99a9e3c9d752452d9bd9f139f7692388",
+    "name": "Rédaction",
+    "note": "model-failed",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "schedule": "DRAWN-1",
+    "status": "failed",
+    "ticket": "",
+    "workflow": "2c97555d06904721ac081e573241a51d",
+  },
+  {
+    "created_at": "MOMENT",
+    "detail": "",
+    "ended_at": "MOMENT",
+    "given": "[["Brief", "texte"]]",
+    "graph": "{"nodes": [{"id": "a", "type": "prompt", "text": "Écris.", "title": "Écrire"}, {"id": "b", "type": "if", "text": "Est-ce bon ?"}, {"id": "c", "type": "prompt", "text": "Publie\\nla page", "title": ""}], "edges": [{"id": "89bd5d8b", "source": "a", "target": "b", "output": "next"}, {"id": "39a252f6", "source": "b", "target": "c", "output": "yes"}]}",
+    "id": "a10a174687cf4b3880b080b30627a2f7",
+    "name": "Rédaction",
+    "note": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "schedule": "",
+    "status": "stopped",
+    "ticket": "70218b10684e453883a3a410dcd27a15",
+    "workflow": "2c97555d06904721ac081e573241a51d",
+  },
+  {
+    "created_at": "MOMENT",
+    "detail": "",
+    "ended_at": "",
+    "given": "[["EC-1 Ticket 1 — result","Livré, relu."]]",
+    "graph": "{"nodes":[{"id":"a","type":"prompt","text":"Écris.","title":"Écrire"},{"id":"b","type":"if","text":"Est-ce bon ?"},{"id":"c","type":"prompt","text":"Publie\\nla page","title":""}],"edges":[{"id":"DRAWN-3","source":"a","target":"b","output":"next"},{"id":"DRAWN-4","source":"b","target":"c","output":"yes"}]}",
+    "id": "DRAWN-2",
+    "name": "Rédaction",
+    "note": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "schedule": "",
+    "status": "running",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "workflow": "2c97555d06904721ac081e573241a51d",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > workflow_steps 1`] = `
+[
+  {
+    "made": 1,
+    "node": "a",
+    "output": "next",
+    "reason": "",
+    "retry_at": 0,
+    "run": "99a9e3c9d752452d9bd9f139f7692388",
+    "status": "done",
+    "ticket": "70218b10684e453883a3a410dcd27a15",
+    "tries": 0,
+  },
+  {
+    "made": 0,
+    "node": "b",
+    "output": "yes",
+    "reason": "non",
+    "retry_at": 0,
+    "run": "99a9e3c9d752452d9bd9f139f7692388",
+    "status": "failed",
+    "ticket": "",
+    "tries": 0,
+  },
+  {
+    "made": 0,
+    "node": "c",
+    "output": "",
+    "reason": "",
+    "retry_at": 0,
+    "run": "99a9e3c9d752452d9bd9f139f7692388",
+    "status": "pending",
+    "ticket": "",
+    "tries": 0,
+  },
+  {
+    "made": 0,
+    "node": "a",
+    "output": "",
+    "reason": "",
+    "retry_at": 0,
+    "run": "a10a174687cf4b3880b080b30627a2f7",
+    "status": "pending",
+    "ticket": "",
+    "tries": 0,
+  },
+  {
+    "made": 0,
+    "node": "b",
+    "output": "",
+    "reason": "",
+    "retry_at": 0,
+    "run": "a10a174687cf4b3880b080b30627a2f7",
+    "status": "pending",
+    "ticket": "",
+    "tries": 0,
+  },
+  {
+    "made": 0,
+    "node": "c",
+    "output": "",
+    "reason": "",
+    "retry_at": 0,
+    "run": "a10a174687cf4b3880b080b30627a2f7",
+    "status": "pending",
+    "ticket": "",
+    "tries": 0,
+  },
+  {
+    "made": 0,
+    "node": "a",
+    "output": "",
+    "reason": "",
+    "retry_at": 0,
+    "run": "DRAWN-1",
+    "status": "pending",
+    "ticket": "",
+    "tries": 0,
+  },
+  {
+    "made": 0,
+    "node": "b",
+    "output": "",
+    "reason": "",
+    "retry_at": 0,
+    "run": "DRAWN-1",
+    "status": "pending",
+    "ticket": "",
+    "tries": 0,
+  },
+  {
+    "made": 0,
+    "node": "c",
+    "output": "",
+    "reason": "",
+    "retry_at": 0,
+    "run": "DRAWN-1",
+    "status": "pending",
+    "ticket": "",
+    "tries": 0,
+  },
+]
+`;
+
+exports[`the board holds the rows it held > workflows 1`] = `
+[
+  {
+    "created_at": "MOMENT",
+    "edited_at": "MOMENT",
+    "graph": "{"nodes": [{"id": "a", "type": "prompt", "text": "Écris.", "title": "Écrire"}, {"id": "b", "type": "if", "text": "Est-ce bon ?"}, {"id": "c", "type": "prompt", "text": "Publie\\nla page", "title": ""}], "edges": [{"id": "89bd5d8b", "source": "a", "target": "b", "output": "next"}, {"id": "39a252f6", "source": "b", "target": "c", "output": "yes"}]}",
+    "id": "2c97555d06904721ac081e573241a51d",
+    "name": "Rédaction",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+  },
+  {
+    "created_at": "MOMENT",
+    "edited_at": "MOMENT",
+    "graph": "{"nodes": [{"id": "a", "type": "prompt", "text": "Écris.", "title": "Écrire"}, {"id": "b", "type": "if", "text": "Est-ce bon ?"}, {"id": "c", "type": "prompt", "text": "Publie\\nla page", "title": ""}], "edges": [{"id": "89bd5d8b", "source": "a", "target": "b", "output": "next"}, {"id": "39a252f6", "source": "b", "target": "c", "output": "yes"}]}",
+    "id": "c59ab0628250455699f36e375e95e00b",
+    "name": "éclair",
+    "project": "00000000000000000000000000000001",
+  },
+  {
+    "created_at": "MOMENT",
+    "edited_at": "MOMENT",
+    "graph": "{"nodes":[],"edges":[]}",
+    "id": "DRAWN-1",
+    "name": "Brouillon",
+    "project": "00000000000000000000000000000001",
+  },
+  {
+    "created_at": "MOMENT",
+    "edited_at": "MOMENT",
+    "graph": "{"nodes":[{"id":"a","type":"prompt","text":"","title":"Vide"}],"edges":[]}",
+    "id": "DRAWN-2",
+    "name": "Brouillon",
+    "project": "00000000000000000000000000000001",
+  },
+  {
+    "created_at": "MOMENT",
+    "edited_at": "MOMENT",
+    "graph": "{"nodes":[{"id":"a","type":"prompt","text":"Écris.","title":"Écrire","position":{"x":1.5,"y":2}},{"id":"b","type":"prompt","text":"Publie","title":""}],"edges":[]}",
+    "id": "DRAWN-3",
+    "name": "Brouillon",
+    "project": "00000000000000000000000000000001",
+  },
+  {
+    "created_at": "MOMENT",
+    "edited_at": "MOMENT",
+    "graph": "{"nodes":[{"id":"a","type":"prompt","text":"Écris.","title":"Écrire","position":{"x":1.5,"y":2}},{"id":"b","type":"prompt","text":"Publie","title":""}],"edges":[{"id":"DRAWN-5","source":"a","target":"b","output":"next"},{"id":"DRAWN-6","source":"b","target":"a","output":"next"}]}",
+    "id": "DRAWN-4",
+    "name": "Brouillon",
+    "project": "00000000000000000000000000000001",
+  },
+  {
+    "created_at": "MOMENT",
+    "edited_at": "MOMENT",
+    "graph": "{"nodes":[{"id":"a","type":"prompt","text":"Écris.","title":"Écrire","position":{"x":1.5,"y":2}},{"id":"b","type":"prompt","text":"Publie","title":""}],"edges":[{"id":"DRAWN-8","source":"a","target":"b","output":"yes"}]}",
+    "id": "DRAWN-7",
+    "name": "Brouillon",
+    "project": "00000000000000000000000000000001",
+  },
+  {
+    "created_at": "MOMENT",
+    "edited_at": "MOMENT",
+    "graph": "{"nodes":[{"id":"s","type":"switch","text":"Où ?","outputs":[{"id":"o","label":" "}]}],"edges":[]}",
+    "id": "DRAWN-9",
+    "name": "Brouillon",
+    "project": "00000000000000000000000000000001",
+  },
+]
+`;
+
+exports[`the board holds the rows it held > write_ups 1`] = `[]`;
+
 exports[`the conversations > a recording needs the key that transcribes it, and words > POST /api/chat/transcribe?lang=fr 1`] = `
 {
   "body": {
@@ -6883,7 +9408,7 @@ exports[`the goals > one is written, given its tickets, and deleted > GET /api/b
         "url": "https://ponos.example/tickets/6dd0f167a0f442e58dbcc9d3e8174e02",
         "worktime": {
           "pause": "blocked",
-          "paused": 4226929,
+          "paused": "SECONDS",
           "running": false,
           "sessions": 2,
           "work": 3600,
@@ -8921,7 +11446,7 @@ exports[`the memory > the assistant's files are imported once > POST /api/memori
 }
 `;
 
-exports[`the projects > a folder of this machine is one only when it is a git repository > GET /api/projects/check?path=%2Fhome%2Fsalva%2F.cache%2Fponos%2Ftmp%2F06b23653-17b6-448a-bd71-DRAWN-1%2Fponos-db-Tt5zvk%2Fdepot 1`] = `
+exports[`the projects > a folder of this machine is one only when it is a git repository > GET /api/projects/check?path=HOME%2Fdepot 1`] = `
 {
   "body": {
     "origin": "",
@@ -8933,7 +11458,7 @@ exports[`the projects > a folder of this machine is one only when it is a git re
 }
 `;
 
-exports[`the projects > a folder of this machine is one only when it is a git repository > GET /api/projects/check?path=%2Fhome%2Fsalva%2F.cache%2Fponos%2Ftmp%2F06b23653-17b6-448a-bd71-DRAWN-1%2Fponos-db-Tt5zvk%2Fvide 1`] = `
+exports[`the projects > a folder of this machine is one only when it is a git repository > GET /api/projects/check?path=HOME%2Fvide 1`] = `
 {
   "body": {
     "path_error": "HOME/vide n'est pas un dépôt git.",
@@ -9497,6 +12022,10 @@ exports[`the projects > its pictures: sent, pointed at, an emoji, or none > POST
   "waits": false,
 }
 `;
+
+exports[`the projects > its pictures: sent, pointed at, an emoji, or none 1`] = `"default-src 'none'; style-src 'unsafe-inline'; sandbox"`;
+
+exports[`the projects > its pictures: sent, pointed at, an emoji, or none 2`] = `"default-src 'none'; style-src 'unsafe-inline'; sandbox"`;
 
 exports[`the projects > one is created, changed, and its brief rewritten > GET /api/projects 1`] = `
 {
@@ -14353,7 +16882,7 @@ exports[`the tools of the MCP server > Ponos is paused in the client's name, and
  "running_tasks": [
   {
    "id": "4b1a2212819e4b658beb6a83559a3faa",
-   "short": "559a3faa",
+   "short": "DRAWN-1",
    "public_id": "BOU-4",
    "title": "En cours",
    "project": "Boutique",
@@ -17685,7 +20214,7 @@ exports[`the tools of the MCP server > a task is created as a draft, whatever is
         {
           "text": "{
  "id": "DRAWN-1",
- "short": "5efe015e",
+ "short": "DRAWN-2",
  "public_id": "BOU-13",
  "title": "Ranger",
  "project": "Boutique",
@@ -18656,9 +21185,9 @@ exports[`the tools of the MCP server > an idea is written and sorted, and none i
 }
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > accounts 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > accounts 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > audit 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > audit 1`] = `
 [
   {
     "action": "launched",
@@ -18672,17 +21201,17 @@ exports[`the tools of the MCP server > the two boards hold the same rows, and th
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > base_repairs 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > base_repairs 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > base_waits 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > base_waits 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > billing_holds 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > billing_holds 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > billing_waits 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > billing_waits 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > board_comments 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > board_comments 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > board_pages 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > board_pages 1`] = `
 [
   {
     "body": "",
@@ -18795,27 +21324,27 @@ exports[`the tools of the MCP server > the two boards hold the same rows, and th
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > browser_holds 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > browser_holds 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > chats 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > chats 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > ci 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > ci 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > claims 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > claims 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > digests 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > digests 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > forks 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > forks 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > held 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > held 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > history 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > history 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > hook_events 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > hook_events 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > hooks 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > hooks 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > idea_batches 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > idea_batches 1`] = `
 [
   {
     "cost_usd": 0.03,
@@ -18840,11 +21369,11 @@ exports[`the tools of the MCP server > the two boards hold the same rows, and th
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > idea_passes 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > idea_passes 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > idea_plan 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > idea_plan 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > ideas 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > ideas 1`] = `
 [
   {
     "author": "",
@@ -19054,15 +21583,15 @@ Vraiment.",
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > invitations 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > invitations 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > kind_switches 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > kind_switches 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > library_files 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > library_files 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > machine_openings 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > machine_openings 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > mcp_calls 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > mcp_calls 1`] = `
 [
   {
     "arguments": "{"title": "  Boutique — Ranger  ", "description": "Le brief.", "project": "BOUTIQUE", "type": "code", "priority": 80, "goal": "vendre", "model": "fable", "effort": "max", "on": "Quand c'est fait, préviens.", "validation": "forced", "scheduled": "2040-01-02 09:00", "after": ["d87b09ced6c146ba89ec100c9432485d"]}",
@@ -20165,7 +22694,7 @@ exports[`the tools of the MCP server > the two boards hold the same rows, and th
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > mcp_clients 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > mcp_clients 1`] = `
 [
   {
     "created_at": "MOMENT",
@@ -20184,7 +22713,7 @@ exports[`the tools of the MCP server > the two boards hold the same rows, and th
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > mcp_tokens 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > mcp_tokens 1`] = `
 [
   {
     "client": "local-a8ef3e0c",
@@ -20211,7 +22740,7 @@ exports[`the tools of the MCP server > the two boards hold the same rows, and th
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > memories 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > memories 1`] = `
 [
   {
     "created": "MOMENT",
@@ -20240,11 +22769,11 @@ exports[`the tools of the MCP server > the two boards hold the same rows, and th
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > memory_options 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > memory_options 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > mends 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > mends 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > migrations 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > migrations 1`] = `
 [
   {
     "at": "MOMENT",
@@ -20537,19 +23066,19 @@ exports[`the tools of the MCP server > the two boards hold the same rows, and th
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > network_retries 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > network_retries 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > notifications 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > notifications 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > occurrences 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > occurrences 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > phases 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > phases 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > places 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > places 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > pr_reviews 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > pr_reviews 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > project_settings 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > project_settings 1`] = `
 [
   {
     "name": "Boutique",
@@ -20564,19 +23093,19 @@ exports[`the tools of the MCP server > the two boards hold the same rows, and th
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > push_subscriptions 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > push_subscriptions 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > rebases 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > rebases 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > reply_log 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > reply_log 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > reply_stops 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > reply_stops 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > reviewed_heads 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > reviewed_heads 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > reworks 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > reworks 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > runs 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > runs 1`] = `
 [
   {
     "agent": "",
@@ -20606,9 +23135,9 @@ exports[`the tools of the MCP server > the two boards hold the same rows, and th
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > schedule_slots 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > schedule_slots 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > schedules_to_review 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > schedules_to_review 1`] = `
 [
   {
     "at": "MOMENT",
@@ -20621,17 +23150,17 @@ exports[`the tools of the MCP server > the two boards hold the same rows, and th
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > sessions 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > sessions 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > skill_files 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > skill_files 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > skills 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > skills 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > spending 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > spending 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > steps 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > steps 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > sync_journal 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > sync_journal 1`] = `
 [
   {
     "at": "MOMENT",
@@ -20681,7 +23210,7 @@ exports[`the tools of the MCP server > the two boards hold the same rows, and th
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > ticket_after 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > ticket_after 1`] = `
 [
   {
     "after": "d87b09ced6c146ba89ec100c9432485d",
@@ -20694,7 +23223,7 @@ exports[`the tools of the MCP server > the two boards hold the same rows, and th
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > ticket_comments 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > ticket_comments 1`] = `
 [
   {
     "at": "MOMENT",
@@ -20849,7 +23378,7 @@ Décision : validé.",
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > ticket_counters 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > ticket_counters 1`] = `
 [
   {
     "last": 16,
@@ -20862,7 +23391,7 @@ exports[`the tools of the MCP server > the two boards hold the same rows, and th
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > ticket_moves 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > ticket_moves 1`] = `
 [
   {
     "at": "MOMENT",
@@ -20909,7 +23438,7 @@ exports[`the tools of the MCP server > the two boards hold the same rows, and th
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > ticket_prefixes 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > ticket_prefixes 1`] = `
 [
   {
     "prefix": "BOU",
@@ -20918,9 +23447,9 @@ exports[`the tools of the MCP server > the two boards hold the same rows, and th
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > ticket_results 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > ticket_results 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > tickets 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > tickets 1`] = `
 [
   {
     "agent": "",
@@ -21619,11 +24148,11 @@ Sombre.",
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > transitions 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > transitions 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > waits 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > waits 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > watched 1`] = `
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > watched 1`] = `
 [
   {
     "at": "MOMENT",
@@ -21634,15 +24163,15 @@ exports[`the tools of the MCP server > the two boards hold the same rows, and th
 ]
 `;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > workflow_runs 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > workflow_runs 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > workflow_steps 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > workflow_steps 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > workflows 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > workflows 1`] = `[]`;
 
-exports[`the tools of the MCP server > the two boards hold the same rows, and the same journal of the calls > write_ups 1`] = `[]`;
+exports[`the tools of the MCP server > the board holds the rows it held, and the journal of the calls > write_ups 1`] = `[]`;
 
-exports[`the triggers > a trigger is made with its key, kept to its ceiling, and revoked > POST /api/hooks/5FEdY7549jPoPo-uu0t1izcrkDQ-Qt8i 1`] = `
+exports[`the triggers > a trigger is made with its key, kept to its ceiling, and revoked > POST /api/hooks/DRAWN-1 1`] = `
 {
   "body": {
     "status": "ready",
@@ -21654,7 +24183,7 @@ exports[`the triggers > a trigger is made with its key, kept to its ceiling, and
 }
 `;
 
-exports[`the triggers > a trigger is made with its key, kept to its ceiling, and revoked > POST /api/hooks/5FEdY7549jPoPo-uu0t1izcrkDQ-Qt8i 2`] = `
+exports[`the triggers > a trigger is made with its key, kept to its ceiling, and revoked > POST /api/hooks/DRAWN-1 2`] = `
 {
   "body": {
     "duplicate": true,
@@ -21666,7 +24195,7 @@ exports[`the triggers > a trigger is made with its key, kept to its ceiling, and
 }
 `;
 
-exports[`the triggers > a trigger is made with its key, kept to its ceiling, and revoked > POST /api/hooks/5FEdY7549jPoPo-uu0t1izcrkDQ-Qt8i 3`] = `
+exports[`the triggers > a trigger is made with its key, kept to its ceiling, and revoked > POST /api/hooks/DRAWN-1 3`] = `
 {
   "body": {
     "error": "1 tickets an hour at most for this key",
@@ -22029,6 +24558,17 @@ Lis le journal de l'exécution, trouve pourquoi elle échoue et corrige-le.",
 }
 `;
 
+exports[`the triggers > an event makes one ticket, and what is no event none > POST /api/hooks/DRAWN-1 1`] = `
+{
+  "body": {
+    "error": "no such route",
+  },
+  "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
 exports[`the triggers > an event makes one ticket, and what is no event none > POST /api/hooks/eLonOfXWJ5gUp8e82D11ovYXEJIF5fCs 1`] = `
 {
   "body": {
@@ -22085,2542 +24625,6 @@ exports[`the triggers > an event makes one ticket, and what is no event none > P
   "waits": true,
 }
 `;
-
-exports[`the triggers > an event makes one ticket, and what is no event none > POST /api/hooks/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 1`] = `
-{
-  "body": {
-    "error": "no such route",
-  },
-  "status": 404,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`the two boards hold the same rows > accounts 1`] = `[]`;
-
-exports[`the two boards hold the same rows > audit 1`] = `
-[
-  {
-    "action": "moved",
-    "at": "MOMENT",
-    "detail": "ready",
-    "email": "salva@example.com",
-    "id": 1,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "salva",
-  },
-  {
-    "action": "created",
-    "at": "MOMENT",
-    "detail": "draft",
-    "email": "",
-    "id": 2,
-    "ticket": "DRAWN-1",
-    "who": "",
-  },
-  {
-    "action": "created",
-    "at": "MOMENT",
-    "detail": "ready",
-    "email": "",
-    "id": 3,
-    "ticket": "DRAWN-2",
-    "who": "",
-  },
-  {
-    "action": "created",
-    "at": "MOMENT",
-    "detail": "ready",
-    "email": "",
-    "id": 4,
-    "ticket": "DRAWN-3",
-    "who": "",
-  },
-  {
-    "action": "created",
-    "at": "MOMENT",
-    "detail": "ready",
-    "email": "",
-    "id": 5,
-    "ticket": "DRAWN-4",
-    "who": "",
-  },
-  {
-    "action": "priority",
-    "at": "MOMENT",
-    "detail": "12",
-    "email": "",
-    "id": 6,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "priority",
-    "at": "MOMENT",
-    "detail": "",
-    "email": "",
-    "id": 7,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "model",
-    "at": "MOMENT",
-    "detail": "opus",
-    "email": "",
-    "id": 8,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "effort",
-    "at": "MOMENT",
-    "detail": "high",
-    "email": "",
-    "id": 9,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "validation",
-    "at": "MOMENT",
-    "detail": "free",
-    "email": "",
-    "id": 10,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "goal",
-    "at": "MOMENT",
-    "detail": "e0119f3b30c14c6b8493ff17f45cda53",
-    "email": "",
-    "id": 11,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "goal",
-    "at": "MOMENT",
-    "detail": "",
-    "email": "",
-    "id": 12,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "on",
-    "at": "MOMENT",
-    "detail": " Crée la suite. ",
-    "email": "",
-    "id": 13,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "result",
-    "at": "MOMENT",
-    "detail": "",
-    "email": "",
-    "id": 14,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "result",
-    "at": "MOMENT",
-    "detail": "",
-    "email": "",
-    "id": 15,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "project",
-    "at": "MOMENT",
-    "detail": "beta",
-    "email": "",
-    "id": 16,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "project",
-    "at": "MOMENT",
-    "detail": "Sans projet",
-    "email": "",
-    "id": 17,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "project",
-    "at": "MOMENT",
-    "detail": "Été & Co",
-    "email": "",
-    "id": 18,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "scheduled",
-    "at": "MOMENT",
-    "detail": "2040-01-02T09:00+01:00",
-    "email": "",
-    "id": 19,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "scheduled",
-    "at": "MOMENT",
-    "detail": "now",
-    "email": "",
-    "id": 20,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "after",
-    "at": "MOMENT",
-    "detail": "EC-2",
-    "email": "",
-    "id": 21,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "after",
-    "at": "MOMENT",
-    "detail": "none",
-    "email": "",
-    "id": 22,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "moved",
-    "at": "MOMENT",
-    "detail": "review",
-    "email": "",
-    "id": 23,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "moved",
-    "at": "MOMENT",
-    "detail": "done",
-    "email": "",
-    "id": 24,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "moved",
-    "at": "MOMENT",
-    "detail": "done",
-    "email": "",
-    "id": 25,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "workflow",
-    "at": "MOMENT",
-    "detail": "Rédaction",
-    "email": "",
-    "id": 26,
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "who": "",
-  },
-  {
-    "action": "created",
-    "at": "MOMENT",
-    "detail": "ready",
-    "email": "",
-    "id": 27,
-    "ticket": "DRAWN-5",
-    "who": "",
-  },
-  {
-    "action": "created",
-    "at": "MOMENT",
-    "detail": "ready",
-    "email": "",
-    "id": 28,
-    "ticket": "DRAWN-6",
-    "who": "",
-  },
-  {
-    "action": "created",
-    "at": "MOMENT",
-    "detail": "ready",
-    "email": "",
-    "id": 29,
-    "ticket": "DRAWN-7",
-    "who": "",
-  },
-  {
-    "action": "created",
-    "at": "MOMENT",
-    "detail": "ready",
-    "email": "",
-    "id": 30,
-    "ticket": "DRAWN-8",
-    "who": "",
-  },
-  {
-    "action": "priority",
-    "at": "MOMENT",
-    "detail": "12",
-    "email": "",
-    "id": 31,
-    "ticket": "DRAWN-8",
-    "who": "",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > base_repairs 1`] = `[]`;
-
-exports[`the two boards hold the same rows > base_waits 1`] = `[]`;
-
-exports[`the two boards hold the same rows > billing_holds 1`] = `[]`;
-
-exports[`the two boards hold the same rows > billing_waits 1`] = `[]`;
-
-exports[`the two boards hold the same rows > board_comments 1`] = `[]`;
-
-exports[`the two boards hold the same rows > board_pages 1`] = `
-[
-  {
-    "body": "",
-    "collection": "projects",
-    "cover": "",
-    "created": "MOMENT",
-    "edited": "MOMENT",
-    "icon": "",
-    "id": "00000000000000000000000000000001",
-    "properties": "{"Shelved":false}",
-    "title": "Sans projet",
-    "trashed": 0,
-  },
-  {
-    "body": "",
-    "collection": "projects",
-    "cover": "",
-    "created": "MOMENT",
-    "edited": "MOMENT",
-    "icon": "🛒",
-    "id": "8accf913836c4659a9a79903d3fa4cf5",
-    "properties": "{}",
-    "title": "Été & Co",
-    "trashed": 0,
-  },
-  {
-    "body": "",
-    "collection": "projects",
-    "cover": "",
-    "created": "MOMENT",
-    "edited": "MOMENT",
-    "icon": "",
-    "id": "afb3b365a4a74e05b7ac47553381da40",
-    "properties": "{"github":"acme/beta","Dossier":"","Description":"Le runner.","Path":""}",
-    "title": "beta",
-    "trashed": 0,
-  },
-  {
-    "body": "Réponds en français.
-
-Jamais ••••.",
-    "collection": "context",
-    "cover": "",
-    "created": "MOMENT",
-    "edited": "MOMENT",
-    "icon": "",
-    "id": "context",
-    "properties": "{}",
-    "title": "Context",
-    "trashed": 0,
-  },
-  {
-    "body": "",
-    "collection": "goals",
-    "cover": "",
-    "created": "MOMENT",
-    "edited": "MOMENT",
-    "icon": "",
-    "id": "e0119f3b30c14c6b8493ff17f45cda53",
-    "properties": "{"Statut":"Atteint"}",
-    "title": "Vendre",
-    "trashed": 0,
-  },
-  {
-    "body": "",
-    "collection": "goals",
-    "cover": "",
-    "created": "MOMENT",
-    "edited": "MOMENT",
-    "icon": "",
-    "id": "DRAWN-1",
-    "properties": "{"Description":"Pourquoi","Critère":"Dix clients","Échéance":"","Statut":"En cours","Priorité":70,"Projets":[]}",
-    "title": "Vingt",
-    "trashed": 1,
-  },
-  {
-    "body": "",
-    "collection": "goals",
-    "cover": "",
-    "created": "MOMENT",
-    "edited": "MOMENT",
-    "icon": "",
-    "id": "DRAWN-2",
-    "properties": "{}",
-    "title": "Refusé",
-    "trashed": 1,
-  },
-  {
-    "body": "",
-    "collection": "schedules",
-    "cover": "",
-    "created": "MOMENT",
-    "edited": "MOMENT",
-    "icon": "",
-    "id": "DRAWN-3",
-    "properties": "{"Active":false,"Cadence":"Weekly","At":"09:00","Day":"Monday"}",
-    "title": "Le lundi",
-    "trashed": 1,
-  },
-  {
-    "body": "Autre brief",
-    "collection": "projects",
-    "cover": "",
-    "created": "MOMENT",
-    "edited": "MOMENT",
-    "icon": "",
-    "id": "DRAWN-4",
-    "properties": "{"Description":"","github":"https://github.com/acme/other","URL":"","Shelved":false}",
-    "title": "Renommé",
-    "trashed": 0,
-  },
-  {
-    "body": "",
-    "collection": "projects",
-    "cover": "",
-    "created": "MOMENT",
-    "edited": "MOMENT",
-    "icon": "",
-    "id": "DRAWN-5",
-    "properties": "{}",
-    "title": "Des mots",
-    "trashed": 0,
-  },
-  {
-    "body": "",
-    "collection": "projects",
-    "cover": "",
-    "created": "MOMENT",
-    "edited": "MOMENT",
-    "icon": "",
-    "id": "DRAWN-6",
-    "properties": "{"github":"https://github.com/acme/depot","Path":"HOME/depot"}",
-    "title": "Dossier",
-    "trashed": 0,
-  },
-  {
-    "body": "",
-    "collection": "projects",
-    "cover": "",
-    "created": "MOMENT",
-    "edited": "MOMENT",
-    "icon": "",
-    "id": "DRAWN-7",
-    "properties": "{"github":"https://github.com/acme/x"}",
-    "title": "À jeter",
-    "trashed": 1,
-  },
-  {
-    "body": "",
-    "collection": "projects",
-    "cover": "",
-    "created": "MOMENT",
-    "edited": "MOMENT",
-    "icon": "",
-    "id": "DRAWN-8",
-    "properties": "{"github":"https://github.com/acme/x"}",
-    "title": "À jeter",
-    "trashed": 1,
-  },
-  {
-    "body": "",
-    "collection": "projects",
-    "cover": "",
-    "created": "MOMENT",
-    "edited": "MOMENT",
-    "icon": "",
-    "id": "DRAWN-9",
-    "properties": "{}",
-    "title": "Au travail",
-    "trashed": 1,
-  },
-  {
-    "body": "",
-    "collection": "projects",
-    "cover": "",
-    "created": "MOMENT",
-    "edited": "MOMENT",
-    "icon": "",
-    "id": "DRAWN-10",
-    "properties": "{}",
-    "title": "Né ici",
-    "trashed": 0,
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > browser_holds 1`] = `[]`;
-
-exports[`the two boards hold the same rows > chats 1`] = `
-[
-  {
-    "claude": "s-1",
-    "created": "2026-11-08T12:00:00+00:00",
-    "folder": "DRAWN-1",
-    "id": "aaaaaaaaaaaa",
-    "messages": "[{"role":"you","text":"Où en est « l’été » à 100 % ?","at":"2026-11-08T09:00:00+00:00","attachments":[{"id":"9874d57aae2f","name":"écran 1.png","kind":"image","type":"image/png","size":40}],"id":"msg-1"},{"role":"workspace","text":"Treize tickets.","at":"2026-11-08T10:00:00+00:00","id":"ponos-1","parts":[{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ls\\"}","input":{"command":"ls"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"text","content":"Treize tickets."}],"seconds":12.5,"cost":0.0123,"touches":[{"kind":"ticket","id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","action":"created","ref":"PON-1","title":"Né ici","project":"","icon":{"kind":""},"status":"draft"}]}]",
-    "model": "",
-    "project": "",
-    "renamed": 1,
-    "title": "Un autre nom",
-    "turns": 1,
-    "updated": "MOMENT",
-  },
-  {
-    "claude": "",
-    "created": "2026-11-07T12:00:00+00:00",
-    "folder": "",
-    "id": "cccccccccccc",
-    "messages": "[]",
-    "model": "",
-    "project": "",
-    "renamed": 0,
-    "title": "Sans rien",
-    "turns": 2,
-    "updated": "2026-11-06T12:00:00+00:00",
-  },
-  {
-    "claude": "DRAWN-3",
-    "created": "MOMENT",
-    "folder": "",
-    "id": "DRAWN-2",
-    "messages": "[{"role":"you","text":"Combien de tickets ?\\nEt lesquels ?","at":"MOMENT","id":"you-DRAWN-4"},{"role":"workspace","text":"Treize.","at":"MOMENT","id":"ponos-DRAWN-5","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"},{"type":"text","content":"Treize."}],"seconds":0.2,"cost":0.0123},{"role":"you","text":"Et les brouillons ?","at":"MOMENT","id":"you-DRAWN-6"},{"role":"workspace","text":"Treize.","at":"MOMENT","id":"ponos-DRAWN-7","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"},{"type":"text","content":"Treize."}],"seconds":0.2,"cost":0.0123}]",
-    "model": "",
-    "project": "Été & Co",
-    "renamed": 0,
-    "title": "Compter les tickets",
-    "turns": 2,
-    "updated": "MOMENT",
-  },
-  {
-    "claude": "DRAWN-9",
-    "created": "MOMENT",
-    "folder": "",
-    "id": "DRAWN-8",
-    "messages": "[{"role":"you","text":"Un","at":"MOMENT","id":"one"},{"role":"workspace","text":"Treize.","at":"MOMENT","id":"ponos-DRAWN-10","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"},{"type":"text","content":"Treize."}],"seconds":0.2,"cost":0.0123},{"role":"you","text":"Trois","at":"MOMENT","id":"three"},{"role":"workspace","text":"Treize.","at":"MOMENT","id":"ponos-DRAWN-11","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"},{"type":"text","content":"Treize."}],"seconds":0.1,"cost":0.0123}]",
-    "model": "opus",
-    "project": "",
-    "renamed": 0,
-    "title": "Compter les tickets",
-    "turns": 2,
-    "updated": "MOMENT",
-  },
-  {
-    "claude": "DRAWN-13",
-    "created": "MOMENT",
-    "folder": "",
-    "id": "DRAWN-12",
-    "messages": "[{"role":"you","text":"Un moment, attends","at":"MOMENT","id":"you-DRAWN-14"},{"role":"stopped","text":"Je lis le tableau.","at":"MOMENT","id":"ponos-DRAWN-15","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"}],"seconds":0.3},{"role":"you","text":"Puis ceci, relu","at":"MOMENT","id":"you-DRAWN-16"},{"role":"workspace","text":"Treize.","at":"MOMENT","id":"ponos-DRAWN-17","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"},{"type":"text","content":"Treize."}],"seconds":0.2,"cost":0.0123},{"role":"you","text":"Encore, attends","at":"MOMENT","id":"you-DRAWN-18"},{"role":"stopped","text":"Je lis le tableau.","at":"MOMENT","id":"ponos-DRAWN-19","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"}],"seconds":0.3},{"role":"you","text":"Une fois encore, attends","at":"MOMENT","id":"you-DRAWN-20"},{"role":"workspace","text":"Treize.","at":"MOMENT","id":"ponos-DRAWN-21","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"},{"type":"text","content":"Treize."}],"seconds":0.2,"cost":0.0123}]",
-    "model": "",
-    "project": "",
-    "renamed": 0,
-    "title": "Compter les tickets",
-    "turns": 4,
-    "updated": "MOMENT",
-  },
-  {
-    "claude": "DRAWN-23",
-    "created": "MOMENT",
-    "folder": "",
-    "id": "DRAWN-22",
-    "messages": "[{"role":"you","text":"Ceci échoue","at":"MOMENT","id":"you-DRAWN-24"},{"role":"error","text":"Je lis le tableau.","at":"MOMENT","id":"ponos-DRAWN-25","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"}],"seconds":0.1,"cost":0},{"role":"you","text":"Et maintenant ?","at":"MOMENT","id":"you-DRAWN-26"},{"role":"workspace","text":"Treize.","at":"MOMENT","id":"ponos-DRAWN-27","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"},{"type":"text","content":"Treize."}],"seconds":0.2,"cost":0.0123}]",
-    "model": "",
-    "project": "",
-    "renamed": 0,
-    "title": "Compter les tickets",
-    "turns": 2,
-    "updated": "MOMENT",
-  },
-  {
-    "claude": "DRAWN-29",
-    "created": "MOMENT",
-    "folder": "",
-    "id": "DRAWN-28",
-    "messages": "[{"role":"you","text":"Crée-le, attends","at":"MOMENT","id":"you-DRAWN-30"},{"role":"workspace","text":"Treize.","at":"MOMENT","id":"ponos-DRAWN-31","parts":[{"type":"text","content":"Je lis le tableau."},{"type":"tool-call","id":"toolu_1","name":"Bash","arguments":"{\\"command\\": \\"ponos list\\"}","input":{"command":"ponos list"},"state":"input-complete","metadata":{"providerExecuted":true}},{"type":"tool-result","toolCallId":"toolu_1","content":"13 tickets — « prêts »","state":"complete"},{"type":"text","content":"Treize."}],"seconds":0.2,"cost":0.0123,"touches":[{"kind":"ticket","id":"DRAWN-32","action":"created","ref":"T-3","title":"Né d’une conversation","project":"Sans projet","icon":{"kind":""},"status":"ready"},{"kind":"project","id":"DRAWN-33","action":"created","ref":"","title":"Né ici","project":"","icon":{"kind":""},"status":""}]}]",
-    "model": "",
-    "project": "",
-    "renamed": 0,
-    "title": "Crée-le, attends",
-    "turns": 1,
-    "updated": "MOMENT",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > ci 1`] = `[]`;
-
-exports[`the two boards hold the same rows > claims 1`] = `[]`;
-
-exports[`the two boards hold the same rows > digests 1`] = `[]`;
-
-exports[`the two boards hold the same rows > forks 1`] = `[]`;
-
-exports[`the two boards hold the same rows > held 1`] = `[]`;
-
-exports[`the two boards hold the same rows > history 1`] = `
-[
-  {
-    "at": "MOMENT",
-    "code": "",
-    "cost_usd": null,
-    "entry": "{"at": "MOMENT", "id": "131dff62720b46d194a47d2813d2e212", "ticket": "Ticket 1", "status": "done", "pull_request": "https://x/pull/1"}",
-    "id": 1,
-    "kind": "",
-    "project": "",
-    "seconds": null,
-    "status": "done",
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > hook_events 1`] = `
-[
-  {
-    "at": "MOMENT",
-    "event": "i1",
-    "hook": "c167e6d30d18",
-    "ticket": "DRAWN-1",
-  },
-  {
-    "at": "MOMENT",
-    "event": "sha256:DRAWN-3",
-    "hook": "DRAWN-2",
-    "ticket": "DRAWN-4",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > hooks 1`] = `
-[
-  {
-    "brief": "Sentry a ouvert une issue.
-
-- Projet : {{ event.data.issue.project.slug | event.project_name }}
-- Erreur : {{ event.data.issue.title | event.message }}
-- Où : {{ event.data.issue.culprit | event.culprit }}
-- Niveau : {{ event.data.issue.level | event.level }}
-- Lien : {{ event.data.issue.web_url | event.data.issue.permalink | event.url }}
-
-Retrouve la cause dans le code, corrige-la et ajoute le test qui l'aurait vue.",
-    "created_at": "MOMENT",
-    "digest": "074d8c4138ef731c443c3d4b2383416844efc4a3d1799401eac55ea44695b4aa",
-    "event": "",
-    "id": "c167e6d30d18",
-    "kind": "code",
-    "name": "Sentry",
-    "per_hour": 10,
-    "preset": "sentry",
-    "priority": 50,
-    "project": "8accf913836c4659a9a79903d3fa4cf5",
-    "revoked_at": "MOMENT",
-    "status": "draft",
-    "subtype": "bug",
-    "title": "[Sentry] {{ event.data.issue.title }}",
-  },
-  {
-    "brief": "{{ event.body | event.description | event.message }}
-
-- Lien : {{ event.url | event.link | event.html_url }}",
-    "created_at": "MOMENT",
-    "digest": "f5ac462277cd5d76801f4d870fb580ad4990282f04f56e40c125bd04169dc5d5",
-    "event": "",
-    "id": "d9778e83e72a",
-    "kind": "code",
-    "name": "Autre",
-    "per_hour": 10,
-    "preset": "generic",
-    "priority": 50,
-    "project": "",
-    "revoked_at": null,
-    "status": "draft",
-    "subtype": "bug",
-    "title": "{{ event.title | event.message | event.name }}",
-  },
-  {
-    "brief": "- Qui : {{ qui }}
-- Quoi : {{ quoi.0.nom }}
-- Rien : {{ rien }}
-
-
-
-Fin {{ vrai }}",
-    "created_at": "MOMENT",
-    "digest": "DRAWN-2",
-    "event": "",
-    "id": "DRAWN-1",
-    "kind": "code",
-    "name": "Le mien",
-    "per_hour": 1,
-    "preset": "generic",
-    "priority": 80,
-    "project": "8accf913836c4659a9a79903d3fa4cf5",
-    "revoked_at": null,
-    "status": "ready",
-    "subtype": "",
-    "title": "{{ event.nom | sujet }} {{ liste }}",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > idea_batches 1`] = `[]`;
-
-exports[`the two boards hold the same rows > idea_passes 1`] = `[]`;
-
-exports[`the two boards hold the same rows > idea_plan 1`] = `[]`;
-
-exports[`the two boards hold the same rows > ideas 1`] = `[]`;
-
-exports[`the two boards hold the same rows > invitations 1`] = `[]`;
-
-exports[`the two boards hold the same rows > kind_switches 1`] = `[]`;
-
-exports[`the two boards hold the same rows > library_files 1`] = `
-[
-  {
-    "created": "MOMENT",
-    "description": "",
-    "id": 1,
-    "name": "devis été -1-.pdf",
-    "projects": "["8accf913836c4659a9a79903d3fa4cf5"]",
-    "size": 5,
-    "stored": "DRAWN-1-devis été -1-.pdf",
-    "tags": "[]",
-    "updated": "MOMENT",
-  },
-  {
-    "created": "MOMENT",
-    "description": "Le logo",
-    "id": 3,
-    "name": "logo.png",
-    "projects": "[]",
-    "size": 40,
-    "stored": "DRAWN-2-logo.png",
-    "tags": "[]",
-    "updated": "MOMENT",
-  },
-  {
-    "created": "MOMENT",
-    "description": "Un plan",
-    "id": 4,
-    "name": "plan été.txt",
-    "projects": "["8accf913836c4659a9a79903d3fa4cf5"]",
-    "size": 7,
-    "stored": "DRAWN-3-plan été.txt",
-    "tags": "["zoo","été"]",
-    "updated": "MOMENT",
-  },
-  {
-    "created": "MOMENT",
-    "description": "",
-    "id": 5,
-    "name": "devis été -2-.pdf",
-    "projects": "[]",
-    "size": 4,
-    "stored": "DRAWN-4-devis été -2-.pdf",
-    "tags": "[]",
-    "updated": "MOMENT",
-  },
-  {
-    "created": "MOMENT",
-    "description": "",
-    "id": 6,
-    "name": "écran 1.png",
-    "projects": "[]",
-    "size": 40,
-    "stored": "DRAWN-5-écran 1.png",
-    "tags": "[]",
-    "updated": "MOMENT",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > machine_openings 1`] = `[]`;
-
-exports[`the two boards hold the same rows > mcp_calls 1`] = `[]`;
-
-exports[`the two boards hold the same rows > mcp_clients 1`] = `
-[
-  {
-    "created_at": "MOMENT",
-    "id": "44HFmRL-n3Fr6_jauEG7X4_z",
-    "name": "claude.ai",
-    "redirect_uris": "["https://claude.ai/api/mcp/auth_callback"]",
-    "secret": "",
-  },
-  {
-    "created_at": "MOMENT",
-    "id": "local-9280c459",
-    "name": "Lecteur",
-    "redirect_uris": "[]",
-    "secret": "",
-  },
-  {
-    "created_at": "MOMENT",
-    "id": "local-4a9930d6",
-    "name": "Auteur",
-    "redirect_uris": "[]",
-    "secret": "",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > mcp_tokens 1`] = `
-[
-  {
-    "client": "local-9280c459",
-    "created_at": "MOMENT",
-    "detail": "{}",
-    "expires_at": null,
-    "hash": "DRAWN-1",
-    "id": 1,
-    "kind": "local",
-    "revoked_at": null,
-    "scope": "read",
-  },
-  {
-    "client": "local-4a9930d6",
-    "created_at": "MOMENT",
-    "detail": "{}",
-    "expires_at": null,
-    "hash": "0e6247e6810533e15b6787a64a6d8013b86a47c587687a251e51ad664bc45e83",
-    "id": 2,
-    "kind": "local",
-    "revoked_at": null,
-    "scope": "read write",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > memories 1`] = `
-[
-  {
-    "created": "MOMENT",
-    "id": 1,
-    "kind": "reference",
-    "mark": "DRAWN-1",
-    "scope": "",
-    "source": "manual",
-    "source_ref": "",
-    "status": "accepted",
-    "text": "Le dépôt se teste avec pnpm 10.",
-    "updated": "MOMENT",
-  },
-  {
-    "created": "MOMENT",
-    "id": 3,
-    "kind": "project",
-    "mark": "DRAWN-2",
-    "scope": "8accf913836c4659a9a79903d3fa4cf5",
-    "source": "manual",
-    "source_ref": "",
-    "status": "refused",
-    "text": "Un fait neuf",
-    "updated": "MOMENT",
-  },
-  {
-    "created": "MOMENT",
-    "id": 4,
-    "kind": "preference",
-    "mark": "DRAWN-3",
-    "scope": "",
-    "source": "manual",
-    "source_ref": "",
-    "status": "accepted",
-    "text": "Partout.",
-    "updated": "MOMENT",
-  },
-  {
-    "created": "MOMENT",
-    "id": 5,
-    "kind": "person",
-    "mark": "DRAWN-4",
-    "scope": "",
-    "source": "chat",
-    "source_ref": "file:rog.md",
-    "status": "accepted",
-    "text": "Une ROG Ally X",
-    "updated": "MOMENT",
-  },
-  {
-    "created": "MOMENT",
-    "id": 6,
-    "kind": "preference",
-    "mark": "DRAWN-5",
-    "scope": "",
-    "source": "chat",
-    "source_ref": "file:style.md",
-    "status": "accepted",
-    "text": "Des rapports courts",
-    "updated": "MOMENT",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > memory_options 1`] = `
-[
-  {
-    "name": "auto_accept",
-    "value": "0",
-  },
-  {
-    "name": "file:rog.md",
-    "value": "1",
-  },
-  {
-    "name": "file:style.md",
-    "value": "1",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > mends 1`] = `[]`;
-
-exports[`the two boards hold the same rows > migrations 1`] = `
-[
-  {
-    "at": "MOMENT",
-    "name": "runs_and_steps",
-  },
-  {
-    "at": "MOMENT",
-    "name": "steps_name_their_tool",
-  },
-  {
-    "at": "MOMENT",
-    "name": "history",
-  },
-  {
-    "at": "MOMENT",
-    "name": "claims",
-  },
-  {
-    "at": "MOMENT",
-    "name": "rebases",
-  },
-  {
-    "at": "MOMENT",
-    "name": "conversations",
-  },
-  {
-    "at": "MOMENT",
-    "name": "waits",
-  },
-  {
-    "at": "MOMENT",
-    "name": "sync",
-  },
-  {
-    "at": "MOMENT",
-    "name": "images",
-  },
-  {
-    "at": "MOMENT",
-    "name": "runs_say_their_model",
-  },
-  {
-    "at": "MOMENT",
-    "name": "runs_say_the_model_they_ran",
-  },
-  {
-    "at": "MOMENT",
-    "name": "ideas",
-  },
-  {
-    "at": "MOMENT",
-    "name": "mcp",
-  },
-  {
-    "at": "MOMENT",
-    "name": "ideas_say_who_wrote_them",
-  },
-  {
-    "at": "MOMENT",
-    "name": "held",
-  },
-  {
-    "at": "MOMENT",
-    "name": "project_settings",
-  },
-  {
-    "at": "MOMENT",
-    "name": "red_bases",
-  },
-  {
-    "at": "MOMENT",
-    "name": "stops_have_a_cause",
-  },
-  {
-    "at": "MOMENT",
-    "name": "write_ups",
-  },
-  {
-    "at": "MOMENT",
-    "name": "mends",
-  },
-  {
-    "at": "MOMENT",
-    "name": "ideas_have_a_category",
-  },
-  {
-    "at": "MOMENT",
-    "name": "notifications",
-  },
-  {
-    "at": "MOMENT",
-    "name": "ci",
-  },
-  {
-    "at": "MOMENT",
-    "name": "ideas_have_a_score",
-  },
-  {
-    "at": "MOMENT",
-    "name": "chats",
-  },
-  {
-    "at": "MOMENT",
-    "name": "transitions",
-  },
-  {
-    "at": "MOMENT",
-    "name": "idea_passes",
-  },
-  {
-    "at": "MOMENT",
-    "name": "spending",
-  },
-  {
-    "at": "MOMENT",
-    "name": "stamps_print_the_file",
-  },
-  {
-    "at": "MOMENT",
-    "name": "occurrences",
-  },
-  {
-    "at": "MOMENT",
-    "name": "phases",
-  },
-  {
-    "at": "MOMENT",
-    "name": "indexes_for_what_is_asked",
-  },
-  {
-    "at": "MOMENT",
-    "name": "sync_conflicts_by_page",
-  },
-  {
-    "at": "MOMENT",
-    "name": "billing_holds",
-  },
-  {
-    "at": "MOMENT",
-    "name": "digests",
-  },
-  {
-    "at": "MOMENT",
-    "name": "runs_say_their_subtype",
-  },
-  {
-    "at": "MOMENT",
-    "name": "reworks",
-  },
-  {
-    "at": "MOMENT",
-    "name": "kind_switches",
-  },
-  {
-    "at": "MOMENT",
-    "name": "accounts",
-  },
-  {
-    "at": "MOMENT",
-    "name": "push_subscriptions",
-  },
-  {
-    "at": "MOMENT",
-    "name": "hooks",
-  },
-  {
-    "at": "MOMENT",
-    "name": "pr_reviews",
-  },
-  {
-    "at": "MOMENT",
-    "name": "pages_in_two_parts",
-  },
-  {
-    "at": "MOMENT",
-    "name": "tickets",
-  },
-  {
-    "at": "MOMENT",
-    "name": "tickets_have_a_role_and_a_goal",
-  },
-  {
-    "at": "MOMENT",
-    "name": "tickets_have_attempts",
-  },
-  {
-    "at": "MOMENT",
-    "name": "board_pages",
-  },
-  {
-    "at": "MOMENT",
-    "name": "markdown_board_is_gone",
-  },
-  {
-    "at": "MOMENT",
-    "name": "detached_sessions",
-  },
-  {
-    "at": "MOMENT",
-    "name": "memories",
-  },
-  {
-    "at": "MOMENT",
-    "name": "library",
-  },
-  {
-    "at": "MOMENT",
-    "name": "notion_is_gone",
-  },
-  {
-    "at": "MOMENT",
-    "name": "skills",
-  },
-  {
-    "at": "MOMENT",
-    "name": "tickets_have_a_result",
-  },
-  {
-    "at": "MOMENT",
-    "name": "schedules_to_review",
-  },
-  {
-    "at": "MOMENT",
-    "name": "projectless",
-  },
-  {
-    "at": "MOMENT",
-    "name": "one_ticket_per_due_moment",
-  },
-  {
-    "at": "MOMENT",
-    "name": "network_retries",
-  },
-  {
-    "at": "MOMENT",
-    "name": "tickets_have_a_validation",
-  },
-  {
-    "at": "MOMENT",
-    "name": "runs_branch_off",
-  },
-  {
-    "at": "MOMENT",
-    "name": "tickets_have_a_public_id",
-  },
-  {
-    "at": "MOMENT",
-    "name": "projects_can_be_shelved",
-  },
-  {
-    "at": "MOMENT",
-    "name": "tickets_wait",
-  },
-  {
-    "at": "MOMENT",
-    "name": "reviewed_heads",
-  },
-  {
-    "at": "MOMENT",
-    "name": "browser_holds",
-  },
-  {
-    "at": "MOMENT",
-    "name": "machine_openings",
-  },
-  {
-    "at": "MOMENT",
-    "name": "ticket_moves",
-  },
-  {
-    "at": "MOMENT",
-    "name": "chats_can_be_renamed_by_hand",
-  },
-  {
-    "at": "MOMENT",
-    "name": "replies_are_capped",
-  },
-  {
-    "at": "MOMENT",
-    "name": "tickets_have_an_effort",
-  },
-  {
-    "at": "MOMENT",
-    "name": "workflows",
-  },
-  {
-    "at": "MOMENT",
-    "name": "workflows_are_launched_from_somewhere",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > network_retries 1`] = `[]`;
-
-exports[`the two boards hold the same rows > notifications 1`] = `
-[
-  {
-    "at": "MOMENT",
-    "id": 1,
-    "kind": "review",
-    "read_at": "MOMENT",
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "title": "Ticket 1",
-  },
-  {
-    "at": "MOMENT",
-    "id": 2,
-    "kind": "blocked",
-    "read_at": "MOMENT",
-    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
-    "title": "Ticket 2 — « prêt »",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > occurrences 1`] = `[]`;
-
-exports[`the two boards hold the same rows > phases 1`] = `[]`;
-
-exports[`the two boards hold the same rows > places 1`] = `[]`;
-
-exports[`the two boards hold the same rows > pr_reviews 1`] = `[]`;
-
-exports[`the two boards hold the same rows > project_settings 1`] = `
-[
-  {
-    "name": "Été & Co",
-    "project": "8accf913836c4659a9a79903d3fa4cf5",
-    "settings": "{"self_review":false,"preview":{"command":"pnpm dev","url":"http://localhost:3000","pages":["/","/été"]},"diagnostic":{"mcp":[],"hosts":[],"urls":[],"ready":true},"vault":{"NPM_TOKEN":"npm token"},"browser":"chrome","local_ci":{"command":"make test"},"notes":{"kept":["Une autre."]}}",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > push_subscriptions 1`] = `[]`;
-
-exports[`the two boards hold the same rows > rebases 1`] = `[]`;
-
-exports[`the two boards hold the same rows > reply_log 1`] = `[]`;
-
-exports[`the two boards hold the same rows > reply_stops 1`] = `[]`;
-
-exports[`the two boards hold the same rows > reviewed_heads 1`] = `[]`;
-
-exports[`the two boards hold the same rows > reworks 1`] = `[]`;
-
-exports[`the two boards hold the same rows > runs 1`] = `
-[
-  {
-    "agent": "",
-    "chosen": 0,
-    "code": "",
-    "cost_usd": 0.5,
-    "effort": "",
-    "ended_at": "2026-11-09T11:00:00+00:00",
-    "escalated": 0,
-    "id": 1,
-    "kind": "",
-    "log": "",
-    "model": "",
-    "parent": null,
-    "parent_position": null,
-    "project": "",
-    "reason": "",
-    "report": "",
-    "reported": "claude-opus-4-8",
-    "session": "",
-    "started_at": "2026-11-09T10:00:00+00:00",
-    "status": "done",
-    "subtype": "",
-    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
-    "title": "x",
-  },
-  {
-    "agent": "",
-    "chosen": 0,
-    "code": "",
-    "cost_usd": 0.5,
-    "effort": "",
-    "ended_at": "2026-11-09T11:00:00+00:00",
-    "escalated": 0,
-    "id": 2,
-    "kind": "",
-    "log": "",
-    "model": "",
-    "parent": null,
-    "parent_position": null,
-    "project": "",
-    "reason": "il manque une clé",
-    "report": "",
-    "reported": "",
-    "session": "",
-    "started_at": "2026-11-09T10:00:00+00:00",
-    "status": "blocked",
-    "subtype": "",
-    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
-    "title": "x",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > schedule_slots 1`] = `[]`;
-
-exports[`the two boards hold the same rows > schedules_to_review 1`] = `[]`;
-
-exports[`the two boards hold the same rows > sessions 1`] = `[]`;
-
-exports[`the two boards hold the same rows > skill_files 1`] = `[]`;
-
-exports[`the two boards hold the same rows > skills 1`] = `[]`;
-
-exports[`the two boards hold the same rows > spending 1`] = `[]`;
-
-exports[`the two boards hold the same rows > steps 1`] = `
-[
-  {
-    "anchor": "u-1",
-    "at": "2026-11-09T10:00:00+00:00",
-    "cost_usd": null,
-    "id": 1,
-    "kind": "said",
-    "position": 1,
-    "run": 1,
-    "text": "Je lis le dépôt.",
-    "tool": "",
-  },
-  {
-    "anchor": "",
-    "at": "2026-11-09T10:00:00+00:00",
-    "cost_usd": null,
-    "id": 2,
-    "kind": "tool",
-    "position": 2,
-    "run": 1,
-    "text": "pnpm test",
-    "tool": "Bash",
-  },
-  {
-    "anchor": "u-2",
-    "at": "2026-11-09T10:00:00+00:00",
-    "cost_usd": null,
-    "id": 3,
-    "kind": "error",
-    "position": 3,
-    "run": 1,
-    "text": "un test échoue",
-    "tool": "",
-  },
-  {
-    "anchor": "u-3",
-    "at": "2026-11-09T10:00:00+00:00",
-    "cost_usd": null,
-    "id": 4,
-    "kind": "tool",
-    "position": 4,
-    "run": 1,
-    "text": "src/a.ts",
-    "tool": "Edit",
-  },
-  {
-    "anchor": "u-4",
-    "at": "2026-11-09T10:00:00+00:00",
-    "cost_usd": null,
-    "id": 5,
-    "kind": "said",
-    "position": 5,
-    "run": 1,
-    "text": "Corrigé.",
-    "tool": "",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > sync_journal 1`] = `
-[
-  {
-    "at": "MOMENT",
-    "collection": "tickets",
-    "detail": "ready → review · asked CLOCK · confirmed CLOCK · 1 attempt(s)",
-    "id": 1,
-    "page": "131dff62720b46d194a47d2813d2e212",
-    "title": "Ticket 1",
-    "what": "console→board",
-  },
-  {
-    "at": "MOMENT",
-    "collection": "tickets",
-    "detail": "moved to done from the console, but the board already says review (the console showed ready); not overwritten",
-    "id": 2,
-    "page": "131dff62720b46d194a47d2813d2e212",
-    "title": "Ticket 1",
-    "what": "conflict",
-  },
-  {
-    "at": "MOMENT",
-    "collection": "tickets",
-    "detail": "review → done · asked CLOCK · confirmed CLOCK · 1 attempt(s)",
-    "id": 3,
-    "page": "131dff62720b46d194a47d2813d2e212",
-    "title": "Ticket 1",
-    "what": "console→board",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > ticket_after 1`] = `
-[
-  {
-    "after": "131dff62720b46d194a47d2813d2e212",
-    "ticket": "DRAWN-1",
-  },
-  {
-    "after": "131dff62720b46d194a47d2813d2e212",
-    "ticket": "DRAWN-2",
-  },
-  {
-    "after": "6dd0f167a0f442e58dbcc9d3e8174e02",
-    "ticket": "DRAWN-2",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > ticket_comments 1`] = `
-[
-  {
-    "at": "MOMENT",
-    "author": "Salva",
-    "discussion": "",
-    "id": 1,
-    "session": "",
-    "text": "une remarque",
-    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
-  },
-  {
-    "at": "MOMENT",
-    "author": "",
-    "discussion": "",
-    "id": 2,
-    "session": "",
-    "text": "Répondu depuis Telegram.
-Oui, vas-y.",
-    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
-  },
-  {
-    "at": "MOMENT",
-    "author": "ponos",
-    "discussion": "",
-    "id": 3,
-    "session": "",
-    "text": "🙋 Bloqué — rien
-deux choix
-Où ?",
-    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
-  },
-  {
-    "at": "MOMENT",
-    "author": "ponos",
-    "discussion": "",
-    "id": 4,
-    "session": "",
-    "text": "Bloqué : son projet, « À jeter », a été supprimé depuis la console, donc rien ne sera exécuté sur ce ticket. Remets-le en prêt une fois relié à un autre projet.",
-    "ticket": "DRAWN-1",
-  },
-  {
-    "at": "MOMENT",
-    "author": "ponos",
-    "discussion": "",
-    "id": 5,
-    "session": "",
-    "text": "Bloqué : son projet, « Au travail », a été supprimé depuis la console, donc rien ne sera exécuté sur ce ticket. Remets-le en prêt une fois relié à un autre projet.",
-    "ticket": "DRAWN-2",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > ticket_counters 1`] = `
-[
-  {
-    "last": 11,
-    "prefix": "EC",
-  },
-  {
-    "last": 3,
-    "prefix": "T",
-  },
-  {
-    "last": 1,
-    "prefix": "BET",
-  },
-  {
-    "last": 1,
-    "prefix": "AJ",
-  },
-  {
-    "last": 1,
-    "prefix": "AJE",
-  },
-  {
-    "last": 1,
-    "prefix": "AT",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > ticket_moves 1`] = `
-[
-  {
-    "at": "MOMENT",
-    "id": 1,
-    "new": "ready",
-    "old": "draft",
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-  },
-  {
-    "at": "MOMENT",
-    "id": 2,
-    "new": "waiting",
-    "old": "ready",
-    "ticket": "DRAWN-1",
-  },
-  {
-    "at": "MOMENT",
-    "id": 3,
-    "new": "waiting",
-    "old": "ready",
-    "ticket": "DRAWN-2",
-  },
-  {
-    "at": "MOMENT",
-    "id": 4,
-    "new": "waiting",
-    "old": "ready",
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-  },
-  {
-    "at": "MOMENT",
-    "id": 5,
-    "new": "ready",
-    "old": "waiting",
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-  },
-  {
-    "at": "MOMENT",
-    "id": 6,
-    "new": "waiting",
-    "old": "ready",
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-  },
-  {
-    "at": "MOMENT",
-    "id": 7,
-    "new": "ready",
-    "old": "waiting",
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-  },
-  {
-    "at": "MOMENT",
-    "id": 8,
-    "new": "review",
-    "old": "ready",
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-  },
-  {
-    "at": "MOMENT",
-    "id": 9,
-    "new": "done",
-    "old": "review",
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-  },
-  {
-    "at": "MOMENT",
-    "id": 10,
-    "new": "blocked",
-    "old": "ready",
-    "ticket": "DRAWN-3",
-  },
-  {
-    "at": "MOMENT",
-    "id": 11,
-    "new": "blocked",
-    "old": "ready",
-    "ticket": "DRAWN-4",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > ticket_prefixes 1`] = `
-[
-  {
-    "prefix": "ABC",
-    "project": "8accf913836c4659a9a79903d3fa4cf5",
-  },
-  {
-    "prefix": "BET",
-    "project": "afb3b365a4a74e05b7ac47553381da40",
-  },
-  {
-    "prefix": "AJ",
-    "project": "DRAWN-1",
-  },
-  {
-    "prefix": "AJE",
-    "project": "DRAWN-2",
-  },
-  {
-    "prefix": "AT",
-    "project": "DRAWN-3",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > ticket_results 1`] = `
-[
-  {
-    "at": "MOMENT",
-    "author": "",
-    "id": 1,
-    "note": "",
-    "source": "edit",
-    "text": "Livré, avec ••••.",
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "version": 1,
-  },
-  {
-    "at": "MOMENT",
-    "author": "",
-    "id": 2,
-    "note": "",
-    "source": "edit",
-    "text": "Livré, relu.",
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "version": 2,
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > tickets 1`] = `
-[
-  {
-    "agent": "",
-    "attempts": 1,
-    "block": "",
-    "ci": "",
-    "cost": 0,
-    "created_at": "2026-11-01T12:00:00+00:00",
-    "due": "",
-    "duration": 0,
-    "edited_at": "MOMENT",
-    "effort": "high",
-    "goal": "",
-    "id": "131dff62720b46d194a47d2813d2e212",
-    "journal": "",
-    "kind": "",
-    "mission": "",
-    "model": "opus",
-    "number": 1,
-    "on_change": "Crée la suite.",
-    "plan_first": 0,
-    "prefix": "EC",
-    "priority": 50,
-    "progress": "",
-    "project": "8accf913836c4659a9a79903d3fa4cf5",
-    "pull_request": "",
-    "result": "Livré, relu.",
-    "role": "",
-    "scheduled": "",
-    "session": "",
-    "status": "done",
-    "subtype": "",
-    "title": "Ticket 1",
-    "twin": "",
-    "validation": "free",
-    "waiting": 0,
-  },
-  {
-    "agent": "",
-    "attempts": 1,
-    "block": "",
-    "ci": "",
-    "cost": 0,
-    "created_at": "2026-11-02T12:00:00+00:00",
-    "due": "",
-    "duration": 0,
-    "edited_at": "MOMENT",
-    "effort": "",
-    "goal": "",
-    "id": "6dd0f167a0f442e58dbcc9d3e8174e02",
-    "journal": "",
-    "kind": "",
-    "mission": "",
-    "model": "",
-    "number": 2,
-    "on_change": "",
-    "plan_first": 0,
-    "prefix": "EC",
-    "priority": 50,
-    "progress": "",
-    "project": "8accf913836c4659a9a79903d3fa4cf5",
-    "pull_request": "",
-    "result": "",
-    "role": "",
-    "scheduled": "",
-    "session": "",
-    "status": "draft",
-    "subtype": "",
-    "title": "Ticket 2",
-    "twin": "",
-    "validation": "",
-    "waiting": 0,
-  },
-  {
-    "agent": "",
-    "attempts": 1,
-    "block": "",
-    "ci": "",
-    "cost": 0,
-    "created_at": "2026-11-03T12:00:00+00:00",
-    "due": "",
-    "duration": 0,
-    "edited_at": "2026-11-03T12:00:00+00:00",
-    "effort": "",
-    "goal": "",
-    "id": "bf84a6cc61ff4dbb9c9f5753ede2ffcc",
-    "journal": "",
-    "kind": "",
-    "mission": "",
-    "model": "",
-    "number": 3,
-    "on_change": "",
-    "plan_first": 0,
-    "prefix": "EC",
-    "priority": 50,
-    "progress": "",
-    "project": "8accf913836c4659a9a79903d3fa4cf5",
-    "pull_request": "",
-    "result": "",
-    "role": "",
-    "scheduled": "",
-    "session": "",
-    "status": "draft",
-    "subtype": "",
-    "title": "Ticket 3",
-    "twin": "",
-    "validation": "",
-    "waiting": 0,
-  },
-  {
-    "agent": "",
-    "attempts": 1,
-    "block": "",
-    "ci": "",
-    "cost": 0,
-    "created_at": "2026-11-04T12:00:00+00:00",
-    "due": "",
-    "duration": 0,
-    "edited_at": "2026-11-04T12:00:00+00:00",
-    "effort": "",
-    "goal": "",
-    "id": "dc896fc9d64246aaa5de2ddc27d4e7ec",
-    "journal": "",
-    "kind": "",
-    "mission": "",
-    "model": "",
-    "number": 4,
-    "on_change": "",
-    "plan_first": 0,
-    "prefix": "EC",
-    "priority": 50,
-    "progress": "",
-    "project": "8accf913836c4659a9a79903d3fa4cf5",
-    "pull_request": "",
-    "result": "",
-    "role": "",
-    "scheduled": "",
-    "session": "",
-    "status": "draft",
-    "subtype": "",
-    "title": "Ticket 4",
-    "twin": "",
-    "validation": "",
-    "waiting": 0,
-  },
-  {
-    "agent": "",
-    "attempts": 1,
-    "block": "",
-    "ci": "",
-    "cost": 0,
-    "created_at": "2026-11-05T12:00:00+00:00",
-    "due": "",
-    "duration": 0,
-    "edited_at": "2026-11-05T12:00:00+00:00",
-    "effort": "",
-    "goal": "",
-    "id": "c5b8b5490beb491b98e7170f266d13ab",
-    "journal": "",
-    "kind": "",
-    "mission": "",
-    "model": "",
-    "number": 5,
-    "on_change": "",
-    "plan_first": 0,
-    "prefix": "EC",
-    "priority": 50,
-    "progress": "",
-    "project": "8accf913836c4659a9a79903d3fa4cf5",
-    "pull_request": "",
-    "result": "",
-    "role": "",
-    "scheduled": "",
-    "session": "",
-    "status": "draft",
-    "subtype": "",
-    "title": "Ticket 5",
-    "twin": "",
-    "validation": "",
-    "waiting": 0,
-  },
-  {
-    "agent": "",
-    "attempts": 1,
-    "block": "",
-    "ci": "",
-    "cost": 0,
-    "created_at": "2026-11-06T12:00:00+00:00",
-    "due": "",
-    "duration": 0,
-    "edited_at": "2026-11-06T12:00:00+00:00",
-    "effort": "",
-    "goal": "",
-    "id": "8c2d9ff787af4ea6910f8812e34c7117",
-    "journal": "",
-    "kind": "",
-    "mission": "",
-    "model": "",
-    "number": 6,
-    "on_change": "",
-    "plan_first": 0,
-    "prefix": "EC",
-    "priority": 50,
-    "progress": "",
-    "project": "8accf913836c4659a9a79903d3fa4cf5",
-    "pull_request": "",
-    "result": "",
-    "role": "",
-    "scheduled": "",
-    "session": "",
-    "status": "draft",
-    "subtype": "",
-    "title": "Ticket 6",
-    "twin": "",
-    "validation": "",
-    "waiting": 0,
-  },
-  {
-    "agent": "",
-    "attempts": 1,
-    "block": "",
-    "ci": "",
-    "cost": 0,
-    "created_at": "2026-11-07T12:00:00+00:00",
-    "due": "",
-    "duration": 0,
-    "edited_at": "2026-11-07T12:00:00+00:00",
-    "effort": "",
-    "goal": "",
-    "id": "fa50c7309d404c9a9cc696d1c5653854",
-    "journal": "",
-    "kind": "",
-    "mission": "",
-    "model": "",
-    "number": 7,
-    "on_change": "",
-    "plan_first": 0,
-    "prefix": "EC",
-    "priority": 50,
-    "progress": "",
-    "project": "8accf913836c4659a9a79903d3fa4cf5",
-    "pull_request": "",
-    "result": "",
-    "role": "",
-    "scheduled": "",
-    "session": "",
-    "status": "draft",
-    "subtype": "",
-    "title": "Ticket 7",
-    "twin": "",
-    "validation": "",
-    "waiting": 0,
-  },
-  {
-    "agent": "",
-    "attempts": 1,
-    "block": "",
-    "ci": "",
-    "cost": 0,
-    "created_at": "MOMENT",
-    "due": "",
-    "duration": 0,
-    "edited_at": "MOMENT",
-    "effort": "",
-    "goal": "",
-    "id": "70218b10684e453883a3a410dcd27a15",
-    "journal": "",
-    "kind": "",
-    "mission": "",
-    "model": "",
-    "number": 8,
-    "on_change": "",
-    "plan_first": 0,
-    "prefix": "EC",
-    "priority": 50,
-    "progress": "",
-    "project": "8accf913836c4659a9a79903d3fa4cf5",
-    "pull_request": "",
-    "result": "",
-    "role": "",
-    "scheduled": "",
-    "session": "",
-    "status": "done",
-    "subtype": "",
-    "title": "Écrire",
-    "twin": "",
-    "validation": "",
-    "waiting": 0,
-  },
-  {
-    "agent": "",
-    "attempts": 2,
-    "block": "",
-    "ci": "",
-    "cost": 0,
-    "created_at": "MOMENT",
-    "due": "",
-    "duration": 0,
-    "edited_at": "MOMENT",
-    "effort": "max",
-    "goal": "",
-    "id": "DRAWN-1",
-    "journal": "",
-    "kind": "code",
-    "mission": "## Mission
-
-Relis •••• avant.
-
-## Fait
-
-Rien.",
-    "model": "fable",
-    "number": 9,
-    "on_change": "quand c'est validé, préviens",
-    "plan_first": 1,
-    "prefix": "EC",
-    "priority": 70,
-    "progress": "",
-    "project": "8accf913836c4659a9a79903d3fa4cf5",
-    "pull_request": "",
-    "result": "",
-    "role": "",
-    "scheduled": "",
-    "session": "",
-    "status": "draft",
-    "subtype": "Bug",
-    "title": "Ranger la page",
-    "twin": "",
-    "validation": "forced",
-    "waiting": 0,
-  },
-  {
-    "agent": "",
-    "attempts": 1,
-    "block": "",
-    "ci": "",
-    "cost": 0,
-    "created_at": "MOMENT",
-    "due": "",
-    "duration": 0,
-    "edited_at": "MOMENT",
-    "effort": "",
-    "goal": "",
-    "id": "DRAWN-2",
-    "journal": "",
-    "kind": "",
-    "mission": "## Mission",
-    "model": "",
-    "number": 1,
-    "on_change": "",
-    "plan_first": 0,
-    "prefix": "T",
-    "priority": 50,
-    "progress": "",
-    "project": "00000000000000000000000000000001",
-    "pull_request": "",
-    "result": "",
-    "role": "",
-    "scheduled": "",
-    "session": "",
-    "status": "ready",
-    "subtype": "",
-    "title": "Nu",
-    "twin": "",
-    "validation": "",
-    "waiting": 0,
-  },
-  {
-    "agent": "",
-    "attempts": 1,
-    "block": "",
-    "ci": "",
-    "cost": 0,
-    "created_at": "MOMENT",
-    "due": "",
-    "duration": 0,
-    "edited_at": "MOMENT",
-    "effort": "",
-    "goal": "",
-    "id": "DRAWN-3",
-    "journal": "",
-    "kind": "writing",
-    "mission": "## Mission",
-    "model": "",
-    "number": 2,
-    "on_change": "",
-    "plan_first": 0,
-    "prefix": "T",
-    "priority": 50,
-    "progress": "",
-    "project": "00000000000000000000000000000001",
-    "pull_request": "",
-    "result": "",
-    "role": "",
-    "scheduled": "2040-01-02T09:00+01:00",
-    "session": "",
-    "status": "waiting",
-    "subtype": "",
-    "title": "12",
-    "twin": "",
-    "validation": "",
-    "waiting": 0,
-  },
-  {
-    "agent": "",
-    "attempts": 1,
-    "block": "",
-    "ci": "",
-    "cost": 0,
-    "created_at": "MOMENT",
-    "due": "",
-    "duration": 0,
-    "edited_at": "MOMENT",
-    "effort": "",
-    "goal": "",
-    "id": "DRAWN-4",
-    "journal": "",
-    "kind": "",
-    "mission": "## Mission",
-    "model": "",
-    "number": 1,
-    "on_change": "",
-    "plan_first": 0,
-    "prefix": "BET",
-    "priority": 50,
-    "progress": "",
-    "project": "afb3b365a4a74e05b7ac47553381da40",
-    "pull_request": "",
-    "result": "",
-    "role": "",
-    "scheduled": "",
-    "session": "",
-    "status": "waiting",
-    "subtype": "",
-    "title": "Après",
-    "twin": "",
-    "validation": "",
-    "waiting": 0,
-  },
-  {
-    "agent": "",
-    "attempts": 1,
-    "block": "",
-    "ci": "",
-    "cost": 0,
-    "created_at": "MOMENT",
-    "due": "",
-    "duration": 0,
-    "edited_at": "MOMENT",
-    "effort": "",
-    "goal": "",
-    "id": "DRAWN-5",
-    "journal": "",
-    "kind": "code",
-    "mission": "## Mission
-
-Sentry a ouvert une issue.
-
-- Projet : web
-- Erreur : Boom — npm-façade-123456
-- Niveau : error
-
-Retrouve la cause dans le code, corrige-la et ajoute le test qui l'aurait vue.
-
-_Créé par le déclencheur « Sentry »._",
-    "model": "",
-    "number": 10,
-    "on_change": "",
-    "plan_first": 0,
-    "prefix": "EC",
-    "priority": 50,
-    "progress": "",
-    "project": "8accf913836c4659a9a79903d3fa4cf5",
-    "pull_request": "",
-    "result": "",
-    "role": "",
-    "scheduled": "",
-    "session": "",
-    "status": "draft",
-    "subtype": "Bug",
-    "title": "[Sentry] Boom — npm-façade-123456",
-    "twin": "",
-    "validation": "",
-    "waiting": 0,
-  },
-  {
-    "agent": "",
-    "attempts": 1,
-    "block": "",
-    "ci": "",
-    "cost": 0,
-    "created_at": "MOMENT",
-    "due": "",
-    "duration": 0,
-    "edited_at": "MOMENT",
-    "effort": "",
-    "goal": "",
-    "id": "DRAWN-6",
-    "journal": "",
-    "kind": "code",
-    "mission": "## Mission
-
-- Quoi : ça
-
-Fin oui
-
-_Créé par le déclencheur « Le mien »._",
-    "model": "",
-    "number": 11,
-    "on_change": "",
-    "plan_first": 0,
-    "prefix": "EC",
-    "priority": 80,
-    "progress": "",
-    "project": "8accf913836c4659a9a79903d3fa4cf5",
-    "pull_request": "",
-    "result": "",
-    "role": "",
-    "scheduled": "",
-    "session": "",
-    "status": "ready",
-    "subtype": "",
-    "title": "Bonjour [1, {"a": "é"}]",
-    "twin": "",
-    "validation": "",
-    "waiting": 0,
-  },
-  {
-    "agent": "",
-    "attempts": 1,
-    "block": "",
-    "ci": "",
-    "cost": 0,
-    "created_at": "MOMENT",
-    "due": "",
-    "duration": 0,
-    "edited_at": "MOMENT",
-    "effort": "",
-    "goal": "",
-    "id": "DRAWN-7",
-    "journal": "",
-    "kind": "",
-    "mission": "## Mission",
-    "model": "",
-    "number": 1,
-    "on_change": "",
-    "plan_first": 0,
-    "prefix": "AJ",
-    "priority": 50,
-    "progress": "",
-    "project": "DRAWN-8",
-    "pull_request": "",
-    "result": "",
-    "role": "",
-    "scheduled": "",
-    "session": "",
-    "status": "blocked",
-    "subtype": "",
-    "title": "Un ticket",
-    "twin": "",
-    "validation": "",
-    "waiting": 0,
-  },
-  {
-    "agent": "",
-    "attempts": 1,
-    "block": "",
-    "ci": "",
-    "cost": 0,
-    "created_at": "MOMENT",
-    "due": "",
-    "duration": 0,
-    "edited_at": "MOMENT",
-    "effort": "",
-    "goal": "",
-    "id": "DRAWN-9",
-    "journal": "",
-    "kind": "",
-    "mission": "## Mission",
-    "model": "",
-    "number": 1,
-    "on_change": "",
-    "plan_first": 0,
-    "prefix": "AT",
-    "priority": 50,
-    "progress": "",
-    "project": "DRAWN-10",
-    "pull_request": "",
-    "result": "",
-    "role": "",
-    "scheduled": "",
-    "session": "",
-    "status": "blocked",
-    "subtype": "",
-    "title": "En vol",
-    "twin": "",
-    "validation": "",
-    "waiting": 0,
-  },
-  {
-    "agent": "",
-    "attempts": 1,
-    "block": "",
-    "ci": "",
-    "cost": 0,
-    "created_at": "MOMENT",
-    "due": "",
-    "duration": 0,
-    "edited_at": "MOMENT",
-    "effort": "",
-    "goal": "",
-    "id": "DRAWN-11",
-    "journal": "",
-    "kind": "",
-    "mission": "## Mission",
-    "model": "",
-    "number": 3,
-    "on_change": "",
-    "plan_first": 0,
-    "prefix": "T",
-    "priority": 12,
-    "progress": "",
-    "project": "00000000000000000000000000000001",
-    "pull_request": "",
-    "result": "",
-    "role": "",
-    "scheduled": "",
-    "session": "",
-    "status": "ready",
-    "subtype": "",
-    "title": "Né d’une conversation",
-    "twin": "",
-    "validation": "",
-    "waiting": 0,
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > transitions 1`] = `[]`;
-
-exports[`the two boards hold the same rows > waits 1`] = `[]`;
-
-exports[`the two boards hold the same rows > watched 1`] = `
-[
-  {
-    "at": "MOMENT",
-    "depth": 0,
-    "status": "ready",
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > workflow_runs 1`] = `
-[
-  {
-    "created_at": "MOMENT",
-    "detail": "b",
-    "ended_at": "MOMENT",
-    "given": "[]",
-    "graph": "{"nodes": [{"id": "a", "type": "prompt", "text": "Écris.", "title": "Écrire"}, {"id": "b", "type": "if", "text": "Est-ce bon ?"}, {"id": "c", "type": "prompt", "text": "Publie\\nla page", "title": ""}], "edges": [{"id": "89bd5d8b", "source": "a", "target": "b", "output": "next"}, {"id": "39a252f6", "source": "b", "target": "c", "output": "yes"}]}",
-    "id": "99a9e3c9d752452d9bd9f139f7692388",
-    "name": "Rédaction",
-    "note": "model-failed",
-    "project": "8accf913836c4659a9a79903d3fa4cf5",
-    "schedule": "DRAWN-1",
-    "status": "failed",
-    "ticket": "",
-    "workflow": "2c97555d06904721ac081e573241a51d",
-  },
-  {
-    "created_at": "MOMENT",
-    "detail": "",
-    "ended_at": "MOMENT",
-    "given": "[["Brief", "texte"]]",
-    "graph": "{"nodes": [{"id": "a", "type": "prompt", "text": "Écris.", "title": "Écrire"}, {"id": "b", "type": "if", "text": "Est-ce bon ?"}, {"id": "c", "type": "prompt", "text": "Publie\\nla page", "title": ""}], "edges": [{"id": "89bd5d8b", "source": "a", "target": "b", "output": "next"}, {"id": "39a252f6", "source": "b", "target": "c", "output": "yes"}]}",
-    "id": "a10a174687cf4b3880b080b30627a2f7",
-    "name": "Rédaction",
-    "note": "",
-    "project": "8accf913836c4659a9a79903d3fa4cf5",
-    "schedule": "",
-    "status": "stopped",
-    "ticket": "70218b10684e453883a3a410dcd27a15",
-    "workflow": "2c97555d06904721ac081e573241a51d",
-  },
-  {
-    "created_at": "MOMENT",
-    "detail": "",
-    "ended_at": "",
-    "given": "[["EC-1 Ticket 1 — result","Livré, relu."]]",
-    "graph": "{"nodes":[{"id":"a","type":"prompt","text":"Écris.","title":"Écrire"},{"id":"b","type":"if","text":"Est-ce bon ?"},{"id":"c","type":"prompt","text":"Publie\\nla page","title":""}],"edges":[{"id":"89bd5d8b","source":"a","target":"b","output":"next"},{"id":"39a252f6","source":"b","target":"c","output":"yes"}]}",
-    "id": "DRAWN-2",
-    "name": "Rédaction",
-    "note": "",
-    "project": "8accf913836c4659a9a79903d3fa4cf5",
-    "schedule": "",
-    "status": "running",
-    "ticket": "131dff62720b46d194a47d2813d2e212",
-    "workflow": "2c97555d06904721ac081e573241a51d",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > workflow_steps 1`] = `
-[
-  {
-    "made": 1,
-    "node": "a",
-    "output": "next",
-    "reason": "",
-    "retry_at": 0,
-    "run": "99a9e3c9d752452d9bd9f139f7692388",
-    "status": "done",
-    "ticket": "70218b10684e453883a3a410dcd27a15",
-    "tries": 0,
-  },
-  {
-    "made": 0,
-    "node": "b",
-    "output": "yes",
-    "reason": "non",
-    "retry_at": 0,
-    "run": "99a9e3c9d752452d9bd9f139f7692388",
-    "status": "failed",
-    "ticket": "",
-    "tries": 0,
-  },
-  {
-    "made": 0,
-    "node": "c",
-    "output": "",
-    "reason": "",
-    "retry_at": 0,
-    "run": "99a9e3c9d752452d9bd9f139f7692388",
-    "status": "pending",
-    "ticket": "",
-    "tries": 0,
-  },
-  {
-    "made": 0,
-    "node": "a",
-    "output": "",
-    "reason": "",
-    "retry_at": 0,
-    "run": "a10a174687cf4b3880b080b30627a2f7",
-    "status": "pending",
-    "ticket": "",
-    "tries": 0,
-  },
-  {
-    "made": 0,
-    "node": "b",
-    "output": "",
-    "reason": "",
-    "retry_at": 0,
-    "run": "a10a174687cf4b3880b080b30627a2f7",
-    "status": "pending",
-    "ticket": "",
-    "tries": 0,
-  },
-  {
-    "made": 0,
-    "node": "c",
-    "output": "",
-    "reason": "",
-    "retry_at": 0,
-    "run": "a10a174687cf4b3880b080b30627a2f7",
-    "status": "pending",
-    "ticket": "",
-    "tries": 0,
-  },
-  {
-    "made": 0,
-    "node": "a",
-    "output": "",
-    "reason": "",
-    "retry_at": 0,
-    "run": "DRAWN-1",
-    "status": "pending",
-    "ticket": "",
-    "tries": 0,
-  },
-  {
-    "made": 0,
-    "node": "b",
-    "output": "",
-    "reason": "",
-    "retry_at": 0,
-    "run": "DRAWN-1",
-    "status": "pending",
-    "ticket": "",
-    "tries": 0,
-  },
-  {
-    "made": 0,
-    "node": "c",
-    "output": "",
-    "reason": "",
-    "retry_at": 0,
-    "run": "DRAWN-1",
-    "status": "pending",
-    "ticket": "",
-    "tries": 0,
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > workflows 1`] = `
-[
-  {
-    "created_at": "MOMENT",
-    "edited_at": "MOMENT",
-    "graph": "{"nodes": [{"id": "a", "type": "prompt", "text": "Écris.", "title": "Écrire"}, {"id": "b", "type": "if", "text": "Est-ce bon ?"}, {"id": "c", "type": "prompt", "text": "Publie\\nla page", "title": ""}], "edges": [{"id": "89bd5d8b", "source": "a", "target": "b", "output": "next"}, {"id": "39a252f6", "source": "b", "target": "c", "output": "yes"}]}",
-    "id": "2c97555d06904721ac081e573241a51d",
-    "name": "Rédaction",
-    "project": "8accf913836c4659a9a79903d3fa4cf5",
-  },
-  {
-    "created_at": "MOMENT",
-    "edited_at": "MOMENT",
-    "graph": "{"nodes": [{"id": "a", "type": "prompt", "text": "Écris.", "title": "Écrire"}, {"id": "b", "type": "if", "text": "Est-ce bon ?"}, {"id": "c", "type": "prompt", "text": "Publie\\nla page", "title": ""}], "edges": [{"id": "89bd5d8b", "source": "a", "target": "b", "output": "next"}, {"id": "39a252f6", "source": "b", "target": "c", "output": "yes"}]}",
-    "id": "c59ab0628250455699f36e375e95e00b",
-    "name": "éclair",
-    "project": "00000000000000000000000000000001",
-  },
-  {
-    "created_at": "MOMENT",
-    "edited_at": "MOMENT",
-    "graph": "{"nodes":[],"edges":[]}",
-    "id": "DRAWN-1",
-    "name": "Brouillon",
-    "project": "00000000000000000000000000000001",
-  },
-  {
-    "created_at": "MOMENT",
-    "edited_at": "MOMENT",
-    "graph": "{"nodes":[{"id":"a","type":"prompt","text":"","title":"Vide"}],"edges":[]}",
-    "id": "DRAWN-2",
-    "name": "Brouillon",
-    "project": "00000000000000000000000000000001",
-  },
-  {
-    "created_at": "MOMENT",
-    "edited_at": "MOMENT",
-    "graph": "{"nodes":[{"id":"a","type":"prompt","text":"Écris.","title":"Écrire","position":{"x":1.5,"y":2}},{"id":"b","type":"prompt","text":"Publie","title":""}],"edges":[]}",
-    "id": "DRAWN-3",
-    "name": "Brouillon",
-    "project": "00000000000000000000000000000001",
-  },
-  {
-    "created_at": "MOMENT",
-    "edited_at": "MOMENT",
-    "graph": "{"nodes":[{"id":"a","type":"prompt","text":"Écris.","title":"Écrire","position":{"x":1.5,"y":2}},{"id":"b","type":"prompt","text":"Publie","title":""}],"edges":[{"id":"5d8ce12d","source":"a","target":"b","output":"next"},{"id":"e7fc3435","source":"b","target":"a","output":"next"}]}",
-    "id": "DRAWN-4",
-    "name": "Brouillon",
-    "project": "00000000000000000000000000000001",
-  },
-  {
-    "created_at": "MOMENT",
-    "edited_at": "MOMENT",
-    "graph": "{"nodes":[{"id":"a","type":"prompt","text":"Écris.","title":"Écrire","position":{"x":1.5,"y":2}},{"id":"b","type":"prompt","text":"Publie","title":""}],"edges":[{"id":"de933724","source":"a","target":"b","output":"yes"}]}",
-    "id": "DRAWN-5",
-    "name": "Brouillon",
-    "project": "00000000000000000000000000000001",
-  },
-  {
-    "created_at": "MOMENT",
-    "edited_at": "MOMENT",
-    "graph": "{"nodes":[{"id":"s","type":"switch","text":"Où ?","outputs":[{"id":"o","label":" "}]}],"edges":[]}",
-    "id": "DRAWN-6",
-    "name": "Brouillon",
-    "project": "00000000000000000000000000000001",
-  },
-]
-`;
-
-exports[`the two boards hold the same rows > write_ups 1`] = `[]`;
 
 exports[`the vault > an entry is written, changed and revoked, and its value never said > DELETE /api/vault/DRAWN-1 1`] = `
 {

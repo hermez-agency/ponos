@@ -14,6 +14,95 @@ exports[`what failures left is listed, then removed, and nothing somebody could 
 
 exports[`what failures left is listed, then removed, and nothing somebody could still want > board_comments 1`] = `[]`;
 
+exports[`what failures left is listed, then removed, and nothing somebody could still want > board_pages 1`] = `
+[
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "00000000000000000000000000000001",
+    "properties": "{"Shelved":false}",
+    "title": "Unknown",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "🛒",
+    "id": "2e794618f8164272a5e40e804b7295e0",
+    "properties": "{"Repository": "acme/shop"}",
+    "title": "Boutique",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "https://pictures.example/a.png",
+    "id": "e3b42065a88f4a24893a7c0a58b0cdd9",
+    "properties": "{}",
+    "title": "Notes",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "file:///home/salva/.cache/ponos/tmp/06b23653-17b6-448a-bd71-97f36b18acc8/tmp.lGVgHkGH3S/state/ponos/pictures/faa10be5dbb54104b352ad2afc8deee7.icon.png",
+    "id": "faa10be5dbb54104b352ad2afc8deee7",
+    "properties": "{}",
+    "title": "Dessins",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "goals",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "b02cdecbaced4ff199cfbc7f599565bf",
+    "properties": "{"Projets": ["2e794618f8164272a5e40e804b7295e0"], "Statut": "En cours"}",
+    "title": "Vendre",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "goals",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "8b3e32269c52418f99549038ed66fe95",
+    "properties": "{"Statut": "Atteint"}",
+    "title": "Abandonné",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "schedules",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "ef05a014ae5c494ab93311413e49ce38",
+    "properties": "{}",
+    "title": "Digest",
+    "trashed": 0,
+  },
+]
+`;
+
 exports[`what failures left is listed, then removed, and nothing somebody could still want > browser_holds 1`] = `[]`;
 
 exports[`what failures left is listed, then removed, and nothing somebody could still want > chats 1`] = `[]`;
@@ -33,6 +122,71 @@ exports[`what failures left is listed, then removed, and nothing somebody could 
 `;
 
 exports[`what failures left is listed, then removed, and nothing somebody could still want > claims 1`] = `[]`;
+
+exports[`what failures left is listed, then removed, and nothing somebody could still want > clean --force --days 3 1`] = `
+{
+  "branches": [
+    "main",
+    "ticket/committed",
+    "ticket/dirty",
+  ],
+  "logs": [],
+  "scratch": [],
+  "worktrees": [],
+}
+`;
+
+exports[`what failures left is listed, then removed, and nothing somebody could still want > clean --force 1`] = `
+{
+  "branches": [
+    "main",
+    "ticket/committed",
+    "ticket/dirty",
+  ],
+  "logs": [],
+  "scratch": [],
+  "worktrees": [],
+}
+`;
+
+exports[`what failures left is listed, then removed, and nothing somebody could still want > clean 1`] = `
+{
+  "branches": [
+    "main",
+    "ticket/committed",
+    "ticket/dirty",
+    "ticket/going",
+    "ticket/nothing",
+  ],
+  "logs": [
+    "20260101-000000-aaaa1111.jsonl",
+    "20261108-080000-e25f20b8.jsonl",
+    "20261109-080000-e25f20b8.jsonl",
+  ],
+  "scratch": [
+    "app-ffff6666",
+  ],
+  "worktrees": [
+    "app-aaaa1111",
+    "app-bbbb2222",
+    "app-cabcc9c8",
+    "app-cccc3333",
+  ],
+}
+`;
+
+exports[`what failures left is listed, then removed, and nothing somebody could still want > clean 2`] = `
+{
+  "branches": [
+    "main",
+    "ticket/committed",
+    "ticket/dirty",
+  ],
+  "logs": [],
+  "scratch": [],
+  "worktrees": [],
+}
+`;
 
 exports[`what failures left is listed, then removed, and nothing somebody could still want > digests 1`] = `[]`;
 

@@ -5,13 +5,12 @@ import { expect, test } from "vitest"
 import { fixesIn, fixMission, readFixes, Unreadable } from "../src/fixes.ts"
 import { diagnosticPrompt } from "../src/prompts/diagnostic.ts"
 import { bench } from "./bench.ts"
-import { python } from "./python.ts"
 import { folder, write } from "./support.ts"
 import { pass } from "../src/pass.ts"
 
 const fix = (changes: object = {}) => ({ title: "Say the *right* model", context: "c", expected: "e", done: "d", out: "o", ...changes })
 
-test("what a diagnostic is told and how its fixes are read are the Python's", () => {
+test("what a diagnostic is told, and how its fixes are read", () => {
   const accesses = [
     { access: {}, variables: {} },
     { access: { mcp: ["leadz"], urls: "https://a.test, ftp://no", hosts: [{ address: "me@box:22", entry: "BOX", label: "the box" }, { address: "other" }, { address: "bad host" }] }, variables: { BOX: ["BOX_USER", "BOX_PASSWORD"] } },
@@ -22,9 +21,8 @@ test("what a diagnostic is told and how its fixes are read are the Python's", ()
     { tickets: [fix({ subtype: "nonsense", title: "  a\n b ", priority: true })] },
     [], "text", null, [3], [fix({ context: " " })], [fix({ type: "diagnostic" })], [fix({ after: [0] })], [fix({ title: "", done: null })],
   ]
-  const theirs = python("diagnostics", { prompts: accesses, fixes }) as { prompts: string[]; fixes: [unknown[], string][] }
-  expect(accesses.map(({ access, variables }) => diagnosticPrompt(diagnosticAccess(access), new Map(Object.entries(variables))))).toEqual(theirs.prompts)
-  const ours = fixes.map((raw) => {
+  expect(accesses.map(({ access, variables }) => diagnosticPrompt(diagnosticAccess(access), new Map(Object.entries(variables))))).toMatchSnapshot()
+  const read = fixes.map((raw) => {
     try {
       return [fixesIn(raw), ""]
     } catch (error) {
@@ -32,8 +30,7 @@ test("what a diagnostic is told and how its fixes are read are the Python's", ()
       return [[], error.message]
     }
   })
-  // Python says a tuple of the types with its brackets.
-  expect(ours).toEqual(theirs.fixes.map(([found, why]) => [found, why.replace(/\((.*)\)$/, (_, kinds: string) => kinds.replaceAll("'", ""))]))
+  expect(read).toMatchSnapshot()
 })
 
 test("no file is no fix, a broken one is said, and a mission holds its four parts", () => {

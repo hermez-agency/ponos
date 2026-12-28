@@ -1,12 +1,10 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`a browser is told the same, and after a cut what it missed and nothing twice > cache-control 1`] = `"no-store"`;
+exports[`a browser is told all of it, and after a cut what it missed and nothing twice > cache-control 1`] = `"no-store"`;
 
-exports[`a browser is told the same, and after a cut what it missed and nothing twice > content-type 1`] = `"text/event-stream; charset=utf-8"`;
+exports[`a browser is told all of it, and after a cut what it missed and nothing twice > content-type 1`] = `"text/event-stream; charset=utf-8"`;
 
-exports[`a browser is told the same, and after a cut what it missed and nothing twice > how long to wait before coming back 1`] = `true`;
-
-exports[`a browser is told the same, and after a cut what it missed and nothing twice > the end of a session 1`] = `
+exports[`a browser is told all of it, and after a cut what it missed and nothing twice > the end of a session 1`] = `
 {
   "notifications": {
     "event": "notifications",
@@ -52,7 +50,7 @@ exports[`a browser is told the same, and after a cut what it missed and nothing 
 }
 `;
 
-exports[`a browser is told the same, and after a cut what it missed and nothing twice > the states 1`] = `
+exports[`a browser is told all of it, and after a cut what it missed and nothing twice > the states 1`] = `
 {
   "notifications": {
     "event": "notifications",
@@ -103,7 +101,7 @@ exports[`a browser is told the same, and after a cut what it missed and nothing 
 }
 `;
 
-exports[`a browser is told the same, and after a cut what it missed and nothing twice > the states, whatever was seen 1`] = `
+exports[`a browser is told all of it, and after a cut what it missed and nothing twice > the states, whatever was seen 1`] = `
 {
   "notifications": {
     "event": "notifications",
@@ -154,7 +152,7 @@ exports[`a browser is told the same, and after a cut what it missed and nothing 
 }
 `;
 
-exports[`a browser is told the same, and after a cut what it missed and nothing twice > the states, whatever was seen 2`] = `
+exports[`a browser is told all of it, and after a cut what it missed and nothing twice > the states, whatever was seen 2`] = `
 {
   "notifications": {
     "event": "notifications",
@@ -205,9 +203,9 @@ exports[`a browser is told the same, and after a cut what it missed and nothing 
 }
 `;
 
-exports[`a browser is told the same, and after a cut what it missed and nothing twice > the status 1`] = `200`;
+exports[`a browser is told all of it, and after a cut what it missed and nothing twice > the status 1`] = `200`;
 
-exports[`a browser is told the same, and after a cut what it missed and nothing twice > the steps 1`] = `
+exports[`a browser is told all of it, and after a cut what it missed and nothing twice > the steps 1`] = `
 [
   {
     "detail": "",
@@ -231,9 +229,9 @@ Puis les tests.",
 ]
 `;
 
-exports[`a browser is told the same, and after a cut what it missed and nothing twice > the steps of a new tab 1`] = `0`;
+exports[`a browser is told all of it, and after a cut what it missed and nothing twice > the steps of a new tab 1`] = `0`;
 
-exports[`a browser is told the same, and after a cut what it missed and nothing twice > what was missed 1`] = `
+exports[`a browser is told all of it, and after a cut what it missed and nothing twice > what was missed 1`] = `
 [
   {
     "detail": "echo ••••",
@@ -256,7 +254,7 @@ exports[`a browser is told the same, and after a cut what it missed and nothing 
 ]
 `;
 
-exports[`a browser is told the same, and after a cut what it missed and nothing twice > what was missed 2`] = `
+exports[`a browser is told all of it, and after a cut what it missed and nothing twice > what was missed 2`] = `
 [
   {
     "detail": "echo ••••",
@@ -279,7 +277,13 @@ exports[`a browser is told the same, and after a cut what it missed and nothing 
 ]
 `;
 
-exports[`a browser is told the same, and after a cut what it missed and nothing twice > x-accel-buffering 1`] = `"no"`;
+exports[`a browser is told all of it, and after a cut what it missed and nothing twice > x-accel-buffering 1`] = `"no"`;
+
+exports[`the stream is behind the door like the rest > the refusal 1`] = `
+{
+  "error": "token missing or wrong",
+}
+`;
 
 exports[`what is written from one tab is told to the others > DELETE /api/library/1 1`] = `
 {

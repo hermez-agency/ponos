@@ -88,7 +88,7 @@ if (prompt.includes("You are scoring ideas")) {
   await finish(JSON.stringify(scores), 0.001)
 }
 
-const use = (name, id, input) => say({ type: "assistant", message: { content: [{ type: "tool_use", id, name, input }] } })
+const called = (name, id, input) => say({ type: "assistant", message: { content: [{ type: "tool_use", id, name, input }] } })
 const answered = (id, content, failed = false) =>
   say({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, is_error: failed, content }] } })
 
@@ -101,9 +101,9 @@ if (prompt.includes("fail-once") && !existsSync(failed)) {
 }
 
 await say({ type: "assistant", message: { content: [{ type: "text", text: "Let me look." }] } })
-await use("Read", "toolu_read", { file_path: "/home/me/app/src/api.py" })
+await called("Read", "toolu_read", { file_path: "/home/me/app/src/api.py" })
 await answered("toolu_read", "def api():\n    return board()")
-await use("Bash", "toolu_check", { command: "python3 -m app.check" })
+await called("Bash", "toolu_check", { command: "python3 -m app.check" })
 await answered("toolu_check", "Exit code 1\nTraceback (most recent call last): boom", true)
 if (prompt.includes("make-a-ticket")) {
   // The assistant writing through the console's HTTP API, as a script of its own would —
@@ -116,13 +116,13 @@ if (prompt.includes("make-a-ticket")) {
     "Content-Type": "application/json",
   }
   const body = JSON.stringify({ title: "Written by the assistant", ready: false })
-  await use("Bash", "toolu_post", { command: "curl -X POST /api/tickets" })
+  await called("Bash", "toolu_post", { command: "curl -X POST /api/tickets" })
   const written = await fetch(`${process.env.PONOS_E2E_URL}/api/tickets`, { method: "POST", headers, body })
   await answered("toolu_post", await written.text())
   await finish("Done. I created the ticket.", 0.01, { num_turns: 2 })
 }
 if (prompt.includes("slowly")) {
-  await use("Bash", "toolu_sleep", { command: "sleep 600", description: "Waits ten minutes" })
+  await called("Bash", "toolu_sleep", { command: "sleep 600", description: "Waits ten minutes" })
   await sleep(600_000)
 }
 if (prompt.includes("hold-the-line")) await sleep(4000)

@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > POST /api/export 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > POST /api/export 1`] = `
 {
   "body": {
     "error": "no such category: vault — known: settings, projects, context, memories, goals, schedules, ideas, skills, tickets, conversations",
@@ -11,7 +11,7 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 }
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > POST /api/export 2`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > POST /api/export 2`] = `
 {
   "body": {
     "error": "categories: Input should be a valid list",
@@ -22,79 +22,7 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 }
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > POST /api/import 1`] = `
-{
-  "body": {
-    "applied": false,
-    "available": [
-      "goals",
-      "tickets",
-    ],
-    "backup": "",
-    "categories": [
-      {
-        "conflicts": [],
-        "count": 1,
-        "ignored": 1,
-        "imported": 0,
-        "key": "goals",
-      },
-      {
-        "conflicts": [],
-        "count": 8,
-        "ignored": 8,
-        "imported": 0,
-        "key": "tickets",
-      },
-    ],
-    "chosen": [
-      "goals",
-      "tickets",
-    ],
-    "created": "MOMENT",
-    "format": 1,
-    "mode": "merge",
-    "ponos": "1.0.1",
-    "secrets": {
-      "config": [
-        {
-          "name": "PONOS_WEB_TOKEN",
-          "setting": "web.token",
-        },
-      ],
-      "own": [],
-      "vault": [
-        {
-          "kind": "token",
-          "name": "NPM_TOKEN",
-          "projects": [
-            "Été & Co",
-          ],
-          "variables": [
-            "NPM_TOKEN",
-          ],
-        },
-        {
-          "kind": "login",
-          "name": "UMAMI",
-          "projects": [
-            "*",
-          ],
-          "variables": [
-            "UMAMI_USER",
-            "UMAMI_PASSWORD",
-          ],
-        },
-      ],
-    },
-  },
-  "status": 200,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`an export is read back by both, previewed, and imported once it is confirmed > POST /api/import 2`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > POST /api/import 1`] = `
 {
   "body": {
     "applied": false,
@@ -166,7 +94,7 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 }
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > POST /api/import 3`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > POST /api/import 2`] = `
 {
   "body": {
     "error": "this file is not a Ponos export: it is not a zip archive",
@@ -177,7 +105,7 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 }
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > POST /api/import?apply=perhaps 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > POST /api/import?apply=perhaps 1`] = `
 {
   "body": {
     "error": "apply: Input should be a valid boolean, unable to interpret input",
@@ -188,90 +116,7 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 }
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > POST /api/import?apply=perhaps 2`] = `
-{
-  "body": {
-    "error": "apply: Input should be a valid boolean, unable to interpret input",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`an export is read back by both, previewed, and imported once it is confirmed > POST /api/import?apply=true 1`] = `
-{
-  "body": {
-    "applied": true,
-    "available": [
-      "goals",
-      "tickets",
-    ],
-    "backup": "",
-    "categories": [
-      {
-        "conflicts": [],
-        "count": 1,
-        "ignored": 1,
-        "imported": 0,
-        "key": "goals",
-      },
-      {
-        "conflicts": [],
-        "count": 8,
-        "ignored": 8,
-        "imported": 0,
-        "key": "tickets",
-      },
-    ],
-    "chosen": [
-      "goals",
-      "tickets",
-    ],
-    "created": "MOMENT",
-    "format": 1,
-    "mode": "merge",
-    "ponos": "1.0.1",
-    "secrets": {
-      "config": [
-        {
-          "name": "PONOS_WEB_TOKEN",
-          "setting": "web.token",
-        },
-      ],
-      "own": [],
-      "vault": [
-        {
-          "kind": "token",
-          "name": "NPM_TOKEN",
-          "projects": [
-            "Été & Co",
-          ],
-          "variables": [
-            "NPM_TOKEN",
-          ],
-        },
-        {
-          "kind": "login",
-          "name": "UMAMI",
-          "projects": [
-            "*",
-          ],
-          "variables": [
-            "UMAMI_USER",
-            "UMAMI_PASSWORD",
-          ],
-        },
-      ],
-    },
-  },
-  "status": 200,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`an export is read back by both, previewed, and imported once it is confirmed > POST /api/import?apply=true 2`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > POST /api/import?apply=true 1`] = `
 {
   "body": {
     "applied": true,
@@ -343,78 +188,7 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 }
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > POST /api/import?categories=tickets 1`] = `
-{
-  "body": {
-    "applied": false,
-    "available": [
-      "goals",
-      "tickets",
-    ],
-    "backup": "",
-    "categories": [
-      {
-        "conflicts": [],
-        "count": 1,
-        "ignored": 0,
-        "imported": 0,
-        "key": "goals",
-      },
-      {
-        "conflicts": [],
-        "count": 8,
-        "ignored": 8,
-        "imported": 0,
-        "key": "tickets",
-      },
-    ],
-    "chosen": [
-      "tickets",
-    ],
-    "created": "MOMENT",
-    "format": 1,
-    "mode": "merge",
-    "ponos": "1.0.1",
-    "secrets": {
-      "config": [
-        {
-          "name": "PONOS_WEB_TOKEN",
-          "setting": "web.token",
-        },
-      ],
-      "own": [],
-      "vault": [
-        {
-          "kind": "token",
-          "name": "NPM_TOKEN",
-          "projects": [
-            "Été & Co",
-          ],
-          "variables": [
-            "NPM_TOKEN",
-          ],
-        },
-        {
-          "kind": "login",
-          "name": "UMAMI",
-          "projects": [
-            "*",
-          ],
-          "variables": [
-            "UMAMI_USER",
-            "UMAMI_PASSWORD",
-          ],
-        },
-      ],
-    },
-  },
-  "status": 200,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`an export is read back by both, previewed, and imported once it is confirmed > POST /api/import?categories=tickets 2`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > POST /api/import?categories=tickets 1`] = `
 {
   "body": {
     "applied": false,
@@ -485,7 +259,7 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 }
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > POST /api/import?mode=other 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > POST /api/import?mode=other 1`] = `
 {
   "body": {
     "error": "no such mode: other — merge or replace",
@@ -496,18 +270,7 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 }
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > POST /api/import?mode=other 2`] = `
-{
-  "body": {
-    "error": "no such mode: other — merge or replace",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
-
-exports[`an export is read back by both, previewed, and imported once it is confirmed > POST /api/import?mode=replace&apply=true 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > POST /api/import?mode=replace&apply=true 1`] = `
 {
   "body": {
     "error": "replacing what is here asks for an explicit confirmation",
@@ -518,20 +281,9 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 }
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > POST /api/import?mode=replace&apply=true 2`] = `
-{
-  "body": {
-    "error": "replacing what is here asks for an explicit confirmation",
-  },
-  "status": 400,
-  "type": "application/json",
-  "waits": false,
-}
-`;
+exports[`an export is read back, previewed, and imported once it is confirmed > accounts 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > accounts 1`] = `[]`;
-
-exports[`an export is read back by both, previewed, and imported once it is confirmed > audit 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > audit 1`] = `
 [
   {
     "action": "moved",
@@ -545,17 +297,17 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > base_repairs 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > base_repairs 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > base_waits 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > base_waits 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > billing_holds 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > billing_holds 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > billing_waits 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > billing_waits 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > board_comments 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > board_comments 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > board_pages 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > board_pages 1`] = `
 [
   {
     "body": "",
@@ -622,9 +374,9 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > browser_holds 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > browser_holds 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > chats 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > chats 1`] = `
 [
   {
     "claude": "s-1",
@@ -668,17 +420,17 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > ci 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > ci 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > claims 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > claims 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > digests 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > digests 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > forks 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > forks 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > held 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > held 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > history 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > history 1`] = `
 [
   {
     "at": "MOMENT",
@@ -695,9 +447,9 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > hook_events 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > hook_events 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > hooks 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > hooks 1`] = `
 [
   {
     "brief": "Sentry a ouvert une issue.
@@ -746,19 +498,19 @@ Retrouve la cause dans le code, corrige-la et ajoute le test qui l'aurait vue.",
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > idea_batches 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > idea_batches 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > idea_passes 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > idea_passes 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > idea_plan 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > idea_plan 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > ideas 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > ideas 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > invitations 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > invitations 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > kind_switches 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > kind_switches 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > library_files 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > library_files 1`] = `
 [
   {
     "created": "MOMENT",
@@ -796,11 +548,11 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > machine_openings 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > machine_openings 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > mcp_calls 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > mcp_calls 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > mcp_clients 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > mcp_clients 1`] = `
 [
   {
     "created_at": "MOMENT",
@@ -826,7 +578,7 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > mcp_tokens 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > mcp_tokens 1`] = `
 [
   {
     "client": "local-9280c459",
@@ -853,7 +605,7 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > memories 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > memories 1`] = `
 [
   {
     "created": "MOMENT",
@@ -882,11 +634,11 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > memory_options 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > memory_options 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > mends 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > mends 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > migrations 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > migrations 1`] = `
 [
   {
     "at": "MOMENT",
@@ -1179,9 +931,9 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > network_retries 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > network_retries 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > notifications 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > notifications 1`] = `
 [
   {
     "at": "MOMENT",
@@ -1202,29 +954,29 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > occurrences 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > occurrences 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > phases 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > phases 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > places 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > places 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > pr_reviews 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > pr_reviews 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > project_settings 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > project_settings 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > push_subscriptions 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > push_subscriptions 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > rebases 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > rebases 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > reply_log 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > reply_log 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > reply_stops 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > reply_stops 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > reviewed_heads 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > reviewed_heads 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > reworks 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > reworks 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > runs 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > runs 1`] = `
 [
   {
     "agent": "",
@@ -1279,19 +1031,19 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > schedule_slots 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > schedule_slots 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > schedules_to_review 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > schedules_to_review 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > sessions 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > sessions 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > skill_files 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > skill_files 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > skills 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > skills 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > spending 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > spending 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > steps 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > steps 1`] = `
 [
   {
     "anchor": "u-1",
@@ -1351,11 +1103,11 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > sync_journal 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > sync_journal 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > ticket_after 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > ticket_after 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > ticket_comments 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > ticket_comments 1`] = `
 [
   {
     "at": "MOMENT",
@@ -1390,7 +1142,7 @@ Où ?",
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > ticket_counters 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > ticket_counters 1`] = `
 [
   {
     "last": 8,
@@ -1399,7 +1151,7 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > ticket_moves 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > ticket_moves 1`] = `
 [
   {
     "at": "MOMENT",
@@ -1411,7 +1163,7 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > ticket_prefixes 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > ticket_prefixes 1`] = `
 [
   {
     "prefix": "EC",
@@ -1420,9 +1172,9 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > ticket_results 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > ticket_results 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > tickets 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > tickets 1`] = `
 [
   {
     "agent": "",
@@ -1715,13 +1467,13 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > transitions 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > transitions 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > waits 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > waits 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > watched 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > watched 1`] = `[]`;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > workflow_runs 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > workflow_runs 1`] = `
 [
   {
     "created_at": "MOMENT",
@@ -1756,7 +1508,7 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > workflow_steps 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > workflow_steps 1`] = `
 [
   {
     "made": 1,
@@ -1827,7 +1579,7 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > workflows 1`] = `
+exports[`an export is read back, previewed, and imported once it is confirmed > workflows 1`] = `
 [
   {
     "created_at": "MOMENT",
@@ -1848,4 +1600,4 @@ exports[`an export is read back by both, previewed, and imported once it is conf
 ]
 `;
 
-exports[`an export is read back by both, previewed, and imported once it is confirmed > write_ups 1`] = `[]`;
+exports[`an export is read back, previewed, and imported once it is confirmed > write_ups 1`] = `[]`;

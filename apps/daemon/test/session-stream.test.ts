@@ -1,7 +1,6 @@
 /**
- * Recorded sessions, read by the Python and by the rewrite: the same steps, the same cost, the
- * same account. The streams are real ones: every letter and digit of what was said and done
- * was drawn again at random, and only their shape and the last answer are readable.
+ * Recorded sessions and what they are read as: their steps, their cost, their account. The streams are real ones:
+ * every letter and digit of what was said and done was drawn again at random, and only their shape and the last answer are readable.
  */
 
 import { copyFileSync, writeFileSync } from "node:fs"
@@ -15,7 +14,6 @@ import { follow } from "../src/session/follow.ts"
 import type { Handle } from "../src/session/handle.ts"
 import type { Outcome } from "../src/session/outcome.ts"
 import { pullRequestsOpened } from "../src/session/transcripts.ts"
-import { python } from "./python.ts"
 import { machine } from "./support.ts"
 
 const STREAMS = join(import.meta.dirname, "streams")
@@ -42,7 +40,7 @@ function ended(log: string, { code = "0", stderr = "" }: Ended): Handle {
   return handle
 }
 
-/** The detail of a plan is JSON, which the two do not space alike. */
+/** The detail of a plan is JSON. */
 function row({ label, detail, said }: Step): unknown[] {
   return [label, label === "Plan" ? JSON.parse(detail) : detail, said]
 }
@@ -77,21 +75,14 @@ function named(outcome: Outcome): Record<string, unknown> {
   }
 }
 
-/** Both readings of one log. */
-async function both(log: string, how: Ended = {}) {
-  const handle = ended(log, how)
-  const theirs = python("stream", handle) as {
-    steps: [string, string, boolean][]
-    outcome: Record<string, unknown>
-    opened: string[]
-  }
-  const { resets_at, question, ...outcome } = theirs.outcome
-  const ours = await read(handle)
-  expect(ours.steps).toEqual(theirs.steps.map(([label, detail, said]) => row({ label, detail, said })))
-  expect(named(ours.outcome)).toEqual({ ...outcome, question: question && expect.objectContaining(question as object) })
-  expect(Math.abs(ours.outcome.resetsAt - Number(resets_at))).toBeLessThan(30)
-  expect(ours.opened).toEqual(theirs.opened)
-  return ours
+/** What one log is read as, held to its snapshot. */
+async function kept(log: string, how: Ended = {}) {
+  const said = await read(ended(log, how))
+  const { log: _, ...outcome } = named(said.outcome)
+  // The one moment of these logs: when a limit is lifted, an hour from now.
+  const settled = JSON.stringify({ steps: said.steps, outcome, opened: said.opened }).replaceAll(/reached\|\d{10}/g, "reached|LATER")
+  expect(JSON.parse(settled)).toMatchSnapshot()
+  return said
 }
 
 function recorded(name: string): string {
@@ -101,7 +92,7 @@ function recorded(name: string): string {
 }
 
 test("a recorded session that delivered gives the same steps, cost and account", async () => {
-  const { steps, outcome, opened } = await both(recorded("done.jsonl"))
+  const { steps, outcome, opened } = await kept(recorded("done.jsonl"))
   expect(steps.length).toBeGreaterThan(10)
   expect(outcome).toMatchObject({ ok: true, summary: "les factures sont triées par échéance", network: false })
   expect(outcome.cost).toBeGreaterThan(0)
@@ -112,27 +103,26 @@ test("a recorded session that delivered gives the same steps, cost and account",
 })
 
 test("a recorded session that asked comes back with its question", async () => {
-  const { steps, outcome } = await both(recorded("asked.jsonl"))
+  const { steps, outcome } = await kept(recorded("asked.jsonl"))
   expect(steps.some(([label]) => label === "Error")).toBe(true)
   expect(outcome).toMatchObject({ ok: false, blocked: true })
   expect(outcome.question).toMatchObject({ mode: "choice", options: ["Cette nuit", "Dimanche matin"] })
 })
 
 test("a recorded session the API turned away is told from one that failed", async () => {
-  const { outcome } = await both(recorded("refused.jsonl"), { code: "1" })
+  const { outcome } = await kept(recorded("refused.jsonl"), { code: "1" })
   expect(outcome).toMatchObject({ ok: false, blocked: false, network: true })
 })
 
 test("a recorded session cut on its way has no last event, and says it was killed", async () => {
-  const { outcome } = await both(recorded("cut.jsonl"), { code: "-9" })
+  const { outcome } = await kept(recorded("cut.jsonl"), { code: "-9" })
   expect(outcome).toMatchObject({ ok: false, resulted: false, cost: 0, code: -9 })
   expect(isSignalled(outcome)).toBe(true)
   // The tether went with it: nobody wrote how it ended.
-  expect((await both(recorded("cut.jsonl"), { code: "" })).outcome.code).toBe(-9)
+  expect((await kept(recorded("cut.jsonl"), { code: "" })).outcome.code).toBe(-9)
 })
 
 test("a message that is a bare text is no reason to stop listening", () => {
-  // The Python raises on it, and drops the live report of the whole session.
   expect(describeEvent({ type: "user", message: { content: "a bare text" } })).toEqual([])
   expect(describeEvent({ type: "assistant", message: "refused" })).toEqual([])
 })
@@ -141,7 +131,7 @@ const say = (...content: unknown[]) => ({ type: "assistant", message: { content 
 const tool = (name: string, input: unknown) => ({ type: "tool_use", id: "t", name, input })
 const result = (text: string, more = {}) => ({ type: "result", result: text, total_cost_usd: 1.5, num_turns: 4, ...more })
 
-test("whatever the shape of an event, the two read it alike", async () => {
+test("whatever the shape of an event, it is read", async () => {
   const todos = [
     { content: "Do a", activeForm: "Doing a", status: "completed" },
     { content: "Do  b", activeForm: "Doing b", status: "in_progress" },
@@ -161,11 +151,11 @@ test("whatever the shape of an event, the two read it alike", async () => {
   ]
   const log = join(machine().root, "shapes.jsonl")
   writeFileSync(log, `not json\n[1]\n${events.map((event) => JSON.stringify(event)).join("\n")}`)
-  const { steps } = await both(log)
+  const { steps } = await kept(log)
   expect(steps.filter(([label]) => label === "Plan")).toHaveLength(1)
 })
 
-test("whatever the way it ended, the two say the same of it", async () => {
+test("whatever the way it ended, it is said", async () => {
   const until = Math.trunc(Date.now() / 1000) + 3600
   const ends: [unknown[], Ended][] = [
     [[result("Fait.\n**RESULT: blocked — quelle page ?**")], {}],
@@ -185,6 +175,6 @@ test("whatever the way it ended, the two say the same of it", async () => {
   for (const [events, how] of ends) {
     const log = join(machine().root, "end.jsonl")
     writeFileSync(log, events.map((event) => `${JSON.stringify(event)}\n`).join(""))
-    await both(log, how)
+    await kept(log, how)
   }
 }, 60_000)

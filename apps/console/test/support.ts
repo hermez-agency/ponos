@@ -4,32 +4,30 @@ import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "n
 import { createServer, request } from "node:http"
 import { dirname, join } from "node:path"
 import { text as whole } from "node:stream/consumers"
+import { pathToFileURL } from "node:url"
 
 import { afterAll } from "vitest"
 
-import { home as anyHome, PYTHON_PATH } from "../../../packages/db/test/support.ts"
+import { home as anyHome } from "../../../packages/db/test/support.ts"
 
-const SCRIPT = join(import.meta.dirname, "python_side.py")
 const CONSOLE = join(import.meta.dirname, "..")
+
+/** The day and the place of every home here: see clock.mjs. */
+const ONE_DAY = { TZ: "Europe/Paris", NODE_OPTIONS: `--import=${pathToFileURL(join(import.meta.dirname, "clock.mjs")).href}` }
+
+/** Every home of this file: a snapshot leaves out where they are. */
+export const HOMES: Home[] = []
 
 /** The home of a whole file, with that configuration and those keys. Called at its top: gone with it. */
 export function home(configuration: string, keys: Record<string, string> = {}) {
   const at = anyHome(afterAll)
-  Object.assign(at.environment, keys)
+  Object.assign(at.environment, ONE_DAY, keys)
   writeFileSync(join(at.config, "config.toml"), configuration)
+  HOMES.push(at)
   return at
 }
 
-export type Home = ReturnType<typeof home>
-
-/** The same home a second time: what two consoles write is compared, and one board cannot take it twice. */
-export function twin(at: Home): Home {
-  const other = anyHome(afterAll)
-  const [from, to] = [at, other].map(({ state }) => dirname(dirname(state)))
-  // `cp -a` and not `cpSync`, which opens to every account the directories it makes.
-  if (from && to) execFileSync("cp", ["-a", join(from, "state"), join(from, "config"), to])
-  return { ...other, environment: { ...at.environment, ...other.environment } }
-}
+export type Home = ReturnType<typeof anyHome>
 
 const BOARDS = join(import.meta.dirname, "boards")
 
@@ -68,11 +66,6 @@ const running: (() => void)[] = []
 afterAll(() => {
   for (const stop of running.splice(0)) stop()
 })
-
-/** The installed console on that home, in a process of its own; `code` for a first connection. */
-export async function pythonConsole(at: Home, code = ""): Promise<string> {
-  return (await started(PYTHON_PATH, [SCRIPT, "serve", code], at.environment)).address
-}
 
 /** The built console on that home, as it will be run — `pnpm run build` first; `hears` what it prints. */
 export async function builtConsole(at: Home, hears?: (said: string) => void): Promise<string> {

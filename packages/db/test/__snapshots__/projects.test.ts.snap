@@ -1,0 +1,55 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`every setting kept before 2.0 is read here, and written the same 1`] = `
+{
+  "browser": "chrome",
+  "diagnostic": {
+    "hosts": [
+      {
+        "address": "root@example.org:22",
+        "entry": "SSH_KEY",
+        "label": "prod",
+      },
+    ],
+    "mcp": [
+      "sentry",
+    ],
+    "ready": true,
+    "urls": [
+      "https://a.dev",
+    ],
+  },
+  "ideas": false,
+  "local_ci": {
+    "command": "make ci",
+    "enabled": true,
+  },
+  "path": "~/été",
+  "plan": {
+    "priority": 75,
+    "subtypes": [
+      "feature",
+    ],
+  },
+  "preview": {
+    "command": "make run",
+    "pages": [
+      "/",
+      "/a",
+    ],
+    "url": "http://localhost:3000",
+  },
+  "self_review": true,
+  "setup": "make setup",
+  "validation": {
+    "code": true,
+    "diagnostic": false,
+    "external": false,
+    "publication": false,
+    "writing": false,
+  },
+  "vault": {
+    "NPM_TOKEN": "hermez/npm",
+  },
+}
+`;

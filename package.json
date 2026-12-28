@@ -12,6 +12,7 @@
   "scripts": {
     "build": "tsc -b && pnpm --filter @ponos/chat run example:build && pnpm --filter @ponos/console run build",
     "typecheck": "tsc -b && pnpm --filter @ponos/chat run typecheck && pnpm --filter @ponos/console run typecheck",
+    "demo": "node apps/console/demo/demo.ts",
     "lint": "oxlint --deny-warnings packages apps",
     "test": "vitest run",
     "check": "pnpm run lint && pnpm run build && pnpm run typecheck && pnpm run test"

@@ -480,14 +480,15 @@ if (typeof serving === "number") process.exit(serving)
 /** What advances an execution and runs its tickets: the console only writes the launch. */
 function wholeDaemon(): () => void {
   const log = openSync(join(here, "daemon.log"), "w")
-  const daemon = spawn(process.execPath, [PONOS, "daemon"], { stdio: ["ignore", log, log] })
-  return () => void daemon.kill()
+  const child = spawn(process.execPath, [PONOS, "daemon"], { stdio: ["ignore", log, log] })
+  return () => void child.kill()
 }
+
+const daemon = <T>(name: string) => import(new URL(`../../daemon/dist/${name}.js`, import.meta.url).href) as Promise<T>
 
 /** The daemon's answers, without its scheduler. */
 async function answersAlone(): Promise<() => void> {
   if (typeof serving === "number") return () => {}
-  const daemon = <T>(name: string) => import(new URL(`../../daemon/dist/${name}.js`, import.meta.url).href) as Promise<T>
   const { consoleAsks, consoleStreams } = await daemon<typeof Asks>("asks")
   const { listen } = await daemon<typeof Control>("control")
   const { endSession } = await daemon<typeof Ending>("ending")

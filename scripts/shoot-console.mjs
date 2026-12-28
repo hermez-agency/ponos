@@ -14,29 +14,28 @@
  * (run `pnpm run build` after). `--look` writes them into
  * the temporary directory instead, to look at first (with `--keep`).
  *
- * The board is scripts/demo.py's, built by its own `build`: eight projects,
- * sixty-odd tickets in every column, weeks of sessions, ideas, goals,
- * recurrences, conversations — every word of it made up. The same stage as
- * scripts/film-console.mjs: the console this checkout builds (`PYTHONPATH=src`,
- * `src/ponos/web/static` as the last `pnpm run build` left it), served by
- * `ponos service run` on a throwaway `ponos.db`, with the `gh`, `systemctl` and
- * `secret-tool` of scripts/workbench.py first in the PATH, and driven by
- * headless Chrome ($CHROME, or google-chrome) over the DevTools protocol.
+ * The board is apps/console/demo/demo.ts's: eight projects, sixty-odd tickets in
+ * every column, weeks of sessions, ideas, goals, recurrences, conversations —
+ * every word of it made up. The stage is apps/console/demo/stage.ts, as for the
+ * other scripts: the console this checkout builds (`pnpm run build` first), on a
+ * throwaway `ponos.db`, with a `claude`, a `gh`, a `systemctl` and a
+ * `secret-tool` of its own first in the PATH, and driven by headless Chrome
+ * ($CHROME, or google-chrome) over the DevTools protocol.
  *
- * No session runs, and nothing is paid for. The `claude` of the PATH is a
- * stand-in (CLAUDE below) that answers a conversation the way a session does:
- * it writes a ticket through the console's HTTP API, naming its conversation
- * as the console asks it to, so that the ticket comes back as a card under the
- * answer. Nothing of yours is read or written; the temporary directory is
- * removed at the end (`--keep` leaves it).
+ * No session runs, and nothing is paid for: a conversation is answered by a
+ * stand-in, which writes a ticket through the console's HTTP API as a session
+ * does, so that the ticket comes back as a card under the answer. Nothing of
+ * yours is read or written; the temporary directory is removed at the end
+ * (`--keep` leaves it).
  */
 
 import { spawn, execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { demoStage } from '../apps/console/demo/demo.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -47,7 +46,6 @@ const only = argv.includes('--only') ? argv[argv.indexOf('--only') + 1] : '';
 
 const WIDTH = 1440;
 const HEIGHT = 900;
-const TOKEN = 'shoot-console';
 
 process.umask(0o077);
 const scratch = mkdtempSync(join(tmpdir(), 'ponos-console-'));
@@ -58,90 +56,6 @@ const stop = () => {
 };
 process.on('exit', stop);
 process.on('SIGINT', () => process.exit(130));
-
-/* -- the board -------------------------------------------------------------------- */
-
-// scripts/demo.py's board, and the environment that points at it. Its token is
-// the demo's; the shots sign in with that one.
-const venv = join(root, '.venv', 'bin', 'python');
-const python = existsSync(venv) ? venv : 'python3';
-const STAGE = `
-import json, os, sys
-from pathlib import Path
-sys.path.insert(0, sys.argv[1])
-import demo
-demo.build(Path(sys.argv[2]))
-print(json.dumps({"token": demo.TOKEN, **{k: os.environ[k] for k in ("PATH", "HOME", "PONOS_CONFIG", "XDG_STATE_HOME", "PYTHONPATH")}}))
-`;
-
-// The first connection's demonstration ticket, as it stands once played: its
-// answer back, in Done. The setup page reads it from the board.
-const PLAYED = `
-from ponos import config, ledger, pages, tickets
-from ponos.web import setup
-
-settings = config.BoardNames()
-board = ledger.Ledger(pages.Pages(settings), settings)
-title, body = setup.DEMO["en"]
-page = board.create_row("tickets", title, {settings.prop("status"): "ready", settings.prop("type"): "Rédaction"})
-board.replace_markdown(page, body)
-tickets.update(page, status="done")
-print(page)
-`;
-
-// The session a message to the workspace starts, played: it reads the board,
-// writes a ticket through the console's HTTP API with the conversation's id in
-// \`X-Ponos-Chat\` — the card under the answer — and says what it did.
-const CLAUDE = `#!${python}
-import json, os, pathlib, re, sys, time, urllib.request
-
-args = sys.argv[1:]
-if args == ["--version"]:
-    print("2.1.0 (Claude Code)")
-    sys.exit(0)
-if args[:2] == ["auth", "status"]:
-    print(json.dumps({"loggedIn": True, "authMethod": "claude.ai", "email": "ada@example.com"}))
-    sys.exit(0)
-resumed = "--resume" in args
-session = args[args.index("--resume" if resumed else "--session-id") + 1]
-filed = pathlib.Path.home() / ".claude" / "projects" / "-shots" / f"{session}.jsonl"
-filed.parent.mkdir(parents=True, exist_ok=True)
-filed.touch()
-prompt = sys.stdin.read()
-
-def say(event):
-    print(json.dumps(event), flush=True)
-    time.sleep(0.3)
-
-def result(text):
-    say({"type": "result", "result": text, "session_id": session, "total_cost_usd": 0.04, "num_turns": 3})
-    sys.exit(0)
-
-def use(name, call, **given):
-    say({"type": "assistant", "message": {"content": [{"type": "tool_use", "id": call, "name": name, "input": given}]}})
-
-def answered(call, content):
-    say({"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": call, "content": content}]}})
-
-chat = re.search(r"conversation's id is (\\w+)", prompt)
-use("Read", "toolu_read", file_path="src/pages/pricing.astro")
-answered("toolu_read", "---\\nimport Layout from '../layouts/Layout.astro'\\n---")
-request = urllib.request.Request(
-    os.environ["PONOS_SHOTS_URL"] + "/api/tickets",
-    data=json.dumps({
-        "title": "Add a dark mode to the pricing page",
-        "body": "Follow the system's setting, with a toggle in the footer.",
-        "project": "Acme Website",
-        "ready": True,
-    }).encode(),
-    headers={"Authorization": "Bearer " + os.environ["PONOS_SHOTS_TOKEN"], "X-Ponos": "1",
-             "X-Ponos-Chat": chat.group(1) if chat else "", "Content-Type": "application/json"},
-)
-use("Bash", "toolu_post", command="curl -X POST $PONOS_URL/api/tickets", description="Writes the ticket")
-answered("toolu_post", urllib.request.urlopen(request).read().decode())
-result("Done: the ticket is on the board, in **Ready**. The pricing page follows the system's setting, "
-       "with a toggle in the footer — Ponos takes it as soon as a place is free.")
-`;
 
 async function until(check, what, timeout = 20_000) {
   const start = Date.now();
@@ -158,31 +72,10 @@ async function until(check, what, timeout = 20_000) {
 }
 
 async function stage(theme) {
-  const here = join(scratch, theme);
   const port = 8890 + Math.floor(Math.random() * 100);
-  mkdirSync(here, { recursive: true });
-  const { token, ...staged } = JSON.parse(
-    execFileSync(python, ['-c', STAGE, join(root, 'scripts'), here], { encoding: 'utf-8' }),
-  );
-  const base = `http://127.0.0.1:${port}`;
-  const env = { ...process.env, ...staged, PONOS_SHOTS_URL: base, PONOS_SHOTS_TOKEN: token };
-  // The workspace folder the health band looks for, and a state nobody else may read.
-  mkdirSync(join(env.HOME, 'workspace'), { recursive: true });
-  execFileSync('chmod', ['-R', 'go-rwx', join(env.XDG_STATE_HOME, 'ponos')]);
-  writeFileSync(join(here, 'bin', 'claude'), CLAUDE, { mode: 0o755 });
-  const played = execFileSync(python, ['-c', PLAYED], { env, encoding: 'utf-8' }).trim();
-  const server = spawn(python, ['-m', 'ponos', 'service', 'run', '--port', String(port)], {
-    cwd: root,
-    env,
-    stdio: 'ignore',
-  });
+  const { base, token, written, server } = await demoStage(join(scratch, theme), { port, played: true });
   children.push(server);
-  await until(() => fetch(`${base}/`).then((answer) => answer.status < 500), 'the console');
-  const board = await fetch(`${base}/api/board`, { headers: { Cookie: `ponos_token=${token}`, 'X-Ponos': '1' } }).then(
-    (answer) => answer.json(),
-  );
-  const id = (title) => board.tickets.find((ticket) => ticket.title === title).id;
-  return { base, token, ids: { review: id('Rate limit the search endpoint'), played }, close: () => server.kill('SIGTERM') };
+  return { base, token, ids: { review: written.ids['Rate limit the search endpoint'], played: written.played }, close: () => server.kill('SIGTERM') };
 }
 
 /* -- the browser ------------------------------------------------------------------ */

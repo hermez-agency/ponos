@@ -1,0 +1,158 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the prompts, to the character 1`] = `
+[
+  "You are proposing ideas to somebody who will read them one at a time and keep or throw away each one. Do not carry any of them out, do not open anything: read what is below and propose.
+
+The scope is one project, Usine {n}: ideas for this project only.
+
+Propose exactly 10 ideas, each of them new: none of them may repeat, reword or narrow an idea listed under "Already proposed", nor a ticket listed under "Tickets". Prefer ideas that are concrete, useful and small enough to be one piece of work.
+
+Answer with a JSON array and nothing else — no preamble, no fence. One object per idea:
+
+- "title": what to do, in one line of 90 characters at most;
+- "description": why it is worth doing, in 3 short lines at most;
+- "kind": "ticket", always;
+- "category": one of "ux" (the interface and how it feels to use), "feature" (something new that is worth something to whoever uses it), "security" (a flaw or a risk), "technical" (refactoring, performance, technical debt) — exactly one of them;
+- "where": where the work happens — the part of the project, the files, the service — in one sentence;
+- "done": a list of two to four checks that say the work is finished;
+- "out": a list of one to three things this idea does not include;
+- "score": a whole number from 0 to 100, by the grid below;
+- "score_reason": one line that says why it has that score.
+
+Score each idea from 0 to 100 by this grid, and add up the four:
+- impact for whoever uses the project, or for the business it serves: up to 40;
+- fit with the brief and the context of the project: up to 25;
+- gain against the effort it takes: up to 20;
+- originality — no repeat of a ticket or an idea listed below: up to 15.
+
+Write every title and description in French.
+
+# Who the ideas are for
+
+Je suis Ana.
+
+# Les caps du moment
+
+- Lancer la v1 (criterion: Dix clients; due: 2026-12-31)
+- Dette
+
+# The project's brief
+
+Un jeu.
+
+# The project's README
+
+# Usine
+
+# Tickets
+
+- La carte (running)
+- Le menu
+
+# Already proposed
+
+- Un cache
+- Un mode sombre
+",
+  "You are proposing ideas to somebody who will read them one at a time and keep or throw away each one. Do not carry any of them out, do not open anything: read what is below and propose.
+
+The scope is the whole workspace: ideas of new projects worth starting, or of improvements that cut across the existing projects.
+
+Propose exactly 10 ideas, each of them new: none of them may repeat, reword or narrow an idea listed under "Already proposed", nor a ticket listed under "Tickets". Prefer ideas that are concrete, useful and small enough to be one piece of work.
+
+Answer with a JSON array and nothing else — no preamble, no fence. One object per idea:
+
+- "title": what to do, in one line of 90 characters at most;
+- "description": why it is worth doing, in 3 short lines at most;
+- "kind": "project" for a new project worth starting, "ticket" for an improvement to the existing work;
+- "category": one of "ux" (the interface and how it feels to use), "feature" (something new that is worth something to whoever uses it), "security" (a flaw or a risk), "technical" (refactoring, performance, technical debt) — exactly one of them;
+- "where": where the work happens — the part of the project, the files, the service — in one sentence;
+- "done": a list of two to four checks that say the work is finished;
+- "out": a list of one to three things this idea does not include;
+- "score": a whole number from 0 to 100, by the grid below;
+- "score_reason": one line that says why it has that score.
+
+Score each idea from 0 to 100 by this grid, and add up the four:
+- impact for whoever uses the project, or for the business it serves: up to 40;
+- fit with the brief and the context of the project: up to 25;
+- gain against the effort it takes: up to 20;
+- originality — no repeat of a ticket or an idea listed below: up to 15.
+
+Write every title and description in English.
+
+# Projects
+
+- Alpha
+- Beta
+",
+  "You are scoring ideas somebody will read one at a time, to decide which are worth turning into a piece of work. Do not carry any of them out, do not open anything: read what is below and score.
+
+The scope is one project, Usine {n}: ideas for this project only.
+
+Score each idea from 0 to 100 by this grid, and add up the four:
+- impact for whoever uses the project, or for the business it serves: up to 40;
+- fit with the brief and the context of the project: up to 25;
+- gain against the effort it takes: up to 20;
+- originality — no repeat of a ticket or an idea listed below: up to 15.
+
+Answer with a JSON array and nothing else — no preamble, no fence. One object per idea, in any order:
+
+- "id": the idea's number, as written under "Ideas to score";
+- "score": a whole number from 0 to 100;
+- "score_reason": one line that says why it has that score.
+
+Write every reason in French.
+
+# Ideas to score
+
+1. Un cache
+Plus vite.
+
+# Who the ideas are for
+
+Je suis Ana.
+
+# Les caps du moment
+
+- Lancer la v1 (criterion: Dix clients; due: 2026-12-31)
+- Dette
+
+# The project's brief
+
+Un jeu.
+
+# Tickets
+
+- La carte (running)
+- Le menu
+
+# Other ideas
+
+- Un mode sombre
+",
+  "You are scoring ideas somebody will read one at a time, to decide which are worth turning into a piece of work. Do not carry any of them out, do not open anything: read what is below and score.
+
+The scope is the whole workspace: ideas of new projects worth starting, or of improvements that cut across the existing projects.
+
+Score each idea from 0 to 100 by this grid, and add up the four:
+- impact for whoever uses the project, or for the business it serves: up to 40;
+- fit with the brief and the context of the project: up to 25;
+- gain against the effort it takes: up to 20;
+- originality — no repeat of a ticket or an idea listed below: up to 15.
+
+Answer with a JSON array and nothing else — no preamble, no fence. One object per idea, in any order:
+
+- "id": the idea's number, as written under "Ideas to score";
+- "score": a whole number from 0 to 100;
+- "score_reason": one line that says why it has that score.
+
+Write every reason in English.
+
+# Ideas to score
+
+1. Un cache
+Plus vite.
+",
+]
+`;

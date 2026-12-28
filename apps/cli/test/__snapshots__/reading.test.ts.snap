@@ -136,7 +136,7 @@ exports[`a file that is refused is said by each command its own way > ponos tail
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos clean 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos clean 1`] = `
 {
   "code": 0,
   "err": [
@@ -149,7 +149,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos computer 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos computer 1`] = `
 {
   "code": 0,
   "err": [
@@ -162,7 +162,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos computer orca 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos computer orca 1`] = `
 {
   "code": 0,
   "err": [
@@ -175,7 +175,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos config --convert 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos config --convert 1`] = `
 {
   "code": 0,
   "err": [
@@ -188,7 +188,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos history --csv --month 2026-13 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos history --csv --month 2026-13 1`] = `
 {
   "code": 2,
   "err": [
@@ -201,7 +201,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos history --csv --project Boutique --month 2026-11 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos history --csv --project Boutique --month 2026-11 1`] = `
 {
   "code": 0,
   "err": [
@@ -215,7 +215,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos history --csv --since 2026-11-01 --to 2026-11-30 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos history --csv --since 2026-11-01 --to 2026-11-30 1`] = `
 {
   "code": 0,
   "err": [
@@ -229,7 +229,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos history -n 2 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos history -n 2 1`] = `
 {
   "code": 0,
   "err": [
@@ -243,7 +243,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos history 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos history 1`] = `
 {
   "code": 0,
   "err": [
@@ -258,7 +258,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos list 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos list 1`] = `
 {
   "code": 0,
   "err": [
@@ -287,7 +287,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos logs --runs 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos logs --runs 1`] = `
 {
   "code": 0,
   "err": [
@@ -308,7 +308,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos logs --runs 83418988ddde4422a91ec707cabcc9c8 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos logs --runs 83418988ddde4422a91ec707cabcc9c8 1`] = `
 {
   "code": 0,
   "err": [
@@ -321,7 +321,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos logs 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos logs 1`] = `
 {
   "code": 0,
   "err": [
@@ -337,7 +337,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos logs 83418988ddde4422a91ec707cabcc9c8 --raw 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos logs 83418988ddde4422a91ec707cabcc9c8 --raw 1`] = `
 {
   "code": 0,
   "err": [
@@ -354,7 +354,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos logs 83418988ddde4422a91ec707cabcc9c8 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos logs 83418988ddde4422a91ec707cabcc9c8 1`] = `
 {
   "code": 0,
   "err": [
@@ -370,7 +370,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos logs nope 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos logs nope 1`] = `
 {
   "code": 1,
   "err": [
@@ -383,7 +383,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos mcp 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos mcp 1`] = `
 {
   "code": 0,
   "err": [
@@ -404,7 +404,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos open https://x 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos open https://x 1`] = `
 {
   "code": 1,
   "err": [
@@ -417,7 +417,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos open ponos://session/DRAWN-1?cwd=/nowhere 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos open ponos://session/DRAWN-1?cwd=/nowhere 1`] = `
 {
   "code": 1,
   "err": [
@@ -430,7 +430,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos projects 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos projects 1`] = `
 {
   "code": 1,
   "err": [
@@ -450,7 +450,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos run --dry-run --ticket nope 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos run --dry-run --ticket nope 1`] = `
 {
   "code": 1,
   "err": [
@@ -463,7 +463,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos schedules --run nope 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos schedules --run nope 1`] = `
 {
   "code": 1,
   "err": [
@@ -477,7 +477,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos schedules 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos schedules 1`] = `
 {
   "code": 0,
   "err": [
@@ -492,7 +492,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos service 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos service 1`] = `
 {
   "code": 0,
   "err": [
@@ -506,7 +506,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos service off 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos service off 1`] = `
 {
   "code": 1,
   "err": [
@@ -519,7 +519,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos service on 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos service on 1`] = `
 {
   "code": 1,
   "err": [
@@ -532,7 +532,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos show 83418988ddde4422a91ec707cabcc9c8 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos show 83418988ddde4422a91ec707cabcc9c8 1`] = `
 {
   "code": 0,
   "err": [
@@ -545,7 +545,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos show BOU-3 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos show BOU-3 1`] = `
 {
   "code": 0,
   "err": [
@@ -558,7 +558,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos show T-1 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos show T-1 1`] = `
 {
   "code": 0,
   "err": [
@@ -571,7 +571,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos show cacd236179c54a779a55c837c55f0242 --result 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos show cacd236179c54a779a55c837c55f0242 --result 1`] = `
 {
   "code": 0,
   "err": [
@@ -588,7 +588,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos show nope 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos show nope 1`] = `
 {
   "code": 1,
   "err": [
@@ -601,7 +601,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos status 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos status 1`] = `
 {
   "code": 0,
   "err": [
@@ -611,6 +611,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
     "Services",
     "  ! no systemd and no daemon — no ticket is taken until \`ponos daemon\` is started",
     "  ! no daemon holds the places — \`ponos run\` starts what is ready, alone",
+    "  ! subscription usage unknown — never read — the reserve cannot hold",
     "  ✓ « On » prompts: 1.00 $ each, 3 generation(s) of chained tickets",
     "  ✓ permissions: 4 done alone, 6 always asked",
     "Board",
@@ -630,7 +631,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos stop 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos stop 1`] = `
 {
   "code": 0,
   "err": [
@@ -648,7 +649,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos subtypes 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos subtypes 1`] = `
 {
   "code": 0,
   "err": [
@@ -671,7 +672,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos tailscale 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos tailscale 1`] = `
 {
   "code": 1,
   "err": [
@@ -684,7 +685,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos tailscale enable 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos tailscale enable 1`] = `
 {
   "code": 1,
   "err": [
@@ -697,7 +698,7 @@ exports[`on a board with one card of each sort > what reads says the same > pono
 }
 `;
 
-exports[`on a board with one card of each sort > what reads says the same > ponos vault 1`] = `
+exports[`on a board with one card of each sort > what reads says what it said > ponos vault 1`] = `
 {
   "code": 0,
   "err": [
@@ -784,6 +785,7 @@ exports[`with nothing to do, a run says nothing to a journal > ponos run 1`] = `
     "",
   ],
   "out": [
+    "  ! subscription usage unknown — never read — carrying on without the reserve",
     "",
   ],
 }
@@ -799,6 +801,7 @@ exports[`with nothing to do, a run says nothing to a journal > ponos status 1`] 
     "Services",
     "  ! no systemd and no daemon — no ticket is taken until \`ponos daemon\` is started",
     "  ! no daemon holds the places — \`ponos run\` starts what is ready, alone",
+    "  ! subscription usage unknown — never read — the reserve cannot hold",
     "  ✓ « On » prompts: 1.00 $ each, 3 generation(s) of chained tickets",
     "  ✓ permissions: 4 done alone, 6 always asked",
     "Board",

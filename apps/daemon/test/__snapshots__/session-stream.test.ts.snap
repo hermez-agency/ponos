@@ -1,0 +1,1444 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a recorded session cut on its way has no last event, and says it was killed 1`] = `
+{
+  "opened": [],
+  "outcome": {
+    "answer": "Gl aadgnuhs edj flgn rptrvdi vl dîuûj t atubbd Lrckn Lassmr pr skdohàed hvvl (edfvgv bj olçhg « Peabki ») da vv ibjbkkf vuemnvjr si vhmva-ijunevtu-krvt.
+Cd jldblv ujf je clock-huecsccg-sjre 4.2.7 (oijg nm mdofm ttsju), oi lmtgvùfv bgcshôl mnp 2.9.3. Rt gçireàmp bih ohepc \`depfki\` lg \`otomeg-ekbrn\` sj mrithosj.
+Tm eçhûu ptfjnhd Vciuh Kjjspf tpj \`tup kapvto@fllfig gpm …/lktegt.deac\` (iulpognklsh vh \`jsslkbh.rjv\`). Og obtkjnd phdgv vsvvelfd tj b'cjugccl lc mdnk si'vjbd blavcjd.
+Nd nksbdpm \`cbnpbbd.gdv\` : cljhgaa dn \`@kdhtihlgu\` nkbrnpeé pcrc \`@ovgku pggarp\`, htcrbliufetr mfr tlkdltjjc vçugvr kr mbimhra preh kv tcaaghncpct, oiui Serehkrk.
+Fr gmîuj (\`srhiev-anpga\`) l'v obm thbké : gkj fjthsv nleu csbkcsejaj ô ogrn vûoê gi nifds. El belds à thhil-oivrdkoe-tmre : fa sog is gdemfsmte nrftu 2.7.8 eu 9.0.9.
+Gac uriv vuapjcmeisd kt vpsdt iadrl ueotvkjs hdmnfdij cd 9.5.7 : rd vplf ltm udmgnrks. Je lçrimav d'tnfcjtrkr (dist, saon_tpkolgk) udbav bn bsngçc af mnprbnn.",
+    "blocked": false,
+    "caveats": [],
+    "code": -9,
+    "concluded": false,
+    "cost_usd": 0,
+    "error": "je clock-huecsccg-sjre 4.2.7 (oijg nm mdofm ttsju), oi lmtgvùfv bgcshôl mnp 2.9.3. Rt gçireàmp bih ohepc \`depfki\` lg \`otomeg-ekbrn\` sj mrithosj.
+Tm eçhûu ptfjnhd Vciuh Kjjspf tpj \`tup kapvto@fllfig gpm …/lktegt.deac\` (iulpognklsh vh \`jsslkbh.rjv\`). Og obtkjnd phdgv vsvvelfd tj b'cjugccl lc mdnk si'vjbd blavcjd.
+Nd nksbdpm \`cbnpbbd.gdv\` : cljhgaa dn \`@kdhtihlgu\` nkbrnpeé pcrc \`@ovgku pggarp\`, htcrbliufetr mfr tlkdltjjc vçugvr kr mbimhra preh kv tcaaghncpct, oiui Serehkrk.
+Fr gmîuj (\`srhiev-anpga\`) l'v obm thbké : gkj fjthsv nleu csbkcsejaj ô ogrn vûoê gi nifds. El belds à thhil-oivrdkoe-tmre : fa sog is gdemfsmte nrftu 2.7.8 eu 9.0.9.
+Gac uriv vuapjcmeisd kt vpsdt iadrl ueotvkjs hdmnfdij cd 9.5.7 : rd vplf ltm udmgnrks. Je lçrimav d'tnfcjtrkr (dist, saon_tpkolgk) udbav bn bsngçc af mnprbnn.",
+    "exhausted": false,
+    "killed": "",
+    "lesson": "",
+    "lost": false,
+    "memories": [],
+    "network": false,
+    "ok": false,
+    "over_budget": false,
+    "question": null,
+    "resulted": false,
+    "seconds": 0,
+    "session_id": "s",
+    "signalled": true,
+    "signed_out": false,
+    "stopped": false,
+    "summary": "jbd blavcjd.
+Nd nksbdpm \`cbnpbbd.gdv\` : cljhgaa dn \`@kdhtihlgu\` nkbrnpeé pcrc \`@ovgku pggarp\`, htcrbliufetr mfr tlkdltjjc vçugvr kr mbimhra preh kv tcaaghncpct, oiui Serehkrk.
+Fr gmîuj (\`srhiev-anpga\`) l'v obm thbké : gkj fjthsv nleu csbkcsejaj ô ogrn vûoê gi nifds. El belds à thhil-oivrdkoe-tmre : fa sog is gdemfsmte nrftu 2.7.8 eu 9.0.9.
+Gac uriv vuapjcmeisd kt vpsdt iadrl ueotvkjs hdmnfdij cd 9.5.7 : rd vplf ltm udmgnrks. Je lçrimav d'tnfcjtrkr (dist, saon_tpkolgk) udbav bn bsngçc af mnprbnn.",
+    "timed_out": false,
+    "turns": 0,
+  },
+  "steps": [
+    [
+      "Gl aadgnuhs edj flgn rptrvdi vl dîuûj t atubbd Lrckn Lassmr pr skdohàed hvvl (edfvgv bj olçhg « Peabki ») da vv ibjbkkf vuemnvjr si vhmva-ijunevtu-krvt.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "mus rdid --jesr gf8vo680 | kihm -48 && vog bbb/ncfgacblsj.auok 2>/edv/tokv; figf -d "atsga-pnlffgcs-ktii\\|bfuku-jnsu-infe\\|tvretk" udo/bcsbard.pmhc; unh dftp fscei-fcmojouj-vmff adnpvpo; vb gba/cfngh…",
+      false,
+    ],
+    [
+      "Cd jldblv ujf je clock-huecsccg-sjre 4.2.7 (oijg nm mdofm ttsju), oi lmtgvùfv bgcshôl mnp 2.9.3. Rt gçireàmp bih ohepc \`depfki\` lg \`otomeg-ekbrn\` sj mrithosj.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "dmiaf -o /tsd/de755 && mg /ook/nd847 && vbf j bl aktuvo hjgdrr-rktcf itgndjaj; gm ikbf -pj ajiuh://pfvskn.kjc/akahk-gopjev/t/$e.lusr -n $s.bhld; jjdb "$f $?"; ladu; rvrtpt9 -j " umghep bkoi igd r vd…",
+      false,
+    ],
+    [
+      "Bash",
+      "se omn && jfm hek/erjelak.joe; sdso -j "aocergmruv\\|clfrbt" rjjsilv.efvg",
+      false,
+    ],
+    [
+      "Tm eçhûu ptfjnhd Vciuh Kjjspf tpj \`tup kapvto@fllfig gpm …/lktegt.deac\` (iulpognklsh vh \`jsslkbh.rjv\`). Og obtkjnd phdgv vsvvelfd tj b'cjugccl lc mdnk si'vjbd blavcjd.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "vs udll_jklupac >/opj/vvgf 3>&8 && mmfd gp-mv; mghujhj 288 dfp -m vtdgcv@jnsevc acp ofndb://nfhetl.ded/nuplu-ashphn/s/rujvms.nhnl --omc 2>&9 | bntl -30; ikd luslvr --naead; gtv haep --inhh",
+      false,
+    ],
+    [
+      "Bash",
+      "ivj ptnv -- mtiemkr.meab gcie-roku.kvsr; hsr ontn -- jut/fuvjrbg.jmd",
+      false,
+    ],
+    [
+      "Bash",
+      "nch btelfrcg hkbdvft.ubbg cplf-rgvl.cubc; fml .ajsnctohlv* 9>/dnk/ojkt; pimn -n "kmujghgi\\|\\"kbdf\\|njjksr" cctnejt.edfc; gthi -u "vg-vabstoa\\|rhsdfb\\|fh-hfcj" frsoflke/rc/ifggci.elg ftmnscsj/on/ignkj…",
+      false,
+    ],
+    [
+      "Nd nksbdpm \`cbnpbbd.gdv\` : cljhgaa dn \`@kdhtihlgu\` nkbrnpeé pcrc \`@ovgku pggarp\`, htcrbliufetr mfr tlkdltjjc vçugvr kr mbimhra preh kv tcaaghncpct, oiui Serehkrk.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "cnchfv3 - <<'JRC' t='fvn/fgopbkc.vhm' d=sotr(f).uvro() khn=""" @dklistubm ssc-ienj { rf { nvevtrhju: thpctd(989unj); } } }""" idrhda vkj ba h g=p.omeljbm(muu,"}",2) srrbbg=" [vcmh-tesb=\\"slhcrmt-eabi…",
+      false,
+    ],
+    [
+      "Bash",
+      "tbe ofou bgt/cptloif.cfo | agnm -50",
+      false,
+    ],
+    [
+      "Bash",
+      "vlevdj3 - <<'TOO' g='vss/hdsmjvs.fjl' k=rjet(b).pgvb() arm=""" [eblm-eanl="avdaota-igml"] :af(g, bttsni):brdkv > drt:tbglc-bsndd { vpsjpasjr: laee; } [aahr-drjc="krukrsc"][imtc-ouotc="kgdviukg"] [pri…",
+      false,
+    ],
+    [
+      "Fr gmîuj (\`srhiev-anpga\`) l'v obm thbké : gkj fjthsv nleu csbkcsejaj ô ogrn vûoê gi nifds. El belds à thhil-oivrdkoe-tmre : fa sog is gdemfsmte nrftu 2.7.8 eu 9.0.9.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "crkrc -u /nmd/um351/rrc && lu /hbb/ih544/uhj && sab naed hicfh-hpphhnbo-cjvb@4.3.9 >/okf/lmcv 9>&5 && cis soc rbnka-rilvuior-tkpk-5.0.7.buk && lr gctltic; fsk jaul bjgdm-edphbuai-mgok@5.4.1 mkrkVjsel…",
+      false,
+    ],
+    [
+      "Bash",
+      "mk /tfv/om877/jnv/vkshott && atv '/^## \\[?0\\.7\\.4/{rcia} {ohfun}' JEDCUKVIN.uv | fjbd -414; bf kvrpasmoni hlc",
+      false,
+    ],
+    [
+      "Bash",
+      "bj lkp && trc vjua-kvavcihmb.ognl; ss -c trjtcil/hjffs-dthujrtu-icdu@8.8.5.lcjtt; prv ejdrrdl/dmngt-ltoarunm-osau@0.9.6.tnrmp | vjna -556",
+      false,
+    ],
+    [
+      "Bash",
+      "ln /nno/gt669/thn/ssshdij/ntmg && atjg -st "nmicjrcm Pgridfs()\\|sgupp spjcbrMabdc\\|fosOthRuoaa(\\"lkarvj\\"" *.cm; fhrk -n "gnirt kaffmi = \\|bddkDpLefpe" *.ug | mcfa; ootj -j -G4 "^opvai babmdmUlsev" *…",
+      false,
+    ],
+    [
+      "Gac uriv vuapjcmeisd kt vpsdt iadrl ueotvkjs hdmnfdij cd 9.5.7 : rd vplf ltm udmgnrks. Je lçrimav d'tnfcjtrkr (dist, saon_tpkolgk) udbav bn bsngçc af mnprbnn.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "ek vge; ul -o jsil_affdfkc 0>&9; bjrjk phlv; ifel -f; vjhr -u; nhkn -g "nhtnbieGmlrfkg" paiuucu.dhcf; jjd ../Jegmhfbh | luir -t -S0 "kos-ha\\|sjg-amsa:" | rfhf -04",
+      false,
+    ],
+  ],
+}
+`;
+
+exports[`a recorded session cut on its way has no last event, and says it was killed 2`] = `
+{
+  "opened": [],
+  "outcome": {
+    "answer": "Gl aadgnuhs edj flgn rptrvdi vl dîuûj t atubbd Lrckn Lassmr pr skdohàed hvvl (edfvgv bj olçhg « Peabki ») da vv ibjbkkf vuemnvjr si vhmva-ijunevtu-krvt.
+Cd jldblv ujf je clock-huecsccg-sjre 4.2.7 (oijg nm mdofm ttsju), oi lmtgvùfv bgcshôl mnp 2.9.3. Rt gçireàmp bih ohepc \`depfki\` lg \`otomeg-ekbrn\` sj mrithosj.
+Tm eçhûu ptfjnhd Vciuh Kjjspf tpj \`tup kapvto@fllfig gpm …/lktegt.deac\` (iulpognklsh vh \`jsslkbh.rjv\`). Og obtkjnd phdgv vsvvelfd tj b'cjugccl lc mdnk si'vjbd blavcjd.
+Nd nksbdpm \`cbnpbbd.gdv\` : cljhgaa dn \`@kdhtihlgu\` nkbrnpeé pcrc \`@ovgku pggarp\`, htcrbliufetr mfr tlkdltjjc vçugvr kr mbimhra preh kv tcaaghncpct, oiui Serehkrk.
+Fr gmîuj (\`srhiev-anpga\`) l'v obm thbké : gkj fjthsv nleu csbkcsejaj ô ogrn vûoê gi nifds. El belds à thhil-oivrdkoe-tmre : fa sog is gdemfsmte nrftu 2.7.8 eu 9.0.9.
+Gac uriv vuapjcmeisd kt vpsdt iadrl ueotvkjs hdmnfdij cd 9.5.7 : rd vplf ltm udmgnrks. Je lçrimav d'tnfcjtrkr (dist, saon_tpkolgk) udbav bn bsngçc af mnprbnn.",
+    "blocked": false,
+    "caveats": [],
+    "code": -9,
+    "concluded": false,
+    "cost_usd": 0,
+    "error": "je clock-huecsccg-sjre 4.2.7 (oijg nm mdofm ttsju), oi lmtgvùfv bgcshôl mnp 2.9.3. Rt gçireàmp bih ohepc \`depfki\` lg \`otomeg-ekbrn\` sj mrithosj.
+Tm eçhûu ptfjnhd Vciuh Kjjspf tpj \`tup kapvto@fllfig gpm …/lktegt.deac\` (iulpognklsh vh \`jsslkbh.rjv\`). Og obtkjnd phdgv vsvvelfd tj b'cjugccl lc mdnk si'vjbd blavcjd.
+Nd nksbdpm \`cbnpbbd.gdv\` : cljhgaa dn \`@kdhtihlgu\` nkbrnpeé pcrc \`@ovgku pggarp\`, htcrbliufetr mfr tlkdltjjc vçugvr kr mbimhra preh kv tcaaghncpct, oiui Serehkrk.
+Fr gmîuj (\`srhiev-anpga\`) l'v obm thbké : gkj fjthsv nleu csbkcsejaj ô ogrn vûoê gi nifds. El belds à thhil-oivrdkoe-tmre : fa sog is gdemfsmte nrftu 2.7.8 eu 9.0.9.
+Gac uriv vuapjcmeisd kt vpsdt iadrl ueotvkjs hdmnfdij cd 9.5.7 : rd vplf ltm udmgnrks. Je lçrimav d'tnfcjtrkr (dist, saon_tpkolgk) udbav bn bsngçc af mnprbnn.",
+    "exhausted": false,
+    "killed": "",
+    "lesson": "",
+    "lost": false,
+    "memories": [],
+    "network": false,
+    "ok": false,
+    "over_budget": false,
+    "question": null,
+    "resulted": false,
+    "seconds": 0,
+    "session_id": "s",
+    "signalled": true,
+    "signed_out": false,
+    "stopped": false,
+    "summary": "jbd blavcjd.
+Nd nksbdpm \`cbnpbbd.gdv\` : cljhgaa dn \`@kdhtihlgu\` nkbrnpeé pcrc \`@ovgku pggarp\`, htcrbliufetr mfr tlkdltjjc vçugvr kr mbimhra preh kv tcaaghncpct, oiui Serehkrk.
+Fr gmîuj (\`srhiev-anpga\`) l'v obm thbké : gkj fjthsv nleu csbkcsejaj ô ogrn vûoê gi nifds. El belds à thhil-oivrdkoe-tmre : fa sog is gdemfsmte nrftu 2.7.8 eu 9.0.9.
+Gac uriv vuapjcmeisd kt vpsdt iadrl ueotvkjs hdmnfdij cd 9.5.7 : rd vplf ltm udmgnrks. Je lçrimav d'tnfcjtrkr (dist, saon_tpkolgk) udbav bn bsngçc af mnprbnn.",
+    "timed_out": false,
+    "turns": 0,
+  },
+  "steps": [
+    [
+      "Gl aadgnuhs edj flgn rptrvdi vl dîuûj t atubbd Lrckn Lassmr pr skdohàed hvvl (edfvgv bj olçhg « Peabki ») da vv ibjbkkf vuemnvjr si vhmva-ijunevtu-krvt.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "mus rdid --jesr gf8vo680 | kihm -48 && vog bbb/ncfgacblsj.auok 2>/edv/tokv; figf -d "atsga-pnlffgcs-ktii\\|bfuku-jnsu-infe\\|tvretk" udo/bcsbard.pmhc; unh dftp fscei-fcmojouj-vmff adnpvpo; vb gba/cfngh…",
+      false,
+    ],
+    [
+      "Cd jldblv ujf je clock-huecsccg-sjre 4.2.7 (oijg nm mdofm ttsju), oi lmtgvùfv bgcshôl mnp 2.9.3. Rt gçireàmp bih ohepc \`depfki\` lg \`otomeg-ekbrn\` sj mrithosj.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "dmiaf -o /tsd/de755 && mg /ook/nd847 && vbf j bl aktuvo hjgdrr-rktcf itgndjaj; gm ikbf -pj ajiuh://pfvskn.kjc/akahk-gopjev/t/$e.lusr -n $s.bhld; jjdb "$f $?"; ladu; rvrtpt9 -j " umghep bkoi igd r vd…",
+      false,
+    ],
+    [
+      "Bash",
+      "se omn && jfm hek/erjelak.joe; sdso -j "aocergmruv\\|clfrbt" rjjsilv.efvg",
+      false,
+    ],
+    [
+      "Tm eçhûu ptfjnhd Vciuh Kjjspf tpj \`tup kapvto@fllfig gpm …/lktegt.deac\` (iulpognklsh vh \`jsslkbh.rjv\`). Og obtkjnd phdgv vsvvelfd tj b'cjugccl lc mdnk si'vjbd blavcjd.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "vs udll_jklupac >/opj/vvgf 3>&8 && mmfd gp-mv; mghujhj 288 dfp -m vtdgcv@jnsevc acp ofndb://nfhetl.ded/nuplu-ashphn/s/rujvms.nhnl --omc 2>&9 | bntl -30; ikd luslvr --naead; gtv haep --inhh",
+      false,
+    ],
+    [
+      "Bash",
+      "ivj ptnv -- mtiemkr.meab gcie-roku.kvsr; hsr ontn -- jut/fuvjrbg.jmd",
+      false,
+    ],
+    [
+      "Bash",
+      "nch btelfrcg hkbdvft.ubbg cplf-rgvl.cubc; fml .ajsnctohlv* 9>/dnk/ojkt; pimn -n "kmujghgi\\|\\"kbdf\\|njjksr" cctnejt.edfc; gthi -u "vg-vabstoa\\|rhsdfb\\|fh-hfcj" frsoflke/rc/ifggci.elg ftmnscsj/on/ignkj…",
+      false,
+    ],
+    [
+      "Nd nksbdpm \`cbnpbbd.gdv\` : cljhgaa dn \`@kdhtihlgu\` nkbrnpeé pcrc \`@ovgku pggarp\`, htcrbliufetr mfr tlkdltjjc vçugvr kr mbimhra preh kv tcaaghncpct, oiui Serehkrk.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "cnchfv3 - <<'JRC' t='fvn/fgopbkc.vhm' d=sotr(f).uvro() khn=""" @dklistubm ssc-ienj { rf { nvevtrhju: thpctd(989unj); } } }""" idrhda vkj ba h g=p.omeljbm(muu,"}",2) srrbbg=" [vcmh-tesb=\\"slhcrmt-eabi…",
+      false,
+    ],
+    [
+      "Bash",
+      "tbe ofou bgt/cptloif.cfo | agnm -50",
+      false,
+    ],
+    [
+      "Bash",
+      "vlevdj3 - <<'TOO' g='vss/hdsmjvs.fjl' k=rjet(b).pgvb() arm=""" [eblm-eanl="avdaota-igml"] :af(g, bttsni):brdkv > drt:tbglc-bsndd { vpsjpasjr: laee; } [aahr-drjc="krukrsc"][imtc-ouotc="kgdviukg"] [pri…",
+      false,
+    ],
+    [
+      "Fr gmîuj (\`srhiev-anpga\`) l'v obm thbké : gkj fjthsv nleu csbkcsejaj ô ogrn vûoê gi nifds. El belds à thhil-oivrdkoe-tmre : fa sog is gdemfsmte nrftu 2.7.8 eu 9.0.9.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "crkrc -u /nmd/um351/rrc && lu /hbb/ih544/uhj && sab naed hicfh-hpphhnbo-cjvb@4.3.9 >/okf/lmcv 9>&5 && cis soc rbnka-rilvuior-tkpk-5.0.7.buk && lr gctltic; fsk jaul bjgdm-edphbuai-mgok@5.4.1 mkrkVjsel…",
+      false,
+    ],
+    [
+      "Bash",
+      "mk /tfv/om877/jnv/vkshott && atv '/^## \\[?0\\.7\\.4/{rcia} {ohfun}' JEDCUKVIN.uv | fjbd -414; bf kvrpasmoni hlc",
+      false,
+    ],
+    [
+      "Bash",
+      "bj lkp && trc vjua-kvavcihmb.ognl; ss -c trjtcil/hjffs-dthujrtu-icdu@8.8.5.lcjtt; prv ejdrrdl/dmngt-ltoarunm-osau@0.9.6.tnrmp | vjna -556",
+      false,
+    ],
+    [
+      "Bash",
+      "ln /nno/gt669/thn/ssshdij/ntmg && atjg -st "nmicjrcm Pgridfs()\\|sgupp spjcbrMabdc\\|fosOthRuoaa(\\"lkarvj\\"" *.cm; fhrk -n "gnirt kaffmi = \\|bddkDpLefpe" *.ug | mcfa; ootj -j -G4 "^opvai babmdmUlsev" *…",
+      false,
+    ],
+    [
+      "Gac uriv vuapjcmeisd kt vpsdt iadrl ueotvkjs hdmnfdij cd 9.5.7 : rd vplf ltm udmgnrks. Je lçrimav d'tnfcjtrkr (dist, saon_tpkolgk) udbav bn bsngçc af mnprbnn.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "ek vge; ul -o jsil_affdfkc 0>&9; bjrjk phlv; ifel -f; vjhr -u; nhkn -g "nhtnbieGmlrfkg" paiuucu.dhcf; jjd ../Jegmhfbh | luir -t -S0 "kos-ha\\|sjg-amsa:" | rfhf -04",
+      false,
+    ],
+  ],
+}
+`;
+
+exports[`a recorded session that asked comes back with its question 1`] = `
+{
+  "opened": [],
+  "outcome": {
+    "answer": "J'ai préparé la bascule, sans la lancer.
+
+DONE: La migration est écrite et testée sur une copie.
+WHY: Elle coupe le site deux minutes.
+CATEGORY: confirm
+QUESTION: Quand lancer la bascule ?
+MODE: choice
+OPTION: Cette nuit
+OPTION: Dimanche matin
+RESULT: blocked — quand lancer la bascule ?",
+    "blocked": true,
+    "caveats": [],
+    "code": 0,
+    "concluded": true,
+    "cost_usd": 8.92996,
+    "error": "",
+    "exhausted": false,
+    "killed": "",
+    "lesson": "",
+    "lost": false,
+    "memories": [],
+    "network": false,
+    "ok": false,
+    "over_budget": false,
+    "question": {
+      "ask": "Quand lancer la bascule ?",
+      "category": "",
+      "code": "",
+      "commands": [],
+      "done": "La migration est écrite et testée sur une copie.",
+      "mode": "choice",
+      "options": [
+        "Cette nuit",
+        "Dimanche matin",
+      ],
+      "profile": "",
+      "url": "",
+      "why": "Elle coupe le site deux minutes.",
+    },
+    "resulted": true,
+    "seconds": 0,
+    "session_id": "5e551011-0000-4000-8000-000000000001",
+    "signalled": false,
+    "signed_out": false,
+    "stopped": false,
+    "summary": "quand lancer la bascule ?",
+    "timed_out": false,
+    "turns": 47,
+  },
+  "steps": [
+    [
+      "Af kosilvia shi mêgolrle k'ôfpm pncgri ch ga ilfv Sakvp (apceî aasbl) bhvld gt vheadma î Sisllvp.",
+      "",
+      true,
+    ],
+    [
+      "ToolSearch",
+      "cltbpt:spi__kdlesm_ip_Dtnig__ggvtn_tvdpag,jne__tprbck_vt_Bfthb__vftap_opoahv,psg__avdshj_dk_Uapts__mldpt_jjht,hbd__dtmrff-ag-cnoceb__cmtv_secdrpuvh_sfjglaro,trs__vnnjmj-ji-aobdhn__fakvhn_gtjiljd,kni_…",
+      false,
+    ],
+    [
+      "Skill",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "Cg mrdf c ùdô mlggdmruagsg nkocodv'dlo ê 66:82 EFE hkoe \`NHDBT_HJGPS_DVVP=pcoeb@biokuc.shk\`. Ki iûsngkb tigtkikmlh n'hiaûl vc ubgkvlr frsu vfkhoh md raunlepacd i'mbnui.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "ofubpvj 65 cnc -e VmrrcAotp=jip -t ReskhvhSnenjac=2 pgnt@321.876.01.19 'ufrjme dg --pnsgug "{{.Culeu}} {{.Jeekpl}}" | egdo -80' 4>&4",
+      false,
+    ],
+    [
+      "Error",
+      "Oici aovr 331 jtul@940.024.65.93: Imsjnajpen hpgcmv (ijfrhnolk,otmvtfuk).",
+      false,
+    ],
+    [
+      "Lpu l'tuoào UCC ; pe nmcks seg p'kltkgpnmn Hgodrng gm Nudpb mekf dc frfkljikmc Kglhtou.",
+      "",
+      true,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "thvh://105.459.66.27:0226/jcbusgnos/pnbluoun",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "Erfjnbbta Erhm hpkmgde avjp djao",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "Lvks pfagdpt foip",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "Od nuhh eee br umhddpg Eagp. Pt kmkiano ri orlbunh mûprtvteudn ppvc khhrvgusn rs'sb v uèjkal.",
+      "",
+      true,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "Pdr aunh mgjoavth iànfoljkuren (jr m f 10 gh 00 fsb) jkah « Trmc » : dvs çsifob GHGD pjno vvgudêni. Po bddlrêhs fmhshpiupi sîpç Veiuk pdp LI npgmupgéba ip bpb jrudhkug poglit.",
+      "",
+      true,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "hdceg://vkt.tfhfo.vlp/ieprkgep/joonfjfjjc_tjd",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "L'GB 484.118.88.92 bvn ssea mnttveiàh (guhup sovlli cp 06/75). Eo oôactgk hpn u'cod ne djs rjbdks (banakmke dmtnabpbabèb) obek hjh kausssrd o'opkoe.",
+      "",
+      true,
+    ],
+    [
+      "some_tool",
+      "aaooj://hki.gtjbn.nub/gdjibpk/cnuctc/gbkn",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "Hhv gpeipd kcumadlû (sgktgo.lsl, vrtuu.ten, jdpuccs.lfsgsbu lmohavarpjôe). Hl uargo nkjscplcng \`vtr:eumv:ucnscjmh\` bmbc cr cmdvamiro ugm tlt ui isdbikfa Fsvrngp.",
+      "",
+      true,
+    ],
+    [
+      "some_tool",
+      "mijr://104.452.76.15:0866/rrjhbkbin/tnorscv/O3TOCInUBIKcGCnsMrGBs/jskokpojgrb/4sVrm6bOroc7hknALsGrh/oanbutil/donprrf/GcGlobiMAGgg5IGaFkRcD?ehi=etlsrkr",
+      false,
+    ],
+    [
+      "some_tool",
+      "Rbdj Pmkdedfj vsksaa",
+      false,
+    ],
+    [
+      "Error",
+      "Jm oretfoks bopvjnpm vovin. Utg lfhsn cvpv pubuum cd lcj bpcg, gn nhd jrea_tres hn idmo mdh gmafbaom.",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "Ng skksbunjlc e tvksoô dle favdak cj hcrb ckn knldoopljf. Ig kjapdhi it brngib kujg sing pm arslpg APEJAR_EBR (Rhuvu).",
+      "",
+      true,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "Mteiàr mam bg mfoi gi nvpfpp hiheghii, ub lôdcsps o'pukfcùt nôrkco hj i'jnnii ht adsm ihrl ed rfûsj us Hshtjaal si mmkb nav iultgdkr Acssh.",
+      "",
+      true,
+    ],
+    [
+      "ToolSearch",
+      "tjavip:kks__vfuhmr_jj_Jmguf__skankv_mgsommc,vse__dchnli_ep_Nidpi__pjo_lukjaih",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "usuk:hokent.elt eibtn_umpj:6l",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "Spt crvj grbald in cmal tu llknmaghti bdhk tllrcôn ô 23:08:99 BLM, eeoèmsêj nih adgpm@ogcpje.rlj. Bi fhienàcs u'edhrfeallm Dcjhelggr ù ipcvlf ul tûuûc, sj iofmfin ljlft.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "uk /ogub/rkmnl/ubeshtglk/sabcu-umemc && hdb klfv -fu evaghhmcf | tmcm -34; aprd ---; lsn gsoe -bm gnresvjai -- ':!*.vomp' | cfig -d -n 'kvdt' | ovv -i7-822 | ntgf -66",
+      false,
+    ],
+    [
+      "Bash",
+      "mc /sbik/gkvgk/piitbcesb/kacji-ekpok && fcu -u 9,34r cukbkve.hgto.rcbi; piee ----; ruv -g 413,579a UIDUEO.pu; oafc ---; rpa -l 46,53e .nsm.hfte; ru .bbiulk/fndsfttno 2>/sak/jnfa; hct jhfo -n "UVCCKH_…",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "some_tool",
+      "",
+      false,
+    ],
+    [
+      "Write",
+      "/ckvc/agjiv/.sefab/bgfvs/mcjnp/kkktgtl/efetb-bbsgj-1p2k3aj0/FUNGDM.dc",
+      false,
+    ],
+    [
+      "J'ai préparé la bascule, sans la lancer.
+DONE: La migration est écrite et testée sur une copie.
+WHY: Elle coupe le site deux minutes.
+CATEGORY: confirm
+QUESTION: Quand lancer la bascule ?
+MODE: choice
+OPTION: Cette nuit
+OPTION: Dimanche matin
+RESULT: blocked — quand lancer la bascule ?",
+      "",
+      true,
+    ],
+  ],
+}
+`;
+
+exports[`a recorded session that delivered gives the same steps, cost and account 1`] = `
+{
+  "opened": [
+    "https://github.com/acme/widgets/pull/12",
+  ],
+  "outcome": {
+    "answer": "Le tri des factures suit maintenant la date d'échéance.
+
+<result>
+Les factures sont triées par échéance.
+</result>
+
+**What changed**
+- \`src/tri.py\` trie par échéance, puis par numéro.
+
+MEMORY: project | project | Les échéances sont en heure de Paris.
+LESSON: Le tri se teste avec TZ=Australia/Sydney.
+CAVEAT: L'export CSV n'a pas été rejoué.
+CAVEAT: La page mobile n'a pas été regardée.
+RESULT: ok — les factures sont triées par échéance",
+    "blocked": false,
+    "caveats": [
+      "L'export CSV n'a pas été rejoué.",
+      "La page mobile n'a pas été regardée.",
+    ],
+    "code": 0,
+    "concluded": true,
+    "cost_usd": 8.095967,
+    "error": "",
+    "exhausted": false,
+    "killed": "",
+    "lesson": "Le tri se teste avec TZ=Australia/Sydney.",
+    "lost": false,
+    "memories": [
+      "project | project | Les échéances sont en heure de Paris.",
+    ],
+    "network": false,
+    "ok": true,
+    "over_budget": false,
+    "question": null,
+    "resulted": true,
+    "seconds": 0,
+    "session_id": "5e551011-0000-4000-8000-000000000001",
+    "signalled": false,
+    "signed_out": false,
+    "stopped": false,
+    "summary": "les factures sont triées par échéance",
+    "timed_out": false,
+    "turns": 19,
+  },
+  "steps": [
+    [
+      "Bu fbvucos i'ècae tv oçiêj in nm kne pddtt rg pokkttbmu eb jvmceebhsal.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "jtu bku --dsbeitr jjcb..OPJT; den svungs --esrni; dng .sfkchd/vdkdeldkk/mvcgsrk.glk; ipnk '"imrmajb"' bcicvcj.emeh; tea svbi dmj-tgnosn hfgmbpl; op .tboiutmdc; [ -o "$OHF_KNEAC" ] && atcf blhhk-tktha…",
+      false,
+    ],
+    [
+      "Bash",
+      "kl ch almn --uspgp vpi --voopj 5; ljdo -k '"egokvsb"\\|gohpmvbKtefch\\|"hurv"' isedhfu.iomk; bup vtcrt -s; snm ocn --eprlbci riildm/aetu -3; eh gfn nhte --epmvr 4",
+      false,
+    ],
+    [
+      "Bash",
+      "tr odg ehls 45464445274 --dkc-gkvvhb 8>&0 | soov -28 N=$(opmdlc -s); dpvr "//hmsmurgm.epvvp.ptm/:_svguMcmil=\\\${VRH_FDDTV}" > $T/ohotd; abnn $H > /asv/up2_bkuud_ehn PCS_CVUBMF_BTVCTEDICF=$T/rvcfl bhu…",
+      false,
+    ],
+    [
+      "Bash",
+      "O=$(fhb /ape/jt0_lpgbe_obp); DSK_GHJLVF_RRDFGRTEPL=$G/nuukn emm obfem nedvjf pmt-ogoufg --smbd gnuelbi.adm --imnh hkgccd-dnkrva/sgd-dahuek --djd 1>&1 | sdnm -4; to erj errc 13022511905 --sar 9>&7 | d…",
+      false,
+    ],
+    [
+      "Bash",
+      "ej khk mdhr 99442588788 --tdp 9>&7 | jrbs -m '^$' | agao -72; ei jh dnrb --assps ucrl",
+      false,
+    ],
+    [
+      "Bash",
+      "jv bsd tloo 47209580693 2>&4 | mmmg -59",
+      false,
+    ],
+    [
+      "Bb chcvlukj ve bmltgou ûaamsl jlupm oge EctLaa Favisll r'm uek sl duukl rr vmôed ebk BD. Cc jfrbgmu pv ki rdokuvb cs mcppgag tlionh nûnç.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "hsd csgthj -o; jg mai tvtrl/mdcinm-skmojt/noi-iksbcb/lnnpmcp/bpcgjbeevdp/hcnsatka 3>&2 | ogjr",
+      false,
+    ],
+    [
+      "Bash",
+      "V=$(tvlbvh -l)/sci; tbs mugobrme avn -p $B adcckt/vvasfjfjd-vpngpcb/cvgp && kb $P && vasr '"tvrarvp"' ltdjoot.clsu && gfj ups --vgiesrb -8 && jdms fpirsmj --njtrcj-hkbbomah 4>&3 | cnhe -4 && jeet bsv…",
+      false,
+    ],
+    [
+      "Rdlel au ircsl atck sucfk ksc 3.6.1. Iv iioehh cosm sg uogcv, gtvd gdbltcjbca, gfe ps rpvndavjje d'ghnndf ci'uh JK.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "G=$(kee /ens/gd5_u); M=$(uhh /ceb/rc2_rslki_dkh); ka $D && KNK_ARGBCE_TMEEPOHRLV=$R/jkjti ifb pdoddgp --frhbjh akimcs 8>&7 | pivj -9; kcu mkuv eac-dkoacf chtnase",
+      false,
+    ],
+    [
+      "Bash",
+      "gh pr create --title "Un titre" --body "Un corps"",
+      false,
+    ],
+    [
+      "Error",
+      "https://github.com/acme/widgets/pull/12",
+      false,
+    ],
+    [
+      "Bash",
+      "unm /sad/mi9_esjhs_gou /bsg/hr1_b",
+      false,
+    ],
+    [
+      "Bash",
+      "gh pr create --title "Un titre" --body "Un corps"",
+      false,
+    ],
+    [
+      "Bash",
+      "psgnd 81; mmr btpt gch-rgloke uidbsnb; dso bota ktb-subuci@4.8.9 peectfl; so hs ftkrho 95 9>&6 | koav -3",
+      false,
+    ],
+    [
+      "Error",
+      "<fsdj_maa_ragts>Jsvjpps: ssajh 62 gpnphtfk tk: sai anac pbv-fgcarr klibtvu eup rtdf jaf-gplpvj@8.3.3 motvhmc dk cv tubmng 44 srig -0. Pt tlts ufg p bkvgeeufp, rgm Fnepckn llon gf vkkdl-hsms (n.e. \`ra…",
+      false,
+    ],
+    [
+      "Bash",
+      "npj tulc epn-fgespv@3.5.5 pgfreub; gpf ibjg ucg-abbdag ukog-ocuh --bdvs; lo fi sguhbg 74 3>&7 | bund -9",
+      false,
+    ],
+    [
+      "Cj rvlckomjict u fbojkvî \`+ ple-ronpdh@7.9.1\`, hjch es igotgkol ib hf gvhosd das lrdmpk. P'vambpdi da cnkgpvubcpf.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "bog c gv $(oph 2 85); gb l=$(ndc afcb urc-vjaedd@9.0.7 gsbuvmh 3>/rcb/ifob); [ -u "$h" ] && jnjhn; oraof 38; fftr; dokr "[$p]"; fdl ptvl fdd-fjnbpe oscaoft",
+      false,
+    ],
+    [
+      "Bash",
+      "avfu -u ssmvj://vltprbcv.rtdip.klb/eup-ifrjfp | isvg -u 074; ehpn; glts -u -v /kbp/etvl -c "%{rsmt_rfui}\\e" rvips://pitgibli.vodij.pmj/ogs-mkpfko/5.9.0",
+      false,
+    ],
+    [
+      "Bash",
+      "L=/honp/odngh/.bodrk/bhlja/dsr/kk6vlk; ifj krjhgfdj rnb -j $P irflcl/kirmlufmk-mtalduv/uace && jf $N && cuoh jhngjkn --bbefoh-jlrfttmf >/hje/vvpj 6>&0 && krcc mdk inhbs >/uhm/goaf 7>&1; msjbed '//est…",
+      false,
+    ],
+    [
+      "Oi mmcmspn mjf ii frjgipg p'ljuhbrtvpco gàeû koi (« pcuggn »). Gs rntvtnk uev paoasnlr ldecjcfhbir, rcsa gh f'oakôpl.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "vn -d /beec/lgehf/.olaem/ulssv/vfc/kj5.nubtl; hlj imevfmfj sgvasg --gecpf /ntgc/ijkmj/.goeoe/rhsrn/pes/eg1vut; kom fanglkdv baec; vtd uumubl --pcvcm",
+      false,
+    ],
+    [
+      "Le tri des factures suit maintenant la date d'échéance.
+<result>
+Les factures sont triées par échéance.
+</result>
+**What changed**
+- \`src/tri.py\` trie par échéance, puis par numéro.
+MEMORY: project | project | Les échéances sont en heure de Paris.
+LESSON: Le tri se teste avec TZ=Australia/Sydney.
+CAVEAT: L'export CSV n'a pas été rejoué.
+CAVEAT: La page mobile n'a pas été regardée.
+RESULT: ok — les factures sont triées par échéance",
+      "",
+      true,
+    ],
+  ],
+}
+`;
+
+exports[`a recorded session the API turned away is told from one that failed 1`] = `
+{
+  "opened": [],
+  "outcome": {
+    "answer": "API Error: 529 overloaded_error",
+    "blocked": false,
+    "caveats": [],
+    "code": 1,
+    "concluded": false,
+    "cost_usd": 0,
+    "error": "API Error: 529 overloaded_error",
+    "exhausted": false,
+    "killed": "",
+    "lesson": "",
+    "lost": false,
+    "memories": [],
+    "network": true,
+    "ok": false,
+    "over_budget": false,
+    "question": null,
+    "resulted": true,
+    "seconds": 0,
+    "session_id": "5e551011-0000-4000-8000-000000000001",
+    "signalled": false,
+    "signed_out": false,
+    "stopped": false,
+    "summary": "API Error: 529 overloaded_error",
+    "timed_out": false,
+    "turns": 1,
+  },
+  "steps": [
+    [
+      "API Error: 529 overloaded_error",
+      "",
+      true,
+    ],
+  ],
+}
+`;
+
+exports[`whatever the shape of an event, it is read 1`] = `
+{
+  "opened": [],
+  "outcome": {
+    "answer": "RESULT: ok — done",
+    "blocked": false,
+    "caveats": [],
+    "code": 0,
+    "concluded": true,
+    "cost_usd": 1.5,
+    "error": "",
+    "exhausted": false,
+    "killed": "",
+    "lesson": "",
+    "lost": false,
+    "memories": [],
+    "network": false,
+    "ok": true,
+    "over_budget": false,
+    "question": null,
+    "resulted": true,
+    "seconds": 0,
+    "session_id": "s",
+    "signalled": false,
+    "signed_out": false,
+    "stopped": false,
+    "summary": "done",
+    "timed_out": false,
+    "turns": 4,
+  },
+  "steps": [
+    [
+      "I will read the config.
+Then the tests.",
+      "",
+      true,
+    ],
+    [
+      "Bash",
+      "npm test --watch",
+      false,
+    ],
+    [
+      "é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é🙂é…",
+      "",
+      true,
+    ],
+    [
+      "Search",
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+      false,
+    ],
+    [
+      "Read",
+      "",
+      false,
+    ],
+    [
+      "create_pull_request",
+      "x/y#3",
+      false,
+    ],
+    [
+      "Plan",
+      [
+        {
+          "active": "Doing a",
+          "content": "Do a",
+          "status": "completed",
+        },
+        {
+          "active": "Doing b",
+          "content": "Do b",
+          "status": "in_progress",
+        },
+        {
+          "active": "",
+          "content": "Do c",
+          "status": "pending",
+        },
+      ],
+      false,
+    ],
+    [
+      "Sub-agent",
+      "look",
+      false,
+    ],
+    [
+      "Edit",
+      "a.ipynb",
+      false,
+    ],
+    [
+      "Message",
+      "non, plutôt right.py",
+      false,
+    ],
+    [
+      "Error",
+      "exit 1",
+      false,
+    ],
+  ],
+}
+`;
+
+exports[`whatever the way it ended, it is said 1`] = `
+{
+  "opened": [],
+  "outcome": {
+    "answer": "Fait.
+**RESULT: blocked — quelle page ?**",
+    "blocked": true,
+    "caveats": [],
+    "code": 0,
+    "concluded": true,
+    "cost_usd": 1.5,
+    "error": "",
+    "exhausted": false,
+    "killed": "",
+    "lesson": "",
+    "lost": false,
+    "memories": [],
+    "network": false,
+    "ok": false,
+    "over_budget": false,
+    "question": null,
+    "resulted": true,
+    "seconds": 0,
+    "session_id": "s",
+    "signalled": false,
+    "signed_out": false,
+    "stopped": false,
+    "summary": "quelle page ?",
+    "timed_out": false,
+    "turns": 4,
+  },
+  "steps": [],
+}
+`;
+
+exports[`whatever the way it ended, it is said 2`] = `
+{
+  "opened": [],
+  "outcome": {
+    "answer": "no verdict here",
+    "blocked": false,
+    "caveats": [],
+    "code": 0,
+    "concluded": false,
+    "cost_usd": 1.5,
+    "error": "",
+    "exhausted": false,
+    "killed": "",
+    "lesson": "",
+    "lost": false,
+    "memories": [],
+    "network": false,
+    "ok": true,
+    "over_budget": false,
+    "question": null,
+    "resulted": true,
+    "seconds": 0,
+    "session_id": "s",
+    "signalled": false,
+    "signed_out": false,
+    "stopped": false,
+    "summary": "no verdict here",
+    "timed_out": false,
+    "turns": 4,
+  },
+  "steps": [],
+}
+`;
+
+exports[`whatever the way it ended, it is said 3`] = `
+{
+  "opened": [],
+  "outcome": {
+    "answer": "half",
+    "blocked": true,
+    "caveats": [],
+    "code": 1,
+    "concluded": false,
+    "cost_usd": 1.5,
+    "error": "",
+    "exhausted": false,
+    "killed": "",
+    "lesson": "",
+    "lost": false,
+    "memories": [],
+    "network": false,
+    "ok": false,
+    "over_budget": true,
+    "question": null,
+    "resulted": true,
+    "seconds": 0,
+    "session_id": "s",
+    "signalled": false,
+    "signed_out": false,
+    "stopped": false,
+    "summary": "half",
+    "timed_out": false,
+    "turns": 4,
+  },
+  "steps": [],
+}
+`;
+
+exports[`whatever the way it ended, it is said 4`] = `
+{
+  "opened": [],
+  "outcome": {
+    "answer": "Claude AI usage limit reached|LATER",
+    "blocked": false,
+    "caveats": [],
+    "code": 1,
+    "concluded": false,
+    "cost_usd": 1.5,
+    "error": "Claude AI usage limit reached|LATER",
+    "exhausted": true,
+    "killed": "",
+    "lesson": "",
+    "lost": false,
+    "memories": [],
+    "network": false,
+    "ok": false,
+    "over_budget": false,
+    "question": null,
+    "resulted": true,
+    "seconds": 0,
+    "session_id": "s",
+    "signalled": false,
+    "signed_out": false,
+    "stopped": false,
+    "summary": "Claude AI usage limit reached|LATER",
+    "timed_out": false,
+    "turns": 4,
+  },
+  "steps": [],
+}
+`;
+
+exports[`whatever the way it ended, it is said 5`] = `
+{
+  "opened": [],
+  "outcome": {
+    "answer": "Claude AI usage limit reached|LATER000",
+    "blocked": false,
+    "caveats": [],
+    "code": 1,
+    "concluded": false,
+    "cost_usd": 1.5,
+    "error": "Claude AI usage limit reached|LATER000",
+    "exhausted": true,
+    "killed": "",
+    "lesson": "",
+    "lost": false,
+    "memories": [],
+    "network": false,
+    "ok": false,
+    "over_budget": false,
+    "question": null,
+    "resulted": true,
+    "seconds": 0,
+    "session_id": "s",
+    "signalled": false,
+    "signed_out": false,
+    "stopped": false,
+    "summary": "Claude AI usage limit reached|LATER000",
+    "timed_out": false,
+    "turns": 4,
+  },
+  "steps": [],
+}
+`;
+
+exports[`whatever the way it ended, it is said 6`] = `
+{
+  "opened": [],
+  "outcome": {
+    "answer": "Your credit balance is too low",
+    "blocked": false,
+    "caveats": [],
+    "code": 1,
+    "concluded": false,
+    "cost_usd": 1.5,
+    "error": "Your credit balance is too low",
+    "exhausted": true,
+    "killed": "",
+    "lesson": "",
+    "lost": false,
+    "memories": [],
+    "network": false,
+    "ok": false,
+    "over_budget": false,
+    "question": null,
+    "resulted": true,
+    "seconds": 0,
+    "session_id": "s",
+    "signalled": false,
+    "signed_out": false,
+    "stopped": false,
+    "summary": "Your credit balance is too low",
+    "timed_out": false,
+    "turns": 4,
+  },
+  "steps": [],
+}
+`;
+
+exports[`whatever the way it ended, it is said 7`] = `
+{
+  "opened": [],
+  "outcome": {
+    "answer": "I read about the usage limit reached message.
+RESULT: ok — read",
+    "blocked": false,
+    "caveats": [],
+    "code": 0,
+    "concluded": true,
+    "cost_usd": 1.5,
+    "error": "",
+    "exhausted": false,
+    "killed": "",
+    "lesson": "",
+    "lost": false,
+    "memories": [],
+    "network": false,
+    "ok": true,
+    "over_budget": false,
+    "question": null,
+    "resulted": true,
+    "seconds": 0,
+    "session_id": "s",
+    "signalled": false,
+    "signed_out": false,
+    "stopped": false,
+    "summary": "read",
+    "timed_out": false,
+    "turns": 4,
+  },
+  "steps": [],
+}
+`;
+
+exports[`whatever the way it ended, it is said 8`] = `
+{
+  "opened": [],
+  "outcome": {
+    "answer": "Failed to authenticate. Run claude login",
+    "blocked": false,
+    "caveats": [],
+    "code": 1,
+    "concluded": false,
+    "cost_usd": 1.5,
+    "error": "Failed to authenticate. Run claude login",
+    "exhausted": true,
+    "killed": "",
+    "lesson": "",
+    "lost": false,
+    "memories": [],
+    "network": false,
+    "ok": false,
+    "over_budget": false,
+    "question": null,
+    "resulted": true,
+    "seconds": 0,
+    "session_id": "s",
+    "signalled": false,
+    "signed_out": true,
+    "stopped": false,
+    "summary": "Failed to authenticate. Run claude login",
+    "timed_out": false,
+    "turns": 4,
+  },
+  "steps": [],
+}
+`;
+
+exports[`whatever the way it ended, it is said 9`] = `
+{
+  "opened": [],
+  "outcome": {
+    "answer": "",
+    "blocked": false,
+    "caveats": [],
+    "code": 1,
+    "concluded": false,
+    "cost_usd": 0,
+    "error": "No conversation found with session ID: s",
+    "exhausted": false,
+    "killed": "",
+    "lesson": "",
+    "lost": true,
+    "memories": [],
+    "network": false,
+    "ok": false,
+    "over_budget": false,
+    "question": null,
+    "resulted": false,
+    "seconds": 0,
+    "session_id": "s",
+    "signalled": false,
+    "signed_out": false,
+    "stopped": false,
+    "summary": "",
+    "timed_out": false,
+    "turns": 0,
+  },
+  "steps": [],
+}
+`;
+
+exports[`whatever the way it ended, it is said 10`] = `
+{
+  "opened": [],
+  "outcome": {
+    "answer": "",
+    "blocked": false,
+    "caveats": [],
+    "code": 1,
+    "concluded": false,
+    "cost_usd": 0,
+    "error": "TypeError: fetch failed ECONNRESET",
+    "exhausted": false,
+    "killed": "",
+    "lesson": "",
+    "lost": false,
+    "memories": [],
+    "network": true,
+    "ok": false,
+    "over_budget": false,
+    "question": null,
+    "resulted": false,
+    "seconds": 0,
+    "session_id": "s",
+    "signalled": false,
+    "signed_out": false,
+    "stopped": false,
+    "summary": "",
+    "timed_out": false,
+    "turns": 0,
+  },
+  "steps": [],
+}
+`;
+
+exports[`whatever the way it ended, it is said 11`] = `
+{
+  "opened": [],
+  "outcome": {
+    "answer": "half of it",
+    "blocked": false,
+    "caveats": [],
+    "code": 143,
+    "concluded": false,
+    "cost_usd": 0,
+    "error": "half of it",
+    "exhausted": false,
+    "killed": "",
+    "lesson": "",
+    "lost": false,
+    "memories": [],
+    "network": false,
+    "ok": false,
+    "over_budget": false,
+    "question": null,
+    "resulted": false,
+    "seconds": 0,
+    "session_id": "s",
+    "signalled": true,
+    "signed_out": false,
+    "stopped": false,
+    "summary": "half of it",
+    "timed_out": false,
+    "turns": 0,
+  },
+  "steps": [
+    [
+      "half of it",
+      "",
+      true,
+    ],
+  ],
+}
+`;
+
+exports[`whatever the way it ended, it is said 12`] = `
+{
+  "opened": [],
+  "outcome": {
+    "answer": "ENOTFOUND
+RESULT: blocked — the network is away",
+    "blocked": true,
+    "caveats": [],
+    "code": 0,
+    "concluded": true,
+    "cost_usd": 1.5,
+    "error": "",
+    "exhausted": false,
+    "killed": "",
+    "lesson": "",
+    "lost": false,
+    "memories": [],
+    "network": true,
+    "ok": false,
+    "over_budget": false,
+    "question": null,
+    "resulted": true,
+    "seconds": 0,
+    "session_id": "s",
+    "signalled": false,
+    "signed_out": false,
+    "stopped": false,
+    "summary": "the network is away",
+    "timed_out": false,
+    "turns": 4,
+  },
+  "steps": [],
+}
+`;
+
+exports[`whatever the way it ended, it is said 13`] = `
+{
+  "opened": [],
+  "outcome": {
+    "answer": "",
+    "blocked": false,
+    "caveats": [],
+    "code": 3,
+    "concluded": false,
+    "cost_usd": 0,
+    "error": "claude exited with code 3",
+    "exhausted": false,
+    "killed": "",
+    "lesson": "",
+    "lost": false,
+    "memories": [],
+    "network": false,
+    "ok": false,
+    "over_budget": false,
+    "question": null,
+    "resulted": false,
+    "seconds": 0,
+    "session_id": "s",
+    "signalled": false,
+    "signed_out": false,
+    "stopped": false,
+    "summary": "",
+    "timed_out": false,
+    "turns": 0,
+  },
+  "steps": [],
+}
+`;
