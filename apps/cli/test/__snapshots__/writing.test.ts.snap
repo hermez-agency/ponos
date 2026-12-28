@@ -1,0 +1,2092 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > accounts 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > audit 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > base_repairs 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > base_waits 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > billing_holds 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > billing_waits 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > board_comments 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > board_pages 1`] = `
+[
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "00000000000000000000000000000001",
+    "properties": "{"Shelved":false}",
+    "title": "Sans projet",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "properties": "{}",
+    "title": "Boutique",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "ab558b132f614675b9e5eac712ec877b",
+    "properties": "{"Shelved": true}",
+    "title": "Archivé",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "goals",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "bc9adfb052ba40ee92bd997ff998d148",
+    "properties": "{"Projets": ["4aa818b6e2f14c7ba59097ba48f84a73"], "Statut": "En cours"}",
+    "title": "Vendre",
+    "trashed": 0,
+  },
+]
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > browser_holds 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > chats 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ci 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > claims 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > digests 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > forks 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > held 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > history 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > hook_events 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > hooks 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > idea_batches 1`] = `
+[
+  {
+    "cost_usd": 0.03,
+    "count": 3,
+    "created_at": "MOMENT",
+    "error": "",
+    "id": 1,
+    "model": "haiku",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "scope": "project",
+  },
+  {
+    "cost_usd": 0.01,
+    "count": 2,
+    "created_at": "MOMENT",
+    "error": "",
+    "id": 2,
+    "model": "haiku",
+    "project": "",
+    "scope": "global",
+  },
+]
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > idea_passes 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > idea_plan 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ideas 1`] = `
+[
+  {
+    "author": "",
+    "author_avatar": "",
+    "batch": 1,
+    "category": "ux",
+    "changed_at": "MOMENT",
+    "cost_usd": 0.01,
+    "created": "",
+    "created_at": "MOMENT",
+    "decided_at": null,
+    "description": "Pour voir.
+Vraiment.",
+    "detail": "{"where": "src", "done": ["Fait", "Testé"], "out": ["Le reste"]}",
+    "edited_at": null,
+    "edited_by": "",
+    "edited_by_avatar": "",
+    "id": 1,
+    "kind": "ticket",
+    "origin": "ponos",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "scope": "project",
+    "score": 55,
+    "status": "proposed",
+    "ticket": "",
+    "title": "Mode sombre",
+  },
+  {
+    "author": "",
+    "author_avatar": "",
+    "batch": 1,
+    "category": "ux",
+    "changed_at": "MOMENT",
+    "cost_usd": 0.01,
+    "created": "",
+    "created_at": "MOMENT",
+    "decided_at": null,
+    "description": "Pour voir.
+Vraiment.",
+    "detail": "{"where": "src", "done": ["Fait", "Testé"], "out": ["Le reste"]}",
+    "edited_at": null,
+    "edited_by": "",
+    "edited_by_avatar": "",
+    "id": 2,
+    "kind": "ticket",
+    "origin": "ponos",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "scope": "project",
+    "score": 55,
+    "status": "proposed",
+    "ticket": "",
+    "title": "Export CSV",
+  },
+  {
+    "author": "",
+    "author_avatar": "",
+    "batch": 1,
+    "category": "ux",
+    "changed_at": "MOMENT",
+    "cost_usd": 0.01,
+    "created": "",
+    "created_at": "MOMENT",
+    "decided_at": null,
+    "description": "Pour voir.
+Vraiment.",
+    "detail": "{"where": "src", "done": ["Fait", "Testé"], "out": ["Le reste"]}",
+    "edited_at": null,
+    "edited_by": "",
+    "edited_by_avatar": "",
+    "id": 3,
+    "kind": "ticket",
+    "origin": "ponos",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "scope": "project",
+    "score": 55,
+    "status": "proposed",
+    "ticket": "",
+    "title": "Tutoriel",
+  },
+  {
+    "author": "",
+    "author_avatar": "",
+    "batch": 2,
+    "category": "ux",
+    "changed_at": "MOMENT",
+    "cost_usd": 0.005,
+    "created": "",
+    "created_at": "MOMENT",
+    "decided_at": null,
+    "description": "Pour voir.
+Vraiment.",
+    "detail": "{"where": "src", "done": ["Fait", "Testé"], "out": ["Le reste"]}",
+    "edited_at": null,
+    "edited_by": "",
+    "edited_by_avatar": "",
+    "id": 4,
+    "kind": "project",
+    "origin": "ponos",
+    "project": "",
+    "scope": "global",
+    "score": 55,
+    "status": "proposed",
+    "ticket": "",
+    "title": "Un site",
+  },
+  {
+    "author": "",
+    "author_avatar": "",
+    "batch": 2,
+    "category": "ux",
+    "changed_at": "MOMENT",
+    "cost_usd": 0.005,
+    "created": "",
+    "created_at": "MOMENT",
+    "decided_at": null,
+    "description": "Pour voir.
+Vraiment.",
+    "detail": "{"where": "src", "done": ["Fait", "Testé"], "out": ["Le reste"]}",
+    "edited_at": null,
+    "edited_by": "",
+    "edited_by_avatar": "",
+    "id": 5,
+    "kind": "ticket",
+    "origin": "ponos",
+    "project": "",
+    "scope": "global",
+    "score": 55,
+    "status": "proposed",
+    "ticket": "",
+    "title": "Un journal",
+  },
+  {
+    "author": "",
+    "author_avatar": "",
+    "batch": null,
+    "category": "",
+    "changed_at": "MOMENT",
+    "cost_usd": null,
+    "created": "",
+    "created_at": "MOMENT",
+    "decided_at": null,
+    "description": "",
+    "detail": "{}",
+    "edited_at": null,
+    "edited_by": "",
+    "edited_by_avatar": "",
+    "id": 6,
+    "kind": "ticket",
+    "origin": "manual",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "scope": "project",
+    "score": null,
+    "status": "proposed",
+    "ticket": "",
+    "title": "Sans note",
+  },
+]
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > images 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > invitations 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > kind_switches 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > library_files 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > machine_openings 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > mcp_calls 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > mcp_clients 1`] = `
+[
+  {
+    "created_at": "MOMENT",
+    "id": "local-a8ef3e0c",
+    "name": "Lecteur",
+    "redirect_uris": "[]",
+    "secret": "",
+  },
+  {
+    "created_at": "MOMENT",
+    "id": "local-c88d9ce5",
+    "name": "Auteur",
+    "redirect_uris": "[]",
+    "secret": "",
+  },
+]
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > mcp_tokens 1`] = `
+[
+  {
+    "client": "local-a8ef3e0c",
+    "created_at": "MOMENT",
+    "detail": "{}",
+    "expires_at": null,
+    "hash": "DRAWN-1",
+    "id": 1,
+    "kind": "local",
+    "revoked_at": null,
+    "scope": "read",
+  },
+  {
+    "client": "local-c88d9ce5",
+    "created_at": "MOMENT",
+    "detail": "{}",
+    "expires_at": null,
+    "hash": "04131c84f108f910de9a022ba915cdb63a11bb53cf15f88a8a68adfc45097eea",
+    "id": 2,
+    "kind": "local",
+    "revoked_at": null,
+    "scope": "read write",
+  },
+]
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > memories 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > memory_options 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > mends 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > migrations 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "name": "runs_and_steps",
+  },
+  {
+    "at": "MOMENT",
+    "name": "steps_name_their_tool",
+  },
+  {
+    "at": "MOMENT",
+    "name": "history",
+  },
+  {
+    "at": "MOMENT",
+    "name": "claims",
+  },
+  {
+    "at": "MOMENT",
+    "name": "rebases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "conversations",
+  },
+  {
+    "at": "MOMENT",
+    "name": "waits",
+  },
+  {
+    "at": "MOMENT",
+    "name": "sync",
+  },
+  {
+    "at": "MOMENT",
+    "name": "images",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_their_model",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_the_model_they_ran",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas",
+  },
+  {
+    "at": "MOMENT",
+    "name": "mcp",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_say_who_wrote_them",
+  },
+  {
+    "at": "MOMENT",
+    "name": "held",
+  },
+  {
+    "at": "MOMENT",
+    "name": "project_settings",
+  },
+  {
+    "at": "MOMENT",
+    "name": "red_bases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "stops_have_a_cause",
+  },
+  {
+    "at": "MOMENT",
+    "name": "write_ups",
+  },
+  {
+    "at": "MOMENT",
+    "name": "mends",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_have_a_category",
+  },
+  {
+    "at": "MOMENT",
+    "name": "notifications",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ci",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_have_a_score",
+  },
+  {
+    "at": "MOMENT",
+    "name": "chats",
+  },
+  {
+    "at": "MOMENT",
+    "name": "transitions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "idea_passes",
+  },
+  {
+    "at": "MOMENT",
+    "name": "spending",
+  },
+  {
+    "at": "MOMENT",
+    "name": "stamps_print_the_file",
+  },
+  {
+    "at": "MOMENT",
+    "name": "occurrences",
+  },
+  {
+    "at": "MOMENT",
+    "name": "phases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "indexes_for_what_is_asked",
+  },
+  {
+    "at": "MOMENT",
+    "name": "sync_conflicts_by_page",
+  },
+  {
+    "at": "MOMENT",
+    "name": "billing_holds",
+  },
+  {
+    "at": "MOMENT",
+    "name": "digests",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_their_subtype",
+  },
+  {
+    "at": "MOMENT",
+    "name": "reworks",
+  },
+  {
+    "at": "MOMENT",
+    "name": "kind_switches",
+  },
+  {
+    "at": "MOMENT",
+    "name": "accounts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "push_subscriptions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "hooks",
+  },
+  {
+    "at": "MOMENT",
+    "name": "pr_reviews",
+  },
+  {
+    "at": "MOMENT",
+    "name": "pages_in_two_parts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_role_and_a_goal",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_attempts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "board_pages",
+  },
+  {
+    "at": "MOMENT",
+    "name": "markdown_board_is_gone",
+  },
+  {
+    "at": "MOMENT",
+    "name": "detached_sessions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "memories",
+  },
+  {
+    "at": "MOMENT",
+    "name": "library",
+  },
+  {
+    "at": "MOMENT",
+    "name": "notion_is_gone",
+  },
+  {
+    "at": "MOMENT",
+    "name": "skills",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_result",
+  },
+  {
+    "at": "MOMENT",
+    "name": "schedules_to_review",
+  },
+  {
+    "at": "MOMENT",
+    "name": "projectless",
+  },
+  {
+    "at": "MOMENT",
+    "name": "one_ticket_per_due_moment",
+  },
+  {
+    "at": "MOMENT",
+    "name": "network_retries",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_validation",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_branch_off",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_public_id",
+  },
+  {
+    "at": "MOMENT",
+    "name": "projects_can_be_shelved",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_wait",
+  },
+  {
+    "at": "MOMENT",
+    "name": "reviewed_heads",
+  },
+  {
+    "at": "MOMENT",
+    "name": "browser_holds",
+  },
+  {
+    "at": "MOMENT",
+    "name": "machine_openings",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ticket_moves",
+  },
+  {
+    "at": "MOMENT",
+    "name": "chats_can_be_renamed_by_hand",
+  },
+  {
+    "at": "MOMENT",
+    "name": "replies_are_capped",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_an_effort",
+  },
+  {
+    "at": "MOMENT",
+    "name": "workflows",
+  },
+  {
+    "at": "MOMENT",
+    "name": "workflows_are_launched_from_somewhere",
+  },
+]
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > network_retries 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > notifications 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > occurrences 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > phases 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > places 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos comment d87b09ced6c146ba89ec100c9432485d - 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "commented on Prêt #T-2",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos comment d87b09ced6c146ba89ec100c9432485d - 2`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "commented on Prêt #T-2",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos comment d87b09ced6c146ba89ec100c9432485d Une remarque. En deux morceaux. 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "commented on Prêt #T-2",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos diagnose --draft Un ticket de plus --project Boutique 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✓ diagnostic created (BOU-13), in the drafts — Un ticket de plus",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos diagnose Le bouton ne répond plus. 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✓ diagnostic created (T-3), ready: the runner starts it at its next place — Le bouton ne répond plus.",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos edit d87b09ced6c146ba89ec100c9432485d --after ceff8dd7a4a4463b9445a94dab80d55c 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Un autre titre #T-2: after changed",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos edit d87b09ced6c146ba89ec100c9432485d --body - 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Un autre titre #T-2: body changed",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos edit d87b09ced6c146ba89ec100c9432485d --priority 900 1`] = `
+{
+  "code": 1,
+  "err": [
+    "refused: a priority is a number from 0 to 100, not “900”",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos edit d87b09ced6c146ba89ec100c9432485d --title Un autre titre --priority 80 --type code --subtype bug 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Prêt #T-2: title, kind, subtype, priority changed",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos edit d87b09ced6c146ba89ec100c9432485d --title feat: Une chose --type code --subtype  1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Un autre titre #T-2: title, kind, subtype changed",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos edit d87b09ced6c146ba89ec100c9432485d 1`] = `
+{
+  "code": 2,
+  "err": [
+    "error: nothing to change: give at least one option",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos fix 8b86ca451693416db00ce4c1fc4cf9dc --choice garde la version de main 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Conflit #BOU-9: rebase, resolve and fix — back in ready",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos fix d87b09ced6c146ba89ec100c9432485d 1`] = `
+{
+  "code": 1,
+  "err": [
+    "refused: only a blocked ticket or one in review waits on a decision, not waiting",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos move d87b09ced6c146ba89ec100c9432485d draft 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Prêt #T-2: ready → draft",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos move d87b09ced6c146ba89ec100c9432485d nowhere 1`] = `
+{
+  "code": 2,
+  "err": [
+    "error: unknown status “nowhere” — one of blocked, cancelled, done, draft, paused, ready, review, running, validated, waiting",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos move d87b09ced6c146ba89ec100c9432485d paused 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "feat: Une chose #T-2: waiting → paused",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos move d87b09ced6c146ba89ec100c9432485d ready --from draft --at 2040-01-02 09:00 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Prêt #T-2: draft → waiting, scheduled for 2040-01-02TCLOCK+CLOCK",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos move d87b09ced6c146ba89ec100c9432485d ready --from review 1`] = `
+{
+  "code": 1,
+  "err": [
+    "refused: Prêt is in “draft”, not “review”",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos move d87b09ced6c146ba89ec100c9432485d review --at bientôt 1`] = `
+{
+  "code": 1,
+  "err": [
+    "refused: unreadable date “bientôt”: write it like "2026-11-21 CLOCK", "demain 9h", "tomorrow CLOCK", "lundi 9h", "+2h", "+2d"",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos move fbd824d853be46edb959bf022e3f71b2 done 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Doublon #BOU-7: blocked → done",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos on d87b09ced6c146ba89ec100c9432485d 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Un autre titre #T-2: on changed",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos on d87b09ced6c146ba89ec100c9432485d done Dis-le à l'équipe. 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Un autre titre #T-2: on changed",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos pause --until +2h 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Ponos is paused since CLOCK by terminal, until CLOCK",
+    "ponos resume   to start again",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos pause --until bientôt 1`] = `
+{
+  "code": 1,
+  "err": [
+    "refused: unreadable date “bientôt”: write it like "2026-11-21 CLOCK", "demain 9h", "tomorrow CLOCK", "lundi 9h", "+2h", "+2d"",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos resume 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Ponos resumed",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos resume 2`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Ponos is not paused.",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos resume d87b09ced6c146ba89ec100c9432485d 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "feat: Une chose #T-2: paused → waiting",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos resume d87b09ced6c146ba89ec100c9432485d 2`] = `
+{
+  "code": 1,
+  "err": [
+    "refused: feat: Une chose is in “waiting”, not “paused”",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos run 1`] = `
+{
+  "code": 1,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Ponos is paused since CLOCK by terminal, until CLOCK — nothing is run; \`ponos resume\` first",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos schedule d87b09ced6c146ba89ec100c9432485d --clear 1`] = `
+{
+  "code": 2,
+  "err": [
+    "usage: ponos schedule [-h] ticket when [when ...]",
+    "ponos schedule: error: the following arguments are required: when",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos schedule d87b09ced6c146ba89ec100c9432485d 2041-01-02 09:00 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Prêt #T-2: scheduled for 2041-01-02TCLOCK+CLOCK",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos schedule d87b09ced6c146ba89ec100c9432485d un jour 1`] = `
+{
+  "code": 1,
+  "err": [
+    "refused: unreadable date “un jour”: write it like "2026-11-21 CLOCK", "demain 9h", "tomorrow CLOCK", "lundi 9h", "+2h", "+2d"",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos show d87b09ced6c146ba89ec100c9432485d 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "feat: Une chose  #T-2 · waiting",
+    "  not before 2041-01-02TCLOCK+CLOCK",
+    "  after BOU-10 (blocked)",
+    "",
+    "Mission",
+    "",
+    "## But",
+    "",
+    "Faire.",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos status 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Services",
+    "  ! no systemd and no daemon — no ticket is taken until \`ponos daemon\` is started",
+    "  ! no daemon holds the places — \`ponos run\` starts what is ready, alone",
+    "  ✓ « On » prompts: 1.00 $ each, 3 generation(s) of chained tickets",
+    "  ✓ permissions: 4 done alone, 6 always asked",
+    "Board",
+    "    6  blocked",
+    "    4  review",
+    "    1  waiting",
+    "    1  progress",
+    "    1  ready",
+    "    1  done",
+    "Recent tickets",
+    "  none",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos stop --all --abandon 1`] = `
+{
+  "code": 2,
+  "err": [
+    "error: --all pauses every session: no ticket, no --abandon",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos stop d87b09ced6c146ba89ec100c9432485d 1`] = `
+{
+  "code": 1,
+  "err": [
+    "refused: T-2 is in “waiting”, nothing to stop",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos subtypes --backfill --all 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "0 code ticket(s) filled from their prefix",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos subtypes --backfill --dry-run 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "0 code ticket(s) would be filled from their prefix",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ponos subtypes --backfill 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "0 code ticket(s) filled from their prefix",
+    "",
+  ],
+}
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > pr_reviews 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > project_settings 1`] = `
+[
+  {
+    "name": "Boutique",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "settings": "{"ideas": false}",
+  },
+  {
+    "name": "Archivé",
+    "project": "ab558b132f614675b9e5eac712ec877b",
+    "settings": "{"ideas": true}",
+  },
+]
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > push_subscriptions 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > rebases 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > reply_log 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > reply_stops 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > reviewed_heads 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > reworks 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > runs 1`] = `
+[
+  {
+    "agent": "",
+    "chosen": 0,
+    "code": "",
+    "cost_usd": null,
+    "effort": "",
+    "ended_at": null,
+    "escalated": 0,
+    "id": 1,
+    "kind": "",
+    "log": "",
+    "model": "",
+    "parent": null,
+    "parent_position": null,
+    "project": "",
+    "reason": "",
+    "report": "",
+    "reported": "",
+    "session": "",
+    "started_at": "2026-11-09T12:00:00+00:00",
+    "status": null,
+    "subtype": "",
+    "ticket": "4b1a2212819e4b658beb6a83559a3faa",
+    "title": "x",
+  },
+]
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > schedule_slots 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > schedules_to_review 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > sessions 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > skill_files 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > skills 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > spending 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > steps 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ticket_after 1`] = `
+[
+  {
+    "after": "ceff8dd7a4a4463b9445a94dab80d55c",
+    "ticket": "d87b09ced6c146ba89ec100c9432485d",
+  },
+]
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ticket_comments 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 1,
+    "session": "",
+    "text": "✅ À relire — PR #7
+Ajoute un bouton.
+https://github.com/acme/shop/pull/7
+À vérifier : aucune capture prise
+À vérifier : le tarif est à relire",
+    "ticket": "32e4c35a19ee4b4ba9475b21b12c1147",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 2,
+    "session": "",
+    "text": "🙋 Bloqué
+deux choix
+Où ?
+1. Dokploy · 2. Vercel",
+    "ticket": "b094568600b84d89a68dbc455301dde0",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 3,
+    "session": "",
+    "text": "🙋 Bloqué
+deux choix
+Où ?
+1. Dokploy · 2. Vercel",
+    "ticket": "d04aa3c9ceb749848246e46c2f3f152e",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 4,
+    "session": "",
+    "text": "🙋 Bloqué
+deux choix
+Je ferme ce doublon ? → oui / non",
+    "ticket": "fbd824d853be46edb959bf022e3f71b2",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 5,
+    "session": "",
+    "text": "🙋 Bloqué
+Trop gros pour un ticket : deux choix
+On découpe ?
+1. Dokploy · 2. Vercel",
+    "ticket": "264488f1068f479e82347c4aab592307",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 6,
+    "session": "",
+    "text": "🙋 Bloqué — rien
+Les checks échouent encore.",
+    "ticket": "8b86ca451693416db00ce4c1fc4cf9dc",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 7,
+    "session": "",
+    "text": "🙋 Bloqué — rien
+Les checks échouent encore.",
+    "ticket": "ceff8dd7a4a4463b9445a94dab80d55c",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 8,
+    "session": "",
+    "text": "🙋 Bloqué — rien
+Les checks échouent encore.",
+    "ticket": "ecaeb41279634e06bf688281d6813737",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 9,
+    "session": "",
+    "text": "Répondu depuis la console.
+Une remarque. En deux morceaux.",
+    "ticket": "d87b09ced6c146ba89ec100c9432485d",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 10,
+    "session": "",
+    "text": "Répondu depuis la console.
+-",
+    "ticket": "d87b09ced6c146ba89ec100c9432485d",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 11,
+    "session": "",
+    "text": "Répondu depuis la console.
+-",
+    "ticket": "d87b09ced6c146ba89ec100c9432485d",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 12,
+    "session": "",
+    "text": "Répondu depuis CLI.
+Décision : rebaser, résoudre et corriger.
+Pull request : https://github.com/acme/shop/pull/7
+1. Récupère la base à jour et rebase cette branche dessus.
+2. Résous les conflits en gardant à la fois l'intention de ce ticket et ce qui a été fusionné sur la base depuis. Un conflit qui demande un choix que personne n'a donné ici : arrête-toi et pose-le, précisément (\`CATEGORY: conflict\`).
+3. Lance la CI locale, puis corrige les jobs rouges de la pull request d'après leurs logs (\`gh pr checks\`, \`gh run view --log-failed\`) : la vraie cause — ne désactive jamais un test, ne baisse jamais un seuil. Si le même job est rouge sur la base aussi, ce n'est pas cette pull request : dis-le, et ne la maquille pas pour le cacher.
+4. Commite : Ponos pousse la branche (force-with-lease) et le ticket reprend le circuit normal, validation puis fusion. Dans ton rapport, nomme les conflits résolus (fichiers) et les jobs corrigés, ou pourquoi c'était impossible.
+Pour le conflit : garde la version de main",
+    "ticket": "8b86ca451693416db00ce4c1fc4cf9dc",
+  },
+]
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ticket_counters 1`] = `
+[
+  {
+    "last": 13,
+    "prefix": "BOU",
+  },
+  {
+    "last": 3,
+    "prefix": "T",
+  },
+]
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ticket_moves 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "id": 1,
+    "new": "draft",
+    "old": "ready",
+    "ticket": "d87b09ced6c146ba89ec100c9432485d",
+  },
+  {
+    "at": "MOMENT",
+    "id": 2,
+    "new": "ready",
+    "old": "draft",
+    "ticket": "d87b09ced6c146ba89ec100c9432485d",
+  },
+  {
+    "at": "MOMENT",
+    "id": 3,
+    "new": "waiting",
+    "old": "ready",
+    "ticket": "d87b09ced6c146ba89ec100c9432485d",
+  },
+  {
+    "at": "MOMENT",
+    "id": 4,
+    "new": "ready",
+    "old": "blocked",
+    "ticket": "8b86ca451693416db00ce4c1fc4cf9dc",
+  },
+  {
+    "at": "MOMENT",
+    "id": 5,
+    "new": "done",
+    "old": "blocked",
+    "ticket": "fbd824d853be46edb959bf022e3f71b2",
+  },
+  {
+    "at": "MOMENT",
+    "id": 6,
+    "new": "paused",
+    "old": "waiting",
+    "ticket": "d87b09ced6c146ba89ec100c9432485d",
+  },
+  {
+    "at": "MOMENT",
+    "id": 7,
+    "new": "ready",
+    "old": "paused",
+    "ticket": "d87b09ced6c146ba89ec100c9432485d",
+  },
+  {
+    "at": "MOMENT",
+    "id": 8,
+    "new": "waiting",
+    "old": "ready",
+    "ticket": "d87b09ced6c146ba89ec100c9432485d",
+  },
+]
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ticket_prefixes 1`] = `
+[
+  {
+    "prefix": "BOU",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+  },
+]
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > ticket_results 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > tickets 1`] = `
+[
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "32e4c35a19ee4b4ba9475b21b12c1147",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 1,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "review",
+    "subtype": "",
+    "title": "Un bouton",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "f4900a63b7bc4462ba11c86fdfd8748c",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 2,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "review",
+    "subtype": "",
+    "title": "À valider",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "e95dc56026ff481e838b39617bd73c43",
+    "journal": "",
+    "kind": "writing",
+    "mission": "",
+    "model": "",
+    "number": 3,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "review",
+    "subtype": "",
+    "title": "Rédigé",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "4b1a2212819e4b658beb6a83559a3faa",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 4,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "progress",
+    "subtype": "",
+    "title": "En cours",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "b094568600b84d89a68dbc455301dde0",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 5,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Répondre",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "d04aa3c9ceb749848246e46c2f3f152e",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 6,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Choisir",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "fbd824d853be46edb959bf022e3f71b2",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 7,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "done",
+    "subtype": "",
+    "title": "Doublon",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "bc9adfb052ba40ee92bd997ff998d148",
+    "id": "264488f1068f479e82347c4aab592307",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 8,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Trop gros",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "merge.conflict-decision",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "8b86ca451693416db00ce4c1fc4cf9dc",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 9,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "https://github.com/acme/shop/pull/7",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "ready",
+    "subtype": "",
+    "title": "Conflit",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "ceff8dd7a4a4463b9445a94dab80d55c",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 10,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Planté",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "ecaeb41279634e06bf688281d6813737",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 11,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Abandon",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "4b673dad6def471fb3cb264f8784af08",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 1,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "T",
+    "priority": 50,
+    "progress": "",
+    "project": "00000000000000000000000000000001",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Mis de côté",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "5b8936b228b244a18ba0d43da66e5b42",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 12,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "review",
+    "subtype": "",
+    "title": "À valider aussi",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "d87b09ced6c146ba89ec100c9432485d",
+    "journal": "",
+    "kind": "code",
+    "mission": "## But
+
+Faire.",
+    "model": "",
+    "number": 2,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "T",
+    "priority": 80,
+    "progress": "",
+    "project": "00000000000000000000000000000001",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "2041-01-02T09:00+01:00",
+    "session": "",
+    "status": "waiting",
+    "subtype": "",
+    "title": "feat: Une chose",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "DRAWN-1",
+    "journal": "",
+    "kind": "diagnostic",
+    "mission": "## Mission
+
+Le bouton ne répond plus.",
+    "model": "",
+    "number": 3,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "T",
+    "priority": 50,
+    "progress": "",
+    "project": "00000000000000000000000000000001",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "ready",
+    "subtype": "",
+    "title": "Le bouton ne répond plus.",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "DRAWN-2",
+    "journal": "",
+    "kind": "diagnostic",
+    "mission": "## Mission
+
+Un ticket de plus",
+    "model": "",
+    "number": 13,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Un ticket de plus",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+]
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > transitions 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > waits 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > watched 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "depth": 0,
+    "status": "waiting",
+    "ticket": "d87b09ced6c146ba89ec100c9432485d",
+  },
+]
+`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > workflow_runs 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > workflow_steps 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > workflows 1`] = `[]`;
+
+exports[`on a board that is worked on > what writes says the same, and leaves the same board > write_ups 1`] = `[]`;

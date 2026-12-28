@@ -16,8 +16,9 @@ import { DatabaseSync } from "node:sqlite"
 import { expect } from "vitest"
 
 import type { Tooled } from "./comparing.ts"
+import { expectKept } from "./kept.ts"
 import { expectShaped } from "./shaped.ts"
-import { type Answer, ask, type Asked, builtConsole, type Home, pythonConsole, twin } from "./support.ts"
+import { type Answer, ask, type Asked, builtConsole, type Home, KNOWN, pythonConsole, twin } from "./support.ts"
 
 const MOMENT = /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d/
 /** An id, a digest or a key, alone or within a sentence. */
@@ -69,6 +70,7 @@ export class Pair {
 
   expectAlike(built: unknown, python: unknown, about: string): void {
     expect.soft(this.#paired(built, python, "built"), about).toEqual(this.#paired(python, built, "python"))
+    expectKept(built, about, [this.homes.built], KNOWN)
   }
 
   /** `value` with what was drawn named after the Python's, wherever `other` holds its pair. */

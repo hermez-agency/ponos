@@ -1,0 +1,142 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the board > a ticket being written is estimated alike:  > GET /api/estimate? 1`] = `
+{
+  "body": {
+    "estimate": null,
+  },
+  "headers": {
+    "cache-control": "no-store",
+    "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+    "content-type": "application/json",
+    "cross-origin-opener-policy": "same-origin",
+    "cross-origin-resource-policy": "same-origin",
+    "permissions-policy": "camera=(), geolocation=(), microphone=(self), payment=(), usb=()",
+    "referrer-policy": "no-referrer",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+  },
+  "status": 200,
+}
+`;
+
+exports[`the board > a ticket being written is estimated alike: project=2e794618f8164272a5e40e804b7295e0&subtype=bug&model=claude-haiku-4-5 > GET /api/estimate?project=2e794618f8164272a5e40e804b7295e0&subtype=bug&model=claude-haiku-4-5 1`] = `
+{
+  "body": {
+    "estimate": {
+      "basis": "project",
+      "cost": 1.25,
+      "cost_high": 1.48,
+      "seconds": "SECONDS",
+      "seconds_high": 3600,
+      "tickets": 7,
+    },
+  },
+  "headers": {
+    "cache-control": "no-store",
+    "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+    "content-type": "application/json",
+    "cross-origin-opener-policy": "same-origin",
+    "cross-origin-resource-policy": "same-origin",
+    "permissions-policy": "camera=(), geolocation=(), microphone=(self), payment=(), usb=()",
+    "referrer-policy": "no-referrer",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+  },
+  "status": 200,
+}
+`;
+
+exports[`the board > a ticket being written is estimated alike: project=2e794618f8164272a5e40e804b7295e0&type=code&subtype=bug > GET /api/estimate?project=2e794618f8164272a5e40e804b7295e0&type=code&subtype=bug 1`] = `
+{
+  "body": {
+    "estimate": {
+      "basis": "subtype",
+      "cost": 1.25,
+      "cost_high": 1.48,
+      "seconds": "SECONDS",
+      "seconds_high": 3600,
+      "tickets": 7,
+    },
+  },
+  "headers": {
+    "cache-control": "no-store",
+    "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+    "content-type": "application/json",
+    "cross-origin-opener-policy": "same-origin",
+    "cross-origin-resource-policy": "same-origin",
+    "permissions-policy": "camera=(), geolocation=(), microphone=(self), payment=(), usb=()",
+    "referrer-policy": "no-referrer",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+  },
+  "status": 200,
+}
+`;
+
+exports[`the board > a ticket being written is estimated alike: project=2e794618f8164272a5e40e804b7295e0&type=writing&subtype=bug > GET /api/estimate?project=2e794618f8164272a5e40e804b7295e0&type=writing&subtype=bug 1`] = `
+{
+  "body": {
+    "estimate": null,
+  },
+  "headers": {
+    "cache-control": "no-store",
+    "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+    "content-type": "application/json",
+    "cross-origin-opener-policy": "same-origin",
+    "cross-origin-resource-policy": "same-origin",
+    "permissions-policy": "camera=(), geolocation=(), microphone=(self), payment=(), usb=()",
+    "referrer-policy": "no-referrer",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+  },
+  "status": 200,
+}
+`;
+
+exports[`the board > a ticket being written is estimated alike: project=e3b42065a88f4a24893a7c0a58b0cdd9 > GET /api/estimate?project=e3b42065a88f4a24893a7c0a58b0cdd9 1`] = `
+{
+  "body": {
+    "estimate": null,
+  },
+  "headers": {
+    "cache-control": "no-store",
+    "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+    "content-type": "application/json",
+    "cross-origin-opener-policy": "same-origin",
+    "cross-origin-resource-policy": "same-origin",
+    "permissions-policy": "camera=(), geolocation=(), microphone=(self), payment=(), usb=()",
+    "referrer-policy": "no-referrer",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+  },
+  "status": 200,
+}
+`;
+
+exports[`the board > a ticket being written is estimated alike: type=code > GET /api/estimate?type=code 1`] = `
+{
+  "body": {
+    "estimate": {
+      "basis": "type",
+      "cost": 1.25,
+      "cost_high": 1.48,
+      "seconds": "SECONDS",
+      "seconds_high": 3600,
+      "tickets": 7,
+    },
+  },
+  "headers": {
+    "cache-control": "no-store",
+    "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+    "content-type": "application/json",
+    "cross-origin-opener-policy": "same-origin",
+    "cross-origin-resource-policy": "same-origin",
+    "permissions-policy": "camera=(), geolocation=(), microphone=(self), payment=(), usb=()",
+    "referrer-policy": "no-referrer",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+  },
+  "status": 200,
+}
+`;

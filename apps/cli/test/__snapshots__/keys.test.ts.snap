@@ -1,0 +1,367 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the keys > the console's token, its second factor, and a hook > ponos hook pre-tool-use --rules /home/salva/.cache/ponos/tmp/06b23653-17b6-448a-bd71-97f36b18acc8/ponos-db-DWGDU1/config/ponos/rules.json 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the console's token, its second factor, and a hook > ponos hook pre-tool-use --rules /home/salva/.cache/ponos/tmp/06b23653-17b6-448a-bd71-97f36b18acc8/ponos-db-DWGDU1/config/ponos/rules.json 2`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Garde-fou Ponos : un push forcé est interdit (garde-fou \`force_push\`). Cette règle est appliquée par Ponos, pas par le prompt : ne cherche pas à la contourner. Change de méthode, ou, si le ticket l'exige vraiment, termine bloqué en expliquant ce qu'il faudrait autoriser."}}",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the console's token, its second factor, and a hook > ponos machine totp --label moi 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Second factor of the Machine page",
+    "  secret: DRAWN",
+    "  otpauth://totp/Ponos:moi?secret=DRAWN&issuer=Ponos&digits=6&period=30",
+    "  add it to an authenticator app (the secret, or a QR code of the line above); kept in the vault as PONOS_MACHINE_TOTP, it is shown only now",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the console's token, its second factor, and a hook > ponos machine totp --off 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  the Machine page opens without a second factor now",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the console's token, its second factor, and a hook > ponos service run --print-token 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "DRAWN-1",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the console's token, its second factor, and a hook > ponos service run --print-token 2`] = `
+{
+  "code": 1,
+  "err": [
+    "error: the console runs on a configured token (PONOS_WEB_TOKEN) that is not readable here — a session is not given it. Read it where it is set.",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the keys of the MCP server are drawn, listed and taken back > ponos mcp 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Connect",
+    "  https://ponos.example/mcp  — claude.ai, Claude Desktop: paste it as a custom connector",
+    "  http://127.0.0.1:8787/mcp",
+    "  claude mcp add --transport http ponos http://127.0.0.1:8787/mcp  — then /mcp, Authenticate",
+    "Clients",
+    "  local-CLIENT             Un agent                 read  MOMENT",
+    "  44HFmRL-n3Fr6_jauEG7X4_z   claude.ai                no live key  MOMENT",
+    "  local-CLIENT             Auteur                   read write  MOMENT",
+    "  local-CLIENT             Lecteur                  read  MOMENT",
+    "  local-CLIENT             Claude Code              read write  MOMENT",
+    "Last writes",
+    "  none yet",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the keys of the MCP server are drawn, listed and taken back > ponos mcp list -n 1 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Connect",
+    "  https://ponos.example/mcp  — claude.ai, Claude Desktop: paste it as a custom connector",
+    "  http://127.0.0.1:8787/mcp",
+    "  claude mcp add --transport http ponos http://127.0.0.1:8787/mcp  — then /mcp, Authenticate",
+    "Clients",
+    "  local-CLIENT             Un agent                 read  MOMENT",
+    "  44HFmRL-n3Fr6_jauEG7X4_z   claude.ai                no live key  MOMENT",
+    "  local-CLIENT             Auteur                   read write  MOMENT",
+    "  local-CLIENT             Lecteur                  read  MOMENT",
+    "  local-CLIENT             Claude Code              read write  MOMENT",
+    "Last writes",
+    "  none yet",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the keys of the MCP server are drawn, listed and taken back > ponos mcp revoke personne 1`] = `
+{
+  "code": 1,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✗ no MCP client personne",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the keys of the MCP server are drawn, listed and taken back > ponos mcp token --name Un agent --read-only 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✓ token for Un agent (read) — client local-CLIENT",
+    "",
+    "  DRAWN",
+    "",
+    "Shown once, and kept only as a digest — for a client that cannot sign in itself:",
+    "  claude mcp add --transport http ponos http://127.0.0.1:8787/mcp --header "Authorization: Bearer DRAWN"",
+    "Claude Code needs none: claude mcp add --transport http ponos http://127.0.0.1:8787/mcp",
+    "Take it back with: ponos mcp revoke local-CLIENT",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the keys of the MCP server are drawn, listed and taken back > ponos mcp token 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✓ token for Claude Code (read write) — client local-CLIENT",
+    "",
+    "  DRAWN",
+    "",
+    "Shown once, and kept only as a digest — for a client that cannot sign in itself:",
+    "  claude mcp add --transport http ponos http://127.0.0.1:8787/mcp --header "Authorization: Bearer DRAWN"",
+    "Claude Code needs none: claude mcp add --transport http ponos http://127.0.0.1:8787/mcp",
+    "Take it back with: ponos mcp revoke local-CLIENT",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the keys of the MCP server are drawn, listed and taken back > ponos service run --sign-out-everywhere 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✓ every browser signed in to the console is signed out — the token still opens it",
+    "  ✓ every connector signed in over OAuth is signed out — 0 key(s) taken back",
+    "  still good, drawn with ponos mcp token: local-CLIENT Un agent  — ponos mcp revoke local-CLIENT",
+    "  still good, drawn with ponos mcp token: local-CLIENT Auteur  — ponos mcp revoke local-CLIENT",
+    "  still good, drawn with ponos mcp token: local-CLIENT Lecteur  — ponos mcp revoke local-CLIENT",
+    "  still good, drawn with ponos mcp token: local-CLIENT Claude Code  — ponos mcp revoke local-CLIENT",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the vault is told the same, and a value is never said back > ponos vault 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Vault",
+    "  key: HOME/config/ponos/vault.key",
+    "  NPM_TOKEN                token  Été & Co …3456  used: MOMENT",
+    "  UMAMI                    login  every project …asse  used: never",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the vault is told the same, and a value is never said back > ponos vault list 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Vault",
+    "  key: HOME/config/ponos/vault.key",
+    "  NPM_TOKEN                token  Été & Co …3456  used: MOMENT",
+    "  STRIPE_KEY               token  Été & Co …long  used: never",
+    "                           STRIPE_KEY_URL: https://stripe.com",
+    "  UMAMI                    login  every project …asse  used: never",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the vault is told the same, and a value is never said back > ponos vault rm SITE --yes 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✓ SITE: removed",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the vault is told the same, and a value is never said back > ponos vault rm SITE --yes 2`] = `
+{
+  "code": 1,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✗ no such entry in the vault",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the vault is told the same, and a value is never said back > ponos vault rm SITE 1`] = `
+{
+  "code": 1,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✗ removing an entry is for good: --yes to say so without a terminal",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the vault is told the same, and a value is never said back > ponos vault rotate 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✓ 3 entries sealed again under a new key — the old one opens nothing",
+    "  kept in HOME/config/ponos/vault.key",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the vault is told the same, and a value is never said back > ponos vault set COURT 1`] = `
+{
+  "code": 1,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✗ value: The value needs at least 6 characters: shorter, Ponos could not mask it in what a session writes.",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the vault is told the same, and a value is never said back > ponos vault set PONOS_WEB_TOKEN 1`] = `
+{
+  "code": 1,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✗ name: PONOS_WEB_TOKEN is Ponos's own and never given to a project: choose another name.",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the vault is told the same, and a value is never said back > ponos vault set STRIPE_KEY 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✓ STRIPE_KEY: value replaced",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the vault is told the same, and a value is never said back > ponos vault set TARD --expires demain 1`] = `
+{
+  "code": 1,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✗ expires: demain is not a date: write it YYYY-MM-DD.",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the vault is told the same, and a value is never said back > ponos vault set site --kind login --all-projects 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✓ SITE: kept, for every project",
+    "  a session sees SITE_USER, SITE_PASSWORD",
+    "",
+  ],
+}
+`;
+
+exports[`the keys > the vault is told the same, and a value is never said back > ponos vault set stripe key --project Été & Co --description Payer --url https://stripe.com 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✓ STRIPE_KEY: kept, for Été & Co",
+    "  a session sees STRIPE_KEY",
+    "",
+  ],
+}
+`;

@@ -1,0 +1,63 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`without a channel, or a token to pair, it says the same as the installed one > ponos notify --digest 1`] = `
+{
+  "code": 1,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ! no channel configured",
+    "  [notify.telegram] token + chat, or [notify.slack] token + channel",
+    "  ponos config   to fill them in",
+    "  ponos notify --pair   to find your Telegram chat id",
+    "",
+  ],
+}
+`;
+
+exports[`without a channel, or a token to pair, it says the same as the installed one > ponos notify --pair 1`] = `
+{
+  "code": 1,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✗ [notify.telegram] token is not set",
+    "  @BotFather → /newbot → paste the token into the configuration",
+    "",
+  ],
+}
+`;
+
+exports[`without a channel, or a token to pair, it says the same as the installed one > ponos notify 1`] = `
+{
+  "code": 1,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ! no channel configured",
+    "  [notify.telegram] token + chat, or [notify.slack] token + channel",
+    "  ponos config   to fill them in",
+    "  ponos notify --pair   to find your Telegram chat id",
+    "",
+  ],
+}
+`;
+
+exports[`without a channel, or a token to pair, it says the same as the installed one > ponos notify bonjour 1`] = `
+{
+  "code": 1,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ! no channel configured",
+    "  [notify.telegram] token + chat, or [notify.slack] token + channel",
+    "  ponos config   to fill them in",
+    "  ponos notify --pair   to find your Telegram chat id",
+    "",
+  ],
+}
+`;

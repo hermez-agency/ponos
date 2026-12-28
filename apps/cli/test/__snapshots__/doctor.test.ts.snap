@@ -1,0 +1,69 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`--tighten closes the state directory, whatever the configuration says > ponos doctor --tighten 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✓ HOME/state/ponos: 2 entries tightened — modes only, nothing removed",
+    "",
+  ],
+}
+`;
+
+exports[`a configuration that does not read stops it, with the line at fault > ponos doctor 1`] = `
+{
+  "code": 2,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Configuration",
+    "  ✗ HOME/config/ponos/config.toml, line 2: runner.max_concurent is not a key of config.toml (did you mean runner.max_concurrent?) — ponos config converts a file an older version wrote",
+    "",
+  ],
+}
+`;
+
+exports[`a configuration that does not read stops it, with the line at fault > ponos doctor 2`] = `
+{
+  "code": 2,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Configuration",
+    "  ✗ HOME/config/ponos/config.toml, line 4: web.port = 'eighty' — Input should be a valid integer, unable to parse string as an integer",
+    "",
+  ],
+}
+`;
+
+exports[`a database of a newer Ponos is the one thing said, and how to go back > ponos list 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "No ticket ready.",
+    "",
+  ],
+}
+`;
+
+exports[`the same checks, in the same words, with the same verdict > ponos vault set DEPLOY_KEY 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✓ DEPLOY_KEY: kept, for no project yet",
+    "  a session sees DEPLOY_KEY",
+    "",
+  ],
+}
+`;

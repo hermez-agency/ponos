@@ -1,0 +1,622 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a browser is told the same, and after a cut what it missed and nothing twice > cache-control 1`] = `"no-store"`;
+
+exports[`a browser is told the same, and after a cut what it missed and nothing twice > content-type 1`] = `"text/event-stream; charset=utf-8"`;
+
+exports[`a browser is told the same, and after a cut what it missed and nothing twice > how long to wait before coming back 1`] = `true`;
+
+exports[`a browser is told the same, and after a cut what it missed and nothing twice > the end of a session 1`] = `
+{
+  "notifications": {
+    "event": "notifications",
+    "items": [
+      {
+        "at": "MOMENT",
+        "count": 1,
+        "id": 2,
+        "kind": "blocked",
+        "read": false,
+        "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+        "title": "Ticket 2 — « prêt »",
+      },
+      {
+        "at": "MOMENT",
+        "count": 1,
+        "id": 1,
+        "kind": "review",
+        "read": true,
+        "ticket": "131dff62720b46d194a47d2813d2e212",
+        "title": "Ticket 1",
+      },
+    ],
+    "kind": "notifications",
+    "unread": 1,
+  },
+  "pause": {
+    "event": "pause",
+    "kind": "pause",
+    "pause": {
+      "by": "Salva",
+      "mode": "drain",
+      "since": "MOMENT",
+      "stopped": [],
+      "until": "",
+    },
+  },
+  "sessions": {
+    "event": "sessions",
+    "kind": "sessions",
+    "sessions": [],
+  },
+}
+`;
+
+exports[`a browser is told the same, and after a cut what it missed and nothing twice > the states 1`] = `
+{
+  "notifications": {
+    "event": "notifications",
+    "items": [
+      {
+        "at": "MOMENT",
+        "count": 1,
+        "id": 2,
+        "kind": "blocked",
+        "read": false,
+        "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+        "title": "Ticket 2 — « prêt »",
+      },
+      {
+        "at": "MOMENT",
+        "count": 1,
+        "id": 1,
+        "kind": "review",
+        "read": true,
+        "ticket": "131dff62720b46d194a47d2813d2e212",
+        "title": "Ticket 1",
+      },
+    ],
+    "kind": "notifications",
+    "unread": 1,
+  },
+  "pause": {
+    "event": "pause",
+    "kind": "pause",
+    "pause": {
+      "by": "Salva",
+      "mode": "drain",
+      "since": "MOMENT",
+      "stopped": [],
+      "until": "",
+    },
+  },
+  "sessions": {
+    "event": "sessions",
+    "kind": "sessions",
+    "sessions": [
+      {
+        "log": "20261224-120000-1a2b3c4d.jsonl",
+        "source": "DRAWN-1",
+      },
+    ],
+  },
+}
+`;
+
+exports[`a browser is told the same, and after a cut what it missed and nothing twice > the states, whatever was seen 1`] = `
+{
+  "notifications": {
+    "event": "notifications",
+    "items": [
+      {
+        "at": "MOMENT",
+        "count": 1,
+        "id": 2,
+        "kind": "blocked",
+        "read": false,
+        "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+        "title": "Ticket 2 — « prêt »",
+      },
+      {
+        "at": "MOMENT",
+        "count": 1,
+        "id": 1,
+        "kind": "review",
+        "read": true,
+        "ticket": "131dff62720b46d194a47d2813d2e212",
+        "title": "Ticket 1",
+      },
+    ],
+    "kind": "notifications",
+    "unread": 1,
+  },
+  "pause": {
+    "event": "pause",
+    "kind": "pause",
+    "pause": {
+      "by": "Salva",
+      "mode": "drain",
+      "since": "MOMENT",
+      "stopped": [],
+      "until": "",
+    },
+  },
+  "sessions": {
+    "event": "sessions",
+    "kind": "sessions",
+    "sessions": [
+      {
+        "log": "20261224-120000-1a2b3c4d.jsonl",
+        "source": "DRAWN-1",
+      },
+    ],
+  },
+}
+`;
+
+exports[`a browser is told the same, and after a cut what it missed and nothing twice > the states, whatever was seen 2`] = `
+{
+  "notifications": {
+    "event": "notifications",
+    "items": [
+      {
+        "at": "MOMENT",
+        "count": 1,
+        "id": 2,
+        "kind": "blocked",
+        "read": false,
+        "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+        "title": "Ticket 2 — « prêt »",
+      },
+      {
+        "at": "MOMENT",
+        "count": 1,
+        "id": 1,
+        "kind": "review",
+        "read": true,
+        "ticket": "131dff62720b46d194a47d2813d2e212",
+        "title": "Ticket 1",
+      },
+    ],
+    "kind": "notifications",
+    "unread": 1,
+  },
+  "pause": {
+    "event": "pause",
+    "kind": "pause",
+    "pause": {
+      "by": "Salva",
+      "mode": "drain",
+      "since": "MOMENT",
+      "stopped": [],
+      "until": "",
+    },
+  },
+  "sessions": {
+    "event": "sessions",
+    "kind": "sessions",
+    "sessions": [
+      {
+        "log": "20261224-120000-1a2b3c4d.jsonl",
+        "source": "DRAWN-1",
+      },
+    ],
+  },
+}
+`;
+
+exports[`a browser is told the same, and after a cut what it missed and nothing twice > the status 1`] = `200`;
+
+exports[`a browser is told the same, and after a cut what it missed and nothing twice > the steps 1`] = `
+[
+  {
+    "detail": "",
+    "event": "step",
+    "kind": "step",
+    "label": "Je lis le ticket.
+Puis les tests.",
+    "log": "20261224-120000-1a2b3c4d.jsonl",
+    "said": true,
+    "source": "DRAWN-1",
+  },
+  {
+    "detail": "pnpm test",
+    "event": "step",
+    "kind": "step",
+    "label": "Bash",
+    "log": "20261224-120000-1a2b3c4d.jsonl",
+    "said": false,
+    "source": "DRAWN-1",
+  },
+]
+`;
+
+exports[`a browser is told the same, and after a cut what it missed and nothing twice > the steps of a new tab 1`] = `0`;
+
+exports[`a browser is told the same, and after a cut what it missed and nothing twice > what was missed 1`] = `
+[
+  {
+    "detail": "echo ••••",
+    "event": "step",
+    "kind": "step",
+    "label": "Bash",
+    "log": "20261224-120000-1a2b3c4d.jsonl",
+    "said": false,
+    "source": "DRAWN-1",
+  },
+  {
+    "detail": "",
+    "event": "step",
+    "kind": "step",
+    "label": "Reste une étape.",
+    "log": "20261224-120000-1a2b3c4d.jsonl",
+    "said": true,
+    "source": "DRAWN-1",
+  },
+]
+`;
+
+exports[`a browser is told the same, and after a cut what it missed and nothing twice > what was missed 2`] = `
+[
+  {
+    "detail": "echo ••••",
+    "event": "step",
+    "kind": "step",
+    "label": "Bash",
+    "log": "20261224-120000-1a2b3c4d.jsonl",
+    "said": false,
+    "source": "DRAWN-1",
+  },
+  {
+    "detail": "",
+    "event": "step",
+    "kind": "step",
+    "label": "Reste une étape.",
+    "log": "20261224-120000-1a2b3c4d.jsonl",
+    "said": true,
+    "source": "DRAWN-1",
+  },
+]
+`;
+
+exports[`a browser is told the same, and after a cut what it missed and nothing twice > x-accel-buffering 1`] = `"no"`;
+
+exports[`what is written from one tab is told to the others > DELETE /api/library/1 1`] = `
+{
+  "body": {
+    "count": 2,
+    "files": [
+      {
+        "created": "MOMENT",
+        "description": "",
+        "id": 2,
+        "kind": "document",
+        "name": "notes.txt",
+        "path": "HOME/state/ponos/library/DRAWN-1-notes.txt",
+        "project_names": [],
+        "projects": [],
+        "size": 5,
+        "tags": [
+          "été",
+          "zoo",
+        ],
+        "type": "text/plain",
+        "updated": "MOMENT",
+      },
+      {
+        "created": "MOMENT",
+        "description": "Le logo",
+        "id": 3,
+        "kind": "image",
+        "name": "logo.png",
+        "path": "HOME/state/ponos/library/DRAWN-2-logo.png",
+        "project_names": [],
+        "projects": [],
+        "size": 40,
+        "tags": [],
+        "type": "image/png",
+        "updated": "MOMENT",
+      },
+    ],
+    "max_mb": 50,
+    "tags": [
+      "zoo",
+      "été",
+    ],
+    "total": 45,
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`what is written from one tab is told to the others > POST /api/context 1`] = `
+{
+  "body": {
+    "ok": true,
+    "text": "Court.",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`what is written from one tab is told to the others > POST /api/memories 1`] = `
+{
+  "body": {
+    "auto_accept": false,
+    "capacity": 3000,
+    "importable": 0,
+    "kinds": [
+      "person",
+      "preference",
+      "project",
+      "reference",
+    ],
+    "limit": 300,
+    "memories": [
+      {
+        "created": "MOMENT",
+        "id": 1,
+        "kind": "project",
+        "scope": "8accf913836c4659a9a79903d3fa4cf5",
+        "scope_name": "Été & Co",
+        "source": "manual",
+        "source_ref": "",
+        "status": "accepted",
+        "text": "Le dépôt se teste avec pnpm.",
+        "updated": "MOMENT",
+      },
+      {
+        "created": "MOMENT",
+        "id": 2,
+        "kind": "preference",
+        "scope": "",
+        "scope_name": "",
+        "source": "manual",
+        "source_ref": "",
+        "status": "accepted",
+        "text": "Salva préfère les phrases courtes.",
+        "updated": "MOMENT",
+      },
+      {
+        "created": "MOMENT",
+        "id": 3,
+        "kind": "preference",
+        "scope": "",
+        "scope_name": "",
+        "source": "manual",
+        "source_ref": "",
+        "status": "accepted",
+        "text": "Un fait.",
+        "updated": "MOMENT",
+      },
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`what is written from one tab is told to the others > POST /api/memories/import 1`] = `
+{
+  "body": {
+    "auto_accept": true,
+    "capacity": 3000,
+    "importable": 0,
+    "imported": 0,
+    "kinds": [
+      "person",
+      "preference",
+      "project",
+      "reference",
+    ],
+    "limit": 300,
+    "memories": [
+      {
+        "created": "MOMENT",
+        "id": 1,
+        "kind": "project",
+        "scope": "8accf913836c4659a9a79903d3fa4cf5",
+        "scope_name": "Été & Co",
+        "source": "manual",
+        "source_ref": "",
+        "status": "accepted",
+        "text": "Le dépôt se teste avec pnpm.",
+        "updated": "MOMENT",
+      },
+      {
+        "created": "MOMENT",
+        "id": 2,
+        "kind": "preference",
+        "scope": "",
+        "scope_name": "",
+        "source": "manual",
+        "source_ref": "",
+        "status": "accepted",
+        "text": "Salva préfère les phrases courtes.",
+        "updated": "MOMENT",
+      },
+      {
+        "created": "MOMENT",
+        "id": 3,
+        "kind": "preference",
+        "scope": "",
+        "scope_name": "",
+        "source": "manual",
+        "source_ref": "",
+        "status": "accepted",
+        "text": "Un fait.",
+        "updated": "MOMENT",
+      },
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`what is written from one tab is told to the others > POST /api/memories/options 1`] = `
+{
+  "body": {
+    "auto_accept": true,
+    "capacity": 3000,
+    "importable": 0,
+    "kinds": [
+      "person",
+      "preference",
+      "project",
+      "reference",
+    ],
+    "limit": 300,
+    "memories": [
+      {
+        "created": "MOMENT",
+        "id": 1,
+        "kind": "project",
+        "scope": "8accf913836c4659a9a79903d3fa4cf5",
+        "scope_name": "Été & Co",
+        "source": "manual",
+        "source_ref": "",
+        "status": "accepted",
+        "text": "Le dépôt se teste avec pnpm.",
+        "updated": "MOMENT",
+      },
+      {
+        "created": "MOMENT",
+        "id": 2,
+        "kind": "preference",
+        "scope": "",
+        "scope_name": "",
+        "source": "manual",
+        "source_ref": "",
+        "status": "accepted",
+        "text": "Salva préfère les phrases courtes.",
+        "updated": "MOMENT",
+      },
+      {
+        "created": "MOMENT",
+        "id": 3,
+        "kind": "preference",
+        "scope": "",
+        "scope_name": "",
+        "source": "manual",
+        "source_ref": "",
+        "status": "accepted",
+        "text": "Un fait.",
+        "updated": "MOMENT",
+      },
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`what is written from one tab is told to the others > POST /api/notifications/read 1`] = `
+{
+  "body": {
+    "items": [
+      {
+        "at": "MOMENT",
+        "count": 1,
+        "id": 2,
+        "kind": "blocked",
+        "read": true,
+        "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+        "title": "Ticket 2 — « prêt »",
+      },
+      {
+        "at": "MOMENT",
+        "count": 1,
+        "id": 1,
+        "kind": "review",
+        "read": true,
+        "ticket": "131dff62720b46d194a47d2813d2e212",
+        "title": "Ticket 1",
+      },
+    ],
+    "unread": 0,
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`what is written from one tab is told to the others > POST /api/runner/resume 1`] = `
+{
+  "body": {
+    "pause": null,
+    "ready": 1,
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`what is written from one tab is told to the others > the news 1`] = `
+[
+  {
+    "event": "context",
+    "kind": "context",
+    "saved": true,
+  },
+  {
+    "event": "memory",
+    "id": 3,
+    "kind": "memory",
+  },
+  {
+    "auto_accept": true,
+    "event": "memory",
+    "kind": "memory",
+  },
+  {
+    "event": "memory",
+    "imported": 0,
+    "kind": "memory",
+  },
+  {
+    "event": "library",
+    "id": 1,
+    "kind": "library",
+  },
+  {
+    "event": "notifications",
+    "items": [
+      {
+        "at": "MOMENT",
+        "count": 1,
+        "id": 2,
+        "kind": "blocked",
+        "read": true,
+        "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+        "title": "Ticket 2 — « prêt »",
+      },
+      {
+        "at": "MOMENT",
+        "count": 1,
+        "id": 1,
+        "kind": "review",
+        "read": true,
+        "ticket": "131dff62720b46d194a47d2813d2e212",
+        "title": "Ticket 1",
+      },
+    ],
+    "kind": "notifications",
+    "unread": 0,
+  },
+  {
+    "event": "pause",
+    "kind": "pause",
+    "pause": null,
+  },
+]
+`;

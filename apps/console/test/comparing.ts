@@ -2,8 +2,9 @@
 
 import { expect } from "vitest"
 
+import { expectKept } from "./kept.ts"
 import { expectShaped } from "./shaped.ts"
-import { type Answer, ask, type Asked, builtConsole, type Home, pythonConsole } from "./support.ts"
+import { type Answer, ask, type Asked, builtConsole, type Home, KNOWN, pythonConsole } from "./support.ts"
 
 /** What the connection says of itself, and not the console of its answer. */
 const OF_THE_WIRE = ["date", "content-length", "connection", "keep-alive", "transfer-encoding"]
@@ -68,6 +69,7 @@ export async function both({ python, built }: Pair, method: string, path: string
   const asked = (address: string) => ask(address, method, path, typeof said === "function" ? said(address) : said)
   const [theirs, ours] = await Promise.all([asked(python), asked(built)])
   expect(alike(ours, built, drawn), `${method} ${path}`).toEqual(alike(theirs, python, drawn))
+  expectKept(alike(ours, built, drawn), `${method} ${path}`, [], KNOWN)
   expectShaped(method, path, ours)
   return { python: theirs, built: ours }
 }
@@ -93,6 +95,7 @@ export async function called({ python, built }: Pair, key: string, name: string,
   }
   const [theirs, ours] = await Promise.all([asked(python), asked(built)])
   expect(ours.seen, `${name} ${JSON.stringify(args)}`).toEqual(theirs.seen)
+  expectKept(ours.seen, `${name} ${JSON.stringify(args)}`, [], KNOWN)
   return (ours.answer.body as { result: Tooled }).result
 }
 

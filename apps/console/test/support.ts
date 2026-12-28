@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from "node:child_process"
 import { once } from "node:events"
-import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { createServer, request } from "node:http"
 import { dirname, join } from "node:path"
 import { text as whole } from "node:stream/consumers"
@@ -31,10 +31,26 @@ export function twin(at: Home): Home {
   return { ...other, environment: { ...at.environment, ...other.environment } }
 }
 
-/** The board filled by the functions of the Python that fill a real one: the ids it drew. */
+const BOARDS = join(import.meta.dirname, "boards")
+
+/**
+ * A board as the last Python version left it, unpacked into that home: what it says of the ids
+ * it drew. `cards` has one card of each sort, and `waiting` tickets that wait for somebody. An
+ * installation that crosses to this Ponos brings one of these, so none is ever written again.
+ */
 export function seed(at: Home, what: "seed" | "cards" | "waiting" = "seed"): Record<string, string> & { files: number[] } {
-  return JSON.parse(execFileSync(PYTHON_PATH, [SCRIPT, what], { env: at.environment, encoding: "utf8" }))
+  execFileSync("tar", ["-xzf", join(BOARDS, `${what}.tar.gz`), "-C", dirname(dirname(at.state))])
+  return JSON.parse(readFileSync(join(BOARDS, `${what}.json`), "utf8"))
 }
+
+/** Every id and key those boards hold: the same at each run. */
+export const KNOWN: ReadonlySet<string> = new Set(
+  ["seed", "cards", "waiting"].flatMap((what) => {
+    const files = execFileSync("tar", ["-xzOf", join(BOARDS, `${what}.tar.gz`)], { maxBuffer: 2 ** 26, encoding: "latin1" })
+    const drawn = readFileSync(join(BOARDS, `${what}.json`), "utf8")
+    return `${files}\n${drawn}`.match(/(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])|[\w-]{12,}/g) ?? []
+  }),
+)
 
 async function started(command: string, args: string[], environment: Record<string, string>) {
   const child = spawn(command, args, { cwd: CONSOLE, env: environment, stdio: ["ignore", "pipe", "ignore"] })

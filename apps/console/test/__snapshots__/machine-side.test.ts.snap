@@ -1,0 +1,4184 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Ponos's own browser > what it keeps for each project, and those running, driven from here > /api/browser 1`] = `
+{
+  "live": [
+    {
+      "at": "2026-11-09T10:00:00+00:00",
+      "id": "person-beta",
+      "person": true,
+      "project": "beta",
+      "ticket": "",
+      "title": "Un site",
+      "url": "https://x",
+      "waiting": "",
+    },
+  ],
+  "profiles": [
+    {
+      "project": "beta",
+      "sites": [
+        "example.com",
+      ],
+      "slug": "beta",
+      "updated": "MOMENT",
+    },
+    {
+      "project": "",
+      "sites": [
+        "example.com",
+      ],
+      "slug": "parti",
+      "updated": "MOMENT",
+    },
+  ],
+}
+`;
+
+exports[`Ponos's own browser > what it keeps for each project, and those running, driven from here > /api/browser/reset 1`] = `
+{
+  "live": [
+    {
+      "at": "2026-11-09T10:00:00+00:00",
+      "id": "person-beta",
+      "person": true,
+      "project": "beta",
+      "ticket": "",
+      "title": "Un site",
+      "url": "https://x",
+      "waiting": "",
+    },
+  ],
+  "profiles": [
+    {
+      "project": "",
+      "sites": [
+        "example.com",
+      ],
+      "slug": "parti",
+      "updated": "MOMENT",
+    },
+  ],
+}
+`;
+
+exports[`Ponos's own browser > what it keeps for each project, and those running, driven from here > GET /api/browser/live/nobody/screen 1`] = `
+{
+  "body": {
+    "error": "no such browser",
+  },
+  "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`Ponos's own browser > what it keeps for each project, and those running, driven from here > GET /api/browser/live/person-beta/screen 1`] = `
+{
+  "body": "not really a picture",
+  "status": 200,
+  "type": "image/png",
+  "waits": false,
+}
+`;
+
+exports[`Ponos's own browser > what it keeps for each project, and those running, driven from here > POST /api/browser/live 1`] = `
+{
+  "body": {
+    "error": "say which project's profile to open",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`Ponos's own browser > what it keeps for each project, and those running, driven from here > POST /api/browser/live/nobody 1`] = `
+{
+  "body": {
+    "error": "no such browser",
+  },
+  "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`Ponos's own browser > what it keeps for each project, and those running, driven from here > POST /api/browser/live/person-beta 1`] = `
+{
+  "body": {
+    "ok": true,
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`Ponos's own browser > what it keeps for each project, and those running, driven from here > POST /api/browser/live/person-beta 2`] = `
+{
+  "body": {
+    "ok": true,
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`Ponos's own browser > what it keeps for each project, and those running, driven from here > POST /api/browser/live/person-beta 3`] = `
+{
+  "body": {
+    "error": "an action is one of click, type, press, goto, scroll, close",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`Ponos's own browser > what it keeps for each project, and those running, driven from here > POST /api/browser/live/person-beta 4`] = `
+{
+  "body": {
+    "error": "x: Input should be a valid number, unable to parse string as a number",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`Ponos's own browser > what it keeps for each project, and those running, driven from here > POST /api/browser/reset 1`] = `
+{
+  "body": {
+    "error": "say which project's profile to reset",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub App > a trip starts from one of two pages > POST /api/github/connect 1`] = `
+{
+  "body": {
+    "error": "origin: Input should be 'setup' or 'settings'",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub App > a trip starts from one of two pages > POST /api/github/connect 2`] = `
+{
+  "body": {
+    "error": "organisation: Input should be a valid string",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub App > made in one trip, whose way back is good once and leads where it started > GET /api/github 1`] = `
+{
+  "body": {
+    "apps": [
+      {
+        "error": "",
+        "install_url": "http://127.0.0.1:44533/apps/ponos-laptop/installations/new?state=settings",
+        "installations": [
+          {
+            "account": "Hermez",
+            "error": "",
+            "id": 7,
+            "repositories": [
+              "hermez/site",
+            ],
+            "selection": "selected",
+          },
+        ],
+        "name": "Ponos — laptop",
+        "owner": "hermez",
+        "settings_url": "https://github.com/settings/apps/ponos-laptop",
+        "slug": "ponos-laptop",
+        "url": "https://github.com/apps/ponos-laptop",
+      },
+    ],
+    "token": {
+      "configured": false,
+      "create_url": "https://github.com/settings/personal-access-tokens/new?name=Ponos&description=Ponos+runner&contents=write&pull_requests=write&metadata=read&workflows=write&actions=read&checks=read&statuses=read&issues=read",
+      "mode": "",
+      "source": "",
+      "vault": "",
+    },
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub App > made in one trip, whose way back is good once and leads where it started > GET /api/github/installed 1`] = `
+{
+  "body": "<!doctype html><html><head><meta charset="utf-8"><title>GitHub connected</title><meta http-equiv="refresh" content="0;url=/setup?step=github&amp;github=install"><style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem}</style></head><body><h1>GitHub connected</h1><p>Back to the console…</p><p><a href="/setup?step=github&amp;github=install">Ponos</a></p></body></html>",
+  "status": 200,
+  "type": "text/html; charset=utf-8",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub App > made in one trip, whose way back is good once and leads where it started > GET /api/github/installed 2`] = `
+{
+  "body": "<!doctype html><html><head><meta charset="utf-8"><title>GitHub connected</title><meta http-equiv="refresh" content="0;url=/?view=console/settings/read/config/github-app&amp;github=install"><style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem}</style></head><body><h1>GitHub connected</h1><p>Back to the console…</p><p><a href="/?view=console/settings/read/config/github-app&amp;github=install">Ponos</a></p></body></html>",
+  "status": 200,
+  "type": "text/html; charset=utf-8",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub App > made in one trip, whose way back is good once and leads where it started > GET /api/github/installed?setup_action=up%26date&state=settings 1`] = `
+{
+  "body": "<!doctype html><html><head><meta charset="utf-8"><title>GitHub connected</title><meta http-equiv="refresh" content="0;url=/?view=console/settings/read/config/github-app&amp;github=up%26date"><style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem}</style></head><body><h1>GitHub connected</h1><p>Back to the console…</p><p><a href="/?view=console/settings/read/config/github-app&amp;github=up%26date">Ponos</a></p></body></html>",
+  "status": 200,
+  "type": "text/html; charset=utf-8",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub App > made in one trip, whose way back is good once and leads where it started > GET /api/github/manifest/callback 1`] = `
+{
+  "body": "<!doctype html><html><head><meta charset="utf-8"><title>This link has expired</title><style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem}</style></head><body><h1>This link has expired</h1><p>It was used already, or it is more than an hour old. Start again from the console: Settings › GitHub › Connect GitHub.</p><p><a href="/?view=console/settings/read/config/github-app">Ponos</a></p></body></html>",
+  "status": 400,
+  "type": "text/html; charset=utf-8",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub App > made in one trip, whose way back is good once and leads where it started > GET /api/github/manifest/callback?code=a..b&state=settings.KgUYtZWCRTz-kRim8MUs7li5K-AtzjeG 1`] = `
+{
+  "body": "<!doctype html><html><head><meta charset="utf-8"><title>GitHub did not give the app</title><style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem}</style></head><body><h1>GitHub did not give the app</h1><p>GitHub sent back no usable code</p><p><a href="/?view=console/settings/read/config/github-app">Ponos</a></p></body></html>",
+  "status": 502,
+  "type": "text/html; charset=utf-8",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub App > made in one trip, whose way back is good once and leads where it started > GET /api/github/manifest/callback?code=a-code&state=settings.nobody 1`] = `
+{
+  "body": "<!doctype html><html><head><meta charset="utf-8"><title>This link has expired</title><style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem}</style></head><body><h1>This link has expired</h1><p>It was used already, or it is more than an hour old. Start again from the console: Settings › GitHub › Connect GitHub.</p><p><a href="/?view=console/settings/read/config/github-app">Ponos</a></p></body></html>",
+  "status": 400,
+  "type": "text/html; charset=utf-8",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub App > made in one trip, whose way back is good once and leads where it started > GET /api/github/manifest/callback?code=a-code&state=setup.SDucUopLeKNEWlMoQyjWCtFEABESrzMl 1`] = `
+{
+  "body": "",
+  "status": 303,
+  "type": "text/plain; charset=utf-8",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub App > made in one trip, whose way back is good once and leads where it started > GET /api/github/manifest/callback?code=a-code&state=setup.SDucUopLeKNEWlMoQyjWCtFEABESrzMl 2`] = `
+{
+  "body": "<!doctype html><html><head><meta charset="utf-8"><title>This link has expired</title><style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem}</style></head><body><h1>This link has expired</h1><p>It was used already, or it is more than an hour old. Start again from the console: the GitHub step of the first connection.</p><p><a href="/setup?step=github">Ponos</a></p></body></html>",
+  "status": 400,
+  "type": "text/html; charset=utf-8",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub App > made in one trip, whose way back is good once and leads where it started > GET /api/github/manifest/callback?code=a-code&state=setup.nobody 1`] = `
+{
+  "body": "<!doctype html><html><head><meta charset="utf-8"><title>This link has expired</title><style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem}</style></head><body><h1>This link has expired</h1><p>It was used already, or it is more than an hour old. Start again from the console: the GitHub step of the first connection.</p><p><a href="/setup?step=github">Ponos</a></p></body></html>",
+  "status": 400,
+  "type": "text/html; charset=utf-8",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub App > made in one trip, whose way back is good once and leads where it started > GET /api/github/manifest/callback?code=wrong&state=settings.R0bAg1ShN8IEPEAiFe8ZZyJXTjVfbChw 1`] = `
+{
+  "body": "<!doctype html><html><head><meta charset="utf-8"><title>GitHub did not give the app</title><style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem}</style></head><body><h1>GitHub did not give the app</h1><p>GitHub refused POST /app-manifests/wrong/conversions (404): Not Found</p><p><a href="/?view=console/settings/read/config/github-app">Ponos</a></p></body></html>",
+  "status": 502,
+  "type": "text/html; charset=utf-8",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub App > made in one trip, whose way back is good once and leads where it started > GET /api/setup/github 1`] = `
+{
+  "body": {
+    "account": "ponos-laptop[bot] (Hermez)",
+    "command": "",
+    "create_url": "https://github.com/settings/personal-access-tokens/new?name=Ponos&description=Ponos+runner&contents=write&pull_requests=write&metadata=read&workflows=write&actions=read&checks=read&statuses=read&issues=read",
+    "said": "",
+    "state": "ok",
+    "via": "app",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub App > made in one trip, whose way back is good once and leads where it started > POST /api/github/disconnect 1`] = `
+{
+  "body": {
+    "error": "no GitHub app nobody is connected here",
+  },
+  "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub App > made in one trip, whose way back is good once and leads where it started > POST /api/github/disconnect 2`] = `
+{
+  "body": {
+    "forgotten": "ponos-laptop",
+    "settings_url": "https://github.com/settings/apps/ponos-laptop",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub App > made in one trip, whose way back is good once and leads where it started > POST /api/github/disconnect 3`] = `
+{
+  "body": {
+    "error": "no GitHub app ponos-laptop is connected here",
+  },
+  "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub of a token > 200 for a token that is not kept: "ghp_classic" > POST /api/github/token 1`] = `
+{
+  "body": {
+    "kind": "classic",
+    "login": "salva",
+    "missing": [
+      {
+        "level": "scope",
+        "permission": "repo",
+      },
+    ],
+    "ok": false,
+    "repositories": [
+      "acme/read",
+      "acme/shop",
+    ],
+    "saved": false,
+    "warnings": [
+      "without the workflow scope, a ticket cannot change a file of .github/workflows",
+      "read-only on acme/read",
+    ],
+    "writable": [
+      "acme/shop",
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub of a token > 200 for a token that is not kept: "ghp_classic" > POST /api/github/token/forget 1`] = `
+{
+  "body": {
+    "error": "no token is kept here",
+  },
+  "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub of a token > 200 for a token that is not kept: "github_pat_narrow" > POST /api/github/token 1`] = `
+{
+  "body": {
+    "kind": "fine-grained",
+    "login": "salva",
+    "missing": [
+      {
+        "level": "at least one repository",
+        "permission": "Repository access",
+      },
+    ],
+    "ok": false,
+    "repositories": [],
+    "saved": false,
+    "warnings": [],
+    "writable": [],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub of a token > 200 for a token that is not kept: "github_pat_narrow" > POST /api/github/token/forget 1`] = `
+{
+  "body": {
+    "error": "no token is kept here",
+  },
+  "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub of a token > 400 for a token that is not kept: "" > POST /api/github/token 1`] = `
+{
+  "body": {
+    "error": "Paste the token as GitHub shows it, on one line",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub of a token > 400 for a token that is not kept: "" > POST /api/github/token/forget 1`] = `
+{
+  "body": {
+    "error": "no token is kept here",
+  },
+  "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub of a token > 400 for a token that is not kept: "github_pat_dead" > POST /api/github/token 1`] = `
+{
+  "body": {
+    "error": "GitHub refuses this token: it is mistyped, expired or revoked",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub of a token > 400 for a token that is not kept: "github_pat_dead" > POST /api/github/token/forget 1`] = `
+{
+  "body": {
+    "error": "no token is kept here",
+  },
+  "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub of a token > 400 for a token that is not kept: "two words" > POST /api/github/token 1`] = `
+{
+  "body": {
+    "error": "Paste the token as GitHub shows it, on one line",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub of a token > 400 for a token that is not kept: "two words" > POST /api/github/token/forget 1`] = `
+{
+  "body": {
+    "error": "no token is kept here",
+  },
+  "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub of a token > one a ticket can work with is kept, comes first, and is forgotten > GET /api/github 1`] = `
+{
+  "body": {
+    "apps": [],
+    "token": {
+      "configured": false,
+      "create_url": "https://github.com/settings/personal-access-tokens/new?name=Ponos&description=Ponos+runner&contents=write&pull_requests=write&metadata=read&workflows=write&actions=read&checks=read&statuses=read&issues=read",
+      "mode": "",
+      "source": "",
+      "vault": "",
+    },
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub of a token > one a ticket can work with is kept, comes first, and is forgotten > GET /api/github 2`] = `
+{
+  "body": {
+    "apps": [],
+    "token": {
+      "check": {
+        "kind": "fine-grained",
+        "login": "salva",
+        "missing": [],
+        "ok": true,
+        "repositories": [
+          "acme/read",
+          "acme/shop",
+        ],
+        "warnings": [
+          "read-only on acme/read",
+          "the write access to pull requests is only seen when one is opened",
+        ],
+        "writable": [
+          "acme/shop",
+        ],
+      },
+      "configured": true,
+      "create_url": "https://github.com/settings/personal-access-tokens/new?name=Ponos&description=Ponos+runner&contents=write&pull_requests=write&metadata=read&workflows=write&actions=read&checks=read&statuses=read&issues=read",
+      "mode": "token",
+      "source": "vault",
+      "vault": "",
+    },
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub of a token > one a ticket can work with is kept, comes first, and is forgotten > GET /api/github 3`] = `
+{
+  "body": {
+    "apps": [],
+    "token": {
+      "configured": false,
+      "create_url": "https://github.com/settings/personal-access-tokens/new?name=Ponos&description=Ponos+runner&contents=write&pull_requests=write&metadata=read&workflows=write&actions=read&checks=read&statuses=read&issues=read",
+      "mode": "",
+      "source": "",
+      "vault": "",
+    },
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub of a token > one a ticket can work with is kept, comes first, and is forgotten > GET /api/setup/github 1`] = `
+{
+  "body": {
+    "account": "salva",
+    "command": "",
+    "create_url": "https://github.com/settings/personal-access-tokens/new?name=Ponos&description=Ponos+runner&contents=write&pull_requests=write&metadata=read&workflows=write&actions=read&checks=read&statuses=read&issues=read",
+    "said": "",
+    "state": "ok",
+    "via": "token",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub of a token > one a ticket can work with is kept, comes first, and is forgotten > POST /api/github/token 1`] = `
+{
+  "body": {
+    "kind": "fine-grained",
+    "login": "salva",
+    "missing": [],
+    "ok": true,
+    "repositories": [
+      "acme/read",
+      "acme/shop",
+    ],
+    "saved": true,
+    "warnings": [
+      "read-only on acme/read",
+      "the write access to pull requests is only seen when one is opened",
+    ],
+    "writable": [
+      "acme/shop",
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a GitHub of a token > one a ticket can work with is kept, comes first, and is forgotten > POST /api/github/token/forget 1`] = `
+{
+  "body": {
+    "forgotten": true,
+    "tokens_url": "https://github.com/settings/personal-access-tokens",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a schedule launched now makes its ticket, and one nobody has makes none > GET /api/schedules/DRAWN-1/activity 1`] = `
+{
+  "body": {
+    "matched": 0,
+    "runs": [
+      {
+        "at": "MOMENT",
+        "column": "",
+        "inferred": false,
+        "outcome": "launched",
+        "reason": "",
+        "run": "",
+        "ticket": "DRAWN-1",
+        "title": "Le lundi — 2026-12-28",
+      },
+    ],
+    "since": "MOMENT",
+    "statuses": [],
+    "tickets": [],
+    "totals": {
+      "average_cost": null,
+      "average_duration": null,
+      "cost": 0,
+      "success": null,
+      "tickets": 0,
+    },
+    "weeks": [],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a schedule launched now makes its ticket, and one nobody has makes none > POST /api/schedules 1`] = `
+{
+  "body": {
+    "id": "DRAWN-1",
+    "name": "Le lundi",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a schedule launched now makes its ticket, and one nobody has makes none > POST /api/schedules/DRAWN-1/launch 1`] = `
+{
+  "body": {
+    "ticket": "DRAWN-1",
+    "title": "Le lundi — 2026-12-28",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`a schedule launched now makes its ticket, and one nobody has makes none > POST /api/schedules/DRAWN-1/launch 2`] = `
+{
+  "body": {
+    "error": "no schedule with id DRAWN-1",
+  },
+  "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the MCP server and the machine > a project moves to a folder of this machine, or to another repository > POST /mcp 1`] = `
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "content": [
+        {
+          "text": "{
+ "id": "DRAWN-1",
+ "name": "Neuf",
+ "kind": "code",
+ "repository": "https://github.com/acme/suite",
+ "path": "HOME/workspace/suite",
+ "archived": false
+}",
+          "type": "text",
+        },
+      ],
+      "isError": false,
+      "structuredContent": {
+        "archived": false,
+        "id": "DRAWN-1",
+        "kind": "code",
+        "name": "Neuf",
+        "path": "HOME/workspace/suite",
+        "repository": "https://github.com/acme/suite",
+      },
+    },
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the MCP server and the machine > a project moves to a folder of this machine, or to another repository > POST /mcp 2`] = `
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "content": [
+        {
+          "text": "{
+ "id": "DRAWN-1",
+ "name": "Neuf",
+ "kind": "code",
+ "repository": "https://github.com/acme/neuf",
+ "path": "HOME/workspace/neuf",
+ "archived": false
+}",
+          "type": "text",
+        },
+      ],
+      "isError": false,
+      "structuredContent": {
+        "archived": false,
+        "id": "DRAWN-1",
+        "kind": "code",
+        "name": "Neuf",
+        "path": "HOME/workspace/neuf",
+        "repository": "https://github.com/acme/neuf",
+      },
+    },
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the MCP server and the machine > a project moves to a folder of this machine, or to another repository > POST /mcp 3`] = `
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "content": [
+        {
+          "text": "{
+ "id": "DRAWN-1",
+ "name": "Dossier",
+ "kind": "code",
+ "repository": "https://github.com/acme/neuf",
+ "path": "HOME/workspace/neuf",
+ "archived": false
+}",
+          "type": "text",
+        },
+      ],
+      "isError": false,
+      "structuredContent": {
+        "archived": false,
+        "id": "DRAWN-1",
+        "kind": "code",
+        "name": "Dossier",
+        "path": "HOME/workspace/neuf",
+        "repository": "https://github.com/acme/neuf",
+      },
+    },
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the MCP server and the machine > a project moves to a folder of this machine, or to another repository > POST /mcp 4`] = `
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "content": [
+        {
+          "text": "{
+ "projects": [
+  {
+   "id": "afb3b365a4a74e05b7ac47553381da40",
+   "name": "beta",
+   "icon": "",
+   "repository": "acme/beta",
+   "kind": "code",
+   "archived": false
+  },
+  {
+   "id": "DRAWN-1",
+   "name": "Dossier",
+   "icon": "",
+   "repository": "https://github.com/acme/neuf",
+   "kind": "code",
+   "archived": false
+  },
+  {
+   "id": "DRAWN-2",
+   "name": "Neuf",
+   "icon": "",
+   "repository": "https://github.com/acme/neuf",
+   "kind": "code",
+   "archived": false
+  },
+  {
+   "id": "00000000000000000000000000000001",
+   "name": "Sans projet",
+   "icon": "",
+   "repository": "",
+   "kind": "document",
+   "archived": false
+  },
+  {
+   "id": "8accf913836c4659a9a79903d3fa4cf5",
+   "name": "Été & Co",
+   "icon": "",
+   "repository": "",
+   "kind": "code",
+   "archived": false
+  }
+ ]
+}",
+          "type": "text",
+        },
+      ],
+      "isError": false,
+      "structuredContent": {
+        "projects": [
+          {
+            "archived": false,
+            "icon": "",
+            "id": "afb3b365a4a74e05b7ac47553381da40",
+            "kind": "code",
+            "name": "beta",
+            "repository": "acme/beta",
+          },
+          {
+            "archived": false,
+            "icon": "",
+            "id": "DRAWN-1",
+            "kind": "code",
+            "name": "Dossier",
+            "repository": "https://github.com/acme/neuf",
+          },
+          {
+            "archived": false,
+            "icon": "",
+            "id": "DRAWN-2",
+            "kind": "code",
+            "name": "Neuf",
+            "repository": "https://github.com/acme/neuf",
+          },
+          {
+            "archived": false,
+            "icon": "",
+            "id": "00000000000000000000000000000001",
+            "kind": "document",
+            "name": "Sans projet",
+            "repository": "",
+          },
+          {
+            "archived": false,
+            "icon": "",
+            "id": "8accf913836c4659a9a79903d3fa4cf5",
+            "kind": "code",
+            "name": "Été & Co",
+            "repository": "",
+          },
+        ],
+      },
+    },
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the MCP server and the machine > a project moves to a folder of this machine, or to another repository > POST /mcp 5`] = `
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "content": [
+        {
+          "text": "{
+ "skills": [],
+ "repositories": []
+}",
+          "type": "text",
+        },
+      ],
+      "isError": false,
+      "structuredContent": {
+        "repositories": [],
+        "skills": [],
+      },
+    },
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the MCP server and the machine > a repository nobody has here is cloned, and its clone goes with a refusal > POST /mcp 1`] = `
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "content": [
+        {
+          "text": "{
+ "id": "DRAWN-1",
+ "name": "Neuf",
+ "kind": "code",
+ "repository": "https://github.com/acme/neuf",
+ "path": "HOME/workspace/neuf",
+ "archived": false
+}",
+          "type": "text",
+        },
+      ],
+      "isError": false,
+      "structuredContent": {
+        "archived": false,
+        "id": "DRAWN-1",
+        "kind": "code",
+        "name": "Neuf",
+        "path": "HOME/workspace/neuf",
+        "repository": "https://github.com/acme/neuf",
+      },
+    },
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the MCP server and the machine > a repository nobody has here is cloned, and its clone goes with a refusal > POST /mcp 2`] = `
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "content": [
+        {
+          "text": "Dépôt inaccessible ou clonage échoué : acme/gone could not be cloned into HOME/workspace/gone — GraphQL: not found",
+          "type": "text",
+        },
+      ],
+      "isError": true,
+    },
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the MCP server and the machine > a repository nobody has here is cloned, and its clone goes with a refusal > POST /mcp 3`] = `
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "content": [
+        {
+          "text": "Un projet s'appelle déjà « Neuf ».",
+          "type": "text",
+        },
+      ],
+      "isError": true,
+    },
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the MCP server and the machine > a repository nobody has here is cloned, and its clone goes with a refusal > POST /mcp 4`] = `
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "content": [
+        {
+          "text": "« Sans projet » est le projet des tickets qui n'en ont pas : il n'a jamais de dépôt",
+          "type": "text",
+        },
+      ],
+      "isError": true,
+    },
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the MCP server and the machine > a task is deleted with the worktrees it left > POST /mcp 1`] = `
+{
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "content": [
+        {
+          "text": "{
+ "deleted": true,
+ "preview": false,
+ "task": {
+  "id": "6dd0f167a0f442e58dbcc9d3e8174e02",
+  "public_id": "EC-2",
+  "title": "Ticket 2",
+  "project": "Été & Co",
+  "status": "draft",
+  "pull_request": ""
+ },
+ "worktrees": 1
+}",
+          "type": "text",
+        },
+      ],
+      "isError": false,
+      "structuredContent": {
+        "deleted": true,
+        "preview": false,
+        "task": {
+          "id": "6dd0f167a0f442e58dbcc9d3e8174e02",
+          "project": "Été & Co",
+          "public_id": "EC-2",
+          "pull_request": "",
+          "status": "draft",
+          "title": "Ticket 2",
+        },
+        "worktrees": 1,
+      },
+    },
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the MCP server and the machine > the address of this machine answers as a client expects, and there is no public one > POST /api/mcp/test 1`] = `
+{
+  "body": {
+    "code": "ok",
+    "ok": true,
+    "status": 401,
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the MCP server and the machine > the address of this machine answers as a client expects, and there is no public one > POST /api/mcp/test 2`] = `
+{
+  "body": {
+    "code": "no-address",
+    "ok": false,
+    "status": 0,
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the MCP server and the machine > the servers Claude Code holds, without what could be a key in them > GET /api/mcp/servers 1`] = `
+{
+  "body": {
+    "available": true,
+    "failed": false,
+    "servers": [
+      {
+        "name": "linear",
+        "state": "ok",
+        "target": "https://mcp.linear.app/mcp",
+      },
+      {
+        "name": "github",
+        "state": "auth",
+        "target": "https://api.example.com:8443",
+      },
+      {
+        "name": "local",
+        "state": "error",
+        "target": "npx",
+      },
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the MCP server and the machine > the servers Claude Code holds, without what could be a key in them > GET /api/mcp/servers 2`] = `
+{
+  "body": {
+    "available": true,
+    "failed": true,
+    "servers": [],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the machine > the room the runner takes, before and after the tidy > /api/disk 1`] = `
+{
+  "clean_done_worktrees": true,
+  "disk_mb": 644605,
+  "logs_max_mb": 4096,
+  "measured_at": "MOMENT",
+  "min_free_disk_mb": 5120,
+  "retention_days": 14,
+  "short": false,
+  "sizes": {
+    "logs": 5467,
+    "scratch": 0,
+    "worktrees": 0,
+  },
+  "stale_worktree_days": 30,
+  "tidied_at": "",
+  "total": 5467,
+  "worktrees": [],
+}
+`;
+
+exports[`the machine > the room the runner takes, before and after the tidy > /api/disk 2`] = `
+{
+  "clean_done_worktrees": true,
+  "disk_mb": 644605,
+  "logs_max_mb": 4096,
+  "measured_at": "MOMENT",
+  "min_free_disk_mb": 5120,
+  "retention_days": 14,
+  "short": false,
+  "sizes": {
+    "logs": 5018,
+    "scratch": 0,
+    "worktrees": 0,
+  },
+  "stale_worktree_days": 30,
+  "tidied_at": "MOMENT",
+  "total": 5018,
+  "worktrees": [],
+}
+`;
+
+exports[`the machine > the room the runner takes, before and after the tidy > /api/disk/clean 1`] = `
+{
+  "clean_done_worktrees": true,
+  "disk_mb": 644605,
+  "freed": 0,
+  "logs": 2,
+  "logs_max_mb": 4096,
+  "measured_at": "MOMENT",
+  "min_free_disk_mb": 5120,
+  "removed": 0,
+  "retention_days": 14,
+  "short": false,
+  "sizes": {
+    "logs": 5018,
+    "scratch": 0,
+    "worktrees": 0,
+  },
+  "stale_worktree_days": 30,
+  "tidied_at": "MOMENT",
+  "total": 5018,
+  "worktrees": [],
+}
+`;
+
+exports[`the machine > the screen reader: none on this machine to switch > GET /api/orca 1`] = `
+{
+  "body": {
+    "leased": false,
+    "service": "",
+    "startup": "",
+    "state": "unavailable",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the machine > the screen reader: none on this machine to switch > POST /api/orca 1`] = `
+{
+  "body": {
+    "error": "on: Field required",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the machine > the screen reader: none on this machine to switch > POST /api/orca 2`] = `
+{
+  "body": {
+    "error": "on: Input should be a valid boolean, unable to interpret input",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the machine > the screen reader: none on this machine to switch > POST /api/orca 3`] = `
+{
+  "body": {
+    "error": "Orca is not available on this machine",
+  },
+  "status": 409,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the phones > one subscribes, is tried, and leaves > /api/push 1`] = `
+{
+  "available": true,
+  "devices": [],
+}
+`;
+
+exports[`the phones > one subscribes, is tried, and leaves > /api/push/subscribe 1`] = `
+{
+  "available": true,
+  "devices": [
+    {
+      "created": "MOMENT",
+      "endpoint": "https://127.0.0.1:1/push/a",
+      "label": "Un téléphone",
+      "who": "",
+    },
+  ],
+}
+`;
+
+exports[`the phones > one subscribes, is tried, and leaves > /api/push/subscribe 2`] = `
+{
+  "available": true,
+  "devices": [
+    {
+      "created": "MOMENT",
+      "endpoint": "https://127.0.0.1:1/push/a",
+      "label": "Le même",
+      "who": "",
+    },
+  ],
+}
+`;
+
+exports[`the phones > one subscribes, is tried, and leaves > /api/push/unsubscribe 1`] = `
+{
+  "available": true,
+  "devices": [],
+}
+`;
+
+exports[`the phones > one subscribes, is tried, and leaves > /api/push/unsubscribe 2`] = `
+{
+  "available": true,
+  "devices": [],
+}
+`;
+
+exports[`the phones > one subscribes, is tried, and leaves > POST /api/push/subscribe 1`] = `
+{
+  "body": {
+    "error": "Not a push subscription",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the phones > one subscribes, is tried, and leaves > POST /api/push/subscribe 2`] = `
+{
+  "body": {
+    "error": "Not a push subscription",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the phones > one subscribes, is tried, and leaves > POST /api/push/subscribe 3`] = `
+{
+  "body": {
+    "error": "Not a push subscription",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the phones > one subscribes, is tried, and leaves > POST /api/push/test 1`] = `
+{
+  "body": {
+    "status": 0,
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > a repository's own are shown beside, and the clash said > GET /api/skills 1`] = `
+{
+  "body": {
+    "file_limit": 1000000,
+    "repositories": [
+      {
+        "description": "Celle du dépôt",
+        "name": "importee",
+        "project": "8accf913836c4659a9a79903d3fa4cf5",
+        "project_name": "Été & Co",
+        "repository": "HOME/workspace/acme/shop",
+      },
+    ],
+    "skills": [
+      {
+        "conflicts": [],
+        "created": "MOMENT",
+        "description": "Relire un texte",
+        "enabled": false,
+        "files": 0,
+        "id": 2,
+        "name": "autre",
+        "scope": [
+          "8accf913836c4659a9a79903d3fa4cf5",
+        ],
+        "scope_names": [
+          "Été & Co",
+        ],
+        "updated": "MOMENT",
+      },
+      {
+        "conflicts": [
+          {
+            "project": "8accf913836c4659a9a79903d3fa4cf5",
+            "project_name": "Été & Co",
+          },
+        ],
+        "created": "MOMENT",
+        "description": "Venue d'ailleurs",
+        "enabled": true,
+        "files": 1,
+        "id": 3,
+        "name": "importee",
+        "scope": [
+          "8accf913836c4659a9a79903d3fa4cf5",
+        ],
+        "scope_names": [
+          "Été & Co",
+        ],
+        "updated": "MOMENT",
+      },
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > a repository's own are shown beside, and the clash said > POST /api/projects/8accf913836c4659a9a79903d3fa4cf5 1`] = `
+{
+  "body": {
+    "configured": "",
+    "content": "",
+    "cover": {
+      "kind": "",
+    },
+    "description": "",
+    "icon": {
+      "kind": "",
+    },
+    "id": "8accf913836c4659a9a79903d3fa4cf5",
+    "kind": "code",
+    "located": "HOME/workspace/acme/shop",
+    "name": "Été & Co",
+    "path": "~/workspace/acme/shop",
+    "repository": "",
+    "site": "",
+    "source": "board",
+    "url": "ponos://page/8accf913836c4659a9a79903d3fa4cf5",
+    "version": "DRAWN-1",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > imported from a folder, and refused from what is no archive > GET /api/skills 1`] = `
+{
+  "body": {
+    "file_limit": 1000000,
+    "repositories": [],
+    "skills": [
+      {
+        "conflicts": [],
+        "created": "MOMENT",
+        "description": "Relire un texte",
+        "enabled": false,
+        "files": 0,
+        "id": 2,
+        "name": "autre",
+        "scope": [
+          "8accf913836c4659a9a79903d3fa4cf5",
+        ],
+        "scope_names": [
+          "Été & Co",
+        ],
+        "updated": "MOMENT",
+      },
+      {
+        "conflicts": [],
+        "created": "MOMENT",
+        "description": "Venue d'ailleurs",
+        "enabled": true,
+        "files": 1,
+        "id": 3,
+        "name": "importee",
+        "scope": [
+          "8accf913836c4659a9a79903d3fa4cf5",
+        ],
+        "scope_names": [
+          "Été & Co",
+        ],
+        "updated": "MOMENT",
+      },
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > imported from a folder, and refused from what is no archive > POST /api/skills/import 1`] = `
+{
+  "body": {
+    "attached": [
+      {
+        "path": "x.txt",
+        "size": 1,
+      },
+    ],
+    "body": "Fais ainsi.
+",
+    "created": "MOMENT",
+    "description": "Venue d'ailleurs",
+    "enabled": true,
+    "files": 1,
+    "id": 3,
+    "markdown": "---
+name: importee
+description: "Venue d'ailleurs"
+---
+
+Fais ainsi.
+",
+    "name": "importee",
+    "scope": [
+      "8accf913836c4659a9a79903d3fa4cf5",
+    ],
+    "updated": "MOMENT",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > imported from a folder, and refused from what is no archive > POST /api/skills/import 2`] = `
+{
+  "body": {
+    "error": "il n'y a pas de SKILL.md dans ce dossier",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > imported from a folder, and refused from what is no archive > POST /api/skills/import 3`] = `
+{
+  "body": {
+    "error": "ce n'est pas une archive .zip",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > imported from a folder, and refused from what is no archive > POST /api/skills/import 4`] = `
+{
+  "body": {
+    "error": "des fichiers : une liste de {path, data}",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > DELETE /api/skills/1 1`] = `
+{
+  "body": {
+    "ok": true,
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > DELETE /api/skills/1 2`] = `
+{
+  "body": {
+    "ok": true,
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > DELETE /api/skills/1/file 1`] = `
+{
+  "body": {
+    "error": "path: Field required",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > DELETE /api/skills/1/file?path=notes/a.md 1`] = `
+{
+  "body": {
+    "attached": [
+      {
+        "path": "b.sh",
+        "size": 2,
+      },
+    ],
+    "body": "Relis-le deux fois.
+",
+    "created": "MOMENT",
+    "description": "Relire deux fois",
+    "enabled": false,
+    "files": 1,
+    "id": 1,
+    "markdown": "---
+name: relire
+description: "Relire deux fois"
+---
+
+Relis-le deux fois.
+",
+    "name": "relire",
+    "scope": [],
+    "updated": "MOMENT",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > DELETE /api/skills/1/file?path=nothing 1`] = `
+{
+  "body": {
+    "attached": [
+      {
+        "path": "b.sh",
+        "size": 2,
+      },
+    ],
+    "body": "Relis-le deux fois.
+",
+    "created": "MOMENT",
+    "description": "Relire deux fois",
+    "enabled": false,
+    "files": 1,
+    "id": 1,
+    "markdown": "---
+name: relire
+description: "Relire deux fois"
+---
+
+Relis-le deux fois.
+",
+    "name": "relire",
+    "scope": [],
+    "updated": "MOMENT",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > GET /api/skills 1`] = `
+{
+  "body": {
+    "file_limit": 1000000,
+    "repositories": [],
+    "skills": [],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > GET /api/skills 2`] = `
+{
+  "body": {
+    "file_limit": 1000000,
+    "repositories": [],
+    "skills": [
+      {
+        "conflicts": [],
+        "created": "MOMENT",
+        "description": "Relire un texte",
+        "enabled": false,
+        "files": 0,
+        "id": 2,
+        "name": "autre",
+        "scope": [
+          "8accf913836c4659a9a79903d3fa4cf5",
+        ],
+        "scope_names": [
+          "Été & Co",
+        ],
+        "updated": "MOMENT",
+      },
+      {
+        "conflicts": [],
+        "created": "MOMENT",
+        "description": "Relire deux fois",
+        "enabled": false,
+        "files": 1,
+        "id": 1,
+        "name": "relire",
+        "scope": [],
+        "scope_names": [],
+        "updated": "MOMENT",
+      },
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > GET /api/skills/1 1`] = `
+{
+  "body": {
+    "attached": [
+      {
+        "path": "b.sh",
+        "size": 2,
+      },
+      {
+        "path": "notes/a.md",
+        "size": 5,
+      },
+    ],
+    "body": "Relis-le deux fois.
+",
+    "created": "MOMENT",
+    "description": "Relire deux fois",
+    "enabled": false,
+    "files": 2,
+    "id": 1,
+    "markdown": "---
+name: relire
+description: "Relire deux fois"
+---
+
+Relis-le deux fois.
+",
+    "name": "relire",
+    "scope": [],
+    "updated": "MOMENT",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > GET /api/skills/1 2`] = `
+{
+  "body": {
+    "error": "cette skill n'existe plus",
+  },
+  "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > GET /api/skills/x 1`] = `
+{
+  "body": {
+    "error": "identifier: Input should be a valid integer, unable to parse string as an integer",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > POST /api/skills 1`] = `
+{
+  "body": {
+    "attached": [],
+    "body": "Relis-le deux fois.
+",
+    "created": "MOMENT",
+    "description": "Relire un texte",
+    "enabled": true,
+    "files": 0,
+    "id": 1,
+    "markdown": "---
+name: relire
+description: "Relire un texte"
+---
+
+Relis-le deux fois.
+",
+    "name": "relire",
+    "scope": [],
+    "updated": "MOMENT",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > POST /api/skills 2`] = `
+{
+  "body": {
+    "error": "une skill s'appelle déjà « relire »",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > POST /api/skills 3`] = `
+{
+  "body": {
+    "error": "le nom d'une skill est en minuscules, chiffres et tirets (64 caractères au plus)",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > POST /api/skills 4`] = `
+{
+  "body": {
+    "error": "la portée d'une skill est « toutes les sessions » ou des projets",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > POST /api/skills 5`] = `
+{
+  "body": {
+    "attached": [],
+    "body": "Relis-le deux fois.
+",
+    "created": "MOMENT",
+    "description": "Relire un texte",
+    "enabled": false,
+    "files": 0,
+    "id": 2,
+    "markdown": "---
+name: autre
+description: "Relire un texte"
+---
+
+Relis-le deux fois.
+",
+    "name": "autre",
+    "scope": [
+      "8accf913836c4659a9a79903d3fa4cf5",
+    ],
+    "updated": "MOMENT",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > POST /api/skills/1/files 1`] = `
+{
+  "body": {
+    "attached": [
+      {
+        "path": "b.sh",
+        "size": 2,
+      },
+      {
+        "path": "notes/a.md",
+        "size": 5,
+      },
+    ],
+    "body": "Relis-le deux fois.
+",
+    "created": "MOMENT",
+    "description": "Relire deux fois",
+    "enabled": false,
+    "files": 2,
+    "id": 1,
+    "markdown": "---
+name: relire
+description: "Relire deux fois"
+---
+
+Relis-le deux fois.
+",
+    "name": "relire",
+    "scope": [],
+    "updated": "MOMENT",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > POST /api/skills/1/files 2`] = `
+{
+  "body": {
+    "error": "« ../a.md » n'est pas un chemin de la skill",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > POST /api/skills/1/files 3`] = `
+{
+  "body": {
+    "error": "un fichier envoyé est illisible",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > POST /api/skills/1/files 4`] = `
+{
+  "body": {
+    "error": "des fichiers : une liste de {path, data}",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > PUT /api/skills/1 1`] = `
+{
+  "body": {
+    "attached": [],
+    "body": "Relis-le deux fois.
+",
+    "created": "MOMENT",
+    "description": "Relire deux fois",
+    "enabled": false,
+    "files": 0,
+    "id": 1,
+    "markdown": "---
+name: relire
+description: "Relire deux fois"
+---
+
+Relis-le deux fois.
+",
+    "name": "relire",
+    "scope": [
+      "8accf913836c4659a9a79903d3fa4cf5",
+    ],
+    "updated": "MOMENT",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > PUT /api/skills/1 2`] = `
+{
+  "body": {
+    "attached": [],
+    "body": "Relis-le deux fois.
+",
+    "created": "MOMENT",
+    "description": "Relire deux fois",
+    "enabled": false,
+    "files": 0,
+    "id": 1,
+    "markdown": "---
+name: relire
+description: "Relire deux fois"
+---
+
+Relis-le deux fois.
+",
+    "name": "relire",
+    "scope": [],
+    "updated": "MOMENT",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the skills > written, scoped, given files, and taken away > PUT /api/skills/1 3`] = `
+{
+  "body": {
+    "error": "cette skill n'existe plus",
+  },
+  "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > Claude Code: signed in, signed out > /api/setup/summary 1`] = `
+{
+  "board": {
+    "said": "",
+    "state": "ok",
+    "tickets": 8,
+  },
+  "channels": {
+    "active": [],
+    "state": "missing",
+  },
+  "context": {
+    "written": true,
+  },
+  "environment": {
+    "container": false,
+    "state": "ok",
+  },
+  "github": {
+    "account": "salva-gh",
+    "command": "",
+    "create_url": "https://github.com/settings/personal-access-tokens/new?name=Ponos&description=Ponos+runner&contents=write&pull_requests=write&metadata=read&workflows=write&actions=read&checks=read&statuses=read&issues=read",
+    "said": "",
+    "state": "ok",
+    "via": "gh",
+  },
+  "machine": {
+    "needs": [
+      {
+        "fix": "",
+        "name": "git",
+        "ok": true,
+        "required": true,
+        "said": "HOME/bin/git",
+      },
+      {
+        "fix": "",
+        "name": "claude",
+        "ok": true,
+        "required": true,
+        "said": "installed",
+      },
+      {
+        "fix": "claude auth login",
+        "name": "claude login",
+        "ok": false,
+        "required": false,
+        "said": "not signed in — claude auth login",
+      },
+      {
+        "fix": "",
+        "name": "disk",
+        "ok": true,
+        "required": true,
+      },
+    ],
+    "state": "missing",
+  },
+  "model": {
+    "auto": true,
+    "model": "",
+    "said": "",
+    "state": "ok",
+  },
+  "projects": {
+    "known": 2,
+    "repositories": 2,
+    "root": "HOME/workspace",
+    "state": "ok",
+  },
+  "provider": {
+    "account": "",
+    "key": "",
+    "provider": "cli",
+    "route_sessions": false,
+    "said": "claude auth login",
+    "state": "missing",
+    "stated": "",
+  },
+}
+`;
+
+exports[`the steps of the first connection > Claude Code: signed in, signed out > GET /api/setup/claude 1`] = `
+{
+  "body": {
+    "command": "claude auth login",
+    "install": "curl -fsSL https://claude.ai/install.sh | bash",
+    "installed": true,
+    "ok": true,
+    "said": "salva@example.com (max)",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > Claude Code: signed in, signed out > GET /api/setup/claude 2`] = `
+{
+  "body": {
+    "command": "claude auth login",
+    "install": "curl -fsSL https://claude.ai/install.sh | bash",
+    "installed": true,
+    "ok": false,
+    "said": "not signed in — claude auth login",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > GitHub through \`gh\`: an account, none, or a token of the environment > GET /api/setup/github 1`] = `
+{
+  "body": {
+    "account": "salva-gh",
+    "command": "",
+    "create_url": "https://github.com/settings/personal-access-tokens/new?name=Ponos&description=Ponos+runner&contents=write&pull_requests=write&metadata=read&workflows=write&actions=read&checks=read&statuses=read&issues=read",
+    "said": "",
+    "state": "ok",
+    "via": "gh",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > GitHub through \`gh\`: an account, none, or a token of the environment > GET /api/setup/github 2`] = `
+{
+  "body": {
+    "account": "",
+    "command": "gh auth login",
+    "create_url": "https://github.com/settings/personal-access-tokens/new?name=Ponos&description=Ponos+runner&contents=write&pull_requests=write&metadata=read&workflows=write&actions=read&checks=read&statuses=read&issues=read",
+    "said": "not logged in",
+    "state": "missing",
+    "via": "gh",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > GitHub through \`gh\`: an account, none, or a token of the environment > GET /api/setup/github 3`] = `
+{
+  "body": {
+    "account": "",
+    "command": "gh auth login",
+    "create_url": "https://github.com/settings/personal-access-tokens/new?name=Ponos&description=Ponos+runner&contents=write&pull_requests=write&metadata=read&workflows=write&actions=read&checks=read&statuses=read&issues=read",
+    "said": "not signed in",
+    "state": "missing",
+    "via": "gh",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > a provider is kept once it answers, and never by the Test button > POST /api/setup/provider 1`] = `
+{
+  "body": {
+    "error": "a provider is one of cli, api_key, openrouter",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > a provider is kept once it answers, and never by the Test button > POST /api/setup/provider 2`] = `
+{
+  "body": {
+    "ok": false,
+    "said": "no key",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > a provider is kept once it answers, and never by the Test button > POST /api/setup/provider 3`] = `
+{
+  "body": {
+    "ok": false,
+    "said": "no key",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > a provider is kept once it answers, and never by the Test button > POST /api/setup/provider 4`] = `
+{
+  "body": {
+    "command": "claude auth login",
+    "install": "curl -fsSL https://claude.ai/install.sh | bash",
+    "installed": true,
+    "ok": true,
+    "said": "salva@example.com (max)",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > a provider is kept once it answers, and never by the Test button > POST /api/setup/provider 5`] = `
+{
+  "body": {
+    "command": "claude auth login",
+    "install": "curl -fsSL https://claude.ai/install.sh | bash",
+    "installed": true,
+    "ok": true,
+    "said": "salva@example.com (max)",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > the channels: nothing typed, nothing answers > POST /api/setup/channels 1`] = `
+{
+  "body": {
+    "channels": [],
+    "problem": "",
+    "steps": [],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > the demonstration ticket is on the board, and says what became of it > GET /api/setup/demo?id=nothing 1`] = `
+{
+  "body": {
+    "error": "no such ticket on the board",
+  },
+  "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > the demonstration ticket is on the board, and says what became of it > POST /api/setup/demo 1`] = `
+{
+  "body": {
+    "id": "DRAWN-1",
+    "title": "Dire bonjour — ticket de démonstration de Ponos",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > the demonstration ticket is on the board, and says what became of it > POST /api/setup/demo 2`] = `
+{
+  "body": {
+    "id": "DRAWN-1",
+    "title": "Say hello — Ponos demonstration ticket",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > the repositories already there, and the projects of the board > GET /api/setup/projects 1`] = `
+{
+  "body": {
+    "projects": [
+      {
+        "id": "afb3b365a4a74e05b7ac47553381da40",
+        "name": "beta",
+      },
+      {
+        "id": "8accf913836c4659a9a79903d3fa4cf5",
+        "name": "Été & Co",
+      },
+    ],
+    "repositories": [
+      {
+        "name": "shop",
+        "path": "HOME/workspace/acme/shop",
+        "remote": "",
+      },
+      {
+        "name": "Zed",
+        "path": "HOME/workspace/Zed",
+        "remote": "",
+      },
+    ],
+    "root": "HOME/workspace",
+    "said": "",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > the steps gone through are not offered again > POST /api/setup/done 1`] = `
+{
+  "body": {
+    "ok": true,
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > what all of it amounts to > /api/setup/summary 1`] = `
+{
+  "board": {
+    "said": "",
+    "state": "ok",
+    "tickets": 8,
+  },
+  "channels": {
+    "active": [],
+    "state": "missing",
+  },
+  "context": {
+    "written": true,
+  },
+  "environment": {
+    "container": false,
+    "state": "ok",
+  },
+  "github": {
+    "account": "salva-gh",
+    "command": "",
+    "create_url": "https://github.com/settings/personal-access-tokens/new?name=Ponos&description=Ponos+runner&contents=write&pull_requests=write&metadata=read&workflows=write&actions=read&checks=read&statuses=read&issues=read",
+    "said": "",
+    "state": "ok",
+    "via": "gh",
+  },
+  "machine": {
+    "needs": [
+      {
+        "fix": "",
+        "name": "git",
+        "ok": true,
+        "required": true,
+        "said": "HOME/bin/git",
+      },
+      {
+        "fix": "",
+        "name": "claude",
+        "ok": true,
+        "required": true,
+        "said": "installed",
+      },
+      {
+        "fix": "",
+        "name": "claude login",
+        "ok": true,
+        "required": false,
+        "said": "salva@example.com (max)",
+      },
+      {
+        "fix": "",
+        "name": "disk",
+        "ok": true,
+        "required": true,
+      },
+    ],
+    "state": "ok",
+  },
+  "model": {
+    "auto": true,
+    "model": "",
+    "said": "",
+    "state": "ok",
+  },
+  "projects": {
+    "known": 2,
+    "repositories": 2,
+    "root": "HOME/workspace",
+    "state": "ok",
+  },
+  "provider": {
+    "account": "",
+    "key": "",
+    "provider": "api_key",
+    "route_sessions": false,
+    "said": "claude.provider = "api_key" with no key: claude.api_key, or ANTHROPIC_API_KEY",
+    "state": "missing",
+    "stated": "api_key",
+  },
+}
+`;
+
+exports[`the steps of the first connection > what all of it amounts to > /api/setup/summary 2`] = `
+{
+  "board": {
+    "said": "",
+    "state": "ok",
+    "tickets": 8,
+  },
+  "channels": {
+    "active": [],
+    "state": "missing",
+  },
+  "context": {
+    "written": true,
+  },
+  "environment": {
+    "container": false,
+    "state": "ok",
+  },
+  "github": {
+    "account": "salva-gh",
+    "command": "",
+    "create_url": "https://github.com/settings/personal-access-tokens/new?name=Ponos&description=Ponos+runner&contents=write&pull_requests=write&metadata=read&workflows=write&actions=read&checks=read&statuses=read&issues=read",
+    "said": "",
+    "state": "ok",
+    "via": "gh",
+  },
+  "machine": {
+    "needs": [
+      {
+        "fix": "",
+        "name": "git",
+        "ok": true,
+        "required": true,
+        "said": "HOME/bin/git",
+      },
+      {
+        "fix": "",
+        "name": "claude",
+        "ok": true,
+        "required": true,
+        "said": "installed",
+      },
+      {
+        "fix": "",
+        "name": "claude login",
+        "ok": true,
+        "required": false,
+        "said": "salva@example.com (max)",
+      },
+      {
+        "fix": "",
+        "name": "disk",
+        "ok": true,
+        "required": true,
+      },
+    ],
+    "state": "ok",
+  },
+  "model": {
+    "auto": true,
+    "model": "",
+    "said": "the sessions run on OpenRouter: name its slugs",
+    "state": "error",
+  },
+  "projects": {
+    "known": 2,
+    "repositories": 2,
+    "root": "HOME/workspace",
+    "state": "ok",
+  },
+  "provider": {
+    "account": "",
+    "key": "",
+    "provider": "openrouter",
+    "route_sessions": true,
+    "said": "claude.provider = "openrouter" with no key: openrouter.key, or OPENROUTER_API_KEY",
+    "state": "missing",
+    "stated": "openrouter",
+  },
+}
+`;
+
+exports[`the steps of the first connection > what all of it amounts to > /api/setup/summary 3`] = `
+{
+  "board": {
+    "said": "",
+    "state": "ok",
+    "tickets": 8,
+  },
+  "channels": {
+    "active": [],
+    "state": "missing",
+  },
+  "context": {
+    "written": true,
+  },
+  "environment": {
+    "container": false,
+    "state": "ok",
+  },
+  "github": {
+    "account": "salva-gh",
+    "command": "",
+    "create_url": "https://github.com/settings/personal-access-tokens/new?name=Ponos&description=Ponos+runner&contents=write&pull_requests=write&metadata=read&workflows=write&actions=read&checks=read&statuses=read&issues=read",
+    "said": "",
+    "state": "ok",
+    "via": "gh",
+  },
+  "machine": {
+    "needs": [
+      {
+        "fix": "",
+        "name": "git",
+        "ok": true,
+        "required": true,
+        "said": "HOME/bin/git",
+      },
+      {
+        "fix": "",
+        "name": "claude",
+        "ok": true,
+        "required": true,
+        "said": "installed",
+      },
+      {
+        "fix": "",
+        "name": "claude login",
+        "ok": true,
+        "required": false,
+        "said": "salva@example.com (max)",
+      },
+      {
+        "fix": "",
+        "name": "disk",
+        "ok": true,
+        "required": true,
+      },
+    ],
+    "state": "ok",
+  },
+  "model": {
+    "auto": true,
+    "model": "",
+    "said": "",
+    "state": "ok",
+  },
+  "projects": {
+    "known": 2,
+    "repositories": 2,
+    "root": "HOME/workspace",
+    "state": "ok",
+  },
+  "provider": {
+    "account": "salva@example.com (max)",
+    "key": "",
+    "provider": "cli",
+    "route_sessions": false,
+    "said": "",
+    "state": "ok",
+    "stated": "cli",
+  },
+}
+`;
+
+exports[`the steps of the first connection > what all of it amounts to > /api/setup/summary 4`] = `
+{
+  "board": {
+    "said": "",
+    "state": "ok",
+    "tickets": 8,
+  },
+  "channels": {
+    "active": [],
+    "state": "missing",
+  },
+  "context": {
+    "written": true,
+  },
+  "environment": {
+    "container": false,
+    "state": "ok",
+  },
+  "github": {
+    "account": "salva-gh",
+    "command": "",
+    "create_url": "https://github.com/settings/personal-access-tokens/new?name=Ponos&description=Ponos+runner&contents=write&pull_requests=write&metadata=read&workflows=write&actions=read&checks=read&statuses=read&issues=read",
+    "said": "",
+    "state": "ok",
+    "via": "gh",
+  },
+  "machine": {
+    "needs": [
+      {
+        "fix": "",
+        "name": "git",
+        "ok": true,
+        "required": true,
+        "said": "HOME/bin/git",
+      },
+      {
+        "fix": "",
+        "name": "claude",
+        "ok": true,
+        "required": true,
+        "said": "installed",
+      },
+      {
+        "fix": "",
+        "name": "claude login",
+        "ok": true,
+        "required": false,
+        "said": "salva@example.com (max)",
+      },
+      {
+        "fix": "",
+        "name": "disk",
+        "ok": true,
+        "required": true,
+      },
+    ],
+    "state": "ok",
+  },
+  "model": {
+    "auto": true,
+    "model": "opus",
+    "said": "the sessions run on OpenRouter: name its slugs",
+    "state": "error",
+  },
+  "projects": {
+    "known": 2,
+    "repositories": 2,
+    "root": "HOME/workspace",
+    "state": "ok",
+  },
+  "provider": {
+    "account": "",
+    "key": "sk-or-…cdef",
+    "provider": "openrouter",
+    "route_sessions": true,
+    "said": "",
+    "state": "ok",
+    "stated": "openrouter",
+  },
+}
+`;
+
+exports[`the steps of the first connection > what all of it amounts to > POST /api/settings 1`] = `
+{
+  "body": {
+    "after": [],
+    "saved": [
+      "claude.provider",
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > what all of it amounts to > POST /api/settings 2`] = `
+{
+  "body": {
+    "after": [],
+    "saved": [
+      "claude.provider",
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > what all of it amounts to > POST /api/settings 3`] = `
+{
+  "body": {
+    "after": [],
+    "saved": [
+      "claude.provider",
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > what all of it amounts to > POST /api/settings 4`] = `
+{
+  "body": {
+    "after": [],
+    "saved": [
+      "openrouter.key",
+      "claude.provider",
+      "runner.model",
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the steps of the first connection > what all of it amounts to > POST /api/settings 5`] = `
+{
+  "body": {
+    "after": [],
+    "saved": [
+      "openrouter.key",
+      "claude.provider",
+      "runner.model",
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the two boards hold the same rows > accounts 1`] = `[]`;
+
+exports[`the two boards hold the same rows > audit 1`] = `
+[
+  {
+    "action": "moved",
+    "at": "MOMENT",
+    "detail": "ready",
+    "email": "salva@example.com",
+    "id": 1,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "salva",
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > base_repairs 1`] = `[]`;
+
+exports[`the two boards hold the same rows > base_waits 1`] = `[]`;
+
+exports[`the two boards hold the same rows > billing_holds 1`] = `[]`;
+
+exports[`the two boards hold the same rows > billing_waits 1`] = `[]`;
+
+exports[`the two boards hold the same rows > board_comments 1`] = `[]`;
+
+exports[`the two boards hold the same rows > board_pages 1`] = `
+[
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "00000000000000000000000000000001",
+    "properties": "{"Shelved":false}",
+    "title": "Sans projet",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "8accf913836c4659a9a79903d3fa4cf5",
+    "properties": "{"Path":"~/workspace/acme/shop"}",
+    "title": "Été & Co",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "afb3b365a4a74e05b7ac47553381da40",
+    "properties": "{"github": "acme/beta", "Dossier": ""}",
+    "title": "beta",
+    "trashed": 0,
+  },
+  {
+    "body": "Réponds en français.
+
+- Des phrases courtes.",
+    "collection": "context",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "context",
+    "properties": "{}",
+    "title": "Context",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "goals",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "e0119f3b30c14c6b8493ff17f45cda53",
+    "properties": "{}",
+    "title": "Vendre",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "schedules",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "DRAWN-1",
+    "properties": "{"Active":false,"Cadence":"Weekly","At":"09:00","Day":"Monday","Project":["8accf913836c4659a9a79903d3fa4cf5"],"Last ticket":["DRAWN-2"],"Last":"MOMENT"}",
+    "title": "Le lundi",
+    "trashed": 0,
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > browser_holds 1`] = `[]`;
+
+exports[`the two boards hold the same rows > chats 1`] = `
+[
+  {
+    "claude": "s-1",
+    "created": "2026-11-08T12:00:00+00:00",
+    "folder": "DRAWN-1",
+    "id": "aaaaaaaaaaaa",
+    "messages": "[{"role": "you", "text": "Où en est « l’été » à 100 % ?", "at": "2026-11-08T09:00:00+00:00", "id": "msg-1", "attachments": [{"id": "9874d57aae2f", "name": "écran 1.png", "kind": "image", "type": "image/png", "size": 40}]}, {"role": "workspace", "text": "Treize tickets.", "at": "2026-11-08T10:00:00+00:00", "id": "ponos-1", "parts": [{"type": "tool-call", "id": "toolu_1", "name": "Bash", "arguments": "{\\"command\\": \\"ls\\"}", "input": {"command": "ls"}, "state": "input-complete", "metadata": {"providerExecuted": true}}, {"type": "text", "content": "Treize tickets."}], "seconds": 12.5, "cost": 0.0123, "touches": [{"kind": "ticket", "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "action": "created", "ref": "PON-1", "title": "Né ici", "project": "", "icon": {"kind": ""}, "status": "draft"}]}]",
+    "model": "opus",
+    "project": "Été & Co",
+    "renamed": 1,
+    "title": "L’été",
+    "turns": 1,
+    "updated": "2026-11-08T12:00:00+00:00",
+  },
+  {
+    "claude": "",
+    "created": "2026-11-07T12:00:00+00:00",
+    "folder": "",
+    "id": "bbbbbbbbbbbb",
+    "messages": "[{"role": "you", "text": "Combien ?", "at": "2026-11-07T12:00:00+00:00"}, {"role": "error", "text": "claude not found in PATH", "at": "2026-11-07T12:00:00+00:00"}, {"role": "stopped", "text": "", "at": "2026-11-07T12:00:00+00:00"}, {"role": "", "text": "x", "at": "2026-11-07T12:00:00+00:00"}]",
+    "model": "a/b",
+    "project": "",
+    "renamed": 0,
+    "title": "Combien ?",
+    "turns": 2,
+    "updated": "2026-11-07T12:00:00+00:00",
+  },
+  {
+    "claude": "",
+    "created": "2026-11-07T12:00:00+00:00",
+    "folder": "",
+    "id": "cccccccccccc",
+    "messages": "[]",
+    "model": "",
+    "project": "",
+    "renamed": 0,
+    "title": "Sans rien",
+    "turns": 2,
+    "updated": "2026-11-06T12:00:00+00:00",
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > ci 1`] = `[]`;
+
+exports[`the two boards hold the same rows > claims 1`] = `[]`;
+
+exports[`the two boards hold the same rows > digests 1`] = `[]`;
+
+exports[`the two boards hold the same rows > forks 1`] = `[]`;
+
+exports[`the two boards hold the same rows > held 1`] = `[]`;
+
+exports[`the two boards hold the same rows > history 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "code": "",
+    "cost_usd": null,
+    "entry": "{"at": "MOMENT", "id": "131dff62720b46d194a47d2813d2e212", "ticket": "Ticket 1", "status": "done", "pull_request": "https://x/pull/1"}",
+    "id": 1,
+    "kind": "",
+    "project": "",
+    "seconds": null,
+    "status": "done",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+  },
+  {
+    "at": "MOMENT",
+    "code": "",
+    "cost_usd": null,
+    "entry": "{"at":"MOMENT","ticket":"Le lundi — 2026-12-28","id":"DRAWN-1","status":"scheduled","from":"Le lundi","schedule":"DRAWN-2"}",
+    "id": 2,
+    "kind": "",
+    "project": "",
+    "seconds": null,
+    "status": "scheduled",
+    "ticket": "DRAWN-1",
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > hook_events 1`] = `[]`;
+
+exports[`the two boards hold the same rows > hooks 1`] = `
+[
+  {
+    "brief": "Sentry a ouvert une issue.
+
+- Projet : {{ event.data.issue.project.slug | event.project_name }}
+- Erreur : {{ event.data.issue.title | event.message }}
+- Où : {{ event.data.issue.culprit | event.culprit }}
+- Niveau : {{ event.data.issue.level | event.level }}
+- Lien : {{ event.data.issue.web_url | event.data.issue.permalink | event.url }}
+
+Retrouve la cause dans le code, corrige-la et ajoute le test qui l'aurait vue.",
+    "created_at": "MOMENT",
+    "digest": "074d8c4138ef731c443c3d4b2383416844efc4a3d1799401eac55ea44695b4aa",
+    "event": "",
+    "id": "c167e6d30d18",
+    "kind": "code",
+    "name": "Sentry",
+    "per_hour": 10,
+    "preset": "sentry",
+    "priority": 50,
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "revoked_at": null,
+    "status": "draft",
+    "subtype": "bug",
+    "title": "[Sentry] {{ event.data.issue.title }}",
+  },
+  {
+    "brief": "{{ event.body | event.description | event.message }}
+
+- Lien : {{ event.url | event.link | event.html_url }}",
+    "created_at": "MOMENT",
+    "digest": "f5ac462277cd5d76801f4d870fb580ad4990282f04f56e40c125bd04169dc5d5",
+    "event": "",
+    "id": "d9778e83e72a",
+    "kind": "code",
+    "name": "Autre",
+    "per_hour": 10,
+    "preset": "generic",
+    "priority": 50,
+    "project": "",
+    "revoked_at": null,
+    "status": "draft",
+    "subtype": "bug",
+    "title": "{{ event.title | event.message | event.name }}",
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > idea_batches 1`] = `[]`;
+
+exports[`the two boards hold the same rows > idea_passes 1`] = `[]`;
+
+exports[`the two boards hold the same rows > idea_plan 1`] = `[]`;
+
+exports[`the two boards hold the same rows > ideas 1`] = `[]`;
+
+exports[`the two boards hold the same rows > invitations 1`] = `[]`;
+
+exports[`the two boards hold the same rows > kind_switches 1`] = `[]`;
+
+exports[`the two boards hold the same rows > library_files 1`] = `
+[
+  {
+    "created": "MOMENT",
+    "description": "",
+    "id": 1,
+    "name": "devis été -1-.pdf",
+    "projects": "["8accf913836c4659a9a79903d3fa4cf5"]",
+    "size": 5,
+    "stored": "DRAWN-1-devis été -1-.pdf",
+    "tags": "[]",
+    "updated": "MOMENT",
+  },
+  {
+    "created": "MOMENT",
+    "description": "",
+    "id": 2,
+    "name": "notes.txt",
+    "projects": "[]",
+    "size": 5,
+    "stored": "DRAWN-2-notes.txt",
+    "tags": "["\\u00e9t\\u00e9", "zoo"]",
+    "updated": "MOMENT",
+  },
+  {
+    "created": "MOMENT",
+    "description": "Le logo",
+    "id": 3,
+    "name": "logo.png",
+    "projects": "[]",
+    "size": 40,
+    "stored": "DRAWN-3-logo.png",
+    "tags": "[]",
+    "updated": "MOMENT",
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > machine_openings 1`] = `[]`;
+
+exports[`the two boards hold the same rows > mcp_calls 1`] = `[]`;
+
+exports[`the two boards hold the same rows > mcp_clients 1`] = `
+[
+  {
+    "created_at": "MOMENT",
+    "id": "44HFmRL-n3Fr6_jauEG7X4_z",
+    "name": "claude.ai",
+    "redirect_uris": "["https://claude.ai/api/mcp/auth_callback"]",
+    "secret": "",
+  },
+  {
+    "created_at": "MOMENT",
+    "id": "local-9280c459",
+    "name": "Lecteur",
+    "redirect_uris": "[]",
+    "secret": "",
+  },
+  {
+    "created_at": "MOMENT",
+    "id": "local-4a9930d6",
+    "name": "Auteur",
+    "redirect_uris": "[]",
+    "secret": "",
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > mcp_tokens 1`] = `
+[
+  {
+    "client": "local-9280c459",
+    "created_at": "MOMENT",
+    "detail": "{}",
+    "expires_at": null,
+    "hash": "DRAWN-1",
+    "id": 1,
+    "kind": "local",
+    "revoked_at": null,
+    "scope": "read",
+  },
+  {
+    "client": "local-4a9930d6",
+    "created_at": "MOMENT",
+    "detail": "{}",
+    "expires_at": null,
+    "hash": "0e6247e6810533e15b6787a64a6d8013b86a47c587687a251e51ad664bc45e83",
+    "id": 2,
+    "kind": "local",
+    "revoked_at": null,
+    "scope": "read write",
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > memories 1`] = `
+[
+  {
+    "created": "MOMENT",
+    "id": 1,
+    "kind": "project",
+    "mark": "DRAWN-1",
+    "scope": "8accf913836c4659a9a79903d3fa4cf5",
+    "source": "manual",
+    "source_ref": "",
+    "status": "accepted",
+    "text": "Le dépôt se teste avec pnpm.",
+    "updated": "MOMENT",
+  },
+  {
+    "created": "MOMENT",
+    "id": 2,
+    "kind": "preference",
+    "mark": "bf5ef84de948942e",
+    "scope": "",
+    "source": "manual",
+    "source_ref": "",
+    "status": "accepted",
+    "text": "Salva préfère les phrases courtes.",
+    "updated": "MOMENT",
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > memory_options 1`] = `[]`;
+
+exports[`the two boards hold the same rows > mends 1`] = `[]`;
+
+exports[`the two boards hold the same rows > migrations 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "name": "runs_and_steps",
+  },
+  {
+    "at": "MOMENT",
+    "name": "steps_name_their_tool",
+  },
+  {
+    "at": "MOMENT",
+    "name": "history",
+  },
+  {
+    "at": "MOMENT",
+    "name": "claims",
+  },
+  {
+    "at": "MOMENT",
+    "name": "rebases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "conversations",
+  },
+  {
+    "at": "MOMENT",
+    "name": "waits",
+  },
+  {
+    "at": "MOMENT",
+    "name": "sync",
+  },
+  {
+    "at": "MOMENT",
+    "name": "images",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_their_model",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_the_model_they_ran",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas",
+  },
+  {
+    "at": "MOMENT",
+    "name": "mcp",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_say_who_wrote_them",
+  },
+  {
+    "at": "MOMENT",
+    "name": "held",
+  },
+  {
+    "at": "MOMENT",
+    "name": "project_settings",
+  },
+  {
+    "at": "MOMENT",
+    "name": "red_bases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "stops_have_a_cause",
+  },
+  {
+    "at": "MOMENT",
+    "name": "write_ups",
+  },
+  {
+    "at": "MOMENT",
+    "name": "mends",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_have_a_category",
+  },
+  {
+    "at": "MOMENT",
+    "name": "notifications",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ci",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_have_a_score",
+  },
+  {
+    "at": "MOMENT",
+    "name": "chats",
+  },
+  {
+    "at": "MOMENT",
+    "name": "transitions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "idea_passes",
+  },
+  {
+    "at": "MOMENT",
+    "name": "spending",
+  },
+  {
+    "at": "MOMENT",
+    "name": "stamps_print_the_file",
+  },
+  {
+    "at": "MOMENT",
+    "name": "occurrences",
+  },
+  {
+    "at": "MOMENT",
+    "name": "phases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "indexes_for_what_is_asked",
+  },
+  {
+    "at": "MOMENT",
+    "name": "sync_conflicts_by_page",
+  },
+  {
+    "at": "MOMENT",
+    "name": "billing_holds",
+  },
+  {
+    "at": "MOMENT",
+    "name": "digests",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_their_subtype",
+  },
+  {
+    "at": "MOMENT",
+    "name": "reworks",
+  },
+  {
+    "at": "MOMENT",
+    "name": "kind_switches",
+  },
+  {
+    "at": "MOMENT",
+    "name": "accounts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "push_subscriptions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "hooks",
+  },
+  {
+    "at": "MOMENT",
+    "name": "pr_reviews",
+  },
+  {
+    "at": "MOMENT",
+    "name": "pages_in_two_parts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_role_and_a_goal",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_attempts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "board_pages",
+  },
+  {
+    "at": "MOMENT",
+    "name": "markdown_board_is_gone",
+  },
+  {
+    "at": "MOMENT",
+    "name": "detached_sessions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "memories",
+  },
+  {
+    "at": "MOMENT",
+    "name": "library",
+  },
+  {
+    "at": "MOMENT",
+    "name": "notion_is_gone",
+  },
+  {
+    "at": "MOMENT",
+    "name": "skills",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_result",
+  },
+  {
+    "at": "MOMENT",
+    "name": "schedules_to_review",
+  },
+  {
+    "at": "MOMENT",
+    "name": "projectless",
+  },
+  {
+    "at": "MOMENT",
+    "name": "one_ticket_per_due_moment",
+  },
+  {
+    "at": "MOMENT",
+    "name": "network_retries",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_validation",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_branch_off",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_public_id",
+  },
+  {
+    "at": "MOMENT",
+    "name": "projects_can_be_shelved",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_wait",
+  },
+  {
+    "at": "MOMENT",
+    "name": "reviewed_heads",
+  },
+  {
+    "at": "MOMENT",
+    "name": "browser_holds",
+  },
+  {
+    "at": "MOMENT",
+    "name": "machine_openings",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ticket_moves",
+  },
+  {
+    "at": "MOMENT",
+    "name": "chats_can_be_renamed_by_hand",
+  },
+  {
+    "at": "MOMENT",
+    "name": "replies_are_capped",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_an_effort",
+  },
+  {
+    "at": "MOMENT",
+    "name": "workflows",
+  },
+  {
+    "at": "MOMENT",
+    "name": "workflows_are_launched_from_somewhere",
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > network_retries 1`] = `[]`;
+
+exports[`the two boards hold the same rows > notifications 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "id": 1,
+    "kind": "review",
+    "read_at": "MOMENT",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "title": "Ticket 1",
+  },
+  {
+    "at": "MOMENT",
+    "id": 2,
+    "kind": "blocked",
+    "read_at": "",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+    "title": "Ticket 2 — « prêt »",
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > occurrences 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "id": 1,
+    "outcome": "launched",
+    "reason": "",
+    "run": "",
+    "schedule": "DRAWN-1",
+    "ticket": "DRAWN-2",
+    "title": "Le lundi — 2026-12-28",
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > phases 1`] = `[]`;
+
+exports[`the two boards hold the same rows > places 1`] = `[]`;
+
+exports[`the two boards hold the same rows > pr_reviews 1`] = `[]`;
+
+exports[`the two boards hold the same rows > project_settings 1`] = `[]`;
+
+exports[`the two boards hold the same rows > rebases 1`] = `[]`;
+
+exports[`the two boards hold the same rows > reply_log 1`] = `[]`;
+
+exports[`the two boards hold the same rows > reply_stops 1`] = `[]`;
+
+exports[`the two boards hold the same rows > reviewed_heads 1`] = `[]`;
+
+exports[`the two boards hold the same rows > reworks 1`] = `[]`;
+
+exports[`the two boards hold the same rows > runs 1`] = `
+[
+  {
+    "agent": "",
+    "chosen": 0,
+    "code": "",
+    "cost_usd": 0.5,
+    "effort": "",
+    "ended_at": "2026-11-09T11:00:00+00:00",
+    "escalated": 0,
+    "id": 1,
+    "kind": "",
+    "log": "",
+    "model": "",
+    "parent": null,
+    "parent_position": null,
+    "project": "",
+    "reason": "",
+    "report": "",
+    "reported": "claude-opus-4-8",
+    "session": "",
+    "started_at": "2026-11-09T10:00:00+00:00",
+    "status": "done",
+    "subtype": "",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+    "title": "x",
+  },
+  {
+    "agent": "",
+    "chosen": 0,
+    "code": "",
+    "cost_usd": 0.5,
+    "effort": "",
+    "ended_at": "2026-11-09T11:00:00+00:00",
+    "escalated": 0,
+    "id": 2,
+    "kind": "",
+    "log": "",
+    "model": "",
+    "parent": null,
+    "parent_position": null,
+    "project": "",
+    "reason": "il manque une clé",
+    "report": "",
+    "reported": "",
+    "session": "",
+    "started_at": "2026-11-09T10:00:00+00:00",
+    "status": "blocked",
+    "subtype": "",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+    "title": "x",
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > schedule_slots 1`] = `[]`;
+
+exports[`the two boards hold the same rows > schedules_to_review 1`] = `[]`;
+
+exports[`the two boards hold the same rows > sessions 1`] = `[]`;
+
+exports[`the two boards hold the same rows > skill_files 1`] = `
+[
+  {
+    "content": "72 bytes",
+    "path": "SKILL.md",
+    "skill": 2,
+  },
+  {
+    "content": "68 bytes",
+    "path": "SKILL.md",
+    "skill": 3,
+  },
+  {
+    "content": "1 bytes",
+    "path": "x.txt",
+    "skill": 3,
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > skills 1`] = `
+[
+  {
+    "created": "MOMENT",
+    "description": "Relire un texte",
+    "enabled": 0,
+    "id": 2,
+    "name": "autre",
+    "scope": "["8accf913836c4659a9a79903d3fa4cf5"]",
+    "updated": "MOMENT",
+  },
+  {
+    "created": "MOMENT",
+    "description": "Venue d'ailleurs",
+    "enabled": 1,
+    "id": 3,
+    "name": "importee",
+    "scope": "["8accf913836c4659a9a79903d3fa4cf5"]",
+    "updated": "MOMENT",
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > spending 1`] = `[]`;
+
+exports[`the two boards hold the same rows > steps 1`] = `[]`;
+
+exports[`the two boards hold the same rows > sync_journal 1`] = `[]`;
+
+exports[`the two boards hold the same rows > ticket_after 1`] = `[]`;
+
+exports[`the two boards hold the same rows > ticket_comments 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "author": "Salva",
+    "discussion": "",
+    "id": 1,
+    "session": "",
+    "text": "une remarque",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+  },
+  {
+    "at": "MOMENT",
+    "author": "",
+    "discussion": "",
+    "id": 2,
+    "session": "",
+    "text": "Répondu depuis Telegram.
+Oui, vas-y.",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 3,
+    "session": "",
+    "text": "🙋 Bloqué — rien
+deux choix
+Où ?",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > ticket_counters 1`] = `
+[
+  {
+    "last": 10,
+    "prefix": "EC",
+  },
+  {
+    "last": 1,
+    "prefix": "T",
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > ticket_moves 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "id": 1,
+    "new": "ready",
+    "old": "draft",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > ticket_prefixes 1`] = `
+[
+  {
+    "prefix": "EC",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > ticket_results 1`] = `[]`;
+
+exports[`the two boards hold the same rows > tickets 1`] = `
+[
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-01T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "131dff62720b46d194a47d2813d2e212",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 1,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "ready",
+    "subtype": "",
+    "title": "Ticket 1",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-02T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-02T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "6dd0f167a0f442e58dbcc9d3e8174e02",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 2,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 2",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-03T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-03T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "bf84a6cc61ff4dbb9c9f5753ede2ffcc",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 3,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 3",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-04T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-04T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "dc896fc9d64246aaa5de2ddc27d4e7ec",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 4,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 4",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-05T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-05T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "c5b8b5490beb491b98e7170f266d13ab",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 5,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 5",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-06T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-06T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "8c2d9ff787af4ea6910f8812e34c7117",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 6,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 6",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-07T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-07T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "fa50c7309d404c9a9cc696d1c5653854",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 7,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 7",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "70218b10684e453883a3a410dcd27a15",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 8,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "done",
+    "subtype": "",
+    "title": "Écrire",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "DRAWN-1",
+    "journal": "",
+    "kind": "writing",
+    "mission": "## Mission
+
+Ce ticket a été créé par la première connexion de la console, pour vérifier que tout répond.
+
+En quelques lignes, présente-toi : ce que tu peux faire pour moi depuis ce tableau, et les trois choses à écrire dans un ticket pour qu'il se passe bien.",
+    "model": "",
+    "number": 9,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "ready",
+    "subtype": "",
+    "title": "Dire bonjour — ticket de démonstration de Ponos",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "DRAWN-2",
+    "journal": "",
+    "kind": "writing",
+    "mission": "## Mission
+
+This ticket was created by the console's first connection, to check that everything answers.
+
+In a few lines, introduce yourself: what you can do for me from this board, and the three things I should write in a ticket for it to go well.",
+    "model": "",
+    "number": 1,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "T",
+    "priority": 50,
+    "progress": "",
+    "project": "00000000000000000000000000000001",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "ready",
+    "subtype": "",
+    "title": "Say hello — Ponos demonstration ticket",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "DRAWN-3",
+    "journal": "",
+    "kind": "",
+    "mission": "## Mission
+
+*Né de la récurrence « Le lundi », 2026-12-28* — ponos://page/DRAWN-4",
+    "model": "",
+    "number": 10,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "ready",
+    "subtype": "",
+    "title": "Le lundi — 2026-12-28",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > transitions 1`] = `[]`;
+
+exports[`the two boards hold the same rows > waits 1`] = `[]`;
+
+exports[`the two boards hold the same rows > watched 1`] = `[]`;
+
+exports[`the two boards hold the same rows > workflow_runs 1`] = `
+[
+  {
+    "created_at": "MOMENT",
+    "detail": "b",
+    "ended_at": "MOMENT",
+    "given": "[]",
+    "graph": "{"nodes": [{"id": "a", "type": "prompt", "text": "Écris.", "title": "Écrire"}, {"id": "b", "type": "if", "text": "Est-ce bon ?"}, {"id": "c", "type": "prompt", "text": "Publie\\nla page", "title": ""}], "edges": [{"id": "89bd5d8b", "source": "a", "target": "b", "output": "next"}, {"id": "39a252f6", "source": "b", "target": "c", "output": "yes"}]}",
+    "id": "99a9e3c9d752452d9bd9f139f7692388",
+    "name": "Rédaction",
+    "note": "model-failed",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "schedule": "DRAWN-1",
+    "status": "failed",
+    "ticket": "",
+    "workflow": "2c97555d06904721ac081e573241a51d",
+  },
+  {
+    "created_at": "MOMENT",
+    "detail": "",
+    "ended_at": "",
+    "given": "[["Brief", "texte"]]",
+    "graph": "{"nodes": [{"id": "a", "type": "prompt", "text": "Écris.", "title": "Écrire"}, {"id": "b", "type": "if", "text": "Est-ce bon ?"}, {"id": "c", "type": "prompt", "text": "Publie\\nla page", "title": ""}], "edges": [{"id": "89bd5d8b", "source": "a", "target": "b", "output": "next"}, {"id": "39a252f6", "source": "b", "target": "c", "output": "yes"}]}",
+    "id": "a10a174687cf4b3880b080b30627a2f7",
+    "name": "Rédaction",
+    "note": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "schedule": "",
+    "status": "running",
+    "ticket": "70218b10684e453883a3a410dcd27a15",
+    "workflow": "2c97555d06904721ac081e573241a51d",
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > workflow_steps 1`] = `
+[
+  {
+    "made": 1,
+    "node": "a",
+    "output": "next",
+    "reason": "",
+    "retry_at": 0,
+    "run": "99a9e3c9d752452d9bd9f139f7692388",
+    "status": "done",
+    "ticket": "70218b10684e453883a3a410dcd27a15",
+    "tries": 0,
+  },
+  {
+    "made": 0,
+    "node": "b",
+    "output": "yes",
+    "reason": "non",
+    "retry_at": 0,
+    "run": "99a9e3c9d752452d9bd9f139f7692388",
+    "status": "failed",
+    "ticket": "",
+    "tries": 0,
+  },
+  {
+    "made": 0,
+    "node": "c",
+    "output": "",
+    "reason": "",
+    "retry_at": 0,
+    "run": "99a9e3c9d752452d9bd9f139f7692388",
+    "status": "pending",
+    "ticket": "",
+    "tries": 0,
+  },
+  {
+    "made": 0,
+    "node": "a",
+    "output": "",
+    "reason": "",
+    "retry_at": 0,
+    "run": "a10a174687cf4b3880b080b30627a2f7",
+    "status": "pending",
+    "ticket": "",
+    "tries": 0,
+  },
+  {
+    "made": 0,
+    "node": "b",
+    "output": "",
+    "reason": "",
+    "retry_at": 0,
+    "run": "a10a174687cf4b3880b080b30627a2f7",
+    "status": "pending",
+    "ticket": "",
+    "tries": 0,
+  },
+  {
+    "made": 0,
+    "node": "c",
+    "output": "",
+    "reason": "",
+    "retry_at": 0,
+    "run": "a10a174687cf4b3880b080b30627a2f7",
+    "status": "pending",
+    "ticket": "",
+    "tries": 0,
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > workflows 1`] = `
+[
+  {
+    "created_at": "MOMENT",
+    "edited_at": "MOMENT",
+    "graph": "{"nodes": [{"id": "a", "type": "prompt", "text": "Écris.", "title": "Écrire"}, {"id": "b", "type": "if", "text": "Est-ce bon ?"}, {"id": "c", "type": "prompt", "text": "Publie\\nla page", "title": ""}], "edges": [{"id": "89bd5d8b", "source": "a", "target": "b", "output": "next"}, {"id": "39a252f6", "source": "b", "target": "c", "output": "yes"}]}",
+    "id": "2c97555d06904721ac081e573241a51d",
+    "name": "Rédaction",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+  },
+  {
+    "created_at": "MOMENT",
+    "edited_at": "MOMENT",
+    "graph": "{"nodes": [{"id": "a", "type": "prompt", "text": "Écris.", "title": "Écrire"}, {"id": "b", "type": "if", "text": "Est-ce bon ?"}, {"id": "c", "type": "prompt", "text": "Publie\\nla page", "title": ""}], "edges": [{"id": "89bd5d8b", "source": "a", "target": "b", "output": "next"}, {"id": "39a252f6", "source": "b", "target": "c", "output": "yes"}]}",
+    "id": "c59ab0628250455699f36e375e95e00b",
+    "name": "éclair",
+    "project": "00000000000000000000000000000001",
+  },
+]
+`;
+
+exports[`the two boards hold the same rows > write_ups 1`] = `[]`;
