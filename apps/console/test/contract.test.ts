@@ -154,8 +154,7 @@ describe("every reading answers what it answered", () => {
     [404, "/api/chat/attachments/0123456789ab"],
     [404, "/api/chat/attachments/x"],
     [200, "/api/settings/folder"],
-    [200, "/api/settings/folder?path=/"],
-    [200, "/api/settings/folder?path=/usr/b"],
+    [200, "/api/settings/folder?path=~/state/pon"],
     [200, "/api/settings/folder?path=~/."],
     [200, "/api/settings/folder?path=/nowhere/at-all"],
     [200, "/.well-known/oauth-protected-resource"],
@@ -168,6 +167,12 @@ describe("every reading answers what it answered", () => {
   ])("%i %s", async (status, path) => {
     // Said here too: two main that refuse everything answer alike.
     expect((await asked(main, "GET", path, { headers: KEY })).status).toBe(status)
+  })
+
+  test("the root of the disk, which has no parent, and whose folders are this machine's", async () => {
+    const { status, body } = await ask(main, "GET", "/api/settings/folder?path=/", { headers: KEY })
+    expect(status).toBe(200)
+    expect(body).toMatchObject({ folder: "/", parent: "", entries: expect.arrayContaining([{ folder: true, name: "usr" }]) })
   })
 })
 

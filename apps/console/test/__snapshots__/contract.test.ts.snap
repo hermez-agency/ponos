@@ -4443,122 +4443,6 @@ exports[`every reading answers what it answered > 200 /api/settings/folder > GET
 }
 `;
 
-exports[`every reading answers what it answered > 200 /api/settings/folder?path=/ > GET /api/settings/folder?path=/ 1`] = `
-{
-  "body": {
-    "entries": [
-      {
-        "folder": true,
-        "name": "bin",
-      },
-      {
-        "folder": true,
-        "name": "boot",
-      },
-      {
-        "folder": true,
-        "name": "cdrom",
-      },
-      {
-        "folder": true,
-        "name": "dev",
-      },
-      {
-        "folder": true,
-        "name": "etc",
-      },
-      {
-        "folder": true,
-        "name": "home",
-      },
-      {
-        "folder": true,
-        "name": "lib",
-      },
-      {
-        "folder": true,
-        "name": "lib64",
-      },
-      {
-        "folder": true,
-        "name": "lost+found",
-      },
-      {
-        "folder": true,
-        "name": "media",
-      },
-      {
-        "folder": true,
-        "name": "mnt",
-      },
-      {
-        "folder": true,
-        "name": "opt",
-      },
-      {
-        "folder": true,
-        "name": "proc",
-      },
-      {
-        "folder": true,
-        "name": "root",
-      },
-      {
-        "folder": true,
-        "name": "run",
-      },
-      {
-        "folder": true,
-        "name": "sbin",
-      },
-      {
-        "folder": true,
-        "name": "snap",
-      },
-      {
-        "folder": true,
-        "name": "srv",
-      },
-      {
-        "folder": true,
-        "name": "sys",
-      },
-      {
-        "folder": true,
-        "name": "tmp",
-      },
-      {
-        "folder": true,
-        "name": "usr",
-      },
-      {
-        "folder": true,
-        "name": "var",
-      },
-      {
-        "folder": false,
-        "name": "swap.img",
-      },
-    ],
-    "folder": "/",
-    "more": 0,
-    "parent": "",
-  },
-  "headers": {
-    "cache-control": "no-store",
-    "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
-    "content-type": "application/json",
-    "cross-origin-opener-policy": "same-origin",
-    "cross-origin-resource-policy": "same-origin",
-    "permissions-policy": "camera=(), geolocation=(), microphone=(self), payment=(), usb=()",
-    "referrer-policy": "no-referrer",
-    "x-content-type-options": "nosniff",
-    "x-frame-options": "DENY",
-  },
-  "status": 200,
-}
-`;
-
 exports[`every reading answers what it answered > 200 /api/settings/folder?path=/nowhere/at-all > GET /api/settings/folder?path=/nowhere/at-all 1`] = `
 {
   "body": {
@@ -4595,74 +4479,6 @@ exports[`every reading answers what it answered > 200 /api/settings/folder?path=
 }
 `;
 
-exports[`every reading answers what it answered > 200 /api/settings/folder?path=/usr/b > GET /api/settings/folder?path=/usr/b 1`] = `
-{
-  "body": {
-    "entries": [
-      {
-        "folder": true,
-        "name": "bin",
-      },
-      {
-        "folder": true,
-        "name": "games",
-      },
-      {
-        "folder": true,
-        "name": "include",
-      },
-      {
-        "folder": true,
-        "name": "java",
-      },
-      {
-        "folder": true,
-        "name": "lib",
-      },
-      {
-        "folder": true,
-        "name": "lib64",
-      },
-      {
-        "folder": true,
-        "name": "libexec",
-      },
-      {
-        "folder": true,
-        "name": "local",
-      },
-      {
-        "folder": true,
-        "name": "sbin",
-      },
-      {
-        "folder": true,
-        "name": "share",
-      },
-      {
-        "folder": true,
-        "name": "src",
-      },
-    ],
-    "folder": "/usr",
-    "more": 0,
-    "parent": "/",
-  },
-  "headers": {
-    "cache-control": "no-store",
-    "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
-    "content-type": "application/json",
-    "cross-origin-opener-policy": "same-origin",
-    "cross-origin-resource-policy": "same-origin",
-    "permissions-policy": "camera=(), geolocation=(), microphone=(self), payment=(), usb=()",
-    "referrer-policy": "no-referrer",
-    "x-content-type-options": "nosniff",
-    "x-frame-options": "DENY",
-  },
-  "status": 200,
-}
-`;
-
 exports[`every reading answers what it answered > 200 /api/settings/folder?path=~/. > GET /api/settings/folder?path=~/. 1`] = `
 {
   "body": {
@@ -4683,6 +4499,34 @@ exports[`every reading answers what it answered > 200 /api/settings/folder?path=
     "folder": "HOME",
     "more": 0,
     "parent": "ABOVE",
+  },
+  "headers": {
+    "cache-control": "no-store",
+    "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+    "content-type": "application/json",
+    "cross-origin-opener-policy": "same-origin",
+    "cross-origin-resource-policy": "same-origin",
+    "permissions-policy": "camera=(), geolocation=(), microphone=(self), payment=(), usb=()",
+    "referrer-policy": "no-referrer",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+  },
+  "status": 200,
+}
+`;
+
+exports[`every reading answers what it answered > 200 /api/settings/folder?path=~/state/pon > GET /api/settings/folder?path=~/state/pon 1`] = `
+{
+  "body": {
+    "entries": [
+      {
+        "folder": true,
+        "name": "ponos",
+      },
+    ],
+    "folder": "HOME/state",
+    "more": 0,
+    "parent": "HOME",
   },
   "headers": {
     "cache-control": "no-store",

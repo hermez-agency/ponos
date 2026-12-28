@@ -399,7 +399,6 @@ exports[`a GitHub App > made in one trip, whose way back is good once and leads 
     "active": false,
     "url": "http://127.0.0.1:PORT/api/github/webhook",
   },
-  "name": "Ponos — salva-Inspiron-16-Plus-762",
   "origin": "settings",
   "public": false,
   "redirect_url": "http://127.0.0.1:PORT/api/github/manifest/callback",
@@ -427,7 +426,6 @@ exports[`a GitHub App > made in one trip, whose way back is good once and leads 
     "active": false,
     "url": "http://127.0.0.1:PORT/api/github/webhook",
   },
-  "name": "Ponos — salva-Inspiron-16-Plus-762",
   "origin": "settings",
   "public": false,
   "redirect_url": "http://127.0.0.1:PORT/api/github/manifest/callback",
@@ -455,7 +453,6 @@ exports[`a GitHub App > made in one trip, whose way back is good once and leads 
     "active": false,
     "url": "http://127.0.0.1:PORT/api/github/webhook",
   },
-  "name": "Ponos — salva-Inspiron-16-Plus-762",
   "origin": "setup",
   "public": false,
   "redirect_url": "http://127.0.0.1:PORT/api/github/manifest/callback",
@@ -483,7 +480,6 @@ exports[`a GitHub App > made in one trip, whose way back is good once and leads 
     "active": false,
     "url": "http://127.0.0.1:PORT/api/github/webhook",
   },
-  "name": "Ponos — salva-Inspiron-16-Plus-762",
   "origin": "settings",
   "public": false,
   "redirect_url": "http://127.0.0.1:PORT/api/github/manifest/callback",
@@ -2748,7 +2744,6 @@ exports[`the board holds the rows it held > write_ups 1`] = `[]`;
 exports[`the machine > the room the runner takes, before and after the tidy > /api/disk 1`] = `
 {
   "clean_done_worktrees": true,
-  "disk_mb": 644605,
   "logs_max_mb": 4096,
   "measured_at": "MOMENT",
   "min_free_disk_mb": 5120,
@@ -2769,7 +2764,6 @@ exports[`the machine > the room the runner takes, before and after the tidy > /a
 exports[`the machine > the room the runner takes, before and after the tidy > /api/disk 2`] = `
 {
   "clean_done_worktrees": true,
-  "disk_mb": 644605,
   "logs_max_mb": 4096,
   "measured_at": "MOMENT",
   "min_free_disk_mb": 5120,
@@ -2790,7 +2784,6 @@ exports[`the machine > the room the runner takes, before and after the tidy > /a
 exports[`the machine > the room the runner takes, before and after the tidy > /api/disk/clean 1`] = `
 {
   "clean_done_worktrees": true,
-  "disk_mb": 644605,
   "freed": 0,
   "logs": 2,
   "logs_max_mb": 4096,

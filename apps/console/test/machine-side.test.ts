@@ -8,6 +8,7 @@ import { once } from "node:events"
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { createServer } from "node:http"
 import type { AddressInfo } from "node:net"
+import { hostname } from "node:os"
 import { join } from "node:path"
 
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest"
@@ -141,11 +142,13 @@ describe("a GitHub of a token", () => {
   })
 })
 
-/** What the page posts, without the state that was drawn; that state. */
+/** What the page posts, without the state that was drawn nor this machine's name; that state. */
 async function begun(body: Record<string, unknown>): Promise<string> {
   const { body: trip } = await asked("POST", "/api/github/connect", { body })
   const { action = "", manifest = "", state = "" } = trip as Record<string, string>
-  const plain = { ...JSON.parse(manifest), action: action.replace(state, "STATE"), origin: state.split(".")[0] }
+  const { name, ...asks } = JSON.parse(manifest) as Fields
+  expect(name).toBe(`Ponos — ${hostname().split(".")[0]}`.slice(0, 34))
+  const plain = { ...asks, action: action.replace(state, "STATE"), origin: state.split(".")[0] }
   served.expectKept(JSON.parse(JSON.stringify(plain).replaceAll(new URL(served.address).port, "PORT")), "the trip")
   return state
 }
@@ -395,8 +398,10 @@ describe("Ponos's own browser", () => {
 
 const disk = (method: string, path: string) => {
   return keptBut(method, path, (shown) => {
-    const free = Number(shown["free_mb"])
+    const [free, whole] = [Number(shown["free_mb"]), Number(shown["disk_mb"])]
     delete shown["free_mb"]
+    delete shown["disk_mb"]
+    expect(whole).toBeGreaterThanOrEqual(free)
     return free
   })
 }
