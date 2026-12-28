@@ -1,6 +1,6 @@
 /** Ideas found on a schedule, for whom, and at what cost: `test_idea_schedule.py` and its case of `tests/functional.py`. */
 
-import { type Idea, ideaPrompt, type IdeaSources, PROJECTLESS_ID, scorePrompt, shownIdea } from "@ponos/core"
+import { ideaPrompt, PROJECTLESS_ID, scorePrompt, shownIdea } from "@ponos/core"
 import { getIdea, lastPass, listIdeas, type Page, plannedPass, recordIdeas, scoringIdea, SHELVED, StoreError, writeIdea } from "@ponos/db"
 import { expect, test, vi } from "vitest"
 
@@ -8,7 +8,6 @@ import { activeGoals } from "../src/goals.ts"
 import { findIdeas, lookForIdeas, scoreIdeas } from "../src/ideas.ts"
 import { bench, type Bench, type BenchOptions, serving, sessions } from "./bench.ts"
 import { until } from "./fake-claude.ts"
-import { python } from "./python.ts"
 
 vi.setConfig({ testTimeout: 40_000 })
 
@@ -209,10 +208,7 @@ test("a score that fails says why on the idea", async () => {
   expect(sessions(at), "and was not started").toBe(1)
 })
 
-/** One prompt, as the Python is asked for it. */
-const asked = (given: IdeaSources, candidates: Idea[] = []) => ({ given, candidates: candidates.map(({ id, title, description }) => ({ id, title, description })) })
-
-test("the prompts are the Python's, to the character", () => {
+test("the prompts, to the character", () => {
   const { at } = opened()
   const idea = getIdea(at.board, writeIdea(at.board, { project: "", title: "Un cache", description: "Plus vite.\n" }).id)
   const objectives = [{ name: "Lancer la v1", criterion: "Dix clients", due: "2026-12-31" }, { name: "Dette", criterion: "", due: "" }]
@@ -225,12 +221,12 @@ test("the prompts are the Python's, to the character", () => {
     language: "French",
   }
   const [readme, projects] = ["# Usine\n", ["Alpha", "Beta"]]
-  expect(python("ideas", [asked({ ...sources, readme, objectives }), asked({ projects }), asked({ ...sources, objectives }, [idea]), asked({}, [idea])])).toEqual([
+  expect([
     ideaPrompt({ ...sources, readme, objectives, count: 10 }),
     ideaPrompt({ projects, count: 10 }),
     scorePrompt([idea], { ...sources, objectives }),
     scorePrompt([idea], {}),
-  ])
+  ]).toMatchSnapshot()
 })
 
 // -- the goals they read: `test_goals.py`, « active » ------------------------------

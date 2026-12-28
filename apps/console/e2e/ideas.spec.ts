@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test"
 
 /* The ideas, swiped one card at a time.
  *
- * Ten ideas come from a `claude` that proposes them (see `console.py`), and what
+ * Ten ideas come from a `claude` that proposes them (see `console.ts`), and what
  * is checked is what a person does with them: asking from the dashboard and from
  * a project's page, throwing a card with a mouse drag, a button and an arrow,
  * keeping one and finding the draft on the board, taking a decision back,

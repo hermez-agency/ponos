@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test"
 
 /* A blocked ticket's discussion, and the decision under a result, from its card and on itself.
  *
- * `e2e/console.py` writes tickets blocked on a report that names its kind of
+ * `e2e/console.ts` writes tickets blocked on a report that names its kind of
  * stop — missing access, with two options; one whose session proposes to close
  * it as a duplicate — and one in review whose report says what to check. A
  * blocked card offers Unblock, which opens the ticket's window — one window,

@@ -5,7 +5,7 @@ import { underTheCorner } from "./corner"
 /* The Ideas page: every idea in one place, with the project it is for.
  *
  * The ideas come from the same fake `claude` as the swipe's spec (see
- * `console.py`). What is checked is what somebody does with the page: reaching
+ * `console.ts`). What is checked is what somebody does with the page: reaching
  * it from the menu, finding the ideas Ponos asked for in it, the project's name
  * on its ideas, the filters and the address that keeps them, the category an
  * idea is sorted into, its score and the order by relevance, the gestures

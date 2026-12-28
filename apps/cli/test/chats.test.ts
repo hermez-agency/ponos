@@ -1,4 +1,4 @@
-/** The conversations of the console, listed, searched and read from a terminal: the same on both sides. */
+/** The conversations of the console, listed, searched and read from a terminal. */
 
 import { DatabaseSync } from "node:sqlite"
 import { join } from "node:path"
@@ -30,13 +30,13 @@ const SAID = [
   { role: "autre", text: "Un rôle de demain" },
 ]
 
-test("conversations are listed, searched and read the same", { timeout: 120_000 }, async () => {
+test("conversations are listed, searched and read", { timeout: 120_000 }, async () => {
   const at = home(CONFIGURATION)
   seed(at)
   const board = new DatabaseSync(join(at.state, "ponos.db"))
   board.exec("DELETE FROM chats")
-  const empty = Lines.on(at)
-  await empty.same(["chats"])
+  const empty = new Lines(at)
+  await empty.say(["chats"])
 
   const add = board.prepare("INSERT INTO chats (id, title, model, project, created, updated, messages) VALUES (?, ?, ?, ?, ?, ?, ?)")
   add.run("abcd1111aaaa", "Le menu", "opus", "Boutique", "2026-12-01T09:00:00+00:00", "2026-12-01T09:04:00+00:00", JSON.stringify(SAID))
@@ -44,12 +44,12 @@ test("conversations are listed, searched and read the same", { timeout: 120_000 
   add.run("ef_01234cccc", "Une remise de 50_50", "", "", "2026-12-03T09:00:00+00:00", "2026-12-03T09:00:00+00:00", "{illisible")
   add.run("efa01234dddd", "Même moment", "", "Dessins", "2026-12-03T09:00:00+00:00", "2026-12-03T09:00:00+00:00", '{"pas":"une liste"}')
   board.close()
-  const lines = Lines.on(at)
-  const { built } = await lines.same(["chats"])
-  expect(built.out.trim().split("\n")).toHaveLength(4)
-  for (const search of ["menu", "BOUTIQUE", "100%", "50_50", "list_tickets", "a\\b", "introuvable", "  "]) await lines.same(["chats", "--search", search])
-  for (const number of ["2", "0"]) await lines.same(["chats", "-n", number])
-  for (const id of ["abcd1111aaaa", " ABCD1", "abcd2222bbbb", "ef_0", "efa0"]) await lines.same(["chat", id])
-  await lines.same(["chat", "abcd1", "--tools"])
-  for (const id of ["abcd", "abc", "nope", "%%%%"]) await lines.same(["chat", id], { code: 1 })
+  const lines = new Lines(at)
+  const said = await lines.say(["chats"])
+  expect(said.out.trim().split("\n")).toHaveLength(4)
+  for (const search of ["menu", "BOUTIQUE", "100%", "50_50", "list_tickets", "a\\b", "introuvable", "  "]) await lines.say(["chats", "--search", search])
+  for (const number of ["2", "0"]) await lines.say(["chats", "-n", number])
+  for (const id of ["abcd1111aaaa", " ABCD1", "abcd2222bbbb", "ef_0", "efa0"]) await lines.say(["chat", id])
+  await lines.say(["chat", "abcd1", "--tools"])
+  for (const id of ["abcd", "abc", "nope", "%%%%"]) await lines.say(["chat", id], { code: 1 })
 })

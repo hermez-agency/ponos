@@ -36,7 +36,7 @@ import type { Board, RunnerPause } from "@/lib/types"
  * morning, or a date.
  *
  * A module of its own, with its French beside it, fetched when it is drawn:
- * the first load of a French page is held to a budget (tests/test_release.py),
+ * the first load of a French page is held to a budget (test/pages.test.ts),
  * as `daemon-band.tsx` is. */
 
 export const PAUSE_FRENCH: Record<string, string> = {

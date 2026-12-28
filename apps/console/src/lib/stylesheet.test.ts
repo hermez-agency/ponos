@@ -11,14 +11,14 @@
  * over the table of 2,000 tickets. With a class or a tag as the subject, it
  * restyles those elements only; `index.css` says how the others are written.
  *
- * What is read is the sheet `pnpm run build` wrote into `web/static`, the one
+ * What is read is the sheet `pnpm run build` wrote into `dist/client`, the one
  * the console serves — with whatever Tailwind found in the packages' files.
  */
 import assert from "node:assert/strict"
 import { readFileSync, readdirSync } from "node:fs"
 import { test } from "node:test"
 
-const ASSETS = new URL("../../../../src/ponos/web/static/assets/", import.meta.url)
+const ASSETS = new URL("../../dist/client/assets/", import.meta.url)
 
 /** A selector list cut at its own commas. */
 function items(list: string): string[] {

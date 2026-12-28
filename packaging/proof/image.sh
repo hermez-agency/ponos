@@ -2,11 +2,12 @@
 # The passage of a container, proved: the volumes of the Python image given to the Node one.
 #
 #   packaging/proof/image.sh
-#   PYTHON_IMAGE=ponos:ci NODE_IMAGE=ponos-node:ci packaging/proof/image.sh   # images built already
+#   NODE_IMAGE=ponos:ci packaging/proof/image.sh   # an image built already
 #
 # What compose does when a tag changes: a new container on the same volumes. An image that
 # does not work leaves them as they were, the good one takes them over with nothing lost, and
-# the tag from before still opens them. `docker` alone, two minutes once the images are built.
+# the tag from before still opens them. The Python image is
+# the last one published. `docker` alone, two minutes once the images are there.
 set -euo pipefail
 
 root="$(cd -P "$(dirname "$0")/../.." && pwd)"
@@ -22,13 +23,13 @@ good()  { printf '  ✓ %s\n' "$1"; }
 is()    { [ "$1" = "$2" ] || wrong "$3: « $1 », expected « $2 »"; good "$3"; }
 
 say "The images"
-python="${PYTHON_IMAGE:-ponos-python:proof}"
+python="${PYTHON_IMAGE:-ghcr.io/hermez-agency/ponos:1.1.0}"
 node="${NODE_IMAGE:-ponos-node:proof}"
-[ -n "${PYTHON_IMAGE:-}" ] || docker build --quiet -t "$python" "$root" >/dev/null
+docker image inspect "$python" >/dev/null 2>&1 || docker pull --quiet "$python" >/dev/null
 if [ -z "${NODE_IMAGE:-}" ]; then
     archive="dist/$(cd "$root/dist" 2>/dev/null && ls -t ponos-*.tar.gz 2>/dev/null | head -1 || true)"
     [ "$archive" != dist/ ] || { echo "first: node scripts/pack.mjs" >&2; exit 1; }
-    docker build --quiet -t "$node" -f "$root/packaging/Dockerfile" --build-arg ARCHIVE="$archive" "$root" >/dev/null
+    docker build --quiet -t "$node" --build-arg ARCHIVE="$archive" "$root" >/dev/null
 fi
 # One whose console never comes up, and that says it is another version.
 docker build --quiet -t "$broken" - >/dev/null <<EOF

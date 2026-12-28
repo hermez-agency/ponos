@@ -86,6 +86,8 @@ l'ordre de quelques tickets dans la fiche d'un objectif.
 
 **L'aller sera plus long chez toi** : la répétition avait déjà téléchargé Node et les paquets.
 
+**C'est fait** : cette machine tourne en Node. Ce mode d'emploi reste pour qui aurait la même à faire.
+
 À refaire si `main` a beaucoup bougé, sans rien arrêter : `packaging/proof/rehearsal.sh`, quelques minutes.
 
 ### Ce que la répétition a trouvé

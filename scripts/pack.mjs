@@ -129,21 +129,21 @@ function bring(source, target, top) {
 function release() {
   const number = given.version ?? read(join(ROOT, "package.json")).version
   const [commit, short, date, subject] = git("log", "-1", "--format=%H%x1f%h%x1f%cI%x1f%s").split("\x1f")
-  // As the Python says it: between two releases, the number alone names a hundred commits.
+  // Between two releases, the number alone names a hundred commits.
   const named = given.version !== undefined || git("tag", "--points-at", "HEAD").split("\n").includes(number)
   return { version: named ? number : `${number}+${short}`, commit, date, subject, repository: "https://github.com/hermez-agency/ponos.git" }
 }
 
 /** Everything an installation reads that is not a package. */
 const BESIDE = [
-  ["packaging/ponos.in", "bin/ponos.in"],
+  ["bin/ponos.in", "bin/ponos.in"],
   ["packaging/setup.sh", "setup.sh"],
   ["packaging/node.txt", "node.txt"],
   ["systemd/ponos.service.in", "systemd/ponos.service.in"],
   ["systemd/ponos-web.service.in", "systemd/ponos-web.service.in"],
   ["systemd/ponos-tailscale.service.in", "systemd/ponos-tailscale.service.in"],
   ["desktop/ponos-url-handler.desktop.in", "desktop/ponos-url-handler.desktop.in"],
-  ["src/ponos/icons", "icons"],
+  ["desktop/icons", "icons"],
   ["config.example.toml", "config.example.toml"],
   ["CHANGELOG.md", "CHANGELOG.md"],
   ["LICENSE", "LICENSE"],

@@ -1,10 +1,9 @@
 /**
- * The contract: the installed console and the rewritten one, on one board, asked the same
- * things and answering the same — the status, the headers and the body.
+ * The contract: what the console answers — the status, the headers and the body —, held to
+ * its snapshots.
  *
- * Two processes, as they are run, and nothing of either is replaced. What a request may
- * differ by is said once, in `alike`, beside; anything else that differs is a gap to close,
- * or one to write in notes/reecriture-typescript/parite.md.
+ * It is a process of its own, as it is run, and nothing of it is replaced. What two runs may
+ * differ by is said once, in `alike`, beside; anything else that differs is a change of the API.
  */
 
 import { createHash } from "node:crypto"
@@ -14,8 +13,9 @@ import { join } from "node:path"
 import { beginPause, keepPlaces, openDatabase, scheduling, schema } from "@ponos/db"
 import { beforeAll, describe, expect, onTestFinished, test } from "vitest"
 
-import { alike, both, called, form, from, holding, type Pair, pair, type Said, session } from "./comparing.ts"
-import { type Answer, ask, type Asked, builtConsole, home, pythonConsole, seed } from "./support.ts"
+import { asked, called, form, from, holding, type Said, session } from "./asking.ts"
+import { expectKept } from "./kept.ts"
+import { type Answer, ask, type Asked, builtConsole, home, KNOWN, seed } from "./support.ts"
 
 const TOKEN = "a-token-somebody-chose"
 const KEY = { Authorization: `Bearer ${TOKEN}` }
@@ -43,16 +43,16 @@ function joining(code: string, email: string, password = "long enough"): Asked {
 
 const at = home('[web]\nurl = "https://ponos.example"\n', { PONOS_WEB_TOKEN: TOKEN })
 const drawn = seed(at)
-let consoles: Pair
+let main: string
 beforeAll(async () => {
-  consoles = await pair(at)
+  main = await builtConsole(at)
 }, 60_000)
 
 const { project, ticket, second: talked, public: publicId, workflow, run, over, entry, page_file: pageFile, files, talk, older, dropped } = drawn
 const [pdf, notes, logo] = files
 const NOBODY = "0".repeat(32)
 
-describe("every reading answers what the Python answers", () => {
+describe("every reading answers what it answered", () => {
   test.each([
     [200, "/healthz"],
     [200, "/api/me"],
@@ -154,8 +154,7 @@ describe("every reading answers what the Python answers", () => {
     [404, "/api/chat/attachments/0123456789ab"],
     [404, "/api/chat/attachments/x"],
     [200, "/api/settings/folder"],
-    [200, "/api/settings/folder?path=/"],
-    [200, "/api/settings/folder?path=/usr/b"],
+    [200, "/api/settings/folder?path=~/state/pon"],
     [200, "/api/settings/folder?path=~/."],
     [200, "/api/settings/folder?path=/nowhere/at-all"],
     [200, "/.well-known/oauth-protected-resource"],
@@ -166,8 +165,14 @@ describe("every reading answers what the Python answers", () => {
     [200, "/invite?code=nothing"],
     [401, "/mcp"],
   ])("%i %s", async (status, path) => {
-    // Said here too: two consoles that refuse everything answer alike.
-    expect((await both(consoles, "GET", path, { headers: KEY })).built.status).toBe(status)
+    // Said here too: two main that refuse everything answer alike.
+    expect((await asked(main, "GET", path, { headers: KEY })).status).toBe(status)
+  })
+
+  test("the root of the disk, which has no parent, and whose folders are this machine's", async () => {
+    const { status, body } = await ask(main, "GET", "/api/settings/folder?path=/", { headers: KEY })
+    expect(status).toBe(200)
+    expect(body).toMatchObject({ folder: "/", parent: "", entries: expect.arrayContaining([{ folder: true, name: "usr" }]) })
   })
 })
 
@@ -179,9 +184,9 @@ describe("the projects, the settings and the runner", () => {
     PONOS_WEB_TOKEN: TOKEN,
   })
   const { project: shop, notes: elsewhere, drawn: pictured, digest } = seed(board, "cards")
-  let asked: Pair
+  let there: string
   beforeAll(async () => {
-    asked = await pair(board)
+    there = await builtConsole(board)
   }, 60_000)
 
   test.each([
@@ -223,35 +228,33 @@ describe("the projects, the settings and the runner", () => {
     [400, "/api/spending.csv?month=2026-13"],
     [400, "/api/spending.csv?month=novembre"],
   ])("%i %s", async (status, path) => {
-    expect((await both(asked, "GET", path, { headers: KEY })).built.status).toBe(status)
+    expect((await asked(there, "GET", path, { headers: KEY })).status).toBe(status)
   })
 
   test("the goals, and how far their tickets have gone", async () => {
-    // The Python counts the tickets of the board it last read, and reads none for this page.
-    await ask(asked.python, "GET", "/api/board", { headers: KEY })
-    const { built } = await both(asked, "GET", "/api/goals", { headers: KEY })
+    const built = await asked(there, "GET", "/api/goals", { headers: KEY })
     const [goal] = (built.body as { goals: Record<string, unknown>[] }).goals
     expect(goal).toMatchObject({ name: "Vendre", projects: ["Boutique"], tickets: { ready: 1 } })
   })
 
-  /** What both say but for `own`: what each console is the only one to know of itself, alone and without a daemon. */
-  async function alikeBut(path: string, own: (body: Parts) => unknown) {
-    const [python, built] = await Promise.all([asked.python, asked.built].map((address) => ask(address, "GET", path, { headers: KEY })))
-    expect([python?.status, built?.status]).toEqual([200, 200])
-    const bodies = [python, built].map((answer) => structuredClone(answer?.body) as Parts)
-    const owned = bodies.map(own)
-    expect(bodies[1]).toEqual(bodies[0])
-    return owned
+  /** What it says, kept but for `own`: what is of this machine, or of this version. */
+  async function keptBut<Own>(path: string, own: (body: Parts) => Own): Promise<{ own: Own; body: Parts }> {
+    const { body, status } = await ask(there, "GET", path, { headers: KEY })
+    expect(status).toBe(200)
+    const parts = body as Parts
+    const taken = own(parts)
+    expectKept(parts, path, [board], KNOWN)
+    return { own: taken, body: parts }
   }
 
   test("a project's settings, but for the browser that only the daemon can look for", async () => {
     for (const id of [shop, elsewhere, NOBODY]) {
-      const missing = await alikeBut(`/api/projects/${id}/settings`, ({ browser }) => {
+      const { own: missing } = await keptBut(`/api/projects/${id}/settings`, ({ browser }) => {
         const said = browser?.["missing"]
         delete browser?.["missing"]
         return said
       })
-      expect(missing[1]).toBe("")
+      expect(missing).toBe("")
     }
   })
 
@@ -283,20 +286,18 @@ describe("the projects, the settings and the runner", () => {
 
   async function sameState() {
     let state: Record<string, unknown> = {}
-    const [python, built] = await alikeBut("/api/state", (body) => {
-      const { upgrade, version, commands } = body
-      state = body
-      for (const key of ["upgrade", "version", "commands"]) delete body[key]
-      return { version: String(version).split("+")[1], keys: Object.keys(upgrade ?? {}), commands: Object.values(commands ?? {}) }
+    const { own } = await keptBut("/api/state", (body) => {
+      const { upgrade, version, commit, commands } = body
+      state = { ...body }
+      for (const key of ["upgrade", "version", "commit", "commands"]) delete body[key]
+      return { named: /^\d+\.\d+\.\d+\+[0-9a-f]{7,}$/.test(String(version)), commit: Object.keys(commit ?? {}), keys: Object.keys(upgrade ?? {}), commands: Object.values(commands ?? {}) }
     })
-    const { commands: all, ...same } = python as { commands: unknown[] }
-    // `sync` is a command of the Python alone.
-    expect(built).toEqual({ ...same, commands: all.filter((one) => one !== "sync") })
+    expect(own).toMatchSnapshot()
     return state
   }
 })
 
-describe("the door refuses what the Python's refuses", () => {
+describe("the door refuses what it refused", () => {
   test.each<[number, string, string, Record<string, string>]>([
     [401, "GET", "/", {}],
     [401, "GET", "/", { "Accept-Language": "fr-FR,fr;q=0.9" }],
@@ -337,29 +338,29 @@ describe("the door refuses what the Python's refuses", () => {
     [303, "GET", `/tickets/${publicId}`, { ...KEY, ...HTML }],
     [303, "GET", `/tickets/${NOBODY}`, { ...KEY, ...HTML }],
   ])("%i %s %s", async (status, method, path, headers) => {
-    const { built } = await both(consoles, method, path, { headers, ...(method === "POST" && { body: {} }) })
+    const built = await asked(main, method, path, { headers, ...(method === "POST" && { body: {} }) })
     expect(built.status).toBe(status)
   })
 
   test("the page's own address may write, and so may the one `web.url` names", async () => {
     for (const origin of [null, "https://ponos.example"]) {
       const said = (address: string) => ({ headers: { ...KEY, Origin: origin ?? address }, body: { role: "nobody" } })
-      const { built } = await both(consoles, "POST", "/api/invitations", said)
+      const built = await asked(main, "POST", "/api/invitations", said)
       expect(built.status).toBe(400)
     }
   })
 
   test("a right token waits after a wrong one, and the console's cookie does not", async () => {
     const caller = from()
-    const wrong = await both(consoles, "GET", "/api/me", { headers: { Authorization: "Bearer nope", ...caller } })
-    const right = await both(consoles, "GET", "/api/me", { headers: { ...KEY, ...caller } })
-    const cookie = await both(consoles, "GET", "/api/me", { headers: { Cookie: `ponos_token=${TOKEN}`, ...caller } })
-    expect([wrong, right, cookie].map(({ built }) => built.status)).toEqual([401, 429, 200])
-    expect(right.built.headers["retry-after"]).toBe("1")
+    const wrong = await asked(main, "GET", "/api/me", { headers: { Authorization: "Bearer nope", ...caller } })
+    const right = await asked(main, "GET", "/api/me", { headers: { ...KEY, ...caller } })
+    const cookie = await asked(main, "GET", "/api/me", { headers: { Cookie: `ponos_token=${TOKEN}`, ...caller } })
+    expect([wrong, right, cookie].map(({ status }) => status)).toEqual([401, 429, 200])
+    expect(right.headers["retry-after"]).toBe("1")
   })
 })
 
-describe("the MCP server's keys are given as the Python gives them", () => {
+describe("the MCP server's keys are given", () => {
   const callback = "https://claude.ai/api/mcp/auth_callback"
   const verifier = "v".repeat(50)
   const FORM = { "Content-Type": "application/x-www-form-urlencoded", "X-Ponos": "" }
@@ -381,7 +382,7 @@ describe("the MCP server's keys are given as the Python gives them", () => {
     [400, "not JSON"],
     [400, "[]"],
   ])("a registration: %i %j", async (status, body) => {
-    const { built } = await both(consoles, "POST", "/oauth/register", { headers: from(), body }, true)
+    const built = await asked(main, "POST", "/oauth/register", { headers: from(), body }, true)
     expect(built.status).toBe(status)
   })
 
@@ -397,7 +398,7 @@ describe("the MCP server's keys are given as the Python gives them", () => {
     [302, { code_challenge: "" }, {}],
     [302, { scope: "everything" }, {}],
   ])("a consent asked: %i %j %j", async (status, given, headers) => {
-    const { built } = await both(consoles, "GET", `/oauth/authorize?${form({ ...asking, ...given })}`, { headers })
+    const built = await asked(main, "GET", `/oauth/authorize?${form({ ...asking, ...given })}`, { headers })
     expect(built.status).toBe(status)
   })
 
@@ -408,69 +409,59 @@ describe("the MCP server's keys are given as the Python gives them", () => {
 
   test("a consent refused, forged, or without the way in", async () => {
     const answers = [
-      await both(consoles, "POST", "/oauth/authorize", decided({ decision: "deny", token: TOKEN })),
-      await both(consoles, "POST", "/oauth/authorize", decided({ decision: "allow", token: "nope" }, from())),
-      await both(consoles, "POST", "/oauth/authorize", decided({ decision: "allow" }, from())),
-      await both(
-        consoles,
+      await asked(main, "POST", "/oauth/authorize", decided({ decision: "deny", token: TOKEN })),
+      await asked(main, "POST", "/oauth/authorize", decided({ decision: "allow", token: "nope" }, from())),
+      await asked(main, "POST", "/oauth/authorize", decided({ decision: "allow" }, from())),
+      await asked(
+        main,
         "POST",
         "/oauth/authorize",
         decided({ decision: "allow", token: TOKEN }, { Origin: "http://evil.example" }),
       ),
     ]
-    expect(answers.map(({ built }) => built.status)).toEqual([302, 401, 401, 403])
+    expect(answers.map(({ status }) => status)).toEqual([302, 401, 401, 403])
   })
 
   test("a code is good once and with its verifier, and a refresh turns over", async () => {
     const consented = async (fields: Record<string, string> = {}) => {
-      const given = await both(consoles, "POST", "/oauth/authorize", decided({ decision: "allow", token: TOKEN, ...fields }), true)
-      expect(given.built.status).toBe(302)
-      // Each code to the other console: they are drawn on one board, and either takes it.
-      return { python: codeOf(given.built), built: codeOf(given.python) }
+      const given = await asked(main, "POST", "/oauth/authorize", decided({ decision: "allow", token: TOKEN, ...fields }), true)
+      expect(given.status).toBe(302)
+      return codeOf(given)
     }
-    const exchanged = (codes: { python: string; built: string }, fields: Record<string, string>) =>
-      both(
-        consoles,
-        "POST",
-        "/oauth/token",
-        (address) => {
-          const own = address === consoles.python ? codes.python : codes.built
-          const named = fields["grant_type"] === "refresh_token" ? { refresh_token: own } : { code: own }
-          return { headers: FORM, body: form({ client_id: asking.client_id, ...named, ...fields }) }
-        },
-        true,
-      )
+    const exchanged = (drawnOne: string, fields: Record<string, string>) => {
+      const named = fields["grant_type"] === "refresh_token" ? { refresh_token: drawnOne } : { code: drawnOne }
+      return asked(main, "POST", "/oauth/token", { headers: FORM, body: form({ client_id: asking.client_id, ...named, ...fields }) }, true)
+    }
     const exchange = { grant_type: "authorization_code", redirect_uri: callback, code_verifier: verifier }
 
     const spent = await consented()
-    expect((await exchanged(spent, { ...exchange, code_verifier: "w".repeat(50) })).built.status).toBe(400)
-    expect((await exchanged(spent, exchange)).built.status).toBe(400)
+    expect((await exchanged(spent, { ...exchange, code_verifier: "w".repeat(50) })).status).toBe(400)
+    expect((await exchanged(spent, exchange)).status).toBe(400)
 
     const kept = await exchanged(await consented({ write: "1" }), exchange)
-    expect(kept.built.body).toMatchObject({ scope: "read write", token_type: "Bearer" })
-    const refresh = { python: token(kept.python, "refresh_token"), built: token(kept.built, "refresh_token") }
+    expect(kept.body).toMatchObject({ scope: "read write", token_type: "Bearer" })
+    const refresh = token(kept, "refresh_token")
     const turned = await exchanged(refresh, { grant_type: "refresh_token" })
-    expect(turned.built.status).toBe(200)
-    const used = { headers: { Authorization: `Bearer ${token(turned.python, "access_token")}` } }
-    expect((await both(consoles, "GET", "/mcp", used)).built.status).toBe(405)
-    // Presented twice: copied. The whole client goes with it, on both.
-    const again = { python: refresh.python, built: refresh.python }
-    expect((await exchanged(again, { grant_type: "refresh_token" })).built.status).toBe(400)
-    expect((await both(consoles, "GET", "/mcp", used)).built.status).toBe(401)
+    expect(turned.status).toBe(200)
+    const used = { headers: { Authorization: `Bearer ${token(turned, "access_token")}` } }
+    expect((await asked(main, "GET", "/mcp", used)).status).toBe(405)
+    // Presented twice: copied. The whole client goes with it.
+    expect((await exchanged(refresh, { grant_type: "refresh_token" })).status).toBe(400)
+    expect((await asked(main, "GET", "/mcp", used)).status).toBe(401)
   })
 
-  test("a key read on both, and what a form may get wrong", async () => {
+  test("a key, and what a form may get wrong", async () => {
     const key = { Authorization: `Bearer ${drawn["reading"]}` }
-    expect((await both(consoles, "GET", "/mcp", { headers: key })).built.status).toBe(405)
-    expect((await both(consoles, "POST", "/mcp", { headers: key, body: "not JSON" })).built.status).toBe(400)
-    expect((await both(consoles, "POST", "/mcp", { headers: KEY, body: {} })).built.status).toBe(401)
+    expect((await asked(main, "GET", "/mcp", { headers: key })).status).toBe(405)
+    expect((await asked(main, "POST", "/mcp", { headers: key, body: "not JSON" })).status).toBe(400)
+    expect((await asked(main, "POST", "/mcp", { headers: KEY, body: {} })).status).toBe(401)
     const client = { client_id: asking.client_id }
     for (const [status, fields] of [
       [401, {}],
       [400, { ...client, grant_type: "password" }],
       [400, { ...client, grant_type: "refresh_token", refresh_token: "nope" }],
     ] as const) {
-      const { built } = await both(consoles, "POST", "/oauth/token", { headers: FORM, body: form(fields) })
+      const built = await asked(main, "POST", "/oauth/token", { headers: FORM, body: form(fields) })
       expect(built.status).toBe(status)
     }
   })
@@ -479,62 +470,58 @@ describe("the MCP server's keys are given as the Python gives them", () => {
 describe("a console opened by an email, and shared", () => {
   const PASSWORD = "one I remember"
   const shared = home('[web]\nemail = "salva@example.com"\n', { PONOS_WEB_PASSWORD: PASSWORD })
-  let signed: Pair
+  let signed: string
   beforeAll(async () => {
-    signed = await pair(shared)
+    signed = await builtConsole(shared)
   }, 60_000)
 
   const login = (email: string, password: string, headers: Record<string, string> = from()) =>
-    both(signed, "POST", "/api/login", { headers, body: { email, password } }, true)
+    asked(signed, "POST", "/api/login", { headers, body: { email, password } }, true)
 
   test("the page that asks, and what a form gets wrong", async () => {
-    expect((await both(signed, "GET", "/")).built.status).toBe(401)
-    expect((await both(signed, "GET", "/", { headers: { "Accept-Language": "fr" } })).built.status).toBe(401)
-    expect((await login("salva@example.com", "wrong")).built.status).toBe(401)
+    expect((await asked(signed, "GET", "/")).status).toBe(401)
+    expect((await asked(signed, "GET", "/", { headers: { "Accept-Language": "fr" } })).status).toBe(401)
+    expect((await login("salva@example.com", "wrong")).status).toBe(401)
     for (const body of ["not JSON", "[]", {}, { email: 3 }]) {
-      const { built } = await both(signed, "POST", "/api/login", { headers: from(), body })
+      const built = await asked(signed, "POST", "/api/login", { headers: from(), body })
       expect([400, 401]).toContain(built.status)
     }
   })
 
-  test("a session given by the one opens the other, over HTTPS too", async () => {
+  test("a session opens it, over HTTPS too", async () => {
     const given = await login("Salva@Example.com", PASSWORD)
     const https = { ...from(), "X-Forwarded-Proto": "https" }
     const secure = await login("salva@example.com", PASSWORD, https)
-    expect(secure.built.headers["set-cookie"]).toContain("; Secure")
-    for (const cookie of [session(given.python), session(given.built)]) {
-      const { built } = await both(signed, "GET", "/api/me", holding(cookie))
-      expect(built.body).toMatchObject({ email: "salva@example.com", role: "admin", owner: true })
-    }
-    // The password typed opened the vault, on the console it was typed in.
-    expect((await ask(signed.built, "GET", "/api/vault", holding(session(given.built))(signed.built))).body).toMatchObject({
+    expect(secure.headers["set-cookie"]).toContain("; Secure")
+    const me = await asked(signed, "GET", "/api/me", holding(session(given)))
+    expect(me.body).toMatchObject({ email: "salva@example.com", role: "admin", owner: true })
+    // The password typed opened the vault.
+    expect((await ask(signed, "GET", "/api/vault", holding(session(given))(signed))).body).toMatchObject({
       proven: true,
     })
   })
 
   test("an invitation makes one account, and a role is what it may do", async () => {
-    const owner = session((await login("salva@example.com", PASSWORD)).python)
+    const owner = session((await login("salva@example.com", PASSWORD)))
     const invited = async (role: string) => {
-      const { python, built } = await both(signed, "POST", "/api/invitations", holding(owner, { role }), true)
-      return [python, built].map(({ body }) => new URL((body as { link: string }).link).searchParams.get("code") ?? "")
+      const { body } = await asked(signed, "POST", "/api/invitations", holding(owner, { role }), true)
+      return new URL((body as { link: string }).link).searchParams.get("code") ?? ""
     }
-    const [first = "", second = ""] = await invited("reader")
+    const [first, second] = [await invited("reader"), await invited("reader")]
     for (const code of [first, second]) {
-      expect((await both(signed, "GET", `/invite?code=${code}`)).built.body).toContain("<form")
+      expect((await asked(signed, "GET", `/invite?code=${code}`)).body).toContain("<form")
     }
-    const short = await both(signed, "POST", "/api/invite", joining(first, "tom@example.com", "short"))
-    expect(short.built.status).toBe(400)
-    // Each console makes one: the other's link is spent on both.
-    const theirs = await ask(signed.python, "POST", "/api/invite", joining(first, "tom@example.com"))
-    const ours = await ask(signed.built, "POST", "/api/invite", joining(second, "lea@example.com"))
-    expect([theirs.status, ours.status]).toEqual([200, 200])
-    expect(alike(ours, signed.built, true).headers).toEqual(alike(theirs, signed.python, true).headers)
+    const short = await asked(signed, "POST", "/api/invite", joining(first, "tom@example.com", "short"))
+    expect(short.status).toBe(400)
+    const toms = await asked(signed, "POST", "/api/invite", joining(first, "tom@example.com"), true)
+    const leas = await asked(signed, "POST", "/api/invite", joining(second, "lea@example.com"), true)
+    expect([toms.status, leas.status]).toEqual([200, 200])
     for (const code of [first, second]) {
-      expect((await both(signed, "POST", "/api/invite", joining(code, "x@example.com"))).built.status).toBe(403)
+      expect((await asked(signed, "POST", "/api/invite", joining(code, "x@example.com"))).status).toBe(403)
     }
 
-    for (const cookie of [session(theirs), session(ours)]) {
-      const { built } = await both(signed, "GET", "/api/me", holding(cookie))
+    for (const cookie of [session(toms), session(leas)]) {
+      const built = await asked(signed, "GET", "/api/me", holding(cookie))
       expect(built.body).toMatchObject({ role: "reader", owner: false, shared: true })
       for (const [method, path] of [
         ["GET", "/api/accounts"],
@@ -552,123 +539,110 @@ describe("a console opened by an email, and shared", () => {
         ["GET", "/api/%61ccounts"],
         ["GET", "/api/accounts/"],
       ] as const) {
-        const refused = await both(signed, method, path, holding(cookie, method === "POST" ? {} : undefined))
-        expect(refused.built.status, `${method} ${path}`).toBe(403)
+        const refused = await asked(signed, method, path, holding(cookie, method === "POST" ? {} : undefined))
+        expect(refused.status, `${method} ${path}`).toBe(403)
       }
       // The bell is a reader's too.
       const phone = { endpoint: "https://push.example.test/send/a", keys: { p256dh: `B${"A".repeat(86)}`, auth: "A".repeat(22) }, label: "iPhone" }
-      const { built: rung } = await both(signed, "POST", "/api/push/subscribe", holding(cookie, phone), true)
-      expect(rung.body).toMatchObject({ devices: [{ label: "iPhone", who: cookie === session(theirs) ? "tom@example.com" : "lea@example.com" }] })
+      const rung = await asked(signed, "POST", "/api/push/subscribe", holding(cookie, phone), true)
+      expect(rung.body).toMatchObject({ devices: [{ label: "iPhone", who: cookie === session(toms) ? "tom@example.com" : "lea@example.com" }] })
     }
 
-    const listed = await both(signed, "GET", "/api/accounts", holding(owner))
-    const { accounts } = listed.built.body as { accounts: { id: number }[] }
+    const listed = await asked(signed, "GET", "/api/accounts", holding(owner))
+    const { accounts } = listed.body as { accounts: { id: number }[] }
     const [, tom] = accounts
-    const role = (given: unknown) => both(signed, "POST", `/api/accounts/${tom?.id}/role`, holding(owner, given))
-    expect((await role({ role: "member" })).built.body).toMatchObject({ role: "member" })
-    expect((await role({ role: "owner" })).built.status).toBe(400)
-    for (const odd of [3, true, null, ["member"]]) expect((await role({ role: odd })).built.status).toBe(400)
-    expect((await both(signed, "POST", "/api/accounts/999/role", holding(owner, { role: "member" }))).built.status).toBe(404)
-    // A link withdrawn, each console its own; then neither has the other's.
-    const links = await both(signed, "POST", "/api/invitations", holding(owner, { role: "member" }), true)
-    const [one, other] = [drawnAs(links.python), drawnAs(links.built)]
-    const withdraw = (address: string, id: number) =>
-      ask(address, "POST", `/api/invitations/${id}/delete`, holding(owner)(address))
-    const [byPython, byOurs] = [await withdraw(signed.python, one), await withdraw(signed.built, other)]
-    expect(alike(byOurs, signed.built, false)).toEqual(alike(byPython, signed.python, false))
-    expect(byOurs.status).toBe(200)
-    expect((await both(signed, "POST", `/api/invitations/${one}/delete`, holding(owner))).built.status).toBe(404)
-    // Deleted on the one, and signed out of both.
-    const gone = await ask(signed.built, "POST", `/api/accounts/${tom?.id}/delete`, holding(owner)(signed.built))
+    const role = (given: unknown) => asked(signed, "POST", `/api/accounts/${tom?.id}/role`, holding(owner, given))
+    expect((await role({ role: "member" })).body).toMatchObject({ role: "member" })
+    expect((await role({ role: "owner" })).status).toBe(400)
+    for (const odd of [3, true, null, ["member"]]) expect((await role({ role: odd })).status).toBe(400)
+    expect((await asked(signed, "POST", "/api/accounts/999/role", holding(owner, { role: "member" }))).status).toBe(404)
+    // A link withdrawn is there no more.
+    const links = await asked(signed, "POST", "/api/invitations", holding(owner, { role: "member" }), true)
+    const withdrawn = `/api/invitations/${drawnAs(links)}/delete`
+    expect((await asked(signed, "POST", withdrawn, holding(owner))).status).toBe(200)
+    expect((await asked(signed, "POST", withdrawn, holding(owner))).status).toBe(404)
+    // Deleted, and signed out.
+    const gone = await ask(signed, "POST", `/api/accounts/${tom?.id}/delete`, holding(owner)(signed))
     expect(gone.status).toBe(200)
-    expect((await both(signed, "POST", `/api/accounts/${tom?.id}/delete`, holding(owner))).built.status).toBe(404)
-    expect((await both(signed, "GET", "/api/me", holding(session(theirs)))).built.status).toBe(401)
-    expect((await both(signed, "GET", "/api/me", holding(session(ours)))).built.status).toBe(200)
+    expect((await asked(signed, "POST", `/api/accounts/${tom?.id}/delete`, holding(owner))).status).toBe(404)
+    expect((await asked(signed, "GET", "/api/me", holding(session(toms)))).status).toBe(401)
+    expect((await asked(signed, "GET", "/api/me", holding(session(leas)))).status).toBe(200)
   })
 })
 
 describe("the first connection", () => {
   const CLAIM = { email: "me@example.com", password: "one I remember", confirm: "one I remember" }
-  // A console is claimed once: a home for each.
-  const [theirs, ours] = [home(""), home("")]
-  let fresh: Pair
+  const unclaimed = home("")
+  let fresh: string
   let code = ""
   beforeAll(async () => {
-    const [python, built] = await Promise.all([pythonConsole(theirs, "K7Q2-M9XD"), builtConsole(ours, (said) => {
+    fresh = await builtConsole(unclaimed, (said) => {
       code = /code {2}(\S+)/.exec(said)?.[1] ?? ""
-    })])
-    fresh = { python, built }
+    })
   }, 60_000)
 
   test("is offered, and nothing else of the console is", async () => {
-    // The version is the package's until the switch — see parite.md.
-    const [python, built] = [await ask(fresh.python, "GET", "/api/setup"), await ask(fresh.built, "GET", "/api/setup")]
-    expect({ ...(built.body as object), version: "" }).toEqual({ ...(python.body as object), version: "" })
-    expect(built.body).toMatchObject({ claimed: false, signed_in: false, code: false, code_drawn: true })
-    expect((await both(fresh, "GET", "/api/me")).built.status).toBe(401)
-    expect((await both(fresh, "POST", "/api/login", { body: CLAIM })).built.status).toBe(404)
+    const { body } = await ask(fresh, "GET", "/api/setup")
+    expectKept({ ...(body as object), version: "" }, "/api/setup", [unclaimed], KNOWN)
+    expect(body).toMatchObject({ claimed: false, signed_in: false, code: false, code_drawn: true })
+    expect((await asked(fresh, "GET", "/api/me")).status).toBe(401)
+    expect((await asked(fresh, "POST", "/api/login", { body: CLAIM })).status).toBe(404)
   })
 
   test("asks its code from outside this machine, and is over once it is taken", async () => {
-    const claim = (given: object, headers: Record<string, string> = {}): Said => (address) => ({
-      headers,
-      body: { ...CLAIM, code: address === fresh.python ? "k7q2m9xd" : code.toLowerCase(), ...given },
-    })
+    const claim = (given: object, headers: Record<string, string> = {}): Said => ({ headers, body: { ...CLAIM, code: code.toLowerCase(), ...given } })
     const wrong = from()
-    expect((await both(fresh, "POST", "/api/setup", claim({ code: "AAAA-BBBB" }, wrong))).built.status).toBe(403)
-    expect((await both(fresh, "POST", "/api/setup", claim({}, wrong))).built.status).toBe(429)
+    expect((await asked(fresh, "POST", "/api/setup", claim({ code: "AAAA-BBBB" }, wrong))).status).toBe(403)
+    expect((await asked(fresh, "POST", "/api/setup", claim({}, wrong))).status).toBe(429)
     for (const given of [{ email: "me" }, { password: "short" }, { confirm: "another" }]) {
-      expect((await both(fresh, "POST", "/api/setup", claim(given, from()))).built.status).toBe(400)
+      expect((await asked(fresh, "POST", "/api/setup", claim(given, from()))).status).toBe(400)
     }
-    const taken = await both(fresh, "POST", "/api/setup", claim({ rules: "Réponds en français." }, from()), true)
-    expect(taken.built.status).toBe(200)
-    expect(taken.built.headers["set-cookie"]).toMatch(/^ponos_token_\d+=\d{10}\./)
-    expect((await both(fresh, "POST", "/api/setup", claim({}, from()))).built.status).toBe(404)
-    expect((await both(fresh, "GET", "/")).built.status).toBe(401)
-    expect((await both(fresh, "POST", "/api/login", { body: CLAIM }, true)).built.status).toBe(200)
-    expect(readFileSync(join(ours.config, "config.toml"), "utf8")).toBe(readFileSync(join(theirs.config, "config.toml"), "utf8"))
+    const taken = await asked(fresh, "POST", "/api/setup", claim({ rules: "Réponds en français." }, from()), true)
+    expect(taken.status).toBe(200)
+    expect(taken.headers["set-cookie"]).toMatch(/^ponos_token_\d+=\d{10}\./)
+    expect((await asked(fresh, "POST", "/api/setup", claim({}, from()))).status).toBe(404)
+    expect((await asked(fresh, "GET", "/")).status).toBe(401)
+    expect((await asked(fresh, "POST", "/api/login", { body: CLAIM }, true)).status).toBe(200)
+    expect(readFileSync(join(unclaimed.config, "config.toml"), "utf8")).toMatchSnapshot("config.toml")
   })
 })
 
 const message = (method: string, params?: unknown) => ({ jsonrpc: "2.0", id: "a", method, ...(params !== undefined && { params }) })
 
-const told = (name: string, args: Record<string, unknown> = {}) => called(consoles, drawn["reading"] ?? "", name, args)
+const told = (name: string, args: Record<string, unknown> = {}) => called(main, drawn["reading"] ?? "", name, args)
 
-describe("the MCP server says what the Python's says", () => {
+describe("the MCP server says what it said", () => {
   const board = home('[web]\nurl = "https://ponos.example"\nemail = "salva@example.com"\npassword = "long enough"\n\n[runner]\nmodel = "opus"\nlanguage = "fr"\n\n[budget]\ndaily_usd = 20\n', {
     PONOS_WEB_TOKEN: TOKEN,
   })
   const its = seed(board, "cards")
   const sorted = home('[runner]\nlanguage = "fr"\n', { PONOS_WEB_TOKEN: TOKEN })
   const waits = seed(sorted, "waiting")
-  let asked: Pair
-  let waited: Pair
+  let there: string
+  let waited: string
   beforeAll(async () => {
-    ;[asked, waited] = await Promise.all([pair(board), pair(sorted)])
+    ;[there, waited] = await Promise.all([builtConsole(board), builtConsole(sorted)])
   }, 60_000)
 
   const headers = { Authorization: `Bearer ${its["writing"]}` }
-  const say = (body: unknown) => both(asked, "POST", "/mcp", { headers, body })
+  const say = (body: unknown) => asked(there, "POST", "/mcp", { headers, body })
 
   const introduced = async (version: string) => {
     const said = message("initialize", { protocolVersion: version })
-    const answers = await Promise.all([asked.python, asked.built].map((address) => ask(address, "POST", "/mcp", { headers, body: said })))
-    const [theirs, ours] = answers.map(({ body }) => {
-      const { serverInfo, ...rest } = (body as { result: { serverInfo: Record<string, unknown> } }).result
-      expect(serverInfo["version"]).toMatch(/^\d+\.\d+/)
-      return { ...rest, serverInfo: { ...serverInfo, version: "" } }
-    })
-    expect(ours).toEqual(theirs)
-    return ours as { protocolVersion?: string } | undefined
+    const { body } = await ask(there, "POST", "/mcp", { headers, body: said })
+    const { serverInfo, ...rest } = (body as { result: { serverInfo: Record<string, unknown>; protocolVersion?: string } }).result
+    expect(serverInfo["version"]).toMatch(/^\d+\.\d+/)
+    expectKept({ ...rest, serverInfo: { ...serverInfo, version: "" } }, `introduced as ${version}`, [board], KNOWN)
+    return rest
   }
 
   test("who it is, but for the version that runs", async () => {
-    expect((await introduced("2025-03-26"))?.protocolVersion).toBe("2025-03-26")
-    expect((await introduced("1999-01-01"))?.protocolVersion).toBe("2025-11-25")
+    expect((await introduced("2025-03-26")).protocolVersion).toBe("2025-03-26")
+    expect((await introduced("1999-01-01")).protocolVersion).toBe("2025-11-25")
   })
 
   const listed = async (key = "") => {
-    const { built } = await both(asked, "POST", "/mcp", { headers: { Authorization: `Bearer ${key}` }, body: message("tools/list") })
+    const built = await asked(there, "POST", "/mcp", { headers: { Authorization: `Bearer ${key}` }, body: message("tools/list") })
     return (built.body as { result: { tools: { name: string; annotations: { readOnlyHint: boolean } }[] } }).result.tools
   }
 
@@ -678,7 +652,7 @@ describe("the MCP server says what the Python's says", () => {
     expect(read).toEqual(all.filter(({ annotations }) => annotations.readOnlyHint))
   })
 
-  const status = async (body: unknown) => (await say(body)).built.status
+  const status = async (body: unknown) => (await say(body)).status
 
   test("the protocol, and what it makes of what is no part of it", async () => {
     expect(await status(message("ping"))).toBe(200)
@@ -700,22 +674,17 @@ describe("the MCP server says what the Python's says", () => {
     ]) {
       expect(await status(body), JSON.stringify(body)).toBe(200)
     }
-    expect((await both(asked, "POST", "/mcp", { headers, body: "x".repeat(300_000) })).built.status).toBe(413)
+    expect((await asked(there, "POST", "/mcp", { headers, body: "x".repeat(300_000) })).status).toBe(413)
   })
 
   test("whose console it is, but for the version", async () => {
     for (const key of ["reading", "writing"]) {
-      const said = await Promise.all(
-        [asked.python, asked.built].map(async (address) => {
-          const call = message("tools/call", { name: "whoami" })
-          const { body } = await ask(address, "POST", "/mcp", { headers: { Authorization: `Bearer ${its[key]}` }, body: call })
-          const { version: _version, console: reached, ...rest } = (body as { result: { structuredContent: Record<string, unknown> } }).result.structuredContent
-          expect(reached).toBe(address)
-          return rest
-        }),
-      )
-      expect(said[1]).toEqual(said[0])
-      expect(said[1]).toMatchObject({ email: "salva@example.com", waiting_for_you: 2, client: key === "reading" ? "Lecteur" : "Auteur" })
+      const call = message("tools/call", { name: "whoami" })
+      const { body } = await ask(there, "POST", "/mcp", { headers: { Authorization: `Bearer ${its[key]}` }, body: call })
+      const { version: _version, console: reached, ...rest } = (body as { result: { structuredContent: Record<string, unknown> } }).result.structuredContent
+      expect(reached).toBe(there)
+      expectKept(rest, `whoami, ${key}`, [board], KNOWN)
+      expect(rest).toMatchObject({ email: "salva@example.com", waiting_for_you: 2, client: key === "reading" ? "Lecteur" : "Auteur" })
     }
   })
 
@@ -742,7 +711,7 @@ describe("the MCP server says what the Python's says", () => {
     ["list_skills"],
     ["list_skills", { project: "Boutique" }],
   ])("%s %j", async (name, args) => {
-    expect((await called(asked, its["reading"] ?? "", name, args)).isError).toBe(false)
+    expect((await called(there, its["reading"] ?? "", name, args)).isError).toBe(false)
   })
 
   const decided = (name: string, args: Record<string, unknown> = {}) => called(waited, waits["reading"] ?? "", name, args)
@@ -795,7 +764,7 @@ describe("the MCP server says what the Python's says", () => {
     ["set_task_goal", { tasks: "a" }],
     ["create_task", { title: "x" }],
   ])("%s refuses %j", async (name, args) => {
-    expect((await called(asked, its["reading"] ?? "", name, args)).isError).toBe(true)
+    expect((await called(there, its["reading"] ?? "", name, args)).isError).toBe(true)
   })
 
   test("a value of the vault is masked in one message as in a batch", async () => {
@@ -803,7 +772,7 @@ describe("the MCP server says what the Python's says", () => {
     const call = message("tools/call", { name: "get_task", arguments: { task: secret } })
     const key = { Authorization: `Bearer ${drawn["reading"]}` }
     for (const body of [call, [call]]) {
-      const { built } = await both(consoles, "POST", "/mcp", { headers: key, body })
+      const built = await asked(main, "POST", "/mcp", { headers: key, body })
       expect(JSON.stringify(built.body)).not.toContain(secret)
     }
   })

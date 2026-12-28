@@ -1,4 +1,4 @@
-/** Each command that reads, compared with the installed one on the same throwaway board. */
+/** Each command that reads, on a throwaway board. */
 
 import { mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
@@ -12,7 +12,7 @@ import { CONFIGURATION, Lines } from "./lines.ts"
 async function sameEach(lines: Lines, asked: readonly (readonly [line: readonly string[], code?: number])[]): Promise<void> {
   const waiting = [...asked]
   const worker = async () => {
-    for (let next = waiting.shift(); next; next = waiting.shift()) await lines.same(next[0], { code: next[1] ?? 0 })
+    for (let next = waiting.shift(); next; next = waiting.shift()) await lines.say(next[0], { code: next[1] ?? 0 })
   }
   await Promise.all([worker(), worker(), worker()])
 }
@@ -27,9 +27,9 @@ describe("on a board with one card of each sort", { timeout: 120_000 }, () => {
     { type: "result", num_turns: 3, total_cost_usd: 0.25 },
   ]
   writeFileSync(join(at.state, "logs", `20261109-100000-${held.slice(-8)}.jsonl`), said.map((one) => `${JSON.stringify(one)}\n`).join(""))
-  const lines = Lines.on(at)
+  const lines = new Lines(at)
 
-  test("what reads says the same", async () => {
+  test("what reads says what it said", async () => {
     await sameEach(lines, [
       [["list"]],
       [["status"]],
@@ -74,7 +74,7 @@ describe("on a board with one card of each sort", { timeout: 120_000 }, () => {
 
 test("a file that is refused is said by each command its own way", { timeout: 120_000 }, async () => {
   const at = home("[runner]\nlangage = \"fr\"\n")
-  const lines = Lines.on(at)
+  const lines = new Lines(at)
   for (const [line, code] of [
     [["list"], 2],
     [["status"], 2],
@@ -86,23 +86,23 @@ test("a file that is refused is said by each command its own way", { timeout: 12
     [["history"], 0],
     [["mcp"], 0],
     [["clean"], 0],
-  ] as const) await lines.same(line, { code })
+  ] as const) await lines.say(line, { code })
 })
 
 test("the secrets of an older file go to the vault, said once", { timeout: 60_000 }, async () => {
   const at = home('[notify.telegram]\ntoken = "123456:un-jeton-bien-long"\nchat = "42"\n')
   writeFileSync(join(at.config, "secrets.env"), "PONOS_WEB_PASSWORD=un mot de passe\n")
-  const lines = Lines.on(at)
-  await lines.same(["history"])
-  await lines.same(["history"])
+  const lines = new Lines(at)
+  await lines.say(["history"])
+  await lines.say(["history"])
 })
 
 test("with nothing to do, a run says nothing to a journal", { timeout: 60_000 }, async () => {
-  const lines = Lines.on(home(CONFIGURATION))
-  await lines.same(["run"])
-  await lines.same(["run", "--dry-run"])
-  await lines.same(["list"])
-  await lines.same(["projects"])
-  await lines.same(["subtypes"])
-  await lines.same(["status"])
+  const lines = new Lines(home(CONFIGURATION))
+  await lines.say(["run"])
+  await lines.say(["run", "--dry-run"])
+  await lines.say(["list"])
+  await lines.say(["projects"])
+  await lines.say(["subtypes"])
+  await lines.say(["status"])
 })

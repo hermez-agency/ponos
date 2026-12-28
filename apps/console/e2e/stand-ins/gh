@@ -1,0 +1,7 @@
+#!/bin/sh
+# Who `gh api user` says it is; anything else it is asked fails, as a gh signed out would.
+case "$1 $2" in
+  "auth status") exit 0 ;;
+  "api user") echo '{"login": "ada", "name": "Ada Lovelace", "avatar_url": ""}'; exit 0 ;;
+esac
+exit 1

@@ -12,7 +12,26 @@ export interface paths {
             cookie?: never;
         };
         /** Me */
-        get: operations["me_api_me_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Me"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -32,7 +51,26 @@ export interface paths {
          * Account List
          * @description The console's own sign-in first, then every account, and the links not yet taken.
          */
-        get: operations["account_list_api_accounts_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Accounts"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -49,7 +87,28 @@ export interface paths {
             cookie?: never;
         };
         /** Ticket Audit */
-        get: operations["ticket_audit_api_tickets__ticket_id__audit_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Audit"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -66,7 +125,26 @@ export interface paths {
             cookie?: never;
         };
         /** State */
-        get: operations["state_api_state_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RunnerState"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -83,7 +161,26 @@ export interface paths {
             cookie?: never;
         };
         /** Desktop */
-        get: operations["desktop_api_desktop_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Desktop"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -100,7 +197,26 @@ export interface paths {
             cookie?: never;
         };
         /** Runner Pause */
-        get: operations["runner_pause_api_runner_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Halt"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -119,7 +235,30 @@ export interface paths {
         get?: never;
         put?: never;
         /** Pause Runner */
-        post: operations["pause_runner_api_runner_pause_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Halting"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Halt"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -136,7 +275,26 @@ export interface paths {
         get?: never;
         put?: never;
         /** Resume Runner */
-        post: operations["resume_runner_api_runner_resume_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Halt"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -151,7 +309,28 @@ export interface paths {
             cookie?: never;
         };
         /** Board */
-        get: operations["board_api_board_get"];
+        get: {
+            parameters: {
+                query?: {
+                    closed?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Board"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -168,7 +347,26 @@ export interface paths {
             cookie?: never;
         };
         /** Recent Notifications */
-        get: operations["recent_notifications_api_notifications_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Bell"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -185,10 +383,54 @@ export interface paths {
             cookie?: never;
         };
         /** Projects */
-        get: operations["projects_api_projects_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Projects"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Create Project */
-        post: operations["create_project_api_projects_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Project"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -203,7 +445,29 @@ export interface paths {
             cookie?: never;
         };
         /** Projects Check */
-        get: operations["projects_check_api_projects_check_get"];
+        get: {
+            parameters: {
+                query?: {
+                    repository?: string;
+                    path?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectCheck"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -220,10 +484,58 @@ export interface paths {
             cookie?: never;
         };
         /** Project */
-        get: operations["project_api_projects__project_id__get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    project_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectDetail"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Save Project */
-        post: operations["save_project_api_projects__project_id__post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    project_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectDetail"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -238,7 +550,28 @@ export interface paths {
             cookie?: never;
         };
         /** Project Brief */
-        get: operations["project_brief_api_projects__project_id__brief_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    project_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectBrief"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -255,10 +588,58 @@ export interface paths {
             cookie?: never;
         };
         /** Project Settings */
-        get: operations["project_settings_api_projects__project_id__settings_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    project_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectSettings"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Save Project Settings */
-        post: operations["save_project_settings_api_projects__project_id__settings_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    project_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectSettings"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -273,10 +654,58 @@ export interface paths {
             cookie?: never;
         };
         /** Project Notes */
-        get: operations["project_notes_api_projects__project_id__notes_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    project_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectNotes"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Save Project Notes */
-        post: operations["save_project_notes_api_projects__project_id__notes_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    project_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectNotes"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -291,16 +720,55 @@ export interface paths {
             cookie?: never;
         };
         /** Project Image */
-        get: operations["project_image_api_projects__project_id__image__slot__get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    project_id: string;
+                    slot: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         put?: never;
         /**
          * Set Project Image
-         * @description A picture chosen — an address, an emoji, none — or sent whole, as the body.
-         *
-         *     Both at one address: what the body is says which. A file is the body as it
-         *     is, its type in `Content-Type` and its name in `X-Filename`.
+         * @description A picture chosen — an address, an emoji, none — or sent whole, as the body. Both at one address: what the body is says which. A file is the body as it is, its type in `Content-Type` and its name in `X-Filename`.
          */
-        post: operations["set_project_image_api_projects__project_id__image__slot__post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    project_id: string;
+                    slot: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Pictures"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -315,7 +783,26 @@ export interface paths {
             cookie?: never;
         };
         /** File */
-        get: operations["file_api_files__file_id__get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    file_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -332,10 +819,52 @@ export interface paths {
             cookie?: never;
         };
         /** Context */
-        get: operations["context_api_context_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Context"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Save Context */
-        post: operations["save_context_api_context_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Text"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContextSaved"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -350,10 +879,54 @@ export interface paths {
             cookie?: never;
         };
         /** Schedules */
-        get: operations["schedules_api_schedules_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Schedules"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Create Schedule */
-        post: operations["create_schedule_api_schedules_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ScheduleNamed"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -368,7 +941,28 @@ export interface paths {
             cookie?: never;
         };
         /** Schedule Activity */
-        get: operations["schedule_activity_api_schedules__schedule_id__activity_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    schedule_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ScheduleActivity"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -385,10 +979,58 @@ export interface paths {
             cookie?: never;
         };
         /** Schedule */
-        get: operations["schedule_api_schedules__schedule_id__get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    schedule_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ScheduleDetail"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Save Schedule */
-        post: operations["save_schedule_api_schedules__schedule_id__post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    schedule_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ScheduleSaved"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -403,10 +1045,54 @@ export interface paths {
             cookie?: never;
         };
         /** Goals */
-        get: operations["goals_api_goals_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Goals"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Create Goal */
-        post: operations["create_goal_api_goals_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GoalCreated"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -423,7 +1109,28 @@ export interface paths {
         get?: never;
         put?: never;
         /** Delete Goal */
-        post: operations["delete_goal_api_goals__goal_id__delete_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    goal_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GoalNamed"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -440,7 +1147,34 @@ export interface paths {
         get?: never;
         put?: never;
         /** Save Goal */
-        post: operations["save_goal_api_goals__goal_id__post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    goal_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GoalSaved"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -455,10 +1189,54 @@ export interface paths {
             cookie?: never;
         };
         /** Workflows */
-        get: operations["workflows_api_workflows_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Workflows"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Create Workflow */
-        post: operations["create_workflow_api_workflows_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkflowDetail"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -473,10 +1251,58 @@ export interface paths {
             cookie?: never;
         };
         /** Workflow */
-        get: operations["workflow_api_workflows__workflow_id__get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    workflow_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkflowDetail"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Save Workflow */
-        post: operations["save_workflow_api_workflows__workflow_id__post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    workflow_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkflowDetail"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -493,7 +1319,28 @@ export interface paths {
         get?: never;
         put?: never;
         /** Delete Workflow */
-        post: operations["delete_workflow_api_workflows__workflow_id__delete_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    workflow_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkflowNamed"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -510,7 +1357,28 @@ export interface paths {
         get?: never;
         put?: never;
         /** Launch Workflow */
-        post: operations["launch_workflow_api_workflows__workflow_id__launch_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    workflow_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkflowLaunched"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -527,7 +1395,34 @@ export interface paths {
         get?: never;
         put?: never;
         /** Launch Ticket Workflow */
-        post: operations["launch_ticket_workflow_api_tickets__ticket_id__workflows_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkflowLaunched"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -542,7 +1437,28 @@ export interface paths {
             cookie?: never;
         };
         /** Workflow Run */
-        get: operations["workflow_run_api_workflow_runs__run_id__get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    run_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkflowRun"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -561,7 +1477,28 @@ export interface paths {
         get?: never;
         put?: never;
         /** Stop Workflow Run */
-        post: operations["stop_workflow_run_api_workflow_runs__run_id__stop_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    run_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkflowRun"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -576,10 +1513,56 @@ export interface paths {
             cookie?: never;
         };
         /** Ideas */
-        get: operations["ideas_api_ideas_get"];
+        get: {
+            parameters: {
+                query?: {
+                    project?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ideas"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Create Idea */
-        post: operations["create_idea_api_ideas_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Idea"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -594,7 +1577,29 @@ export interface paths {
             cookie?: never;
         };
         /** Ideas All */
-        get: operations["ideas_all_api_ideas_all_get"];
+        get: {
+            parameters: {
+                query?: {
+                    project?: string;
+                    scope?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["IdeaList"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -611,10 +1616,54 @@ export interface paths {
             cookie?: never;
         };
         /** Ideas Schedule */
-        get: operations["ideas_schedule_api_ideas_schedule_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["IdeasPlan"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Save Ideas Schedule */
-        post: operations["save_ideas_schedule_api_ideas_schedule_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["IdeasPlan"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -629,7 +1678,29 @@ export interface paths {
             cookie?: never;
         };
         /** Ideas Unscored */
-        get: operations["ideas_unscored_api_ideas_unscored_get"];
+        get: {
+            parameters: {
+                query?: {
+                    project?: string;
+                    scope?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unscored"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -649,7 +1720,33 @@ export interface paths {
          * Activity Journal
          * @description The journal of activities, newest first: `type` is a comma-separated list of kinds.
          */
-        get: operations["activity_journal_api_activity_get"];
+        get: {
+            parameters: {
+                query?: {
+                    project?: string;
+                    type?: string;
+                    since?: string;
+                    until?: string;
+                    page?: number;
+                    per_page?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Activity"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -666,7 +1763,26 @@ export interface paths {
             cookie?: never;
         };
         /** History */
-        get: operations["history_api_history_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["History"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -683,7 +1799,26 @@ export interface paths {
             cookie?: never;
         };
         /** Disk */
-        get: operations["disk_api_disk_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Disk"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -700,7 +1835,28 @@ export interface paths {
             cookie?: never;
         };
         /** Health */
-        get: operations["health_api_health_get"];
+        get: {
+            parameters: {
+                query?: {
+                    fresh?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HealthReport"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -717,7 +1873,30 @@ export interface paths {
             cookie?: never;
         };
         /** Statistics */
-        get: operations["statistics_api_statistics_get"];
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                    project?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Statistics"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -737,7 +1916,29 @@ export interface paths {
          * Spending
          * @description Every session of a project over a period, for the invoice: see `spending.py`.
          */
-        get: operations["spending_api_spending_csv_get"];
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                    month?: string;
+                    project?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -757,7 +1958,26 @@ export interface paths {
          * Chat
          * @description The conversation spoken in last — where a browser that follows none starts.
          */
-        get: operations["chat_api_chat_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Chat"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -774,7 +1994,28 @@ export interface paths {
             cookie?: never;
         };
         /** Chat Sessions */
-        get: operations["chat_sessions_api_chat_sessions_get"];
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatSessions"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -791,7 +2032,28 @@ export interface paths {
             cookie?: never;
         };
         /** Chat Models */
-        get: operations["chat_models_api_chat_models_get"];
+        get: {
+            parameters: {
+                query?: {
+                    id?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatModels"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -811,10 +2073,56 @@ export interface paths {
          * Conversation
          * @description One conversation: what was said in it, and where it stands. Blank when nothing was.
          */
-        get: operations["conversation_api_chat__identifier__get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Chat"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Send Chat */
-        post: operations["send_chat_api_chat__identifier__post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Sent"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatState"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -832,19 +2140,59 @@ export interface paths {
          * Chat Thread
          * @description A conversation as `useChat` hydrates it, from Ponos's own storage.
          */
-        get: operations["chat_thread_api_chat__identifier__agui_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatThread"];
+                    };
+                };
+            };
+        };
         put?: never;
         /**
          * Run Chat
-         * @description The conversation's AG-UI door: a `RunAgentInput` in, the run's events out.
-         *
-         *     The console's own page asks for JSON and reads the events where it reads
-         *     everything else, on `/api/events` — one stream per tab, whatever it
-         *     watches. Any other AG-UI client asks for `text/event-stream` and is
-         *     answered the run itself, from `RUN_STARTED` to `RUN_FINISHED`: waiting
-         *     behind the turn in flight first, if there is one.
+         * @description The conversation's AG-UI door: a `RunAgentInput` in, the run's events out. The console's own page asks for JSON and reads the events where it reads everything else, on `/api/events` — one stream per tab, whatever it watches. Any other AG-UI client asks for `text/event-stream` and is answered the run itself, from `RUN_STARTED` to `RUN_FINISHED`: waiting behind the turn in flight first, if there is one.
          */
-        post: operations["run_chat_api_chat__identifier__agui_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RunAgentInput"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatState"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -859,10 +2207,54 @@ export interface paths {
             cookie?: never;
         };
         /** Settings */
-        get: operations["settings_api_settings_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Settings"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Save Settings */
-        post: operations["save_settings_api_settings_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Saved"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -877,7 +2269,26 @@ export interface paths {
             cookie?: never;
         };
         /** Mcp */
-        get: operations["mcp_api_mcp_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["McpOverview"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -894,10 +2305,54 @@ export interface paths {
             cookie?: never;
         };
         /** All Triggers */
-        get: operations["all_triggers_api_triggers_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Triggers"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Create Trigger */
-        post: operations["create_trigger_api_triggers_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TriggerCreated"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -912,7 +2367,26 @@ export interface paths {
             cookie?: never;
         };
         /** Mcp Servers */
-        get: operations["mcp_servers_api_mcp_servers_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["McpServers"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -929,7 +2403,28 @@ export interface paths {
             cookie?: never;
         };
         /** Settings Folder */
-        get: operations["settings_folder_api_settings_folder_get"];
+        get: {
+            parameters: {
+                query?: {
+                    path?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Folder"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -946,7 +2441,26 @@ export interface paths {
             cookie?: never;
         };
         /** Setup Summary */
-        get: operations["setup_summary_api_setup_summary_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SetupSummary"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -963,7 +2477,26 @@ export interface paths {
             cookie?: never;
         };
         /** Setup Claude */
-        get: operations["setup_claude_api_setup_claude_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClaudeLogin"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -980,7 +2513,26 @@ export interface paths {
             cookie?: never;
         };
         /** Setup Github */
-        get: operations["setup_github_api_setup_github_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SetupGithub"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -997,7 +2549,26 @@ export interface paths {
             cookie?: never;
         };
         /** Setup Projects */
-        get: operations["setup_projects_api_setup_projects_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectChoices"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1014,10 +2585,56 @@ export interface paths {
             cookie?: never;
         };
         /** Setup Demo */
-        get: operations["setup_demo_api_setup_demo_get"];
+        get: {
+            parameters: {
+                query?: {
+                    id?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Demo"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Setup Start Demo */
-        post: operations["setup_start_demo_api_setup_demo_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketCreated"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1032,7 +2649,26 @@ export interface paths {
             cookie?: never;
         };
         /** Setup Doctor */
-        get: operations["setup_doctor_api_setup_doctor_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Doctor"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1049,7 +2685,26 @@ export interface paths {
             cookie?: never;
         };
         /** Github Status */
-        get: operations["github_status_api_github_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Github"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1066,7 +2721,31 @@ export interface paths {
             cookie?: never;
         };
         /** Estimate */
-        get: operations["estimate_api_estimate_get"];
+        get: {
+            parameters: {
+                query?: {
+                    project?: string;
+                    type?: string;
+                    subtype?: string;
+                    model?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Estimated"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1083,7 +2762,28 @@ export interface paths {
             cookie?: never;
         };
         /** Ticket */
-        get: operations["ticket_api_tickets__ticket_id__get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketDetail"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1100,7 +2800,27 @@ export interface paths {
             cookie?: never;
         };
         /** Ticket Preview */
-        get: operations["ticket_preview_api_tickets__ticket_id__previews__name__get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                    name: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1117,10 +2837,56 @@ export interface paths {
             cookie?: never;
         };
         /** Ticket Talk */
-        get: operations["ticket_talk_api_tickets__ticket_id__talk_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Talk"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Tell Ticket */
-        post: operations["tell_ticket_api_tickets__ticket_id__talk_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Spoken"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Message"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1135,10 +2901,56 @@ export interface paths {
             cookie?: never;
         };
         /** Ticket Decision */
-        get: operations["ticket_decision_api_tickets__ticket_id__decision_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Decision"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Decide Ticket */
-        post: operations["decide_ticket_api_tickets__ticket_id__decision_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Chosen"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Decided"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1153,7 +2965,28 @@ export interface paths {
             cookie?: never;
         };
         /** Ticket Runs */
-        get: operations["ticket_runs_api_tickets__ticket_id__runs_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Runs"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1170,7 +3003,28 @@ export interface paths {
             cookie?: never;
         };
         /** Ticket Transitions */
-        get: operations["ticket_transitions_api_tickets__ticket_id__transitions_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Transitions"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1187,7 +3041,32 @@ export interface paths {
             cookie?: never;
         };
         /** Run Steps */
-        get: operations["run_steps_api_runs__run__steps_get"];
+        get: {
+            parameters: {
+                query?: {
+                    before?: string;
+                    after?: string;
+                    limit?: string;
+                };
+                header?: never;
+                path: {
+                    run: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RunSteps"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1209,7 +3088,32 @@ export interface paths {
          * Fork Run
          * @description « Start again from here »: a new session of the run's ticket, from one of its steps.
          */
-        post: operations["fork_run_api_runs__run__fork_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    run: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Branch"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Forked"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1224,7 +3128,28 @@ export interface paths {
             cookie?: never;
         };
         /** Logs */
-        get: operations["logs_api_logs_get"];
+        get: {
+            parameters: {
+                query?: {
+                    ticket?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Logs"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1241,7 +3166,28 @@ export interface paths {
             cookie?: never;
         };
         /** Service Log */
-        get: operations["service_log_api_service_log_get"];
+        get: {
+            parameters: {
+                query?: {
+                    lines?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ServiceLog"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1258,7 +3204,28 @@ export interface paths {
             cookie?: never;
         };
         /** Log */
-        get: operations["log_api_logs__name__get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    name: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LogSteps"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1277,7 +3244,26 @@ export interface paths {
         get?: never;
         put?: never;
         /** Setup Done */
-        post: operations["setup_done_api_setup_done_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1294,7 +3280,32 @@ export interface paths {
         get?: never;
         put?: never;
         /** Setup Provider */
-        post: operations["setup_provider_api_setup_provider_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProviderChecked"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1311,7 +3322,32 @@ export interface paths {
         get?: never;
         put?: never;
         /** Setup Channels */
-        post: operations["setup_channels_api_setup_channels_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChannelsProvisioned"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1328,7 +3364,30 @@ export interface paths {
         get?: never;
         put?: never;
         /** Github Connect */
-        post: operations["github_connect_api_github_connect_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Organisation"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GithubManifest"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1345,7 +3404,32 @@ export interface paths {
         get?: never;
         put?: never;
         /** Github Token */
-        post: operations["github_token_api_github_token_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GithubTokenSaved"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1362,7 +3446,26 @@ export interface paths {
         get?: never;
         put?: never;
         /** Github Token Forget */
-        post: operations["github_token_forget_api_github_token_forget_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GithubTokenForgotten"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1379,7 +3482,30 @@ export interface paths {
         get?: never;
         put?: never;
         /** Github Disconnect */
-        post: operations["github_disconnect_api_github_disconnect_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Slug"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GithubDisconnected"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1394,10 +3520,52 @@ export interface paths {
             cookie?: never;
         };
         /** Vault Entries */
-        get: operations["vault_entries_api_vault_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Vault"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Vault Create */
-        post: operations["vault_create_api_vault_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["VaultNew"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VaultEntry"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1417,7 +3585,30 @@ export interface paths {
          * Vault Unlock
          * @description The password typed once, and the vault open for this browser — see `_unproven`.
          */
-        post: operations["vault_unlock_api_vault_unlock_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["VaultUnlock"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VaultLock"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1437,7 +3628,26 @@ export interface paths {
          * Vault Lock
          * @description The vault closed now, for this browser: the next write asks for the password.
          */
-        post: operations["vault_lock_api_vault_lock_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VaultLock"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1452,7 +3662,28 @@ export interface paths {
             cookie?: never;
         };
         /** Vault History */
-        get: operations["vault_history_api_vault__entry_id__history_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    entry_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VaultHistory"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1470,10 +3701,60 @@ export interface paths {
         };
         get?: never;
         /** Vault Change */
-        put: operations["vault_change_api_vault__entry_id__put"];
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    entry_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["VaultChange"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VaultEntry"];
+                    };
+                };
+            };
+        };
         post?: never;
         /** Vault Revoke */
-        delete: operations["vault_revoke_api_vault__entry_id__delete"];
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    entry_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["VaultRevoke"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VaultEntry"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -1487,7 +3768,26 @@ export interface paths {
             cookie?: never;
         };
         /** Browser State */
-        get: operations["browser_state_api_browser_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Browser"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1506,7 +3806,30 @@ export interface paths {
         get?: never;
         put?: never;
         /** Browser Reset */
-        post: operations["browser_reset_api_browser_reset_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["BrowserReset"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Browser"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1523,7 +3846,30 @@ export interface paths {
         get?: never;
         put?: never;
         /** Browser Open */
-        post: operations["browser_open_api_browser_live_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["BrowserOpen"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BrowserOpened"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1538,7 +3884,26 @@ export interface paths {
             cookie?: never;
         };
         /** Browser Screen */
-        get: operations["browser_screen_api_browser_live__identifier__screen_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1557,7 +3922,32 @@ export interface paths {
         get?: never;
         put?: never;
         /** Browser Act */
-        post: operations["browser_act_api_browser_live__identifier__post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["BrowserAction"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1577,7 +3967,30 @@ export interface paths {
          * Invite
          * @description Draw a link for one account of `role`: given here once, kept only as its digest.
          */
-        post: operations["invite_api_invitations_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Invite"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Invited"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1594,7 +4007,28 @@ export interface paths {
         get?: never;
         put?: never;
         /** Withdraw Invitation */
-        post: operations["withdraw_invitation_api_invitations__number__delete_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    number: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1611,7 +4045,32 @@ export interface paths {
         get?: never;
         put?: never;
         /** Change Role */
-        post: operations["change_role_api_accounts__number__role_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    number: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Role"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Account"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1631,7 +4090,28 @@ export interface paths {
          * Delete Account
          * @description An account gone, and every browser signed into it with it — see `sessions.holder`.
          */
-        post: operations["delete_account_api_accounts__number__delete_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    number: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Account"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1648,7 +4128,30 @@ export interface paths {
         get?: never;
         put?: never;
         /** Create Ticket */
-        post: operations["create_ticket_api_tickets_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["NewTicket"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketCreated"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1668,7 +4171,32 @@ export interface paths {
          * Set Ticket Scheduled
          * @description Hold a ticket back until a moment, move it, or remove it (« Launch now ») with "".
          */
-        post: operations["set_ticket_scheduled_api_tickets__ticket_id__scheduled_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Scheduled"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketScheduled"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1688,7 +4216,32 @@ export interface paths {
          * Set Ticket After
          * @description Say which tickets it waits for — all of them; a loop is refused, saying it.
          */
-        post: operations["set_ticket_after_api_tickets__ticket_id__after_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["After"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketAfter"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1705,7 +4258,32 @@ export interface paths {
         get?: never;
         put?: never;
         /** Set Ticket On */
-        post: operations["set_ticket_on_api_tickets__ticket_id__on_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["On"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketOn"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1725,7 +4303,32 @@ export interface paths {
          * Set Ticket Result
          * @description A new version of the ticket's result, written by hand — see results.py.
          */
-        post: operations["set_ticket_result_api_tickets__ticket_id__result_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Text"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketResult"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1745,7 +4348,32 @@ export interface paths {
          * Revise Ticket
          * @description « Request a change »: the instruction on the ticket, and the ticket back to work.
          */
-        post: operations["revise_ticket_api_tickets__ticket_id__revise_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Text"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Decided"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1762,7 +4390,34 @@ export interface paths {
         get?: never;
         put?: never;
         /** Set Ticket Priority */
-        post: operations["set_ticket_priority_api_tickets__ticket_id__priority_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketPriority"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1782,7 +4437,34 @@ export interface paths {
          * Set Ticket Model
          * @description The model the ticket's next session runs on: empty is the runner's.
          */
-        post: operations["set_ticket_model_api_tickets__ticket_id__model_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketModel"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1802,7 +4484,34 @@ export interface paths {
          * Set Ticket Effort
          * @description The effort of the ticket's next session: empty is Claude Code's default.
          */
-        post: operations["set_ticket_effort_api_tickets__ticket_id__effort_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketEffort"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1822,7 +4531,34 @@ export interface paths {
          * Set Ticket Validation
          * @description The ticket's own Force validated: "inherit", "forced" or "free".
          */
-        post: operations["set_ticket_validation_api_tickets__ticket_id__validation_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketValidation"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1839,7 +4575,34 @@ export interface paths {
         get?: never;
         put?: never;
         /** Set Ticket Goal */
-        post: operations["set_ticket_goal_api_tickets__ticket_id__goal_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketGoal"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1859,7 +4622,34 @@ export interface paths {
          * Set Ticket Project
          * @description Another project for a ticket — a name or an id — and, with `ready`, run it again.
          */
-        post: operations["set_ticket_project_api_tickets__ticket_id__project_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TicketProject"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1876,7 +4666,32 @@ export interface paths {
         get?: never;
         put?: never;
         /** Launch Ticket */
-        post: operations["launch_ticket_api_tickets__ticket_id__launch_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Launch"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Launched"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1893,7 +4708,32 @@ export interface paths {
         get?: never;
         put?: never;
         /** Set Ticket Status */
-        post: operations["set_ticket_status_api_tickets__ticket_id__status_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Move"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Moved"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1910,7 +4750,30 @@ export interface paths {
         get?: never;
         put?: never;
         /** Command */
-        post: operations["command_api_command_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Line"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommandAccepted"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1930,7 +4793,30 @@ export interface paths {
          * New Chat
          * @description A conversation nobody has spoken in, on the model of the one the page leaves.
          */
-        post: operations["new_chat_api_chat_new_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["NewChat"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatState"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1947,7 +4833,29 @@ export interface paths {
         get?: never;
         put?: never;
         /** Remove Chat Attachment */
-        post: operations["remove_chat_attachment_api_chat__identifier__attachments__file__remove_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: string;
+                    file: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Detached"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1967,7 +4875,29 @@ export interface paths {
          * Keep Chat Attachment
          * @description Keep a file dropped in a conversation in the library, where it does not expire.
          */
-        post: operations["keep_chat_attachment_api_chat__identifier__attachments__file__keep_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: string;
+                    file: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LibraryKept"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1984,7 +4914,28 @@ export interface paths {
         get?: never;
         put?: never;
         /** Send Queue */
-        post: operations["send_queue_api_chat__identifier__queue_send_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatState"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2001,7 +4952,28 @@ export interface paths {
         get?: never;
         put?: never;
         /** Discard Queue */
-        post: operations["discard_queue_api_chat__identifier__queue_discard_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatState"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2018,7 +4990,29 @@ export interface paths {
         get?: never;
         put?: never;
         /** Remove Queued */
-        post: operations["remove_queued_api_chat__identifier__queue__waiting__remove_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: string;
+                    waiting: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatState"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2035,7 +5029,33 @@ export interface paths {
         get?: never;
         put?: never;
         /** Edit Queued */
-        post: operations["edit_queued_api_chat__identifier__queue__waiting__edit_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: string;
+                    waiting: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Sent"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatState"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2052,7 +5072,28 @@ export interface paths {
         get?: never;
         put?: never;
         /** Stop Chat */
-        post: operations["stop_chat_api_chat__identifier__stop_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatState"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2069,7 +5110,28 @@ export interface paths {
         get?: never;
         put?: never;
         /** Read Chat */
-        post: operations["read_chat_api_chat__identifier__read_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatState"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2086,7 +5148,32 @@ export interface paths {
         get?: never;
         put?: never;
         /** Choose Chat Model */
-        post: operations["choose_chat_model_api_chat__identifier__model_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Model"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatState"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2103,7 +5190,32 @@ export interface paths {
         get?: never;
         put?: never;
         /** Rename Chat Session */
-        post: operations["rename_chat_session_api_chat__identifier__rename_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Title"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatState"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2120,7 +5232,32 @@ export interface paths {
         get?: never;
         put?: never;
         /** Link Chat Session */
-        post: operations["link_chat_session_api_chat__identifier__project_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ProjectLink"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatState"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2137,7 +5274,28 @@ export interface paths {
         get?: never;
         put?: never;
         /** Delete Chat Session */
-        post: operations["delete_chat_session_api_chat__identifier__delete_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Deleted"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2154,7 +5312,28 @@ export interface paths {
         get?: never;
         put?: never;
         /** Revoke Trigger */
-        post: operations["revoke_trigger_api_triggers__hook_id__revoke_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    hook_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TriggerRevoked"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2171,7 +5350,34 @@ export interface paths {
         get?: never;
         put?: never;
         /** Delete Project */
-        post: operations["delete_project_api_projects__project_id__delete_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    project_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectDeleted"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2188,7 +5394,28 @@ export interface paths {
         get?: never;
         put?: never;
         /** Export */
-        post: operations["export_api_export_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ExportAsked"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2203,10 +5430,59 @@ export interface paths {
             cookie?: never;
         };
         /** Memories */
-        get: operations["memories_api_memories_get"];
+        get: {
+            parameters: {
+                query?: {
+                    scope?: string;
+                    kind?: string;
+                    status?: string;
+                    search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Memories"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Memory Add */
-        post: operations["memory_add_api_memories_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Memories"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2223,7 +5499,26 @@ export interface paths {
         get?: never;
         put?: never;
         /** Memory Import */
-        post: operations["memory_import_api_memories_import_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MemoriesImported"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2240,7 +5535,32 @@ export interface paths {
         get?: never;
         put?: never;
         /** Memory Options */
-        post: operations["memory_options_api_memories_options_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Memories"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2256,10 +5576,58 @@ export interface paths {
         };
         get?: never;
         /** Memory Change */
-        put: operations["memory_change_api_memories__identifier__put"];
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Memories"];
+                    };
+                };
+            };
+        };
         post?: never;
         /** Memory Delete */
-        delete: operations["memory_delete_api_memories__identifier__delete"];
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Memories"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -2275,7 +5643,29 @@ export interface paths {
         get?: never;
         put?: never;
         /** Memory Decide */
-        post: operations["memory_decide_api_memories__identifier___action__post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: number;
+                    action: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Memories"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2290,7 +5680,30 @@ export interface paths {
             cookie?: never;
         };
         /** Library Files */
-        get: operations["library_files_api_library_get"];
+        get: {
+            parameters: {
+                query?: {
+                    project?: string;
+                    tag?: string;
+                    search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Library"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -2308,10 +5721,58 @@ export interface paths {
         };
         get?: never;
         /** Library Change */
-        put: operations["library_change_api_library__identifier__put"];
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Library"];
+                    };
+                };
+            };
+        };
         post?: never;
         /** Library Delete */
-        delete: operations["library_delete_api_library__identifier__delete"];
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Library"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -2325,10 +5786,54 @@ export interface paths {
             cookie?: never;
         };
         /** Skills List */
-        get: operations["skills_list_api_skills_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Skills"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Skill Add */
-        post: operations["skill_add_api_skills_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SkillOpened"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2345,7 +5850,32 @@ export interface paths {
         get?: never;
         put?: never;
         /** Skill Import */
-        post: operations["skill_import_api_skills_import_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SkillOpened"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2360,12 +5890,81 @@ export interface paths {
             cookie?: never;
         };
         /** Skill Open */
-        get: operations["skill_open_api_skills__identifier__get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SkillOpened"];
+                    };
+                };
+            };
+        };
         /** Skill Change */
-        put: operations["skill_change_api_skills__identifier__put"];
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SkillOpened"];
+                    };
+                };
+            };
+        };
         post?: never;
         /** Skill Delete */
-        delete: operations["skill_delete_api_skills__identifier__delete"];
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -2381,7 +5980,34 @@ export interface paths {
         get?: never;
         put?: never;
         /** Skill Attach */
-        post: operations["skill_attach_api_skills__identifier__files_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SkillOpened"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2399,7 +6025,30 @@ export interface paths {
         put?: never;
         post?: never;
         /** Skill Detach */
-        delete: operations["skill_detach_api_skills__identifier__file_delete"];
+        delete: {
+            parameters: {
+                query: {
+                    path: string;
+                };
+                header?: never;
+                path: {
+                    identifier: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SkillOpened"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -2415,7 +6064,28 @@ export interface paths {
         get?: never;
         put?: never;
         /** Launch Schedule */
-        post: operations["launch_schedule_api_schedules__schedule_id__launch_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    schedule_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ScheduleLaunched"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2432,7 +6102,28 @@ export interface paths {
         get?: never;
         put?: never;
         /** Delete Schedule */
-        post: operations["delete_schedule_api_schedules__schedule_id__delete_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    schedule_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ScheduleNamed"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2449,7 +6140,30 @@ export interface paths {
         get?: never;
         put?: never;
         /** Generate Ideas */
-        post: operations["generate_ideas_api_ideas_generate_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ProjectLink"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Found"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2466,7 +6180,30 @@ export interface paths {
         get?: never;
         put?: never;
         /** Score Ideas */
-        post: operations["score_ideas_api_ideas_score_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Scope"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Unscored"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2483,7 +6220,30 @@ export interface paths {
         get?: never;
         put?: never;
         /** Undo Idea */
-        post: operations["undo_idea_api_ideas_undo_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Scope"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Undone"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2500,7 +6260,34 @@ export interface paths {
         get?: never;
         put?: never;
         /** Edit Idea */
-        post: operations["edit_idea_api_ideas__number__post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    number: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Idea"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2517,7 +6304,28 @@ export interface paths {
         get?: never;
         put?: never;
         /** Keep Idea */
-        post: operations["keep_idea_api_ideas__number__keep_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    number: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Idea"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2534,7 +6342,28 @@ export interface paths {
         get?: never;
         put?: never;
         /** Discard Idea */
-        post: operations["discard_idea_api_ideas__number__discard_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    number: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Idea"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2551,7 +6380,28 @@ export interface paths {
         get?: never;
         put?: never;
         /** Ticket Idea */
-        post: operations["ticket_idea_api_ideas__number__ticket_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    number: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Idea"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2568,7 +6418,28 @@ export interface paths {
         get?: never;
         put?: never;
         /** Reopen Idea */
-        post: operations["reopen_idea_api_ideas__number__reopen_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    number: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Idea"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2585,7 +6456,26 @@ export interface paths {
         get?: never;
         put?: never;
         /** Clean Disk */
-        post: operations["clean_disk_api_disk_clean_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Cleaned"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2602,7 +6492,32 @@ export interface paths {
         get?: never;
         put?: never;
         /** Fix Health */
-        post: operations["fix_health_api_health_fix_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HealthFixed"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2619,7 +6534,30 @@ export interface paths {
         get?: never;
         put?: never;
         /** Test Mcp */
-        post: operations["test_mcp_api_mcp_test_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Probe"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["McpTest"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2634,7 +6572,26 @@ export interface paths {
             cookie?: never;
         };
         /** Push State */
-        get: operations["push_state_api_push_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Push"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -2651,13 +6608,55 @@ export interface paths {
             cookie?: never;
         };
         /** Orca State */
-        get: operations["orca_state_api_orca_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Orca"];
+                    };
+                };
+            };
+        };
         put?: never;
         /**
          * Orca Switch
          * @description The user's own switch for the screen reader: it wins over what a session gives back.
          */
-        post: operations["orca_switch_api_orca_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OrcaSwitch"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Orca"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2674,7 +6673,30 @@ export interface paths {
         get?: never;
         put?: never;
         /** Push Subscribe */
-        post: operations["push_subscribe_api_push_subscribe_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["Subscribed"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Push"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2691,7 +6713,30 @@ export interface paths {
         get?: never;
         put?: never;
         /** Push Unsubscribe */
-        post: operations["push_unsubscribe_api_push_unsubscribe_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["Endpoint"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Push"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2711,7 +6756,30 @@ export interface paths {
          * Push Test
          * @description One push to the browser that asked, in the words of a real one.
          */
-        post: operations["push_test_api_push_test_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["Endpoint"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PushSent"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2728,7 +6796,30 @@ export interface paths {
         get?: never;
         put?: never;
         /** Read Notifications */
-        post: operations["read_notifications_api_notifications_read_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Read"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Bell"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2745,7 +6836,26 @@ export interface paths {
         get?: never;
         put?: never;
         /** Refresh */
-        post: operations["refresh_api_refresh_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2765,7 +6875,32 @@ export interface paths {
          * Login
          * @description An email and a password against the configured ones. Nothing else.
          */
-        post: operations["login_api_login_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2783,12 +6918,34 @@ export interface paths {
         put?: never;
         /**
          * Accept Invitation
-         * @description An invitation taken: its account made, and this browser signed into it.
-         *
-         *     Counted as a password is — a code is guessed the same way — and refused
-         *     unseen while the address waits.
+         * @description An invitation taken: its account made, and this browser signed into it. Counted as a password is — a code is guessed the same way — and refused unseen while the address waits.
          */
-        post: operations["accept_invitation_api_invite_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2806,19 +6963,57 @@ export interface paths {
          * Setup State
          * @description What the first connection's page needs before it draws a step.
          */
-        get: operations["setup_state_api_setup_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SetupState"];
+                    };
+                };
+            };
+        };
         put?: never;
         /**
          * Claim
-         * @description The first connection: everything at once, and a way in at the end.
-         *
-         *     Signing the browser in rather than sending it back to the door it has
-         *     just built: the password was typed one second ago, and asking for it
-         *     again would be the token all over again. The console keeps its new
-         *     sign-in on the console object, because that is where the way in is read
-         *     from — a restart would find the same one in the file.
+         * @description The first connection: everything at once, and a way in at the end. Signing the browser in rather than sending it back to the door it has just built: the password was typed one second ago, and asking for it again would be the token all over again. The console keeps its new sign-in on the console object, because that is where the way in is read from — a restart would find the same one in the file.
          */
-        post: operations["claim_api_setup_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Claimed"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2835,7 +7030,26 @@ export interface paths {
         get?: never;
         put?: never;
         /** Update */
-        post: operations["update_api_update_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UpgradeProgress"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2852,7 +7066,26 @@ export interface paths {
         get?: never;
         put?: never;
         /** Cancel Update */
-        post: operations["cancel_update_api_update_cancel_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UpgradeProgress"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2868,19 +7101,31 @@ export interface paths {
         };
         /**
          * Events
-         * @description One Server-Sent Events connection, for as long as the tab is open.
-         *
-         *     Where to resume from comes as the header a browser sends when it
-         *     reconnects on its own, or as `?after=` from a console that had to open
-         *     the stream again itself — a refused stream is never retried by the
-         *     browser, and a new `EventSource` cannot set a header. `?board=1` is a
-         *     console whose board no longer follows from the changes it was sent,
-         *     asking for it whole.
-         *
-         *     What the schema says it answers, `answers.Stream`, is no body: it is the
-         *     data of each event, under the event's name — for the page's types.
+         * @description One Server-Sent Events connection, for as long as the tab is open. Where to resume from comes as the header a browser sends when it reconnects on its own, or as `?after=` from a console that had to open the stream again itself — a refused stream is never retried by the browser, and a new `EventSource` cannot set a header. `?board=1` is a console whose board no longer follows from the changes it was sent, asking for it whole. What the schema says it answers, `answers.Stream`, is no body: it is the data of each event, under the event's name — for the page's types.
          */
-        get: operations["events_api_events_get"];
+        get: {
+            parameters: {
+                query?: {
+                    after?: string;
+                    board?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Stream"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -2900,13 +7145,32 @@ export interface paths {
         put?: never;
         /**
          * Upload
-         * @description One file for the message being written, as the raw body of the request.
-         *
-         *     Raw rather than multipart: one file per request is what the page sends,
-         *     and a parser of forms would be a dependency for one field. The name comes
-         *     in the query, the bytes are streamed to disk — never held.
+         * @description One file for the message being written, as the raw body of the request. Raw rather than multipart: one file per request is what the page sends, and a parser of forms would be a dependency for one field. The name comes in the query, the bytes are streamed to disk — never held.
          */
-        post: operations["upload_api_chat__identifier__attachments_post"];
+        post: {
+            parameters: {
+                query?: {
+                    name?: string;
+                };
+                header?: never;
+                path: {
+                    identifier: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Attached"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2924,11 +7188,33 @@ export interface paths {
         put?: never;
         /**
          * Library Upload
-         * @description One file for the library, as the raw body of the request — like an attachment.
-         *
-         *     `tags` and `projects` are comma lists; no project is every project.
+         * @description One file for the library, as the raw body of the request — like an attachment. `tags` and `projects` are comma lists; no project is every project.
          */
-        post: operations["library_upload_api_library_upload_post"];
+        post: {
+            parameters: {
+                query?: {
+                    name?: string;
+                    description?: string;
+                    tags?: string;
+                    projects?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LibraryKept"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2946,13 +7232,33 @@ export interface paths {
         put?: never;
         /**
          * Import Archive
-         * @description An export, as the raw body: its preview, or — `apply` — its import.
-         *
-         *     The archive is sent again for the import rather than kept between the two:
-         *     nothing of it stays on this machine but what is imported. `categories` is a
-         *     comma list, every one the archive holds when empty.
+         * @description An export, as the raw body: its preview, or — `apply` — its import. The archive is sent again for the import rather than kept between the two: nothing of it stays on this machine but what is imported. `categories` is a comma list, every one the archive holds when empty.
          */
-        post: operations["import_archive_api_import_post"];
+        post: {
+            parameters: {
+                query?: {
+                    categories?: string;
+                    mode?: string;
+                    apply?: boolean;
+                    confirm?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Imported"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2968,12 +7274,30 @@ export interface paths {
         };
         /**
          * Library File
-         * @description A file of the library, under the type of its extension and in a sandbox.
-         *
-         *     Inline for the preview (an image, a PDF), as a download when asked. Read
-         *     whole, like an attachment: `web.library_max_mb` bounds it.
+         * @description A file of the library, under the type of its extension and in a sandbox. Inline for the preview (an image, a PDF), as a download when asked. Read whole, like an attachment: `web.library_max_mb` bounds it.
          */
-        get: operations["library_file_api_library__identifier__file_get"];
+        get: {
+            parameters: {
+                query?: {
+                    download?: string;
+                };
+                header?: never;
+                path: {
+                    identifier: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -2992,7 +7316,28 @@ export interface paths {
         get?: never;
         put?: never;
         /** Transcribe */
-        post: operations["transcribe_api_chat_transcribe_post"];
+        post: {
+            parameters: {
+                query?: {
+                    lang?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Transcribed"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -3008,13 +7353,28 @@ export interface paths {
         };
         /**
          * Attachment
-         * @description A file of the conversation, served back for its thumbnail.
-         *
-         *     Under the type of its extension, never the one it was uploaded with, and
-         *     with a sandbox: even an accepted kind is not a page this origin runs.
-         *     Read whole, like the static files: `web.attachment_max_mb` bounds it.
+         * @description A file of the conversation, served back for its thumbnail. Under the type of its extension, never the one it was uploaded with, and with a sandbox: even an accepted kind is not a page this origin runs. Read whole, like the static files: `web.attachment_max_mb` bounds it.
          */
-        get: operations["attachment_api_chat_attachments__identifier__get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    identifier: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -3031,7 +7391,26 @@ export interface paths {
             cookie?: never;
         };
         /** Machine State */
-        get: operations["machine_state_api_machine_get"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MachineState"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -3053,7 +7432,30 @@ export interface paths {
          * Machine Open
          * @description A door confirmed: written down, and a pass for its WebSocket — see machine.py.
          */
-        post: operations["machine_open_api_machine_open_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["MachineOpen"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MachinePass"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -3073,7 +7475,28 @@ export interface paths {
          * Machine Release
          * @description A profile a person holds, given back — its window closed. A session's is not refused, but kept.
          */
-        post: operations["machine_release_api_machine_profiles__name__release_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    name: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -3091,12 +7514,34 @@ export interface paths {
         put?: never;
         /**
          * Machine Unblock
-         * @description « Unblock on the machine »: the ticket's profile opened at the page that stopped it.
-         *
-         *     Behind the desktop's own locks — the tailnet, the second factor — since it
-         *     shows the desktop; written down as an opening of it. See machine.py.
+         * @description « Unblock on the machine »: the ticket's profile opened at the page that stopped it. Behind the desktop's own locks — the tailnet, the second factor — since it shows the desktop; written down as an opening of it. See machine.py.
          */
-        post: operations["machine_unblock_api_machine_unblock__ticket_id__post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["MachineUnblock"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MachineUnblocking"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -3116,7 +7561,28 @@ export interface paths {
          * Machine Unblock Keep
          * @description The panel is still open: the profile stays yours a while longer.
          */
-        post: operations["machine_unblock_keep_api_machine_unblock__ticket_id__keep_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -3136,7 +7602,28 @@ export interface paths {
          * Machine Unblock Done
          * @description « I'm done, run it again »: the window closed, the profile given back, the ticket ready.
          */
-        post: operations["machine_unblock_done_api_machine_unblock__ticket_id__done_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Decided"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -3156,7 +7643,28 @@ export interface paths {
          * Machine Unblock Cancel
          * @description « Cancel »: the window closed and the profile given back; the ticket stays blocked.
          */
-        post: operations["machine_unblock_cancel_api_machine_unblock__ticket_id__cancel_post"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ticket_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -3167,11 +7675,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        Accepted: {
-            max_mb: number;
-            accepted: string[];
-            ffmpeg: boolean;
-        };
         Account: {
             /** @description 0 for the console's own sign-in, which is no row of the table. */
             id: number;
@@ -3185,58 +7688,6 @@ export interface components {
         Accounts: {
             accounts: components["schemas"]["Account"][];
             invitations: components["schemas"]["Invitation"][];
-        };
-        /** @description One page of the journal of activities, the most recent first. */
-        Activity: {
-            events: components["schemas"]["ActivityEvent"][];
-            total: number;
-            page: number;
-            per_page: number;
-        };
-        /**
-         * @description One thing that happened, as the journal of activities tells it.
-         *
-         *     `type` says what; `actor` who ("runner" for Ponos itself, a name for a
-         *     person, "" when nobody is named); `detail` the few facts the sentence is
-         *     made of — a status's `from` and `to`, a session's `seconds`, `cost` and
-         *     `reason`, a pull request's `url`, a vault entry's `name`. Never a value of
-         *     the vault. `ticket` is the ticket's id, `public_id` the one said out loud.
-         */
-        ActivityEvent: {
-            id: string;
-            at: string;
-            type: string;
-            ticket: string;
-            public_id: string;
-            title: string;
-            project: string;
-            actor: string;
-            detail: {
-                [key: string]: unknown;
-            };
-        };
-        After: {
-            /** @default [] */
-            after: string[] | string;
-        } & {
-            [key: string]: unknown;
-        };
-        /** @description One AG-UI event of a turn of the workspace, for the page's `useChat`. */
-        AguiEvent: {
-            event: {
-                [key: string]: unknown;
-            };
-            /** @description The conversation the event is about: a page follows one. */
-            thread: string;
-        };
-        /** @description A file kept by the server for a message: what the transcript draws it from. */
-        Attached: {
-            id: string;
-            name: string;
-            /** @enum {string} */
-            kind: "image" | "video" | "document";
-            type: string;
-            size: number;
         };
         /** @description What was done to one ticket from the console, by whom, newest first. */
         Audit: {
@@ -3252,6 +7703,36 @@ export interface components {
             /** @description The column moved to, the choice made, the priority set, the date set ("now" when removed). */
             detail: string;
         };
+        /** @description An invitation nobody has taken yet — never its link, which is seen once. */
+        Invitation: {
+            id: number;
+            /** @enum {string} */
+            role: "reader" | "member" | "admin";
+            /** @description The name of who drew it. */
+            by: string;
+            created: string;
+            expires: string;
+        };
+        /** @description An invitation drawn: the link to copy, the only time it is given. */
+        Invited: {
+            link: string;
+            invitation: components["schemas"]["Invitation"];
+        };
+        /** @description Who this browser is signed in as, and what it may do — see `web/accounts.py`. */
+        Me: {
+            /** @description Empty for the token, which is the machine rather than somebody. */
+            email: string;
+            name: string;
+            /** @enum {string} */
+            role: "reader" | "member" | "admin";
+            /** @description The console's own sign-in, or the token: the first admin, never deleted. */
+            owner: boolean;
+            /** @description Somebody besides the console's own sign-in has an account. */
+            shared: boolean;
+        };
+        Ok: {
+            ok: boolean;
+        };
         /** @description A ticket another one comes after (« Après »), and where it stands — see `dependencies.py`. */
         Awaited: {
             id: string;
@@ -3260,13 +7741,6 @@ export interface components {
             title: string;
             /** @enum {string} */
             column: "draft" | "waiting" | "ready" | "running" | "blocked" | "paused" | "review" | "validated" | "done" | "cancelled";
-        };
-        /** @description The bell as the stream says it — a state, replayed to every tab that connects. */
-        Bell: {
-            /** @description One per ticket, by what it rang for last. */
-            items: components["schemas"]["Notification"][];
-            /** @description Tickets waiting, not notifications. */
-            unread: number;
         };
         /** @description Why a ticket stopped, as `blocks.py` describes it — its words in both languages. */
         Block: {
@@ -3293,36 +7767,6 @@ export interface components {
             label: components["schemas"]["Words"];
             help: components["schemas"]["Words"];
         };
-        BlockCount: {
-            code: string;
-            /**
-             * @description The family the cause belongs to, drawn with its icon.
-             * @enum {string}
-             */
-            family: "merge" | "session" | "infrastructure" | "question" | "access";
-            /**
-             * @description Who has to move: Ponos, you, or something outside both.
-             * @enum {string}
-             */
-            who: "ponos" | "user" | "external";
-            /**
-             * @description What a stopped card offers: run it again, answer, clean, the base's CI, the pull request.
-             * @enum {string}
-             */
-            action: "retry" | "answer" | "clean" | "base-ci" | "open-pr";
-            /** @description What the runner may do on its own: `retry:n`, `wait-base`, `wait-billing` or `ask`. */
-            policy: string;
-            /** @description Whether « Rebase, resolve and fix » is offered for it — see `blocks.FIXABLE`. */
-            fix: boolean;
-            label: components["schemas"]["Words"];
-            help: components["schemas"]["Words"];
-            count: number;
-        };
-        Blocks: {
-            total: number;
-            weeks: components["schemas"]["Week"][];
-            causes: components["schemas"]["BlockCount"][];
-        };
         Board: {
             tickets: components["schemas"]["Ticket"][];
             /** @description Whether this board has a `validated` column the runner would honour. */
@@ -3330,10 +7774,7 @@ export interface components {
             /** @description Whether this board has a `cancelled` column to give a ticket up in. */
             cancel?: boolean;
             columns: components["schemas"]["Column"][];
-            /**
-             * @description What a new ticket may be given beside its title, for the columns this
-             *     board has: a column it lacks is not a key here.
-             */
+            /** @description What a new ticket may be given beside its title, for the columns this board has: a column it lacks is not a key here. */
             choices?: components["schemas"]["TicketChoices"];
             /** @description Whether this board has a priority column to write a score in. */
             priority?: boolean;
@@ -3341,22 +7782,13 @@ export interface components {
             plan?: boolean;
             /** @description The sub-types of a code ticket, in the order they are offered. */
             subtypes?: components["schemas"]["Subtype"][];
-            /**
-             * @description What a ticket with no model of its own runs on: `runner.model`, empty for Claude Code's
-             *     own.
-             */
+            /** @description What a ticket with no model of its own runs on: `runner.model`, empty for Claude Code's own. */
             model?: string;
-            /**
-             * @description How many tickets the runner takes at once: `runner.max_concurrent`, what the
-             *     column of work in flight is counted against.
-             */
+            /** @description How many tickets the runner takes at once: `runner.max_concurrent`, what the column of work in flight is counted against. */
             places?: number;
             /** @description Which board the stream sent, for the changes that follow it. */
             version?: number;
-            /**
-             * @description How many tickets of each closed column `GET /api/board` left out — only its latest are
-             *     answered; `?closed=all` answers them all.
-             */
+            /** @description How many tickets of each closed column `GET /api/board` left out — only its latest are answered; `?closed=all` answers them all. */
             hidden?: {
                 [key: string]: number;
             };
@@ -3369,6 +7801,412 @@ export interface components {
             changed: components["schemas"]["Changed"][];
             removed: string[];
         };
+        Changed: {
+            after: string;
+            ticket: components["schemas"]["Ticket"];
+        };
+        Check: {
+            name: string;
+            bucket: string;
+            link: string;
+        };
+        Choice: {
+            value: string;
+            label: string;
+        };
+        /** @description A pull request's checks as the runner last read them: stored, never fetched with the board. */
+        Ci: {
+            /** @enum {string} */
+            state: "pending" | "passed" | "failed";
+            /** @description The board's word for it (« en cours », « réussi », « erreur »). */
+            label: string;
+            /** @description `gh pr checks` buckets: pass, fail, pending, skipping, cancel. */
+            checks: components["schemas"]["Check"][];
+            /** @description GitHub's page listing the checks. */
+            link: string;
+            /** @description How many times Ponos put the ticket back in ready for this CI or a conflict. */
+            retries: number;
+            /** @description `review.ci_retries`: how many it may. */
+            limit: number;
+        };
+        Column: {
+            /** @enum {string} */
+            key: "draft" | "waiting" | "ready" | "running" | "blocked" | "paused" | "review" | "validated" | "done" | "cancelled";
+            name: string;
+        };
+        /** @description What the last pass wrote on a card that has left the column it was written for. */
+        Earlier: {
+            said: string;
+            /** @description When that pass ended, as the journal has it — empty when it has no run. */
+            at: string;
+        };
+        /** @description What a ticket is likely to cost and take, from the tickets like it that ran — see `estimates.py`. */
+        Estimate: {
+            /** @description The median cost, in dollars. */
+            cost: number;
+            /** @description The 80th centile of the cost: one ticket in five went past it. */
+            cost_high: number;
+            /** @description The median duration. */
+            seconds: number;
+            /** @description The 80th centile of the duration. */
+            seconds_high: number;
+            /** @description How many tickets it stands on: never fewer than `estimates.LEAST`. */
+            tickets: number;
+            /**
+             * @description What they share with this one: project, type, sub-type and model; project and type; the type alone.
+             * @enum {string}
+             */
+            basis: "subtype" | "project" | "type";
+        };
+        Estimated: {
+            /** @description Null without enough tickets to compare with. */
+            estimate: components["schemas"]["Estimate"] | null;
+        };
+        GoalChoice: {
+            value: string;
+            label: string;
+            /** @description The page ids of the projects the goal is for: the form puts the chosen project's first. */
+            projects: string[];
+        };
+        Held: {
+            reason: string;
+            detail: string;
+        };
+        ModelInUse: {
+            label: string;
+            full: string;
+            default: boolean;
+            /** @description Whether a session has run on it; false while it is only the one a first session would take. */
+            ran: boolean;
+        };
+        /** @description A move queued for the board: the status it goes to. */
+        Moved: {
+            id: string;
+            /** @description The status as the board spells it. */
+            status: string;
+            /**
+             * @description On its way to the board, and not there yet: see `web/board.py`.
+             * @constant
+             */
+            sync?: "pending";
+        };
+        /** @description The schedule that made a ticket — see `lineage.origin`. */
+        Origin: {
+            id: string;
+            name: string;
+            /** @description False once the schedule was deleted: its name is then all that is left. */
+            exists: boolean;
+        };
+        /** @description What a ticket in progress is going through, as the runner last wrote it — see `state.enter`. */
+        Phase: {
+            /** @enum {string} */
+            key: "starting" | "session" | "rebase" | "review" | "local-ci" | "checks" | "repair" | "resolve";
+            /** @description The base for a rebase or a resolution, the model of a self-review, the command for the local CI, the pull request for its checks or their repair. */
+            detail: string;
+            /** @description When it began, ISO 8601 in UTC. */
+            since: string;
+        };
+        /** @description One capture kept for a ticket: which side of the change, which page, which file. */
+        PreviewShot: {
+            /** @enum {string} */
+            side: "before" | "after";
+            page: string;
+            /** @description Its name, served by `GET /api/tickets/<id>/previews/<file>`. */
+            file: string;
+        };
+        /** @description One version of a ticket's result — see results.py. */
+        ResultVersion: {
+            version: number;
+            text: string;
+            /** @description Who wrote it: `session`, `edit` (a hand in the console), `migration`. */
+            source: string;
+            /** @description The account that retouched it, empty for a session. */
+            author: string;
+            at: string;
+        };
+        /** @description One sub-type of a code ticket, whole, as the board sends the table of them. */
+        Subtype: {
+            key: string;
+            /** @description How the board writes it: « Amélioration », « Sécurité ». */
+            option: string;
+            /** @description The developers' word — « Feature », « Security » — shown as it is in every language: a sub-type is never translated, see `SUBTYPES` in subtypes.py. */
+            label: string;
+            /** @description The prefix of its commits: `fix`, `feat`… */
+            commit: string;
+            /** @description Its CHANGELOG section, empty for none. */
+            changelog: string;
+        };
+        Ticket: {
+            id: string;
+            short: string;
+            /** @description The id said out loud, `PON-142` — empty for a ticket numbered by nobody. */
+            public_id: string;
+            title: string;
+            url: string;
+            status: string;
+            /** @enum {string} */
+            column: "draft" | "waiting" | "ready" | "running" | "blocked" | "paused" | "review" | "validated" | "done" | "cancelled";
+            project: string;
+            /** @description The project's page id, empty for a ticket without one. */
+            project_id?: string;
+            /** @description The project's icon, as `Project.icon` is: emoji, image or empty. */
+            project_icon?: components["schemas"]["Picture"];
+            /** @description The name of the goal it serves, empty for a ticket that serves none — see `goals.py`. */
+            goal?: string;
+            /** @description That goal's page id, empty with it. */
+            goal_id?: string;
+            /** @description The project's kind of work, `code` or `document`. */
+            kind: string;
+            /** @description The ticket's own type, as the board spells it: Code, Writing, External action… */
+            type: string;
+            /** @description A score from 0 to 100, an empty cell read as 50; null on a board without the column. */
+            priority: number | null;
+            model: string;
+            /** @description `model` as `provider/model` — claude/haiku, deepseek/r1 — said by `models.label`. */
+            model_label?: string;
+            /** @description How hard its next session thinks — `low` to `max` — empty for Claude Code's default. */
+            effort?: string;
+            progress: string;
+            runner: string;
+            pull_request: string;
+            session: string;
+            session_link: string;
+            cost: number | null;
+            duration: number | null;
+            scheduled: string;
+            /** @description The tickets it waits for, in their order, each with its column: finished when done or validated. A ticket named that is not there any more is left out. */
+            after?: components["schemas"]["Awaited"][];
+            created: string;
+            /** @description The page's `last_edited_time`: when a done ticket closed, where the runner's history does not say. */
+            edited: string;
+            /**
+             * @description A move that has not reached the board: on its way, refused, or not made because the ticket had been changed meanwhile — see `web/board.py`.
+             * @enum {string}
+             */
+            sync?: "pending" | "failed" | "conflict";
+            /** @description Why, when it is not on its way. */
+            sync_error?: string;
+            /** @description The status the move was to. */
+            sync_status?: string;
+            /** @description On a ready card only: why it is still there — see `held` in `web/board.py`. */
+            held?: components["schemas"]["Held"];
+            /** @description On a blocked or failed card only: why it stopped — see `blocks.py`. */
+            block?: components["schemas"]["Block"] | null;
+            /** @description In review with a pull request that has checks only: where they stand — see `ci.py`. */
+            ci?: components["schemas"]["Ci"] | null;
+            /** @description In progress only: what it is going through now, and since when — null when the runner wrote nothing about it. */
+            phase?: components["schemas"]["Phase"] | null;
+            /** @description A code ticket's sub-type, by its key — `bug`, `docs` — or empty: see `subtypes.py`. */
+            subtype?: string;
+            /** @description How long Ponos worked on it, the clock stopped while it waited — null when no run was made: see `worktime.py`. */
+            worktime?: components["schemas"]["WorkTime"] | null;
+            /** @description On a ready or draft ticket only: what it is likely to cost and take — null without enough history. */
+            estimate?: components["schemas"]["Estimate"] | null;
+            /** @description The first lines of its result, in plain words — empty before one: see results.py. */
+            excerpt?: string;
+        };
+        TicketAfter: {
+            id: string;
+            /** @description The ids of the tickets it now waits for; empty for none. */
+            after: string[];
+            /** @description The same, said out loud: `PON-36`, or the title of a ticket numbered by nobody. */
+            named: string[];
+        };
+        TicketChoices: {
+            type?: components["schemas"]["Choice"][];
+            model?: components["schemas"]["Choice"][];
+            effort?: components["schemas"]["Choice"][];
+            subtype?: components["schemas"]["Choice"][];
+            /** @description The goals a new ticket may serve: only on a board with the column, and goals still worked toward to point at. */
+            goal?: components["schemas"]["GoalChoice"][];
+        };
+        /** @description A ticket written on the board: its page, and the title it was given. */
+        TicketCreated: {
+            id: string;
+            title: string;
+        };
+        /** @description A ticket, with the page under it: the brief, the report, the notes between. */
+        TicketDetail: {
+            id: string;
+            short: string;
+            /** @description The id said out loud, `PON-142` — empty for a ticket numbered by nobody. */
+            public_id: string;
+            title: string;
+            url: string;
+            status: string;
+            /** @enum {string} */
+            column: "draft" | "waiting" | "ready" | "running" | "blocked" | "paused" | "review" | "validated" | "done" | "cancelled";
+            project: string;
+            /** @description The project's page id, empty for a ticket without one. */
+            project_id?: string;
+            /** @description The project's icon, as `Project.icon` is: emoji, image or empty. */
+            project_icon?: components["schemas"]["Picture"];
+            /** @description The name of the goal it serves, empty for a ticket that serves none — see `goals.py`. */
+            goal?: string;
+            /** @description That goal's page id, empty with it. */
+            goal_id?: string;
+            /** @description The project's kind of work, `code` or `document`. */
+            kind: string;
+            /** @description The ticket's own type, as the board spells it: Code, Writing, External action… */
+            type: string;
+            /** @description A score from 0 to 100, an empty cell read as 50; null on a board without the column. */
+            priority: number | null;
+            model: string;
+            /** @description `model` as `provider/model` — claude/haiku, deepseek/r1 — said by `models.label`. */
+            model_label?: string;
+            /** @description How hard its next session thinks — `low` to `max` — empty for Claude Code's default. */
+            effort?: string;
+            progress: string;
+            runner: string;
+            pull_request: string;
+            session: string;
+            session_link: string;
+            cost: number | null;
+            duration: number | null;
+            scheduled: string;
+            /** @description The tickets it waits for, in their order, each with its column: finished when done or validated. A ticket named that is not there any more is left out. */
+            after?: components["schemas"]["Awaited"][];
+            created: string;
+            /** @description The page's `last_edited_time`: when a done ticket closed, where the runner's history does not say. */
+            edited: string;
+            /**
+             * @description A move that has not reached the board: on its way, refused, or not made because the ticket had been changed meanwhile — see `web/board.py`.
+             * @enum {string}
+             */
+            sync?: "pending" | "failed" | "conflict";
+            /** @description Why, when it is not on its way. */
+            sync_error?: string;
+            /** @description The status the move was to. */
+            sync_status?: string;
+            /** @description On a ready card only: why it is still there — see `held` in `web/board.py`. */
+            held?: components["schemas"]["Held"];
+            /** @description On a blocked or failed card only: why it stopped — see `blocks.py`. */
+            block?: components["schemas"]["Block"] | null;
+            /** @description In review with a pull request that has checks only: where they stand — see `ci.py`. */
+            ci?: components["schemas"]["Ci"] | null;
+            /** @description In progress only: what it is going through now, and since when — null when the runner wrote nothing about it. */
+            phase?: components["schemas"]["Phase"] | null;
+            /** @description A code ticket's sub-type, by its key — `bug`, `docs` — or empty: see `subtypes.py`. */
+            subtype?: string;
+            /** @description How long Ponos worked on it, the clock stopped while it waited — null when no run was made: see `worktime.py`. */
+            worktime?: components["schemas"]["WorkTime"] | null;
+            /** @description On a ready or draft ticket only: what it is likely to cost and take — null without enough history. */
+            estimate?: components["schemas"]["Estimate"] | null;
+            /** @description The first lines of its result, in plain words — empty before one: see results.py. */
+            excerpt?: string;
+            /** @description The page's blocks, flattened the way the runner reads them. */
+            content: string;
+            /** @description The page's first part, the one a session is told — see ticket_page.py. */
+            mission: string;
+            /** @description What the ticket delivers — the post, the report, the summary of a change: its last version, empty before a session rendered one. See results.py. */
+            result: string;
+            /** @description Every version of the result, the newest first. */
+            results: components["schemas"]["ResultVersion"][];
+            /** @description « What was done »: the last session's report, then the history — empty before any session. */
+            journal: string;
+            /** @description The branch its work was left on, found by the ticket's short id; left out for a ticket that never ran, or whose clone is not on this disk. */
+            branch?: string;
+            /** @description The model it runs on: the last session's own word, then the column, then the defaults. */
+            model_in_use?: components["schemas"]["ModelInUse"];
+            /** @description The schedule it was born of, left out for a ticket no schedule made. */
+            schedule?: components["schemas"]["Origin"];
+            /** @description The executions launched from it, the latest first — left out when there is none. */
+            workflow_runs?: components["schemas"]["TicketWorkflowRun"][];
+            /** @description The prompt run at every change of the ticket's status, empty for none. */
+            on?: string;
+            /** @description Its own Force validated: empty to inherit the project's or the global one, `forced`, or `free` (waits for the review whatever they say). */
+            validation?: string;
+            /** @description What it inherits: `project` or `global` when that validates it without a review, empty when it waits for one. */
+            validation_inherited?: string;
+            /** @description The before/after captures of its pages, empty when none were taken. */
+            previews?: components["schemas"]["PreviewShot"][];
+            /** @description On a ready or draft ticket only: the line its card no longer draws — see `_notes`. */
+            earlier?: components["schemas"]["Earlier"];
+        };
+        TicketEffort: {
+            id: string;
+            /** @description Empty when Claude Code's default is what it runs at. */
+            effort: string;
+        };
+        TicketModel: {
+            id: string;
+            /** @description Empty when the runner's model is the one it runs on. */
+            model: string;
+            model_label: string;
+        };
+        TicketOn: {
+            id: string;
+            /** @description The prompt now run at every change of status, empty once removed. */
+            on: string;
+        };
+        TicketPriority: {
+            id: string;
+            /** @description The score it now has, from 0 to 100. */
+            priority: number;
+        };
+        TicketResult: {
+            id: string;
+            /** @description The result as it now stands: its last version. */
+            result: string;
+            /** @description Every version, the newest first. */
+            results: components["schemas"]["ResultVersion"][];
+        };
+        TicketScheduled: {
+            id: string;
+            /** @description The moment it is held back until, ISO 8601 with its offset; empty for « now ». */
+            scheduled: string;
+        };
+        TicketValidation: {
+            id: string;
+            /** @description The ticket's own Force validated: "" to inherit, "forced" or "free". */
+            validation: string;
+        };
+        /** @description One change of status met on a ticket that carries an « On » prompt, and what running it did. */
+        Transition: {
+            id: number;
+            old: string;
+            new: string;
+            /** @description How many generations of tickets created by an execution it is below a person's. */
+            depth: number;
+            /** @description `pending`, `running`, `ok`, `failed` or `skipped`. */
+            state: string;
+            seen_at: string;
+            started_at: string;
+            ended_at: string;
+            cost_usd: number | null;
+            seconds: number | null;
+            session: string;
+            /** @description What the session said, or why it did not run. */
+            result: string;
+        };
+        Transitions: {
+            transitions: components["schemas"]["Transition"][];
+        };
+        Words: {
+            en: string;
+            fr: string;
+        };
+        /** @description `worktime` on a ticket: how long Ponos worked on it — see `worktime.py`. */
+        WorkTime: {
+            /** @description Seconds of work, as of the moment the ticket was read. */
+            work: number;
+            /** @description Seconds waited on a question, a block or credit. */
+            paused: number;
+            sessions: number;
+            /** @description Whether a session is working on it now: the clock goes. */
+            running: boolean;
+            /**
+             * @description Why the clock is stopped, if it is: `question`, `blocked` or `credit`.
+             * @enum {string}
+             */
+            pause: "" | "question" | "blocked" | "credit";
+        };
+        After: {
+            /** @default [] */
+            after: string[] | string;
+        } & {
+            [key: string]: unknown;
+        };
         Branch: {
             /** @default  */
             text: string;
@@ -3376,15 +8214,6 @@ export interface components {
             position: number;
         } & {
             [key: string]: unknown;
-        };
-        /** @description Ponos's browser: whether it is installed, its profiles, and the browsers running. */
-        Browser: {
-            /** @description Why it cannot start here, "" when it can. */
-            missing: string;
-            /** @description The commands that install it into Ponos's Python. */
-            install: string[];
-            profiles: components["schemas"]["BrowserProfile"][];
-            live: components["schemas"]["BrowserLive"][];
         };
         BrowserAction: {
             /** @default  */
@@ -3400,87 +8229,476 @@ export interface components {
             /** @default  */
             url: string;
         };
-        /** @description A browser running now: a session's, or one opened for a person. */
-        BrowserLive: {
-            id: string;
-            project: string;
-            ticket: string;
-            url: string;
-            title: string;
-            at: string;
-            /** @description Opened from the console, for somebody to drive. */
-            person: boolean;
-            /** @description What it stopped on — a second factor, a CAPTCHA — "" otherwise. */
-            waiting: string;
-        };
         BrowserOpen: {
             /** @default  */
             project: string;
             /** @default  */
             url: string;
         };
-        BrowserOpened: {
-            id: string;
-        };
-        /** @description One project's profile in Ponos's browser. */
-        BrowserProfile: {
-            /** @description The file it is kept under. */
-            slug: string;
-            /** @description The project it belongs to, "" when no known project has that name any more. */
-            project: string;
-            sites: string[];
-            updated: string;
-        };
         BrowserReset: {
             /** @default  */
             project: string;
         };
-        BudgetProposal: {
-            daily_usd: number;
-            /** @description The ordinary days counted. */
-            days: number;
-            /** @description The days set aside, above `fence`. */
-            discarded: number;
-            /** @description The highest ordinary day. */
-            highest: number;
-            fence: number;
+        Chosen: {
+            /** @default  */
+            key: string;
+            /** @default 0 */
+            number: number | null;
+            /** @default  */
+            text: string;
+            /** @default  */
+            model: string;
+            titles?: string[] | null;
+        } & {
+            [key: string]: unknown;
         };
-        /**
-         * @description One switch for each type of ticket.
-         *
-         *     A diagnostic's is always off: it closes by itself once its fix tickets are
-         *     written, and there is nothing of it to validate.
-         */
-        ByKind: {
-            code: boolean;
-            publication: boolean;
-            writing: boolean;
-            external: boolean;
-            diagnostic: boolean;
+        Endpoint: {
+            /** @default  */
+            endpoint: string;
+        } & {
+            [key: string]: unknown;
         };
-        Changed: {
-            after: string;
-            ticket: components["schemas"]["Ticket"];
+        ExportAsked: {
+            categories?: string[] | null;
+        } & {
+            [key: string]: unknown;
         };
-        /** @description A file a pull request touches, and by how many lines. */
-        ChangedFile: {
-            path: string;
-            additions: number;
-            deletions: number;
+        Halting: {
+            /** @default drain */
+            mode: string;
+            /** @default  */
+            until: string;
+        } & {
+            [key: string]: unknown;
         };
-        ChannelCheck: {
+        Invite: {
+            /** @default member */
+            role: string;
+        } & {
+            [key: string]: unknown;
+        };
+        Launch: {
+            /** @default false */
+            force: boolean;
+        } & {
+            [key: string]: unknown;
+        };
+        Line: {
+            /** @default  */
+            line: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** @description Which door, the second factor's code when there is one, and a profile to open on the desktop. */
+        MachineOpen: {
+            /** @default  */
+            door: string;
+            /** @default  */
+            code: string;
+            /** @default  */
+            profile: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** @description The second factor's code, when there is one. */
+        MachineUnblock: {
+            /** @default  */
+            code: string;
+        } & {
+            [key: string]: unknown;
+        };
+        Model: {
+            /** @default  */
+            model: string;
+        } & {
+            [key: string]: unknown;
+        };
+        Move: {
+            /** @default  */
+            column: string;
+            from?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** @description The conversation the page leaves: the new one starts on its model. */
+        NewChat: {
+            /** @default  */
+            like: string;
+        } & {
+            [key: string]: unknown;
+        };
+        NewTicket: {
+            /** @default  */
+            title: string;
+            /** @default  */
+            body: string;
+            /** @default  */
+            project: string;
+            /** @default true */
+            ready: boolean;
+            /** @default  */
+            priority: unknown;
+            /** @default  */
+            type: string;
+            /** @default  */
+            model: string;
+            /** @default  */
+            effort: string;
+            /** @default  */
+            subtype: string;
+            /** @default  */
+            on: string;
+            /** @default  */
+            goal: string;
+            /** @default false */
+            plan: boolean;
+            /** @default 1 */
+            attempts: unknown;
+            /** @default  */
+            validation: string;
+            /** @default  */
+            scheduled: string;
+            /** @default [] */
+            after: string[] | string;
+        } & {
+            [key: string]: unknown;
+        };
+        On: {
+            /** @default  */
+            on: string;
+        } & {
+            [key: string]: unknown;
+        };
+        OrcaSwitch: {
+            on: boolean;
+        } & {
+            [key: string]: unknown;
+        };
+        Organisation: {
+            /** @default  */
+            organisation: string;
+            /**
+             * @default settings
+             * @enum {string}
+             */
+            origin: "setup" | "settings";
+        } & {
+            [key: string]: unknown;
+        };
+        Probe: {
+            /** @default  */
+            target: string;
+        } & {
+            [key: string]: unknown;
+        };
+        ProjectLink: {
+            /** @default  */
+            project: string;
+        } & {
+            [key: string]: unknown;
+        };
+        PushKeys: {
+            /** @default  */
+            p256dh: string;
+            /** @default  */
+            auth: string;
+        } & {
+            [key: string]: unknown;
+        };
+        Read: {
+            id?: number | null;
+        } & {
+            [key: string]: unknown;
+        };
+        Role: {
+            /** @default  */
+            role: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** @description What an AG-UI client posts to start a run: see `run_chat`. */
+        RunAgentInput: {
+            /** @default  */
+            threadId: string;
+            /** @default  */
+            runId: string;
+            messages?: unknown[];
+            forwardedProps?: {
+                [key: string]: unknown;
+            } | null;
+        } & {
+            [key: string]: unknown;
+        };
+        Scheduled: {
+            /** @default  */
+            scheduled: string;
+        } & {
+            [key: string]: unknown;
+        };
+        Scope: {
+            project?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        Sent: {
+            /** @default  */
+            text: string;
+            attachments?: string[] | null;
+        } & {
+            [key: string]: unknown;
+        };
+        Slug: {
+            /** @default  */
+            slug: string;
+        } & {
+            [key: string]: unknown;
+        };
+        Spoken: {
+            /** @default  */
+            text: string;
+            /** @default  */
+            mode: string;
+        } & {
+            [key: string]: unknown;
+        };
+        Subscribed: {
+            /** @default  */
+            endpoint: string;
+            keys?: components["schemas"]["PushKeys"];
+            /** @default  */
+            label: string;
+        } & {
+            [key: string]: unknown;
+        };
+        Text: {
+            /** @default  */
+            text: string;
+        } & {
+            [key: string]: unknown;
+        };
+        Title: {
+            /** @default  */
+            title: string;
+        } & {
+            [key: string]: unknown;
+        };
+        VaultChange: {
+            value?: string | null;
+            user?: string | null;
+            password?: string | null;
+            /**
+             * Format: password
+             * @default
+             */
+            confirm: string;
+            projects?: string[] | null;
+            description?: string | null;
+            expires?: string | null;
+            url?: string | null;
+        };
+        VaultNew: {
+            value?: string | null;
+            user?: string | null;
+            password?: string | null;
+            /**
+             * Format: password
+             * @default
+             */
+            confirm: string;
+            /** @default  */
             name: string;
-            ok: boolean;
-            said: string;
+            /** @default token */
+            kind: string;
+            projects?: string[] | null;
+            /** @default  */
+            description: string;
+            /** @default  */
+            expires: string;
+            /** @default  */
+            url: string;
         };
-        ChannelsProvisioned: {
-            /** @description Each a kind — `created`, `kept` — and the sentence that says it. */
-            steps: [
-                string,
-                string
-            ][];
-            problem: string;
-            channels: components["schemas"]["ChannelCheck"][];
+        VaultRevoke: {
+            /**
+             * Format: password
+             * @default
+             */
+            confirm: string;
+        };
+        VaultUnlock: {
+            /**
+             * Format: password
+             * @default
+             */
+            password: string;
+        };
+        /** @description The standing context: what reaches every ticket before the ticket itself. */
+        Context: {
+            text: string;
+            /** @description The page it is written on, "" where the workspace has none. */
+            page: string;
+            editable: boolean;
+        };
+        ContextSaved: {
+            ok: boolean;
+            /** @description What the page now says, trimmed. */
+            text: string;
+        };
+        Library: {
+            files: components["schemas"]["LibraryFile"][];
+            /** @description Every tag in use. */
+            tags: string[];
+            /** @description Files in the library, whatever the filters. */
+            count: number;
+            /** @description Bytes the library takes. */
+            total: number;
+            /** @description The most a file may weigh. */
+            max_mb: number;
+        };
+        /** @description One reference file of the library — see library.py. */
+        LibraryFile: {
+            id: number;
+            name: string;
+            description: string;
+            tags: string[];
+            /** @description The ids of the projects it is for; empty for every project. */
+            projects: string[];
+            project_names: string[];
+            /** @description image, video or document. */
+            kind: string;
+            type: string;
+            size: number;
+            created: string;
+            updated: string;
+            /** @description Where a session reads it on this machine. */
+            path: string;
+        };
+        LibraryKept: {
+            files: components["schemas"]["LibraryFile"][];
+            /** @description Every tag in use. */
+            tags: string[];
+            /** @description Files in the library, whatever the filters. */
+            count: number;
+            /** @description Bytes the library takes. */
+            total: number;
+            /** @description The most a file may weigh. */
+            max_mb: number;
+            kept: components["schemas"]["LibraryFile"];
+        };
+        Memories: {
+            memories: components["schemas"]["Memory"][];
+            kinds: string[];
+            /** @description Whether a proposal is accepted without waiting. */
+            auto_accept: boolean;
+            /** @description Memory files of the console's assistant not imported yet. */
+            importable: number;
+            /** @description Characters in one memory. */
+            limit: number;
+            /** @description Characters of memories a prompt carries at most. */
+            capacity: number;
+        };
+        MemoriesImported: {
+            memories: components["schemas"]["Memory"][];
+            kinds: string[];
+            /** @description Whether a proposal is accepted without waiting. */
+            auto_accept: boolean;
+            /** @description Memory files of the console's assistant not imported yet. */
+            importable: number;
+            /** @description Characters in one memory. */
+            limit: number;
+            /** @description Characters of memories a prompt carries at most. */
+            capacity: number;
+            imported: number;
+        };
+        /** @description One thing Ponos remembers — see memory.py. */
+        Memory: {
+            id: number;
+            text: string;
+            /** @description person, preference, project or reference. */
+            kind: string;
+            /** @description "" for every project, else the project's id. */
+            scope: string;
+            scope_name: string;
+            /** @description ticket, chat or manual. */
+            source: string;
+            /** @description The ticket or the conversation it came from; `file:<name>` for an imported file. */
+            source_ref: string;
+            /** @description accepted (sessions read it), proposed (waiting) or refused. */
+            status: string;
+            created: string;
+            updated: string;
+        };
+        RepositorySkill: {
+            name: string;
+            description: string;
+            project: string;
+            project_name: string;
+            repository: string;
+        };
+        /** @description A skill Ponos gives its sessions — see skills.py. */
+        Skill: {
+            id: number;
+            name: string;
+            description: string;
+            enabled: boolean;
+            /** @description Project ids; empty for every session. */
+            scope: string[];
+            /** @description Files beside the SKILL.md. */
+            files: number;
+            created: string;
+            updated: string;
+            scope_names: string[];
+            /** @description Projects in its scope whose repository already holds a skill of that name: theirs wins. */
+            conflicts: components["schemas"]["SkillClash"][];
+        };
+        SkillClash: {
+            project: string;
+            project_name: string;
+        };
+        SkillFile: {
+            path: string;
+            size: number;
+        };
+        SkillOpened: {
+            id: number;
+            name: string;
+            description: string;
+            enabled: boolean;
+            scope: string[];
+            files: number;
+            created: string;
+            updated: string;
+            markdown: string;
+            body: string;
+            attached: components["schemas"]["SkillFile"][];
+        };
+        Skills: {
+            skills: components["schemas"]["Skill"][];
+            /** @description What the repositories hold, read only. */
+            repositories: components["schemas"]["RepositorySkill"][];
+            /** @description Bytes in one attached file. */
+            file_limit: number;
+        };
+        Accepted: {
+            max_mb: number;
+            accepted: string[];
+            ffmpeg: boolean;
+        };
+        /** @description One AG-UI event of a turn of the workspace, for the page's `useChat`. */
+        AguiEvent: {
+            event: {
+                [key: string]: unknown;
+            };
+            /** @description The conversation the event is about: a page follows one. */
+            thread: string;
+        };
+        /** @description A file kept by the server for a message: what the transcript draws it from. */
+        Attached: {
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: "image" | "video" | "document";
+            type: string;
+            size: number;
         };
         /** @description The conversation as the page opens it: what was said, and where it stands. */
         Chat: {
@@ -3517,16 +8735,6 @@ export interface components {
             limit?: number;
             messages: components["schemas"]["Message"][];
         };
-        ChatAnswer: {
-            id: string;
-            /** @enum {string} */
-            stage: "answer" | "failed";
-            text: string;
-            ok?: boolean;
-            cost_usd?: number;
-            seconds?: number;
-            session_id?: string;
-        };
         /** @description What holds for every conversation: what a message may carry, the dictation, the places. */
         ChatDefaults: {
             attachments: components["schemas"]["Accepted"];
@@ -3536,17 +8744,6 @@ export interface components {
             /** @description How many may run at once (`Web.chat_max_turns`). */
             limit: number;
         };
-        ChatDeleted: {
-            id: string;
-            /** @constant */
-            stage: "deleted";
-        };
-        ChatModel: {
-            id: string;
-            /** @constant */
-            stage: "model";
-            model?: string;
-        };
         /** @description What the model picker offers. */
         ChatModels: {
             claude: components["schemas"]["Named"][];
@@ -3555,32 +8752,6 @@ export interface components {
             recent: string[];
             default: string;
             in_use: string;
-        };
-        ChatQueue: {
-            id: string;
-            /** @constant */
-            stage: "queue";
-            queue: components["schemas"]["Queued"][];
-            held: boolean;
-            limited: boolean;
-        };
-        ChatRead: {
-            id: string;
-            /** @constant */
-            stage: "read";
-        };
-        ChatRenamed: {
-            id: string;
-            /** @constant */
-            stage: "renamed";
-        };
-        ChatSent: {
-            id: string;
-            /** @constant */
-            stage: "sent";
-            text: string;
-            attachments?: components["schemas"]["Attached"][];
-            session_id: string;
         };
         /** @description One row of the Sessions page: a conversation the console has kept. */
         ChatSession: {
@@ -3639,38 +8810,7 @@ export interface components {
             /** @description How many may run at once (`Web.chat_max_turns`). */
             limit?: number;
         };
-        ChatStep: {
-            id: string;
-            label: string;
-            detail: string;
-            said?: boolean;
-            /** @description Where the step stands in its run, and when — only on a step read from the journal. */
-            position?: number;
-            at?: string;
-            /** @description Whether a new session can start from this step — see `forks.py`. */
-            forkable?: boolean;
-            /** @constant */
-            stage: "step";
-        };
-        ChatStopped: {
-            id: string;
-            /** @constant */
-            stage: "stopped";
-            text: string;
-            seconds?: number;
-            session_id?: string;
-        };
-        ChatStopping: {
-            id: string;
-            /** @constant */
-            stage: "stopping";
-        };
-        /**
-         * @description A conversation as `useChat` hydrates it (TanStack AI's `ChatHydrationResult`).
-         *
-         *     The messages are TanStack AI's `UIMessage`s, typed by the package and not
-         *     here; what Ponos adds rides in `metadata.ponos`.
-         */
+        /** @description A conversation as `useChat` hydrates it (TanStack AI's `ChatHydrationResult`). The messages are TanStack AI's `UIMessage`s, typed by the package and not here; what Ponos adds rides in `metadata.ponos`. */
         ChatThread: {
             messages: {
                 [key: string]: unknown;
@@ -3679,130 +8819,89 @@ export interface components {
             activeRun: null;
             interrupts: null;
         };
-        Check: {
+        /** @description A command started: what runs, as the stream's `started` says it again. */
+        CommandAccepted: {
+            argv: string[];
+        };
+        Deleted: {
+            id: string;
+        };
+        Detached: {
+            /** @description The file taken off the message, by its identifier. */
+            removed: string;
+        };
+        Dictation: {
+            ready: boolean;
+            why: string;
+            send: boolean;
+        };
+        Message: {
+            /**
+             * @description `stopped`: a turn of the workspace you ended, and what it had said by then. `runner`: what Ponos wrote on a ticket, in its discussion.
+             * @enum {string}
+             */
+            role: "you" | "workspace" | "runner" | "error" | "command" | "stopped";
+            text: string;
+            at?: string;
+            attachments?: components["schemas"]["Attached"][];
+            /** @description The id the page gave a message it sent, or the one of a turn's answer. */
+            id?: string;
+            /** @description What a turn of the workspace streamed, as TanStack AI's `UIMessage` parts. */
+            parts?: {
+                [key: string]: unknown;
+            }[];
+            seconds?: number;
+            /** @description In dollars, what the turn cost. */
+            cost?: number;
+        };
+        Named: {
+            id: string;
             name: string;
-            bucket: string;
-            link: string;
+        };
+        OpenRouterModel: {
+            id: string;
+            name: string;
+            /** @description Dollars per million tokens read, None when OpenRouter does not say. */
+            input: number | null;
+            output: number | null;
+            /** @description Whether it can use tools: Claude Code needs them to work. */
+            tools: boolean;
+        };
+        OpenRouterModels: {
+            configured: boolean;
+            models: components["schemas"]["OpenRouterModel"][];
+            error: string;
+        };
+        /** @description A message sent while the workspace was answering: waiting for its turn. */
+        Queued: {
+            id: string;
+            text: string;
+            at: string;
+            attachments?: components["schemas"]["Attached"][];
+        };
+        Talk: {
+            id: string;
+            mention: string;
+            messages: components["schemas"]["Message"][];
+            /** @description The last word on the page is a question a run asked, still unanswered. */
+            waiting: boolean;
+        };
+        /** @description What a recording said, and the language it was heard in — empty: Whisper's guess. */
+        Transcribed: {
+            text: string;
+            language: string;
+        };
+        /** @description A file a pull request touches, and by how many lines. */
+        ChangedFile: {
+            path: string;
+            additions: number;
+            deletions: number;
         };
         Checks: {
             /** @enum {string} */
             state: "passed" | "failed" | "pending" | "none" | "unknown";
             link: string;
             listed: components["schemas"]["Check"][];
-        };
-        Choice: {
-            value: string;
-            label: string;
-        };
-        Chosen: {
-            /** @default  */
-            key: string;
-            /** @default 0 */
-            number: number | null;
-            /** @default  */
-            text: string;
-            /** @default  */
-            model: string;
-            titles?: string[] | null;
-        } & {
-            [key: string]: unknown;
-        };
-        /**
-         * @description A pull request's checks as the runner last read them: stored, never fetched with the
-         *     board.
-         */
-        Ci: {
-            /** @enum {string} */
-            state: "pending" | "passed" | "failed";
-            /** @description The board's word for it (« en cours », « réussi », « erreur »). */
-            label: string;
-            /** @description `gh pr checks` buckets: pass, fail, pending, skipping, cancel. */
-            checks: components["schemas"]["Check"][];
-            /** @description GitHub's page listing the checks. */
-            link: string;
-            /** @description How many times Ponos put the ticket back in ready for this CI or a conflict. */
-            retries: number;
-            /** @description `review.ci_retries`: how many it may. */
-            limit: number;
-        };
-        /** @description The first connection made: the browser that made it is signed in as `email`. */
-        Claimed: {
-            /** @description Each a kind — `created`, `kept` — and the sentence that says it. */
-            steps: [
-                string,
-                string
-            ][];
-            problem: string;
-            email: string;
-        };
-        ClaudeLogin: {
-            ok: boolean;
-            said: string;
-            /** @description What to run in a terminal to sign it in. */
-            command: string;
-            /** @description Is `claude` on the PATH at all — else `install` comes before `command`. */
-            installed: boolean;
-            /** @description What to run in a terminal to install it. */
-            install: string;
-        };
-        /** @description What a tidy asked from the console removed, and the room left after it. */
-        Cleaned: {
-            sizes: components["schemas"]["Sizes"];
-            worktrees: components["schemas"]["Worktree"][];
-            free_mb: number | null;
-            disk_mb: number | null;
-            min_free_disk_mb: number;
-            short: boolean;
-            stale_worktree_days: number;
-            total: number;
-            measured_at: string;
-            tidied_at: string;
-            retention_days: number;
-            logs_max_mb: number;
-            clean_done_worktrees: boolean;
-            removed: number;
-            logs: number;
-            freed: number;
-        };
-        Column: {
-            /** @enum {string} */
-            key: "draft" | "waiting" | "ready" | "running" | "blocked" | "paused" | "review" | "validated" | "done" | "cancelled";
-            name: string;
-        };
-        /** @description A command started: what runs, as the stream's `started` says it again. */
-        CommandAccepted: {
-            argv: string[];
-        };
-        CommandEnded: {
-            /** @constant */
-            stage: "ended";
-            code: number;
-        };
-        CommandLine: {
-            /** @constant */
-            stage: "line";
-            text: string;
-        };
-        CommandStarted: {
-            /** @constant */
-            stage: "started";
-            argv: string[];
-        };
-        /** @description The standing context: what reaches every ticket before the ticket itself. */
-        Context: {
-            text: string;
-            /** @description The page it is written on, "" where the workspace has none. */
-            page: string;
-            editable: boolean;
-        };
-        ContextSaved: {
-            ok: boolean;
-            /** @description What the page now says, trimmed. */
-            text: string;
-        };
-        Dated: {
-            history: number;
-            edited: number;
         };
         /** @description What a decision did: the move, and what was said or made on the way. */
         Decided: {
@@ -3821,12 +8920,7 @@ export interface components {
             /** @description The tickets it made, by their page ids. */
             created: string[];
         };
-        /**
-         * @description Why a blocked ticket waits, or what a ticket in review brought back.
-         *
-         *     `category` to `model` are a blocked ticket's; `summary` to `caveats`, a
-         *     reviewed one's.
-         */
+        /** @description Why a blocked ticket waits, or what a ticket in review brought back. `category` to `model` are a blocked ticket's; `summary` to `caveats`, a reviewed one's. */
         Decision: {
             id: string;
             /** @enum {string} */
@@ -3856,165 +8950,199 @@ export interface components {
             previews?: components["schemas"]["PreviewShot"][];
             caveats?: string[];
         };
-        Deleted: {
-            id: string;
-        };
-        /** @description Where the demonstration ticket stands, and — once its run ended badly — why. */
-        Demo: {
-            id: string;
-            title: string;
-            url: string;
+        Question: {
+            ask: string;
             /** @enum {string} */
-            column: "draft" | "waiting" | "ready" | "running" | "blocked" | "paused" | "review" | "validated" | "done" | "cancelled";
-            status: string;
-            progress: string;
-            running: boolean;
-            /** @description The run's exit code, null while it runs or when it was not started here. */
-            code: number | null;
-            said: string;
-            /** @description The known reason the session cannot start, in English; empty when none is known. */
-            cause: string;
-            /** @description What mends `cause`, as it is typed in a terminal; empty when nothing does. */
-            command: string;
+            mode: "yes-no" | "choice" | "free";
+            options: string[];
         };
-        /** @description What the desktop app's icon says — see `web/desktop.py`. */
-        Desktop: {
+        /** @description One thing a card waiting on you offers — see `decisions.py`. */
+        Solution: {
+            key: string;
             /**
-             * @description The most pressing first: the daemon not running, a ticket blocked, one in progress.
+             * @description The column the ticket goes to.
              * @enum {string}
              */
-            state: "stopped" | "blocked" | "working" | "idle";
-            /** @description `running`, or why it is not — `RunnerState.daemon`'s word. */
-            daemon: string;
-            /** @description How many tickets are in progress. */
-            running: number;
-            blocked: components["schemas"]["DesktopBlocked"][];
-        };
-        /** @description A blocked ticket, as the desktop app's menu lists it. */
-        DesktopBlocked: {
-            id: string;
-            public_id: string;
-            title: string;
-            /** @description The block's label — empty words when the runner wrote no cause. */
-            why: components["schemas"]["Words"];
-        };
-        Detached: {
-            /** @description The file taken off the message, by its identifier. */
-            removed: string;
-        };
-        /** @description A machine a project's diagnostics may open a shell on — see diagnostic.py. */
-        DiagnosticHost: {
-            /** @description `user@host`, a port after a colon at most. */
-            address: string;
-            /** @description The vault entry that opens it; empty, the keys the machine already has. */
-            entry: string;
-            /** @description What the machine is, for the person reading the report. */
+            column: "draft" | "waiting" | "ready" | "running" | "blocked" | "paused" | "review" | "validated" | "done" | "cancelled";
+            /**
+             * @description What it needs before it can be done: nothing, words, a note, a model, titles.
+             * @enum {string}
+             */
+            needs: "" | "text" | "note" | "model" | "titles";
+            /** @description The option's own words, or an instruction ready to edit. */
+            text: string;
+            /** @description The option it is, from 1, for the session's options and points to check. */
+            number: number;
+            /** @description The choice in the runner's words, as the ticket will be told it. */
             label: string;
+            /**
+             * @description « Rebase, resolve and fix »: how many times it was asked for already, without a merge.
+             * @default 0
+             */
+            tried: number;
+            /**
+             * @description « Rebase, resolve and fix »: tried as often as it may be — offered, and refused.
+             * @default false
+             */
+            spent: boolean;
         };
-        Dictation: {
-            ready: boolean;
-            why: string;
-            send: boolean;
+        ChatAnswer: {
+            id: string;
+            /** @enum {string} */
+            stage: "answer" | "failed";
+            text: string;
+            ok?: boolean;
+            cost_usd?: number;
+            seconds?: number;
+            session_id?: string;
         };
-        /** @description The room the runner takes on this machine — see cleanup.py. */
-        Disk: {
-            sizes: components["schemas"]["Sizes"];
-            worktrees: components["schemas"]["Worktree"][];
-            free_mb: number | null;
-            disk_mb: number | null;
-            min_free_disk_mb: number;
-            short: boolean;
-            stale_worktree_days: number;
-            total: number;
-            measured_at: string;
-            tidied_at: string;
-            retention_days: number;
-            logs_max_mb: number;
-            clean_done_worktrees: boolean;
+        ChatDeleted: {
+            id: string;
+            /** @constant */
+            stage: "deleted";
         };
-        /** @description Whether Docker is installed on the runner's machine, and whether its daemon answers. */
-        Docker: {
-            available: boolean;
-            installed: boolean;
+        ChatModel: {
+            id: string;
+            /** @constant */
+            stage: "model";
+            model?: string;
         };
-        /** @description `ponos doctor`, as the terminal prints it. */
-        Doctor: {
+        ChatQueue: {
+            id: string;
+            /** @constant */
+            stage: "queue";
+            queue: components["schemas"]["Queued"][];
+            held: boolean;
+            limited: boolean;
+        };
+        ChatRead: {
+            id: string;
+            /** @constant */
+            stage: "read";
+        };
+        ChatRenamed: {
+            id: string;
+            /** @constant */
+            stage: "renamed";
+        };
+        ChatSent: {
+            id: string;
+            /** @constant */
+            stage: "sent";
+            text: string;
+            attachments?: components["schemas"]["Attached"][];
+            session_id: string;
+        };
+        ChatStep: {
+            id: string;
+            label: string;
+            detail: string;
+            said?: boolean;
+            /** @description Where the step stands in its run, and when — only on a step read from the journal. */
+            position?: number;
+            at?: string;
+            /** @description Whether a new session can start from this step — see `forks.py`. */
+            forkable?: boolean;
+            /** @constant */
+            stage: "step";
+        };
+        ChatStopped: {
+            id: string;
+            /** @constant */
+            stage: "stopped";
+            text: string;
+            seconds?: number;
+            session_id?: string;
+        };
+        ChatStopping: {
+            id: string;
+            /** @constant */
+            stage: "stopping";
+        };
+        CommandEnded: {
+            /** @constant */
+            stage: "ended";
             code: number;
+        };
+        CommandLine: {
+            /** @constant */
+            stage: "line";
             text: string;
         };
-        /** @description What the last pass wrote on a card that has left the column it was written for. */
-        Earlier: {
-            said: string;
-            /** @description When that pass ended, as the journal has it — empty when it has no run. */
-            at: string;
+        CommandStarted: {
+            /** @constant */
+            stage: "started";
+            argv: string[];
         };
-        Edited: {
-            name: string;
-            avatar: string;
-            at: string;
+        NoticeEvent: {
+            where: string;
+            message: string;
         };
-        Endpoint: {
-            /** @default  */
-            endpoint: string;
-        } & {
-            [key: string]: unknown;
+        /** @description The sessions running now — a state, replayed to every tab that connects. */
+        SessionsEvent: {
+            sessions: components["schemas"]["Running"][];
         };
-        Entry: {
-            name: string;
-            folder: boolean;
+        StepEvent: {
+            label: string;
+            detail: string;
+            said?: boolean;
+            /** @description Where the step stands in its run, and when — only on a step read from the journal. */
+            position?: number;
+            at?: string;
+            /** @description Whether a new session can start from this step — see `forks.py`. */
+            forkable?: boolean;
+            source: string;
+            log: string;
         };
-        /**
-         * @description What a ticket is likely to cost and take, from the tickets like it that ran — see
-         *     `estimates.py`.
-         */
-        Estimate: {
-            /** @description The median cost, in dollars. */
-            cost: number;
-            /** @description The 80th centile of the cost: one ticket in five went past it. */
-            cost_high: number;
-            /** @description The median duration. */
-            seconds: number;
-            /** @description The 80th centile of the duration. */
-            seconds_high: number;
-            /** @description How many tickets it stands on: never fewer than `estimates.LEAST`. */
-            tickets: number;
+        /** @description What `/api/events` sends: each event's data, under the event's name. */
+        Stream: {
+            /** @description Whole: on connecting, and when the columns changed. */
+            board: components["schemas"]["Board"];
+            changes: components["schemas"]["BoardChanges"];
+            sessions: components["schemas"]["SessionsEvent"];
+            notifications: components["schemas"]["Bell"];
+            step: components["schemas"]["StepEvent"];
+            chat: components["schemas"]["ChatRenamed"] | components["schemas"]["ChatDeleted"] | components["schemas"]["ChatRead"] | components["schemas"]["ChatModel"] | components["schemas"]["ChatSent"] | components["schemas"]["ChatQueue"] | components["schemas"]["ChatStep"] | components["schemas"]["ChatStopping"] | components["schemas"]["ChatStopped"] | components["schemas"]["ChatAnswer"];
+            agui: components["schemas"]["AguiEvent"];
+            command: components["schemas"]["CommandStarted"] | components["schemas"]["CommandLine"] | components["schemas"]["CommandEnded"];
+            talk: components["schemas"]["TalkEvent"];
+            sync: components["schemas"]["SyncEvent"];
+            upgrade: components["schemas"]["UpgradeProgress"];
+            /** @description Checked again behind an answer past its time — see `Upkeep.health`. */
+            health: components["schemas"]["HealthReport"];
+            notice: components["schemas"]["NoticeEvent"];
+        };
+        /** @description When the console last read the whole board, and what does not agree. `board.describe`. */
+        SyncEvent: {
+            synced_at: string;
+            reconciled_at: string;
+            /** @description Tickets the last full read found the incremental reads had wrong. */
+            drift: number;
+            pending: number;
+            failed: number;
+            conflicts: number;
+            /** @description Why the last read failed, empty when it did not. */
+            error: string;
+        };
+        TalkEvent: {
             /**
-             * @description What they share with this one: project, type, sub-type and model; project and type; the
-             *     type alone.
+             * @description `stopped`: a turn of the workspace you ended, and what it had said by then. `runner`: what Ponos wrote on a ticket, in its discussion.
              * @enum {string}
              */
-            basis: "subtype" | "project" | "type";
-        };
-        Estimated: {
-            /** @description Null without enough tickets to compare with. */
-            estimate: components["schemas"]["Estimate"] | null;
-        };
-        ExportAsked: {
-            categories?: string[] | null;
-        } & {
-            [key: string]: unknown;
-        };
-        /** @description A folder of the runner's machine, for a path field to pick from. */
-        Folder: {
-            folder: string;
-            /** @description Empty at the root. */
-            parent: string;
-            entries: components["schemas"]["Entry"][];
-            /** @description How many more there were than the list holds. */
-            more: number;
-        };
-        /** @description A new session asked for, from one step of a run: the ticket goes back to ready. */
-        Forked: {
+            role: "you" | "workspace" | "runner" | "error" | "command" | "stopped";
+            text: string;
+            at?: string;
+            attachments?: components["schemas"]["Attached"][];
+            /** @description The id the page gave a message it sent, or the one of a turn's answer. */
+            id?: string;
+            /** @description What a turn of the workspace streamed, as TanStack AI's `UIMessage` parts. */
+            parts?: {
+                [key: string]: unknown;
+            }[];
+            seconds?: number;
+            /** @description In dollars, what the turn cost. */
+            cost?: number;
             ticket: string;
-            run: number;
-            position: number;
-            /** @description The status the ticket goes to, as the board spells it. */
-            status: string;
-        };
-        /** @description What asking for a batch brought back. */
-        Found: {
-            ideas: components["schemas"]["Idea"][];
-            error: string;
         };
         /** @description The GitHub Apps this console created, and the token beside them. */
         Github: {
@@ -4091,6 +9219,10 @@ export interface components {
             ok: boolean;
             saved: boolean;
         };
+        Missing: {
+            permission: string;
+            level: string;
+        };
         /** @description One row of the goals database, and how far its tickets have gone. */
         Goal: {
             id: string;
@@ -4101,10 +9233,7 @@ export interface components {
             criterion: string;
             due: string;
             status: string;
-            /**
-             * @description Whether its status says it is still worked toward (`goals.ACTIVE`, or none): only those are
-             *     offered to a ticket that does not already serve it.
-             */
+            /** @description Whether its status says it is still worked toward (`goals.ACTIVE`, or none): only those are offered to a ticket that does not already serve it. */
             active: boolean;
             /** @description A score from 0 to 100, a select's word read as its score — none where the cell is empty. */
             priority: number | null;
@@ -4112,10 +9241,7 @@ export interface components {
             projects: string[];
             /** @description Those projects' page ids, as the form sends them back. */
             project_ids?: string[];
-            /**
-             * @description How many of the tickets pointing at it are in each column, by the column's key — counted
-             *     from the board, not read off a rollup. A column with none is not a key.
-             */
+            /** @description How many of the tickets pointing at it are in each column, by the column's key — counted from the board, not read off a rollup. A column with none is not a key. */
             tickets: {
                 [key: string]: number;
             };
@@ -4124,18 +9250,9 @@ export interface components {
             /** @description The schedules whose tickets serve it, as its page lists them. */
             recurrences?: components["schemas"]["GoalSchedule"][];
         };
-        GoalChoice: {
-            value: string;
-            label: string;
-            /** @description The page ids of the projects the goal is for: the form puts the chosen project's first. */
-            projects: string[];
-        };
         GoalCreated: {
             id: string;
-            /**
-             * @description The tickets pointed at the goal, or released from it, by this save — none when the form did
-             *     not send its tickets.
-             */
+            /** @description The tickets pointed at the goal, or released from it, by this save — none when the form did not send its tickets. */
             written: string[];
             /** @description Those the board refused, each with why: the others were written all the same. */
             failed: components["schemas"]["GoalTicketFailed"][];
@@ -4147,10 +9264,7 @@ export interface components {
         };
         GoalSaved: {
             id: string;
-            /**
-             * @description The tickets pointed at the goal, or released from it, by this save — none when the form did
-             *     not send its tickets.
-             */
+            /** @description The tickets pointed at the goal, or released from it, by this save — none when the form did not send its tickets. */
             written: string[];
             /** @description Those the board refused, each with why: the others were written all the same. */
             failed: components["schemas"]["GoalTicketFailed"][];
@@ -4180,35 +9294,18 @@ export interface components {
             /** @description Whether the workspace has a goals database at all. */
             configured: boolean;
         };
-        GuardBlock: {
-            ticket: string;
-            title: string;
-            at: string;
-            text: string;
+        TicketGoal: {
+            id: string;
+            /** @description Empty when the ticket now serves none. */
+            goal_id: string;
         };
-        GuardRules: {
-            read_only: string[];
-            forbidden: string[];
-            commands: string[];
-            push_default: boolean;
-            force_push: boolean;
-            delete_branch: boolean;
-        };
-        HTTPValidationError: {
-            detail?: components["schemas"]["ValidationError"][];
-        };
-        /** @description Whether Ponos is paused, and how many ready tickets wait for it. */
-        Halt: {
-            pause: components["schemas"]["RunnerPause"] | null;
-            ready: number;
-        };
-        Halting: {
-            /** @default drain */
-            mode: string;
-            /** @default  */
-            until: string;
-        } & {
-            [key: string]: unknown;
+        TicketProject: {
+            id: string;
+            /** @description The project's id, whatever the request named it by. */
+            project: string;
+            project_name: string;
+            /** @description The ticket's column afterwards: ready when it was asked to run again. */
+            status: string;
         };
         /** @description One check of `health.py`: a sentence with `{{name}}` holes, and the params that fill them. */
         HealthCheck: {
@@ -4260,20 +9357,15 @@ export interface components {
             problems: number;
             checked_at: string;
         };
-        Held: {
-            reason: string;
-            detail: string;
+        Edited: {
+            name: string;
+            avatar: string;
+            at: string;
         };
-        /**
-         * @description The last lines of `ponos history`, newest first.
-         *
-         *     Each is the entry a pass recorded — a run, a merge, a ticket a schedule made
-         *     — and its keys are its kind's: `at`, `id` and `status` on every one.
-         */
-        History: {
-            entries: {
-                [key: string]: unknown;
-            }[];
+        /** @description What asking for a batch brought back. */
+        Found: {
+            ideas: components["schemas"]["Idea"][];
+            error: string;
         };
         /** @description One idea, Ponos's or written by hand, as `/api/ideas` says it. */
         Idea: {
@@ -4318,10 +9410,7 @@ export interface components {
             /** @description The last person who reworded it; null when nobody has. */
             edited: components["schemas"]["Edited"] | null;
         };
-        /**
-         * @description Who wrote an idea, or last changed it: Ponos, or a person by the name and picture they had
-         *     then.
-         */
+        /** @description Who wrote an idea, or last changed it: Ponos, or a person by the name and picture they had then. */
         IdeaAuthor: {
             /** @enum {string} */
             kind: "ponos" | "human";
@@ -4345,15 +9434,6 @@ export interface components {
             ideas: components["schemas"]["Idea"][];
             decided: components["schemas"]["Idea"][];
             undo: components["schemas"]["Idea"] | null;
-        };
-        /** @description The scheduled search for ideas, as the recurrences' calendar draws it: read only. */
-        IdeasCalendar: {
-            active: boolean;
-            /** @description The next pass, ISO 8601 to the minute; empty when none is due. */
-            next: string;
-            last: string;
-            /** @description The passes to come, the next ones first. */
-            upcoming: string[];
         };
         IdeasLastPass: {
             at: string;
@@ -4403,136 +9483,27 @@ export interface components {
             name: string;
             reason: string;
         };
-        /** @description An archive read: the preview of an import, or what the import did. */
-        Imported: {
-            applied: boolean;
+        StatusCounts: {
+            proposed: number;
+            kept: number;
+            discarded: number;
+            ticket: number;
+        };
+        /** @description The last decision taken back: the idea proposed again, and what it had been. */
+        Undone: {
+            idea: components["schemas"]["Idea"];
             /** @enum {string} */
-            mode: "merge" | "replace";
-            format: number;
-            /** @description The version that wrote the archive. */
-            ponos: string;
-            created: string;
-            /** @description The categories the archive holds. */
-            available: string[];
-            /** @description The ones imported — or, in a preview, that would be. */
-            chosen: string[];
-            categories: components["schemas"]["TransferCategory"][];
-            /** @description The copy of `ponos.db` taken before replacing, or empty. */
-            backup: string;
-            secrets: components["schemas"]["SecretsToType"];
+            was: "proposed" | "kept" | "discarded" | "ticket";
         };
-        /** @description An invitation nobody has taken yet — never its link, which is seen once. */
-        Invitation: {
-            id: number;
-            /** @enum {string} */
-            role: "reader" | "member" | "admin";
-            /** @description The name of who drew it. */
-            by: string;
-            created: string;
-            expires: string;
-        };
-        Invite: {
-            /** @default member */
-            role: string;
-        } & {
-            [key: string]: unknown;
-        };
-        /** @description An invitation drawn: the link to copy, the only time it is given. */
-        Invited: {
-            link: string;
-            invitation: components["schemas"]["Invitation"];
-        };
-        Launch: {
-            /** @default false */
-            force: boolean;
-        } & {
-            [key: string]: unknown;
-        };
-        /** @description What « Run now » came to: `started`, `full` (no place free) or `refused`. */
-        Launched: {
-            status: string;
-            message: string;
-        };
-        Library: {
-            files: components["schemas"]["LibraryFile"][];
-            /** @description Every tag in use. */
-            tags: string[];
-            /** @description Files in the library, whatever the filters. */
+        /** @description The ideas with no score, and what scoring them may cost at most. */
+        Unscored: {
             count: number;
-            /** @description Bytes the library takes. */
-            total: number;
-            /** @description The most a file may weigh. */
-            max_mb: number;
-        };
-        /** @description One reference file of the library — see library.py. */
-        LibraryFile: {
-            id: number;
-            name: string;
-            description: string;
-            tags: string[];
-            /** @description The ids of the projects it is for; empty for every project. */
-            projects: string[];
-            project_names: string[];
-            /** @description image, video or document. */
-            kind: string;
-            type: string;
-            size: number;
-            created: string;
-            updated: string;
-            /** @description Where a session reads it on this machine. */
-            path: string;
-        };
-        LibraryKept: {
-            files: components["schemas"]["LibraryFile"][];
-            /** @description Every tag in use. */
-            tags: string[];
-            /** @description Files in the library, whatever the filters. */
-            count: number;
-            /** @description Bytes the library takes. */
-            total: number;
-            /** @description The most a file may weigh. */
-            max_mb: number;
-            kept: components["schemas"]["LibraryFile"];
-        };
-        Limits: {
-            /** @description 0 is no limit. */
-            daily_usd: number;
-            per_ticket_usd: number;
-            /** @description What the last 30 days propose for `daily_usd` — None without enough of them. */
-            proposal: components["schemas"]["BudgetProposal"] | null;
-        };
-        Line: {
-            /** @default  */
-            line: string;
-        } & {
-            [key: string]: unknown;
-        };
-        /** @description One session log on disk, as `/api/logs` lists it. */
-        LogEntry: {
-            name: string;
-            ticket: string;
-            at: number;
-            size: number;
-        };
-        /** @description One session log, read as steps. */
-        LogSteps: {
-            name: string;
-            count: number;
-            steps: components["schemas"]["Step"][];
-        };
-        Logs: {
-            logs: components["schemas"]["LogEntry"][];
-        };
-        /** @description Which door, the second factor's code when there is one, and a profile to open on the desktop. */
-        MachineOpen: {
-            /** @default  */
-            door: string;
-            /** @default  */
-            code: string;
-            /** @default  */
-            profile: string;
-        } & {
-            [key: string]: unknown;
+            /** @description One call a scope and twenty ideas, each of them capped. */
+            calls: number;
+            ceiling_usd: number;
+            model: string;
+            /** @description Whether a pass is scoring them now. */
+            running: boolean;
         };
         /** @description One door opened: who, when, from where. */
         MachineOpening: {
@@ -4577,13 +9548,6 @@ export interface components {
             /** @description The latest openings, newest first. */
             openings: components["schemas"]["MachineOpening"][];
         };
-        /** @description The second factor's code, when there is one. */
-        MachineUnblock: {
-            /** @default  */
-            code: string;
-        } & {
-            [key: string]: unknown;
-        };
         /** @description A ticket being unblocked on the machine: the desktop's pass, and what to get past there. */
         MachineUnblocking: {
             pass: string;
@@ -4599,43 +9563,6 @@ export interface components {
             minutes: number;
             /** @description How often the open panel says so, for the profile to stay yours. */
             keep_seconds: number;
-        };
-        /**
-         * @description The tickets created, as cells: by day or by week (named by its Monday), and for the period
-         *     before.
-         */
-        Made: {
-            /** @enum {string} */
-            unit: "day" | "week";
-            buckets: string[];
-            cells: components["schemas"]["MadeBucket"][];
-            before: components["schemas"]["MadeCell"][];
-        };
-        MadeBucket: {
-            kind: string;
-            subtype: string;
-            project: string;
-            count: number;
-            bucket: string;
-        };
-        /** @description One count of tickets created: a type and a sub-type key, "" for none of them. */
-        MadeCell: {
-            kind: string;
-            subtype: string;
-            project: string;
-            count: number;
-        };
-        McpClient: {
-            id: string;
-            name: string;
-            scope: string;
-        };
-        /** @description The addresses the console's MCP server is reached at, and who holds a key — never a key. */
-        McpOverview: {
-            local: string;
-            /** @description Empty while `web.url` is not set. */
-            public: string;
-            clients: components["schemas"]["McpClient"][];
         };
         /** @description One MCP server Claude Code holds, as `claude mcp list` says it. */
         McpServer: {
@@ -4656,174 +9583,12 @@ export interface components {
             status: number;
             seen?: string;
         };
-        /** @description Who this browser is signed in as, and what it may do — see `web/accounts.py`. */
-        Me: {
-            /** @description Empty for the token, which is the machine rather than somebody. */
-            email: string;
-            name: string;
-            /** @enum {string} */
-            role: "reader" | "member" | "admin";
-            /** @description The console's own sign-in, or the token: the first admin, never deleted. */
-            owner: boolean;
-            /** @description Somebody besides the console's own sign-in has an account. */
-            shared: boolean;
-        };
-        Memories: {
-            memories: components["schemas"]["Memory"][];
-            kinds: string[];
-            /** @description Whether a proposal is accepted without waiting. */
-            auto_accept: boolean;
-            /** @description Memory files of the console's assistant not imported yet. */
-            importable: number;
-            /** @description Characters in one memory. */
-            limit: number;
-            /** @description Characters of memories a prompt carries at most. */
-            capacity: number;
-        };
-        MemoriesImported: {
-            memories: components["schemas"]["Memory"][];
-            kinds: string[];
-            /** @description Whether a proposal is accepted without waiting. */
-            auto_accept: boolean;
-            /** @description Memory files of the console's assistant not imported yet. */
-            importable: number;
-            /** @description Characters in one memory. */
-            limit: number;
-            /** @description Characters of memories a prompt carries at most. */
-            capacity: number;
-            imported: number;
-        };
-        /** @description One thing Ponos remembers — see memory.py. */
-        Memory: {
-            id: number;
-            text: string;
-            /** @description person, preference, project or reference. */
-            kind: string;
-            /** @description "" for every project, else the project's id. */
-            scope: string;
-            scope_name: string;
-            /** @description ticket, chat or manual. */
-            source: string;
-            /** @description The ticket or the conversation it came from; `file:<name>` for an imported file. */
-            source_ref: string;
-            /** @description accepted (sessions read it), proposed (waiting) or refused. */
-            status: string;
-            created: string;
-            updated: string;
-        };
-        Message: {
-            /**
-             * @description `stopped`: a turn of the workspace you ended, and what it had said by then.
-             *     `runner`: what Ponos wrote on a ticket, in its discussion.
-             * @enum {string}
-             */
-            role: "you" | "workspace" | "runner" | "error" | "command" | "stopped";
-            text: string;
-            at?: string;
-            attachments?: components["schemas"]["Attached"][];
-            /** @description The id the page gave a message it sent, or the one of a turn's answer. */
-            id?: string;
-            /** @description What a turn of the workspace streamed, as TanStack AI's `UIMessage` parts. */
-            parts?: {
-                [key: string]: unknown;
-            }[];
-            seconds?: number;
-            /** @description In dollars, what the turn cost. */
-            cost?: number;
-        };
-        Missing: {
-            permission: string;
-            level: string;
-        };
-        Model: {
-            /** @default  */
-            model: string;
-        } & {
-            [key: string]: unknown;
-        };
-        ModelInUse: {
-            label: string;
-            full: string;
-            default: boolean;
-            /** @description Whether a session has run on it; false while it is only the one a first session would take. */
-            ran: boolean;
-        };
-        Move: {
-            /** @default  */
-            column: string;
-            from?: string | null;
-        } & {
-            [key: string]: unknown;
-        };
-        /** @description A move queued for the board: the status it goes to. */
-        Moved: {
-            id: string;
-            /** @description The status as the board spells it. */
-            status: string;
-            /**
-             * @description On its way to the board, and not there yet: see `web/board.py`.
-             * @constant
-             */
-            sync?: "pending";
-        };
-        Named: {
-            id: string;
-            name: string;
-        };
-        /** @description One thing the machine needs, and the command that installs it when it is missing. */
-        Need: {
-            name: string;
-            ok: boolean;
-            required: boolean;
-            said: string;
-            fix: string;
-        };
-        /** @description The conversation the page leaves: the new one starts on its model. */
-        NewChat: {
-            /** @default  */
-            like: string;
-        } & {
-            [key: string]: unknown;
-        };
-        NewTicket: {
-            /** @default  */
-            title: string;
-            /** @default  */
-            body: string;
-            /** @default  */
-            project: string;
-            /** @default true */
-            ready: boolean;
-            /** @default  */
-            priority: unknown;
-            /** @default  */
-            type: string;
-            /** @default  */
-            model: string;
-            /** @default  */
-            effort: string;
-            /** @default  */
-            subtype: string;
-            /** @default  */
-            on: string;
-            /** @default  */
-            goal: string;
-            /** @default false */
-            plan: boolean;
-            /** @default 1 */
-            attempts: unknown;
-            /** @default  */
-            validation: string;
-            /** @default  */
-            scheduled: string;
-            /** @default [] */
-            after: string[] | string;
-        } & {
-            [key: string]: unknown;
-        };
-        NoticeEvent: {
-            where: string;
-            message: string;
+        /** @description The bell as the stream says it — a state, replayed to every tab that connects. */
+        Bell: {
+            /** @description One per ticket, by what it rang for last. */
+            items: components["schemas"]["Notification"][];
+            /** @description Tickets waiting, not notifications. */
+            unread: number;
         };
         Notification: {
             id: number;
@@ -4835,29 +9600,6 @@ export interface components {
             read: boolean;
             /** @description How many times the ticket rang for this kind: one line says them all. */
             count: number;
-        };
-        Ok: {
-            ok: boolean;
-        };
-        On: {
-            /** @default  */
-            on: string;
-        } & {
-            [key: string]: unknown;
-        };
-        OpenRouterModel: {
-            id: string;
-            name: string;
-            /** @description Dollars per million tokens read, None when OpenRouter does not say. */
-            input: number | null;
-            output: number | null;
-            /** @description Whether it can use tools: Claude Code needs them to work. */
-            tools: boolean;
-        };
-        OpenRouterModels: {
-            configured: boolean;
-            models: components["schemas"]["OpenRouterModel"][];
-            error: string;
         };
         /** @description The GNOME screen reader as it really is — see `orca.py`. */
         Orca: {
@@ -4873,62 +9615,59 @@ export interface components {
             /** @description Whether a session that drives the desktop is running: Orca is given back when it ends. */
             leased: boolean;
         };
-        OrcaSwitch: {
-            on: boolean;
-        } & {
-            [key: string]: unknown;
+        /** @description What a browser needs to subscribe to the bell, and who already did. */
+        Push: {
+            /** @description Whether this installation can send a push at all: `cryptography` is installed. */
+            available: boolean;
+            /** @description The console's public key, the browser's `applicationServerKey` — "" when not available. */
+            key: string;
+            devices: components["schemas"]["PushDevice"][];
         };
-        Organisation: {
-            /** @default  */
-            organisation: string;
-            /**
-             * @default settings
-             * @enum {string}
-             */
-            origin: "setup" | "settings";
-        } & {
-            [key: string]: unknown;
+        /** @description A browser the bell is pushed to — see `push.py`. */
+        PushDevice: {
+            endpoint: string;
+            /** @description What the browser said it was when it subscribed: "Android", "iPhone"… */
+            label: string;
+            /** @description The account that subscribed it, "" for the console's own sign-in. */
+            who: string;
+            created: string;
         };
-        /** @description The schedule that made a ticket — see `lineage.origin`. */
-        Origin: {
-            id: string;
-            name: string;
-            /** @description False once the schedule was deleted: its name is then all that is left. */
-            exists: boolean;
+        PushSent: {
+            /** @description What the push service answered: 201 when it took the message, 0 when it did not answer. */
+            status: number;
         };
-        OwnValidation: {
-            id: string;
-            name: string;
+        /** @description One switch for each type of ticket. A diagnostic's is always off: it closes by itself once its fix tickets are written, and there is nothing of it to validate. */
+        ByKind: {
+            code: boolean;
+            publication: boolean;
+            writing: boolean;
+            external: boolean;
+            diagnostic: boolean;
         };
-        /**
-         * @description One row of a `name = value` table: a project and its path, an owner and its
-         *     GitHub account. Which table it belongs to is the section's `pairs`.
-         */
-        Pair: {
-            name: string;
-            value: string;
+        /** @description A machine a project's diagnostics may open a shell on — see diagnostic.py. */
+        DiagnosticHost: {
+            /** @description `user@host`, a port after a colon at most. */
+            address: string;
+            /** @description The vault entry that opens it; empty, the keys the machine already has. */
+            entry: string;
+            /** @description What the machine is, for the person reading the report. */
+            label: string;
         };
-        /**
-         * @description What a ticket in progress is going through, as the runner last wrote it — see
-         *     `state.enter`.
-         */
-        Phase: {
-            /** @enum {string} */
-            key: "starting" | "session" | "rebase" | "review" | "local-ci" | "checks" | "repair" | "resolve";
-            /**
-             * @description The base for a rebase or a resolution, the model of a self-review, the command for the
-             *     local CI, the pull request for its checks or their repair.
-             */
-            detail: string;
-            /** @description When it began, ISO 8601 in UTC. */
-            since: string;
+        GuardBlock: {
+            ticket: string;
+            title: string;
+            at: string;
+            text: string;
         };
-        /**
-         * @description One of a project's two pictures, as the console draws it.
-         *
-         *     `src` is the console's own address for the image, never the board's: the
-         *     server keeps a copy and serves that.
-         */
+        GuardRules: {
+            read_only: string[];
+            forbidden: string[];
+            commands: string[];
+            push_default: boolean;
+            force_push: boolean;
+            delete_branch: boolean;
+        };
+        /** @description One of a project's two pictures, as the console draws it. `src` is the console's own address for the image, never the board's: the server keeps a copy and serves that. */
         Picture: {
             /** @enum {string} */
             kind: "image" | "emoji" | "";
@@ -4952,38 +9691,6 @@ export interface components {
             cover: components["schemas"]["Picture"];
             icon: components["schemas"]["Picture"];
         };
-        /** @description One of the daemon's places, and what holds it. */
-        Place: {
-            ticket: string;
-            title: string;
-            project: string;
-            /** @description `ticket`, `publication`, `replies` or `session` — a session nobody carries on. */
-            kind: string;
-            since: number;
-        };
-        /** @description The daemon's places — taken, free, per project — and its queue. */
-        Places: {
-            width: number;
-            per_project: number;
-            free: number;
-            busy: components["schemas"]["Place"][];
-            projects: components["schemas"]["ProjectPlaces"][];
-            queue: components["schemas"]["Waiting"][];
-        };
-        /** @description One capture kept for a ticket: which side of the change, which page, which file. */
-        PreviewShot: {
-            /** @enum {string} */
-            side: "before" | "after";
-            page: string;
-            /** @description Its name, served by `GET /api/tickets/<id>/previews/<file>`. */
-            file: string;
-        };
-        Probe: {
-            /** @default  */
-            target: string;
-        } & {
-            [key: string]: unknown;
-        };
         Project: {
             /** @description Empty for a project the configuration names and the board has never heard of. */
             id: string;
@@ -4993,18 +9700,12 @@ export interface components {
             /** @description What the project page declares, when it declares anything. */
             repository?: string;
             path?: string;
-            /**
-             * @description What it does, in a sentence, and its public address — the page's columns, empty when it has
-             *     none.
-             */
+            /** @description What it does, in a sentence, and its public address — the page's columns, empty when it has none. */
             description?: string;
             site?: string;
             /** @description The `[projects]` entry of the configuration, where there is one. */
             configured?: string;
-            /**
-             * @description Where the clone really is on this machine — said only by the project's own page, empty when
-             *     there is none.
-             */
+            /** @description Where the clone really is on this machine — said only by the project's own page, empty when there is none. */
             located?: string;
             /**
              * @description Where this row came from: the board, or the file on this machine.
@@ -5014,15 +9715,9 @@ export interface components {
             /** @description The banner of its page, and the mark in front of its name. See `Picture`. */
             cover?: components["schemas"]["Picture"];
             icon?: components["schemas"]["Picture"];
-            /**
-             * @description « Sans projet », where the tickets without a project go: never deleted, never given a
-             *     repository. See `projectless.py`.
-             */
+            /** @description « Sans projet », where the tickets without a project go: never deleted, never given a repository. See `projectless.py`. */
             builtin?: boolean;
-            /**
-             * @description Archived — put away, not deleted: hidden from the lists and the pickers, no ideas and no
-             *     schedule for it, its tickets kept. See `projects.SHELVED`.
-             */
+            /** @description Archived — put away, not deleted: hidden from the lists and the pickers, no ideas and no schedule for it, its tickets kept. See `projects.SHELVED`. */
             shelved?: boolean;
         };
         /** @description A project's brief as the editor opens it, and what saving it would not keep. */
@@ -5068,17 +9763,6 @@ export interface components {
             origin?: string;
             path_error?: string;
         };
-        /** @description The repositories this machine already has, and the projects already on the board. */
-        ProjectChoices: {
-            root: string;
-            said: string;
-            repositories: components["schemas"]["Repository"][];
-            projects: components["schemas"]["Named"][];
-        };
-        ProjectCount: {
-            name: string;
-            count: number;
-        };
         /** @description What deleting a project did, as the server counts it. */
         ProjectDeleted: {
             id: string;
@@ -5099,18 +9783,12 @@ export interface components {
             /** @description What the project page declares, when it declares anything. */
             repository?: string;
             path?: string;
-            /**
-             * @description What it does, in a sentence, and its public address — the page's columns, empty when it has
-             *     none.
-             */
+            /** @description What it does, in a sentence, and its public address — the page's columns, empty when it has none. */
             description?: string;
             site?: string;
             /** @description The `[projects]` entry of the configuration, where there is one. */
             configured?: string;
-            /**
-             * @description Where the clone really is on this machine — said only by the project's own page, empty when
-             *     there is none.
-             */
+            /** @description Where the clone really is on this machine — said only by the project's own page, empty when there is none. */
             located?: string;
             /**
              * @description Where this row came from: the board, or the file on this machine.
@@ -5120,15 +9798,9 @@ export interface components {
             /** @description The banner of its page, and the mark in front of its name. See `Picture`. */
             cover?: components["schemas"]["Picture"];
             icon?: components["schemas"]["Picture"];
-            /**
-             * @description « Sans projet », where the tickets without a project go: never deleted, never given a
-             *     repository. See `projectless.py`.
-             */
+            /** @description « Sans projet », where the tickets without a project go: never deleted, never given a repository. See `projectless.py`. */
             builtin?: boolean;
-            /**
-             * @description Archived — put away, not deleted: hidden from the lists and the pickers, no ideas and no
-             *     schedule for it, its tickets kept. See `projects.SHELVED`.
-             */
+            /** @description Archived — put away, not deleted: hidden from the lists and the pickers, no ideas and no schedule for it, its tickets kept. See `projects.SHELVED`. */
             shelved?: boolean;
             content: string;
             version: string;
@@ -5163,12 +9835,6 @@ export interface components {
             /** @description `runner.ideas_schedule`, so the page can say that nothing is scheduled at all. */
             schedule: string;
         };
-        ProjectLink: {
-            /** @default  */
-            project: string;
-        } & {
-            [key: string]: unknown;
-        };
         /** @description Whether a project's CI runs on this machine before its pull request — see local_ci.py. */
         ProjectLocalCi: {
             /** @description What applies to it: its own word, or the file's. */
@@ -5200,11 +9866,6 @@ export interface components {
         ProjectPath: {
             /** @description The path the project holds itself; empty, the page's. */
             value: string;
-        };
-        ProjectPlaces: {
-            name: string;
-            busy: number;
-            limit: number;
         };
         /** @description When the project's tickets are ticked « Plan d'abord » by themselves — see planning.py. */
         ProjectPlan: {
@@ -5269,92 +9930,128 @@ export interface components {
             projects: components["schemas"]["Project"][];
             workspace_root: string;
         };
-        ProviderChecked: {
-            ok: boolean;
-            said: string;
-            /** @description For the CLI only: what to run in a terminal to sign it in. */
-            command?: string;
-            /** @description For the CLI only: is `claude` on the PATH at all. */
-            installed?: boolean;
-            /** @description For the CLI only: what to run in a terminal to install it. */
-            install?: string;
-            /** @description For the CLI only: the provider left in use while nobody is signed in, empty for none. */
-            kept?: string;
+        Validation: {
+            /** @description Whether the project has its own switches; false, the file's apply. */
+            own: boolean;
+            /** @description What applies to its tickets: its own switches, or the file's. */
+            values: components["schemas"]["ByKind"];
+            /** @description The file's, whatever the project says. */
+            global: components["schemas"]["ByKind"];
+            fields: components["schemas"]["ValidationField"][];
         };
-        /** @description What a browser needs to subscribe to the bell, and who already did. */
-        Push: {
-            /** @description Whether this installation can send a push at all: `cryptography` is installed. */
-            available: boolean;
-            /** @description The console's public key, the browser's `applicationServerKey` — "" when not available. */
-            key: string;
-            devices: components["schemas"]["PushDevice"][];
-        };
-        /** @description A browser the bell is pushed to — see `push.py`. */
-        PushDevice: {
-            endpoint: string;
-            /** @description What the browser said it was when it subscribed: "Android", "iPhone"… */
-            label: string;
-            /** @description The account that subscribed it, "" for the console's own sign-in. */
-            who: string;
-            created: string;
-        };
-        PushKeys: {
-            /** @default  */
-            p256dh: string;
-            /** @default  */
-            auth: string;
-        } & {
-            [key: string]: unknown;
-        };
-        PushSent: {
-            /** @description What the push service answered: 201 when it took the message, 0 when it did not answer. */
-            status: number;
-        };
-        Question: {
-            ask: string;
+        /** @description One switch of the automatic validation, worded as the global card words it. */
+        ValidationField: {
             /** @enum {string} */
-            mode: "yes-no" | "choice" | "free";
-            options: string[];
+            kind: "code" | "publication" | "writing" | "external" | "diagnostic";
+            /** @description The global setting's key, `runner.force_validated_code`. */
+            name: string;
+            label: string;
+            help: string;
         };
-        /** @description A message sent while the workspace was answering: waiting for its turn. */
-        Queued: {
+        /** @description One page of the journal of activities, the most recent first. */
+        Activity: {
+            events: components["schemas"]["ActivityEvent"][];
+            total: number;
+            page: number;
+            per_page: number;
+        };
+        /** @description One thing that happened, as the journal of activities tells it. `type` says what; `actor` who ("runner" for Ponos itself, a name for a person, "" when nobody is named); `detail` the few facts the sentence is made of — a status's `from` and `to`, a session's `seconds`, `cost` and `reason`, a pull request's `url`, a vault entry's `name`. Never a value of the vault. `ticket` is the ticket's id, `public_id` the one said out loud. */
+        ActivityEvent: {
             id: string;
-            text: string;
             at: string;
-            attachments?: components["schemas"]["Attached"][];
-        };
-        Read: {
-            id?: number | null;
-        } & {
-            [key: string]: unknown;
-        };
-        Repository: {
-            name: string;
-            path: string;
-            remote: string;
-        };
-        RepositorySkill: {
-            name: string;
-            description: string;
+            type: string;
+            ticket: string;
+            public_id: string;
+            title: string;
             project: string;
-            project_name: string;
-            repository: string;
+            actor: string;
+            detail: {
+                [key: string]: unknown;
+            };
         };
-        /** @description One version of a ticket's result — see results.py. */
-        ResultVersion: {
-            version: number;
-            text: string;
-            /** @description Who wrote it: `session`, `edit` (a hand in the console), `migration`. */
-            source: string;
-            /** @description The account that retouched it, empty for a session. */
-            author: string;
-            at: string;
+        /** @description What the desktop app's icon says — see `web/desktop.py`. */
+        Desktop: {
+            /**
+             * @description The most pressing first: the daemon not running, a ticket blocked, one in progress.
+             * @enum {string}
+             */
+            state: "stopped" | "blocked" | "working" | "idle";
+            /** @description `running`, or why it is not — `RunnerState.daemon`'s word. */
+            daemon: string;
+            /** @description How many tickets are in progress. */
+            running: number;
+            blocked: components["schemas"]["DesktopBlocked"][];
         };
-        Role: {
-            /** @default  */
-            role: string;
-        } & {
-            [key: string]: unknown;
+        /** @description A blocked ticket, as the desktop app's menu lists it. */
+        DesktopBlocked: {
+            id: string;
+            public_id: string;
+            title: string;
+            /** @description The block's label — empty words when the runner wrote no cause. */
+            why: components["schemas"]["Words"];
+        };
+        /** @description A new session asked for, from one step of a run: the ticket goes back to ready. */
+        Forked: {
+            ticket: string;
+            run: number;
+            position: number;
+            /** @description The status the ticket goes to, as the board spells it. */
+            status: string;
+        };
+        /** @description Whether Ponos is paused, and how many ready tickets wait for it. */
+        Halt: {
+            pause: components["schemas"]["RunnerPause"] | null;
+            ready: number;
+        };
+        /** @description The last lines of `ponos history`, newest first. Each is the entry a pass recorded — a run, a merge, a ticket a schedule made — and its keys are its kind's: `at`, `id` and `status` on every one. */
+        History: {
+            entries: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** @description What « Run now » came to: `started`, `full` (no place free) or `refused`. */
+        Launched: {
+            status: string;
+            message: string;
+        };
+        /** @description One session log on disk, as `/api/logs` lists it. */
+        LogEntry: {
+            name: string;
+            ticket: string;
+            at: number;
+            size: number;
+        };
+        /** @description One session log, read as steps. */
+        LogSteps: {
+            name: string;
+            count: number;
+            steps: components["schemas"]["Step"][];
+        };
+        Logs: {
+            logs: components["schemas"]["LogEntry"][];
+        };
+        /** @description One of the daemon's places, and what holds it. */
+        Place: {
+            ticket: string;
+            title: string;
+            project: string;
+            /** @description `ticket`, `publication`, `replies` or `session` — a session nobody carries on. */
+            kind: string;
+            since: number;
+        };
+        /** @description The daemon's places — taken, free, per project — and its queue. */
+        Places: {
+            width: number;
+            per_project: number;
+            free: number;
+            busy: components["schemas"]["Place"][];
+            projects: components["schemas"]["ProjectPlaces"][];
+            queue: components["schemas"]["Waiting"][];
+        };
+        ProjectPlaces: {
+            name: string;
+            busy: number;
+            limit: number;
         };
         /** @description One run of a ticket, as the local journal keeps it — see `journal.py`. */
         Run: {
@@ -5379,27 +10076,11 @@ export interface components {
             /** @description The `--effort` its session was started with, empty when none was. */
             effort?: string;
             reported?: string;
-            /**
-             * @description Whichever of the two is known, with its version — « Opus 5.6 » — or as
-             *     `provider/model` when it names none.
-             */
+            /** @description Whichever of the two is known, with its version — « Opus 5.6 » — or as `provider/model` when it names none. */
             model_label?: string;
             /** @description The run this one started again from, at its step `parent_position` — see `forks.py`. */
             parent?: number | null;
             parent_position?: number | null;
-        };
-        /** @description What an AG-UI client posts to start a run: see `run_chat`. */
-        RunAgentInput: {
-            /** @default  */
-            threadId: string;
-            /** @default  */
-            runId: string;
-            messages?: unknown[];
-            forwardedProps?: {
-                [key: string]: unknown;
-            } | null;
-        } & {
-            [key: string]: unknown;
         };
         /** @description A page of a run's steps. `more`: there are older ones than the first here. */
         RunSteps: {
@@ -5472,9 +10153,79 @@ export interface components {
         Runs: {
             runs: components["schemas"]["Run"][];
         };
-        Saved: {
-            saved: string[];
-            after: string[];
+        /** @description The end of `ponos.log`, masked: what `ponos logs --service` prints. */
+        ServiceLog: {
+            path: string;
+            lines: string[];
+        };
+        /** @description A line of a session: the tool it used, and what it used it on — or, `said`, what the agent wrote. */
+        Step: {
+            label: string;
+            detail: string;
+            said?: boolean;
+            /** @description Where the step stands in its run, and when — only on a step read from the journal. */
+            position?: number;
+            at?: string;
+            /** @description Whether a new session can start from this step — see `forks.py`. */
+            forkable?: boolean;
+        };
+        /** @description What the version at the top right knows: whether a newer one waits, and where to read about it. */
+        Upgrade: {
+            /** @enum {string} */
+            phase: "idle" | "waiting" | "downloading" | "installing" | "restarting" | "done" | "failed";
+            /** @description What it waits for while `waiting`; the version being installed while `installing`. */
+            detail: string;
+            error: string;
+            /** @description The version being installed, or the one the console came back on. */
+            target: string;
+            log: string[];
+            log_path: string;
+            available: boolean;
+            /** @description The installed commit and the newest one, both short. */
+            current: string;
+            latest: string;
+            /** @description The release the newest one is, on the release channel. */
+            tag: string;
+            /** @description How many commits behind the newest one, and their subjects, newest first. */
+            behind: number;
+            commits: string[];
+            /** @description The release notes, or the commits in between. */
+            notes: string;
+            /** @description Whether the console can install it itself; `manual` says why not. */
+            automatic: boolean;
+            manual: string;
+            /** @description What to type instead. */
+            command: string;
+        };
+        /** @description An update's progress, as the stream carries it. */
+        UpgradeProgress: {
+            /** @enum {string} */
+            phase: "idle" | "waiting" | "downloading" | "installing" | "restarting" | "done" | "failed";
+            /** @description What it waits for while `waiting`; the version being installed while `installing`. */
+            detail: string;
+            error: string;
+            /** @description The version being installed, or the one the console came back on. */
+            target: string;
+            log: string[];
+            log_path: string;
+        };
+        /** @description A ticket of the queue, and why it waits. */
+        Waiting: {
+            ticket: string;
+            title: string;
+            project: string;
+            /** @description `places`, `project`, `after`, `date`, `credits`, `reserve` or `paused`. */
+            why: string;
+            detail: string;
+        };
+        /** @description The scheduled search for ideas, as the recurrences' calendar draws it: read only. */
+        IdeasCalendar: {
+            active: boolean;
+            /** @description The next pass, ISO 8601 to the minute; empty when none is due. */
+            next: string;
+            last: string;
+            /** @description The passes to come, the next ones first. */
+            upcoming: string[];
         };
         /** @description One row of the Schedules database: a recipe for a ticket, and how often it is born. */
         Schedule: {
@@ -5499,10 +10250,7 @@ export interface components {
             effort?: string;
             /** @description A score from 0 to 100, null when the schedule says none: its tickets are born at 50. */
             priority: number | null;
-            /**
-             * @description What its tickets are born as, by their keys — `code`, `bug` — empty to let them be
-             *     guessed.
-             */
+            /** @description What its tickets are born as, by their keys — `code`, `bug` — empty to let them be guessed. */
             type?: string;
             subtype?: string;
             /** @description The `On` prompt each ticket is born with, empty for none. */
@@ -5575,10 +10323,7 @@ export interface components {
             effort?: string;
             /** @description A score from 0 to 100, null when the schedule says none: its tickets are born at 50. */
             priority: number | null;
-            /**
-             * @description What its tickets are born as, by their keys — `code`, `bug` — empty to let them be
-             *     guessed.
-             */
+            /** @description What its tickets are born as, by their keys — `code`, `bug` — empty to let them be guessed. */
             type?: string;
             subtype?: string;
             /** @description The `On` prompt each ticket is born with, empty for none. */
@@ -5660,8 +10405,7 @@ export interface components {
             duration: number | null;
             pull_request: string;
             /**
-             * @description How it is known to be this schedule's: by its id, or by its title and its date alone —
-             *     see `web/lineage.py`.
+             * @description How it is known to be this schedule's: by its id, or by its title and its date alone — see `web/lineage.py`.
              * @enum {string}
              */
             linked: "recorded" | "title";
@@ -5697,59 +10441,146 @@ export interface components {
             open: number;
             cost: number;
         };
-        Scheduled: {
-            /** @default  */
-            scheduled: string;
-        } & {
-            [key: string]: unknown;
-        };
         Schedules: {
             /** @description `runner.schedule`: off, and nothing is born however the rows are ticked. */
             enabled: boolean;
             /** @description Whether the workspace has a Schedules database at all. */
             database: boolean;
-            /**
-             * @description The zone the hours are said in (the runner's), for the calendar to lay them out in; empty
-             *     when unknown.
-             */
+            /** @description The zone the hours are said in (the runner's), for the calendar to lay them out in; empty when unknown. */
             timezone?: string;
             schedules: components["schemas"]["Schedule"][];
             /** @description What the form offers for the type and the sub-type: only the columns the database has. */
             choices?: components["schemas"]["ScheduleChoices"];
             ideas_pass: components["schemas"]["IdeasCalendar"];
         };
-        Scope: {
-            project?: string | null;
-        } & {
-            [key: string]: unknown;
+        /** @description Ponos's browser: whether it is installed, its profiles, and the browsers running. */
+        Browser: {
+            /** @description Why it cannot start here, "" when it can. */
+            missing: string;
+            /** @description The commands that install it into Ponos's Python. */
+            install: string[];
+            profiles: components["schemas"]["BrowserProfile"][];
+            live: components["schemas"]["BrowserLive"][];
         };
-        SecretName: {
-            /** @description The key of `config.toml` it answers, `table.key`. */
-            setting: string;
-            /** @description The name it is kept under, in the vault or the environment. */
+        /** @description A browser running now: a session's, or one opened for a person. */
+        BrowserLive: {
+            id: string;
+            project: string;
+            ticket: string;
+            url: string;
+            title: string;
+            at: string;
+            /** @description Opened from the console, for somebody to drive. */
+            person: boolean;
+            /** @description What it stopped on — a second factor, a CAPTCHA — "" otherwise. */
+            waiting: string;
+        };
+        BrowserOpened: {
+            id: string;
+        };
+        /** @description One project's profile in Ponos's browser. */
+        BrowserProfile: {
+            /** @description The file it is kept under. */
+            slug: string;
+            /** @description The project it belongs to, "" when no known project has that name any more. */
+            project: string;
+            sites: string[];
+            updated: string;
+        };
+        BudgetProposal: {
+            daily_usd: number;
+            /** @description The ordinary days counted. */
+            days: number;
+            /** @description The days set aside, above `fence`. */
+            discarded: number;
+            /** @description The highest ordinary day. */
+            highest: number;
+            fence: number;
+        };
+        /** @description What a tidy asked from the console removed, and the room left after it. */
+        Cleaned: {
+            sizes: components["schemas"]["Sizes"];
+            worktrees: components["schemas"]["Worktree"][];
+            free_mb: number | null;
+            disk_mb: number | null;
+            min_free_disk_mb: number;
+            short: boolean;
+            stale_worktree_days: number;
+            total: number;
+            measured_at: string;
+            tidied_at: string;
+            retention_days: number;
+            logs_max_mb: number;
+            clean_done_worktrees: boolean;
+            removed: number;
+            logs: number;
+            freed: number;
+        };
+        /** @description The room the runner takes on this machine — see cleanup.py. */
+        Disk: {
+            sizes: components["schemas"]["Sizes"];
+            worktrees: components["schemas"]["Worktree"][];
+            free_mb: number | null;
+            disk_mb: number | null;
+            min_free_disk_mb: number;
+            short: boolean;
+            stale_worktree_days: number;
+            total: number;
+            measured_at: string;
+            tidied_at: string;
+            retention_days: number;
+            logs_max_mb: number;
+            clean_done_worktrees: boolean;
+        };
+        /** @description Whether Docker is installed on the runner's machine, and whether its daemon answers. */
+        Docker: {
+            available: boolean;
+            installed: boolean;
+        };
+        Entry: {
+            name: string;
+            folder: boolean;
+        };
+        /** @description A folder of the runner's machine, for a path field to pick from. */
+        Folder: {
+            folder: string;
+            /** @description Empty at the root. */
+            parent: string;
+            entries: components["schemas"]["Entry"][];
+            /** @description How many more there were than the list holds. */
+            more: number;
+        };
+        Limits: {
+            /** @description 0 is no limit. */
+            daily_usd: number;
+            per_ticket_usd: number;
+            /** @description What the last 30 days propose for `daily_usd` — None without enough of them. */
+            proposal: components["schemas"]["BudgetProposal"] | null;
+        };
+        McpClient: {
+            id: string;
+            name: string;
+            scope: string;
+        };
+        /** @description The addresses the console's MCP server is reached at, and who holds a key — never a key. */
+        McpOverview: {
+            local: string;
+            /** @description Empty while `web.url` is not set. */
+            public: string;
+            clients: components["schemas"]["McpClient"][];
+        };
+        OwnValidation: {
+            id: string;
             name: string;
         };
-        /** @description What has to be typed again after an import: names, never values. */
-        SecretsToType: {
-            vault: components["schemas"]["VaultName"][];
-            own: string[];
-            config: components["schemas"]["SecretName"][];
+        /** @description One row of a `name = value` table: a project and its path, an owner and its GitHub account. Which table it belongs to is the section's `pairs`. */
+        Pair: {
+            name: string;
+            value: string;
         };
-        Sent: {
-            /** @default  */
-            text: string;
-            attachments?: string[] | null;
-        } & {
-            [key: string]: unknown;
-        };
-        /** @description The end of `ponos.log`, masked: what `ponos logs --service` prints. */
-        ServiceLog: {
-            path: string;
-            lines: string[];
-        };
-        /** @description The sessions running now — a state, replayed to every tab that connects. */
-        SessionsEvent: {
-            sessions: components["schemas"]["Running"][];
+        Saved: {
+            saved: string[];
+            after: string[];
         };
         SettingField: {
             name: string;
@@ -5767,7 +10598,7 @@ export interface components {
             fallback: unknown;
             after: string;
             stated: boolean;
-            value: string | number | boolean | string[] | null;
+            value: (string | number | boolean | string[]) | null;
             preview?: string;
             /** @description A secret's name, in Ponos's vault or the environment — never config.toml. */
             variable?: string;
@@ -5778,8 +10609,7 @@ export interface components {
             /** @description The variable the runner reads this from instead of the file, when it is set. */
             environment?: string;
             /**
-             * @description A cell of the model table: the model of a `level`, where a `type` starts, or how a `subtype`
-             *     moves it.
+             * @description A cell of the model table: the model of a `level`, where a `type` starts, or how a `subtype` moves it.
              * @enum {string}
              */
             grid?: "" | "level" | "type" | "subtype";
@@ -5829,6 +10659,224 @@ export interface components {
             budget?: components["schemas"]["Limits"];
             /** @description The subscription's two windows, as last read — empty `windows` when nobody knows. */
             usage?: components["schemas"]["Usage"];
+        };
+        Sizes: {
+            worktrees: number;
+            logs: number;
+            scratch: number;
+        };
+        /** @description Un déclencheur entrant, sans sa clé : elle n'est dite qu'à sa création. */
+        Trigger: {
+            id: string;
+            name: string;
+            preset: string;
+            project: string;
+            project_name: string;
+            kind: string;
+            subtype: string;
+            priority: number;
+            status: string;
+            title: string;
+            brief: string;
+            per_hour: number;
+            created_at: string;
+            revoked: boolean;
+            last_at: string;
+            count: number;
+        };
+        TriggerCreated: {
+            hook: components["schemas"]["Trigger"];
+            /** @description L'unique fois où la clé est dite. */
+            key: string;
+        };
+        TriggerPreset: {
+            key: string;
+            name: string;
+            title: string;
+            brief: string;
+            kind: string;
+            subtype: string;
+        };
+        TriggerProject: {
+            id: string;
+            name: string;
+        };
+        TriggerRevoked: {
+            id: string;
+        };
+        /** @description Les déclencheurs, les préréglages que le formulaire propose, et les projets. */
+        Triggers: {
+            hooks: components["schemas"]["Trigger"][];
+            presets: components["schemas"]["TriggerPreset"][];
+            projects: components["schemas"]["TriggerProject"][];
+            per_hour: number;
+        };
+        /** @description What the subscription said last, beside the line that stops the runner. */
+        Usage: {
+            windows: components["schemas"]["UsageWindow"][];
+            /** @description When it was read, in seconds since the epoch. */
+            read_at: number;
+            /** @description When it was last read at all — 0 if never; what to say when `windows` is empty. */
+            last_read: number;
+        };
+        UsageWindow: {
+            /** @enum {string} */
+            name: "five_hour" | "seven_day";
+            percent: number;
+            /** @description When it rolls over, in seconds since the epoch — 0 when it is not said. */
+            resets_at: number;
+        };
+        /** @description Le coffre : ses entrées, où est sa clé, et les projets qu'une entrée peut viser. */
+        Vault: {
+            entries: components["schemas"]["VaultEntry"][];
+            key: components["schemas"]["VaultKey"];
+            projects: string[];
+            /** @description Les variables qui sont à Ponos (et tout `PONOS_*`) : jamais le nom d'une entrée, que la page refuse pendant la frappe. */
+            reserved: string[];
+            /** @description Le coffre est déverrouillé pour ce navigateur : une écriture n'a pas à redemander le mot de passe. */
+            proven: boolean;
+            /** @description Les secondes sans action après lesquelles il se reverrouille. */
+            relocks_after: number;
+        };
+        /** @description Une entrée du coffre de Ponos, sans sa valeur : aucune route ne la renvoie. */
+        VaultEntry: {
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: "token" | "login" | "note";
+            /** @description Les variables qu'une session reçoit : le nom, ou `<NOM>_USER` et `<NOM>_PASSWORD`. */
+            variables: string[];
+            projects: string[];
+            description: string;
+            expires: string;
+            created: string;
+            updated: string;
+            /** @description La fin de la valeur, quatre caractères au plus — rien sous douze. */
+            print: string;
+            /** @description L'adresse du site de l'entrée (http ou https) : où un login se connecte — le navigateur de Ponos ne le tape nulle part ailleurs —, où une clé se gère ou se renouvelle. */
+            url: string;
+            /** @description La variable où une session reçoit cette adresse, `<NOM>_URL` — vide sans adresse. */
+            url_variable: string;
+            last_used: string;
+            last_ticket: string;
+            last_project: string;
+        };
+        VaultHistory: {
+            entries: components["schemas"]["VaultMoment"][];
+        };
+        /** @description Où la clé maîtresse est gardée — jamais la clé. */
+        VaultKey: {
+            /** @enum {string} */
+            source: "" | "keyring" | "env" | "file";
+            where: string;
+        };
+        /** @description Le coffre de ce navigateur, déverrouillé ou non, après `/api/vault/unlock` ou `/lock`. */
+        VaultLock: {
+            proven: boolean;
+            relocks_after: number;
+        };
+        VaultMoment: {
+            /** @enum {string} */
+            action: "created" | "replaced" | "projects" | "described" | "url" | "revoked" | "read" | "rotated" | "login" | "login-failed" | "login-second-factor" | "login-refused";
+            by: string;
+            ticket: string;
+            project: string;
+            /** @description Ce que l'adresse est devenue, pour `url` — vide si elle a été retirée. */
+            detail: string;
+            at: string;
+        };
+        Worktree: {
+            name: string;
+            size: number;
+        };
+        ChannelCheck: {
+            name: string;
+            ok: boolean;
+            said: string;
+        };
+        ChannelsProvisioned: {
+            /** @description Each a kind — `created`, `kept` — and the sentence that says it. */
+            steps: [
+                string,
+                string
+            ][];
+            problem: string;
+            channels: components["schemas"]["ChannelCheck"][];
+        };
+        /** @description The first connection made: the browser that made it is signed in as `email`. */
+        Claimed: {
+            /** @description Each a kind — `created`, `kept` — and the sentence that says it. */
+            steps: [
+                string,
+                string
+            ][];
+            problem: string;
+            email: string;
+        };
+        ClaudeLogin: {
+            ok: boolean;
+            said: string;
+            /** @description What to run in a terminal to sign it in. */
+            command: string;
+            /** @description Is `claude` on the PATH at all — else `install` comes before `command`. */
+            installed: boolean;
+            /** @description What to run in a terminal to install it. */
+            install: string;
+        };
+        /** @description Where the demonstration ticket stands, and — once its run ended badly — why. */
+        Demo: {
+            id: string;
+            title: string;
+            url: string;
+            /** @enum {string} */
+            column: "draft" | "waiting" | "ready" | "running" | "blocked" | "paused" | "review" | "validated" | "done" | "cancelled";
+            status: string;
+            progress: string;
+            running: boolean;
+            /** @description The run's exit code, null while it runs or when it was not started here. */
+            code: number | null;
+            said: string;
+            /** @description The known reason the session cannot start, in English; empty when none is known. */
+            cause: string;
+            /** @description What mends `cause`, as it is typed in a terminal; empty when nothing does. */
+            command: string;
+        };
+        /** @description `ponos doctor`, as the terminal prints it. */
+        Doctor: {
+            code: number;
+            text: string;
+        };
+        /** @description One thing the machine needs, and the command that installs it when it is missing. */
+        Need: {
+            name: string;
+            ok: boolean;
+            required: boolean;
+            said: string;
+            fix: string;
+        };
+        /** @description The repositories this machine already has, and the projects already on the board. */
+        ProjectChoices: {
+            root: string;
+            said: string;
+            repositories: components["schemas"]["Repository"][];
+            projects: components["schemas"]["Named"][];
+        };
+        ProviderChecked: {
+            ok: boolean;
+            said: string;
+            /** @description For the CLI only: what to run in a terminal to sign it in. */
+            command?: string;
+            /** @description For the CLI only: is `claude` on the PATH at all. */
+            installed?: boolean;
+            /** @description For the CLI only: what to run in a terminal to install it. */
+            install?: string;
+            /** @description For the CLI only: the provider left in use while nobody is signed in, empty for none. */
+            kept?: string;
+        };
+        Repository: {
+            name: string;
+            path: string;
+            remote: string;
         };
         SetupBoard: {
             /** @enum {string} */
@@ -5925,98 +10973,65 @@ export interface components {
             channels: components["schemas"]["SetupChannels"];
             environment: components["schemas"]["SetupEnvironment"];
         };
-        Sizes: {
-            worktrees: number;
-            logs: number;
-            scratch: number;
+        BlockCount: {
+            code: string;
+            /**
+             * @description The family the cause belongs to, drawn with its icon.
+             * @enum {string}
+             */
+            family: "merge" | "session" | "infrastructure" | "question" | "access";
+            /**
+             * @description Who has to move: Ponos, you, or something outside both.
+             * @enum {string}
+             */
+            who: "ponos" | "user" | "external";
+            /**
+             * @description What a stopped card offers: run it again, answer, clean, the base's CI, the pull request.
+             * @enum {string}
+             */
+            action: "retry" | "answer" | "clean" | "base-ci" | "open-pr";
+            /** @description What the runner may do on its own: `retry:n`, `wait-base`, `wait-billing` or `ask`. */
+            policy: string;
+            /** @description Whether « Rebase, resolve and fix » is offered for it — see `blocks.FIXABLE`. */
+            fix: boolean;
+            label: components["schemas"]["Words"];
+            help: components["schemas"]["Words"];
+            count: number;
         };
-        /** @description A skill Ponos gives its sessions — see skills.py. */
-        Skill: {
-            id: number;
-            name: string;
-            description: string;
-            enabled: boolean;
-            /** @description Project ids; empty for every session. */
-            scope: string[];
-            /** @description Files beside the SKILL.md. */
-            files: number;
-            created: string;
-            updated: string;
-            scope_names: string[];
-            /** @description Projects in its scope whose repository already holds a skill of that name: theirs wins. */
-            conflicts: components["schemas"]["SkillClash"][];
+        Blocks: {
+            total: number;
+            weeks: components["schemas"]["Week"][];
+            causes: components["schemas"]["BlockCount"][];
         };
-        SkillClash: {
+        Dated: {
+            history: number;
+            edited: number;
+        };
+        /** @description The tickets created, as cells: by day or by week (named by its Monday), and for the period before. */
+        Made: {
+            /** @enum {string} */
+            unit: "day" | "week";
+            buckets: string[];
+            cells: components["schemas"]["MadeBucket"][];
+            before: components["schemas"]["MadeCell"][];
+        };
+        MadeBucket: {
+            kind: string;
+            subtype: string;
             project: string;
-            project_name: string;
+            count: number;
+            bucket: string;
         };
-        SkillFile: {
-            path: string;
-            size: number;
+        /** @description One count of tickets created: a type and a sub-type key, "" for none of them. */
+        MadeCell: {
+            kind: string;
+            subtype: string;
+            project: string;
+            count: number;
         };
-        SkillOpened: {
-            id: number;
+        ProjectCount: {
             name: string;
-            description: string;
-            enabled: boolean;
-            scope: string[];
-            files: number;
-            created: string;
-            updated: string;
-            markdown: string;
-            body: string;
-            attached: components["schemas"]["SkillFile"][];
-        };
-        Skills: {
-            skills: components["schemas"]["Skill"][];
-            /** @description What the repositories hold, read only. */
-            repositories: components["schemas"]["RepositorySkill"][];
-            /** @description Bytes in one attached file. */
-            file_limit: number;
-        };
-        Slug: {
-            /** @default  */
-            slug: string;
-        } & {
-            [key: string]: unknown;
-        };
-        /** @description One thing a card waiting on you offers — see `decisions.py`. */
-        Solution: {
-            key: string;
-            /**
-             * @description The column the ticket goes to.
-             * @enum {string}
-             */
-            column: "draft" | "waiting" | "ready" | "running" | "blocked" | "paused" | "review" | "validated" | "done" | "cancelled";
-            /**
-             * @description What it needs before it can be done: nothing, words, a note, a model, titles.
-             * @enum {string}
-             */
-            needs: "" | "text" | "note" | "model" | "titles";
-            /** @description The option's own words, or an instruction ready to edit. */
-            text: string;
-            /** @description The option it is, from 1, for the session's options and points to check. */
-            number: number;
-            /** @description The choice in the runner's words, as the ticket will be told it. */
-            label: string;
-            /**
-             * @description « Rebase, resolve and fix »: how many times it was asked for already, without a merge.
-             * @default 0
-             */
-            tried: number;
-            /**
-             * @description « Rebase, resolve and fix »: tried as often as it may be — offered, and refused.
-             * @default false
-             */
-            spent: boolean;
-        };
-        Spoken: {
-            /** @default  */
-            text: string;
-            /** @default  */
-            mode: string;
-        } & {
-            [key: string]: unknown;
+            count: number;
         };
         /** @description The statistics of one period — `web/statistics.py`. */
         Statistics: {
@@ -6034,23 +11049,14 @@ export interface components {
             average: number | null;
             /** @description The stops of the period: by week (named by its Monday), and by cause, the commonest first. */
             blocks?: components["schemas"]["Blocks"];
-            /**
-             * @description The code tickets closed in the period: by week and by sub-type, with what one of each
-             *     took.
-             */
+            /** @description The code tickets closed in the period: by week and by sub-type, with what one of each took. */
             subtypes?: components["schemas"]["Subtypes"];
             /** @description The runs ended in the period, by model version, the most used first. */
             versions?: components["schemas"]["VersionCount"][];
-            /**
-             * @description The tickets created in the period, by bucket, type, sub-type and project — see
-             *     `lib/made.ts`.
-             */
+            /** @description The tickets created in the period, by bucket, type, sub-type and project — see `lib/made.ts`. */
             made?: components["schemas"]["Made"];
         };
-        /**
-         * @description One day of the statistics page. `open` is what was still open that evening, `cost` what was
-         *     spent since the period began.
-         */
+        /** @description One day of the statistics page. `open` is what was still open that evening, `cost` what was spent since the period began. */
         StatisticsDay: {
             day: string;
             created: number;
@@ -6063,88 +11069,11 @@ export interface components {
             key: "draft" | "waiting" | "ready" | "running" | "blocked" | "paused" | "review" | "validated" | "done" | "cancelled";
             count: number;
         };
-        StatusCounts: {
-            proposed: number;
-            kept: number;
-            discarded: number;
-            ticket: number;
-        };
-        /**
-         * @description A line of a session: the tool it used, and what it used it on — or, `said`, what the agent
-         *     wrote.
-         */
-        Step: {
-            label: string;
-            detail: string;
-            said?: boolean;
-            /** @description Where the step stands in its run, and when — only on a step read from the journal. */
-            position?: number;
-            at?: string;
-            /** @description Whether a new session can start from this step — see `forks.py`. */
-            forkable?: boolean;
-        };
-        StepEvent: {
-            label: string;
-            detail: string;
-            said?: boolean;
-            /** @description Where the step stands in its run, and when — only on a step read from the journal. */
-            position?: number;
-            at?: string;
-            /** @description Whether a new session can start from this step — see `forks.py`. */
-            forkable?: boolean;
-            source: string;
-            log: string;
-        };
-        /** @description What `/api/events` sends: each event's data, under the event's name. */
-        Stream: {
-            /** @description Whole: on connecting, and when the columns changed. */
-            board: components["schemas"]["Board"];
-            changes: components["schemas"]["BoardChanges"];
-            sessions: components["schemas"]["SessionsEvent"];
-            notifications: components["schemas"]["Bell"];
-            step: components["schemas"]["StepEvent"];
-            chat: components["schemas"]["ChatRenamed"] | components["schemas"]["ChatDeleted"] | components["schemas"]["ChatRead"] | components["schemas"]["ChatModel"] | components["schemas"]["ChatSent"] | components["schemas"]["ChatQueue"] | components["schemas"]["ChatStep"] | components["schemas"]["ChatStopping"] | components["schemas"]["ChatStopped"] | components["schemas"]["ChatAnswer"];
-            agui: components["schemas"]["AguiEvent"];
-            command: components["schemas"]["CommandStarted"] | components["schemas"]["CommandLine"] | components["schemas"]["CommandEnded"];
-            talk: components["schemas"]["TalkEvent"];
-            sync: components["schemas"]["SyncEvent"];
-            upgrade: components["schemas"]["UpgradeProgress"];
-            /** @description Checked again behind an answer past its time — see `Upkeep.health`. */
-            health: components["schemas"]["HealthReport"];
-            notice: components["schemas"]["NoticeEvent"];
-        };
-        Subscribed: {
-            /** @default  */
-            endpoint: string;
-            keys?: components["schemas"]["PushKeys"];
-            /** @default  */
-            label: string;
-        } & {
-            [key: string]: unknown;
-        };
-        /** @description One sub-type of a code ticket, whole, as the board sends the table of them. */
-        Subtype: {
-            key: string;
-            /** @description How the board writes it: « Amélioration », « Sécurité ». */
-            option: string;
-            /**
-             * @description The developers' word — « Feature », « Security » — shown as it is in
-             *     every language: a sub-type is never translated, see `SUBTYPES` in subtypes.py.
-             */
-            label: string;
-            /** @description The prefix of its commits: `fix`, `feat`… */
-            commit: string;
-            /** @description Its CHANGELOG section, empty for none. */
-            changelog: string;
-        };
         SubtypeCount: {
             key: string;
             /** @description How the board writes it: « Amélioration », « Sécurité ». */
             option: string;
-            /**
-             * @description The developers' word — « Feature », « Security » — shown as it is in
-             *     every language: a sub-type is never translated, see `SUBTYPES` in subtypes.py.
-             */
+            /** @description The developers' word — « Feature », « Security » — shown as it is in every language: a sub-type is never translated, see `SUBTYPES` in subtypes.py. */
             label: string;
             /** @description The prefix of its commits: `fix`, `feat`… */
             commit: string;
@@ -6159,660 +11088,11 @@ export interface components {
             weeks: components["schemas"]["Week"][];
             subtypes: components["schemas"]["SubtypeCount"][];
         };
-        /** @description When the console last read the whole board, and what does not agree. `board.describe`. */
-        SyncEvent: {
-            synced_at: string;
-            reconciled_at: string;
-            /** @description Tickets the last full read found the incremental reads had wrong. */
-            drift: number;
-            pending: number;
-            failed: number;
-            conflicts: number;
-            /** @description Why the last read failed, empty when it did not. */
-            error: string;
-        };
-        Talk: {
-            id: string;
-            mention: string;
-            messages: components["schemas"]["Message"][];
-            /** @description The last word on the page is a question a run asked, still unanswered. */
-            waiting: boolean;
-        };
-        TalkEvent: {
-            /**
-             * @description `stopped`: a turn of the workspace you ended, and what it had said by then.
-             *     `runner`: what Ponos wrote on a ticket, in its discussion.
-             * @enum {string}
-             */
-            role: "you" | "workspace" | "runner" | "error" | "command" | "stopped";
-            text: string;
-            at?: string;
-            attachments?: components["schemas"]["Attached"][];
-            /** @description The id the page gave a message it sent, or the one of a turn's answer. */
-            id?: string;
-            /** @description What a turn of the workspace streamed, as TanStack AI's `UIMessage` parts. */
-            parts?: {
-                [key: string]: unknown;
-            }[];
-            seconds?: number;
-            /** @description In dollars, what the turn cost. */
-            cost?: number;
-            ticket: string;
-        };
-        Text: {
-            /** @default  */
-            text: string;
-        } & {
-            [key: string]: unknown;
-        };
-        Ticket: {
-            id: string;
-            short: string;
-            /** @description The id said out loud, `PON-142` — empty for a ticket numbered by nobody. */
-            public_id: string;
-            title: string;
-            url: string;
-            status: string;
-            /** @enum {string} */
-            column: "draft" | "waiting" | "ready" | "running" | "blocked" | "paused" | "review" | "validated" | "done" | "cancelled";
-            project: string;
-            /** @description The project's page id, empty for a ticket without one. */
-            project_id?: string;
-            /** @description The project's icon, as `Project.icon` is: emoji, image or empty. */
-            project_icon?: components["schemas"]["Picture"];
-            /** @description The name of the goal it serves, empty for a ticket that serves none — see `goals.py`. */
-            goal?: string;
-            /** @description That goal's page id, empty with it. */
-            goal_id?: string;
-            /** @description The project's kind of work, `code` or `document`. */
-            kind: string;
-            /** @description The ticket's own type, as the board spells it: Code, Writing, External action… */
-            type: string;
-            /** @description A score from 0 to 100, an empty cell read as 50; null on a board without the column. */
-            priority: number | null;
-            model: string;
-            /** @description `model` as `provider/model` — claude/haiku, deepseek/r1 — said by `models.label`. */
-            model_label?: string;
-            /** @description How hard its next session thinks — `low` to `max` — empty for Claude Code's default. */
-            effort?: string;
-            progress: string;
-            runner: string;
-            pull_request: string;
-            session: string;
-            session_link: string;
-            cost: number | null;
-            duration: number | null;
-            scheduled: string;
-            /**
-             * @description The tickets it waits for, in their order, each with its column: finished when done or
-             *     validated. A ticket named that is not there any more is left out.
-             */
-            after?: components["schemas"]["Awaited"][];
-            created: string;
-            /**
-             * @description The page's `last_edited_time`: when a done ticket closed, where the runner's history does
-             *     not say.
-             */
-            edited: string;
-            /**
-             * @description A move that has not reached the board: on its way, refused, or not made
-             *     because the ticket had been changed meanwhile — see `web/board.py`.
-             * @enum {string}
-             */
-            sync?: "pending" | "failed" | "conflict";
-            /** @description Why, when it is not on its way. */
-            sync_error?: string;
-            /** @description The status the move was to. */
-            sync_status?: string;
-            /** @description On a ready card only: why it is still there — see `held` in `web/board.py`. */
-            held?: components["schemas"]["Held"];
-            /** @description On a blocked or failed card only: why it stopped — see `blocks.py`. */
-            block?: components["schemas"]["Block"] | null;
-            /** @description In review with a pull request that has checks only: where they stand — see `ci.py`. */
-            ci?: components["schemas"]["Ci"] | null;
-            /**
-             * @description In progress only: what it is going through now, and since when — null when the runner
-             *     wrote nothing about it.
-             */
-            phase?: components["schemas"]["Phase"] | null;
-            /** @description A code ticket's sub-type, by its key — `bug`, `docs` — or empty: see `subtypes.py`. */
-            subtype?: string;
-            /**
-             * @description How long Ponos worked on it, the clock stopped while it waited — null when no run was made:
-             *     see `worktime.py`.
-             */
-            worktime?: components["schemas"]["WorkTime"] | null;
-            /**
-             * @description On a ready or draft ticket only: what it is likely to cost and take — null without enough
-             *     history.
-             */
-            estimate?: components["schemas"]["Estimate"] | null;
-            /** @description The first lines of its result, in plain words — empty before one: see results.py. */
-            excerpt?: string;
-        };
-        TicketAfter: {
-            id: string;
-            /** @description The ids of the tickets it now waits for; empty for none. */
-            after: string[];
-            /** @description The same, said out loud: `PON-36`, or the title of a ticket numbered by nobody. */
-            named: string[];
-        };
-        TicketChoices: {
-            type?: components["schemas"]["Choice"][];
-            model?: components["schemas"]["Choice"][];
-            effort?: components["schemas"]["Choice"][];
-            subtype?: components["schemas"]["Choice"][];
-            /**
-             * @description The goals a new ticket may serve: only on a board with the column, and goals still worked
-             *     toward to point at.
-             */
-            goal?: components["schemas"]["GoalChoice"][];
-        };
-        /** @description A ticket written on the board: its page, and the title it was given. */
-        TicketCreated: {
-            id: string;
-            title: string;
-        };
-        /** @description A ticket, with the page under it: the brief, the report, the notes between. */
-        TicketDetail: {
-            id: string;
-            short: string;
-            /** @description The id said out loud, `PON-142` — empty for a ticket numbered by nobody. */
-            public_id: string;
-            title: string;
-            url: string;
-            status: string;
-            /** @enum {string} */
-            column: "draft" | "waiting" | "ready" | "running" | "blocked" | "paused" | "review" | "validated" | "done" | "cancelled";
-            project: string;
-            /** @description The project's page id, empty for a ticket without one. */
-            project_id?: string;
-            /** @description The project's icon, as `Project.icon` is: emoji, image or empty. */
-            project_icon?: components["schemas"]["Picture"];
-            /** @description The name of the goal it serves, empty for a ticket that serves none — see `goals.py`. */
-            goal?: string;
-            /** @description That goal's page id, empty with it. */
-            goal_id?: string;
-            /** @description The project's kind of work, `code` or `document`. */
-            kind: string;
-            /** @description The ticket's own type, as the board spells it: Code, Writing, External action… */
-            type: string;
-            /** @description A score from 0 to 100, an empty cell read as 50; null on a board without the column. */
-            priority: number | null;
-            model: string;
-            /** @description `model` as `provider/model` — claude/haiku, deepseek/r1 — said by `models.label`. */
-            model_label?: string;
-            /** @description How hard its next session thinks — `low` to `max` — empty for Claude Code's default. */
-            effort?: string;
-            progress: string;
-            runner: string;
-            pull_request: string;
-            session: string;
-            session_link: string;
-            cost: number | null;
-            duration: number | null;
-            scheduled: string;
-            /**
-             * @description The tickets it waits for, in their order, each with its column: finished when done or
-             *     validated. A ticket named that is not there any more is left out.
-             */
-            after?: components["schemas"]["Awaited"][];
-            created: string;
-            /**
-             * @description The page's `last_edited_time`: when a done ticket closed, where the runner's history does
-             *     not say.
-             */
-            edited: string;
-            /**
-             * @description A move that has not reached the board: on its way, refused, or not made
-             *     because the ticket had been changed meanwhile — see `web/board.py`.
-             * @enum {string}
-             */
-            sync?: "pending" | "failed" | "conflict";
-            /** @description Why, when it is not on its way. */
-            sync_error?: string;
-            /** @description The status the move was to. */
-            sync_status?: string;
-            /** @description On a ready card only: why it is still there — see `held` in `web/board.py`. */
-            held?: components["schemas"]["Held"];
-            /** @description On a blocked or failed card only: why it stopped — see `blocks.py`. */
-            block?: components["schemas"]["Block"] | null;
-            /** @description In review with a pull request that has checks only: where they stand — see `ci.py`. */
-            ci?: components["schemas"]["Ci"] | null;
-            /**
-             * @description In progress only: what it is going through now, and since when — null when the runner
-             *     wrote nothing about it.
-             */
-            phase?: components["schemas"]["Phase"] | null;
-            /** @description A code ticket's sub-type, by its key — `bug`, `docs` — or empty: see `subtypes.py`. */
-            subtype?: string;
-            /**
-             * @description How long Ponos worked on it, the clock stopped while it waited — null when no run was made:
-             *     see `worktime.py`.
-             */
-            worktime?: components["schemas"]["WorkTime"] | null;
-            /**
-             * @description On a ready or draft ticket only: what it is likely to cost and take — null without enough
-             *     history.
-             */
-            estimate?: components["schemas"]["Estimate"] | null;
-            /** @description The first lines of its result, in plain words — empty before one: see results.py. */
-            excerpt?: string;
-            /** @description The page's blocks, flattened the way the runner reads them. */
-            content: string;
-            /** @description The page's first part, the one a session is told — see ticket_page.py. */
-            mission: string;
-            /**
-             * @description What the ticket delivers — the post, the report, the summary of a change: its
-             *     last version, empty before a session rendered one. See results.py.
-             */
-            result: string;
-            /** @description Every version of the result, the newest first. */
-            results: components["schemas"]["ResultVersion"][];
-            /** @description « What was done »: the last session's report, then the history — empty before any session. */
-            journal: string;
-            /** @description The branch its work was left on, found by the ticket's short id; left out for a ticket that never ran, or whose clone is not on this disk. */
-            branch?: string;
-            /** @description The model it runs on: the last session's own word, then the column, then the defaults. */
-            model_in_use?: components["schemas"]["ModelInUse"];
-            /** @description The schedule it was born of, left out for a ticket no schedule made. */
-            schedule?: components["schemas"]["Origin"];
-            /** @description The executions launched from it, the latest first — left out when there is none. */
-            workflow_runs?: components["schemas"]["TicketWorkflowRun"][];
-            /** @description The prompt run at every change of the ticket's status, empty for none. */
-            on?: string;
-            /**
-             * @description Its own Force validated: empty to inherit the project's or the global one, `forced`, or
-             *     `free` (waits for the review whatever they say).
-             */
-            validation?: string;
-            /**
-             * @description What it inherits: `project` or `global` when that validates it without a review, empty when
-             *     it waits for one.
-             */
-            validation_inherited?: string;
-            /** @description The before/after captures of its pages, empty when none were taken. */
-            previews?: components["schemas"]["PreviewShot"][];
-            /** @description On a ready or draft ticket only: the line its card no longer draws — see `_notes`. */
-            earlier?: components["schemas"]["Earlier"];
-        };
-        TicketEffort: {
-            id: string;
-            /** @description Empty when Claude Code's default is what it runs at. */
-            effort: string;
-        };
-        TicketGoal: {
-            id: string;
-            /** @description Empty when the ticket now serves none. */
-            goal_id: string;
-        };
-        TicketModel: {
-            id: string;
-            /** @description Empty when the runner's model is the one it runs on. */
-            model: string;
-            model_label: string;
-        };
-        TicketOn: {
-            id: string;
-            /** @description The prompt now run at every change of status, empty once removed. */
-            on: string;
-        };
-        TicketPriority: {
-            id: string;
-            /** @description The score it now has, from 0 to 100. */
-            priority: number;
-        };
-        TicketProject: {
-            id: string;
-            /** @description The project's id, whatever the request named it by. */
-            project: string;
-            project_name: string;
-            /** @description The ticket's column afterwards: ready when it was asked to run again. */
-            status: string;
-        };
-        TicketResult: {
-            id: string;
-            /** @description The result as it now stands: its last version. */
-            result: string;
-            /** @description Every version, the newest first. */
-            results: components["schemas"]["ResultVersion"][];
-        };
-        TicketScheduled: {
-            id: string;
-            /** @description The moment it is held back until, ISO 8601 with its offset; empty for « now ». */
-            scheduled: string;
-        };
-        TicketValidation: {
-            id: string;
-            /** @description The ticket's own Force validated: "" to inherit, "forced" or "free". */
-            validation: string;
-        };
-        /** @description One execution launched from a ticket, as its page lists it. */
-        TicketWorkflowRun: {
-            id: string;
-            /** @enum {string} */
-            status: "running" | "done" | "failed" | "stopped";
-            created: string;
-            ended: string;
-            workflow: string;
-            name: string;
-        };
-        Title: {
-            /** @default  */
-            title: string;
-        } & {
-            [key: string]: unknown;
-        };
         Totals: {
             open: number;
             closed: number;
             created: number;
             cost: number;
-        };
-        /** @description What a recording said, and the language it was heard in — empty: Whisper's guess. */
-        Transcribed: {
-            text: string;
-            language: string;
-        };
-        /** @description What one category of an archive holds, and what the import made of it. */
-        TransferCategory: {
-            /** @enum {string} */
-            key: "settings" | "projects" | "context" | "memories" | "goals" | "schedules" | "ideas" | "skills" | "tickets" | "conversations";
-            /** @description Items of it in the archive. */
-            count: number;
-            /** @description Written — or, in a preview, that would be. */
-            imported: number;
-            /** @description Already here, identical. */
-            ignored: number;
-            /** @description Already here and different: left as they are when merging, by name. */
-            conflicts: string[];
-        };
-        /**
-         * @description One change of status met on a ticket that carries an « On » prompt, and what running it
-         *     did.
-         */
-        Transition: {
-            id: number;
-            old: string;
-            new: string;
-            /** @description How many generations of tickets created by an execution it is below a person's. */
-            depth: number;
-            /** @description `pending`, `running`, `ok`, `failed` or `skipped`. */
-            state: string;
-            seen_at: string;
-            started_at: string;
-            ended_at: string;
-            cost_usd: number | null;
-            seconds: number | null;
-            session: string;
-            /** @description What the session said, or why it did not run. */
-            result: string;
-        };
-        Transitions: {
-            transitions: components["schemas"]["Transition"][];
-        };
-        /** @description Un déclencheur entrant, sans sa clé : elle n'est dite qu'à sa création. */
-        Trigger: {
-            id: string;
-            name: string;
-            preset: string;
-            project: string;
-            project_name: string;
-            kind: string;
-            subtype: string;
-            priority: number;
-            status: string;
-            title: string;
-            brief: string;
-            per_hour: number;
-            created_at: string;
-            revoked: boolean;
-            last_at: string;
-            count: number;
-        };
-        TriggerCreated: {
-            hook: components["schemas"]["Trigger"];
-            /** @description L'unique fois où la clé est dite. */
-            key: string;
-        };
-        TriggerPreset: {
-            key: string;
-            name: string;
-            title: string;
-            brief: string;
-            kind: string;
-            subtype: string;
-        };
-        TriggerProject: {
-            id: string;
-            name: string;
-        };
-        TriggerRevoked: {
-            id: string;
-        };
-        /** @description Les déclencheurs, les préréglages que le formulaire propose, et les projets. */
-        Triggers: {
-            hooks: components["schemas"]["Trigger"][];
-            presets: components["schemas"]["TriggerPreset"][];
-            projects: components["schemas"]["TriggerProject"][];
-            per_hour: number;
-        };
-        /** @description The last decision taken back: the idea proposed again, and what it had been. */
-        Undone: {
-            idea: components["schemas"]["Idea"];
-            /** @enum {string} */
-            was: "proposed" | "kept" | "discarded" | "ticket";
-        };
-        /** @description The ideas with no score, and what scoring them may cost at most. */
-        Unscored: {
-            count: number;
-            /** @description One call a scope and twenty ideas, each of them capped. */
-            calls: number;
-            ceiling_usd: number;
-            model: string;
-            /** @description Whether a pass is scoring them now. */
-            running: boolean;
-        };
-        /**
-         * @description What the version at the top right knows: whether a newer one waits, and where to read about
-         *     it.
-         */
-        Upgrade: {
-            /** @enum {string} */
-            phase: "idle" | "waiting" | "downloading" | "installing" | "restarting" | "done" | "failed";
-            /** @description What it waits for while `waiting`; the version being installed while `installing`. */
-            detail: string;
-            error: string;
-            /** @description The version being installed, or the one the console came back on. */
-            target: string;
-            log: string[];
-            log_path: string;
-            available: boolean;
-            /** @description The installed commit and the newest one, both short. */
-            current: string;
-            latest: string;
-            /** @description The release the newest one is, on the release channel. */
-            tag: string;
-            /** @description How many commits behind the newest one, and their subjects, newest first. */
-            behind: number;
-            commits: string[];
-            /** @description The release notes, or the commits in between. */
-            notes: string;
-            /** @description Whether the console can install it itself; `manual` says why not. */
-            automatic: boolean;
-            manual: string;
-            /** @description What to type instead. */
-            command: string;
-        };
-        /** @description An update's progress, as the stream carries it. */
-        UpgradeProgress: {
-            /** @enum {string} */
-            phase: "idle" | "waiting" | "downloading" | "installing" | "restarting" | "done" | "failed";
-            /** @description What it waits for while `waiting`; the version being installed while `installing`. */
-            detail: string;
-            error: string;
-            /** @description The version being installed, or the one the console came back on. */
-            target: string;
-            log: string[];
-            log_path: string;
-        };
-        /** @description What the subscription said last, beside the line that stops the runner. */
-        Usage: {
-            windows: components["schemas"]["UsageWindow"][];
-            /** @description When it was read, in seconds since the epoch. */
-            read_at: number;
-            /** @description When it was last read at all — 0 if never; what to say when `windows` is empty. */
-            last_read: number;
-        };
-        UsageWindow: {
-            /** @enum {string} */
-            name: "five_hour" | "seven_day";
-            percent: number;
-            /** @description When it rolls over, in seconds since the epoch — 0 when it is not said. */
-            resets_at: number;
-        };
-        Validation: {
-            /** @description Whether the project has its own switches; false, the file's apply. */
-            own: boolean;
-            /** @description What applies to its tickets: its own switches, or the file's. */
-            values: components["schemas"]["ByKind"];
-            /** @description The file's, whatever the project says. */
-            global: components["schemas"]["ByKind"];
-            fields: components["schemas"]["ValidationField"][];
-        };
-        ValidationError: {
-            loc: (string | number)[];
-            msg: string;
-            type: string;
-            input?: unknown;
-            ctx?: Record<string, never>;
-        };
-        /** @description One switch of the automatic validation, worded as the global card words it. */
-        ValidationField: {
-            /** @enum {string} */
-            kind: "code" | "publication" | "writing" | "external" | "diagnostic";
-            /** @description The global setting's key, `runner.force_validated_code`. */
-            name: string;
-            label: string;
-            help: string;
-        };
-        /** @description Le coffre : ses entrées, où est sa clé, et les projets qu'une entrée peut viser. */
-        Vault: {
-            entries: components["schemas"]["VaultEntry"][];
-            key: components["schemas"]["VaultKey"];
-            projects: string[];
-            /** @description Les variables qui sont à Ponos (et tout `PONOS_*`) : jamais le nom d'une entrée, que la page refuse pendant la frappe. */
-            reserved: string[];
-            /** @description Le coffre est déverrouillé pour ce navigateur : une écriture n'a pas à redemander le mot de passe. */
-            proven: boolean;
-            /** @description Les secondes sans action après lesquelles il se reverrouille. */
-            relocks_after: number;
-        };
-        VaultChange: {
-            value?: string | null;
-            user?: string | null;
-            password?: string | null;
-            /**
-             * Format: password
-             * @default
-             */
-            confirm: string;
-            projects?: string[] | null;
-            description?: string | null;
-            expires?: string | null;
-            url?: string | null;
-        };
-        /** @description Une entrée du coffre de Ponos, sans sa valeur : aucune route ne la renvoie. */
-        VaultEntry: {
-            id: string;
-            name: string;
-            /** @enum {string} */
-            kind: "token" | "login" | "note";
-            /** @description Les variables qu'une session reçoit : le nom, ou `<NOM>_USER` et `<NOM>_PASSWORD`. */
-            variables: string[];
-            projects: string[];
-            description: string;
-            expires: string;
-            created: string;
-            updated: string;
-            /** @description La fin de la valeur, quatre caractères au plus — rien sous douze. */
-            print: string;
-            /**
-             * @description L'adresse du site de l'entrée (http ou https) : où un login se connecte — le navigateur de
-             *     Ponos ne le tape nulle part ailleurs —, où une clé se gère ou se renouvelle.
-             */
-            url: string;
-            /** @description La variable où une session reçoit cette adresse, `<NOM>_URL` — vide sans adresse. */
-            url_variable: string;
-            last_used: string;
-            last_ticket: string;
-            last_project: string;
-        };
-        VaultHistory: {
-            entries: components["schemas"]["VaultMoment"][];
-        };
-        /** @description Où la clé maîtresse est gardée — jamais la clé. */
-        VaultKey: {
-            /** @enum {string} */
-            source: "" | "keyring" | "env" | "file";
-            where: string;
-        };
-        /** @description Le coffre de ce navigateur, déverrouillé ou non, après `/api/vault/unlock` ou `/lock`. */
-        VaultLock: {
-            proven: boolean;
-            relocks_after: number;
-        };
-        VaultMoment: {
-            /** @enum {string} */
-            action: "created" | "replaced" | "projects" | "described" | "url" | "revoked" | "read" | "rotated" | "login" | "login-failed" | "login-second-factor" | "login-refused";
-            by: string;
-            ticket: string;
-            project: string;
-            /** @description Ce que l'adresse est devenue, pour `url` — vide si elle a été retirée. */
-            detail: string;
-            at: string;
-        };
-        /** @description An entry of the vault, by name — its value never leaves the machine. */
-        VaultName: {
-            name: string;
-            kind: string;
-            variables: string[];
-            projects: string[];
-        };
-        VaultNew: {
-            value?: string | null;
-            user?: string | null;
-            password?: string | null;
-            /**
-             * Format: password
-             * @default
-             */
-            confirm: string;
-            /** @default  */
-            name: string;
-            /** @default token */
-            kind: string;
-            projects?: string[] | null;
-            /** @default  */
-            description: string;
-            /** @default  */
-            expires: string;
-            /** @default  */
-            url: string;
-        };
-        VaultRevoke: {
-            /**
-             * Format: password
-             * @default
-             */
-            confirm: string;
-        };
-        VaultUnlock: {
-            /**
-             * Format: password
-             * @default
-             */
-            password: string;
         };
         VersionCount: {
             /** @description « Opus 5.6 » — see `models.version_label`; "" when no model was recorded. */
@@ -6828,39 +11108,71 @@ export interface components {
             /** @description Of those tickets, the ones where a run of this version ended blocked or failed. */
             blocked: number;
         };
-        /** @description A ticket of the queue, and why it waits. */
-        Waiting: {
-            ticket: string;
-            title: string;
-            project: string;
-            /** @description `places`, `project`, `after`, `date`, `credits`, `reserve` or `paused`. */
-            why: string;
-            detail: string;
-        };
         Week: {
             week: string;
             counts: {
                 [key: string]: number;
             };
         };
-        Words: {
-            en: string;
-            fr: string;
+        /** @description An archive read: the preview of an import, or what the import did. */
+        Imported: {
+            applied: boolean;
+            /** @enum {string} */
+            mode: "merge" | "replace";
+            format: number;
+            /** @description The version that wrote the archive. */
+            ponos: string;
+            created: string;
+            /** @description The categories the archive holds. */
+            available: string[];
+            /** @description The ones imported — or, in a preview, that would be. */
+            chosen: string[];
+            categories: components["schemas"]["TransferCategory"][];
+            /** @description The copy of `ponos.db` taken before replacing, or empty. */
+            backup: string;
+            secrets: components["schemas"]["SecretsToType"];
         };
-        /** @description `worktime` on a ticket: how long Ponos worked on it — see `worktime.py`. */
-        WorkTime: {
-            /** @description Seconds of work, as of the moment the ticket was read. */
-            work: number;
-            /** @description Seconds waited on a question, a block or credit. */
-            paused: number;
-            sessions: number;
-            /** @description Whether a session is working on it now: the clock goes. */
-            running: boolean;
-            /**
-             * @description Why the clock is stopped, if it is: `question`, `blocked` or `credit`.
-             * @enum {string}
-             */
-            pause: "" | "question" | "blocked" | "credit";
+        SecretName: {
+            /** @description The key of `config.toml` it answers, `table.key`. */
+            setting: string;
+            /** @description The name it is kept under, in the vault or the environment. */
+            name: string;
+        };
+        /** @description What has to be typed again after an import: names, never values. */
+        SecretsToType: {
+            vault: components["schemas"]["VaultName"][];
+            own: string[];
+            config: components["schemas"]["SecretName"][];
+        };
+        /** @description What one category of an archive holds, and what the import made of it. */
+        TransferCategory: {
+            /** @enum {string} */
+            key: "settings" | "projects" | "context" | "memories" | "goals" | "schedules" | "ideas" | "skills" | "tickets" | "conversations";
+            /** @description Items of it in the archive. */
+            count: number;
+            /** @description Written — or, in a preview, that would be. */
+            imported: number;
+            /** @description Already here, identical. */
+            ignored: number;
+            /** @description Already here and different: left as they are when merging, by name. */
+            conflicts: string[];
+        };
+        /** @description An entry of the vault, by name — its value never leaves the machine. */
+        VaultName: {
+            name: string;
+            kind: string;
+            variables: string[];
+            projects: string[];
+        };
+        /** @description One execution launched from a ticket, as its page lists it. */
+        TicketWorkflowRun: {
+            id: string;
+            /** @enum {string} */
+            status: "running" | "done" | "failed" | "stopped";
+            created: string;
+            ended: string;
+            workflow: string;
+            name: string;
         };
         Workflow: {
             id: string;
@@ -7002,10 +11314,6 @@ export interface components {
         Workflows: {
             workflows: components["schemas"]["Workflow"][];
         };
-        Worktree: {
-            name: string;
-            size: number;
-        };
     };
     responses: never;
     parameters: never;
@@ -7014,6232 +11322,4 @@ export interface components {
     pathItems: never;
 }
 export type $defs = Record<string, never>;
-export interface operations {
-    me_api_me_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Me"];
-                };
-            };
-        };
-    };
-    account_list_api_accounts_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Accounts"];
-                };
-            };
-        };
-    };
-    ticket_audit_api_tickets__ticket_id__audit_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Audit"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    state_api_state_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RunnerState"];
-                };
-            };
-        };
-    };
-    desktop_api_desktop_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Desktop"];
-                };
-            };
-        };
-    };
-    runner_pause_api_runner_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Halt"];
-                };
-            };
-        };
-    };
-    pause_runner_api_runner_pause_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Halting"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Halt"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    resume_runner_api_runner_resume_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Halt"];
-                };
-            };
-        };
-    };
-    board_api_board_get: {
-        parameters: {
-            query?: {
-                closed?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Board"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    recent_notifications_api_notifications_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Bell"];
-                };
-            };
-        };
-    };
-    projects_api_projects_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Projects"];
-                };
-            };
-        };
-    };
-    create_project_api_projects_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Project"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    projects_check_api_projects_check_get: {
-        parameters: {
-            query?: {
-                repository?: string;
-                path?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectCheck"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    project_api_projects__project_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                project_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    save_project_api_projects__project_id__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                project_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    project_brief_api_projects__project_id__brief_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                project_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectBrief"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    project_settings_api_projects__project_id__settings_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                project_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectSettings"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    save_project_settings_api_projects__project_id__settings_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                project_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectSettings"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    project_notes_api_projects__project_id__notes_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                project_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectNotes"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    save_project_notes_api_projects__project_id__notes_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                project_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectNotes"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    project_image_api_projects__project_id__image__slot__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                project_id: string;
-                slot: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_project_image_api_projects__project_id__image__slot__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                project_id: string;
-                slot: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Pictures"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    file_api_files__file_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                file_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    context_api_context_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Context"];
-                };
-            };
-        };
-    };
-    save_context_api_context_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Text"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ContextSaved"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    schedules_api_schedules_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Schedules"];
-                };
-            };
-        };
-    };
-    create_schedule_api_schedules_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScheduleNamed"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    schedule_activity_api_schedules__schedule_id__activity_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                schedule_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScheduleActivity"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    schedule_api_schedules__schedule_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                schedule_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScheduleDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    save_schedule_api_schedules__schedule_id__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                schedule_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScheduleSaved"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    goals_api_goals_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Goals"];
-                };
-            };
-        };
-    };
-    create_goal_api_goals_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GoalCreated"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_goal_api_goals__goal_id__delete_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                goal_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GoalNamed"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    save_goal_api_goals__goal_id__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                goal_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GoalSaved"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    workflows_api_workflows_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Workflows"];
-                };
-            };
-        };
-    };
-    create_workflow_api_workflows_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    workflow_api_workflows__workflow_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                workflow_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    save_workflow_api_workflows__workflow_id__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                workflow_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_workflow_api_workflows__workflow_id__delete_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                workflow_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowNamed"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    launch_workflow_api_workflows__workflow_id__launch_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                workflow_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowLaunched"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    launch_ticket_workflow_api_tickets__ticket_id__workflows_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowLaunched"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    workflow_run_api_workflow_runs__run_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                run_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowRun"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    stop_workflow_run_api_workflow_runs__run_id__stop_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                run_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowRun"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ideas_api_ideas_get: {
-        parameters: {
-            query?: {
-                project?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Ideas"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_idea_api_ideas_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Idea"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ideas_all_api_ideas_all_get: {
-        parameters: {
-            query?: {
-                project?: string;
-                scope?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IdeaList"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ideas_schedule_api_ideas_schedule_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IdeasPlan"];
-                };
-            };
-        };
-    };
-    save_ideas_schedule_api_ideas_schedule_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IdeasPlan"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ideas_unscored_api_ideas_unscored_get: {
-        parameters: {
-            query?: {
-                project?: string;
-                scope?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Unscored"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    activity_journal_api_activity_get: {
-        parameters: {
-            query?: {
-                project?: string;
-                type?: string;
-                since?: string;
-                until?: string;
-                page?: number;
-                per_page?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Activity"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    history_api_history_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["History"];
-                };
-            };
-        };
-    };
-    disk_api_disk_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Disk"];
-                };
-            };
-        };
-    };
-    health_api_health_get: {
-        parameters: {
-            query?: {
-                fresh?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HealthReport"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    statistics_api_statistics_get: {
-        parameters: {
-            query?: {
-                from?: string;
-                to?: string;
-                project?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Statistics"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    spending_api_spending_csv_get: {
-        parameters: {
-            query?: {
-                from?: string;
-                to?: string;
-                month?: string;
-                project?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    chat_api_chat_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Chat"];
-                };
-            };
-        };
-    };
-    chat_sessions_api_chat_sessions_get: {
-        parameters: {
-            query?: {
-                q?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatSessions"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    chat_models_api_chat_models_get: {
-        parameters: {
-            query?: {
-                id?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatModels"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    conversation_api_chat__identifier__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Chat"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    send_chat_api_chat__identifier__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Sent"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatState"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    chat_thread_api_chat__identifier__agui_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatThread"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    run_chat_api_chat__identifier__agui_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["RunAgentInput"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatState"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    settings_api_settings_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Settings"];
-                };
-            };
-        };
-    };
-    save_settings_api_settings_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Saved"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    mcp_api_mcp_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["McpOverview"];
-                };
-            };
-        };
-    };
-    all_triggers_api_triggers_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Triggers"];
-                };
-            };
-        };
-    };
-    create_trigger_api_triggers_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TriggerCreated"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    mcp_servers_api_mcp_servers_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["McpServers"];
-                };
-            };
-        };
-    };
-    settings_folder_api_settings_folder_get: {
-        parameters: {
-            query?: {
-                path?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Folder"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    setup_summary_api_setup_summary_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SetupSummary"];
-                };
-            };
-        };
-    };
-    setup_claude_api_setup_claude_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ClaudeLogin"];
-                };
-            };
-        };
-    };
-    setup_github_api_setup_github_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SetupGithub"];
-                };
-            };
-        };
-    };
-    setup_projects_api_setup_projects_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectChoices"];
-                };
-            };
-        };
-    };
-    setup_demo_api_setup_demo_get: {
-        parameters: {
-            query?: {
-                id?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Demo"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    setup_start_demo_api_setup_demo_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TicketCreated"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    setup_doctor_api_setup_doctor_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Doctor"];
-                };
-            };
-        };
-    };
-    github_status_api_github_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Github"];
-                };
-            };
-        };
-    };
-    estimate_api_estimate_get: {
-        parameters: {
-            query?: {
-                project?: string;
-                type?: string;
-                subtype?: string;
-                model?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Estimated"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ticket_api_tickets__ticket_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TicketDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ticket_preview_api_tickets__ticket_id__previews__name__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-                name: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ticket_talk_api_tickets__ticket_id__talk_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Talk"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    tell_ticket_api_tickets__ticket_id__talk_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Spoken"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Message"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ticket_decision_api_tickets__ticket_id__decision_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Decision"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    decide_ticket_api_tickets__ticket_id__decision_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Chosen"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Decided"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ticket_runs_api_tickets__ticket_id__runs_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Runs"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ticket_transitions_api_tickets__ticket_id__transitions_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Transitions"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    run_steps_api_runs__run__steps_get: {
-        parameters: {
-            query?: {
-                before?: string;
-                after?: string;
-                limit?: string;
-            };
-            header?: never;
-            path: {
-                run: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RunSteps"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    fork_run_api_runs__run__fork_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                run: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Branch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Forked"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    logs_api_logs_get: {
-        parameters: {
-            query?: {
-                ticket?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Logs"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    service_log_api_service_log_get: {
-        parameters: {
-            query?: {
-                lines?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ServiceLog"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    log_api_logs__name__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                name: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LogSteps"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    setup_done_api_setup_done_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Ok"];
-                };
-            };
-        };
-    };
-    setup_provider_api_setup_provider_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProviderChecked"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    setup_channels_api_setup_channels_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChannelsProvisioned"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    github_connect_api_github_connect_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Organisation"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GithubManifest"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    github_token_api_github_token_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GithubTokenSaved"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    github_token_forget_api_github_token_forget_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GithubTokenForgotten"];
-                };
-            };
-        };
-    };
-    github_disconnect_api_github_disconnect_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Slug"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GithubDisconnected"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    vault_entries_api_vault_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Vault"];
-                };
-            };
-        };
-    };
-    vault_create_api_vault_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["VaultNew"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VaultEntry"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    vault_unlock_api_vault_unlock_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["VaultUnlock"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VaultLock"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    vault_lock_api_vault_lock_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VaultLock"];
-                };
-            };
-        };
-    };
-    vault_history_api_vault__entry_id__history_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                entry_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VaultHistory"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    vault_change_api_vault__entry_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                entry_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["VaultChange"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VaultEntry"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    vault_revoke_api_vault__entry_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                entry_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["VaultRevoke"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VaultEntry"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    browser_state_api_browser_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Browser"];
-                };
-            };
-        };
-    };
-    browser_reset_api_browser_reset_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["BrowserReset"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Browser"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    browser_open_api_browser_live_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["BrowserOpen"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BrowserOpened"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    browser_screen_api_browser_live__identifier__screen_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    browser_act_api_browser_live__identifier__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["BrowserAction"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Ok"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    invite_api_invitations_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Invite"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Invited"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    withdraw_invitation_api_invitations__number__delete_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                number: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Ok"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    change_role_api_accounts__number__role_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                number: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Role"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Account"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_account_api_accounts__number__delete_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                number: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Account"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_ticket_api_tickets_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["NewTicket"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TicketCreated"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_ticket_scheduled_api_tickets__ticket_id__scheduled_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Scheduled"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TicketScheduled"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_ticket_after_api_tickets__ticket_id__after_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["After"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TicketAfter"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_ticket_on_api_tickets__ticket_id__on_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["On"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TicketOn"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_ticket_result_api_tickets__ticket_id__result_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Text"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TicketResult"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    revise_ticket_api_tickets__ticket_id__revise_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Text"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Decided"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_ticket_priority_api_tickets__ticket_id__priority_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TicketPriority"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_ticket_model_api_tickets__ticket_id__model_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TicketModel"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_ticket_effort_api_tickets__ticket_id__effort_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TicketEffort"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_ticket_validation_api_tickets__ticket_id__validation_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TicketValidation"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_ticket_goal_api_tickets__ticket_id__goal_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TicketGoal"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_ticket_project_api_tickets__ticket_id__project_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TicketProject"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    launch_ticket_api_tickets__ticket_id__launch_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Launch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Launched"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_ticket_status_api_tickets__ticket_id__status_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Move"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Moved"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    command_api_command_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Line"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CommandAccepted"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    new_chat_api_chat_new_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["NewChat"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatState"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    remove_chat_attachment_api_chat__identifier__attachments__file__remove_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: string;
-                file: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Detached"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    keep_chat_attachment_api_chat__identifier__attachments__file__keep_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: string;
-                file: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LibraryKept"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    send_queue_api_chat__identifier__queue_send_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatState"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    discard_queue_api_chat__identifier__queue_discard_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatState"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    remove_queued_api_chat__identifier__queue__waiting__remove_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: string;
-                waiting: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatState"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    edit_queued_api_chat__identifier__queue__waiting__edit_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: string;
-                waiting: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Sent"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatState"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    stop_chat_api_chat__identifier__stop_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatState"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    read_chat_api_chat__identifier__read_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatState"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    choose_chat_model_api_chat__identifier__model_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Model"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatState"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    rename_chat_session_api_chat__identifier__rename_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Title"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatState"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    link_chat_session_api_chat__identifier__project_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ProjectLink"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatState"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_chat_session_api_chat__identifier__delete_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Deleted"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    revoke_trigger_api_triggers__hook_id__revoke_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                hook_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TriggerRevoked"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_project_api_projects__project_id__delete_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                project_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectDeleted"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    export_api_export_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ExportAsked"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    memories_api_memories_get: {
-        parameters: {
-            query?: {
-                scope?: string;
-                kind?: string;
-                status?: string;
-                search?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Memories"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    memory_add_api_memories_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Memories"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    memory_import_api_memories_import_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemoriesImported"];
-                };
-            };
-        };
-    };
-    memory_options_api_memories_options_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Memories"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    memory_change_api_memories__identifier__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Memories"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    memory_delete_api_memories__identifier__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Memories"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    memory_decide_api_memories__identifier___action__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: number;
-                action: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Memories"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    library_files_api_library_get: {
-        parameters: {
-            query?: {
-                project?: string;
-                tag?: string;
-                search?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Library"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    library_change_api_library__identifier__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Library"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    library_delete_api_library__identifier__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Library"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    skills_list_api_skills_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Skills"];
-                };
-            };
-        };
-    };
-    skill_add_api_skills_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SkillOpened"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    skill_import_api_skills_import_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SkillOpened"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    skill_open_api_skills__identifier__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SkillOpened"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    skill_change_api_skills__identifier__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SkillOpened"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    skill_delete_api_skills__identifier__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Ok"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    skill_attach_api_skills__identifier__files_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SkillOpened"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    skill_detach_api_skills__identifier__file_delete: {
-        parameters: {
-            query: {
-                path: string;
-            };
-            header?: never;
-            path: {
-                identifier: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SkillOpened"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    launch_schedule_api_schedules__schedule_id__launch_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                schedule_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScheduleLaunched"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_schedule_api_schedules__schedule_id__delete_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                schedule_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScheduleNamed"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    generate_ideas_api_ideas_generate_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ProjectLink"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Found"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    score_ideas_api_ideas_score_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Scope"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Unscored"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    undo_idea_api_ideas_undo_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Scope"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Undone"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    edit_idea_api_ideas__number__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                number: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Idea"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    keep_idea_api_ideas__number__keep_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                number: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Idea"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    discard_idea_api_ideas__number__discard_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                number: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Idea"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ticket_idea_api_ideas__number__ticket_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                number: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Idea"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reopen_idea_api_ideas__number__reopen_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                number: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Idea"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    clean_disk_api_disk_clean_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Cleaned"];
-                };
-            };
-        };
-    };
-    fix_health_api_health_fix_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HealthFixed"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    test_mcp_api_mcp_test_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Probe"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["McpTest"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    push_state_api_push_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Push"];
-                };
-            };
-        };
-    };
-    orca_state_api_orca_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Orca"];
-                };
-            };
-        };
-    };
-    orca_switch_api_orca_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OrcaSwitch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Orca"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    push_subscribe_api_push_subscribe_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Subscribed"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Push"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    push_unsubscribe_api_push_unsubscribe_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Endpoint"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Push"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    push_test_api_push_test_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Endpoint"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PushSent"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    read_notifications_api_notifications_read_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Read"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Bell"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    refresh_api_refresh_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Ok"];
-                };
-            };
-        };
-    };
-    login_api_login_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Ok"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    accept_invitation_api_invite_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Ok"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    setup_state_api_setup_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SetupState"];
-                };
-            };
-        };
-    };
-    claim_api_setup_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Claimed"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_api_update_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UpgradeProgress"];
-                };
-            };
-        };
-    };
-    cancel_update_api_update_cancel_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UpgradeProgress"];
-                };
-            };
-        };
-    };
-    events_api_events_get: {
-        parameters: {
-            query?: {
-                after?: string;
-                board?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Stream"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    upload_api_chat__identifier__attachments_post: {
-        parameters: {
-            query?: {
-                name?: string;
-            };
-            header?: never;
-            path: {
-                identifier: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Attached"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    library_upload_api_library_upload_post: {
-        parameters: {
-            query?: {
-                name?: string;
-                description?: string;
-                tags?: string;
-                projects?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LibraryKept"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    import_archive_api_import_post: {
-        parameters: {
-            query?: {
-                categories?: string;
-                mode?: string;
-                apply?: boolean;
-                confirm?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Imported"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    library_file_api_library__identifier__file_get: {
-        parameters: {
-            query?: {
-                download?: string;
-            };
-            header?: never;
-            path: {
-                identifier: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    transcribe_api_chat_transcribe_post: {
-        parameters: {
-            query?: {
-                lang?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Transcribed"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    attachment_api_chat_attachments__identifier__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                identifier: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    machine_state_api_machine_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MachineState"];
-                };
-            };
-        };
-    };
-    machine_open_api_machine_open_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["MachineOpen"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MachinePass"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    machine_release_api_machine_profiles__name__release_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                name: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Ok"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    machine_unblock_api_machine_unblock__ticket_id__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["MachineUnblock"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MachineUnblocking"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    machine_unblock_keep_api_machine_unblock__ticket_id__keep_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Ok"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    machine_unblock_done_api_machine_unblock__ticket_id__done_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Decided"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    machine_unblock_cancel_api_machine_unblock__ticket_id__cancel_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                ticket_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Ok"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-}
+export type operations = Record<string, never>;

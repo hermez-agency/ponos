@@ -2,9 +2,9 @@ import { expect, test } from "@playwright/test"
 
 /* The version at the top right, the day a newer one is waiting.
  *
- * `e2e/console.py` leaves a check behind that found a commit newer than this
+ * `e2e/console.ts` leaves a check behind that found a commit newer than this
  * checkout, so the badge offers it. What is tested stops at the dialog: the
- * update itself is `web/upgrade.py`'s, held by `tests/run.py` — and clicking
+ * update itself is `server/upgrade.ts`'s, held by `test/upgrade.test.ts` — and clicking
  * it here would point `git reset` at the checkout running the tests.
  */
 
@@ -34,16 +34,10 @@ test("a newer version turns the version into a button that asks before updating"
   const dialog = page.getByRole("dialog")
   await expect(dialog.getByRole("heading", { name: "Update Ponos" })).toBeVisible()
   await expect(dialog).toContainText("→ ffffffff")
-  if (process.env.PONOS_E2E_CONSOLE === "python") {
-    await expect(dialog.getByRole("button", { name: "Update now" })).toBeVisible()
-    // Asking is all a click does: cancelled, nothing has started.
-    await dialog.getByRole("button", { name: "Cancel" }).click()
-  } else {
-    // A checkout is no installation the rewritten Ponos replaces: it says what to type instead.
-    await expect(dialog).toContainText("ponos update")
-    await expect(dialog.getByRole("button", { name: "Update now" })).toBeHidden()
-    await dialog.getByRole("button", { name: "Close" }).last().click()
-  }
+  // A checkout is no installation the rewritten Ponos replaces: it says what to type instead.
+  await expect(dialog).toContainText("ponos update")
+  await expect(dialog.getByRole("button", { name: "Update now" })).toBeHidden()
+  await dialog.getByRole("button", { name: "Close" }).last().click()
   await expect(dialog).toBeHidden()
   await expect(badge).toBeVisible()
 })

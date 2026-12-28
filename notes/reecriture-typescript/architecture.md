@@ -11,7 +11,8 @@ avec sa raison.
 - **Node 24.15 ou plus**, SQLite par `node:sqlite`, sans module natif à compiler.
 - `core` et `chat` sont partagés avec Ponos Chat par une **dépendance git figée sur un commit**,
   sans npm ni release.
-- Le Python reste le produit livré jusqu'à la bascule. Le nouveau code refuse son état.
+- Le Python était le produit livré jusqu'à la bascule ; PON-883 l'a retiré, et sa dernière version est le tag `v1.1.0`. Ce
+  que cette page dit des comparaisons avec lui décrit le portage : ses réponses sont gardées en instantanés.
 
 ## Le découpage
 
@@ -35,8 +36,6 @@ avec sa raison.
   et l'exécute là où rien de Node n'existe.
 - **`packages/*` et les deux apps Node se compilent avec `tsc -b`** vers `dist/` ; les apps
   importent ce `dist`, le même que reçoit un projet extérieur. La console se construit avec Vite.
-- **`frontend/` n'est plus que la coquille de la console livrée** (PON-873) : ses pages sont dans
-  `apps/console`, et il les construit pour Python. Il part à la bascule.
 
 ## Ce qui remplace les bibliothèques Python
 
@@ -106,7 +105,7 @@ chaque route dans son fil. Le démon et la console étant séparés, ils ne se b
 
 **Les migrations du Python ne sont pas réécrites.** Une base déjà à jour s'ouvre sans être touchée,
 une base neuve reçoit le schéma d'arrivée d'un coup (`baseline.ts`) avec le nom de toutes les
-migrations passées, et les migrations du TypeScript (`MIGRATIONS`, vide jusqu'à la bascule) prennent
+migrations passées, et les migrations du TypeScript (`MIGRATIONS`, encore vide) prennent
 la suite, une copie du fichier faite avant. Une base plus ancienne est refusée : c'est au Python de
 la mettre à jour avant la bascule. Porter 72 migrations que toutes les installations ont passées
 aurait été du code écrit pour ne jamais servir.
@@ -150,10 +149,10 @@ testé (`apps/daemon/src/control.ts`).
   répond 404 aux méthodes que l’adresse ne prend pas. Sans lui, Start dessinerait une page.
 - **Un seul bundle pour les routes et la porte**, `src/server.ts` : `serve` en sort. Construits à
   part, une erreur levée par l’un ne serait pas de la classe que l’autre attend.
-- **Le contrat** (`test/contract.test.ts`) lance la console Python et la console construite sur un
-  même tableau jetable, leur pose les mêmes questions et compare statut, en-têtes et corps. Une
-  route portée y ajoute sa ligne, avec le statut attendu : deux consoles qui refusent tout se
-  ressemblent aussi. `test/door.test.ts` porte les cas qui demandent d’avancer l’horloge.
+- **Le contrat** (`test/contract.test.ts`) pose à la console construite, sur un tableau jetable, les questions
+  posées à la console Python quand les deux tournaient, et compare statut, en-têtes et corps à ses
+  réponses gardées. Une route y ajoute sa ligne, avec le statut attendu : deux refus se ressemblent
+  aussi. `test/door.test.ts` porte les cas qui demandent d’avancer l’horloge.
 
 ## Écrire depuis la console, et le direct
 
@@ -204,17 +203,11 @@ Toujours dans `apps/console/src/server/` (PON-872).
   tiré au hasard est apparié avec celui d’en face (`test/twins.ts`). `test/stream.test.ts` coupe le
   flux et le reprend, des deux côtés.
 
-## Les pages : une source, deux builds
+## Les pages
 
-Écrit par PON-873. Les pages, leurs tests et leurs outils sont dans `apps/console` ; deux builds en
-sortent, et `bundle.ts` tient ce qu’ils partagent (alias, service worker, découpage).
-
-| | Le livré | Le nouveau |
-| --- | --- | --- |
-| Build | `frontend/`, vers `src/ponos/web/static` | `apps/console`, vers `dist/` |
-| Entrée | `src/main.tsx` | TanStack Start : `src/routes/`, `src/router.tsx` |
-| Serveur | `web/app.py` | `src/server/` |
-| Ce qui est dessiné | `Page`, dans `src/page.tsx` | la même |
+Écrit par PON-873. Les pages, leurs tests et leurs outils sont dans `apps/console` ; TanStack Start les
+construit vers `dist/` (`src/routes/`, `src/router.tsx`), et `bundle.ts` tient les alias, le service worker et
+le découpage. Jusqu’à PON-883, un second build les donnait au serveur Python.
 
 - **Le serveur n’envoie que le document.** Tout ce qu’une page montre dépend du navigateur (langue,
   thème, colonnes) et du flux : les routes sont en `ssr: false`, et `drawn.tsx` retire les pages du
@@ -232,22 +225,8 @@ sortent, et `bundle.ts` tient ce qu’ils partagent (alias, service worker, déc
 - **Deux `tsconfig`.** Les pages gardent `strict`, avec lequel elles ont été écrites ;
   `noUncheckedIndexedAccess` et `exactOptionalPropertyTypes` y feraient 331 erreurs, à corriger pour
   elles-mêmes et non au détour d’un déménagement. Le serveur a les deux (`tsconfig.server.json`).
-- **Tailwind et le dédoublonnage partent de la racine du build**, qui n’est pas la même des deux
-  côtés. `index.css` nomme donc sa source, et `frontend/package.json` déclare les paquets de `DEDUPE`.
-  Sans cela, la feuille livrée perd 680 classes et les icônes viennent en double.
-- **Les tests e2e se passent devant les deux** : `PONOS_E2E_CONSOLE=python` pour la livrée, la
-  nouvelle sinon. Tant qu’il manque des routes, `e2e/bridge.ts` met la console Python derrière la
-  nouvelle : une adresse de l’API pour laquelle celle-ci n’a pas de route est demandée à l’autre, sur le même
-  tableau jetable. Une route portée est donc testée le jour où elle arrive. Il joint aussi les deux flux,
-  et `behind.py` fait relire la base à la console Python à chaque fois : elle n’est plus seule à
-  écrire. Ce que la nouvelle console demande au démon (trouver des idées, répondre à une conversation), le pont y répond avec
-  le code du démon, sur son socket et sans planificateur : aucun ticket de ces tableaux n’est lancé.
-  Ce pont ne sert qu’aux tests, et disparaît avec la dernière route.
-
-**Le poids du premier chargement** (JavaScript et CSS, compressés) : 507,8 ko pour la console livrée,
-comme avant le déménagement, et 522,0 ko pour la nouvelle. Les 14 ko de plus sont la partie de
-TanStack Start qui tourne dans le navigateur (`router` 35,1 → 46,5 ko, `start` 0,4 → 2,8 ko) ; les pages
-pèsent pareil.
+- **`index.css` nomme la source de Tailwind**, qui la chercherait sinon depuis la racine de qui construit.
+- **Le poids du premier chargement** a un budget (`test/pages.test.ts`) : TanStack Start y compte pour 14 ko.
 
 ## Ce que Node ne sait pas faire seul
 
@@ -509,21 +488,11 @@ réécriture qui sert au produit livré.
 ## Versions, lint, tests, CI
 
 - pnpm est à la version de `package.json` (`packageManager`), avec un seul `pnpm-lock.yaml`. Les
-  versions sont exactes, écrites une fois dans le `catalog`, pour les deux builds de la console :
+  versions sont exactes, écrites une fois dans le `catalog` :
   deux React dans une page ne marchent pas.
 - TypeScript strict, avec `noUncheckedIndexedAccess` et `exactOptionalPropertyTypes`, sauf pour les
-  pages de la console (« Les pages : une source, deux builds »).
-- `pnpm run check` dit ce que dit la CI. Le job `typescript` ne tourne que si la réécriture a
-  changé, à côté des jobs Python, dont aucun n'a été rallongé.
-- Un changement du lockfile lance aussi les tests de la console livrée : le lockfile est commun, et
-  c'est elle qu'il pourrait changer.
-
-## Le passage de `frontend/` à pnpm
-
-Les 1 396 modules de la console construite sont les mêmes avec npm et avec pnpm. Le bundle n'est
-pas identique à l'octet : npm installait deux copies de `lucide-react@0.577.0`, une par paquet qui
-la demande, et pnpm une seule. Le premier chargement y perd 1,3 ko d'icônes en double ; l'ordre de
-quelques modules change, et avec lui les empreintes dans les noms de fichiers.
+  pages de la console (« Les pages »).
+- `pnpm run check` dit ce que dit la CI.
 
 ## Le garde-fou de l'état
 

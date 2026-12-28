@@ -124,7 +124,7 @@ them on the program's normal path:
   EOF
   ```
 
-  This repository requires `core (3.11)`, `core (3.13)`, `quality`, `frontend` and `image`.
+  This repository requires `quality`, `frontend` and `image`.
 
 One thing to know: by default the runner starts the session with
 `permission_mode = "bypassPermissions"`, because a session with nobody to ask cannot ask,

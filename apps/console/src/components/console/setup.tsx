@@ -49,7 +49,7 @@ export const SetupSummary = (props: React.ComponentProps<typeof SummaryCard>) =>
 /* The first connection, in steps.
  *
  * Drawn instead of the console when the server marks the page `data-setup`
- * (see `main.tsx`): on a console nobody has claimed, to anybody — the bundle is
+ * (see `page.tsx`): on a console nobody has claimed, to anybody — the bundle is
  * no secret, and what it asks first is the code, the email and the password —
  * and on `/setup` to somebody already in, which is where a console claimed from
  * the environment lands until it has a board.

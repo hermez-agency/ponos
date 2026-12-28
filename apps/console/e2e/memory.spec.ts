@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test"
  * read by nobody until accepted, a refused one stays out, a memory is added,
  * filtered, searched, edited and deleted, and a memory that came from a ticket
  * leads back to it. The console is seeded with one kept fact and two proposals
- * (`e2e/console.py`, `memory_of`).
+ * (`e2e/console.ts`, `memoryOf`).
  */
 
 const MEMORY = "/?view=console/context/read/context/memory"

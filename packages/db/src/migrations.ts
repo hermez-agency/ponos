@@ -13,10 +13,9 @@
  * throws leaves the file as it was, and of two processes starting together the second
  * finds nothing left to do.
  *
- * **While the Python is delivered, `MIGRATIONS` stays empty.** It refuses a file that has
- * been through a migration it does not know, and going back to it is what the shared file
- * is for: until the switch a change of the tables is written in `db.py`, then
- * `scripts/db_schema.py` run.
+ * **The first one ends the way back.** The Python refuses a file that has been through a
+ * migration it does not know: from there `ponos update --back` has only the copy made at the
+ * crossing to return to. A change of the tables is written here, and in `schema.ts`.
  *
  * **A file newer than the code is refused, not read**: an old runner would write into
  * tables it does not know the shape of.
@@ -39,7 +38,7 @@ export interface Migration {
   up: (client: DatabaseSync) => void
 }
 
-/** Appended to, never edited. Empty until the switch: see above. */
+/** Appended to, never edited. The first closes the way back to the Python: see above. */
 export const MIGRATIONS: readonly Migration[] = []
 
 /** The version of a file this code has brought up to date. */

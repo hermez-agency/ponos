@@ -47,7 +47,7 @@ test("the open curve starts from the board as it stood, and ends on it", () => {
   const tickets = [
     card("old", "blocked", "07-01", { project: "Opoil" }),
     card("gone", "done", "07-01", { edited: stamp("09-03") }),
-    card("quick", "done", "09-02", { edited: stamp("09-02", "18:00") }),
+    card("quick", "done", "09-02", { edited: stamp("09-02", "10:00") }),
     card("new", "ready", "09-04", { project: "Opoil" }),
     card("failed", "failed", "09-04", { project: "ponos" }),
   ]

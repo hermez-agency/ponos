@@ -10,9 +10,8 @@
  * the board the audit of November 2026 measured. Each column draws its first
  * page; `--whole` opens every one of them to its last card first, the way
  * "Show more" does, for what a board drawn whole costs. The same throwaway
- * set-up (a throwaway `ponos.db`, `ponos service run` from this checkout on
- * `src/ponos/web/static` as the last `pnpm run build` left it, headless Chrome
- * over the DevTools protocol), the same promise: nothing of yours is read or
+ * set-up (a throwaway `ponos.db`, `ponos service run` as the last `pnpm run
+ * build` of this checkout left it, headless Chrome over the DevTools protocol), the same promise: nothing of yours is read or
  * written.
  *
  * The mouse is the protocol's (`Input.dispatchMouseEvent`), not a script's
@@ -27,12 +26,14 @@
  *   window drawn  from the press to the ticket's window in the page
  */
 
-import { spawn, execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { writeMany } from '../apps/console/demo/boards.ts';
+import { openStage } from '../apps/console/demo/stage.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -52,38 +53,11 @@ const TOKEN = 'measure-board';
 const WINDOW_TIMEOUT = 15_000;
 
 const scratch = mkdtempSync(join(tmpdir(), 'ponos-measure-'));
-const config = join(scratch, 'config.toml');
-mkdirSync(join(scratch, 'workspace'));
-writeFileSync(
-  config,
-  `[runner]\nworkspace_root = "${join(scratch, 'workspace')}"\n\n[web]\nport = ${SERVER_PORT}\ntoken = "${TOKEN}"\n`,
-);
 
 /* -- the board -------------------------------------------------------------- */
 
-const seed = `
-import datetime, json, sys
-from ponos import config, db, ledger, pages
-
-settings = config.BoardNames()
-board = ledger.Ledger(pages.Pages(settings), settings)
-board.workspace(settings)
-prop = settings.prop
-projects = [board.create_row("projects", f"Projet {i}", {"Repository": f"user/repo-{i}"}) for i in range(6)]
-spread = json.loads(sys.argv[1]) | {"done": ${DONE}}
-now = datetime.datetime.now(datetime.timezone.utc)
-i = 0
-for status, count in spread.items():
-    for _ in range(count):
-        page = board.create_row("tickets", f"Ticket numéro {i}", {prop("status"): status, prop("project"): [projects[i % 6]]})
-        board.replace_markdown(page, "Un ticket de mesure.")
-        with db.transaction() as connection:
-            connection.execute("UPDATE tickets SET edited_at = ? WHERE id = ?", ((now - datetime.timedelta(hours=i)).isoformat(timespec="seconds"), page))
-        i += 1
-`;
-execFileSync('python3', ['-c', seed, JSON.stringify(SPREAD)], {
-  env: { ...process.env, PYTHONPATH: join(root, 'src'), XDG_STATE_HOME: join(scratch, 'state') },
-});
+const write = (seed) => writeMany(seed, Object.entries({ ...SPREAD, done: DONE }).flatMap(([status, count]) => Array(count).fill(status)));
+const { base, server } = await openStage(join(scratch, 'stage'), { port: SERVER_PORT, token: TOKEN, write });
 
 /* -- the server and the browser --------------------------------------------- */
 
@@ -95,16 +69,6 @@ const stop = () => {
 };
 process.on('exit', stop);
 
-const server = spawn('python3', ['-m', 'ponos', 'service', 'run', '--port', String(SERVER_PORT)], {
-  cwd: root,
-  env: {
-    ...process.env,
-    PYTHONPATH: join(root, 'src'),
-    PONOS_CONFIG: config,
-    XDG_STATE_HOME: join(scratch, 'state'),
-  },
-  stdio: 'ignore',
-});
 children.push(server);
 
 const chrome = spawn(
@@ -135,8 +99,6 @@ async function until(check, what, timeout = 30_000) {
   }
 }
 
-const base = `http://127.0.0.1:${SERVER_PORT}`;
-await until(() => fetch(`${base}/`).then((answer) => answer.status < 500), 'the console');
 const target = await until(
   () =>
     fetch(`http://127.0.0.1:${CHROME_PORT}/json/list`)

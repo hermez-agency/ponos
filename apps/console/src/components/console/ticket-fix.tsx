@@ -12,7 +12,7 @@ import type { Ticket } from "@/lib/types"
  * `decisions.py`, which writes the mission and puts the ticket back in Ready.
  * Its button, its dialog and their words are here, behind a `lazy()`: only a
  * blocked card on the merge chain draws them, and the first load of the board
- * is held to a budget (tests/test_release.py). */
+ * is held to a budget (test/pages.test.ts). */
 
 /** The words of « Rebase, resolve and fix » beyond its name, in French: fetched once one is drawn. */
 export const fixWords = () => import("@/lib/fix-french").then((module) => module.FIX_FRENCH)

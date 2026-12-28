@@ -2,11 +2,11 @@
 #
 # The site is built in hermez-agency/ponos-website from a clone of this repository:
 # everything it takes from Ponos is named here, and it reads nothing else. Its generator
-# finds the clone through PONOS_SOURCE and never imports src/ponos.
+# finds the clone through PONOS_SOURCE.
 #
 # So a file named here can move, as long as its line moves with it; a file that is not
 # named here can change without a thought for the site. Paths are from the root of the
-# repository. tests/test_site_source.py holds every line to a file that is there.
+# repository. `apps/cli/test/documentation.test.ts` holds every line to a file that is there.
 
 # The pages of /docs/: guide/README.md is the summary, and says the order and the names;
 # CONTRIBUTING.md is /docs/contributing/.

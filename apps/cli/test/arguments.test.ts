@@ -1,21 +1,12 @@
-/** The command line, read and refused as the Python reads and refuses it. */
-
-import { execFileSync } from "node:child_process"
-import { join } from "node:path"
+/** The command line: its help, and how each line is read or refused. */
 
 import { expect, test } from "vitest"
 
-import { PYTHON_PATH } from "../../../packages/db/test/support.ts"
 import { type Command, parse, Values } from "../src/arguments.ts"
 import { PONOS, VERBS } from "../src/commands.ts"
 import { helpOf } from "../src/help.ts"
 
-function python(what: string, asked: unknown): unknown {
-  const script = join(import.meta.dirname, "python_side.py")
-  return JSON.parse(execFileSync(PYTHON_PATH, [script, what], { input: JSON.stringify(asked), encoding: "utf8" }))
-}
-
-test("the help of every command is the Python's, narrow or wide", () => {
+test("the help of every command, narrow or wide", () => {
   const widths = [60, 80, 200]
   const told: Record<string, string> = {}
   const look = (command: Command, called: string, width: number, name: string) => {
@@ -23,11 +14,11 @@ test("the help of every command is the Python's, narrow or wide", () => {
     for (const verb of command.verbs?.commands ?? []) look(verb, `${called} ${verb.name}`, width, `${name} ${verb.name}`)
   }
   for (const width of widths) look(PONOS, "ponos", width, String(width))
-  expect(told).toEqual(python("helps", widths))
+  expect(told).toMatchSnapshot()
 })
 
-test("the verbs are the Python's, in the order the console's command bar shows them", () => {
-  expect(VERBS).toEqual(python("verbs", null))
+test("the verbs, in the order the console's command bar shows them", () => {
+  expect(VERBS).toMatchSnapshot()
 })
 
 const LINES = [
@@ -114,37 +105,22 @@ const LINES = [
   ["vault", "set", "--help"],
 ]
 
-/** What the Python gives an argument nobody said, which a command here says where it reads it. */
-const asRead = (given: Record<string, unknown>, values: Values) =>
+/** Every name an argument is known by, wherever it is. */
+const namesOf = (command: Command): string[] =>
+  [...command.arguments.map(({ name }) => name), ...(command.verbs?.commands ?? []).flatMap(namesOf)]
+const NAMES = [...new Set(namesOf(PONOS))]
+
+const said = (values: Values) =>
   Object.fromEntries(
-    Object.entries(given).flatMap(([name]) => {
-      const read = values.flag(name) || values.text(name) || values.texts(name) || values.number(name)
-      return read === undefined || read === false || read === "" ? [] : [[name, read]]
-    }),
+    NAMES.filter((name) => values.has(name)).map((name) => [name, values.flag(name) || (values.text(name) ?? values.texts(name) ?? values.number(name) ?? false)]),
   )
 
-/** The choices of a refusal, quoted by the argparse of 3.13 and no longer by the one of 3.14. */
-const unquoted = (text: string) => text.replace(/\(choose from .*\)/, (choices) => choices.replaceAll("'", ""))
-
-test("a line is read as the Python reads it, or refused in the same words", () => {
-  const answers = python("parsed", LINES) as ({ read: Record<string, unknown> } | { code: number; text: string })[]
-  const told = LINES.map((line) => ({ line, answer: parse(PONOS, line, 80) }))
-  told.forEach(({ line, answer }, index) => {
-    const theirs = answers[index]
-    if (!theirs) throw new Error(`no answer to ${line.join(" ")}`)
-    if ("code" in answer) return expect([line, answer]).toEqual([line, "code" in theirs ? { ...theirs, text: unquoted(theirs.text) } : theirs])
-    if (!("read" in theirs)) throw new Error(`${line.join(" ")}: ${theirs.text}`)
-    const { read } = theirs
-    // The values it said, against the ones that are not the Python's own when nothing is said.
-    const said = asRead(read, answer.values)
-    for (const [name, value] of Object.entries(said)) expect([line, name, value]).toEqual([line, name, read[name]])
-    const unsaid = Object.entries(read).filter(([name, value]) => !(name in said) && String(value ?? "") && value !== false && !STANDING.has(name))
-    expect([line, unsaid]).toEqual([line, []])
-  })
+test("a line is read, or refused in its own words", () => {
+  for (const line of LINES) {
+    const answer = parse(PONOS, line, 80)
+    expect("values" in answer ? { path: answer.path, said: said(answer.values) } : answer).toMatchSnapshot(line.join(" "))
+  }
 })
-
-/** What stands when it is not said: the command, its verb, and the numbers and words of `default=`. */
-const STANDING = new Set(["command", "action", "number", "days", "interval", "tickets", "kind", "setting"])
 
 test("a version is asked for wherever it is said, and stops the line there", () => {
   expect(parse(PONOS, ["--version", "launch"], 80)).toEqual({ code: 0, text: "", version: true })

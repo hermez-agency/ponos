@@ -1,0 +1,189 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the periods, and the message of one week 1`] = `
+[
+  [
+    "Mon Oct 26 2026 09:00",
+    "Mon Nov 02 2026 09:00",
+    true,
+  ],
+  [
+    "Mon Oct 19 2026 09:00",
+    "Mon Oct 26 2026 09:00",
+    false,
+  ],
+  [
+    "Mon Oct 26 2026 09:00",
+    "Mon Nov 02 2026 09:00",
+    false,
+  ],
+  [
+    "Mon Oct 19 2026 09:00",
+    "Mon Oct 26 2026 09:00",
+    true,
+  ],
+  [
+    "Mon Oct 12 2026 09:00",
+    "Mon Oct 19 2026 09:00",
+    false,
+  ],
+  [
+    "Mon Oct 19 2026 09:00",
+    "Mon Oct 26 2026 09:00",
+    false,
+  ],
+  [
+    "Sun Nov 01 2026 09:00",
+    "Mon Nov 02 2026 09:00",
+    true,
+  ],
+  [
+    "Sat Oct 31 2026 09:00",
+    "Sun Nov 01 2026 09:00",
+    true,
+  ],
+  [
+    "Tue Nov 03 2026 09:00",
+    "Wed Nov 04 2026 09:00",
+    true,
+  ],
+  [
+    "Sun Oct 25 2026 09:00",
+    "Mon Oct 26 2026 09:00",
+    true,
+  ],
+  [
+    "Sat Oct 24 2026 09:00",
+    "Sun Oct 25 2026 09:00",
+    true,
+  ],
+  [
+    "Sat Oct 31 2026 09:00",
+    "Sun Nov 01 2026 09:00",
+    true,
+  ],
+  [
+    null,
+    null,
+    false,
+  ],
+  [
+    null,
+    null,
+    false,
+  ],
+  [
+    null,
+    null,
+    false,
+  ],
+  [
+    null,
+    null,
+    false,
+  ],
+  [
+    null,
+    null,
+    false,
+  ],
+  [
+    null,
+    null,
+    false,
+  ],
+  [
+    "Sun Oct 25 2026 00:00",
+    "Sun Nov 01 2026 00:00",
+    false,
+  ],
+  [
+    "Sun Oct 25 2026 00:00",
+    "Sun Nov 01 2026 00:00",
+    false,
+  ],
+  [
+    "Sun Oct 25 2026 00:00",
+    "Sun Nov 01 2026 00:00",
+    false,
+  ],
+  [
+    "Sun Oct 18 2026 00:00",
+    "Sun Oct 25 2026 00:00",
+    false,
+  ],
+  [
+    "Sun Oct 18 2026 00:00",
+    "Sun Oct 25 2026 00:00",
+    true,
+  ],
+  [
+    "Sun Oct 25 2026 00:00",
+    "Sun Nov 01 2026 00:00",
+    true,
+  ],
+]
+`;
+
+exports[`the periods, and the message of one week 2`] = `
+[
+  "📊 Weekly digest · 26/10 – 2/11
+Delivered: 3
+  · Ponos 2
+  · Leadz 1
+Cost: $8.00 — Ponos $4.00, Leadz $4.00
+Merge rate: 50% (1/2 pull requests)
+Stops: 2 — Credentials missing 1, Unclassified 1
+Waiting for a decision (2):
+  · no project — T0
+    http://c/0
+  · Ponos — T1
+    http://c/1",
+  "📊 Bilan du jour · 26/10
+Livrés : 3
+  · Ponos 2
+  · Leadz 1
+Coût : 8,00 $ — Ponos 4,00 $, Leadz 4,00 $
+Taux de fusion : 50 % (1/2 pull requests)
+Blocages : 2 — Identifiants manquants 1, Non classé 1
+Rien n'attend de décision.",
+  "📊 Bilan de la semaine · 26/10 – 2/11
+Livrés : 0
+Coût : 0,00 $
+En attente d'une décision (17) :
+  · sans projet — T0
+    http://c/0
+  · Ponos — T1
+    http://c/1
+  · sans projet — T2
+    http://c/2
+  · Ponos — T3
+    http://c/3
+  · sans projet — T4
+    http://c/4
+  · Ponos — T5
+    http://c/5
+  · sans projet — T6
+    http://c/6
+  · Ponos — T7
+    http://c/7
+  · sans projet — T8
+    http://c/8
+  · Ponos — T9
+    http://c/9
+  · sans projet — T10
+    http://c/10
+  · Ponos — T11
+    http://c/11
+  · sans projet — T12
+    http://c/12
+  · Ponos — T13
+    http://c/13
+  · sans projet — T14
+    http://c/14
+… et 2 de plus",
+  "📊 Weekly digest · 26/10 – 2/11
+Nothing ran this period.
+Nothing is waiting for a decision.",
+]
+`;

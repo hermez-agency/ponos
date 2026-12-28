@@ -18,7 +18,7 @@ import {
   servedAs,
   updateTicket,
 } from "../src/index.ts"
-import { board, folder, home, python } from "./support.ts"
+import { before, board, folder, home } from "./support.ts"
 
 const PROJECT = "0123456789abcdef0123456789abcdef"
 const PAGE = "1234abcd-0000-0000-0000-00000000beef"
@@ -121,11 +121,9 @@ function everything(own: ProjectSettings) {
   }
 }
 
-test("every setting the Python keeps is read here, and the other way round", () => {
-  const theirs = home()
-  python(theirs, "settings-fill")
-  const read = everything(new ProjectSettings(board(theirs.state)))
-  expect(read).toEqual(python(theirs, "settings-dump"))
+test("every setting kept before 2.0 is read here, and written the same", () => {
+  const read = everything(new ProjectSettings(board(before("settings").state)))
+  expect(read).toMatchSnapshot()
   expect(read).toMatchObject({ ideas: false, path: "~/été", plan: { priority: 75 }, browser: "chrome" })
 
   const mine = home()
@@ -141,7 +139,7 @@ test("every setting the Python keeps is read here, and the other way round", () 
   own.setPreview(PROJECT, "Brevo", read.preview)
   own.setPlan(PROJECT, "Brevo", read.plan)
   own.setDiagnostic(PROJECT, "Brevo", read.diagnostic)
-  expect(python(mine, "settings-dump")).toEqual(read)
+  expect(everything(own)).toEqual(read)
   expect([own.everyIdeas().get(PROJECT), own.owningSetup()[0]?.command]).toEqual([false, "make setup"])
 })
 
@@ -205,18 +203,13 @@ test("a prompt lists only what fits", async () => {
   expect(lines.at(-1)).toBe(`(${45 - lines.length + 1} more files were left out to stay short)`)
 })
 
-test("an attachment is kept by copy, and the library is one for both programs", async () => {
+test("an attachment is kept by copy", async () => {
   const at = home()
   const on = new Library(board(at.state), at.state)
   const source = join(at.state, "shot.png")
   writeFileSync(source, "PNG")
   expect(await on.keepFile(source, "shot.png", MB, { projects: ["ab"] })).toMatchObject({ kind: "image", size: 3 })
   expect(existsSync(source)).toBe(true)
-
-  python(at, "library-keep")
-  expect(on.listing({ tag: "été" })).toMatchObject([{ name: "devis.pdf", projects: ["ab"], size: 5 }])
-  expect(on.listing()).toEqual(python(at, "library-listing"))
-  expect(on.forPrompt("ab")).toEqual(python(at, "library-prompt"))
 })
 
 test("a page's file is found by its block, and shown only when a browser cannot run it", () => {

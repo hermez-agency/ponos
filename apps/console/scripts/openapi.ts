@@ -1,11 +1,9 @@
 /**
- * Print the rewritten console's OpenAPI schema, without starting one: what `scripts/openapi.py`
- * prints of the Python's.
+ * Print the console's OpenAPI schema, without starting one: what the page's types come from.
  *
  *     node scripts/openapi.ts
  *
- * `pnpm run types` still reads the Python's: it is the console that is installed. The day it
- * goes, this is what the page's types come from.
+ * `pnpm run types` hands it to openapi-typescript, which writes `src/lib/api-types.d.ts`.
  */
 
 import manifest from "../package.json" with { type: "json" }

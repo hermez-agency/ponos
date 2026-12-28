@@ -2,7 +2,7 @@
  *
  *     pnpm test         (node --test, nothing to install)
  *
- * The same sentences as `tests/run.py` reads through `redaction.found`: the
+ * The same sentences as `packages/core` reads through `secretsIn`: the
  * page and the runner have to agree on what a secret is.
  */
 import assert from "node:assert/strict"

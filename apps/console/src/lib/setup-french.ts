@@ -4,7 +4,7 @@
    Apart from `french.ts`, as `health-french.ts` is, and fetched with the steps
    when they are drawn in French — the page `data-setup` serves, and the cards
    of the settings that reuse them: a console is connected once, and the first
-   load of a French page is held to a budget (tests/test_release.py). A sentence
+   load of a French page is held to a budget (test/pages.test.ts). A sentence
    the console also says somewhere else stays in `french.ts`. Same rule as
    there: the English sentence is the key. */
 

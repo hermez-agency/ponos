@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test"
 
 /* The conversations: every one kept, found again and carried on.
  *
- * The conversation is `e2e/console.py`'s own `claude`. One console holds one
+ * The conversation is `e2e/console.ts`'s own `claude`. One console holds one
  * open session, so these tests take their turns one after another, on the
  * server the ideas page's tests have to themselves (`playwright.config.ts`).
  */

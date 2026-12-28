@@ -1,8 +1,4 @@
-/**
- * What the two builds of the console share: this app's own (`vite.config.ts`), and the one
- * Python serves until the switch (`frontend/vite.config.ts`). One source, so one set of
- * aliases, one service worker and one way to cut the bundle.
- */
+/** How the pages are bundled: the aliases, the service worker and the way the first load is cut. */
 
 import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
@@ -30,8 +26,7 @@ export const ALIASES = [
 
 /**
  * The packages have their own `node_modules`: without this, two Reacts, two Base UI and two
- * sets of icons in one page. Vite takes the one of the folder it builds from, so `frontend/`
- * names each of these in its `package.json` too.
+ * sets of icons in one page.
  */
 export const DEDUPE = [
   "react",

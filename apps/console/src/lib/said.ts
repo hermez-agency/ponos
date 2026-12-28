@@ -10,7 +10,7 @@
  * page puts behind a "Details" rather than in the middle of the sentence.
  *
  * A sentence this does not know comes back as it is, whole: better the
- * server's English than nothing (tests/test_release.py holds the list below to
+ * server's English than nothing (test/pages.test.ts holds the list below to
  * the sources). Imports nothing, so that `node --test` reads it as it stands.
  */
 

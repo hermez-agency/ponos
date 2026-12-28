@@ -3,18 +3,22 @@
 #
 #   curl -LsSf https://raw.githubusercontent.com/hermez-agency/ponos/main/install.sh | sh
 #
+# It asks the machine for neither Python nor Node: a version comes as an archive, and brings
+# its Node.
+#
 # Environment variables:
 #   TR_REPO       source repository        (default: hermez-agency/ponos)
-#   TR_REF        branch or tag            (default: the newest vX.Y.Z release,
+#   TR_REF        branch or tag            (default: the newest X.Y.Z release,
 #                                          followed release after release; a tag pins
 #                                          the version; a branch, `main` say, is
-#                                          followed commit after commit)
-#   TR_SRC        local folder to copy     (install from a clone, no network,
-#                                          and no auto-update: there is no remote)
+#                                          built here and followed commit after commit)
+#   TR_SRC        local folder, or archive (install from a clone, or from what
+#                                          scripts/pack.mjs made: no auto-update)
 #   TR_INTERVAL   seconds between two looks of the safety net (default: 1800, i.e. 30 min)
 #   TR_NO_SERVICE=1   do not install the systemd units (daemon nor console)
 #   TR_NO_WEB=1       install the console's unit, but leave it stopped
 #   TR_NO_OPEN=1      do not open the console in the browser at the end
+#   PONOS_RELEASES    where the archives are, for a mirror (default: GitHub's releases)
 set -eu
 
 TR_REPO="${TR_REPO:-hermez-agency/ponos}"
@@ -22,13 +26,14 @@ TR_REF="${TR_REF:-}"
 TR_INTERVAL="${TR_INTERVAL:-1800}"
 
 APP_ROOT="$HOME/.local/share/ponos"
-# A link to the version in use, app-<commit> beside it — see update.py.
+# A link to the version in use, app-<commit> beside it — see apps/daemon/src/installed/.
 APP_DIR="$APP_ROOT/app"
 BIN_DIR="$HOME/.local/bin"
 BIN="$BIN_DIR/ponos"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/ponos"
 CONFIG="$CONFIG_DIR/config.toml"
-UNIT_DIR="$HOME/.config/systemd/user"
+UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+PONOS_RELEASES="${PONOS_RELEASES:-https://github.com/$TR_REPO/releases/download}"
 
 BOLD=""; DIM=""; GREEN=""; YELLOW=""; RED=""; RESET=""
 if [ -t 1 ]; then
@@ -45,9 +50,8 @@ have() { command -v "$1" >/dev/null 2>&1; }
 # --- 1. prerequisites --------------------------------------------------------
 # Everything missing is said at once, each with the command that installs it on
 # this machine: somebody stopped at the first missing tool, who runs the script
-# again only to be stopped at the second, has been told half of it twice. The
-# commands are the ones prerequisites.py gives `doctor` and the console — a test
-# keeps the two in step. At the end, one line installs all of them at once.
+# again only to be stopped at the second, has been told half of it twice. At
+# the end, one line installs all of them at once.
 say "Checking what this machine needs"
 OS=$(uname -s)
 MISSING=0
@@ -60,12 +64,10 @@ lack() {  # what is missing, the command that fixes it, and the tool it is
 }
 package() {  # the tool, as the package manager names it
     case "$1:$2" in
-        # Debian and Ubuntu ship `venv` without pip: python3-venv completes it.
-        apt-get:python3) echo python3 python3-venv ;;
-        apt-get:python3.11) echo python3.11 python3.11-venv ;;
-        pacman:python3) echo python ;;
+        apt-get:flock|dnf:flock|pacman:flock) echo util-linux ;;
+        apt-get:ps) echo procps ;;
+        dnf:ps|pacman:ps) echo procps-ng ;;
         pacman:gh) echo github-cli ;;
-        brew:python3) echo python@3.12 ;;
         *) echo "$2" ;;
     esac
 }
@@ -87,27 +89,11 @@ packages() {  # the manager $1, the tools after it: their packages on one line
     for tool in "$@"; do package "$manager" "$tool"; done | tr '\n' ' ' | sed 's/ $//'
 }
 
-# The newest Python that is recent enough, whatever it is called: a Mac's own
-# python3 is 3.9, Ubuntu 22.04's is 3.10, and both machines often have a newer
-# one beside it under its versioned name.
-PYTHON=""
-for candidate in python3.13 python3.12 python3.11 python3; do
-    if have "$candidate" && "$candidate" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null; then
-        PYTHON="$(command -v "$candidate")"
-        break
-    fi
-done
-if [ -n "$PYTHON" ]; then
-    ok "python $("$PYTHON" -c 'import sys; print("%d.%d" % sys.version_info[:2])') — $PYTHON"
-elif have python3; then
-    lack "python3 is $(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])'), and Ponos needs 3.11 or newer (tomllib is part of the standard library since then)" \
-        "$(install_hint python3.11)" python3.11
-else
-    lack "python3 is missing — Ponos needs 3.11 or newer" "$(install_hint python3)" python3
-fi
-
 if have git; then ok "$(git --version)"; else lack "git is missing" "$(install_hint git)" git; fi
-if [ -n "${TR_SRC:-}" ] && ! have tar; then lack "tar is missing" "$(install_hint tar)" tar; fi
+# What downloads and unpacks a version, and what Ponos holds its locks and looks at processes with.
+for tool in curl tar flock ps; do
+    have "$tool" || lack "$tool is missing" "$(install_hint "$tool")" "$tool"
+done
 
 # Room for the code is little; room for a ticket is a worktree and its build.
 FREE_MB=$(df -Pk "$HOME" 2>/dev/null | awk 'NR == 2 { print int($4 / 1024) }')
@@ -144,7 +130,7 @@ fi
 if have claude; then
     ok "claude $(claude --version 2>/dev/null | head -1)"
     # Signed in with an account, or not — what `provider.cli_login` asks too.
-    if claude auth status 2>/dev/null | "$PYTHON" -c 'import json, sys; sys.exit(0 if json.load(sys.stdin).get("loggedIn") else 1)' 2>/dev/null; then
+    if claude auth status 2>/dev/null | grep -q '"loggedIn": *true'; then
         ok "Claude Code is signed in"
     else
         warn "Claude Code is not signed in: claude auth login — or give the console an API key"
@@ -163,118 +149,105 @@ else
     warn "gh missing — fine: the console connects GitHub in one click (for pull requests)"
 fi
 
-# --- 2. sources -------------------------------------------------------------
+# --- 2. the version ----------------------------------------------------------
 # Each version in a directory of its own, and `app` moved onto it in one rename:
 # a process started meanwhile runs on the old version or on the new one,
 # never on a mixture of the two. The version replaced is kept, for what still
 # runs on it and for going back.
+if [ -d "$APP_DIR/src/ponos" ]; then
+    die "the Ponos installed here runs on Python: ponos update, then ponos update --node, moves it to this one with its tickets, and knows how to go back"
+fi
 mkdir -p "$APP_ROOT" "$BIN_DIR"
 STAGE="$APP_ROOT/app.partial"
 rm -rf "$STAGE"
+CHECKOUT="$APP_ROOT/source-building"
+trap 'rm -rf "$STAGE" "$CHECKOUT"' EXIT
+trap 'exit 1' INT TERM
+unpack() {  # the archive, as $STAGE
+    mkdir -p "$STAGE"
+    tar -xzf "$1" -C "$STAGE" --strip-components=1 || die "$1 could not be unpacked"
+    [ -f "$STAGE/release.json" ] || die "$1 is not a version of Ponos"
+}
+build() {  # the checkout $1, as $STAGE
+    [ -f "$1/packaging/build.sh" ] || die "$1 does not contain packaging/build.sh"
+    say "Building it — a few minutes"
+    sh "$1/packaging/build.sh" "$STAGE" || die "it could not be built — nothing changed"
+}
 # What the auto-update follows: "release", "main", or nothing (a tag, a copy).
 FOLLOW=""
+REF="$TR_REF"
+RELEASE=""
 if [ -n "${TR_SRC:-}" ]; then
-    say "Copying sources from $TR_SRC"
-    have tar || die "tar is required"
-    [ -d "$TR_SRC/src/ponos" ] || die "$TR_SRC does not contain src/ponos"
-    mkdir -p "$STAGE"
-    # `node_modules` is the console's build-time dependency and is measured in
-    # hundreds of megabytes; what the console actually serves is already built
-    # and committed under src/ponos/web/static. `.venv` is a contributor's
-    # tools: the version gets an environment of its own below.
-    tar -C "$TR_SRC" --exclude='.git' --exclude='__pycache__' --exclude='node_modules' --exclude='.venv' \
-        -cf - . | tar -C "$STAGE" -xf -
-    LABEL="copy-$(date +%s)"
+    say "Installing from $TR_SRC"
+    if [ -f "$TR_SRC" ]; then unpack "$TR_SRC"; else build "$TR_SRC"; fi
     WHAT="a copy: it will not update itself"
+    PINNED="installed from a copy"
 else
-    # A clone rather than a tarball: it is what lets the runner answer "am I
-    # still on the latest version" with one git fetch, once an hour, and update
-    # itself when the answer is no. Shallow, to install fast: the first check on
-    # the release channel fetches the rest (update._release says why).
-    #
-    # Without TR_REF, the newest release: the version the auto-update follows
-    # (runner.update_channel = "release"), rather than the commit of the day,
-    # which no release has named yet and which the first check would offer to
-    # replace. It is put on a branch, not left on the tag: a detached HEAD reads
-    # as "pinned" to update._look, and would never move again.
-    REF="$TR_REF"
-    RELEASE=""
+    TAGS=$(GIT_TERMINAL_PROMPT=0 git ls-remote --tags --refs "https://github.com/$TR_REPO.git" 2>/dev/null \
+        | sed -n 's|.*refs/tags/\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)$|\1|p' | sort -t. -k1,1n -k2,2n -k3,3n)
     if [ -z "$REF" ]; then
-        RELEASE=$(GIT_TERMINAL_PROMPT=0 git ls-remote --tags --refs "https://github.com/$TR_REPO.git" 'v*' 2>/dev/null \
-            | sed -n 's|.*refs/tags/\(v[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)$|\1|p' \
-            | sort -t. -k1.2,1n -k2,2n -k3,3n | tail -1)
+        RELEASE=$(printf '%s' "$TAGS" | tail -1)
         REF="${RELEASE:-main}"
         [ -n "$RELEASE" ] || warn "no release tagged on $TR_REPO yet — installing main, which follows every commit"
     fi
-    say "Cloning $TR_REPO ($REF)"
-    # Quiet on success: a clone of an annotated tag warns that it "is not a commit".
-    CLONED=$(GIT_TERMINAL_PROMPT=0 git clone --quiet --depth 1 --branch "$REF" \
-        "https://github.com/$TR_REPO.git" "$STAGE" 2>&1) \
-        || die "clone failed (private repository, or no such branch?): $CLONED"
-    if [ -n "$RELEASE" ]; then
-        git -C "$STAGE" checkout --quiet -B main
-        FOLLOW=release
-    elif git -C "$STAGE" symbolic-ref --quiet HEAD >/dev/null; then
-        # A branch: following releases would keep it where it is, behind the
-        # branch it was installed from, so it follows that branch instead.
-        FOLLOW=main
+    PINNED=""
+    if printf '%s\n' "$TAGS" | grep -Fxq "$REF"; then
+        say "Downloading Ponos $REF"
+        ARCHIVE="$PONOS_RELEASES/$REF/ponos-$REF.tar.gz"
+        FETCHED="$APP_ROOT/.fetched"
+        rm -rf "$FETCHED"; mkdir -p "$FETCHED"
+        trap 'rm -rf "$STAGE" "$CHECKOUT" "$FETCHED"' EXIT
+        for end in "" .sha256; do
+            curl -fsSL --retry 3 -o "$FETCHED/ponos-$REF.tar.gz$end" "$ARCHIVE$end" || die "$ARCHIVE$end could not be downloaded"
+        done
+        if have sha256sum; then SUM=$(sha256sum "$FETCHED/ponos-$REF.tar.gz"); else SUM=$(shasum -a 256 "$FETCHED/ponos-$REF.tar.gz"); fi
+        [ "${SUM%% *}" = "$(cut -d' ' -f1 "$FETCHED/ponos-$REF.tar.gz.sha256")" ] || die "$ARCHIVE: the SHA-256 is not the one published with it"
+        unpack "$FETCHED/ponos-$REF.tar.gz"
+        rm -rf "$FETCHED"
+        if [ -n "$RELEASE" ]; then FOLLOW=release; else PINNED="pinned to $REF"; fi
+    else
+        say "Cloning $TR_REPO ($REF)"
+        rm -rf "$CHECKOUT"
+        CLONED=$(GIT_TERMINAL_PROMPT=0 git clone --quiet --depth 1 --branch "$REF" \
+            "https://github.com/$TR_REPO.git" "$CHECKOUT" 2>&1) \
+            || die "clone failed (private repository, or no such branch?): $CLONED"
+        # A branch is followed; an older tag, which has no archive, is not.
+        if git -C "$CHECKOUT" symbolic-ref --quiet HEAD >/dev/null; then FOLLOW=main; else PINNED="pinned to $REF"; fi
+        build "$CHECKOUT"
+        rm -rf "$CHECKOUT"
     fi
-    LABEL="$(git -C "$STAGE" rev-parse --short=12 HEAD)"
-    WHAT="${RELEASE:-$REF} $(git -C "$STAGE" rev-parse --short HEAD)"
+    WHAT="$REF"
 fi
+BRANCH=main
+[ "$FOLLOW" = main ] && BRANCH="$REF"
+printf '{"repository": "https://github.com/%s.git", "branch": "%s", "pinned": "%s"}\n' "$TR_REPO" "$BRANCH" "$PINNED" > "$STAGE/follow.json"
+
+sh "$STAGE/setup.sh" || die "its Node could not be installed — nothing changed"
+NODE="$STAGE/.node/bin/node"
+ok "Node $("$NODE" -p process.versions.node), its own, in $APP_ROOT/node"
+LABEL=$("$NODE" -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).commit.slice(0, 12)' "$STAGE/release.json")
 # The same commit installed again gets a name of its own: the directory in use
 # is never written over.
 [ -e "$APP_ROOT/app-$LABEL" ] && LABEL="$LABEL-$(date +%s)"
+# On a copy of the board there is, when there is one: a version that cannot open it is not put in use.
+TRIED=$("$NODE" "$STAGE/dist/trial.js" 2>&1) || die "this version does not work here: $TRIED — nothing changed"
 mv "$STAGE" "$APP_ROOT/app-$LABEL"
-
-# Its environment, made before `app` names it (environment.py says why): a
-# version whose packages cannot be installed is removed, and the version in use
-# — when there is one — stays in use, untouched. It is made from the Python
-# chosen in step 1.
-UV_FETCHED="$HOME/.local/share/ponos/uv/uv"
-[ -x "$UV_FETCHED" ] && UV_BEFORE=1 || UV_BEFORE=0
-if ! ENV_PROBLEM=$(PYTHONPATH="$APP_ROOT/app-$LABEL/src" "$PYTHON" - "$APP_ROOT/app-$LABEL" <<'PY'
-import pathlib, sys
-from ponos import environment
-problem = environment.create(pathlib.Path(sys.argv[1]))
-print(problem)
-sys.exit(1 if problem else 0)
-PY
-); then
-    rm -rf "$APP_ROOT/app-$LABEL"
-    die "the environment could not be made: $ENV_PROBLEM — nothing changed"
-fi
-if [ "$UV_BEFORE" = 0 ] && [ -x "$UV_FETCHED" ]; then
-    ok "uv downloaded into $APP_ROOT/uv — this machine has neither uv nor python3-venv"
-fi
-if [ -x "$APP_ROOT/app-$LABEL/.venv/bin/python" ]; then
-    ok "environment in $APP_ROOT/app-$LABEL/.venv"
-else
-    warn "no environment (this python3 cannot make one) — the machine's python3 runs ponos, as before"
-fi
+NODE="$APP_ROOT/app-$LABEL/.node/bin/node"
 PREVIOUS=""
-if [ -L "$APP_DIR" ]; then
-    PREVIOUS="$(readlink "$APP_DIR")"
-elif [ -e "$APP_DIR" ]; then
-    # Installed before versions had directories: that one becomes the previous.
-    PREVIOUS="app-before-$(date +%s)"
-    mv "$APP_DIR" "$APP_ROOT/$PREVIOUS"
-fi
+[ -L "$APP_DIR" ] && PREVIOUS="$(readlink "$APP_DIR")"
 rm -f "$APP_ROOT/.app.link"
 ln -s "app-$LABEL" "$APP_ROOT/.app.link"
 # `mv` onto a link to a directory would move into it; a rename replaces it.
-python3 -c 'import os, sys; os.replace(sys.argv[1], sys.argv[2])' "$APP_ROOT/.app.link" "$APP_DIR"
+"$NODE" -e 'require("fs").renameSync(process.argv[1], process.argv[2])' "$APP_ROOT/.app.link" "$APP_DIR"
+CAME_FROM=$(sed -n 's/.*"python": "\([^"]*\)".*/\1/p' "$APP_ROOT/crossing.json" 2>/dev/null || true)
 for old in "$APP_ROOT"/app-*; do
     name="${old##*/}"
-    [ "$name" = "app-$LABEL" ] || [ "$name" = "${PREVIOUS##*/}" ] || rm -rf "$old"
+    case "$name" in "app-$LABEL" | "${PREVIOUS##*/}" | "$CAME_FROM") ;; *) rm -rf "$old" ;; esac
 done
-ok "sources in $APP_ROOT/app-$LABEL ($WHAT)"
+ok "Ponos in $APP_ROOT/app-$LABEL ($WHAT)"
 
 # --- 3. executable ----------------------------------------------------------
-# The Python chosen above: the launcher prefers the version's environment, and
-# falls back on this one while a version has none.
-sed -e "s|@APP_DIR@|$APP_DIR|g" -e "s|@PYTHON@|$PYTHON|g" \
-    "$APP_DIR/bin/ponos.in" > "$BIN"
+sed -e "s|@APP_DIR@|$APP_DIR|g" "$APP_DIR/bin/ponos.in" > "$BIN"
 chmod +x "$BIN"
 ok "command installed: $BIN"
 
@@ -295,59 +268,57 @@ fi
 # Installed from a branch, the configuration follows it: runner.update_channel
 # = "main" fetches the branch the clone is on, whatever its name. Set again on
 # an existing configuration — reinstalling with TR_REF=main says so.
+line() {  # table, key, value: that line in the configuration, in place of the one it has unless told to keep it
+    "$NODE" - "$CONFIG" "$@" <<'JS'
+const { readFileSync, writeFileSync } = require("node:fs")
+const [path, table, key, value, keep] = process.argv.slice(2)
+let text = readFileSync(path, "utf8")
+const head = new RegExp(`^\\[${table}\\][^\\n]*\\n`, "m").exec(text)
+if (!head) text = `${text.trimEnd()}\n\n[${table}]\n${key} = ${value}\n`
+else {
+  const start = head.index + head[0].length
+  const next = text.slice(start).search(/^\[/m)
+  const end = next < 0 ? text.length : start + next
+  const own = text.slice(start, end)
+  const said = new RegExp(`^${key}\\s*=.*$`, "m")
+  if (said.test(own) && keep) process.exit(0)
+  const written = said.test(own) ? own.replace(said, () => `${key} = ${value}`) : `${key} = ${value}\n${own}`
+  text = text.slice(0, start) + written + text.slice(end)
+}
+writeFileSync(path, text)
+JS
+}
 if [ "$FOLLOW" = main ]; then
-    "$PYTHON" - "$CONFIG" <<'PY'
-import pathlib, re, sys
-path = pathlib.Path(sys.argv[1])
-text = path.read_text()
-line = 'update_channel = "main"'
-if re.search(r"^update_channel\s*=", text, flags=re.M):
-    text = re.sub(r"^update_channel\s*=.*$", line, text, count=1, flags=re.M)
-elif re.search(r"^\[runner\]\n", text, flags=re.M):
-    text = re.sub(r"^(\[runner\]\n)", rf"\g<1>{line}\n", text, count=1, flags=re.M)
-else:
-    text = text.rstrip("\n") + f"\n\n[runner]\n{line}\n"
-path.write_text(text)
-PY
+    line runner update_channel '"main"'
     ok "updates follow $REF, commit after commit (runner.update_channel = \"main\")"
 fi
 
 # The folder the repositories are found or cloned in: a fresh machine has none,
 # and `ponos doctor` would count its absence as an error. Read from the
 # configuration, so a workspace_root somebody chose is the one created.
-WORKSPACE=$(PYTHONPATH="$APP_DIR/src" "$PYTHON" - "$CONFIG" <<'PY'
-import pathlib, sys
-from ponos import config
-try:
-    runner = config.load(pathlib.Path(sys.argv[1])).runner
-except (config.ConfigError, OSError, ValueError):
-    runner = config.Runner()
-print(runner.workspace_root)
-PY
-)
+said() {  # an expression of the configuration read, by Ponos's own loader, or of its defaults
+    (cd "$APP_DIR/" && "$NODE" --input-type=module - "$CONFIG" "$1" 2>/dev/null <<'JS'
+const { load, installation, RUNNER, WEB } = await import("@ponos/core/agent")
+const [path, asked] = process.argv.slice(2)
+let config = { runner: RUNNER, web: WEB }
+try {
+  config = load({ path, machine: installation(), secrets: {} })
+} catch {
+  // It does not read: `ponos doctor` says why, and the console does not start on it.
+}
+const { runner, web } = config
+console.log({ workspace: runner.workspace_root, console: `http://${web.host}:${web.port}`, interval: runner.interval_seconds }[asked])
+JS
+    )
+}
+WORKSPACE=$(said workspace)
 if [ -n "$WORKSPACE" ] && mkdir -p "$WORKSPACE" 2>/dev/null; then
     ok "workspace folder: $WORKSPACE"
 fi
 
 # The address the console answers on — read from the configuration rather than
 # assumed, so a machine that moved the port is told where its own console is.
-# The second word says how it is opened: "claimed" when somebody chose a token
-# or a sign-in, "open" while its first connection is still waiting for one.
-# Read by the runner's own loader: the token and the password are not in the
-# file, they are in Ponos's vault or the environment.
-CONSOLE_STATE=$(PYTHONPATH="$APP_DIR/src" "$PYTHON" - "$CONFIG" <<'PY'
-import pathlib, sys
-from ponos import config
-try:
-    web = config.load(pathlib.Path(sys.argv[1])).web
-except (config.ConfigError, OSError, ValueError):
-    web = config.Web()
-chosen = web.token or (web.email and web.password)
-print("http://%s:%d %s" % (web.host, web.port, "claimed" if chosen else "open"))
-PY
-)
-CONSOLE=${CONSOLE_STATE% *}
-CONSOLE_CLAIMED=${CONSOLE_STATE##* }
+CONSOLE=$(said console)
 
 # --- 5. clickable session links ---------------------------------------------
 # Registers ponos:// with the desktop, so the Session cell of a ticket
@@ -370,10 +341,10 @@ fi
 # The logo, cut out on a transparent background, in the sizes a desktop asks
 # for: the notifications and the dock both look it up by the name `ponos`.
 ICON_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor"
-if [ -d "$APP_DIR/src/ponos/icons" ]; then
+if [ -d "$APP_DIR/icons" ]; then
     for size in 48 64 128 256; do
         mkdir -p "$ICON_DIR/${size}x${size}/apps"
-        cp "$APP_DIR/src/ponos/icons/ponos-$size.png" "$ICON_DIR/${size}x${size}/apps/ponos.png"
+        cp "$APP_DIR/icons/ponos-$size.png" "$ICON_DIR/${size}x${size}/apps/ponos.png"
     done
     have gtk-update-icon-cache && gtk-update-icon-cache -q -t "$ICON_DIR" >/dev/null 2>&1
 fi
@@ -396,36 +367,15 @@ if [ "${TR_NO_SERVICE:-0}" != "1" ]; then
     fi
 fi
 
-# Does anything answer on the console's address? A 401 is an answer.
-console_up() {
-    "$PYTHON" - "$CONSOLE" <<'PY' 2>/dev/null
-import sys, urllib.error, urllib.request
-try:
-    urllib.request.urlopen(sys.argv[1] + "/api/setup", timeout=2)
-except urllib.error.HTTPError:
-    pass
-except Exception:
-    sys.exit(1)
-PY
-}
+# Does anything answer on the console's address?
+console_up() { curl -fsS -m 2 -o /dev/null "$CONSOLE/api/setup" 2>/dev/null; }
 
 if [ "$SERVICES" != none ]; then
     # The interval lives in the configuration, so that changing it later is one
     # number and "ponos service on" rather than a reinstall. TR_INTERVAL
     # only seeds it, on a configuration that does not set it yet.
-    INTERVAL=$("$PYTHON" - "$CONFIG" "$TR_INTERVAL" <<'PY'
-import pathlib, re, sys, tomllib
-path, seed = pathlib.Path(sys.argv[1]), sys.argv[2]
-text = path.read_text()
-with path.open("rb") as handle:
-    current = tomllib.load(handle).get("runner", {}).get("interval_seconds")
-if current is None:
-    text = re.sub(r"^(\[runner\]\n)", rf"\g<1>interval_seconds = {int(seed)}\n", text, count=1, flags=re.M)
-    path.write_text(text)
-    current = int(seed)
-print(int(current))
-PY
-)
+    line runner interval_seconds "$TR_INTERVAL" keep
+    INTERVAL=$(said interval)
 fi
 
 if [ "$SERVICES" = systemd ]; then
@@ -435,12 +385,6 @@ if [ "$SERVICES" = systemd ]; then
     # ~/.local/bin nor node in its own, so it would find neither claude nor npm.
     sed -e "s|@BIN@|$BIN|g" -e "s|@PATH@|$PATH|g" \
         "$APP_DIR/systemd/ponos.service.in" > "$UNIT_DIR/ponos.service"
-    # The timer of the passes, from an installation before the daemon: off and
-    # gone, the service it started now runs for good.
-    if [ -f "$UNIT_DIR/ponos.timer" ]; then
-        systemctl --user disable --now ponos.timer >/dev/null 2>&1 || true
-        rm -f "$UNIT_DIR/ponos.timer"
-    fi
     sed -e "s|@BIN@|$BIN|g" -e "s|@PATH@|$PATH|g" \
         "$APP_DIR/systemd/ponos-web.service.in" > "$UNIT_DIR/ponos-web.service"
     # Written and left off: publishing the MCP endpoint is `ponos tailscale enable`.
@@ -461,7 +405,7 @@ if [ "$SERVICES" = systemd ]; then
     # to start by hand is a board you end up not looking at; TR_NO_WEB=1 keeps
     # the unit installed and stopped.
     if [ "${TR_NO_WEB:-0}" != "1" ]; then
-        if systemctl --user enable --now ponos-web.service >/dev/null 2>&1; then
+        if systemctl --user enable ponos-web.service >/dev/null 2>&1 && systemctl --user restart ponos-web.service >/dev/null 2>&1; then
             CONSOLE_UP=1
             ok "ponos-web.service enabled — $CONSOLE"
         else
@@ -487,7 +431,7 @@ elif [ "$SERVICES" = launchd ]; then
   <key>Label</key><string>$1</string>
   <key>ProgramArguments</key><array><string>$BIN</string>$(for word in $2; do printf "<string>%s</string>" "$word"; done)</array>
   <key>EnvironmentVariables</key>
-  <dict><key>PATH</key><string>$PATH</string><key>PYTHONUNBUFFERED</key><string>1</string></dict>
+  <dict><key>PATH</key><string>$PATH</string></dict>
   <key>StandardOutPath</key><string>$STATE_DIR/$1.log</string>
   <key>StandardErrorPath</key><string>$STATE_DIR/$1.log</string>
   $3
@@ -564,7 +508,7 @@ fi
 # the token is printed with it, since the one drawn on first start is otherwise
 # readable only from a state file nobody would think to look in.
 OPEN="$CONSOLE"
-if [ "${CONSOLE_UP:-0}" = "1" ] && [ "$CONSOLE_CLAIMED" = "claimed" ]; then
+if [ "${CONSOLE_UP:-0}" = "1" ] && curl -fsS -m 2 "$CONSOLE/api/setup" 2>/dev/null | grep -q '"claimed": *true'; then
     TOKEN=$("$BIN" service run --print-token 2>/dev/null || true)
     [ -n "$TOKEN" ] && OPEN="$CONSOLE/?token=$TOKEN"
 fi

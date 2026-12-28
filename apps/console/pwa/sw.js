@@ -14,7 +14,7 @@
  * (`lib/service-worker.ts`), so a window in the middle of something is not
  * reloaded under its user.
  *
- * It also shows the bell pushed to a phone (`src/ponos/push.py`): one
+ * It also shows the bell pushed to a phone (`src/server/push.ts`): one
  * notification per ticket — its `tag`, so a ticket that asks again replaces
  * what it said rather than stacking under it — and touching it opens the
  * ticket's decision, in the console already open when there is one.

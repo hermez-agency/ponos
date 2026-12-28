@@ -1,37 +1,20 @@
 import * as React from "react"
-import {
-  createRootRoute,
-  createRouter,
-  useLocation,
-  type AnyRoute,
-} from "@tanstack/react-router"
+import { useLocation } from "@tanstack/react-router"
 import { parseLink, type ViewResourceContextParams } from "react-resource-view"
-
-import { ErrorScreen } from "@/components/console/error-screen"
-import { parseSearch, stringifySearch } from "@/lib/search"
 
 /* The console's addresses.
  *
- * Everything the page shows is named in the query string, because the server
- * behind it is `http.server` and the standard library: `/` is the one page it
- * serves, and a deep path would be a 404 before the JavaScript had a chance
- * to read it. So the board is `/?view=console/tickets/list`, a ticket is
+ * Everything the page shows is named in the query string: `/` is the one page
+ * the server draws, and any other path is an address it does not have. So the board is `/?view=console/tickets/list`, a ticket is
  * `/?view=console/tickets/read/<id>`, one section of the settings is
  * `/?view=console/settings/read/config/notify` — the shape react-resource-view
  * writes in its `query` routing mode.
  *
  * TanStack Router holds the history, and `react-resource-view/tanstack` is how
  * the views reach it. One route, the root: the package resolves the address
- * into a resource itself, and a route tree would say the same thing twice.
+ * into a resource itself, and a route tree would say the same thing twice. The
+ * router itself is Start's: `src/router.tsx`.
  */
-
-/** The router of the build Python serves, around whatever draws the page. The TypeScript console has Start's: `src/router.tsx`. */
-export function consoleRouter(Shell: () => React.ReactNode) {
-  const root: AnyRoute = createRootRoute({ component: Shell })
-  // What no page caught: the frame itself, or what is drawn over it.
-  const defaultErrorComponent = ({ error }: { error: unknown }) => <ErrorScreen error={error} whole />
-  return createRouter({ routeTree: root, parseSearch, stringifySearch, defaultErrorComponent })
-}
 
 /* -- what an address means ------------------------------------------------ */
 

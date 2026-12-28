@@ -2,7 +2,7 @@
  * `ponos.db`, opened the way the Python opens it — `db.py`.
  *
  * **One connection per process, and WAL.** The daemon and the console are two processes
- * writing one file — and until the switch, either may be the Python's. Write-ahead
+ * writing one file. Write-ahead
  * logging lets one write while the other reads, and `busy_timeout` makes a second writer
  * wait its turn instead of failing on “database is locked”.
  *

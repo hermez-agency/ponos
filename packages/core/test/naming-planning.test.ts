@@ -34,7 +34,7 @@ function report(plan = "1. Écrire FAKE.md\n\n2. Le tester", language = "fr"): s
 const pending = (...answers: string[]) => pendingPlan([said(report(), ME), ...answers.map((text) => said(text))], ME)
 
 test("a title loses the name of its project when a separator follows, as the card shows it", () => {
-  const cases = JSON.parse(readFileSync(join(import.meta.dirname, "../../../tests/titles.json"), "utf8")) as {
+  const cases = JSON.parse(readFileSync(join(import.meta.dirname, "titles.json"), "utf8")) as {
     project: string
     title: string
     shown: string

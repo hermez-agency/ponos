@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test"
 /* The conversation with the workspace: what Ponos says and does as it streams,
  * the turn kept that way, and Stop.
  *
- * The session is `e2e/console.py`'s own `claude`, which reads a file, runs a
+ * The session is `e2e/console.ts`'s own `claude`, which reads a file, runs a
  * command that fails and answers — or, asked to go slowly, starts a command
  * that would run for ten minutes. One conversation for the whole server, so the
  * tests here take their turns one after another — on a server of their own

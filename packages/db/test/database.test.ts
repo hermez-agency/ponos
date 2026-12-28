@@ -24,14 +24,14 @@ import {
 } from "../src/index.ts"
 import { BASELINE } from "../src/baseline.ts"
 import { disorder } from "../src/migrations.ts"
-import { board, folder, home, python } from "./support.ts"
+import { before as machineBefore, board, folder } from "./support.ts"
 
 const NOTES: Migration = {
   name: "a table of notes",
   up: (client) => client.exec("CREATE TABLE notes (id INTEGER PRIMARY KEY, text TEXT NOT NULL)"),
 }
 
-test("a new file is private, in WAL, and already at the last of the Python's migrations", () => {
+test("a new file is private, in WAL, and already at the last of the first migrations", () => {
   const opened = board()
   expect(statSync(opened.location).mode & 0o777).toBe(0o600)
   expect(opened.client.prepare("PRAGMA journal_mode").get()).toEqual({ journal_mode: "wal" })
@@ -40,9 +40,8 @@ test("a new file is private, in WAL, and already at the last of the Python's mig
   expect(backups(opened.location)).toEqual([])
 })
 
-test("a migration of the rewrite goes on from the Python's last one, once, a copy taken first", () => {
-  const at = home()
-  python(at, "fill")
+test("a migration goes on from the last one of before 2.0, once, a copy taken first", () => {
+  const at = machineBefore("tables")
   const location = join(at.state, "ponos.db")
   for (const _ of [1, 2]) {
     const opened = openDatabase(location, [NOTES])

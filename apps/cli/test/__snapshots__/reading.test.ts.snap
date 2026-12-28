@@ -1,0 +1,836 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a file that is refused is said by each command its own way > ponos clean 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Nothing left behind.",
+    "",
+  ],
+}
+`;
+
+exports[`a file that is refused is said by each command its own way > ponos computer 1`] = `
+{
+  "code": 2,
+  "err": [
+    "error: HOME/config/ponos/config.toml, line 2: runner.langage is not a key of config.toml (did you mean runner.language?) — ponos config converts a file an older version wrote",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`a file that is refused is said by each command its own way > ponos config 1`] = `
+{
+  "code": 2,
+  "err": [
+    "error: HOME/config/ponos/config.toml, line 2: runner.langage is not a key of config.toml (did you mean runner.language?) — ponos config converts a file an older version wrote",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`a file that is refused is said by each command its own way > ponos history 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "No ticket handled yet.",
+    "",
+  ],
+}
+`;
+
+exports[`a file that is refused is said by each command its own way > ponos list 1`] = `
+{
+  "code": 2,
+  "err": [
+    "error: HOME/config/ponos/config.toml, line 2: runner.langage is not a key of config.toml (did you mean runner.language?) — ponos config converts a file an older version wrote",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`a file that is refused is said by each command its own way > ponos mcp 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Connect",
+    "  http://127.0.0.1:8787/mcp",
+    "  claude mcp add --transport http ponos http://127.0.0.1:8787/mcp  — then /mcp, Authenticate",
+    "Clients",
+    "  none yet — connect claude.ai, or: ponos mcp token",
+    "Last writes",
+    "  none yet",
+    "",
+  ],
+}
+`;
+
+exports[`a file that is refused is said by each command its own way > ponos service 1`] = `
+{
+  "code": 2,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✗ HOME/config/ponos/config.toml, line 2: runner.langage is not a key of config.toml (did you mean runner.language?) — ponos config converts a file an older version wrote",
+    "",
+  ],
+}
+`;
+
+exports[`a file that is refused is said by each command its own way > ponos service run --print-token 1`] = `
+{
+  "code": 2,
+  "err": [
+    "error: HOME/config/ponos/config.toml, line 2: runner.langage is not a key of config.toml (did you mean runner.language?) — ponos config converts a file an older version wrote",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`a file that is refused is said by each command its own way > ponos status 1`] = `
+{
+  "code": 2,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✗ HOME/config/ponos/config.toml, line 2: runner.langage is not a key of config.toml (did you mean runner.language?) — ponos config converts a file an older version wrote",
+    "",
+  ],
+}
+`;
+
+exports[`a file that is refused is said by each command its own way > ponos tailscale 1`] = `
+{
+  "code": 2,
+  "err": [
+    "error: HOME/config/ponos/config.toml, line 2: runner.langage is not a key of config.toml (did you mean runner.language?) — ponos config converts a file an older version wrote",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos clean 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Nothing left behind.",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos computer 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "cua-driver: unknown",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos computer orca 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "orca: unavailable (needs GNOME, gsettings and orca)",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos config --convert 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "HOME/config/ponos/config.toml is already in today's format: nothing to convert",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos history --csv --month 2026-13 1`] = `
+{
+  "code": 2,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✗ a month is written 2026-10, not '2026-13'",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos history --csv --project Boutique --month 2026-11 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "date,ticket,lien,type,sous-type,modèle,statut final,durée (s),coût (USD),PR
+",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos history --csv --since 2026-11-01 --to 2026-11-30 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "date,ticket,lien,type,sous-type,modèle,statut final,durée (s),coût (USD),PR
+",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos history -n 2 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  scheduled MOMENT  BOU-67 x",
+    "  scheduled MOMENT  BOU-68 x",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos history 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  failed  MOMENT  BOU-8 x",
+    "  scheduled MOMENT  BOU-67 x",
+    "  scheduled MOMENT  BOU-68 x",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos list 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "4 ticket(s) to handle, in the order they will run",
+    "  1. Noté T-1",
+    "     Sans projet · document · priority 90",
+    "     https://ponos.example/tickets/0fb5416329e24c22838d39266e6a4249",
+    "  2. Prêt BOU-1",
+    "     project not found · priority 80",
+    "     https://ponos.example/tickets/83418988ddde4422a91ec707cabcc9c8",
+    "  3. Prêt sans type BOU-2",
+    "     project not found · priority 50 · claude-fable-5",
+    "     https://ponos.example/tickets/b5ca7edb81f046c8b316fc274d9d50fa",
+    "  4. bug: un titre qui le dit BOU-3",
+    "     project not found · priority 50",
+    "     https://ponos.example/tickets/5217e7b2b6d84556bc307bc744e99b34",
+    "",
+    "1 ticket(s) waiting for their date",
+    "  Daté BOU-4",
+    "     2040-01-02 CLOCK — in 4752 days",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos logs --runs 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  blocked   2026-11-09 CLOCK  BOU-7  x  0 steps · $0.25",
+    "  done      2026-11-09 CLOCK  BOU-17  x  0 steps · $1.62",
+    "  done      2026-11-09 CLOCK  BOU-16  x  0 steps · $1.50",
+    "  done      2026-11-09 CLOCK  BOU-15  x  0 steps · $1.38",
+    "  done      2026-11-09 CLOCK  BOU-14  x  0 steps · $1.25",
+    "  done      2026-11-09 CLOCK  BOU-13  x  0 steps · $1.12",
+    "  done      2026-11-09 CLOCK  BOU-12  x  0 steps · $1.00",
+    "  blocked   2026-11-09 CLOCK  BOU-7  x  0 steps · $0.50",
+    "  running   2026-11-09 CLOCK  BOU-6  x  0 steps",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos logs --runs 83418988ddde4422a91ec707cabcc9c8 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "No run in the journal yet.",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos logs 1`] = `
+{
+  "code": 0,
+  "err": [
+    "HOME/state/ponos/logs/20261109-100000-cabcc9c8.jsonl",
+    "",
+  ],
+  "out": [
+    "Je lis le dépôt.",
+    "· Bash ls -la",
+    "— end — 3 turns · $0.250",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos logs 83418988ddde4422a91ec707cabcc9c8 --raw 1`] = `
+{
+  "code": 0,
+  "err": [
+    "HOME/state/ponos/logs/20261109-100000-cabcc9c8.jsonl",
+    "",
+  ],
+  "out": [
+    "{"type":"assistant","message":{"content":[{"type":"text","text":"Je lis le dépôt."}]}}",
+    "{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"ls -la"}}]}}",
+    "{"type":"result","num_turns":3,"total_cost_usd":0.25}",
+    "",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos logs 83418988ddde4422a91ec707cabcc9c8 1`] = `
+{
+  "code": 0,
+  "err": [
+    "HOME/state/ponos/logs/20261109-100000-cabcc9c8.jsonl",
+    "",
+  ],
+  "out": [
+    "Je lis le dépôt.",
+    "· Bash ls -la",
+    "— end — 3 turns · $0.250",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos logs nope 1`] = `
+{
+  "code": 1,
+  "err": [
+    "No log for nope",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos mcp 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Connect",
+    "  https://ponos.example/mcp  — claude.ai, Claude Desktop: paste it as a custom connector",
+    "  http://127.0.0.1:8787/mcp",
+    "  claude mcp add --transport http ponos http://127.0.0.1:8787/mcp  — then /mcp, Authenticate",
+    "Clients",
+    "  local-CLIENT             Auteur                   read write  MOMENT",
+    "  local-CLIENT             Lecteur                  read  MOMENT",
+    "Last writes",
+    "  none yet",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos open https://x 1`] = `
+{
+  "code": 1,
+  "err": [
+    "error: not a ponos:// link: https://x",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos open ponos://session/DRAWN-1?cwd=/nowhere 1`] = `
+{
+  "code": 1,
+  "err": [
+    "error: claude not found in PATH",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos projects 1`] = `
+{
+  "code": 1,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Referenced projects (4)",
+    "  ✓ Sans projet → document — no repository",
+    "  ✗ “Boutique”: no repository could be found —",
+    "      · acme/shop, from the project's Repository property, matches no origin remote under HOME/workspace",
+    "      · GitHub gave no other name for it (no such repository, or gh not usable here)",
+    "    Set the path of "Boutique" in the project's Settings tab, correct the project's Path or Repository property, or clear both to make it a document project.",
+    "  ✓ Notes → document — no repository",
+    "  ✓ Dessins → document — no repository",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos run --dry-run --ticket nope 1`] = `
+{
+  "code": 1,
+  "err": [
+    "the board: no such page: nope",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos schedules --run nope 1`] = `
+{
+  "code": 1,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✗ no schedule named “nope”",
+    "    Digest",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos schedules 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "1 schedule(s)",
+    "  · Digest  no cadence",
+    "     no cadence the runner knows — one of: Hourly, Daily, Weekly, Monthly",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos service 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Services",
+    "  ! no systemd and no daemon — no ticket is taken until \`ponos daemon\` is started",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos service off 1`] = `
+{
+  "code": 1,
+  "err": [
+    "systemd not available",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos service on 1`] = `
+{
+  "code": 1,
+  "err": [
+    "systemd not available",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos show 83418988ddde4422a91ec707cabcc9c8 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Prêt  #BOU-1 · ready",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos show BOU-3 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "bug: un titre qui le dit  #BOU-3 · ready",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos show T-1 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Noté  #T-1 · ready",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos show cacd236179c54a779a55c837c55f0242 --result 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "# Livré",
+    "",
+    "- [x] **La page** [ici](https://x)",
+    "> cité",
+    "| a | b |",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos show nope 1`] = `
+{
+  "code": 1,
+  "err": [
+    "No ticket for nope",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos status 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Services",
+    "  ! no systemd and no daemon — no ticket is taken until \`ponos daemon\` is started",
+    "  ! no daemon holds the places — \`ponos run\` starts what is ready, alone",
+    "  ! subscription usage unknown — never read — the reserve cannot hold",
+    "  ✓ « On » prompts: 1.00 $ each, 3 generation(s) of chained tickets",
+    "  ✓ permissions: 4 done alone, 6 always asked",
+    "Board",
+    "   53  done",
+    "    8  draft",
+    "    6  ready",
+    "    3  review",
+    "    2  blocked",
+    "    1  cancelled",
+    "    1  progress",
+    "Recent tickets",
+    "  failed  BOU-8 x",
+    "  scheduled BOU-67 x",
+    "  scheduled BOU-68 x",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos stop 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "1 ticket(s) in progress",
+    "  BOU-6  En cours  (Boutique, 52 d 21 h)",
+    "",
+    "ponos stop <ticket>            pause its session, work saved on its branch",
+    "ponos stop <ticket> --abandon  stop it and remove its worktree",
+    "ponos stop --all               pause every session   (--yes: do not ask)",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos subtypes 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Code tickets, by sub-type",
+    "  🐞 Bug           54",
+    "  ✨ Feature       0",
+    "  ⬆️ Amélioration  0",
+    "  🧹 Chore         0",
+    "  ♻️ Refactor      0",
+    "  ⚡ Perf          0",
+    "  📝 Docs          0",
+    "  🔒 Sécurité      0",
+    "    (none)        16",
+    "  ponos subtypes --backfill fills the open ones whose title has a prefix; --all the done ones too, which dates their closing today in the statistics",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos tailscale 1`] = `
+{
+  "code": 1,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✗ tailscale is not installed — https://tailscale.com/download",
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos tailscale enable 1`] = `
+{
+  "code": 1,
+  "err": [
+    "systemd not available — \`ponos tailscale watch\` does the same in the foreground",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`on a board with one card of each sort > what reads says what it said > ponos vault 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Vault",
+    "  key: none yet — drawn with the first entry",
+    "  no entry yet — ponos vault set NAME --project PROJECT",
+    "",
+  ],
+}
+`;
+
+exports[`the secrets of an older file go to the vault, said once > ponos history 1`] = `
+{
+  "code": 0,
+  "err": [
+    "ponos: moved notify.telegram.token, PONOS_WEB_PASSWORD into Ponos's vault — neither config.toml nor secrets.env holds a secret any more",
+    "",
+  ],
+  "out": [
+    "No ticket handled yet.",
+    "",
+  ],
+}
+`;
+
+exports[`the secrets of an older file go to the vault, said once > ponos history 2`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "No ticket handled yet.",
+    "",
+  ],
+}
+`;
+
+exports[`with nothing to do, a run says nothing to a journal > ponos list 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "No ticket ready.",
+    "",
+  ],
+}
+`;
+
+exports[`with nothing to do, a run says nothing to a journal > ponos projects 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "No project referenced by any ticket.",
+    "",
+  ],
+}
+`;
+
+exports[`with nothing to do, a run says nothing to a journal > ponos run --dry-run 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`with nothing to do, a run says nothing to a journal > ponos run 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ! subscription usage unknown — never read — carrying on without the reserve",
+    "",
+  ],
+}
+`;
+
+exports[`with nothing to do, a run says nothing to a journal > ponos status 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Services",
+    "  ! no systemd and no daemon — no ticket is taken until \`ponos daemon\` is started",
+    "  ! no daemon holds the places — \`ponos run\` starts what is ready, alone",
+    "  ! subscription usage unknown — never read — the reserve cannot hold",
+    "  ✓ « On » prompts: 1.00 $ each, 3 generation(s) of chained tickets",
+    "  ✓ permissions: 4 done alone, 6 always asked",
+    "Board",
+    "  no ticket",
+    "Recent tickets",
+    "  none",
+    "",
+  ],
+}
+`;
+
+exports[`with nothing to do, a run says nothing to a journal > ponos subtypes 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Code tickets, by sub-type",
+    "  🐞 Bug           0",
+    "  ✨ Feature       0",
+    "  ⬆️ Amélioration  0",
+    "  🧹 Chore         0",
+    "  ♻️ Refactor      0",
+    "  ⚡ Perf          0",
+    "  📝 Docs          0",
+    "  🔒 Sécurité      0",
+    "    (none)        0",
+    "",
+  ],
+}
+`;

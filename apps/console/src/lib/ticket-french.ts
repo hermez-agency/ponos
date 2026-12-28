@@ -3,7 +3,7 @@
 
    Apart from `french.ts`, as `health-french.ts` is, and fetched by the ticket's
    page when it is drawn in French: the first load of a French page is held to
-   a budget (tests/test_release.py), and these are sentences only an opened
+   a budget (test/pages.test.ts), and these are sentences only an opened
    ticket says. A word the board's cards say too stays in `french.ts`. Same
    rule as there: the English sentence is the key. */
 

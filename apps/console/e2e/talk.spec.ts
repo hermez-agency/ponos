@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test"
 
 /* A ticket's discussion, on its page.
  *
- * `e2e/console.py` writes one ticket blocked on a question a run asked. Its
+ * `e2e/console.ts` writes one ticket blocked on a question a run asked. Its
  * card says it is waiting; its page opens on the discussion's tab, marked and
  * counted, with the question in it, signed by Ponos; and the answer is typed
  * in the console's own bar — without the bubble, which opens the workspace on

@@ -1,12 +1,9 @@
-# The build of the console Ponos ships (`frontend/`), and the TypeScript rewrite, whose
-# `apps/console` holds its pages — notes/reecriture-typescript/architecture.md.
+# How it is cut, and why: notes/reecriture-typescript/architecture.md.
 packages:
-  - frontend
   - apps/*
   - packages/*
 
-# The versions: exact, and said once, so that the two builds of the console hold
-# the same packages and one React.
+# The versions: exact, and said once, so that every package holds the same ones and one React.
 catalog:
   "@base-ui/react": 1.9.0
   "@fontsource-variable/space-grotesk": 5.3.1

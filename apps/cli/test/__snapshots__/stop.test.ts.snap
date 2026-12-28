@@ -1,0 +1,2997 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > accounts 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > audit 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > base_repairs 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > base_waits 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > billing_holds 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > billing_waits 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > board_comments 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > board_pages 1`] = `
+[
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "00000000000000000000000000000001",
+    "properties": "{"Shelved":false}",
+    "title": "Sans projet",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "properties": "{}",
+    "title": "Boutique",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "ab558b132f614675b9e5eac712ec877b",
+    "properties": "{"Shelved": true}",
+    "title": "Archivé",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "goals",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "bc9adfb052ba40ee92bd997ff998d148",
+    "properties": "{"Projets": ["4aa818b6e2f14c7ba59097ba48f84a73"], "Statut": "En cours"}",
+    "title": "Vendre",
+    "trashed": 0,
+  },
+]
+`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > browser_holds 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > chats 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > ci 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > claims 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > digests 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > forks 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > held 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > history 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > hook_events 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > hooks 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > idea_batches 1`] = `
+[
+  {
+    "cost_usd": 0.03,
+    "count": 3,
+    "created_at": "MOMENT",
+    "error": "",
+    "id": 1,
+    "model": "haiku",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "scope": "project",
+  },
+  {
+    "cost_usd": 0.01,
+    "count": 2,
+    "created_at": "MOMENT",
+    "error": "",
+    "id": 2,
+    "model": "haiku",
+    "project": "",
+    "scope": "global",
+  },
+]
+`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > idea_passes 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > idea_plan 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > ideas 1`] = `
+[
+  {
+    "author": "",
+    "author_avatar": "",
+    "batch": 1,
+    "category": "ux",
+    "changed_at": "MOMENT",
+    "cost_usd": 0.01,
+    "created": "",
+    "created_at": "MOMENT",
+    "decided_at": null,
+    "description": "Pour voir.
+Vraiment.",
+    "detail": "{"where": "src", "done": ["Fait", "Testé"], "out": ["Le reste"]}",
+    "edited_at": null,
+    "edited_by": "",
+    "edited_by_avatar": "",
+    "id": 1,
+    "kind": "ticket",
+    "origin": "ponos",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "scope": "project",
+    "score": 55,
+    "status": "proposed",
+    "ticket": "",
+    "title": "Mode sombre",
+  },
+  {
+    "author": "",
+    "author_avatar": "",
+    "batch": 1,
+    "category": "ux",
+    "changed_at": "MOMENT",
+    "cost_usd": 0.01,
+    "created": "",
+    "created_at": "MOMENT",
+    "decided_at": null,
+    "description": "Pour voir.
+Vraiment.",
+    "detail": "{"where": "src", "done": ["Fait", "Testé"], "out": ["Le reste"]}",
+    "edited_at": null,
+    "edited_by": "",
+    "edited_by_avatar": "",
+    "id": 2,
+    "kind": "ticket",
+    "origin": "ponos",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "scope": "project",
+    "score": 55,
+    "status": "proposed",
+    "ticket": "",
+    "title": "Export CSV",
+  },
+  {
+    "author": "",
+    "author_avatar": "",
+    "batch": 1,
+    "category": "ux",
+    "changed_at": "MOMENT",
+    "cost_usd": 0.01,
+    "created": "",
+    "created_at": "MOMENT",
+    "decided_at": null,
+    "description": "Pour voir.
+Vraiment.",
+    "detail": "{"where": "src", "done": ["Fait", "Testé"], "out": ["Le reste"]}",
+    "edited_at": null,
+    "edited_by": "",
+    "edited_by_avatar": "",
+    "id": 3,
+    "kind": "ticket",
+    "origin": "ponos",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "scope": "project",
+    "score": 55,
+    "status": "proposed",
+    "ticket": "",
+    "title": "Tutoriel",
+  },
+  {
+    "author": "",
+    "author_avatar": "",
+    "batch": 2,
+    "category": "ux",
+    "changed_at": "MOMENT",
+    "cost_usd": 0.005,
+    "created": "",
+    "created_at": "MOMENT",
+    "decided_at": null,
+    "description": "Pour voir.
+Vraiment.",
+    "detail": "{"where": "src", "done": ["Fait", "Testé"], "out": ["Le reste"]}",
+    "edited_at": null,
+    "edited_by": "",
+    "edited_by_avatar": "",
+    "id": 4,
+    "kind": "project",
+    "origin": "ponos",
+    "project": "",
+    "scope": "global",
+    "score": 55,
+    "status": "proposed",
+    "ticket": "",
+    "title": "Un site",
+  },
+  {
+    "author": "",
+    "author_avatar": "",
+    "batch": 2,
+    "category": "ux",
+    "changed_at": "MOMENT",
+    "cost_usd": 0.005,
+    "created": "",
+    "created_at": "MOMENT",
+    "decided_at": null,
+    "description": "Pour voir.
+Vraiment.",
+    "detail": "{"where": "src", "done": ["Fait", "Testé"], "out": ["Le reste"]}",
+    "edited_at": null,
+    "edited_by": "",
+    "edited_by_avatar": "",
+    "id": 5,
+    "kind": "ticket",
+    "origin": "ponos",
+    "project": "",
+    "scope": "global",
+    "score": 55,
+    "status": "proposed",
+    "ticket": "",
+    "title": "Un journal",
+  },
+  {
+    "author": "",
+    "author_avatar": "",
+    "batch": null,
+    "category": "",
+    "changed_at": "MOMENT",
+    "cost_usd": null,
+    "created": "",
+    "created_at": "MOMENT",
+    "decided_at": null,
+    "description": "",
+    "detail": "{}",
+    "edited_at": null,
+    "edited_by": "",
+    "edited_by_avatar": "",
+    "id": 6,
+    "kind": "ticket",
+    "origin": "manual",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "scope": "project",
+    "score": null,
+    "status": "proposed",
+    "ticket": "",
+    "title": "Sans note",
+  },
+]
+`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > images 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > invitations 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > kind_switches 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > library_files 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > machine_openings 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > mcp_calls 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > mcp_clients 1`] = `
+[
+  {
+    "created_at": "MOMENT",
+    "id": "local-a8ef3e0c",
+    "name": "Lecteur",
+    "redirect_uris": "[]",
+    "secret": "",
+  },
+  {
+    "created_at": "MOMENT",
+    "id": "local-c88d9ce5",
+    "name": "Auteur",
+    "redirect_uris": "[]",
+    "secret": "",
+  },
+]
+`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > mcp_tokens 1`] = `
+[
+  {
+    "client": "local-a8ef3e0c",
+    "created_at": "MOMENT",
+    "detail": "{}",
+    "expires_at": null,
+    "hash": "DRAWN-1",
+    "id": 1,
+    "kind": "local",
+    "revoked_at": null,
+    "scope": "read",
+  },
+  {
+    "client": "local-c88d9ce5",
+    "created_at": "MOMENT",
+    "detail": "{}",
+    "expires_at": null,
+    "hash": "04131c84f108f910de9a022ba915cdb63a11bb53cf15f88a8a68adfc45097eea",
+    "id": 2,
+    "kind": "local",
+    "revoked_at": null,
+    "scope": "read write",
+  },
+]
+`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > memories 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > memory_options 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > mends 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > migrations 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "name": "runs_and_steps",
+  },
+  {
+    "at": "MOMENT",
+    "name": "steps_name_their_tool",
+  },
+  {
+    "at": "MOMENT",
+    "name": "history",
+  },
+  {
+    "at": "MOMENT",
+    "name": "claims",
+  },
+  {
+    "at": "MOMENT",
+    "name": "rebases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "conversations",
+  },
+  {
+    "at": "MOMENT",
+    "name": "waits",
+  },
+  {
+    "at": "MOMENT",
+    "name": "sync",
+  },
+  {
+    "at": "MOMENT",
+    "name": "images",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_their_model",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_the_model_they_ran",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas",
+  },
+  {
+    "at": "MOMENT",
+    "name": "mcp",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_say_who_wrote_them",
+  },
+  {
+    "at": "MOMENT",
+    "name": "held",
+  },
+  {
+    "at": "MOMENT",
+    "name": "project_settings",
+  },
+  {
+    "at": "MOMENT",
+    "name": "red_bases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "stops_have_a_cause",
+  },
+  {
+    "at": "MOMENT",
+    "name": "write_ups",
+  },
+  {
+    "at": "MOMENT",
+    "name": "mends",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_have_a_category",
+  },
+  {
+    "at": "MOMENT",
+    "name": "notifications",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ci",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_have_a_score",
+  },
+  {
+    "at": "MOMENT",
+    "name": "chats",
+  },
+  {
+    "at": "MOMENT",
+    "name": "transitions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "idea_passes",
+  },
+  {
+    "at": "MOMENT",
+    "name": "spending",
+  },
+  {
+    "at": "MOMENT",
+    "name": "stamps_print_the_file",
+  },
+  {
+    "at": "MOMENT",
+    "name": "occurrences",
+  },
+  {
+    "at": "MOMENT",
+    "name": "phases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "indexes_for_what_is_asked",
+  },
+  {
+    "at": "MOMENT",
+    "name": "sync_conflicts_by_page",
+  },
+  {
+    "at": "MOMENT",
+    "name": "billing_holds",
+  },
+  {
+    "at": "MOMENT",
+    "name": "digests",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_their_subtype",
+  },
+  {
+    "at": "MOMENT",
+    "name": "reworks",
+  },
+  {
+    "at": "MOMENT",
+    "name": "kind_switches",
+  },
+  {
+    "at": "MOMENT",
+    "name": "accounts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "push_subscriptions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "hooks",
+  },
+  {
+    "at": "MOMENT",
+    "name": "pr_reviews",
+  },
+  {
+    "at": "MOMENT",
+    "name": "pages_in_two_parts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_role_and_a_goal",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_attempts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "board_pages",
+  },
+  {
+    "at": "MOMENT",
+    "name": "markdown_board_is_gone",
+  },
+  {
+    "at": "MOMENT",
+    "name": "detached_sessions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "memories",
+  },
+  {
+    "at": "MOMENT",
+    "name": "library",
+  },
+  {
+    "at": "MOMENT",
+    "name": "notion_is_gone",
+  },
+  {
+    "at": "MOMENT",
+    "name": "skills",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_result",
+  },
+  {
+    "at": "MOMENT",
+    "name": "schedules_to_review",
+  },
+  {
+    "at": "MOMENT",
+    "name": "projectless",
+  },
+  {
+    "at": "MOMENT",
+    "name": "one_ticket_per_due_moment",
+  },
+  {
+    "at": "MOMENT",
+    "name": "network_retries",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_validation",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_branch_off",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_public_id",
+  },
+  {
+    "at": "MOMENT",
+    "name": "projects_can_be_shelved",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_wait",
+  },
+  {
+    "at": "MOMENT",
+    "name": "reviewed_heads",
+  },
+  {
+    "at": "MOMENT",
+    "name": "browser_holds",
+  },
+  {
+    "at": "MOMENT",
+    "name": "machine_openings",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ticket_moves",
+  },
+  {
+    "at": "MOMENT",
+    "name": "chats_can_be_renamed_by_hand",
+  },
+  {
+    "at": "MOMENT",
+    "name": "replies_are_capped",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_an_effort",
+  },
+  {
+    "at": "MOMENT",
+    "name": "workflows",
+  },
+  {
+    "at": "MOMENT",
+    "name": "workflows_are_launched_from_somewhere",
+  },
+]
+`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > network_retries 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > notifications 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > occurrences 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > phases 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > places 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > ponos pause --now --yes 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "1 session(s) to pause with Ponos",
+    "  BOU-1  Un bouton  (Boutique, 22 min)",
+    "Stopping the sessions… each has up to a minute to end",
+    "Ponos is paused since CLOCK by terminal, until \`ponos resume\` — sessions in flight were paused too",
+    "  1 session(s) paused, work saved — back in Ready at the resume",
+    "ponos resume   to start again",
+    "",
+  ],
+}
+`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > ponos pause --now 1`] = `
+{
+  "code": 1,
+  "err": [
+    "refused: Pause Ponos and these 1 session(s)? — nobody to ask here, pass --yes",
+    "",
+  ],
+  "out": [
+    "1 session(s) to pause with Ponos",
+    "  BOU-1  Un bouton  (Boutique, 22 min)",
+    "Nothing paused.",
+    "",
+  ],
+}
+`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > ponos resume 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Ponos resumed — 1 ticket(s) back in Ready",
+    "",
+  ],
+}
+`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > pr_reviews 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > project_settings 1`] = `
+[
+  {
+    "name": "Boutique",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "settings": "{"ideas": false}",
+  },
+  {
+    "name": "Archivé",
+    "project": "ab558b132f614675b9e5eac712ec877b",
+    "settings": "{"ideas": true}",
+  },
+]
+`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > push_subscriptions 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > rebases 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > reply_log 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > reply_stops 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > reviewed_heads 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > reworks 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > runs 1`] = `
+[
+  {
+    "agent": "",
+    "chosen": 0,
+    "code": "",
+    "cost_usd": null,
+    "effort": "",
+    "ended_at": null,
+    "escalated": 0,
+    "id": 1,
+    "kind": "",
+    "log": "",
+    "model": "",
+    "parent": null,
+    "parent_position": null,
+    "project": "",
+    "reason": "",
+    "report": "",
+    "reported": "",
+    "session": "",
+    "started_at": "2026-11-09T12:00:00+00:00",
+    "status": null,
+    "subtype": "",
+    "ticket": "4b1a2212819e4b658beb6a83559a3faa",
+    "title": "x",
+  },
+]
+`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > schedule_slots 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > schedules_to_review 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > sessions 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > skill_files 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > skills 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > spending 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > steps 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > ticket_after 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > ticket_comments 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 1,
+    "session": "",
+    "text": "✅ À relire — PR #7
+Ajoute un bouton.
+https://github.com/acme/shop/pull/7
+À vérifier : aucune capture prise
+À vérifier : le tarif est à relire",
+    "ticket": "32e4c35a19ee4b4ba9475b21b12c1147",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 2,
+    "session": "",
+    "text": "🙋 Bloqué
+deux choix
+Où ?
+1. Dokploy · 2. Vercel",
+    "ticket": "b094568600b84d89a68dbc455301dde0",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 3,
+    "session": "",
+    "text": "🙋 Bloqué
+deux choix
+Où ?
+1. Dokploy · 2. Vercel",
+    "ticket": "d04aa3c9ceb749848246e46c2f3f152e",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 4,
+    "session": "",
+    "text": "🙋 Bloqué
+deux choix
+Je ferme ce doublon ? → oui / non",
+    "ticket": "fbd824d853be46edb959bf022e3f71b2",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 5,
+    "session": "",
+    "text": "🙋 Bloqué
+Trop gros pour un ticket : deux choix
+On découpe ?
+1. Dokploy · 2. Vercel",
+    "ticket": "264488f1068f479e82347c4aab592307",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 6,
+    "session": "",
+    "text": "🙋 Bloqué — rien
+Les checks échouent encore.",
+    "ticket": "8b86ca451693416db00ce4c1fc4cf9dc",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 7,
+    "session": "",
+    "text": "🙋 Bloqué — rien
+Les checks échouent encore.",
+    "ticket": "ceff8dd7a4a4463b9445a94dab80d55c",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 8,
+    "session": "",
+    "text": "🙋 Bloqué — rien
+Les checks échouent encore.",
+    "ticket": "ecaeb41279634e06bf688281d6813737",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 9,
+    "session": "",
+    "text": "Mis en pause",
+    "ticket": "32e4c35a19ee4b4ba9475b21b12c1147",
+  },
+]
+`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > ticket_counters 1`] = `
+[
+  {
+    "last": 12,
+    "prefix": "BOU",
+  },
+  {
+    "last": 2,
+    "prefix": "T",
+  },
+]
+`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > ticket_moves 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "id": 1,
+    "new": "paused",
+    "old": "progress",
+    "ticket": "32e4c35a19ee4b4ba9475b21b12c1147",
+  },
+  {
+    "at": "MOMENT",
+    "id": 2,
+    "new": "ready",
+    "old": "paused",
+    "ticket": "32e4c35a19ee4b4ba9475b21b12c1147",
+  },
+]
+`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > ticket_prefixes 1`] = `
+[
+  {
+    "prefix": "BOU",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+  },
+]
+`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > ticket_results 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > tickets 1`] = `
+[
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "32e4c35a19ee4b4ba9475b21b12c1147",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 1,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "ready",
+    "subtype": "",
+    "title": "Un bouton",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "f4900a63b7bc4462ba11c86fdfd8748c",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 2,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "review",
+    "subtype": "",
+    "title": "À valider",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "e95dc56026ff481e838b39617bd73c43",
+    "journal": "",
+    "kind": "writing",
+    "mission": "",
+    "model": "",
+    "number": 3,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "review",
+    "subtype": "",
+    "title": "Rédigé",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "4b1a2212819e4b658beb6a83559a3faa",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 4,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "En cours",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "b094568600b84d89a68dbc455301dde0",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 5,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Répondre",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "d04aa3c9ceb749848246e46c2f3f152e",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 6,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Choisir",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "fbd824d853be46edb959bf022e3f71b2",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 7,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Doublon",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "bc9adfb052ba40ee92bd997ff998d148",
+    "id": "264488f1068f479e82347c4aab592307",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 8,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Trop gros",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "merge.conflict-decision",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "8b86ca451693416db00ce4c1fc4cf9dc",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 9,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "https://github.com/acme/shop/pull/7",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Conflit",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "ceff8dd7a4a4463b9445a94dab80d55c",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 10,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Planté",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "ecaeb41279634e06bf688281d6813737",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 11,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Abandon",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "4b673dad6def471fb3cb264f8784af08",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 1,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "T",
+    "priority": 50,
+    "progress": "",
+    "project": "00000000000000000000000000000001",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Mis de côté",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "5b8936b228b244a18ba0d43da66e5b42",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 12,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "review",
+    "subtype": "",
+    "title": "À valider aussi",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "d87b09ced6c146ba89ec100c9432485d",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 2,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "T",
+    "priority": 50,
+    "progress": "",
+    "project": "00000000000000000000000000000001",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "ready",
+    "subtype": "",
+    "title": "Prêt",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+]
+`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > transitions 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > waits 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > watched 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > workflow_runs 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > workflow_steps 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > workflows 1`] = `[]`;
+
+exports[`a pause that does not wait puts the ticket down, and the resume takes it back > write_ups 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > accounts 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > audit 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > base_repairs 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > base_waits 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > billing_holds 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > billing_waits 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > board_comments 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > board_pages 1`] = `
+[
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "00000000000000000000000000000001",
+    "properties": "{"Shelved":false}",
+    "title": "Sans projet",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "properties": "{}",
+    "title": "Boutique",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "ab558b132f614675b9e5eac712ec877b",
+    "properties": "{"Shelved": true}",
+    "title": "Archivé",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "goals",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "bc9adfb052ba40ee92bd997ff998d148",
+    "properties": "{"Projets": ["4aa818b6e2f14c7ba59097ba48f84a73"], "Statut": "En cours"}",
+    "title": "Vendre",
+    "trashed": 0,
+  },
+]
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > browser_holds 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > chats 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > ci 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > claims 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > digests 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > forks 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > held 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > history 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > hook_events 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > hooks 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > idea_batches 1`] = `
+[
+  {
+    "cost_usd": 0.03,
+    "count": 3,
+    "created_at": "MOMENT",
+    "error": "",
+    "id": 1,
+    "model": "haiku",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "scope": "project",
+  },
+  {
+    "cost_usd": 0.01,
+    "count": 2,
+    "created_at": "MOMENT",
+    "error": "",
+    "id": 2,
+    "model": "haiku",
+    "project": "",
+    "scope": "global",
+  },
+]
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > idea_passes 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > idea_plan 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > ideas 1`] = `
+[
+  {
+    "author": "",
+    "author_avatar": "",
+    "batch": 1,
+    "category": "ux",
+    "changed_at": "MOMENT",
+    "cost_usd": 0.01,
+    "created": "",
+    "created_at": "MOMENT",
+    "decided_at": null,
+    "description": "Pour voir.
+Vraiment.",
+    "detail": "{"where": "src", "done": ["Fait", "Testé"], "out": ["Le reste"]}",
+    "edited_at": null,
+    "edited_by": "",
+    "edited_by_avatar": "",
+    "id": 1,
+    "kind": "ticket",
+    "origin": "ponos",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "scope": "project",
+    "score": 55,
+    "status": "proposed",
+    "ticket": "",
+    "title": "Mode sombre",
+  },
+  {
+    "author": "",
+    "author_avatar": "",
+    "batch": 1,
+    "category": "ux",
+    "changed_at": "MOMENT",
+    "cost_usd": 0.01,
+    "created": "",
+    "created_at": "MOMENT",
+    "decided_at": null,
+    "description": "Pour voir.
+Vraiment.",
+    "detail": "{"where": "src", "done": ["Fait", "Testé"], "out": ["Le reste"]}",
+    "edited_at": null,
+    "edited_by": "",
+    "edited_by_avatar": "",
+    "id": 2,
+    "kind": "ticket",
+    "origin": "ponos",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "scope": "project",
+    "score": 55,
+    "status": "proposed",
+    "ticket": "",
+    "title": "Export CSV",
+  },
+  {
+    "author": "",
+    "author_avatar": "",
+    "batch": 1,
+    "category": "ux",
+    "changed_at": "MOMENT",
+    "cost_usd": 0.01,
+    "created": "",
+    "created_at": "MOMENT",
+    "decided_at": null,
+    "description": "Pour voir.
+Vraiment.",
+    "detail": "{"where": "src", "done": ["Fait", "Testé"], "out": ["Le reste"]}",
+    "edited_at": null,
+    "edited_by": "",
+    "edited_by_avatar": "",
+    "id": 3,
+    "kind": "ticket",
+    "origin": "ponos",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "scope": "project",
+    "score": 55,
+    "status": "proposed",
+    "ticket": "",
+    "title": "Tutoriel",
+  },
+  {
+    "author": "",
+    "author_avatar": "",
+    "batch": 2,
+    "category": "ux",
+    "changed_at": "MOMENT",
+    "cost_usd": 0.005,
+    "created": "",
+    "created_at": "MOMENT",
+    "decided_at": null,
+    "description": "Pour voir.
+Vraiment.",
+    "detail": "{"where": "src", "done": ["Fait", "Testé"], "out": ["Le reste"]}",
+    "edited_at": null,
+    "edited_by": "",
+    "edited_by_avatar": "",
+    "id": 4,
+    "kind": "project",
+    "origin": "ponos",
+    "project": "",
+    "scope": "global",
+    "score": 55,
+    "status": "proposed",
+    "ticket": "",
+    "title": "Un site",
+  },
+  {
+    "author": "",
+    "author_avatar": "",
+    "batch": 2,
+    "category": "ux",
+    "changed_at": "MOMENT",
+    "cost_usd": 0.005,
+    "created": "",
+    "created_at": "MOMENT",
+    "decided_at": null,
+    "description": "Pour voir.
+Vraiment.",
+    "detail": "{"where": "src", "done": ["Fait", "Testé"], "out": ["Le reste"]}",
+    "edited_at": null,
+    "edited_by": "",
+    "edited_by_avatar": "",
+    "id": 5,
+    "kind": "ticket",
+    "origin": "ponos",
+    "project": "",
+    "scope": "global",
+    "score": 55,
+    "status": "proposed",
+    "ticket": "",
+    "title": "Un journal",
+  },
+  {
+    "author": "",
+    "author_avatar": "",
+    "batch": null,
+    "category": "",
+    "changed_at": "MOMENT",
+    "cost_usd": null,
+    "created": "",
+    "created_at": "MOMENT",
+    "decided_at": null,
+    "description": "",
+    "detail": "{}",
+    "edited_at": null,
+    "edited_by": "",
+    "edited_by_avatar": "",
+    "id": 6,
+    "kind": "ticket",
+    "origin": "manual",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "scope": "project",
+    "score": null,
+    "status": "proposed",
+    "ticket": "",
+    "title": "Sans note",
+  },
+]
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > images 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > invitations 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > kind_switches 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > library_files 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > machine_openings 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > mcp_calls 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > mcp_clients 1`] = `
+[
+  {
+    "created_at": "MOMENT",
+    "id": "local-a8ef3e0c",
+    "name": "Lecteur",
+    "redirect_uris": "[]",
+    "secret": "",
+  },
+  {
+    "created_at": "MOMENT",
+    "id": "local-c88d9ce5",
+    "name": "Auteur",
+    "redirect_uris": "[]",
+    "secret": "",
+  },
+]
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > mcp_tokens 1`] = `
+[
+  {
+    "client": "local-a8ef3e0c",
+    "created_at": "MOMENT",
+    "detail": "{}",
+    "expires_at": null,
+    "hash": "DRAWN-1",
+    "id": 1,
+    "kind": "local",
+    "revoked_at": null,
+    "scope": "read",
+  },
+  {
+    "client": "local-c88d9ce5",
+    "created_at": "MOMENT",
+    "detail": "{}",
+    "expires_at": null,
+    "hash": "04131c84f108f910de9a022ba915cdb63a11bb53cf15f88a8a68adfc45097eea",
+    "id": 2,
+    "kind": "local",
+    "revoked_at": null,
+    "scope": "read write",
+  },
+]
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > memories 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > memory_options 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > mends 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > migrations 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "name": "runs_and_steps",
+  },
+  {
+    "at": "MOMENT",
+    "name": "steps_name_their_tool",
+  },
+  {
+    "at": "MOMENT",
+    "name": "history",
+  },
+  {
+    "at": "MOMENT",
+    "name": "claims",
+  },
+  {
+    "at": "MOMENT",
+    "name": "rebases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "conversations",
+  },
+  {
+    "at": "MOMENT",
+    "name": "waits",
+  },
+  {
+    "at": "MOMENT",
+    "name": "sync",
+  },
+  {
+    "at": "MOMENT",
+    "name": "images",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_their_model",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_the_model_they_ran",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas",
+  },
+  {
+    "at": "MOMENT",
+    "name": "mcp",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_say_who_wrote_them",
+  },
+  {
+    "at": "MOMENT",
+    "name": "held",
+  },
+  {
+    "at": "MOMENT",
+    "name": "project_settings",
+  },
+  {
+    "at": "MOMENT",
+    "name": "red_bases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "stops_have_a_cause",
+  },
+  {
+    "at": "MOMENT",
+    "name": "write_ups",
+  },
+  {
+    "at": "MOMENT",
+    "name": "mends",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_have_a_category",
+  },
+  {
+    "at": "MOMENT",
+    "name": "notifications",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ci",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_have_a_score",
+  },
+  {
+    "at": "MOMENT",
+    "name": "chats",
+  },
+  {
+    "at": "MOMENT",
+    "name": "transitions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "idea_passes",
+  },
+  {
+    "at": "MOMENT",
+    "name": "spending",
+  },
+  {
+    "at": "MOMENT",
+    "name": "stamps_print_the_file",
+  },
+  {
+    "at": "MOMENT",
+    "name": "occurrences",
+  },
+  {
+    "at": "MOMENT",
+    "name": "phases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "indexes_for_what_is_asked",
+  },
+  {
+    "at": "MOMENT",
+    "name": "sync_conflicts_by_page",
+  },
+  {
+    "at": "MOMENT",
+    "name": "billing_holds",
+  },
+  {
+    "at": "MOMENT",
+    "name": "digests",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_their_subtype",
+  },
+  {
+    "at": "MOMENT",
+    "name": "reworks",
+  },
+  {
+    "at": "MOMENT",
+    "name": "kind_switches",
+  },
+  {
+    "at": "MOMENT",
+    "name": "accounts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "push_subscriptions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "hooks",
+  },
+  {
+    "at": "MOMENT",
+    "name": "pr_reviews",
+  },
+  {
+    "at": "MOMENT",
+    "name": "pages_in_two_parts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_role_and_a_goal",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_attempts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "board_pages",
+  },
+  {
+    "at": "MOMENT",
+    "name": "markdown_board_is_gone",
+  },
+  {
+    "at": "MOMENT",
+    "name": "detached_sessions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "memories",
+  },
+  {
+    "at": "MOMENT",
+    "name": "library",
+  },
+  {
+    "at": "MOMENT",
+    "name": "notion_is_gone",
+  },
+  {
+    "at": "MOMENT",
+    "name": "skills",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_result",
+  },
+  {
+    "at": "MOMENT",
+    "name": "schedules_to_review",
+  },
+  {
+    "at": "MOMENT",
+    "name": "projectless",
+  },
+  {
+    "at": "MOMENT",
+    "name": "one_ticket_per_due_moment",
+  },
+  {
+    "at": "MOMENT",
+    "name": "network_retries",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_validation",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_branch_off",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_public_id",
+  },
+  {
+    "at": "MOMENT",
+    "name": "projects_can_be_shelved",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_wait",
+  },
+  {
+    "at": "MOMENT",
+    "name": "reviewed_heads",
+  },
+  {
+    "at": "MOMENT",
+    "name": "browser_holds",
+  },
+  {
+    "at": "MOMENT",
+    "name": "machine_openings",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ticket_moves",
+  },
+  {
+    "at": "MOMENT",
+    "name": "chats_can_be_renamed_by_hand",
+  },
+  {
+    "at": "MOMENT",
+    "name": "replies_are_capped",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_an_effort",
+  },
+  {
+    "at": "MOMENT",
+    "name": "workflows",
+  },
+  {
+    "at": "MOMENT",
+    "name": "workflows_are_launched_from_somewhere",
+  },
+]
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > network_retries 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > notifications 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > occurrences 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > phases 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > places 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > ponos resume 32e4c35a19ee4b4ba9475b21b12c1147 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Un bouton #BOU-1: paused → ready",
+    "",
+  ],
+}
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > ponos stop --all --yes 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "2 session(s) to pause",
+    "  BOU-4  En cours  (Boutique, 22 min)",
+    "  BOU-3  Rédigé  (Boutique, 22 min)",
+    "Stopping BOU-4… the session has up to 60 s to end",
+    "BOU-4 paused",
+    "Stopping BOU-3… the session has up to 60 s to end",
+    "BOU-3 paused",
+    "",
+  ],
+}
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > ponos stop --all 1`] = `
+{
+  "code": 1,
+  "err": [
+    "refused: Pause these 2 session(s)? — nobody to ask here, pass --yes",
+    "",
+  ],
+  "out": [
+    "2 session(s) to pause",
+    "  BOU-4  En cours  (Boutique, 22 min)",
+    "  BOU-3  Rédigé  (Boutique, 22 min)",
+    "Nothing stopped.",
+    "",
+  ],
+}
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > ponos stop 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "4 ticket(s) in progress",
+    "  BOU-1  Un bouton  (Boutique, 22 min)",
+    "  BOU-4  En cours  (Boutique, 22 min)",
+    "  BOU-3  Rédigé  (Boutique, 22 min)",
+    "  BOU-2  À valider  (Boutique, 22 min)",
+    "",
+    "ponos stop <ticket>            pause its session, work saved on its branch",
+    "ponos stop <ticket> --abandon  stop it and remove its worktree",
+    "ponos stop --all               pause every session   (--yes: do not ask)",
+    "",
+  ],
+}
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > ponos stop 32e4c35a19ee4b4ba9475b21b12c1147 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Stopping BOU-1… the session has up to 60 s to end",
+    "BOU-1 paused",
+    "",
+  ],
+}
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > ponos stop f4900a63b7bc4462ba11c86fdfd8748c --abandon --yes 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Stopping BOU-2… the session has up to 60 s to end",
+    "BOU-2 abandoned, its worktree removed",
+    "",
+  ],
+}
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > ponos stop f4900a63b7bc4462ba11c86fdfd8748c --abandon 1`] = `
+{
+  "code": 1,
+  "err": [
+    "refused: Abandon BOU-2 “À valider”? Its worktree is removed. — nobody to ask here, pass --yes",
+    "",
+  ],
+  "out": [
+    "Nothing stopped.",
+    "",
+  ],
+}
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > ponos stop nope 1`] = `
+{
+  "code": 1,
+  "err": [
+    "No ticket for nope",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > pr_reviews 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > project_settings 1`] = `
+[
+  {
+    "name": "Boutique",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "settings": "{"ideas": false}",
+  },
+  {
+    "name": "Archivé",
+    "project": "ab558b132f614675b9e5eac712ec877b",
+    "settings": "{"ideas": true}",
+  },
+]
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > push_subscriptions 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > rebases 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > reply_log 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > reply_stops 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > reviewed_heads 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > reworks 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > runs 1`] = `
+[
+  {
+    "agent": "",
+    "chosen": 0,
+    "code": "",
+    "cost_usd": null,
+    "effort": "",
+    "ended_at": null,
+    "escalated": 0,
+    "id": 1,
+    "kind": "",
+    "log": "",
+    "model": "",
+    "parent": null,
+    "parent_position": null,
+    "project": "",
+    "reason": "",
+    "report": "",
+    "reported": "",
+    "session": "",
+    "started_at": "2026-11-09T12:00:00+00:00",
+    "status": null,
+    "subtype": "",
+    "ticket": "4b1a2212819e4b658beb6a83559a3faa",
+    "title": "x",
+  },
+]
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > schedule_slots 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > schedules_to_review 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > sessions 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > skill_files 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > skills 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > spending 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > steps 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > ticket_after 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > ticket_comments 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 1,
+    "session": "",
+    "text": "✅ À relire — PR #7
+Ajoute un bouton.
+https://github.com/acme/shop/pull/7
+À vérifier : aucune capture prise
+À vérifier : le tarif est à relire",
+    "ticket": "32e4c35a19ee4b4ba9475b21b12c1147",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 2,
+    "session": "",
+    "text": "🙋 Bloqué
+deux choix
+Où ?
+1. Dokploy · 2. Vercel",
+    "ticket": "b094568600b84d89a68dbc455301dde0",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 3,
+    "session": "",
+    "text": "🙋 Bloqué
+deux choix
+Où ?
+1. Dokploy · 2. Vercel",
+    "ticket": "d04aa3c9ceb749848246e46c2f3f152e",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 4,
+    "session": "",
+    "text": "🙋 Bloqué
+deux choix
+Je ferme ce doublon ? → oui / non",
+    "ticket": "fbd824d853be46edb959bf022e3f71b2",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 5,
+    "session": "",
+    "text": "🙋 Bloqué
+Trop gros pour un ticket : deux choix
+On découpe ?
+1. Dokploy · 2. Vercel",
+    "ticket": "264488f1068f479e82347c4aab592307",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 6,
+    "session": "",
+    "text": "🙋 Bloqué — rien
+Les checks échouent encore.",
+    "ticket": "8b86ca451693416db00ce4c1fc4cf9dc",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 7,
+    "session": "",
+    "text": "🙋 Bloqué — rien
+Les checks échouent encore.",
+    "ticket": "ceff8dd7a4a4463b9445a94dab80d55c",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 8,
+    "session": "",
+    "text": "🙋 Bloqué — rien
+Les checks échouent encore.",
+    "ticket": "ecaeb41279634e06bf688281d6813737",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 9,
+    "session": "",
+    "text": "Mis en pause",
+    "ticket": "32e4c35a19ee4b4ba9475b21b12c1147",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 10,
+    "session": "",
+    "text": "Abandonné",
+    "ticket": "f4900a63b7bc4462ba11c86fdfd8748c",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 11,
+    "session": "",
+    "text": "Mis en pause",
+    "ticket": "4b1a2212819e4b658beb6a83559a3faa",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 12,
+    "session": "",
+    "text": "Mis en pause",
+    "ticket": "e95dc56026ff481e838b39617bd73c43",
+  },
+]
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > ticket_counters 1`] = `
+[
+  {
+    "last": 12,
+    "prefix": "BOU",
+  },
+  {
+    "last": 2,
+    "prefix": "T",
+  },
+]
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > ticket_moves 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "id": 1,
+    "new": "paused",
+    "old": "progress",
+    "ticket": "32e4c35a19ee4b4ba9475b21b12c1147",
+  },
+  {
+    "at": "MOMENT",
+    "id": 2,
+    "new": "cancelled",
+    "old": "progress",
+    "ticket": "f4900a63b7bc4462ba11c86fdfd8748c",
+  },
+  {
+    "at": "MOMENT",
+    "id": 3,
+    "new": "paused",
+    "old": "progress",
+    "ticket": "4b1a2212819e4b658beb6a83559a3faa",
+  },
+  {
+    "at": "MOMENT",
+    "id": 4,
+    "new": "paused",
+    "old": "progress",
+    "ticket": "e95dc56026ff481e838b39617bd73c43",
+  },
+  {
+    "at": "MOMENT",
+    "id": 5,
+    "new": "ready",
+    "old": "paused",
+    "ticket": "32e4c35a19ee4b4ba9475b21b12c1147",
+  },
+]
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > ticket_prefixes 1`] = `
+[
+  {
+    "prefix": "BOU",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+  },
+]
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > ticket_results 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > tickets 1`] = `
+[
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "32e4c35a19ee4b4ba9475b21b12c1147",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 1,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "ready",
+    "subtype": "",
+    "title": "Un bouton",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "f4900a63b7bc4462ba11c86fdfd8748c",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 2,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "cancelled",
+    "subtype": "",
+    "title": "À valider",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "e95dc56026ff481e838b39617bd73c43",
+    "journal": "",
+    "kind": "writing",
+    "mission": "",
+    "model": "",
+    "number": 3,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "paused",
+    "subtype": "",
+    "title": "Rédigé",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "4b1a2212819e4b658beb6a83559a3faa",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 4,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "paused",
+    "subtype": "",
+    "title": "En cours",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "b094568600b84d89a68dbc455301dde0",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 5,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Répondre",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "d04aa3c9ceb749848246e46c2f3f152e",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 6,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Choisir",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "fbd824d853be46edb959bf022e3f71b2",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 7,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Doublon",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "bc9adfb052ba40ee92bd997ff998d148",
+    "id": "264488f1068f479e82347c4aab592307",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 8,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Trop gros",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "merge.conflict-decision",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "8b86ca451693416db00ce4c1fc4cf9dc",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 9,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "https://github.com/acme/shop/pull/7",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Conflit",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "ceff8dd7a4a4463b9445a94dab80d55c",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 10,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Planté",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "ecaeb41279634e06bf688281d6813737",
+    "journal": "",
+    "kind": "code",
+    "mission": "",
+    "model": "",
+    "number": 11,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Abandon",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "4b673dad6def471fb3cb264f8784af08",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 1,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "T",
+    "priority": 50,
+    "progress": "",
+    "project": "00000000000000000000000000000001",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "blocked",
+    "subtype": "",
+    "title": "Mis de côté",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "5b8936b228b244a18ba0d43da66e5b42",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 12,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "BOU",
+    "priority": 50,
+    "progress": "",
+    "project": "4aa818b6e2f14c7ba59097ba48f84a73",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "review",
+    "subtype": "",
+    "title": "À valider aussi",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "d87b09ced6c146ba89ec100c9432485d",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 2,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "T",
+    "priority": 50,
+    "progress": "",
+    "project": "00000000000000000000000000000001",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "ready",
+    "subtype": "",
+    "title": "Prêt",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+]
+`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > transitions 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > waits 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > watched 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > workflow_runs 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > workflow_steps 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > workflows 1`] = `[]`;
+
+exports[`what is in progress is listed, paused, abandoned, and taken back > write_ups 1`] = `[]`;

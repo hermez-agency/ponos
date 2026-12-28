@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-/* A workflow to its end, on a console with a daemon beside it (`console.py`,
+/* A workflow to its end, on a console with a daemon beside it (`console.ts`,
  * mode `workflows`): « prompt → if → two prompts », the branch the if chose
  * followed and the other marked skipped, each prompt an ordinary ticket. */
 

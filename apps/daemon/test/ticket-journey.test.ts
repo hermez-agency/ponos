@@ -1,7 +1,6 @@
 /**
  * A ticket taken off a throwaway board, prepared, played by the fake `claude` and handed back:
- * once by this code, once by the Python, each on its own machine. What is on the ticket, what
- * reaches the screen and what reaches the phones are the same.
+ * what is on the ticket, what reaches the screen and what reaches the phones.
  */
 
 import { existsSync, readFileSync, rmSync } from "node:fs"
@@ -9,7 +8,7 @@ import { join } from "node:path"
 
 import { extractResult, pageReport, type StreamEvent, trim } from "@ponos/core"
 import { type Database, endedRunsOf, getTicket, type HistoryEntry, privateDir, type TicketRecord } from "@ponos/db"
-import { expect, it, vi } from "vitest"
+import { expect, it } from "vitest"
 
 import { measures } from "../src/delivery/cost.ts"
 import { prepare } from "../src/preparation.ts"
@@ -23,7 +22,6 @@ import type { Outcome } from "../src/session/outcome.ts"
 import { paid } from "../src/session/paid.ts"
 import { relocate } from "../src/session/transcripts.ts"
 import { fakeClaude, type Play } from "./fake-claude.ts"
-import { python } from "./python.ts"
 import { open, ready, running, type Running } from "./run-support.ts"
 import { board, config, fake, type Machine, machine } from "./support.ts"
 
@@ -37,7 +35,7 @@ interface Case {
   npm?: string
 }
 
-/** Both start from the same machine: the same board, the same `claude`, the same `npm`. */
+/** The machine of a case: its board, its `claude`, its `npm`. */
 function start({ mission = "Dire ce que coûte le shader.", npm, play }: Case) {
   const on = machine()
   fakeClaude(on, play)
@@ -105,7 +103,7 @@ const said = (job: PreparedJob) => {
   return { kind, model, chosen, branch, workdir, body, comments, notes, delivers }
 }
 
-async function ours(given: Case) {
+async function journey(given: Case) {
   const { on, held, file, ticket } = start(given)
   const desk = running(on, { board: held, config: file })
   let prepared: ReturnType<typeof said> | null = null
@@ -117,13 +115,6 @@ async function ours(given: Case) {
     result = await guarded(desk, ticket, () => document(desk, job))
   }
   return seen(on, held, { job: prepared, result, shown: desk.shown.map(({ pullRequest, ...one }) => ({ ...one, pull_request: pullRequest })), sent: desk.sent })
-}
-
-function theirs(given: Case) {
-  const { on, held, file, ticket } = start(given)
-  vi.stubEnv("PONOS_TELEGRAM_TOKEN", "123:abc")
-  const told = python("ticket", { config: file.path, ticket: ticket.id }) as Told
-  return seen(on, held, told)
 }
 
 interface Told {
@@ -161,9 +152,9 @@ it.each<[string, Case, { status: string; block: string }]>([
     { play: {}, mission: "Publier.\n\nAccès requis : npm", npm: "npm error code ENEEDAUTH" },
     { status: "blocked", block: "access.credentials" },
   ],
-])("%s is told the same on both sides", async (_, given, ended) => {
-  const mine = await ours(given)
-  expect(mine).toEqual(theirs(given))
+])("%s, told everywhere it is told", async (_, given, ended) => {
+  const mine = await journey(given)
+  expect(mine).toMatchSnapshot()
   expect(mine.row).toMatchObject(ended)
   expect([mine.shown.length, mine.sent.length]).toEqual([1, 1])
 })

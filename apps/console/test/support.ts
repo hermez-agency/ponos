@@ -1,40 +1,60 @@
 import { execFileSync, spawn } from "node:child_process"
 import { once } from "node:events"
-import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { createServer, request } from "node:http"
 import { dirname, join } from "node:path"
 import { text as whole } from "node:stream/consumers"
+import { DatabaseSync } from "node:sqlite"
+import { pathToFileURL } from "node:url"
 
 import { afterAll } from "vitest"
 
-import { home as anyHome, PYTHON_PATH } from "../../../packages/db/test/support.ts"
+import { home as anyHome } from "../../../packages/db/test/support.ts"
 
-const SCRIPT = join(import.meta.dirname, "python_side.py")
 const CONSOLE = join(import.meta.dirname, "..")
+
+/** The day and the place of every home here: see clock.mjs. */
+const ONE_DAY = { TZ: "Europe/Paris", NODE_OPTIONS: `--import=${pathToFileURL(join(import.meta.dirname, "clock.mjs")).href}` }
+
+/** Every home of this file: a snapshot leaves out where they are. */
+export const HOMES: Home[] = []
 
 /** The home of a whole file, with that configuration and those keys. Called at its top: gone with it. */
 export function home(configuration: string, keys: Record<string, string> = {}) {
   const at = anyHome(afterAll)
-  Object.assign(at.environment, keys)
+  Object.assign(at.environment, ONE_DAY, keys)
   writeFileSync(join(at.config, "config.toml"), configuration)
+  HOMES.push(at)
   return at
 }
 
-export type Home = ReturnType<typeof home>
+export type Home = ReturnType<typeof anyHome>
 
-/** The same home a second time: what two consoles write is compared, and one board cannot take it twice. */
-export function twin(at: Home): Home {
-  const other = anyHome(afterAll)
-  const [from, to] = [at, other].map(({ state }) => dirname(dirname(state)))
-  // `cp -a` and not `cpSync`, which opens to every account the directories it makes.
-  if (from && to) execFileSync("cp", ["-a", join(from, "state"), join(from, "config"), to])
-  return { ...other, environment: { ...at.environment, ...other.environment } }
-}
+const BOARDS = join(import.meta.dirname, "boards")
 
-/** The board filled by the functions of the Python that fill a real one: the ids it drew. */
+/**
+ * A board as the last Python version left it, unpacked into that home: what it says of the ids
+ * it drew. `cards` has one card of each sort, and `waiting` tickets that wait for somebody. An
+ * installation that crosses to this Ponos brings one of these, so none is ever written again.
+ */
 export function seed(at: Home, what: "seed" | "cards" | "waiting" = "seed"): Record<string, string> & { files: number[] } {
-  return JSON.parse(execFileSync(PYTHON_PATH, [SCRIPT, what], { env: at.environment, encoding: "utf8" }))
+  const root = dirname(dirname(at.state))
+  execFileSync("tar", ["-xzf", join(BOARDS, `${what}.tar.gz`), "-C", root])
+  // A picture is named by its whole path: that of the home it was put in.
+  const board = new DatabaseSync(join(at.state, "ponos.db"))
+  board.prepare("UPDATE board_pages SET icon = replace(icon, 'file:///home/me/', ?)").run(`file://${root}/`)
+  board.close()
+  return JSON.parse(readFileSync(join(BOARDS, `${what}.json`), "utf8"))
 }
+
+/** Every id and key those boards hold: the same at each run. */
+export const KNOWN: ReadonlySet<string> = new Set(
+  ["seed", "cards", "waiting"].flatMap((what) => {
+    const files = execFileSync("tar", ["-xzOf", join(BOARDS, `${what}.tar.gz`)], { maxBuffer: 2 ** 26, encoding: "latin1" })
+    const drawn = readFileSync(join(BOARDS, `${what}.json`), "utf8")
+    return `${files}\n${drawn}`.match(/(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])|[\w-]{12,}/g) ?? []
+  }),
+)
 
 async function started(command: string, args: string[], environment: Record<string, string>) {
   const child = spawn(command, args, { cwd: CONSOLE, env: environment, stdio: ["ignore", "pipe", "ignore"] })
@@ -52,11 +72,6 @@ const running: (() => void)[] = []
 afterAll(() => {
   for (const stop of running.splice(0)) stop()
 })
-
-/** The installed console on that home, in a process of its own; `code` for a first connection. */
-export async function pythonConsole(at: Home, code = ""): Promise<string> {
-  return (await started(PYTHON_PATH, [SCRIPT, "serve", code], at.environment)).address
-}
 
 /** The built console on that home, as it will be run — `pnpm run build` first; `hears` what it prints. */
 export async function builtConsole(at: Home, hears?: (said: string) => void): Promise<string> {

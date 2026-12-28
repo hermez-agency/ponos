@@ -4,7 +4,7 @@
 
    Apart from `french.ts`, as `goal-french.ts` is, and fetched when such a
    button is drawn in French: the first load of a French page is held to a
-   budget (tests/test_release.py), and these are words only a ticket stopped
+   budget (test/pages.test.ts), and these are words only a ticket stopped
    short of its merge says. The button's own name stays in `french.ts`, the
    board's cards say it. Same rule as there: the English sentence is the key. */
 

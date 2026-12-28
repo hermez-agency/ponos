@@ -6,7 +6,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test"
 
 /* Two people on one console: a reader, and a member.
  *
- * `e2e/console.py accounts` serves a board of its own — two tickets in review
+ * `e2e/console.ts accounts` serves a board of its own — two tickets in review
  * and a draft — in a directory named after its port, so that what a member
  * leaves on a ticket can be read where the board keeps it. The token is the
  * admin here: it draws the invitations, from the Accounts tab of the settings

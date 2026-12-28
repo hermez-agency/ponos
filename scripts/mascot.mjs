@@ -16,7 +16,7 @@
  *   mascot/states.png         every state, light and dark, and the sizes
  *   apps/console/public/pwa/*     the app icons: the appliance in matter, cut out or on stone
  *   mascot/favicon.ico        the logo at 16 and 32 (the simple head) and 48 px, for whoever asks /favicon.ico
- *   src/ponos/icons/*         the desktop's icons: the app's icon cut out, for the dock
+ *   desktop/icons/*           the desktop's icons: the app's icon cut out, for the dock
  *                             and the notifications
  *   desktop/tauri/src-tauri/icons/*  the desktop app's: its icon, the PWA's, and
  *                             in tray/ the simple head in the face of each state, for the
@@ -27,8 +27,8 @@
  *
  *   node scripts/mascot.mjs
  *
- * Node, not Python like release.py: the drawing is a JavaScript module, and
- * importing it is the only way to be sure the files say what the page shows.
+ * The drawing is a JavaScript module, and importing it is the only way to be
+ * sure the files say what the page shows.
  * The PNGs are screenshots from headless Chrome ($CHROME, or google-chrome on
  * the PATH) — the only rasteriser that reads the SVG exactly as a browser
  * does. The robot on the page stays vector; the PNGs are only for the places
@@ -254,7 +254,7 @@ const icon = (px, fill, { ground = false, flat = false } = {}) => `<!doctype htm
 /* A desktop icon has no ground: the appliance, on a transparent square that a
    dock or a notification draws on its own colour. The tab's icon is the flat
    logo, the simple head at 16 and 32 px. */
-const desktop = join(root, 'src', 'ponos', 'icons');
+const desktop = join(root, 'desktop', 'icons');
 /* The desktop app's tray (desktop/tauri): the head alone, cut out, in the
    face of the state the icon says — the app's four, said by four of the
    robot's. At 24 px a panel draws, and 48 for a HiDPI one: the simple head
@@ -295,4 +295,4 @@ try {
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
-console.log('mascot: robot.svg, logo.svg, favicon.svg, icon.svg, scene.svg, scene-dark.svg, og.png, og-fr.png, social-preview.png, states.png, favicon.ico; apps/console/public/pwa: the app icons; src/ponos/icons: the desktop icons; desktop/tauri/src-tauri/icons: the desktop app\'s; docker/dokploy: ponos.svg');
+console.log('mascot: robot.svg, logo.svg, favicon.svg, icon.svg, scene.svg, scene-dark.svg, og.png, og-fr.png, social-preview.png, states.png, favicon.ico; apps/console/public/pwa: the app icons; desktop/icons: the desktop icons; desktop/tauri/src-tauri/icons: the desktop app\'s; docker/dokploy: ponos.svg');

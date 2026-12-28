@@ -1,15 +1,15 @@
 /* What the server refuses with, recognised so that it can be said in French.
  *
  * A route that refuses answers `{"error": "<sentence>"}`, and the sentence is
- * the English one the Python raised — the server does not know which language
+ * the English one it raised — the server does not know which language
  * the page is drawn in, and the journal it also writes is read in English. So
  * the page translates on arrival, the way it does the settings' sentences: the
  * English is the key in `french.ts`. A sentence with a name or a number in it
  * is a template here, `{{name}}` where the value goes, recognised whole and
  * translated with its values put back.
  *
- * A test holds this list to the `raise`s of the chapters the console asks
- * (`tests/test_release.py`): a refusal reworded in Python and not here would
+ * A test holds this list to the errors of the chapters the console asks
+ * (`test/pages.test.ts`): a refusal reworded there and not here would
  * quietly go back to English. A sentence this list does not know is shown as
  * it came — better the server's English than nothing. Imports nothing, like
  * `thinking.ts`, so that `node --test` reads it as it is.

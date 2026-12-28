@@ -437,8 +437,7 @@ const SHORT_VALUE = "The value needs at least {{count}} characters: shorter, Pon
 
 /* What `vault_store` refuses with, recognised to be said in the page's
  * language: these sentences are the vault's alone, so they travel with this
- * page and its dictionary rather than in `refusals.ts`, which every page loads.
- * `tests/test_vault_store.py` holds them to the Python's. */
+ * page and its dictionary rather than in `refusals.ts`, which every page loads. */
 const said = (message: string) => {
   const found = REFUSED(message)
   return found ? t(found.key, found.params) : message

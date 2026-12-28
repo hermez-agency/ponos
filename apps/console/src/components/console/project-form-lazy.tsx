@@ -2,7 +2,7 @@ import * as React from "react"
 import type { InputControllerComponentInterface } from "react-data-form"
 
 /* The "New project" window is opened now and then: kept out of the first load,
- * which has a budget (tests/run.py, `the_console_is_downloaded_once_and_compressed`).
+ * which has a budget (`test/pages.test.ts`).
  * `resources/projects` declares the form with these, and `project-form` — the
  * window itself — arrives when it is first drawn. */
 

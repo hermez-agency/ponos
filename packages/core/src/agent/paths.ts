@@ -4,7 +4,7 @@
  * Each takes the environment and the home it reads, so that a test, or a throwaway
  * copy, is a pair of arguments rather than a process to disguise. What is *written*
  * under the state directory goes through `stateDir` of `@ponos/db`, and only through
- * it: that one refuses the installed Ponos's own until the switch.
+ * it: that one refuses the installed Ponos's own to a checkout.
  */
 
 import { homedir } from "node:os"

@@ -1,4 +1,4 @@
-/** `ponos notify`: against the installed one where nothing would be sent, on a double of the network elsewhere. */
+/** `ponos notify`, on a double of the network. */
 
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -21,9 +21,9 @@ test("every line the command takes leads somewhere", () => {
   expect(leaves(PONOS).filter((verb) => !HANDLED.includes(verb))).toEqual([])
 })
 
-test("without a channel, or a token to pair, it says the same as the installed one", { timeout: 60_000 }, async () => {
-  const lines = Lines.on(home(CONFIGURATION))
-  await Promise.all([[], ["bonjour"], ["--digest"], ["--pair"]].map((given) => lines.same(["notify", ...given], { code: 1 })))
+test("without a channel, or a token to pair, it says so", { timeout: 60_000 }, async () => {
+  const lines = new Lines(home(CONFIGURATION))
+  await Promise.all([[], ["bonjour"], ["--digest"], ["--pair"]].map((given) => lines.say(["notify", ...given], { code: 1 })))
 })
 
 let printed = ""

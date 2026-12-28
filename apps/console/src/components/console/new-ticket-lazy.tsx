@@ -2,7 +2,7 @@ import * as React from "react"
 import type { InputControllerComponentInterface } from "react-data-form"
 
 /* The "New ticket" dialog is opened now and then: kept out of the first load,
- * which has a budget (tests/run.py, `the_console_is_downloaded_once_and_compressed`).
+ * which has a budget (`test/pages.test.ts`).
  * `resources/tickets` declares the form with these, and `new-ticket` — the
  * dialog itself — arrives when the dialog is first drawn. */
 

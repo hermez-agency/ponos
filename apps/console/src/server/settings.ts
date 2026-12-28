@@ -266,8 +266,7 @@ export const KEY_NAMES = { api_key: "Anthropic API key", openrouter: "OpenRouter
 async function keepAnswering({ config, daemon }: PonosConsole): Promise<void> {
   const standing = standingProvider(config)
   if (!standing || (await daemon.claude()).ok) return
-  const why = `the sessions stay on ${KEY_NAMES[standing]}, which answers them`
-  throw new Invalid(`Claude Code is not signed in: ${why}. Sign in first, then choose it again.`)
+  throw new Invalid(`Claude Code is not signed in: the sessions stay on ${KEY_NAMES[standing]}, which answers them. Sign in first, then choose it again.`)
 }
 
 /**

@@ -3,20 +3,16 @@
  * a session under way is carried to its pull request, by one session and one alone.
  */
 
-import { spawn } from "node:child_process"
 import { existsSync, readdirSync } from "node:fs"
-import { join, resolve } from "node:path"
+import { join } from "node:path"
 
 import { endedRunsOf } from "@ponos/db"
-import { expect, onTestFinished, test, vi } from "vitest"
+import { expect, test, vi } from "vitest"
 
 import { tell } from "../src/control.ts"
 import { bench, type Bench, coded, daemonProcess, pulls, sessions } from "./bench.ts"
 import { until } from "./fake-claude.ts"
-import { PYTHON } from "./python.ts"
 import { sh } from "./support.ts"
-
-const PYTHON_SIDE = resolve(import.meta.dirname, "../../../packages/db/test/python_side.py")
 
 vi.setConfig({ testTimeout: 60_000 })
 
@@ -84,29 +80,3 @@ test("a second daemon on the same board leaves it to the first", async () => {
   expect(await first.kill("SIGTERM")).toBe(0)
 })
 
-test("a board the Python serves is not served here, and the Python leaves the one served here", async () => {
-  const at = bench({ play: coded() })
-  const ticket = at.ticket("Add a file")
-  const holder = spawn(PYTHON, [PYTHON_SIDE, "schedule"], { env: process.env })
-  onTestFinished(() => void holder.kill())
-  await new Promise<void>((held) => holder.stdout.once("data", () => held()))
-  const refused = daemonProcess(at)
-  expect(await refused.gone).toBe(0)
-  expect([at.now(ticket).status, sessions(at)]).toEqual(["ready", 0])
-  const over = new Promise((done) => holder.once("exit", done))
-  holder.stdin.end("\n")
-  await over
-
-  const ours = daemonProcess(at)
-  await until(() => at.now(ticket).status === "review")
-  const theirs = spawn(PYTHON, ["-m", "ponos", "daemon"], {
-    env: { ...process.env, PYTHONPATH: resolve(import.meta.dirname, "../../../src"), PYTHONDONTWRITEBYTECODE: "1" },
-  })
-  onTestFinished(() => void theirs.kill())
-  let said = ""
-  for (const stream of [theirs.stdout, theirs.stderr]) stream.on("data", (text) => (said += String(text)))
-  await new Promise((done) => theirs.once("exit", done))
-  expect(said).toMatch(/already|another/i)
-  await carriedOnce(at, ticket)
-  expect(await ours.kill("SIGTERM")).toBe(0)
-})

@@ -1,0 +1,99 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a command, its project and its title are read 1`] = `
+{
+  "commands": [
+    {
+      "ready": false,
+      "text": "ponos fix it",
+    },
+    {
+      "ready": true,
+      "text": "x",
+    },
+    {
+      "ready": false,
+      "text": "ponos",
+    },
+    {
+      "ready": false,
+      "text": "a
+b",
+    },
+    {
+      "ready": true,
+      "text": "a",
+    },
+    null,
+    null,
+    null,
+    {
+      "ready": false,
+      "text": "",
+    },
+    null,
+    {
+      "ready": false,
+      "text": "x",
+    },
+  ],
+  "projects": [
+    [
+      "Ponos",
+      "fix the stop button",
+    ],
+    [
+      "Leadz",
+      "add export",
+    ],
+    [
+      "",
+      "po fix it",
+    ],
+    [
+      "",
+      "fix it",
+    ],
+    [
+      "",
+      "p x",
+    ],
+    [
+      "Leadz",
+      "",
+    ],
+    [
+      "",
+      "",
+    ],
+  ],
+  "titles": [
+    [
+      "short",
+      "",
+    ],
+    [
+      "a title",
+      "a title
+and more",
+    ],
+    [
+      "word word word word word word word word word word word word word word word word word word word word…",
+      "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word",
+    ],
+    [
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    ],
+    [
+      "one",
+      "one
+two",
+    ],
+    [
+      "spaced",
+      "",
+    ],
+  ],
+}
+`;

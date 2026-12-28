@@ -4,6 +4,7 @@
 #   packaging/proof/run.sh                       # every scenario, with and without systemd
 #   packaging/proof/run.sh crossing:systemd      # one: install, crossing, failure or update
 #
+# The Python version is the tag `v1.1.0`, its last: the clone needs the history and the tags.
 # What the test suites cannot see: install.sh as a stranger runs it, two versions of a program
 # taking turns on one board, a daemon that dies once in use. The commit under test is what the
 # working tree holds; nothing is published, and nothing outside the containers is written but
@@ -26,8 +27,8 @@ cd "$work/repo"
 git "${who[@]}" add -A
 git "${who[@]}" commit --quiet --allow-empty -m "The commit under test"
 git checkout --quiet -B main
-python_tag="v$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' src/ponos/__init__.py)"
-git tag -f "$python_tag" >/dev/null
+# The last version in Python, with the installer it was published with.
+git show v1.1.0:install.sh >"$work/python-install.sh"
 # The releases already out on Node would take the numbers of the proof, or pass for the newest.
 git tag --list | { grep -E '^[0-9]+\.[0-9]+\.[0-9]+' || true; } | xargs -r git tag -d >/dev/null
 node "$root/scripts/pack.mjs" --out "$work/packed" --version 2.0.0

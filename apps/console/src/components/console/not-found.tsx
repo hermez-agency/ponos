@@ -7,7 +7,7 @@ import { useT } from "@/lib/i18n"
 /* An address the console does not have.
  *
  * Drawn instead of the console when the server marks the page `data-missing`
- * (see `main.tsx`): somebody typed `/objectifs`, or kept a link to a page that
+ * (see `page.tsx`): somebody typed `/objectifs`, or kept a link to a page that
  * has since moved. Every view of the console is in the query string, which
  * nothing on a 404 would tell them — so this says where the views are. Plain
  * links, outside the router: the router's one page is `/`.

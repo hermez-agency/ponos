@@ -20,7 +20,7 @@ test("the installer gives the same install commands", () => {
   expect(toolInstall("git"), "no manager here").toBe("")
   for (const manager of ["apt-get", "dnf", "pacman", "brew"]) {
     fake(on, manager, [])
-    for (const tool of ["git", "gh", "python3"]) {
+    for (const tool of ["git", "gh"]) {
       const command = toolInstall(tool)
       const [, named = ""] = /^(?:sudo )?\S+(?: -\S+| install)+ (?:-\S+ )*(.+)$/.exec(command) ?? []
       expect(script, `${manager} ${tool}`).toContain(command.slice(0, -named.length))

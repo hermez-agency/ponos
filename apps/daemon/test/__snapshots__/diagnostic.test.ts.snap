@@ -1,0 +1,192 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`what a diagnostic is told, and how its fixes are read 1`] = `
+[
+  "# This ticket is a diagnostic — find the cause, fix nothing
+
+Somebody said that something does not work, or asked why it behaves as it does. Your work is to find out why, with proof, and to write the tickets that will fix it. Each of those tickets will be carried out by another session, alone, with nothing but what you write in it.
+
+**Read only.** You may read everything you are given: the project's repository (\`git fetch\`, then read \`origin/main\` — \`git show origin/main:<path>\`, \`git log\`, \`git blame\` — not whatever branch the clone is on), its recent pull requests (\`gh pr list --state all --limit 20\`, \`gh pr view\`), Ponos's own state and logs (\`ponos status\`, \`ponos history\`, \`ponos logs\`), and the accesses listed under « What you may reach ». You change nothing, anywhere: no commit, no push, no pull request, no write in production — not a row, not a setting, not a file on a server —, no restart, no deployment, no email or message sent. A command that would change something is not run, even to test an idea: say what it would show instead.
+
+How you investigate:
+- Start from the symptom as it was said; observe it where you can (the production address, the logs, an admin tool), then follow it to what produces it.
+- Every claim comes with its proof: a file and a line (\`path/to/file.py:42\`, as read on \`origin/main\`), an extract of a log, a command and what it answered. A hypothesis is said as one.
+- Stop once the cause is proven: this is not an audit of the whole project.
+
+What you hand back, once the cause is found:
+1. \`ANSWER.md\` — the report, in four parts: **Symptom** (what was said, and what you observed of it); **Cause** (what is wrong, each proof with it: files and lines, log extracts, commands and their output); **What remains uncertain**; **Fixes** (one line per fix ticket, by its title).
+2. \`FIXES.json\` — the fix tickets, which the runner creates for you and links to this diagnostic. A JSON array, one object per ticket, in the order they are to be done:
+
+   [{"title": "...", "context": "...", "expected": "...", "done": "...", "out": "...", "type": "code", "subtype": "bug", "priority": 50, "after": []}]
+
+   - \`title\`: one line, what the ticket does.
+   - \`context\`: what is broken, its cause and the proof — enough for a session that never saw this diagnostic. \`expected\`: what must change, and where (files, functions). \`done\`: how anybody checks that it is fixed — a test, a command, a page. \`out\`: what this ticket must not touch. Markdown, in the language of the ticket, each at the level of detail of a ticket written by hand. The four are required.
+   - \`type\`: code, writing, external, publication — code unless the fix is not in a repository. \`subtype\`, for code only: bug, feature, improvement, chore, refactor, perf, docs, security. \`priority\`, optional: from 0 to 100.
+   - \`after\`: the positions (from 0) of the fix tickets earlier in this array that this one cannot start before. Only real dependencies: two fixes that can be done in either order have none.
+   - One ticket per change that can be reviewed on its own; often there is only one.
+
+**If you cannot find the cause, stop.** Write neither \`ANSWER.md\` nor \`FIXES.json\`, and end \`RESULT: blocked\`, \`CATEGORY: question\`, with — in your report — what you checked and what you ruled out, and as the question the precise thing that would let you go on (an access, a log, a fact only a person knows). Never write a fix for a cause you did not prove: a fix ticket written on a guess is worse than a question.
+
+# What you may reach
+
+This project declares no access beyond its repository and Ponos itself (its settings page, Diagnostic, is where admin MCP servers, SSH hosts and production addresses are declared). Whatever you would need from outside and cannot reach is a question, not a guess.
+",
+  "# This ticket is a diagnostic — find the cause, fix nothing
+
+Somebody said that something does not work, or asked why it behaves as it does. Your work is to find out why, with proof, and to write the tickets that will fix it. Each of those tickets will be carried out by another session, alone, with nothing but what you write in it.
+
+**Read only.** You may read everything you are given: the project's repository (\`git fetch\`, then read \`origin/main\` — \`git show origin/main:<path>\`, \`git log\`, \`git blame\` — not whatever branch the clone is on), its recent pull requests (\`gh pr list --state all --limit 20\`, \`gh pr view\`), Ponos's own state and logs (\`ponos status\`, \`ponos history\`, \`ponos logs\`), and the accesses listed under « What you may reach ». You change nothing, anywhere: no commit, no push, no pull request, no write in production — not a row, not a setting, not a file on a server —, no restart, no deployment, no email or message sent. A command that would change something is not run, even to test an idea: say what it would show instead.
+
+How you investigate:
+- Start from the symptom as it was said; observe it where you can (the production address, the logs, an admin tool), then follow it to what produces it.
+- Every claim comes with its proof: a file and a line (\`path/to/file.py:42\`, as read on \`origin/main\`), an extract of a log, a command and what it answered. A hypothesis is said as one.
+- Stop once the cause is proven: this is not an audit of the whole project.
+
+What you hand back, once the cause is found:
+1. \`ANSWER.md\` — the report, in four parts: **Symptom** (what was said, and what you observed of it); **Cause** (what is wrong, each proof with it: files and lines, log extracts, commands and their output); **What remains uncertain**; **Fixes** (one line per fix ticket, by its title).
+2. \`FIXES.json\` — the fix tickets, which the runner creates for you and links to this diagnostic. A JSON array, one object per ticket, in the order they are to be done:
+
+   [{"title": "...", "context": "...", "expected": "...", "done": "...", "out": "...", "type": "code", "subtype": "bug", "priority": 50, "after": []}]
+
+   - \`title\`: one line, what the ticket does.
+   - \`context\`: what is broken, its cause and the proof — enough for a session that never saw this diagnostic. \`expected\`: what must change, and where (files, functions). \`done\`: how anybody checks that it is fixed — a test, a command, a page. \`out\`: what this ticket must not touch. Markdown, in the language of the ticket, each at the level of detail of a ticket written by hand. The four are required.
+   - \`type\`: code, writing, external, publication — code unless the fix is not in a repository. \`subtype\`, for code only: bug, feature, improvement, chore, refactor, perf, docs, security. \`priority\`, optional: from 0 to 100.
+   - \`after\`: the positions (from 0) of the fix tickets earlier in this array that this one cannot start before. Only real dependencies: two fixes that can be done in either order have none.
+   - One ticket per change that can be reviewed on its own; often there is only one.
+
+**If you cannot find the cause, stop.** Write neither \`ANSWER.md\` nor \`FIXES.json\`, and end \`RESULT: blocked\`, \`CATEGORY: question\`, with — in your report — what you checked and what you ruled out, and as the question the precise thing that would let you go on (an access, a log, a fact only a person knows). Never write a fix for a cause you did not prove: a fix ticket written on a guess is worse than a question.
+
+# What you may reach
+
+- Admin MCP servers: \`leadz\`. Call only their tools that read — health, recent errors, status, configuration, lists — never one that creates, changes, sends, pauses or deletes.
+- SSH: \`me@box:22\` (the box) — what opens it is in \`$BOX_USER\` and \`$BOX_PASSWORD\`: a private key goes into a file only you can read (\`chmod 600\`), used with \`ssh -i\`, and deleted when you are done. Commands that read only: \`cat\`, \`ls\`, \`ps\`, \`df\`, \`journalctl\`, \`systemctl status\`, \`docker ps\`, \`docker logs\`…
+- SSH: \`other\` — with the keys this machine already has. Commands that read only: \`cat\`, \`ls\`, \`ps\`, \`df\`, \`journalctl\`, \`systemctl status\`, \`docker ps\`, \`docker logs\`…
+- Production: https://a.test. \`curl\` and GET requests only — never a POST, PUT, PATCH or DELETE, never a form submitted.
+",
+  "# This ticket is a diagnostic — find the cause, fix nothing
+
+Somebody said that something does not work, or asked why it behaves as it does. Your work is to find out why, with proof, and to write the tickets that will fix it. Each of those tickets will be carried out by another session, alone, with nothing but what you write in it.
+
+**Read only.** You may read everything you are given: the project's repository (\`git fetch\`, then read \`origin/main\` — \`git show origin/main:<path>\`, \`git log\`, \`git blame\` — not whatever branch the clone is on), its recent pull requests (\`gh pr list --state all --limit 20\`, \`gh pr view\`), Ponos's own state and logs (\`ponos status\`, \`ponos history\`, \`ponos logs\`), and the accesses listed under « What you may reach ». You change nothing, anywhere: no commit, no push, no pull request, no write in production — not a row, not a setting, not a file on a server —, no restart, no deployment, no email or message sent. A command that would change something is not run, even to test an idea: say what it would show instead.
+
+How you investigate:
+- Start from the symptom as it was said; observe it where you can (the production address, the logs, an admin tool), then follow it to what produces it.
+- Every claim comes with its proof: a file and a line (\`path/to/file.py:42\`, as read on \`origin/main\`), an extract of a log, a command and what it answered. A hypothesis is said as one.
+- Stop once the cause is proven: this is not an audit of the whole project.
+
+What you hand back, once the cause is found:
+1. \`ANSWER.md\` — the report, in four parts: **Symptom** (what was said, and what you observed of it); **Cause** (what is wrong, each proof with it: files and lines, log extracts, commands and their output); **What remains uncertain**; **Fixes** (one line per fix ticket, by its title).
+2. \`FIXES.json\` — the fix tickets, which the runner creates for you and links to this diagnostic. A JSON array, one object per ticket, in the order they are to be done:
+
+   [{"title": "...", "context": "...", "expected": "...", "done": "...", "out": "...", "type": "code", "subtype": "bug", "priority": 50, "after": []}]
+
+   - \`title\`: one line, what the ticket does.
+   - \`context\`: what is broken, its cause and the proof — enough for a session that never saw this diagnostic. \`expected\`: what must change, and where (files, functions). \`done\`: how anybody checks that it is fixed — a test, a command, a page. \`out\`: what this ticket must not touch. Markdown, in the language of the ticket, each at the level of detail of a ticket written by hand. The four are required.
+   - \`type\`: code, writing, external, publication — code unless the fix is not in a repository. \`subtype\`, for code only: bug, feature, improvement, chore, refactor, perf, docs, security. \`priority\`, optional: from 0 to 100.
+   - \`after\`: the positions (from 0) of the fix tickets earlier in this array that this one cannot start before. Only real dependencies: two fixes that can be done in either order have none.
+   - One ticket per change that can be reviewed on its own; often there is only one.
+
+**If you cannot find the cause, stop.** Write neither \`ANSWER.md\` nor \`FIXES.json\`, and end \`RESULT: blocked\`, \`CATEGORY: question\`, with — in your report — what you checked and what you ruled out, and as the question the precise thing that would let you go on (an access, a log, a fact only a person knows). Never write a fix for a cause you did not prove: a fix ticket written on a guess is worse than a question.
+
+# What you may reach
+
+- SSH: \`me@box\` — what opens it is in \`$GONE\`: a private key goes into a file only you can read (\`chmod 600\`), used with \`ssh -i\`, and deleted when you are done. Commands that read only: \`cat\`, \`ls\`, \`ps\`, \`df\`, \`journalctl\`, \`systemctl status\`, \`docker ps\`, \`docker logs\`…
+",
+]
+`;
+
+exports[`what a diagnostic is told, and how its fixes are read 2`] = `
+[
+  [
+    [
+      {
+        "after": [],
+        "context": "c",
+        "done": "d",
+        "expected": "e",
+        "kind": "code",
+        "out": "o",
+        "priority": null,
+        "subtype": "",
+        "title": "Say the *right* model",
+      },
+      {
+        "after": [
+          0,
+        ],
+        "context": "c",
+        "done": "d",
+        "expected": "e",
+        "kind": "code",
+        "out": "o",
+        "priority": 100,
+        "subtype": "bug",
+        "title": "Say the *right* model",
+      },
+      {
+        "after": [
+          0,
+          1,
+        ],
+        "context": "c",
+        "done": "d",
+        "expected": "e",
+        "kind": "writing",
+        "out": "o",
+        "priority": 12,
+        "subtype": "",
+        "title": "Say the *right* model",
+      },
+    ],
+    "",
+  ],
+  [
+    [
+      {
+        "after": [],
+        "context": "c",
+        "done": "d",
+        "expected": "e",
+        "kind": "code",
+        "out": "o",
+        "priority": null,
+        "subtype": "",
+        "title": "a b",
+      },
+    ],
+    "",
+  ],
+  [
+    [],
+    "",
+  ],
+  [
+    [],
+    "FIXES.json is not an array of tickets",
+  ],
+  [
+    [],
+    "FIXES.json is not an array of tickets",
+  ],
+  [
+    [],
+    "ticket 0 of FIXES.json is not an object",
+  ],
+  [
+    [],
+    "ticket 0 of FIXES.json has no context",
+  ],
+  [
+    [],
+    "ticket 0 of FIXES.json is of type “diagnostic”, not one of code, writing, external, publication",
+  ],
+  [
+    [],
+    "ticket 0 of FIXES.json comes after something other than an earlier ticket of the array",
+  ],
+  [
+    [],
+    "ticket 0 of FIXES.json has no title, done",
+  ],
+]
+`;

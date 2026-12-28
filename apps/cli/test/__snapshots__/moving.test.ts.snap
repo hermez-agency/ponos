@@ -1,0 +1,2699 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a Ponos is moved whole > accounts 1`] = `[]`;
+
+exports[`a Ponos is moved whole > audit 1`] = `
+[
+  {
+    "action": "moved",
+    "at": "MOMENT",
+    "detail": "ready",
+    "email": "salva@example.com",
+    "id": 1,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "salva",
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > base_repairs 1`] = `[]`;
+
+exports[`a Ponos is moved whole > base_waits 1`] = `[]`;
+
+exports[`a Ponos is moved whole > billing_holds 1`] = `[]`;
+
+exports[`a Ponos is moved whole > billing_waits 1`] = `[]`;
+
+exports[`a Ponos is moved whole > board_comments 1`] = `[]`;
+
+exports[`a Ponos is moved whole > board_pages 1`] = `
+[
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "00000000000000000000000000000001",
+    "properties": "{"Shelved":false}",
+    "title": "Unknown",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "8accf913836c4659a9a79903d3fa4cf5",
+    "properties": "{}",
+    "title": "Été & Co",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "afb3b365a4a74e05b7ac47553381da40",
+    "properties": "{"github": "acme/beta", "Dossier": ""}",
+    "title": "beta",
+    "trashed": 0,
+  },
+  {
+    "body": "Réponds en français.
+
+- Des phrases courtes.",
+    "collection": "context",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "context",
+    "properties": "{}",
+    "title": "Context",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "goals",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "e0119f3b30c14c6b8493ff17f45cda53",
+    "properties": "{}",
+    "title": "Vendre",
+    "trashed": 0,
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > browser_holds 1`] = `[]`;
+
+exports[`a Ponos is moved whole > chats 1`] = `
+[
+  {
+    "claude": "s-1",
+    "created": "2026-11-08T12:00:00+00:00",
+    "folder": "DRAWN-1",
+    "id": "aaaaaaaaaaaa",
+    "messages": "[{"role": "you", "text": "Où en est « l’été » à 100 % ?", "at": "2026-11-08T09:00:00+00:00", "id": "msg-1", "attachments": [{"id": "9874d57aae2f", "name": "écran 1.png", "kind": "image", "type": "image/png", "size": 40}]}, {"role": "workspace", "text": "Treize tickets.", "at": "2026-11-08T10:00:00+00:00", "id": "ponos-1", "parts": [{"type": "tool-call", "id": "toolu_1", "name": "Bash", "arguments": "{\\"command\\": \\"ls\\"}", "input": {"command": "ls"}, "state": "input-complete", "metadata": {"providerExecuted": true}}, {"type": "text", "content": "Treize tickets."}], "seconds": 12.5, "cost": 0.0123, "touches": [{"kind": "ticket", "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "action": "created", "ref": "PON-1", "title": "Né ici", "project": "", "icon": {"kind": ""}, "status": "draft"}]}]",
+    "model": "opus",
+    "project": "Été & Co",
+    "renamed": 1,
+    "title": "L’été",
+    "turns": 1,
+    "updated": "2026-11-08T12:00:00+00:00",
+  },
+  {
+    "claude": "",
+    "created": "2026-11-07T12:00:00+00:00",
+    "folder": "",
+    "id": "bbbbbbbbbbbb",
+    "messages": "[{"role": "you", "text": "Combien ?", "at": "2026-11-07T12:00:00+00:00"}, {"role": "error", "text": "claude not found in PATH", "at": "2026-11-07T12:00:00+00:00"}, {"role": "stopped", "text": "", "at": "2026-11-07T12:00:00+00:00"}, {"role": "", "text": "x", "at": "2026-11-07T12:00:00+00:00"}]",
+    "model": "a/b",
+    "project": "",
+    "renamed": 0,
+    "title": "Combien ?",
+    "turns": 2,
+    "updated": "2026-11-07T12:00:00+00:00",
+  },
+  {
+    "claude": "",
+    "created": "2026-11-07T12:00:00+00:00",
+    "folder": "",
+    "id": "cccccccccccc",
+    "messages": "[]",
+    "model": "",
+    "project": "",
+    "renamed": 0,
+    "title": "Sans rien",
+    "turns": 2,
+    "updated": "2026-11-06T12:00:00+00:00",
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > ci 1`] = `[]`;
+
+exports[`a Ponos is moved whole > claims 1`] = `[]`;
+
+exports[`a Ponos is moved whole > digests 1`] = `[]`;
+
+exports[`a Ponos is moved whole > forks 1`] = `[]`;
+
+exports[`a Ponos is moved whole > held 1`] = `[]`;
+
+exports[`a Ponos is moved whole > history 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "code": "",
+    "cost_usd": null,
+    "entry": "{"at": "MOMENT", "id": "131dff62720b46d194a47d2813d2e212", "ticket": "Ticket 1", "status": "done", "pull_request": "https://x/pull/1"}",
+    "id": 1,
+    "kind": "",
+    "project": "",
+    "seconds": null,
+    "status": "done",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > hook_events 1`] = `[]`;
+
+exports[`a Ponos is moved whole > hooks 1`] = `
+[
+  {
+    "brief": "Sentry a ouvert une issue.
+
+- Projet : {{ event.data.issue.project.slug | event.project_name }}
+- Erreur : {{ event.data.issue.title | event.message }}
+- Où : {{ event.data.issue.culprit | event.culprit }}
+- Niveau : {{ event.data.issue.level | event.level }}
+- Lien : {{ event.data.issue.web_url | event.data.issue.permalink | event.url }}
+
+Retrouve la cause dans le code, corrige-la et ajoute le test qui l'aurait vue.",
+    "created_at": "MOMENT",
+    "digest": "074d8c4138ef731c443c3d4b2383416844efc4a3d1799401eac55ea44695b4aa",
+    "event": "",
+    "id": "c167e6d30d18",
+    "kind": "code",
+    "name": "Sentry",
+    "per_hour": 10,
+    "preset": "sentry",
+    "priority": 50,
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "revoked_at": null,
+    "status": "draft",
+    "subtype": "bug",
+    "title": "[Sentry] {{ event.data.issue.title }}",
+  },
+  {
+    "brief": "{{ event.body | event.description | event.message }}
+
+- Lien : {{ event.url | event.link | event.html_url }}",
+    "created_at": "MOMENT",
+    "digest": "f5ac462277cd5d76801f4d870fb580ad4990282f04f56e40c125bd04169dc5d5",
+    "event": "",
+    "id": "d9778e83e72a",
+    "kind": "code",
+    "name": "Autre",
+    "per_hour": 10,
+    "preset": "generic",
+    "priority": 50,
+    "project": "",
+    "revoked_at": null,
+    "status": "draft",
+    "subtype": "bug",
+    "title": "{{ event.title | event.message | event.name }}",
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > idea_batches 1`] = `[]`;
+
+exports[`a Ponos is moved whole > idea_passes 1`] = `[]`;
+
+exports[`a Ponos is moved whole > idea_plan 1`] = `[]`;
+
+exports[`a Ponos is moved whole > ideas 1`] = `[]`;
+
+exports[`a Ponos is moved whole > images 1`] = `[]`;
+
+exports[`a Ponos is moved whole > invitations 1`] = `[]`;
+
+exports[`a Ponos is moved whole > kind_switches 1`] = `[]`;
+
+exports[`a Ponos is moved whole > library_files 1`] = `
+[
+  {
+    "created": "MOMENT",
+    "description": "",
+    "id": 1,
+    "name": "devis été -1-.pdf",
+    "projects": "["8accf913836c4659a9a79903d3fa4cf5"]",
+    "size": 5,
+    "stored": "DRAWN-1-devis été -1-.pdf",
+    "tags": "[]",
+    "updated": "MOMENT",
+  },
+  {
+    "created": "MOMENT",
+    "description": "",
+    "id": 2,
+    "name": "notes.txt",
+    "projects": "[]",
+    "size": 5,
+    "stored": "DRAWN-2-notes.txt",
+    "tags": "["\\u00e9t\\u00e9", "zoo"]",
+    "updated": "MOMENT",
+  },
+  {
+    "created": "MOMENT",
+    "description": "Le logo",
+    "id": 3,
+    "name": "logo.png",
+    "projects": "[]",
+    "size": 40,
+    "stored": "DRAWN-3-logo.png",
+    "tags": "[]",
+    "updated": "MOMENT",
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > machine_openings 1`] = `[]`;
+
+exports[`a Ponos is moved whole > mcp_calls 1`] = `[]`;
+
+exports[`a Ponos is moved whole > mcp_clients 1`] = `
+[
+  {
+    "created_at": "MOMENT",
+    "id": "44HFmRL-n3Fr6_jauEG7X4_z",
+    "name": "claude.ai",
+    "redirect_uris": "["https://claude.ai/api/mcp/auth_callback"]",
+    "secret": "",
+  },
+  {
+    "created_at": "MOMENT",
+    "id": "local-9280c459",
+    "name": "Lecteur",
+    "redirect_uris": "[]",
+    "secret": "",
+  },
+  {
+    "created_at": "MOMENT",
+    "id": "local-4a9930d6",
+    "name": "Auteur",
+    "redirect_uris": "[]",
+    "secret": "",
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > mcp_tokens 1`] = `
+[
+  {
+    "client": "local-9280c459",
+    "created_at": "MOMENT",
+    "detail": "{}",
+    "expires_at": null,
+    "hash": "DRAWN-1",
+    "id": 1,
+    "kind": "local",
+    "revoked_at": null,
+    "scope": "read",
+  },
+  {
+    "client": "local-4a9930d6",
+    "created_at": "MOMENT",
+    "detail": "{}",
+    "expires_at": null,
+    "hash": "0e6247e6810533e15b6787a64a6d8013b86a47c587687a251e51ad664bc45e83",
+    "id": 2,
+    "kind": "local",
+    "revoked_at": null,
+    "scope": "read write",
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > memories 1`] = `
+[
+  {
+    "created": "MOMENT",
+    "id": 1,
+    "kind": "project",
+    "mark": "DRAWN-1",
+    "scope": "8accf913836c4659a9a79903d3fa4cf5",
+    "source": "manual",
+    "source_ref": "",
+    "status": "accepted",
+    "text": "Le dépôt se teste avec pnpm.",
+    "updated": "MOMENT",
+  },
+  {
+    "created": "MOMENT",
+    "id": 2,
+    "kind": "preference",
+    "mark": "bf5ef84de948942e",
+    "scope": "",
+    "source": "manual",
+    "source_ref": "",
+    "status": "accepted",
+    "text": "Salva préfère les phrases courtes.",
+    "updated": "MOMENT",
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > memory_options 1`] = `[]`;
+
+exports[`a Ponos is moved whole > mends 1`] = `[]`;
+
+exports[`a Ponos is moved whole > migrations 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "name": "runs_and_steps",
+  },
+  {
+    "at": "MOMENT",
+    "name": "steps_name_their_tool",
+  },
+  {
+    "at": "MOMENT",
+    "name": "history",
+  },
+  {
+    "at": "MOMENT",
+    "name": "claims",
+  },
+  {
+    "at": "MOMENT",
+    "name": "rebases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "conversations",
+  },
+  {
+    "at": "MOMENT",
+    "name": "waits",
+  },
+  {
+    "at": "MOMENT",
+    "name": "sync",
+  },
+  {
+    "at": "MOMENT",
+    "name": "images",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_their_model",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_the_model_they_ran",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas",
+  },
+  {
+    "at": "MOMENT",
+    "name": "mcp",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_say_who_wrote_them",
+  },
+  {
+    "at": "MOMENT",
+    "name": "held",
+  },
+  {
+    "at": "MOMENT",
+    "name": "project_settings",
+  },
+  {
+    "at": "MOMENT",
+    "name": "red_bases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "stops_have_a_cause",
+  },
+  {
+    "at": "MOMENT",
+    "name": "write_ups",
+  },
+  {
+    "at": "MOMENT",
+    "name": "mends",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_have_a_category",
+  },
+  {
+    "at": "MOMENT",
+    "name": "notifications",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ci",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_have_a_score",
+  },
+  {
+    "at": "MOMENT",
+    "name": "chats",
+  },
+  {
+    "at": "MOMENT",
+    "name": "transitions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "idea_passes",
+  },
+  {
+    "at": "MOMENT",
+    "name": "spending",
+  },
+  {
+    "at": "MOMENT",
+    "name": "stamps_print_the_file",
+  },
+  {
+    "at": "MOMENT",
+    "name": "occurrences",
+  },
+  {
+    "at": "MOMENT",
+    "name": "phases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "indexes_for_what_is_asked",
+  },
+  {
+    "at": "MOMENT",
+    "name": "sync_conflicts_by_page",
+  },
+  {
+    "at": "MOMENT",
+    "name": "billing_holds",
+  },
+  {
+    "at": "MOMENT",
+    "name": "digests",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_their_subtype",
+  },
+  {
+    "at": "MOMENT",
+    "name": "reworks",
+  },
+  {
+    "at": "MOMENT",
+    "name": "kind_switches",
+  },
+  {
+    "at": "MOMENT",
+    "name": "accounts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "push_subscriptions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "hooks",
+  },
+  {
+    "at": "MOMENT",
+    "name": "pr_reviews",
+  },
+  {
+    "at": "MOMENT",
+    "name": "pages_in_two_parts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_role_and_a_goal",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_attempts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "board_pages",
+  },
+  {
+    "at": "MOMENT",
+    "name": "markdown_board_is_gone",
+  },
+  {
+    "at": "MOMENT",
+    "name": "detached_sessions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "memories",
+  },
+  {
+    "at": "MOMENT",
+    "name": "library",
+  },
+  {
+    "at": "MOMENT",
+    "name": "notion_is_gone",
+  },
+  {
+    "at": "MOMENT",
+    "name": "skills",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_result",
+  },
+  {
+    "at": "MOMENT",
+    "name": "schedules_to_review",
+  },
+  {
+    "at": "MOMENT",
+    "name": "projectless",
+  },
+  {
+    "at": "MOMENT",
+    "name": "one_ticket_per_due_moment",
+  },
+  {
+    "at": "MOMENT",
+    "name": "network_retries",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_validation",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_branch_off",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_public_id",
+  },
+  {
+    "at": "MOMENT",
+    "name": "projects_can_be_shelved",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_wait",
+  },
+  {
+    "at": "MOMENT",
+    "name": "reviewed_heads",
+  },
+  {
+    "at": "MOMENT",
+    "name": "browser_holds",
+  },
+  {
+    "at": "MOMENT",
+    "name": "machine_openings",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ticket_moves",
+  },
+  {
+    "at": "MOMENT",
+    "name": "chats_can_be_renamed_by_hand",
+  },
+  {
+    "at": "MOMENT",
+    "name": "replies_are_capped",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_an_effort",
+  },
+  {
+    "at": "MOMENT",
+    "name": "workflows",
+  },
+  {
+    "at": "MOMENT",
+    "name": "workflows_are_launched_from_somewhere",
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > network_retries 1`] = `[]`;
+
+exports[`a Ponos is moved whole > notifications 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "id": 1,
+    "kind": "review",
+    "read_at": "MOMENT",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "title": "Ticket 1",
+  },
+  {
+    "at": "MOMENT",
+    "id": 2,
+    "kind": "blocked",
+    "read_at": "",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+    "title": "Ticket 2 — « prêt »",
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > occurrences 1`] = `[]`;
+
+exports[`a Ponos is moved whole > phases 1`] = `[]`;
+
+exports[`a Ponos is moved whole > places 1`] = `[]`;
+
+exports[`a Ponos is moved whole > ponos migrate 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Before moving",
+    "  ✓ Ponos is paused since CLOCK by Salva, until \`ponos resume\`",
+    "  ✓ no session running",
+    "0 worktree(s), 0 with work only this machine has",
+    "0 recurrence(s) — check each one's hour after the import",
+    "this machine's timezone: Europe/Paris",
+    "",
+  ],
+}
+`;
+
+exports[`a Ponos is moved whole > ponos migrate check 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Before moving",
+    "  ✓ Ponos is paused since CLOCK by migration, until \`ponos resume\`",
+    "  ✓ no session running",
+    "0 worktree(s), 0 with work only this machine has",
+    "0 recurrence(s) — check each one's hour after the import",
+    "this machine's timezone: Europe/Paris",
+    "",
+  ],
+}
+`;
+
+exports[`a Ponos is moved whole > ponos migrate export -o HOME/move.tar.gz 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "written HOME/move.tar.gz — ponos.db, vault.db, page-files, library, config.toml, vault.key",
+    "it holds the vault and its key: every secret of this Ponos. Carry it over the tailnet, and delete it once imported.",
+    "",
+  ],
+}
+`;
+
+exports[`a Ponos is moved whole > ponos migrate import HOME/move.tar.gz --dry-run 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "would import a Ponos VERSION of MOMENT — tickets 8, board_pages 5, memories 2, skills 0",
+    "the vault's key: HOME/config/ponos/vault.key",
+    "0 recurrence(s) — check each one's hour after the import",
+    "",
+  ],
+}
+`;
+
+exports[`a Ponos is moved whole > ponos migrate import HOME/move.tar.gz --yes 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "imported a Ponos VERSION of MOMENT — tickets 8, board_pages 5, memories 2, skills 0",
+    "what was here: HOME/state/ponos/before-migration-WHEN",
+    "the vault's key: HOME/config/ponos/vault.key",
+    "0 recurrence(s) — check each one's hour after the import",
+    "Ponos is paused. Check, then: ponos resume",
+    "",
+  ],
+}
+`;
+
+exports[`a Ponos is moved whole > ponos migrate import HOME/move.tar.gz 1`] = `
+{
+  "code": 1,
+  "err": [
+    "refused: the import replaces this Ponos — add --yes to confirm it",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`a Ponos is moved whole > ponos migrate import HOME/none.tar.gz --yes 1`] = `
+{
+  "code": 1,
+  "err": [
+    "refused: HOME/none.tar.gz cannot be read as a migration archive: MISSING 'HOME/none.tar.gz'",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`a Ponos is moved whole > ponos vault list 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "Vault",
+    "  key: HOME/config/ponos/vault.key",
+    "  DEPLOY_KEY               token  every project …e-42  used: never",
+    "  NPM_TOKEN                token  Été & Co …3456  used: MOMENT",
+    "  UMAMI                    login  every project …asse  used: never",
+    "",
+  ],
+}
+`;
+
+exports[`a Ponos is moved whole > ponos vault set DEPLOY_KEY --all-projects 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✓ DEPLOY_KEY: kept, for every project",
+    "  a session sees DEPLOY_KEY",
+    "",
+  ],
+}
+`;
+
+exports[`a Ponos is moved whole > pr_reviews 1`] = `[]`;
+
+exports[`a Ponos is moved whole > project_settings 1`] = `[]`;
+
+exports[`a Ponos is moved whole > push_subscriptions 1`] = `[]`;
+
+exports[`a Ponos is moved whole > rebases 1`] = `[]`;
+
+exports[`a Ponos is moved whole > reply_log 1`] = `[]`;
+
+exports[`a Ponos is moved whole > reply_stops 1`] = `[]`;
+
+exports[`a Ponos is moved whole > reviewed_heads 1`] = `[]`;
+
+exports[`a Ponos is moved whole > reworks 1`] = `[]`;
+
+exports[`a Ponos is moved whole > runs 1`] = `
+[
+  {
+    "agent": "",
+    "chosen": 0,
+    "code": "",
+    "cost_usd": 0.5,
+    "effort": "",
+    "ended_at": "2026-11-09T11:00:00+00:00",
+    "escalated": 0,
+    "id": 1,
+    "kind": "",
+    "log": "",
+    "model": "",
+    "parent": null,
+    "parent_position": null,
+    "project": "",
+    "reason": "",
+    "report": "",
+    "reported": "claude-opus-4-8",
+    "session": "",
+    "started_at": "2026-11-09T10:00:00+00:00",
+    "status": "done",
+    "subtype": "",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+    "title": "x",
+  },
+  {
+    "agent": "",
+    "chosen": 0,
+    "code": "",
+    "cost_usd": 0.5,
+    "effort": "",
+    "ended_at": "2026-11-09T11:00:00+00:00",
+    "escalated": 0,
+    "id": 2,
+    "kind": "",
+    "log": "",
+    "model": "",
+    "parent": null,
+    "parent_position": null,
+    "project": "",
+    "reason": "il manque une clé",
+    "report": "",
+    "reported": "",
+    "session": "",
+    "started_at": "2026-11-09T10:00:00+00:00",
+    "status": "blocked",
+    "subtype": "",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+    "title": "x",
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > schedule_slots 1`] = `[]`;
+
+exports[`a Ponos is moved whole > schedules_to_review 1`] = `[]`;
+
+exports[`a Ponos is moved whole > sessions 1`] = `[]`;
+
+exports[`a Ponos is moved whole > skill_files 1`] = `[]`;
+
+exports[`a Ponos is moved whole > skills 1`] = `[]`;
+
+exports[`a Ponos is moved whole > spending 1`] = `[]`;
+
+exports[`a Ponos is moved whole > steps 1`] = `
+[
+  {
+    "anchor": "u-1",
+    "at": "2026-11-09T10:00:00+00:00",
+    "cost_usd": null,
+    "id": 1,
+    "kind": "said",
+    "position": 1,
+    "run": 1,
+    "text": "Je lis le dépôt.",
+    "tool": "",
+  },
+  {
+    "anchor": "",
+    "at": "2026-11-09T10:00:00+00:00",
+    "cost_usd": null,
+    "id": 2,
+    "kind": "tool",
+    "position": 2,
+    "run": 1,
+    "text": "pnpm test",
+    "tool": "Bash",
+  },
+  {
+    "anchor": "u-2",
+    "at": "2026-11-09T10:00:00+00:00",
+    "cost_usd": null,
+    "id": 3,
+    "kind": "error",
+    "position": 3,
+    "run": 1,
+    "text": "un test échoue",
+    "tool": "",
+  },
+  {
+    "anchor": "u-3",
+    "at": "2026-11-09T10:00:00+00:00",
+    "cost_usd": null,
+    "id": 4,
+    "kind": "tool",
+    "position": 4,
+    "run": 1,
+    "text": "src/a.ts",
+    "tool": "Edit",
+  },
+  {
+    "anchor": "u-4",
+    "at": "2026-11-09T10:00:00+00:00",
+    "cost_usd": null,
+    "id": 5,
+    "kind": "said",
+    "position": 5,
+    "run": 1,
+    "text": "Corrigé.",
+    "tool": "",
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > sync_journal 1`] = `[]`;
+
+exports[`a Ponos is moved whole > ticket_after 1`] = `[]`;
+
+exports[`a Ponos is moved whole > ticket_comments 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "author": "Salva",
+    "discussion": "",
+    "id": 1,
+    "session": "",
+    "text": "une remarque",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+  },
+  {
+    "at": "MOMENT",
+    "author": "",
+    "discussion": "",
+    "id": 2,
+    "session": "",
+    "text": "Répondu depuis Telegram.
+Oui, vas-y.",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 3,
+    "session": "",
+    "text": "🙋 Bloqué — rien
+deux choix
+Où ?",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > ticket_counters 1`] = `
+[
+  {
+    "last": 8,
+    "prefix": "EC",
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > ticket_moves 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "id": 1,
+    "new": "ready",
+    "old": "draft",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > ticket_prefixes 1`] = `
+[
+  {
+    "prefix": "EC",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > ticket_results 1`] = `[]`;
+
+exports[`a Ponos is moved whole > tickets 1`] = `
+[
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-01T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "131dff62720b46d194a47d2813d2e212",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 1,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "ready",
+    "subtype": "",
+    "title": "Ticket 1",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-02T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-02T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "6dd0f167a0f442e58dbcc9d3e8174e02",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 2,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 2",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-03T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-03T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "bf84a6cc61ff4dbb9c9f5753ede2ffcc",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 3,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 3",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-04T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-04T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "dc896fc9d64246aaa5de2ddc27d4e7ec",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 4,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 4",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-05T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-05T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "c5b8b5490beb491b98e7170f266d13ab",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 5,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 5",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-06T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-06T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "8c2d9ff787af4ea6910f8812e34c7117",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 6,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 6",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-07T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-07T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "fa50c7309d404c9a9cc696d1c5653854",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 7,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 7",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "70218b10684e453883a3a410dcd27a15",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 8,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "done",
+    "subtype": "",
+    "title": "Écrire",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > transitions 1`] = `[]`;
+
+exports[`a Ponos is moved whole > waits 1`] = `[]`;
+
+exports[`a Ponos is moved whole > watched 1`] = `[]`;
+
+exports[`a Ponos is moved whole > workflow_runs 1`] = `
+[
+  {
+    "created_at": "MOMENT",
+    "detail": "b",
+    "ended_at": "MOMENT",
+    "given": "[]",
+    "graph": "{"nodes": [{"id": "a", "type": "prompt", "text": "Écris.", "title": "Écrire"}, {"id": "b", "type": "if", "text": "Est-ce bon ?"}, {"id": "c", "type": "prompt", "text": "Publie\\nla page", "title": ""}], "edges": [{"id": "89bd5d8b", "source": "a", "target": "b", "output": "next"}, {"id": "39a252f6", "source": "b", "target": "c", "output": "yes"}]}",
+    "id": "99a9e3c9d752452d9bd9f139f7692388",
+    "name": "Rédaction",
+    "note": "model-failed",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "schedule": "DRAWN-1",
+    "status": "failed",
+    "ticket": "",
+    "workflow": "2c97555d06904721ac081e573241a51d",
+  },
+  {
+    "created_at": "MOMENT",
+    "detail": "",
+    "ended_at": "",
+    "given": "[["Brief", "texte"]]",
+    "graph": "{"nodes": [{"id": "a", "type": "prompt", "text": "Écris.", "title": "Écrire"}, {"id": "b", "type": "if", "text": "Est-ce bon ?"}, {"id": "c", "type": "prompt", "text": "Publie\\nla page", "title": ""}], "edges": [{"id": "89bd5d8b", "source": "a", "target": "b", "output": "next"}, {"id": "39a252f6", "source": "b", "target": "c", "output": "yes"}]}",
+    "id": "a10a174687cf4b3880b080b30627a2f7",
+    "name": "Rédaction",
+    "note": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "schedule": "",
+    "status": "running",
+    "ticket": "70218b10684e453883a3a410dcd27a15",
+    "workflow": "2c97555d06904721ac081e573241a51d",
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > workflow_steps 1`] = `
+[
+  {
+    "made": 1,
+    "node": "a",
+    "output": "next",
+    "reason": "",
+    "retry_at": 0,
+    "run": "99a9e3c9d752452d9bd9f139f7692388",
+    "status": "done",
+    "ticket": "70218b10684e453883a3a410dcd27a15",
+    "tries": 0,
+  },
+  {
+    "made": 0,
+    "node": "b",
+    "output": "yes",
+    "reason": "non",
+    "retry_at": 0,
+    "run": "99a9e3c9d752452d9bd9f139f7692388",
+    "status": "failed",
+    "ticket": "",
+    "tries": 0,
+  },
+  {
+    "made": 0,
+    "node": "c",
+    "output": "",
+    "reason": "",
+    "retry_at": 0,
+    "run": "99a9e3c9d752452d9bd9f139f7692388",
+    "status": "pending",
+    "ticket": "",
+    "tries": 0,
+  },
+  {
+    "made": 0,
+    "node": "a",
+    "output": "",
+    "reason": "",
+    "retry_at": 0,
+    "run": "a10a174687cf4b3880b080b30627a2f7",
+    "status": "pending",
+    "ticket": "",
+    "tries": 0,
+  },
+  {
+    "made": 0,
+    "node": "b",
+    "output": "",
+    "reason": "",
+    "retry_at": 0,
+    "run": "a10a174687cf4b3880b080b30627a2f7",
+    "status": "pending",
+    "ticket": "",
+    "tries": 0,
+  },
+  {
+    "made": 0,
+    "node": "c",
+    "output": "",
+    "reason": "",
+    "retry_at": 0,
+    "run": "a10a174687cf4b3880b080b30627a2f7",
+    "status": "pending",
+    "ticket": "",
+    "tries": 0,
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > workflows 1`] = `
+[
+  {
+    "created_at": "MOMENT",
+    "edited_at": "MOMENT",
+    "graph": "{"nodes": [{"id": "a", "type": "prompt", "text": "Écris.", "title": "Écrire"}, {"id": "b", "type": "if", "text": "Est-ce bon ?"}, {"id": "c", "type": "prompt", "text": "Publie\\nla page", "title": ""}], "edges": [{"id": "89bd5d8b", "source": "a", "target": "b", "output": "next"}, {"id": "39a252f6", "source": "b", "target": "c", "output": "yes"}]}",
+    "id": "2c97555d06904721ac081e573241a51d",
+    "name": "Rédaction",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+  },
+  {
+    "created_at": "MOMENT",
+    "edited_at": "MOMENT",
+    "graph": "{"nodes": [{"id": "a", "type": "prompt", "text": "Écris.", "title": "Écrire"}, {"id": "b", "type": "if", "text": "Est-ce bon ?"}, {"id": "c", "type": "prompt", "text": "Publie\\nla page", "title": ""}], "edges": [{"id": "89bd5d8b", "source": "a", "target": "b", "output": "next"}, {"id": "39a252f6", "source": "b", "target": "c", "output": "yes"}]}",
+    "id": "c59ab0628250455699f36e375e95e00b",
+    "name": "éclair",
+    "project": "00000000000000000000000000000001",
+  },
+]
+`;
+
+exports[`a Ponos is moved whole > write_ups 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > accounts 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > audit 1`] = `
+[
+  {
+    "action": "moved",
+    "at": "MOMENT",
+    "detail": "ready",
+    "email": "salva@example.com",
+    "id": 2,
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+    "who": "salva",
+  },
+]
+`;
+
+exports[`an archive is written, previewed, merged and refused > base_repairs 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > base_waits 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > billing_holds 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > billing_waits 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > board_comments 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > board_pages 1`] = `
+[
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "8accf913836c4659a9a79903d3fa4cf5",
+    "properties": "{}",
+    "title": "Été & Co",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "00000000000000000000000000000001",
+    "properties": "{"Shelved":false}",
+    "title": "Unknown",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "afb3b365a4a74e05b7ac47553381da40",
+    "properties": "{"github": "acme/beta", "Dossier": ""}",
+    "title": "beta",
+    "trashed": 0,
+  },
+  {
+    "body": "Réponds en français.
+
+- Des phrases courtes.",
+    "collection": "context",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "context",
+    "properties": "{}",
+    "title": "Context",
+    "trashed": 0,
+  },
+  {
+    "body": "",
+    "collection": "goals",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "e0119f3b30c14c6b8493ff17f45cda53",
+    "properties": "{}",
+    "title": "Vendre",
+    "trashed": 0,
+  },
+]
+`;
+
+exports[`an archive is written, previewed, merged and refused > browser_holds 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > chats 1`] = `
+[
+  {
+    "claude": "",
+    "created": "2026-11-07T12:00:00+00:00",
+    "folder": "",
+    "id": "bbbbbbbbbbbb",
+    "messages": "[{"role": "you", "text": "Combien ?", "at": "2026-11-07T12:00:00+00:00"}, {"role": "error", "text": "claude not found in PATH", "at": "2026-11-07T12:00:00+00:00"}, {"role": "stopped", "text": "", "at": "2026-11-07T12:00:00+00:00"}, {"role": "", "text": "x", "at": "2026-11-07T12:00:00+00:00"}]",
+    "model": "a/b",
+    "project": "",
+    "renamed": 0,
+    "title": "Combien ?",
+    "turns": 2,
+    "updated": "2026-11-07T12:00:00+00:00",
+  },
+  {
+    "claude": "",
+    "created": "2026-11-07T12:00:00+00:00",
+    "folder": "",
+    "id": "cccccccccccc",
+    "messages": "[]",
+    "model": "",
+    "project": "",
+    "renamed": 0,
+    "title": "Sans rien",
+    "turns": 2,
+    "updated": "2026-11-06T12:00:00+00:00",
+  },
+  {
+    "claude": "s-1",
+    "created": "2026-11-08T12:00:00+00:00",
+    "folder": "DRAWN-1",
+    "id": "aaaaaaaaaaaa",
+    "messages": "[{"role": "you", "text": "Où en est « l’été » à 100 % ?", "at": "2026-11-08T09:00:00+00:00", "id": "msg-1", "attachments": [{"id": "9874d57aae2f", "name": "écran 1.png", "kind": "image", "type": "image/png", "size": 40}]}, {"role": "workspace", "text": "Treize tickets.", "at": "2026-11-08T10:00:00+00:00", "id": "ponos-1", "parts": [{"type": "tool-call", "id": "toolu_1", "name": "Bash", "arguments": "{\\"command\\": \\"ls\\"}", "input": {"command": "ls"}, "state": "input-complete", "metadata": {"providerExecuted": true}}, {"type": "text", "content": "Treize tickets."}], "seconds": 12.5, "cost": 0.0123, "touches": [{"kind": "ticket", "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "action": "created", "ref": "PON-1", "title": "Né ici", "project": "", "icon": {"kind": ""}, "status": "draft"}]}]",
+    "model": "opus",
+    "project": "Été & Co",
+    "renamed": 1,
+    "title": "L’été",
+    "turns": 1,
+    "updated": "2026-11-08T12:00:00+00:00",
+  },
+]
+`;
+
+exports[`an archive is written, previewed, merged and refused > ci 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > claims 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > digests 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > forks 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > held 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > history 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "code": "",
+    "cost_usd": null,
+    "entry": "{"at": "MOMENT", "id": "131dff62720b46d194a47d2813d2e212", "ticket": "Ticket 1", "status": "done", "pull_request": "https://x/pull/1"}",
+    "id": 1,
+    "kind": "",
+    "project": "",
+    "seconds": null,
+    "status": "done",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+  },
+]
+`;
+
+exports[`an archive is written, previewed, merged and refused > hook_events 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > hooks 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > idea_batches 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > idea_passes 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > idea_plan 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > ideas 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > images 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > invitations 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > kind_switches 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > library_files 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > machine_openings 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > mcp_calls 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > mcp_clients 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > mcp_tokens 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > memories 1`] = `
+[
+  {
+    "created": "MOMENT",
+    "id": 3,
+    "kind": "project",
+    "mark": "DRAWN-1",
+    "scope": "8accf913836c4659a9a79903d3fa4cf5",
+    "source": "manual",
+    "source_ref": "",
+    "status": "accepted",
+    "text": "Le dépôt se teste avec pnpm.",
+    "updated": "MOMENT",
+  },
+  {
+    "created": "MOMENT",
+    "id": 4,
+    "kind": "preference",
+    "mark": "bf5ef84de948942e",
+    "scope": "",
+    "source": "manual",
+    "source_ref": "",
+    "status": "accepted",
+    "text": "Salva préfère les phrases courtes.",
+    "updated": "MOMENT",
+  },
+]
+`;
+
+exports[`an archive is written, previewed, merged and refused > memory_options 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > mends 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > migrations 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "name": "runs_and_steps",
+  },
+  {
+    "at": "MOMENT",
+    "name": "steps_name_their_tool",
+  },
+  {
+    "at": "MOMENT",
+    "name": "history",
+  },
+  {
+    "at": "MOMENT",
+    "name": "claims",
+  },
+  {
+    "at": "MOMENT",
+    "name": "rebases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "conversations",
+  },
+  {
+    "at": "MOMENT",
+    "name": "waits",
+  },
+  {
+    "at": "MOMENT",
+    "name": "sync",
+  },
+  {
+    "at": "MOMENT",
+    "name": "images",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_their_model",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_the_model_they_ran",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas",
+  },
+  {
+    "at": "MOMENT",
+    "name": "mcp",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_say_who_wrote_them",
+  },
+  {
+    "at": "MOMENT",
+    "name": "held",
+  },
+  {
+    "at": "MOMENT",
+    "name": "project_settings",
+  },
+  {
+    "at": "MOMENT",
+    "name": "red_bases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "stops_have_a_cause",
+  },
+  {
+    "at": "MOMENT",
+    "name": "write_ups",
+  },
+  {
+    "at": "MOMENT",
+    "name": "mends",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_have_a_category",
+  },
+  {
+    "at": "MOMENT",
+    "name": "notifications",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ci",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ideas_have_a_score",
+  },
+  {
+    "at": "MOMENT",
+    "name": "chats",
+  },
+  {
+    "at": "MOMENT",
+    "name": "transitions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "idea_passes",
+  },
+  {
+    "at": "MOMENT",
+    "name": "spending",
+  },
+  {
+    "at": "MOMENT",
+    "name": "stamps_print_the_file",
+  },
+  {
+    "at": "MOMENT",
+    "name": "occurrences",
+  },
+  {
+    "at": "MOMENT",
+    "name": "phases",
+  },
+  {
+    "at": "MOMENT",
+    "name": "indexes_for_what_is_asked",
+  },
+  {
+    "at": "MOMENT",
+    "name": "sync_conflicts_by_page",
+  },
+  {
+    "at": "MOMENT",
+    "name": "billing_holds",
+  },
+  {
+    "at": "MOMENT",
+    "name": "digests",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_say_their_subtype",
+  },
+  {
+    "at": "MOMENT",
+    "name": "reworks",
+  },
+  {
+    "at": "MOMENT",
+    "name": "kind_switches",
+  },
+  {
+    "at": "MOMENT",
+    "name": "accounts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "push_subscriptions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "hooks",
+  },
+  {
+    "at": "MOMENT",
+    "name": "pr_reviews",
+  },
+  {
+    "at": "MOMENT",
+    "name": "pages_in_two_parts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_role_and_a_goal",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_attempts",
+  },
+  {
+    "at": "MOMENT",
+    "name": "board_pages",
+  },
+  {
+    "at": "MOMENT",
+    "name": "markdown_board_is_gone",
+  },
+  {
+    "at": "MOMENT",
+    "name": "detached_sessions",
+  },
+  {
+    "at": "MOMENT",
+    "name": "memories",
+  },
+  {
+    "at": "MOMENT",
+    "name": "library",
+  },
+  {
+    "at": "MOMENT",
+    "name": "notion_is_gone",
+  },
+  {
+    "at": "MOMENT",
+    "name": "skills",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_result",
+  },
+  {
+    "at": "MOMENT",
+    "name": "schedules_to_review",
+  },
+  {
+    "at": "MOMENT",
+    "name": "projectless",
+  },
+  {
+    "at": "MOMENT",
+    "name": "one_ticket_per_due_moment",
+  },
+  {
+    "at": "MOMENT",
+    "name": "network_retries",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_validation",
+  },
+  {
+    "at": "MOMENT",
+    "name": "runs_branch_off",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_a_public_id",
+  },
+  {
+    "at": "MOMENT",
+    "name": "projects_can_be_shelved",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_wait",
+  },
+  {
+    "at": "MOMENT",
+    "name": "reviewed_heads",
+  },
+  {
+    "at": "MOMENT",
+    "name": "browser_holds",
+  },
+  {
+    "at": "MOMENT",
+    "name": "machine_openings",
+  },
+  {
+    "at": "MOMENT",
+    "name": "ticket_moves",
+  },
+  {
+    "at": "MOMENT",
+    "name": "chats_can_be_renamed_by_hand",
+  },
+  {
+    "at": "MOMENT",
+    "name": "replies_are_capped",
+  },
+  {
+    "at": "MOMENT",
+    "name": "tickets_have_an_effort",
+  },
+  {
+    "at": "MOMENT",
+    "name": "workflows",
+  },
+  {
+    "at": "MOMENT",
+    "name": "workflows_are_launched_from_somewhere",
+  },
+]
+`;
+
+exports[`an archive is written, previewed, merged and refused > network_retries 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > notifications 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > occurrences 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > phases 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > places 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > ponos export -o HOME/all.zip --conversations 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "exported to HOME/all.zip — settings 4, projects 3, context 1, memories 2, goals 1, schedules 0, ideas 0, skills 0, tickets 8, conversations 3",
+    "not in the archive, to type again after an import: DEPLOY_KEY, NPM_TOKEN, UMAMI",
+    "",
+  ],
+}
+`;
+
+exports[`an archive is written, previewed, merged and refused > ponos export -o HOME/folder 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "exported to HOME/folder/ponos-export-WHEN.zip — settings 4, projects 3, context 1, memories 2, goals 1, schedules 0, ideas 0, skills 0, tickets 8",
+    "not in the archive, to type again after an import: DEPLOY_KEY, NPM_TOKEN, UMAMI",
+    "",
+  ],
+}
+`;
+
+exports[`an archive is written, previewed, merged and refused > ponos export -o HOME/nowhere/all.zip 1`] = `
+{
+  "code": 1,
+  "err": [
+    "cannot write HOME/nowhere/all.zip: MISSING 'HOME/nowhere/all.zip'",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`an archive is written, previewed, merged and refused > ponos export -o HOME/some.zip --no-tickets --skip memories 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "exported to HOME/some.zip — settings 4, projects 3, context 1, goals 1, schedules 0, ideas 0, skills 0",
+    "not in the archive, to type again after an import: DEPLOY_KEY, NPM_TOKEN, UMAMI",
+    "",
+  ],
+}
+`;
+
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/all.zip --replace --dry-run 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "would import (replace) from an export of Ponos VERSION MOMENT",
+    "  settings: 0 of 4, 4 already here",
+    "  projects: 3 of 3, 0 already here",
+    "  context: 1 of 1, 0 already here",
+    "  memories: 2 of 2, 0 already here",
+    "  goals: 1 of 1, 0 already here",
+    "  schedules: 0 of 0, 0 already here",
+    "  ideas: 0 of 0, 0 already here",
+    "  skills: 0 of 0, 0 already here",
+    "  tickets: 8 of 8, 0 already here",
+    "  conversations: 3 of 3, 0 already here",
+    "not in the archive, to type again after an import: DEPLOY_KEY, NPM_TOKEN, UMAMI",
+    "",
+  ],
+}
+`;
+
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/all.zip --replace --yes 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "imported (replace) from an export of Ponos VERSION MOMENT",
+    "  settings: 0 of 4, 4 already here",
+    "  projects: 3 of 3, 0 already here",
+    "  context: 1 of 1, 0 already here",
+    "  memories: 2 of 2, 0 already here",
+    "  goals: 1 of 1, 0 already here",
+    "  schedules: 0 of 0, 0 already here",
+    "  ideas: 0 of 0, 0 already here",
+    "  skills: 0 of 0, 0 already here",
+    "  tickets: 8 of 8, 0 already here",
+    "  conversations: 3 of 3, 0 already here",
+    "the database as it was: HOME/state/ponos/ponos.db.before-import-WHEN.bak",
+    "not in the archive, to type again after an import: DEPLOY_KEY, NPM_TOKEN, UMAMI",
+    "",
+  ],
+}
+`;
+
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/all.zip --replace 1`] = `
+{
+  "code": 1,
+  "err": [
+    "refused: --replace empties the chosen categories first — add --yes to confirm it",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/all.zip 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "imported (merge) from an export of Ponos VERSION MOMENT",
+    "  settings: 0 of 4, 4 already here",
+    "  projects: 0 of 3, 3 already here",
+    "  context: 1 of 1, 0 already here",
+    "  memories: 2 of 2, 0 already here",
+    "  goals: 1 of 1, 0 already here",
+    "  schedules: 0 of 0, 0 already here",
+    "  ideas: 0 of 0, 0 already here",
+    "  skills: 0 of 0, 0 already here",
+    "  tickets: 8 of 8, 0 already here",
+    "  conversations: 3 of 3, 0 already here",
+    "not in the archive, to type again after an import: DEPLOY_KEY, NPM_TOKEN, UMAMI",
+    "",
+  ],
+}
+`;
+
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/all.zip 2`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "imported (merge) from an export of Ponos VERSION MOMENT",
+    "  settings: 0 of 4, 4 already here",
+    "  projects: 0 of 3, 3 already here",
+    "  context: 0 of 1, 1 already here",
+    "  memories: 0 of 2, 2 already here",
+    "  goals: 0 of 1, 1 already here",
+    "  schedules: 0 of 0, 0 already here",
+    "  ideas: 0 of 0, 0 already here",
+    "  skills: 0 of 0, 0 already here",
+    "  tickets: 0 of 8, 8 already here",
+    "  conversations: 0 of 3, 3 already here",
+    "not in the archive, to type again after an import: DEPLOY_KEY, NPM_TOKEN, UMAMI",
+    "",
+  ],
+}
+`;
+
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/config/ponos/config.toml 1`] = `
+{
+  "code": 1,
+  "err": [
+    "refused: this file is not a Ponos export: it is not a zip archive",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/none.zip 1`] = `
+{
+  "code": 1,
+  "err": [
+    "cannot read HOME/none.zip: MISSING 'HOME/none.zip'",
+    "",
+  ],
+  "out": [
+    "",
+  ],
+}
+`;
+
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/some.zip --dry-run 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "would import (merge) from an export of Ponos VERSION MOMENT",
+    "  settings: 0 of 4, 4 already here",
+    "  projects: 2 of 3, 1 already here",
+    "  context: 1 of 1, 0 already here",
+    "  goals: 1 of 1, 0 already here",
+    "  schedules: 0 of 0, 0 already here",
+    "  ideas: 0 of 0, 0 already here",
+    "  skills: 0 of 0, 0 already here",
+    "not in the archive, to type again after an import: DEPLOY_KEY, NPM_TOKEN, UMAMI",
+    "",
+  ],
+}
+`;
+
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/some.zip --only projects 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "imported (merge) from an export of Ponos VERSION MOMENT",
+    "  projects: 2 of 3, 1 already here",
+    "not in the archive, to type again after an import: DEPLOY_KEY, NPM_TOKEN, UMAMI",
+    "",
+  ],
+}
+`;
+
+exports[`an archive is written, previewed, merged and refused > ponos import HOME/some.zip --only tickets 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "imported (merge) from an export of Ponos VERSION MOMENT",
+    "not in the archive, to type again after an import: DEPLOY_KEY, NPM_TOKEN, UMAMI",
+    "",
+  ],
+}
+`;
+
+exports[`an archive is written, previewed, merged and refused > ponos vault set DEPLOY_KEY --all-projects 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✓ DEPLOY_KEY: kept, for every project",
+    "  a session sees DEPLOY_KEY",
+    "",
+  ],
+}
+`;
+
+exports[`an archive is written, previewed, merged and refused > pr_reviews 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > project_settings 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > push_subscriptions 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > rebases 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > reply_log 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > reply_stops 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > reviewed_heads 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > reworks 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > runs 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > schedule_slots 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > schedules_to_review 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > sessions 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > skill_files 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > skills 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > spending 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > steps 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > sync_journal 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > ticket_after 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > ticket_comments 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "author": "Salva",
+    "discussion": "",
+    "id": 4,
+    "session": "",
+    "text": "une remarque",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+  },
+  {
+    "at": "MOMENT",
+    "author": "",
+    "discussion": "",
+    "id": 5,
+    "session": "",
+    "text": "Répondu depuis Telegram.
+Oui, vas-y.",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+  },
+  {
+    "at": "MOMENT",
+    "author": "ponos",
+    "discussion": "",
+    "id": 6,
+    "session": "",
+    "text": "🙋 Bloqué — rien
+deux choix
+Où ?",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+  },
+]
+`;
+
+exports[`an archive is written, previewed, merged and refused > ticket_counters 1`] = `
+[
+  {
+    "last": 16,
+    "prefix": "EC",
+  },
+]
+`;
+
+exports[`an archive is written, previewed, merged and refused > ticket_moves 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > ticket_prefixes 1`] = `
+[
+  {
+    "prefix": "EC",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+  },
+]
+`;
+
+exports[`an archive is written, previewed, merged and refused > ticket_results 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > tickets 1`] = `
+[
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-01T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "131dff62720b46d194a47d2813d2e212",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 9,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 1",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-02T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-02T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "6dd0f167a0f442e58dbcc9d3e8174e02",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 10,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 2",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-03T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-03T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "bf84a6cc61ff4dbb9c9f5753ede2ffcc",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 11,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 3",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-04T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-04T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "dc896fc9d64246aaa5de2ddc27d4e7ec",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 12,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 4",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-05T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-05T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "c5b8b5490beb491b98e7170f266d13ab",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 13,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 5",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-06T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-06T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "8c2d9ff787af4ea6910f8812e34c7117",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 14,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 6",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "2026-11-07T12:00:00+00:00",
+    "due": "",
+    "duration": 0,
+    "edited_at": "2026-11-07T12:00:00+00:00",
+    "effort": "",
+    "goal": "",
+    "id": "fa50c7309d404c9a9cc696d1c5653854",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 15,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "draft",
+    "subtype": "",
+    "title": "Ticket 7",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+  {
+    "agent": "",
+    "attempts": 1,
+    "block": "",
+    "ci": "",
+    "cost": 0,
+    "created_at": "MOMENT",
+    "due": "",
+    "duration": 0,
+    "edited_at": "MOMENT",
+    "effort": "",
+    "goal": "",
+    "id": "70218b10684e453883a3a410dcd27a15",
+    "journal": "",
+    "kind": "",
+    "mission": "",
+    "model": "",
+    "number": 16,
+    "on_change": "",
+    "plan_first": 0,
+    "prefix": "EC",
+    "priority": 50,
+    "progress": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "pull_request": "",
+    "result": "",
+    "role": "",
+    "scheduled": "",
+    "session": "",
+    "status": "done",
+    "subtype": "",
+    "title": "Écrire",
+    "twin": "",
+    "validation": "",
+    "waiting": 0,
+  },
+]
+`;
+
+exports[`an archive is written, previewed, merged and refused > transitions 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > waits 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > watched 1`] = `
+[
+  {
+    "at": "MOMENT",
+    "depth": 0,
+    "status": "draft",
+    "ticket": "131dff62720b46d194a47d2813d2e212",
+  },
+  {
+    "at": "MOMENT",
+    "depth": 0,
+    "status": "draft",
+    "ticket": "6dd0f167a0f442e58dbcc9d3e8174e02",
+  },
+  {
+    "at": "MOMENT",
+    "depth": 0,
+    "status": "draft",
+    "ticket": "bf84a6cc61ff4dbb9c9f5753ede2ffcc",
+  },
+  {
+    "at": "MOMENT",
+    "depth": 0,
+    "status": "draft",
+    "ticket": "dc896fc9d64246aaa5de2ddc27d4e7ec",
+  },
+  {
+    "at": "MOMENT",
+    "depth": 0,
+    "status": "draft",
+    "ticket": "c5b8b5490beb491b98e7170f266d13ab",
+  },
+  {
+    "at": "MOMENT",
+    "depth": 0,
+    "status": "draft",
+    "ticket": "8c2d9ff787af4ea6910f8812e34c7117",
+  },
+  {
+    "at": "MOMENT",
+    "depth": 0,
+    "status": "draft",
+    "ticket": "fa50c7309d404c9a9cc696d1c5653854",
+  },
+  {
+    "at": "MOMENT",
+    "depth": 0,
+    "status": "done",
+    "ticket": "70218b10684e453883a3a410dcd27a15",
+  },
+]
+`;
+
+exports[`an archive is written, previewed, merged and refused > workflow_runs 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > workflow_steps 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > workflows 1`] = `[]`;
+
+exports[`an archive is written, previewed, merged and refused > write_ups 1`] = `[]`;

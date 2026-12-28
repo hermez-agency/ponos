@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test"
 
 /* What a project's tickets put first: the work going on, and the work stopped.
  *
- * `e2e/console.py active` serves a board of its own, three projects no other
+ * `e2e/console.ts active` serves a board of its own, three projects no other
  * test counts: Workshop, with a ticket in progress, one blocked, a draft and
  * three hundred done; Archive, with three hundred done and nothing else;
  * Blank, with no ticket at all. The first must be read at a glance, the two

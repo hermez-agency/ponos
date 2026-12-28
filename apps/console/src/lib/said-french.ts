@@ -4,7 +4,7 @@
 
    Apart from `french.ts`, as `later-french.ts` is, and fetched when a
    conversation is drawn: the first load of a French page is held to a budget
-   (tests/test_release.py), and the board itself says none of these. Same
+   (test/pages.test.ts), and the board itself says none of these. Same
    rule as there: the English sentence is the key. */
 
 export const SAID_FRENCH: Record<string, string> = {

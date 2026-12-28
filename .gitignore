@@ -1,6 +1,3 @@
-__pycache__/
-*.pyc
-.venv/
 dist/
 node_modules/
 
@@ -10,10 +7,6 @@ diagrams/*.visual-check.*
 .claude/skills/archify/
 test-results/
 playwright-report/
-
-# What `pytest --cov` writes.
-.coverage
-htmlcov/
 
 # compose.yaml's real values; .env.example is the commented copy.
 .env

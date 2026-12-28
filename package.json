@@ -2,7 +2,7 @@
   "name": "ponos-workspace",
   "version": "2.0.0",
   "private": true,
-  "description": "The TypeScript rewrite of Ponos, beside the Python one it will replace. Nothing here is installed yet.",
+  "description": "Ponos: tickets turned into Claude Code sessions. This number is the version of all of it.",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@10.33.2",
@@ -12,6 +12,7 @@
   "scripts": {
     "build": "tsc -b && pnpm --filter @ponos/chat run example:build && pnpm --filter @ponos/console run build",
     "typecheck": "tsc -b && pnpm --filter @ponos/chat run typecheck && pnpm --filter @ponos/console run typecheck",
+    "demo": "node apps/console/demo/demo.ts",
     "lint": "oxlint --deny-warnings packages apps",
     "test": "vitest run",
     "check": "pnpm run lint && pnpm run build && pnpm run typecheck && pnpm run test"

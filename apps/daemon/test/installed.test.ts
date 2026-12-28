@@ -48,7 +48,7 @@ const git = (cwd: string, ...words: string[]) => {
 function version(root: string, { commit, number = "2.0.0", trial = "exit 0", repository }: { commit: string; number?: string; trial?: string; repository: string }) {
   for (const folder of ["bin", "systemd", "dist"]) mkdirSync(join(root, folder), { recursive: true })
   writeFileSync(join(root, "release.json"), JSON.stringify({ version: number, commit, repository }))
-  writeFileSync(join(root, "bin", "ponos.in"), readFileSync(join(ROOT, "packaging", "ponos.in")))
+  writeFileSync(join(root, "bin", "ponos.in"), readFileSync(join(ROOT, "bin", "ponos.in")))
   for (const unit of ["ponos", "ponos-web", "ponos-tailscale"]) {
     writeFileSync(join(root, "systemd", `${unit}.service.in`), readFileSync(join(ROOT, "systemd", `${unit}.service.in`)))
   }
@@ -285,5 +285,5 @@ test("the launcher and the units of another installation are left as they are", 
 
 test("the image runs on the Node every installation is given", () => {
   const node = /^version (\S+)$/m.exec(readFileSync(join(ROOT, "packaging", "node.txt"), "utf8"))?.[1]
-  expect(readFileSync(join(ROOT, "packaging", "Dockerfile"), "utf8")).toContain(`FROM node:${node}-bookworm-slim\n`)
+  expect(readFileSync(join(ROOT, "Dockerfile"), "utf8")).toContain(`FROM node:${node}-bookworm-slim\n`)
 })

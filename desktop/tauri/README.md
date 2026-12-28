@@ -4,9 +4,7 @@ The console in a window of its own, and Ponos's head in the system tray, by the 
 saying how he is doing with the window closed: working, **blocked** and waiting for you, or
 his daemon out of reach. A [Tauri 2](https://tauri.app) shell around the console — not a
 second one: the window loads its page, and the icon asks it one question every five seconds,
-`GET /api/desktop`. The Python console (`src/ponos/web/desktop.py`) and the TypeScript one
-(`apps/console/src/server/machine/state.ts`) answer it alike, at the same address and with the
-same token: the app does not know which of the two it talks to.
+`GET /api/desktop` (`apps/console/src/server/machine/state.ts`).
 
 What each face of the icon means, the menu, and how the app finds the console are in the
 guide: [The desktop app](../../guide/console.md#the-desktop-app-a-window-and-an-icon-by-the-clock).

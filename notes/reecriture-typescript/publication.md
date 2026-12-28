@@ -3,6 +3,10 @@
 Écrit par PON-894 le 26/12/2026. **Salvador a donné son accord le 27/12/2026** à la suite : fusion, 1.1.0, puis tag
 `2.0.0`. La bascule de sa machine est faite ([bascule.md](bascule.md)).
 
+**La 1.1.0 est publiée depuis le 28/12/2026.** PON-883 a changé la suite : la release se fait par `scripts/release.mjs` et
+`release.yml`, et **sa fusion pose elle-même le tag de la version de `package.json`**, la 2.0.0, s'il manque encore. Les étapes 3
+et 4 sont celles d'avant cette fusion.
+
 ## Par où passe une installation 1.0.1
 
 **Toujours par la 1.1.0, la dernière version Python**, par le script comme par l'image.
@@ -68,7 +72,7 @@ une 2.0.1.
 Ensuite la 2.0.0 s'obtient par `ponos update --node`, par le numéro de l'image, ou, pour une installation neuve :
 
 ```sh
-curl -LsSf https://raw.githubusercontent.com/hermez-agency/ponos/main/packaging/install.sh | sh
+curl -LsSf https://raw.githubusercontent.com/hermez-agency/ponos/main/install.sh | sh
 ```
 
 ## 4. Plus tard, et chacun à part

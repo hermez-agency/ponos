@@ -2,7 +2,7 @@
 
    Apart from `french.ts`, as `health-french.ts` is, and carried by the
    statistics' own chunk: the first load of a French page is held to a budget
-   (tests/test_release.py). Same rule as there: the English sentence is the
+   (test/pages.test.ts). Same rule as there: the English sentence is the
    key. */
 
 export const STATISTICS_FRENCH: Record<string, string> = {

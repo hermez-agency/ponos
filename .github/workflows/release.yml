@@ -1,35 +1,30 @@
-# A tag is the only trigger, and the tag is the whole request.
+# Un tag de trois nombres, sans `v` (`2.0.1`), et rien d'autre : le tag est toute la demande.
 #
-# Pushing `v0.2.0` is what publishes 0.2.0: this workflow re-runs both suites at
-# that exact commit, then turns the tag into a GitHub release whose body is the
-# `## [0.2.0]` section of CHANGELOG.md. Nothing here decides a version or writes
-# a note — `scripts/release.py` reads both out of the tree the tag points at, and
-# refuses if the tag and `__version__` disagree, which is what a tag placed on the
-# wrong commit looks like.
+# Il rejoue les vérifications et les preuves d'installation à ce commit, fait l'archive que
+# chaque installation télécharge, puis la release GitHub, dont le texte est la section du
+# changelog. Rien ici ne décide d'un numéro ni n'écrit une note : `scripts/release.mjs` lit
+# les deux dans l'arbre du tag, et refuse si le tag et `package.json` ne disent pas pareil.
 #
-# `publish` is idempotent, so a re-run of a failed job is safe, and so is doing
-# it by hand: `python3 scripts/release.py publish` from a checkout of the tag.
+# Les `v…` (jusqu'à `v1.1.0`) sont les versions Python, qui ne regardent que ces tags-là :
+# aucun nouveau n'en sort, et ils ne déclenchent plus rien
+# (notes/reecriture-typescript/passage.md).
 #
-# A tag pushed with the workflow token starts no other workflow, so when ci.yml
-# tags a version merged on main it starts this one itself, on the tag: a
-# `workflow_dispatch` run on a tag ref sees the same `GITHUB_REF_NAME` as a push.
+# `publish` se relance sans risque. Un tag poussé avec le jeton du workflow n'en déclenche
+# aucun autre : quand ci.yml tague une version fusionnée sur main, il lance celui-ci
+# lui-même, sur le tag.
 #
-# Once the image is out, the `catalogue` job says in a warning that Dokploy's
-# public catalogue is behind, and which command prepares the update: this
-# workflow's token cannot write to our fork of it (CONTRIBUTING.md, « Cutting
-# one »). An image that failed skips the job.
-#
-# The image goes out with it, to ghcr.io: `ghcr.io/<owner>/ponos:<version>` and
-# `:latest`, built from the same commit, once the suites have passed — a
-# container is updated by pulling it, so a tag is also what `docker compose
-# pull` brings.
+# L'image est faite de l'archive publiée, pas d'un second build, et sort sous son numéro et
+# sous `latest`, que suivent compose.yaml et compose.local.yaml. Une fois qu'elle est là, le
+# job `catalogue` dit si le catalogue public de Dokploy est en retard, et quelle commande
+# prépare sa mise à jour : le jeton de ce workflow ne peut pas écrire sur notre fork
+# (CONTRIBUTING.md, « Cutting one »).
 
 name: release
 
 on:
   push:
     tags:
-      - "v*"
+      - "[0-9]+.[0-9]+.[0-9]+"
   workflow_dispatch:
 
 permissions:
@@ -41,26 +36,38 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-
-      - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          fetch-depth: 0
 
-      - name: What the runner imports
-        run: python3 -m pip install --disable-pip-version-check --require-hashes -r requirements.txt
+      - uses: pnpm/action-setup@v4
 
-      - name: The suite, at the tagged commit
-        run: python3 tests/run.py
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
 
-      # A tag is what installations on the release channel update to, so the
-      # road a ticket travels is checked here too, not only its pure half.
-      - name: The whole road, at the tagged commit
-        run: python3 tests/functional.py
+      - name: Installation
+        run: pnpm install --frozen-lockfile
 
-      - name: The GitHub release, from the changelog
+      - name: Lint, build, types et tests, au commit du tag
+        run: pnpm run check
+
+      - name: Installer, mettre à jour, passer de Python à Node et revenir
+        run: packaging/proof/run.sh
+
+      - name: L'archive et sa somme
+        run: node scripts/pack.mjs --version "$GITHUB_REF_NAME"
+
+      - name: La release GitHub, d'après le changelog
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/release.py publish
+        run: node scripts/release.mjs publish
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archive
+          path: dist/ponos-${{ github.ref_name }}.tar.gz
+          retention-days: 1
 
   image:
     needs: release
@@ -68,22 +75,27 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: archive
+          path: dist
+
       - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
-      - name: The names it goes out under
+      - name: Les noms sous lesquels elle sort
         id: names
         run: |
           image="ghcr.io/$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/ponos"
-          version="${GITHUB_REF_NAME#v}"
-          echo "tags=$image:$version,$image:latest" >> "$GITHUB_OUTPUT"
+          echo "tags=$image:$GITHUB_REF_NAME,$image:latest" >> "$GITHUB_OUTPUT"
 
       - uses: docker/build-push-action@v6
         with:
           context: .
+          build-args: ARCHIVE=dist/ponos-${{ github.ref_name }}.tar.gz
           push: true
           tags: ${{ steps.names.outputs.tags }}
           labels: |
@@ -98,7 +110,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Dokploy's catalogue, behind this release or not
+      - name: Le catalogue de Dokploy, en retard ou non sur cette release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/release.py catalogue
+        run: node scripts/release.mjs catalogue

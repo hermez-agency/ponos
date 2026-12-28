@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test"
 
 /* The series: a column's tickets, one after another, in one window.
  *
- * `e2e/console.py series` serves a board of its own — three blocked tickets,
+ * `e2e/console.ts series` serves a board of its own — three blocked tickets,
  * on a question, on an access and on a stop Ponos tries again by itself, the
  * last with the highest priority of the three, and two in review — because a
  * series goes through a whole column, and counts every card of it: no other

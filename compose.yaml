@@ -2,7 +2,7 @@
 # and by a Compose service in Dokploy. DEPLOY.md is the walk through it; the
 # variables are in .env.example.
 #
-#   ponos      the runner, its console, Chromium and the desktop (the Dockerfile)
+#   ponos      the runner, its console, Chromium and the desktop (the image of a release)
 #   docker     docker:dind, the Docker the projects' tests start their stacks on
 #   tailscale  the only way in, and the browsers' only way out
 #
@@ -38,7 +38,6 @@
 services:
   ponos:
     image: ghcr.io/hermez-agency/ponos:latest
-    build: .
     restart: unless-stopped
     # dind's network, see above — and its hostname, which comes with it.
     network_mode: service:docker

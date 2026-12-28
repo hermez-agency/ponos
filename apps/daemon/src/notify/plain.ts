@@ -11,7 +11,7 @@ export const APP = "Ponos"
 /** What GNOME and Ubuntu read as “replace the one with this tag”. */
 export const SYNCHRONOUS = "x-canonical-private-synchronous"
 /** Ponos's mark on a transparent background: the console's icons are opaque squares. */
-const ICON = join(release()?.root ?? resolve(import.meta.dirname, "../../../../src/ponos"), "icons", "ponos-256.png")
+const ICON = join(release()?.root ?? resolve(import.meta.dirname, "../../../../desktop"), "icons", "ponos-256.png")
 
 export interface Line {
   title: string

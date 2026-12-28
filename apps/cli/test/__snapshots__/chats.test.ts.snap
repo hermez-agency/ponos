@@ -1,0 +1,389 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`conversations are listed, searched and read > ponos chat  ABCD1 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "# Le menu",
+    "id: DRAWN-1 · project: Boutique · model: opus · updated: MOMENT",
+    "",
+    "## User · MOMENT",
+    "",
+    "Où en est 100% du menu ?",
+    "[files: menu.png, b.pdf]",
+    "",
+    "## Assistant · MOMENT",
+    "",
+    "Il est prêt.",
+    "",
+    "Envoyé hier.",
+    "",
+    "## User · ",
+    "",
+    "[files: seul.txt]",
+    "",
+    "## Assistant (stopped) · ",
+    "",
+    "Je m'arr",
+    "",
+    "## Error · MOMENT",
+    "",
+    "Crédit épuisé",
+    "",
+    "## autre · ",
+    "",
+    "Un rôle de demain",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chat %%%% 1`] = `
+{
+  "code": 1,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✗ no conversation %%%% — \`ponos chats\` lists them",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chat DRAWN-1 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "# Le menu",
+    "id: DRAWN-1 · project: Boutique · model: opus · updated: MOMENT",
+    "",
+    "## User · MOMENT",
+    "",
+    "Où en est 100% du menu ?",
+    "[files: menu.png, b.pdf]",
+    "",
+    "## Assistant · MOMENT",
+    "",
+    "Il est prêt.",
+    "",
+    "Envoyé hier.",
+    "",
+    "## User · ",
+    "",
+    "[files: seul.txt]",
+    "",
+    "## Assistant (stopped) · ",
+    "",
+    "Je m'arr",
+    "",
+    "## Error · MOMENT",
+    "",
+    "Crédit épuisé",
+    "",
+    "## autre · ",
+    "",
+    "Un rôle de demain",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chat DRAWN-1 2`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "# Untitled conversation",
+    "id: DRAWN-1 · project: - · model: default · updated: ",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chat abc 1`] = `
+{
+  "code": 1,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✗ no conversation abc — \`ponos chats\` lists them",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chat abcd 1`] = `
+{
+  "code": 1,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✗ abcd names several conversations: DRAWN-1, DRAWN-2",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chat abcd1 --tools 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "# Le menu",
+    "id: DRAWN-1 · project: Boutique · model: opus · updated: MOMENT",
+    "",
+    "## User · MOMENT",
+    "",
+    "Où en est 100% du menu ?",
+    "[files: menu.png, b.pdf]",
+    "",
+    "  → list_tickets {"status":"ready"}",
+    "",
+    "  ← 1 ticket : « Menu »",
+    "",
+    "  → tool ",
+    "",
+    "## Assistant · MOMENT",
+    "",
+    "Il est prêt.",
+    "",
+    "Envoyé hier.",
+    "",
+    "## User · ",
+    "",
+    "[files: seul.txt]",
+    "",
+    "  ← rien d'autre",
+    "",
+    "## Assistant (stopped) · ",
+    "",
+    "Je m'arr",
+    "",
+    "## Error · MOMENT",
+    "",
+    "Crédit épuisé",
+    "",
+    "## autre · ",
+    "",
+    "Un rôle de demain",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chat ef_0 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "# Une remise de 50_50",
+    "id: ef_01234cccc · project: - · model: default · updated: MOMENT",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chat efa0 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "# Même moment",
+    "id: DRAWN-1 · project: Dessins · model: default · updated: MOMENT",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chat nope 1`] = `
+{
+  "code": 1,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ✗ no conversation nope — \`ponos chats\` lists them",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chats --search    1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  DRAWN-1  2026-12-03 CLOCK  Même moment [Dessins]",
+    "  ef_01234cccc  2026-12-03 CLOCK  Une remise de 50_50",
+    "  DRAWN-2  2026-12-01 CLOCK  Le menu [Boutique]",
+    "  DRAWN-3  2026-12-02 CLOCK  Untitled conversation",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chats --search 50_50 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  ef_01234cccc  2026-12-03 CLOCK  Une remise de 50_50",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chats --search 100% 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  DRAWN-1  2026-12-01 CLOCK  Le menu [Boutique]",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chats --search BOUTIQUE 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  DRAWN-1  2026-12-01 CLOCK  Le menu [Boutique]",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chats --search a\\b 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "No conversation matches.",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chats --search introuvable 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "No conversation matches.",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chats --search list_tickets 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  DRAWN-1  2026-12-01 CLOCK  Le menu [Boutique]",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chats --search menu 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  DRAWN-1  2026-12-01 CLOCK  Le menu [Boutique]",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chats -n 0 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  DRAWN-1  2026-12-03 CLOCK  Même moment [Dessins]",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chats -n 2 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  DRAWN-1  2026-12-03 CLOCK  Même moment [Dessins]",
+    "  ef_01234cccc  2026-12-03 CLOCK  Une remise de 50_50",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chats 1`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "No conversation yet.",
+    "",
+  ],
+}
+`;
+
+exports[`conversations are listed, searched and read > ponos chats 2`] = `
+{
+  "code": 0,
+  "err": [
+    "",
+  ],
+  "out": [
+    "  DRAWN-1  2026-12-03 CLOCK  Même moment [Dessins]",
+    "  ef_01234cccc  2026-12-03 CLOCK  Une remise de 50_50",
+    "  DRAWN-2  2026-12-01 CLOCK  Le menu [Boutique]",
+    "  DRAWN-3  2026-12-02 CLOCK  Untitled conversation",
+    "",
+  ],
+}
+`;

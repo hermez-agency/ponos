@@ -2,8 +2,7 @@ import * as React from "react"
 import type { InputControllerComponentInterface } from "react-data-form"
 
 /* The ideas' list, their page and their form are drawn once the ideas are
- * opened: kept out of the first load, which has a budget (tests/run.py,
- * `the_console_is_downloaded_once_and_compressed`). `resources/ideas` declares
+ * opened: kept out of the first load, which has a budget (`test/pages.test.ts`). `resources/ideas` declares
  * its views with these, and `idea-cards`, `idea-form` and `ideas-plan` arrive
  * when one is first drawn. */
 

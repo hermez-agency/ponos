@@ -17,7 +17,7 @@ import {
   ProjectSettings,
   RealStateRefused,
 } from "../src/index.ts"
-import { board, type Home, home, python, vault } from "./support.ts"
+import { board, type Home, home, vault } from "./support.ts"
 
 function configuration(text: string, at: Home = home()) {
   const path = join(at.config, "config.toml")
@@ -126,26 +126,17 @@ test("a password kept in clear becomes its digest, and stays one", () => {
   expect(file.hashPassword()).toBe(false)
 })
 
-test("a digest is one for both programs, and a broken one is no way in", () => {
-  const at = home()
+test("a digest opens to its password alone, and a broken one is no way in", () => {
   const mine = digest("mot de passe é")
   expect(isDigest(mine)).toBe(true)
-  expect(python(at, "matches", "mot de passe é", mine)).toBe(true)
-  expect(matchesPassword("mot de passe é", String(python(at, "digest", "mot de passe é")))).toBe(true)
+  // One a version before 2.0 kept.
+  const before = "scrypt:32768:8:1:9-2bQdt0m_ztyFquQUA9oQ:sfPVmvDsMYabRJCo2k74IJ7RPDvSonfYOdvH3XFdVfo"
+  expect(matchesPassword("mot de passe é", before)).toBe(true)
   expect(matchesPassword("another", mine)).toBe(false)
   expect([matchesPassword("é", "é"), matchesPassword("e", "é"), matchesPassword("", "")]).toEqual([true, false, false])
   for (const broken of ["scrypt:32768:8:1:c2FsdA:", "scrypt:3:8:1:c2FsdA:AAAA", "scrypt:0:0:0::AAAA"]) {
     expect(matchesPassword("", broken)).toBe(false)
-    expect(python(at, "matches", "", broken)).toBe(false)
   }
-})
-
-test("a secret saved by either program is read by the other", () => {
-  const { at, path, file } = configuration('[claude]\nprovider = "api_key"\n')
-  file.edit([change("web", "token", "tok_from-here")])
-  expect(python(at, "config-token", path)).toBe("tok_from-here")
-  expect(python(at, "config-edit", path, "sk-from-python")).toEqual(["claude.api_key"])
-  expect(file.load()).toMatchObject({ claude: { api_key: "sk-from-python" }, web: { token: "tok_from-here" } })
 })
 
 test("the installed configuration is refused, and so is a vault that would keep its key there", () => {

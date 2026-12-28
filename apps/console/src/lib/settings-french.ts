@@ -3,7 +3,7 @@
    Apart from `french.ts`, as `health-french.ts` is, and fetched by the pages
    that draw a setting — the settings themselves, their search, and a
    project's own settings — when they are drawn in French: the first load of a
-   French page is held to a budget (tests/test_release.py), and these are the
+   French page is held to a budget (test/pages.test.ts), and these are the
    label, the help, the units and the choices of every key of `config.toml`,
    which no other page says. The titles of the six pages stay in `french.ts`:
    the package draws them in its tabs, before any of these pages has loaded.

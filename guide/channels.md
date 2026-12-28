@@ -54,7 +54,7 @@ both.
 | --- | --- |
 | *yes*, *oui*, *ok*, *go*, *ship it*, *vas-y*, *ça marche*, 👍, ✅ … | *no*, *non*, *stop*, *cancel*, *laisse tomber*, *annule*, 👎, ❌ … |
 
-The full lists are `_YES` and `_NO` in `src/ponos/channels/__init__.py`.
+The full lists are `YES` and `NO` in `packages/core/src/question-reading.ts`.
 
 Answers are read **at the top of each run**, so a ticket answered thirty seconds ago is
 picked up by that very run. Which question an answer belongs to is settled in three steps,
@@ -216,4 +216,4 @@ took is tried again at the next round of the daemon's upkeep.
 host and have verified by Meta, on a business account — a server, in other words, which is
 the opposite of a runner living on your machine. Outbound alone would be a notification you
 cannot answer, which is the half that matters least. A channel is four methods
-(`src/ponos/channels/`), so the day you have that endpoint it is one file.
+(`apps/daemon/src/channels/`), so the day you have that endpoint it is one file.

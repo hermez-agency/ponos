@@ -104,6 +104,15 @@ How to install Ponos, configure it and use it, one page per subject. Working on 
 - [Install with Dokploy](server.md#install-with-dokploy)
   - [From this repository instead](server.md#from-this-repository-instead)
 
+## [Moving from Python to Node](python-to-node.md)
+
+- [Before](python-to-node.md#before)
+- [With install.sh](python-to-node.md#with-installsh)
+- [With Docker or Dokploy](python-to-node.md#with-docker-or-dokploy)
+- [What changes](python-to-node.md#what-changes)
+- [Going back](python-to-node.md#going-back)
+- [If it refuses](python-to-node.md#if-it-refuses)
+
 ## [Troubleshooting](troubleshooting.md)
 
 - [While installing](troubleshooting.md#while-installing)

@@ -2,7 +2,7 @@ import { expect, test, type Page, type Route } from "@playwright/test"
 
 /* The installation's health, on the dashboard.
  *
- * The checks themselves are the server's (`health/`, held by tests/run.py);
+ * The checks themselves are the server's (`health/`, held by the daemon's tests);
  * here the answer is given, so that what is checked is what somebody sees: what
  * stops tickets (`stopping`, `lib/health.ts`) is a band over the board, folded
  * on one line, unfolded one line per problem with a detail of its own (cause,

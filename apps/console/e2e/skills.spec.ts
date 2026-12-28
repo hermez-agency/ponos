@@ -10,7 +10,7 @@ import { expect, test, type Page } from "@playwright/test"
  * with the Markdown editor, a skill the repository already holds is flagged and
  * the repository's own is listed read only, a skill is switched off and on,
  * edited with a file beside it, imported from a folder and from a .zip, and
- * deleted. Newsletter's clone holds one skill, `revue` (`e2e/console.py`). Another test renames
+ * deleted. Newsletter's clone holds one skill, `revue` (`e2e/console.ts`). Another test renames
  * Newsletter, so the project is read back by its id rather than named here.
  */
 

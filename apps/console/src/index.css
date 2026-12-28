@@ -1,5 +1,5 @@
 /* Where Tailwind reads the classes, said rather than guessed: it would look from the root of
-   whoever builds, and the build Python serves has its own, `frontend/`, where no page is. */
+   whoever builds. */
 @import "tailwindcss" source("..");
 @import "tw-animate-css";
 

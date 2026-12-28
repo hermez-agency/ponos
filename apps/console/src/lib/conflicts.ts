@@ -1,13 +1,13 @@
 /* A card changed on the board meanwhile: said in the page's words, and said once.
  *
  * Why it was not overwritten reaches the page as the English the server wrote
- * in the sync journal — the runner's refusal in `reports.py`, the console's in
- * `web/board.py` — and that journal is read in English. So the page
+ * in the sync journal — the runner's refusal in `reports/columns.ts`, the console's in
+ * `server/outbox.ts` — and that journal is read in English. So the page
  * recognises the sentence and says it again with the two statuses it names,
  * which the caller draws in the columns' own words: a toast that said
  * "the page says cancelled" beside a board headed « Abandonné » spoke two
- * languages at once. A test holds both templates to the Python
- * (`tests/test_release.py`).
+ * languages at once. A test holds both templates to the code
+ * (`test/pages.test.ts`).
  *
  * And a refusal stays on the card until somebody does something about it — a
  * ticket cancelled since is still wearing it — so a toast said each time the
@@ -17,10 +17,10 @@
  * Imports nothing, like `thinking.ts`, so that `node --test` reads it as it is.
  */
 
-/** The runner's refusal, as `reports.py` journals it. */
+/** The runner's refusal, as `reports/columns.ts` journals it. */
 const RUNNER =
   /^the runner would have written (.*), but the page says (.*) \(it said .* when the runner last read it\); not overwritten$/
-/** The console's own, as `web/board.py` raises it — the move it wanted is on the card. */
+/** The console's own, as `server/outbox.ts` raises it — the move it wanted is on the card. */
 const CONSOLE = /^The board already says (.*)$/
 /** What the runner writes for a page whose status is empty. */
 const NONE = "no status"
@@ -50,9 +50,9 @@ const status = (said: string): string => (said === NONE ? "" : said)
 export function conflictOf(card: Pick<Card, "sync_error" | "sync_status">): Conflict | undefined {
   const said = card.sync_error ?? ""
   const runner = RUNNER.exec(said)
-  if (runner) return { key: BY_RUNNER, wanted: status(runner[1]), found: status(runner[2]) }
+  if (runner) return { key: BY_RUNNER, wanted: status(runner[1] ?? ""), found: status(runner[2] ?? "") }
   const console = CONSOLE.exec(said)
-  if (console) return { key: BY_CONSOLE, wanted: card.sync_status ?? "", found: console[1] }
+  if (console) return { key: BY_CONSOLE, wanted: card.sync_status ?? "", found: console[1] ?? "" }
   return undefined
 }
 
