@@ -236,3 +236,15 @@ test("the tickets created by type open on every type, so they add up to the card
   await page.getByRole("option", { name: "No type" }).click()
   await expect(made.locator('figure ul li[data-subtype="-"]')).toHaveText("Unclassified1")
 })
+
+test("in the dark, the halos of the sky do not follow the scroll", async ({ page }) => {
+  // The desktop application's engine painted the page without end for them: see `index.css`.
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await open(page)
+  await expect(page.locator("html")).toHaveClass(/dark/)
+  const sky = await page.evaluate(() => ({
+    drawn: getComputedStyle(document.body, "::before").backgroundImage.includes("radial-gradient"),
+    moving: document.getAnimations().filter((one) => !(one.timeline instanceof DocumentTimeline)).length,
+  }))
+  expect(sky).toEqual({ drawn: true, moving: 0 })
+})

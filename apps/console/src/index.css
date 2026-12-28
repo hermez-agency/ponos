@@ -8,7 +8,8 @@
    from them is `tokens.css`. Both are shared with the landing page: see their
    headers. Right after the style, Brand Assets' « Orbite » sky (`hermez-sky`,
    written by the same registry into `styles/`, never edited by hand): in dark
-   only, four faint halos the scroll moves in parallax, and a clearer glass. */
+   only, four faint halos, held still at the foot of this file, and a clearer
+   glass. */
 @import "./theme.css";
 @import "./styles/hermez-sky.css";
 @import "./tokens.css";
@@ -662,6 +663,17 @@
 :is([data-slot="admin-top-bar"], [data-slot="sidebar-inset"] > header),
 .dark :is(.bg-card, .bg-popover) {
   backdrop-filter: blur(20px) saturate(140%);
+}
+
+/* The halos of the « Orbite » sky, where they are and still. `hermez-sky.css`
+   has the scroll move them (`animation-timeline: scroll()`), and WebKitGTK, the
+   engine of the desktop application, takes such an animation for one that never
+   ends: it painted the page over and over, a whole core for a window nobody
+   touched, and a ticket scrolled at six frames a second. Said here, for the
+   registry writes that file; and not in a layer, for its rules are not. */
+.dark body::before,
+.dark body::after {
+  animation: none;
 }
 
 /* A conversation over the whole window (see `use-full-chat.ts`): its bar, its
