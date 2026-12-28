@@ -104,10 +104,11 @@ const jobs = (...said: [name: string, conclusion: string][]) => ({
 
 // -- this repository ------------------------------------------------------------------------
 
+const here = (verb: string) => spawnSync(process.execPath, [join(ROOT, "scripts/release.mjs"), verb], { encoding: "utf8" }).stdout.trim()
+
 test("this tree says one version everywhere, and has notes for it", () => {
-  const said = (...words: string[]) => spawnSync(process.execPath, [join(ROOT, "scripts/release.mjs"), ...words], { encoding: "utf8" })
-  expect(said("current").stdout.trim()).toBe(VERSION)
-  expect(said("notes").stdout.trim()).not.toBe("")
+  expect(here("current")).toBe(VERSION)
+  expect(here("notes")).not.toBe("")
   expect(read(`${TEMPLATE}/docker-compose.yml`)).toContain(`image: ghcr.io/hermez-agency/ponos:${VERSION}\n`)
   expect(JSON.parse(read(`${TEMPLATE}/meta.json`))).toMatchObject({ version: VERSION })
 })
@@ -240,6 +241,8 @@ const forge = ({ at = "1.0.0", image = "success", shelf = [{ name: "docker-compo
   "api repos/Dokploy/templates/contents/blueprints/ponos/meta.json": listed(at),
 })
 
+const entry = (name: string, sha: string) => ({ path: `blueprints/ponos/${name}`, mode: "100644", type: "blob", sha })
+
 test("a release leaves a branch on the catalogue's fork and a link, and no pull request", () => {
   const { answer, posted, release } = repository(forge())
   const { said, status } = release("dokploy", "1.1.0")
@@ -247,7 +250,6 @@ test("a release leaves a branch on the catalogue's fork and a link, and no pull 
   const sent = Object.fromEntries(posted().map(({ asked, body }) => [/templates\/git\/(\w+)/.exec(asked)?.[1], JSON.parse(body) as unknown]))
   expect(posted().every(({ asked }) => asked.startsWith("api repos/hermez-agency/templates/git/"))).toBe(true)
   // The logo did not change: only what did is written.
-  const entry = (name: string, sha: string) => ({ path: `blueprints/ponos/${name}`, mode: "100644", type: "blob", sha })
   expect(sent["trees"]).toEqual({ base_tree: "root", tree: [entry("docker-compose.yml", "new-compose"), entry("meta.json", "new-meta")] })
   expect(sent["commits"]).toMatchObject({ parents: ["head"] })
   expect(sent["refs"]).toMatchObject({ ref: `refs/heads/${BRANCH}` })
@@ -306,7 +308,7 @@ test("the Dokploy template keeps to the catalogue's rules, and to the image", ()
   expect(read(join(TEMPLATE, meta.logo))).toContain("<svg")
 
   // Each variable the compose reads is given, and each one given is read.
-  const env = new Map(config.env.map((entry) => [entry.slice(0, entry.indexOf("=")), entry.slice(entry.indexOf("=") + 1)]))
+  const env = new Map(config.env.map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]))
   const named = new Set(Array.from(compose.matchAll(/\$\{(\w+)\}/g), ([, name]) => name))
   expect([...env.keys()].toSorted()).toEqual([...named].toSorted())
   for (const secret of ["PONOS_WEB_PASSWORD", "PONOS_WEB_TOKEN"]) expect(env.get(secret), secret).toMatch(/^\$\{/)
