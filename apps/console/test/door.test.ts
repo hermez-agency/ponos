@@ -227,6 +227,35 @@ test("every page runs only its own scripts, and every answer says so", async () 
   expect((await get("/api/me", { "X-Forwarded-Proto": "https" })).headers["strict-transport-security"]).toMatch(/^max-age=/)
 })
 
+test("the robot is drawn before the door from the page alone, and says how it went", async () => {
+  const { address, console, get } = await opened(SIGN_IN)
+  const { body: client } = await ask(address, "POST", "/oauth/register", { body: { client_name: "One", redirect_uris: ["https://claude.ai/cb"] } })
+  const asked = { response_type: "code", client_id: String((client as { client_id: string }).client_id), redirect_uri: "https://claude.ai/cb", code_challenge: "c".repeat(43), code_challenge_method: "S256" }
+  const gate = await opened(TOKEN)
+  const pages = {
+    signIn: await get("/"),
+    gate: await gate.get("/"),
+    wrong: await gate.get("/?token=no"),
+    invited: await get(`/invite?code=${console.accounts.invite("member").code}`),
+    expired: await get("/invite?code=none"),
+    // By Funnel, which hands over nothing but the MCP's paths.
+    consent: await get(`/oauth/authorize?${new URLSearchParams(asked)}`, { "Tailscale-Funnel-Request": "?1" }),
+    unknown: await get("/oauth/authorize?client_id=none"),
+  }
+  const states = Object.entries(pages).map(([name, { headers, body }]) => {
+    const page = String(body)
+    const drawing = /<script type="module">(.*?)<\/script>/s.exec(page)?.[1] ?? ""
+    expect(drawing, name).toContain("customElements.define")
+    expect(headers["content-security-policy"], name).toContain(createHash("sha256").update(drawing).digest("base64"))
+    // An attribute the policy refuses: the page would be drawn without it.
+    expect(page, name).not.toMatch(/<[^>]+ style=/)
+    return [name, /<ponos-robot state="(\w+)"[^>]* aria-hidden="true">/.exec(page)?.[1]]
+  })
+  expect(Object.fromEntries(states)).toEqual({
+    signIn: "idle", gate: "idle", wrong: "error", invited: "idle", expired: "error", consent: "idle", unknown: "error",
+  })
+})
+
 test("twenty wrong passwords sent at once are held back, not all checked", async () => {
   const { login } = await opened(SIGN_IN)
   const answers = await Promise.all(Array.from({ length: 20 }, () => login(WRONG)))
