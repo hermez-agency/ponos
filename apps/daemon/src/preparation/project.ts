@@ -1,7 +1,7 @@
 /** Where a ticket is worked: its project, or the repository somebody answers with — `preparation.py`. */
 
 import { casefold, isProjectless, matchProject, type Project, PROJECTLESS_ID, Question } from "@ponos/core"
-import type { Page, TicketRecord } from "@ponos/db"
+import type { ListedTicket, Page } from "@ponos/db"
 
 import { NoRepository } from "../projects.ts"
 import { isRefusal } from "../reports/desk.ts"
@@ -13,7 +13,7 @@ import type { PreparationDesk } from "./desk.ts"
 const NOWHERE: Project = { name: "", path: null, page_id: PROJECTLESS_ID, github: "", brief: "", note: "", cloned: "" }
 
 /** The project the ticket points at; null, failed, when nobody can find it. */
-export async function locate(desk: PreparationDesk, ticket: TicketRecord): Promise<Project | null> {
+export async function locate(desk: PreparationDesk, ticket: ListedTicket): Promise<Project | null> {
   if (!ticket.project || isProjectless(ticket.project)) return NOWHERE
   return resolved(desk, ticket, () => ticket.project)
 }
@@ -22,7 +22,7 @@ export async function locate(desk: PreparationDesk, ticket: TicketRecord): Promi
  * The one caller allowed to fetch a repository that is declared and not on this machine: a
  * project created from its GitHub link alone never had a clone made. A dry run fetches none.
  */
-async function resolved(desk: PreparationDesk, ticket: TicketRecord, find: () => string): Promise<Project | null> {
+async function resolved(desk: PreparationDesk, ticket: ListedTicket, find: () => string): Promise<Project | null> {
   try {
     return await desk.resolver.resolve(find(), { fetch: !desk.dryRun })
   } catch (error) {
@@ -38,7 +38,7 @@ async function resolved(desk: PreparationDesk, ticket: TicketRecord, find: () =>
  * repository guessed: one button per project that has one, and the answer is written on the
  * ticket, so that it holds for every pass after this one.
  */
-export async function repositoryFor(desk: PreparationDesk, ticket: TicketRecord): Promise<Project | null> {
+export async function repositoryFor(desk: PreparationDesk, ticket: ListedTicket): Promise<Project | null> {
   const projects = codeProjects(desk)
   for (const { read, text } of answersTo(desk, ticket, "project.which-repo")) {
     const found = matchProject(read.kind === "option" ? read.label : text, projects)

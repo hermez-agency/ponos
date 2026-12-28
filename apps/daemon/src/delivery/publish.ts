@@ -11,7 +11,7 @@ import { rmSync } from "node:fs"
 import { join } from "node:path"
 
 import { delivers, type Project, shortId, STATUS } from "@ponos/core"
-import { claim, type HistoryEntry, privateDir, release, stateDir, type TicketRecord } from "@ponos/db"
+import { claim, type HistoryEntry, type ListedTicket, privateDir, release, stateDir } from "@ponos/db"
 
 import { type Job, NotStarted, type Outcome } from "../session/outcome.ts"
 import { measures } from "./cost.ts"
@@ -30,7 +30,7 @@ export interface Prepared {
  */
 export async function publish(
   desk: DeliveryDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   project: Project,
   prepared?: Prepared,
 ): Promise<HistoryEntry | null> {

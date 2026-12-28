@@ -28,7 +28,7 @@ import {
   titleOf,
   TYPES,
 } from "@ponos/core"
-import type { TicketRecord } from "@ponos/db"
+import type { ListedTicket } from "@ponos/db"
 
 import { comment, discussionOf } from "../reports/comments.ts"
 import { holdCredits, outOfCredit } from "../reports/credits.ts"
@@ -47,7 +47,7 @@ export interface Sorted {
 /** Null when the ticket stops here. */
 export async function kindFor(
   desk: PreparationDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   body: string,
   project: Project,
 ): Promise<Sorted | null> {
@@ -64,13 +64,13 @@ export async function kindFor(
   return { kind: answered, answer: "" }
 }
 
-function writeKind(desk: PreparationDesk, ticket: TicketRecord, kind: Kind): void {
+function writeKind(desk: PreparationDesk, ticket: ListedTicket, kind: Kind): void {
   // Run as decided even so: the comment still says which type it was run as, and why.
   if (writeColumn(desk, "the type", () => desk.ledger.change(ticket.id, { kind }))) ticket.kind = kind
 }
 
 /** The type somebody answered the question of its type with; the newest that names one wins. */
-function answeredKind(desk: PreparationDesk, ticket: TicketRecord): Kind | "" {
+function answeredKind(desk: PreparationDesk, ticket: ListedTicket): Kind | "" {
   const names = Object.fromEntries(KINDS.map((kind) => [kind, kindNames(kind)]))
   for (const { read, text } of answersTo(desk, ticket, "ticket.kind-unsure")) {
     const kind = read.kind === "option" ? kindOf(read.label) : namedKind(text, names)
@@ -81,7 +81,7 @@ function answeredKind(desk: PreparationDesk, ticket: TicketRecord): Kind | "" {
 
 async function classify(
   desk: PreparationDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   body: string,
   project: Project,
 ): Promise<Sorted | null> {
@@ -116,7 +116,7 @@ async function classify(
 /** What a short session says the type is: "" when it said nothing, null when out of credit. */
 async function askKind(
   desk: PreparationDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   body: string,
   project: Project,
 ): Promise<string | null> {
@@ -140,7 +140,7 @@ async function askKind(
 /** Block the ticket with the question of its type, one button per type the doubt is between. */
 function askWhich(
   desk: PreparationDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   { alternative, kind, reason: why }: KindGuess,
   doubt: "unknown" | "unsure" | "hesitant",
 ): void {

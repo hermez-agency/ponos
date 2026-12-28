@@ -12,7 +12,7 @@ import {
   heldAccount,
   holdBilling,
   liftBilling,
-  type TicketRecord,
+  type ListedTicket,
   waitForBilling,
   waitingForBilling,
 } from "@ponos/db"
@@ -29,7 +29,7 @@ export const PROBE_SECONDS = 3600
 export const SETTLING_SECONDS = 600
 
 /** Hold the ticket for its account's billing; what the ticket says of it. */
-export function billingHeld(desk: DeliveryDesk, ticket: TicketRecord, url: string, reason: string): string {
+export function billingHeld(desk: DeliveryDesk, ticket: ListedTicket, url: string, reason: string): string {
   const account = ownerOf(url)
   const name = referenceParts(url)[1] || account
   waitForBilling(desk.board, ticket.id, account)
@@ -49,7 +49,7 @@ function hold({ board, voice, say, announce }: DeliveryDesk, account: string, na
  * refused job again by itself once the bill is paid: the runner asks it to, once an hour for
  * the whole account, on the pull request whose turn it is.
  */
-export async function waitsForBilling(desk: DeliveryDesk, ticket: TicketRecord, url: string): Promise<boolean> {
+export async function waitsForBilling(desk: DeliveryDesk, ticket: ListedTicket, url: string): Promise<boolean> {
   const { board, github, voice } = desk
   const account = waitingForBilling(board, ticket.id)
   if (!account) return false

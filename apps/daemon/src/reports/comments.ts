@@ -14,7 +14,7 @@ import {
   replyTold,
   waitingOn,
 } from "@ponos/core"
-import { type Comment, RUNNER_NAME, type TicketRecord } from "@ponos/db"
+import { type Comment, type ListedTicket, RUNNER_NAME } from "@ponos/db"
 
 import { isRefusal, type ReportsDesk } from "./desk.ts"
 
@@ -23,7 +23,7 @@ const MOST_COMMENTS = 10
 const MOST_CHARACTERS = 2000
 
 /** Say something on a ticket. A board that refuses it costs the ticket nothing. */
-export function comment({ dryRun, ledger, say }: ReportsDesk, ticket: TicketRecord, text: string, discussion = ""): void {
+export function comment({ dryRun, ledger, say }: ReportsDesk, ticket: ListedTicket, text: string, discussion = ""): void {
   if (dryRun) return
   try {
     ledger.comment(ticket.id, text, discussion)
@@ -57,7 +57,7 @@ export function askedOn(desk: Pick<ReportsDesk, "ledger">, id: string): Question
  * What was said on the ticket, ready for the prompt, newest last. Bounded twice, or a ticket
  * that has been round three times would spend the prompt on its own history.
  */
-export function discussionOf(desk: Pick<ReportsDesk, "ledger" | "say">, ticket: TicketRecord): string[] {
+export function discussionOf(desk: Pick<ReportsDesk, "ledger" | "say">, ticket: ListedTicket): string[] {
   const comments = commentsOf(desk, ticket.id, ({ message }) => desk.say(`    ! comments not readable: ${message}`))
   const told: string[] = []
   // The question each comment was written under, so that a “2” reaches the next session as

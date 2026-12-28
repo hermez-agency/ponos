@@ -27,7 +27,7 @@ import { baseWithoutCi } from "@ponos/daemon/github/checks.js"
 import { NoRepository } from "@ponos/daemon/projects.js"
 import { isBusy, launchSchedule, periodStart, schedulesOf } from "@ponos/daemon/recurrence.js"
 import type { Runner } from "@ponos/daemon/runner.js"
-import { listTickets, madeSince, type Schedule, StoreError, type TicketRecord } from "@ponos/db"
+import { type ListedTicket, listTickets, madeSince, type Schedule, StoreError } from "@ponos/db"
 
 import type { Values } from "../arguments.ts"
 import type { Here } from "../here.ts"
@@ -40,7 +40,7 @@ function when(moment: Date, now: Date): string {
   return `${minute(moment)} — ${hours < 48 ? `in ${round(hours)} h` : `in ${Math.floor(hours / 24)} days`}`
 }
 
-const tag = (ticket: TicketRecord): string => (publicId(ticket) ? ` ${dim(publicId(ticket))}` : "")
+const tag = (ticket: ListedTicket): string => (publicId(ticket) ? ` ${dim(publicId(ticket))}` : "")
 
 const isUnresolved = (error: unknown): boolean =>
   error instanceof NoRepository || error instanceof GitError || error instanceof StoreError
@@ -86,7 +86,7 @@ export async function list(here: Here): Promise<number> {
 }
 
 /** The project of a ticket, and what a session does there. */
-async function placeOf({ resolver }: Runner, { project }: TicketRecord): Promise<string[]> {
+async function placeOf({ resolver }: Runner, { project }: ListedTicket): Promise<string[]> {
   if (!project) return ["?"]
   try {
     const found = await resolver.resolve(project)

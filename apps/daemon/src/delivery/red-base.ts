@@ -13,10 +13,10 @@ import {
   forgetRebases,
   getTicket,
   type HistoryEntry,
+  type ListedTicket, type TicketRecord,
   repairing,
   repairOf,
   StoreError,
-  type TicketRecord,
   waitForBase,
   waitingForBase,
 } from "@ponos/db"
@@ -31,7 +31,7 @@ export const REPAIR_PRIORITY = 75
 
 /** Where a pull request stopped by its base stands. */
 export interface Stopped {
-  ticket: TicketRecord
+  ticket: ListedTicket
   project: Project
   url: string
   base: string
@@ -88,7 +88,7 @@ function opened({ board }: DeliveryDesk, repository: string, base: string): Tick
  * Is that validated ticket still set aside for a red base? A base that cannot be read counts
  * as green: the merge is asked, and GitHub answers for it.
  */
-export async function waitsForBase(desk: DeliveryDesk, ticket: TicketRecord, url: string): Promise<boolean> {
+export async function waitsForBase(desk: DeliveryDesk, ticket: ListedTicket, url: string): Promise<boolean> {
   const waited = waitingForBase(desk.board, ticket.id)
   if (!waited) return false
   const { base } = waited

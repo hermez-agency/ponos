@@ -1,7 +1,7 @@
 /** What preparing a ticket asks of a run, beyond what writing on it does — `preparation.py`. */
 
 import type { Goal, Kind, Subtype } from "@ponos/core"
-import type { Fork, TicketRecord } from "@ponos/db"
+import type { Fork, ListedTicket } from "@ponos/db"
 
 import type { AccessDesk } from "../access.ts"
 import type { Desk } from "../desk.ts"
@@ -19,10 +19,10 @@ export interface PreparationDesk extends CreditDesk, PaidDesk, AccessDesk {
   /** Which runner a ticket in progress is with. */
   readonly agentLabel: string
   /** Take the browser profiles the ticket needs, all or none; those somebody else holds. */
-  takeProfiles: (ticket: TicketRecord, kind: Kind) => string[]
-  goalOf: (ticket: TicketRecord) => Goal
+  takeProfiles: (ticket: ListedTicket, kind: Kind) => string[]
+  goalOf: (ticket: ListedTicket) => Goal
   /** The title of the twin a ticket asked for in two attempts is given once it starts, "" for none. */
-  secondAttempt: (ticket: TicketRecord) => string
+  secondAttempt: (ticket: ListedTicket) => string
 }
 
 /** A job with every decision taken that a session needs before it can be started. */

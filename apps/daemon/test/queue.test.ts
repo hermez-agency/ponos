@@ -1,6 +1,6 @@
 /** What is run next, and what a runner that died left behind — `board.py`. */
 
-import { claim, commentTicket, endedRunsOf, listTickets, Run, RUNNER_NAME, type TicketRecord } from "@ponos/db"
+import { claim, commentTicket, deleteTicket, endedRunsOf, listTickets, Run, RUNNER_NAME, type TicketRecord, updateTicket } from "@ponos/db"
 import { expect, test } from "vitest"
 
 import { InHand } from "../src/board/in-hand.ts"
@@ -41,6 +41,27 @@ test("a ticket already in hand is never picked again", async () => {
   const [queue, hand] = [new Queue(at.run), new InHand(() => {})]
   expect((await queue.pick([ticket], hand))?.id).toBe(ticket.id)
   expect(await queue.pick([ticket], hand)).toBeNull()
+})
+
+test("a ticket taken from the queue has its whole mission, though the queue holds none", async () => {
+  const at = bench()
+  const mission = `Do this.\n\n${"Every word of it counts. ".repeat(400)}`.trim()
+  const { id } = at.ticket("Long", { mission })
+  const [queue, hand] = [new Queue(at.run), new InHand(() => {})]
+  const { tickets } = await queue.read()
+  expect(tickets.map((one) => "mission" in one)).toEqual([false])
+  expect(await queue.pick(tickets, hand)).toMatchObject({ id, mission })
+})
+
+test("one moved while it was queued keeps the status it was queued with, one deleted is dropped", async () => {
+  const at = bench()
+  const [moved, gone] = [at.ticket("Moved", { priority: 10 }), at.ticket("Gone", { priority: 90 })]
+  const [queue, hand] = [new Queue(at.run), new InHand(() => {})]
+  const { tickets } = await queue.read()
+  updateTicket(at.board, moved.id, { status: "cancelled" })
+  deleteTicket(at.board, gone.id)
+  expect(await queue.pick(tickets, hand)).toMatchObject({ id: moved.id, status: "ready" })
+  expect(tickets).toEqual([])
 })
 
 test("a ticket a dead runner left claimed goes back to ready, once it is old enough", () => {

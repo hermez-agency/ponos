@@ -4,7 +4,7 @@
  * pull request was merged by hand. Done before the queue is read, so that what it reads is true.
  */
 
-import { firstLine, kindOf, Question, STATUS, subtypeFromPrefix, titleOf } from "@ponos/core"
+import { firstLine, kindOf, Question, STATUS, STATUSES, subtypeFromPrefix, titleOf } from "@ponos/core"
 import {
   claimed,
   dropReview,
@@ -14,10 +14,10 @@ import {
   type HistoryEntry,
   interrupted,
   keepRework,
+  type ListedTicket,
   listTickets,
   namedTickets,
   release as releaseClaim,
-  type TicketRecord,
   unmet,
 } from "@ponos/db"
 
@@ -58,7 +58,7 @@ export async function releaseWaiting(desk: BoardDesk): Promise<HistoryEntry[]> {
   return blocked
 }
 
-function blockAfter(desk: BoardDesk, ticket: TicketRecord, lost: readonly TicketRecord[]): HistoryEntry {
+function blockAfter(desk: BoardDesk, ticket: ListedTicket, lost: readonly ListedTicket[]): HistoryEntry {
   const tickets = namedTickets(lost)
   return fail(desk, ticket, {
     code: "ticket.after-cancelled",
@@ -69,7 +69,7 @@ function blockAfter(desk: BoardDesk, ticket: TicketRecord, lost: readonly Ticket
 }
 
 /** One ticket the board refuses a write of is that ticket's business: the others are seen to all the same. */
-function each(desk: BoardDesk, tickets: readonly TicketRecord[], what: string, work: (ticket: TicketRecord) => boolean): number {
+function each(desk: BoardDesk, tickets: readonly ListedTicket[], what: string, work: (ticket: ListedTicket) => boolean): number {
   return tickets.filter((ticket) => {
     try {
       return work(ticket)
@@ -113,7 +113,7 @@ export function sweep(desk: BoardDesk): number {
   return recovered
 }
 
-function askAbout(desk: BoardDesk, ticket: TicketRecord, origin: string): void {
+function askAbout(desk: BoardDesk, ticket: ListedTicket, origin: string): void {
   const { voice } = desk
   desk.say(`  ↺ ${titleOf(ticket)} — publication interrupted, asking rather than redoing`)
   const code = "worktree.interrupted"
@@ -124,7 +124,7 @@ function askAbout(desk: BoardDesk, ticket: TicketRecord, origin: string): void {
   tell(desk, ticket, { event: "blocked", verdict: "blocked", body: asked.join("\n"), ask: true, code, summary })
 }
 
-function putBack(desk: BoardDesk, ticket: TicketRecord, age: number): void {
+function putBack(desk: BoardDesk, ticket: ListedTicket, age: number): void {
   const { voice } = desk
   desk.say(`  ↺ ${titleOf(ticket)} — claimed but no run alive, put back`)
   // The card's line too: the run that was killed never emptied it.
@@ -140,7 +140,7 @@ function putBack(desk: BoardDesk, ticket: TicketRecord, age: number): void {
  */
 export async function closeMerged(desk: BoardDesk): Promise<number> {
   const { board, github, voice } = desk
-  const waiting: TicketRecord[] = []
+  const waiting: ListedTicket[] = []
   let closed = 0
   for (const ticket of listTickets(board, { status: STATUS.review })) {
     const url = ticket.pull_request
@@ -171,10 +171,11 @@ export async function closeMerged(desk: BoardDesk): Promise<number> {
 export function backfillSubtypes(
   desk: Pick<BoardDesk, "board" | "ledger">,
   { write = true, closed = false } = {},
-): { ticket: TicketRecord; subtype: string }[] {
+): { ticket: ListedTicket; subtype: string }[] {
   const ended: readonly string[] = [STATUS.done, STATUS.cancelled]
-  return listTickets(desk.board).flatMap((ticket) => {
-    if (kindOf(ticket.kind) !== "code" || ticket.subtype || (!closed && ended.includes(ticket.status))) return []
+  const status = closed ? "" : STATUSES.filter((one) => !ended.includes(one))
+  return listTickets(desk.board, { status }).flatMap((ticket) => {
+    if (kindOf(ticket.kind) !== "code" || ticket.subtype) return []
     const subtype = subtypeFromPrefix(ticket.title)
     if (!subtype) return []
     if (write) desk.ledger.change(ticket.id, { subtype })

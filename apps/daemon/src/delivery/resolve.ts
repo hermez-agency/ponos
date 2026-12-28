@@ -12,7 +12,7 @@
 import { join } from "node:path"
 
 import { type Project, shortId, STATUS } from "@ponos/core"
-import { claim, enter, forgetRebases, type HistoryEntry, release, stateDir, type TicketRecord } from "@ponos/db"
+import { claim, enter, forgetRebases, type HistoryEntry, type ListedTicket, release, stateDir } from "@ponos/db"
 
 import { rebuild, settle } from "../generated.ts"
 import { pushAside, pushedOver, pushLeased } from "../git/push.ts"
@@ -46,7 +46,7 @@ const listed = (files: readonly string[]): string => files.map((name) => `\`${na
  */
 export async function resolve(
   desk: DeliveryDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   project: Project,
   url: string,
 ): Promise<HistoryEntry | null> {

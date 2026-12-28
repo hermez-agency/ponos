@@ -7,7 +7,7 @@
  */
 
 import { firstLine, STATUS, titleOf } from "@ponos/core"
-import { type HistoryEntry, recordOutcome, resolveTicket, StoreError, type TicketRecord } from "@ponos/db"
+import { type HistoryEntry, type ListedTicket, recordOutcome, resolveTicket, StoreError } from "@ponos/db"
 
 import { orphans } from "./adoption.ts"
 import { answers } from "./answers.ts"
@@ -71,7 +71,7 @@ class Pass {
     const runner = this.#runner
     runner.claimed.clear()
     await answers(runner)
-    let queued: TicketRecord[]
+    let queued: ListedTicket[]
     if (reference) queued = this.#requested(reference)
     else {
       if (!runner.dryRun) for (const { project, ticket, work } of orphans(runner)) this.#take(ticket, project, work)
@@ -153,7 +153,7 @@ class Pass {
   }
 
   /** Fill the free places; true when nothing new may start, and what was queued is parked. */
-  async #fill(queued: TicketRecord[]): Promise<boolean> {
+  async #fill(queued: ListedTicket[]): Promise<boolean> {
     const runner = this.#runner
     const { allowance, room } = runner
     if (runner.isPaused()) return true
@@ -180,7 +180,7 @@ class Pass {
     return false
   }
 
-  async #start(ticket: TicketRecord): Promise<void> {
+  async #start(ticket: ListedTicket): Promise<void> {
     const runner = this.#runner
     runner.claimed.add(ticket.id)
     const job = await runner.guarded(ticket, () => prepare(runner, ticket) as Promise<HistoryEntry | null>)
@@ -211,7 +211,7 @@ class Pass {
     this.#runner.places = this.#flight.size
   }
 
-  async #read(): Promise<TicketRecord[]> {
+  async #read(): Promise<ListedTicket[]> {
     const { claimed, say } = this.#runner
     try {
       const { dated, tickets } = await this.#queue.read()
@@ -227,7 +227,7 @@ class Pass {
     }
   }
 
-  #requested(reference: string): TicketRecord[] {
+  #requested(reference: string): ListedTicket[] {
     const { board, say } = this.#runner
     const ticket = resolveTicket(board, reference)
     if (!ticket) throw new StoreError(`no such page: ${reference}`)

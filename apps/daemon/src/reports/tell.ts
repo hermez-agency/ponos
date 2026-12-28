@@ -8,7 +8,7 @@
 
 import { calledTicket, excerpt, MARKS, publicId, type Verdict } from "@ponos/core"
 import { reachesAway } from "@ponos/core/agent"
-import type { TicketRecord } from "@ponos/db"
+import type { ListedTicket } from "@ponos/db"
 
 import { isRefusal, type ReportsDesk } from "./desk.ts"
 
@@ -30,7 +30,7 @@ export interface Telling {
   result?: string
 }
 
-export function tell(desk: ReportsDesk, ticket: TicketRecord, told: Telling): void {
+export function tell(desk: ReportsDesk, ticket: ListedTicket, told: Telling): void {
   const { config, dryRun, outward, voice } = desk
   if (dryRun) return
   const { event, verdict, ask = false, code = "", project = "", summary = "", pullRequest = "" } = told
@@ -48,7 +48,7 @@ export function tell(desk: ReportsDesk, ticket: TicketRecord, told: Telling): vo
 }
 
 /** Where the ticket is read; a board that does not answer still lets the message go. */
-function linkOf({ ledger }: ReportsDesk, { id }: TicketRecord): string {
+function linkOf({ ledger }: ReportsDesk, { id }: ListedTicket): string {
   try {
     return ledger.page(id).url
   } catch (error) {

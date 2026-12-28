@@ -7,7 +7,7 @@
  */
 
 import type { Agent, Project, Question } from "@ponos/core"
-import type { TicketRecord } from "@ponos/db"
+import type { ListedTicket } from "@ponos/db"
 
 export interface Outcome {
   ok: boolean
@@ -76,7 +76,7 @@ export const OUTCOME: Outcome = {
 
 /** A ticket taken on: where it is worked, and what its session is told and given. */
 export interface Job {
-  ticket: TicketRecord
+  ticket: ListedTicket
   project: Project
   /** "" for work that is no code. */
   branch: string

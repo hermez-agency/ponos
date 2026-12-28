@@ -52,7 +52,7 @@ test("what keeps a schedule from making its ticket is said", () => {
 test("a board that cannot be read is the only thing said of it, every line of why", () => {
   const desk = installationOf()
   const locked = Object.assign(new Error("database is locked\nretry"), { code: "ERR_SQLITE_ERROR" })
-  vi.spyOn(desk.ledger, "query").mockImplementation(() => {
+  vi.spyOn(desk.ledger, "count").mockImplementation(() => {
     throw locked
   })
   const found = boardChecks(desk)

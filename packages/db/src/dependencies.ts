@@ -10,15 +10,15 @@
 
 import { publicId, STATUS } from "@ponos/core"
 
-import type { TicketRecord } from "./tickets.ts"
+import type { ListedTicket } from "./tickets.ts"
 
 export const FINISHED: readonly string[] = [STATUS.done, STATUS.validated]
 
 /** The tickets that one comes after and that are not finished, in the order they are named. */
 export function unmet(
-  { id, after }: Pick<TicketRecord, "id" | "after">,
-  lookup: (id: string) => TicketRecord | null,
-): TicketRecord[] {
+  { id, after }: Pick<ListedTicket, "id" | "after">,
+  lookup: (id: string) => ListedTicket | null,
+): ListedTicket[] {
   return after
     .filter((key) => key !== id)
     .map(lookup)
@@ -27,11 +27,11 @@ export function unmet(
 }
 
 /** Those that were cancelled, and so will never finish: only a person can say what comes next. */
-export function givenUp(waited: readonly TicketRecord[]): TicketRecord[] {
+export function givenUp(waited: readonly ListedTicket[]): ListedTicket[] {
   return waited.filter(({ status }) => status === STATUS.cancelled)
 }
 
 /** As a card and a journal name them: `PON-36`, else the title. */
-export function namedTickets(tickets: readonly TicketRecord[]): string {
+export function namedTickets(tickets: readonly ListedTicket[]): string {
   return tickets.map((ticket) => publicId(ticket) || ticket.title || ticket.id.slice(0, 8)).join(", ")
 }

@@ -6,7 +6,7 @@
  * that drifted apart would be a bug nobody would ever find.
  */
 
-import { networkAttempts, scheduledFor, type TicketRecord } from "@ponos/db"
+import { type ListedTicket, networkAttempts, scheduledFor } from "@ponos/db"
 import type { Database } from "@ponos/db"
 
 import { reachable } from "../resources.ts"
@@ -33,7 +33,7 @@ export function networkProbe(ask: () => Promise<boolean> = reachable): () => Pro
  */
 export async function momentOf(
   board: Database,
-  { id, scheduled }: Pick<TicketRecord, "id" | "scheduled">,
+  { id, scheduled }: Pick<ListedTicket, "id" | "scheduled">,
   answers: () => Promise<boolean>,
 ): Promise<Date | null> {
   const moment = scheduledFor(scheduled)

@@ -18,6 +18,14 @@ good()  { printf '  ✓ %s\n' "$1"; }
 is()    { [ "$1" = "$2" ] || wrong "$3: « $1 », expected « $2 »"; good "$3"; }
 # What runs, as the machine sees it: the program the console and the daemon were started from.
 running() { ps -eo args= | grep -E -- "$1" | grep -v grep || true; }
+# How many of them. What a program starts bears its command line until its own `exec`: a child of
+# one already counted is a `git` about to run, not a second daemon.
+count() {
+    ps -eo pid=,ppid=,args= | wanted="$1" awk '
+        { pid = $1; from = $2; $1 = $2 = "" }
+        $0 ~ ENVIRON["wanted"] { parent[pid] = from }
+        END { for (pid in parent) if (!(parent[pid] in parent)) found++; print found + 0 }'
+}
 healthy() {
     for _ in $(seq 60); do curl -fsS -m 2 "$CONSOLE/healthz" >/dev/null 2>&1 && { good "the console answers"; return; }; sleep 0.5; done
     wrong "the console does not answer"
@@ -29,16 +37,16 @@ on_node() {
     [ -n "$(running "app-$1.*main.js daemon")" ] || wrong "no daemon runs on $1: $(running 'daemon')"
     good "the daemon runs on it"
     [ -z "$(running 'python.*-m ponos')" ] || wrong "a Python Ponos still runs: $(running 'python.*-m ponos')"
-    is "$(running 'main.js daemon' | wc -l)" 1 "one daemon, and no other"
-    is "$(running '@ponos/console/server.js' | wc -l)" 1 "one console, and no other"
+    is "$(count 'main.js daemon')" 1 "one daemon, and no other"
+    is "$(count '@ponos/console/server.js')" 1 "one console, and no other"
     [ -n "$(running "app-$1.*console/server.js")" ] || wrong "the console runs on another version"
 }
 on_python() {
     is "$(readlink "$APP_ROOT/app")" "$PYTHON_APP" "the version in use is the Python one again"
     healthy
     for _ in $(seq 40); do [ -n "$(running '-m ponos daemon')" ] && break; sleep 0.5; done
-    is "$(running '-m ponos daemon' | wc -l)" 1 "one Python daemon runs"
-    is "$(running '-m ponos service run' | wc -l)" 1 "one Python console runs"
+    is "$(count '-m ponos daemon')" 1 "one Python daemon runs"
+    is "$(count '-m ponos service run')" 1 "one Python console runs"
     is "$(running 'main.js daemon|console/server.js')" "" "nothing of the Node version runs any more"
 }
 commit() { sed -n 's/.*"commit": "\([0-9a-f]\{12\}\).*/\1/p' "/proof/$1.json"; }

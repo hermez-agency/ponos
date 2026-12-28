@@ -35,6 +35,7 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 - **Le tableau, l’application de bureau et les statistiques répondent bien plus vite quand vous avez beaucoup de tickets.** Sur 3 000 tickets, le tableau passe de 61 à 7 ms, l’icône du bureau de 67 à 11 ms et les statistiques de 885 à 284 ms. Pendant ces calculs la console ne répondait à personne d’autre : elle attend donc moins partout. Ce qui s’affiche ne change pas.
 - **Dans l’application de bureau Linux, la fenêtre d’un ticket redevient fluide.** Sur 3 000 tickets, elle s’ouvre en 0,14 s au lieu de 0,8 à 1 s, défile à plus de 50 images par seconde au lieu de 4, et ne prend presque plus de processeur quand vous n’y touchez pas, là où elle occupait plus d’un cœur. En sombre, les halos du fond gardent leur place et leur couleur mais ne suivent plus le défilement. Le graphique d’activité ne change pas.
+- **Au repos, Ponos n’use presque plus ni le processeur ni le disque.** Toutes les dix secondes, il relisait le texte complet de tous vos tickets et le recopiait sur le disque ; il ne lit plus que ce qui lui sert à choisir le suivant, et relit en entier le ticket qu’il lance. La différence se voit surtout sur un board de plusieurs milliers de tickets.
 
 ### Fixed
 

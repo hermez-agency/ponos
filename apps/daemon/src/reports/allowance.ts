@@ -9,7 +9,7 @@
  */
 
 import { titleOf } from "@ponos/core"
-import type { HistoryEntry, TicketRecord } from "@ponos/db"
+import type { HistoryEntry, ListedTicket } from "@ponos/db"
 
 import { setColumns } from "./columns.ts"
 import { comment } from "./comments.ts"
@@ -138,7 +138,7 @@ export class Allowance {
    * nobody is asked anything. `until` is the moment waited for; unnamed, it is whichever wait
    * is standing.
    */
-  async park(tickets: readonly TicketRecord[], until = 0): Promise<HistoryEntry[]> {
+  async park(tickets: readonly ListedTicket[], until = 0): Promise<HistoryEntry[]> {
     const desk = this.#desk
     const { dryRun, voice, waits } = desk
     if (dryRun) return []

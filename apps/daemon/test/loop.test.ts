@@ -38,6 +38,14 @@ test("a ready ticket does not wait for an answer to a comment", async () => {
   expect(at.claude.seen()[0]?.prompt).toContain("Do it: Ready.")
 })
 
+test("the session of a ticket is given its mission to the last word", async () => {
+  const at = bench({ play: { answer: "RESULT: ok — done" } })
+  const mission = `Do it.\n\n${"Every word of it counts. ".repeat(400)}\n\nThis is the last one.`
+  at.ticket("Long", { kind: "writing", mission })
+  await pass(at.run)
+  expect(at.claude.seen()[0]?.prompt).toContain(mission)
+})
+
 test("a merge refused for a red check is tried again once somebody validates it again", async () => {
   const files = { "README.md": "one\n", ".github/workflows/ci.yml": "on: pull_request\n" }
   const at = bench({ files, play: coded(), github: { checks: [{ name: "tests", red: "always" }] } })

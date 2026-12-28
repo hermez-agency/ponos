@@ -7,7 +7,7 @@
  * it ends in, and never across a wait for CI.
  */
 
-import type { TicketRecord } from "@ponos/db"
+import type { ListedTicket } from "@ponos/db"
 
 /** The repository a pull request belongs to: its address up to `/pull/`. */
 export function repositoryOf(url: string): string {
@@ -34,7 +34,7 @@ export class MergeLine {
     this.#landed.set(repositoryOf(url), this.#landedIn(url) + 1)
   }
 
-  replayed({ id }: TicketRecord, url: string): void {
+  replayed({ id }: ListedTicket, url: string): void {
     this.#replayedAfter.set(id, this.#landedIn(url))
   }
 
@@ -42,7 +42,7 @@ export class MergeLine {
    * Did this runner merge into the repository since it last replayed the ticket? The replay is
    * then owed to its own queue, which is finite, and not to a base somebody else keeps moving.
    */
-  movedByUs({ id }: TicketRecord, url: string): boolean {
+  movedByUs({ id }: ListedTicket, url: string): boolean {
     const last = this.#replayedAfter.get(id)
     return last !== undefined && this.#landedIn(url) > last
   }

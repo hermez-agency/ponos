@@ -10,7 +10,7 @@
  */
 
 import { addressOf, type Agent, Invalid, isCode, type Project, publicId, shortId, titleOf } from "@ponos/core"
-import { getTicket, NotFound, type TicketRecord } from "@ponos/db"
+import { getTicket, type ListedTicket, type TicketRecord, NotFound } from "@ponos/db"
 
 import type { Desk } from "./desk.ts"
 import { GitError } from "./git/repository.ts"
@@ -26,8 +26,8 @@ export interface AsideDesk extends CreditDesk, PaidDesk, Pick<Desk, "projectOf" 
   readonly config: Desk["config"]
   readonly ledger: CreditDesk["ledger"]
   readonly masking: PaidDesk["masking"]
-  agentOf: (ticket: TicketRecord) => Agent
-  bodyOf: (ticket: TicketRecord) => string
+  agentOf: (ticket: ListedTicket) => Agent
+  bodyOf: (ticket: ListedTicket) => string
   /** What Ponos is told of its workspace, for every session. */
   standing: () => string
   /** Is there less credit left than what is kept in reserve? */
@@ -53,7 +53,7 @@ interface Telling {
 }
 
 /** Where such a session runs, and all it is told. */
-export async function aboutTicket(desk: AsideDesk, ticket: TicketRecord, telling: Telling): Promise<About> {
+export async function aboutTicket(desk: AsideDesk, ticket: ListedTicket, telling: Telling): Promise<About> {
   const { inside, message, reads, template, thread = [] } = telling
   const project = await desk.projectOf(ticket)
   const agent = desk.agentOf(ticket)

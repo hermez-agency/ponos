@@ -9,7 +9,7 @@
 
 import type { Project, Question, Voice } from "@ponos/core"
 import type { Config } from "@ponos/core/agent"
-import type { Database, HistoryEntry, ProjectSettings, TicketRecord, TicketValues } from "@ponos/db"
+import type { Database, HistoryEntry, ListedTicket, ProjectSettings, TicketValues } from "@ponos/db"
 
 import type { GitHub } from "./github/github.ts"
 import type { Outcome } from "./session/outcome.ts"
@@ -41,11 +41,11 @@ export interface Desk {
   readonly claimed: Set<string>
   say: (message: string) => void
   /** Write columns of a ticket, and on `ticket` too. */
-  set: (ticket: TicketRecord, values: TicketValues) => void
-  comment: (ticket: TicketRecord, text: string) => void
+  set: (ticket: ListedTicket, values: TicketValues) => void
+  comment: (ticket: ListedTicket, text: string) => void
   /** End a ticket that did not get there, and say so everywhere. */
-  fail: (ticket: TicketRecord, stop: Stop) => HistoryEntry
+  fail: (ticket: ListedTicket, stop: Stop) => HistoryEntry
   /** Something about the runner itself, said everywhere you are reachable. */
   announce: (title: string, body: string) => void
-  projectOf: (ticket: TicketRecord) => Promise<Project>
+  projectOf: (ticket: ListedTicket) => Promise<Project>
 }

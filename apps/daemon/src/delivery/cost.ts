@@ -1,5 +1,5 @@
 import { firstLine } from "@ponos/core"
-import { StoreError, type TicketRecord } from "@ponos/db"
+import { type ListedTicket, StoreError } from "@ponos/db"
 
 import type { Outcome } from "../session/outcome.ts"
 import type { DeliveryDesk } from "./desk.ts"
@@ -12,7 +12,7 @@ export function measures({ seconds, cost }: Outcome): { duration: number; cost?:
 }
 
 /** The price of a session sent after a merge, added to what the ticket had already cost. */
-export function addCost(desk: DeliveryDesk, ticket: TicketRecord, { cost }: Outcome): void {
+export function addCost(desk: DeliveryDesk, ticket: ListedTicket, { cost }: Outcome): void {
   if (!cost || desk.dryRun) return
   try {
     desk.set(ticket, { cost: rounded(ticket.cost + cost, 3) })

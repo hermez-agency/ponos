@@ -19,7 +19,7 @@ type Asked = Pick<HealthDesk, "config" | "ledger">
 export function boardChecks({ config, ledger }: Asked): HealthCheck[] {
   let count: number
   try {
-    count = ledger.query("tickets").length
+    count = ledger.count()
   } catch (error) {
     if (!isUnread(error)) throw error
     return [

@@ -1,7 +1,7 @@
 /** What comes back on its own: one ticket for a moment, or why there was none — `tests/test_recurrence.py`. */
 
 import { type Property, PROPERTIES } from "@ponos/core"
-import { createTicket, deleteWorkflow, endWorkflowRun, goingRunsOf, listTickets, occurrencesOf, readSchedule, saveWorkflow, SHELVED, upcomingOf } from "@ponos/db"
+import { createTicket, deleteWorkflow, endWorkflowRun, getTicket, goingRunsOf, listTickets, occurrencesOf, readSchedule, saveWorkflow, SHELVED, upcomingOf } from "@ponos/db"
 import { expect, test } from "vitest"
 
 import { secondAttempt } from "../src/attempts.ts"
@@ -29,7 +29,7 @@ test("three days off make one ticket, and the next moment is ahead", () => {
   const [ticket] = at.born()
   expect(ticket).toMatchObject({ status: "ready", kind: "code", effort: "high", priority: 80 })
   expect(ticket?.title).toMatch(/^Upkeep — \d{4}-\d\d-\d\d$/)
-  expect(ticket?.mission).toContain("Update the dependencies.")
+  expect(getTicket(at.board, ticket?.id ?? "")?.mission).toContain("Update the dependencies.")
   expect(at.schedule().next?.getTime()).toBeGreaterThan(Date.now())
   expect(at.schedule().lastTicket).toBe(ticket?.id)
 })
@@ -150,7 +150,7 @@ test("a ticket asking two attempts gets one sibling, which makes none", () => {
   const { board, run } = bench()
   const twice = createTicket(board, "Try it", { status: "ready", attempts: 2, mission: "x", effort: "high" })
   expect(secondAttempt(board, run.ledger, twice)).not.toBe("")
-  const twins = listTickets(board).filter(({ id }) => id !== twice.id)
+  const twins = listTickets(board).flatMap(({ id }) => (id === twice.id ? [] : (getTicket(board, id) ?? [])))
   expect(twins).toMatchObject([{ status: "ready", mission: "x", twin: twice.id, attempts: 1, effort: "high" }])
   expect([twice, ...twins].map((one) => secondAttempt(board, run.ledger, one))).toEqual(["", ""])
   expect(listTickets(board)).toHaveLength(2)

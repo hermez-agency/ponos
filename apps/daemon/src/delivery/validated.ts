@@ -11,11 +11,11 @@
 import { firstLine, isCode, workedIn } from "@ponos/core"
 import {
   type HistoryEntry,
+  type ListedTicket,
   listTickets,
   recordOutcome,
   settleBilling,
   StoreError,
-  type TicketRecord,
 } from "@ponos/db"
 
 import { SETTLING_SECONDS } from "./billing.ts"
@@ -25,7 +25,7 @@ import { publish } from "./publish.ts"
 import { resolve } from "./resolve.ts"
 
 export interface Held {
-  ticket: TicketRecord
+  ticket: ListedTicket
   until: Date
 }
 
@@ -36,7 +36,7 @@ export interface Column {
   held: Held[]
 }
 
-const hasPullRequest = (ticket: TicketRecord): boolean => ticket.pull_request.startsWith("http")
+const hasPullRequest = (ticket: ListedTicket): boolean => ticket.pull_request.startsWith("http")
 const soonestFirst = (held: readonly Held[]): Held[] =>
   held.toSorted((one, other) => one.until.getTime() - other.until.getTime())
 
@@ -64,7 +64,7 @@ export async function deliver(desk: DeliveryDesk): Promise<HistoryEntry[]> {
  */
 export async function readValidated(desk: DeliveryDesk, taken: ReadonlySet<string> = new Set()): Promise<Column> {
   const column: Column = { settled: [], errands: [], held: [] }
-  let validated: TicketRecord[]
+  let validated: ListedTicket[]
   try {
     validated = listTickets(desk.board, { status: "validated" })
   } catch (error) {
@@ -82,7 +82,7 @@ export async function readValidated(desk: DeliveryDesk, taken: ReadonlySet<strin
   return column
 }
 
-async function take(desk: DeliveryDesk, ticket: TicketRecord, column: Column, now: Date): Promise<void> {
+async function take(desk: DeliveryDesk, ticket: ListedTicket, column: Column, now: Date): Promise<void> {
   const url = ticket.pull_request
   const until = await desk.momentOf(ticket)
   if (until && until > now) {
@@ -114,7 +114,7 @@ async function take(desk: DeliveryDesk, ticket: TicketRecord, column: Column, no
 }
 
 /** Nothing to merge and no text to publish: looking for one would be guessing. */
-function withoutPullRequest({ voice, fail }: DeliveryDesk, ticket: TicketRecord, project: string): HistoryEntry {
+function withoutPullRequest({ voice, fail }: DeliveryDesk, ticket: ListedTicket, project: string): HistoryEntry {
   return fail(ticket, {
     code: "merge.no-pr",
     reason: voice.say("no-pull-request"),

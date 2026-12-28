@@ -12,7 +12,7 @@
 import { randomUUID } from "node:crypto"
 
 import { bare, publicId, resolveProject, STATUSES, trim, trimEnd } from "@ponos/core"
-import { and, asc, desc, eq, like, max } from "drizzle-orm"
+import { and, asc, count, desc, eq, getTableColumns, inArray, like, max, ne } from "drizzle-orm"
 
 import { stamp } from "./clock.ts"
 import type { Database, Orm } from "./database.ts"
@@ -25,6 +25,12 @@ type Row = typeof tickets.$inferSelect
 
 /** A ticket read back, and the tickets it comes after. */
 export type TicketRecord = Row & { after: string[] }
+
+/**
+ * A ticket as a list reads it: without its three long texts, and without their names, so that
+ * nobody takes a text that was not read for an empty one and writes it back. `getTicket` has them.
+ */
+export type ListedTicket = Omit<TicketRecord, "mission" | "result" | "journal">
 
 /** What a caller may write: the id, the number and the two dates are the table's own. */
 export type TicketValues = Partial<Omit<TicketRecord, "id" | "prefix" | "number" | "created_at" | "edited_at">>
@@ -172,18 +178,24 @@ export function resolveTicket(board: Database, reference: string): TicketRecord 
   })
 }
 
-/** The tickets in a status and/or a project: highest priority first, oldest first among equals. */
+const { mission: _mission, result: _result, journal: _journal, ...LISTED } = getTableColumns(tickets)
+
+/**
+ * The tickets in a status, or in one of several, and/or a project: highest priority first,
+ * oldest first among equals. The long texts stay in the database: SQLite sorts in a file of its
+ * own, which every one of them would be copied to, at every pass of the daemon.
+ */
 export function listTickets(
   board: Database,
-  { status = "", project = "" }: { status?: string; project?: string } = {},
-): TicketRecord[] {
+  { status = "", project = "" }: { status?: string | readonly string[]; project?: string } = {},
+): ListedTicket[] {
   return board.read((orm) => {
     const rows = orm
-      .select()
+      .select(LISTED)
       .from(tickets)
       .where(
         and(
-          status ? eq(tickets.status, status) : undefined,
+          status ? inArray(tickets.status, typeof status === "string" ? [status] : [...status]) : undefined,
           project ? eq(tickets.project, bare(project)) : undefined,
         ),
       )
@@ -193,6 +205,26 @@ export function listTickets(
     const after = Map.groupBy(orm.select().from(ticketAfter).orderBy(asc(ticketAfter.after)).all(), (one) => one.ticket)
     return rows.map((row) => Object.assign(row, { after: (after.get(row.id) ?? []).map((one) => one.after) }))
   })
+}
+
+/** Every ticket in the same order, with its result: read apart, so that no text goes through the sort. */
+export function listResults(board: Database): (ListedTicket & Pick<TicketRecord, "result">)[] {
+  return board.read((orm) => {
+    const { id, result } = tickets
+    const written = new Map(
+      orm
+        .select({ id, result })
+        .from(tickets)
+        .where(ne(result, ""))
+        .all()
+        .map((row) => [row.id, row.result]),
+    )
+    return listTickets(board).map((ticket) => ({ ...ticket, result: written.get(ticket.id) ?? "" }))
+  })
+}
+
+export function countTickets(board: Database): number {
+  return board.read((orm) => orm.select({ made: count() }).from(tickets).get()?.made ?? 0)
 }
 
 /**

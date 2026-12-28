@@ -1,4 +1,4 @@
-import { billingProbed, heldAccounts, listTickets, repairing, type TicketRecord, waitingForBase } from "@ponos/db"
+import { billingProbed, getTicket, heldAccounts, listTickets, repairing, type TicketRecord, waitingForBase } from "@ponos/db"
 import { describe, expect, test } from "vitest"
 
 import { forced, forceMerge } from "../src/delivery/forced.ts"
@@ -57,7 +57,7 @@ describe("a base that is red", () => {
     expect(await force(second)).toMatchObject({ later: true })
     expect(waitingForBase(desk.board, second.id)).toMatchObject({ base: "main", names: ["tests"] })
     expect(repairs()).toMatchObject([{ title: "Repair main of Site", status: "ready", priority: 75, kind: "code", subtype: "Bug" }])
-    expect(repairs()[0]?.mission).toContain("`tests` — https://github.com/x/y/actions/runs/7")
+    expect(getTicket(desk.board, repairs()[0]?.id ?? "")?.mission).toContain("`tests` — https://github.com/x/y/actions/runs/7")
     expect(github.asked("pr merge")).toBe(0)
   })
 

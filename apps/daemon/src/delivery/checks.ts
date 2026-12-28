@@ -8,7 +8,7 @@
  */
 
 import { firstLine, shortId } from "@ponos/core"
-import { enter, forgetMending, logFile, mended, mending, stateDir, type TicketRecord } from "@ponos/db"
+import { enter, forgetMending, type ListedTicket, logFile, mended, mending, stateDir } from "@ponos/db"
 import { randomUUID } from "node:crypto"
 
 import { isBilling } from "../ci.ts"
@@ -134,7 +134,7 @@ export async function mend(desk: DeliveryDesk, job: Job, url: string, red: strin
 /** Everything the repairing session is told, under the ticket's own text. */
 async function repairBrief(
   desk: DeliveryDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   url: string,
   failing: readonly string[],
 ): Promise<string> {

@@ -27,12 +27,12 @@ import {
   getTicket,
   type HistoryEntry,
   keepPlaces,
+  type ListedTicket,
   listTickets,
   type Pause,
   recordOutcome,
   Replies,
   resolveTicket,
-  type TicketRecord,
 } from "@ponos/db"
 
 import { orphans } from "./adoption.ts"
@@ -167,7 +167,7 @@ export class Scheduler {
   readonly #carried = new Set<string>()
   readonly #parked = new Set<string>()
   #publishing: Errands[] = []
-  #queued: TicketRecord[] = []
+  #queued: ListedTicket[] = []
   #dated: Dated[] = []
   #projects = new Map<string, string>()
   /** The places taken over the limit, by a launch that said so. */
@@ -316,7 +316,7 @@ export class Scheduler {
   }
 
   /** Prepare a ticket already in hand, here and now, and give it its place; whether it took one. */
-  async #start(ticket: TicketRecord): Promise<boolean> {
+  async #start(ticket: ListedTicket): Promise<boolean> {
     const runner = this.#runner
     runner.claimed.add(ticket.id)
     const job = await runner.guarded(ticket, () => prepare(runner, ticket) as Promise<HistoryEntry | null>)
@@ -615,6 +615,6 @@ export const isPrepared = (value: HistoryEntry | PreparedJob | null): value is P
   value !== null && "workdir" in value
 
 const two = (value: number) => String(value).padStart(2, "0")
-const waiting = (ticket: TicketRecord, why: string, project = "") => ({ ticket: ticket.id, title: titleOf(ticket), project, why })
+const waiting = (ticket: ListedTicket, why: string, project = "") => ({ ticket: ticket.id, title: titleOf(ticket), project, why })
 
 const stackOf = (error: unknown): string => (error instanceof Error ? (error.stack ?? error.message) : String(error))

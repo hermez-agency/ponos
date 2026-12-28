@@ -9,7 +9,7 @@
 
 import { MARKS, titleOf } from "@ponos/core"
 import type { Config } from "@ponos/core/agent"
-import { type HistoryEntry, networkAttempts, networkRetried, type TicketRecord } from "@ponos/db"
+import { type HistoryEntry, type ListedTicket, networkAttempts, networkRetried } from "@ponos/db"
 
 import { LOGIN, providerOf } from "../provider.ts"
 import type { Outcome } from "../session/outcome.ts"
@@ -49,7 +49,7 @@ export function holdCredits(desk: CreditDesk, outcome: Outcome): void {
  */
 export function requeue(
   desk: ReportsDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   status: string,
   outcome: Outcome,
   { home = "", note = "" } = {},
@@ -78,7 +78,7 @@ export function requeue(
  */
 export function networkRetry(
   desk: ReportsDesk,
-  ticket: TicketRecord,
+  ticket: ListedTicket,
   status: string,
   outcome: Outcome,
   home = "",

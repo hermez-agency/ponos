@@ -4,7 +4,7 @@
  */
 
 import { firstLine, type Kind, type Project } from "@ponos/core"
-import { forgetRebases, isRepair, type TicketRecord } from "@ponos/db"
+import { forgetRebases, isRepair, type ListedTicket } from "@ponos/db"
 
 import { ChecksNotGreen } from "../github/checks.ts"
 import { isBehind, mergeBlocker } from "../github/pull-requests.ts"
@@ -19,7 +19,7 @@ import { setAside } from "./red-base.ts"
  * it waits for you. The ticket that repairs a red base is, whatever those say: every other
  * pull request of its repository waits behind it.
  */
-export function forced(desk: DeliveryDesk, kind: Kind, project: Project, ticket?: TicketRecord): string {
+export function forced(desk: DeliveryDesk, kind: Kind, project: Project, ticket?: ListedTicket): string {
   const { board, config, settings, voice } = desk
   const chosen = settings.forcedValidation(config.runner, kind, project.page_id, ticket?.id)
   const source = chosen || (ticket && kind === "code" && isRepair(board, ticket.id) ? "repair" : "")
