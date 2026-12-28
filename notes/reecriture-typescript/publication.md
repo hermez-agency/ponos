@@ -31,6 +31,14 @@ commit aurait été rouge (`uv.lock` en retard) et jamais tagué.
 images `ghcr.io/hermez-agency/ponos:1.1.0` et `:latest`. Il n'y a ni tag à taper ni retour en arrière : une installation qui
 suit les releases la prend seule dans l'heure.
 
+Elle embarque aussi ce qui a été fusionné depuis les essais à la main du 26/12 : les réglages de chaque étape d'un
+workflow (#894) et la conversation en plein écran (#896). Les preuves en conteneurs et les deux suites e2e ont été
+rejouées avec eux le 28/12.
+
+Le test `the_console_takes_a_file_as_a_raw_body_and_serves_it_back_sandboxed` est intermittent (tombé sur `main` le
+27/12, `Broken pipe` : le serveur refuse le fichier trop gros avant d'en avoir lu le corps). S'il fait tomber `quality`
+après la fusion, le job `release` est sauté et rien n'est publié : `gh run rerun <id> --failed`.
+
 ## 2. Vérifier la 1.1.0 avant de continuer
 
 ```sh

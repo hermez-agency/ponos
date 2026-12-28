@@ -16,7 +16,7 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 ## [Unreleased]
 
-## [1.1.0] - 2026-12-27
+## [1.1.0] - 2026-12-28
 
 ### Added
 
