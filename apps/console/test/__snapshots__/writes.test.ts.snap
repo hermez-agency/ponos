@@ -856,12 +856,24 @@ Jamais ••••.",
   },
   {
     "body": "",
-    "collection": "goals",
+    "collection": "schedules",
     "cover": "",
     "created": "MOMENT",
     "edited": "MOMENT",
     "icon": "",
     "id": "DRAWN-1",
+    "properties": "{"Active":false,"Cadence":"Weekly","At":"09:00","Day":"Monday","Workflow":"DRAWN-2"}",
+    "title": "Chaque lundi",
+    "trashed": 1,
+  },
+  {
+    "body": "",
+    "collection": "goals",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "DRAWN-3",
     "properties": "{"Description":"Pourquoi","Critère":"Dix clients","Échéance":"","Statut":"En cours","Priorité":70,"Projets":[]}",
     "title": "Vingt",
     "trashed": 1,
@@ -873,7 +885,7 @@ Jamais ••••.",
     "created": "MOMENT",
     "edited": "MOMENT",
     "icon": "",
-    "id": "DRAWN-2",
+    "id": "DRAWN-4",
     "properties": "{}",
     "title": "Refusé",
     "trashed": 1,
@@ -885,7 +897,7 @@ Jamais ••••.",
     "created": "MOMENT",
     "edited": "MOMENT",
     "icon": "",
-    "id": "DRAWN-3",
+    "id": "DRAWN-5",
     "properties": "{"Active":false,"Cadence":"Weekly","At":"09:00","Day":"Monday"}",
     "title": "Le lundi",
     "trashed": 1,
@@ -897,7 +909,7 @@ Jamais ••••.",
     "created": "MOMENT",
     "edited": "MOMENT",
     "icon": "",
-    "id": "DRAWN-4",
+    "id": "DRAWN-6",
     "properties": "{"Description":"","github":"https://github.com/acme/other","URL":"","Shelved":false}",
     "title": "Renommé",
     "trashed": 0,
@@ -909,7 +921,7 @@ Jamais ••••.",
     "created": "MOMENT",
     "edited": "MOMENT",
     "icon": "",
-    "id": "DRAWN-5",
+    "id": "DRAWN-7",
     "properties": "{}",
     "title": "Des mots",
     "trashed": 0,
@@ -921,7 +933,7 @@ Jamais ••••.",
     "created": "MOMENT",
     "edited": "MOMENT",
     "icon": "",
-    "id": "DRAWN-6",
+    "id": "DRAWN-8",
     "properties": "{"github":"https://github.com/acme/depot","Path":"HOME/depot"}",
     "title": "Dossier",
     "trashed": 0,
@@ -933,31 +945,31 @@ Jamais ••••.",
     "created": "MOMENT",
     "edited": "MOMENT",
     "icon": "",
-    "id": "DRAWN-7",
-    "properties": "{"github":"https://github.com/acme/x"}",
-    "title": "À jeter",
-    "trashed": 1,
-  },
-  {
-    "body": "",
-    "collection": "projects",
-    "cover": "",
-    "created": "MOMENT",
-    "edited": "MOMENT",
-    "icon": "",
-    "id": "DRAWN-8",
-    "properties": "{"github":"https://github.com/acme/x"}",
-    "title": "À jeter",
-    "trashed": 1,
-  },
-  {
-    "body": "",
-    "collection": "projects",
-    "cover": "",
-    "created": "MOMENT",
-    "edited": "MOMENT",
-    "icon": "",
     "id": "DRAWN-9",
+    "properties": "{"github":"https://github.com/acme/x"}",
+    "title": "À jeter",
+    "trashed": 1,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "DRAWN-10",
+    "properties": "{"github":"https://github.com/acme/x"}",
+    "title": "À jeter",
+    "trashed": 1,
+  },
+  {
+    "body": "",
+    "collection": "projects",
+    "cover": "",
+    "created": "MOMENT",
+    "edited": "MOMENT",
+    "icon": "",
+    "id": "DRAWN-11",
     "properties": "{}",
     "title": "Au travail",
     "trashed": 1,
@@ -969,7 +981,7 @@ Jamais ••••.",
     "created": "MOMENT",
     "edited": "MOMENT",
     "icon": "",
-    "id": "DRAWN-10",
+    "id": "DRAWN-12",
     "properties": "{}",
     "title": "Né ici",
     "trashed": 0,
@@ -25104,10 +25116,32 @@ exports[`the workflows > a graph with a fourth type is not kept > POST /api/work
 }
 `;
 
+exports[`the workflows > a graph with an unknown colour is not kept > POST /api/workflows 1`] = `
+{
+  "body": {
+    "error": "unknown color “#ff0000”: orange, yellow, green, blue, purple, red, gray",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
 exports[`the workflows > a graph with an unknown effort is not kept > POST /api/workflows 1`] = `
 {
   "body": {
     "error": "unknown effort “huge”: low, medium, high, xhigh, max, or empty for the default",
+  },
+  "status": 400,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > a graph with an unknown icon is not kept > POST /api/workflows 1`] = `
+{
+  "body": {
+    "error": "unknown icon “unicorn”: a name the console offers, or one emoji",
   },
   "status": 400,
   "type": "application/json",
@@ -25360,6 +25394,7 @@ exports[`the workflows > a prompt's settings are kept, read back, and shown on i
     "project": "8accf913836c4659a9a79903d3fa4cf5",
     "project_name": "Été & Co",
     "runs": [],
+    "schedules": [],
   },
   "status": 200,
   "type": "application/json",
@@ -25548,6 +25583,7 @@ exports[`the workflows > a prompt's settings are kept, read back, and shown on i
     "project": "8accf913836c4659a9a79903d3fa4cf5",
     "project_name": "Été & Co",
     "runs": [],
+    "schedules": [],
   },
   "status": 200,
   "type": "application/json",
@@ -25612,6 +25648,7 @@ exports[`the workflows > a workflow with a link from nowhere is kept, and not la
     "project": "00000000000000000000000000000001",
     "project_name": "Sans projet",
     "runs": [],
+    "schedules": [],
   },
   "status": 200,
   "type": "application/json",
@@ -25670,6 +25707,7 @@ exports[`the workflows > a workflow with a loop is kept, and not launched > POST
     "project": "00000000000000000000000000000001",
     "project_name": "Sans projet",
     "runs": [],
+    "schedules": [],
   },
   "status": 200,
   "type": "application/json",
@@ -25710,6 +25748,7 @@ exports[`the workflows > a workflow with an unnamed output is kept, and not laun
     "project": "00000000000000000000000000000001",
     "project_name": "Sans projet",
     "runs": [],
+    "schedules": [],
   },
   "status": 200,
   "type": "application/json",
@@ -25745,6 +25784,7 @@ exports[`the workflows > a workflow with no text is kept, and not launched > POS
     "project": "00000000000000000000000000000001",
     "project_name": "Sans projet",
     "runs": [],
+    "schedules": [],
   },
   "status": 200,
   "type": "application/json",
@@ -25773,6 +25813,7 @@ exports[`the workflows > a workflow with nothing in it is kept, and not launched
     "project": "00000000000000000000000000000001",
     "project_name": "Sans projet",
     "runs": [],
+    "schedules": [],
   },
   "status": 200,
   "type": "application/json",
@@ -25818,6 +25859,7 @@ exports[`the workflows > a workflow with two starts is kept, and not launched > 
     "project": "00000000000000000000000000000001",
     "project_name": "Sans projet",
     "runs": [],
+    "schedules": [],
   },
   "status": 200,
   "type": "application/json",
@@ -26282,6 +26324,7 @@ exports[`the workflows > one is drawn, launched, stopped and deleted > POST /api
     "project": "8accf913836c4659a9a79903d3fa4cf5",
     "project_name": "Été & Co",
     "runs": [],
+    "schedules": [],
   },
   "status": 200,
   "type": "application/json",
@@ -26340,6 +26383,7 @@ exports[`the workflows > one is drawn, launched, stopped and deleted > POST /api
     "project": "8accf913836c4659a9a79903d3fa4cf5",
     "project_name": "Été & Co",
     "runs": [],
+    "schedules": [],
   },
   "status": 200,
   "type": "application/json",
@@ -26409,6 +26453,1204 @@ exports[`the workflows > one is drawn, launched, stopped and deleted > POST /api
     "error": "no workflow with id DRAWN-1",
   },
   "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one is recognised by its icon and its description, and its copy starts without its executions > GET /api/workflows 1`] = `
+{
+  "body": {
+    "workflows": [
+      {
+        "color": "green",
+        "description": "Du brouillon à la publication.",
+        "edges": [
+          {
+            "id": "e1",
+            "output": "next",
+            "source": "a",
+            "target": "s",
+          },
+          {
+            "id": "e2",
+            "output": "o1",
+            "source": "s",
+            "target": "b",
+          },
+        ],
+        "icon": "rocket",
+        "id": "DRAWN-1",
+        "last_run": {
+          "created": "MOMENT",
+          "ended": "MOMENT",
+          "id": "DRAWN-3",
+          "status": "stopped",
+        },
+        "name": "Annonce",
+        "nodes": [
+          {
+            "id": "a",
+            "position": {
+              "x": 1.5,
+              "y": 2,
+            },
+            "text": "Écris.",
+            "title": "Écrire",
+            "type": "prompt",
+          },
+          {
+            "id": "s",
+            "outputs": [
+              {
+                "id": "o1",
+                "label": "Ici",
+              },
+            ],
+            "text": "Où ?",
+            "type": "switch",
+          },
+          {
+            "id": "b",
+            "text": "Publie",
+            "title": "",
+            "type": "prompt",
+          },
+        ],
+        "project": "8accf913836c4659a9a79903d3fa4cf5",
+        "project_name": "Été & Co",
+        "runs": [
+          {
+            "created": "MOMENT",
+            "ended": "MOMENT",
+            "id": "DRAWN-3",
+            "status": "stopped",
+          },
+        ],
+        "schedules": [
+          {
+            "active": false,
+            "id": "DRAWN-2",
+            "name": "Chaque lundi",
+          },
+        ],
+      },
+      {
+        "edges": [
+          {
+            "id": "DRAWN-4",
+            "output": "next",
+            "source": "a",
+            "target": "b",
+          },
+          {
+            "id": "DRAWN-5",
+            "output": "yes",
+            "source": "b",
+            "target": "c",
+          },
+        ],
+        "id": "2c97555d06904721ac081e573241a51d",
+        "last_run": {
+          "created": "MOMENT",
+          "ended": "",
+          "id": "DRAWN-6",
+          "status": "running",
+        },
+        "name": "Rédaction",
+        "nodes": [
+          {
+            "id": "a",
+            "text": "Écris.",
+            "title": "Écrire",
+            "type": "prompt",
+          },
+          {
+            "id": "b",
+            "text": "Est-ce bon ?",
+            "type": "if",
+          },
+          {
+            "id": "c",
+            "text": "Publie
+la page",
+            "title": "",
+            "type": "prompt",
+          },
+        ],
+        "project": "8accf913836c4659a9a79903d3fa4cf5",
+        "project_name": "Été & Co",
+        "runs": [
+          {
+            "created": "MOMENT",
+            "ended": "",
+            "id": "DRAWN-6",
+            "status": "running",
+          },
+          {
+            "created": "MOMENT",
+            "ended": "MOMENT",
+            "id": "a10a174687cf4b3880b080b30627a2f7",
+            "status": "stopped",
+          },
+          {
+            "created": "MOMENT",
+            "ended": "MOMENT",
+            "id": "99a9e3c9d752452d9bd9f139f7692388",
+            "status": "failed",
+          },
+        ],
+        "schedules": [],
+      },
+      {
+        "edges": [
+          {
+            "id": "DRAWN-4",
+            "output": "next",
+            "source": "a",
+            "target": "b",
+          },
+          {
+            "id": "DRAWN-5",
+            "output": "yes",
+            "source": "b",
+            "target": "c",
+          },
+        ],
+        "id": "c59ab0628250455699f36e375e95e00b",
+        "name": "éclair",
+        "nodes": [
+          {
+            "id": "a",
+            "text": "Écris.",
+            "title": "Écrire",
+            "type": "prompt",
+          },
+          {
+            "id": "b",
+            "text": "Est-ce bon ?",
+            "type": "if",
+          },
+          {
+            "id": "c",
+            "text": "Publie
+la page",
+            "title": "",
+            "type": "prompt",
+          },
+        ],
+        "project": "00000000000000000000000000000001",
+        "project_name": "Sans projet",
+        "runs": [],
+        "schedules": [],
+      },
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one is recognised by its icon and its description, and its copy starts without its executions > GET /api/workflows 2`] = `
+{
+  "body": {
+    "workflows": [
+      {
+        "color": "green",
+        "description": "Du brouillon à la publication.",
+        "edges": [
+          {
+            "id": "e1",
+            "output": "next",
+            "source": "a",
+            "target": "s",
+          },
+          {
+            "id": "e2",
+            "output": "o1",
+            "source": "s",
+            "target": "b",
+          },
+        ],
+        "icon": "rocket",
+        "id": "DRAWN-1",
+        "last_run": {
+          "created": "MOMENT",
+          "ended": "MOMENT",
+          "id": "DRAWN-3",
+          "status": "stopped",
+        },
+        "name": "Annonce",
+        "nodes": [
+          {
+            "id": "a",
+            "position": {
+              "x": 1.5,
+              "y": 2,
+            },
+            "text": "Écris.",
+            "title": "Écrire",
+            "type": "prompt",
+          },
+          {
+            "id": "s",
+            "outputs": [
+              {
+                "id": "o1",
+                "label": "Ici",
+              },
+            ],
+            "text": "Où ?",
+            "type": "switch",
+          },
+          {
+            "id": "b",
+            "text": "Publie",
+            "title": "",
+            "type": "prompt",
+          },
+        ],
+        "project": "8accf913836c4659a9a79903d3fa4cf5",
+        "project_name": "Été & Co",
+        "runs": [
+          {
+            "created": "MOMENT",
+            "ended": "MOMENT",
+            "id": "DRAWN-3",
+            "status": "stopped",
+          },
+        ],
+        "schedules": [
+          {
+            "active": false,
+            "id": "DRAWN-2",
+            "name": "Chaque lundi",
+          },
+        ],
+      },
+      {
+        "edges": [
+          {
+            "id": "DRAWN-4",
+            "output": "next",
+            "source": "a",
+            "target": "b",
+          },
+          {
+            "id": "DRAWN-5",
+            "output": "yes",
+            "source": "b",
+            "target": "c",
+          },
+        ],
+        "id": "2c97555d06904721ac081e573241a51d",
+        "last_run": {
+          "created": "MOMENT",
+          "ended": "",
+          "id": "DRAWN-6",
+          "status": "running",
+        },
+        "name": "Rédaction",
+        "nodes": [
+          {
+            "id": "a",
+            "text": "Écris.",
+            "title": "Écrire",
+            "type": "prompt",
+          },
+          {
+            "id": "b",
+            "text": "Est-ce bon ?",
+            "type": "if",
+          },
+          {
+            "id": "c",
+            "text": "Publie
+la page",
+            "title": "",
+            "type": "prompt",
+          },
+        ],
+        "project": "8accf913836c4659a9a79903d3fa4cf5",
+        "project_name": "Été & Co",
+        "runs": [
+          {
+            "created": "MOMENT",
+            "ended": "",
+            "id": "DRAWN-6",
+            "status": "running",
+          },
+          {
+            "created": "MOMENT",
+            "ended": "MOMENT",
+            "id": "a10a174687cf4b3880b080b30627a2f7",
+            "status": "stopped",
+          },
+          {
+            "created": "MOMENT",
+            "ended": "MOMENT",
+            "id": "99a9e3c9d752452d9bd9f139f7692388",
+            "status": "failed",
+          },
+        ],
+        "schedules": [],
+      },
+      {
+        "edges": [
+          {
+            "id": "DRAWN-4",
+            "output": "next",
+            "source": "a",
+            "target": "b",
+          },
+          {
+            "id": "DRAWN-5",
+            "output": "yes",
+            "source": "b",
+            "target": "c",
+          },
+        ],
+        "id": "c59ab0628250455699f36e375e95e00b",
+        "name": "éclair",
+        "nodes": [
+          {
+            "id": "a",
+            "text": "Écris.",
+            "title": "Écrire",
+            "type": "prompt",
+          },
+          {
+            "id": "b",
+            "text": "Est-ce bon ?",
+            "type": "if",
+          },
+          {
+            "id": "c",
+            "text": "Publie
+la page",
+            "title": "",
+            "type": "prompt",
+          },
+        ],
+        "project": "00000000000000000000000000000001",
+        "project_name": "Sans projet",
+        "runs": [],
+        "schedules": [],
+      },
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one is recognised by its icon and its description, and its copy starts without its executions > GET /api/workflows 3`] = `
+{
+  "body": {
+    "workflows": [
+      {
+        "color": "green",
+        "description": "Du brouillon à la publication.",
+        "edges": [
+          {
+            "id": "e1",
+            "output": "next",
+            "source": "a",
+            "target": "s",
+          },
+          {
+            "id": "e2",
+            "output": "o1",
+            "source": "s",
+            "target": "b",
+          },
+        ],
+        "icon": "rocket",
+        "id": "DRAWN-1",
+        "last_run": {
+          "created": "MOMENT",
+          "ended": "MOMENT",
+          "id": "DRAWN-3",
+          "status": "stopped",
+        },
+        "name": "Annonce",
+        "nodes": [
+          {
+            "id": "a",
+            "position": {
+              "x": 1.5,
+              "y": 2,
+            },
+            "text": "Écris.",
+            "title": "Écrire",
+            "type": "prompt",
+          },
+          {
+            "id": "s",
+            "outputs": [
+              {
+                "id": "o1",
+                "label": "Ici",
+              },
+            ],
+            "text": "Où ?",
+            "type": "switch",
+          },
+          {
+            "id": "b",
+            "text": "Publie",
+            "title": "",
+            "type": "prompt",
+          },
+        ],
+        "project": "8accf913836c4659a9a79903d3fa4cf5",
+        "project_name": "Été & Co",
+        "runs": [
+          {
+            "created": "MOMENT",
+            "ended": "MOMENT",
+            "id": "DRAWN-3",
+            "status": "stopped",
+          },
+        ],
+        "schedules": [
+          {
+            "active": false,
+            "id": "DRAWN-2",
+            "name": "Chaque lundi",
+          },
+        ],
+      },
+      {
+        "color": "green",
+        "description": "Du brouillon à la publication.",
+        "edges": [
+          {
+            "id": "e1",
+            "output": "next",
+            "source": "a",
+            "target": "s",
+          },
+          {
+            "id": "e2",
+            "output": "o1",
+            "source": "s",
+            "target": "b",
+          },
+        ],
+        "icon": "rocket",
+        "id": "DRAWN-4",
+        "name": "Annonce (copie)",
+        "nodes": [
+          {
+            "id": "a",
+            "position": {
+              "x": 1.5,
+              "y": 2,
+            },
+            "text": "Écris.",
+            "title": "Écrire",
+            "type": "prompt",
+          },
+          {
+            "id": "s",
+            "outputs": [
+              {
+                "id": "o1",
+                "label": "Ici",
+              },
+            ],
+            "text": "Où ?",
+            "type": "switch",
+          },
+          {
+            "id": "b",
+            "text": "Publie",
+            "title": "",
+            "type": "prompt",
+          },
+        ],
+        "project": "8accf913836c4659a9a79903d3fa4cf5",
+        "project_name": "Été & Co",
+        "runs": [],
+        "schedules": [],
+      },
+      {
+        "edges": [
+          {
+            "id": "DRAWN-5",
+            "output": "next",
+            "source": "a",
+            "target": "b",
+          },
+          {
+            "id": "DRAWN-6",
+            "output": "yes",
+            "source": "b",
+            "target": "c",
+          },
+        ],
+        "id": "2c97555d06904721ac081e573241a51d",
+        "last_run": {
+          "created": "MOMENT",
+          "ended": "",
+          "id": "DRAWN-7",
+          "status": "running",
+        },
+        "name": "Rédaction",
+        "nodes": [
+          {
+            "id": "a",
+            "text": "Écris.",
+            "title": "Écrire",
+            "type": "prompt",
+          },
+          {
+            "id": "b",
+            "text": "Est-ce bon ?",
+            "type": "if",
+          },
+          {
+            "id": "c",
+            "text": "Publie
+la page",
+            "title": "",
+            "type": "prompt",
+          },
+        ],
+        "project": "8accf913836c4659a9a79903d3fa4cf5",
+        "project_name": "Été & Co",
+        "runs": [
+          {
+            "created": "MOMENT",
+            "ended": "",
+            "id": "DRAWN-7",
+            "status": "running",
+          },
+          {
+            "created": "MOMENT",
+            "ended": "MOMENT",
+            "id": "a10a174687cf4b3880b080b30627a2f7",
+            "status": "stopped",
+          },
+          {
+            "created": "MOMENT",
+            "ended": "MOMENT",
+            "id": "99a9e3c9d752452d9bd9f139f7692388",
+            "status": "failed",
+          },
+        ],
+        "schedules": [],
+      },
+      {
+        "edges": [
+          {
+            "id": "DRAWN-5",
+            "output": "next",
+            "source": "a",
+            "target": "b",
+          },
+          {
+            "id": "DRAWN-6",
+            "output": "yes",
+            "source": "b",
+            "target": "c",
+          },
+        ],
+        "id": "c59ab0628250455699f36e375e95e00b",
+        "name": "éclair",
+        "nodes": [
+          {
+            "id": "a",
+            "text": "Écris.",
+            "title": "Écrire",
+            "type": "prompt",
+          },
+          {
+            "id": "b",
+            "text": "Est-ce bon ?",
+            "type": "if",
+          },
+          {
+            "id": "c",
+            "text": "Publie
+la page",
+            "title": "",
+            "type": "prompt",
+          },
+        ],
+        "project": "00000000000000000000000000000001",
+        "project_name": "Sans projet",
+        "runs": [],
+        "schedules": [],
+      },
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one is recognised by its icon and its description, and its copy starts without its executions > GET /api/workflows 4`] = `
+{
+  "body": {
+    "workflows": [
+      {
+        "color": "green",
+        "description": "Du brouillon à la publication.",
+        "edges": [
+          {
+            "id": "e1",
+            "output": "next",
+            "source": "a",
+            "target": "s",
+          },
+          {
+            "id": "e2",
+            "output": "o1",
+            "source": "s",
+            "target": "b",
+          },
+        ],
+        "icon": "rocket",
+        "id": "DRAWN-1",
+        "last_run": {
+          "created": "MOMENT",
+          "ended": "MOMENT",
+          "id": "DRAWN-3",
+          "status": "stopped",
+        },
+        "name": "Annonce",
+        "nodes": [
+          {
+            "id": "a",
+            "position": {
+              "x": 1.5,
+              "y": 2,
+            },
+            "text": "Écris.",
+            "title": "Écrire",
+            "type": "prompt",
+          },
+          {
+            "id": "s",
+            "outputs": [
+              {
+                "id": "o1",
+                "label": "Ici",
+              },
+            ],
+            "text": "Où ?",
+            "type": "switch",
+          },
+          {
+            "id": "b",
+            "text": "Publie",
+            "title": "",
+            "type": "prompt",
+          },
+        ],
+        "project": "8accf913836c4659a9a79903d3fa4cf5",
+        "project_name": "Été & Co",
+        "runs": [
+          {
+            "created": "MOMENT",
+            "ended": "MOMENT",
+            "id": "DRAWN-3",
+            "status": "stopped",
+          },
+        ],
+        "schedules": [
+          {
+            "active": false,
+            "id": "DRAWN-2",
+            "name": "Chaque lundi",
+          },
+        ],
+      },
+      {
+        "color": "green",
+        "description": "Du brouillon à la publication.",
+        "edges": [
+          {
+            "id": "e1",
+            "output": "next",
+            "source": "a",
+            "target": "s",
+          },
+          {
+            "id": "e2",
+            "output": "o1",
+            "source": "s",
+            "target": "b",
+          },
+        ],
+        "icon": "rocket",
+        "id": "DRAWN-4",
+        "name": "Annonce (copie)",
+        "nodes": [
+          {
+            "id": "a",
+            "position": {
+              "x": 1.5,
+              "y": 2,
+            },
+            "text": "Écris.",
+            "title": "Écrire",
+            "type": "prompt",
+          },
+          {
+            "id": "s",
+            "outputs": [
+              {
+                "id": "o1",
+                "label": "Ici",
+              },
+            ],
+            "text": "Où ?",
+            "type": "switch",
+          },
+          {
+            "id": "b",
+            "text": "Publie",
+            "title": "",
+            "type": "prompt",
+          },
+        ],
+        "project": "8accf913836c4659a9a79903d3fa4cf5",
+        "project_name": "Été & Co",
+        "runs": [],
+        "schedules": [],
+      },
+      {
+        "edges": [
+          {
+            "id": "DRAWN-5",
+            "output": "next",
+            "source": "a",
+            "target": "b",
+          },
+          {
+            "id": "DRAWN-6",
+            "output": "yes",
+            "source": "b",
+            "target": "c",
+          },
+        ],
+        "id": "2c97555d06904721ac081e573241a51d",
+        "last_run": {
+          "created": "MOMENT",
+          "ended": "",
+          "id": "DRAWN-7",
+          "status": "running",
+        },
+        "name": "Rédaction",
+        "nodes": [
+          {
+            "id": "a",
+            "text": "Écris.",
+            "title": "Écrire",
+            "type": "prompt",
+          },
+          {
+            "id": "b",
+            "text": "Est-ce bon ?",
+            "type": "if",
+          },
+          {
+            "id": "c",
+            "text": "Publie
+la page",
+            "title": "",
+            "type": "prompt",
+          },
+        ],
+        "project": "8accf913836c4659a9a79903d3fa4cf5",
+        "project_name": "Été & Co",
+        "runs": [
+          {
+            "created": "MOMENT",
+            "ended": "",
+            "id": "DRAWN-7",
+            "status": "running",
+          },
+          {
+            "created": "MOMENT",
+            "ended": "MOMENT",
+            "id": "a10a174687cf4b3880b080b30627a2f7",
+            "status": "stopped",
+          },
+          {
+            "created": "MOMENT",
+            "ended": "MOMENT",
+            "id": "99a9e3c9d752452d9bd9f139f7692388",
+            "status": "failed",
+          },
+        ],
+        "schedules": [],
+      },
+      {
+        "edges": [
+          {
+            "id": "DRAWN-5",
+            "output": "next",
+            "source": "a",
+            "target": "b",
+          },
+          {
+            "id": "DRAWN-6",
+            "output": "yes",
+            "source": "b",
+            "target": "c",
+          },
+        ],
+        "id": "c59ab0628250455699f36e375e95e00b",
+        "name": "éclair",
+        "nodes": [
+          {
+            "id": "a",
+            "text": "Écris.",
+            "title": "Écrire",
+            "type": "prompt",
+          },
+          {
+            "id": "b",
+            "text": "Est-ce bon ?",
+            "type": "if",
+          },
+          {
+            "id": "c",
+            "text": "Publie
+la page",
+            "title": "",
+            "type": "prompt",
+          },
+        ],
+        "project": "00000000000000000000000000000001",
+        "project_name": "Sans projet",
+        "runs": [],
+        "schedules": [],
+      },
+    ],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one is recognised by its icon and its description, and its copy starts without its executions > POST /api/schedules 1`] = `
+{
+  "body": {
+    "id": "DRAWN-1",
+    "name": "Chaque lundi",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one is recognised by its icon and its description, and its copy starts without its executions > POST /api/schedules/DRAWN-1/delete 1`] = `
+{
+  "body": {
+    "id": "DRAWN-1",
+    "name": "Chaque lundi",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one is recognised by its icon and its description, and its copy starts without its executions > POST /api/workflow-runs/DRAWN-1/stop 1`] = `
+{
+  "body": {
+    "cost": 0,
+    "created": "MOMENT",
+    "detail": "",
+    "edges": [
+      {
+        "id": "e1",
+        "output": "next",
+        "source": "a",
+        "target": "s",
+      },
+      {
+        "id": "e2",
+        "output": "o1",
+        "source": "s",
+        "target": "b",
+      },
+    ],
+    "ended": "MOMENT",
+    "id": "DRAWN-1",
+    "name": "Annonce",
+    "nodes": [
+      {
+        "id": "a",
+        "position": {
+          "x": 1.5,
+          "y": 2,
+        },
+        "text": "Écris.",
+        "title": "Écrire",
+        "type": "prompt",
+      },
+      {
+        "id": "s",
+        "outputs": [
+          {
+            "id": "o1",
+            "label": "Ici",
+          },
+        ],
+        "text": "Où ?",
+        "type": "switch",
+      },
+      {
+        "id": "b",
+        "text": "Publie",
+        "title": "",
+        "type": "prompt",
+      },
+    ],
+    "note": "",
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "project_name": "Été & Co",
+    "seconds": "SECONDS",
+    "status": "stopped",
+    "steps": [
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "a",
+        "public_id": "",
+        "reason": "",
+        "replays": [
+          "a",
+          "s",
+          "b",
+        ],
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Écrire",
+        "type": "prompt",
+        "waits": "",
+      },
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "s",
+        "public_id": "",
+        "reason": "",
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Où ?",
+        "type": "switch",
+        "waits": "",
+      },
+      {
+        "chosen": "",
+        "cost": 0,
+        "kept": false,
+        "kind": "",
+        "node": "b",
+        "public_id": "",
+        "reason": "",
+        "seconds": null,
+        "status": "pending",
+        "ticket": "",
+        "ticket_status": "",
+        "title": "Publie",
+        "type": "prompt",
+        "waits": "",
+      },
+    ],
+    "workflow": "DRAWN-2",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one is recognised by its icon and its description, and its copy starts without its executions > POST /api/workflows 1`] = `
+{
+  "body": {
+    "color": "green",
+    "description": "Du brouillon à la publication.",
+    "edges": [
+      {
+        "id": "e1",
+        "output": "next",
+        "source": "a",
+        "target": "s",
+      },
+      {
+        "id": "e2",
+        "output": "o1",
+        "source": "s",
+        "target": "b",
+      },
+    ],
+    "icon": "rocket",
+    "id": "DRAWN-1",
+    "name": "Annonce",
+    "nodes": [
+      {
+        "id": "a",
+        "position": {
+          "x": 1.5,
+          "y": 2,
+        },
+        "text": "Écris.",
+        "title": "Écrire",
+        "type": "prompt",
+      },
+      {
+        "id": "s",
+        "outputs": [
+          {
+            "id": "o1",
+            "label": "Ici",
+          },
+        ],
+        "text": "Où ?",
+        "type": "switch",
+      },
+      {
+        "id": "b",
+        "text": "Publie",
+        "title": "",
+        "type": "prompt",
+      },
+    ],
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "project_name": "Été & Co",
+    "runs": [],
+    "schedules": [],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one is recognised by its icon and its description, and its copy starts without its executions > POST /api/workflows/DRAWN-1/delete 1`] = `
+{
+  "body": {
+    "id": "DRAWN-1",
+    "name": "Annonce",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one is recognised by its icon and its description, and its copy starts without its executions > POST /api/workflows/DRAWN-1/delete 2`] = `
+{
+  "body": {
+    "id": "DRAWN-1",
+    "name": "Annonce (copie)",
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one is recognised by its icon and its description, and its copy starts without its executions > POST /api/workflows/DRAWN-1/duplicate 1`] = `
+{
+  "body": {
+    "color": "green",
+    "description": "Du brouillon à la publication.",
+    "edges": [
+      {
+        "id": "e1",
+        "output": "next",
+        "source": "a",
+        "target": "s",
+      },
+      {
+        "id": "e2",
+        "output": "o1",
+        "source": "s",
+        "target": "b",
+      },
+    ],
+    "icon": "rocket",
+    "id": "DRAWN-1",
+    "name": "Annonce (copie)",
+    "nodes": [
+      {
+        "id": "a",
+        "position": {
+          "x": 1.5,
+          "y": 2,
+        },
+        "text": "Écris.",
+        "title": "Écrire",
+        "type": "prompt",
+      },
+      {
+        "id": "s",
+        "outputs": [
+          {
+            "id": "o1",
+            "label": "Ici",
+          },
+        ],
+        "text": "Où ?",
+        "type": "switch",
+      },
+      {
+        "id": "b",
+        "text": "Publie",
+        "title": "",
+        "type": "prompt",
+      },
+    ],
+    "project": "8accf913836c4659a9a79903d3fa4cf5",
+    "project_name": "Été & Co",
+    "runs": [],
+    "schedules": [],
+  },
+  "status": 200,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one is recognised by its icon and its description, and its copy starts without its executions > POST /api/workflows/DRAWN-1/duplicate 2`] = `
+{
+  "body": {
+    "error": "no workflow with id DRAWN-1",
+  },
+  "status": 404,
+  "type": "application/json",
+  "waits": false,
+}
+`;
+
+exports[`the workflows > one is recognised by its icon and its description, and its copy starts without its executions > POST /api/workflows/DRAWN-1/launch 1`] = `
+{
+  "body": {
+    "id": "DRAWN-1",
+  },
+  "status": 200,
   "type": "application/json",
   "waits": false,
 }
@@ -27286,6 +28528,7 @@ exports[`the workflows > one that was stopped is taken up again at a step it had
     "project": "8accf913836c4659a9a79903d3fa4cf5",
     "project_name": "Été & Co",
     "runs": [],
+    "schedules": [],
   },
   "status": 200,
   "type": "application/json",

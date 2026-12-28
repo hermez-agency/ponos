@@ -369,7 +369,36 @@ describe("the workflows", () => {
     await served.post(`/api/workflows/${made}/delete`)
   })
 
+  test("one is recognised by its icon and its description, and its copy starts without its executions", async () => {
+    const look = { icon: "rocket", color: "green", description: "Du brouillon à la publication." }
+    const made = idOf(await served.post("/api/workflows", { name: "Annonce", project, nodes, edges, ...look }))
+    const launched = idOf(await served.post(`/api/workflows/${made}/launch`))
+    await served.post(`/api/workflow-runs/${launched}/stop`)
+    const schedule = idOf(await served.post("/api/schedules", { name: "Chaque lundi", cadence: "Weekly", day: "Monday", at: "09:00", workflow: made }))
+    const listed = async (id: string) => {
+      const { body } = await served.ask("GET", "/api/workflows")
+      return (body as { workflows: Record<string, unknown>[] }).workflows.find((one) => one["id"] === id)
+    }
+    expect(await listed(made)).toMatchObject({
+      ...look,
+      runs: [{ id: launched, status: "stopped" }],
+      schedules: [{ id: schedule, name: "Chaque lundi", active: false }],
+    })
+    expect(await listed(workflow ?? ""), "one from before").not.toHaveProperty("icon")
+
+    const copy = idOf(await served.post(`/api/workflows/${made}/duplicate`, { name: "Annonce (copie)" }))
+    const [original, its] = [await listed(made), await listed(copy)]
+    expect(its).toMatchObject({ name: "Annonce (copie)", project, ...look, runs: [], schedules: [] })
+    expect(its).not.toHaveProperty("last_run")
+    expect([its?.["nodes"], its?.["edges"]]).toEqual([original?.["nodes"], original?.["edges"]])
+    await served.post(`/api/workflows/${NOBODY}/duplicate`, {}, 404)
+    await served.post(`/api/schedules/${schedule}/delete`)
+    for (const id of [made, copy]) await served.post(`/api/workflows/${id}/delete`)
+  })
+
   test.each<[string, unknown]>([
+    ["an unknown icon", { name: "x", nodes: [], edges: [], icon: "unicorn" }],
+    ["an unknown colour", { name: "x", nodes: [], edges: [], color: "#ff0000" }],
     ["an unknown type", { name: "x", nodes: [{ ...nodes[0], kind: "poem" }] }],
     ["an unknown effort", { name: "x", nodes: [{ ...nodes[0], effort: "huge" }] }],
     ["an unknown validation", { name: "x", nodes: [{ ...nodes[0], validation: "maybe" }] }],

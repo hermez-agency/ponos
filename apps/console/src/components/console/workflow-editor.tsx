@@ -28,7 +28,8 @@ import { toldWorkflow } from "@/lib/workflow-words"
 import { workflowHref, workflowRunHref, workflowsHref, workflowUpdateHref, type WorkflowItem } from "@/resources/workflows"
 
 import { CANVAS, FRAME, useWorkflowFrame } from "./workflow-frame"
-import { NodeIcon, nodeAccent, nodeFooter } from "./workflow-look"
+import { WorkflowLookButton } from "./workflow-icon-field"
+import { NodeIcon, nodeAccent, nodeFooter, WorkflowBadge } from "./workflow-look"
 import { NodeExtras, NodeWindow, OpenedContext } from "./workflow-window"
 
 /* The page of a workflow, read or changed: one bar, the graph under it over all the screen has left, and the
@@ -317,7 +318,14 @@ function Problems({ entries }: { entries: Entry[] }) {
   )
 }
 
-/** The workflow's own bar: where it is, its name, its project, whether it is saved, and what is done with it. */
+/** As the server cuts it. */
+const LONGEST_DESCRIPTION = 200
+
+/** A field of the bar: written where it is read, and drawn as a field once it is pointed at. */
+const FIELD =
+  "placeholder:text-muted-foreground/60 hover:border-border focus-visible:border-ring focus-visible:ring-ring/30 rounded-lg border border-transparent bg-transparent px-2 outline-none focus-visible:ring-[3px]"
+
+/** The workflow's own bar: its icon, its name, its line, its project, whether it is saved, and what is done with it. */
 export function EditorBar() {
   const t = useT()
   const context = useFormContext()
@@ -329,8 +337,9 @@ export function EditorBar() {
   const problems = useProblems(workflow, readOnly)
   const { form } = context
   const inputs = getFormInputsFromForm(form)
-  const name = inputs.find((input) => input.name === "name")
-  const project = inputs.find((input) => input.name === "project")
+  const input = (field: string) => inputs.find((one) => one.name === field)
+  const [name, project, description] = [input("name"), input("project"), input("description")]
+  const valueOf = (field: string) => String(input(field)?.value ?? "")
   const wrong = name?.violations?.map(({ message }) => message).join(" ")
   const saving = Boolean(form.loading)
 
@@ -389,7 +398,18 @@ export function EditorBar() {
         <ArrowLeft />
       </Link>
       {readOnly ? (
-        <h2 className="min-w-0 truncate px-2 text-lg font-semibold tracking-tight max-sm:flex-1 max-sm:basis-2/3">{workflow?.name}</h2>
+        workflow && <WorkflowBadge of={workflow} className="size-9" />
+      ) : (
+        <WorkflowLookButton
+          icon={valueOf("icon")}
+          color={valueOf("color")}
+          onChange={(patch) => {
+            for (const [field, value] of Object.entries(patch)) context.onChange?.({ ...input(field), value })
+          }}
+        />
+      )}
+      {readOnly ? (
+        <h2 className="min-w-0 truncate px-2 text-lg font-semibold tracking-tight max-sm:flex-1 max-sm:basis-1/2">{workflow?.name}</h2>
       ) : (
         <input
           aria-label={t("Name")}
@@ -400,7 +420,10 @@ export function EditorBar() {
           aria-invalid={wrong ? true : undefined}
           aria-errormessage={wrong ? "workflow-name-problem" : undefined}
           onChange={(event) => name && context.onChange?.({ ...name, value: event.target.value, violations: [] })}
-          className="placeholder:text-muted-foreground/60 hover:border-border focus-visible:border-ring focus-visible:ring-ring/30 aria-invalid:border-destructive field-sizing-content h-9 max-w-full min-w-40 rounded-lg border border-transparent bg-transparent px-2 text-lg font-semibold tracking-tight outline-none focus-visible:ring-[3px] max-sm:flex-1 max-sm:basis-2/3 sm:max-w-96"
+          className={cn(
+            FIELD,
+            "aria-invalid:border-destructive field-sizing-content h-9 max-w-full min-w-40 text-lg font-semibold tracking-tight max-sm:flex-1 max-sm:basis-1/2 sm:max-w-96"
+          )}
         />
       )}
       {readOnly ? (
@@ -447,6 +470,21 @@ export function EditorBar() {
           </div>
         ) : null}
       </div>
+      {/* On a line of its own, and none for a workflow that is read and has nothing to say there. */}
+      {readOnly ? (
+        workflow?.description ? <p className="text-muted-foreground order-4 w-full px-2 text-sm max-sm:order-1 sm:pl-10">{workflow.description}</p> : null
+      ) : (
+        <input
+          aria-label={t("Description")}
+          name="description"
+          value={valueOf("description")}
+          placeholder={t("What it is for, in a line")}
+          maxLength={LONGEST_DESCRIPTION}
+          autoComplete="off"
+          onChange={(event) => description && context.onChange?.({ ...description, value: event.target.value })}
+          className={cn(FIELD, "order-4 h-7 w-full text-sm max-sm:order-1 sm:ml-8")}
+        />
+      )}
       {wrong ? (
         <p id="workflow-name-problem" role="alert" className="text-destructive w-full pl-10 text-sm">
           {wrong}

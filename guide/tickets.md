@@ -1202,6 +1202,32 @@ kinds of nodes, and nothing else:
 - **If** — a condition, with a *Yes* and a *No* output;
 - **Switch** — a question, with the outputs you name and a *Default* one.
 
+**The page lists them as cards.** Each shows the workflow's icon and color, what it is for in a
+line, its graph in small, and, at the bottom, its last eight executions — finished, stopped on a
+failure, stopped by hand or in progress — with the date of the latest and the schedules that
+launch it. The card opens the workflow, and **Launch** stays on it. Its **⋯** menu holds the
+rest: *Edit*, *Duplicate* and *Delete*. The search reads the name, the line, the project and the
+titles of the steps; beside it, the list is read one project at a time.
+
+**A new workflow starts blank, or from a model**, and so does the first one, on the page while it
+is empty:
+
+- **Write, then review** — a first draft, then a second look that corrects it;
+- **Diagnose, then fix** — looks for a cause, fixes it when it is proven, and says what is
+  missing when it is not;
+- **Sort a request** — reads it and sends it to a fix, a specification, an answer or a question
+  back;
+- **Plan, build, document** — a plan, then the code, then its documentation.
+
+Choose the project, and a model is launched as it is. Launched from a ticket, it works on what
+that ticket hands it; launched by hand, its first step finds something to do in the project. None
+of them sends or publishes anything. Opening a model writes nothing until you press **Save** or
+**Launch**, and what you save is yours to change: nothing ties it to the model any more.
+
+**Duplicate** copies a workflow with its project, its look and the settings of its steps, under
+the name *… (copy)*, and opens the copy. The executions stay with the original, and no schedule
+launches the copy.
+
 The graph is drawn or listed as steps (the list comes first on a phone), and saved with the
 name and the project. It may be saved unfinished. **Launch** is where it must be whole: at
 least one node and at most **20**, a text in each, **no loop**, and **a single first node**
@@ -1221,7 +1247,9 @@ page, with nothing in it to change.
 
 **An icon and a color** can be given to any node, whatever its type, at the top of its window:
 the icons are arranged by theme, the emojis beside them, and the search answers in French and in
-English. An emoji can be pasted there too. Left alone, a prompt wears the icon of its ticket's
+English. An emoji can be pasted there too. The workflow has its own, chosen the same way from the
+button before its name, and under the name a line of up to 200 characters to say what it is for:
+both are optional, and are what its card shows. Left alone, a prompt wears the icon of its ticket's
 type, and a condition or a switch its own. They change nothing of what runs; an execution keeps
 the ones the workflow had when it was launched. The foot of a prompt says in small the model,
 the effort and the review you chose for it.

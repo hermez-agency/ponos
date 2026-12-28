@@ -147,10 +147,6 @@ export const WORKFLOW_FRENCH: Record<string, string> = {
   "Empty, the runner deduces it. Chosen, it is never changed.": "Vide, le runner le déduit. Choisi, il n’est jamais changé.",
   "Never: the ticket is validated as soon as its session succeeds; always: it waits for your review; as the project: its setting.":
     "Jamais : le ticket est validé dès que sa session réussit ; toujours : il attend votre relecture ; selon le projet : son réglage.",
-  "Prompts chained into tickets, each handed the result of the one before.":
-    "Des prompts enchaînés en tickets, chacun recevant le résultat du précédent.",
-  "New workflow": "Nouveau workflow",
-  "Edit the workflow": "Modifier le workflow",
   "No workflow yet": "Aucun workflow pour l’instant",
   "Workflow created": "Workflow créé",
   "Release notes": "Notes de version",
@@ -161,7 +157,21 @@ export const WORKFLOW_FRENCH: Record<string, string> = {
   "{{count}} node": "{{count}} nœud",
   "{{count}} nodes": "{{count}} nœuds",
   "Never launched": "Jamais lancé",
-  "Last execution: {{status}}": "Dernière exécution : {{status}}",
+  "Last executions, the latest first: {{said}}": "Dernières exécutions, la plus récente d’abord : {{said}}",
+  "Schedules that launch it": "Récurrences qui le lancent",
+  "What it is for, in a line": "À quoi il sert, en une ligne",
+  "{{name}} (copy)": "{{name}} (copie)",
+  "Workflow duplicated": "Workflow dupliqué",
+  "No workflow matches": "Aucun workflow ne correspond",
+  "Other words or another project, and they will be back.": "D’autres mots ou un autre projet, et ils reviendront.",
+
+  // What a new one starts from; the models themselves are in `workflow-templates-french.ts`.
+  "Blank workflow": "Workflow vide",
+  "An empty graph, to draw step by step.": "Un schéma vide, à dessiner étape par étape.",
+  "Start from a blank graph, or from a model: choose its project, and it can be launched as it is.":
+    "Partez d’un schéma vide ou d’un modèle : choisissez son projet, et il se lance tel quel.",
+  "Prompts chained into tickets, each handed the result of the one before. Start from one of these:":
+    "Des prompts enchaînés en tickets, chacun recevant le résultat du précédent. Partez de l’un de ceux-ci :",
   "No execution yet.": "Aucune exécution pour l’instant.",
   "This workflow is no longer there.": "Ce workflow n’existe plus.",
   "This execution is no longer there.": "Cette exécution n’existe plus.",

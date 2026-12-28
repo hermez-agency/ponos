@@ -20,9 +20,9 @@ export const WorkflowPosition = z.object({
   y: z.number(),
 })
 
-export const WorkflowIcon = z.enum(WORKFLOW_ICONS).describe("The icons a node may wear, by their Lucide names.")
+export const WorkflowIcon = z.enum(WORKFLOW_ICONS).describe("The icons a workflow or a node may wear, by their Lucide names.")
 
-export const WorkflowColor = z.enum(WORKFLOW_COLORS).describe("The colour of a node's icon, by its name: the theme says what each is.")
+export const WorkflowColor = z.enum(WORKFLOW_COLORS).describe("The colour of an icon, by its name: the theme says what each is.")
 
 export const WorkflowNode = z.object({
   id: z.string(),
@@ -54,24 +54,33 @@ export const WorkflowRunSummary = z.object({
   ended: z.string(),
 })
 
-export const Workflow = z.object({
+export const WorkflowSchedule = z.object({
   id: z.string(),
   name: z.string(),
+  active: z.boolean(),
+}).describe("A schedule that launches this workflow.")
+
+const WORKFLOW = {
+  id: z.string(),
+  name: z.string(),
+  icon: z.union([WorkflowIcon, z.string()]).optional().describe("One of the named icons, or one emoji; any other word is refused. Absent until it is given one."),
+  color: WorkflowColor.optional().describe("The colour of its icon; absent until it is given one."),
+  description: z.string().optional().describe("One line, 200 characters at most; absent when it has none."),
   project: z.string(),
   project_name: z.string(),
   nodes: z.array(WorkflowNode),
   edges: z.array(WorkflowEdge),
+  schedules: z.array(WorkflowSchedule).describe("The schedules that launch it, in the order of their list."),
   last_run: WorkflowRunSummary.optional(),
+}
+
+export const Workflow = z.object({
+  ...WORKFLOW,
+  runs: z.array(WorkflowRunSummary).describe("Its last executions, the latest first, eight at most."),
 })
 
 export const WorkflowDetail = z.object({
-  id: z.string(),
-  name: z.string(),
-  project: z.string(),
-  project_name: z.string(),
-  nodes: z.array(WorkflowNode),
-  edges: z.array(WorkflowEdge),
-  last_run: WorkflowRunSummary.optional(),
+  ...WORKFLOW,
   runs: z.array(WorkflowRunSummary).describe("Its executions, the latest first."),
 })
 

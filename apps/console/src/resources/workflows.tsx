@@ -8,11 +8,13 @@ import {
   layout,
 } from "react-resource-view"
 
+import { listFilters } from "@/components/console/filter-bar"
 import { addressWith } from "@/lib/address"
 import { api } from "@/lib/api"
 import { t } from "@/lib/i18n"
 import { readOnly } from "@/lib/role"
 import type { Workflow, WorkflowRun } from "@/lib/types"
+import { keeps } from "@/lib/workflow-search"
 import { projectsOnce } from "@/resources/projects"
 
 /* The workflows — a graph of prompts — and their executions, declared for
@@ -28,13 +30,17 @@ import { projectsOnce } from "@/resources/projects"
 export const WORKFLOWS = "workflows"
 export const WORKFLOW_RUNS = "workflow-runs"
 
-export type WorkflowItem = Workflow & { "@id": string; "@type": string; runs?: unknown }
+export type WorkflowItem = Workflow & { "@id": string; "@type": string }
 export type WorkflowRunItem = WorkflowRun & { "@id": string; "@type": string }
 
 export interface WorkflowWrite {
   id?: string
   name?: string
   project?: string
+  /** What it is recognised by on the list: "" for none. */
+  icon?: string
+  color?: string
+  description?: string
   nodes?: unknown[]
   edges?: unknown[]
 }
@@ -44,6 +50,9 @@ const item = (workflow: Workflow): WorkflowItem => ({ ...workflow, "@id": `/api/
 const sent = (patch: WorkflowWrite) => ({
   ...(patch.name === undefined ? {} : { name: patch.name }),
   ...(patch.project === undefined ? {} : { project: patch.project ?? "" }),
+  ...(patch.icon === undefined ? {} : { icon: patch.icon ?? "" }),
+  ...(patch.color === undefined ? {} : { color: patch.color ?? "" }),
+  ...(patch.description === undefined ? {} : { description: patch.description ?? "" }),
   ...(patch.nodes === undefined ? {} : { nodes: patch.nodes }),
   ...(patch.edges === undefined ? {} : { edges: patch.edges }),
 })
@@ -71,6 +80,8 @@ const lazy = (name: "WorkflowCards" | "NoWorkflow" | "WorkflowPage" | "WorkflowF
 
 /** Which node of the graph is opened, in the address. */
 export const OPENED_NODE = "node"
+/** What a new workflow starts from, in the address: see `workflow-start.tsx`. */
+export const START = "start"
 
 /* The page has one bar, the form's: where it is, its name, its project, « Save » and « Launch »
  * (`workflow-editor.tsx`). The package's header would say the first two again, and its form's column the rest. */
@@ -96,12 +107,54 @@ const form: FormInterface = {
     },
     project: {
       label: "Project",
+      get placeholder() {
+        return t("Choose a project")
+      },
       controller: SelectInputController,
       getValueOptions: async () => {
         const every = await projectsOnce()
         return every.projects
           .filter((project) => project.id && !project.shelved)
           .map((project) => ({ value: project.id, label: project.name }))
+      },
+    },
+    // Drawn by the bar, as the two above are.
+    icon: { label: "Icon" },
+    color: { label: "Color" },
+    description: { label: "Description" },
+  },
+}
+
+/* The search over the list, as the schedules have theirs: the words of a card, and one of the projects the
+ * workflows are of. In the address, as every list's. */
+let listed: Promise<Workflow[]> | undefined
+const readList = () => (listed = api.workflows().then((every) => every.workflows))
+
+const FILTER = "relative [&_[data-slot=field-label]]:sr-only"
+const filters: FormInterface = {
+  components: { formInputs: listFilters({ lead: "q", grow: true }) },
+  inputs: {
+    q: {
+      label: "Search",
+      className: FILTER,
+      get placeholder() {
+        return t("Search a workflow")
+      },
+    },
+    project: {
+      label: "Project",
+      className: FILTER,
+      get placeholder() {
+        return t("All projects")
+      },
+      controller: SelectInputController,
+      getValueOptions: async () => {
+        const every = await (listed ?? readList())
+        const names = new Map(every.map(({ project, project_name: name }) => [project, name || project]))
+        return [
+          { value: "", label: t("All projects") },
+          ...[...names].sort(([, one], [, other]) => one.localeCompare(other)).map(([value, label]) => ({ value, label })),
+        ]
       },
     },
   },
@@ -114,9 +167,10 @@ export const workflows = createViewResource<WorkflowItem, WorkflowWrite>(WORKFLO
   titleField: "name",
   permissions: { export: false, ...readOnly() },
   repository: {
-    getCollection: async () => {
-      const { workflows: every } = await api.workflows()
-      return { data: createResourceCollection({ id: "/api/workflows", items: every.map(item) }) } as never
+    getCollection: async (filter) => {
+      const every = await readList()
+      const kept = every.filter((workflow) => keeps(workflow, filter)).map(item)
+      return { data: createResourceCollection({ id: "/api/workflows", items: kept }) } as never
     },
     getItem: async ({ id }) => ({ data: item(await api.workflow(String(id))) as never }),
     createItem: async (fresh) => ({ data: item(await told(api.createWorkflow(sent(fresh)))) as never }),
@@ -132,6 +186,7 @@ export const workflows = createViewResource<WorkflowItem, WorkflowWrite>(WORKFLO
       description: "Prompts chained into tickets, each handed the result of the one before.",
       layouts: [layout.cards({ label: "Cards", fullWidth: true, components: { list: lazy("WorkflowCards") } })],
       rowActions: [],
+      filters,
       components: { empty: lazy("NoWorkflow") },
     },
     read: { fullWidth: true, form, components: { view: lazy("WorkflowPage"), navigation: NoHeader } },
@@ -184,5 +239,10 @@ export const workflowsHref = () => generateLinkByResource({ resource: workflows,
 export const workflowHref = (id: string) => generateLinkByResource({ resource: workflows, resourceAction: ActionList.read, id })
 export const workflowUpdateHref = (id: string): string =>
   generateLinkByResource({ resource: workflows, resourceAction: ActionList.update, id })
+/** A new workflow, begun from a blank graph or from a model. */
+export const newWorkflowHref = (start: string): string => {
+  const [path = "", query = ""] = generateLinkByResource({ resource: workflows, resourceAction: ActionList.create }).split("?")
+  return addressWith(path, query, { [START]: start })
+}
 export const workflowRunHref = (id: string) =>
   generateLinkByResource({ resource: workflowRuns, resourceAction: ActionList.read, id })

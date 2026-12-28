@@ -319,6 +319,8 @@ function workflowBoard(seed: Seed): void {
   // The one a ticket and a recurrence launch, and the ticket that launches it.
   const single = [{ id: "a", type: "prompt", title: "Translate it", text: "Translate it." }]
   saveWorkflow(seed.board, "", { name: "Translation", project: WRITING.id, nodes: single, edges: [] })
+  // Another project, for the list to be read one project at a time.
+  seed.write("projects", { id: "0000000000000000000000000000f00e", title: "Website" })
   const source = { id: "0000000000000000000000000000f10a", title: "The June editorial", statut: "done", Type: "Rédaction" }
   seed.write("tickets", { ...source, Project: [WRITING.id] }, "Write the editorial.")
 }
