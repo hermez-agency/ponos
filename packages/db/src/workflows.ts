@@ -21,6 +21,8 @@ import {
   givenValidation,
   head,
   Invalid,
+  isWorkflowColor,
+  isWorkflowIcon,
   type Kind,
   KINDS,
   knownEffort,
@@ -30,6 +32,7 @@ import {
   said,
   trim,
   trimEnd,
+  WORKFLOW_COLORS,
 } from "@ponos/core"
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm"
 
@@ -118,6 +121,19 @@ function writtenSettings(given: Readonly<Record<string, unknown>>): Partial<Node
     validation: givenValidation(said(given["validation"])),
   }
   return Object.fromEntries(Object.entries(settings).filter(([, value]) => value !== ""))
+}
+
+/**
+ * What a node is recognised by, whatever its type: refused when unknown, and left out when empty.
+ * A graph from before them has neither, and the page then draws the icon of its type.
+ */
+function writtenLook(given: Readonly<Record<string, unknown>>): { icon?: string; color?: string } {
+  const [icon, color] = [trim(said(given["icon"])), trim(said(given["color"]))]
+  if (icon && !isWorkflowIcon(icon)) throw new Invalid(`unknown icon “${head(icon, 40)}”: a name the console offers, or one emoji`)
+  if (color && !isWorkflowColor(color)) {
+    throw new Invalid(`unknown color “${head(color, 40)}”: ${WORKFLOW_COLORS.join(", ")}`)
+  }
+  return { ...(icon && { icon }), ...(color && { color }) }
 }
 
 /** The name a switch gives one of its outputs, the output itself when it has none. */
@@ -284,6 +300,7 @@ function writtenNode(raw: unknown, seen: Set<string>): WorkflowNode {
       .filter((one) => one.id !== "" && one.id !== OTHERWISE)
       .slice(0, MOST_NODES)
   }
+  Object.assign(node, writtenLook(given))
   const [{ x, y } = {}] = objects([given["position"]])
   if (typeof x === "number" && typeof y === "number") node["position"] = { x, y }
   return node

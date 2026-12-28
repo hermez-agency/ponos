@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 import type { Plugin, Rolldown } from "vite"
 
+import { WORKFLOW_ICONS } from "../../packages/core/src/workflow-look.ts"
+
 const at = (...where: string[]) => path.resolve(import.meta.dirname, ...where)
 
 /* The robot is not the console's own: it is `mascot/`, the drawing the site
@@ -115,9 +117,16 @@ export function retryImports(): Plugin {
  * own: put back together it is 13 kB lighter gzipped. Stylesheets stay out of
  * `views`, or the font's would be a second `console-*.css`.
  *
+ * What only a lazy page draws of the same libraries is none of the first load's either, and comes
+ * last, for the groups above to have taken what they need of it: the hundred icons a workflow's
+ * node may be given (`workflow-icon-set.ts`) with that page, and the rest in one file.
+ *
  * A group takes along whatever its modules import, and Start's own entry imports the
  * whole console: it stays in the entry, which has no name to match here.
  */
+const UI = /node_modules[\\/](@base-ui|@radix-ui|@floating-ui|lucide-react|sonner|date-fns|react-day-picker)[\\/]/
+const NODE_ICONS = new RegExp(`lucide-react[\\\\/].*[\\\\/](${WORKFLOW_ICONS.join("|")})\\.m?js$`)
+
 export const OUTPUT: Rolldown.OutputOptions = {
   // The entry is only the door: what it opens is `console`, below.
   entryFileNames: "assets/start-[hash].js",
@@ -126,13 +135,12 @@ export const OUTPUT: Rolldown.OutputOptions = {
   codeSplitting: {
     groups: [
       { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
-      {
-        name: "ui",
-        test: /node_modules[\\/](@base-ui|@radix-ui|@floating-ui|lucide-react|sonner|date-fns|react-day-picker)[\\/]/,
-      },
+      { name: "ui", tags: ["$initial"], test: UI },
       { name: "router", tags: ["$initial"], test: /node_modules[\\/]@tanstack[\\/](?!react-start|start-)/ },
       { name: "views", tags: ["$initial"], test: /node_modules[\\/](?!@tanstack[\\/](react-start|start-)|\.pnpm[\\/]@tanstack\+(react-start|start-)).*\.[cm]?js$/ },
       { name: "console", tags: ["$initial"], test: /(apps[\\/]console|packages[\\/]chat)[\\/]src[\\/]/ },
+      { name: "workflow-icons", test: NODE_ICONS },
+      { name: "ui-lazy", test: UI },
     ],
   },
 }

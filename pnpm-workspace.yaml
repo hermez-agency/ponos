@@ -43,7 +43,7 @@ catalog:
   react-data-form: 0.5.0
   react-dom: 19.2.9
   react-mini-i18n: 0.1.0
-  react-resource-view: 2.8.0
+  react-resource-view: 2.9.0
   resource-registry: 0.1.0
   rollup-plugin-visualizer: 7.1.1
   sonner: 2.0.8
@@ -65,12 +65,6 @@ overrides:
   "micromark-extension-math>katex": ^0.19.1
   "@redocly/openapi-core>minimatch": ^11.0.1
   "react-resource-view>react-data-form": ^0.5.0
-
-# `extraNodeFields`: fields of Ponos's own on a node of `workflowView()`, which has no
-# slot for one. To go once react-resource-view takes the option (CONTRIBUTING.md, « A patched
-# dependency »). A bump of the version makes the install fail until the patch is moved or dropped.
-patchedDependencies:
-  react-resource-view@2.8.0: patches/react-resource-view@2.8.0.patch
 
 # openapi-typescript asks for TypeScript 5, and `scripts/typescript-5.mjs`
 # hands it one (CONTRIBUTING.md, « Two TypeScripts in `apps/console` »).

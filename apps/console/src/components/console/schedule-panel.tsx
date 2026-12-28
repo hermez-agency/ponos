@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { addressWith } from "@/lib/address"
 import { api, why } from "@/lib/api"
 import { useFrench, useT } from "@/lib/i18n"
 import { money, number } from "@/lib/numbers"
@@ -88,18 +89,6 @@ import { SEED, ago, columnTitle, lasted, reachable } from "./ticket-bits"
 const PEEKED = "schedule"
 // Not `tab`: under a project's page the project's own tab is `tab`.
 const PANE = "pane"
-
-/** The address, with these parameters changed — an empty one taken out. */
-function addressWith(pathname: string, searchStr: string, changes: Record<string, string>): string {
-  const kept = searchStr
-    .replace(/^\?/, "")
-    .split("&")
-    .filter((part) => part && !(part.split("=")[0] in changes))
-  const added = Object.entries(changes)
-    .filter(([, value]) => value)
-    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
-  return `${pathname}?${[...kept, ...added].join("&")}`
-}
 
 /** The schedule open in the panel, by its id; empty when none is. */
 export function usePeeked(): string {

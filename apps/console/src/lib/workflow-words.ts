@@ -29,6 +29,8 @@ const REFUSED = refusals([
   "unknown type “{{kind}}”",
   "unknown effort “{{level}}”: {{levels}}, or empty for the default",
   "unknown validation “{{word}}”: inherit, forced or free",
+  "unknown icon “{{icon}}”: a name the console offers, or one emoji",
+  "unknown color “{{color}}”: {{colors}}",
 ])
 
 export function toldWorkflow(error: unknown): string {

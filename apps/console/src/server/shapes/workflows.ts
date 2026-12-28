@@ -1,3 +1,4 @@
+import { WORKFLOW_COLORS, WORKFLOW_ICONS } from "@ponos/core"
 import { z } from "zod"
 
 export const TicketWorkflowRun = z.object({
@@ -19,6 +20,10 @@ export const WorkflowPosition = z.object({
   y: z.number(),
 })
 
+export const WorkflowIcon = z.enum(WORKFLOW_ICONS).describe("The icons a node may wear, by their Lucide names.")
+
+export const WorkflowColor = z.enum(WORKFLOW_COLORS).describe("The colour of a node's icon, by its name: the theme says what each is.")
+
 export const WorkflowNode = z.object({
   id: z.string(),
   type: z.enum(["prompt", "if", "switch"]),
@@ -28,6 +33,8 @@ export const WorkflowNode = z.object({
   model: z.string().optional().describe("The model of a prompt's ticket; absent, the runner's. Fable gives way to Opus."),
   effort: z.enum(["low", "medium", "high", "xhigh"]).optional().describe("The effort of a prompt's ticket, absent for the default: `max` is written as `xhigh`."),
   validation: z.enum(["forced", "free"]).optional().describe("The Force validated of a prompt's ticket; absent, the project's."),
+  icon: z.union([WorkflowIcon, z.string()]).optional().describe("One of the named icons, or one emoji; any other word is refused. Absent, the icon of the ticket's type, or of the node's."),
+  color: WorkflowColor.optional().describe("Absent, the colour of the node's type."),
   outputs: z.array(WorkflowOutput).optional(),
   position: WorkflowPosition.optional(),
   status: z.enum(["pending", "running", "done", "failed", "skipped"]).optional().describe("Only on the nodes of an execution."),

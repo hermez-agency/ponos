@@ -18,6 +18,9 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 ### Added
 
+- **Un nœud de workflow s’ouvre dans une fenêtre à droite, comme un ticket.** Le schéma reste utilisable à côté : cliquer un autre nœud change le contenu de la fenêtre, et les flèches passent d’une étape à l’autre. La consigne a de la place, les réglages du ticket sont en dessous, dupliquer et supprimer en haut. Le nœud ouvert est dans l’adresse : un lien le rouvre, Retour le ferme. Sur un téléphone, la fenêtre prend tout l’écran.
+- **Chaque nœud d’un workflow peut avoir une icône et une couleur.** Plus de cent icônes rangées par thème, ou un emoji, avec une recherche en français et en anglais. Sans choix, un prompt prend l’icône du type de son ticket. Vos workflows déjà enregistrés s’ouvrent et se lancent sans changement.
+- **Un workflow dit ce qui l’empêche de partir avant que vous ne cliquiez sur Lancer.** La barre de l’éditeur compte les problèmes, et chacun mène au nœud concerné. Elle porte aussi le nom, à modifier sur place, le projet et l’état d’enregistrement ; le schéma prend tout le reste de l’écran, et chaque prompt montre en petit le modèle, l’effort et la relecture que vous lui avez choisis.
 - **`ponos doctor` dit quand une clé OpenRouter se termine et ce qu’il reste à dépenser dessus.** La console prévient sept jours avant la date de fin, et en rouge quand la clé est refusée ou épuisée.
 - **Le guide décrit une installation avec OpenRouter seul, du début à la fin.** Sans compte Claude ni clé Anthropic : « With OpenRouter alone », dans la page des serveurs.
 
