@@ -36,7 +36,7 @@ import { type Channel, encoded, Hub, type HubEvent } from "../src/server/hub.ts"
 import { ideaCalendar } from "../src/server/idea-plan.ts"
 import { Outbox } from "../src/server/outbox.ts"
 import { Tail } from "../src/server/tail.ts"
-import { type BoardChanges, type BoardShown, type BoardSource, type BoardTicket, difference, Watch } from "../src/server/watch.ts"
+import { type BoardChanges, type BoardShown, type BoardSource, type BoardTicket, difference, spelled, Watch } from "../src/server/watch.ts"
 import { listen } from "./listening.ts"
 import { built, KEY, opened, serve, serving } from "./serving.ts"
 import { ask } from "./support.ts"
@@ -105,6 +105,10 @@ function drawn(...cards: [id: string, column: string, title: string][]): BoardSh
   return { tickets, validate: false, columns: ORDER.map((key) => ({ key, name: key })) }
 }
 
+/** The changes from one board to the next, as the watch finds them. */
+const between = (before: BoardShown | null, after: BoardShown) =>
+  difference(before && spelled(before), spelled(after), after.tickets)
+
 /** What `applyChanges` in `board-store.ts` does with them, line for line. */
 function applied(board: BoardShown, { changed, removed }: BoardChanges): BoardTicket[] {
   const gone = new Set([...removed, ...changed.map(({ ticket }) => ticket.id)])
@@ -118,14 +122,17 @@ function applied(board: BoardShown, { changed, removed }: BoardChanges): BoardTi
 test("a board that moved is sent as what moved, and gives back the same board", () => {
   const before = drawn(["a", "ready", "Alpha"], ["b", "ready", "Beta"], ["c", "running", "Gamma"], ["d", "review", "Delta"])
   const after = drawn(["a", "running", "Alpha"], ["b", "ready", "Beta"], ["c", "running", "Gamma"], ["e", "ready", "Epsilon"])
-  const changes = difference(before, after)
+  const changes = between(before, after)
   expect(changes?.changed.map(({ ticket }) => ticket.id)).toEqual(["e", "a"])
   expect(changes?.removed).toEqual(["d"])
   expect(changes && applied(before, changes)).toEqual(after.tickets)
   // The same board again says nothing has changed; new columns need the whole board.
-  expect(difference(after, after)).toEqual({ changed: [], removed: [] })
-  expect(difference(after, { ...after, columns: [{ key: "ready", name: "Prêt" }] })).toBeNull()
-  expect(difference(null, after)).toBeNull()
+  expect(between(after, after)).toEqual({ changed: [], removed: [] })
+  expect(between(after, { ...after, columns: [{ key: "ready", name: "Prêt" }] })).toBeNull()
+  expect(between(null, after)).toBeNull()
+  // Nothing in a card changed, and yet two of them traded places.
+  const [first, ...others] = after.tickets
+  expect(between(after, { ...after, tickets: [...others, ...(first ? [first] : [])] })).toBeNull()
 })
 
 /** A console's watch over these boards, one a reading, the last one for good. */
@@ -155,6 +162,26 @@ test("the board is published only when it has moved, and then as what moved", as
   expect(kindsOf(published)).toEqual(["board", "changes"])
   const ticket = { id: "a", column: "ready", title: "two", steps: 0 }
   expect(published[1]?.payload).toEqual({ changed: [{ after: "", ticket }], removed: [], base: 1, version: 2 })
+})
+
+test("a ticket that changed is published alone, and each is spelled once a reading to know it", async () => {
+  let spellings = 0
+  const board = (moved: string): BoardShown => ({
+    tickets: ["a", "b", "c", "d"].map((id) => {
+      const card = { id, column: "ready", title: id === "c" ? moved : id }
+      return Object.defineProperty(card, "toJSON", { value: () => ((spellings += 1), { ...card }) })
+    }),
+  })
+  const { watch, news } = watching(board("c"), board("c"), board("moved"))
+  watch.refresh()
+  expect(kindsOf(await news())).toEqual(["board"])
+  watch.refresh()
+  expect(await news(), "read again, the same").toEqual([])
+  watch.refresh()
+  expect(await news()).toMatchObject([
+    { kind: "changes", payload: { changed: [{ after: "b", ticket: { id: "c", title: "moved" } }], removed: [] } },
+  ])
+  expect(spellings).toBe(3 * 4)
 })
 
 test("an execution of a workflow that moved is said, by its id, and one that stands still is not", async () => {

@@ -33,7 +33,9 @@ const draw = (more: object = {}, action = ActionList.update) => {
   saved.workflow.mockResolvedValue(data)
   renderRouted(<ViewResourceContextProvider resource={workflows} resourceAction={action} id="w" />)
 }
+/** A node of the graph, once the page is whole: its bar is fetched apart, and may be drawn after the graph. */
 const card = async (name: RegExp) => {
+  await waitFor(() => expect(document.querySelector('[data-slot="workflow-bar"]')).not.toBeNull())
   const found = (await screen.findAllByRole("button", { name })).find((one) => one.hasAttribute("data-node-card"))
   if (!found) throw new Error(`no card ${name}`)
   return found
