@@ -85,7 +85,13 @@ export function showAs(frame: Element | null, mode: "graph" | "steps") {
   ;(mode === "graph" ? graph : steps)?.click()
 }
 
-/** The package's own « Duplicate » and « Delete », at the foot of the fields the window holds. */
+/**
+ * The package's own « Duplicate » and « Delete », at the foot of the fields the window holds. By the block the
+ * two are alone in: a node may wear either drawing as its icon, on a button of ours above them.
+ */
 export const ACTIONS = { duplicate: "lucide-copy-plus", remove: "lucide-trash-2" } as const
+const PAIR = Object.values(ACTIONS)
+  .map((drawing) => `:has(> button > .${drawing})`)
+  .join("")
 export const pressIn = (fields: Element | null, action: keyof typeof ACTIONS) =>
-  fields?.querySelector<HTMLButtonElement>(`button:has(> .${ACTIONS[action]})`)?.click()
+  fields?.querySelector<HTMLButtonElement>(`div${PAIR} > button:has(> .${ACTIONS[action]})`)?.click()

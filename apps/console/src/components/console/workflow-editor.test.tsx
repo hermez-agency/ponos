@@ -75,13 +75,14 @@ describe("the editor of a workflow", () => {
     expect(sent.nodes[2], "the others as they were").toMatchObject({ icon: "rocket", color: "blue", model: "opus" })
   })
 
-  it("duplicates and deletes from the window's header, with the package's own buttons", async () => {
-    draw()
+  // The bin is an icon like another: the one a node wears is not the package's button.
+  it.each(["rocket", "trash-2"])("duplicates and deletes a node wearing %s from the window's header, with the package's own buttons", async (icon) => {
+    draw({ nodes: nodes.map((node) => (node.id === "c" ? { ...node, icon } : node)) })
     fireEvent.click(await card(/Cut it/))
     fireEvent.click((await panel()).getByRole("button", { name: "Duplicate the node" }))
     await waitFor(() => expect(document.querySelectorAll("[data-node-id]")).toHaveLength(4))
     await waitFor(() => expect(document.querySelector("[data-workflow-window]")).not.toBeNull())
-    const drawings = () => document.querySelectorAll("[data-node-card] .lucide-rocket").length
+    const drawings = () => document.querySelectorAll(`[data-node-card] .lucide-${icon}`).length
     expect(drawings()).toBe(2)
     await (await panel()).findByRole("textbox", { name: "Title" })
     fireEvent.click((await panel()).getByRole("button", { name: "Delete this node" }))
