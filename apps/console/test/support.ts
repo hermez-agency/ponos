@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "n
 import { createServer, request } from "node:http"
 import { dirname, join } from "node:path"
 import { text as whole } from "node:stream/consumers"
+import { DatabaseSync } from "node:sqlite"
 import { pathToFileURL } from "node:url"
 
 import { afterAll } from "vitest"
@@ -37,7 +38,12 @@ const BOARDS = join(import.meta.dirname, "boards")
  * installation that crosses to this Ponos brings one of these, so none is ever written again.
  */
 export function seed(at: Home, what: "seed" | "cards" | "waiting" = "seed"): Record<string, string> & { files: number[] } {
-  execFileSync("tar", ["-xzf", join(BOARDS, `${what}.tar.gz`), "-C", dirname(dirname(at.state))])
+  const root = dirname(dirname(at.state))
+  execFileSync("tar", ["-xzf", join(BOARDS, `${what}.tar.gz`), "-C", root])
+  // A picture is named by its whole path: that of the home it was put in.
+  const board = new DatabaseSync(join(at.state, "ponos.db"))
+  board.prepare("UPDATE board_pages SET icon = replace(icon, 'file:///home/me/', ?)").run(`file://${root}/`)
+  board.close()
   return JSON.parse(readFileSync(join(BOARDS, `${what}.json`), "utf8"))
 }
 

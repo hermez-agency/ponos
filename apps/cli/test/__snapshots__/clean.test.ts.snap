@@ -58,7 +58,7 @@ exports[`what failures left is listed, then removed, and nothing somebody could 
     "cover": "",
     "created": "MOMENT",
     "edited": "MOMENT",
-    "icon": "file:///home/me/state/ponos/pictures/faa10be5dbb54104b352ad2afc8deee7.icon.png",
+    "icon": "file://HOME/state/ponos/pictures/faa10be5dbb54104b352ad2afc8deee7.icon.png",
     "id": "faa10be5dbb54104b352ad2afc8deee7",
     "properties": "{}",
     "title": "Dessins",

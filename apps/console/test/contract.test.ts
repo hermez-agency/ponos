@@ -282,10 +282,10 @@ describe("the projects, the settings and the runner", () => {
   async function sameState() {
     let state: Record<string, unknown> = {}
     const { own } = await keptBut("/api/state", (body) => {
-      const { upgrade, version, commands } = body
+      const { upgrade, version, commit, commands } = body
       state = { ...body }
-      for (const key of ["upgrade", "version", "commands"]) delete body[key]
-      return { version: String(version).split("+")[1], keys: Object.keys(upgrade ?? {}), commands: Object.values(commands ?? {}) }
+      for (const key of ["upgrade", "version", "commit", "commands"]) delete body[key]
+      return { named: /^\d+\.\d+\.\d+\+[0-9a-f]{7,}$/.test(String(version)), commit: Object.keys(commit ?? {}), keys: Object.keys(upgrade ?? {}), commands: Object.values(commands ?? {}) }
     })
     expect(own).toMatchSnapshot()
     return state

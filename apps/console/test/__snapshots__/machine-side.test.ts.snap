@@ -3958,13 +3958,6 @@ exports[`the steps of the first connection > what all of it amounts to > /api/se
       },
       {
         "fix": "",
-        "name": "claude login",
-        "ok": true,
-        "required": false,
-        "said": "salva@example.com (max)",
-      },
-      {
-        "fix": "",
         "name": "disk",
         "ok": true,
         "required": true,
@@ -4040,13 +4033,6 @@ exports[`the steps of the first connection > what all of it amounts to > /api/se
       },
       {
         "fix": "",
-        "name": "claude login",
-        "ok": true,
-        "required": false,
-        "said": "salva@example.com (max)",
-      },
-      {
-        "fix": "",
         "name": "disk",
         "ok": true,
         "required": true,
@@ -4057,8 +4043,8 @@ exports[`the steps of the first connection > what all of it amounts to > /api/se
   "model": {
     "auto": true,
     "model": "",
-    "said": "the sessions run on OpenRouter: name its slugs",
-    "state": "error",
+    "said": "",
+    "state": "ok",
   },
   "projects": {
     "known": 2,
@@ -4204,13 +4190,6 @@ exports[`the steps of the first connection > what all of it amounts to > /api/se
       },
       {
         "fix": "",
-        "name": "claude login",
-        "ok": true,
-        "required": false,
-        "said": "salva@example.com (max)",
-      },
-      {
-        "fix": "",
         "name": "disk",
         "ok": true,
         "required": true,
@@ -4221,8 +4200,8 @@ exports[`the steps of the first connection > what all of it amounts to > /api/se
   "model": {
     "auto": true,
     "model": "opus",
-    "said": "the sessions run on OpenRouter: name its slugs",
-    "state": "error",
+    "said": "",
+    "state": "ok",
   },
   "projects": {
     "known": 2,

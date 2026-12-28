@@ -54,7 +54,7 @@ exports[`an export is read back, previewed, and imported once it is confirmed > 
     "created": "MOMENT",
     "format": 1,
     "mode": "merge",
-    "ponos": "0.0.0",
+    "ponos": "VERSION",
     "secrets": {
       "config": [
         {
@@ -148,7 +148,7 @@ exports[`an export is read back, previewed, and imported once it is confirmed > 
     "created": "MOMENT",
     "format": 1,
     "mode": "merge",
-    "ponos": "0.0.0",
+    "ponos": "VERSION",
     "secrets": {
       "config": [
         {
@@ -219,7 +219,7 @@ exports[`an export is read back, previewed, and imported once it is confirmed > 
     "created": "MOMENT",
     "format": 1,
     "mode": "merge",
-    "ponos": "0.0.0",
+    "ponos": "VERSION",
     "secrets": {
       "config": [
         {

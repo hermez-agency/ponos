@@ -17,6 +17,8 @@ import type { Home } from "./support.ts"
 const DRAWN =
   /\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b|\b[0-9a-f]{12,64}\b|^[0-9a-f]{8}$|(?<![\w-])[\w-]{43}(?![\w-])|(?<![\w-])[\w-]{87}(?![\w-])|(?<="(?:short": |id":)")[0-9a-f]{8}(?=")|^[\w-]{32}$|(?<=[=/.])[\w-]{32}(?![\w-])/g
 const MOMENT = /\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:[+-]\d\d:\d\d|Z)?/g
+/** A checkout says its commit after the number no package has. */
+const VERSION = /(?<![.\d])0\.0\.0(\+[0-9a-f]{7,})?(?![.\d])/g
 /** The port a stand-in was given by the system. */
 const PORT = /(?<=127\.0\.0\.1:)[3-6]\d{4}\b/g
 const CLOCK = /\b\d\d:\d\d:\d\d\b/g
@@ -33,10 +35,12 @@ export function keptOf(value: unknown, homes: readonly Home[] = [], known: Reado
     if (!met.has(found)) met.set(found, `DRAWN-${met.size + 1}`)
     return met.get(found) ?? found
   }
+  const roots = homes.map(({ state }) => dirname(dirname(state)))
+  const places = [...roots.flatMap((at) => [[at, "HOME"], [encodeURIComponent(at), "HOME"]]), ...roots.map((at) => [dirname(at), "ABOVE"])]
   const text = (said: string): string =>
-    homes
-      .map(({ state }) => dirname(dirname(state)))
-      .reduce((left, at) => left.replaceAll(at, "HOME").replaceAll(encodeURIComponent(at), "HOME"), said)
+    places
+      .reduce((left, [at = "", name = ""]) => left.replaceAll(at, name), said)
+      .replace(VERSION, "VERSION")
       .replace(PORT, "PORT")
       .replace(MOMENT, (found) => (recent(Date.parse(found.replace(" ", "T")) / 1000) ? "MOMENT" : found))
       .replace(/(?<="seconds":)[\d.]+/g, "SECONDS")

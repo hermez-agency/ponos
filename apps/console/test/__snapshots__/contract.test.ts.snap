@@ -4426,7 +4426,7 @@ exports[`every reading answers what it answered > 200 /api/settings/folder > GET
     ],
     "folder": "HOME",
     "more": 0,
-    "parent": "/home/salva/.cache/ponos/tmp/06b23653-17b6-448a-bd71-97f36b18acc8",
+    "parent": "ABOVE",
   },
   "headers": {
     "cache-control": "no-store",
@@ -4578,7 +4578,7 @@ exports[`every reading answers what it answered > 200 /api/settings/folder?path=
     ],
     "folder": "HOME",
     "more": 0,
-    "parent": "/home/salva/.cache/ponos/tmp/06b23653-17b6-448a-bd71-97f36b18acc8",
+    "parent": "ABOVE",
   },
   "headers": {
     "cache-control": "no-store",
@@ -4682,7 +4682,7 @@ exports[`every reading answers what it answered > 200 /api/settings/folder?path=
     ],
     "folder": "HOME",
     "more": 0,
-    "parent": "/home/salva/.cache/ponos/tmp/06b23653-17b6-448a-bd71-97f36b18acc8",
+    "parent": "ABOVE",
   },
   "headers": {
     "cache-control": "no-store",
@@ -21441,11 +21441,6 @@ exports[`the projects, the settings and the runner > the state of the runner, bu
     "running": 0,
   },
   "claude": false,
-  "commit": {
-    "commit": "DRAWN-1",
-    "date": "MOMENT",
-    "subject": "chore: the browser tests open a console written in TypeScript alone",
-  },
   "credits": 0,
   "credits_at": "",
   "daemon": "stopped",
@@ -21506,11 +21501,6 @@ exports[`the projects, the settings and the runner > the state of the runner, bu
     "running": 0,
   },
   "claude": false,
-  "commit": {
-    "commit": "DRAWN-2",
-    "date": "MOMENT",
-    "subject": "chore: the browser tests open a console written in TypeScript alone",
-  },
   "credits": 0,
   "credits_at": "",
   "daemon": "running",
@@ -21598,11 +21588,6 @@ exports[`the projects, the settings and the runner > the state of the runner, bu
     "running": 0,
   },
   "claude": false,
-  "commit": {
-    "commit": "DRAWN-1",
-    "date": "MOMENT",
-    "subject": "chore: the browser tests open a console written in TypeScript alone",
-  },
   "credits": 0,
   "credits_at": "",
   "daemon": "running",
@@ -21663,11 +21648,6 @@ exports[`the projects, the settings and the runner > the state of the runner, bu
     "running": 0,
   },
   "claude": false,
-  "commit": {
-    "commit": "DRAWN-1",
-    "date": "MOMENT",
-    "subject": "chore: the browser tests open a console written in TypeScript alone",
-  },
   "credits": 4000000000,
   "credits_at": "09:06",
   "daemon": "running",
@@ -21713,6 +21693,11 @@ exports[`the projects, the settings and the runner > the state of the runner, bu
     "schedules",
     "status",
   ],
+  "commit": [
+    "commit",
+    "date",
+    "subject",
+  ],
   "keys": [
     "available",
     "current",
@@ -21731,7 +21716,7 @@ exports[`the projects, the settings and the runner > the state of the runner, bu
     "log",
     "log_path",
   ],
-  "version": "bdc290682",
+  "named": true,
 }
 `;
 
@@ -21750,6 +21735,11 @@ exports[`the projects, the settings and the runner > the state of the runner, bu
     "schedules",
     "status",
   ],
+  "commit": [
+    "commit",
+    "date",
+    "subject",
+  ],
   "keys": [
     "available",
     "current",
@@ -21768,7 +21758,7 @@ exports[`the projects, the settings and the runner > the state of the runner, bu
     "log",
     "log_path",
   ],
-  "version": "bdc290682",
+  "named": true,
 }
 `;
 
@@ -21787,6 +21777,11 @@ exports[`the projects, the settings and the runner > the state of the runner, bu
     "schedules",
     "status",
   ],
+  "commit": [
+    "commit",
+    "date",
+    "subject",
+  ],
   "keys": [
     "available",
     "current",
@@ -21805,7 +21800,7 @@ exports[`the projects, the settings and the runner > the state of the runner, bu
     "log",
     "log_path",
   ],
-  "version": "bdc290682",
+  "named": true,
 }
 `;
 
@@ -21824,6 +21819,11 @@ exports[`the projects, the settings and the runner > the state of the runner, bu
     "schedules",
     "status",
   ],
+  "commit": [
+    "commit",
+    "date",
+    "subject",
+  ],
   "keys": [
     "available",
     "current",
@@ -21842,6 +21842,6 @@ exports[`the projects, the settings and the runner > the state of the runner, bu
     "log",
     "log_path",
   ],
-  "version": "bdc290682",
+  "named": true,
 }
 `;
