@@ -1,5 +1,4 @@
 import * as React from "react"
-import { useLocation, useRouter } from "@tanstack/react-router"
 import { ArrowLeft, Check, CircleDot, LoaderCircle, Pencil, Play, Trash2, TriangleAlert } from "lucide-react"
 import { toast } from "sonner"
 import {
@@ -19,16 +18,16 @@ import {
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { addressWith } from "@/lib/address"
 import { api } from "@/lib/api"
 import { counted, useT } from "@/lib/i18n"
 import { canAct } from "@/lib/role"
 import { cn } from "@/lib/utils"
-import { hearDrawn, measureUnder, nodeButton, NOTHING, openPoint, readDrawn, showAs, type Drawn } from "@/lib/workflow-package"
+import { measureUnder, nodeButton, NOTHING, openPoint, type Drawn } from "@/lib/workflow-package"
 import { linkProblems, MOST_NODES, nodeProblems, REFUSED_LINKS } from "@/lib/workflow-problems"
 import { toldWorkflow } from "@/lib/workflow-words"
-import { OPENED_NODE, workflowHref, workflowRunHref, workflowsHref, workflowUpdateHref, type WorkflowItem } from "@/resources/workflows"
+import { workflowHref, workflowRunHref, workflowsHref, workflowUpdateHref, type WorkflowItem } from "@/resources/workflows"
 
+import { CANVAS, FRAME, useWorkflowFrame } from "./workflow-frame"
 import { NodeIcon, nodeAccent, nodeFooter } from "./workflow-look"
 import { NodeExtras, NodeWindow, OpenedContext } from "./workflow-window"
 
@@ -40,8 +39,7 @@ import { NodeExtras, NodeWindow, OpenedContext } from "./workflow-window"
  *
  * - the bar takes the place of the page's header, of the form's fields and of the package's own « Save »; it is
  *   the form's (`EditorBar`, its `formInputs`), read as well as changed;
- * - the node that is opened is in the address (`&node=<id>`), pushed as a schedule's panel is: a link opens it,
- *   Back closes it (`useOpenedInAddress`);
+ * - the node that is opened is in the address, and in its window on a phone too (`workflow-frame.tsx`);
  * - what keeps the workflow from being launched is said in the bar, from the draft, and leads to the node.
  *
  * What the package has no option for is asked of the page it draws, in one place: `lib/workflow-package.ts`. */
@@ -99,78 +97,14 @@ function DraftIcon({ node }: { node: WorkflowNodeData }) {
   return <NodeIcon node={node} />
 }
 
-/* The graph's frame fills the screen under the bar; what the page says below it has its room kept. */
 const Graph = workflowView<WorkflowItem>({
   nodeIcon: (node) => <DraftIcon key={node.id} node={node} />,
   nodeAccent,
   nodeFooter,
   extraNodeFields: NodeExtras,
   nodeFrame: NodeWindow,
-  canvasClassName: "h-[max(24rem,calc(100dvh-var(--workflow-top,12rem)-var(--workflow-below,1.5rem)))]",
+  canvasClassName: CANVAS,
 })
-
-/* -- the node in the address --------------------------------------------------- */
-
-const said = (search: string, parameter: string) => new URLSearchParams(search).get(parameter) ?? ""
-
-/**
- * Keeps the opened node and the address saying the same. Whichever moved is followed by the other: a node opened
- * is pushed, one gone to from it replaces it — not a step to go back through — and closing it is Back, or takes it
- * out of an address that came with it.
- */
-function useOpenedInAddress(frame: React.RefObject<HTMLElement | null>, drawn: Drawn, shown: string, close: () => void) {
-  const router = useRouter()
-  const { history } = router
-  const page = said(useLocation().searchStr, "view")
-  // The browser's address, which is there at once, not the one the router draws after it: Back pressed in between
-  // would be an address that never changed, and the window would stay.
-  const asked = React.useSyncExternalStore(history.subscribe, () => said(history.location.search, OPENED_NODE))
-  const last = React.useRef({ shown: "", asked: "" })
-  const pushed = React.useRef(false)
-  /** The node our own Back takes out of the address, until the browser has: that is not somebody asking. */
-  const leaving = React.useRef("")
-  const closer = React.useRef(close)
-  React.useLayoutEffect(() => {
-    closer.current = close
-  })
-  const { mode, order } = drawn
-  React.useEffect(() => {
-    const write = (node: string) => {
-      const { pathname, search } = history.location
-      if (!asked) pushed.current = true
-      last.current = { shown, asked: node }
-      const to = addressWith(pathname, search, { [OPENED_NODE]: node })
-      void router.navigate({ to, replace: asked !== "", resetScroll: false })
-    }
-    // Once this has settled: a copy opened as its original closes, a phone's list left for the window.
-    const timer = window.setTimeout(() => {
-      // Another page's address already, whose page is being fetched: nothing of it is about this one.
-      if (said(history.location.search, "view") !== page) return
-      if (leaving.current && leaving.current === asked) return
-      leaving.current = ""
-      if (!asked) pushed.current = false
-      const before = last.current
-      if (shown !== before.shown) {
-        last.current = { shown, asked }
-        if (shown === asked) return
-        if (shown || !pushed.current) return write(shown)
-        pushed.current = false
-        leaving.current = asked
-        history.back()
-      } else if (asked !== before.asked) {
-        // Not drawn yet: asked again when it is.
-        if (asked && asked !== shown && !mode) return
-        last.current = { shown, asked }
-        if (asked === shown) return
-        if (!asked) return closer.current()
-        const button = order.includes(asked) ? nodeButton(frame.current, asked) : null
-        if (button) button.click()
-        else write("")
-      }
-    }, 0)
-    return () => window.clearTimeout(timer)
-  }, [shown, asked, page, mode, order, frame, router, history])
-}
 
 /* -- the page around the graph --------------------------------------------------- */
 
@@ -183,64 +117,30 @@ interface Editing {
 }
 const EditingContext = React.createContext<Editing>({ drawn: NOTHING, open: () => {}, openAt: () => {}, setSave: () => {} })
 
-const same = (one: Drawn, other: Drawn) => JSON.stringify(one) === JSON.stringify(other)
-
 export function WorkflowEditor({ below }: { below?: React.ReactNode }) {
-  const frame = React.useRef<HTMLDivElement>(null)
   const [draft] = React.useState(() => new Draft())
-  const [drawn, setDrawn] = React.useState(NOTHING)
-  React.useLayoutEffect(() => {
-    if (!frame.current) return
-    const { current } = frame
-    const read = () => setDrawn((held) => ((next) => (same(held, next) ? held : next))(readDrawn(current)))
-    read()
-    return hearDrawn(current, read)
-  }, [])
-
-  const [shown, setShown] = React.useState("")
-  const closer = React.useRef<() => void>(() => {})
-  useOpenedInAddress(frame, drawn, shown, () => closer.current())
-
-  /* On a phone the package lists the steps, and opens one in place: the window it draws over the graph alone is
-   * what a ticket opens in there too, the whole screen. So the graph is shown for as long as the window covers it. */
-  const [fromSteps, setFromSteps] = React.useState(false)
-  const lastShown = React.useRef("")
-  React.useLayoutEffect(() => {
-    if (shown) lastShown.current = shown
-    else if (fromSteps) {
-      setFromSteps(false)
-      showAs(frame.current, "steps")
-      requestAnimationFrame(() => nodeButton(frame.current, lastShown.current)?.focus())
-    }
-  }, [shown, fromSteps])
+  const { frame, drawn, show, inWindow, isInWindow, open } = useWorkflowFrame()
 
   const [save, setSave] = React.useState<() => void>()
   const opened = React.useMemo(
     () => ({
-      show: (id: string, close: () => void) => {
-        closer.current = close
-        setShown(id)
-        return () => setShown((held) => (held === id ? "" : held))
-      },
-      inWindow: () => {
-        setFromSteps(true)
-        showAs(frame.current, "graph")
-      },
+      show,
+      inWindow,
       openCopy: () => {
         draft.onNew = (id) => nodeButton(frame.current, id)?.click()
       },
       save: drawn.unsaved ? save : undefined,
     }),
-    [draft, save, drawn.unsaved]
+    [draft, save, drawn.unsaved, frame, show, inWindow]
   )
   const editing = React.useMemo(
     () => ({
       drawn,
-      open: (id: string) => nodeButton(frame.current, id)?.click(),
+      open,
       openAt: (point: number) => openPoint(frame.current, point),
       setSave: (next: (() => void) | undefined) => setSave(() => next),
     }),
-    [drawn]
+    [drawn, frame, open]
   )
 
   return (
@@ -250,14 +150,13 @@ export function WorkflowEditor({ below }: { below?: React.ReactNode }) {
           <div
             ref={frame}
             data-slot="workflow-editor"
-            data-in-window={fromSteps || undefined}
+            data-in-window={isInWindow || undefined}
             className={cn(
+              FRAME,
               // Said in the bar: the package's « Save », its « Unsaved changes » and its points to check.
-              "[&>[role=group]]:pb-0 [&>[role=group]>details]:hidden [&>[role=group]>div>div>button]:hidden [&>[role=group]>div>div>span[role=status]]:hidden",
+              "[&>[role=group]>details]:hidden [&>[role=group]>div>div>button]:hidden [&>[role=group]>div>div>span[role=status]]:hidden",
               // First on their line: the window of a node is over the end of it.
               "[&>[role=group]>div>button:has(>.lucide-undo-2,>.lucide-redo-2)]:order-first",
-              // The graph under a phone's window is not what was left for it.
-              "data-in-window:[&_[data-type]]:invisible",
               below ? "mb-6 [--workflow-below:8rem]" : ""
             )}
           >

@@ -30,6 +30,7 @@ import {
   lines,
   PROJECTLESS_ID,
   said,
+  STATUS,
   trim,
   trimEnd,
   WORKFLOW_COLORS,
@@ -40,7 +41,8 @@ import { stamp } from "./clock.ts"
 import type { Database } from "./database.ts"
 import { NotFound } from "./errors.ts"
 import { list, record } from "./json.ts"
-import { workflowRuns, workflows, workflowSteps } from "./schema.ts"
+import { tickets, workflowRuns, workflows, workflowSteps } from "./schema.ts"
+import { getTicket } from "./tickets.ts"
 
 const LONGEST_NAME = 120
 const LONGEST_TEXT = 20_000
@@ -56,12 +58,27 @@ export interface Graph {
 }
 
 export type Workflow = Omit<typeof workflows.$inferSelect, "graph"> & { graph: Graph }
-export type WorkflowRun = Omit<typeof workflowRuns.$inferSelect, "graph" | "given"> & { graph: Graph }
+/** `resumed` is the execution this one takes up again, and the step it began at. */
+export type WorkflowRun = Omit<typeof workflowRuns.$inferSelect, "graph" | "given"> & {
+  graph: Graph
+  resumed: { run: string; node: string } | null
+}
 /** What a node is handed, by the name of what it comes from. */
 export type NodeResult = readonly [name: string, result: string]
 /** An execution the daemon has to advance, and what its launch was given. */
 export type GoingRun = WorkflowRun & { given: NodeResult[] }
-export type WorkflowStep = Omit<typeof workflowSteps.$inferSelect, "run">
+/**
+ * When a step began and ended, and what asking its condition cost — a prompt's cost is its
+ * ticket's. `workflow_steps` has no column for them, and none is added: a migration ends the way
+ * back to the Python version, which is still promised. They are kept in the `graph` of the
+ * execution, beside its nodes and its links, the only two things read of it there.
+ */
+export interface StepFacts {
+  started: string
+  ended: string
+  cost: number
+}
+export type WorkflowStep = Omit<typeof workflowSteps.$inferSelect, "run"> & StepFacts
 
 function objects(value: unknown): Record<string, unknown>[] {
   return Array.isArray(value) ? value.flatMap((one) => (typeof one === "object" && one ? [{ ...one }] : [])) : []
@@ -78,6 +95,17 @@ function graphOf(text: string): Graph {
       target: said(edge["target"]),
     })),
   }
+}
+
+/** The facts an execution keeps of its steps, by node. */
+function factsOf(text: string): Map<string, StepFacts> {
+  const [steps = {}] = objects([record(text)?.["steps"]])
+  return new Map(
+    Object.entries(steps).map(([node, kept]) => {
+      const [{ started, ended, cost } = {}] = objects([kept])
+      return [node, { started: said(started), ended: said(ended), cost: typeof cost === "number" ? cost : 0 }]
+    }),
+  )
 }
 
 /** What a node is called: its title, or the first line of its text. */
@@ -167,7 +195,8 @@ export function getWorkflow(board: Database, id: string): Workflow | null {
 }
 
 function runOf({ given: _given, graph, ...row }: typeof workflowRuns.$inferSelect): WorkflowRun {
-  return { ...row, graph: graphOf(graph) }
+  const [{ run, node } = {}] = objects([record(graph)?.["resumed"]])
+  return { ...row, graph: graphOf(graph), resumed: run ? { run: said(run), node: said(node) } : null }
 }
 
 export function getWorkflowRun(board: Database, id: string): WorkflowRun | null {
@@ -207,12 +236,21 @@ export function lastRunOf(board: Database, schedule: string): WorkflowRun | null
   return row ? runOf(row) : null
 }
 
-/** The tickets made by the executions a schedule launched. */
+/** The executions that took this one up again, the latest first. */
+export function resumptionsOf(board: Database, { id, workflow }: WorkflowRun): WorkflowRun[] {
+  const which = and(eq(workflowRuns.workflow, workflow), sql`json_extract(${workflowRuns.graph}, '$.resumed.run') = ${id}`)
+  const rows = board.read((orm) =>
+    orm.select().from(workflowRuns).where(which).orderBy(desc(workflowRuns.created_at), desc(sql`rowid`)).all(),
+  )
+  return rows.map(runOf)
+}
+
+/** The tickets made by the executions a schedule launched: one resumed names those it kept again. */
 export function ticketsOfSchedule(board: Database, schedule: string): string[] {
   const which = and(eq(workflowRuns.schedule, schedule.replaceAll("-", "")), eq(workflowSteps.made, true))
   const rows = board.read((orm) =>
     orm
-      .select({ ticket: workflowSteps.ticket })
+      .selectDistinct({ ticket: workflowSteps.ticket })
       .from(workflowSteps)
       .innerJoin(workflowRuns, eq(workflowRuns.id, workflowSteps.run))
       .where(which)
@@ -233,16 +271,49 @@ export function goingWorkflows(board: Database): GoingRun[] {
   const rows = board.read((orm) =>
     orm.select().from(workflowRuns).where(going).orderBy(desc(workflowRuns.created_at), desc(sql`rowid`)).all(),
   )
-  return rows.map((row) => {
-    const given = list(row.given).filter(Array.isArray).map(([name, result]): NodeResult => [said(name), said(result)])
-    return { ...runOf(row), given }
-  })
+  return rows.map((row) => ({ ...runOf(row), given: givenOf(row.given) }))
+}
+
+function givenOf(text: string): NodeResult[] {
+  return list(text).filter(Array.isArray).map(([name, result]) => [said(name), said(result)])
+}
+
+/**
+ * Every execution under way, and a text that changes whenever something its page shows does: a
+ * step that moved, or its ticket. What the console watches rather than have each page ask.
+ */
+export function goingStandings(board: Database): Map<string, string> {
+  const rows = board.read((orm) =>
+    orm
+      .select({
+        run: workflowRuns.id,
+        facts: sql<string>`coalesce(json_extract(${workflowRuns.graph}, '$.steps'), '')`,
+        step: workflowSteps.status,
+        ticket: tickets.status,
+        edited: tickets.edited_at,
+        cost: tickets.cost,
+      })
+      .from(workflowRuns)
+      .leftJoin(workflowSteps, eq(workflowSteps.run, workflowRuns.id))
+      .leftJoin(tickets, eq(tickets.id, workflowSteps.ticket))
+      .where(eq(workflowRuns.status, "running"))
+      .orderBy(asc(workflowRuns.id), asc(workflowSteps.node))
+      .all(),
+  )
+  const found = new Map<string, string>()
+  for (const { run, ...stands } of rows) found.set(run, `${found.get(run) ?? ""}${JSON.stringify(stands)}`)
+  return found
 }
 
 /** Where each node of an execution stands, by node. */
 export function workflowStepsOf(board: Database, run: string): Map<string, WorkflowStep> {
-  const rows = board.read((orm) => orm.select().from(workflowSteps).where(eq(workflowSteps.run, run)).all())
-  return new Map(rows.map(({ run: _run, ...step }) => [step.node, step]))
+  const { rows, facts } = board.read((orm) => ({
+    rows: orm.select().from(workflowSteps).where(eq(workflowSteps.run, run)).all(),
+    facts: factsOf(orm.select().from(workflowRuns).where(eq(workflowRuns.id, run)).get()?.graph ?? ""),
+  }))
+  return new Map(
+    rows.map(({ run: _run, ...step }) => [step.node, { ...step, ...(facts.get(step.node) ?? { started: "", ended: "", cost: 0 }) }]),
+  )
 }
 
 /** The nodes whose taken link leads to that one; null while one leading there is unsettled. */
@@ -269,6 +340,25 @@ export function carriedTo(graph: Graph, steps: ReadonlyMap<string, WorkflowStep>
     }
   }
   return found
+}
+
+/**
+ * What reaches a node, as the tickets ended. One no prompt comes before — the first, or what a
+ * condition leads to from it — is handed what the launch was given.
+ */
+export function reaching(
+  board: Database,
+  run: Pick<GoingRun, "graph" | "given">,
+  steps: ReadonlyMap<string, WorkflowStep>,
+  node: string,
+): { results: readonly NodeResult[]; given: boolean } {
+  const sources = carriedTo(run.graph, steps, node)
+  if (sources.length === 0) return { results: run.given, given: true }
+  const results = sources.map((source): NodeResult => {
+    const ticket = getTicket(board, steps.get(source.id)?.ticket ?? "")
+    return [nodeTitle(source), ticket?.result || ticket?.pull_request || ""]
+  })
+  return { results, given: false }
 }
 
 // -- the graph as it is written ----------------------------------------------
@@ -449,10 +539,18 @@ export function launchWorkflow(
 const isGoing = (id: string) => and(eq(workflowRuns.id, id), eq(workflowRuns.status, "running"))
 
 /** Write where a node stands; false, and nothing written, once the execution is over. */
-export function keepWorkflowStep(board: Database, run: string, { node, ...stands }: WorkflowStep): boolean {
+export function keepWorkflowStep(
+  board: Database,
+  run: string,
+  { node, started, ended, cost, ...stands }: WorkflowStep,
+): boolean {
   return board.write((orm) => {
-    if (!orm.select().from(workflowRuns).where(isGoing(run)).get()) return false
+    const going = orm.select().from(workflowRuns).where(isGoing(run)).get()
+    if (!going) return false
     orm.update(workflowSteps).set(stands).where(and(eq(workflowSteps.run, run), eq(workflowSteps.node, node))).run()
+    const steps = Object.fromEntries(factsOf(going.graph).set(node, { started, ended, cost }))
+    const graph = JSON.stringify({ ...record(going.graph), steps })
+    orm.update(workflowRuns).set({ graph }).where(eq(workflowRuns.id, run)).run()
     return true
   })
 }
@@ -466,6 +564,76 @@ export function endWorkflowRun(
 ): boolean {
   const ended = { status, note, detail, ended_at: stamp() }
   return board.write((orm) => Number(orm.update(workflowRuns).set(ended).where(isGoing(id)).run().changes) > 0)
+}
+
+// -- taking an execution up again ----------------------------------------------
+
+const isSettled = ({ status }: WorkflowStep) => status === "done" || status === "skipped"
+
+/** The steps that run again when one does: it, and all it may lead to. */
+export function rewoundFrom({ edges }: Graph, node: string): Set<string> {
+  const found = new Set([node])
+  for (const at of found) {
+    for (const { source, target } of edges) if (source === at) found.add(target)
+  }
+  return found
+}
+
+/**
+ * Where the steps of an execution that is over stand by now: the ticket it was waiting for goes
+ * on without it, and one that is done since is a result like the others.
+ */
+function standing(board: Database, run: string): Map<string, WorkflowStep> {
+  const steps = workflowStepsOf(board, run)
+  for (const step of steps.values()) {
+    if (isSettled(step) || !step.ticket || getTicket(board, step.ticket)?.status !== STATUS.done) continue
+    Object.assign(step, { status: "done", made: true, output: NEXT })
+  }
+  return steps
+}
+
+/**
+ * The steps an execution may be taken up again at, in their order: the ones it had reached, once
+ * it is stopped or failed. The last is where it came to a halt.
+ */
+export function resumableAt(board: Database, { id, graph, status }: WorkflowRun): string[] {
+  if (status === "running" || status === "done") return []
+  const steps = standing(board, id)
+  const isReached = (node: string) => {
+    const coming = takenTo(graph, steps, node)
+    return coming !== null && (coming.length > 0 || !graph.edges.some(({ target }) => target === node))
+  }
+  return orderedNodes(graph).flatMap((node) => (isReached(node.id) ? [node.id] : []))
+}
+
+/**
+ * Take an execution that is over up again at one of its steps: a new one, on the same frozen
+ * graph, with what the steps before had given — the old one stays as it ended.
+ */
+export function resumeWorkflowRun(board: Database, id: string, node: string): { id: string; name: string } {
+  const row = board.read((orm) => orm.select().from(workflowRuns).where(eq(workflowRuns.id, id)).get())
+  if (!row) throw new NotFound(`no workflow execution with id ${id}`)
+  const old = runOf(row)
+  if (old.status === "running") throw new Invalid("this execution is still going: stop it first")
+  if (old.status === "done") throw new Invalid("this execution went to its end: launch the workflow again")
+  const at = old.graph.nodes.find((one) => one.id === node)
+  if (!at) throw new Invalid("this execution has no such step")
+  if (!resumableAt(board, old).includes(node)) throw new Invalid(`this execution never reached the step “${nodeTitle(at)}”`)
+  const [again, steps, run] = [rewoundFrom(old.graph, node), standing(board, id), newId()]
+  const kept = [...steps.values()].filter((step) => !again.has(step.node) && isSettled(step))
+  const facts = Object.fromEntries(kept.map(({ node: its, started, ended, cost }) => [its, { started, ended, cost }]))
+  board.write((orm) => {
+    const { workflow, name, project, schedule, ticket, given } = row
+    const graph = JSON.stringify({ ...old.graph, resumed: { run: id, node }, steps: facts })
+    const its = { id: run, workflow, name, project, graph, schedule, ticket, given }
+    orm.insert(workflowRuns).values({ ...its, status: "running", created_at: stamp() }).run()
+    for (const { id: each } of old.graph.nodes) orm.insert(workflowSteps).values({ run, node: each }).run()
+    for (const { node: each, status, ticket: made, output, reason } of kept) {
+      const which = and(eq(workflowSteps.run, run), eq(workflowSteps.node, each))
+      orm.update(workflowSteps).set({ status, ticket: made, made: made !== "", output, reason }).where(which).run()
+    }
+  })
+  return { id: run, name: row.name }
 }
 
 // -- which way a condition goes -----------------------------------------------
@@ -482,6 +650,51 @@ export function quotedResult(text: string): string {
   const whole = trim(text)
   const cut = length(whole) > LONGEST_CARRIED ? `${trimEnd(head(whole, LONGEST_CARRIED))}\n[…]` : whole
   return lines(cut.replaceAll("</", String.raw`<\/`)).map((line) => `> ${line}`).join("\n") || "> —"
+}
+
+/** The mission a step's ticket is born with: its text, then what reached it, under the words that announce it. */
+export function stepMission(text: string, announced: string, results: readonly NodeResult[]): string {
+  const quoted = results.map(([name, result]) => `**${name}**\n\n${quotedResult(result)}`)
+  return [trim(text), ...(quoted.length > 0 ? [CARRIED, announced, ...quoted] : [])].join("\n\n")
+}
+const CARRIED = "---"
+
+/** The same, read back: every line of a result is quoted, so the last rule is the one that announces them. */
+function sentTo(mission: string): Pick<StepTexts, "brief" | "context"> {
+  const at = mission.lastIndexOf(`\n\n${CARRIED}\n\n`)
+  const carried = at < 0 ? [] : [...mission.slice(at).matchAll(/^\*\*(.+)\*\*\n\n((?:> .*(?:\n|$))+)/gm)]
+  if (carried.length === 0) return { brief: mission, context: [] }
+  const context = carried.map(([, name = "", quoted = ""]) => ({ name, text: unquoted(quoted) }))
+  return { brief: mission.slice(0, at), context }
+}
+
+const unquoted = (quoted: string) => trim(quoted.replaceAll(/^> /gm, "").replaceAll(String.raw`<\/`, "</"))
+
+/** What a step was asked, was handed by the ones before, and gave: "" and none before its turn. */
+export interface StepTexts {
+  brief: string
+  context: { name: string; text: string }[]
+  result: string
+}
+
+/** The texts of one step, read apart from where it stands: a result may be long. Null when it is not there. */
+export function workflowStepTexts(board: Database, id: string, node: string): StepTexts | null {
+  const row = board.read((orm) => orm.select().from(workflowRuns).where(eq(workflowRuns.id, id)).get())
+  if (!row) return null
+  const run = { ...runOf(row), given: givenOf(row.given) }
+  const [steps, found] = [workflowStepsOf(board, id), run.graph.nodes.find((one) => one.id === node)]
+  const step = steps.get(node)
+  if (!found || !step) return null
+  const brief = trim(said(found["text"]))
+  if (found.type === "prompt") {
+    // What was sent is what its ticket says: a mission may have been written over since.
+    const ticket = step.ticket ? getTicket(board, step.ticket) : null
+    if (!ticket) return { brief, context: [], result: "" }
+    return { ...sentTo(ticket.mission), result: ticket.result || ticket.pull_request }
+  }
+  const isAsked = step.started !== "" || step.status === "done" || step.status === "failed"
+  const handed = isAsked ? reaching(board, run, steps, node).results : []
+  return { brief, context: handed.map(([name, text]) => ({ name, text: unquoted(quotedResult(text)) })), result: "" }
 }
 
 /** What the model may answer, by its key: the output it stands for, and what it means. */

@@ -21,8 +21,8 @@ import { projectsOnce } from "@/resources/projects"
  * The graph is the package's `workflowView()` (`workflow-editor.tsx`): the form of a
  * new workflow or of one being changed saves it with the name and the project; an
  * execution shows the same view over the copy it was launched with, each node wearing
- * where it stands. Running it is the daemon's (`workflow_runs.py`): the page only asks,
- * and reads again while it goes.
+ * where it stands (`workflow-run.tsx`). Running it is the daemon's (`workflow-runs.ts`):
+ * the page only asks, and reads again when the stream says that it moved.
  */
 
 export const WORKFLOWS = "workflows"
@@ -161,6 +161,13 @@ export const workflows = createViewResource<WorkflowItem, WorkflowWrite>(WORKFLO
   },
 })
 
+/** The graph has no word for a node stopped under way: drawn as one at work, which the page then corrects. */
+const drawnRun = (run: WorkflowRun): WorkflowRunItem => {
+  const stopped = run.steps.find(({ status }) => status === "stopped")?.node
+  const nodes = run.nodes.map((node) => (node.id === stopped ? { ...node, status: "running" as const } : node))
+  return { ...run, nodes, "@id": `/api/workflow-runs/${run.id}`, "@type": WORKFLOW_RUNS }
+}
+
 export const workflowRuns = createViewResource<WorkflowRunItem>(WORKFLOW_RUNS, {
   name: "Executions",
   path: "/api/workflow-runs",
@@ -168,12 +175,9 @@ export const workflowRuns = createViewResource<WorkflowRunItem>(WORKFLOW_RUNS, {
   titleField: "name",
   permissions: { export: false, create: false, update: false, delete: false },
   repository: {
-    getItem: async ({ id }) => {
-      const run = await api.workflowRun(String(id))
-      return { data: { ...run, "@id": `/api/workflow-runs/${run.id}`, "@type": WORKFLOW_RUNS } as never }
-    },
+    getItem: async ({ id }) => ({ data: drawnRun(await api.workflowRun(String(id))) as never }),
   },
-  views: { read: { fullWidth: true, components: { view: lazy("WorkflowRunPage") } } },
+  views: { read: { fullWidth: true, components: { view: lazy("WorkflowRunPage"), navigation: NoHeader } } },
 })
 
 export const workflowsHref = () => generateLinkByResource({ resource: workflows, resourceAction: ActionList.list })

@@ -20,9 +20,8 @@ import { randomUUID } from "node:crypto"
 import { rmSync } from "node:fs"
 import { join } from "node:path"
 
-import { allowedModel, firstLine, flat, head, publicId, STATUS, titleOf, trim } from "@ponos/core"
+import { allowedModel, firstLine, flat, head, publicId, STATUS, titleOf } from "@ponos/core"
 import {
-  carriedTo,
   createTicket,
   decisionOf,
   decisionPrompt,
@@ -32,13 +31,14 @@ import {
   goingWorkflows,
   keepWorkflowStep,
   logFile,
-  type NodeResult,
   nodeSettings,
   nodeTitle,
   orderedNodes,
   privateDir,
-  quotedResult,
+  reaching,
+  stamp,
   stateDir,
+  stepMission,
   takenTo,
   type TicketRecord,
   type WorkflowNode,
@@ -118,7 +118,7 @@ class Advance {
         step.status = "skipped"
         if (!this.#keep(step)) return
       } else if (node.type === "prompt") {
-        Object.assign(step, { status: "running", ticket: randomUUID().replaceAll("-", "") })
+        Object.assign(step, { status: "running", started: stamp(), ticket: randomUUID().replaceAll("-", "") })
         if (!this.#keep(step) || !this.#follow(node, step)) return
       } else if (!(await this.#decide(node, step))) return
     }
@@ -134,7 +134,7 @@ class Advance {
   /** End the execution on the node that cannot go on; false, which is what its callers hand back. */
   #stop(step: WorkflowStep, note: string, detail: string): false {
     const { board, say } = this.#desk
-    step.status = "failed"
+    Object.assign(step, { status: "failed", ended: stamp() })
     if (this.#keep(step) && endWorkflowRun(board, this.#run.id, "failed", { note, detail })) {
       say(`  ! workflow ${this.#run.name} stopped — ${note} ${detail}`.trimEnd())
     }
@@ -152,45 +152,37 @@ class Advance {
     if (!ticket) return this.#stop(step, "ticket-deleted", nodeTitle(node))
     if (ticket.status === STATUS.cancelled) return this.#stop(step, "ticket-cancelled", publicId(ticket) || titleOf(ticket))
     if (ticket.status !== STATUS.done) return true
-    Object.assign(step, { status: "done", output: "next" })
+    Object.assign(step, { status: "done", ended: stamp(), output: "next" })
     return this.#keep(step)
-  }
-
-  /**
-   * What reaches a node, as the tickets ended. One no prompt comes before — the first, or what
-   * a condition leads to from it — is handed what the launch was given.
-   */
-  #reaching(node: string): { results: readonly NodeResult[]; given: boolean } {
-    const sources = carriedTo(this.#run.graph, this.#steps, node)
-    if (sources.length === 0) return { results: this.#run.given, given: true }
-    const results = sources.map((source): NodeResult => {
-      const ticket = getTicket(this.#desk.board, this.#steps.get(source.id)?.ticket ?? "")
-      return [nodeTitle(source), ticket?.result || ticket?.pull_request || ""]
-    })
-    return { results, given: false }
   }
 
   #create(node: WorkflowNode, id: string): TicketRecord {
     const { board, masking, say, voice } = this.#desk
-    const { results, given } = this.#reaching(node.id)
-    const quoted = results.map(([name, result]) => `**${name}**\n\n${quotedResult(result)}`)
-    const context = quoted.length > 0 ? ["---", voice.say(given ? "workflow-given" : "workflow-context"), ...quoted] : []
+    const { results, given } = reaching(board, this.#run, this.#steps, node.id)
+    const announced = voice.say(given ? "workflow-given" : "workflow-context")
     const ticket = createTicket(board, masking.mask(nodeTitle(node)), {
       id,
       project: this.#run.project,
       status: STATUS.ready,
-      mission: masking.mask([trim(String(node["text"])), ...context].join("\n\n")),
+      mission: masking.mask(stepMission(String(node["text"]), announced, results)),
       ...nodeSettings(node),
     })
     say(`  ✳ ${publicId(ticket)} — created by the workflow ${this.#run.name}, ready`)
     return ticket
   }
 
-  /** Ask which way a condition goes; left pending while nothing new may be started. */
+  /**
+   * Ask which way a condition goes; left pending while nothing new may be started, and while it
+   * is asked: a daemon killed then asks again. That it began is what tells it is under way.
+   */
   async #decide(node: WorkflowNode, step: WorkflowStep): Promise<boolean> {
     const desk = this.#desk
     const { config, masking } = desk
     if (nowSeconds() < step.retry_at || desk.isPaused() || (await desk.underReserve())) return true
+    if (!step.started) {
+      step.started = stamp()
+      if (!this.#keep(step)) return false
+    }
     const light = config.runner.classify_model
     const short = this.#run.id.slice(0, 8)
     const cwd = join(stateDir(), "scratch", `workflow-${short}-${randomUUID().slice(0, 8)}`)
@@ -198,7 +190,7 @@ class Advance {
     try {
       privateDir(cwd)
       outcome = await paid(desk, "", {
-        prompt: decisionPrompt(node, this.#reaching(node.id).results),
+        prompt: decisionPrompt(node, reaching(desk.board, this.#run, this.#steps, node.id).results),
         cwd,
         log: logFile(stateDir(), `workflow-${short}`),
         model: allowedModel(light),
@@ -211,16 +203,20 @@ class Advance {
     } finally {
       rmSync(cwd, { recursive: true, force: true })
     }
+    step.cost += outcome.cost
     // A quota or a sign-in gone is no try of this node: it waits, like all that would start now.
     holdCredits(desk, outcome)
-    if (outOfCredit(desk, outcome)) return true
+    if (outOfCredit(desk, outcome)) {
+      step.started = ""
+      return this.#keep(step)
+    }
     if (!outcome.ok) {
       Object.assign(step, { tries: step.tries + 1, retry_at: nowSeconds() + RETRY })
       return step.tries < TRIES ? this.#keep(step) : this.#stop(step, "model-failed", nodeTitle(node))
     }
     const chosen = decisionOf(node, outcome.answer)
     if (!chosen) return this.#stop(step, "answer-invalid", masking.mask(head(flat(outcome.answer), 300)))
-    Object.assign(step, { status: "done", output: chosen.output, reason: masking.mask(chosen.reason) })
+    Object.assign(step, { status: "done", ended: stamp(), output: chosen.output, reason: masking.mask(chosen.reason) })
     return this.#keep(step)
   }
 }

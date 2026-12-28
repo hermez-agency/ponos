@@ -88,13 +88,34 @@ export const WorkflowStep = z.object({
   node: z.string(),
   title: z.string(),
   type: z.enum(["prompt", "if", "switch"]),
-  status: z.enum(["pending", "running", "done", "failed", "skipped"]),
+  kind: z.string().describe("The type of its ticket, or the one it is to be born with; empty while nobody knows."),
+  status: z.enum(["pending", "running", "done", "failed", "skipped", "stopped"]).describe("`stopped`: under way when its execution was stopped."),
   ticket: z.string().describe("The id of the ticket a prompt node became; empty before its turn."),
   public_id: z.string(),
   ticket_status: z.string().describe("The ticket's status, as the board keys it: what a running node waits on."),
+  waits: z.enum(["", "answer", "unblock", "review", "paused", "turn"]).describe("What a running node waits for: an answer to its question, a ticket blocked otherwise, a review, a ticket set aside, or only its turn. Empty while it works."),
+  seconds: z.number().nullable().describe("How long it took, or has taken by this answer; null when nobody kept it."),
+  cost: z.number().describe("In dollars: its ticket's, or what asking its condition cost."),
   chosen: z.string().describe("The output an if or a switch went by: \"yes\", \"no\", an output's name or \"default\"."),
   reason: z.string(),
+  kept: z.boolean().describe("Its result was kept from the execution this one takes up again."),
+  replays: z.array(z.string()).optional().describe("The nodes that would run again, itself first, if the execution were taken up at this one; absent when it cannot be."),
 })
+
+export const WorkflowStepTexts = z.object({
+  brief: z.string().describe("What the node was asked: the mission of its ticket, without what was handed to it."),
+  context: z.array(z.object({ name: z.string(), text: z.string() })).describe("What it was handed, by the name of what it comes from."),
+  result: z.string().describe("The result of its ticket, or its pull request; empty for a condition."),
+}).describe("What one step of an execution was sent, and gave.")
+
+export const WorkflowTied = z.object({
+  id: z.string(),
+  status: z.enum(["running", "done", "failed", "stopped"]),
+  created: z.string(),
+  ended: z.string(),
+  node: z.string().describe("The node the later of the two began again at."),
+  title: z.string(),
+}).describe("An execution this one takes up again, or that took it up.")
 
 export const WorkflowSourceTicket = z.object({
   id: z.string(),
@@ -119,11 +140,15 @@ export const WorkflowRun = z.object({
   detail: z.string(),
   created: z.string(),
   ended: z.string(),
+  seconds: z.number().describe("From its launch to its end, or to this answer."),
+  cost: z.number().describe("In dollars, what its own steps cost: not those it kept from another."),
   nodes: z.array(WorkflowNode).describe("The graph as it was at the launch, each node with where it stands."),
   edges: z.array(WorkflowEdge),
   steps: z.array(WorkflowStep).describe("The same nodes, in the order they are reached."),
   ticket: WorkflowSourceTicket.optional().describe("Only when it was launched from a ticket."),
   schedule: WorkflowSourceSchedule.optional().describe("Only when a schedule launched it."),
+  resumed_from: WorkflowTied.optional().describe("Only when it takes another up again."),
+  resumed_by: z.array(WorkflowTied).optional().describe("Those that took it up again, the latest first; absent when there is none."),
 })
 
 export const Workflows = z.object({

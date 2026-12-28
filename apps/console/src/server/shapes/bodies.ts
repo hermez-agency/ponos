@@ -135,6 +135,10 @@ export const Read = z.looseObject({
   id: z.int().nullable().optional(),
 })
 
+export const Resumed = z.looseObject({
+  node: z.string().default("").describe("The step it begins again at."),
+})
+
 export const Role = z.looseObject({
   role: z.string().default(""),
 })

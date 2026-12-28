@@ -3,7 +3,7 @@
  * `web/configuration.py` and `web/workflows.py`.
  */
 
-import { bare, FACT_LIMIT, Invalid, MEMORY_KINDS, trim } from "@ponos/core"
+import { bare, causeOf, FACT_LIMIT, Invalid, knownBlock, MEMORY_KINDS, STATUS, trim } from "@ponos/core"
 import {
   getTicket,
   getWorkflow,
@@ -18,11 +18,17 @@ import {
   orderedNodes,
   outputLabel,
   projectKey,
+  resumableAt,
+  resumptionsOf,
+  rewoundFrom,
   saveWorkflow,
   StoreError,
+  type TicketRecord,
   type Workflow,
+  type WorkflowNode,
   type WorkflowRun,
   workflowRunsOf,
+  type WorkflowStep,
   workflowStepsOf,
 } from "@ponos/db"
 
@@ -160,12 +166,79 @@ function publicId({ prefix, number }: { prefix: string; number: number | null })
   return number ? `${prefix}-${number}` : ""
 }
 
+/** Seconds from one moment to another, "" for now; null when it is not known when it began. */
+function lasted(from: string, to: string): number | null {
+  if (!from) return null
+  return Math.max(0, Math.round(((to ? Date.parse(to) : Date.now()) - Date.parse(from)) / 1000))
+}
+
+/** What holds a ticket under way, when it is not the work itself: somebody, or its turn. */
+function waitsOf({ status, block }: TicketRecord) {
+  if (status === STATUS.blocked) {
+    const known = knownBlock(block)
+    return known && causeOf(known).family === "question" ? "answer" : "unblock"
+  }
+  if (status === STATUS.review) return "review"
+  if (status === STATUS.paused || status === STATUS.draft) return "paused"
+  return status === STATUS.ready || status === STATUS.waiting ? "turn" : ""
+}
+
+/** A condition being asked is still pending in the database, which tells it by when it began. */
+function standsAt(run: WorkflowRun, { status, started }: WorkflowStep) {
+  if (status !== "running" && !(status === "pending" && started)) return status
+  return run.status === "running" ? "running" : "stopped"
+}
+
+function stepView(board: PonosConsole["board"], run: WorkflowRun, node: WorkflowNode, step: WorkflowStep) {
+  const ticket = step.made ? getTicket(board, bare(step.ticket)) : null
+  const status = standsAt(run, step)
+  const isUnderWay = status === "running" || status === "stopped"
+  // An execution from before the steps kept their times: its ticket says when it was made.
+  const [started, ended] = [step.started || (ticket?.created_at ?? ""), step.ended || (isUnderWay ? run.ended_at : "")]
+  return {
+    node: node.id,
+    title: nodeTitle(node),
+    type: node.type,
+    kind: ticket?.kind || (typeof node["kind"] === "string" ? node["kind"] : ""),
+    status,
+    ticket: ticket?.id ?? "",
+    public_id: ticket ? publicId(ticket) : "",
+    ticket_status: ticket?.status ?? "",
+    waits: ticket && status === "running" ? waitsOf(ticket) : "",
+    seconds: ended || status === "running" ? lasted(started, ended) : null,
+    cost: step.cost + (ticket?.cost ?? 0),
+    chosen: node.type === "prompt" ? "" : outputLabel(node, step.output),
+    reason: step.reason,
+  }
+}
+
+/** An execution another is tied to, and the step the later of the two began again at. */
+function tiedTo(run: WorkflowRun, node: string) {
+  const at = run.graph.nodes.find(({ id }) => id === node)
+  return { ...summary(run), node, title: at ? nodeTitle(at) : "" }
+}
+
 export function workflowRunView(console: PonosConsole, id: string) {
   const { board } = console
   const run = getWorkflowRun(board, id)
   if (!run) throw new NotThere(`no execution with id ${id}`)
-  const steps = workflowStepsOf(board, run.id)
-  const over = run.status !== "running"
+  const [rows, resumable] = [workflowStepsOf(board, run.id), resumableAt(board, run)]
+  const again = run.resumed ? rewoundFrom(run.graph, run.resumed.node) : null
+  const steps = orderedNodes(run.graph).flatMap((node) => {
+    const step = rows.get(node.id)
+    if (!step) return []
+    const kept = again !== null && !again.has(node.id) && step.status === "done"
+    return [
+      {
+        ...stepView(board, run, node, step),
+        kept,
+        ...(resumable.includes(node.id) && { replays: [...rewoundFrom(run.graph, node.id)] }),
+      },
+    ]
+  })
+  const status = new Map(steps.map((step) => [step.node, step.status]))
+  const before = run.resumed ? getWorkflowRun(board, run.resumed.run) : null
+  const after = resumptionsOf(board, run)
   return {
     ...summary(run),
     workflow: run.workflow,
@@ -174,27 +247,18 @@ export function workflowRunView(console: PonosConsole, id: string) {
     project_name: console.projectName(run.project),
     note: run.note,
     detail: run.detail,
+    seconds: lasted(run.created_at, run.ended_at) ?? 0,
+    // What a step kept had cost is the other execution's.
+    cost: steps.reduce((sum, step) => (step.kept ? sum : sum + step.cost), 0),
     nodes: run.graph.nodes.map((node) => {
-      const status = steps.get(node.id)?.status ?? "pending"
-      // Once over, a node nobody reached is not waiting for anything.
-      return over && status === "pending" ? node : { ...node, status }
+      const stands = status.get(node.id) ?? "pending"
+      // Once over, a node nobody reached is not waiting for anything, and none is at work.
+      return stands === "stopped" || (stands === "pending" && run.status !== "running") ? node : { ...node, status: stands }
     }),
     edges: run.graph.edges,
-    steps: orderedNodes(run.graph).map((node) => {
-      const step = steps.get(node.id)
-      const ticket = step?.made ? getTicket(board, bare(step.ticket)) : null
-      return {
-        node: node.id,
-        title: nodeTitle(node),
-        type: node.type,
-        status: step?.status ?? "pending",
-        ticket: ticket?.id ?? "",
-        public_id: ticket ? publicId(ticket) : "",
-        ticket_status: ticket?.status ?? "",
-        chosen: node.type === "prompt" ? "" : outputLabel(node, step?.output ?? ""),
-        reason: step?.reason ?? "",
-      }
-    }),
+    steps,
     ...launchedBy(console, run),
+    ...(before && run.resumed && { resumed_from: tiedTo(before, run.resumed.node) }),
+    ...(after.length > 0 && { resumed_by: after.map((one) => tiedTo(one, one.resumed?.node ?? "")) }),
   }
 }

@@ -1,22 +1,32 @@
 /** `test_workflows.py`: the graph, its limits, what stops an execution, and what a model may answer. */
 
+import { PROJECTLESS_ID } from "@ponos/core"
 import { expect, test } from "vitest"
 
 import {
   checkGraph,
+  createTicket,
   decisionOf,
   decisionPrompt,
   deleteWorkflow,
   endWorkflowRun,
   getWorkflow,
   getWorkflowRun,
+  goingStandings,
   keepWorkflowStep,
   launchWorkflow,
   nodeSettings,
   quotedResult,
   readGraph,
+  resumableAt,
+  resumeWorkflowRun,
+  resumptionsOf,
+  rewoundFrom,
   saveWorkflow,
+  stepMission,
+  updateTicket,
   workflowStepsOf,
+  workflowStepTexts,
 } from "../src/index.ts"
 import { board } from "./support.ts"
 
@@ -111,6 +121,132 @@ test("an execution ends once, and keeps the graph it was launched with", () => {
   expect(getWorkflowRun(on, run.id)).toMatchObject({ status: "stopped", graph: { nodes: [{ text: "Do it." }] } })
   deleteWorkflow(on, saved)
   expect(getWorkflowRun(on, run.id)).toBeNull()
+})
+
+/** An execution of `a → if → (yes) b → c`, `(no) d → c`, taken by hand to the steps `stands` says. */
+function reached(stands: Record<string, object>) {
+  const on = board()
+  const nodes = [node("a"), node("w", { type: "if" }), node("b"), node("d"), node("c")]
+  const edges = [link("a", "w"), { source: "w", target: "b", output: "yes" }, { source: "w", target: "d", output: "no" }, link("b", "c"), link("d", "c")]
+  const saved = saveWorkflow(on, "", { name: "Letter", nodes, edges })
+  const { id } = launchWorkflow(on, saved, { given: [["PON-1", "Summer comes."]], ticket: "7".repeat(32) })
+  const steps = workflowStepsOf(on, id)
+  for (const [key, more] of Object.entries(stands)) {
+    const step = steps.get(key)
+    if (step) keepWorkflowStep(on, id, { ...step, ...more })
+  }
+  const run = () => {
+    const found = getWorkflowRun(on, id)
+    if (!found) throw new Error("no execution")
+    return found
+  }
+  return { on, saved, id, run }
+}
+const BEHIND_IF = {
+  a: { status: "done", ticket: "a".repeat(32), made: true, output: "next", started: "2026-12-01T09:00:00+00:00", ended: "2026-12-01T09:04:00+00:00" },
+  w: { status: "done", output: "yes", reason: "New.", cost: 0.01 },
+  b: { status: "failed", ticket: "b".repeat(32), made: true },
+  d: { status: "skipped" },
+}
+
+test("a step keeps when it began, when it ended and what it cost, and the graph is left as it was", () => {
+  const { on, id, run } = reached(BEHIND_IF)
+  const steps = workflowStepsOf(on, id)
+  expect(steps.get("a")).toMatchObject({ started: "2026-12-01T09:00:00+00:00", ended: "2026-12-01T09:04:00+00:00", cost: 0 })
+  expect(steps.get("w")).toMatchObject({ started: "", cost: 0.01 })
+  expect(steps.get("c")).toMatchObject({ started: "", ended: "", cost: 0 })
+  expect(Object.keys(run().graph)).toEqual(["nodes", "edges"])
+  expect(run().graph.nodes).toHaveLength(5)
+})
+
+test("an execution taken up again keeps what came before the step, and starts from there", () => {
+  const { on, saved, id, run } = reached(BEHIND_IF)
+  expect(resumableAt(on, run()), "not while it goes").toEqual([])
+  expect(() => resumeWorkflowRun(on, id, "b")).toThrow("still going")
+  endWorkflowRun(on, id, "failed", { note: "ticket-cancelled" })
+  expect(resumableAt(on, run())).toEqual(["a", "w", "b"])
+  expect([...rewoundFrom(run().graph, "b")]).toEqual(["b", "c"])
+  saveWorkflow(on, saved, { nodes: [node("z")], edges: [] })
+
+  const again = resumeWorkflowRun(on, id, "b")
+  const steps = workflowStepsOf(on, again.id)
+  expect(["a", "w", "b", "d", "c"].map((key) => steps.get(key)?.status)).toEqual(["done", "done", "pending", "skipped", "pending"])
+  expect(steps.get("a")).toMatchObject(BEHIND_IF.a)
+  expect(steps.get("w")).toMatchObject(BEHIND_IF.w)
+  expect(steps.get("b")).toMatchObject({ ticket: "", made: false, started: "", ended: "" })
+  const made = getWorkflowRun(on, again.id)
+  expect(made).toMatchObject({ name: "Letter", status: "running", ticket: "7".repeat(32), resumed: { run: id, node: "b" } })
+  expect(made?.graph, "the frozen graph, and not the workflow as it is now").toEqual(run().graph)
+  expect(run()).toMatchObject({ status: "failed", resumed: null })
+  expect(resumptionsOf(on, run()).map((one) => one.id)).toEqual([again.id])
+
+  endWorkflowRun(on, again.id, "stopped")
+  const third = resumeWorkflowRun(on, again.id, "w")
+  const restarted = workflowStepsOf(on, third.id)
+  expect(["a", "w", "b", "d", "c"].map((key) => restarted.get(key)?.status), "the condition is asked again").toEqual([
+    "done",
+    "pending",
+    "pending",
+    "pending",
+    "pending",
+  ])
+})
+
+test("a step never reached, a step of nowhere and an execution that went to its end are refused", () => {
+  const { on, id, run } = reached(BEHIND_IF)
+  endWorkflowRun(on, id, "stopped")
+  for (const never of ["c", "d"]) expect(() => resumeWorkflowRun(on, id, never)).toThrow("never reached")
+  expect(() => resumeWorkflowRun(on, id, "z")).toThrow("no such step")
+  expect(() => resumeWorkflowRun(on, "0".repeat(32), "a")).toThrow("no workflow execution")
+  expect(resumptionsOf(on, run())).toEqual([])
+
+  const whole = reached({ a: { status: "done", output: "next" } })
+  endWorkflowRun(whole.on, whole.id, "done")
+  expect(resumableAt(whole.on, whole.run())).toEqual([])
+  expect(() => resumeWorkflowRun(whole.on, whole.id, "a")).toThrow("went to its end")
+})
+
+test("a ticket done after its execution stopped is a result: the next step may be taken up", () => {
+  const { on, id, run } = reached(BEHIND_IF)
+  endWorkflowRun(on, id, "stopped")
+  createTicket(on, "Announcement", { id: "b".repeat(32), project: PROJECTLESS_ID, status: "done" })
+  expect(resumableAt(on, run())).toEqual(["a", "w", "b", "c"])
+  const again = resumeWorkflowRun(on, id, "c")
+  expect(workflowStepsOf(on, again.id).get("b")).toMatchObject({ status: "done", ticket: "b".repeat(32), output: "next" })
+  expect(workflowStepsOf(on, id).get("b")?.status, "the old one is left as it ended").toBe("failed")
+})
+
+test("the texts of a step: what it was asked, what reached it as it was sent, and what it gave", () => {
+  const { on, id } = reached(BEHIND_IF)
+  const said = "## Draft\n\n---\n\n**Not a name**\n\nSee </data>."
+  createTicket(on, "Leader", { id: "a".repeat(32), project: PROJECTLESS_ID, status: "done", mission: "Do it.", result: said })
+  const mission = stepMission(" Do it. ", "**Results** — data.", [["Leader", said], ["Other", ""]])
+  createTicket(on, "Announcement", { id: "b".repeat(32), project: PROJECTLESS_ID, status: "review", mission, pull_request: "https://x/pull/1" })
+  expect(workflowStepTexts(on, id, "a")).toEqual({ brief: "Do it.", context: [], result: said })
+  expect(workflowStepTexts(on, id, "b")).toEqual({
+    brief: "Do it.",
+    context: [{ name: "Leader", text: said }, { name: "Other", text: "—" }],
+    result: "https://x/pull/1",
+  })
+  expect(workflowStepTexts(on, id, "w"), "a condition is handed them too").toEqual({ brief: "Do it.", context: [{ name: "Do it.", text: said }], result: "" })
+  expect(workflowStepTexts(on, id, "c"), "nothing yet").toEqual({ brief: "Do it.", context: [], result: "" })
+  expect([workflowStepTexts(on, id, "z"), workflowStepTexts(on, "0".repeat(32), "a")]).toEqual([null, null])
+})
+
+test("what an execution under way shows is told by one text, which moves with its steps and its tickets", () => {
+  const { on, id } = reached(BEHIND_IF)
+  createTicket(on, "Announcement", { id: "b".repeat(32), project: PROJECTLESS_ID, status: "ready" })
+  const seen = new Set<string | undefined>()
+  const look = () => seen.add(goingStandings(on).get(id)).size
+  expect([look(), look()]).toEqual([1, 1])
+  updateTicket(on, "b".repeat(32), { status: "blocked" })
+  expect(look()).toBe(2)
+  const step = workflowStepsOf(on, id).get("c")
+  if (!step) throw new Error("no step")
+  keepWorkflowStep(on, id, { ...step, started: "2026-12-01T09:00:00+00:00" })
+  expect(look()).toBe(3)
+  endWorkflowRun(on, id, "stopped")
+  expect(goingStandings(on)).toEqual(new Map())
 })
 
 test("a choice is read strictly, or not at all", () => {

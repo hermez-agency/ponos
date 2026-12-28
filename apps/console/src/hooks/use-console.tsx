@@ -18,6 +18,7 @@ import type {
   RunnerState,
   SyncEvent,
   Ticket,
+  WorkflowsEvent,
 } from "@/lib/types"
 import { publishAgui } from "@/lib/agui"
 import { useBoardFeed } from "./use-board-feed"
@@ -141,6 +142,9 @@ const relayed = {
   schedules: (event: { read?: boolean }) => {
     if (event?.read) window.dispatchEvent(new CustomEvent("ponos:schedules"))
   },
+
+  // Executions of workflows that moved: the page of one of them reads it again.
+  workflows: (event: WorkflowsEvent) => window.dispatchEvent(new CustomEvent("ponos:workflows", { detail: event.runs })),
 
   // A turn of the conversation, as AG-UI: for the panel's `useChat`.
   agui: (event: AguiEvent) => publishAgui(event.event, event.thread),

@@ -16,16 +16,29 @@ test("an execution goes to its end by the branch its if chose", async ({ page })
 
   const run = page.locator('[data-slot="workflow-run"]')
   await expect(run).toHaveAttribute("data-status", "done", { timeout: 90_000 })
-  const steps = page.locator('[data-slot="workflow-step"]')
-  await expect(steps).toHaveCount(4)
-  await expect(steps.filter({ hasText: "Write the post" })).toHaveAttribute("data-status", "done")
-  await expect(steps.filter({ hasText: "Write the memo" })).toHaveAttribute("data-status", "skipped")
-  await expect(steps.filter({ hasText: "Does the note" })).toContainText("The text announces a release.")
-  // A ticket for each prompt that ran, linked; none for the one that did not.
-  await expect(steps.filter({ hasText: "Draft the note" }).getByRole("link")).toBeVisible()
-  await expect(steps.filter({ hasText: "Write the memo" }).getByRole("link")).toHaveCount(0)
-  // The same on the graph itself.
-  await expect(page.locator('[data-status="skipped"]').first()).toBeVisible()
+  // On the graph, and nowhere else: where each stands, and the way out of the if.
+  const node = (id: string) => page.locator(`[data-node-id="${id}"]`)
+  await expect(page.locator("[data-node-id]")).toHaveCount(4)
+  await expect(node("c").locator('[data-status="done"]')).toBeVisible()
+  await expect(node("d").locator('[data-status="skipped"]')).toBeVisible()
+  await expect(node("b")).toContainText("→ Yes")
+  await expect(node("a").locator('[data-slot="workflow-step-cost"]')).toHaveText(/\$0\.0/)
+  await expect(page.locator('[data-slot="workflow-run-progress"]')).toHaveText("3 of 3 steps")
+  await expect(page.locator('[data-slot="workflow-run-hand"]')).toContainText("Launched by hand")
+
+  // A step opened: why it chose, then what a ticket was handed and gave; none for the one that did not run.
+  await nodeOf(page, /Does the note/).click()
+  const window = windowOf(page)
+  await expect(window.locator('[data-slot="workflow-step-choice"]')).toContainText("The text announces a release.")
+  await window.getByRole("button", { name: "Next node" }).click()
+  await expect(window.locator('[data-slot="workflow-step-brief"]')).toContainText("Write the post.")
+  await expect(window.locator('[data-slot="workflow-step-context"]')).toContainText("Draft the note")
+  await expect(window.locator('[data-slot="workflow-step-result"]')).toContainText("Version 2 is out.")
+  await expect(window.locator('[data-slot="workflow-step-ticket"]')).toBeVisible()
+  await window.getByRole("button", { name: "Next node" }).click()
+  await expect(window.locator('[data-slot="workflow-step"]')).toHaveAttribute("data-status", "skipped")
+  await expect(window.locator('[data-slot="workflow-step-ticket"]')).toHaveCount(0)
+  await window.press("Escape")
   if (process.env.PONOS_CAPTURES) {
     await page.screenshot({ path: `${process.env.PONOS_CAPTURES}/workflow-run.png`, fullPage: true })
     await page.setViewportSize({ width: 375, height: 812 })
@@ -166,6 +179,72 @@ async function written(page: Page, name: string, more: object = {}): Promise<str
   expect(answer.ok()).toBe(true)
   return (await answer.json()).id
 }
+
+test("an execution is followed until it fails, resumed at the step that failed, and goes to its end", async ({ page }) => {
+  test.setTimeout(180_000)
+  await page.setViewportSize({ width: 1600, height: 900 })
+  // The stand-in session asks a question the first time it is sent this, and answers the second.
+  const text = `Write the post. ask-once-${Date.now().toString(36)}`
+  const id = await written(page, "Taken up again", { text, kind: "writing" })
+  const reads: string[] = []
+  page.on("request", (request) => {
+    if (/\/api\/workflow-runs\/\w+$/.test(request.url())) reads.push(request.url())
+  })
+  await page.goto(`/?view=console/workflows/read/${id}`)
+  await page.locator('[data-slot="workflow-launch"]').click()
+
+  // Never reloaded: what follows arrives by the console's stream.
+  const run = page.locator('[data-slot="workflow-run"]')
+  const node = (name: string) => page.locator(`[data-node-id="${name}"]`)
+  await expect(run).toHaveAttribute("data-status", "running")
+  await expect(node("a").locator('[data-status="done"]')).toBeVisible({ timeout: 45_000 })
+  await expect(node("c")).toContainText("Waits for your answer", { timeout: 45_000 })
+  await expect(page.locator('[data-slot="workflow-run-bar"]').getByRole("status")).toHaveText("Waiting for you")
+  // Nothing moves while it waits, and nothing is asked.
+  const read = reads.length
+  await page.waitForTimeout(4000)
+  expect(reads.length).toBe(read)
+  await capture(page, "execution-waits")
+
+  await page.locator('[data-slot="workflow-run-waits"]').getByRole("button", { name: "Open the step" }).click()
+  const window = windowOf(page)
+  await expect(window.locator('[data-slot="workflow-step-state"]')).toContainText("It waits for your answer")
+  await expect(window.locator('[data-slot="workflow-step-act"]')).toHaveAttribute("href", /&tab=discussion$/)
+  await expect(window.locator('[data-slot="workflow-step-resume"]')).toHaveCount(0)
+
+  // Its ticket is cancelled, elsewhere: the execution stops on it, before our eyes.
+  const { steps } = await (await page.request.get(`/api/workflow-runs/${reads.at(-1)?.split("/").at(-1)}`)).json()
+  const { ticket } = steps.find((step: { node: string }) => step.node === "c")
+  const cancelled = await page.request.post(`/api/tickets/${ticket}/status`, { headers: { "X-Ponos": "1" }, data: { column: "cancelled" } })
+  expect(cancelled.ok(), await cancelled.text()).toBe(true)
+  await expect(run).toHaveAttribute("data-status", "failed", { timeout: 30_000 })
+  await expect(window.locator('[data-slot="workflow-step-state"]')).toContainText("The execution stopped here")
+  await capture(page, "execution-failed")
+
+  await window.getByRole("button", { name: "Resume at this step" }).click()
+  const asked = page.locator('[data-slot="workflow-resume"]')
+  await expect(asked).toContainText("Write the post")
+  await expect(asked).not.toContainText("Draft the note")
+  await expect(page.locator('[data-slot="workflow-resume-warning"]')).toContainText("a message already sent is sent twice")
+  const failed = page.url().replace(/&node=.*/, "")
+  await page.getByRole("dialog").or(page.getByRole("alertdialog")).getByRole("button", { name: "Resume", exact: true }).click()
+
+  // Another execution, which kept what was done and says which it resumes.
+  await expect(page).not.toHaveURL(failed)
+  await expect(page.locator('[data-slot="workflow-run-from"]')).toContainText("at “Write the post”")
+  await expect(node("a")).toContainText("Kept")
+  await expect(node("b")).toContainText("Kept")
+  await expect(run).toHaveAttribute("data-status", "done", { timeout: 60_000 })
+  await expect(node("c")).not.toContainText("Kept")
+  await capture(page, "execution-resumed")
+
+  // Each leads to the other, and the failed one stays as it ended.
+  await page.locator('[data-slot="workflow-run-from"]').getByRole("link").click()
+  await expect(run).toHaveAttribute("data-status", "failed")
+  await expect(page.locator('[data-slot="workflow-run-by"]')).toContainText("Finished")
+  await page.locator('[data-slot="workflow-run-by"]').getByRole("link").click()
+  await expect(run).toHaveAttribute("data-status", "done")
+})
 
 test("a node opens in the window beside the graph, which the address names", async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 })

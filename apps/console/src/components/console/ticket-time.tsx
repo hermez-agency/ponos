@@ -20,7 +20,7 @@ function useSaid() {
 }
 
 /** The current second, ticking only while `on`: a stopped clock does not wake the page. */
-function useNow(on: boolean): number {
+export function useNow(on: boolean): number {
   const [now, setNow] = React.useState(() => Date.now())
   React.useEffect(() => {
     if (!on) return

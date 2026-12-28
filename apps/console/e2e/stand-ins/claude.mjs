@@ -48,6 +48,14 @@ if (prompt.includes("say what kind of ticket it is")) {
 if (prompt.includes("You choose the way one step of a workflow goes")) {
   await finish(JSON.stringify({ choice: "yes", reason: "The text announces a release." }), 0.001)
 }
+// A step that asks the first time, whatever ticket it is, and is written the second: named by its
+// text, so that a test run again asks again.
+const [asking] = /ask-once-\w+/.exec(prompt) ?? []
+if (asking && !existsSync(join(homedir(), asking))) {
+  writeFileSync(join(homedir(), asking), "1")
+  const lines = ["DONE: nothing", "WHY: the date is not in the note", "CATEGORY: question", "QUESTION: Which day is it out?", "MODE: free"]
+  await finish([...lines, "RESULT: blocked — which day is it out?"].join("\n"), 0.02)
+}
 if (prompt.includes("RESULT: ok")) {
   writeFileSync("ANSWER.md", "Version 2 is out.\n")
   await finish("RESULT: ok — written", 0.01)
