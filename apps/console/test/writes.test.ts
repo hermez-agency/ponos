@@ -171,6 +171,8 @@ describe("the memory", () => {
     await served.post("/api/memories", { text: " " }, 400)
     await served.post("/api/memories", { text: "x", kind: "poem" }, 400)
     await served.post("/api/memories", { text: "x", scope: 3 }, 400)
+    // The last one written comes first, to the second: the change is given one of its own.
+    await new Promise((later) => setTimeout(later, 1000))
     await served.ask("PUT", "/api/memories/1", { body: { text: "Le dépôt se teste avec pnpm 10.", kind: "reference", scope: "" } })
     await served.ask("PUT", "/api/memories/1", { body: { text: "Partout" } }, 400)
     await served.ask("PUT", "/api/memories/99", { body: { text: "x" } }, 400)

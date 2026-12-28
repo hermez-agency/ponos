@@ -3,8 +3,9 @@
 L'inventaire de tout le Python de Ponos, et ce qu'est devenue chaque ligne. **Le portage est fini, et la page ne
 bouge plus** : PON-883 a retiré le Python du dépôt, avec `scripts/parity.py`, qui la relisait dans le code.
 
-**Le dernier commit Python** : `2509c964a0ee6d90d64f9944e6abdebe39511d96` (28/12/2026), le tag `v1.1.0`. Un chemin
-de cette page s'y lit : `git show v1.1.0:src/ponos/<module>.py`. L'inventaire de départ était celui de
+**La dernière version Python** : `2509c964a0ee6d90d64f9944e6abdebe39511d96` (28/12/2026), le tag `v1.1.0`. Un chemin
+de cette page s'y lit : `git show v1.1.0:src/ponos/<module>.py`. Un seul commit a encore touché le Python après elle, sans
+être publié : `9cc2e10751096e402c15bcd48acaf8de319ec063` (#898, OpenRouter seul), fait aussi dans la version Node. L'inventaire de départ était celui de
 `01a0b70ed855073d620c5946ea14898dae2f0a0c` (24/12/2026, PON-866).
 
 - **État** : `porté`, ou `ne se porte pas` ;

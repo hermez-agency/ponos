@@ -263,7 +263,7 @@ arrière sont dans `notes/site-separe-2026-12.md`.
   Ne pas la laisser en *In review* : toutes les autres PR du dépôt attendent derrière elle.
 - **Un tag de version n'a pas de `v`** : `2.0.0`. Les `v…` sont ceux du Python, et une installation encore en
   Python les suit : n'en pose plus jamais un.
-- **Le code Python est au tag `v1.1.0`**, son dernier commit. Un en-tête qui nomme un module `.py` parle de lui :
+- **Le code Python est au tag `v1.1.0`**, sa dernière version. Un en-tête qui nomme un module `.py` parle de lui :
   `git show v1.1.0:src/ponos/<module>.py`. Une installation qui l'exécute encore passe à Node avec lui, et suit
   `main` par `packaging/build.sh` : ce chemin, `packaging/setup.sh` et `packaging/node.txt` ne se déplacent pas.
 - **Les « cardona » qui restent sont voulus.** Par décision Hermez,

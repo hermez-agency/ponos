@@ -72,8 +72,8 @@ wider than a module: `notes/reecriture-typescript/architecture.md` — why it is
 the console and the daemon talk — and `notes/reecriture-typescript/passage.md`, how a version is
 packed, installed and tried.
 
-Ponos was in Python until its last `v1` release, and the tag `v1.1.0` is the last commit that holds
-it: a header that names a `.py` names a module there (`git show v1.1.0:src/ponos/tether.py`).
+Ponos was in Python until its last `v1` release, and the tag `v1.1.0` is that release:
+a header that names a `.py` names a module there (`git show v1.1.0:src/ponos/tether.py`).
 `notes/reecriture-typescript/parite.md`, in French, is the inventory of what was ported, and of what
 differs and why. An installation that still runs it moves by
 [Moving from Python to Node](guide/python-to-node.md): `packaging/build.sh`, `packaging/setup.sh` and

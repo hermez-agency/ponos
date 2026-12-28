@@ -10870,6 +10870,8 @@ export interface components {
             installed?: boolean;
             /** @description For the CLI only: what to run in a terminal to install it. */
             install?: string;
+            /** @description For the CLI only: the provider left in use while nobody is signed in, empty for none. */
+            kept?: string;
         };
         Repository: {
             name: string;

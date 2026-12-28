@@ -11,7 +11,7 @@ avec sa raison.
 - **Node 24.15 ou plus**, SQLite par `node:sqlite`, sans module natif à compiler.
 - `core` et `chat` sont partagés avec Ponos Chat par une **dépendance git figée sur un commit**,
   sans npm ni release.
-- Le Python était le produit livré jusqu'à la bascule ; PON-883 l'a retiré, et son dernier commit est le tag `v1.1.0`. Ce
+- Le Python était le produit livré jusqu'à la bascule ; PON-883 l'a retiré, et sa dernière version est le tag `v1.1.0`. Ce
   que cette page dit des comparaisons avec lui décrit le portage : ses réponses sont gardées en instantanés.
 
 ## Le découpage
