@@ -1037,6 +1037,7 @@ export const FRENCH: Record<string, string> = {
   "The schedule could not be saved": "La récurrence n'a pas pu être enregistrée",
   // The search over the list, as the projects have theirs.
   "Search a schedule": "Chercher une récurrence",
+  "Search a workflow": "Chercher un workflow",
   "On or paused": "Actives et en pause",
   on: "active",
   "No schedule matches": "Aucune récurrence ne correspond",
@@ -2292,6 +2293,11 @@ export const FRENCH: Record<string, string> = {
   "by a session": "par une session",
   "Journal": "Journal",
   "Workflows": "Workflows",
+  // Said by the header, which is drawn before the page has fetched its own French.
+  "Prompts chained into tickets, each handed the result of the one before.":
+    "Des prompts enchaînés en tickets, chacun recevant le résultat du précédent.",
+  "New workflow": "Nouveau workflow",
+  "Edit the workflow": "Modifier le workflow",
   "This address does not match any page.": "Cette adresse ne correspond à aucune page.",
   "Breadcrumb": "Fil d’Ariane",
   "Create — {{name}}": "Créer — {{name}}",

@@ -8,6 +8,12 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/?token=e2e")
 })
 
+/** From the list, a new workflow begun from nothing, or from a model by its id. */
+async function begin(page: Page, start: string) {
+  await page.getByRole("link", { name: "New workflow" }).or(page.getByRole("button", { name: "New workflow" })).first().click()
+  await page.locator(`[data-start="${start}"]`).click()
+}
+
 test("an execution goes to its end by the branch its if chose", async ({ page }) => {
   test.setTimeout(120_000)
   await page.goto("/?view=console/workflows/list")
@@ -87,7 +93,7 @@ test("a recurrence is told to launch a workflow, and launches it", async ({ page
 
 test("a step is given its ticket's settings, which moving and renaming it keep", async ({ page }) => {
   await page.goto("/?view=console/workflows/list")
-  await page.getByRole("link", { name: "New workflow" }).or(page.getByRole("button", { name: "New workflow" })).first().click()
+  await begin(page, "blank")
   await page.getByRole("textbox", { name: "Name" }).fill("Invitations")
   await page.getByRole("button", { name: "Add a node: Prompt" }).click()
   await page.getByRole("textbox", { name: "Text" }).fill("Invite six people.")
@@ -131,7 +137,7 @@ test("a step is given its ticket's settings, which moving and renaming it keep",
 
 test("a workflow is drawn, saved, refused at the launch while unfinished, and deleted", async ({ page }) => {
   await page.goto("/?view=console/workflows/list")
-  await page.getByRole("link", { name: "New workflow" }).or(page.getByRole("button", { name: "New workflow" })).first().click()
+  await begin(page, "blank")
   await page.getByRole("textbox", { name: "Name" }).fill("Weekly digest")
   await page.getByRole("button", { name: "Add a node: Prompt" }).click()
   if (process.env.PONOS_CAPTURES) await page.screenshot({ path: `${process.env.PONOS_CAPTURES}/workflow-new.png`, fullPage: true })
@@ -145,9 +151,10 @@ test("a workflow is drawn, saved, refused at the launch while unfinished, and de
   await card.locator('[data-slot="workflow-launch"]').click()
   await expect(page.getByText("has no text")).toBeVisible()
   if (process.env.PONOS_CAPTURES) await page.screenshot({ path: `${process.env.PONOS_CAPTURES}/workflow-list.png`, fullPage: true })
-  await card.getByRole("button", { name: "Remove" }).or(card.getByRole("link", { name: "Remove" })).click()
-  const asked = page.getByRole("dialog", { name: "Delete the workflow" })
-  await asked.getByRole("button", { name: "Continue" }).click()
+  await card.getByRole("button", { name: /^More actions/ }).click()
+  await page.getByRole("menuitem", { name: "Delete" }).click()
+  const asked = page.getByRole("alertdialog", { name: "Delete “Weekly digest”?" })
+  await asked.getByRole("button", { name: "Delete the workflow" }).click()
   await expect(card).toHaveCount(0)
 })
 
@@ -161,7 +168,7 @@ const capture = async (page: Page, name: string) => {
 }
 
 /** A workflow of the test's own, written as one from before the icons is: without any. */
-async function written(page: Page, name: string, more: object = {}): Promise<string> {
+async function written(page: Page, name: string, more: object = {}, its: object = {}): Promise<string> {
   const nodes = [
     { id: "a", type: "prompt", title: "Draft the note", text: "Draft the release note.", model: "sonnet", effort: "high" },
     { id: "b", type: "if", text: "Does it announce a release?" },
@@ -175,10 +182,112 @@ async function written(page: Page, name: string, more: object = {}): Promise<str
   ]
   // In the project of the workflows already there, whose tickets the daemon beside runs.
   const project = "0000000000000000000000000000f00d"
-  const answer = await page.request.post("/api/workflows", { headers: { "X-Ponos": "1" }, data: { name, project, nodes, edges } })
+  const answer = await page.request.post("/api/workflows", { headers: { "X-Ponos": "1" }, data: { name, project, nodes, edges, ...its } })
   expect(answer.ok()).toBe(true)
   return (await answer.json()).id
 }
+
+/* The list: its cards, what a new workflow starts from, and the search. */
+
+const LIST = "/?view=console/workflows/list"
+const WEBSITE = "0000000000000000000000000000f00e"
+const cardOf = (page: Page, name: string) =>
+  page.locator('[data-slot="workflows-item"]').filter({ has: page.getByRole("link", { name, exact: true }) })
+const shown = (page: Page, path: string) => page.waitForResponse((response) => response.request().method() === "POST" && response.url().endsWith(path))
+
+test("a model is launched as it stands once its project is chosen, and goes to its end", async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.goto(LIST)
+  await begin(page, "review")
+  await expect(page).toHaveURL(/&start=review$/)
+  await expect(page.locator("[data-node-id]")).toHaveCount(2)
+  await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Write, then review")
+  await expect(page.locator('[data-slot="workflow-problems"]')).toHaveCount(0)
+  await capture(page, "workflow-model")
+  await page.getByRole("combobox").filter({ hasText: "Choose a project" }).click()
+  await page.getByRole("option", { name: "Journal" }).click()
+  await page.locator('[data-slot="workflow-launch"]').click()
+  await expect(page.locator('[data-slot="workflow-run"]')).toHaveAttribute("data-status", "done", { timeout: 90_000 })
+
+  // The list says it: the card has the look of the model, and its first execution.
+  await page.goto(LIST)
+  const card = cardOf(page, "Write, then review")
+  await expect(card.locator('[data-slot="workflow-badge"] .lucide-pen-line')).toBeVisible()
+  await expect(card).toContainText("A first draft, then a second look")
+  await expect(card.locator('[data-slot="workflow-last-runs"] [data-status="done"]')).toHaveCount(1)
+})
+
+test("a workflow is duplicated with its settings and its icons, without its executions", async ({ page }) => {
+  const its = { icon: "rocket", color: "green", description: "Said once.", project: WEBSITE }
+  const id = await written(page, "The original", { icon: "star", color: "blue", effort: "high" }, its)
+  await page.request.post(`/api/workflows/${id}/launch`, { headers: { "X-Ponos": "1" }, data: {} })
+  await page.goto(LIST)
+  await expect(cardOf(page, "The original").locator('[data-slot="workflow-last-runs"] [data-status]')).toHaveCount(1)
+  await cardOf(page, "The original").getByRole("button", { name: /^More actions/ }).click()
+  await expect(page.getByRole("menuitem")).toHaveCount(3)
+  const answer = shown(page, `/api/workflows/${id}/duplicate`)
+  await page.getByRole("menuitem", { name: "Duplicate" }).click()
+  const copy = await (await answer).json()
+  expect(copy).toMatchObject({ ...its, name: "The original (copy)", runs: [], schedules: [] })
+  const first = await (await page.request.get(`/api/workflows/${id}`)).json()
+  expect([copy.nodes, copy.edges]).toEqual([first.nodes, first.edges])
+  // Opened where its name is changed.
+  await expect(page).toHaveURL(new RegExp(`/update/${copy.id}$`))
+  await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("The original (copy)")
+  await page.goto(LIST)
+  await expect(cardOf(page, "The original (copy)")).toContainText("Never launched")
+})
+
+test("a workflow is given its own icon, colour and line, which its card wears", async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 })
+  const id = await written(page, "Without a look", {}, { project: WEBSITE })
+  await page.goto(editor + id)
+  await page.getByRole("button", { name: "Icon and color" }).click()
+  await page.getByRole("button", { name: "Purple" }).click()
+  const picker = page.locator('[data-slot="workflow-icon-picker"]')
+  await picker.getByRole("searchbox", { name: "Search an icon" }).fill("rocket")
+  await capture(page, "workflow-look")
+  await picker.locator('[data-icon="rocket"]').click()
+  await page.getByRole("textbox", { name: "Description" }).fill("Says what is out.")
+  const saved = shown(page, `/api/workflows/${id}`)
+  await page.getByRole("button", { name: "Save" }).click()
+  expect(await (await saved).json()).toMatchObject({ icon: "rocket", color: "purple", description: "Says what is out." })
+  await page.goto(LIST)
+  await expect(cardOf(page, "Without a look")).toContainText("Says what is out.")
+  await expect(cardOf(page, "Without a look").locator('[data-slot="workflow-badge"] .lucide-rocket')).toBeVisible()
+})
+
+test("the list is searched, and read one project at a time, in the address", async ({ page }) => {
+  await written(page, "Findable by a word", {}, { project: WEBSITE, description: "Quinoa." })
+  await page.goto(LIST)
+  await expect(cardOf(page, "Release notes")).toBeVisible()
+  await page.getByPlaceholder("Search a workflow").fill("QUINOA")
+  await expect(cardOf(page, "Findable by a word")).toBeVisible()
+  await expect(page.locator('[data-slot="workflows-item"]')).toHaveCount(1)
+  await page.reload()
+  await expect(page.locator('[data-slot="workflows-item"]')).toHaveCount(1)
+  await page.getByPlaceholder("Search a workflow").fill("quinoa and nothing else")
+  await expect(page.getByText("No workflow matches")).toBeVisible()
+  await page.getByRole("button", { name: "Clear the search" }).last().click()
+  await expect(cardOf(page, "Release notes")).toBeVisible()
+  await page.getByRole("combobox").filter({ hasText: "All projects" }).click()
+  await page.getByRole("option", { name: "Website" }).click()
+  await expect(cardOf(page, "Release notes")).toHaveCount(0)
+  await expect(cardOf(page, "Findable by a word")).toBeVisible()
+})
+
+test("while there is no workflow, the page puts the models forward", async ({ page }) => {
+  // The board of the others has some: it is the answer that is empty.
+  await page.route("**/api/workflows", (route) => route.fulfill({ json: { workflows: [] } }))
+  await page.goto(LIST)
+  await expect(page.getByText("No workflow yet")).toBeVisible()
+  await expect(page.locator("[data-start]")).toHaveCount(5)
+  await page.locator('[data-start="diagnose"]').click()
+  await expect(page.locator("[data-node-id]")).toHaveCount(4)
+  // Back is the choice again, and nothing was written.
+  await page.goBack()
+  await expect(page.locator("[data-start]")).toHaveCount(5)
+})
 
 test("an execution is followed until it fails, resumed at the step that failed, and goes to its end", async ({ page }) => {
   test.setTimeout(180_000)

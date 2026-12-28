@@ -3003,6 +3003,7 @@ exports[`a schedule > that launches a workflow says the last execution, and its 
     "project": "4aa818b6e2f14c7ba59097ba48f84a73",
     "project_name": "Boutique",
     "runs": [],
+    "schedules": [],
   },
   "status": 200,
   "type": "application/json",
@@ -3028,6 +3029,13 @@ exports[`a schedule > that launches a workflow says the last execution, and its 
     "project": "4aa818b6e2f14c7ba59097ba48f84a73",
     "project_name": "Boutique",
     "runs": [],
+    "schedules": [
+      {
+        "active": false,
+        "id": "DRAWN-2",
+        "name": "Le workflow",
+      },
+    ],
   },
   "status": 200,
   "type": "application/json",
@@ -3053,6 +3061,13 @@ exports[`a schedule > that launches a workflow says the last execution, and its 
     "project": "4aa818b6e2f14c7ba59097ba48f84a73",
     "project_name": "Boutique",
     "runs": [],
+    "schedules": [
+      {
+        "active": false,
+        "id": "DRAWN-2",
+        "name": "Le workflow",
+      },
+    ],
   },
   "status": 200,
   "type": "application/json",

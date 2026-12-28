@@ -135,6 +135,10 @@ export const Read = z.looseObject({
   id: z.int().nullable().optional(),
 })
 
+export const Duplicated = z.looseObject({
+  name: z.string().default("").describe("What the copy is called; empty, the name of the original and « (copy) »."),
+})
+
 export const Resumed = z.looseObject({
   node: z.string().default("").describe("The step it begins again at."),
 })

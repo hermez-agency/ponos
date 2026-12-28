@@ -178,6 +178,7 @@ import { Route as ApiWorkflowRunsRunResumeRouteImport } from './routes/api/workf
 import { Route as ApiWorkflowRunsRunStopRouteImport } from './routes/api/workflow-runs/$run/stop'
 import { Route as ApiWorkflowsWorkflowIndexRouteImport } from './routes/api/workflows/$workflow/index'
 import { Route as ApiWorkflowsWorkflowDeleteRouteImport } from './routes/api/workflows/$workflow/delete'
+import { Route as ApiWorkflowsWorkflowDuplicateRouteImport } from './routes/api/workflows/$workflow/duplicate'
 import { Route as ApiWorkflowsWorkflowLaunchRouteImport } from './routes/api/workflows/$workflow/launch'
 import { Route as ApiBrowserLiveIdentifierIndexRouteImport } from './routes/api/browser/live/$identifier.index'
 import { Route as ApiBrowserLiveIdentifierScreenRouteImport } from './routes/api/browser/live/$identifier.screen'
@@ -1063,6 +1064,12 @@ const ApiWorkflowsWorkflowDeleteRoute =
     path: '/api/workflows/$workflow/delete',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiWorkflowsWorkflowDuplicateRoute =
+  ApiWorkflowsWorkflowDuplicateRouteImport.update({
+    id: '/api/workflows/$workflow/duplicate',
+    path: '/api/workflows/$workflow/duplicate',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiWorkflowsWorkflowLaunchRoute =
   ApiWorkflowsWorkflowLaunchRouteImport.update({
     id: '/api/workflows/$workflow/launch',
@@ -1314,6 +1321,7 @@ export interface FileRoutesByFullPath {
   '/api/workflow-runs/$run/resume': typeof ApiWorkflowRunsRunResumeRoute
   '/api/workflow-runs/$run/stop': typeof ApiWorkflowRunsRunStopRoute
   '/api/workflows/$workflow/delete': typeof ApiWorkflowsWorkflowDeleteRoute
+  '/api/workflows/$workflow/duplicate': typeof ApiWorkflowsWorkflowDuplicateRoute
   '/api/workflows/$workflow/launch': typeof ApiWorkflowsWorkflowLaunchRoute
   '/api/browser/live/': typeof ApiBrowserLiveIndexRoute
   '/api/chat/$chat/': typeof ApiChatChatIndexRoute
@@ -1501,6 +1509,7 @@ export interface FileRoutesByTo {
   '/api/workflow-runs/$run/resume': typeof ApiWorkflowRunsRunResumeRoute
   '/api/workflow-runs/$run/stop': typeof ApiWorkflowRunsRunStopRoute
   '/api/workflows/$workflow/delete': typeof ApiWorkflowsWorkflowDeleteRoute
+  '/api/workflows/$workflow/duplicate': typeof ApiWorkflowsWorkflowDuplicateRoute
   '/api/workflows/$workflow/launch': typeof ApiWorkflowsWorkflowLaunchRoute
   '/api/browser/live': typeof ApiBrowserLiveIndexRoute
   '/api/chat/$chat': typeof ApiChatChatIndexRoute
@@ -1689,6 +1698,7 @@ export interface FileRoutesById {
   '/api/workflow-runs/$run/resume': typeof ApiWorkflowRunsRunResumeRoute
   '/api/workflow-runs/$run/stop': typeof ApiWorkflowRunsRunStopRoute
   '/api/workflows/$workflow/delete': typeof ApiWorkflowsWorkflowDeleteRoute
+  '/api/workflows/$workflow/duplicate': typeof ApiWorkflowsWorkflowDuplicateRoute
   '/api/workflows/$workflow/launch': typeof ApiWorkflowsWorkflowLaunchRoute
   '/api/browser/live/': typeof ApiBrowserLiveIndexRoute
   '/api/chat/$chat/': typeof ApiChatChatIndexRoute
@@ -1878,6 +1888,7 @@ export interface FileRouteTypes {
     | '/api/workflow-runs/$run/resume'
     | '/api/workflow-runs/$run/stop'
     | '/api/workflows/$workflow/delete'
+    | '/api/workflows/$workflow/duplicate'
     | '/api/workflows/$workflow/launch'
     | '/api/browser/live/'
     | '/api/chat/$chat/'
@@ -2065,6 +2076,7 @@ export interface FileRouteTypes {
     | '/api/workflow-runs/$run/resume'
     | '/api/workflow-runs/$run/stop'
     | '/api/workflows/$workflow/delete'
+    | '/api/workflows/$workflow/duplicate'
     | '/api/workflows/$workflow/launch'
     | '/api/browser/live'
     | '/api/chat/$chat'
@@ -2252,6 +2264,7 @@ export interface FileRouteTypes {
     | '/api/workflow-runs/$run/resume'
     | '/api/workflow-runs/$run/stop'
     | '/api/workflows/$workflow/delete'
+    | '/api/workflows/$workflow/duplicate'
     | '/api/workflows/$workflow/launch'
     | '/api/browser/live/'
     | '/api/chat/$chat/'
@@ -2440,6 +2453,7 @@ export interface RootRouteChildren {
   ApiWorkflowRunsRunResumeRoute: typeof ApiWorkflowRunsRunResumeRoute
   ApiWorkflowRunsRunStopRoute: typeof ApiWorkflowRunsRunStopRoute
   ApiWorkflowsWorkflowDeleteRoute: typeof ApiWorkflowsWorkflowDeleteRoute
+  ApiWorkflowsWorkflowDuplicateRoute: typeof ApiWorkflowsWorkflowDuplicateRoute
   ApiWorkflowsWorkflowLaunchRoute: typeof ApiWorkflowsWorkflowLaunchRoute
   ApiBrowserLiveIndexRoute: typeof ApiBrowserLiveIndexRoute
   ApiChatChatIndexRoute: typeof ApiChatChatIndexRoute
@@ -3657,6 +3671,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiWorkflowsWorkflowDeleteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/workflows/$workflow/duplicate': {
+      id: '/api/workflows/$workflow/duplicate'
+      path: '/api/workflows/$workflow/duplicate'
+      fullPath: '/api/workflows/$workflow/duplicate'
+      preLoaderRoute: typeof ApiWorkflowsWorkflowDuplicateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/workflows/$workflow/launch': {
       id: '/api/workflows/$workflow/launch'
       path: '/api/workflows/$workflow/launch'
@@ -3928,6 +3949,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiWorkflowRunsRunResumeRoute: ApiWorkflowRunsRunResumeRoute,
   ApiWorkflowRunsRunStopRoute: ApiWorkflowRunsRunStopRoute,
   ApiWorkflowsWorkflowDeleteRoute: ApiWorkflowsWorkflowDeleteRoute,
+  ApiWorkflowsWorkflowDuplicateRoute: ApiWorkflowsWorkflowDuplicateRoute,
   ApiWorkflowsWorkflowLaunchRoute: ApiWorkflowsWorkflowLaunchRoute,
   ApiBrowserLiveIndexRoute: ApiBrowserLiveIndexRoute,
   ApiChatChatIndexRoute: ApiChatChatIndexRoute,

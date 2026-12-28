@@ -9,6 +9,7 @@ import {
   getWorkflow,
   getWorkflowRun,
   lastOutcomes,
+  latestRuns,
   type LibraryFile,
   listWorkflows,
   Memories,
@@ -18,9 +19,11 @@ import {
   orderedNodes,
   outputLabel,
   projectKey,
+  readSchedule,
   resumableAt,
   resumptionsOf,
   rewoundFrom,
+  type RunHead,
   saveWorkflow,
   StoreError,
   type TicketRecord,
@@ -108,35 +111,61 @@ export function libraryView(console: PonosConsole, asked: { project?: string; ta
 
 // -- the workflows --------------------------------------------------------------
 
-function summary({ id, status, created_at, ended_at }: WorkflowRun) {
+function summary({ id, status, created_at, ended_at }: RunHead) {
   return { id, status, created: created_at, ended: ended_at }
 }
 
-function workflowRow(console: PonosConsole, { id, name, project, graph }: Workflow, [last]: readonly WorkflowRun[]) {
-  const about = { id, name, project, project_name: console.projectName(project), ...graph }
-  return { ...about, ...(last && { last_run: summary(last) }) }
+/** The schedules that launch a workflow, by its id, in the order of the board. */
+function launchers({ pages }: PonosConsole) {
+  const found = new Map<string, { id: string; name: string; active: boolean }[]>()
+  for (const { page, name, active, workflow } of pages.query("schedules").map(readSchedule)) {
+    if (workflow) found.set(workflow, [...(found.get(workflow) ?? []), { id: bare(page.id), name, active }])
+  }
+  return found
 }
+
+function workflowRow(console: PonosConsole, workflow: Workflow, runs: readonly RunHead[], schedules = launchers(console)) {
+  const { id, name, project, graph, icon, color, description } = workflow
+  const [last] = runs
+  return {
+    id,
+    name,
+    ...(icon && { icon }),
+    ...(color && { color }),
+    ...(description && { description }),
+    project,
+    project_name: console.projectName(project),
+    ...graph,
+    schedules: schedules.get(id) ?? [],
+    ...(last && { last_run: summary(last) }),
+    runs: runs.map(summary),
+  }
+}
+
+/** How many executions a card of the list says at a glance. */
+const AT_A_GLANCE = 8
 
 export function workflowsView(console: PonosConsole) {
   const { board } = console
-  return {
-    workflows: listWorkflows(board).map((one) => workflowRow(console, one, workflowRunsOf(board, one.id, 1))),
-  }
+  const [runs, schedules] = [latestRuns(board, AT_A_GLANCE), launchers(console)]
+  return { workflows: listWorkflows(board).map((one) => workflowRow(console, one, runs.get(one.id) ?? [], schedules)) }
 }
 
 export function workflowView(console: PonosConsole, id: string) {
   const found = getWorkflow(console.board, id)
   if (!found) throw new NotThere(`no workflow with id ${id}`)
-  const runs = workflowRunsOf(console.board, id, 20)
-  return { ...workflowRow(console, found, runs), runs: runs.map(summary) }
+  return workflowRow(console, found, workflowRunsOf(console.board, id, 20))
 }
 
 /** Create a workflow, "" for its id, or change one; what is not sent is kept. */
 export function savedWorkflow(console: PonosConsole, id: string, given: Readonly<Record<string, unknown>>) {
-  const { name, project, nodes, edges } = given
+  const { name, project, icon, color, description, nodes, edges } = given
   const saved = saveWorkflow(console.board, id, {
     ...(name !== undefined && { name: text(name) }),
     ...(project !== undefined && { project: text(project) }),
+    ...(icon !== undefined && { icon: text(icon) }),
+    ...(color !== undefined && { color: text(color) }),
+    ...(description !== undefined && { description: text(description) }),
     ...(nodes !== undefined && { nodes }),
     ...(edges !== undefined && { edges }),
   })

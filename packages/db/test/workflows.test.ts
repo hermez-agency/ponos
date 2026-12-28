@@ -9,12 +9,15 @@ import {
   decisionOf,
   decisionPrompt,
   deleteWorkflow,
+  duplicateWorkflow,
   endWorkflowRun,
   getWorkflow,
   getWorkflowRun,
   goingStandings,
   keepWorkflowStep,
+  latestRuns,
   launchWorkflow,
+  listWorkflows,
   nodeSettings,
   quotedResult,
   readGraph,
@@ -103,6 +106,63 @@ test("an icon or a colour nobody knows is refused, by its name", () => {
   expect(() => readGraph([node("a", { icon: "🚀🚀" })], []), "one emoji, not two").toThrow("unknown icon")
   expect(() => readGraph([node("a", { icon: "<svg>" })], [])).toThrow("unknown icon")
   expect(() => readGraph([node("a", { color: "#ff0000" })], [])).toThrow("unknown color “#ff0000”: orange, yellow")
+})
+
+const LOOK = { icon: "rocket", color: "green", description: "From the draft to the post." }
+
+test("a workflow keeps its icon, its colour and its description, which its executions do not carry", () => {
+  const on = board()
+  const saved = saveWorkflow(on, "", { name: "Launch", nodes: [node("a")], edges: [], ...LOOK })
+  saveWorkflow(on, saved, { name: "Renamed", nodes: [node("b")], edges: [] })
+  expect(getWorkflow(on, saved), "what is not said is kept").toMatchObject({ name: "Renamed", ...LOOK })
+  expect(Object.keys(getWorkflow(on, saved)?.graph ?? {})).toEqual(["nodes", "edges"])
+  expect(getWorkflowRun(on, launchWorkflow(on, saved).id)?.graph).toEqual({ nodes: [{ id: "b", type: "prompt", text: "Do it.", title: "" }], edges: [] })
+
+  saveWorkflow(on, saved, { icon: "🚀", color: "", description: ` ${"long ".repeat(60)}\n` })
+  const { icon, color, description } = getWorkflow(on, saved) ?? {}
+  expect({ icon, color }).toEqual({ icon: "🚀", color: "" })
+  expect(description, "one line, and a short one").toHaveLength(200)
+  expect(() => saveWorkflow(on, saved, { icon: "unicorn" })).toThrow("unknown icon “unicorn”")
+  expect(() => saveWorkflow(on, saved, { color: "#ff0000" })).toThrow("unknown color")
+})
+
+test("a workflow from before the icons has none, and is launched, saved and copied all the same", () => {
+  const on = board()
+  const saved = saveWorkflow(on, "", { name: "Old", nodes: [node("a")], edges: [] })
+  const nothing = { icon: "", color: "", description: "" }
+  expect(getWorkflow(on, saved)).toMatchObject(nothing)
+  expect(listWorkflows(on)).toMatchObject([{ id: saved, ...nothing }])
+  saveWorkflow(on, saved, { name: "Older" })
+  expect(getWorkflow(on, duplicateWorkflow(on, saved))).toMatchObject({ name: "Older (copy)", ...nothing })
+  expect(launchWorkflow(on, saved).name).toBe("Older")
+})
+
+test("a copy has the steps, their settings and the look of its original, and none of its executions", () => {
+  const on = board()
+  const nodes = [node("a", { ...SETTINGS, icon: "bug", color: "red", position: { x: 24, y: 48 } }), node("b")]
+  const saved = saveWorkflow(on, "", { name: "Letter", project: "f".repeat(32), nodes, edges: [link("a", "b")], ...LOOK })
+  launchWorkflow(on, saved)
+  const copy = duplicateWorkflow(on, saved, "Lettre (copie)")
+  const [original, made] = [getWorkflow(on, saved), getWorkflow(on, copy)]
+  expect(copy).not.toBe(saved)
+  expect(made).toMatchObject({ name: "Lettre (copie)", project: "f".repeat(32), ...LOOK })
+  expect(made?.graph).toEqual(original?.graph)
+  expect(latestRuns(on, 8).get(copy)).toBeUndefined()
+
+  saveWorkflow(on, copy, { nodes: [node("z")], edges: [] })
+  expect(getWorkflow(on, saved)?.graph, "each goes its own way").toEqual(original?.graph)
+  expect(() => duplicateWorkflow(on, "0".repeat(32))).toThrow("no workflow")
+})
+
+test("the last executions are read for every workflow at once, the latest first", () => {
+  const on = board()
+  const [one, other, never] = ["One", "Other", "Never"].map((name) => saveWorkflow(on, "", { name, nodes: [node("a")], edges: [] }))
+  const launched = [one, other, one, one].map((id = "") => launchWorkflow(on, id).id)
+  endWorkflowRun(on, launched[2] ?? "", "failed")
+  const found = latestRuns(on, 2)
+  expect(found.get(one ?? "")?.map(({ id, status }) => [id, status])).toEqual([[launched[3], "running"], [launched[2], "failed"]])
+  expect(found.get(other ?? "")?.map(({ id }) => id)).toEqual([launched[1]])
+  expect(found.has(never ?? "")).toBe(false)
 })
 
 test("an execution ends once, and keeps the graph it was launched with", () => {

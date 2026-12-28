@@ -4,13 +4,14 @@ import { ViewResourceContextProvider } from "react-resource-view"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { WorkflowNode } from "@/lib/types"
+import { WORKFLOW_TEMPLATES } from "@/lib/workflow-templates"
 import { workflows } from "@/resources/workflows"
 import { renderRouted } from "@/test/routed"
 
 /* The editor over the graph react-resource-view draws, for real: what the bar says is read off its page
  * (`lib/workflow-package.ts`), and a version of the package that moves a piece of it fails here first. */
 
-const saved = vi.hoisted(() => ({ saveWorkflow: vi.fn(), workflow: vi.fn(), projects: vi.fn() }))
+const saved = vi.hoisted(() => ({ saveWorkflow: vi.fn(), createWorkflow: vi.fn(), workflow: vi.fn(), projects: vi.fn() }))
 vi.mock("@/lib/api", async (original) => {
   const held = await original<{ api: object }>()
   return { ...held, api: { ...held.api, ...saved } }
@@ -116,5 +117,73 @@ describe("the editor of a workflow", () => {
     expect((await card(/One/)).querySelector(".lucide-code")).not.toBeNull()
     expect((await card(/Two/)).textContent).toContain("🦊")
     expect((await card(/Three/)).querySelector(".lucide-message-square-text")).not.toBeNull()
+  })
+
+  it("gives the workflow itself an icon, a colour and a line, and takes them back", async () => {
+    draw({ icon: "rocket", color: "blue", description: "Every Monday." })
+    saved.saveWorkflow.mockImplementation((_id: string, patch: object) => Promise.resolve({ ...item, ...patch }))
+    await card(/Draft it/)
+    const look = bar().getByRole("button", { name: "Icon and color" })
+    expect(look.querySelector(".lucide-rocket")).not.toBeNull()
+    fireEvent.change(bar().getByRole("textbox", { name: "Description" }), { target: { value: "" } })
+    fireEvent.click(look)
+    // Pressed again, a colour lets go.
+    fireEvent.click(await screen.findByRole("button", { name: "Blue" }))
+    const picker = await waitFor(() => document.querySelector('[data-slot="workflow-icon-picker"]') ?? Promise.reject(new Error("no picker")))
+    fireEvent.click(picker.querySelector('[data-icon="star"]') as Element)
+    await waitFor(() => expect(look.querySelector(".lucide-star")).not.toBeNull())
+    fireEvent.click(bar().getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(saved.saveWorkflow).toHaveBeenCalled())
+    expect(saved.saveWorkflow.mock.calls[0]?.[1]).toMatchObject({ icon: "star", color: "", description: "" })
+  })
+
+  it("opens one from before them with none, and leaves it so", async () => {
+    draw()
+    saved.saveWorkflow.mockImplementation((_id: string, patch: object) => Promise.resolve({ ...item, ...patch }))
+    await card(/Draft it/)
+    expect(bar().getByRole<HTMLInputElement>("textbox", { name: "Description" }).value).toBe("")
+    fireEvent.change(bar().getByRole("textbox", { name: "Name" }), { target: { value: "Notes, again" } })
+    fireEvent.click(bar().getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(saved.saveWorkflow).toHaveBeenCalled())
+    const [, sent] = saved.saveWorkflow.mock.calls[0] as [string, Record<string, unknown>]
+    expect(sent.name).toBe("Notes, again")
+    expect([sent.icon, sent.color, sent.description].map((one) => one || "")).toEqual(["", "", ""])
+  })
+})
+
+describe("a new workflow", () => {
+  const begin = (start = "") => {
+    const address = start && `/?start=${start}`
+    renderRouted(<ViewResourceContextProvider resource={workflows} resourceAction={ActionList.create} />, address || "/")
+  }
+
+  it("asks first what it starts from", async () => {
+    begin()
+    await waitFor(() => expect(document.querySelectorAll("[data-start]")).toHaveLength(WORKFLOW_TEMPLATES.length + 1))
+    expect(document.querySelector('[data-slot="workflow-bar"]')).toBeNull()
+  })
+
+  it("is empty when it starts from nothing", async () => {
+    begin("blank")
+    await waitFor(() => expect(bar().getByRole<HTMLInputElement>("textbox", { name: "Name" }).value).toBe(""))
+    expect(document.querySelectorAll("[data-node-id]")).toHaveLength(0)
+  })
+
+  it.each(WORKFLOW_TEMPLATES)("is the model “$id”, whole, and written once it is saved", async ({ id, name, description, icon, color, nodes: steps, edges: links }) => {
+    saved.createWorkflow.mockImplementation((patch: object) => Promise.resolve({ ...item, ...patch }))
+    begin(id)
+    await waitFor(() => expect(document.querySelectorAll("[data-node-id]")).toHaveLength(steps.length))
+    expect(bar().getByRole<HTMLInputElement>("textbox", { name: "Name" }).value).toBe(name)
+    expect(saved.createWorkflow).not.toHaveBeenCalled()
+    // Nothing keeps it from being launched, nor is worth a look.
+    expect(document.querySelector('[data-slot="workflow-problems"]')).toBeNull()
+    fireEvent.click(bar().getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(saved.createWorkflow).toHaveBeenCalled())
+    const [sent] = saved.createWorkflow.mock.calls[0] as [{ nodes: WorkflowNode[]; edges: object[] }]
+    expect(sent).toMatchObject({ name, description, icon, color })
+    expect(sent.nodes.map(({ id: node, text, icon: worn, kind }) => [node, text, worn, kind])).toEqual(
+      steps.map(({ id: node, text, icon: worn, kind }) => [node, text, worn, kind])
+    )
+    expect(sent.edges).toHaveLength(links.length)
   })
 })

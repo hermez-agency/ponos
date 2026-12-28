@@ -735,6 +735,9 @@ export const api = {
     answer(client.POST("/api/workflows/{workflow_id}", { params: { path: { workflow_id: id } }, body: values })),
   deleteWorkflow: (id: string) =>
     answer(client.POST("/api/workflows/{workflow_id}/delete", { params: { path: { workflow_id: id } } })),
+  /** `name` is the copy’s, in the language of the page. */
+  duplicateWorkflow: (id: string, name: string) =>
+    answer(client.POST("/api/workflows/{workflow_id}/duplicate", { params: { path: { workflow_id: id } }, body: { name } })),
   launchWorkflow: (id: string) =>
     answer(client.POST("/api/workflows/{workflow_id}/launch", { params: { path: { workflow_id: id } } })),
   launchTicketWorkflow: (ticket: string, workflow: string) =>

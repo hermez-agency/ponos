@@ -7,6 +7,9 @@ import { refusals } from "./refusals"
 
 export const workflowFrench = () => import("./workflow-french").then((module) => module.WORKFLOW_FRENCH)
 
+/** The models are long, and only the pages that offer them say them. */
+export const workflowTemplatesFrench = () => import("./workflow-templates-french").then((module) => module.WORKFLOW_TEMPLATES_FRENCH)
+
 export const RUN_WORDS = {
   running: "In progress",
   done: "Finished",

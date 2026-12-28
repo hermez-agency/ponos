@@ -49,15 +49,15 @@ export const RunBadge = ({ status, waits }: { status: WorkflowRun["status"]; wai
   return <Badge variant={waits ? "warning" : variants[status]}>{waits ? t("Waiting for you") : t(RUN_WORDS[status])}</Badge>
 }
 
-/** Calls `reread` each time the stream says that this execution moved, and when it is back after a silence. */
-function useMoves(id: string, reread: () => void) {
+/** Calls `reread` each time the stream says that this execution moved — any of them, for "" —, and when it is back after a silence. */
+export function useMoves(id: string, reread: () => void) {
   const latest = React.useRef(reread)
   React.useLayoutEffect(() => {
     latest.current = reread
   })
   React.useEffect(() => {
     const hear = (event: Event) => {
-      if ((event as CustomEvent<string[]>).detail.includes(id)) latest.current()
+      if (!id || (event as CustomEvent<string[]>).detail.includes(id)) latest.current()
     }
     window.addEventListener("ponos:workflows", hear)
     return () => window.removeEventListener("ponos:workflows", hear)

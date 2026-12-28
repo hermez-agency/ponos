@@ -1309,6 +1309,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workflows/{workflow_id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Duplicate Workflow
+         * @description Another workflow with the same steps, settings, icons and project, and none of its executions.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    workflow_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Duplicated"];
+                };
+            };
+            responses: {
+                /** @description Successful Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkflowDetail"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/workflows/{workflow_id}/delete": {
         parameters: {
             query?: never;
@@ -8339,6 +8384,15 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        Duplicated: {
+            /**
+             * @description What the copy is called; empty, the name of the original and « (copy) ».
+             * @default
+             */
+            name: string;
+        } & {
+            [key: string]: unknown;
+        };
         Endpoint: {
             /** @default  */
             endpoint: string;
@@ -11278,24 +11332,42 @@ export interface components {
         Workflow: {
             id: string;
             name: string;
+            /** @description One of the named icons, or one emoji; any other word is refused. Absent until it is given one. */
+            icon?: components["schemas"]["WorkflowIcon"] | string;
+            /** @description The colour of its icon; absent until it is given one. */
+            color?: components["schemas"]["WorkflowColor"];
+            /** @description One line, 200 characters at most; absent when it has none. */
+            description?: string;
             project: string;
             project_name: string;
             nodes: components["schemas"]["WorkflowNode"][];
             edges: components["schemas"]["WorkflowEdge"][];
+            /** @description The schedules that launch it, in the order of their list. */
+            schedules: components["schemas"]["WorkflowSchedule"][];
             last_run?: components["schemas"]["WorkflowRunSummary"];
+            /** @description Its last executions, the latest first, eight at most. */
+            runs: components["schemas"]["WorkflowRunSummary"][];
         };
         /**
-         * @description The colour of a node's icon, by its name: the theme says what each is.
+         * @description The colour of an icon, by its name: the theme says what each is.
          * @enum {string}
          */
         WorkflowColor: "orange" | "yellow" | "green" | "blue" | "purple" | "red" | "gray";
         WorkflowDetail: {
             id: string;
             name: string;
+            /** @description One of the named icons, or one emoji; any other word is refused. Absent until it is given one. */
+            icon?: components["schemas"]["WorkflowIcon"] | string;
+            /** @description The colour of its icon; absent until it is given one. */
+            color?: components["schemas"]["WorkflowColor"];
+            /** @description One line, 200 characters at most; absent when it has none. */
+            description?: string;
             project: string;
             project_name: string;
             nodes: components["schemas"]["WorkflowNode"][];
             edges: components["schemas"]["WorkflowEdge"][];
+            /** @description The schedules that launch it, in the order of their list. */
+            schedules: components["schemas"]["WorkflowSchedule"][];
             last_run?: components["schemas"]["WorkflowRunSummary"];
             /** @description Its executions, the latest first. */
             runs: components["schemas"]["WorkflowRunSummary"][];
@@ -11307,7 +11379,7 @@ export interface components {
             output: string;
         };
         /**
-         * @description The icons a node may wear, by their Lucide names.
+         * @description The icons a workflow or a node may wear, by their Lucide names.
          * @enum {string}
          */
         WorkflowIcon: "file-text" | "pen-line" | "notebook-pen" | "book-open" | "newspaper" | "quote" | "languages" | "spell-check" | "clipboard-list" | "sticky-note" | "signature" | "paperclip" | "folder" | "code" | "terminal" | "bug" | "git-branch" | "git-merge" | "git-pull-request" | "database" | "server" | "cloud" | "cpu" | "package" | "wrench" | "test-tube" | "webhook" | "plug" | "bot" | "message-square-text" | "messages-square" | "mail" | "send" | "megaphone" | "phone" | "bell" | "at-sign" | "share-2" | "rss" | "inbox" | "globe" | "user" | "users" | "user-plus" | "handshake" | "graduation-cap" | "heart" | "smile" | "thumbs-up" | "hand" | "stethoscope" | "euro" | "credit-card" | "receipt" | "wallet" | "piggy-bank" | "shopping-cart" | "store" | "tag" | "percent" | "gift" | "truck" | "briefcase" | "search" | "chart-column" | "chart-line" | "chart-pie" | "trending-up" | "table" | "calculator" | "filter" | "gauge" | "scale" | "microscope" | "binoculars" | "image" | "camera" | "video" | "mic" | "music" | "palette" | "brush" | "shapes" | "layout-template" | "wand-sparkles" | "sparkles" | "lightbulb" | "calendar" | "clock" | "timer" | "hourglass" | "repeat" | "target" | "flag" | "list-checks" | "kanban" | "map" | "archive" | "split" | "circle-help" | "circle-check" | "triangle-alert" | "siren" | "shield-check" | "lock" | "key-round" | "eye" | "gavel" | "trash-2" | "house" | "building-2" | "factory" | "map-pin" | "plane" | "car" | "rocket" | "trophy" | "star" | "zap" | "flame" | "leaf" | "sun" | "coffee" | "utensils" | "puzzle";
@@ -11404,6 +11476,12 @@ export interface components {
             status: "running" | "done" | "failed" | "stopped";
             created: string;
             ended: string;
+        };
+        /** @description A schedule that launches this workflow. */
+        WorkflowSchedule: {
+            id: string;
+            name: string;
+            active: boolean;
         };
         /** @description The schedule that launched an execution. */
         WorkflowSourceSchedule: {

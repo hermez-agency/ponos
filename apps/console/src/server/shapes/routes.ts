@@ -2,7 +2,7 @@ import { z } from "zod"
 
 import { Account, Accounts, Audit, Invited, Me, Ok } from "./accounts.ts"
 import { Board, Estimated, Moved, TicketAfter, TicketCreated, TicketDetail, TicketEffort, TicketModel, TicketOn, TicketPriority, TicketResult, TicketScheduled, TicketValidation, Transitions } from "./board.ts"
-import { After, Branch, BrowserAction, BrowserOpen, BrowserReset, Chosen, Endpoint, ExportAsked, Halting, Invite, Launch, Line, MachineOpen, MachineUnblock, Model, Move, NewChat, NewTicket, On, OrcaSwitch, Organisation, Probe, ProjectLink, Read, Resumed, Role, RunAgentInput, Scheduled, Scope, Sent, Slug, Spoken, Subscribed, Text, Title, VaultChange, VaultNew, VaultRevoke, VaultUnlock } from "./bodies.ts"
+import { After, Branch, BrowserAction, BrowserOpen, BrowserReset, Chosen, Duplicated, Endpoint, ExportAsked, Halting, Invite, Launch, Line, MachineOpen, MachineUnblock, Model, Move, NewChat, NewTicket, On, OrcaSwitch, Organisation, Probe, ProjectLink, Read, Resumed, Role, RunAgentInput, Scheduled, Scope, Sent, Slug, Spoken, Subscribed, Text, Title, VaultChange, VaultNew, VaultRevoke, VaultUnlock } from "./bodies.ts"
 import { Context, ContextSaved, Library, LibraryKept, Memories, MemoriesImported, SkillOpened, Skills } from "./context.ts"
 import { Attached, Chat, ChatModels, ChatSessions, ChatState, ChatThread, CommandAccepted, Deleted, Detached, Message, Talk, Transcribed } from "./conversation.ts"
 import { Decided, Decision } from "./decisions.ts"
@@ -282,6 +282,14 @@ export const ROUTES: readonly Described[] = [
     path: "/api/workflows/{workflow_id}",
     summary: "Save Workflow",
     body: FIELDS,
+    answer: WorkflowDetail,
+  },
+  {
+    method: "post",
+    path: "/api/workflows/{workflow_id}/duplicate",
+    summary: "Duplicate Workflow",
+    description: "Another workflow with the same steps, settings, icons and project, and none of its executions.",
+    body: Duplicated,
     answer: WorkflowDetail,
   },
   {

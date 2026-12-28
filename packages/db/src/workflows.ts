@@ -35,7 +35,7 @@ import {
   trimEnd,
   WORKFLOW_COLORS,
 } from "@ponos/core"
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm"
+import { and, asc, desc, eq, inArray, lte, sql } from "drizzle-orm"
 
 import { stamp } from "./clock.ts"
 import type { Database } from "./database.ts"
@@ -45,6 +45,7 @@ import { tickets, workflowRuns, workflows, workflowSteps } from "./schema.ts"
 import { getTicket } from "./tickets.ts"
 
 const LONGEST_NAME = 120
+const LONGEST_DESCRIPTION = 200
 const LONGEST_TEXT = 20_000
 const MOST_NODES = 20
 /** Where an if or a switch goes when nothing else was chosen, and a prompt always. */
@@ -57,7 +58,17 @@ export interface Graph {
   edges: WorkflowEdge[]
 }
 
-export type Workflow = Omit<typeof workflows.$inferSelect, "graph"> & { graph: Graph }
+/**
+ * What a workflow is recognised by on the list, each "" until somebody chose it. They have no
+ * column of their own, for the reason `StepFacts` gives: they are kept in `graph`, beside the
+ * nodes and the links, and an execution takes neither along.
+ */
+export interface WorkflowLook {
+  icon: string
+  color: string
+  description: string
+}
+export type Workflow = Omit<typeof workflows.$inferSelect, "graph"> & WorkflowLook & { graph: Graph }
 /** `resumed` is the execution this one takes up again, and the step it began at. */
 export type WorkflowRun = Omit<typeof workflowRuns.$inferSelect, "graph" | "given"> & {
   graph: Graph
@@ -95,6 +106,12 @@ function graphOf(text: string): Graph {
       target: said(edge["target"]),
     })),
   }
+}
+
+/** One from before it could be given any has none of the three. */
+function lookOf(text: string): WorkflowLook {
+  const { icon, color, description } = record(text) ?? {}
+  return { icon: said(icon), color: said(color), description: said(description) }
 }
 
 /** The facts an execution keeps of its steps, by node. */
@@ -152,7 +169,7 @@ function writtenSettings(given: Readonly<Record<string, unknown>>): Partial<Node
 }
 
 /**
- * What a node is recognised by, whatever its type: refused when unknown, and left out when empty.
+ * What a node, whatever its type, or a workflow is recognised by: refused when unknown, and left out when empty.
  * A graph from before them has neither, and the page then draws the icon of its type.
  */
 function writtenLook(given: Readonly<Record<string, unknown>>): { icon?: string; color?: string } {
@@ -184,14 +201,17 @@ export function orderedNodes({ nodes, edges }: Graph): WorkflowNode[] {
   return ready
 }
 
+function workflowOf(row: typeof workflows.$inferSelect): Workflow {
+  return { ...row, ...lookOf(row.graph), graph: graphOf(row.graph) }
+}
+
 export function listWorkflows(board: Database): Workflow[] {
-  const rows = board.read((orm) => orm.select().from(workflows).orderBy(asc(workflows.name)).all())
-  return rows.map((row) => ({ ...row, graph: graphOf(row.graph) }))
+  return board.read((orm) => orm.select().from(workflows).orderBy(asc(workflows.name)).all()).map(workflowOf)
 }
 
 export function getWorkflow(board: Database, id: string): Workflow | null {
   const row = board.read((orm) => orm.select().from(workflows).where(eq(workflows.id, id)).get())
-  return row ? { ...row, graph: graphOf(row.graph) } : null
+  return row ? workflowOf(row) : null
 }
 
 function runOf({ given: _given, graph, ...row }: typeof workflowRuns.$inferSelect): WorkflowRun {
@@ -216,6 +236,22 @@ export function workflowRunsOf(board: Database, workflow: string, limit = 50): W
       .all(),
   )
   return rows.map(runOf)
+}
+
+/** An execution without its graph: when it was, and how it ended. */
+export type RunHead = Pick<WorkflowRun, "id" | "status" | "created_at" | "ended_at">
+
+/** The last executions of every workflow, by its id, the latest first: one reading for a whole list, and no graph in it. */
+export function latestRuns(board: Database, most: number): Map<string, RunHead[]> {
+  const rows = board.read((orm) => {
+    const { workflow, id, status, created_at, ended_at } = workflowRuns
+    const place = sql<number>`row_number() over (partition by ${workflow} order by ${created_at} desc, rowid desc)`.as("place")
+    const ranked = orm.select({ workflow, id, status, created_at, ended_at, place }).from(workflowRuns).as("ranked")
+    return orm.select().from(ranked).where(lte(ranked.place, most)).orderBy(asc(ranked.place)).all()
+  })
+  const found = new Map<string, RunHead[]>()
+  for (const { workflow, place: _place, ...run } of rows) found.set(workflow, [...(found.get(workflow) ?? []), run])
+  return found
 }
 
 /** The executions launched from a ticket, the latest first. */
@@ -458,12 +494,14 @@ const noWorkflow = (id: string) => new NotFound(`no workflow with id ${id}`)
 export function saveWorkflow(
   board: Database,
   id: string,
-  given: { name?: string; project?: string; nodes?: unknown; edges?: unknown },
+  given: { name?: string; project?: string; nodes?: unknown; edges?: unknown } & Partial<WorkflowLook>,
 ): string {
   const held = id ? getWorkflow(board, id) : null
   if (id && !held) throw noWorkflow(id)
   const { nodes = held?.graph.nodes ?? [], edges = held?.graph.edges ?? [] } = given
-  const graph = JSON.stringify(readGraph(nodes, edges))
+  const { icon = held?.icon, color = held?.color } = given
+  const description = head(flat(given.description ?? held?.description ?? ""), LONGEST_DESCRIPTION)
+  const graph = JSON.stringify({ ...readGraph(nodes, edges), ...writtenLook({ icon, color }), ...(description && { description }) })
   const name = head(flat(given.name ?? held?.name ?? ""), LONGEST_NAME)
   if (!name) throw new Invalid("a workflow needs a name")
   const project = trim(given.project ?? held?.project ?? "").replaceAll("-", "") || PROJECTLESS_ID
@@ -478,6 +516,14 @@ export function saveWorkflow(
   const made = newId()
   board.write((orm) => orm.insert(workflows).values({ id: made, ...row, created_at: now, edited_at: now }).run())
   return made
+}
+
+/** Another workflow, the same but for its name: its steps with their settings and icons, and none of its executions. */
+export function duplicateWorkflow(board: Database, id: string, name = ""): string {
+  const found = getWorkflow(board, id)
+  if (!found) throw noWorkflow(id)
+  const { project, icon, color, description, graph } = found
+  return saveWorkflow(board, "", { name: trim(name) || `${found.name} (copy)`, project, icon, color, description, ...graph })
 }
 
 /** Remove a workflow and its executions; their tickets stay. */
