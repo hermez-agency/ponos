@@ -465,4 +465,25 @@ export const HEALTH_FRENCH: Record<string, string> = {
     "Journées avec dépense comptées : {{days}}. Journées aberrantes écartées, au-dessus de {{fence}} $ : {{discarded}}.",
   "Set it in Settings, Models and costs, or under [budget] in config.toml.":
     "Définissez-le dans Réglages, Modèles et coûts, ou sous [budget] dans config.toml.",
+  // Claude Code signed out, and the key that can answer in its place.
+  "Claude Code is not signed in: no ticket starts. The {{name}} key saved here can answer instead.":
+    "Claude Code n'est pas connecté : aucun ticket ne démarre. La clé {{name}} enregistrée ici peut répondre à sa place.",
+  "Use OpenRouter": "Utiliser OpenRouter",
+  "Use the Anthropic key": "Utiliser la clé Anthropic",
+  "The sessions run on {{name}} from now on, billed there as they are used rather than on your Claude subscription. You can change it back in Settings › Models and costs.":
+    "Les sessions passent dès maintenant par {{name}}, qui les facture à l'usage, au lieu de votre abonnement Claude. Vous pourrez revenir en arrière dans Réglages › Modèles et coûts.",
+  "Claude Code is not signed in on this machine, so nobody answered this message.":
+    "Claude Code n'est pas connecté sur cette machine : personne n'a pu répondre à ce message.",
+  "Choose who answers the sessions": "Choisir qui répond aux sessions",
+  // How long the OpenRouter key lasts, and what is left on it.
+  "Ends on {{end}}, {{left}} left to spend.": "Se termine le {{end}}, il reste {{left}} à dépenser.",
+  "Ends on {{end}}, with no spending limit.": "Se termine le {{end}}, sans plafond de dépense.",
+  "No end date, {{left}} left to spend.": "Sans date de fin, il reste {{left}} à dépenser.",
+  "No end date and no spending limit.": "Sans date de fin ni plafond de dépense.",
+  "OpenRouter refuses this key.": "OpenRouter refuse cette clé.",
+  "OpenRouter could not say how this key stands.": "OpenRouter n'a pas pu dire où en est cette clé.",
+  "The key has ended, or was deleted.": "La clé est arrivée à sa date de fin, ou a été supprimée.",
+  "Raise the limit of this key on OpenRouter.": "Relevez le plafond de cette clé sur OpenRouter.",
+  "Create a key on OpenRouter, then put it in Settings › Models and costs › OpenRouter key.":
+    "Créez une clé sur OpenRouter, puis mettez-la dans Réglages › Modèles et coûts › Clé OpenRouter.",
 }

@@ -772,8 +772,12 @@ test("`ponos doctor` is run as the terminal runs it, and read whole", async () =
 }, 60_000)
 
 test("a key is written once its service took it, and the Test button writes nothing", async () => {
+  let signed = false
   const { at, post } = await serving({
-    said: { checkProvider: async (provider, key) => ({ ok: provider !== "cli" && key.endsWith("good"), said: "checked" }) },
+    said: {
+      checkProvider: async (provider, key) => ({ ok: provider === "cli" ? signed : key.endsWith("good"), said: "checked" }),
+      claude: async () => ({ ok: signed, said: "checked", installed: true, install: "", command: "" }),
+    },
   })
   const file = () => readFileSync(join(at.config, "config.toml"), "utf8")
   const step = async (body: object) => (await post("/api/setup/provider", body)).body
@@ -783,7 +787,10 @@ test("a key is written once its service took it, and the Test button writes noth
   await step({ provider: "openrouter", key: "sk-or-good" })
   expect(file()).toContain('provider = "openrouter"')
   expect(file(), "the key is the vault's").not.toContain("sk-or-good")
-  // The CLI at once: what it needs is typed in a terminal.
-  await step({ provider: "cli" })
+  // The CLI waits for its sign-in while another answers: nothing stops meanwhile.
+  expect(await step({ provider: "cli" })).toMatchObject({ ok: false, kept: "OpenRouter" })
+  expect(file()).toContain('provider = "openrouter"')
+  signed = true
+  expect(await step({ provider: "cli" })).toMatchObject({ ok: true, kept: "" })
   expect(file()).toContain('provider = "cli"')
 })

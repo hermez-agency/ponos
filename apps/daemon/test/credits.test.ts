@@ -145,6 +145,14 @@ describe("the sign-in", () => {
     expect(desk.waits.held("login")).toBe(0)
   })
 
+  it("names the key that can answer meanwhile, without choosing it", async () => {
+    const { desk, signIn } = scene({ login: () => Promise.resolve({ ...LOGIN, ok: false }) })
+    desk.config = { ...desk.config, openrouter: { ...desk.config.openrouter, key: "sk-or-1234567890" } }
+    await signIn.check()
+    expect(desk.shown).toMatchObject([{ text: expect.stringContaining("OpenRouter") }])
+    expect(desk.config.claude.provider).not.toBe("openrouter")
+  })
+
   it("is asked for at most every five minutes, and a silent CLI changes nothing", async () => {
     const login = vi.fn(() => Promise.resolve({ ...LOGIN, ok: false, answered: false }))
     const { desk, signIn } = scene({ login })

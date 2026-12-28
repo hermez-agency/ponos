@@ -12,7 +12,9 @@ five things change when it moves off your laptop.
 **Claude Code needs its own credentials there.** This is the real prerequisite, and it is
 worth settling before anything else: a headless machine has no browser to log in with.
 Authenticate once, or provide `ANTHROPIC_API_KEY` — which bills per token rather than
-against a subscription, and changes the economics of a ten-second cadence considerably.
+against a subscription, and changes the economics of a ten-second cadence considerably. An
+OpenRouter key does as well, with no Claude account at all: see
+[With OpenRouter alone](#with-openrouter-alone).
 
 **`gh` has no keyring.** Password-store lookups fail silently in a systemd service and you
 get pushed branches with no pull request. Put a token in the unit instead:
@@ -206,6 +208,36 @@ unit to restart — and the version in the console's header says so instead of o
 button. A release publishes `ghcr.io/hermez-agency/ponos` with its version as the tag,
 and `latest`.
 
+### With OpenRouter alone
+
+No Claude account and no Anthropic key: one [OpenRouter key](https://openrouter.ai/settings/keys)
+answers the conversations and the tickets. From start to finish:
+
+1. Start the container as above, on empty volumes. `OPENROUTER_API_KEY` in the environment is
+   optional: the key can be typed in the console instead.
+2. Open the console and go through the first connection — the code from the logs, your email, a
+   password.
+3. At **Claude provider**, choose the **OpenRouter** card, paste the key — or leave the field
+   empty when `OPENROUTER_API_KEY` gives it — and **Continue**. The key is tried, then
+   `provider = "openrouter"` is written. **The variable alone does not do it**: until OpenRouter
+   is chosen, the sessions look for Claude Code's sign-in, and the band over the board says so,
+   with a **Use OpenRouter** button.
+4. Finish the steps. The last one runs a short ticket: it answers, everything is in place.
+
+A restart, a redeploy or a new image keeps the choice, which is in `config.toml` on the
+`ponos-data` volume. Choosing *Claude Code CLI* later does not stop anything either: as long as
+nobody is signed in to it, the sessions stay on OpenRouter — see
+[Who answers the sessions](configuration.md#who-answers-the-sessions).
+
+`opus`, `sonnet` and `haiku` are served by OpenRouter under those names; any other model is
+named by its slug. What is missing without the CLI's sign-in: Claude in Chrome — the container's
+own browser works —, and the wait for a subscription's credits.
+
+**The key can have an end and a limit**, both set on OpenRouter. `ponos doctor` says the date and
+what is left to spend; the console warns seven days before the end, and says it in red once the
+key is refused or spent. Give a server's key a limit you would not mind losing, and no date
+unless you mean to renew it.
+
 ### The browser and the desktop
 
 Debian's Chromium, not Playwright's download nor Google Chrome — updated by apt, on amd64 and
@@ -302,10 +334,12 @@ and that is the whole of what the console needs. Ponos is in its template catalo
 1. **Create it.** In your Dokploy, a project, then **Templates** › search *Ponos* ›
    **Create**. Dokploy draws a domain, a password and a token, and writes them in the
    service's *Environment* tab.
-2. **Give it a way to reach Claude** — the only thing required — in that *Environment* tab:
-   your subscription, with the token `claude setup-token` prints on any machine with a
-   browser, in `CLAUDE_CODE_OAUTH_TOKEN`; or an Anthropic key in `ANTHROPIC_API_KEY`. The
-   rest is optional, and can be added later the same way.
+2. **Give it a way to answer the sessions** — the only thing required — in that *Environment*
+   tab: your subscription, with the token `claude setup-token` prints on any machine with a
+   browser, in `CLAUDE_CODE_OAUTH_TOKEN`; or an Anthropic key in `ANTHROPIC_API_KEY`; or an
+   OpenRouter key in `OPENROUTER_API_KEY`, which you then choose in the first connection — see
+   [With OpenRouter alone](#with-openrouter-alone). The rest is optional, and can be added
+   later the same way.
 3. **Deploy, and open the domain** (*Domains* tab; turn HTTPS on). Sign in with
    `PONOS_WEB_EMAIL` and `PONOS_WEB_PASSWORD`, shown in the *Environment* tab. The console's
    *Summary* says what is still missing, and the step that fills it in.
@@ -319,14 +353,14 @@ Every variable, as `template.toml` gives it — each one carries the same commen
 | `PONOS_WEB_TOKEN` | the template: `${password:48}` | what a script carries in `Authorization: Bearer` |
 | `CLAUDE_CODE_OAUTH_TOKEN` | **you**, or the next one | your Claude subscription: `claude setup-token`, run once on a machine with a browser, prints it |
 | `ANTHROPIC_API_KEY` | **you**, or the previous one | an Anthropic key, billed by the token; given without the token above, the provider is `api_key` from the first start |
-| `OPENROUTER_API_KEY` | you, optional | an OpenRouter key, in every session's environment for the other models a ticket calls; the sessions run there only once *Settings › OpenRouter* says so — see [Every other model](configuration.md#every-other-model) |
+| `OPENROUTER_API_KEY` | you, optional | an OpenRouter key, in every session's environment for the other models a ticket calls; it can also answer everything, with no Claude account, once OpenRouter is chosen in the first connection or in *Settings › Models and costs* — see [With OpenRouter alone](#with-openrouter-alone) |
 | `GH_TOKEN` | you, optional | the account pull requests are opened as (`repo` scope, or fine-grained with Contents and Pull requests on read and write). Empty: create a GitHub App from the console instead, *Settings › GitHub › Connect GitHub* — see [Connect GitHub in one click](configuration.md#connect-github-in-one-click) |
 | `PONOS_TELEGRAM_TOKEN` | you, optional | a bot from @BotFather; say anything to it, then `ponos notify --pair` in Dokploy's *Terminal* tab finds your chat |
 | `PONOS_SLACK_TOKEN` | you, optional | a Slack bot (`xoxb-…`); the channel's ID goes in *Settings › Slack* |
 | `PONOS_LANGUAGE` | the template: `en` | `en` or `fr` — the reports, and the console until you pick another |
 | `TZ` | the template: `UTC` | the zone a schedule's hours are read in — `Europe/Paris`, say: 09:00 is then nine in Paris |
 
-**Only Claude is required**, and one way to it is enough. With nothing else, the container
+**One way to answer the sessions is required**: the subscription's token, an Anthropic key, or an OpenRouter key. With nothing else, the container
 starts on a board kept in `ponos.db` and the console is the whole of the interface: sign in,
 add a project, write a ticket. Everything not given yet is said in the console's *Summary*
 — `missing`, and the step that fills it in — rather than by a container restarting in a loop;

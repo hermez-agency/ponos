@@ -15,16 +15,17 @@ env = [
   # What a script carries in `Authorization: Bearer`.
   "PONOS_WEB_TOKEN=${api_token}",
 
-  # -- Who answers the sessions: one of these is required --------------------
+  # -- Who answers the sessions: one of the three is required ----------------
   # Your Claude subscription: run `claude setup-token` on a machine with a
   # browser and paste what it prints...
   "CLAUDE_CODE_OAUTH_TOKEN=",
   # ...or an Anthropic API key, billed by the token (console.anthropic.com).
   # Given without the token above, the sessions are billed to it from the start.
   "ANTHROPIC_API_KEY=",
-  # Optional: an OpenRouter key (openrouter.ai/keys), in every session's
-  # environment for the other models a ticket may call. The sessions only run
-  # there once Settings › OpenRouter says so.
+  # ...or an OpenRouter key (openrouter.ai/keys), in every session's
+  # environment for the other models a ticket may call. It can also
+  # answer everything, with neither of the two above: choose OpenRouter in the
+  # first connection.
   "OPENROUTER_API_KEY=",
 
   # -- GitHub, optional ------------------------------------------------------

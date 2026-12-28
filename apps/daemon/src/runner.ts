@@ -18,6 +18,7 @@ import { type Config, consoleUrl, Http, inContainer, type Installation } from "@
 import {
   agentOf,
   BrowserHolds,
+  type ConfigChange,
   type ConfigFile,
   CreditWaits,
   currentPause,
@@ -76,7 +77,7 @@ export interface RunnerOptions {
   board: Database
   state: string
   vault: Vault
-  file: Pick<ConfigFile, "load" | "keptSecrets">
+  file: Pick<ConfigFile, "edit" | "load" | "keptSecrets">
   machine: Installation
   dryRun?: boolean
   say?: (message: string) => void
@@ -227,6 +228,12 @@ export class Runner implements ConversationDesk, ExecutionDesk, BoardDesk, RoomD
   reconfigure(): void {
     this.#configured = this.#read()
     this.#resolver = null
+  }
+
+  /** Write in the file, and take it as it then is. */
+  configure(changes: readonly ConfigChange[]): void {
+    this.#file.edit(changes)
+    this.reconfigure()
   }
 
   get config(): Config {

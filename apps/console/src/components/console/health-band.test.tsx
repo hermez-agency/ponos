@@ -195,6 +195,20 @@ describe("the band", () => {
     expect(screen.getByTestId("health-toggle").textContent).toContain("1 thing to fix before tickets can run")
   })
 
+  test("opens on its own for a key that can answer instead, until somebody folds it", async () => {
+    localStorage.removeItem("ponos-health-open")
+    const fix = { action: "use_provider", label: "Use OpenRouter", confirm: "Billed there.", missing: "", target: "openrouter" }
+    world.checks = [check("claude.login", "signed out", "error", fix as HealthCheck["fix"])]
+    const { unmount } = render(<HealthBand />)
+    await lines()
+    expect(screen.getByRole("button", { name: "Use OpenRouter" })).toBeTruthy()
+    fireEvent.click(screen.getByTestId("health-toggle"))
+    unmount()
+    render(<HealthBand />)
+    await screen.findByTestId("health-band")
+    expect(rows()).toHaveLength(0)
+  })
+
   test("what stops tickets is an error of the list, never a warning", () => {
     expect(stopping(check("machine.runner", "x", "error"))).toBe(true)
     expect(stopping(check("machine.runner", "x", "warn"))).toBe(false)

@@ -263,6 +263,19 @@ describe("the steps of the first connection", () => {
     await settings({ "openrouter.key": null, "claude.provider": null, "runner.model": null })
   })
 
+  test("a provider that answers is not left for a Claude Code nobody signed in to", async () => {
+    await settings({ "openrouter.key": "sk-or-0123456789abcdef", "claude.provider": "openrouter" })
+    tools("claude", SIGNED_OUT)
+    const { built } = await twins.post("/api/setup/provider", { provider: "cli" })
+    expect(built.body).toMatchObject({ ok: false, kept: "OpenRouter" })
+    for (const provider of ["cli", null]) await twins.post("/api/settings", { settings: { "claude.provider": provider } }, 400)
+    expect(configured()).toContain('provider = "openrouter"')
+    tools("claude", SIGNED_IN)
+    expect((await twins.post("/api/setup/provider", { provider: "cli" })).built.body).toMatchObject({ ok: true })
+    expect(configured()).toContain('provider = "cli"')
+    await settings({ "openrouter.key": null, "claude.provider": null })
+  })
+
   test("the demonstration ticket is on the board, and says what became of it", async () => {
     const made = await twins.post("/api/setup/demo", { language: "fr", project })
     const id = own("id")(made)

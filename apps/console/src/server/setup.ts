@@ -13,13 +13,13 @@ import { homedir } from "node:os"
 import { join } from "node:path"
 
 import { bare, Invalid, LANGUAGES, length, lines, trim } from "@ponos/core"
-import { ChannelError, inContainer, program, PROVIDERS, telegramChats } from "@ponos/core/agent"
+import { ChannelError, inContainer, program, PROVIDERS, standingProvider, telegramChats } from "@ponos/core/agent"
 import { AccountRefused, type ConfigChange, privateDir, SHORTEST_PASSWORD, StoreError, writePrivate } from "@ponos/db"
 
 import { NotThere, text } from "./answers.ts"
 import type { PonosConsole } from "./console.ts"
 import { orWithout, projectRows } from "./projects.ts"
-import { saveSettings } from "./settings.ts"
+import { KEY_NAMES, saveSettings } from "./settings.ts"
 
 export interface FirstConnection {
   email: string
@@ -99,19 +99,21 @@ const own = (console: PonosConsole) => projectRows(console).filter(({ builtin })
 
 /**
  * The provider step: a key is checked first, and written only once it answers — one that does
- * not work, saved, is a ticket that fails on it in the night. The CLI is written at once: what
- * it needs is typed in a terminal, and the page asks again. `save: false` is the Test button
+ * not work, saved, is a ticket that fails on it in the night. The CLI is written at once when
+ * nothing else answers: what it needs is typed in a terminal, and the page asks again. While
+ * nobody is signed in to it, a provider that works stays, named in `kept`. `save: false` is the Test button
  * of the settings: the same check, and nothing written.
  */
 export async function saveProvider(console: PonosConsole, given: Fields) {
   const [provider, key] = [field(given, "provider"), field(given, "key")]
   if (!PROVIDERS.some((known) => known === provider)) throw new Invalid(`a provider is one of ${PROVIDERS.join(", ")}`)
   const found = await console.daemon.checkProvider(provider, key)
-  if (given["save"] !== false && (found.ok || provider === "cli")) {
+  const standing = provider === "cli" && !found.ok ? standingProvider(console.config) : ""
+  if (given["save"] !== false && (found.ok || (provider === "cli" && !standing))) {
     const kept = provider === "api_key" ? "claude.api_key" : "openrouter.key"
     await saveSettings(console, { settings: { "claude.provider": provider, ...(key && provider !== "cli" && { [kept]: key }) } })
   }
-  return found
+  return provider === "cli" ? { ...found, kept: standing && KEY_NAMES[standing] } : found
 }
 
 /** The repositories this machine already has, to make a first project of one. */

@@ -130,6 +130,11 @@ class Upkeep(Base):
             confirmed=True,
             by=by,
         )
+        if payload.get("action") == "use_provider":
+            # The file changed: everything read under the old answer goes, as after a save.
+            self.forget()
+            self.hub.publish("settings", saved=["claude.provider"])
+            self.watch.nudge()
         # The board's shape just changed under the cache that reads it.
         self.forget_projects()
         return {"done": done, **self.health(fresh=True)}

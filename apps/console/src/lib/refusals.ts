@@ -86,6 +86,7 @@ export const REFUSALS: readonly string[] = [
   "“{{name}}” maps to nothing — fill it in, or remove the row",
   "“{{name}}” is named twice",
   "no such setting: {{name}}",
+  "Claude Code is not signed in: the sessions stay on {{name}}, which answers them. Sign in first, then choose it again.",
 ]
 
 const PLACE = /\{\{(\w+)\}\}/g

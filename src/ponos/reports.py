@@ -1519,12 +1519,17 @@ class Reports(Base):
             self._announce(self.voice.say("signed-out-still"), self._signed_out_detail(began))
 
     def _signed_out_detail(self, began: float) -> str:
-        return self.voice.say(
+        said = self.voice.say(
             "signed-out-waiting",
             command=provider.LOGIN,
             since=credits.moment(began),
             waiting=self.voice.count(self._tickets_waiting(), "ticket"),
         )
+        spare = provider.spare(self.config)
+        if not spare:
+            return said
+        name = "OpenRouter" if spare == "openrouter" else "Anthropic"
+        return f"{said} {self.voice.say('signed-out-spare', name=name)}"
 
     def _signed_in_again(self) -> bool:
         """The sign-in is back: the wait lifted and said once, with how long it lasted."""

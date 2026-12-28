@@ -133,7 +133,10 @@ test("the CLI's sign-in is asked of it, with every key out of its environment", 
 
 test("a key is asked of whoever sold it, and never said", async () => {
   const ok = service(() => Response.json({ data: { label: "the board" } }))
-  expect(await checkOpenrouterKey(ok.http, "sk-or-1234567890")).toEqual({ ok: true, said: "accepted by OpenRouter — the board" })
+  const board = { ok: true, said: "accepted by OpenRouter — the board" }
+  expect(await checkOpenrouterKey(ok.http, "sk-or-1234567890")).toEqual({ ...board, endsAt: 0, left: null })
+  const dated = service(() => Response.json({ data: { label: "the board", expires_at: "2027-01-02T00:00:00.000Z", limit_remaining: 4.5 } }))
+  expect(await checkOpenrouterKey(dated.http, "k")).toEqual({ ...board, endsAt: Date.parse("2027-01-02T00:00:00Z") / 1000, left: 4.5 })
   expect(ok.asked[0]?.url).toBe("https://openrouter.ai/api/v1/key")
   expect(await checkAnthropicKey(ok.http, "sk-ant-abcdefghijkl")).toEqual({ ok: true, said: "accepted by Anthropic — sk-ant…ijkl" })
   expect(ok.asked[1]?.headers.get("x-api-key")).toBe("sk-ant-abcdefghijkl")

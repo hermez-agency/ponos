@@ -155,14 +155,26 @@ export async function checkAnthropicKey(http: Http, key: string): Promise<Check>
   return asked(http, "Anthropic", ANTHROPIC_MODELS, headers, () => maskedKey(key))
 }
 
+export interface KeyCheck extends Check {
+  /** When the key itself ends, in seconds since the epoch; 0 when it does not. */
+  endsAt: number
+  /** The dollars left under its limit, null when it has none. */
+  left: number | null
+}
+
 /** An OpenRouter key, asked what it is. */
-export async function checkOpenrouterKey(http: Http, key: string, base_url = OPENROUTER.base_url): Promise<Check> {
-  if (!key) return { ok: false, said: "no key" }
-  return asked(http, "OpenRouter", `${openrouterBase({ base_url })}/key`, { Authorization: `Bearer ${key}` }, (answer) => {
+export async function checkOpenrouterKey(http: Http, key: string, base_url = OPENROUTER.base_url): Promise<KeyCheck> {
+  const standing: Pick<KeyCheck, "endsAt" | "left"> = { endsAt: 0, left: null }
+  if (!key) return { ok: false, said: "no key", ...standing }
+  const url = `${openrouterBase({ base_url })}/key`
+  const check = await asked(http, "OpenRouter", url, { Authorization: `Bearer ${key}` }, (answer) => {
     const said = answer.json()
-    const data = isTable(said) ? said["data"] : null
-    return (isTable(data) && textOf(data["label"])) || maskedKey(key)
+    const data = isTable(said) && isTable(said["data"]) ? said["data"] : {}
+    standing.endsAt = moment(data["expires_at"])
+    if (typeof data["limit_remaining"] === "number") standing.left = data["limit_remaining"]
+    return textOf(data["label"]) || maskedKey(key)
   })
+  return { ...check, ...standing }
 }
 
 /** The provider and what it runs on, in a few words: no network, no secret. */

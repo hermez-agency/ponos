@@ -3,13 +3,13 @@
 import { chmodSync, mkdirSync, readdirSync, readFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 
-import { problemsIn } from "@ponos/core/agent"
+import { Http, problemsIn } from "@ponos/core/agent"
 import { holdBilling } from "@ponos/db"
 import { expect, test, vi } from "vitest"
 
 import { boardChecks, schedules } from "../src/health/board.ts"
 import { check } from "../src/health/check.ts"
-import { claudeChecks, modelChecks, providerChecks } from "../src/health/claude.ts"
+import { claudeChecks, modelChecks, openrouterChecks, providerChecks } from "../src/health/claude.ts"
 import { billingChecks, githubAccess, tokenChecks } from "../src/health/github.ts"
 import { type HealthCheck, inOrder, makeFix, runHealth } from "../src/health/index.ts"
 import { projectChecks, workspaceChecks } from "../src/health/projects.ts"
@@ -62,6 +62,15 @@ test("a board that cannot be read is the only thing said of it, every line of wh
 
 // -- Claude ---------------------------------------------------------------------
 
+/** OpenRouter, saying this of the key. */
+const openrouter = (data: object, status = 200) => new Http({ fetch: async () => Response.json({ data }, { status }), pause: async () => {} })
+const standing = async (text: string, data: object, status = 200) => {
+  const secrets = { OPENROUTER_API_KEY: "sk-or-1234567890" }
+  const [found] = await openrouterChecks(installationOf({ text, secrets, http: openrouter(data, status) }))
+  return found
+}
+const inDays = (days: number) => new Date(Date.now() + days * 24 * 3600 * 1000).toISOString()
+
 const provided = (text: string, secrets = {}) => providerChecks(installationOf({ text, secrets }), true)
 
 test("the provider that answers is said, and one that cannot is counted", async () => {
@@ -84,6 +93,39 @@ test("Claude missing is said, and one that is there is asked its version and who
   expect(found[0]?.params).toEqual({ version: "1.0.5", needed: "2.0.0" })
   claude.answer([{ when: "--version", out: "2.1.0 (Claude Code)\n" }])
   expect((await claudeChecks(desk))[0]?.state).toBe("ok")
+})
+
+test("a key that can answer is offered while Claude Code is signed out, and chosen only when asked", async () => {
+  let ok = false
+  const OPENROUTER = { OPENROUTER_API_KEY: "sk-or-1234567890" }
+  const http = openrouter({ label: "the board" })
+  const configure = vi.fn()
+  const login = () => Promise.resolve({ ok, said: "not signed in", endsAt: 0, answered: true })
+  const signedOutOf = (secrets = {}) => installationOf({ text: "", secrets, http, login, configure })
+  expect(named(await providerChecks(signedOutOf(), true), "claude.login")).toMatchObject([{ state: "error", fix: null }])
+
+  const desk = signedOutOf(OPENROUTER)
+  const [offered] = named(await providerChecks(desk, true), "claude.login")
+  expect(offered).toMatchObject({ params: { name: "OpenRouter" }, fix: { action: "use_provider", target: "openrouter" } })
+  const asked = { action: "use_provider", target: "openrouter", confirmed: true }
+  await expect(makeFix(desk, { ...asked, target: "api_key" })).rejects.toThrow("nothing to change")
+  expect(configure).not.toHaveBeenCalled()
+  expect(await makeFix(desk, asked)).toContain("OpenRouter")
+  expect(configure).toHaveBeenCalledWith([{ table: "claude", key: "provider", value: "openrouter" }])
+  ok = true
+  await expect(makeFix(desk, asked), "signed in since").rejects.toThrow("nothing to change")
+})
+
+test("an OpenRouter key says when it ends and what is left on it, a few days ahead", async () => {
+  const text = '[claude]\nprovider = "openrouter"\n'
+  expect(await openrouterChecks(installationOf())).toEqual([])
+  expect(await standing(text, {})).toMatchObject({ state: "ok", said: "No end date and no spending limit." })
+  expect(await standing(text, { expires_at: inDays(30), limit_remaining: 17.391 })).toMatchObject({ state: "ok", params: { left: "$17.39" } })
+  expect(await standing(text, { expires_at: inDays(3) })).toMatchObject({ state: "warn", said: "Ends on {{end}}, with no spending limit." })
+  expect(await standing(text, { limit_remaining: 0 })).toMatchObject({ state: "error", params: { left: "$0.00" } })
+  expect(await standing(text, {}, 401)).toMatchObject({ state: "error", said: "OpenRouter refuses this key." })
+  expect(await standing("", {}, 401), "no session runs on it").toMatchObject({ state: "warn" })
+  expect(await standing(text, {}, 404)).toMatchObject({ state: "warn", said: "OpenRouter could not say how this key stands." })
 })
 
 test("the subscription's usage is read only for a reserve that waits on it", async () => {

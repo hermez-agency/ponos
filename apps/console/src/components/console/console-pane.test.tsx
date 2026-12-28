@@ -32,6 +32,9 @@ const world = vi.hoisted(() => ({
   filled: [] as [string, [number, number] | undefined][],
   sent: [] as string[],
   said: [] as [string, unknown][],
+  failing: [] as unknown[],
+  fixed: [] as unknown[],
+  rechecked: 0,
   onSend: null as null | ((text: string, attachments: unknown[]) => Promise<boolean>),
 }))
 
@@ -92,6 +95,7 @@ vi.mock("@ponos/chat", async (original) => {
     },
   }
 })
+vi.mock("./use-health", () => ({ useHealth: () => ({ failing: world.failing, report: { checked_at: "2026-12-21T09:00:00Z" }, recheck: () => void world.rechecked++, fix: (check: unknown) => Promise.resolve(void world.fixed.push(check)) }) }))
 vi.mock("./model-picker", () => ({ ModelPicker: () => null }))
 vi.mock("./talk-history", () => ({ TalkHistory: () => null }))
 
@@ -107,6 +111,9 @@ beforeEach(() => {
   world.sent = []
   world.said = []
   world.onSend = null
+  world.failing = []
+  world.fixed = []
+  world.rechecked = 0
   world.listeners.clear()
   world.messages = [text("u1", "user", "Hello"), text("a1", "assistant", "Hi there")]
   world.state = {
@@ -314,5 +321,52 @@ describe("what a message offers", () => {
   test("an answer offers to become a ticket, and your messages do not", () => {
     render(<ConsolePane />)
     expect(screen.getAllByRole("button", { name: "Make a ticket of this answer" })).toHaveLength(1)
+  })
+})
+
+describe("a message nobody was signed in to answer", () => {
+  const NOBODY = "Not logged in · Please run /login"
+  const check = {
+    code: "claude.login",
+    params: { name: "OpenRouter" },
+    fix: { action: "use_provider", label: "Use OpenRouter", confirm: "Billed by {{name}}.", missing: "", target: "openrouter" },
+  }
+
+  test("says so with the way to the setting, and none of Claude Code's own words", async () => {
+    world.messages = [
+      text("u1", "user", "Hello"),
+      { ...text("a1", "assistant", NOBODY), metadata: { ponos: { role: "error", error: NOBODY } } },
+    ]
+    render(<ConsolePane />)
+    expect(await screen.findByText(/^Claude Code is not signed in on this machine/)).toBeTruthy()
+    expect(screen.getAllByRole("alert")).toHaveLength(1)
+    expect(document.body.textContent).not.toContain("/login")
+    expect(screen.getByRole("link", { name: "Choose who answers the sessions" }).getAttribute("href")).toContain("models")
+    expect(screen.queryByRole("button", { name: "Use OpenRouter" })).toBeNull()
+  })
+
+  test("asks for the health again when the answer held is older than the message", async () => {
+    const said = (hour: string) => [{ ...text("a1", "assistant", NOBODY), createdAt: new Date(`2026-12-21T${hour}:00Z`) }]
+    world.messages = said("08:00")
+    const { unmount } = render(<ConsolePane />)
+    await screen.findByTestId("signed-out")
+    expect(world.rechecked).toBe(0)
+    unmount()
+    world.messages = said("10:00")
+    render(<ConsolePane />)
+    await screen.findByTestId("signed-out")
+    expect(world.rechecked).toBe(1)
+  })
+
+  test("offers the key saved here, once confirmed", async () => {
+    world.failing = [check]
+    world.messages = [text("u1", "user", "Hello"), text("a1", "assistant", NOBODY)]
+    render(<ConsolePane />)
+    fireEvent.click(await screen.findByRole("button", { name: "Use OpenRouter" }))
+    const asked = await screen.findByRole("alertdialog")
+    expect(asked.textContent).toContain("Billed by OpenRouter.")
+    expect(world.fixed).toEqual([])
+    await act(async () => fireEvent.click(within(asked).getByRole("button", { name: /Use OpenRouter/ })))
+    expect(world.fixed).toEqual([check])
   })
 })

@@ -70,6 +70,9 @@ class Check:
     # missing or timed out says nothing about the sign-in.
     ends_at: float = 0.0
     answered: bool = True
+    # For `openrouter_key` only, where `ends_at` is when the key itself ends:
+    # the dollars left under its limit, None when it has none.
+    left: float | None = None
 
 
 def chosen(config: Config) -> str:
@@ -79,6 +82,25 @@ def chosen(config: Config) -> str:
     if config.openrouter.key and config.openrouter.route_sessions:
         return "openrouter"
     return "cli"
+
+
+def standing(config: Config) -> str:
+    """The provider in use when it is a key that is there, "" otherwise.
+
+    What a `cli` nobody signed in to must not take the place of: a choice that
+    does not work, written over one that does, stops every ticket.
+    """
+    return "" if chosen(config) == "cli" or problem(config) else chosen(config)
+
+
+def spare(config: Config) -> str:
+    """The key that could answer while the CLI is signed out, "" for none.
+
+    Offered, never taken: it changes who is billed.
+    """
+    if chosen(config) != "cli":
+        return ""
+    return "openrouter" if config.openrouter.key else "api_key" if config.claude.api_key else ""
 
 
 def on_openrouter(model: str) -> bool:
@@ -218,8 +240,14 @@ def openrouter_key(key: str, base_url: str = OPENROUTER_URL) -> Check:
         return Check(False, f"OpenRouter could not be reached: {error}")
     if code == 200:
         data = said.get("data") if isinstance(said.get("data"), dict) else {}
-        label = str(data.get("label") or "") if data else ""
-        return Check(True, f"accepted by OpenRouter — {label or masked(key)}")
+        data = data or {}
+        left = data.get("limit_remaining")
+        return Check(
+            True,
+            f"accepted by OpenRouter — {data.get('label') or masked(key)}",
+            ends_at=_moment(data.get("expires_at")),
+            left=float(left) if isinstance(left, (int, float)) else None,
+        )
     if code in (401, 403):
         return Check(False, "OpenRouter refused this key")
     return Check(False, f"OpenRouter answered {code}")

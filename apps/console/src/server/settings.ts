@@ -22,6 +22,7 @@ import {
   type SecretKey,
   SECRETS,
   section,
+  standingProvider,
   type Writable,
 } from "@ponos/core/agent"
 import { type ConfigChange, ProjectSettings, quietly, Spending } from "@ponos/db"
@@ -258,6 +259,17 @@ function forcedChange({ runner }: Config, given: ReadonlyMap<string, boolean>): 
   return { table: "runner", key: "force_validated", value: KINDS.filter(on) }
 }
 
+/** The providers that are a key, as they are named in a sentence. */
+export const KEY_NAMES = { api_key: "Anthropic API key", openrouter: "OpenRouter" } as const
+
+/** Refuse the CLI, or the empty choice that means it, while only another provider answers. */
+async function keepAnswering({ config, daemon }: PonosConsole): Promise<void> {
+  const standing = standingProvider(config)
+  if (!standing || (await daemon.claude()).ok) return
+  const why = `the sessions stay on ${KEY_NAMES[standing]}, which answers them`
+  throw new Invalid(`Claude Code is not signed in: ${why}. Sign in first, then choose it again.`)
+}
+
 /**
  * Apply what the page sent, all of it or nothing. Only the keys it names are touched: that is
  * what makes a secret safe to leave blank, since blank is never sent.
@@ -275,6 +287,7 @@ export async function saveSettings(console: PonosConsole, given: Fields) {
     const value = valueOf(field, said)
     const why = value === true && field.needs ? withoutDocker(await docker()) : ""
     if (why) throw new Invalid(`${name}: ${why}`)
+    if (name === "claude.provider" && (value === null || value === "cli")) await keepAnswering(console)
     touched.push(field)
     if (name === STOP) changes.push({ table: "runner", key: "credit_reserve_percent", value: value === null ? null : 100 - Number(value) })
     else if (field.key.startsWith(FORCED)) forced.set(field.key.slice(FORCED.length), value === true)

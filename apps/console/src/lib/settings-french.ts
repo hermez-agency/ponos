@@ -1421,4 +1421,6 @@ export const SETTINGS_FRENCH: Record<string, string> = {
     "Journées avec dépense comptées : {{days}}. Journées aberrantes écartées, au-dessus de {{fence}} $ : {{discarded}}.",
   "Not enough history to propose a daily limit yet.":
     "Pas encore assez d'historique pour proposer un plafond par jour.",
+  "Claude Code is not signed in on this machine: saving this will be refused, and the sessions stay on {{provider}}. Sign in first — the first connection gives the command.":
+    "Claude Code n'est pas connecté sur cette machine : ce choix sera refusé à l'enregistrement, et les sessions restent sur {{provider}}. Connectez-le d'abord — la première connexion donne la commande.",
 }

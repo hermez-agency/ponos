@@ -5,7 +5,7 @@
 
 import type { Service } from "./systemd.ts"
 
-export type FixAction = "state_private" | "stray_processes" | "project_branch" | "vault_every_project"
+export type FixAction = "state_private" | "stray_processes" | "project_branch" | "vault_every_project" | "use_provider"
 
 /** What Ponos can do about a check, once it is confirmed. */
 export interface Fix {

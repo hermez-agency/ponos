@@ -191,6 +191,80 @@ def health_says_which_provider_answers_and_counts_one_that_cannot() -> None:
 
 
 @case
+def a_signed_out_cli_offers_the_key_that_could_answer_and_never_takes_it() -> None:
+    from support import _saved
+
+    from ponos import health, provider
+
+    out = lambda: provider.Check(False, "not signed in — claude auth login")  # noqa: E731
+    keys = '[claude]\nprovider = "cli"\napi_key = "sk-ant-abcdefghijkl"\n'
+    routed = '[openrouter]\nkey = "sk-or-1234567890"\n'
+    accepted = lambda key, base_url="": provider.Check(key == "sk-or-1234567890", "said")  # noqa: E731
+    with (
+        _environment(ANTHROPIC_API_KEY=None, OPENROUTER_API_KEY=None),
+        _patched(health.provider, cli_login=out, openrouter_key=accepted),
+    ):
+        login = health._provider(_saved('[claude]\nprovider = "cli"\n')[1], installed=True)[-1]
+        assert login.fix is None and login.said == "Claude Code is not signed in."
+        login = health._provider(_saved(keys)[1], installed=True)[-1]
+        assert login.fix and login.fix["target"] == "api_key", login
+        path, config = _saved(keys + routed)
+        login = health._provider(config, installed=True)[-1]
+        assert login.state == "error" and login.fix and login.fix["target"] == "openrouter"
+        french = _french()
+        for sentence in (login.said, login.fix["label"], login.fix["confirm"]):
+            assert f'"{sentence}"' in french, f"nothing translates “{sentence}”"
+
+        def use(target: str) -> str:
+            return health.fix(config, None, "use_provider", target, confirmed=True)  # type: ignore[arg-type]  # the file, not a board
+
+        assert C.load(path).claude.provider == "cli", "offered, not taken"
+        try:
+            use("bedrock")
+        except LookupError:
+            pass
+        else:
+            raise AssertionError("only the key that was offered")
+        use("openrouter")
+        assert C.load(path).claude.provider == "openrouter"
+
+
+@case
+def health_says_when_the_openrouter_key_ends_and_what_is_left_on_it() -> None:
+    import time
+
+    from support import _saved
+
+    from ponos import health, provider
+
+    day = 24 * 3600
+    routed = '[claude]\nprovider = "openrouter"\n[openrouter]\nkey = "sk-or-1234567890"\n'
+    held = '[claude]\nprovider = "cli"\n[openrouter]\nkey = "sk-or-1234567890"\n'
+
+    def found(body: str, **said: Any) -> health.Check:
+        check = provider.Check(**{"ok": True, "said": "accepted", **said})
+        with _patched(health.provider, openrouter_key=lambda key, base_url="": check):
+            (one,) = health._openrouter(_saved(body)[1])
+        french = _french()
+        for sentence in (one.title, one.said, one.cause, *one.steps):
+            assert not sentence or f'"{sentence}"' in french, f"nothing translates “{sentence}”"
+        return one
+
+    with _environment(ANTHROPIC_API_KEY=None, OPENROUTER_API_KEY=None):
+        assert health._openrouter(_saved("")[1]) == []
+        far = found(routed, ends_at=time.time() + 90 * day, left=17.396)
+        assert far.state == "ok" and far.params["left"] == "$17.40" and "end" in far.params
+        assert found(routed).said == "No end date and no spending limit."
+        soon = found(routed, ends_at=time.time() + 3 * day)
+        assert soon.state == "warn" and soon.steps and soon.url
+        assert found(routed, left=0.0).state == "error"
+        assert found(held, left=0.0).state == "warn", "no session runs there: nothing stops"
+        assert found(routed, ok=False, said="OpenRouter refused this key").state == "error"
+        away = found(routed, ok=False, said="OpenRouter could not be reached: no route")
+        assert away.state == "warn" and "no route" in away.evidence
+
+
+@case
 def health_says_claude_is_missing_and_asks_the_cli_who_is_signed_in() -> None:
     from ponos import health
 
