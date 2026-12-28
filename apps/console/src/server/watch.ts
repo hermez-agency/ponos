@@ -25,19 +25,21 @@ export interface BoardSource {
   status: () => Payload
 }
 
-/** Two values that say the same, whatever the order of their keys. */
-function same(one: unknown, other: unknown): boolean {
-  return spelled(one) === spelled(other)
+/**
+ * A board in the words it is sent in, each ticket apart: what the next reading is compared
+ * with. Spelled once a reading, since three thousand tickets take tens of milliseconds during
+ * which nobody is answered. Keys are not sorted: a card is always built in the same order, and
+ * one that were not would only be sent again.
+ */
+export interface Spelled {
+  /** Everything but the tickets. */
+  frame: string
+  /** Each ticket by its id, in the order of the board. */
+  tickets: ReadonlyMap<string, string>
 }
 
-function spelled(value: unknown): string {
-  return (
-    JSON.stringify(value, (_, held: unknown) =>
-      typeof held === "object" && held !== null && !Array.isArray(held)
-        ? Object.fromEntries(Object.entries(held).toSorted(([a], [b]) => (a < b ? -1 : 1)))
-        : held,
-    ) ?? ""
-  )
+export function spelled({ tickets, ...frame }: BoardShown): Spelled {
+  return { frame: JSON.stringify(frame), tickets: new Map(tickets.map((ticket) => [ticket.id, JSON.stringify(ticket)])) }
 }
 
 export interface BoardChanges {
@@ -48,27 +50,19 @@ export interface BoardChanges {
 
 /**
  * What a page holding `before` needs to be told to hold `after`; null when only the whole
- * board will do. The page applies it one way only, and that is replayed here: changes that
- * would not give back exactly `after`, in its order, are not sent.
+ * board will do. The page puts each changed ticket behind the one it follows, and leaves the
+ * others where they are: those have to be in the same order on both sides.
  */
-export function difference(before: BoardShown | null, after: BoardShown): BoardChanges | null {
-  if (!before) return null
-  const { tickets: were, ...frame } = before
-  const { tickets: are, ...framed } = after
-  const held = new Map(were.map((ticket) => [ticket.id, ticket]))
-  const now = are.map((ticket) => ticket.id)
-  if (!same(frame, framed) || held.size !== were.length || new Set(now).size !== now.length) return null
-  const removed = [...held.keys()].filter((id) => !now.includes(id)).toSorted()
-  const changed = are.flatMap((ticket, index) =>
-    same(held.get(ticket.id), ticket) ? [] : [{ after: now[index - 1] ?? "", ticket }],
+export function difference(before: Spelled | null, after: Spelled, tickets: readonly BoardTicket[]): BoardChanges | null {
+  if (!before || before.frame !== after.frame) return null
+  const [were, are] = [before.tickets, after.tickets]
+  const stayed = (id: string) => were.get(id) === are.get(id)
+  const removed = [...were.keys()].filter((id) => !are.has(id)).toSorted()
+  const changed = tickets.flatMap((ticket, index) =>
+    stayed(ticket.id) ? [] : [{ after: tickets[index - 1]?.id ?? "", ticket }],
   )
-  const gone = new Set([...removed, ...changed.map(({ ticket }) => ticket.id)])
-  const order = [...held.keys()].filter((id) => !gone.has(id))
-  for (const { after: previous, ticket } of changed) {
-    if (previous && !order.includes(previous)) return null
-    order.splice(order.indexOf(previous) + 1, 0, ticket.id)
-  }
-  return order.join() === now.join() ? { changed, removed } : null
+  const kept = [...are.keys()].filter(stayed)
+  return [...were.keys()].filter(stayed).join() === kept.join() ? { changed, removed } : null
 }
 
 export interface WatchOptions {
@@ -91,7 +85,7 @@ export class Watch {
   /** How many writes asked for a reading: a board read before the last of them is not handed out again. */
   #nudges = 0
   /** The board last published, and how many times it moved: what a browser tells a missed change by. */
-  #sent: BoardShown | null = null
+  #sent: Spelled | null = null
   #version = 0
   /** The bell and the pause last published. */
   #bell = ""
@@ -202,14 +196,15 @@ export class Watch {
     hub.publish("sync", { ...source.status(), error: "" })
     // Every read, moved or not: a bell just rung is only let go of a moment later.
     settleNotifications(board, read.tickets)
-    const moved = !same(this.#sent, read)
+    const now = spelled(read)
+    const found = difference(this.#sent, now, read.tickets)
+    const moved = !found || found.changed.length > 0 || found.removed.length > 0
     if (!moved && !force) return
     const base = this.#version
     this.#version += 1
-    const found = moved ? difference(this.#sent, read) : null
-    this.#sent = read
+    this.#sent = now
     const version = this.#version
-    hub.publishBoard({ ...read, version }, found && { ...found, base, version })
+    hub.publishBoard({ ...read, version }, moved && found ? { ...found, base, version } : null)
   }
 }
 
