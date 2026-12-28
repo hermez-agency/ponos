@@ -9,6 +9,7 @@
  */
 
 import { bare } from "@ponos/core"
+import { getWorkflow } from "@ponos/db"
 
 import { ticketCard } from "./board.ts"
 import type { PonosConsole } from "./console.ts"
@@ -18,7 +19,7 @@ import { projectRows } from "./projects.ts"
 /** From the weakest to the strongest: an item touched twice in a turn keeps the stronger. */
 const ACTIONS = ["modified", "created", "deleted"] as const
 export type Action = (typeof ACTIONS)[number]
-export type Kind = "ticket" | "schedule" | "project" | "goal"
+export type Kind = "ticket" | "schedule" | "project" | "goal" | "workflow"
 
 export interface Card {
   kind: Kind
@@ -57,9 +58,16 @@ function cardOf(console: PonosConsole, kind: Kind, id: string, action: Action): 
     const page = console.pages.query("goals").find((one) => bare(one.id) === id)
     return page ? { ...card, title: page.title } : null
   }
+  const of = (project: string) => projectRows(console).find((one) => one.id === project)
+  if (kind === "workflow") {
+    const found = getWorkflow(console.board, id)
+    if (!found) return null
+    const project = of(found.project)
+    return { ...card, title: found.name, project: project?.name ?? "", icon: project?.icon ?? NO_ICON }
+  }
   const row = named(console.schedules.all().schedules)
   if (!row) return null
-  const project = projectRows(console).find((one) => one.id === row.project_id)
+  const project = of(row.project_id)
   return { ...card, title: row.name, project: row.project, icon: project?.icon ?? NO_ICON }
 }
 

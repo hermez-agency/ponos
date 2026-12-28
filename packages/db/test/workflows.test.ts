@@ -5,6 +5,7 @@ import { expect, test } from "vitest"
 
 import {
   checkGraph,
+  graphProblems,
   createTicket,
   decisionOf,
   decisionPrompt,
@@ -307,6 +308,18 @@ test("what an execution under way shows is told by one text, which moves with it
   expect(look()).toBe(3)
   endWorkflowRun(on, id, "stopped")
   expect(goingStandings(on)).toEqual(new Map())
+})
+
+test("a graph is told all that is wrong with it at once, and a launch stops at the first", () => {
+  const graph = readGraph([{ id: "a", type: "prompt" }, { id: "b", type: "prompt", text: "B" }], [{ source: "a", target: "a", output: "yes" }])
+  const problems = graphProblems(graph)
+  expect(problems).toEqual([
+    "the node “Untitled” has no text",
+    "the node “Untitled” has a link from no output of its own",
+    "the workflow loops, through “Untitled”",
+  ])
+  expect(() => checkGraph(graph)).toThrow(problems[0])
+  expect(graphProblems(readGraph([{ id: "a", type: "prompt", text: "A" }], []))).toEqual([])
 })
 
 test("a choice is read strictly, or not at all", () => {

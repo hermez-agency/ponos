@@ -1021,6 +1021,158 @@ describe("the tools of the MCP server", () => {
     await mcp.post("/api/settings", { settings: { "web.assistant_launches": null } })
   })
 
+  const runs = () => mcp.rows("workflow_runs").length
+  /** What a graph kept unfinished is answered with. */
+  const problemsOf = async (graph: Args) => {
+    const { structuredContent = {} } = await tool("create_workflow", { name: "Brouillon", ...graph })
+    expect(structuredContent).toMatchObject({ launchable: false })
+    return (structuredContent["problems"] as string[]).join("\n")
+  }
+
+  describe("a workflow", () => {
+    const nodes = [
+      { id: "a", type: "prompt", title: "Écrire", text: "Écris.", kind: "writing", model: "fable", effort: "max", validation: "forced", icon: "🚀" },
+      { id: "tri", type: "if", text: "Est-ce long ?" },
+      { id: "b", type: "prompt", text: "Raccourcis." },
+      { id: "c", type: "prompt", text: "Publie." },
+    ]
+    const edges = [
+      { id: "e1", source: "a", target: "tri", output: "next" },
+      { id: "e2", source: "tri", target: "b", output: "yes" },
+      { id: "e3", source: "tri", target: "c", output: "no" },
+    ]
+    const making = async () => data(await tool("create_workflow", { name: "Billet", project: "BOUTIQUE", nodes, edges }))
+
+    test("is written ready to be launched, then changed field by field", async () => {
+      const made = await tool("create_workflow", { name: " Billet ", description: "Court ou long.", color: "green", project: "BOUTIQUE", nodes, edges })
+      expect(made.structuredContent).toMatchObject({ name: "Billet", project: "Boutique", nodes: 4, edges: 3, launchable: true, problems: [] })
+      expect(made.structuredContent?.["url"]).toMatch(/\/\?view=console\/workflows\/read\/[0-9a-f]{32}$/)
+      const flow = data(made)
+      const read = async () => (await tool("get_workflow", { workflow: flow })).structuredContent as { nodes: Record<string, unknown>[]; edges: object[] }
+      const first = await read()
+      expect(first).toMatchObject({ launchable: true, runs: [], color: "green", description: "Court ou long." })
+      expect(first.nodes[0]).toMatchObject({ kind: "writing", effort: "xhigh", validation: "forced", icon: "🚀" })
+      // Nobody placed them: the page does.
+      expect(first.nodes.filter((node) => "position" in node)).toEqual([])
+
+      await tool("update_workflow", { workflow: flow, name: "Billet du lundi" })
+      expect(await read()).toMatchObject({ name: "Billet du lundi", project: "Boutique", nodes: first.nodes, edges: first.edges })
+      // What it reads is what it may send back, and what a person placed stays there.
+      const placed = first.nodes.map((node, row) => ({ ...node, position: { x: 0, y: row * 240 } }))
+      await tool("update_workflow", { workflow: flow, nodes: placed, edges: first.edges })
+      await tool("update_workflow", { workflow: flow, nodes: nodes.map(({ id, type, text }) => ({ id, type, text: `${text} Vite.` })) })
+      const rewritten = await read()
+      expect(rewritten.nodes[0]).toMatchObject({ text: "Écris. Vite.", icon: "🚀", position: { x: 0, y: 0 } })
+      expect(rewritten.nodes[0]).not.toHaveProperty("kind")
+      expect(rewritten.edges).toEqual(first.edges)
+      // A node left out goes, and its links with it, which is said.
+      const cut = await tool("update_workflow", { workflow: flow, nodes: nodes.slice(0, 3) })
+      expect(cut.structuredContent).toMatchObject({ nodes: 3, edges: 2, launchable: true, dropped_links: ["tri → c"] })
+      await tool("update_workflow", { workflow: flow, project: "" })
+      await refused("update_workflow", { workflow: flow })
+      await refused("update_workflow", { workflow: NOBODY, name: "x" })
+      await refused("update_workflow", { workflow: flow, name: " " })
+    })
+
+    test("is kept unfinished, with all that keeps it from being launched", async () => {
+      expect(await problemsOf({})).toContain("no node")
+      const wrong = await problemsOf({
+        nodes: [{ id: "a", type: "prompt" }, { id: "b", type: "prompt", text: "B" }, { id: "s", type: "switch", text: "Où ?", outputs: [{ id: "o" }] }],
+        edges: [{ source: "a", target: "s", output: "yes" }],
+      })
+      for (const why of ["has no text", "need names", "no output of its own", "single first node"]) expect(wrong).toContain(why)
+      const loop = [{ source: "b", target: "c", output: "next" }, { source: "c", target: "b", output: "next" }]
+      expect(await problemsOf({ nodes: nodes.slice(2), edges: loop })).toContain("loops")
+    })
+
+    test.each<[string, Args]>([
+      ["no name", { name: " " }],
+      ["a project nobody has", { name: "x", project: "Nulle part" }],
+      ["a fourth type", { name: "x", nodes: [{ id: "a", type: "http" }] }],
+      ["a node that is no object", { name: "x", nodes: ["a"] }],
+      ["nodes that are no list", { name: "x", nodes: {} }],
+      ["a node without an id", { name: "x", nodes: [{ type: "prompt" }] }],
+      ["one id twice", { name: "x", nodes: [nodes[0], nodes[0]] }],
+      ["a word no node has", { name: "x", nodes: [{ ...nodes[0], status: "done" }] }],
+      ["an unknown effort", { name: "x", nodes: [{ ...nodes[0], effort: "huge" }] }],
+      ["an unknown icon", { name: "x", nodes: [{ ...nodes[0], icon: "unicorn" }] }],
+      ["half a position", { name: "x", nodes: [{ ...nodes[0], position: { x: 1 } }] }],
+      ["a position in words", { name: "x", nodes: [{ ...nodes[0], position: { x: 1, y: "deux" } }] }],
+      ["an output that is no object", { name: "x", nodes: [{ id: "s", type: "switch", outputs: ["oui"] }] }],
+      ["a link without its output", { name: "x", nodes, edges: [{ source: "a", target: "tri" }] }],
+      ["21 nodes", { name: "x", nodes: Array.from({ length: 21 }, (_, id) => ({ id: String(id), type: "prompt" })) }],
+    ])("with %s is refused, and nothing is written", async (_, args) => {
+      const before = mcp.rows("workflows").length
+      await refused("create_workflow", args)
+      expect(mcp.rows("workflows")).toHaveLength(before)
+    })
+
+    test("is launched after a preview that writes nothing, then followed and stopped", async () => {
+      const [flow, before] = [await making(), runs()]
+      const seen = await tool("launch_workflow", { workflow: flow })
+      expect(seen.structuredContent).toMatchObject({
+        launched: false,
+        preview: true,
+        launchable: true,
+        // Neither Fable nor the highest effort is a workflow's to give.
+        tickets: [{ node: "a", kind: "writing", model: "opus", effort: "xhigh", validation: "forced" }, { node: "b" }, { node: "c" }],
+        conditions: [{ node: "tri", type: "if" }],
+      })
+      expect(runs()).toBe(before)
+      const going = String((await tool("launch_workflow", { workflow: flow, confirm: true })).structuredContent?.["run"])
+      expect(runs()).toBe(before + 1)
+      expect((await tool("launch_workflow", { workflow: flow })).structuredContent).toMatchObject({ already_running: [going] })
+      const stands = await tool("get_workflow_run", { run: going })
+      expect(stands.structuredContent).toMatchObject({ status: "running", steps: [{ node: "a", status: "pending" }, {}, {}, {}] })
+      const { structuredContent } = await tool("list_workflows", { project: "boutique" })
+      expect(structuredContent?.["workflows"]).toContainEqual(expect.objectContaining({ id: flow, nodes: 4, last_run: expect.objectContaining({ id: going }) }))
+      expect((await tool("stop_workflow_run", { run: going })).structuredContent).toMatchObject({ status: "stopped" })
+      await refused("stop_workflow_run", { run: going })
+      for (const name of ["stop_workflow_run", "get_workflow_run"]) await refused(name, { run: NOBODY })
+    })
+
+    test("is launched from a task, which says by whom", async () => {
+      const [flow, task, before] = [await making(), waits["review"], runs()]
+      expect((await tool("launch_workflow", { workflow: flow, task })).structuredContent).toMatchObject({ launched: false, from_task: {} })
+      await refused("launch_workflow", { workflow: flow, task: "PON-9999" })
+      expect(runs()).toBe(before)
+      const going = String((await tool("launch_workflow", { workflow: flow, task, confirm: true })).structuredContent?.["run"])
+      expect((await tool("get_workflow_run", { run: going })).structuredContent).toMatchObject({ from_task: {} })
+      const { body } = await mcp.ask("GET", `/api/tickets/${task}/audit`)
+      expect((body as { entries: object[] }).entries[0]).toMatchObject({ action: "workflow", detail: "Billet", who: "Auteur" })
+      await tool("stop_workflow_run", { run: going })
+    })
+
+    test("is not launched unfinished, unknown, or once the person took it back", async () => {
+      const before = runs()
+      const unfinished = data(await tool("create_workflow", { name: "Vide" }))
+      expect((await tool("launch_workflow", { workflow: unfinished })).structuredContent).toMatchObject({ launchable: false, tickets: [] })
+      await refused("launch_workflow", { workflow: unfinished, confirm: true })
+      await refused("launch_workflow", { workflow: NOBODY })
+      const flow = await making()
+      await mcp.post("/api/settings", { settings: { "web.assistant_launches": false } })
+      for (const confirm of [false, true]) await refused("launch_workflow", { workflow: flow, confirm })
+      await mcp.post("/api/settings", { settings: { "web.assistant_launches": null } })
+      expect(runs()).toBe(before)
+    })
+
+    test("is read, and no more, by a client that reads", async () => {
+      const [flow, reader] = [await making(), waits["reading"] ?? ""]
+      await mcp.tool(reader, "list_workflows")
+      await mcp.tool(reader, "get_workflow", { workflow: flow })
+      const [before, held] = [runs(), mcp.rows("workflows")]
+      for (const [name, args] of [
+        ["create_workflow", { name: "x" }],
+        ["update_workflow", { workflow: flow, name: "x" }],
+        ["launch_workflow", { workflow: flow, confirm: true }],
+        ["stop_workflow_run", { run: NOBODY }],
+      ] as const) {
+        expect((await mcp.tool(reader, name, args, true)).content[0]?.text).toContain("lecture")
+      }
+      expect([runs(), mcp.rows("workflows")]).toEqual([before, held])
+    })
+  })
+
   test("a task is deleted once confirmed, and is gone", async () => {
     const task = waits["given_up"]
     expect((await tool("delete_task", { task })).structuredContent).toMatchObject({ deleted: false, preview: true })

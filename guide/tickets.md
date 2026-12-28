@@ -1329,7 +1329,12 @@ and nothing moves while it is off. Deleting a workflow removes its executions, n
 tickets; it is refused while one is running. Neither workflows nor their executions are part
 of the export (*Settings › Transfer*) yet.
 
-Besides that button, two things launch a workflow — and no trigger or status change does,
+<a id="workflows-from-the-assistant"></a>**The assistant writes them too.** Ask for one in a conversation — *“make a workflow that
+does A, then B if…, otherwise C”* — and it appears as a card under the answer, which opens it on this
+page, to change or launch like any other. What it can do, and what it cannot, is with
+[the tools of the MCP server](console.md#what-claude-can-do-with-it).
+
+Besides that button, three things launch a workflow — and no trigger or status change does,
 nor another workflow:
 
 - **a ticket**: *Launch a workflow* on its page hands **its mission and its result** to the
@@ -1338,7 +1343,9 @@ nor another workflow:
   receives them. The ticket lists the executions launched from it, and each execution
   links back to the ticket;
 - **a schedule** set to launch a workflow rather than make a ticket — see
-  [What comes back on its own](#what-comes-back-on-its-own).
+  [What comes back on its own](#what-comes-back-on-its-own);
+- **the assistant**, or another MCP client allowed to write, once it has shown you what the
+  workflow would create and cost, and you said yes.
 
 ---
 

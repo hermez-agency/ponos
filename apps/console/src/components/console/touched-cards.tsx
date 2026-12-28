@@ -10,9 +10,10 @@ import { goalHref } from "@/resources/goals"
 import { projectHref } from "@/resources/projects"
 import { scheduleHref } from "@/resources/schedules"
 import { ticketHref } from "@/resources/tickets"
+import { workflowHref } from "@/resources/workflows"
 
 /* What an answer touched on the board: one card under it for each ticket,
- * recurrence, project or goal it created, changed or deleted.
+ * recurrence, project, goal or workflow it created, changed or deleted.
  *
  * The server says which — it saw the writes (`web/touches.py`), nothing is
  * guessed from the words of the answer — and keeps them with the exchange, so
@@ -26,6 +27,7 @@ const HREF: Record<Touch["kind"], (id: string) => string> = {
   schedule: scheduleHref,
   project: projectHref,
   goal: goalHref,
+  workflow: workflowHref,
 }
 
 export function TouchedCards({ touches }: { touches: Touch[] }) {
@@ -53,10 +55,10 @@ function TouchedCard({ touch }: { touch: Touch }) {
   const project = live?.project ?? touch.project
   const icon = live?.project_icon ?? touch.icon
   const words = { created: t("created"), modified: t("modified"), deleted: t("deleted") }[touch.action]
-  const kind = { ticket: "", schedule: t("Recurrence"), project: t("Project"), goal: t("Goal") }[touch.kind]
+  const kind = { ticket: "", schedule: t("Recurrence"), project: t("Project"), goal: t("Goal"), workflow: t("Workflow") }[touch.kind]
   const body = (
     <>
-      {touch.kind === "project" || touch.kind === "ticket" || touch.kind === "schedule" ? (
+      {touch.kind !== "goal" ? (
         <ProjectThumb
           project={{ name: touch.kind === "project" ? title : project, icon }}
           className="size-7 rounded-md"

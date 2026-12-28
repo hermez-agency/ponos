@@ -216,7 +216,7 @@ export const SECTIONS: readonly SettingSection[] = [
         key: "assistant_launches",
         kind: "bool",
         label: "The assistant may launch tickets",
-        help: "The console's assistant, and any MCP client allowed to write, may put tickets in Ready — after showing them and what they are likely to cost, and waiting for your yes. Off: it only creates drafts, launched from here.",
+        help: "The console's assistant, and any MCP client allowed to write, may put tickets in Ready and launch workflows — after showing them and what they are likely to cost, and waiting for your yes. Off: it only writes them, and you launch them from here.",
       },
     ],
   },

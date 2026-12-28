@@ -31,7 +31,6 @@ export const WORKFLOW_FRENCH: Record<string, string> = {
   "Add an output": "Ajouter une sortie",
   "Delete the node": "Supprimer le nœud",
   Steps: "Étapes",
-  Workflow: "Workflow",
   "Add a node: {{type}}": "Ajouter un nœud : {{type}}",
   Redo: "Rétablir",
   Display: "Affichage",

@@ -29,24 +29,39 @@ interface FlagField {
   type: "boolean"
   description?: string
 }
-interface TextsField {
+interface NumberField {
+  type: "number"
+  description?: string
+}
+interface ObjectField {
+  type: "object"
+  properties: Fields
+  required: readonly string[]
+  additionalProperties: false
+  description?: string
+}
+interface ListField {
   type: "array"
-  items: TextField
+  items: TextField | ObjectField
   minItems?: number
   description?: string
 }
-type Field = TextField | WholeField | FlagField | TextsField
+type Field = TextField | WholeField | NumberField | FlagField | ObjectField | ListField
 export type Fields = Readonly<Record<string, Field>>
 
 type Value<One extends Field> = One extends { enum: readonly (infer Word)[] }
   ? Word
   : One extends TextField
     ? string
-    : One extends WholeField
+    : One extends WholeField | NumberField
       ? number
       : One extends FlagField
         ? boolean
-        : string[]
+        : One extends { properties: infer Declared extends Fields; required: readonly (infer Required extends string)[] }
+          ? Given<Declared, Required>
+          : One extends { items: infer Item extends Field }
+            ? Value<Item>[]
+            : never
 
 /** The arguments a tool is handed: those it requires, and the others when they were sent. */
 export type Given<Declared extends Fields, Required extends string = never> = {
@@ -83,7 +98,10 @@ export interface Tool {
   run: (asked: Asked, sent: Readonly<Record<string, unknown>>) => object | Promise<object>
 }
 
-/** Why this value is not what the schema says, "" when it is. */
+const isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+
+/** Why this value is not what the schema says, "" when it is. What an object holds is `read`'s to say. */
 function refusal(name: string, field: Field, value: unknown): string {
   switch (field.type) {
     case "string": {
@@ -98,26 +116,44 @@ function refusal(name: string, field: Field, value: unknown): string {
       const { minimum = -Infinity, maximum = Infinity } = field
       return value < minimum || value > maximum ? `« ${name} » est compris entre ${minimum} et ${maximum}.` : ""
     }
+    case "number":
+      return typeof value === "number" && Number.isFinite(value) ? "" : `« ${name} » est un nombre.`
+    case "object":
+      return isObject(value) ? "" : `« ${name} » est un objet.`
     case "array": {
+      if (field.items.type === "object") return Array.isArray(value) ? "" : `« ${name} » est une liste d'objets.`
       const texts = Array.isArray(value) && value.every((one) => typeof one === "string")
       return texts ? "" : `« ${name} » est une liste de textes.`
     }
   }
 }
 
-/** The arguments sent, checked against the schema; one that is null was not sent. */
-function checked(declared: Fields, required: readonly string[], sent: Readonly<Record<string, unknown>>) {
-  const unknown = Object.keys(sent).filter((name) => !Object.hasOwn(declared, name))
-  if (unknown.length > 0) throw new ToolError(`Arguments inconnus : ${unknown.toSorted().join(", ")}.`)
-  const missing = required.find((name) => (sent[name] ?? "") === "")
-  if (missing) throw new ToolError(`L'argument « ${missing} » est obligatoire.`)
-  const kept = Object.entries(sent).filter(([, value]) => value !== null)
-  for (const [name, value] of kept) {
-    const field = declared[name]
-    const why = field && refusal(name, field, value)
-    if (why) throw new ToolError(why)
+/** A value once checked; what is wrong inside an object is said with the way to it, « nodes[2].type ». */
+function read(name: string, field: Field, value: unknown): unknown {
+  const why = refusal(name, field, value)
+  if (why) throw new ToolError(why)
+  if (field.type === "object" && isObject(value)) return checked(field.properties, field.required, value, `${name}.`)
+  if (field.type === "array" && field.items.type === "object" && Array.isArray(value)) {
+    const { items } = field
+    return value.map((one, at) => read(`${name}[${at}]`, items, one))
   }
-  return Object.fromEntries(kept)
+  return value
+}
+
+/** The arguments sent, checked against the schema; one that is null was not sent. */
+function checked(declared: Fields, required: readonly string[], sent: Readonly<Record<string, unknown>>, within = "") {
+  const unknown = Object.keys(sent).filter((name) => !Object.hasOwn(declared, name))
+  if (unknown.length > 0) {
+    throw new ToolError(`Arguments inconnus : ${unknown.toSorted().map((name) => within + name).join(", ")}.`)
+  }
+  const missing = required.find((name) => (sent[name] ?? "") === "")
+  if (missing) throw new ToolError(`L'argument « ${within}${missing} » est obligatoire.`)
+  return Object.fromEntries(
+    Object.entries(sent).flatMap(([name, value]) => {
+      const field = declared[name]
+      return field && value !== null ? [[name, read(within + name, field, value)]] : []
+    }),
+  )
 }
 
 export function tool<const Declared extends Fields, const Required extends keyof Declared & string = never>(

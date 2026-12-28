@@ -5,6 +5,8 @@
 
 import { bare, causeOf, FACT_LIMIT, Invalid, knownBlock, MEMORY_KINDS, STATUS, trim } from "@ponos/core"
 import {
+  duplicateWorkflow,
+  endWorkflowRun,
   getTicket,
   getWorkflow,
   getWorkflowRun,
@@ -37,6 +39,7 @@ import {
 
 import { NotThere, text } from "./answers.ts"
 import type { PonosConsole } from "./console.ts"
+import { touching } from "./touches.ts"
 
 // -- what Ponos remembers -------------------------------------------------------
 
@@ -160,16 +163,24 @@ export function workflowView(console: PonosConsole, id: string) {
 /** Create a workflow, "" for its id, or change one; what is not sent is kept. */
 export function savedWorkflow(console: PonosConsole, id: string, given: Readonly<Record<string, unknown>>) {
   const { name, project, icon, color, description, nodes, edges } = given
-  const saved = saveWorkflow(console.board, id, {
-    ...(name !== undefined && { name: text(name) }),
-    ...(project !== undefined && { project: text(project) }),
-    ...(icon !== undefined && { icon: text(icon) }),
-    ...(color !== undefined && { color: text(color) }),
-    ...(description !== undefined && { description: text(description) }),
-    ...(nodes !== undefined && { nodes }),
-    ...(edges !== undefined && { edges }),
+  return touching(console, { kind: "workflow", action: id ? "modified" : "created", id: (made) => made.id }, () => {
+    const saved = saveWorkflow(console.board, id, {
+      ...(name !== undefined && { name: text(name) }),
+      ...(project !== undefined && { project: text(project) }),
+      ...(icon !== undefined && { icon: text(icon) }),
+      ...(color !== undefined && { color: text(color) }),
+      ...(description !== undefined && { description: text(description) }),
+      ...(nodes !== undefined && { nodes }),
+      ...(edges !== undefined && { edges }),
+    })
+    return workflowView(console, saved)
   })
-  return workflowView(console, saved)
+}
+
+export function duplicatedWorkflow(console: PonosConsole, id: string, name?: string) {
+  return touching(console, { kind: "workflow", action: "created", id: (made) => made.id }, () =>
+    workflowView(console, duplicateWorkflow(console.board, id, name)),
+  )
 }
 
 /** The ticket or the schedule behind an execution, for its page to link back to. */
@@ -290,4 +301,11 @@ export function workflowRunView(console: PonosConsole, id: string) {
     ...(before && run.resumed && { resumed_from: tiedTo(before, run.resumed.node) }),
     ...(after.length > 0 && { resumed_by: after.map((one) => tiedTo(one, one.resumed?.node ?? "")) }),
   }
+}
+
+/** No further ticket is created; the one already made goes on, as any ticket. */
+export function stoppedWorkflowRun(console: PonosConsole, id: string) {
+  if (!getWorkflowRun(console.board, id)) throw new NotThere(`no execution with id ${id}`)
+  if (!endWorkflowRun(console.board, id, "stopped")) throw new Invalid("this execution is already over")
+  return workflowRunView(console, id)
 }

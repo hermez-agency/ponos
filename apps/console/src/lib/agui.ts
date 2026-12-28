@@ -113,7 +113,7 @@ export interface Ponos {
 
 /** One item a turn touched, as the server saw it at the time. */
 export interface Touch {
-  kind: "ticket" | "schedule" | "project" | "goal"
+  kind: "ticket" | "schedule" | "project" | "goal" | "workflow"
   id: string
   action: "created" | "modified" | "deleted"
   ref: string

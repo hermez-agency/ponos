@@ -12,7 +12,8 @@ import { expect, test, type Page } from "@playwright/test"
  * touched on the board: on « make-a-ticket » that `claude` writes through the
  * console's HTTP API, naming its conversation in `X-Ponos-Chat` — the server saw
  * the write, nothing is read off the words — and the ticket is a card under the
- * answer, kept with the exchange, which opens it.
+ * answer, kept with the exchange, which opens it. On « draw-a-workflow » it writes
+ * through the MCP server, with the key its turn was lent.
  */
 
 test.describe.configure({ mode: "serial" })
@@ -317,6 +318,36 @@ test("a ticket the assistant created is a card under its answer, which opens it"
   await kept.click()
   await expect(page).toHaveURL(/tickets/)
   await expect(page.getByText("Written by the assistant").first()).toBeVisible()
+})
+
+test("a workflow the assistant wrote is a card under its answer, and opens on a graph whose nodes are apart", async ({ page }) => {
+  await openConsole(page)
+  await startOver(page)
+  await ask(page, "draw-a-workflow for me")
+  await expect(page.getByText("Done. I drew the workflow.")).toBeVisible({ timeout: 20_000 })
+  const card = page.locator("[data-slot=said][data-role=workspace]").last().locator("[data-slot=touched-card]")
+  await expect(card).toHaveCount(1)
+  await expect(card).toContainText("Workflow")
+  await expect(card).toContainText("Drawn by the assistant")
+  await expect(card.locator("[data-slot=touched-action]")).toHaveText("created")
+  if (process.env.PONOS_CAPTURES) await page.screenshot({ path: `${process.env.PONOS_CAPTURES}/workflow-card.png` })
+
+  await card.click()
+  await expect(page).toHaveURL(/workflows/)
+  const nodes = page.locator("[data-node-id]")
+  await expect(nodes).toHaveCount(7)
+  const boxes = await nodes.evaluateAll((found) => found.map((node) => node.getBoundingClientRect().toJSON() as DOMRect))
+  const over = boxes.flatMap((one, at) =>
+    boxes.slice(at + 1).filter((other) => one.left < other.right && other.left < one.right && one.top < other.bottom && other.top < one.bottom)
+  )
+  expect(over).toEqual([])
+  // Nothing to correct before it is launched.
+  await expect(page.locator('[data-slot="workflow-launch"]').first()).toBeEnabled()
+  if (process.env.PONOS_CAPTURES) {
+    await page.reload()
+    await expect(nodes).toHaveCount(7)
+    await page.screenshot({ path: `${process.env.PONOS_CAPTURES}/workflow-from-mcp.png`, fullPage: true })
+  }
 })
 
 test("a failed turn is tried again, its answer copied, then made a ticket", async ({ page }) => {

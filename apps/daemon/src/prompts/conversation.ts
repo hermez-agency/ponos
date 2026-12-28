@@ -63,7 +63,7 @@ export function conversationBrief({ root, projects, context, memories }: Workspa
 function reach(address: string): string {
   if (!address) return ""
   return (
-    "[To create or change projects, tickets, goals or schedules, use the tools of the " +
+    "[To create or change projects, tickets, goals, schedules or workflows, use the tools of the " +
     `\`${CONSOLE_SERVER}\` MCP server: it is this console (${address}/mcp), and each turn ` +
     "is given its own key to it. You are not given the console's token: do not look for " +
     "it, and do not ask for one.]\n\n"

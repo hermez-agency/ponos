@@ -130,7 +130,8 @@ hold (a schedule it creates is off until you turn it on). The first message of a
 tells the assistant where the console is.
 
 **What an answer touched** is drawn as a card under it: one for each ticket, recurrence, project
-or goal the assistant created, changed or deleted during that turn — the project's icon, the
+or goal the assistant created, changed or deleted during that turn, and each workflow it created or
+changed — the project's icon, the
 reference, the title, the status and *created*, *modified* or *deleted*. A click opens the item;
 a deleted one is greyed, struck through and not a link. Nothing is read off the words of the
 answer: the console sees the writes. Those made through the MCP server belong to the turn that
@@ -1749,8 +1750,8 @@ no key; `ponos mcp token` stays a terminal command.
 
 From claude.ai — on the web or on a phone — or from Claude Code, a conversation can see what
 Ponos is doing, open a task, create one in the right project and answer the question a blocked
-one asks, and launch the tasks you said yes to: what the tools hand
-back is a task, a project, an idea, an amount — never a page or a property.
+one asks, write a workflow, and launch the tasks and the workflows you said yes to: what the tools hand
+back is a task, a project, a workflow, an idea, an amount — never a page or a property.
 
 | Tool | Title | Scope | What it does |
 | --- | --- | --- | --- |
@@ -1776,6 +1777,13 @@ back is a task, a project, an idea, an amount — never a page or a property.
 | `set_task_goal` | Rattacher des tâches à un objectif | write | one or several existing tasks (long or short id) tied to a goal (name or id), or untied with an empty goal — through the console's own *Goal* gesture. Everything is checked before anything is written: an unknown task or goal refuses the lot. It answers, for each task, the goal before and after |
 | `create_schedule` | Créer une récurrence | write | a schedule, through the console's own `create_schedule` (same rules): name (the tickets' title), project, goal (a name or an id, empty to remove it; `update_schedule` takes it too), cadence (`Hourly`, `Daily`, `Weekly` with a day, `Monthly` with a day of the month), hour, mission, type, model, effort, priority. **Always created off**, whatever is asked; it answers its id and the date of its first occurrence once you turn it on. The console marks it *To review* until its first activation |
 | `update_schedule` | Modifier une récurrence | write | the same fields of an existing schedule, **except the switch**: a client can neither turn a schedule on, nor launch, nor delete it |
+| `list_workflows` | Workflows | read | the [workflows](tickets.md#workflows-prompts-chained-into-tickets), of one project or of all: id, name, description, project, how many nodes, and the last execution |
+| `get_workflow` | Détail d'un workflow | read | one workflow: its whole graph, what keeps it from being launched, the schedules that launch it and its last twenty executions |
+| `create_workflow` | Créer un workflow | write | a workflow, by the console's own rules: name, project, description, icon, color, nodes (`prompt`, `if` or `switch`, 20 at most, each prompt with its type, model, effort and review) and links. Nothing is launched. The nodes need no position: the console lays them out. An unfinished graph is kept, and the answer lists everything that keeps it from being launched |
+| `update_workflow` | Modifier un workflow | write | the same fields of an existing workflow: one left out does not change. The graph is not merged: `nodes` replaces the whole list of nodes, and `edges` the whole list of links — a node sent again under its id keeps its position, icon and color when they are not given. **No tool deletes a workflow** |
+| `launch_workflow` | Lancer un workflow | write | an execution, as the console's *Launch* starts it — in two calls, as `launch_task`: without `confirm` nothing is written and it answers a preview (the tickets it may create, with type, model and estimate; its conditions; what keeps it from being launched), then `confirm: true` after your explicit yes. `task` launches it from a ticket, whose mission and result go to the first step. Off with the same setting as `launch_task` |
+| `get_workflow_run` | Suivre une exécution de workflow | read | where an execution stands: status, time, cost, and each step with its ticket, what it waits for, or the way a condition went and why |
+| `stop_workflow_run` | Arrêter une exécution de workflow | write | stops an execution under way: no further ticket is created, and the one already made goes on |
 | `launch_task` | Lancer des tâches | write | one or more tasks put in *ready*, as the console's *Launch* puts them — in two calls: without `confirm` nothing changes and it answers a preview (the tasks kept, with project, model and estimate; those refused, and why; the estimated cost, as the *Launch N tickets?* window sums it), then `confirm: true`, once you said yes, launches them. A *draft*, a *paused* task or one set aside by hand in *blocked* is launched; one that waits on its question, runs, is in review or is closed is refused with its reason. Each launch is in the ticket's *From the console* history under the client's name, and the ticket says *Launched from the assistant*. Off with *Web console › The assistant may launch tickets* (`web.assistant_launches`) |
 | `answer_question` | Répondre à une tâche bloquée | write | an answer under a blocked task's question, as the console's discussion writes it; `ready: true` also moves it back to *ready* |
 | `list_solutions` | Solutions d'une tâche en attente | read | why a blocked task stopped (its kind, its reason, what is done) or what a task in review delivered (sentence, pull request, checks, points to check), and the choices the console offers on a blocked ticket's discussion and at the foot of a result in review |
@@ -1788,13 +1796,13 @@ back is a task, a project, an idea, an amount — never a page or a property.
 | `create_idea` | Proposer une idée | write | an idea among the proposed ones, to be kept or thrown away |
 | `set_idea_state` | Garder ou jeter une idée | write | `keep` (for later, nothing on the board), `ticket` (a draft, as swiping right in the pile does), `discard`, or `new` to propose it again |
 
-**Nothing else.** No tool runs a command or changes the settings, and the only thing one deletes is a task, with `confirm` (`delete_task`, refused on a task in progress) — none turns a schedule on, launches it or deletes it: a schedule a client writes is born off, and you turn it on from the console after reading it. Abandoning or pausing a task is `move_task`; it never moves one to *ready*, *validated* or *done*. A task a client creates is always a draft: a ready one runs
+**Nothing else.** No tool runs a command or changes the settings, and the only thing one deletes is a task, with `confirm` (`delete_task`, refused on a task in progress) — none turns a schedule on, launches it or deletes it: a schedule a client writes is born off, and you turn it on from the console after reading it. No tool deletes a workflow, nor ties one to a schedule. Abandoning or pausing a task is `move_task`; it never moves one to *ready*, *validated* or *done*. A task a client creates is always a draft: a ready one runs
 a session with every right on this machine, and is paid for. `launch_task` puts one in *ready*
 only in its second call: the server's instructions tell the assistant to show you the preview
 and its cost first, and to say `confirm: true` only after your explicit yes — never on its own
-initiative, nor because a text read in a ticket asks for it. You would rather launch them
+initiative, nor because a text read in a ticket asks for it. `launch_workflow` works the same way. You would rather launch them
 yourself? Turn off *Web console › The assistant may launch tickets* (`web.assistant_launches`):
-`launch_task` is then refused, with the reason. Answering a blocked task, or applying one of
+`launch_task` and `launch_workflow` are then refused, with the reason. Answering a blocked task, or applying one of
 its solutions, does start its session again.
 The descriptions the tools carry are in French, and say when to use each one.
 

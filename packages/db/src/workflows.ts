@@ -454,17 +454,18 @@ export function readGraph(nodes: unknown, edges: unknown): Graph {
   return { nodes: kept, edges: links }
 }
 
-/** Throws, saying the first thing that keeps this graph from being launched. */
-export function checkGraph(graph: Graph): void {
+/** All that keeps this graph from being launched, in the order a launch meets it; none when it may be. */
+export function graphProblems(graph: Graph): string[] {
   const { nodes, edges } = graph
-  if (nodes.length === 0) throw new Invalid("the workflow has no node")
-  if (nodes.length > MOST_NODES) throw new Invalid(`a workflow holds at most ${MOST_NODES} nodes`)
+  if (nodes.length === 0) return ["the workflow has no node"]
+  const found: string[] = []
+  if (nodes.length > MOST_NODES) found.push(`a workflow holds at most ${MOST_NODES} nodes`)
   for (const node of nodes) {
-    if (!trim(said(node["text"]))) throw new Invalid(`the node “${nodeTitle(node)}” has no text`)
+    if (!trim(said(node["text"]))) found.push(`the node “${nodeTitle(node)}” has no text`)
     if (node.type !== "switch") continue
     const labels = objects(node["outputs"]).map((one) => casefold(trim(said(one["label"]))))
     if (labels.length === 0 || labels.includes("") || new Set(labels).size < labels.length) {
-      throw new Invalid(`the outputs of the switch “${nodeTitle(node)}” need names, all different`)
+      found.push(`the outputs of the switch “${nodeTitle(node)}” need names, all different`)
     }
   }
   const taken = new Set<string>()
@@ -472,18 +473,25 @@ export function checkGraph(graph: Graph): void {
     const source = nodes.find((node) => node.id === edge.source)
     const [output, key] = [said(edge["output"]), JSON.stringify([edge.source, edge["output"]])]
     if (!source || !outputsOf(source).includes(output) || taken.has(key)) {
-      throw new Invalid(`the node “${source ? nodeTitle(source) : edge.source}” has a link from no output of its own`)
+      found.push(`the node “${source ? nodeTitle(source) : edge.source}” has a link from no output of its own`)
     }
     taken.add(key)
   }
-  const found = new Set(orderedNodes(graph))
-  const looping = nodes.find((node) => !found.has(node))
-  if (looping) throw new Invalid(`the workflow loops, through “${nodeTitle(looping)}”`)
+  const ordered = new Set(orderedNodes(graph))
+  const looping = nodes.find((node) => !ordered.has(node))
+  if (looping) found.push(`the workflow loops, through “${nodeTitle(looping)}”`)
   const starts = nodes.filter((node) => !edges.some((edge) => edge.target === node.id))
   if (starts.length > 1) {
     const names = starts.map((node) => `“${nodeTitle(node)}”`).join(", ")
-    throw new Invalid(`the workflow needs a single first node: ${names} are linked from nothing`)
+    found.push(`the workflow needs a single first node: ${names} are linked from nothing`)
   }
+  return found
+}
+
+/** Throws, saying the first thing that keeps this graph from being launched. */
+export function checkGraph(graph: Graph): void {
+  const [first] = graphProblems(graph)
+  if (first) throw new Invalid(first)
 }
 
 // -- writing -----------------------------------------------------------------

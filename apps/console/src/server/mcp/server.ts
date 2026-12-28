@@ -33,6 +33,15 @@ import { pauseRunner, resumeRunner, runnerStatus, whoami } from "./runner.ts"
 import { createSchedule, listSchedules, updateSchedule } from "./schedules.ts"
 import { commentTask, createTask, deleteTask, getTask, listTasks, moveTask, setTaskGoal, updateTask } from "./tasks.ts"
 import { type Asked, type Tool, ToolError } from "./tool.ts"
+import {
+  createWorkflow,
+  getWorkflow,
+  getWorkflowRunTool,
+  launchWorkflowTool,
+  listWorkflows,
+  stopWorkflowRun,
+  updateWorkflow,
+} from "./workflows.ts"
 
 /** The versions of the protocol spoken here, newest first: any other asked for is answered with the newest. */
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
@@ -41,14 +50,14 @@ const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
 const WEBSITE = "https://the-ponos.app"
 const DESCRIPTION =
   "Ponos (the-ponos.app) : les tâches, projets et idées de votre console, ce que fait le runner et ce qu'il a " +
-  "dépensé ; créer et lancer une tâche, répondre à une tâche bloquée, trier les idées."
+  "dépensé ; créer et lancer une tâche ou un workflow, répondre à une tâche bloquée, trier les idées."
 const ICONS = [{ src: `${WEBSITE}/mascot/favicon.svg`, mimeType: "image/svg+xml", sizes: ["any"] }]
 
 const INSTRUCTIONS = [
   "Ponos exécute des tâches avec Claude Code : une tâche passée en « ready » est reprise par le runner, " +
     "travaillée dans un worktree git qui lui est propre, et revient en pull request ou en document. Ce serveur lit " +
     "l'état de Ponos et écrit peu : créer, modifier, commenter, déplacer ou supprimer une tâche, la lancer, " +
-    "répondre à une tâche bloquée, trier les idées, écrire des récurrences.",
+    "répondre à une tâche bloquée, trier les idées, écrire des récurrences, écrire et lancer des workflows.",
   "",
   "- Une tâche « vous attend » (statut blocked) quand une session s'est arrêtée sur une question : lisez-la avec " +
     "get_task, puis répondez avec answer_question — ou lisez avec list_solutions ce qui la débloquerait, et " +
@@ -84,6 +93,16 @@ const INSTRUCTIONS = [
   "- Une récurrence créée ici (create_schedule) naît toujours désactivée, quoi qu'on demande : la personne la " +
     "relit et l'active depuis la console, où elle porte un badge « à relire » jusque-là. update_schedule en change " +
     "les champs, jamais l'activation. Aucun outil ne l'active, ne la déclenche ni ne la supprime.",
+  "- Un workflow (list_workflows, get_workflow) est un graphe d'étapes qu'on lance autant de fois qu'on veut : " +
+    "chaque prompt devient une tâche quand vient son tour et reçoit le résultat des étapes d'avant, un if ou un " +
+    "switch choisit la branche. Préférer un workflow (create_workflow) à des tâches enchaînées par after quand la " +
+    "suite dépend d'un résultat (« puis B si…, sinon C »), quand une étape travaille sur ce que la précédente a " +
+    "rendu, ou quand l'enchaînement resservira ; préférer after pour quelques tâches précises, à faire une seule " +
+    "fois et dans un ordre connu. create_workflow et update_workflow disent ce qui empêche encore de lancer " +
+    "(problems) : le corriger avant de dire que c'est prêt. update_workflow remplace toute la liste des nœuds ou " +
+    "des liens qu'on lui envoie : lire get_workflow d'abord. launch_workflow se fait en deux temps, avec le même " +
+    "« oui » que launch_task ; get_workflow_run suit l'exécution, stop_workflow_run l'arrête. Aucun outil ne " +
+    "supprime un workflow ni ne le branche sur une récurrence.",
   "- Lancer une tâche démarre une session payante. launch_task se fait en deux temps : appelé sans confirm, il " +
     "ne change rien et renvoie un aperçu — les tâches retenues (titre, projet, modèle), celles refusées et " +
     "pourquoi, le coût estimé. Montrez cet aperçu à la personne, coût compris, puis n'appelez launch_task avec " +
@@ -118,6 +137,13 @@ const TOOLS: readonly Tool[] = [
   listSchedules,
   createSchedule,
   updateSchedule,
+  listWorkflows,
+  getWorkflow,
+  createWorkflow,
+  updateWorkflow,
+  launchWorkflowTool,
+  getWorkflowRunTool,
+  stopWorkflowRun,
   launchTask,
   answerQuestion,
   listSolutions,
