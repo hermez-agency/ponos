@@ -207,6 +207,22 @@ test("a node opens in the window beside the graph, which the address names", asy
   await window.getByRole("button", { name: "Close" }).click()
   await expect(window).toHaveCount(0)
 
+  // Back pressed before the page has drawn the address it just wrote is still Back.
+  await page.evaluate(() => {
+    const { history } = globalThis
+    const push = history.pushState
+    history.pushState = (...given) => {
+      history.pushState = push
+      push.apply(history, given)
+      history.back()
+      document.documentElement.dataset.wentBack = "yes"
+    }
+  })
+  await nodeOf(page, /Draft the note/).click()
+  await expect(page.locator("html")).toHaveAttribute("data-went-back", "yes")
+  await expect(window).toHaveCount(0)
+  await expect(page).not.toHaveURL(/node=/)
+
   // A link to a node that is not there is a link to the workflow.
   await page.goto(`/?view=console/workflows/read/${id}&node=gone`)
   await expect(nodeOf(page, /Draft the note/)).toBeVisible()

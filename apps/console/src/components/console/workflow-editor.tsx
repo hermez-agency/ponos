@@ -111,66 +111,65 @@ const Graph = workflowView<WorkflowItem>({
 
 /* -- the node in the address --------------------------------------------------- */
 
+const said = (search: string, parameter: string) => new URLSearchParams(search).get(parameter) ?? ""
+
 /**
  * Keeps the opened node and the address saying the same. Whichever moved is followed by the other: a node opened
  * is pushed, one gone to from it replaces it — not a step to go back through — and closing it is Back, or takes it
  * out of an address that came with it.
  */
 function useOpenedInAddress(frame: React.RefObject<HTMLElement | null>, drawn: Drawn, shown: string, close: () => void) {
-  const { pathname, searchStr } = useLocation()
   const router = useRouter()
-  const asked = new URLSearchParams(searchStr).get(OPENED_NODE) ?? ""
+  const { history } = router
+  const page = said(useLocation().searchStr, "view")
+  // The browser's address, which is there at once, not the one the router draws after it: Back pressed in between
+  // would be an address that never changed, and the window would stay.
+  const asked = React.useSyncExternalStore(history.subscribe, () => said(history.location.search, OPENED_NODE))
   const last = React.useRef({ shown: "", asked: "" })
   const pushed = React.useRef(false)
-  /** What was last written there, until the router says it: an address on its way is not somebody asking. */
-  const written = React.useRef<string | null>(null)
-  const latest = React.useRef({ pathname, searchStr, close })
+  /** The node our own Back takes out of the address, until the browser has: that is not somebody asking. */
+  const leaving = React.useRef("")
+  const closer = React.useRef(close)
   React.useLayoutEffect(() => {
-    latest.current = { pathname, searchStr, close }
+    closer.current = close
   })
   const { mode, order } = drawn
   React.useEffect(() => {
-    const write = (node: string, replace: boolean) => {
-      written.current = node
-      const { pathname, searchStr } = latest.current
-      void router.navigate({ to: addressWith(pathname, searchStr, { [OPENED_NODE]: node }), replace, resetScroll: false })
+    const write = (node: string) => {
+      const { pathname, search } = history.location
+      if (!asked) pushed.current = true
+      last.current = { shown, asked: node }
+      const to = addressWith(pathname, search, { [OPENED_NODE]: node })
+      void router.navigate({ to, replace: asked !== "", resetScroll: false })
     }
     // Once this has settled: a copy opened as its original closes, a phone's list left for the window.
     const timer = window.setTimeout(() => {
+      // Another page's address already, whose page is being fetched: nothing of it is about this one.
+      if (said(history.location.search, "view") !== page) return
+      if (leaving.current && leaving.current === asked) return
+      leaving.current = ""
+      if (!asked) pushed.current = false
       const before = last.current
       if (shown !== before.shown) {
         last.current = { shown, asked }
-        if (shown === asked && written.current === null) return
-        if (shown) {
-          write(shown, pushed.current || asked !== "")
-          pushed.current ||= asked === ""
-        } else if (pushed.current) {
-          pushed.current = false
-          written.current = ""
-          router.history.back()
-        } else write("", true)
+        if (shown === asked) return
+        if (shown || !pushed.current) return write(shown)
+        pushed.current = false
+        leaving.current = asked
+        history.back()
       } else if (asked !== before.asked) {
-        if (written.current !== null) {
-          last.current = { shown, asked }
-          if (asked === written.current) written.current = null
-          return
-        }
-        if (asked === shown) return void (last.current = { shown, asked })
-        if (!asked) {
-          pushed.current = false
-          last.current = { shown, asked }
-          return latest.current.close()
-        }
         // Not drawn yet: asked again when it is.
-        if (!mode) return
+        if (asked && asked !== shown && !mode) return
         last.current = { shown, asked }
+        if (asked === shown) return
+        if (!asked) return closer.current()
         const button = order.includes(asked) ? nodeButton(frame.current, asked) : null
         if (button) button.click()
-        else write("", true)
+        else write("")
       }
     }, 0)
     return () => window.clearTimeout(timer)
-  }, [shown, asked, mode, order, frame, router])
+  }, [shown, asked, page, mode, order, frame, router, history])
 }
 
 /* -- the page around the graph --------------------------------------------------- */
