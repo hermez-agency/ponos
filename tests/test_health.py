@@ -655,8 +655,14 @@ def health_says_a_daemon_that_does_not_run_and_how_many_places_it_holds() -> Non
     assert health._service(Service("disabled")).state == "error"
 
     config = _config("[runner]\ninterval_seconds = 120\nmax_concurrent = 3\n")
+
+    def user_session(command: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        assert command == ["systemctl", "--user", "show-environment"], command
+        return subprocess.CompletedProcess(command, 0)
+
     with (
         _patched(health.shutil, which=lambda name: f"/usr/bin/{name}"),
+        _patched(health.subprocess, run=user_session),
         _patched(
             health.systemd,
             read=lambda: Service("enabled", active="active"),
@@ -687,6 +693,16 @@ def health_does_not_tick_a_machine_without_systemd_and_without_a_daemon(state_ho
         with state.scheduling():
             found = health._runner(config)
         assert found[0].state == "ok", found[0]
+
+    # The command with no user session behind it, as under WSL: the same verdict.
+    with (
+        _patched(health.shutil, which=lambda name: f"/usr/bin/{name}"),
+        _patched(
+            health.subprocess, run=lambda command, **_: subprocess.CompletedProcess(command, 1)
+        ),
+    ):
+        found = health._runner(config)
+        assert found[0].code == "machine.runner" and found[0].state == "warn", found[0]
 
 
 @case
