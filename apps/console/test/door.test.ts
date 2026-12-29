@@ -17,6 +17,7 @@ import type { serve as Serve } from "../src/server.ts"
 import { addressOf, Attempts, Quota, waitAfter } from "../src/server/attempts.ts"
 import type { ServeOptions } from "../src/server/serve.ts"
 import { LIFETIME } from "../src/server/sessions.ts"
+import { DUNES_SCRIPT } from "../src/server/dunes.ts"
 import { landing } from "../src/server/way-in.ts"
 import { type Answer, ask } from "./support.ts"
 
@@ -265,6 +266,41 @@ test("the robot and the dunes under him are drawn before the door from the page 
   expect(Object.fromEntries(states)).toEqual({
     signIn: "idle", gate: "idle", wrong: "error", invited: "idle", expired: "error", consent: "idle", unknown: "error",
   })
+})
+
+test("the dunes move only once measured, however late a tab opened behind another is shown", () => {
+  const waiting: (() => void)[] = []
+  const told: { sized?: () => void; changed?: () => void } = {}
+  let drawn = 0
+  const box = { left: 0, top: 0, bottom: 40, width: 40, height: 40 }
+  const element = { getBoundingClientRect: () => box }
+  const context = {
+    createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+    putImageData: () => (drawn += 1),
+  }
+  const [, script = ""] = /<script[^>]*>(.*)<\/script>/s.exec(DUNES_SCRIPT) ?? []
+  new Script(script).runInNewContext({
+    document: { body: element, querySelector: () => element, getElementById: () => ({ getContext: () => context }) },
+    getComputedStyle: () => ({ getPropertyValue: () => "#060913 #f2803f" }),
+    matchMedia: () => ({ matches: false, addEventListener: (_: string, then: () => void) => (told.changed = then) }),
+    ResizeObserver: class {
+      constructor(then: () => void) {
+        told.sized = then
+      }
+      observe() {}
+    },
+    devicePixelRatio: 1,
+    performance,
+    setTimeout: (then: () => void) => waiting.push(then),
+    requestAnimationFrame: (then: (now: number) => void) => then(100),
+  })
+  told.changed?.()
+  expect([waiting.length, drawn]).toEqual([0, 0])
+  told.sized?.()
+  told.sized?.()
+  expect([waiting.length, drawn], "one animation, whatever the sizes told").toEqual([1, 2])
+  waiting.shift()?.()
+  expect([waiting.length, drawn]).toEqual([1, 3])
 })
 
 test("twenty wrong passwords sent at once are held back, not all checked", async () => {

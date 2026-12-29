@@ -98,7 +98,7 @@ export const DUNES_SCRIPT = `<script id="dunes-drawn">
   // Twelve pictures a second. A hidden tab is given no animation frame: it stops there by itself.
   // So does a machine that spends more than 4 ms on each: it keeps the picture it has.
   const next = () => {
-    if (!still.matches && slow < 12) setTimeout(() => requestAnimationFrame(move), 83);
+    if (feet && !still.matches && slow < 12) setTimeout(() => requestAnimationFrame(move), 83);
   };
   const move = (now) => {
     if (still.matches) return;
@@ -112,10 +112,16 @@ export const DUNES_SCRIPT = `<script id="dunes-drawn">
 
   if (context) {
     // Told before the paint, the first time as when a keyboard or a message moves Ponos.
-    const sizes = new ResizeObserver(() => { measure(); draw(); });
+    // The first time starts the animation too: a tab opened behind another is given its frames,
+    // once shown, before its sizes.
+    const sizes = new ResizeObserver(() => {
+      const first = !feet;
+      measure();
+      draw();
+      if (first) next();
+    });
     for (const element of [document.body, stand, document.querySelector('form')]) sizes.observe(element);
     still.addEventListener('change', next);
-    next();
   }
 }
 </script>
