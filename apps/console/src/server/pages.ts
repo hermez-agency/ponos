@@ -10,6 +10,7 @@
 import type { Asked, Form } from "@ponos/db"
 import { LANGUAGES, understood } from "@ponos/core"
 
+import { DUNES, DUNES_FIRST, DUNES_SCRIPT } from "./dunes.ts"
 import { type Reaction, robot } from "./robot.ts"
 import { GUARD_HEADER } from "./way-in.ts"
 
@@ -23,28 +24,32 @@ const GRAIN =
 
 /**
  * The hour before dawn, or just after it in light: the console's night down to a horizon in
- * the orange of Ponos, who stands on it. Every word is on the card, never on the gradient.
+ * the orange of Ponos, who stands on it. Every word is on the card, never on the background.
+ * `--dunes` are the colours of `dunes.ts`; `--sky` is the gradient seen where it cannot draw.
  */
 const STYLE = `<style>
  :root{--background:#dfe7f5;--foreground:#0b1020;--card:#fff;--muted:#eceff6;--border:#dde2ee;--input:#7f88a3;
        --muted-foreground:#4a5370;--primary:#c2410c;--primary-hover:#a83709;--primary-foreground:#fff;--ring:#c2410c;
        --destructive:#b81f2f;--shadow:0 1px 2px rgb(11 16 32/.06),0 24px 48px -16px rgb(11 16 32/.22);
        --ground:rgb(74 32 8/.34);color-scheme:light;
+       --dunes:#dfe7f5 #d3dff2 #e6ecf7 #f8ece4 #fbdcc6 #f9c8a6 #f7b48a #f28a4c;
        --sky:radial-gradient(130% 62% at 30% 112%,#f28a4c 0%,#f7b48a 34%,#fbdcc6 62%,#fbdcc600 100%),
              linear-gradient(180deg,#d3dff2 0%,#e6ecf7 46%,#f8ece4 100%)}
  .dark{--background:#070b17;--foreground:#e8ecf8;--card:#0b1020;--muted:#141b30;--border:#c8d7ff1f;--input:#64709a;
        --muted-foreground:#a0a8c4;--primary:#f2803f;--primary-hover:#f79a63;--primary-foreground:#0b0703;--ring:#f2803f;
        --destructive:#ff7d7d;--shadow:0 1px 2px rgb(0 0 0/.4),0 24px 56px -16px rgb(0 0 0/.6);
        --ground:rgb(0 0 0/.5);color-scheme:dark;
+       --dunes:#060913 #0a1023 #101a38 #1a2750 #5a2a14 #a2430f #d9581a #f2803f;
        --sky:radial-gradient(130% 62% at 30% 116%,#d9581a 0%,#a2430f 26%,#5a2a14 54%,#5a2a1400 100%),
              linear-gradient(180deg,#060913 0%,#0c1530 52%,#16203f 100%)}
  *{box-sizing:border-box}
  html{background:var(--background)}
- body{color:var(--foreground);margin:0;padding:2rem 1rem;min-height:100vh;min-height:100dvh;
+ body{position:relative;color:var(--foreground);margin:0;padding:2rem 1rem;min-height:100vh;min-height:100dvh;
       display:flex;flex-direction:column;align-items:center;justify-content:center;
       font:1rem/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
       -webkit-font-smoothing:antialiased}
  body::before{content:"";position:fixed;inset:0;z-index:-1;background:${GRAIN},var(--sky)}
+ #dunes{position:absolute;inset:0;z-index:-1;width:100%;height:100%;image-rendering:pixelated}
  .ponos{position:relative;flex:none;width:10rem;margin-bottom:-.25rem}
  .ponos::after{content:"";position:absolute;z-index:-1;left:4%;right:4%;bottom:-5%;height:12%;border-radius:50%;
        background:var(--ground);filter:blur(10px)}
@@ -171,7 +176,7 @@ function page(title: string, body: string, language: PageLanguage, { state = "id
     '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
     // Already given to anybody, where the `/favicon.ico` a browser asks for by itself is not.
     '<link rel="icon" href="/static/pwa/icon-192.png">\n' +
-    `<title>${attribute(title)} · Ponos</title>\n${THEME}${STYLE}${style}<body>\n${robot(state)}${body}`
+    `<title>${attribute(title)} · Ponos</title>\n${DUNES_FIRST}${THEME}${STYLE}${style}<body>\n${DUNES}${robot(state)}${body}${DUNES_SCRIPT}`
   )
 }
 
