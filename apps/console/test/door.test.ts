@@ -6,6 +6,7 @@
 import { createHash } from "node:crypto"
 import { statSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
+import { Script } from "node:vm"
 
 import { installation } from "@ponos/core/agent"
 import { digest } from "@ponos/db"
@@ -16,6 +17,7 @@ import type { serve as Serve } from "../src/server.ts"
 import { addressOf, Attempts, Quota, waitAfter } from "../src/server/attempts.ts"
 import type { ServeOptions } from "../src/server/serve.ts"
 import { LIFETIME } from "../src/server/sessions.ts"
+import { DUNES_SCRIPT } from "../src/server/dunes.ts"
 import { landing } from "../src/server/way-in.ts"
 import { type Answer, ask } from "./support.ts"
 
@@ -227,7 +229,7 @@ test("every page runs only its own scripts, and every answer says so", async () 
   expect((await get("/api/me", { "X-Forwarded-Proto": "https" })).headers["strict-transport-security"]).toMatch(/^max-age=/)
 })
 
-test("the robot is drawn before the door from the page alone, and says how it went", async () => {
+test("the robot and the dunes under him are drawn before the door from the page alone, and he says how it went", async () => {
   const { address, console, get } = await opened(SIGN_IN)
   const { body: client } = await ask(address, "POST", "/oauth/register", { body: { client_name: "One", redirect_uris: ["https://claude.ai/cb"] } })
   const asked = { response_type: "code", client_id: String((client as { client_id: string }).client_id), redirect_uri: "https://claude.ai/cb", code_challenge: "c".repeat(43), code_challenge_method: "S256" }
@@ -247,6 +249,16 @@ test("the robot is drawn before the door from the page alone, and says how it we
     const drawing = /<script type="module">(.*?)<\/script>/s.exec(page)?.[1] ?? ""
     expect(drawing, name).toContain("customElements.define")
     expect(headers["content-security-policy"], name).toContain(createHash("sha256").update(drawing).digest("base64"))
+    const dunes = /<script id="dunes-drawn">(.*?)<\/script>/s.exec(page)?.[1] ?? ""
+    expect(dunes, name).toContain("getElementById('dunes')")
+    expect(() => new Script(dunes), name).not.toThrow()
+    expect(headers["content-security-policy"], name).toContain(createHash("sha256").update(dunes).digest("base64"))
+    // Under his shadow, and measured once the card has its place.
+    expect(page.indexOf('<canvas id="dunes" aria-hidden="true">'), name).toBeLessThan(page.indexOf('<div class="ponos"'))
+    expect(page.indexOf(dunes), name).toBeGreaterThan(page.indexOf("</form>"))
+    // Eight colours by theme, and the gradient where no script runs.
+    expect(page.match(/--dunes:(#[0-9a-f]{6} ?){8};/g), name).toHaveLength(2)
+    expect(page, name).toMatch(/body::before\{[^}]*var\(--sky\)/)
     // An attribute the policy refuses: the page would be drawn without it.
     expect(page, name).not.toMatch(/<[^>]+ style=/)
     return [name, /<ponos-robot state="(\w+)"[^>]* aria-hidden="true">/.exec(page)?.[1]]
@@ -254,6 +266,41 @@ test("the robot is drawn before the door from the page alone, and says how it we
   expect(Object.fromEntries(states)).toEqual({
     signIn: "idle", gate: "idle", wrong: "error", invited: "idle", expired: "error", consent: "idle", unknown: "error",
   })
+})
+
+test("the dunes move only once measured, however late a tab opened behind another is shown", () => {
+  const waiting: (() => void)[] = []
+  const told: { sized?: () => void; changed?: () => void } = {}
+  let drawn = 0
+  const box = { left: 0, top: 0, bottom: 40, width: 40, height: 40 }
+  const element = { getBoundingClientRect: () => box }
+  const context = {
+    createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+    putImageData: () => (drawn += 1),
+  }
+  const [, script = ""] = /<script[^>]*>(.*)<\/script>/s.exec(DUNES_SCRIPT) ?? []
+  new Script(script).runInNewContext({
+    document: { body: element, querySelector: () => element, getElementById: () => ({ getContext: () => context }) },
+    getComputedStyle: () => ({ getPropertyValue: () => "#060913 #f2803f" }),
+    matchMedia: () => ({ matches: false, addEventListener: (_: string, then: () => void) => (told.changed = then) }),
+    ResizeObserver: class {
+      constructor(then: () => void) {
+        told.sized = then
+      }
+      observe() {}
+    },
+    devicePixelRatio: 1,
+    performance,
+    setTimeout: (then: () => void) => waiting.push(then),
+    requestAnimationFrame: (then: (now: number) => void) => then(100),
+  })
+  told.changed?.()
+  expect([waiting.length, drawn]).toEqual([0, 0])
+  told.sized?.()
+  told.sized?.()
+  expect([waiting.length, drawn], "one animation, whatever the sizes told").toEqual([1, 2])
+  waiting.shift()?.()
+  expect([waiting.length, drawn]).toEqual([1, 3])
 })
 
 test("twenty wrong passwords sent at once are held back, not all checked", async () => {
