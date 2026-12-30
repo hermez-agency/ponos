@@ -3,7 +3,7 @@
 #
 #   inside.sh install | crossing | failure | update
 #
-# /proof holds the archives (good, newer, broken, failing), the repository and Node's own
+# /proof holds the archives (good, newer, micro, broken, failing), the repository and Node's own
 # archive. Every step says what it expects; the first one that is wrong ends the scenario.
 set -euo pipefail
 
@@ -51,7 +51,7 @@ on_python() {
 }
 commit() { sed -n 's/.*"commit": "\([0-9a-f]\{12\}\).*/\1/p' "/proof/$1.json"; }
 
-GOOD=$(commit good); NEWER=$(commit newer)
+GOOD=$(commit good); NEWER=$(commit newer); MICRO=$(commit micro)
 
 install_scenario() {
     say "An installation from nothing: no Python, no Node"
@@ -214,11 +214,24 @@ update_scenario() {
     ponos update
     is "$(ls -d "$APP_ROOT"/app-* | wc -l)" 2 "the version before is kept, to go back to"
 
-    say "A release that does not start is never put in use"
+    say "A micro-version: not for the stable channel, and for the other one once its archive is out"
     git config --global --unset url."file:///proof/repo-newer.git".insteadOf
+    git config --global url."file:///proof/repo-micro.git".insteadOf https://github.com/hermez-agency/ponos.git
+    ponos update
+    on_node "$NEWER"
+    sed -i 's/^update_channel = .*/update_channel = "next"/' "$HOME/.config/ponos/config.toml"
+    ponos update
+    on_node "$MICRO"
+    is "$(ponos --version)" "ponos 2.0.2-next.1" "it says the number of its tag"
+    sed -i 's/^update_channel = .*/update_channel = "release"/' "$HOME/.config/ponos/config.toml"
+    ponos update
+    on_node "$MICRO"
+
+    say "A release that does not start is never put in use"
+    git config --global --unset url."file:///proof/repo-micro.git".insteadOf
     git config --global url."file:///proof/repo-broken.git".insteadOf https://github.com/hermez-agency/ponos.git
     ! ponos update || wrong "a version that does not start was accepted"
-    on_node "$NEWER"
+    on_node "$MICRO"
 }
 
 "${1}_scenario"

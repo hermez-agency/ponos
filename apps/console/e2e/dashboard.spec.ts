@@ -56,16 +56,17 @@ test("the dashboard opens on the last seven days, over the tickets", async ({ pa
 
 test("the header is read once when the dashboard opens", async ({ page }) => {
   // The stream replays the update's state to every new connection, and the page
-  // took it for a change: a second /api/state at every load. This console has
-  // no check that found anything, so the replay is played here, as it arrives.
+  // took it for a change: a second /api/state at every load. What the console
+  // says of it when it starts is that replay: counted here, so that a replay
+  // which stopped coming does not pass for a header read once.
   await page.addInitScript(() => {
     const Native = window.EventSource
     window.EventSource = class extends Native {
       constructor(url: string | URL, init?: EventSourceInit) {
         super(url, init)
-        this.addEventListener("open", () => {
-          const data = JSON.stringify({ kind: "upgrade", phase: "idle", detail: "", error: "" })
-          this.dispatchEvent(new MessageEvent("upgrade", { data }))
+        this.addEventListener("upgrade", () => {
+          const root = document.documentElement
+          root.dataset["replayed"] = String(Number(root.dataset["replayed"] ?? 0) + 1)
         })
       }
     }
@@ -76,6 +77,7 @@ test("the header is read once when the dashboard opens", async ({ page }) => {
   })
   await open(page)
   await expect(page.locator("header").first()).toBeVisible()
+  await expect(page.locator("html")).toHaveAttribute("data-replayed", "1")
   await page.waitForTimeout(1500)
   expect(asked).toBe(1)
 })

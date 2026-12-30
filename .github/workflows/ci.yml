@@ -202,10 +202,17 @@ jobs:
           docker rm -f neuf
           grep -F 'default: one session at a time each, as `browser-<name>`. Chromium starts.' doctor.txt
 
-  # Une version fusionnée sur main finit par son tag, sans que personne y pense :
-  # c'est le tag qui publie la release et l'image (release.yml). Le jeton du
+  # Chaque commit vert de main finit par un tag, sans que personne y pense : celui de
+  # la version stable que `package.json` porte, si elle n'en a pas, sinon la
+  # micro-version suivante (`2.0.1-next.3`), que `update_channel = "next"` installe.
+  # C'est le tag qui publie la release et l'image (release.yml). Le jeton du
   # workflow ne déclenche pas d'autre workflow par un push de tag, d'où le
   # `gh workflow run` sur le tag — le déclenchement manuel, lui, est permis.
+  #
+  # Deux fusions rapprochées ont chacune ce job, qui finissent dans n'importe quel ordre
+  # et sans verrou : le push d'un tag déjà pris échoue, et le script regarde à nouveau.
+  # Un commit que contient déjà un commit tagué n'a pas de tag, un numéro plus haut ayant
+  # publié ses changements. D'où toute l'histoire (`fetch-depth: 0`).
   #
   # `needs` nomme tous les autres jobs : un commit dont un seul est rouge n'a pas
   # de tag (la 1.0.0 en a eu un, et n'a eu ni release ni image).
@@ -218,6 +225,8 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       # Un avertissement, jamais un échec : le catalogue attend les
       # mainteneurs de Dokploy, pas ce push.
@@ -226,18 +235,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/release.mjs catalogue
 
-      - name: Le tag de la version de main, s'il manque
+      - name: Le tag que ce commit mérite, s'il en mérite un
+        id: tag
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          version="$(node scripts/release.mjs current)"
-          if git ls-remote --exit-code --tags origin "refs/tags/$version" >/dev/null; then
-            echo "$version existe déjà"
-            exit 0
-          fi
           # Sans --branch : sur un push, actions/checkout se place sur la branche
           # `main`, pas sur un HEAD détaché, et `check` refuse tout autre nom.
           node scripts/release.mjs tag
-          gh workflow run release.yml --ref "$version"
+
+      - name: Sa publication
+        if: steps.tag.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run release.yml --ref "${{ steps.tag.outputs.version }}"

@@ -37,7 +37,7 @@ wait_for_credits = true          # no new session while the account is out of cr
 network_retries = 3              # tries after a network or API cut (5, 15, 45 min), 0 = fail at once
 credit_reserve_percent = 5       # share of the subscription left alone: nothing new starts past 100 minus this (0 to 50)
 auto_update = true
-update_channel = "release"       # "release" (tags) or "main" (every commit)
+update_channel = "release"       # "release" (stable versions), "next" (one per green merge) or "main" (every commit, CI or not)
 # Ideas found on a schedule: the Planned page writes these, no need to by hand.
 # ideas_schedule = "off"   # "off", "every_4h", "daily", "weekly", "hours", "cron"
 # ideas_at = "09:00"

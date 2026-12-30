@@ -1,6 +1,14 @@
-# Un tag de trois nombres, sans `v` (`2.0.1`), et rien d'autre : le tag est toute la demande.
+# Une version, d'après son tag, sans `v` : le tag est toute la demande.
 #
-# Il rejoue les vérifications et les preuves d'installation à ce commit, fait l'archive que
+# - `2.0.1`, une stable, décidée à la main ;
+# - `2.0.1-next.3`, une micro-version, que ci.yml donne à chaque commit vert de main. Sa release
+#   est une préversion, jamais « Latest », et son image ne touche pas à `latest`. Les
+#   vérifications de ci.yml ne sont pas rejouées : le même commit vient de les passer, et
+#   `publish` le redemande à GitHub. Les preuves d'installation, que ci.yml n'a pas, le sont.
+#   Une preuve rouge laisse un tag sans archive, qu'aucune installation ne prend
+#   (`apps/daemon/src/installed/remote.ts`) : la suivante prend sa place.
+#
+# Pour une stable, il rejoue les vérifications et les preuves d'installation à ce commit, fait l'archive que
 # chaque installation télécharge, puis la release GitHub, dont le texte est la section du
 # changelog. Rien ici ne décide d'un numéro ni n'écrit une note : `scripts/release.mjs` lit
 # les deux dans l'arbre du tag, et refuse si le tag et `package.json` ne disent pas pareil.
@@ -13,8 +21,12 @@
 # aucun autre : quand ci.yml tague une version fusionnée sur main, il lance celui-ci
 # lui-même, sur le tag.
 #
-# L'image est faite de l'archive publiée, pas d'un second build, et sort sous son numéro et
-# sous `latest`, que suivent compose.yaml et compose.local.yaml. Une fois qu'elle est là, le
+# L'image est faite de l'archive publiée, pas d'un second build, et sort sous son numéro et,
+# stable, sous `latest`, que suivent compose.yaml et compose.local.yaml. Le job `next` met
+# ensuite `next` sur la plus récente des versions qui ont une image, micro ou stable : deux
+# publications finissent dans n'importe quel ordre, et c'est au registre qu'il le demande. Son
+# groupe n'en laisse passer qu'un à la fois ; un job en attente que remplace un plus récent est
+# annulé, et n'aurait rien fait de plus que lui. Pour une stable, le
 # job `catalogue` dit si le catalogue public de Dokploy est en retard, et quelle commande
 # prépare sa mise à jour : le jeton de ce workflow ne peut pas écrire sur notre fork
 # (CONTRIBUTING.md, « Cutting one »).
@@ -28,6 +40,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: write
   packages: write
 
@@ -50,6 +63,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Lint, build, types et tests, au commit du tag
+        if: ${{ !contains(github.ref_name, '-next.') }}
         run: pnpm run check
 
       - name: Installer, mettre à jour, passer de Python à Node et revenir
@@ -90,7 +104,9 @@ jobs:
         id: names
         run: |
           image="ghcr.io/$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/ponos"
-          echo "tags=$image:$GITHUB_REF_NAME,$image:latest" >> "$GITHUB_OUTPUT"
+          names="$image:$GITHUB_REF_NAME"
+          case "$GITHUB_REF_NAME" in *-*) ;; *) names="$names,$image:latest" ;; esac
+          echo "tags=$names" >> "$GITHUB_OUTPUT"
 
       - uses: docker/build-push-action@v6
         with:
@@ -102,8 +118,31 @@ jobs:
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.version=${{ github.ref_name }}
 
+  next:
+    needs: image
+    runs-on: ubuntu-latest
+    concurrency:
+      group: image-next
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: L'image `next`, sur la plus récente
+        run: node scripts/release.mjs next
+
+  # Le catalogue ne suit que les stables.
   catalogue:
     needs: image
+    if: ${{ !contains(github.ref_name, '-') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

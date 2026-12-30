@@ -70,7 +70,7 @@ function upgrading({ install = async () => ({ ...NEWER, error: "", left: ["a.ser
   const restart = vi.fn()
   const make = () => new Upgrade(console, { restart, poll: 0.02 })
   const published = vi.spyOn(hub, "publish")
-  return { chats, commands, daemon, make, published, restart, state, upgrade: make() }
+  return { chats, commands, daemon, hub, make, published, restart, state, upgrade: make() }
 }
 
 const phase = (upgrade: Upgrade) => upgrade.progress().phase
@@ -188,6 +188,44 @@ test("the look of every quarter of an hour is told once to the page, and not mad
   const off = upgrading({ automatic: false })
   await off.upgrade.look()
   expect(off.daemon.look).not.toHaveBeenCalled()
+})
+
+/** What an open page is sent when it reconnects to this process, which numbers its events from the start again. */
+async function replayed(hub: Hub): Promise<Record<string, unknown>[]> {
+  const channel = hub.subscribe(40)
+  const said: Record<string, unknown>[] = []
+  for (let event = await channel.next(1); event; event = await channel.next(1)) if (event.kind === "upgrade") said.push({ ...event.payload })
+  hub.unsubscribe(channel)
+  return said
+}
+
+test("a page open since before the daemon updated by itself is told that nothing is on offer any more", async () => {
+  // The daemon installed the version the page still offers, and restarted this console: no
+  // marker, and a look that finds nothing new. Clicked, that offer answered 409.
+  const { hub, upgrade } = upgrading({ found: look({ current: OLD, latest: OLD, tag: "2.0.0" }) })
+  upgrade.watch()
+  upgrade.stop()
+  expect(await replayed(hub)).toEqual([expect.objectContaining({ available: false, phase: "idle", current: "aaaaaaaa" })])
+
+  // With the updates off there is no look at all, and it is said the same.
+  const off = upgrading({ automatic: false, found: look({ current: OLD, latest: OLD }) })
+  off.upgrade.watch()
+  off.upgrade.stop()
+  expect(await replayed(off.hub)).toHaveLength(1)
+})
+
+test("what the daemon found on its own is told to the page too", async () => {
+  const { published, state, upgrade } = upgrading({ found: look({ current: OLD, latest: OLD }) })
+  upgrade.watch()
+  upgrade.stop()
+  remember(state, NEWER)
+  await upgrade.look()
+  expect(published).toHaveBeenLastCalledWith("upgrade", expect.objectContaining({ available: true, tag: "2.1.0" }))
+})
+
+test("a micro-version has notes of its own", () => {
+  const { upgrade } = upgrading({ found: { ...NEWER, tag: "2.0.1-next.3" } })
+  expect(upgrade.offer().notes).toBe("https://github.com/acme/ponos/releases/tag/2.0.1-next.3")
 })
 
 test("a marker nobody can read is no update that landed", () => {

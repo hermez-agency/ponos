@@ -3,7 +3,7 @@
 #
 #   sh packaging/build.sh <directory>        # does not exist yet, or is empty
 #
-# For whoever follows a branch rather than the releases (`update_channel = "main"`), or
+# For whoever follows a branch rather than the versions (`update_channel = "main"`), or
 # installs from a clone: a commit has no archive to download. The Node and the pnpm are the
 # ones the checkout names, brought for the time of the build beside the shared Nodes, so
 # that the machine needs neither. The checkout is only written in its git-ignored folders.

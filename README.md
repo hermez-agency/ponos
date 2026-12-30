@@ -36,7 +36,7 @@ curl -LsSf https://raw.githubusercontent.com/hermez-agency/ponos/main/install.sh
 <p align="center">
   <a href="https://github.com/hermez-agency/ponos/actions/workflows/ci.yml"><img src="https://github.com/hermez-agency/ponos/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/hermez-agency/ponos" alt="Licence: MIT"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/github/v/release/hermez-agency/ponos?include_prereleases&sort=semver&label=version" alt="Version"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/github/v/release/hermez-agency/ponos?sort=semver&label=version" alt="Version"></a>
   <a href="guide/installation.md#installation"><img src="https://img.shields.io/badge/node-24%2C%20included-5fa04e?logo=nodedotjs&logoColor=white" alt="Node 24, included"></a>
 </p>
 
@@ -156,7 +156,7 @@ curl -LsSf https://raw.githubusercontent.com/hermez-agency/ponos/main/install.sh
 ```
 
 It installs the newest release (`X.Y.Z`), and keeps it on the newest one as they come out —
-`TR_REF=main` installs the tip of `main` and follows every commit instead
+another channel brings each change as soon as its tests have passed
 ([Installation](guide/installation.md#installation)).
 
 Everything after that happens in the console, on `http://127.0.0.1:8787` — never on the

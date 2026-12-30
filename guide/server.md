@@ -206,8 +206,10 @@ user, not as root — Claude Code refuses `bypassPermissions` to root.
 **Updating** is pulling a new image: `docker compose pull && docker compose up -d`. Inside a
 container the runner never updates itself — there is no install directory to move and no
 unit to restart — and the version in the console's header says so instead of offering a
-button. A release publishes `ghcr.io/hermez-agency/ponos` with its version as the tag,
-and `latest`.
+button. A stable release publishes `ghcr.io/hermez-agency/ponos` with its version as the tag,
+and `latest`. A micro-version (`2.1.1-next.3`, one for each merge whose tests passed) is published
+under its number too, and never moves `latest`: `next` is the newest of both, for a compose file
+that would rather follow every change — `image: ghcr.io/hermez-agency/ponos:next`.
 
 ### With OpenRouter alone
 

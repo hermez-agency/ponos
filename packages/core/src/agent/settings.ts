@@ -227,10 +227,11 @@ export const RUNNER = {
   schedule: true,
   auto_update: true,
   /**
-   * What an update follows. "release": the newest `vX.Y.Z` tag, and nothing
+   * What an update follows. "release": the newest `X.Y.Z` tag, and nothing
    * in between — a commit pushed to `main` is not yet something every
-   * installation runs. "main": every commit of the branch installed from, as
-   * soon as it lands. See update.py.
+   * installation runs. "next": the micro-versions too, `X.Y.Z-next.N`, one
+   * for each commit of `main` whose CI is green. "main": every commit of the
+   * branch installed from, as soon as it lands and whatever its CI says.
    */
   update_channel: "release",
   update_interval_seconds: 3600,
@@ -397,7 +398,7 @@ export const WEEKDAYS = [
 ] as const
 
 /** What an installation may follow when it updates itself. */
-export const UPDATE_CHANNELS = ["release", "main"] as const
+export const UPDATE_CHANNELS = ["release", "next", "main"] as const
 
 /**
  * What `gh pr merge` accepts, and the whole of it: a typo here would only be

@@ -184,9 +184,10 @@ if [ -n "${TR_SRC:-}" ]; then
     PINNED="installed from a copy"
 else
     TAGS=$(GIT_TERMINAL_PROMPT=0 git ls-remote --tags --refs "https://github.com/$TR_REPO.git" 2>/dev/null \
-        | sed -n 's|.*refs/tags/\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)$|\1|p' | sort -t. -k1,1n -k2,2n -k3,3n)
+        | sed -n 's|.*refs/tags/\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\(-next\.[0-9][0-9]*\)\{0,1\}\)$|\1|p')
     if [ -z "$REF" ]; then
-        RELEASE=$(printf '%s' "$TAGS" | tail -1)
+        # Three numbers alone: a micro-version, 2.0.1-next.3, is only installed when it is named.
+        RELEASE=$(printf '%s\n' "$TAGS" | grep -v -e - | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
         REF="${RELEASE:-main}"
         [ -n "$RELEASE" ] || warn "no release tagged on $TR_REPO yet — installing main, which follows every commit"
     fi

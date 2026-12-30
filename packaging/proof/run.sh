@@ -54,6 +54,11 @@ fresh; archive good 2.0.0
 git clone --quiet --bare . "$work/repo.git"
 fresh; archive newer 2.0.1
 git clone --quiet --bare . "$work/repo-newer.git"
+# What a merge gives, which the stable channel must not see; then one whose archive is not out.
+fresh; archive micro 2.0.2-next.1
+git "${who[@]}" commit --quiet --allow-empty -m "Release 2.0.2-next.2"
+git tag 2.0.2-next.2
+git clone --quiet --bare . "$work/repo-micro.git"
 # Its console never comes up: the copy of the board says so.
 fresh; echo 'process.exit(1)' >"$work/unpacked/ponos/node_modules/@ponos/console/server.js"; archive broken 2.0.2
 git clone --quiet --bare . "$work/repo-broken.git"

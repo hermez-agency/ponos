@@ -16,7 +16,7 @@ import { describe, installed, type Installed, isDue, isStale, look, remember, re
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
 import { launcher, leftAlone, writeLauncher, writeUnits } from "../src/installed/files.ts"
-import { check, newestRelease } from "../src/installed/remote.ts"
+import { check, versionsOf } from "../src/installed/remote.ts"
 import { prune, restartConsole, update } from "../src/installed/update.ts"
 
 const ROOT = resolve(import.meta.dirname, "../../..")
@@ -104,8 +104,48 @@ const inUse = ({ app }: Installed) => releaseIn(realpathSync(app))?.version
 const putNewest = (own: Installed, channel = "release", said: string[] = []) => update({ state, channel, own, say: (line) => said.push(line) })
 
 test("a release is three numbers, without the `v` of the Python's nor the end of a candidate's", () => {
-  expect(newestRelease(["v9.0.0", "2.0.0", "2.10.0", "2.9.3", "3.0.0-rc1", "main"])).toBe("2.10.0")
-  expect(newestRelease(["v1.0.1"])).toBe("")
+  const tags = ["v9.0.0", "2.0.0", "2.10.0", "2.9.3", "3.0.0-rc1", "2.10.1-next.9", "2.10.1-next.10", "main"]
+  expect(versionsOf(tags)).toEqual(["2.10.0", "2.9.3", "2.0.0"])
+  expect(versionsOf(["v1.0.1"])).toEqual([])
+  expect(versionsOf([...tags, "2.10.1"], "next")).toEqual(["2.10.1", "2.10.1-next.10", "2.10.1-next.9", "2.10.0", "2.9.3", "2.0.0"])
+})
+
+test("a stable installation never sees a micro-version, one on `next` takes it, then the stable", async () => {
+  const { land, own } = await installation()
+  land("2.0.1-next.9")
+  land("2.0.1-next.10")
+  expect(isStale(await check(state, "release", own))).toBe(false)
+  expect(await putNewest(own)).toBeNull()
+  expect(await putNewest(own, "next")).toMatchObject({ tag: "2.0.1-next.10" })
+  const now = () => installed(releaseIn(realpathSync(own.app)), home)
+  expect(inUse(own)).toBe("2.0.1-next.10")
+
+  // Back on `release`, it stays there until a stable contains it.
+  const back = await check(state, "release", now())
+  expect([isStale(back), back.reason, back.tag]).toEqual([false, "", ""])
+  land("2.0.1")
+  expect(await check(state, "next", now())).toMatchObject({ tag: "2.0.1", behind: 1 })
+  expect(await update({ state, channel: "release", own: now(), say: () => {} })).toMatchObject({ tag: "2.0.1" })
+  expect(inUse(own)).toBe("2.0.1")
+})
+
+test("from `main` to `next`, nothing goes back, and the next micro-version is taken", async () => {
+  const { land, own } = await installation()
+  land("2.0.1-next.1")
+  const ahead = { ...own, current: { ...own.current, commit: land() } }
+  expect(isStale(await check(state, "next", ahead))).toBe(false)
+  land("2.0.1-next.2")
+  expect(await check(state, "next", ahead)).toMatchObject({ tag: "2.0.1-next.2", behind: 1 })
+})
+
+test("a micro-version whose archive is not out is passed over for the one before", async () => {
+  const { land, own } = await installation()
+  land("2.0.1-next.1")
+  land("2.0.1-next.2")
+  rmSync(join(home, "releases", "2.0.1-next.2"), { recursive: true })
+  expect(await check(state, "next", own)).toMatchObject({ tag: "2.0.1-next.1", reason: "" })
+  rmSync(join(home, "releases", "2.0.1-next.1"), { recursive: true })
+  expect(isStale(await check(state, "next", own))).toBe(false)
 })
 
 test("an installation follows the releases, and its branch when told to", async () => {

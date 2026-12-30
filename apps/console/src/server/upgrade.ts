@@ -95,6 +95,8 @@ export class Upgrade {
   /** What a queued update waits on, ended when it is called off. */
   #queued = new AbortController()
   #looking: NodeJS.Timeout | undefined
+  /** What the pages were last told is on offer. */
+  #told = ""
 
   constructor(console: PonosConsole, { restart = restarted, poll = POLL }: UpgradeOptions = {}) {
     this.#console = console
@@ -160,6 +162,9 @@ export class Upgrade {
   /** Say whether this process came back from an update, and look for a newer version now and every quarter of an hour. */
   watch(): void {
     this.#arrived()
+    // Before any look, and whether or not there will be one: a page open since before this
+    // process still holds what the last one offered, which the daemon may have installed.
+    this.#offered()
     const look = () => {
       this.look().catch((error: Error) => this.#console.journal("the check for a new version failed", error))
     }
@@ -174,14 +179,25 @@ export class Upgrade {
   }
 
   /**
+   * What is on offer, to every page, when it is not what they were last told — rather than what
+   * a look has just changed: the daemon looks too, and writes in the same file.
+   */
+  #offered(): void {
+    const known = this.known()
+    const said = JSON.stringify(known)
+    if (said === this.#told) return
+    this.#told = said
+    this.#console.hub.publish("upgrade", { ...known, ...this.progress() })
+  }
+
+  /**
    * One look, said to every page when it changes what the header offers. Not while an update
    * is under way, which asks by itself; nor with `runner.auto_update` off: whoever turned it
    * off asked for no fetch behind their back.
    */
   async look(): Promise<void> {
-    const { config, daemon, hub, machine } = this.#console
+    const { config, daemon, machine } = this.#console
     if (!config.runner.auto_update || UNDER_WAY.includes(this.#phase) || inContainer(machine) || !installed()) return
-    const before = JSON.stringify(this.known())
     try {
       await daemon.look(config.runner.update_channel, false)
     } catch (error) {
@@ -189,8 +205,7 @@ export class Upgrade {
       if (error instanceof Refusal) return
       throw error
     }
-    const after = this.known()
-    if (JSON.stringify(after) !== before) hub.publish("upgrade", { ...after, ...this.progress() })
+    this.#offered()
   }
 
   // -- what a click does -----------------------------------------------------------
