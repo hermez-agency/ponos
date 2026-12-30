@@ -39,6 +39,7 @@ each one added to `Unreleased`.
 
 ### Changed
 
+- **Un panneau vide des Conversations a son bouton « Nouvelle conversation ».** Il l’ouvre dans ce panneau-là, même quand plusieurs sont vides, au clavier comme sur un téléphone.
 - **La page de connexion s’ouvre sur des dunes en pixels.** Un paysage de nuit aux crêtes orange, ou de jour en thème clair, prend la place du dégradé sur toutes les pages d’avant la console : connexion, jeton, invitation et autorisation d’un client. Ponos est posé sur la dune du milieu, à toutes les tailles d’écran. Le sable bouge très lentement ; il reste immobile si votre système demande moins d’animations, ou si la machine peine à le dessiner.
 - **Le tableau, l’application de bureau et les statistiques répondent bien plus vite quand vous avez beaucoup de tickets.** Sur 3 000 tickets, le tableau passe de 61 à 7 ms, l’icône du bureau de 67 à 11 ms et les statistiques de 885 à 284 ms. Pendant ces calculs la console ne répondait à personne d’autre : elle attend donc moins partout. Ce qui s’affiche ne change pas.
 - **Changer de page réagit tout de suite.** Le lien cliqué dans le menu s’allume en 0,04 s au lieu de 0,4 s dans l’application de bureau Linux, et le tableau comme les projets s’affichent plus vite : environ 0,3 s au lieu de 0,4 à 0,55 s sur 3 000 tickets. Le tableau dessine d’abord les cartes que l’écran montre, puis complète chaque colonne dans la foulée : rien ne manque et rien ne se déplace.

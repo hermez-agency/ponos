@@ -1,7 +1,8 @@
 import * as React from "react"
-import { Maximize2, MessageSquare, Minimize2, MoreHorizontal, Pencil, Plus, SearchX, Trash2, X } from "lucide-react"
+import { Maximize2, MessageSquare, Minimize2, MoreHorizontal, PanelsTopLeft, Pencil, Plus, SearchX, Trash2, X } from "lucide-react"
 import { ActionList } from "react-data-form"
 import {
+  tilesDragType,
   useCurrentViewResourceContext,
   useListViewContext,
   type OpenFrameProps,
@@ -34,7 +35,7 @@ import { openChatId } from "@/lib/open-chat"
 import { counted, currentLanguage, t as translate, useT } from "@/lib/i18n"
 import type { ChatSession } from "@/lib/types"
 import { cn } from "@/lib/utils"
-import { keepStarted, sessions, sessionItem, type SessionItem } from "@/resources/sessions"
+import { keepStarted, SESSIONS, sessions, sessionItem, type SessionItem } from "@/resources/sessions"
 
 import { ChatId } from "./chat-id"
 import { SessionFlag } from "./session-flag"
@@ -228,6 +229,35 @@ export function NoSession() {
 
 /* -- a panel -------------------------------------------------------------- */
 
+/* A panel showing nothing: react-resource-view's own frame, which it does not
+ * export, with a button under its words. The package tells `emptyState` nothing
+ * of its panel, so the panel is the one the frame is found in. */
+export function EmptyPanel() {
+  const t = useT()
+  const frame = React.useRef<HTMLDivElement>(null)
+  // Until the conversation is in the panel: a double click starts one.
+  const [starting, setStarting] = React.useState(false)
+  const start = async () => {
+    setStarting(true)
+    await startSession(frame.current?.closest<HTMLElement>("[data-tile]")?.dataset.tile)
+    setStarting(false)
+  }
+  return (
+    // Scrolls in a panel too short for it, as in a grid of three rows.
+    <div ref={frame} data-empty-panel className="flex min-h-0 flex-1 overflow-y-auto p-6">
+      <div className="m-auto flex max-w-56 flex-col items-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center">
+        <PanelsTopLeft className="text-muted-foreground size-6" aria-hidden />
+        <p className="text-sm font-medium">{t("Drop an item here")}</p>
+        <p className="text-muted-foreground text-xs">{t("Or pick one in the list: its menu opens it in a panel.")}</p>
+        <Button variant="outline" size="sm" className="mt-1" disabled={starting} onClick={() => void start()}>
+          <Plus />
+          {t("New conversation")}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 /* Which panel shows which session, across the page: a session dropped on a
  * second panel — the drag goes where it is dropped, unlike the click, which
  * goes to the panel already showing it — closes that one, and says where it is. */
@@ -300,11 +330,12 @@ export function SessionTile({ id, tileId, close }: TileComponentProps<SessionIte
 /* A new session, on the model of the one the drawer follows, opened in a panel.
  *
  * The package opens a record in a panel from its row — a click, which picks the
- * panel already showing it, else the first empty one, else the one in use — and
- * offers no other way in. So the session is listed (`keepStarted`: the server
- * lists it from its first message), the list read again, and the new row
- * clicked once it is there; on a phone, from the list's tab. */
-export async function startSession() {
+ * panel already showing it, else the first empty one, else the one in use — or
+ * from a row dropped on a panel, and offers no other way in. So the session is
+ * listed (`keepStarted`: the server lists it from its first message), the list
+ * read again, and the new row clicked once it is there; on a phone, from the
+ * list's tab. Asked into one panel (`tile`), it is dropped on that one. */
+export async function startSession(tile?: string) {
   try {
     const fresh = await api.newChat(openChatId())
     const id = fresh.id ?? ""
@@ -321,23 +352,62 @@ export async function startSession() {
     })
     if (id) keepStarted(item)
     sessions.onChange.publish({ data: item, action: ActionList.create })
-    if (id) openInPanel(id)
+    if (id) await openInPanel(item, tile)
   } catch (error) {
     toast.error(translate("The conversation could not be opened"), { description: why(error) })
   }
 }
 
-function openInPanel(id: string) {
+/** Resolves once the session is in a panel, or given up on. */
+function openInPanel(item: SessionItem, tile: string | undefined) {
   const ends = Date.now() + 5000
-  const look = () => {
-    const row = document.querySelector<HTMLElement>(`[data-tiles-row$="${CSS.escape(id)}"]`)
-    const button = row?.querySelector<HTMLButtonElement>(":scope > button")
-    if (button) return button.click()
-    // On a phone the rows are behind the first tab, the list's.
-    if (!row) document.querySelector<HTMLElement>("[data-slot=tiles] [role=tab]")?.click()
-    if (Date.now() < ends) window.setTimeout(look, 50)
-  }
-  look()
+  // How long a drop waits for the row, which names the panel: a search that
+  // does not find the new session never lists it.
+  const unnamed = Date.now() + 1000
+  return new Promise<void>((done) => {
+    const look = () => {
+      const row = document.querySelector<HTMLElement>(`[data-tiles-row$="${CSS.escape(item.id)}"]`)
+      // Closed or filled meanwhile, the panel asked for is left alone: the row then.
+      const panel = tile
+        ? document.querySelector<HTMLElement>(`[data-tile="${CSS.escape(tile)}"]:has([data-empty-panel])`)
+        : null
+      if (panel) {
+        // A phone draws no list beside its panel: nothing to wait for.
+        if (row || Date.now() > unnamed || !document.querySelector("[data-slot=tiles] aside")) {
+          dropOn(panel, item["@id"])
+          return done()
+        }
+      } else {
+        const button = row?.querySelector<HTMLButtonElement>(":scope > button")
+        if (button) {
+          button.click()
+          return done()
+        }
+        // On a phone the rows are behind the first tab, the list's.
+        if (!row) document.querySelector<HTMLElement>("[data-slot=tiles] [role=tab]")?.click()
+      }
+      if (Date.now() < ends) window.setTimeout(look, 50)
+      else done()
+    }
+    look()
+  })
+}
+
+/* What the package does of a row dragged to the middle of a panel: the one way
+ * it has, from outside, to say which panel. */
+function dropOn(panel: HTMLElement, record: string) {
+  const dataTransfer = new DataTransfer()
+  dataTransfer.setData(tilesDragType(SESSIONS), record)
+  const { left, top, width, height } = panel.getBoundingClientRect()
+  panel.dispatchEvent(
+    new DragEvent("drop", {
+      bubbles: true,
+      cancelable: true,
+      dataTransfer,
+      clientX: left + width / 2,
+      clientY: top + height / 2,
+    })
+  )
 }
 
 /* The header's "New conversation": a frame with nothing in it, which starts the

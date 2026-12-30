@@ -81,6 +81,7 @@ const Row = lazily<RowComponentPropsInterface>((module) => module.SessionRow)
 const Tile = lazily<TileComponentProps<SessionItem>>((module) => module.SessionTile)
 const Live = lazily<object>((module) => module.SessionsLive)
 const Empty = lazily<object>((module) => module.NoSession)
+const EmptyPanel = lazily<object>((module) => module.EmptyPanel)
 const Start = lazily<OpenFrameProps>((module) => module.StartSession)
 
 /* The search, in the address as `q`. */
@@ -138,6 +139,7 @@ export const sessions = createViewResource<SessionItem>(SESSIONS, {
           persist: "storage",
           action: Tile,
           components: { row: Row },
+          emptyState: EmptyPanel,
         }),
       ],
       // The row opens the session in a panel, and its own menu renames or deletes it.

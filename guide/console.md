@@ -83,7 +83,7 @@ reopens the conversation with its whole transcript and carries on where it stopp
 same Claude Code session, resumed. A long one opens on its last 60 messages, so that typing in it stays
 instant: *Show earlier messages*, above them, adds 60 more without moving what you were reading,
 and Ctrl+F finds what is shown. The search looks in the titles and, failing that, in what was said;
-*New conversation* starts another and opens it in a panel; deleting asks for a box to be ticked, as deleting a project does,
+*New conversation* starts another and opens it in a panel — an empty panel has the button too, and opens it right there; deleting asks for a box to be ticked, as deleting a project does,
 and takes the transcript and the files sent in it, closing its panel. The model is chosen from the conversation
 itself, in the bar over it, and kept per conversation: the Claude models (`opus`, `sonnet`, `haiku`,
 `fable`) and, once `OPENROUTER_API_KEY` is set, any model OpenRouter lists — searched by name, the
