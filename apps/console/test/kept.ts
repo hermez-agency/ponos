@@ -35,6 +35,15 @@ const BEGAN = performance.timeOrigin / 1000 - 1
 
 const recent = (seconds: number) => (seconds > FROM && seconds < UNTIL) || (seconds >= BEGAN && seconds <= real())
 
+/**
+ * Written while the tests ran, by a clock `clock.mjs` does not move: the board's, which reads `performance`, and
+ * that of the files. To the second at least, which no date of the fixtures is.
+ */
+const stamped = (found: string) => {
+  const since = Date.parse(found.replace(" ", "T")) - performance.timeOrigin
+  return /:\d\d:\d\d/.test(found) && since > -60_000 && since < performance.now() + 1000
+}
+
 /** `known` is what the boards of the fixtures hold: the same at every run, and left as it is. */
 export function keptOf(value: unknown, homes: readonly Home[] = [], known: ReadonlySet<string> = new Set()): unknown {
   const met = new Map<string, string>()
@@ -50,7 +59,7 @@ export function keptOf(value: unknown, homes: readonly Home[] = [], known: Reado
       .reduce((left, [at = "", name = ""]) => left.replaceAll(at, name), said)
       .replace(VERSION, "VERSION")
       .replace(PORT, "PORT")
-      .replace(MOMENT, (found) => (recent(Date.parse(found.replace(" ", "T")) / 1000) ? "MOMENT" : found))
+      .replace(MOMENT, (found) => (recent(Date.parse(found.replace(" ", "T")) / 1000) || stamped(found) ? "MOMENT" : found))
       .replace(/(?<="seconds":|^ +"seconds": )[\d.]+/gm, "SECONDS")
       .replace(CLOCK, (found, at: number, whole: string) => (/\d{4}-\d\d-\d\d[T ]$/.test(whole.slice(0, at)) ? found : "CLOCK"))
       .replace(DRAWN, named)
