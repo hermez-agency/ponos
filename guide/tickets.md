@@ -9,7 +9,8 @@ From the discussion on a ticket to *Done*: the statuses, the review, *Validated*
 A ticket's own id is thirty-two hexadecimal characters, which nobody says out loud. Each ticket
 also has a public id: its project's prefix and a number that follows — `PON-142`, `BA-37`. The
 tickets of « Sans projet » are `T-12`. It is shown right after the ticket's title everywhere the
-console draws one (the card, the page, the lists, the palette), and a click on it copies it.
+console draws one (the page, the lists, the palette) and, on a card of the board, at the right of
+its first line, whatever the length of the title. A click on it copies it.
 
 - **Numbered per project.** The prefix already says the project, so a global counter would only
   give gaps (`BA-37`, then `BA-52`). The number is written when the ticket is created, in the

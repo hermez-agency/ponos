@@ -50,6 +50,7 @@ each one added to `Unreleased`.
 
 ### Fixed
 
+- **L’identifiant d’un ticket se voit sur toutes les cartes du tableau.** `PON-142` était coupé dès que le titre remplissait ses deux lignes ; il est maintenant en haut à droite de la carte, toujours entier, et un clic le copie. La case de sélection se place juste à sa gauche. Si la place manque, c’est le nom du projet qui raccourcit.
 - **Le bouton Mettre à jour ne propose plus une version déjà installée.** Une page restée ouverte pendant que Ponos se mettait à jour tout seul gardait l’ancienne offre, et cliquer dessus répondait que la mise à jour n’avait pas démarré. La page apprend maintenant la version en place dès que la console redémarre.
 - **Choisir Claude Code CLI sans y être connecté n’arrête plus Ponos.** Si une clé OpenRouter ou Anthropic répond déjà, elle reste en place tant que Claude Code n’est pas connecté : la première connexion le dit, et les réglages préviennent avant l’enregistrement, puis le refusent. Une installation neuve sans clé se comporte comme avant.
 - **Quand Claude Code est déconnecté et qu’une clé est enregistrée, Ponos propose de s’en servir.** Le bandeau du tableau, la conversation et la notification le disent, avec un bouton **Utiliser OpenRouter** (ou la clé Anthropic). Rien ne change sans votre accord, puisque la facture change de main.

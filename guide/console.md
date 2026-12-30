@@ -225,8 +225,8 @@ schedule. A click on an empty day or hour opens *New ticket*, without its date f
 set it in *Scheduled for*.
 
 **Several cards at once.** An audit writes thirty drafts in one go, and launching them one
-card at a time was thirty clicks and thirty confirmations. Hover a card and tick the box in
-its corner — on a phone, press and hold the card — and the board is picking: a click (a tap)
+card at a time was thirty clicks and thirty confirmations. Hover a card and tick the box
+beside its id — on a phone, press and hold the card — and the board is picking: a click (a tap)
 on any card picks it instead of opening it, **Shift**+click picks every card between it and
 the last one picked, and the box beside a column's name picks every card the column draws
 (those the search kept, as far as *Show more* went). A bar along the bottom acts on them all:

@@ -27,6 +27,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { TicketId } from "@/components/console/ticket-id"
 import { DecideButton } from "@/components/console/ticket-decision"
 import { RunNow } from "@/components/console/ticket-launch"
 import { TicketEstimate } from "@/components/console/ticket-estimate"
@@ -608,9 +609,11 @@ function stamp(at: string): string {
 
 /* The line above a card's title: the project — its picture and its name, a link
  * to its page — then the kind of change, a dot and its name without the border a
- * badge would give it. One line, always: a long project name truncates, so that
- * the sub-type stays on the card. */
-export function CardHead({ ticket, className }: { ticket: Ticket; className?: string }) {
+ * badge would give it — and, at the right edge, the ticket's id, on every card:
+ * after the title it was cut with it as soon as the title filled its two lines.
+ * One line, always: a long project name truncates, so that the sub-type and the
+ * id stay whole. `box` is what picks the card, drawn just before the id. */
+export function CardHead({ ticket, box, className }: { ticket: Ticket; box?: React.ReactNode; className?: string }) {
   const t = useT()
   const subtype = subtypeOf(ticket.subtype)
   return (
@@ -647,6 +650,10 @@ export function CardHead({ ticket, className }: { ticket: Ticket; className?: st
           {subtype.label}
         </span>
       ) : null}
+      <span className="ms-auto flex shrink-0 items-center gap-2">
+        {box}
+        <TicketId id={ticket.public_id} />
+      </span>
     </div>
   )
 }
