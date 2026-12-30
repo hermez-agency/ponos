@@ -3,7 +3,7 @@
 import { join } from "node:path"
 
 import { describeEvent, Voice } from "@ponos/core"
-import { type Config, consoleUrl } from "@ponos/core/agent"
+import { type Config, consoleUrl, Http } from "@ponos/core/agent"
 import {
   createTicket,
   Ledger,
@@ -50,6 +50,8 @@ export function waitsInMemory(): Waits & { kept: Map<Wait, { until: number; sinc
 }
 
 export interface Running extends Omit<PreparationDesk, "config">, Pick<RoomDesk, "resources" | "tidy"> {
+  /** No console answers it: a case never reaches the one of the machine it runs on. */
+  http: Http
   /** A case may set what no file does. */
   config: Config
   waits: ReturnType<typeof waitsInMemory>
@@ -106,6 +108,7 @@ export function running(on: Machine, { text = "", secrets, resources, tidy, ...g
     voice: new Voice(read.runner.language),
     ledger: new Ledger(held, { mask: secret.mask, language: read.runner.language, console: consoleUrl(read) }),
     masking: secret,
+    http: new Http({ fetch: () => Promise.reject(new Error("no console here")) }),
     dryRun: false,
     say: (message) => void told.said.push(message),
     outward: {

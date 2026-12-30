@@ -45,6 +45,10 @@ const OUTCOME_LIMIT = 500
 const LOCAL_PREFIX = "local-"
 /** And those lent to one turn of a conversation. */
 const CHAT_PREFIX = "chat-"
+/** And those lent to a ticket's session, whose id follows: whoever takes the session back can take back its key. */
+const TICKET_PREFIX = "ticket-"
+/** Lent for a while, and taken back: nobody's to list. */
+const LENT = [CHAT_PREFIX, TICKET_PREFIX]
 
 const LOOPBACK_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
 /** `none` is a public client with PKCE alone; the two others carry a secret, given once. */
@@ -92,6 +96,8 @@ export interface Grant {
   client: string
   name: string
   scopes: Scope[]
+  /** A ticket's session: nobody is in front of it to say yes to what asks for one. */
+  unattended?: true
 }
 
 /** An authorisation request, checked: what the consent page shows and posts back. */
@@ -170,7 +176,7 @@ export function sentBack(redirect: string, values: Form): string {
 
 /** Drawn on this machine: no OAuth flow is open to it. */
 function isLocal(client: McpClient): boolean {
-  return client.id.startsWith(LOCAL_PREFIX) || client.id.startsWith(CHAT_PREFIX)
+  return [LOCAL_PREFIX, ...LENT].some((prefix) => client.id.startsWith(prefix))
 }
 
 type TokenKind = "code" | "access" | "refresh" | "local"
@@ -367,7 +373,8 @@ export class OAuth {
         .get(),
     )
     if (!row || (row.expires && row.expires <= stamp())) return null
-    return { client: row.client, name: row.name, scopes: within(words(row.scope)) }
+    const unattended = row.client.startsWith(TICKET_PREFIX)
+    return { client: row.client, name: row.name, scopes: within(words(row.scope)), ...(unattended && { unattended }) }
   }
 
   // -- this machine's own -------------------------------------------------------
@@ -392,6 +399,20 @@ export class OAuth {
     return { client, token }
   }
 
+  /** The same for a ticket's session, one key at a time: a session picked up again is given a new one. */
+  lendSession(session: string, name: string, seconds: number): string {
+    const client = TICKET_PREFIX + session
+    return this.#board.write((orm) => {
+      this.takeBack(client)
+      this.#insert(client, name)
+      return issue(orm, "local", client, SCOPES.join(" "), seconds)
+    })
+  }
+
+  takeBackSession(session: string): void {
+    this.takeBack(TICKET_PREFIX + session)
+  }
+
   /** The turn is over: its key and its client go. The journal of its writes stays. */
   takeBack(client: string): void {
     this.#board.write((orm) => {
@@ -400,7 +421,7 @@ export class OAuth {
     })
   }
 
-  /** Every client, with the scope of its live tokens; a conversation's own key is nobody's to list. */
+  /** Every client, with the scope of its live tokens; a key lent to a conversation or to a ticket is nobody's to list. */
   clients() {
     const live = sql`${mcpTokens.client} = ${mcpClients.id} AND ${mcpTokens.kind} IN ('access', 'refresh', 'local')
       AND ${mcpTokens.revoked_at} IS NULL AND (${mcpTokens.expires_at} IS NULL OR ${mcpTokens.expires_at} > ${stamp()})`
@@ -410,7 +431,7 @@ export class OAuth {
         .select({ id: mcpClients.id, name: mcpClients.name, created_at: mcpClients.created_at, scopes })
         .from(mcpClients)
         .leftJoin(mcpTokens, live)
-        .where(notLike(mcpClients.id, `${CHAT_PREFIX}%`))
+        .where(and(...LENT.map((prefix) => notLike(mcpClients.id, `${prefix}%`))))
         .groupBy(mcpClients.id)
         .orderBy(mcpClients.created_at)
         .all(),

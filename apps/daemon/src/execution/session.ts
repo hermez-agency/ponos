@@ -50,6 +50,7 @@ import { paid, type Paying } from "../session/paid.ts"
 import { relocate } from "../session/transcripts.ts"
 import { stopRequested } from "../stopping.ts"
 import { answerIn } from "./answer.ts"
+import { takeBackKey, withConsole } from "./console-key.ts"
 import type { Browsing, ExecutionDesk, RunningJob } from "./desk.ts"
 import { beside, githubFor, guardFor, secretsFor, serversFor, tellGuard } from "./given.ts"
 import { jobRecord } from "./record.ts"
@@ -263,17 +264,24 @@ async function played(desk: ExecutionDesk, job: RunningJob, { browsing, log, mod
   say(`    ${opening} ${job.session}${as.join("")} → ${log}`)
   // The rules of a session taken back are those it reads already, and their journal with them.
   const guard = adopted ? "" : await guardFor(desk, job, log)
-  const { chrome, mcpConfig } = browsing
-  const outcome = await paid(desk, job.ticket.id, {
-    ...(await terms(desk, job, model)),
-    prompt, log, guard, onEvent, fork, adopted,
-    ...(chrome !== undefined && { chrome }),
-    ...(mcpConfig && { mcpConfig }),
-    ...(job.planning === "propose" && { permissionMode: PLANNING_MODE }),
-    session: job.session,
-    resume: job.resume,
-    record: job.adoptable ? jobRecord(job) : "",
-  })
+  const { chrome } = browsing
+  const start = async ({ mcpConfig = "", told = "" }: { mcpConfig?: string; told?: string }) =>
+    paid(desk, job.ticket.id, {
+      ...(await terms(desk, job, model)),
+      // Said to one picked up too: the runner that opened it may have had no console to give.
+      prompt: [prompt, told].filter(Boolean).join("\n\n"),
+      log, guard, onEvent, fork, adopted,
+      ...(chrome !== undefined && { chrome }),
+      ...(mcpConfig && { mcpConfig }),
+      ...(job.planning === "propose" && { permissionMode: PLANNING_MODE }),
+      session: job.session,
+      resume: job.resume,
+      record: job.adoptable ? jobRecord(job) : "",
+    })
+  // One taken back holds the key it was started with.
+  const outcome = adopted
+    ? await start({}).finally(() => takeBackKey(desk, adopted))
+    : await withConsole(desk, job, { log, servers: browsing.mcpConfig }, start)
   closeCaptures(job.workdir)
   tellGuard(desk, adopted ? beside(adopted.log, ".guards.json") : guard, run)
   return outcome
@@ -287,7 +295,10 @@ export async function pickedUp(
   asked: Pick<Paying, "prompt" | "log" | "onEvent"> & Partial<Paying>,
 ): Promise<Outcome> {
   const common = await terms(desk, job, modelFor(desk, job))
-  return paid(desk, job.ticket.id, { ...common, session: outcome.session, resume: true, ...asked })
+  const { session } = outcome
+  return withConsole(desk, { session, ticket: job.ticket }, { log: asked.log, servers: asked.mcpConfig }, ({ mcpConfig }) =>
+    paid(desk, job.ticket.id, { ...common, session, resume: true, ...asked, ...(mcpConfig && { mcpConfig }) }),
+  )
 }
 
 /** Did it end well with nothing to show, and nothing said? Asked once per ticket. */

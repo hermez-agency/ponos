@@ -5,7 +5,7 @@ import { toReview } from "@ponos/db"
 
 import type { PonosConsole } from "../console.ts"
 import type { Schedules } from "../schedules.ts"
-import { goalIdOf, projectIdOf } from "./lookups.ts"
+import { goalIdOf, projectIdOf, workflowIdOf } from "./lookups.ts"
 import { PROJECT } from "./references.ts"
 import { type Fields, type Given, tool, ToolError } from "./tool.ts"
 
@@ -28,6 +28,14 @@ const SCHEDULE_FIELDS = {
     description:
       "L'objectif que servent les tickets nés de la récurrence : son nom (tel que list_goals le renvoie) ou son " +
       "identifiant. Une chaîne vide retire l'objectif.",
+  },
+  workflow: {
+    type: "string",
+    description:
+      "Le workflow que la récurrence lance à chaque occurrence, au lieu de créer un ticket : son identifiant (tel que " +
+      "list_workflows le renvoie) ou son nom. Les tickets naissent alors des étapes du workflow, dans son projet : la " +
+      "mission et les réglages de ticket de la récurrence restent écrits, sans servir. Une chaîne vide revient à une " +
+      "récurrence qui crée un ticket.",
   },
   description: { type: "string", description: "La mission, en Markdown : le brief copié sous chaque ticket né." },
   type: { type: "string", enum: KINDS, description: "Le type des tickets (voir create_task). Vide : Ponos le déduit." },
@@ -72,17 +80,18 @@ function line(row: ReturnType<Schedules["rows"]>[number]) {
     tickets_born: "ready",
     problem,
     // One that makes no ticket of its own: it launches this workflow.
-    ...(row.workflow && { launches_workflow: row.workflow_name }),
+    ...(row.workflow && { launches_workflow: row.workflow_name, launches_workflow_id: row.workflow }),
   }
 }
 
-/** What the console's form would send: the project and the goal by their pages, the rest as given. */
-function valuesOf(console: PonosConsole, { description, project, goal, ...said }: Given<typeof SCHEDULE_FIELDS>) {
+/** What the console's form would send: the project, the goal and the workflow by their ids, the rest as given. */
+function valuesOf(console: PonosConsole, { description, project, goal, workflow, ...said }: Given<typeof SCHEDULE_FIELDS>) {
   return {
     ...said,
     ...(description !== undefined && { body: description }),
     ...(project !== undefined && { project: projectIdOf(console, project) }),
     ...(goal !== undefined && { goal: goalIdOf(console, goal) }),
+    ...(workflow !== undefined && { workflow: workflowIdOf(console, workflow) }),
   }
 }
 
@@ -94,7 +103,8 @@ export const listSchedules = tool({
     "Liste les récurrences de Ponos (les tickets qui reviennent seuls) : nom, identifiant, projet, objectif " +
     "servi, cadence, jour et heure, prochaine et dernière occurrence, état (activée ou non), mission (le brief " +
     "de chaque ticket), type, modèle, priorité, et si les tickets naissent en brouillon ou prêts (toujours « " +
-    "ready » : ils partent au démon dès leur naissance). Une récurrence « à relire » a été écrite par un client " +
+    "ready » : ils partent au démon dès leur naissance). Celle qui lance un workflow au lieu de créer un ticket porte " +
+    "son nom et son identifiant (launches_workflow, launches_workflow_id). Une récurrence « à relire » a été écrite par un client " +
     "MCP et attend qu'une personne l'active.",
   properties: {
     project: PROJECT,

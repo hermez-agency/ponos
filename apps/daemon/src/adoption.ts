@@ -11,6 +11,7 @@ import { isCode, titleOf } from "@ponos/core"
 import { followedSessions, type HistoryEntry, untrackSession } from "@ponos/db"
 
 import { carryJob } from "./execution.ts"
+import { maskKey, takeBackKey } from "./execution/console-key.ts"
 import type { ExecutionDesk } from "./execution/desk.ts"
 import { jobFrom } from "./execution/record.ts"
 import { log } from "./log.ts"
@@ -34,6 +35,7 @@ export function orphans(desk: ExecutionDesk): Orphan[] {
       untrackSession(board, session)
       return []
     }
+    maskKey(desk, handle)
     const job = record ? jobFrom(board, record) : null
     if (!job) {
       say(`  ⇠ session ${session} followed to its end, not carried on`)
@@ -53,12 +55,14 @@ export function orphans(desk: ExecutionDesk): Orphan[] {
 }
 
 /** An errand's session: what it was for is the next look's to find again, once it is no longer running. */
-async function seenOut({ board, masking }: ExecutionDesk, handle: Handle): Promise<null> {
+async function seenOut(desk: ExecutionDesk, handle: Handle): Promise<null> {
+  const { board, masking } = desk
   try {
     await adoptSession(handle, masking)
   } catch (error) {
     log.error(`the session ${handle.session} was not seen to its end: ${String(error)}`)
   }
   untrackSession(board, handle.session)
+  takeBackKey(desk, handle)
   return null
 }

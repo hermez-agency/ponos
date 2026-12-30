@@ -1,5 +1,6 @@
 /** What running a ticket asks of a run, over what preparing and delivering one do — `execution.py`. */
 
+import type { Http } from "@ponos/core/agent"
 import type { Library, Memories, Notes, Skills, Vault } from "@ponos/db"
 
 import type { Ran } from "../command.ts"
@@ -29,6 +30,8 @@ export interface ExecutionDesk extends DeliveryDesk, PreparationDesk, ReviewDesk
   isPaused: () => boolean
   /** The browser of a ticket that has one: what its session is told of it, and started with. */
   browsing: (job: RunningJob, log: string) => Browsing
+  /** What the console is asked through, before a session is given a key to it. */
+  readonly http: Http
   /** Whether the network answers. */
   reachable: () => Promise<boolean>
 }

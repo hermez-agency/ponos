@@ -704,8 +704,12 @@ export interface Config {
 }
 
 /** Where the console is reached, for the links Ponos writes: `web.url`, else this machine's. */
-export function consoleUrl({ web }: Pick<Config, "web">): string {
-  if (web.url) return trimEnd(web.url, "/")
+export function consoleUrl(config: Pick<Config, "web">): string {
+  return config.web.url ? trimEnd(config.web.url, "/") : localConsole(config)
+}
+
+/** Where it is reached from this machine, whatever address it is served under outside. */
+export function localConsole({ web }: Pick<Config, "web">): string {
   const host = ["", "0.0.0.0", "::"].includes(web.host) ? "127.0.0.1" : web.host
-  return `http://${host}:${web.port}`
+  return `http://${host.includes(":") ? `[${host}]` : host}:${web.port}`
 }

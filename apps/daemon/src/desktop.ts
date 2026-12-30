@@ -28,7 +28,8 @@ export function givesDesktop(computer: Computer, { ticket }: { ticket: boolean }
   return (computer.tickets || !ticket) && which(commandWords(computer)[0]) !== ""
 }
 
-function serversIn(path: string): Record<string, unknown> {
+/** The servers an `--mcp-config` file already gives, none when it does not read. */
+export function serversIn(path: string): Record<string, unknown> {
   try {
     const held: unknown = JSON.parse(readFileSync(path, "utf8"))
     const servers = isTable(held) ? held["mcpServers"] : null
