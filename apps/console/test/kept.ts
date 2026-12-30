@@ -25,7 +25,15 @@ const CLOCK = /\b\d\d:\d\d:\d\d\b/g
 /** The day every test lives — see clock.mjs —, in seconds: a number near it is a moment of the run. */
 const [FROM, UNTIL] = [Date.UTC(2026, 11, 27) / 1000, Date.UTC(2026, 11, 30) / 1000]
 
-const recent = (seconds: number) => seconds > FROM && seconds < UNTIL
+/**
+ * What clock.mjs does not move: the date of a file, and the stamp of a page (`preciseStamp`), say the
+ * day it really is. Only since this process started, a second being what a file's date is cut to: any
+ * wider, and a date a snapshot does hold would be taken for one of them the day it comes.
+ */
+const real = () => (performance.timeOrigin + performance.now()) / 1000
+const BEGAN = performance.timeOrigin / 1000 - 1
+
+const recent = (seconds: number) => (seconds > FROM && seconds < UNTIL) || (seconds >= BEGAN && seconds <= real())
 
 /** `known` is what the boards of the fixtures hold: the same at every run, and left as it is. */
 export function keptOf(value: unknown, homes: readonly Home[] = [], known: ReadonlySet<string> = new Set()): unknown {
