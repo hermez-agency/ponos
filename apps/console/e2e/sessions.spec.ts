@@ -130,6 +130,55 @@ test("two conversations side by side: each says what is typed in it, and the lay
   await expect(panel(page, 0).getByText("left panel only")).toBeVisible()
 })
 
+test("an empty panel starts a conversation of its own, in that panel", async ({ page }) => {
+  await openConsole(page)
+  await page.keyboard.press("Escape")
+  await openSessions(page)
+  const created: string[] = []
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/chat/new")) created.push(request.url())
+  })
+  const start = (index: number) => panel(page, index).getByRole("button", { name: "New conversation" })
+
+  // The second of two empty panels, not the first one a click on a row would take.
+  await expect(panel(page, 1).getByText("Drop an item here")).toBeVisible()
+  await start(1).dblclick()
+  await expect(panel(page, 1).locator("[data-session-tile]")).toBeVisible()
+  await expect(panel(page, 1)).toHaveAccessibleName("Panel 2: Untitled conversation")
+  await expect(panel(page, 0).getByText("Drop an item here")).toBeVisible()
+  await expect(page.locator("[data-session-tile]")).toHaveCount(1)
+  expect(created).toHaveLength(1)
+
+  // From the keyboard.
+  await start(0).focus()
+  await page.keyboard.press("Enter")
+  await expect(panel(page, 0).locator("[data-session-tile]")).toBeVisible()
+  await expect(page.locator("[data-session-tile]")).toHaveCount(2)
+  expect(created).toHaveLength(2)
+})
+
+test("on a phone, an empty panel starts a conversation in its own tab", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.context().addCookies([{ name: "ponos_token", value: "e2e", url: test.info().project.use.baseURL }])
+  await page.goto("/")
+  await page.evaluate(() => {
+    for (const key of Object.keys(localStorage))
+      if (key.startsWith("react-resource-view:tiles:")) localStorage.removeItem(key)
+  })
+  await page.goto("/?view=console/sessions/list")
+  const tabs = page.locator("[data-slot=tiles] [role=tab]")
+  await tabs.nth(2).click()
+  const empty = page.locator("[data-empty-panel]")
+  for (const theme of ["light", "dark"] as const) {
+    await page.evaluate((dark) => document.documentElement.classList.toggle("dark", dark), theme === "dark")
+    await page.screenshot({ path: test.info().outputPath(`empty-panel-phone-${theme}.png`), animations: "disabled" })
+  }
+  await empty.getByRole("button", { name: "New conversation" }).click()
+  await expect(page.locator("[data-session-tile]")).toBeVisible()
+  await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true")
+  await expect(tabs).toHaveText(["List", "Panel 1", "Untitled conversation"])
+})
+
 test("on a phone, one panel at a time behind tabs, and Chat in the bottom bar", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   // The drawer's bubble is not drawn on a phone: the cookie, and the board.
