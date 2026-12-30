@@ -1067,11 +1067,15 @@ export function written(
  * the count it shows is read off the form the package is holding rather than
  * off a second copy kept in a parent.
  *
- * It sticks to the bottom of the screen only while something is waiting to be
- * saved — that is the moment it must not be scrolled away from. The room at its
- * right end then is the discussion's bubble, which floats over the bottom
- * corner of every page: without it, Save sat under the bubble. On a phone it
- * sticks to the top of the bottom bar rather than behind it. */
+ * It floats over the bottom of the screen only while something is waiting to be
+ * saved — that is the moment it must not be scrolled away from — on the same
+ * surface as the board's selection bar, and above the bottom bar of a phone.
+ * At rest it is a line at the end of the page. Both are the same box, so going
+ * from one to the other moves nothing: that is why the label wraps in its own
+ * column rather than sending the buttons to a second row. It stops short of the
+ * discussion's bubble, which floats over the bottom corner of every page of a
+ * wider screen: the margins leave 1rem between the two, over the page's own
+ * padding (2rem, then 2.5rem). */
 function SaveBar() {
   const { form, onSubmit, updateData, isLoading } = useFormContext()
   const { group, fields, note } = React.useContext(GroupContext)
@@ -1093,19 +1097,25 @@ function SaveBar() {
     <div
       data-testid="settings-bar"
       className={cn(
-        "mt-6 flex flex-wrap items-center justify-end gap-2 border-t py-3",
-        changed > 0 &&
-          "bg-background/95 sticky bottom-(--bottom-nav) z-10 pr-16 shadow-[0_-4px_12px_-2px_rgb(var(--shadow-color)/var(--shadow-strength))] backdrop-blur"
+        "mt-6 flex flex-wrap items-center justify-end gap-2 border p-2 md:mr-12 lg:mr-10",
+        changed > 0
+          ? "bg-popover text-popover-foreground sticky bottom-[calc(var(--bottom-nav)+1rem+env(safe-area-inset-bottom))] z-10 rounded-2xl shadow-lg"
+          : "border-x-transparent border-b-transparent"
       )}
     >
       <span
         role="status"
-        className={cn("mr-auto flex min-w-0 items-center gap-1.5 text-xs select-none", status.tone)}
+        className={cn(
+          "flex min-w-0 flex-1 basis-24 items-center gap-1.5 px-2 text-xs select-none",
+          // What went wrong can be long: it gets a row of its own.
+          !changed && !saving && note?.bad && "basis-full",
+          status.tone
+        )}
       >
         {changed > 0 && !saving ? (
           <span aria-hidden className="bg-primary size-1.5 shrink-0 rounded-full" />
         ) : null}
-        {status.text}
+        <span className="min-w-0 break-words">{status.text}</span>
       </span>
       <Button
         type="button"
