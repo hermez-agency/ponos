@@ -587,8 +587,8 @@ const rowForm: FormInterface = {
  * window over the board (see `ticketWindow`).
  *
  * Read top to bottom, it says three things, each quieter than the one before:
- * what it is — the title, two lines at most, under a quiet line with its project
- * and the kind of change, the project's name taken off the title that repeats
+ * what it is — the title, two lines at most, under a quiet line with its project,
+ * the kind of change and, at the right, its id; the project's name taken off the title that repeats
  * it (`ticket-title.ts`); where it stands and what it waits for — what the
  * session does on a running card, the cause on a blocked one, and the one filled
  * button (`TicketActions`, `card`); then, on one line of secondary text, its
@@ -622,7 +622,7 @@ const rowForm: FormInterface = {
  * stay the same objects for as long as they say the same thing.
  *
  * A card is also picked, for the bar that acts on several at once (see
- * `bulk-bar.tsx`): by its box, in its top corner on hover — or, on a touch
+ * `bulk-bar.tsx`): by its box, just left of the id on hover — or, on a touch
  * screen with no hover, by a long press. Once one card is picked, a click
  * anywhere on any card picks it rather than opening it or pressing its
  * buttons, and Shift picks the run of cards from the one picked last.
@@ -678,24 +678,29 @@ const TicketCardBody = React.memo(function TicketCardBody({
         selected && "bg-primary/5 ring-primary ring-2 ring-inset"
       )}
     >
-      {/* Picking cards is for acting on them: a reader has nothing to act with. */}
-      {canAct() ? (
-        <Checkbox
-          data-slot="card-select"
-          checked={selected}
-          aria-label={t("Select “{{title}}”", { title: ticket.title })}
-          tabIndex={selecting ? 0 : -1}
-          className={cn(
-            "bg-background absolute top-3 right-3 z-10",
-            !selecting && "opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 pointer-coarse:hidden"
-          )}
-        />
-      ) : null}
-      {/* Clear of the box in the corner, there or about to be: nothing moves on hover. */}
-      <CardHead ticket={ticket} className={canAct() ? "pe-6" : undefined} />
+      <CardHead
+        ticket={ticket}
+        box={
+          // Picking cards is for acting on them: a reader has nothing to act with.
+          canAct() ? (
+            <Checkbox
+              data-slot="card-select"
+              checked={selected}
+              aria-label={t("Select “{{title}}”", { title: ticket.title })}
+              tabIndex={selecting ? 0 : -1}
+              className={cn(
+                // Pressed no further than the gap: the id beside it is copied by its own click.
+                "bg-background after:-inset-x-2",
+                // Unseen, it keeps its place: nothing on the line moves when it shows.
+                !selecting &&
+                  "opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 pointer-coarse:invisible"
+              )}
+            />
+          ) : null
+        }
+      />
       {/* Given up on: still read, struck through, the way a list crosses out
-          what it no longer means to do. The id runs on after the title, inside
-          its two lines. */}
+          what it no longer means to do. */}
       <p data-slot="card-title" className="line-clamp-2 min-w-0 text-sm leading-snug break-words">
         <Link
           to={href}
@@ -709,9 +714,7 @@ const TicketCardBody = React.memo(function TicketCardBody({
           )}
         >
           <Marked text={unprefixed(ticket.title, ticket.project)} words={words} />
-        </Link>{" "}
-        {/* Right after the title, and copied by a click. */}
-        <TicketId id={ticket.public_id} />
+        </Link>
       </p>
 
       <TicketSync ticket={ticket} />
