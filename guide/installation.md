@@ -76,7 +76,7 @@ What it installs is **the newest release** — the highest `X.Y.Z` tag of the re
 the one the updates below follow — and not the tip of `main`: `ponos --version` prints that
 number, and `ponos doctor` finds nothing newer. `TR_REF=main` installs the tip of `main`
 instead, built on this machine in a few minutes, and sets `runner.update_channel = "main"`, so
-that the updates follow every commit rather than wait for the next release; a repository with no release yet is installed from
+that the updates follow every commit, tested or not, rather than wait for the next release; a repository with no release yet is installed from
 `main` the same way.
 
 You will rarely need to. The versions are side by side in `~/.local/share/ponos`, and beside
@@ -94,8 +94,21 @@ and not the tip of `main`. A commit merged into `main` is not something every in
 should be running an hour later; a release is somebody having said *this one*. No release
 tagged yet means no update at all, and the run says so rather than falling back on `main`;
 an installation already ahead of the newest tag is left where it is rather than taken back.
-`runner.update_channel = "main"` is the other answer, for whoever wants every commit as it
-lands.
+
+That is one of three channels, `runner.update_channel` — *Settings › Updates › Follow*:
+
+| Channel | What it installs |
+| --- | --- |
+| `"release"`, the default | the stable versions, `2.1.0`, each decided by hand |
+| `"next"` | a **micro-version** for each change merged into `main` once all its tests have passed, `2.1.1-next.3` — and the stable versions when they come out |
+| `"main"` | every commit of `main` as it lands, built on this machine, **without looking at its tests**: for working on Ponos itself |
+
+A micro-version is numbered before the stable version that will follow it, so the order is
+`2.1.0`, `2.1.1-next.1`, … `2.1.1-next.10`, then `2.1.1` or `2.2.0`. It can be changed at any
+time, and an update never goes back: from `"next"` to `"release"`, the installation stays on the
+version it has until a stable one contains it; from `"main"` to `"next"`, until a micro-version
+does. A micro-version is offered a few minutes after the merge, once it has been installed and
+updated to in a machine of its own.
 
 ```sh
 ponos update --check   # what is available, changing nothing
@@ -110,8 +123,8 @@ commit. The console also has the daemon ask the remote, when it starts and every
 — without counting as the hourly check a run makes, so the runs keep updating on their own.
 The day a check has found a newer version, an amber *Update* button appears beside the
 number, with how many commits behind it is; hovered, it lists their subjects and names the
-installed version and the one waiting; clicked, it shows both, links the release notes (or
-the commits in between, on `main`), and asks before doing anything. *Update now* then does
+installed version and the one waiting; clicked, it shows both, links the release notes — a
+micro-version has its own — (or the commits in between, on `main`), and asks before doing anything. *Update now* then does
 what `ponos update` does, with every step drawn as it happens — downloading,
 installing, restarting — and the page reloads by itself from the new version:
 
@@ -160,7 +173,7 @@ The console restarts through its systemd unit when that is what started it, and 
 its own process with the same command line otherwise.
 
 `runner.auto_update = false` turns the automatic half off; `runner.update_interval_seconds`
-changes the hour; `runner.update_channel` chooses between releases and `main` —
+changes the hour; `runner.update_channel` chooses the channel —
 `ponos doctor` says which one is followed. An installation made from a local copy (`TR_SRC=.`) has no remote to
 compare itself against: it says so once per check and carries on.
 
@@ -178,7 +191,7 @@ compare itself against: it says so once per check and carries on.
 | `TR_NO_OPEN=1` | the console is started, but not opened in the browser |
 | `TR_SRC=.` | install from a local clone, built there, or from an archive, `TR_SRC=ponos-2.0.0.tar.gz` — without self-updating |
 | `TR_REF=main` | install the tip of `main` rather than the newest release, and follow every commit (`runner.update_channel = "main"`) |
-| `TR_REF=2.0.0` | install that tag rather than the newest release, and stay on it |
+| `TR_REF=2.0.0` | install that version, stable or micro, rather than the newest release, and stay on it |
 | `PONOS_RELEASES=<url>`, `PONOS_NODE_MIRROR=<url>` | take the archives of Ponos, and those of Node, from a mirror rather than from GitHub and nodejs.org |
 
 ---

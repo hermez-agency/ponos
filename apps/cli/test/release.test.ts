@@ -58,7 +58,16 @@ function repository(answers: Record<string, unknown> = {}, changelog = WAITING) 
     const path = join(at, TEMPLATE, name)
     writeFileSync(path, readFileSync(path, "utf8").replaceAll(VERSION, "1.0.0"))
   }
-  const env = { ...process.env, PATH: `${join(here, "bin")}:${process.env["PATH"]}`, PONOS_RELEASE_ROOT: at, GITHUB_ACTIONS: "", GITHUB_REF_NAME: "" }
+  // The registry: the versions named in images.json have an image; one named « down » is no answer.
+  const docker = `#!${process.execPath}
+const { appendFileSync, readFileSync } = require("node:fs"), words = process.argv.slice(2), here = ${JSON.stringify(here)}
+const name = words.at(-1), images = JSON.parse(readFileSync(here + "/images.json", "utf8"))
+if (images.includes("down")) { console.error("ERROR: 503 Service Unavailable"); process.exit(1) }
+if (!images.includes(name.split(":")[1])) { console.error("ERROR: " + name + ": not found"); process.exit(1) }
+if (words.includes("create")) appendFileSync(here + "/moved", words.slice(2).join(" ") + "\\n")
+`
+  writeFileSync(join(here, "bin/docker"), docker, { mode: 0o755 })
+  const env = { ...process.env, PATH: `${join(here, "bin")}:${process.env["PATH"]}`, PONOS_RELEASE_ROOT: at, GITHUB_ACTIONS: "", GITHUB_REF_NAME: "", GITHUB_OUTPUT: "" }
   const git = (...words: string[]) => {
     const done = spawnSync("git", ["-c", "user.name=a", "-c", "user.email=a@example.com", "-c", "commit.gpgsign=false", ...words], { cwd: at, encoding: "utf8" })
     if (done.status !== 0) throw new Error(done.stderr)
@@ -71,10 +80,11 @@ function repository(answers: Record<string, unknown> = {}, changelog = WAITING) 
   git("config", "tag.gpgsign", "false")
   git("init", "--quiet", "--bare", join(here, "origin.git"))
   git("remote", "add", "origin", join(here, "origin.git"))
-  const commit = () => {
+  const commit = (subject = "As it is") => {
     git("add", "-A")
-    git("commit", "--quiet", "--message", "As it is")
+    git("commit", "--quiet", "--allow-empty", "--message", subject)
     git("push", "--quiet", "origin", "main")
+    return git("rev-parse", "HEAD")
   }
   commit()
   return {
@@ -82,6 +92,21 @@ function repository(answers: Record<string, unknown> = {}, changelog = WAITING) 
     answer,
     commit,
     git,
+    images: (...versions: string[]) => writeFileSync(join(here, "images.json"), JSON.stringify(versions)),
+    moved: () => readFileSync(join(here, "moved"), "utf8").trim().split("\n"),
+    /** The changelog, with that under Unreleased. */
+    waiting: (body: string) => writeFileSync(join(at, "CHANGELOG.md"), `# Changelog\n\n## [Unreleased]\n\n${body}\n\n${RELEASED}`),
+    /** The tags of the remote that are versions, each with its commit. */
+    tagged: () =>
+      Object.fromEntries(
+        Array.from(git("ls-remote", "--tags", "origin").matchAll(/^(\w+)\trefs\/tags\/(.+)\^\{\}$/gm), ([, sha, tag]) => [tag, sha]),
+      ),
+    /** What a run of the CI on that commit does, whatever has been merged since: `main` is there. */
+    on: (sha: string, more: Record<string, string> = {}) => {
+      git("checkout", "--quiet", "-B", "main", sha)
+      const { status, stderr, stdout } = spawnSync(process.execPath, [join(ROOT, "scripts/release.mjs"), "tag"], { cwd: at, env: { ...env, ...more }, encoding: "utf8" })
+      return { status, said: stdout + stderr }
+    },
     file: (path: string) => readFileSync(join(at, path), "utf8"),
     posted: () => {
       try {
@@ -90,8 +115,14 @@ function repository(answers: Record<string, unknown> = {}, changelog = WAITING) 
         return []
       }
     },
+    folder: here,
     release: (...words: string[]) => {
       const { status, stderr, stdout } = spawnSync(process.execPath, [join(ROOT, "scripts/release.mjs"), ...words], { cwd: at, env, encoding: "utf8" })
+      return { status, said: stdout + stderr }
+    },
+    /** `publish`, as release.yml runs it on that tag. */
+    publish: (tag: string) => {
+      const { status, stderr, stdout } = spawnSync(process.execPath, [join(ROOT, "scripts/release.mjs"), "publish"], { cwd: at, env: { ...env, GITHUB_REF_NAME: tag }, encoding: "utf8" })
       return { status, said: stdout + stderr }
     },
   }
@@ -136,7 +167,14 @@ test("a tag comes after every other job of the CI, and starts the release itself
   expect(all).toMatch(/^\s*node scripts\/release\.mjs tag$/m)
   const release = read(".github/workflows/release.yml")
   expect(release).toContain("workflow_dispatch")
-  expect(release).toMatch(/^ {2}catalogue:\n {4}needs: image$/m)
+  // A micro-version: what ci.yml has just proved is not proved again, and no stable name moves.
+  const micro = "if: ${{ !contains(github.ref_name, '-next.') }}"
+  expect(release).toMatch(/^ {2}catalogue:\n {4}needs: image\n {4}if: \$\{\{ !contains\(github\.ref_name, '-'\) \}\}$/m)
+  expect(release).toContain(`${micro}\n        run: pnpm run check\n`)
+  expect(release.split(micro)).toHaveLength(2)
+  expect(release).toMatch(/^ {8}run: packaging\/proof\/run\.sh$/m)
+  expect(release).toContain('case "$GITHUB_REF_NAME" in *-*) ;; *) names="$names,$image:latest" ;; esac')
+  expect(release).toMatch(/^ {2}next:\n {4}needs: image$/m)
 })
 
 // -- a version ------------------------------------------------------------------------------
@@ -165,7 +203,7 @@ test.each([
 
 test("what is no version, comes before, or has no notes is refused, and nothing is written", () => {
   const { file, release } = repository()
-  for (const kind of ["1.0.0", "0.9.0", "v2.0.0", "next"]) expect(release("bump", kind).status, kind).toBe(1)
+  for (const kind of ["1.0.0", "0.9.0", "v2.0.0", "next", "1.0.1-next.1"]) expect(release("bump", kind).status, kind).toBe(1)
   expect(file("CHANGELOG.md")).toBe(WAITING)
   expect(repository({}, `# Changelog\n\n${RELEASED}`).release("bump", "patch").said).toContain("no [Unreleased] section")
   expect(repository({}, `${WAITING}\n## [1.0.1] - 2025-12-31\n\n- Old.\n`).release("bump", "patch").said).toContain("already has a [1.0.1]")
@@ -219,6 +257,154 @@ test("a release is its archive and its notes, once, and only under its own tag",
   const again = repository({ "release view 1.0.0": {} })
   expect(again.release("publish").said).toContain("already released")
   expect(again.posted()).toEqual([])
+})
+
+// -- a micro-version ------------------------------------------------------------------------
+
+const GREEN = jobs(["quality", "success"], ["release", ""])
+
+/** 1.0.0 is out, tagged; and what `repository` gives. */
+function released(changelog?: string) {
+  const made = repository(GREEN, changelog)
+  expect(made.release("tag").status).toBe(0)
+  return made
+}
+
+test("each green commit of main gets the next micro-version, and no file says so", () => {
+  const { commit, file, folder, git, on, release, tagged } = released()
+  // The first release was tagged on this very commit: run again, it has nothing to give.
+  expect(release("tag").said).toContain("1.0.0 already exists")
+  const output = join(folder, "output")
+  const shas = Array.from({ length: 11 }, (_, at) => commit(`Change ${at + 1}`))
+  for (const [at, sha] of shas.entries()) {
+    writeFileSync(output, "")
+    expect(on(sha, { GITHUB_OUTPUT: output })).toMatchObject({ status: 0 })
+    expect(readFileSync(output, "utf8"), "what release.yml is started on").toBe(`version=1.0.1-next.${at + 1}\n`)
+    expect(tagged()[`1.0.1-next.${at + 1}`]).toBe(sha)
+  }
+  expect(git("status", "--porcelain")).toBe("")
+  expect(git("rev-parse", "origin/main"), "nothing is pushed on main").toBe(shas.at(-1))
+  expect(JSON.parse(file("package.json"))).toMatchObject({ version: "1.0.0" })
+  writeFileSync(output, "")
+  expect(on(shas.at(-1) ?? "", { GITHUB_OUTPUT: output }).said).toContain("1.0.1-next.11 already exists")
+  expect(readFileSync(output, "utf8")).toBe("")
+}, 60_000)
+
+test("a stable decided by hand is the one that comes out, and the count starts again after it", () => {
+  const { commit, on, release, tagged } = released()
+  on(commit("A change"))
+  expect(release("bump", "minor").status).toBe(0)
+  const bumped = commit("release: 1.1.0")
+  expect(on(bumped).said).toContain("1.1.0 pushed")
+  const after = commit("Another")
+  expect(on(after).said).toContain("1.1.1-next.1 pushed")
+  expect(Object.keys(tagged()).toSorted()).toEqual(["1.0.0", "1.0.1-next.1", "1.1.0", "1.1.1-next.1"])
+  expect(tagged()).toMatchObject({ "1.1.0": bumped, "1.1.1-next.1": after })
+})
+
+test("a red commit has no version, and what it brought goes out with the next green one", () => {
+  const { answer, commit, on, release, tagged, waiting } = released()
+  waiting("### Added\n\n- A thing.\n- From the red one.")
+  const red = commit("Red (#1)")
+  answer(jobs(["quality", "failure"], ["release", ""]))
+  expect(on(red)).toMatchObject({ status: 1, said: expect.stringContaining("CI is not green") })
+  expect(Object.keys(tagged())).toEqual(["1.0.0"])
+  answer(GREEN)
+  const green = commit("Green (#2)")
+  expect(on(green).status).toBe(0)
+  expect(tagged()["1.0.1-next.1"]).toBe(green)
+  expect(release("notes", "1.0.1-next.1").said.trim()).toBe("### Added\n\n- From the red one.\n\n### Other changes\n\n- Green (#2)")
+})
+
+test("of two merges in a row, the older never gets the higher number, whichever ends first", () => {
+  const inOrder = released()
+  const [one, two] = [inOrder.commit("One"), inOrder.commit("Two")]
+  inOrder.on(one)
+  inOrder.on(two)
+  expect(inOrder.tagged()).toMatchObject({ "1.0.1-next.1": one, "1.0.1-next.2": two })
+
+  const { commit, on, tagged } = released()
+  const [older, newer] = [commit("Older"), commit("Newer")]
+  expect(on(newer).said).toContain("1.0.1-next.1 pushed")
+  expect(on(older)).toMatchObject({ status: 0, said: expect.stringContaining("1.0.1-next.1 already exists, and contains this commit") })
+  expect(tagged()).toEqual({ "1.0.0": expect.any(String), "1.0.1-next.1": newer })
+})
+
+test.each(["older", "newer"])("a number taken between the look and the push is looked for again: the %s one loses", (loser) => {
+  const { at, commit, folder, git, on, tagged } = released()
+  const shas = { older: commit("Older"), newer: commit("Newer") }
+  const [mine, theirs] = loser === "older" ? [shas.older, shas.newer] : [shas.newer, shas.older]
+  // The other run tags its own while this one is about to push.
+  const hook = join(at, ".git/hooks/pre-push")
+  writeFileSync(hook, `#!/bin/sh\nrm "${hook}"\ngit --git-dir="${join(folder, "origin.git")}" -c user.name=b -c user.email=b@example.com tag -a 1.0.1-next.1 -m theirs ${theirs}\n`, { mode: 0o755 })
+  const { said, status } = on(mine)
+  expect(status, said).toBe(0)
+  expect(said).toContain("went to another commit meanwhile")
+  expect(tagged()).toEqual({ "1.0.0": expect.any(String), "1.0.1-next.1": theirs, ...(loser === "newer" && { "1.0.1-next.2": mine }) })
+  expect(git("tag", "--list")).toContain("1.0.1-next.1")
+})
+
+test("its notes are what was added under Unreleased since the tag before, else the title of the pull request", () => {
+  const { commit, on, release, waiting } = released()
+  waiting("### Added\n\n- A thing.\n- **A second one.**\n  On two lines.\n\n### Fixed\n\n- A bug.")
+  on(commit("feat: a second thing (#2)"))
+  expect(release("notes", "1.0.1-next.1").said.trim()).toBe("### Added\n\n- **A second one.**\n  On two lines.\n\n### Fixed\n\n- A bug.")
+  on(commit("chore: nothing to tell (#3)"))
+  expect(release("notes", "1.0.1-next.2").said.trim()).toBe("- chore: nothing to tell (#3)")
+  expect(release("notes", "1.0.1-next.1").said, "read at its own tag").toContain("A second one")
+})
+
+test("a micro-version is published as a prerelease, once ci.yml has passed its commit", () => {
+  const { answer, at, commit, on, posted, publish } = released()
+  on(commit("A change (#4)"))
+  mkdirSync(join(at, "dist"))
+  for (const end of ["", ".sha256"]) writeFileSync(join(at, `dist/ponos-1.0.1-next.1.tar.gz${end}`), "")
+  answer(jobs(["quality", "failure"]))
+  expect(publish("1.0.1-next.1")).toMatchObject({ status: 1, said: expect.stringContaining("CI is not green") })
+  answer(GREEN)
+  expect(publish("1.0.1-next.1").status).toBe(0)
+  expect(posted()).toEqual([
+    {
+      asked: "release create 1.0.1-next.1 --verify-tag --prerelease --title ponos 1.0.1-next.1 --notes-file - dist/ponos-1.0.1-next.1.tar.gz dist/ponos-1.0.1-next.1.tar.gz.sha256",
+      body: "- A change (#4)",
+    },
+  ])
+})
+
+test("a tag that is not the version of its tree is refused, stable or micro", () => {
+  const { at, commit, publish, release } = released()
+  expect(publish("1.0.1").said).toContain("the tag being built is 1.0.1, but package.json says 1.0.0")
+  expect(publish("1.1.1-next.1").said).toContain("1.1.1-next.1 does not follow 1.0.0")
+  expect(release("check", "1.0.2-next.1").said).toContain("does not follow 1.0.0")
+  const path = join(at, TEMPLATE, "meta.json")
+  writeFileSync(path, readFileSync(path, "utf8").replace("1.0.0", "0.9.0"))
+  commit("A pin that moved alone")
+  expect(release("check", "1.0.1-next.1").said).toContain("meta.json pins 0.9.0, not 1.0.0")
+  expect(release("tag").status).toBe(1)
+})
+
+test("the `next` image is the newest version that has one, whoever asks last", () => {
+  const { git, images, moved, release } = released()
+  for (const tag of ["1.0.1-next.9", "1.0.1-next.10", "1.0.1-next.11", "v9.0.0"]) git("push", "--quiet", "origin", `HEAD:refs/tags/${tag}`)
+  images("1.0.0", "1.0.1-next.9", "1.0.1-next.10")
+  expect(release("next").status).toBe(0)
+  git("push", "--quiet", "origin", "HEAD:refs/tags/1.0.1")
+  images("1.0.0", "1.0.1-next.10", "1.0.1")
+  expect(release("next").said).toContain("next is 1.0.1")
+  const image = "ghcr.io/hermez-agency/ponos"
+  expect(moved()).toEqual([`create --tag ${image}:next ${image}:1.0.1-next.10`, `create --tag ${image}:next ${image}:1.0.1`])
+  images("down")
+  expect(release("next"), "a registry that does not answer moves nothing").toMatchObject({ status: 1 })
+  expect(moved()).toHaveLength(2)
+})
+
+test("install.sh installs three bare numbers, and a micro-version only when it is named", () => {
+  const script = read("install.sh")
+  const listed = /TAGS=\$\(.*\n\s*\| (sed .*)\)\n/.exec(script)?.[1] ?? ""
+  const newest = /RELEASE=\$\((printf.*)\)\n/.exec(script)?.[1] ?? ""
+  const refs = ["2.0.0", "2.0.1-next.12", "2.10.0", "2.9.0", "3.0.0-next.1", "v9.0.0", "3.0.0-rc.1"].map((tag) => `sha\trefs/tags/${tag}`).join("\n")
+  const said = spawnSync("sh", ["-euc", `TAGS=$(cat | ${listed}); echo $TAGS; ${newest}`], { input: `${refs}\n`, encoding: "utf8" }).stdout
+  expect(said).toBe("2.0.0 2.0.1-next.12 2.10.0 2.9.0 3.0.0-next.1\n2.10.0\n")
 })
 
 // -- Dokploy's catalogue --------------------------------------------------------------------

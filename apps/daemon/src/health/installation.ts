@@ -120,6 +120,13 @@ export function answererChecks(
 
 // -- the version -------------------------------------------------------------------
 
+/** What each `runner.update_channel` brings, in a sentence. */
+const FOLLOWED: Readonly<Record<string, string>> = {
+  release: "runner.update_channel = “{{channel}}”: the newest stable version (X.Y.Z) is followed, never a commit in between.",
+  next: "runner.update_channel = “{{channel}}”: the micro-versions (X.Y.Z-next.N) are followed, one for each merge whose CI is green, and the stable versions.",
+  main: "runner.update_channel = “{{channel}}”: every commit of the branch it was installed from is followed, without looking at its CI.",
+}
+
 /** This version, the newest one known, and how the one is followed by the other. */
 export async function versionChecks(
   { config: { runner }, container, state }: Pick<HealthDesk, "config" | "container" | "state">,
@@ -133,10 +140,7 @@ export async function versionChecks(
     return [here, check("machine.version", "info", title, "A container is updated by pulling a new image.", { evidence: CONTAINER })]
   }
   const channel = runner.update_channel
-  const followed =
-    channel === "main"
-      ? "runner.update_channel = “main”: every commit of the branch it was installed from is followed."
-      : "runner.update_channel = “{{channel}}”: the newest release tag (vX.Y.Z) is followed, never a commit in between."
+  const followed = FOLLOWED[channel] ?? FOLLOWED["release"] ?? ""
   const updates = runner.auto_update
     ? "Checked by the daemon every {{every}}s (runner.auto_update): it installs a newer version and restarts on it, its sessions taken back."
     : "runner.auto_update = false: `ponos update` updates by hand."

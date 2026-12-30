@@ -7,7 +7,8 @@
  *     node scripts/release.mjs bump KIND          promote Unreleased, write the version
  *     node scripts/release.mjs check [VERSION]    everything that must be true before a tag
  *     node scripts/release.mjs publish [VERSION]  the GitHub release, from the tag and its archive
- *     node scripts/release.mjs tag [VERSION]      the tag of a version main carries, if it has none
+ *     node scripts/release.mjs tag [VERSION]      the tag this commit of main is due, if it is due one
+ *     node scripts/release.mjs next               the `next` image on the newest version that has one
  *     node scripts/release.mjs dokploy [VERSION]  a branch for Dokploy's catalogue, once the image is out
  *     node scripts/release.mjs catalogue          whether that catalogue is behind the last release
  *
@@ -20,9 +21,19 @@
  * the changelog, and the Dokploy template, which pins the image of a version — never `latest`
  * — so that the tagged tree points at the very image its tag publishes.
  *
+ * Two kinds of version. A stable one, `X.Y.Z`, is decided: somebody bumps it. A micro-version,
+ * `X.Y.Z-next.N`, is what every other green commit of main gets, for `update_channel = "next"`:
+ * a prerelease of the patch after the last stable, so that it comes before any stable that may
+ * follow, whatever its number, and so that an installation on the stable channel, which reads
+ * three bare numbers alone, never sees it. It is written nowhere but in its tag: main is
+ * protected, and `package.json` and the Dokploy template keep saying the last stable.
+ *
  * `tag` asks GitHub what ci.yml said of the very commit it is about to tag, and gives no tag to
- * one that is not green: a tag is what installations update to. `publish` is run twice without
- * harm: the second run finds the release there and says so.
+ * one that is not green: a tag is what installations update to. Two merges in a row run it side
+ * by side, in any order, and nothing locks: the push of a tag that exists is refused, so whoever
+ * lost the number looks again — and a commit that a tagged one already contains gets none, its
+ * changes being out under a higher number. `publish` is run twice without harm: the second run
+ * finds the release there and says so.
  *
  * Dokploy's catalogue is somebody else's repository, so a release only goes as far as a branch
  * on our fork of it, and a link: opening the pull request stays a gesture somebody makes.
@@ -32,7 +43,7 @@
  */
 
 import { spawnSync } from "node:child_process"
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { parseArgs } from "node:util"
 
@@ -87,11 +98,21 @@ function nextVersion(current, kind) {
   if (kind === "patch") return `${major}.${minor}.${patch + 1}`
   if (kind === "minor") return `${major}.${minor + 1}.0`
   if (kind === "major") return `${major + 1}.0.0`
+  if (isMicro(kind)) throw new Problem(`${kind} is a micro-version: main gets those by itself, and no file says them`)
   if (compare(kind, current) <= 0) throw new Problem(`${kind} does not come after ${current}`)
   return kind
 }
 
 const currentVersion = () => JSON.parse(read(PACKAGE)).version
+
+const MICRO = /^\d+\.\d+\.\d+-next\.\d+$/
+const isMicro = (version) => MICRO.test(version)
+
+/** What a micro-version is called while `stable` is the last release, but for its count. */
+const microOf = (stable) => `${nextVersion(stable, "patch")}-next.`
+
+/** Those of these tags that are versions of this Ponos, the newest first: no `v…`, which are the Python's. */
+const versionsIn = (tags) => tags.filter((tag) => /^\d+\.\d+\.\d+(-|$)/.test(tag)).toSorted((one, other) => compare(other, one))
 
 function rewritten(path, pattern, version) {
   const text = read(path)
@@ -117,8 +138,45 @@ function sections(text) {
   }))
 }
 
+const unreleased = (text) => sections(text).find((one) => one.version === UNRELEASED)?.body ?? ""
+
+/** The entries of a section, each with the `### Added` it is under; one goes on until the next. */
+function entries(body) {
+  const found = []
+  let under = ""
+  for (const line of body.split("\n")) {
+    const last = found.at(-1)
+    if (line.startsWith("### ")) under = line
+    else if (last?.under === under && !/^[-*] /.test(line)) last.text += `\n${line}`
+    else if (line.trim()) found.push({ under, text: line })
+  }
+  return found.map(({ under: heading, text }) => ({ under: heading, text: text.trimEnd() }))
+}
+
+/**
+ * What a micro-version brings since the tag before it: what was added under Unreleased, then the
+ * title of each commit that wrote nothing in the changelog — its pull request's.
+ */
+function microNotes(version) {
+  const at = git("tag", "--list", version).said ? `refs/tags/${version}` : "HEAD"
+  const [before] = versionsIn(git("tag", "--merged", at).said.split("\n")).filter((tag) => compare(tag, version) < 0)
+  if (!before) throw new Problem(`${version} follows no tag this clone knows: git fetch --tags --unshallow`)
+  const span = `refs/tags/${before}..${at}`
+  const known = new Set(entries(unreleased(git("show", `refs/tags/${before}:${CHANGELOG}`).said)).map(({ text }) => text))
+  const added = entries(unreleased(git("show", `${at}:${CHANGELOG}`).said)).filter(({ text }) => !known.has(text))
+  const commits = (...path) => git("log", "--first-parent", "--format=%H %s", span, ...path).said.split("\n").filter(Boolean)
+  const written = new Set(added.length > 0 ? commits("--", CHANGELOG) : [])
+  const titles = commits().filter((commit) => !written.has(commit)).map((commit) => `- ${commit.slice(commit.indexOf(" ") + 1)}`)
+  const groups = Map.groupBy(added, ({ under }) => under)
+  const said = [...groups].map(([under, group]) => [under, group.map(({ text }) => text).join("\n")].filter(Boolean).join("\n\n"))
+  if (titles.length > 0) said.push([...(said.length > 0 ? ["### Other changes"] : []), titles.join("\n")].join("\n\n"))
+  if (said.length === 0) throw new Problem(`nothing between ${before} and ${version}`)
+  return said.join("\n\n")
+}
+
 /** The section of the changelog, else the page a version was given of its own: the 2.0.0 was. */
 function notesFor(version) {
+  if (isMicro(version)) return microNotes(version)
   const section = sections(read(CHANGELOG)).find((one) => one.version === version)
   if (section?.body) return section.body
   const page = `packaging/notes/${version}.md`
@@ -175,6 +233,43 @@ function ciProblem(commit) {
   const jobs = asked("run", "view", String(last.databaseId), "--json", "jobs").jobs.filter(({ name }) => name !== "release")
   const red = jobs.filter(({ conclusion }) => conclusion !== "success").map(({ name }) => name)
   return red.length > 0 || jobs.length === 0 ? `CI is not green on ${commit.slice(0, 8)}: ${red.join(", ") || "no job"}` : ""
+}
+
+/** Every version tagged on the remote, the newest first. */
+function published() {
+  const { said, status, wrong } = git("ls-remote", "--tags", "--refs", "origin")
+  if (status !== 0) throw new Problem(`origin could not be asked for its tags: ${wrong}`)
+  return versionsIn(said.split("\n").map((line) => line.replace(/^.*refs\/tags\//, "")))
+}
+
+/** The version the commit at hand is due, as the tags are now; or why it is due none. */
+function due() {
+  const fetched = git("fetch", "--quiet", "origin", "refs/tags/*:refs/tags/*")
+  if (fetched.status !== 0) throw new Problem(`the tags of origin could not be fetched: ${fetched.wrong}`)
+  if (git("rev-parse", "--is-shallow-repository").said !== "false") throw new Problem("a shallow clone does not say which tag contains this commit")
+  const [holds] = versionsIn(git("tag", "--contains", "HEAD").said.split("\n"))
+  if (holds) return { why: `${holds} already exists, and contains this commit` }
+  const tags = versionsIn(git("tag", "--list").said.split("\n"))
+  const last = tags.find((tag) => !parse(tag).before)
+  const current = currentVersion()
+  if (!tags.includes(current) && (!last || compare(current, last) > 0)) return { version: current }
+  if (parse(current).before) return { why: `${current} already exists` }
+  if (current !== last) throw new Problem(`${PACKAGE} says ${current}, which comes before the last release, ${last}`)
+  const name = microOf(last)
+  const counts = tags.filter((tag) => tag.startsWith(name)).map((tag) => Number(tag.slice(name.length)))
+  return { version: `${name}${Math.max(0, ...counts) + 1}` }
+}
+
+// -- the image ----------------------------------------------------------------------------
+
+const IMAGE = "ghcr.io/hermez-agency/ponos"
+
+/** Whether that version has an image: a registry that does not answer is not a "no". */
+function hasImage(version) {
+  const { status, wrong } = run("docker", ["buildx", "imagetools", "inspect", `${IMAGE}:${version}`])
+  if (status === 0) return true
+  if (/not found|manifest unknown/i.test(wrong)) return false
+  throw new Problem(`the registry could not be asked for ${version}: ${wrong}`)
 }
 
 // -- Dokploy's catalogue ------------------------------------------------------------------
@@ -266,7 +361,20 @@ function prepareCatalogue(version) {
 
 // -- the verbs ----------------------------------------------------------------------------
 
-function problemsOf(version, branch) {
+/** What the files of this tree say against that version. A micro-version's say the stable it follows. */
+function misfits(version) {
+  const current = currentVersion()
+  const micro = isMicro(version)
+  const problems = []
+  if (micro && (parse(current).before || !version.startsWith(microOf(current)))) problems.push(`${version} does not follow ${current}, which ${PACKAGE} says`)
+  if (!micro && version !== current) problems.push(`${PACKAGE} says ${current}, not ${version}`)
+  const carried = micro ? current : version
+  for (const [path, pinned] of pins()) if (pinned !== carried) problems.push(`${path} pins ${pinned || "nothing"}, not ${carried}`)
+  return problems
+}
+
+/** `claiming`: whether the tag exists is left to its push, which alone can tell. */
+function problemsOf(version, branch, { claiming = false } = {}) {
   const problems = []
   const look = (work) => {
     try {
@@ -277,10 +385,9 @@ function problemsOf(version, branch) {
     }
   }
   look(() => void parse(version))
-  look(() => version !== currentVersion() && `${PACKAGE} says ${currentVersion()}, not ${version}`)
-  look(() => pins().map(([path, pinned]) => pinned !== version && `${path} pins ${pinned || "nothing"}, not ${version}`))
+  look(() => misfits(version))
   look(() => void notesFor(version))
-  look(() => tagExists(version) && `${version} already exists — releasing it again would move a published tag`)
+  look(() => !claiming && tagExists(version) && `${version} already exists — releasing it again would move a published tag`)
   look(() => git("status", "--porcelain").said && "the working tree has uncommitted changes")
   look(() => {
     const on = git("rev-parse", "--abbrev-ref", "HEAD").said
@@ -289,8 +396,8 @@ function problemsOf(version, branch) {
   return problems
 }
 
-function check(version, branch) {
-  const problems = problemsOf(version, branch)
+function check(version, branch, options) {
+  const problems = problemsOf(version, branch, options)
   for (const problem of problems) console.log(`  ✗ ${problem}`)
   if (problems.length === 0) console.log(`  ✓ ${NAME} ${version} is ready to tag`)
   return problems.length === 0 ? 0 : 1
@@ -320,31 +427,61 @@ const VERBS = {
   check: (version, { branch }) => check(version ?? currentVersion(), branch),
 
   publish(given) {
-    const version = given ?? currentVersion()
     const tag = process.env.GITHUB_REF_NAME
+    const version = given ?? (tag && MICRO.test(tag) ? tag : currentVersion())
     if (tag && tag !== version) throw new Problem(`the tag being built is ${tag}, but ${PACKAGE} says ${version}: it was placed on a commit that does not carry its version`)
+    const [misfit] = misfits(version)
+    if (misfit) throw new Problem(misfit)
     const archive = `dist/ponos-${version}.tar.gz`
     const files = [archive, `${archive}.sha256`]
     const notes = notesFor(version)
     if (gh("release", "view", version).status === 0) return console.log(`  · ${version} is already released — nothing to do`)
     for (const file of files) if (!existsSync(join(ROOT, file))) throw new Problem(`${file} is not there: node scripts/pack.mjs --version ${version}`)
-    const { said, status, wrong } = run("gh", ["release", "create", version, "--verify-tag", "--title", `${NAME} ${version}`, "--notes-file", "-", ...files], notes)
+    // release.yml does not check again what ci.yml has: it has to have.
+    const problem = isMicro(version) && ciProblem(git("rev-parse", "HEAD").said)
+    if (problem) throw new Problem(problem)
+    // A prerelease never is GitHub's « Latest », which is what a stranger is shown.
+    const kind = parse(version).before ? ["--prerelease"] : []
+    const { said, status, wrong } = run("gh", ["release", "create", version, "--verify-tag", ...kind, "--title", `${NAME} ${version}`, "--notes-file", "-", ...files], notes)
     if (status !== 0) throw new Problem(`gh release create: ${wrong || said}`)
     console.log(`  ✓ ${said || version}`)
   },
 
-  /** What ci.yml runs on every push to main: a version reaches its tag whoever merged it. */
+  /**
+   * What ci.yml runs on every push to main: a version reaches its tag whoever merged it. The one
+   * it gave is left in `GITHUB_OUTPUT`, for release.yml to be started on it.
+   */
   tag(given, { branch }) {
-    const version = given ?? currentVersion()
-    if (tagExists(version)) return console.log(`  · ${version} already exists — nothing to do`)
-    if (check(version, branch) !== 0) return 1
-    const problem = ciProblem(git("rev-parse", "HEAD").said)
-    if (problem) throw new Problem(problem)
-    const created = git("tag", "-a", version, "-m", `${NAME} ${version}`)
-    if (created.status !== 0) throw new Problem(`git tag ${version}: ${created.wrong}`)
-    const pushed = git("push", "origin", `refs/tags/${version}`)
-    if (pushed.status !== 0) throw new Problem(`git push origin ${version}: ${pushed.wrong}`)
-    console.log(`  ✓ ${version} pushed`)
+    for (let tries = 0; tries < 10; tries += 1) {
+      const { version = given, why } = given ? { why: tagExists(given) && `${given} already exists` } : due()
+      if (why) return console.log(`  · ${why} — nothing to do`)
+      if (check(version, branch, { claiming: true }) !== 0) return 1
+      const problem = ciProblem(git("rev-parse", "HEAD").said)
+      if (problem) throw new Problem(problem)
+      const created = git("tag", "-a", version, "-m", `${NAME} ${version}`)
+      if (created.status !== 0) throw new Problem(`git tag ${version}: ${created.wrong}`)
+      const pushed = git("push", "origin", `refs/tags/${version}`)
+      if (pushed.status === 0) {
+        if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`)
+        return console.log(`  ✓ ${version} pushed`)
+      }
+      git("tag", "--delete", version)
+      if (!tagExists(version)) throw new Problem(`git push origin ${version}: ${pushed.wrong}`)
+      console.log(`  · ${version} went to another commit meanwhile: looking again`)
+    }
+    throw new Problem("every number was taken by another commit")
+  },
+
+  /**
+   * Which version `next` is is read from the registry, never from the run that asks: two of them
+   * end in any order, and the last to ask still finds the newest.
+   */
+  next() {
+    const version = published().find((one) => (isMicro(one) || !parse(one).before) && hasImage(one))
+    if (!version) throw new Problem("no version has an image")
+    const { status, wrong } = run("docker", ["buildx", "imagetools", "create", "--tag", `${IMAGE}:next`, `${IMAGE}:${version}`])
+    if (status !== 0) throw new Problem(`${IMAGE}:next could not be moved: ${wrong}`)
+    console.log(`  ✓ ${IMAGE}:next is ${version}`)
   },
 
   dokploy: (version) => console.log(prepareCatalogue(version ?? currentVersion())),

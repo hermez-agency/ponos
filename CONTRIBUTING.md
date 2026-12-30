@@ -718,9 +718,9 @@ command says the same thing locally.
 ## Releases and versions
 
 `ponos` typed alone presents the product and the version it is running — as do
-`ponos --version` and the console, at the foot of its menu. Off a release tag the
-number is followed by the commit (`0.2.0+2489ec6`): every commit between two releases
-runs under the same number. The number is a real
+`ponos --version` and the console, at the foot of its menu. Off a version's tag the
+number is followed by the commit (`0.2.0+2489ec6`): what `update_channel = "main"` builds
+has no number of its own. The number is a real
 one, and [`CHANGELOG.md`](CHANGELOG.md) says what each one changed, in the words a user
 would use rather than in commit subjects. The numbers are [semantic](https://semver.org/),
 read from an installed runner's point of view: **major** when your installation needs a
@@ -729,9 +729,7 @@ stopped getting something wrong.
 
 **A release is what an installation updates to.** By default the runner follows the
 newest `X.Y.Z` tag and nothing pushed in between, so tagging a version *is* shipping it to
-every installation within the hour — and merging into `main` is not. An installation that
-would rather have every commit as it is merged says `runner.update_channel = "main"`. Tags
-are also for people: the changelog you read before an update lands, and
+every installation within the hour — and merging into `main` is not. Tags are also for people: the changelog you read before an update lands, and
 
 ```sh
 TR_REF=2.0.0 sh install.sh
@@ -741,7 +739,41 @@ for an installation that would rather sit still. The runner says so itself — a
 revision reports *"pinned to a fixed revision — nothing to follow"* and stops updating,
 because a version you chose is a choice, not a state to be corrected.
 
+### Micro-versions
+
+**Every green commit of `main` gets a version too**, for the installations that say
+`runner.update_channel = "next"`: `2.0.1-next.1`, `2.0.1-next.2`… Nobody decides it and nothing is
+committed. Once every job of `ci.yml` is green, its `release` job runs `node scripts/release.mjs tag`:
+
+- `package.json` carries a stable number with no tag yet, above the last one: that stable gets its
+  tag, and the count starts again after it;
+- else the commit gets the next micro-version, counted from the tags: a prerelease of the *patch
+  after the last stable*. It comes after that stable and before any that may follow, whatever number
+  is picked; and it is no bare `X.Y.Z`, the only tags the stable channel and `install.sh` read;
+- a commit that a tagged one already contains gets none, its changes being out already. A red commit
+  has none either: what it brought goes out with the next green one.
+
+Two merges in a row need no lock: pushing a tag that exists is refused, and whoever lost the number
+looks again. `package.json`, `CHANGELOG.md` and the Dokploy template are left alone — they say the last
+stable, and `check` and `publish` hold a micro-version to that, as they hold a stable one to its own
+number. The number is in the tag, and from there in the archive, its `release.json`,
+`ponos --version`, the console and the image.
+
+`release.yml` then publishes it, lighter than a stable one: `ci.yml` has just checked that very commit
+(`publish` asks GitHub), so only the installation proofs run. The GitHub release is a prerelease, never
+« Latest », and its notes write themselves: what was added under `[Unreleased]` since the tag before,
+and the title of each pull request that wrote nothing there (`node scripts/release.mjs notes
+2.0.1-next.3`). `[Unreleased]` itself goes on filling until the next stable. The image comes out under
+its number, never `latest`; then `node scripts/release.mjs next` puts `next` on the newest version that
+has an image. A micro-version whose proof is red keeps a tag without an archive, which installations
+pass over.
+
+`runner.update_channel = "main"` is something else: every commit as it lands, built on the machine,
+**whatever its CI says**. It is there for working on Ponos.
+
 ### Cutting one
+
+This is about a stable version, the only kind somebody decides.
 
 The notes live under `## [Unreleased]` in `CHANGELOG.md` until the release, which gives them a number
 and a date. A tag is that number **without a `v`** — `2.0.0`: the `v…` are the Python's, and an
@@ -755,7 +787,7 @@ node scripts/release.mjs check              # everything that must be true befor
 ```
 
 **Merging it is the whole request.** Once every job of `ci.yml` is green on that commit of `main`, its
-`release` job asks `node scripts/release.mjs tag` for the tag the version has not got, and starts
+`release` job gives the version the tag it has not got, and starts
 `release.yml`: the checks and the proofs again, the archive, `ponos-2.1.0.tar.gz` and its `.sha256`,
 the GitHub release with the `## [2.1.0]` section as its body (`node scripts/release.mjs notes` prints
 it), and the image, built from that same archive. The commit has no other way to a tag: a red job, or
@@ -786,8 +818,8 @@ to a pull request already written. It refuses until the image is out, and never 
 is there. **Opening the pull request stays yours**: try the PR preview before ticking its box, since
 the catalogue closes what its author did not test.
 
-`node scripts/release.mjs catalogue` says whether the public catalogue is behind the last release. It
-warns and never fails: every push to `main` asks it in `ci.yml`, so the warning sits on the run's
+`node scripts/release.mjs catalogue` says whether the public catalogue is behind the last stable release:
+micro-versions are none of its business. It warns and never fails: every push to `main` asks it in `ci.yml`, so the warning sits on the run's
 summary until the pull request is merged.
 
 **It needs no new token**: `gh` is enough, signed in as somebody who can write to the

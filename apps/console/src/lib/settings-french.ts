@@ -707,10 +707,11 @@ export const SETTINGS_FRENCH: Record<string, string> = {
   "Installs the newest version as soon as there is one.":
     "Installe la version la plus récente dès qu'il y en a une.",
   Follow: "Suivre",
-  "Releases are versions that were tested; the branch brings every change as soon as it lands.":
-    "Les versions publiées ont été éprouvées ; la branche apporte chaque changement dès qu'il arrive.",
-  "Releases (vX.Y.Z tags)": "Les versions publiées (tags vX.Y.Z)",
-  "Every commit of the installed branch": "Chaque commit de la branche installée",
+  "Stable versions are decided by hand. Micro-versions bring each change once its tests have passed, and the stable versions too. The branch is for working on Ponos: it installs every commit without looking at its tests. An update never goes back to an older version.":
+    "Les versions stables sont décidées à la main. Les micro-versions apportent chaque changement dès que ses tests ont réussi, et les versions stables aussi. La branche sert à travailler sur Ponos : elle installe chaque commit sans regarder ses tests. Une mise à jour ne revient jamais à une version plus ancienne.",
+  "Stable versions (2.1.0)": "Les versions stables (2.1.0)",
+  "Micro-versions (2.1.1-next.3)": "Les micro-versions (2.1.1-next.3)",
+  "Every commit of the branch, tested or not": "Chaque commit de la branche, testé ou non",
   "3600 is an hour. 60 at the least.": "3600, c'est une heure. 60 au minimum.",
   "Custom instructions": "Consignes personnalisées",
   "The instructions each session is given, each replaceable by a file of your own. Empty: the built-in ones.":

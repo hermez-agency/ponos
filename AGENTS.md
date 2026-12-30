@@ -104,8 +104,9 @@ fichier généré (`api-types.d.ts`, `routeTree.gen.ts`) qui n'est pas celui que
 Vitest ; `e2e`, Playwright en quatre shards ; `frontend` rend le verdict des deux ; `image` construit l'image et la
 démarre. La protection de `main` exige `quality`, `frontend` et `image` : un job renommé se reporte dans la
 protection et dans le `needs` de `release`. Ce dernier, sur `main`, pose le tag de la version de `package.json`
-s'il manque. `release.yml` ne se déclenche que sur un tag `X.Y.Z`, relance les vérifications et les preuves, puis
-publie l'archive et l'image.
+s'il manque, sinon celui de la micro-version suivante (`2.0.1-next.3`), et lance `release.yml` dessus : les preuves
+d'installation, l'archive et l'image, et pour une stable toutes les vérifications d'abord — CONTRIBUTING.md,
+« Micro-versions ».
 `audit.yml` tourne chaque nuit et sur les PR qui changent une dépendance ; `.github/dependabot.yml` ouvre les
 mises à jour le lundi — CONTRIBUTING.md, « Dependencies ».
 
@@ -261,6 +262,8 @@ arrière sont dans `notes/site-separe-2026-12.md`.
   entièrement verte, est fusionnée par le runner même sans *Force validated*
   (`delivery/forced.ts`), puis les PR mises de côté sont rejouées.
   Ne pas la laisser en *In review* : toutes les autres PR du dépôt attendent derrière elle.
+- **Une micro-version n'est écrite nulle part** : `package.json`, les images épinglées et le changelog disent la
+  dernière stable. Jamais un tag `X.Y.Z` nu pour elle : toutes les installations stables la recevraient.
 - **Un tag de version n'a pas de `v`** : `2.0.0`. Les `v…` sont ceux du Python, et une installation encore en
   Python les suit : n'en pose plus jamais un.
 - **Le code Python est au tag `v1.1.0`**, sa dernière version. Un en-tête qui nomme un module `.py` parle de lui :

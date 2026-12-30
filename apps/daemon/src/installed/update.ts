@@ -27,7 +27,7 @@ import { missingChromium } from "../browser/chromium.ts"
 import { complaint, git } from "../git/repository.ts"
 import { type Result, run } from "../shell.ts"
 import { launcher, leftAlone, ownsUnits, writeLauncher, writeUnits } from "./files.ts"
-import { check, source } from "./remote.ts"
+import { archiveOf, check, source } from "./remote.ts"
 
 /** In seconds: a first build downloads the packages of the console. */
 const BUILDING = 1800
@@ -41,12 +41,6 @@ function must(said: Result, what: string): Result {
 
 const remove = (path: string) => rmSync(path, { recursive: true, force: true })
 
-/** Where the archives of the releases are; a test, or a mirror, names another place. */
-function archives(repository: string): string {
-  const [, page = ""] = /^(?:https:\/\/github\.com\/|git@github\.com:)([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/.exec(repository) ?? []
-  return process.env["PONOS_RELEASES"] || (page && `https://github.com/${page}/releases/download`)
-}
-
 async function downloaded(http: Http, address: string): Promise<Buffer> {
   const { body, status } = await http.send("GET", address, { timeout: 120 })
   if (status !== 200) throw new Failed(`${address}: ${status}`)
@@ -55,7 +49,7 @@ async function downloaded(http: Http, address: string): Promise<Buffer> {
 
 /** The archive of a release, its sum checked before a byte of it is unpacked. */
 async function unpacked(target: string, { latest, tag }: Look, repository: string): Promise<void> {
-  const address = `${archives(repository)}/${tag}/ponos-${tag}.tar.gz`
+  const address = archiveOf(repository, tag)
   const http = new Http()
   const [sum = ""] = (await downloaded(http, `${address}.sha256`)).toString().trim().split(/\s+/)
   const archive = await downloaded(http, address)

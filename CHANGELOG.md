@@ -12,7 +12,10 @@ hand to keep working — a configuration key that changed name, a table the file
 may no longer hold, a command that went away.
 
 `Unreleased` is where work lands as it is merged. It becomes a version when
-somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
+somebody cuts a release; see CONTRIBUTING.md, « Cutting one ». Until then each
+merge goes out as a micro-version (`2.0.1-next.3`) to the installations that
+follow `next`: those have no section here, and their notes, on GitHub, are what
+each one added to `Unreleased`.
 
 ## [Unreleased]
 
@@ -20,6 +23,7 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 - **Un ticket peut agir sur Ponos sans que vous ayez à le connecter.** Sa session reçoit les outils de la console, avec une clé à elle, reprise dès qu’elle se termine : elle lit et modifie tickets, workflows et récurrences, et ne vous demande plus de lancer `claude mcp login`. Ce qui demande votre « oui » lui est refusé par la console : lancer, supprimer, commenter, répondre à une question, valider, relancer le runner. Si la console est éteinte, le ticket tourne quand même, sans ces outils.
 - **Une récurrence choisit son workflow depuis l’assistant ou un client MCP.** `create_schedule` et `update_schedule` acceptent `workflow`, par son identifiant ou son nom ; vide, la récurrence crée de nouveau un ticket. Le reste ne bouge pas : ni son activation, ni sa cadence, ni son heure, ni sa mission.
+- **Un nouveau canal de mise à jour : les micro-versions.** Dans **Réglages › Mises à jour › Suivre**, choisissez « Les micro-versions » (`runner.update_channel = "next"`) : chaque changement fusionné arrive chez vous quelques minutes après que tous ses tests ont réussi, sous son propre numéro (`2.0.1-next.3`) et avec ses notes, et les versions stables aussi quand elles sortent. Sans rien changer, vous restez sur les versions stables, décidées à la main. Changer de canal ne ramène jamais à une version plus ancienne. L’image Docker suit de même sous l’étiquette `next`. Le canal `main` reste, pour travailler sur Ponos : il installe chaque commit sans regarder ses tests, et le dit.
 - **L’assistant écrit et lance des workflows.** Demandez dans une conversation « crée un workflow qui fait A, puis B si…, sinon C » : il apparaît en carte sous la réponse, s’ouvre dans la page Workflows et se modifie comme les autres. S’il manque quelque chose pour le lancer, l’assistant le sait et peut le corriger. Il ne le lance qu’après vous avoir montré les tickets et le coût estimé, et reçu votre « oui » ; il peut aussi suivre une exécution et l’arrêter. Tout client MCP autorisé à écrire a les mêmes outils ; aucun ne supprime un workflow.
 - **La liste des workflows dit d’un coup d’œil ce que chacun fait et comment il va.** Chaque carte porte l’icône et la couleur du workflow, une courte description, son schéma en miniature, ses dernières exécutions (réussie, échouée, arrêtée, en cours), la date de la plus récente et les récurrences qui le lancent. **Lancer** reste sur la carte ; modifier, dupliquer et supprimer passent dans son menu. Une recherche et un filtre par projet s’ajoutent au-dessus. Vos workflows déjà enregistrés s’affichent sans rien changer.
 - **Un nouveau workflow part d’un modèle, ou d’un schéma vide.** Rédiger puis relire, diagnostiquer puis corriger, trier une demande, ou planifier, réaliser et documenter : vous choisissez le projet et il se lance tel quel, depuis un ticket ou à la main. Rien n’est enregistré tant que vous n’avez pas cliqué sur **Enregistrer** ou **Lancer**, et aucun modèle n’envoie ni ne publie quoi que ce soit.
@@ -44,6 +48,7 @@ somebody cuts a release; see CONTRIBUTING.md, « Cutting one ».
 
 ### Fixed
 
+- **Le bouton Mettre à jour ne propose plus une version déjà installée.** Une page restée ouverte pendant que Ponos se mettait à jour tout seul gardait l’ancienne offre, et cliquer dessus répondait que la mise à jour n’avait pas démarré. La page apprend maintenant la version en place dès que la console redémarre.
 - **Choisir Claude Code CLI sans y être connecté n’arrête plus Ponos.** Si une clé OpenRouter ou Anthropic répond déjà, elle reste en place tant que Claude Code n’est pas connecté : la première connexion le dit, et les réglages préviennent avant l’enregistrement, puis le refusent. Une installation neuve sans clé se comporte comme avant.
 - **Quand Claude Code est déconnecté et qu’une clé est enregistrée, Ponos propose de s’en servir.** Le bandeau du tableau, la conversation et la notification le disent, avec un bouton **Utiliser OpenRouter** (ou la clé Anthropic). Rien ne change sans votre accord, puisque la facture change de main.
 - **Une conversation sans réponse le dit dans votre langue.** « Not logged in · Please run /login » laisse la place à une phrase claire et à un lien vers le réglage, y compris dans les conversations déjà enregistrées.
