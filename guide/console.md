@@ -1771,12 +1771,12 @@ back is a task, a project, a workflow, an idea, an amount — never a page or a 
 | `move_task` | Changer le statut d'une tâche | write | the status of a task, as `ponos move` does, to `draft`, `paused`, `blocked`, `review`, `failed` or `cancelled`; `from` refuses the move if the task is no longer in that status. A running task put in `paused` or `cancelled` has its session stopped first. *Ready* is `launch_task`'s (preview and cost first), *validated* and *done* are `apply_solution`'s: no move from here starts a session or merges a pull request |
 | `comment_task` | Commenter une tâche | write | a comment on a task, as `ponos comment` and the console's discussion write it (secrets masked). On a blocked task it is an answer, and starts the session again; on a running one it steers the session |
 | `delete_task` | Supprimer une tâche | write | deletes a task, its comments, result and throwaway worktrees (the pull request, the branch and the repository are not touched) — in two calls, as `launch_task`: without `confirm` nothing is written and it describes what would go, then `confirm: true` after your explicit yes. Refused on a task in progress. To give a task up and keep its history, `move_task` to `cancelled` |
-| `list_schedules` | Récurrences | read | the schedules: name, id, project, goal served, cadence, day and hour, next and last occurrence, active or not, mission, type, model, effort, priority, whether its tickets are born draft or ready (always *ready*, the engine's rule), and whether it is *to review* |
+| `list_schedules` | Récurrences | read | the schedules: name, id, project, goal served, cadence, day and hour, next and last occurrence, active or not, mission, type, model, effort, priority, whether its tickets are born draft or ready (always *ready*, the engine's rule), the workflow it launches when it does, and whether it is *to review* |
 | `create_goal` | Créer un objectif | write | a goal, through the console's own `create_goal` (same rules): name (required), description, criterion, due date (`YYYY-MM-DD`), priority (0 to 100), projects (by name) and whether it is active. It answers its id. A bad name, priority, project or date is refused and nothing is written |
 | `update_goal` | Modifier un objectif | write | the same fields of an existing goal (by id or name): only the fields given change. A goal can be turned off (`active: false`); **no tool deletes one** — that stays in the console |
 | `set_task_goal` | Rattacher des tâches à un objectif | write | one or several existing tasks (long or short id) tied to a goal (name or id), or untied with an empty goal — through the console's own *Goal* gesture. Everything is checked before anything is written: an unknown task or goal refuses the lot. It answers, for each task, the goal before and after |
-| `create_schedule` | Créer une récurrence | write | a schedule, through the console's own `create_schedule` (same rules): name (the tickets' title), project, goal (a name or an id, empty to remove it; `update_schedule` takes it too), cadence (`Hourly`, `Daily`, `Weekly` with a day, `Monthly` with a day of the month), hour, mission, type, model, effort, priority. **Always created off**, whatever is asked; it answers its id and the date of its first occurrence once you turn it on. The console marks it *To review* until its first activation |
-| `update_schedule` | Modifier une récurrence | write | the same fields of an existing schedule, **except the switch**: a client can neither turn a schedule on, nor launch, nor delete it |
+| `create_schedule` | Créer une récurrence | write | a schedule, through the console's own `create_schedule` (same rules): name (the tickets' title), project, goal (a name or an id, empty to remove it; `update_schedule` takes it too), cadence (`Hourly`, `Daily`, `Weekly` with a day, `Monthly` with a day of the month), hour, mission, type, model, effort, priority, and `workflow` — the id or the name of a [workflow](tickets.md#workflows-prompts-chained-into-tickets) it launches instead of making a ticket. **Always created off**, whatever is asked; it answers its id and the date of its first occurrence once you turn it on. The console marks it *To review* until its first activation |
+| `update_schedule` | Modifier une récurrence | write | the same fields of an existing schedule, **except the switch**: one left out does not change, an empty `workflow` goes back to a schedule that makes a ticket, and a workflow nobody has is refused. A client can neither turn a schedule on, nor launch, nor delete it |
 | `list_workflows` | Workflows | read | the [workflows](tickets.md#workflows-prompts-chained-into-tickets), of one project or of all: id, name, description, project, how many nodes, and the last execution |
 | `get_workflow` | Détail d'un workflow | read | one workflow: its whole graph, what keeps it from being launched, the schedules that launch it and its last twenty executions |
 | `create_workflow` | Créer un workflow | write | a workflow, by the console's own rules: name, project, description, icon, color, nodes (`prompt`, `if` or `switch`, 20 at most, each prompt with its type, model, effort and review) and links. Nothing is launched. The nodes need no position: the console lays them out. An unfinished graph is kept, and the answer lists everything that keeps it from being launched |
@@ -1796,7 +1796,7 @@ back is a task, a project, a workflow, an idea, an amount — never a page or a 
 | `create_idea` | Proposer une idée | write | an idea among the proposed ones, to be kept or thrown away |
 | `set_idea_state` | Garder ou jeter une idée | write | `keep` (for later, nothing on the board), `ticket` (a draft, as swiping right in the pile does), `discard`, or `new` to propose it again |
 
-**Nothing else.** No tool runs a command or changes the settings, and the only thing one deletes is a task, with `confirm` (`delete_task`, refused on a task in progress) — none turns a schedule on, launches it or deletes it: a schedule a client writes is born off, and you turn it on from the console after reading it. No tool deletes a workflow, nor ties one to a schedule. Abandoning or pausing a task is `move_task`; it never moves one to *ready*, *validated* or *done*. A task a client creates is always a draft: a ready one runs
+**Nothing else.** No tool runs a command or changes the settings, and the only thing one deletes is a task, with `confirm` (`delete_task`, refused on a task in progress) — none turns a schedule on, launches it or deletes it: a schedule a client writes is born off, and you turn it on from the console after reading it. No tool deletes a workflow. Abandoning or pausing a task is `move_task`; it never moves one to *ready*, *validated* or *done*. A task a client creates is always a draft: a ready one runs
 a session with every right on this machine, and is paid for. `launch_task` puts one in *ready*
 only in its second call: the server's instructions tell the assistant to show you the preview
 and its cost first, and to say `confirm: true` only after your explicit yes — never on its own
@@ -1813,11 +1813,36 @@ name for; a client never let in before is said to be new. A client given `read`
 alone is not even shown the others, and a write it asks for anyway is refused. The console's
 own token and its cookie are **not** keys to `/mcp`: they open everything behind that port,
 and a connector is given less. (The console's own conversations are lent a key
-per turn, listed nowhere and gone when the turn ends.) Every write asked for — refused ones included — is written to
+per turn, listed nowhere and gone when the turn ends; so are the [tickets' sessions](#what-a-tickets-session-can-do-with-it).) Every write asked for — refused ones included — is written to
 the local database with the tool, the time and the client: `ponos mcp list` shows the clients
 and the last writes, `ponos mcp revoke <client>` takes back all of one client's keys at once, and
 `ponos service run --sign-out-everywhere` those of every connector that came in over OAuth — the tokens
 drawn with `ponos mcp token` stay, and it names them with the line that takes each back.
+
+### What a ticket's session can do with it
+
+A ticket that is about Ponos itself — change a workflow, tie it to a schedule, write the tickets that
+follow — needs no sign-in: its session is given this server as `ponos-console`, beside its browser and
+the desktop when it has them, with a key of its own. The key is drawn when the session starts, drawn
+again when it is picked up, and taken back when it ends, whatever way it ends; it is never in the prompt,
+the logs or the worktree, and the file that hands it over is readable by you alone, and deleted with it.
+If the console is off or does not answer, the ticket runs all the same without these tools, and
+`ponos.log` says so.
+
+**Nobody is in front of that session to say yes**, and it reads pages strangers wrote. So the server
+refuses its key what asks for a person, whatever the session was told:
+
+- launching a ticket or a workflow, stopping an execution, pausing Ponos or resuming it;
+- deleting a ticket, commenting on one, answering a question, applying a solution;
+- moving a ticket that is running, blocked, in review or validated, moving any ticket to *waiting*, or
+  moving one that carries an « On », which the move would run. It may move the others to *draft*,
+  *paused* or *cancelled*;
+- *Force validated* on a ticket or on a workflow's step (a step you forced yourself stays so), an « On »
+  on anything but a draft, and the date or the dependencies of a waiting ticket.
+
+It reads everything, and creates and changes tickets, workflows and schedules like any client that writes.
+**A schedule that is already on stays on**: the workflow a session ties to it is launched at the next
+occurrence. Each write is in `ponos mcp list` under the name *Session PON-142*.
 
 ### How the connection works
 

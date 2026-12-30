@@ -160,8 +160,13 @@ function lookKept(held: Shown["nodes"], node: NonNullable<Written["nodes"]>[numb
 
 /** Write one, "" for its id, and say what still keeps it from being launched. */
 function written(asked: Asked, id: string, { nodes, edges, project, ...said }: Written) {
-  const { console } = asked
+  const { console, grant } = asked
   const held = id ? workflowView(console, id) : null
+  const wasForced = (step: string) => held?.nodes.some((node) => node.id === step && nodeSettings(node).validation === "forced")
+  // A ticket's session keeps what a person chose, and makes no other step validated unread.
+  if (grant.unattended && nodes?.some(({ id: step, validation }) => validation === "forced" && !wasForced(trim(step)))) {
+    throw new ToolError("Une session de ticket ne valide rien d'office : validation « forced » se choisit dans la console.")
+  }
   const saved = savedWorkflow(console, id, {
     ...said,
     ...(project !== undefined && { project: projectIdOf(console, project) }),
@@ -320,6 +325,7 @@ export const launchWorkflowTool = tool({
   name: "launch_workflow",
   title: "Lancer un workflow",
   scope: "write",
+  asksYes: true,
   description:
     "Lance une exécution d'un workflow, comme le bouton « Lancer » de la console : chaque étape devient un ticket quand " +
     "vient son tour, et chacun coûte une session. En deux temps, comme launch_task. Sans confirm, rien n'est écrit : " +
@@ -429,6 +435,7 @@ export const stopWorkflowRun = tool({
   name: "stop_workflow_run",
   title: "Arrêter une exécution de workflow",
   scope: "write",
+  asksYes: true,
   description:
     "Arrête une exécution en cours, comme le bouton de la console : plus aucune étape ne démarre. La tâche déjà créée " +
     "continue seule ; pour l'arrêter aussi, move_task vers paused ou cancelled. À n'appeler que si la personne le demande : " +

@@ -1,5 +1,5 @@
 /**
- * The task, the project and the goal a client names, as a person would: by a name or an id,
+ * The task, the project, the goal and the workflow a client names, as a person would: by a name or an id,
  * whatever its case and accents. One nobody has is refused with those there are.
  */
 
@@ -9,6 +9,7 @@ import { parsePublicId } from "@ponos/db"
 import type { Card } from "../board.ts"
 import type { PonosConsole } from "../console.ts"
 import { type ProjectRow, projectRows } from "../projects.ts"
+import { workflowsView } from "../views.ts"
 import { ToolError } from "./tool.ts"
 
 /** The most a list hands over. */
@@ -48,6 +49,18 @@ export function goalOf(console: PonosConsole, reference: string) {
 /** Its id, "" for no goal said. */
 export function goalIdOf(console: PonosConsole, reference = ""): string {
   return trim(reference) ? goalOf(console, reference).id : ""
+}
+
+/** The id of the workflow a schedule launches, "" for none said: two may have one name, which then names neither. */
+export function workflowIdOf(console: PonosConsole, reference = ""): string {
+  const wanted = trim(reference)
+  if (!wanted) return ""
+  const { workflows } = workflowsView(console)
+  const exact = workflows.filter(({ id }) => id === bare(wanted).toLowerCase())
+  const [found, another] = exact.length > 0 ? exact : workflows.filter(({ name }) => foldName(name) === foldName(wanted))
+  if (!found) throw new ToolError(`Aucun workflow « ${wanted} ». Workflows connus : ${names(workflows)}.`)
+  if (another) throw new ToolError(`« ${wanted} » désigne plusieurs workflows : donner l'identifiant (list_workflows).`)
+  return found.id
 }
 
 /** The board's card for a task, found by its public, long or short id. */

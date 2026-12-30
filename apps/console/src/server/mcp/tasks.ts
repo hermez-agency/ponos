@@ -3,13 +3,13 @@
 import { bare, EFFORTS, KINDS, PROPERTIES, publicId, SUBTYPES, trim } from "@ponos/core"
 import { getTicket, listRuns, read } from "@ponos/db"
 
-import { COLUMNS } from "../board.ts"
+import { type Card, COLUMNS } from "../board.ts"
 import { talkOf, tell } from "../discussion.ts"
 import { ticketView } from "../ticket.ts"
 import type { TicketFields } from "../tickets.ts"
 import { cardOf, goalOf, LISTED_MOST, projectIdOf, projectOf, shortened, taskShown, titleOf } from "./lookups.ts"
 import { PROJECT, TASK } from "./references.ts"
-import { tool, ToolError } from "./tool.ts"
+import { type Asked, tool, ToolError } from "./tool.ts"
 
 /** A description is a brief, not a book, and a conversation is read for its last turns. */
 const DESCRIPTION_LIMIT = 12_000
@@ -24,6 +24,43 @@ const LISTED = 50
  * paid session or merges a pull request.
  */
 const MOVABLE = ["draft", "waiting", "blocked", "paused", "review", "cancelled"] as const satisfies (typeof COLUMNS)[number][]
+
+/** What a session that has nobody to say yes may still move: work held back, to where it stays held back. */
+const HELD_BACK: Readonly<Record<"from" | "to", readonly string[]>> = {
+  from: ["draft", "waiting", "ready", "paused", "cancelled"],
+  to: ["draft", "paused", "cancelled"],
+}
+
+/**
+ * The fields by which a ticket's session would launch or validate without the yes its key has
+ * nobody to ask for: *Force validated*, an « On » on a ticket that is going to move, and what a
+ * waiting ticket waits for.
+ */
+function checkUnattended({ grant }: Asked, given: TicketFields, column = "draft"): void {
+  if (!grant.unattended) return
+  if (given.validation === "forced") {
+    throw new ToolError("Une session de ticket ne valide rien d'office : validation « forced » se choisit dans la console.")
+  }
+  if (trim(given.on ?? "") && column !== "draft") {
+    throw new ToolError(`Une session de ticket ne pose un prompt « on » que sur un brouillon (statut ${column}) : il lancerait une session.`)
+  }
+  if (column === "waiting" && (given.scheduled !== undefined || given.after !== undefined)) {
+    throw new ToolError("Une session de ticket ne change ni la date ni les dépendances d'une tâche en attente : elle partirait.")
+  }
+}
+
+function checkMove({ console, grant }: Asked, { id, title, column }: Card, status: string): void {
+  if (!grant.unattended) return
+  if (!HELD_BACK.from.includes(column) || !HELD_BACK.to.includes(status)) {
+    throw new ToolError(
+      `Une session de ticket ne passe pas « ${title} » de ${column} à ${status} : cette décision est à une personne. ` +
+        `Elle déplace une tâche en ${HELD_BACK.from.join(", ")}, vers ${HELD_BACK.to.join(", ")}.`,
+    )
+  }
+  if (getTicket(console.board, id)?.on_change) {
+    throw new ToolError(`« ${title} » porte un prompt « on », que ce changement de statut lancerait : c'est à une personne de la déplacer.`)
+  }
+}
 
 export const listTasks = tool({
   name: "list_tasks",
@@ -229,7 +266,9 @@ export const createTask = tool({
     },
   },
   required: ["title"],
-  run: ({ console }, { title, description = "", type = "", project = "", goal = "", ...fields }) => {
+  run: (asked, { title, description = "", type = "", project = "", goal = "", ...fields }) => {
+    const { console } = asked
+    checkUnattended(asked, fields)
     if (!trim(title)) throw new ToolError("Une tâche a besoin d'un titre.")
     const chosen = project ? projectOf(console, project) : null
     const served = trim(goal) ? goalOf(console, goal) : null
@@ -341,8 +380,10 @@ export const updateTask = tool({
     },
   },
   required: ["task"],
-  run: ({ console }, { task, description, type, project, ...fields }) => {
+  run: (asked, { task, description, type, project, ...fields }) => {
+    const { console } = asked
     const card = cardOf(console, task)
+    checkUnattended(asked, fields, card.column)
     const given: TicketFields = {
       ...fields,
       ...(description !== undefined && { body: description }),
@@ -372,12 +413,14 @@ export const moveTask = tool({
     from: { type: "string", enum: COLUMNS, description: "Optionnel : le statut que la tâche doit avoir encore." },
   },
   required: ["task", "status"],
-  run: async ({ console }, { task, status, from }) => {
+  run: async (asked, { task, status, from }) => {
+    const { console } = asked
     const card = cardOf(console, task)
     const { id, title, column } = card
     if (from && column !== from) {
       throw new ToolError(`La tâche « ${title} » est en ${column}, pas en ${from} : rien n'a bougé.`)
     }
+    checkMove(asked, card, status)
     // The status the card showed: one moved on the board meanwhile is left as it is.
     if (column !== status) await console.tickets.setStatus(id, status, card.status)
     return { id, title, from: column, status }
@@ -388,6 +431,7 @@ export const commentTask = tool({
   name: "comment_task",
   title: "Commenter une tâche",
   scope: "write",
+  asksYes: true,
   description:
     "Ajoute un commentaire à une tâche, comme `ponos comment` et la discussion de la console (les secrets y sont " +
     "masqués). Attention : sur une tâche bloquée, un commentaire est une réponse à sa question et la relance " +
@@ -410,6 +454,7 @@ export const deleteTask = tool({
   name: "delete_task",
   title: "Supprimer une tâche",
   scope: "write",
+  asksYes: true,
   description:
     "Supprime une tâche : elle quitte le tableau, avec ses commentaires, son résultat et ses worktrees jetables " +
     "(la pull request, la branche et le dépôt ne sont pas touchés). Irréversible. Pour abandonner une tâche en " +

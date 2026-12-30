@@ -82,6 +82,8 @@ interface Declaration<Declared extends Fields, Required extends string> {
   name: string
   title: string
   scope: Scope
+  /** It takes a person's yes, which a ticket's session has nobody to ask for: refused to its key. */
+  asksYes?: true
   description: string
   properties: Declared
   required?: readonly Required[]
@@ -92,6 +94,7 @@ export interface Tool {
   name: string
   title: string
   scope: Scope
+  asksYes?: true
   description: string
   inputSchema: { type: "object"; properties: Fields; additionalProperties: false; required?: readonly string[] }
   /** Told what the client sent, unchecked. */

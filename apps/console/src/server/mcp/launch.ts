@@ -77,6 +77,7 @@ export const launchTask = tool({
   name: "launch_task",
   title: "Lancer des tâches",
   scope: "write",
+  asksYes: true,
   description:
     "Passe une ou plusieurs tâches en ready, comme le bouton « Lancer » de la console : le démon les lance dès " +
     "qu'une place se libère, et chacune coûte une session. En deux temps. Sans confirm, rien ne change : l'outil " +
@@ -171,6 +172,7 @@ export const answerQuestion = tool({
   name: "answer_question",
   title: "Répondre à une tâche bloquée",
   scope: "write",
+  asksYes: true,
   description:
     "Répond à une tâche bloquée (« vous attend ») : la réponse est déposée dans sa discussion, sous la question, " +
     "comme une réponse donnée depuis la console ou le téléphone. Pour une question à options numérotées, " +
@@ -228,6 +230,7 @@ export const applySolution = tool({
   name: "apply_solution",
   title: "Appliquer une solution",
   scope: "write",
+  asksYes: true,
   description:
     "Applique une des solutions que list_solutions propose pour une tâche bloquée ou en review : la décision et " +
     "la consigne sont écrites dans sa discussion, que la prochaine session lira, puis la tâche change de colonne " +

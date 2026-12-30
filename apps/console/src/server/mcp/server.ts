@@ -11,6 +11,10 @@
  * gesture of its own, in two calls, that `web.assistant_launches` takes away. The tools that
  * write need the `write` scope, and each call is written to the journal, refused ones included.
  *
+ * **A ticket's session has nobody in front of it**, and reads what strangers wrote: a tool that
+ * takes a person's yes (`asksYes`) is refused to its key, whatever its prompt says. What would
+ * come to the same by another tool — a move, a field — is refused by that tool.
+ *
  * **The protocol, as little of it as a tool server needs.** JSON-RPC over one HTTP endpoint,
  * each request answered in its response as JSON: no stream, no session, nothing kept between
  * two requests, since every tool reads the board fresh.
@@ -92,7 +96,8 @@ const INSTRUCTIONS = [
     "circuit que la barre « Objectif » de la console.",
   "- Une récurrence créée ici (create_schedule) naît toujours désactivée, quoi qu'on demande : la personne la " +
     "relit et l'active depuis la console, où elle porte un badge « à relire » jusque-là. update_schedule en change " +
-    "les champs, jamais l'activation. Aucun outil ne l'active, ne la déclenche ni ne la supprime.",
+    "les champs, jamais l'activation. Avec workflow, l'une et l'autre lui font lancer un workflow au lieu de créer un " +
+    "ticket ; un workflow vide la ramène au ticket. Aucun outil ne l'active, ne la déclenche ni ne la supprime.",
   "- Un workflow (list_workflows, get_workflow) est un graphe d'étapes qu'on lance autant de fois qu'on veut : " +
     "chaque prompt devient une tâche quand vient son tour et reçoit le résultat des étapes d'avant, un if ou un " +
     "switch choisit la branche. Préférer un workflow (create_workflow) à des tâches enchaînées par after quand la " +
@@ -101,8 +106,9 @@ const INSTRUCTIONS = [
     "fois et dans un ordre connu. create_workflow et update_workflow disent ce qui empêche encore de lancer " +
     "(problems) : le corriger avant de dire que c'est prêt. update_workflow remplace toute la liste des nœuds ou " +
     "des liens qu'on lui envoie : lire get_workflow d'abord. launch_workflow se fait en deux temps, avec le même " +
-    "« oui » que launch_task ; get_workflow_run suit l'exécution, stop_workflow_run l'arrête. Aucun outil ne " +
-    "supprime un workflow ni ne le branche sur une récurrence.",
+    "« oui » que launch_task ; get_workflow_run suit l'exécution, stop_workflow_run l'arrête. Pour qu'il " +
+    "revienne seul, le brancher sur une récurrence (create_schedule ou update_schedule, workflow). Aucun outil ne " +
+    "supprime un workflow.",
   "- Lancer une tâche démarre une session payante. launch_task se fait en deux temps : appelé sans confirm, il " +
     "ne change rien et renvoie un aperçu — les tâches retenues (titre, projet, modèle), celles refusées et " +
     "pourquoi, le coût estimé. Montrez cet aperçu à la personne, coût compris, puis n'appelez launch_task avec " +
@@ -112,6 +118,15 @@ const INSTRUCTIONS = [
     "réponse. Aucun outil ne lance de commande, ne modifie la configuration ; seul delete_task supprime une tâche, " +
     "et seulement confirmé.",
 ].join("\n")
+
+/** What a ticket's session is told besides: the rest is written for somebody who can ask a person. */
+const UNATTENDED =
+  "- Votre clé est celle d'une session de ticket, sans personne en face pour dire « oui » : elle lit, et crée ou " +
+  "modifie tickets, workflows et récurrences. Lancer, supprimer, commenter, répondre à une question, appliquer une " +
+  "solution, valider d'office, arrêter ou relancer le runner lui sont refusés : dire dans le rapport ce qu'il reste " +
+  "à faire à la personne."
+
+const isRefused = ({ grant }: Asked, { asksYes }: Tool): boolean => asksYes === true && grant.unattended === true
 
 /** In the order they are listed to the client. */
 const TOOLS: readonly Tool[] = [
@@ -208,7 +223,7 @@ export async function answerTo(asked: Asked, message: unknown): Promise<object |
   }
 }
 
-function introduced({ console }: Asked, version: string) {
+function introduced({ console, grant }: Asked, version: string) {
   return {
     protocolVersion: VERSIONS.includes(version) ? version : VERSIONS[0],
     capabilities: { tools: { listChanged: false } },
@@ -220,13 +235,14 @@ function introduced({ console }: Asked, version: string) {
       icons: ICONS,
       websiteUrl: WEBSITE,
     },
-    instructions: INSTRUCTIONS,
+    instructions: grant.unattended ? `${INSTRUCTIONS}\n${UNATTENDED}` : INSTRUCTIONS,
   }
 }
 
-/** The tools this client may call: a read-only client is not shown the others. */
-function listed({ grant }: Asked) {
-  return TOOLS.filter(({ scope }) => grant.scopes.includes(scope)).map(({ name, title, scope, description, inputSchema }) => {
+/** The tools this client may call: it is not shown those it would be refused. */
+function listed(asked: Asked) {
+  const { scopes } = asked.grant
+  return TOOLS.filter((one) => scopes.includes(one.scope) && !isRefused(asked, one)).map(({ name, title, scope, description, inputSchema }) => {
     return { name, title, description, inputSchema, annotations: ANNOTATIONS[scope] }
   })
 }
@@ -248,8 +264,9 @@ function ending({ console }: Asked, name: string, error: Error): { outcome: stri
  * refuses says why in its result, flagged as an error, rather than as a protocol error: the
  * model reads it, and can do something about it.
  */
-async function call(asked: Asked, { name, scope, run }: Tool, sent: Fields) {
+async function call(asked: Asked, tool: Tool, sent: Fields) {
   const { console, grant } = asked
+  const { name, scope, run } = tool
   const record = (outcome: string) => {
     if (scope === "write") console.oauth.record(grant, name, sent, outcome)
   }
@@ -258,6 +275,13 @@ async function call(asked: Asked, { name, scope, run }: Tool, sent: Fields) {
     return refusal(
       "Ce client n'a que l'accès en lecture : il ne peut rien créer ni modifier. " +
         "Il faut reconnecter le connecteur en cochant l'écriture.",
+    )
+  }
+  if (isRefused(asked, tool)) {
+    record("refused: a ticket's session has nobody to say yes")
+    return refusal(
+      `${name} demande le « oui » d'une personne, et une session de ticket n'a personne en face : refusé. ` +
+        "Dire dans le rapport ce qu'il reste à faire, sans chercher un autre moyen.",
     )
   }
   let payload: object

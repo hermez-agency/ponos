@@ -126,6 +126,7 @@ export const pauseRunner = tool({
   name: "pause_runner",
   title: "Mettre Ponos en pause",
   scope: "write",
+  asksYes: true,
   description:
     "Met Ponos en pause tout entier, comme le bouton Pause de la console et `ponos pause` : plus aucune session " +
     "ne démarre (tâches prêtes, « On », réponses aux commentaires, idées), rien n'est fusionné ni publié ; les " +
@@ -154,6 +155,7 @@ export const resumeRunner = tool({
   name: "resume_runner",
   title: "Reprendre le travail de Ponos",
   scope: "write",
+  asksYes: true,
   description:
     "Met fin à la pause de Ponos (pause_runner, le bouton Pause de la console, `ponos pause`) : les tâches que " +
     "la pause avait arrêtées repassent en ready, et le démon reprend la file aussitôt. Sans effet si Ponos n'est " +

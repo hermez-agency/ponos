@@ -166,3 +166,15 @@ test("a key lent to a turn writes, runs out on its own, and leaves nothing once 
   vi.setSystemTime(new Date("2026-11-02T09:01:01Z"))
   expect(oauth.check(forgotten.token), "one nobody took back").toBeNull()
 })
+
+test("a key lent to a ticket's session says nobody is there, and the next one replaces it", () => {
+  const oauth = new OAuth(board())
+  const first = oauth.lendSession("s1", "Session PON-1", 60)
+  expect(oauth.check(first)).toEqual({ client: "ticket-s1", name: "Session PON-1", scopes: ["read", "write"], unattended: true })
+  const second = oauth.lendSession("s1", "Session PON-1", 60)
+  expect([oauth.check(first), oauth.check(second)?.client]).toEqual([null, "ticket-s1"])
+  expect(oauth.clients(), "nobody's to list").toEqual([])
+  expect(refusal(() => oauth.asked({ client_id: "ticket-s1", ...PKCE }))).toBe("invalid_client")
+  oauth.takeBackSession("s1")
+  expect(oauth.check(second)).toBeNull()
+})

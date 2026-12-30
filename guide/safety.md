@@ -48,6 +48,10 @@ them on the program's normal path:
   itself, but under `reply_permission_mode` — `plan` by default, which Claude Code cannot
   write from. Asking it a question in a comment can cost you a minute of its time and
   nothing else.
+- **A session acts on Ponos with a key that launches nothing.** It is lent one to the console for as
+  long as it runs, and the server refuses that key what takes your yes — launching, deleting,
+  answering, deciding, resuming: see
+  [What a ticket's session can do with it](console.md#what-a-tickets-session-can-do-with-it).
 - **Rules the agent cannot ignore: the guards.** What a prompt asks, a session can forget;
   what a `PreToolUse` hook of Claude Code refuses, it cannot. Before each tool, Ponos checks
   the call against the `[guards]` of `config.toml` and of the project's own `.ponos.toml`

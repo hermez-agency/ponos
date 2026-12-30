@@ -44,6 +44,8 @@ export interface Seen {
   prompt: string
   environment: Record<string, string>
   cwd: string
+  /** The MCP servers its `--mcp-config` gave it, as they were when it started. */
+  servers: Record<string, unknown>
 }
 
 const SOURCE = String.raw`
@@ -57,8 +59,10 @@ if (args[0] === "auth") {
   process.exit(0)
 }
 const prompt = readFileSync(0, "utf8")
-appendFileSync(join(root, "seen.jsonl"), JSON.stringify({ args, prompt, environment: process.env, cwd: process.cwd() }) + "\n")
 const after = (name) => args.includes(name) ? args[args.indexOf(name) + 1] : ""
+const given = after("--mcp-config")
+const servers = given && existsSync(given) ? JSON.parse(readFileSync(given, "utf8")).mcpServers : {}
+appendFileSync(join(root, "seen.jsonl"), JSON.stringify({ args, prompt, environment: process.env, cwd: process.cwd(), servers }) + "\n")
 const session = after("--session-id") || after("--resume")
 const folder = join(process.env.HOME, ".claude", "projects", process.cwd().replace(/[/.]/g, "-"))
 const file = join(folder, session + ".jsonl")

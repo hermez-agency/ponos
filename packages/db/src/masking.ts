@@ -53,6 +53,11 @@ export class Masking {
     this.#spell()
   }
 
+  /** A key that opens nothing any more: a daemon that lends one to every session would look for them all for ever. */
+  forget(value: string): void {
+    if (this.#known.delete(value)) this.#spell()
+  }
+
   /**
    * Read the vault again when it has changed. Never a reason for a write to fail: one that
    * cannot be opened masks what it masked before, until its file changes again.
